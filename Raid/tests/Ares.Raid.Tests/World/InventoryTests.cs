@@ -242,6 +242,64 @@ public sealed class InventoryTests
         Assert.NotNull(session.Member.Inventory.Containers[session.Member.Inventory.Backpack].Items[7]);
     }
 
+    [Fact]
+    public void Carried_weight_changes_in_a_running_session_replicate_the_attribute_once_per_change()
+    {
+        ScriptedPlayer session = new(loadout: StandardLoadout(TestGameData.AssetId(GameNames.Items.LootingMk1)));
+        session.Possess();
+        Assert.Empty(WeightDeliveries(session));
+        RaidInventory inventory = session.Member.Inventory;
+        (uint start, double at) = session.Settle(30, 100);
+
+        // A move keeps the weight: the frame goes out without an attribute update.
+        session.Input(start, start + 1, position: session.Member.Spawn.Location, inventory: Swap(inventory.Backpack, 3, inventory.Belt, 0));
+        session.Input(start + 1, start + 2, position: session.Member.Spawn.Location);
+        session.Service(at);
+        Assert.NotNull(inventory.Containers[inventory.Belt].Items[0]);
+        Assert.Empty(WeightDeliveries(session));
+
+        // Dropping the only carried item sends 0 explicitly, with the unchanged limit.
+        session.Input(start + 2, start + 3, position: session.Member.Spawn.Location, inventory: Drop(inventory.Belt, 0));
+        session.Input(start + 3, start + 4, position: session.Member.Spawn.Location);
+        session.Service(at + 0.1);
+        Assert.Equal(0, inventory.Weight);
+        Dictionary<string, object?> attributes = Assert.Single(WeightDeliveries(session));
+        Assert.Equal(0f, attributes[$"{PropertyNames.Weight}.{PropertyNames.BaseValue}"]);
+        Assert.Equal(0f, attributes[$"{PropertyNames.Weight}.{PropertyNames.CurrentValue}"]);
+        Assert.Equal(50f, attributes[$"{PropertyNames.MaxWeight}.{PropertyNames.CurrentValue}"]);
+
+        // Later frames without a weight change send nothing more.
+        session.Input(start + 4, start + 5, position: session.Member.Spawn.Location, inventory: Swap(inventory.Backpack, 0, inventory.Backpack, 1));
+        session.Input(start + 5, start + 6, position: session.Member.Spawn.Location);
+        session.Service(at + 0.2);
+        Assert.Single(WeightDeliveries(session));
+    }
+
+    private static List<Dictionary<string, object?>> WeightDeliveries(ScriptedPlayer session)
+    {
+        int index = CharacterDefaults.AttributeSets.Select(set => set.Class).ToList().IndexOf(ClassPaths.PioneerCharacterAttributeSet);
+        ulong guid = session.Player.AttributeSets[index];
+        PropertyCodec codec = new(new ValueCodec(GameReplication.Catalog, []));
+        List<Dictionary<string, object?>> updates = [];
+        foreach (ChannelBunch bunch in session.Sent.Where(bunch => bunch is { Channel: 6, PackageExports: false, Opened: false }))
+        {
+            try
+            {
+                StableSubobjectContent content = StableSubobjectContent.Read(new BitReader(bunch.Payload, bunch.PayloadBits));
+                if (content.Guid == guid)
+                {
+                    updates.Add(codec.Decode(new PropertyLayout(GameReplication.Catalog, ClassPaths.PioneerCharacterAttributeSet), content.Content));
+                }
+            }
+            catch (InvalidPacketException)
+            {
+                // Actor content, the attribute sets' creation and RPC-only bunches are not stable subobject updates.
+            }
+        }
+
+        return updates;
+    }
+
     private static Dictionary<string, object?> CharacterAttributes(ScriptedPlayer session)
     {
         int index = CharacterDefaults.AttributeSets.Select(set => set.Class).ToList().IndexOf(ClassPaths.PioneerCharacterAttributeSet);

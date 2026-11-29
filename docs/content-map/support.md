@@ -28,17 +28,17 @@ guns are unloaded back into ammo stacks, or new stacks in free backpack slots; r
 are lost. Items left in the world, even in the elevator, are gone. Surrendering, or disconnecting
 and not returning (final after the reservation times out, about two minutes), brings home only the
 Safe Pocket items; everything else, the augment included, is lost. A player who never got into the
-raid keeps their original inventory. The menu shows the result at once. This is stock-client
-verified with one player.
+raid keeps their original inventory. The menu shows the result at once. This works with one player.
 
 Combat, Looting and Tactical/Utility Mk.1 augments support persistent menu selection, atomic
 swaps, capacity validation and matching Raid frames. Raid initializes the carrying limit and
-current weight from the selected loadout. Higher tiers and augment skills remain unsupported.
+current weight from the selected loadout and updates the HUD weight whenever the carried weight changes. Carrying more than the limit does not slow the character yet. Higher tiers and
+augment skills remain unsupported.
 
 Light Shields support persistent menu selection, atomic swaps and Raid backpack/armor-slot moves.
 Raid replicates their initial shield health and includes their weight. Damage mitigation, depletion,
 equip charge-up, repair, heavier shields and movement penalties remain future work. Shield support
-has automated coverage; menu equipment, Raid shield bars and inventory display are stock-client verified.
+has automated coverage; menu equipment, Raid shield bars and inventory display work in game.
 
 Ferro I and Heavy Ammo have menu item definitions and persistent storage. Ferro I fits both
 weapon slots and the backpack; Heavy Ammo stacks hold 1–60 rounds and move as whole stacks through
@@ -50,9 +50,9 @@ The Ferro I shows its three empty mod slots (muzzle, underbarrel, stock) in the 
 Carried items can be dropped from the Raid inventory and picked up again. A dropped stack appears about a
 metre ahead of the player at chest height, a dropped amount merges into a nearby pile of the same item, and
 pressing interact takes the stack back; if the backpack is full, the rest stays on the ground. Dropping and
-picking up Heavy Ammo and the Ferro I is stock-client verified with one player. Dropped items float where
+picking up Heavy Ammo and the Ferro I works with one player. Dropped items float where
 they appear, because there is no physics yet; merging piles, partial pickups and a second player seeing
-the items have not been tried with the stock client.
+the items are untested.
 
 Dam raids have loot containers: drawers, lockers, cabinets, car trunks, crates and the other containers
 on the map's props, plus free-standing weapon cases and the placed machine doors. Each raid rolls which
@@ -65,7 +65,7 @@ has not seen in that container yet are revealed one at a time, one per second, w
 sounds; a closed and reopened container reveals only the rest, and items a player put in show at once.
 The wait before the first reveal comes from the container's lid animation and can be set per container
 or tag in `loot-rules.json`. A container being searched or open is held by that player until they close
-it (two-player use not yet tried with the stock client). Each container is filled when the raid
+it (two-player use untested). Each container is filled when the raid
 creates it, usually with two or three stacks drawn from the game's loot tables for its category; rarer
 items are more likely in the medium- and high-value areas, and a container sometimes holds one more
 ammo or healing stack. Weapon cases hold weapon mods and ammo, medical bags hold healing
@@ -73,14 +73,14 @@ items, and the other free-standing containers follow their type. Loose items als
 consoles, car seats, trolleys and under trees: at the start of each raid a couple of hundred of the map's
 loose item spots get one stack each (salvage, trinkets, and ammo or healing on cabinets, consoles, racks,
 medical beds and tables), picked up like dropped items; fruit and other nature items rest on the ground
-below their spot when the raid has collision (not yet tried with the stock client). How much loot each area gets and the
+below their spot when the raid has collision (untested). How much loot each area gets and the
 chances for ammo, grenades, mods and blueprints are ARES defaults, so drop rates are provisional.
 All of it is operator content (`content/loot-spawn.json`, `loot-contents.json`, `loot-rules.json`):
 spawn chances, pools and tiers, and per-container or per-group rules that set whether a container
 spawns and exactly what it holds (rules can also cover loose item spots by tag or id). The shipped content places no weapons; a rule can put the Ferro I or
 the Light Shield in containers, where players take, carry and bring them home (automated coverage only). In the Raid inventory, stacks can also be split and merged up
 to their stack limit. Searching several kinds of containers, taking items, splitting and bringing the
-loot home by extraction are stock-client verified with one player.
+loot home by extraction work with one player.
 
 Operators can steer running raids from the Host console: `raid list` shows the running raids, and
 `raid <raid-id> <command>` sends `players`, `teleport`, `teleport-to-loot`, `spawn-loot`, `spawn-arc`,
@@ -89,20 +89,19 @@ is also shown in the game's bottom-right corner. These are development tools.
 
 With [game data](../../README.md#game-data) configured, each raid loads the map's collision when it
 starts, and Raid simulates each player's movement on it: walking, crouching, sprinting, sliding, dodge
-rolls, jumps and landings, vaults and ladder climbs. Walking and running on flat ground are stock-client
-verified; the other moves are not yet.
+rolls, jumps and landings, vaults and ladder climbs. Walking and running on flat ground work; the other moves are
+not checked yet.
 
 In Raid the slot-1 Ferro I starts drawn, and equipped guns start loaded from carried Heavy Ammo.
 Switching between the Ferro I, the Raider Tool and empty hands plays the put-away and draw
 animations; the Ferro I fires at its semi-automatic cadence and reloads one round at a time from
-carried Heavy Ammo. These are stock-client verified, with known issues. Damage, ballistics,
+carried Heavy Ammo. These work, with known issues. Damage, ballistics,
 fitting mods and upgrades remain future work.
 
 The Snap Hook fits the quick-use slots and returns with the loadout. In Raid, drawing it puts the
 held item away; its throw aims at the crosshair against the map's complex collision, pulls the player
-to where the hook lands and costs gadget power, which recharges over time. These are stock-client
-verified with one player; other players see the throw and pull, which has not been tried with the
-stock client. Durability loss, repair and value remain future work.
+to where the hook lands and costs gadget power, which recharges over time. These work with one player; other players
+see the throw and pull, which is untested. Durability loss, repair and value remain future work.
 
 Every usable item without attachment slots (materials, recyclables, trinkets, consumables, grenades and
 other throwables, deployables, gadgets, ammo, weapon mods, blueprints and recipes) can be kept in
@@ -116,23 +115,22 @@ Canister, Magnet, Durable Cloth, Mechanical Components, Electrical Components, S
 Explosives and ARC Alloy) are stackable items in the menu and in Raid, with their stack limits and weights.
 The trader Celeste lists her seven permanent offers, one material for one or three Assorted Seeds, and
 buying any quantity takes the seeds from the stash and puts the materials there, all in one saved change.
-Buying is stock-client verified in the menu.
+Buying works in the menu.
 
 Every supported item shows its value in the menu, and right-clicking it in Storage sells all or part of
 the stack for coins, which collect in one stack shown as the wallet. The price is the item's game value
-scaled by its durability, never below a tenth of it. Selling is stock-client verified in the menu,
+scaled by its durability, never below a tenth of it. Selling works in the menu,
 including a stack split off just before.
 
 Recycling from Storage breaks an item into the game's materials for it, times the stack size, whatever
 its durability: the uncommon materials, the Mk. 1 augments, the Light Shield and the Ferro can be
 recycled. The materials go to the stash, topping up existing stacks first, all in one saved change; with
 no room left the stash refuses the whole recycle. An item is offered for recycling only when every
-material it gives is supported. Recycling is stock-client verified in the menu.
+material it gives is supported. Recycling works in the menu.
 
 The stash starts at 64 slots and the Storage screen offers its eleven upgrades, up to 328 slots. Each
 upgrade takes its price in coins and keeps every stored item in place. Operators set the prices with
-`stash-upgrade-coins` in `ares-host.conf`; the defaults follow the official game. Upgrading is
-stock-client verified in the menu.
+`stash-upgrade-coins` in `ares-host.conf`; the defaults follow the official game. Upgrading works in the menu.
 
 To grant menu test items from the Host console before a fresh client launch:
 

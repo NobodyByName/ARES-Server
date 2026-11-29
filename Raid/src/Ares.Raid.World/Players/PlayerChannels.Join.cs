@@ -263,6 +263,7 @@ public sealed partial class PlayerChannels
                 return true;
             case DeliveryPhase.AbilityComponentPending when delivered:
                 IReadOnlyList<DynamicSubobjectContent> sets = _raid.State.AttributeSetCreation(_player, _member.Inventory);
+                _frames.WeightSent(_member.Inventory);
                 _keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, writer =>
                 {
                     foreach (DynamicSubobjectContent set in sets)

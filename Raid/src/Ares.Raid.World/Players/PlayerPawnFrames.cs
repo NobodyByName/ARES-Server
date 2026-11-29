@@ -1,4 +1,5 @@
 using Ares.Raid.Transport;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -31,6 +32,7 @@ internal sealed class PlayerPawnFrames
     private uint _inventoryFrame;
     private uint _inventoryVersion = 1;
     private ContainerItem? _shield;
+    private (float Weight, float Maximum) _weight;
 
     // The interaction the server runs for the character (a container search, a descend hold), times in raid world
     // seconds.
@@ -82,6 +84,10 @@ internal sealed class PlayerPawnFrames
     /// <summary>The client got the inventory's shield: frames send it again once it changes.</summary>
     /// <param name="shield">The shield the client has.</param>
     public void ShieldSent(ContainerItem? shield) => _shield = shield;
+
+    /// <summary>The client got the character's attribute sets: frames send the carried weight again once it changes.</summary>
+    /// <param name="inventory">The inventory the attribute sets were created from.</param>
+    public void WeightSent(RaidInventory inventory) => _weight = Weight(inventory);
 
     /// <summary>A request of an input frame changed the inventory: no pawn frame before that frame goes out.</summary>
     /// <param name="frame">Input frame.</param>
@@ -267,12 +273,30 @@ internal sealed class PlayerPawnFrames
             _shield = member.Inventory.Shield;
         }
 
+        QueueWeight(raid, actors, member.Inventory, sender, keys);
+
         _blackboardKeys = [.. keys];
         (Frame, _blackboardState, _blackboardFocus) = (frame, state, focus);
         _inventoryVersion = initializingContainers ? 1 : member.Inventory.Version;
         _weaponVersion = member.Weapons.Version;
         _populatedInventorySent = !initializingContainers;
         BlackboardFrames++;
+    }
+
+    // The weight as the attribute holds it: a float, so sub-float noise in the double sum sends nothing.
+    private static (float Weight, float Maximum) Weight(RaidInventory inventory) => ((float)inventory.Weight, (float)inventory.MaxWeight);
+
+    /// <summary>Queues the carried weight with a frame when it differs from what the client has (the HUD reads the attribute).</summary>
+    private void QueueWeight(RaidWorld raid, WorldPlayer actors, RaidInventory inventory, ReliableSender sender, List<ReliableKey> keys)
+    {
+        (float Weight, float Maximum) weight = Weight(inventory);
+        if (weight == _weight)
+        {
+            return;
+        }
+
+        keys.Add(sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.WeightContent(actors, inventory).Write)));
+        _weight = weight;
     }
 
     /// <summary>Sends a frame that puts the character at rest at a place (an operator teleport).</summary>
@@ -297,6 +321,8 @@ internal sealed class PlayerPawnFrames
             keys.Add(sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.ShieldContent(player.Player, member.Inventory).Write)));
             _shield = member.Inventory.Shield;
         }
+
+        QueueWeight(raid, player.Player, member.Inventory, sender, keys);
 
         _blackboardKeys = [.. keys];
         (Frame, _blackboardState, _blackboardFocus) = (latest, state, 0);

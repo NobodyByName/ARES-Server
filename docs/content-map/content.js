@@ -87,7 +87,7 @@ globalThis.AresContent = {
                   "name": "Placed ladders",
                   "technical": "ClimbableLadder",
                   "status": "partial",
-                  "note": "43 placed ladders; climbing is stock-client verified. Multiplayer and traversal validation remain."
+                  "note": "43 placed ladders; climbing works. Multiplayer and traversal validation remain."
                 }
               ]
             }
@@ -1274,7 +1274,7 @@ globalThis.AresContent = {
               "name": "Snap Hook",
               "technical": "DA_Item_SnapHook",
               "status": "partial",
-              "note": "Stash, quick-use slots and loadout return, drawing, putting away, throwing, the pull, gadget power and its recharge are stock-client verified with one player. Other players seeing the throw and pull is not yet verified. Durability loss and repair remain. It shows its value and sells from Storage for 14,000 coins, less when worn; selling is stock-client verified. It cannot be recycled yet: it gives Steel Cable and a Power Rod, which are not supported."
+              "note": "Stash, quick-use slots and loadout return, drawing, putting away, throwing, the pull, gadget power and its recharge work with one player. Other players seeing the throw and pull is not yet verified. Durability loss and repair remain. It shows its value and sells from Storage for 14,000 coins, less when worn. It cannot be recycled yet: it gives Steel Cable and a Power Rod, which are not supported."
             },
             {
               "name": "Snowball",
@@ -1606,7 +1606,7 @@ globalThis.AresContent = {
               "name": "Grind Currency",
               "technical": "DA_Item_GrindCurrency",
               "status": "partial",
-              "note": "Coins: the menu wallet shows the player's coin stack, and selling items from Storage pays into it; stock-client verified. Host's inventory add command grants coins. Buying with coins from other traders, and coin rewards from quests or raids, are not implemented."
+              "note": "Coins: the menu wallet shows the player's coin stack, and selling items from Storage pays into it. Host's inventory add command grants coins. Buying with coins from other traders, and coin rewards from quests or raids, are not implemented."
             },
             {
               "name": "Research Ascended Anti Shield",
@@ -1713,7 +1713,7 @@ globalThis.AresContent = {
               "name": "Light Shield",
               "technical": "DA_Item_Armor_LightBody",
               "status": "partial",
-              "note": "Menu selection, Raid slot moves, initial shield health and weight work; damage absorption, depletion and repair remain. It shows its value and sells from Storage for 640 coins, less when worn; selling is stock-client verified. Recycling it from Storage gives 4 Plastic Parts. Recycling from Storage is stock-client verified (Wires)."
+              "note": "Menu selection, Raid slot moves, initial shield health and weight work; damage absorption, depletion and repair remain. It shows its value and sells from Storage for 640 coins, less when worn. Recycling it from Storage gives 4 Plastic Parts. Recycling from Storage works for Wires; other items are untested."
             },
             {
               "name": "Medium Shield",
@@ -1766,7 +1766,7 @@ globalThis.AresContent = {
               "name": "Rubber Duck",
               "technical": "DA_Item_Salvage_Trinket_RubberDuck_Standard",
               "status": "partial",
-              "note": "Stash/loadout persistence, Raid display and whole-stack moves work; the item comes home from a Dam extraction, and only Safe Pocket items survive surrender. It shows its value and sells from Storage for 1,000 coins; selling is stock-client verified."
+              "note": "Stash/loadout persistence, Raid display and whole-stack moves work; the item comes home from a Dam extraction, and only Safe Pocket items survive surrender. It shows its value and sells from Storage for 1,000 coins."
             },
             {
               "name": "Rubber Duck",
@@ -1892,7 +1892,7 @@ globalThis.AresContent = {
               "name": "Salvage Battery",
               "technical": "DA_Item_Salvage_Battery",
               "status": "partial",
-              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 250 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 250 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Bicycle Pump 01",
@@ -1994,7 +1994,7 @@ globalThis.AresContent = {
               "name": "Salvage Canister",
               "technical": "DA_Item_Salvage_Canister",
               "status": "partial",
-              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 3 Plastic Parts. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 3 Plastic Parts. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Cat Bed 01",
@@ -2006,7 +2006,7 @@ globalThis.AresContent = {
               "name": "Salvage Chemicals",
               "technical": "DA_Item_Salvage_Chemicals",
               "status": "partial",
-              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds, which is stock-client verified. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 50 coins each; selling is stock-client verified."
+              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 50 coins each."
             },
             {
               "name": "Salvage Chonk Part",
@@ -2168,13 +2168,13 @@ globalThis.AresContent = {
               "name": "Salvage Duct Tape",
               "technical": "DA_Item_Salvage_DuctTape",
               "status": "partial",
-              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 3 Fabric. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 3 Fabric. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Electrical Components",
               "technical": "DA_Item_Salvage_ElectricalComponents",
               "status": "partial",
-              "note": "Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 640 coins each. Recycling it from Storage gives 3 Rubber Parts and 3 Plastic Parts. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 640 coins each. Recycling it from Storage gives 3 Rubber Parts and 3 Plastic Parts. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Elephant Obelisk",
@@ -2222,7 +2222,7 @@ globalThis.AresContent = {
               "name": "Salvage Explosive Mixture",
               "technical": "DA_Item_Salvage_ExplosiveMixture",
               "status": "partial",
-              "note": "Crude Explosives. Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 270 coins each. Recycling it from Storage gives 3 Chemicals. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Crude Explosives. Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 270 coins each. Recycling it from Storage gives 3 Chemicals. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Extractor Part",
@@ -2234,7 +2234,7 @@ globalThis.AresContent = {
               "name": "Salvage Fabric",
               "technical": "DA_Item_Salvage_Fabric",
               "status": "partial",
-              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds, which is stock-client verified. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It also fits quick-use slots; using it in a raid is not implemented. It shows its value and sells from Storage for 50 coins each; selling is stock-client verified."
+              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It also fits quick-use slots; using it in a raid is not implemented. It shows its value and sells from Storage for 50 coins each."
             },
             {
               "name": "Salvage Fertilizer",
@@ -2432,7 +2432,7 @@ globalThis.AresContent = {
               "name": "Salvage Gun Parts",
               "technical": "DA_Item_Salvage_GunParts",
               "status": "partial",
-              "note": "Simple Gun Parts. Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 330 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Simple Gun Parts. Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 330 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Handcuffs",
@@ -2516,7 +2516,7 @@ globalThis.AresContent = {
               "name": "Salvage Magnet",
               "technical": "DA_Item_Salvage_Magnet",
               "status": "partial",
-              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Magnetic Accelerator",
@@ -2546,7 +2546,7 @@ globalThis.AresContent = {
               "name": "Salvage Mat ARC Metal",
               "technical": "DA_Item_Salvage_Mat_ARC_Metal",
               "status": "partial",
-              "note": "ARC Alloy. Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 200 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage is stock-client verified (Wires). Finding it in raids, crafting and its use in recipes are not implemented."
+              "note": "ARC Alloy. Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 200 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage works for Wires; other items are untested. Finding it in raids, crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Mat Arc Circuit Board",
@@ -2720,7 +2720,7 @@ globalThis.AresContent = {
               "name": "Salvage Mechanical Components",
               "technical": "DA_Item_Salvage_MechanicalComponents",
               "status": "partial",
-              "note": "Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 640 coins each. Recycling it from Storage gives 2 Rubber Parts and 3 Metal Parts. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 640 coins each. Recycling it from Storage gives 2 Rubber Parts and 3 Metal Parts. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Medical Kit Broken 01",
@@ -2834,7 +2834,7 @@ globalThis.AresContent = {
               "name": "Salvage Oil",
               "technical": "DA_Item_Salvage_Oil",
               "status": "partial",
-              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 3 Chemicals. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 3 Chemicals. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Old Book",
@@ -2888,13 +2888,13 @@ globalThis.AresContent = {
               "name": "Salvage Planks",
               "technical": "DA_Item_Salvage_Planks",
               "status": "partial",
-              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds, which is stock-client verified. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). It cannot be recycled. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 100 coins each; selling is stock-client verified."
+              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). It cannot be recycled. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 100 coins each."
             },
             {
               "name": "Salvage Plastic",
               "technical": "DA_Item_Salvage_Plastic",
               "status": "partial",
-              "note": "Plastic Parts. Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds, which is stock-client verified. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 60 coins each; selling is stock-client verified."
+              "note": "Plastic Parts. Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 60 coins each."
             },
             {
               "name": "Salvage Plastic Trash",
@@ -3332,7 +3332,7 @@ globalThis.AresContent = {
               "name": "Salvage Rubber",
               "technical": "DA_Item_Salvage_Rubber",
               "status": "partial",
-              "note": "Rubber Parts. Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds, which is stock-client verified. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 50 coins each; selling is stock-client verified."
+              "note": "Rubber Parts. Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 50 coins each."
             },
             {
               "name": "Salvage Rubber Band 01",
@@ -3398,7 +3398,7 @@ globalThis.AresContent = {
               "name": "Salvage Scrap Metal",
               "technical": "DA_Item_Salvage_ScrapMetal",
               "status": "partial",
-              "note": "Metal Parts. Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds, which is stock-client verified. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 75 coins each; selling is stock-client verified."
+              "note": "Metal Parts. Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 75 coins each."
             },
             {
               "name": "Salvage Security Code",
@@ -3410,7 +3410,7 @@ globalThis.AresContent = {
               "name": "Salvage Seeds",
               "technical": "DA_Item_Salvage_Seeds",
               "status": "partial",
-              "note": "Assorted Seeds: stacks of up to 100 in the menu with weight, and the currency of Celeste's permanent offers; buying with them is stock-client verified. Raid carries it like other stackable items (automated coverage only). Dam loot containers do not hold seeds, and finding them in raids is not implemented. It shows its value and sells from Storage for 100 coins each; selling is stock-client verified."
+              "note": "Assorted Seeds: stacks of up to 100 in the menu with weight, and the currency of Celeste's permanent offers; buying with them works. Raid carries it like other stackable items (automated coverage only). Dam loot containers do not hold seeds, and finding them in raids is not implemented. It shows its value and sells from Storage for 100 coins each."
             },
             {
               "name": "Salvage Sensors",
@@ -3428,7 +3428,7 @@ globalThis.AresContent = {
               "name": "Salvage Sheet Metal",
               "technical": "DA_Item_Salvage_SheetMetal",
               "status": "partial",
-              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds, which is stock-client verified. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). It cannot be recycled. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 100 coins each; selling is stock-client verified."
+              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). It cannot be recycled. Crafting and its use in recipes are not implemented. It shows its value and sells from Storage for 100 coins each."
             },
             {
               "name": "Salvage Shotgun Parts",
@@ -3518,7 +3518,7 @@ globalThis.AresContent = {
               "name": "Salvage Steel Spring",
               "technical": "DA_Item_Salvage_SteelSpring",
               "status": "partial",
-              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 300 coins each. Recycling it from Storage gives 2 Metal Parts. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Synthesized Fuel",
@@ -3848,13 +3848,13 @@ globalThis.AresContent = {
               "name": "Salvage Wires",
               "technical": "DA_Item_Salvage_Wires",
               "status": "partial",
-              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 200 coins each. Recycling it from Storage gives 2 Rubber Parts. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Stacks of up to 15 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 200 coins each. Recycling it from Storage gives 2 Rubber Parts. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             },
             {
               "name": "Salvage Woven Cloth",
               "technical": "DA_Item_Salvage_WovenCloth",
               "status": "partial",
-              "note": "Durable Cloth. Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 640 coins each. Recycling it from Storage gives 6 Fabric. Recycling from Storage is stock-client verified (Wires). Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
+              "note": "Durable Cloth. Stacks of up to 10 in the menu with weight; Raid carries it like other stackable items (automated coverage only). It shows its value and sells from Storage for 640 coins each. Recycling it from Storage gives 6 Fabric. Recycling from Storage works for Wires; other items are untested. Dam loot containers can hold it (drop rates are provisional). Crafting and its use in recipes are not implemented."
             }
           ]
         },
@@ -3965,7 +3965,7 @@ globalThis.AresContent = {
               "name": "Ferro I",
               "technical": "DA_Item_BattleRifle_BreachAction_01",
               "status": "partial",
-              "note": "Menu equipment, empty muzzle, underbarrel and stock mod slots in the menu and Raid, Raid inventory and weight, drawing and switching, fire cadence and single-round reloads from carried Heavy Ammo are stock-client verified, with known issues. Dropping it from the Raid inventory and picking it up again is stock-client verified; dropping the weapon in hand is not handled. Damage, ballistics, fitting mods and upgrades remain. It shows its value and sells from Storage for 475 coins, less when worn; selling is stock-client verified. Recycling it from Storage gives 1 Rubber Parts and 2 Metal Parts. Recycling from Storage is stock-client verified (Wires)."
+              "note": "Menu equipment, empty muzzle, underbarrel and stock mod slots in the menu and Raid, Raid inventory and weight, drawing and switching, fire cadence and single-round reloads from carried Heavy Ammo work, with known issues. Dropping it from the Raid inventory and picking it up again works; dropping the weapon in hand is not handled. Damage, ballistics, fitting mods and upgrades remain. It shows its value and sells from Storage for 475 coins, less when worn. Recycling it from Storage gives 1 Rubber Parts and 2 Metal Parts. Recycling from Storage works for Wires; other items are untested."
             },
             {
               "name": "Battle Rifle Energy Burst 01",
@@ -4372,7 +4372,7 @@ globalThis.AresContent = {
               "name": "Heavy Ammo",
               "technical": "DA_Item_HeavyAmmo",
               "status": "partial",
-              "note": "Stacks of up to 60 rounds, menu and Raid inventory, weight and whole-stack moves are supported, and stacks can be split and merged in the menu and in Raid; Ferro I reloads take rounds from carried stacks. Dropping stacks in Raid and picking them up again is stock-client verified. It shows its value and sells from Storage for 12 coins per round; selling is stock-client verified."
+              "note": "Stacks of up to 60 rounds, menu and Raid inventory, weight and whole-stack moves are supported, and stacks can be split and merged in the menu and in Raid; Ferro I reloads take rounds from carried stacks. Dropping stacks in Raid and picking them up again works. It shows its value and sells from Storage for 12 coins per round."
             },
             {
               "name": "Launcher Ammo",
@@ -5975,19 +5975,19 @@ globalThis.AresContent = {
               "name": "Combat Mk.1",
               "technical": "DA_Item_Augment_Combat_T1",
               "status": "partial",
-              "note": "Persistent menu selection and Raid frame, capacity and weight support; it comes home from a Dam extraction and is lost on surrender; the full raid lifecycle remains. It shows its value and sells from Storage for 640 coins; selling is stock-client verified. Recycling it from Storage gives 3 Rubber Parts and 3 Plastic Parts. Recycling from Storage is stock-client verified (Wires)."
+              "note": "Persistent menu selection and Raid frame, capacity and weight support; it comes home from a Dam extraction and is lost on surrender; the full raid lifecycle remains. It shows its value and sells from Storage for 640 coins. Recycling it from Storage gives 3 Rubber Parts and 3 Plastic Parts. Recycling from Storage works for Wires; other items are untested."
             },
             {
               "name": "Looting Mk.1",
               "technical": "DA_Item_Augment_Looting_T1",
               "status": "partial",
-              "note": "Persistent menu selection and Raid frame, capacity and weight support; it comes home from a Dam extraction and is lost on surrender; the full raid lifecycle remains. It shows its value and sells from Storage for 640 coins; selling is stock-client verified. Recycling it from Storage gives 3 Rubber Parts and 3 Plastic Parts. Recycling from Storage is stock-client verified (Wires)."
+              "note": "Persistent menu selection and Raid frame, capacity and weight support; it comes home from a Dam extraction and is lost on surrender; the full raid lifecycle remains. It shows its value and sells from Storage for 640 coins. Recycling it from Storage gives 3 Rubber Parts and 3 Plastic Parts. Recycling from Storage works for Wires; other items are untested."
             },
             {
               "name": "Tactical / Utility Mk.1",
               "technical": "DA_Item_Augment_Utility_T1",
               "status": "partial",
-              "note": "Persistent menu selection and Raid frame, capacity and weight support; it comes home from a Dam extraction and is lost on surrender; the full raid lifecycle remains. It shows its value and sells from Storage for 640 coins; selling is stock-client verified. Recycling it from Storage gives 3 Rubber Parts and 3 Plastic Parts. Recycling from Storage is stock-client verified (Wires)."
+              "note": "Persistent menu selection and Raid frame, capacity and weight support; it comes home from a Dam extraction and is lost on surrender; the full raid lifecycle remains. It shows its value and sells from Storage for 640 coins. Recycling it from Storage gives 3 Rubber Parts and 3 Plastic Parts. Recycling from Storage works for Wires; other items are untested."
             }
           ]
         }
@@ -6087,7 +6087,7 @@ globalThis.AresContent = {
               "name": "Antenna Set 01 Lid 01 A",
               "technical": "DA_LootContainer_AntennaSet_01_Lid_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Bird Nest A",
@@ -6111,25 +6111,25 @@ globalThis.AresContent = {
               "name": "Bus 01 Lid 01",
               "technical": "DA_LootContainer_Bus_01_Lid_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Bus 01 Lid 02",
               "technical": "DA_LootContainer_Bus_01_Lid_02",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Car 01",
               "technical": "DA_LootContainer_Car_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Car 02",
               "technical": "DA_LootContainer_Car_02",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Car 03 A",
@@ -6141,7 +6141,7 @@ globalThis.AresContent = {
               "name": "Crate M 01 A",
               "technical": "DA_LootContainer_Crate_M_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Crate Cart 01 A",
@@ -6183,7 +6183,7 @@ globalThis.AresContent = {
               "name": "Fuse Box 01 A",
               "technical": "DA_LootContainer_FuseBox_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Highway Addon Antenna 01",
@@ -6255,7 +6255,7 @@ globalThis.AresContent = {
               "name": "Truck Utility 01",
               "technical": "DA_LootContainer_TruckUtility_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Vent 03 A",
@@ -6267,25 +6267,25 @@ globalThis.AresContent = {
               "name": "Vent Machine Large 01 A",
               "technical": "DA_LootContainer_VentMachineLarge_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Vent Machine Large 02 A",
               "technical": "DA_LootContainer_VentMachineLarge_02_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Cmr Cash Register 01 Lid 01 A",
               "technical": "DA_LootContainer_Cmr_CashRegister_01_Lid_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Cmr Coffee Machine 01 A",
               "technical": "DA_LootContainer_Cmr_CoffeeMachine_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Cmr Cupboard Cafe 01 Drawer 01 A",
@@ -6369,7 +6369,7 @@ globalThis.AresContent = {
               "name": "Trash Bin A 01",
               "technical": "DA_LootContainer_TrashBin_A_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Vending Machine Door",
@@ -6381,19 +6381,19 @@ globalThis.AresContent = {
               "name": "Cmr Wall Add 01 A Lid 01",
               "technical": "DA_LootContainer_Cmr_WallAdd_01_A_Lid_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Cmr Wall Add 01 A Lid 02",
               "technical": "DA_LootContainer_Cmr_WallAdd_01_A_Lid_02",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Cmr Wall Add 03 A Lid 01",
               "technical": "DA_LootContainer_Cmr_WallAdd_03_A_Lid_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Coms Console 02 A",
@@ -6459,91 +6459,91 @@ globalThis.AresContent = {
               "name": "Gvt Bin Trash 01 A",
               "technical": "DA_LootContainer_Gvt_BinTrash_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Center Bench M 01 A",
               "technical": "DA_LootContainer_Gvt_CenterBench_M_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Computer 01 A",
               "technical": "DA_LootContainer_Gvt_Computer_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Computer 03",
               "technical": "DA_LootContainer_Gvt_Computer_03",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Desk 01",
               "technical": "DA_LootContainer_Gvt_Desk_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Floodlight Tower 01 Lid 01 A",
               "technical": "DA_LootContainer_FloodlightTower_01_Lid_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Floodlight Tower 01 Lid 02 A",
               "technical": "DA_LootContainer_FloodlightTower_01_Lid_02_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Generator M 02 Lid 01",
               "technical": "DA_LootContainer_Generator_M_02_Lid_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Generator M 02 A",
               "technical": "DA_LootContainer_Gvt_Generator_M_02_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Machine M 01 A",
               "technical": "DA_LootContainer_Gvt_Machine_M_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Machine M 02 A Large Panel",
               "technical": "DA_LootContainer_Gvt_Machine_M_02_A_LargePanel",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Machine M 02 A Small Panel",
               "technical": "DA_LootContainer_Gvt_Machine_M_02_A_SmallPanel",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Machine M 04 A Panel Large",
               "technical": "DA_LootContainer_Gvt_Machine_M_04_A_PanelLarge",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Machine M 04 A Panel Small",
               "technical": "DA_LootContainer_Gvt_Machine_M_04_A_PanelSmall",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Gvt Server 01 x400z250 Door",
               "technical": "DA_LootContainer_Gvt_Server_01_x400z250_Door",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Time Stamp 01 A",
@@ -6585,7 +6585,7 @@ globalThis.AresContent = {
               "name": "Wasabi Panel",
               "technical": "DA_LootContainer_WasabiPanel",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Raider Weapon Case 01 Lid A",
@@ -6597,31 +6597,31 @@ globalThis.AresContent = {
               "name": "Rsr Cabinet M 01",
               "technical": "DA_LootContainer_Rsr_Cabinet_M_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Rsr Cabinet S 01",
               "technical": "DA_LootContainer_Rsr_Cabinet_S_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Rsr Cabinet S 02",
               "technical": "DA_LootContainer_Rsr_Cabinet_S_02",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Rsr Cart Shelf M 01 Drawer 01",
               "technical": "DA_LootContainer_Rsr_CartShelf_M_01_Drawer_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Rsr Cart Shelf M 01 Drawer 02",
               "technical": "DA_LootContainer_Rsr_CartShelf_M_01_Drawer_02",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Rsr Cart Shelf M 01 Drawer 05",
@@ -6645,7 +6645,7 @@ globalThis.AresContent = {
               "name": "Rsr Electrical Cabinet 01 A",
               "technical": "DA_LootContainer_Rsr_ElectricalCabinet_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Fax Machine 01 A",
@@ -6657,7 +6657,7 @@ globalThis.AresContent = {
               "name": "Rsr Lockers 01",
               "technical": "DA_LootContainer_Rsr_Lockers_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Lockers 02 A",
@@ -6681,7 +6681,7 @@ globalThis.AresContent = {
               "name": "Rsr Machine M 01 A",
               "technical": "DA_LootContainer_Rsr_Machine_M_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Desk Monitor 01 A",
@@ -6717,19 +6717,19 @@ globalThis.AresContent = {
               "name": "Wrh Wall Add L 01 A Large Panel",
               "technical": "DA_LootContainer_Wrh_WallAdd_L_01_A_LargePanel",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Wall Add L 01 A Main Panel",
               "technical": "DA_LootContainer_Wrh_WallAdd_L_01_A_MainPanel",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Wall Add L 01 A Small Panel",
               "technical": "DA_LootContainer_Wrh_WallAdd_L_01_A_SmallPanel",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Rsr Weapons Rack 01 Door Left A",
@@ -6765,7 +6765,7 @@ globalThis.AresContent = {
               "name": "Res Closet 01 A Lid 01 A",
               "technical": "DA_LootContainer_Res_Closet_01_A_Lid_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Closet 02 Lid 01 A",
@@ -6789,13 +6789,13 @@ globalThis.AresContent = {
               "name": "Res Drawer 01 Shelf A",
               "technical": "DA_LootContainer_Res_Drawer_01_Shelf_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Drawer Medical 01 A",
               "technical": "DA_LootContainer_Res_DrawerMedical_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Dumpster Lid 01",
@@ -6807,37 +6807,37 @@ globalThis.AresContent = {
               "name": "Res Bench Kitchen 01 175x125 D",
               "technical": "DA_LootContainer_Res_BenchKitchen_01_175x125_D",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Bench Kitchen 01 175x125 Lid 01 C",
               "technical": "DA_LootContainer_Res_BenchKitchen_01_175x125_Lid_01_C",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Bench Kitchen 01 Lid 01 175x125 C",
               "technical": "DA_LootContainer_Res_BenchKitchen_01_Lid_01_175x125_C",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Bench Kitchen 175x125 Lid 01 A",
               "technical": "DA_LootContainer_Res_BenchKitchen_175x125_Lid_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Bench Kitchen 175x125 Lid 01 B",
               "technical": "DA_LootContainer_Res_BenchKitchen_175x125_Lid_01_B",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Refrigerator 01 Lid 01 A",
               "technical": "DA_LootContainer_Res_Refrigerator_01_Lid_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "SM Res Cupboard Kitchen Lid 01 175x100 A",
@@ -6849,7 +6849,7 @@ globalThis.AresContent = {
               "name": "SM Res Cupboard Kitchen Lid 01 175x100 B",
               "technical": "DA_LootContainer_SM_Res_CupboardKitchen_Lid_01_175x100_B",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "SM Res Cupboard Kitchen Lid 01 300x100 A",
@@ -6861,25 +6861,25 @@ globalThis.AresContent = {
               "name": "SM Res Cupboard Kitchen Lid 01 300x100 B",
               "technical": "DA_LootContainer_SM_Res_CupboardKitchen_Lid_01_300x100_B",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Suitcase 01 Lid A",
               "technical": "DA_LootContainer_Res_Suitcase_01_Lid_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Trash Bin 01 Lid",
               "technical": "DA_LootContainer_Res_TrashBin_01_Lid",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Res Tv Unit 01 A Lid 01",
               "technical": "DA_LootContainer_Res_TvUnit_01_A_Lid_01",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Venetian Drawer 01 A",
@@ -6939,73 +6939,73 @@ globalThis.AresContent = {
               "name": "Wrh Computer 01 A",
               "technical": "DA_LootContainer_Wrh_Computer_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Container L 02 B",
               "technical": "DA_LootContainer_Wrh_Container_L_02_B",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Desk Drawer Large",
               "technical": "DA_LootContainer_Wrh_Desk_DrawerLarge",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Desk Drawer Small",
               "technical": "DA_LootContainer_Wrh_Desk_DrawerSmall",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Drawers 01 A",
               "technical": "DA_LootContainer_Wrh_Drawers_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Machine M 02 Door Left",
               "technical": "DA_LootContainer_Wrh_Machine_M_02_DoorLeft",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Machine M 02 Door Right",
               "technical": "DA_LootContainer_Wrh_Machine_M_02_DoorRight",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Trailer Compressor M 01 A",
               "technical": "DA_LootContainer_Wrh_TrailerCompressor_M_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Trolley Tools 01 A",
               "technical": "DA_LootContainer_Wrh_TrolleyTools_01_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Wall Add M 02 A",
               "technical": "DA_LootContainer_Wrh_WallAdd_M_02_A",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Wall Add S 01 A Panel Large",
               "technical": "DA_LootContainer_Wrh_WallAdd_S_01_A_PanelLarge",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Wrh Wall Add S 01 A Panel Small",
               "technical": "DA_LootContainer_Wrh_WallAdd_S_01_A_PanelSmall",
               "status": "partial",
-              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home are stock-client verified on several container kinds."
+              "note": "Spawns in Dam raids and can be searched and emptied. It holds items rolled from the game's loot tables for its category; drop rates are provisional and weapons are not placed in containers yet. Searching, taking items and bringing them home work on several container kinds."
             },
             {
               "name": "Moss Rock",
@@ -9259,7 +9259,7 @@ globalThis.AresContent = {
           "name": "NPC Celeste",
           "technical": "DA_Item_NPC_Celeste",
           "status": "partial",
-          "note": "The trade screen lists Celeste's seven permanent offers (basic materials for Assorted Seeds) and buying them in any quantity is stock-client verified. Her daily-limited offers, their unlock requirements, her quests and dialogue are not implemented."
+          "note": "The trade screen lists Celeste's seven permanent offers (basic materials for Assorted Seeds) and they can be bought in any quantity. Her daily-limited offers, their unlock requirements, her quests and dialogue are not implemented."
         },
         {
           "name": "NPC Juanito",

@@ -773,6 +773,27 @@ public sealed class WorldState
         ];
     }
 
+    /// <summary>
+    /// Replicates the carried weight and the carrying limit to the existing character attribute set, for the Raid HUD's
+    /// weight readout after the inventory changed. An empty inventory sends 0 (the creation left it at its default).
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="inventory">The current inventory.</param>
+    /// <returns>The attribute set properties.</returns>
+    public StableSubobjectContent WeightContent(WorldPlayer player, RaidInventory inventory)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        ArgumentNullException.ThrowIfNull(inventory);
+        int index = CharacterDefaults.AttributeSets.Select(set => set.Class).ToList().IndexOf(ClassPaths.PioneerCharacterAttributeSet);
+        return new StableSubobjectContent(player.AttributeSets[index], Replication.Encode(ClassPaths.PioneerCharacterAttributeSet, new Dictionary<string, object?>
+        {
+            [$"{PropertyNames.MaxWeight}.{PropertyNames.BaseValue}"] = (float)inventory.MaxWeight,
+            [$"{PropertyNames.MaxWeight}.{PropertyNames.CurrentValue}"] = (float)inventory.MaxWeight,
+            [$"{PropertyNames.Weight}.{PropertyNames.BaseValue}"] = (float)inventory.Weight,
+            [$"{PropertyNames.Weight}.{PropertyNames.CurrentValue}"] = (float)inventory.Weight,
+        }, Objects([])));
+    }
+
     /// <summary>Registers the attribute sets on the ability system.</summary>
     /// <param name="player">The player.</param>
     /// <returns>The content.</returns>
