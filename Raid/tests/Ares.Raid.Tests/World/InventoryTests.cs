@@ -285,6 +285,14 @@ public sealed class InventoryTests
         new(checked((ushort)TestGameData.Items.Definitions.UsableIndex(TestGameData.RubberDuck.AssetId)), Guid.NewGuid(), amount, 1);
 
     [Fact]
+    public void A_world_pickup_of_an_item_type_never_held_counts_in_the_carried_weight()
+    {
+        RaidInventory inventory = new(TestGameData.Items, new PlayerLoadout(43, 0, []));
+        Assert.Equal(3, inventory.PickUp(LootDuck(3)));
+        Assert.Equal(3 * TestGameData.Items.UnitWeights[TestGameData.Items.RubberDuckIndex], inventory.Weight, precision: 6);
+    }
+
+    [Fact]
     public void Ducks_taken_from_several_containers_stack_on_the_carried_duck_up_to_the_maximum_stack()
     {
         RaidInventory inventory = new(TestGameData.Items, new PlayerLoadout(43, 0, []));

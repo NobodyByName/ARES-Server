@@ -382,6 +382,8 @@ public sealed partial class RaidInventory
             return 0;
         }
 
+        // A world pickup can be an item type this inventory never held (loose loot, another player's drop).
+        _unitWeights.TryAdd(item.AssetIndex, Items.UnitWeights.GetValueOrDefault(item.AssetIndex));
         int remaining = item.Amount;
         int maximum = Items.MaxAmounts.GetValueOrDefault(item.AssetIndex);
         List<ItemContainerState> updated = [.. Containers];
