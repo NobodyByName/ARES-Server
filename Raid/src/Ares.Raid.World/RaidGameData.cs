@@ -3,6 +3,7 @@ using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Loot;
 using Ares.Common.GameData;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Structs.Game.Enemies;
@@ -21,6 +22,7 @@ public sealed class RaidGameData
     /// <param name="content">The ARES content.</param>
     /// <param name="settings">The plain raid values; <see cref="RaidSettings.Default"/> by default.</param>
     /// <exception cref="AresContentException">The content does not fit the game data.</exception>
+    /// <exception cref="GameDataException">The game data has no damage model for an ARC the servers spawn.</exception>
     public RaidGameData(GameDataSet data, AresContent content, RaidSettings? settings = null)
     {
         Data = data ?? throw new ArgumentNullException(nameof(data));
@@ -35,6 +37,7 @@ public sealed class RaidGameData
         ArcSpawners = content.ArcSpawners(data).GetValueOrDefault(Map.WorldName, []);
         ArcMovement = content.ArcMovement;
         BulletImpacts = content.BulletImpacts;
+        ArcDamage = ArcDamageData.From(data, content.ArcDamage);
         Settings = settings ?? RaidSettings.Default;
     }
 
@@ -67,6 +70,9 @@ public sealed class RaidGameData
 
     /// <summary>The force class of each firearm's bullets.</summary>
     public BulletImpacts BulletImpacts { get; }
+
+    /// <summary>How ARCs take damage: the damage rules, each ARC's damage model and the firearms' damage values.</summary>
+    public ArcDamageData ArcDamage { get; }
 
     /// <summary>The plain raid values of the Host's configuration.</summary>
     public RaidSettings Settings { get; }

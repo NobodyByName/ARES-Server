@@ -54,8 +54,8 @@ public sealed class RaidWorld
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2);
         Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers);
-        Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision);
-        BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, id => Player(id)?.Weapons.Firearm);
+        Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt);
+        BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter);
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision);
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count);
@@ -109,6 +109,11 @@ public sealed class RaidWorld
             }
         }
     }
+
+    // What the ARCs' hit reactions know of a player: the gun in hand, the character's id and where the character is.
+    private ArcShooter? Shooter(long id) => Player(id) is { } player
+        ? new ArcShooter(player.Weapons.Firearm, State.FindPlayer(id)?.Pawn ?? 0, player.Motion?.Motion.Position)
+        : null;
 
     /// <summary>A player of the raid.</summary>
     /// <param name="id">User id.</param>

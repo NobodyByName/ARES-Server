@@ -31,6 +31,9 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
     /// <summary>The ability system component.</summary>
     public ulong AbilitySystem => Guid + WorldArcs.FirstAttributeSetOffset + (2 * (ulong)Arcs.AttributeSets.Count);
 
+    /// <summary>The search interaction of its frame, which its wreck gets (<see cref="Arcs.PartInteractionName"/> of its frame).</summary>
+    public ulong FrameInteraction => AbilitySystem + 2;
+
     /// <summary>The actor is gone: every client that has it destroys it.</summary>
     public bool Destroyed { get; init; }
 }
@@ -39,11 +42,13 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
 /// The ARCs of a raid. An ARC placed by hand stays where it was spawned; one spawned at a spawner flies its idle
 /// movement (<see cref="ArcFlight"/>). A bullet hit throws either onto its body and hover controller
 /// (<see cref="ArcHitFlight"/>), which holds it where it was hit, until it is calm again, when one spawned at a spawner
-/// goes back to its idle movement and one placed by hand keeps hovering where it was hit. None has abilities; each stays until it is despawned or the
+/// goes back to its idle movement and one placed by hand keeps hovering where it was hit. Bullets, collisions and
+/// self-destruct damage its parts (<see cref="ArcHealth"/>): a broken thruster leaves it in its hit flight for good, and a
+/// broken frame turns it into a wreck that falls and comes to rest. None has abilities; each stays, wreck or not, until it is despawned or the
 /// raid ends. Clients receive an ARC's state as blackboard frames (<see cref="ArcBlackboard"/>). The ARCs are advanced and
 /// hit from one thread, the raid's network thread.
 /// </summary>
-public sealed class WorldArcs
+public sealed partial class WorldArcs
 {
     /// <summary>Offset of an ARC's first attribute set from its actor id; the id between them stays unused.</summary>
     internal const ulong FirstAttributeSetOffset = 4;
@@ -67,6 +72,8 @@ public sealed class WorldArcs
     private readonly List<ArcMotion> _motions = [];
     private readonly IReadOnlyDictionary<ArcClass, ArcMovementProfile>? _profiles;
     private readonly CollisionWorld? _collision;
+    private readonly ArcDamageData? _damage;
+    private readonly double _worldStart;
     private double? _now;
 
     /// <summary>Creates the raid's empty set of ARCs.</summary>
@@ -74,12 +81,17 @@ public sealed class WorldArcs
     /// <param name="imports">The world's static exports; packages and classes it already exports keep their ids.</param>
     /// <param name="profiles">How each ARC moves, for the hit reactions of ARCs placed by hand; without, they do not react.</param>
     /// <param name="collision">The map's collision, which ARCs placed by hand collide with while they react to hits.</param>
-    public WorldArcs(ReplicationContext replication, WorldImports imports, IReadOnlyDictionary<ArcClass, ArcMovementProfile>? profiles = null, CollisionWorld? collision = null)
+    /// <param name="damage">How ARCs take damage; without, they take none.</param>
+    /// <param name="worldStart">Raid clock at the start of the raid's world time, which damage events are stamped with.</param>
+    public WorldArcs(ReplicationContext replication, WorldImports imports, IReadOnlyDictionary<ArcClass, ArcMovementProfile>? profiles = null, CollisionWorld? collision = null,
+        ArcDamageData? damage = null, double worldStart = 0)
     {
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
         ArgumentNullException.ThrowIfNull(imports);
         _profiles = profiles;
         _collision = collision;
+        _damage = damage;
+        _worldStart = worldStart;
         ReplicationCatalog catalog = replication.Catalog;
         Dictionary<ulong, ObjectExport> records = [];
         Dictionary<string, StaticObjectExport> packages = imports.Exports.Records.Values.OfType<StaticObjectExport>().Where(record => record.OuterGuid == 0)
@@ -157,7 +169,7 @@ public sealed class WorldArcs
 
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), location, rotation);
         _arcs.Add(spawned);
-        _motions.Add(new ArcMotion(null, _profiles?.GetValueOrDefault(arc), _collision, spawned.Index));
+        _motions.Add(new ArcMotion(null, _profiles?.GetValueOrDefault(arc), _collision, spawned.Index, HealthOf(arc)));
         return spawned;
     }
 
@@ -192,13 +204,14 @@ public sealed class WorldArcs
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), homes.Points[home], default) { Spawner = spawner };
         _arcs.Add(spawned);
         ArcFlight flight = new(profile, homes, home, spawner.GroupSearchRadius, collision, random.Next());
-        _motions.Add(new ArcMotion(flight, profile, collision, random.Next()));
+        _motions.Add(new ArcMotion(flight, profile, collision, random.Next(), HealthOf(arc)));
         return spawned;
     }
 
     /// <summary>
     /// Moves every flying or hit ARC on to a time on the raid clock. A hit ARC spawned at a spawner that has become calm
-    /// goes back to its idle movement from where it is.
+    /// goes back to its idle movement from where it is. A hit ARC takes the damage of its collisions and of its
+    /// self-destruct (see <see cref="ArcDamageProfile"/>), and a wreck's debris piece follows it.
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Advance(double now)
@@ -219,6 +232,7 @@ public sealed class WorldArcs
             }
 
             hit.Advance(now);
+            Advanced(_arcs[index], motion, hit);
             if (motion.Flight is not { } flight || !hit.Calm)
             {
                 continue;
@@ -232,8 +246,8 @@ public sealed class WorldArcs
     /// <summary>
     /// A bullet hit on an ARC. Unless it is reacting to hits already, it leaves its idle movement for its hit reaction
     /// (<see cref="ArcHitFlight"/>), which holds it where it was hit. The hit is an impulse of the force class's force (<see cref="ArcPhysicsProfile.HitImpulse"/>)
-    /// at the impact point, along the shot. Call it from the thread that advances the ARCs; it acts on the ARC's state as of
-    /// the last <see cref="Advance"/>.
+    /// at the impact point, along the shot; a wreck is knocked the same way. Its damage is <see cref="Shoot"/>. Call it from
+    /// the thread that advances the ARCs; it acts on the ARC's state as of the last <see cref="Advance"/>.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="impactPoint">Where the bullet hit it, in world centimetres.</param>
@@ -396,9 +410,11 @@ public sealed class WorldArcs
     }
 
     // How an ARC moves: its idle movement (none when placed by hand), what shapes its hit reactions (no profile: it does
-    // not react), the seed of its reactions and, while it reacts to hits, its reaction.
-    private sealed class ArcMotion(ArcFlight? flight, ArcMovementProfile? profile, CollisionWorld? collision, int seed)
+    // not react), the seed of its reactions, while it reacts to hits its reaction, and its health (none: it takes no damage).
+    private sealed class ArcMotion(ArcFlight? flight, ArcMovementProfile? profile, CollisionWorld? collision, int seed, ArcHealth? health)
     {
+        public ArcHealth? Health { get; } = health;
+
         public ArcFlight? Flight { get; } = flight;
 
         public ArcMovementProfile? Profile { get; } = profile;
@@ -408,6 +424,9 @@ public sealed class WorldArcs
         public int Seed { get; } = seed;
 
         public ArcHitFlight? Hit { get; set; }
+
+        // Whether its wreck's piece was placed where its wreck fell asleep.
+        public bool WreckSettled { get; set; }
     }
 
     private static (string Outer, string Name) Split(string path)
@@ -416,14 +435,14 @@ public sealed class WorldArcs
         return (path[..dot], path[(dot + 1)..]);
     }
 
-    /// <summary>An ARC's blackboard state in a pose (see <see cref="ArcFrames.State"/>).</summary>
+    /// <summary>An ARC's blackboard state now (see <see cref="ArcFrames.State"/>): its pose, damage table and debris list.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <param name="pose">Its pose.</param>
     /// <returns>The slots by index.</returns>
-    public static IReadOnlyDictionary<int, PendulumSlot> State(WorldArc arc, ArcPose pose)
+    public IReadOnlyDictionary<int, PendulumSlot> State(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return ArcFrames.State(arc.Class.Blackboard, pose);
+        ArcHealth? health = _motions[arc.Index].Health;
+        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), health?.Table, health?.Debris);
     }
 
     /// <summary>A blackboard frame of an ARC: a reset when there is no baseline, otherwise a delta from it.</summary>

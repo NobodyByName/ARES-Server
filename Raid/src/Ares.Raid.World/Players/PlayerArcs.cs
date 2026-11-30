@@ -2,6 +2,7 @@ using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Net.Replication;
 
@@ -9,13 +10,22 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The raid's ARCs as one player sees them: each ARC relevant to the player is delivered on its own channel, which
-/// stays open while the ARC is relevant and closes when it is despawned or out of range. A flying ARC's movement
-/// follows as blackboard frames (<see cref="ArcFrames"/>).
+/// stays open while the ARC is relevant and closes when it is despawned or out of range. A flying ARC's movement, and
+/// any change of its damage table or debris list, follows as blackboard frames (<see cref="ArcFrames"/>). An ARC's death
+/// goes as one reliable bunch once its frame's search interaction is named (<see cref="WorldArcs.DeathBunch"/>); its
+/// wreck's frames follow until it comes to rest, its search interaction following it. A wreck that comes into range
+/// again is opened as it was just before its death (<see cref="WorldArcs.OpenState"/>) and dies at once.
 /// </summary>
 internal sealed class PlayerArcs : IPlayerFamily
 {
     // Most unconfirmed frames kept per ARC; older ones are forgotten.
     private const int MaxFramesInFlight = 32;
+
+    // Seconds between moves of a wreck's search interaction while the wreck moves.
+    private const double WreckMoveInterval = 0.3;
+
+    // Least move of a wreck that moves its search interaction, in centimetres.
+    private const double WreckMoveDistance = 1;
 
     private static readonly IReadOnlyDictionary<int, PendulumSlot> s_noBaseline = new Dictionary<int, PendulumSlot>();
 
@@ -129,7 +139,8 @@ internal sealed class PlayerArcs : IPlayerFamily
 
     // An ARC's channel on this connection: its stage and the bunch it waits for, then its blackboard frames: the
     // number of the last one sent and when, the newest one the client confirmed (number and state; no state while a
-    // reset is on its way), and the unreliable frames whose delivery is not known yet.
+    // reset is on its way), and the frames whose delivery is not known yet. Once the ARC is dead: whether its search
+    // interaction is named and its death sent, and the last move of that interaction (its bunch, when and where to).
     private readonly record struct ArcLink(ActorChannelStage Stage, int Channel, ReliableKey? Key) : IActorChannelLink
     {
         public uint Sent { get; init; }
@@ -141,10 +152,20 @@ internal sealed class PlayerArcs : IPlayerFamily
         public IReadOnlyDictionary<int, PendulumSlot>? State { get; init; }
 
         public ArcFrame[] InFlight { get; init; } = [];
+
+        public bool WreckNamed { get; init; }
+
+        public bool DeathSent { get; init; }
+
+        public ReliableKey? WreckKey { get; init; }
+
+        public double WreckMovedAt { get; init; }
+
+        public Vector3D WreckMovedTo { get; init; }
     }
 
-    // An unreliable blackboard frame sent to this client.
-    private readonly record struct ArcFrame(ReliableKey Key, uint Number, IReadOnlyDictionary<int, PendulumSlot> State);
+    // A blackboard frame sent to this client: unreliable, or riding in a reliable bunch (the death).
+    private readonly record struct ArcFrame(ReliableKey Key, uint Number, IReadOnlyDictionary<int, PendulumSlot> State, bool Reliable = false);
 
     // What an ARC's channel sends: the classes are exported, the actor spawned with its attribute sets and first frame,
     // its ability system named, then filled in; the channel then stays open, carrying the ARC's frames, until the ARC
@@ -173,7 +194,7 @@ internal sealed class PlayerArcs : IPlayerFamily
         public ArcLink Spawn(ReliableSender sender, int index, ArcLink link)
         {
             WorldArc arc = World.All[index];
-            IReadOnlyDictionary<int, PendulumSlot> state = WorldArcs.State(arc, World.Pose(arc));
+            IReadOnlyDictionary<int, PendulumSlot> state = World.OpenState(arc);
             return link with
             {
                 Stage = ActorChannelStage.Spawning,
@@ -200,43 +221,111 @@ internal sealed class PlayerArcs : IPlayerFamily
                 return link;
             }
 
-            if (World.Relevant(arc, player.RelevancePosition))
+            if (!World.Relevant(arc, player.RelevancePosition))
             {
-                return link.Stage == ActorChannelStage.Open ? SendFrame(sender, arc, link) : link;
+                return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, arc.Destroyed ? Bunches.Destroyed : Bunches.Relevancy)) };
             }
 
-            return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, arc.Destroyed ? Bunches.Destroyed : Bunches.Relevancy)) };
+            if (link.Stage != ActorChannelStage.Open)
+            {
+                return link;
+            }
+
+            if (World.IsWreck(arc) && !link.DeathSent)
+            {
+                return Die(sender, arc, link);
+            }
+
+            link = SendFrame(sender, arc, link);
+            return link.DeathSent ? MoveWreck(sender, arc, link) : link;
         }
 
-        // A flying ARC's next frame once its interval for this client's distance has passed, coded against the newest
+        // The next frame of a moving ARC (flying, or a wreck that has not come to rest), or of one whose state differs from
+        // what the client confirmed, once its interval for this client's distance has passed, coded against the newest
         // frame the client confirmed; a reset when none is recent enough.
         private ArcLink SendFrame(ReliableSender sender, WorldArc arc, ArcLink link)
         {
             link = Confirmed(sender, link);
             ArcPose pose = World.Pose(arc);
             // A reset clears the client's frames: its outcome comes first.
-            if (!pose.Flying || (link.State is null && link.InFlight.Length != 0)
+            if ((link.State is null && link.InFlight.Length != 0)
                 || now - link.SentAt < ArcFrames.Interval(ArcRoutes.Distance(pose.Location, player.RelevancePosition)))
             {
                 return link;
             }
 
-            IReadOnlyDictionary<int, PendulumSlot> state = WorldArcs.State(arc, pose);
+            IReadOnlyDictionary<int, PendulumSlot> state = World.State(arc);
+            bool moving = pose.Flying && !World.WreckAtRest(arc);
+            if (!moving && link.State is { } confirmed && Same(state, confirmed))
+            {
+                return link;
+            }
+
+            (ActorContentBlock frame, uint number, bool reset) = Next(arc, link, state);
+            ArcFrame sent = new(sender.QueueUnreliable(Bunches.Actor(link.Channel, frame)), number, state);
+            return Record(link, sent, reset);
+        }
+
+        // A dead ARC's search interaction is named first; once the client has the name, the death goes as one reliable
+        // bunch carrying the next frame.
+        private ArcLink Die(ReliableSender sender, WorldArc arc, ArcLink link)
+        {
+            if (!link.WreckNamed)
+            {
+                return link with { WreckNamed = true, Key = sender.Queue(World.WreckExportBunch(arc)) };
+            }
+
+            link = Confirmed(sender, link);
+            IReadOnlyDictionary<int, PendulumSlot> state = World.State(arc);
+            (ActorContentBlock frame, uint number, bool reset) = Next(arc, link, state);
+            ReliableKey key = sender.Queue(World.DeathBunch(arc, link.Channel, frame));
+            return Record(link, new ArcFrame(key, number, state, Reliable: true), reset) with
+            {
+                Key = key,
+                DeathSent = true,
+                WreckMovedAt = now,
+                WreckMovedTo = World.WreckLocation(arc),
+            };
+        }
+
+        // A wreck's search interaction follows the wreck while it moves, one move at a time.
+        private ArcLink MoveWreck(ReliableSender sender, WorldArc arc, ArcLink link)
+        {
+            Vector3D at = World.WreckLocation(arc);
+            if (now - link.WreckMovedAt < WreckMoveInterval || ArcRoutes.Distance(at, link.WreckMovedTo) < WreckMoveDistance
+                || (link.WreckKey is { } pending && sender.Pending(pending)))
+            {
+                return link;
+            }
+
+            return link with { WreckKey = sender.Queue(World.WreckLocationBunch(arc, link.Channel)), WreckMovedAt = now, WreckMovedTo = at };
+        }
+
+        // The next frame of a state: its number, and a reset when the client confirmed none recent enough.
+        private static (ActorContentBlock Frame, uint Number, bool Reset) Next(WorldArc arc, ArcLink link, IReadOnlyDictionary<int, PendulumSlot> state)
+        {
             uint number = link.Sent + 1;
             bool reset = link.State is null || number - link.Baseline >= PendulumFrames.History;
             ActorContentBlock frame = reset
                 ? WorldArcs.Frame(arc, 0, number, state, s_noBaseline)
                 : WorldArcs.Frame(arc, link.Baseline, number, state, link.State!);
-            ArcFrame sent = new(sender.QueueUnreliable(Bunches.Actor(link.Channel, frame)), number, state);
+            return (frame, number, reset);
+        }
+
+        private ArcLink Record(ArcLink link, ArcFrame sent, bool reset)
+        {
             arcs._framesSent++;
             return link with
             {
-                Sent = number,
+                Sent = sent.Number,
                 SentAt = now,
                 State = reset ? null : link.State,
                 InFlight = reset ? [sent] : [.. link.InFlight.TakeLast(MaxFramesInFlight - 1), sent],
             };
         }
+
+        private static bool Same(IReadOnlyDictionary<int, PendulumSlot> state, IReadOnlyDictionary<int, PendulumSlot> other) =>
+            state.Count == other.Count && state.All(slot => other.TryGetValue(slot.Key, out PendulumSlot? known) && slot.Value.Value.AsSpan().SequenceEqual(known.Value));
 
         // The link with its baseline moved to the newest frame the client confirmed; lost or forgotten frames are dropped.
         private ArcLink Confirmed(ReliableSender sender, ArcLink link)
@@ -245,15 +334,16 @@ internal sealed class PlayerArcs : IPlayerFamily
             List<ArcFrame> waiting = [];
             foreach (ArcFrame frame in link.InFlight)
             {
-                bool arrived = sender.Arrived(frame.Key) is true;
+                bool arrived = frame.Reliable ? !sender.Pending(frame.Key) : sender.Arrived(frame.Key) is true;
                 arcs._framesConfirmed += arrived ? 1 : 0;
-                if (arrived && (result.State is null || frame.Number > result.Baseline))
+                switch (arrived)
                 {
-                    result = result with { Baseline = frame.Number, State = frame.State };
-                }
-                else if (sender.Pending(frame.Key))
-                {
-                    waiting.Add(frame);
+                    case true when result.State is null || frame.Number > result.Baseline:
+                        result = result with { Baseline = frame.Number, State = frame.State };
+                        break;
+                    case false when sender.Pending(frame.Key):
+                        waiting.Add(frame);
+                        break;
                 }
             }
 

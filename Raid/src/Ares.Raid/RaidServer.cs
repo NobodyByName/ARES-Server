@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Ares.Common.Logging;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game.World;
@@ -42,7 +43,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
     private readonly Dictionary<ConnectionEvent, int> _counts = [];
     private readonly Dictionary<IPEndPoint, DeliveryPhase> _phases = [];
-    private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads) _raid;
+    private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads, int ArcDamage) _raid;
     private double _summaryAt;
 
     /// <summary>Serves until <paramref name="stop"/> is cancelled.</summary>
@@ -114,7 +115,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
         if (_raid.World != raid)
         {
-            _raid = (raid, 0, 0, 0, 0);
+            _raid = (raid, 0, 0, 0, 0, 0);
             LogLootSpawn(raid);
         }
 
@@ -140,7 +141,14 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             log.Write("raid_bullet_call_hex", entry);
         }
 
-        _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.Events.Count, raid.BulletHits.RawPayloads.Count);
+        // ARC damage, broken parts and deaths.
+        foreach (ArcDamageLogEntry entry in raid.Arcs.DamageEvents.Skip(_raid.ArcDamage))
+        {
+            log.Write(entry.Name, entry.Entry);
+        }
+
+        _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.Events.Count, raid.BulletHits.RawPayloads.Count,
+            raid.Arcs.DamageEvents.Count);
     }
 
     private void LogLootSpawn(RaidWorld raid)
@@ -338,6 +346,13 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             ["arc_channels"] = channels.ArcChannelsInUse,
             ["arc_frames"] = $"{channels.ArcFrames.Sent} sent, {channels.ArcFrames.Confirmed} confirmed",
             ["arc_failures"] = string.Join(' ', channels.ArcFailures),
+            ["arc_damage"] = new JsonObject
+            {
+                ["hits"] = channels.ArcDamage.Hits,
+                ["collisions"] = channels.ArcDamage.Collisions,
+                ["parts_destroyed"] = channels.ArcDamage.PartsDestroyed,
+                ["deaths"] = channels.ArcDamage.Deaths,
+            },
             ["elevators_ready"] = channels.ElevatorsReady,
             ["elevator_states"] = channels.ElevatorStates,
             ["elevator_calls"] = channels.ElevatorCalls,

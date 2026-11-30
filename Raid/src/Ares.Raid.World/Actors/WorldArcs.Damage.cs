@@ -1,0 +1,253 @@
+using System.Globalization;
+using Ares.Common.Game.Enemies;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Pendulum;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>Why an ARC died.</summary>
+public enum ArcDeathCause
+{
+    /// <summary>A bullet broke its frame.</summary>
+    Shot,
+
+    /// <summary>A collision broke its frame.</summary>
+    Collision,
+
+    /// <summary>It destroyed itself after staying stuck on the ground.</summary>
+    Stuck,
+
+    /// <summary>It destroyed itself after staying upside down.</summary>
+    UpsideDown,
+
+    /// <summary>An operator destroyed it.</summary>
+    Operator,
+}
+
+/// <summary>A line of the raid log about ARC damage.</summary>
+/// <param name="Name">The event name.</param>
+/// <param name="Entry">What happened.</param>
+public readonly record struct ArcDamageLogEntry(string Name, string Entry);
+
+/// <summary>Counts of the damage the raid's ARCs took.</summary>
+/// <param name="Hits">Bullet hits that changed an ARC's health.</param>
+/// <param name="Collisions">Collisions that damaged an ARC.</param>
+/// <param name="PartsDestroyed">Parts broken by damage (not those broken with their health group).</param>
+/// <param name="Deaths">ARCs that died.</param>
+public readonly record struct ArcDamageCounts(int Hits, int Collisions, int PartsDestroyed, int Deaths);
+
+/// <summary>The damage the raid's ARCs take: bullets, collisions, self-destruct and operator commands, and their deaths.</summary>
+public sealed partial class WorldArcs
+{
+    /// <summary>Name of the log line of each damage event.</summary>
+    public const string DamageEventName = "raid_arc_damage";
+
+    /// <summary>Name of the log line of each part broken by damage.</summary>
+    public const string PartDestroyedEventName = "raid_arc_part_destroyed";
+
+    /// <summary>Name of the log line of each death.</summary>
+    public const string DiedEventName = "raid_arc_died";
+
+    private readonly List<ArcDamageLogEntry> _damageEvents = [];
+    private uint _eventCounter;
+
+    /// <summary>The raid's ARC damage events, oldest first.</summary>
+    public IReadOnlyList<ArcDamageLogEntry> DamageEvents => _damageEvents;
+
+    /// <summary>Counts of the damage the raid's ARCs took.</summary>
+    public ArcDamageCounts DamageCounts { get; private set; }
+
+    /// <summary>An ARC's health.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>Its health, or null when it takes no damage.</returns>
+    public ArcHealth? Health(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Health;
+    }
+
+    /// <summary>
+    /// A bullet of a firearm hits an ARC on a bone (<see cref="ArcDamageCalculator.Shoot"/>): the hit part and the parts
+    /// it passes damage on to lose health, a broken thruster stops pushing (the ARC is then in its hit flight for good) and
+    /// a broken frame kills it. A wreck, a bone of no part and a gun that is not a firearm take no damage.
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="bone">The bone the hit names.</param>
+    /// <param name="firearm">The technical name of the shooter's gun, or null for none.</param>
+    /// <param name="distance">Distance from the shooter to the impact, in centimetres.</param>
+    /// <param name="impactPoint">Where the bullet hit it, in world centimetres.</param>
+    /// <param name="instigator">Network id of the shooter's pawn, 0 when unknown.</param>
+    public void Shoot(WorldArc arc, string bone, string? firearm, double distance, Vector3D impactPoint, uint instigator)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        ArgumentNullException.ThrowIfNull(bone);
+        ArcMotion motion = _motions[arc.Index];
+        if (_arcs[arc.Index].Destroyed || _damage is null || motion.Health is not { Life: not ArcLife.Dead } health
+            || _damage.Firearm(firearm) is not { } weapon || ArcDamageCalculator.PartOfBone(health.Model, bone) is not { } part)
+        {
+            return;
+        }
+
+        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage.Rules, health.Model, health.Health, part.PartId, weapon, distance);
+        if (outcome.Changes.Count == 0)
+        {
+            return;
+        }
+
+        DamageCounts = DamageCounts with { Hits = DamageCounts.Hits + 1 };
+        Apply(arc, motion, health, outcome, impactPoint, instigator, _now ?? 0,
+            string.Create(CultureInfo.InvariantCulture, $"shot by 0x{instigator:x} ({firearm}) bone {bone} part {part.PartId} at {distance / 100:0.0} m: raw {outcome.RawDamage:0.0} taken {outcome.TakenDamage:0.0} {outcome.Severity}"),
+            ArcDeathCause.Shot);
+    }
+
+    /// <summary>
+    /// Breaks one of an ARC's parts outright on an operator's command, whatever its immunity
+    /// (<see cref="ArcDamageCalculator.DestroyPart"/>); breaking the frame kills it. It is credited to the pawn last credited
+    /// with damage.
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="part">The part: its bone name or part id.</param>
+    /// <returns>The broken part's id, or null when the ARC takes no damage, is dead, has no such part or the part is broken.</returns>
+    public int? Break(WorldArc arc, string part)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        ArgumentNullException.ThrowIfNull(part);
+        ArcMotion motion = _motions[arc.Index];
+        if (_arcs[arc.Index].Destroyed || motion.Health is not { Life: not ArcLife.Dead } health)
+        {
+            return null;
+        }
+
+        ArcDamageModel model = health.Model;
+        int partId = ArcDamageCalculator.PartOfBone(model, part)?.PartId
+            ?? (int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out int id) && id < model.Parts.Count ? id : -1);
+        if (partId < 0 || health.IsBroken(partId))
+        {
+            return null;
+        }
+
+        ArcDamageOutcome outcome = ArcDamageCalculator.DestroyPart(model, health.Health, partId);
+        Apply(arc, motion, health, outcome, Pose(arc).Location, health.LastInstigator, _now ?? 0,
+            string.Create(CultureInfo.InvariantCulture, $"operator break of part {partId} {model.Parts[partId].Bone}"), ArcDeathCause.Operator);
+        return partId;
+    }
+
+    // What follows an advance of a hit ARC: a wreck's piece follows it until it comes to rest, and is placed once more where
+    // it fell asleep; a live one takes the damage of each collision by its class, and a broken one destroys itself (its
+    // frame broken outright, once) when stuck or upside down for long enough.
+    private void Advanced(WorldArc arc, ArcMotion motion, ArcHitFlight hit)
+    {
+        if (motion.Health is not { } health || _damage?.Profile(arc.Class) is not { } profile)
+        {
+            return;
+        }
+
+        if (health.Life == ArcLife.Dead)
+        {
+            if (hit.Asleep && motion.WreckSettled)
+            {
+                return;
+            }
+
+            PlaceWreck(arc, health);
+            motion.WreckSettled = hit.Asleep;
+            return;
+        }
+
+        foreach (ArcImpact impact in hit.Impacts)
+        {
+            if (ArcDamageCalculator.CollisionClass(health.Model, impact.Speed) is not { } collision
+                || !profile.CollisionDamage.TryGetValue(collision.Type, out double damage) || !(damage > 0))
+            {
+                continue;
+            }
+
+            ArcDamageOutcome outcome = ArcDamageCalculator.DamageFrame(health.Model, health.Health, damage);
+            DamageCounts = DamageCounts with { Collisions = DamageCounts.Collisions + 1 };
+            Apply(arc, motion, health, outcome, impact.Point, health.LastInstigator, impact.Time,
+                string.Create(CultureInfo.InvariantCulture, $"{collision.Type} collision with {impact.Struck} at {impact.Speed:0} cm/s: {damage:0.0}"), ArcDeathCause.Collision);
+            if (health.Life == ArcLife.Dead)
+            {
+                return;
+            }
+        }
+
+        bool stuck = hit.StuckSeconds >= profile.StuckSelfDestructSeconds;
+        if (health.Life != ArcLife.Broken || (!stuck && hit.UpsideDownSeconds < profile.UpsideDownSelfDestructSeconds))
+        {
+            return;
+        }
+
+        ArcDamageOutcome destroyed = ArcDamageCalculator.DestroyPart(health.Model, health.Health, health.Model.FramePartId);
+        Apply(arc, motion, health, destroyed, Pose(arc).Location, health.LastInstigator, _now ?? 0,
+            stuck ? "self-destruct, stuck" : "self-destruct, upside down", stuck ? ArcDeathCause.Stuck : ArcDeathCause.UpsideDown);
+    }
+
+    // Applies one damage event to an ARC and logs it: its table entries, a broken thruster stops pushing, and a broken frame
+    // kills it (with the given cause).
+    private void Apply(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDamageOutcome outcome, Vector3D impact, uint instigator, double now, string what,
+        ArcDeathCause cause)
+    {
+        if (outcome.Changes.Count == 0)
+        {
+            return;
+        }
+
+        _eventCounter++;
+        ArcDamageEvent damageEvent = new(ArcDamageEntry.EventIdFlag | _eventCounter, Math.Max(0, now - _worldStart), impact, instigator, ArcDamageType.Blunt);
+        health.Apply(outcome, damageEvent);
+        ArcDamageModel model = health.Model;
+        _damageEvents.Add(new ArcDamageLogEntry(DamageEventName, string.Create(CultureInfo.InvariantCulture,
+            $"{Describe(arc)} {what}; event 0x{damageEvent.EventId:x8}: {Changes(model, outcome)}; part hp {(outcome.Changes.FirstOrDefault(change => !change.Propagated) is { } changed ? changed.Health : 0):0.0}, frame hp {health.FrameHealth:0.0}/{model.Parts[model.FramePartId].MaxHealth:0}")));
+        foreach (ArcPartChange change in outcome.Changes.Where(change => change.Reason == ArcDamageReason.Destroyed && change.PartId != model.FramePartId))
+        {
+            ArcDamagePart part = model.Parts[change.PartId];
+            DamageCounts = DamageCounts with { PartsDestroyed = DamageCounts.PartsDestroyed + 1 };
+            bool stopped = part.Thruster && HitFlight(arc, motion) is { } flight && flight.BreakThruster(part.Bone);
+            _damageEvents.Add(new ArcDamageLogEntry(PartDestroyedEventName, string.Create(CultureInfo.InvariantCulture,
+                $"{Describe(arc)} part {part.PartId} {part.Bone}{(part.Thruster ? stopped ? " (thruster, stopped)" : " (thruster, no flight to stop)" : "")} by 0x{instigator:x}")));
+        }
+
+        if (outcome.FrameDestroyed)
+        {
+            Die(arc, motion, health, cause, instigator);
+        }
+    }
+
+    // A dead ARC becomes a wreck: its power goes for good, so it falls and tumbles until it comes to rest, its piece in the
+    // debris list following it.
+    private void Die(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDeathCause cause, uint instigator)
+    {
+        HitFlight(arc, motion)?.PowerOff();
+        PlaceWreck(arc, health);
+        DamageCounts = DamageCounts with { Deaths = DamageCounts.Deaths + 1 };
+        Vector3D at = Pose(arc).Location;
+        _damageEvents.Add(new ArcDamageLogEntry(DiedEventName, string.Create(CultureInfo.InvariantCulture,
+            $"{Describe(arc)} cause {cause} by 0x{instigator:x} at ({at.X:0}, {at.Y:0}, {at.Z:0})")));
+    }
+
+    // Its hit flight, started from its pose when it has none yet; null for an ARC that cannot react (no movement profile).
+    private ArcHitFlight? HitFlight(WorldArc arc, ArcMotion motion)
+    {
+        if (motion.Hit is null && motion.Profile is { } profile)
+        {
+            motion.Hit = HitReaction(arc, motion, profile);
+        }
+
+        return motion.Hit;
+    }
+
+    private void PlaceWreck(WorldArc arc, ArcHealth health)
+    {
+        ArcPose pose = Pose(arc);
+        health.PlaceWreck(PendulumRotations.FromRotation(pose.Yaw, pose.Pitch, pose.Roll, ArcDebrisEntry.RotationField), pose.Location);
+    }
+
+    private ArcHealth? HealthOf(ArcClass arc) => _damage?.Model(arc) is { } model ? new ArcHealth(model) : null;
+
+    private static string Describe(WorldArc arc) => string.Create(CultureInfo.InvariantCulture, $"arc #{arc.Index} {arc.Class.Name}");
+
+    private static string Changes(ArcDamageModel model, ArcDamageOutcome outcome) => string.Join(", ", outcome.Changes.Select(change =>
+        string.Create(CultureInfo.InvariantCulture, $"{model.Parts[change.PartId].Bone} {change.Change:0.0} to {change.Health:0.0} ({change.Reason})")));
+}

@@ -1,0 +1,126 @@
+using System.Globalization;
+using Ares.Raid.World.Players;
+using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
+using Ares.Structs.Net.Replication;
+using Ares.Structs.Net.Session;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>
+/// The wrecks of the raid's dead ARCs as their clients receive them: a death bunch that clears the ARC's owner and
+/// controller, carries the frame with its killing entry and wreck piece, and creates the frame's search interaction
+/// (<see cref="Arcs.PartInteractionName"/>) where the wreck is, which then follows the wreck while it moves.
+/// </summary>
+public sealed partial class WorldArcs
+{
+    /// <summary>Whether an ARC is dead: a wreck.</summary>
+    /// <param name="arc">The ARC.</param>
+    public bool IsWreck(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Health?.Life == ArcLife.Dead;
+    }
+
+    /// <summary>Whether an ARC is a wreck that has come to rest (or one that cannot move).</summary>
+    /// <param name="arc">The ARC.</param>
+    public bool WreckAtRest(WorldArc arc) => IsWreck(arc) && _motions[arc.Index].Hit is not { AtRest: false };
+
+    /// <summary>
+    /// The blackboard state an ARC's channel opens with: its state, but for a wreck its damage table as it was just before
+    /// its death and no debris, so that the death following the open carries the killing entry and the wreck piece as a
+    /// first death does.
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The slots by index.</returns>
+    public IReadOnlyDictionary<int, PendulumSlot> OpenState(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Health is { Life: ArcLife.Dead } health
+            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), health.TableBeforeDeath)
+            : State(arc);
+    }
+
+    /// <summary>Where an ARC's wreck is: its piece's location, else the ARC's.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The location.</returns>
+    public Vector3D WreckLocation(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Health?.Wreck?.Location ?? Pose(arc).Location;
+    }
+
+    /// <summary>Kills an ARC on an operator's command (see <see cref="Break"/> of its frame).</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>False when it takes no damage or is dead already.</returns>
+    public bool Kill(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Health is { } health && Break(arc, health.Model.FramePartId.ToString(CultureInfo.InvariantCulture)) is not null;
+    }
+
+    /// <summary>Names a wreck's frame search interaction; the client creates the component itself when the ARC dies.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The bunch.</returns>
+    public ChannelBunch WreckExportBunch(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        ObjectExports exports = new([
+            new DynamicActorExport(arc.Guid),
+            new StableSubobjectExport(arc.FrameInteraction, arc.Guid, FrameInteractionName(arc), _replication.Catalog.Class(Arcs.PartInteractionClass).Checksum),
+        ]);
+        return Bunches.Exports(exports, [arc.FrameInteraction]);
+    }
+
+    /// <summary>
+    /// The death of an ARC on its channel, in one reliable bunch: its owner and controller cleared with its blackboard
+    /// frame, and its frame's search interaction where the wreck is, idle, its prompt on the ARC's own style.
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="channel">Channel index.</param>
+    /// <param name="frame">Its blackboard frame (<see cref="Frame"/>), which carries the killing entry and the wreck piece.</param>
+    /// <returns>The bunch.</returns>
+    public ChannelBunch DeathBunch(WorldArc arc, int channel, ActorContentBlock frame)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        ArgumentNullException.ThrowIfNull(frame);
+        Dictionary<ulong, string> objects = new() { [arc.Guid] = Arcs.ActorClass };
+        ActorContentBlock actor = WorldState.Merge(_replication.Encode(Arcs.ActorClass, new Dictionary<string, object?>
+        {
+            [PropertyNames.Owner] = 0UL,
+            [PropertyNames.Controller] = 0UL,
+        }, objects), frame);
+        ActorContentBlock interaction = _replication.Encode(Arcs.PartInteractionClass, new Dictionary<string, object?>
+        {
+            [PropertyNames.RelativeLocation] = WreckLocation(arc),
+            [PropertyNames.CurrentInteractionState] = (ulong)CurrentInteractionState.Idle,
+            [PropertyNames.ProxyPromptComponentOrStyle] = ComponentOrStyle.Style(arc.Guid),
+        }, objects);
+        return Bunches.Actor(channel, writer =>
+        {
+            actor.Write(writer);
+            new StableSubobjectContent(arc.FrameInteraction, interaction).Write(writer);
+        });
+    }
+
+    /// <summary>Moves a wreck's frame search interaction to where the wreck is now.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="channel">Channel index.</param>
+    /// <returns>The bunch.</returns>
+    public ChannelBunch WreckLocationBunch(WorldArc arc, int channel)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        ActorContentBlock interaction = _replication.Encode(Arcs.PartInteractionClass, new Dictionary<string, object?>
+        {
+            [PropertyNames.RelativeLocation] = WreckLocation(arc),
+        });
+        return Bunches.Actor(channel, writer => new StableSubobjectContent(arc.FrameInteraction, interaction).Write(writer));
+    }
+
+    private string FrameInteractionName(WorldArc arc) =>
+        Arcs.PartInteractionName(arc.Class, Arcs.FramePartKind, _motions[arc.Index].Health?.Model.FramePartId ?? 0);
+}

@@ -74,7 +74,7 @@ public sealed class ArcTests
             [PropertyNames.Role] = (ulong)NetRole.Authority,
             [PropertyNames.Instigator] = arc.Guid,
         }, new Dictionary<ulong, string> { [arc.Guid] = Arcs.ActorClass });
-        ActorContentBlock first = WorldArcs.Frame(arc, 0, ArcFrames.First, WorldArcs.State(arc, arcs.Pose(arc)), new Dictionary<int, PendulumSlot>());
+        ActorContentBlock first = WorldArcs.Frame(arc, 0, ArcFrames.First, arcs.State(arc), new Dictionary<int, PendulumSlot>());
         ActorContentBlock actor = ActorContentBlock.Read(reader);
         ActorContentBlock expected = WorldState.Merge(properties, first);
         Assert.Equal((expected.PayloadBits, true), (actor.PayloadBits, actor.HasRepLayout));

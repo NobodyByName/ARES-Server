@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -52,6 +53,27 @@ public static class Arcs
 
     /// <summary>Export checksum of the ability system component; the character's component has the same.</summary>
     public static uint AbilitySystemExportChecksum => CharacterDefaults.AbilitySystem.ExportChecksum;
+
+    /// <summary>Kind of the frame part in the name of its search interaction (<see cref="PartInteractionName"/>).</summary>
+    public const string FramePartKind = "Frame";
+
+    /// <summary>
+    /// Name of the search interaction component a destroyed ARC gets for a part: its class name, <c>_Part_</c>, the part's
+    /// kind and its part id (the wreck's is <c>C_LightDrone_02_C_Part_Frame_0</c> for the Wasp).
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="kind">The part's kind (<see cref="FramePartKind"/> for the frame).</param>
+    /// <param name="partId">The part id.</param>
+    /// <returns>The component name.</returns>
+    public static string PartInteractionName(ArcClass arc, string kind, int partId)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        string path = arc.Class.Class;
+        return string.Create(CultureInfo.InvariantCulture, $"{path[(path.LastIndexOf('.') + 1)..]}_Part_{kind}_{partId}");
+    }
+
+    /// <summary>The class of a part's search interaction component.</summary>
+    public const string PartInteractionClass = ClassPaths.LootInteractionComponent;
 
     /// <summary>Distance within which an ARC is relevant to a player, in centimetres (the class default's net cull distance).</summary>
     public const double NetCullDistance = 30000;

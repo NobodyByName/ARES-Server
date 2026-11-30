@@ -9,7 +9,7 @@ namespace Ares.Raid.World.Actors;
 /// unreliably, coded against the newest frame the client confirmed. Only the transform changes while the ARC is idle.
 /// Frames are numbered per client from <see cref="First"/>, and go less often the farther the client is. While an ARC
 /// reacts to hits its transform also carries its angular velocity and its thrusters' force levels, and its alertness
-/// changes.
+/// changes. Its damage table and, once it is a wreck, its debris list ride in their own variables.
 /// </summary>
 public static class ArcFrames
 {
@@ -51,14 +51,16 @@ public static class ArcFrames
     }
 
     /// <summary>
-    /// An ARC's blackboard state in a pose: the initial variables, with the pose in the transform and its alertness. A pose
-    /// at rest without rotation leaves the transform's rotation and velocities at their defaults, as a freshly spawned ARC
-    /// has them.
+    /// An ARC's blackboard state in a pose: the initial variables, with the pose in the transform and its alertness, and its
+    /// damage table and debris list. A pose at rest without rotation leaves the transform's rotation and velocities at their
+    /// defaults, as a freshly spawned ARC has them.
     /// </summary>
     /// <param name="blackboard">The ARC's blackboard.</param>
     /// <param name="pose">Its pose.</param>
+    /// <param name="damage">Its damage table; none by default.</param>
+    /// <param name="debris">Its debris list; none by default.</param>
     /// <returns>The slots by index.</returns>
-    public static IReadOnlyDictionary<int, PendulumSlot> State(ArcBlackboard blackboard, ArcPose pose)
+    public static IReadOnlyDictionary<int, PendulumSlot> State(ArcBlackboard blackboard, ArcPose pose, ArcDamageTable? damage = null, ArcDebrisList? debris = null)
     {
         ArgumentNullException.ThrowIfNull(blackboard);
         Dictionary<int, PendulumSlot> slots = [];
@@ -67,6 +69,8 @@ public static class ArcFrames
             IReadOnlyList<PendulumValue> values = variable.Slot == blackboard.TransformSlot ? [.. variable.Values, .. Transform(pose)]
                 : variable.Slot == blackboard.AlertnessSlot && pose.Alertness != ArcAlertness.Idle
                     ? [.. variable.Values, new PendulumIntegerValue(ArcAlertness.Field, (ulong)pose.Alertness)]
+                    : variable.Slot == blackboard.DamageSlot && damage is { Entries.Count: > 0 } ? damage.Values()
+                    : variable.Slot == blackboard.DebrisSlot && debris is { Entries.Count: > 0 } ? debris.Values()
                     : variable.Values;
             slots[variable.Slot] = new PendulumSlot(variable.Slot, variable.Position, variable.Size, variable.DescriptorId,
                 PendulumCodec.Default.Value(variable.DescriptorId, values));
