@@ -84,7 +84,7 @@ loot home by extraction work with one player.
 
 Operators can steer running raids from the Host console: `raid list` shows the running raids, and
 `raid <raid-id> <command>` sends `players`, `teleport`, `teleport-to-loot`, `spawn-loot`, `spawn-arc`,
-`spawn-arc-at`, `despawn-arcs` or `extract` to one of them (see `help`); each raid's answer appears in the Host log. The raid id
+`spawn-arc-at`, `despawn-arcs`, `arc-break`, `arc-kill` or `extract` to one of them (see `help`); each raid's answer appears in the Host log. The raid id
 is also shown in the game's bottom-right corner. These are development tools.
 
 With [game data](../../README.md#game-data) configured, each raid loads the map's collision when it

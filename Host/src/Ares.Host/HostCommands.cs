@@ -20,8 +20,9 @@ namespace Ares.Host;
 /// <param name="Raids">Running raids; null when matchmaking starts none.</param>
 /// <param name="MenuInventorySync">Whether clients at the main menu fetch their inventory again every 15 seconds.</param>
 /// <param name="ArcSpawners">The map's ARC spawners, which the console completes.</param>
+/// <param name="ArcParts">The bone names of the ARCs' parts, which the console completes.</param>
 internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Players, RaidFleet? Raids, bool MenuInventorySync = false,
-    IReadOnlyList<ArcSpawner>? ArcSpawners = null);
+    IReadOnlyList<ArcSpawner>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null);
 
 /// <summary>The Host console's commands: account, inventory and raid administration.</summary>
 /// <param name="log">Event log, for raid replies that arrive later.</param>
@@ -179,6 +180,7 @@ internal sealed class HostCommands(JsonEventLog log)
             AdminApi.SpawnArcAt when argument == 1 => Arcs.Find(preceding[3]) is { } spawned
                 ? (Services?.ArcSpawners ?? []).Where(spawner => spawner.EnemyTypes.Contains(spawned.EnemyType, StringComparer.Ordinal)).Select(spawner => spawner.Id)
                 : [],
+            AdminApi.ArcBreak when argument == 1 => Services?.ArcParts ?? [],
             _ => AdminApi.PlayerArgument.TryGetValue(command, out int player) && player == argument
                 && running.Where(raid => raid.MatchId?.StartsWith(preceding[1], StringComparison.OrdinalIgnoreCase) == true).ToArray() is [{ } chosen]
                 ? chosen.Players.Select(PlayerName)

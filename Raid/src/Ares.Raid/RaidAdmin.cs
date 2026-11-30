@@ -24,8 +24,11 @@ namespace Ares.Raid;
 /// <param name="Class">Container class to spawn.</param>
 /// <param name="Arc">ARC to spawn.</param>
 /// <param name="Spawner">Id of the spawner to spawn the ARC at.</param>
+/// <param name="ArcIndex">Number of the ARC to damage.</param>
+/// <param name="Part">The part to break: a bone name or a part id.</param>
 public sealed record AdminRequest(string Name, string? Player = null, Vector3D? Position = null, double? YawDegrees = null,
-    int? Container = null, int? FreeStanding = null, LootContainerClass? Class = null, ArcClass? Arc = null, string? Spawner = null);
+    int? Container = null, int? FreeStanding = null, LootContainerClass? Class = null, ArcClass? Arc = null, string? Spawner = null,
+    int? ArcIndex = null, string? Part = null);
 
 /// <summary>
 /// The raid's admin commands. A command is read on the caller's thread, then runs on the game loop between packets
@@ -150,6 +153,10 @@ public sealed class RaidAdmin : IAdminService
                     : (null, [$"No supported ARC is named {words[0]}; supported: {string.Join(", ", Arcs.All.Select(item => item.Name))}."]);
             case (AdminApi.DespawnArcs, 0):
                 return (new AdminRequest(AdminApi.DespawnArcs), []);
+            case (AdminApi.ArcBreak, 2) when Count(words[0]) is { } broken:
+                return (new AdminRequest(AdminApi.ArcBreak, ArcIndex: broken, Part: words[1]), []);
+            case (AdminApi.ArcKill, 1) when Count(words[0]) is { } killed:
+                return (new AdminRequest(AdminApi.ArcKill, ArcIndex: killed), []);
             case (AdminApi.Extract, 1):
                 return (new AdminRequest(AdminApi.Extract, words[0]), []);
             default:
@@ -200,6 +207,8 @@ public sealed class RaidAdmin : IAdminService
                     return AdminResult.Success(players.Length == 0 ? ["No players connected."] : [$"Despawned {players[0].DespawnArcs()} ARCs."]);
                 case AdminApi.SpawnArcAt:
                     return players.Length == 0 ? AdminResult.Success(["No players connected."]) : SpawnArcAt(players[0], request.Arc!, request.Spawner!);
+                case AdminApi.ArcBreak or AdminApi.ArcKill:
+                    return players.Length == 0 ? AdminResult.Success(["No players connected."]) : DamageArc(players[0], request);
             }
 
             PlayerChannels[] matches = [.. players.Where(player => long.TryParse(request.Player, NumberStyles.None, CultureInfo.InvariantCulture, out long id)
@@ -284,6 +293,19 @@ public sealed class RaidAdmin : IAdminService
             $"It starts at {Text(arc.Location)}; the spawner stands at {Text(at.Location)}."]);
     }
 
+    private static AdminResult DamageArc(PlayerChannels player, AdminRequest request)
+    {
+        int index = request.ArcIndex!.Value;
+        if (request.Name == AdminApi.ArcKill)
+        {
+            AdminRefusal killed = player.KillArc(index);
+            return killed == AdminRefusal.None ? AdminResult.Success([$"ARC {index} is dead: a wreck now."]) : Refused(killed);
+        }
+
+        AdminRefusal refusal = player.BreakArcPart(index, request.Part!, out int partId);
+        return refusal == AdminRefusal.None ? AdminResult.Success([$"Broke part {partId} ({request.Part}) of ARC {index}."]) : Refused(refusal);
+    }
+
     private static AdminResult Extract(PlayerChannels player)
     {
         AdminRefusal refusal = player.Extract();
@@ -303,6 +325,9 @@ public sealed class RaidAdmin : IAdminService
         AdminRefusal.NoArcIds => AdminResult.Failure(StatusCodes.Status409Conflict, "no_arc_ids", ["The raid has spawned as many ARCs as it can."]),
         AdminRefusal.NoSuchSpawner => AdminResult.Failure(StatusCodes.Status404NotFound, "no_such_spawner", ["The map has no ARC spawner with that id."]),
         AdminRefusal.SpawnerLacksArc => AdminResult.Failure(StatusCodes.Status409Conflict, "spawner_lacks_arc", ["That spawner's enemy table has no such ARC."]),
+        AdminRefusal.NoSuchArc => AdminResult.Failure(StatusCodes.Status404NotFound, "no_such_arc", ["The raid has no ARC with that number, or it was despawned."]),
+        AdminRefusal.ArcUndamaged => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_part_unbreakable",
+            ["The ARC is dead, takes no damage, has no such part, or the part is broken already."]),
         _ => AdminResult.Failure(StatusCodes.Status409Conflict, "no_container_ids", ["The raid has no ids left for another container."]),
     };
 

@@ -24,6 +24,7 @@ public sealed class ConsoleTests
     [InlineData("raid l", "raid list")]
     [InlineData("raid 0a spawn-l", "raid 0a spawn-loot")]
     [InlineData("raid 0a desp", "raid 0a despawn-arcs")]
+    [InlineData("raid 0a arc-k", "raid 0a arc-kill")]
     [InlineData("raid 0a spawn-arc w", "raid 0a spawn-arc wasp")]
     [InlineData("raid list sp", "raid list sp")]
     [InlineData("raid notanid sp", "raid notanid sp")]

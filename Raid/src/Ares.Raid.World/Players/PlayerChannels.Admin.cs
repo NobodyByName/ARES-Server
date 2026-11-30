@@ -46,6 +46,12 @@ public enum AdminRefusal
 
     /// <summary>The spawner's enemy table does not hold the ARC.</summary>
     SpawnerLacksArc,
+
+    /// <summary>The raid has no ARC with that number, or it was despawned.</summary>
+    NoSuchArc,
+
+    /// <summary>The ARC is dead or takes no damage, has no such part, or the part is broken already.</summary>
+    ArcUndamaged,
 }
 
 /// <summary>
@@ -247,6 +253,32 @@ public sealed partial class PlayerChannels
     /// <summary>Despawns every ARC of the raid.</summary>
     /// <returns>How many ARCs were despawned.</returns>
     public int DespawnArcs() => _raid.Arcs.DespawnAll();
+
+    /// <summary>Breaks one part of an ARC (see <see cref="WorldArcs.Break"/>). It acts on the raid, not on the player.</summary>
+    /// <param name="index">The ARC's number.</param>
+    /// <param name="part">The part: a bone name or a part id.</param>
+    /// <param name="partId">The broken part's id.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal BreakArcPart(int index, string part, out int partId)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        partId = -1;
+        if (Arc(index) is not { } arc)
+        {
+            return AdminRefusal.NoSuchArc;
+        }
+
+        partId = _raid.Arcs.Break(arc, part) ?? -1;
+        return partId < 0 ? AdminRefusal.ArcUndamaged : AdminRefusal.None;
+    }
+
+    /// <summary>Kills an ARC (see <see cref="WorldArcs.Kill"/>). It acts on the raid, not on the player.</summary>
+    /// <param name="index">The ARC's number.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal KillArc(int index) =>
+        Arc(index) is not { } arc ? AdminRefusal.NoSuchArc : _raid.Arcs.Kill(arc) ? AdminRefusal.None : AdminRefusal.ArcUndamaged;
+
+    private WorldArc? Arc(int index) => index >= 0 && index < _raid.Arcs.All.Count && !_raid.Arcs.All[index].Destroyed ? _raid.Arcs.All[index] : null;
 
     // Sends a pending teleport's frame, then holds the other frames until the client reports from the destination
     // (two reports in a row nearer to it than to where the character was) or the wait runs out. Returns whether the

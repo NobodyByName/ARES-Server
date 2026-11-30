@@ -73,7 +73,8 @@ catch (Exception error) when (error is PersistenceException or InvalidDataExcept
 await using WebApplication app = application;
 console.Attach(new HostServices(app.Services.GetRequiredService<AccountDirectory>(), app.Services.GetRequiredService<PlayerRegistry>(),
     app.Services.GetService<RaidFleet>(), configuration.Settings.ClientFeatureFlags.GetValueOrDefault(ClientFeatureFlagNames.PeriodicSyncOfInventory),
-    configuration.Content.ArcSpawners(gameData).GetValueOrDefault(gameData.Names.Dam.WorldName, [])));
+    configuration.Content.ArcSpawners(gameData).GetValueOrDefault(gameData.Names.Dam.WorldName, []),
+    [.. gameData.ArcDamage.All.SelectMany(model => model.Parts.Select(part => part.Bone)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]));
 await app.StartAsync().ConfigureAwait(false);
 log.Write(new JsonObject
 {
