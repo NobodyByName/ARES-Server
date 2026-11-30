@@ -1,0 +1,29 @@
+{
+  "default": "verySmall",
+  "firearms": {
+    "DA_Item_AssaultRifle_Bullpup_01": "small",
+    "DA_Item_AssaultRifle_Burst_01": "verySmall",
+    "DA_Item_AssaultRifle_Heavy_01": "small",
+    "DA_Item_AssaultRifle_LowTier_01": "verySmall",
+    "DA_Item_AssaultRifle_Pneumatic_01": "verySmall",
+    "DA_Item_BattleRifle_BreachAction_01": "small",
+    "DA_Item_BattleRifle_EnergyBurst_01": "medium",
+    "DA_Item_BattleRifle_LeverAction_01": "small",
+    "DA_Item_BattleRifle_SemiAuto_Light_01": "small",
+    "DA_Item_HandCannon_DoubleAction_Snubnose_01": "medium",
+    "DA_Item_HandCannon_SingleAction_01": "medium",
+    "DA_Item_LMG_Medium_01": "medium",
+    "DA_Item_Pistol_01": "verySmall",
+    "DA_Item_Pistol_HighPower_01": "small",
+    "DA_Item_Pistol_Silenced_01": "verySmall",
+    "DA_Item_SMG_01": "verySmall",
+    "DA_Item_SMG_LowTier_01": "verySmall",
+    "DA_Item_SMG_Medium_01": "verySmall",
+    "DA_Item_Shotgun_Energy_Adjustable_01": "medium",
+    "DA_Item_Shotgun_PumpAction_01": "small",
+    "DA_Item_Shotgun_SemiAuto_01": "small",
+    "DA_Item_SniperRifle_BoltAction_Medium_01": "medium",
+    "DA_Item_Special_BeamRifle_01": "none",
+    "DA_Item_Special_Railgun_01": "medium"
+  }
+}

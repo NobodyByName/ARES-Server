@@ -131,7 +131,7 @@ Some data ARES needs is not in the installed game: the stash and loadout structu
 item gives, the trader offers, item quality levels, how loot spawns and what it holds, and where ARCs spawn and how
 they move. ARES ships it in `content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`,
 `item-quality-levels.json`, `loot-spawn.json`, `loot-contents.json`, `loot-rules.json`, `arc-spawners.json`,
-`arc-movement.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
+`arc-movement.json`, `bullet-impacts.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
 the server's content: to change it, edit its files and restart Host. `content-dir` in `ares-host.conf` names
 the folder (default `content`). Host passes it to every Raid it starts (`--content-dir`), and each Raid loads
 it when it starts. Host and Raid refuse to start (exit code 2, with the reason on standard error) when the
@@ -183,7 +183,18 @@ official game as known:
   `turnRate` (rad/s), pitching `pitchPerSpeed` degrees nose-down per m/s, banking `bankPerTurnRate` degrees per °/s of
   turn (at most `maxBank` degrees) and keeping `hoverHeight` above the ground
   with a `bodyRadius` collision sphere. Within `arriveDistance` it pauses `minDwellSeconds` to `maxDwellSeconds`, then
-  moves on to the next home point, turning back with `turnBackChance`.
+  moves on to the next home point, turning back with `turnBackChance`. Its `physics` take over while it reacts to
+  bullet hits: a rigid body (`mass` kg, `centerOfMass` and `thrusters` in cm in its own axes, `inertia` kg·cm²,
+  `linearDamping` and `angularDamping` per second) under a hover controller with the game's `speeds`
+  (`maxLean` degrees, `rotationSpeed` rad/s, `additionalForce` cm/s²; it recovers at `recoverySpeed`, with its extra
+  push when `recoveryPush`, leaning fully once its aim is `minLookAhead` cm away) and its own `tiltResponse`,
+  `tiltRateResponse`, `yawRateResponse`, `thrusterResponse` (how fast each thruster's force follows what the controller
+  asks; all per second) and `minLiftShare`. A hit is an impulse at the impact point along the shot: the bullet's force class's force
+  times `hitMultipliers` for that class. It holds where it was hit, shows `hitAlertness` (0 idle, 1 alerted, 2 combat)
+  and flies its idle movement again once no hit came for `calmSeconds` and it turns slower than `settledSpin` (°/s)
+  and tilts less than `settledTilt` (degrees).
+- `bullet-impacts.json`: the force class (`verySmall`, `small`, `medium`, `heavy`, `veryHeavy` or `none`) of each
+  firearm's bullets, by the firearm's technical name, and the `default` class of any firearm not listed.
 
 `loot-rules.json` decides, for chosen loot containers and loose item sockets, whether they spawn and what they
 hold; every other one follows the two files above. The shipped rules set how many doors of each server rack and

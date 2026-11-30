@@ -49,6 +49,9 @@ public sealed class AresContent
     /// <summary>How each ARC moves while idle.</summary>
     public const string ArcMovementFile = "arc-movement.json";
 
+    /// <summary>The force class of each firearm's bullets.</summary>
+    public const string BulletImpactsFile = "bullet-impacts.json";
+
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
@@ -67,6 +70,7 @@ public sealed class AresContent
         _lootRules = Read<LootRulesDocument>(LootRulesFile);
         _arcSpawners = Read<ArcSpawnersDocument>(ArcSpawnersFile);
         ArcMovement = ArcContent.Movement(Read<IReadOnlyDictionary<string, ArcMovementDocument>>(ArcMovementFile), problem => Invalid(ArcMovementFile, problem));
+        BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
         if (Stash.Definitions.Concat(Loadout.Definitions).GroupBy(definition => definition.GameAssetId).FirstOrDefault(group => group.Count() > 1) is { } shared)
@@ -109,7 +113,7 @@ public sealed class AresContent
 
     /// <summary>Every content file, by name.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, QualityLevelsFile, LootSpawnFile, LootContentsFile, LootRulesFile,
-        ArcSpawnersFile, ArcMovementFile];
+        ArcSpawnersFile, ArcMovementFile, BulletImpactsFile];
 
     /// <summary>Full path of the content folder it was loaded from.</summary>
     public string Directory { get; }
@@ -131,6 +135,9 @@ public sealed class AresContent
 
     /// <summary>How each ARC the servers spawn moves while idle.</summary>
     public IReadOnlyDictionary<ArcClass, ArcMovementProfile> ArcMovement { get; }
+
+    /// <summary>The force class of each firearm's bullets.</summary>
+    public BulletImpacts BulletImpacts { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>

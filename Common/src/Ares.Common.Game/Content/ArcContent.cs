@@ -5,6 +5,7 @@ using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Physics;
 
 namespace Ares.Common.Game.Content;
 
@@ -46,14 +47,68 @@ internal sealed record ArcMovementDocument(
     [property: JsonPropertyName("minDwellSeconds")] double MinDwellSeconds,
     [property: JsonPropertyName("maxDwellSeconds")] double MaxDwellSeconds,
     [property: JsonPropertyName("turnBackChance")] double TurnBackChance,
-    [property: JsonPropertyName("arriveDistance")] double ArriveDistance);
+    [property: JsonPropertyName("arriveDistance")] double ArriveDistance,
+    [property: JsonPropertyName("physics")] ArcPhysicsDocument Physics);
+
+/// <summary>An ARC's body and hover controller in <c>arc-movement.json</c> (see <see cref="ArcPhysicsProfile"/>).</summary>
+internal sealed record ArcPhysicsDocument(
+    [property: JsonPropertyName("mass")] double Mass,
+    [property: JsonPropertyName("centerOfMass")] IReadOnlyList<double> CenterOfMass,
+    [property: JsonPropertyName("inertia")] IReadOnlyList<double> Inertia,
+    [property: JsonPropertyName("linearDamping")] double LinearDamping,
+    [property: JsonPropertyName("angularDamping")] double AngularDamping,
+    [property: JsonPropertyName("thrusters")] IReadOnlyList<IReadOnlyList<double>> Thrusters,
+    [property: JsonPropertyName("speeds")] ArcHoverSpeedsDocument Speeds,
+    [property: JsonPropertyName("recoverySpeed")] string RecoverySpeed,
+    [property: JsonPropertyName("recoveryPush")] bool RecoveryPush,
+    [property: JsonPropertyName("hitMultipliers")] ForceClassesDocument HitMultipliers,
+    [property: JsonPropertyName("calmSeconds")] double CalmSeconds,
+    [property: JsonPropertyName("settledSpin")] double SettledSpin,
+    [property: JsonPropertyName("settledTilt")] double SettledTilt,
+    [property: JsonPropertyName("tiltResponse")] double TiltResponse,
+    [property: JsonPropertyName("tiltRateResponse")] double TiltRateResponse,
+    [property: JsonPropertyName("yawRateResponse")] double YawRateResponse,
+    [property: JsonPropertyName("minLiftShare")] double MinLiftShare,
+    [property: JsonPropertyName("thrusterResponse")] double ThrusterResponse,
+    [property: JsonPropertyName("minLookAhead")] double MinLookAhead,
+    [property: JsonPropertyName("hitAlertness")] int HitAlertness);
+
+/// <summary>A hovering ARC's movement speeds, by name.</summary>
+internal sealed record ArcHoverSpeedsDocument(
+    [property: JsonPropertyName("verySlow")] ArcHoverSpeedDocument VerySlow,
+    [property: JsonPropertyName("slow")] ArcHoverSpeedDocument Slow,
+    [property: JsonPropertyName("normal")] ArcHoverSpeedDocument Normal,
+    [property: JsonPropertyName("fast")] ArcHoverSpeedDocument Fast,
+    [property: JsonPropertyName("veryFast")] ArcHoverSpeedDocument VeryFast);
+
+/// <summary>One movement speed (see <see cref="ArcHoverSpeedProfile"/>).</summary>
+internal sealed record ArcHoverSpeedDocument(
+    [property: JsonPropertyName("maxLean")] double MaxLean,
+    [property: JsonPropertyName("rotationSpeed")] double RotationSpeed,
+    [property: JsonPropertyName("additionalForce")] double AdditionalForce);
+
+/// <summary>A value for each force class that has a fixed force.</summary>
+internal sealed record ForceClassesDocument(
+    [property: JsonPropertyName("verySmall")] double VerySmall,
+    [property: JsonPropertyName("small")] double Small,
+    [property: JsonPropertyName("medium")] double Medium,
+    [property: JsonPropertyName("heavy")] double Heavy,
+    [property: JsonPropertyName("veryHeavy")] double VeryHeavy);
+
+/// <summary><c>bullet-impacts.json</c> (see <see cref="BulletImpacts"/>): force class names by firearm technical name.</summary>
+internal sealed record BulletImpactsDocument(
+    [property: JsonPropertyName("default")] string Default,
+    [property: JsonPropertyName("firearms")] IReadOnlyDictionary<string, string?> Firearms);
 
 /// <summary>
-/// Turns <c>arc-spawners.json</c> and <c>arc-movement.json</c> into spawners and movement profiles, refusing anything the
-/// game data does not have: maps and routes must exist, and every ARC the servers spawn needs a profile.
+/// Turns <c>arc-spawners.json</c>, <c>arc-movement.json</c> and <c>bullet-impacts.json</c> into spawners, movement profiles and
+/// bullet impacts, refusing anything the game data does not have: maps and routes must exist, and every ARC the servers
+/// spawn needs a profile.
 /// </summary>
 internal static class ArcContent
 {
+    private const string ForceClassNames = "verySmall, small, medium, heavy, veryHeavy or none";
+
     /// <summary>Checks the spawners against the game data's maps and their spline paths.</summary>
     /// <param name="document">The file.</param>
     /// <param name="data">The game data.</param>
@@ -146,7 +201,8 @@ internal static class ArcContent
             profiles[arc] = new ArcMovementProfile(row.CruiseSpeed, row.Acceleration, row.Deceleration, row.VelocityBlend, row.TurnRate, row.PitchPerSpeed, row.BankPerTurnRate,
                 row.MaxBank, row.HoverHeight,
                 row.BodyRadius, row.HomePointSpacing, row.MinHomePointSpacing, row.ReplanSeconds, row.ProbeDistance, [.. row.ProbeAngles], row.WanderShare,
-                row.MinDwellSeconds, row.MaxDwellSeconds, row.TurnBackChance, row.ArriveDistance);
+                row.MinDwellSeconds, row.MaxDwellSeconds, row.TurnBackChance, row.ArriveDistance,
+                Physics(name, row.Physics, invalid));
         }
 
         if (Arcs.All.FirstOrDefault(arc => !profiles.ContainsKey(arc)) is { } unprofiled)
@@ -156,4 +212,86 @@ internal static class ArcContent
 
         return profiles.ToFrozenDictionary();
     }
+
+    /// <summary>Checks the bullet impacts: known force class names, firearm names not empty.</summary>
+    /// <param name="document">The file.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The impacts.</returns>
+    public static BulletImpacts Impacts(BulletImpactsDocument document, Func<string, AresContentException> invalid)
+    {
+        Dictionary<string, ForceMagnitude> firearms = new(StringComparer.Ordinal);
+        foreach ((string firearm, string? magnitude) in document.Firearms)
+        {
+            if (string.IsNullOrWhiteSpace(firearm))
+            {
+                throw invalid("names an empty firearm");
+            }
+
+            firearms[firearm] = ForceClass(magnitude) ?? throw invalid($"{firearm}: {magnitude} is not a force class ({ForceClassNames})");
+        }
+
+        return new BulletImpacts(ForceClass(document.Default) ?? throw invalid($"default: {document.Default} is not a force class ({ForceClassNames})"),
+            firearms.ToFrozenDictionary(StringComparer.Ordinal));
+    }
+
+    private static ForceMagnitude? ForceClass(string? name) => name switch
+    {
+        "verySmall" => ForceMagnitude.VerySmall,
+        "small" => ForceMagnitude.Small,
+        "medium" => ForceMagnitude.Medium,
+        "heavy" => ForceMagnitude.Heavy,
+        "veryHeavy" => ForceMagnitude.VeryHeavy,
+        "none" => ForceMagnitude.None,
+        _ => null,
+    };
+
+    private static ArcPhysicsProfile Physics(string name, ArcPhysicsDocument row, Func<string, AresContentException> invalid)
+    {
+        string where = $"{name} physics";
+        if (Vector(row.CenterOfMass) is not { } centerOfMass || Vector(row.Inertia) is not { } inertia || inertia.X <= 0 || inertia.Y <= 0 || inertia.Z <= 0)
+        {
+            throw invalid($"{where} needs a centerOfMass and an inertia of three finite numbers, the inertia positive");
+        }
+
+        Vector3D?[] thrusters = [.. row.Thrusters.Select(Vector)];
+        if (thrusters.Length == 0 || thrusters.Any(thruster => thruster is null))
+        {
+            throw invalid($"{where} needs at least one thruster, each three finite numbers");
+        }
+
+        ArcHoverSpeedsDocument named = row.Speeds;
+        ArcHoverSpeedDocument[] rows = [named.VerySlow, named.Slow, named.Normal, named.Fast, named.VeryFast];
+        if (rows.Any(speed => speed.MaxLean is not (>= 0 and < 90) || speed.RotationSpeed <= 0 || !double.IsFinite(speed.RotationSpeed)
+            || speed.AdditionalForce < 0 || !double.IsFinite(speed.AdditionalForce)))
+        {
+            throw invalid($"{where}: each speed needs a maxLean from 0 to below 90, a positive rotationSpeed and an additionalForce of zero or more");
+        }
+
+        ArcHoverSpeedProfile[] speeds = [.. rows.Select(speed => new ArcHoverSpeedProfile(speed.MaxLean, speed.RotationSpeed, speed.AdditionalForce))];
+        int recovery = Array.IndexOf(["verySlow", "slow", "normal", "fast", "veryFast"], row.RecoverySpeed);
+        if (recovery < 0)
+        {
+            throw invalid($"{where}: recoverySpeed must name one of the speeds (verySlow, slow, normal, fast, veryFast)");
+        }
+
+        ForceClassesDocument multipliers = row.HitMultipliers;
+        double[] perClass = [multipliers.VerySmall, multipliers.Small, multipliers.Medium, multipliers.Heavy, multipliers.VeryHeavy];
+        double[] positive = [row.Mass, row.TiltResponse, row.TiltRateResponse, row.YawRateResponse, row.ThrusterResponse, row.SettledSpin, row.SettledTilt,
+            row.MinLookAhead];
+        double[] zeroOrMore = [row.LinearDamping, row.AngularDamping, row.CalmSeconds, .. perClass];
+        if (positive.Any(value => value <= 0 || !double.IsFinite(value)) || zeroOrMore.Any(value => value < 0 || !double.IsFinite(value))
+            || row.MinLiftShare is not (> 0 and <= 1) || row.SettledTilt >= 90 || row.HitAlertness is < ArcAlertness.Idle or > ArcAlertness.Highest)
+        {
+            throw invalid($"{where}: mass, settledSpin, settledTilt (below 90), minLookAhead and the responses must be positive, the dampings, calmSeconds and "
+                + $"hitMultipliers zero or more, minLiftShare above 0 and at most 1, hitAlertness from {ArcAlertness.Idle} to {ArcAlertness.Highest}");
+        }
+
+        return new ArcPhysicsProfile(row.Mass, centerOfMass, inertia, row.LinearDamping, row.AngularDamping, [.. thrusters.Select(thruster => thruster!.Value)], speeds,
+            speeds[recovery], row.RecoveryPush, ForceMagnitudes.Fixed.Zip(perClass).ToFrozenDictionary(pair => pair.First, pair => pair.Second), row.CalmSeconds,
+            row.SettledSpin, row.SettledTilt, row.TiltResponse, row.TiltRateResponse, row.YawRateResponse, row.MinLiftShare, row.ThrusterResponse, row.MinLookAhead,
+            row.HitAlertness);
+    }
+
+    private static Vector3D? Vector(IReadOnlyList<double>? values) =>
+        values is [var x, var y, var z] && double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z) ? new Vector3D(x, y, z) : null;
 }

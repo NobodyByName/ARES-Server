@@ -19,6 +19,39 @@
     "minDwellSeconds": 1,
     "maxDwellSeconds": 10,
     "turnBackChance": 0.15,
-    "arriveDistance": 150
+    "arriveDistance": 150,
+    "physics": {
+      "mass": 123.3,
+      "centerOfMass": [-6.5, 0.1, -3.0],
+      "inertia": [190800, 222700, 357600],
+      "linearDamping": 1,
+      "angularDamping": 4,
+      "thrusters": [
+        [18.695, -30.794, 2.703],
+        [18.695, 30.0, 2.703],
+        [-39.997, -26.73, 8.383],
+        [-39.997, 26.73, 8.383]
+      ],
+      "speeds": {
+        "verySlow": { "maxLean": 16, "rotationSpeed": 2, "additionalForce": 160 },
+        "slow": { "maxLean": 20, "rotationSpeed": 2.5, "additionalForce": 400 },
+        "normal": { "maxLean": 25, "rotationSpeed": 3, "additionalForce": 1000 },
+        "fast": { "maxLean": 25, "rotationSpeed": 3.5, "additionalForce": 2500 },
+        "veryFast": { "maxLean": 35, "rotationSpeed": 4, "additionalForce": 3500 }
+      },
+      "recoverySpeed": "normal",
+      "recoveryPush": true,
+      "hitMultipliers": { "verySmall": 6.4, "small": 4.5, "medium": 3.2, "heavy": 2.25, "veryHeavy": 1.6 },
+      "calmSeconds": 8,
+      "settledSpin": 20,
+      "settledTilt": 5,
+      "tiltResponse": 6,
+      "tiltRateResponse": 12,
+      "yawRateResponse": 5,
+      "minLiftShare": 0.5,
+      "thrusterResponse": 4,
+      "minLookAhead": 200,
+      "hitAlertness": 2
+    }
   }
 }

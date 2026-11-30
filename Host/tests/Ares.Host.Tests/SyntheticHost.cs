@@ -38,6 +38,12 @@ internal static class SyntheticHost
 
     private static readonly Lazy<GameDataSet> s_data = new(BuildData, LazyThreadSafetyMode.ExecutionAndPublication);
 
+    private static readonly double[] s_waspCenterOfMass = [0, 0, 0];
+
+    private static readonly double[] s_waspInertia = [190800, 222700, 357600];
+
+    private static readonly double[][] s_waspThrusters = [[20, -30, 0], [20, 30, 0], [-40, -30, 0], [-40, 30, 0]];
+
     /// <summary>The synthetic game data.</summary>
     internal static GameDataSet Data => s_data.Value;
 
@@ -149,7 +155,42 @@ internal static class SyntheticHost
                 maxDwellSeconds = 10,
                 turnBackChance = 0.25,
                 arriveDistance = 150,
+                physics = new
+                {
+                    mass = 123.3,
+                    centerOfMass = s_waspCenterOfMass,
+                    inertia = s_waspInertia,
+                    linearDamping = 1,
+                    angularDamping = 4,
+                    thrusters = s_waspThrusters,
+                    speeds = new
+                    {
+                        verySlow = HoverSpeed(16, 2, 160),
+                        slow = HoverSpeed(20, 2.5, 400),
+                        normal = HoverSpeed(25, 3, 1000),
+                        fast = HoverSpeed(25, 3.5, 2500),
+                        veryFast = HoverSpeed(35, 4, 3500),
+                    },
+                    recoverySpeed = "normal",
+                    recoveryPush = true,
+                    hitMultipliers = new { verySmall = 6.4, small = 4.5, medium = 3.2, heavy = 2.25, veryHeavy = 1.6 },
+                    calmSeconds = 8,
+                    settledSpin = 20,
+                    settledTilt = 5,
+                    tiltResponse = 6,
+                    tiltRateResponse = 4,
+                    yawRateResponse = 5,
+                    minLiftShare = 0.5,
+                    thrusterResponse = 4,
+                    minLookAhead = 200,
+                    hitAlertness = 2,
+                },
             },
+        });
+        Write(directory, AresContent.BulletImpactsFile, new
+        {
+            @default = "verySmall",
+            firearms = new Dictionary<string, string>(),
         });
         return AresContent.Load(directory);
     }
@@ -219,6 +260,9 @@ internal static class SyntheticHost
 
     private static ItemDescription Structure(long assetId, ItemSlotConfiguration slots) =>
         new(assetId, "InventoryStructure", 1, false, true, [], []) { SlotConfig = slots };
+
+    // A hover movement speed as the ARC movement file names its fields.
+    private static object HoverSpeed(double maxLean, double rotationSpeed, double additionalForce) => new { maxLean, rotationSpeed, additionalForce };
 
     private static void Write<T>(string directory, string file, T value) =>
         File.WriteAllText(Path.Combine(directory, file), JsonSerializer.Serialize(value, BackendJson.Options));

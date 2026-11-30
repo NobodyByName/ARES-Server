@@ -40,6 +40,7 @@ public sealed record ArcSpawner(string Id, string Label, string Class, Vector3D 
 /// <param name="MaxDwellSeconds">Longest pause at a home point, in seconds.</param>
 /// <param name="TurnBackChance">Chance (0 to 1) that it heads back along the route instead of on at each home point.</param>
 /// <param name="ArriveDistance">Distance, in centimetres, at which it has reached the point it heads for.</param>
+/// <param name="Physics">Its body and hover controller, which take over while it reacts to hits.</param>
 public sealed record ArcMovementProfile(double CruiseSpeed, double Acceleration, double Deceleration, double VelocityBlend, double TurnRate, double PitchPerSpeed,
     double BankPerTurnRate, double MaxBank, double HoverHeight, double BodyRadius, double HomePointSpacing, double MinHomePointSpacing, double ReplanSeconds, double ProbeDistance,
-    IReadOnlyList<double> ProbeAngles, double WanderShare, double MinDwellSeconds, double MaxDwellSeconds, double TurnBackChance, double ArriveDistance);
+    IReadOnlyList<double> ProbeAngles, double WanderShare, double MinDwellSeconds, double MaxDwellSeconds, double TurnBackChance, double ArriveDistance, ArcPhysicsProfile Physics);
