@@ -5,7 +5,7 @@ namespace Ares.Common.GameData;
 
 /// <summary>
 /// The game data a server runs on, loaded once at startup into an immutable object graph: the item catalogue and menu
-/// items, the world item list, loot and movement definitions, each map's data, and <see cref="GameNames"/> resolved
+/// items, the world item list, loot and movement definitions, the ARC damage models, each map's data, and <see cref="GameNames"/> resolved
 /// against them. Pass the instance to what needs it; there is no global one.
 /// </summary>
 public sealed class GameDataSet
@@ -21,6 +21,7 @@ public sealed class GameDataSet
         WorldItems = new WorldItemClasses(content.WorldItemList);
         Loot = new LootData(content);
         Movement = new MovementTuning(content);
+        ArcDamage = new ArcDamageModels(content);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
@@ -43,6 +44,9 @@ public sealed class GameDataSet
 
     /// <summary>The movement tuning.</summary>
     public MovementTuning Movement { get; }
+
+    /// <summary>The damage models of the ARCs.</summary>
+    public ArcDamageModels ArcDamage { get; }
 
     /// <summary>Every map's data, ordered by world name.</summary>
     public ImmutableArray<MapData> Maps { get; }

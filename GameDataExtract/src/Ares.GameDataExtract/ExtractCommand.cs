@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Globalization;
 using Ares.Common;
@@ -6,6 +7,7 @@ using Ares.Common.CommandLine;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Archives;
+using Ares.GameDataExtract.Enemies;
 using Ares.GameDataExtract.Extraction;
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Loot;
@@ -19,6 +21,7 @@ using Ares.GameDataExtract.World;
 using Ares.Structs.Core;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
@@ -27,7 +30,7 @@ namespace Ares.GameDataExtract;
 /// <summary>
 /// <c>ARES-GameDataExtract extract</c>: reads the installed game read-only and writes the game data into the output
 /// folder (created when missing, never inside the game folder): the Dam map's collision file, world, loot area and gameplay
-/// tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, movement and loot definition tables (see
+/// tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, ARC damage, movement and loot definition tables (see
 /// <see cref="GameTables"/>), then <c>manifest.json</c> (layout in <see cref="GameDataFiles"/>). Each file replaces an
 /// earlier one only once complete. Prints what was written and which components could not be decoded.
 /// </summary>
@@ -154,6 +157,7 @@ internal sealed class ExtractCommand
             MapRulesData? rules = null;
             TimeSpan rulesTime = TimeSpan.Zero;
             InteractionAnimationData? animations = null;
+            ImmutableArray<ArcDamageModel> arcDamage = [];
             TimeSpan sharedTime;
             using (GameArchive archive = GameArchive.Open(GameDirectory, keys, tocKey))
             {
@@ -179,6 +183,7 @@ internal sealed class ExtractCommand
                 {
                     long itemStart = Stopwatch.GetTimestamp();
                     items = ItemExtractor.Extract(packages, registry, layouts);
+                    arcDamage = new ArcDamageModelReader(new ItemSources(packages, registry, layouts)).Read(Arcs.All.Select(arc => arc.Class));
                     itemTime = Stopwatch.GetElapsedTime(itemStart);
                 }
 
@@ -209,6 +214,7 @@ internal sealed class ExtractCommand
             if (items is not null)
             {
                 WriteItems(writer, items);
+                writer.WriteTable(GameTables.ArcDamageModels, arcDamage, GameDataJsonContext.Default.ArcDamageModel);
             }
 
             WriteMovement(writer, movement);
@@ -231,7 +237,7 @@ internal sealed class ExtractCommand
             if (items is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.Shields.Length:N0} shields, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames (read in {itemTime.TotalSeconds:F1} s)"));
+                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.Shields.Length:N0} shields, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models (read in {itemTime.TotalSeconds:F1} s)"));
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,

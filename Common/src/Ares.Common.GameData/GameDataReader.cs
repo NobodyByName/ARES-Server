@@ -41,6 +41,7 @@ internal static class GameDataReader
         SkillLootTables = directory.ReadTable(GameTables.SkillLootTables, s_json.SkillLootTable),
         InteractionAnimationContainers = directory.ReadTable(GameTables.InteractionAnimationContainers, s_json.InteractionAnimationContainer),
         TaggedInteractionAnimationContainers = directory.ReadTable(GameTables.TaggedInteractionAnimationContainers, s_json.TaggedInteractionAnimationContainer),
+        ArcDamageModels = directory.ReadTable(GameTables.ArcDamageModels, s_json.ArcDamageModel),
         Maps = [.. MapNames(directory.Manifest).Select(name => ReadMap(directory, name))],
     };
 

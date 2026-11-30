@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -68,4 +69,5 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ExtractionPointPlacement))]
 [JsonSerializable(typeof(ZiplineLineDefaults))]
 [JsonSerializable(typeof(PlayerStartCapsule))]
+[JsonSerializable(typeof(ArcDamageModel))]
 public sealed partial class GameDataJsonContext : JsonSerializerContext;

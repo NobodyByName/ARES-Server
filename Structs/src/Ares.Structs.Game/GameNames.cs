@@ -2,7 +2,7 @@ namespace Ares.Structs.Game;
 
 /// <summary>
 /// Game names of everything a server treats specially: the maps it runs, the items, inventory structures, animation
-/// containers and character graph tags its rules name. Hand-written; the values themselves (asset ids, usable indices,
+/// containers, ARC part tags and character graph tags its rules name. Hand-written; the values themselves (asset ids, usable indices,
 /// timings, bits) come from the game data extracted from the operator's install, where a server looks these names up
 /// once at startup and refuses to start when one is missing.
 /// </summary>
@@ -83,6 +83,31 @@ public static class GameNames
     {
         /// <summary>The door breach animation.</summary>
         public const string DoorBreach = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_DoorBreach.DA_InteractionAnimation_DoorBreach";
+    }
+
+    /// <summary>Gameplay tags of ARC parts that decide how a part takes damage, by tag name; a part holds a tag or one below it.</summary>
+    public static class ArcPartTags
+    {
+        /// <summary>The frame: its health is the ARC's life.</summary>
+        public const string Frame = "Part.Decorator.ID.Frame";
+
+        /// <summary>A thruster.</summary>
+        public const string Thruster = "Part.Decorator.ID.Thruster";
+
+        /// <summary>A core, whose hits are critical.</summary>
+        public const string Core = "Part.Decorator.ID.Core";
+
+        /// <summary>A weak point, whose hits are critical.</summary>
+        public const string Weakpoint = "Part.Decorator.Group.Weakpoint";
+
+        /// <summary>A part damage cannot break.</summary>
+        public const string Indestructible = "Part.Decorator.Group.Indestructible";
+
+        /// <summary>A part immune to destruction, which damage cannot break either.</summary>
+        public const string DestructionImmunity = "Status.Immunity.Destruction";
+
+        /// <summary>A part that passes damage mainly to its parent part rather than the frame.</summary>
+        public const string PreferParent = "Part.Decorator.Propagation.PreferParent";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

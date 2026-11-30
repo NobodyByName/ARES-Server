@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -90,6 +91,9 @@ public sealed record GameDataContent
 
     /// <summary><see cref="GameTables.TaggedInteractionAnimationContainers"/>.</summary>
     public ImmutableArray<TaggedInteractionAnimationContainer> TaggedInteractionAnimationContainers { get; init; } = [];
+
+    /// <summary><see cref="GameTables.ArcDamageModels"/>.</summary>
+    public ImmutableArray<ArcDamageModel> ArcDamageModels { get; init; } = [];
 
     /// <summary>The tables of each map.</summary>
     public ImmutableArray<MapContent> Maps { get; init; } = [];

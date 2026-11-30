@@ -1,4 +1,5 @@
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -113,4 +114,9 @@ public static class GameTables
     /// list order: an interaction without a container of its own uses the first entry whose tags it has, else the first.
     /// </summary>
     public const string TaggedInteractionAnimationContainers = "tagged-interaction-animation-containers.json";
+
+    /// <summary>
+    /// The damage models of the ARCs the servers spawn (<see cref="ArcDamageModel"/>), ordered by ARC class path (ordinal).
+    /// </summary>
+    public const string ArcDamageModels = "arc-damage-models.json";
 }
