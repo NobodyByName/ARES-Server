@@ -36,9 +36,11 @@ public readonly record struct ArcPose(
 /// <see cref="StepSeconds"/>. It flies along its route from one home point to the next, steering for a point a few
 /// metres ahead on the route; around the home point it heads for a point it picks there, probing a few directions for
 /// the clearest, slows down as it gets close, pauses and turns to look where it goes next, then moves on along the
-/// route, sometimes turning back. It keeps a slight vertical bob and its height above the ground. Away from the route
-/// its collision sphere slides along what it touches, and it moves on along the route when it stays held back. It is
-/// deterministic for its seed.
+/// route, sometimes turning back. It keeps a slight vertical bob and its height above the ground. Its collision sphere
+/// slides along what it touches, and it moves on along the route when it stays held back. Along the route it flies
+/// through foliage (routes are laid out across trees) but not through anything else: where the route runs into a
+/// building, a rock or the ground it climbs over it, rising before it and coming down after it. It is deterministic for
+/// its seed.
 /// </summary>
 public sealed class ArcFlight
 {
@@ -112,12 +114,26 @@ public sealed class ArcFlight
     private const double BobFrequency2 = 5.17;
     private const double MaxBobPhase = 859;
 
+    // The route raised over what it runs into (foliage aside): its heights every this many centimetres along it; a point
+    // whose sphere touches something rises to this far above the top of what is there, looked for up to this high
+    // above it; the route climbs to and comes down from a raised point at this gradient; it is checked again this many
+    // times after it is raised, for what the raised route runs into in turn. A point under the landscape rises above it;
+    // looking up for the landscape it looks past up to this many placed bodies.
+    private const double LiftStep = 100;
+    private const double LiftMargin = 100;
+    private const double MaxLift = 5000;
+    private const double LiftGradient = 0.5;
+    private const int LiftPasses = 4;
+    private const int SurfacePasses = 4;
+
     private const CollisionChannel Channel = GameCollisionChannels.Minion;
 
     private readonly ArcMovementProfile _profile;
     private readonly ArcHomePoints _route;
     private readonly double _radius;
     private readonly CollisionWorld? _collision;
+    private readonly CollisionWorld? _solid;
+    private readonly double[]? _lift;
     private readonly Random _random;
     private readonly double _bobPhase;
 
@@ -170,9 +186,13 @@ public sealed class ArcFlight
         Home = home;
         _radius = radius;
         _collision = collision;
+        _solid = collision?.WithoutFoliage;
+        _lift = _solid is null || route.Line.Count < 2 || route.Length <= 0 ? null : Lift(_solid, route, profile.BodyRadius);
         _random = new Random(seed);
         _bobPhase = _random.NextDouble() * MaxBobPhase;
         _position = Double3.From(homes[home]);
+        // It starts where it can fly from: at the route's height there, and out of the ground and anything solid.
+        _position = Above(_position with { Z = Math.Max(_position.Z, RouteHeight(route.Distances[home])) });
         _previousPosition = _position;
         _progressFrom = _position;
         _target = _position;
@@ -283,9 +303,10 @@ public sealed class ArcFlight
         }
 
         Double3 aim = _dwellUntil is null ? OnRoute() ?? _target : _target;
-        _aim = aim;
         // Its next leg may be picked while it still pauses; it only flies it once the pause is over.
         bool onLeg = _dwellUntil is null && _legEnd is not null;
+        aim = onLeg ? Over(aim) : aim;
+        _aim = aim;
         Double3 toTarget = aim - _position;
         double distance = toTarget.Length();
         if (_dwellUntil is null && _legEnd is null && (distance <= _profile.ArriveDistance
@@ -316,8 +337,8 @@ public sealed class ArcFlight
         _velocity += (desired - _velocity) * _profile.VelocityBlend;
         double bob = (BobAmplitude1 * Math.Sin((BobFrequency1 * _time) + _bobPhase)) + (BobAmplitude2 * Math.Sin((BobFrequency2 * _time) + _bobPhase));
         Double3 wanted = (_velocity + new Double3(0, 0, bob)) * StepSeconds;
-        // Its route is laid out to fly along (it passes through foliage), so only its picks away from the route collide.
-        Double3 move = onLeg ? wanted : Collide(wanted);
+        // Its route is laid out to fly along through foliage, so along it only the rest of the world collides.
+        Double3 move = Collide(wanted, onLeg ? _solid : _collision);
         if (wanted.Length() > MinBlockedStep && move.LengthSquared() < wanted.LengthSquared() * BlockedShare * BlockedShare)
         {
             // Held back by the world: it slows to what it managed, picks another way at once, and gives up on this home
@@ -391,7 +412,8 @@ public sealed class ArcFlight
         }
 
         Double3 target = home + ((best - home) * _profile.WanderShare);
-        _target = target with { Z = Math.Max(target.Z, Floor(target)) };
+        target = target with { Z = Math.Max(target.Z, RouteHeight(_route.Distances[Home])) };
+        _target = target with { Z = Math.Max(Above(target).Z, Floor(target)) };
         _replanAt = _time + _profile.ReplanSeconds;
     }
 
@@ -480,7 +502,7 @@ public sealed class ArcFlight
 
         if (sign * (end - _along) > 0 || Horizontal(point - _position) >= Math.Max(ahead, _profile.ArriveDistance))
         {
-            return point with { Z = Math.Max(point.Z, Floor(point)) };
+            return point with { Z = Math.Max(RouteHeight(_along), Floor(point)) };
         }
 
         // At the home point: a fresh pick from here, so it carries on ahead instead of turning to an old one.
@@ -568,7 +590,7 @@ public sealed class ArcFlight
             return 1;
         }
 
-        return Sweep(from, to) is { } hit ? (hit.StartPenetrating ? 0 : hit.Distance / length) : 1;
+        return Sweep(_collision, from, to) is { } hit ? (hit.StartPenetrating ? 0 : hit.Distance / length) : 1;
     }
 
     private bool Blocked(Double3 from, Double3 to) => Clearance(from, to) < 1;
@@ -597,9 +619,9 @@ public sealed class ArcFlight
 
     // How far it gets of a wanted move: up to the first surface its sphere touches, then sliding along it; out of a
     // surface it starts inside.
-    private Double3 Collide(Double3 wanted)
+    private Double3 Collide(Double3 wanted, CollisionWorld? world)
     {
-        if (_collision is null)
+        if (world is null)
         {
             return wanted;
         }
@@ -609,7 +631,7 @@ public sealed class ArcFlight
         Double3 rest = wanted;
         for (int pass = 0; pass < SlidePasses && rest.LengthSquared() > 1e-6; pass++)
         {
-            if (Sweep(at, at + rest) is not { } hit)
+            if (Sweep(world, at, at + rest) is not { } hit)
             {
                 return total + rest;
             }
@@ -635,6 +657,164 @@ public sealed class ArcFlight
         return total;
     }
 
-    private CollisionHit? Sweep(Double3 from, Double3 to) =>
-        _collision!.SweepSphere(from.ToVector3D(), to.ToVector3D(), _profile.BodyRadius, Channel, CollisionComplexity.Simple);
+    private CollisionHit? Sweep(CollisionWorld world, Double3 from, Double3 to) =>
+        world.SweepSphere(from.ToVector3D(), to.ToVector3D(), _profile.BodyRadius, Channel, CollisionComplexity.Simple);
+
+    // The height to fly the route at, a distance along it: the route's own, raised over what it runs into.
+    private double RouteHeight(double along)
+    {
+        double height = _route.PointAt(along).Z;
+        if (_lift is not { } lift)
+        {
+            return height;
+        }
+
+        double length = _route.Length;
+        along = _route.Closed ? ((along % length) + length) % length : Math.Clamp(along, 0, length);
+        double at = along / LiftStep;
+        int index = Math.Min((int)at, lift.Length - 1);
+        double share = at - index;
+        double raised = index + 1 < lift.Length ? lift[index] + ((lift[index + 1] - lift[index]) * share) : lift[index];
+        return Math.Max(height, raised);
+    }
+
+    // Along the route, what lies between it and the point it steers for (foliage aside) it climbs over: it steers for
+    // above where its sphere would touch it.
+    private Double3 Over(Double3 aim)
+    {
+        Double3 way = aim - _position;
+        double length = way.Length();
+        if (_solid is null || length < 1 || Sweep(_solid, _position, aim) is not { StartPenetrating: false } hit)
+        {
+            return aim;
+        }
+
+        Double3 contact = _position + (way * Math.Min(1, (hit.Distance + 2) / length));
+        double over = Above(_solid, contact, _profile.BodyRadius);
+        return over > contact.Z ? contact with { Z = over } : aim;
+    }
+
+    // A point, raised out of what its sphere touches (foliage aside) to above its top.
+    private Double3 Above(Double3 at) => _solid is null ? at : at with { Z = Above(_solid, at, _profile.BodyRadius) };
+
+    // The height of a point, raised out of the ground it lies under and out of what a sphere there touches, to above its top.
+    private static double Above(CollisionWorld world, Double3 at, double radius)
+    {
+        at = at with { Z = Math.Max(at.Z, Surface(world, at) + radius + LiftMargin) };
+        if (!Touches(world, at, radius))
+        {
+            return at.Z;
+        }
+
+        CollisionHit? top = world.SweepSphere((at + new Double3(0, 0, MaxLift)).ToVector3D(), at.ToVector3D(), radius, Channel, CollisionComplexity.Simple);
+        return top switch
+        {
+            null => at.Z,
+            { StartPenetrating: true } => at.Z + MaxLift,
+            { } hit => Math.Max(at.Z, at.Z + MaxLift - hit.Distance + LiftMargin),
+        };
+    }
+
+    private static bool Touches(CollisionWorld world, Double3 at, double radius) =>
+        world.SweepSphere(at.ToVector3D(), (at + new Double3(0, 0, 1)).ToVector3D(), radius, Channel, CollisionComplexity.Simple) is { StartPenetrating: true };
+
+    // The landscape's height over a point that lies under it (the landscape has no overhangs), else no height; it looks
+    // past the placed bodies above the point up to a few of them.
+    private static double Surface(CollisionWorld world, Double3 at)
+    {
+        Vector3D from = at.ToVector3D();
+        for (int pass = 0; pass < SurfacePasses; pass++)
+        {
+            if (world.Raycast(from, Vector3.UnitZ, at.Z + MaxLift - from.Z, Channel, CollisionComplexity.Simple) is not { } hit)
+            {
+                break;
+            }
+
+            if (hit.Kind == CollisionHitKind.HeightField)
+            {
+                return hit.Point.Z;
+            }
+
+            from = hit.Point with { Z = hit.Point.Z + 1 };
+        }
+
+        return double.NegativeInfinity;
+    }
+
+    // The route's heights every LiftStep along it, raised over what a sphere flying it would run into, with climbs and
+    // descents of LiftGradient to and from each raised point.
+    private static double[] Lift(CollisionWorld world, ArcHomePoints route, double radius)
+    {
+        int count = (int)Math.Ceiling(route.Length / LiftStep) + 1;
+        Double3[] points = new Double3[count];
+        double[] raised = new double[count];
+        double[] heights = new double[count];
+        for (int index = 0; index < count; index++)
+        {
+            points[index] = Double3.From(route.PointAt(Math.Min(index * LiftStep, route.Length)));
+            (raised[index], heights[index]) = (double.NegativeInfinity, points[index].Z);
+        }
+
+        for (int pass = 0; pass < LiftPasses; pass++)
+        {
+            bool changed = false;
+            for (int index = 0; index < count; index++)
+            {
+                Double3 at = points[index] with { Z = heights[index] };
+                double above = Above(world, at, radius);
+                if (above <= at.Z && index > 0)
+                {
+                    // Between two points it may cross something neither touches, such as a roof it climbs past.
+                    Double3 from = points[index - 1] with { Z = heights[index - 1] };
+                    Double3 way = at - from;
+                    double length = way.Length();
+                    if (length > 0 && world.SweepSphere(from.ToVector3D(), at.ToVector3D(), radius, Channel, CollisionComplexity.Simple) is { StartPenetrating: false } hit)
+                    {
+                        // Just past where it touches, it is inside what it crossed.
+                        above = Math.Max(above, Above(world, from + (way * Math.Min(1, (hit.Distance + 2) / length)), radius));
+                    }
+                }
+
+                if (above <= at.Z + 1)
+                {
+                    continue;
+                }
+
+                raised[index] = Math.Max(raised[index], above);
+                changed = true;
+            }
+
+            if (!changed)
+            {
+                break;
+            }
+
+            // Each raised point lifts the route around it, falling off with the gradient (around a loop's start too).
+            const double Fall = LiftGradient * LiftStep;
+            int laps = route.Closed ? 2 : 1;
+            double[] envelope = (double[])raised.Clone();
+            double carry = double.NegativeInfinity;
+            for (int step = 0; step < count * laps; step++)
+            {
+                int index = step % count;
+                carry = Math.Max(carry - Fall, raised[index]);
+                envelope[index] = Math.Max(envelope[index], carry);
+            }
+
+            carry = double.NegativeInfinity;
+            for (int step = (count * laps) - 1; step >= 0; step--)
+            {
+                int index = step % count;
+                carry = Math.Max(carry - Fall, raised[index]);
+                envelope[index] = Math.Max(envelope[index], carry);
+            }
+
+            for (int index = 0; index < count; index++)
+            {
+                heights[index] = Math.Max(points[index].Z, envelope[index]);
+            }
+        }
+
+        return heights;
+    }
 }

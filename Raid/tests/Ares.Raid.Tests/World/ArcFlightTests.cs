@@ -1,7 +1,11 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.Maps;
 using Ares.Common.Testing;
+using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
@@ -89,6 +93,43 @@ public sealed class ArcFlightTests
         Assert.InRange(still / (Seconds * 10.0), 0.03, 0.5);
         Assert.True(visited.Count >= 5, $"visited {visited.Count} home points");
         // With nothing in its way it never gives up on a home point.
+        Assert.Equal(0, flight.Detours);
+    }
+
+    [Fact]
+    public void Along_its_route_it_climbs_over_a_building_in_its_way_and_flies_through_a_tree()
+    {
+        // A 20 m tall building across the route (its top 10 m above it) and a tree on the route's far side.
+        ArcHomePoints homes = ArcRoutes.HomePoints(s_spawner, s_square, 6300);
+        Vector3D site = homes.PointAt(10000);
+        Vector3D tree = homes.PointAt((homes.Length / 2) + 10000);
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        PlacementFlags minion = CollisionChannelMask.Of(GameCollisionChannels.Minion);
+        builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Building.SM_Building", boxes: [SyntheticMaps.Box(new System.Numerics.Vector3(1000, 1000, 1000))])), cell,
+            SyntheticMaps.At(site.X, site.Y, site.Z), minion, PhysicalSurfaceType.Concrete);
+        builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Pioneer/Environment/South/Forest/Vegetation/Tree_01/SM_Tree.SM_Tree",
+            boxes: [SyntheticMaps.Box(new System.Numerics.Vector3(400, 400, 1000))])), cell, SyntheticMaps.At(tree.X, tree.Y, tree.Z), minion, PhysicalSurfaceType.Wood);
+        CollisionWorld world = new(builder.Build());
+        Assert.Equal(world.PlacementCount - 1, world.WithoutFoliage.PlacementCount);
+
+        ArcFlight flight = new(s_profile, homes, 0, s_spawner.GroupSearchRadius, world, 3);
+        bool over = false;
+        bool inTree = false;
+        Vector3D last = flight.Pose.Location;
+        flight.Advance(0);
+        for (int step = 1; step <= 1200 * 10; step++)
+        {
+            flight.Advance(step / 10.0);
+            Vector3D at = flight.Pose.Location;
+            Assert.Null(world.WithoutFoliage.SweepSphere(last, at, s_profile.BodyRadius - 1, GameCollisionChannels.Minion, CollisionComplexity.Simple));
+            over |= Math.Abs(at.X - site.X) < 1000 && Math.Abs(at.Y - site.Y) < 1000 && at.Z > site.Z + 1000;
+            inTree |= Math.Abs(at.X - tree.X) < 400 && Math.Abs(at.Y - tree.Y) < 400 && Math.Abs(at.Z - tree.Z) < 1000;
+            last = at;
+        }
+
+        Assert.True(over, "it never passed over the building");
+        Assert.True(inTree, "it never flew through the tree");
         Assert.Equal(0, flight.Detours);
     }
 
