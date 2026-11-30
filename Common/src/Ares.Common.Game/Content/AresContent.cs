@@ -12,7 +12,7 @@ namespace Ares.Common.Game.Content;
 /// <summary>
 /// ARES content: the backend data the game's menu reads from its backend and the installed game does not hold (the
 /// stash and loadout structures, recycling yields, the trader offers and item quality levels), and how loot spawns,
-/// what it holds, the per-container loot rules, and where ARCs spawn and how they move. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
+/// what it holds, the per-container loot rules, where ARCs spawn, how they move and how they take damage. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
 /// ARES ships it as <c>content/</c>, as close to the official game as known, and an operator edits it in place. Every
 /// file must be there. Every file is JSON (the backend's wire format where the backend serves it). Host and Raid load it once at startup; it is independent of the game data, against
 /// which <see cref="ItemContent"/> and <see cref="ItemDefinitions"/> resolve it.
@@ -52,6 +52,9 @@ public sealed class AresContent
     /// <summary>The force class of each firearm's bullets.</summary>
     public const string BulletImpactsFile = "bullet-impacts.json";
 
+    /// <summary>How ARCs take damage beyond what the game data holds.</summary>
+    public const string ArcDamageFile = "arc-damage.json";
+
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
@@ -71,6 +74,7 @@ public sealed class AresContent
         _arcSpawners = Read<ArcSpawnersDocument>(ArcSpawnersFile);
         ArcMovement = ArcContent.Movement(Read<IReadOnlyDictionary<string, ArcMovementDocument>>(ArcMovementFile), problem => Invalid(ArcMovementFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
+        ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), problem => Invalid(ArcDamageFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
         if (Stash.Definitions.Concat(Loadout.Definitions).GroupBy(definition => definition.GameAssetId).FirstOrDefault(group => group.Count() > 1) is { } shared)
@@ -113,7 +117,7 @@ public sealed class AresContent
 
     /// <summary>Every content file, by name.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, QualityLevelsFile, LootSpawnFile, LootContentsFile, LootRulesFile,
-        ArcSpawnersFile, ArcMovementFile, BulletImpactsFile];
+        ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile];
 
     /// <summary>Full path of the content folder it was loaded from.</summary>
     public string Directory { get; }
@@ -138,6 +142,9 @@ public sealed class AresContent
 
     /// <summary>The force class of each firearm's bullets.</summary>
     public BulletImpacts BulletImpacts { get; }
+
+    /// <summary>The ARC damage rules the game data does not hold, with a profile for each ARC the servers spawn.</summary>
+    public ArcDamageRules ArcDamage { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>

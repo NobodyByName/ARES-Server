@@ -128,10 +128,10 @@ unusable), and raids then run without collision.
 ## ARES content
 
 Some data ARES needs is not in the installed game: the stash and loadout structures, what recycling each
-item gives, the trader offers, item quality levels, how loot spawns and what it holds, and where ARCs spawn and how
-they move. ARES ships it in `content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`,
+item gives, the trader offers, item quality levels, how loot spawns and what it holds, and where ARCs spawn, how
+they move and how they take damage. ARES ships it in `content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`,
 `item-quality-levels.json`, `loot-spawn.json`, `loot-contents.json`, `loot-rules.json`, `arc-spawners.json`,
-`arc-movement.json`, `bullet-impacts.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
+`arc-movement.json`, `bullet-impacts.json`, `arc-damage.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
 the server's content: to change it, edit its files and restart Host. `content-dir` in `ares-host.conf` names
 the folder (default `content`). Host passes it to every Raid it starts (`--content-dir`), and each Raid loads
 it when it starts. Host and Raid refuse to start (exit code 2, with the reason on standard error) when the
@@ -195,6 +195,8 @@ official game as known:
   and tilts less than `settledTilt` (degrees).
 - `bullet-impacts.json`: the force class (`verySmall`, `small`, `medium`, `heavy`, `veryHeavy` or `none`) of each
   firearm's bullets, by the firearm's technical name, and the `default` class of any firearm not listed.
+- `arc-damage.json`: ARC damage rules the game files lack: resistances and damage propagation per resistance group, and
+  per ARC the frame damage of each collision class and the stuck and upside-down self-destruct times of a damaged ARC.
 
 `loot-rules.json` decides, for chosen loot containers and loose item sockets, whether they spawn and what they
 hold; every other one follows the two files above. The shipped rules set how many doors of each server rack and

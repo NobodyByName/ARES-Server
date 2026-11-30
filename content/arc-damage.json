@@ -1,0 +1,29 @@
+{
+  "resistances": {
+    "normal": { "physical": 0, "fire": 0, "electric": 0, "melee": 0 },
+    "armor": { "physical": 0.6, "fire": 0.6, "electric": 0.6, "melee": 0.6 },
+    "sturdy": { "physical": 0.6, "fire": 0.6, "electric": 0.6, "melee": 0.6 },
+    "weak": { "physical": -0.5, "fire": -0.5, "electric": -0.5, "melee": -0.5 },
+    "critical": { "physical": -0.5, "fire": -0.5, "electric": -0.5, "melee": -0.5 },
+    "fragile": { "physical": -0.2, "fire": -0.2, "electric": -0.2, "melee": -0.2 }
+  },
+  "explosive": { "factor": 0.4, "scale": 1.6 },
+  "propagation": {
+    "normal": { "frame": 1, "parent": 0.5 },
+    "armor": { "frame": 0, "parent": 0.4 },
+    "sturdy": { "frame": 1, "parent": 0.5 },
+    "weak": { "frame": 1, "parent": 0.5 },
+    "critical": { "frame": 1, "parent": 0.5 },
+    "fragile": { "frame": 1, "parent": 0.5 }
+  },
+  "preferParentPropagation": { "frame": 0.5, "parent": 1 },
+  "ineffectiveShare": 0.3,
+  "maxFalloff": 2,
+  "arcs": {
+    "wasp": {
+      "collisionDamage": { "verySmall": 5, "small": 10, "medium": 15, "heavy": 25, "veryHeavy": 35 },
+      "stuckSelfDestructSeconds": 5,
+      "upsideDownSelfDestructSeconds": 15
+    }
+  }
+}

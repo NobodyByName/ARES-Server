@@ -192,6 +192,7 @@ internal static class SyntheticHost
             @default = "verySmall",
             firearms = new Dictionary<string, string>(),
         });
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ArcDamageFile), Path.Combine(directory, AresContent.ArcDamageFile), overwrite: true);
         return AresContent.Load(directory);
     }
 
