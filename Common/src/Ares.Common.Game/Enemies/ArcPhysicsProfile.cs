@@ -9,11 +9,18 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="AdditionalForce">Extra push toward its destination while it moves, in centimetres per second per second.</param>
 public sealed record ArcHoverSpeedProfile(double MaxLean, double RotationSpeed, double AdditionalForce);
 
+/// <summary>What a hovering ARC's movement speed is multiplied by while some of its thrusters are broken.</summary>
+/// <param name="MaxLean">Multiplier of its steepest lean.</param>
+/// <param name="RotationSpeed">Multiplier of its fastest turn.</param>
+/// <param name="AdditionalForce">Multiplier of its extra push toward its destination.</param>
+public sealed record ArcHoverSpeedMultipliers(double MaxLean, double RotationSpeed, double AdditionalForce);
+
 /// <summary>
 /// An ARC's body and hover controller, which take over from its idle movement when it is hit: its rigid body takes the
 /// hit, its controller rights it and holds it where it was hit, and once it has been calm for a while it flies its idle
 /// movement again. Positions are in its own axes (X forward, Z up), in centimetres from its
-/// actor's origin.
+/// actor's origin. Its thrusters can break: each pushes from where it is, between a least and a most force, so with too
+/// few left it cannot stay up.
 /// </summary>
 /// <param name="Mass">Mass, in kilograms.</param>
 /// <param name="CenterOfMass">Centre of mass.</param>
@@ -64,6 +71,66 @@ public sealed record ArcPhysicsProfile(
     /// <param name="magnitude">The hit's force class.</param>
     /// <returns>The impulse, in kg·cm/s; 0 for a class without a fixed force.</returns>
     public double HitImpulse(ForceMagnitude magnitude) => ForceMagnitudes.Force(magnitude) * HitMultipliers.GetValueOrDefault(magnitude);
+
+    /// <summary>The bone of each thruster's part, in the order of <see cref="Thrusters"/>; empty when they are not named.</summary>
+    public IReadOnlyList<string> ThrusterBones { get; init; } = [];
+
+    /// <summary>Strongest force one thruster pushes with, in kg·cm/s², or null for no limit.</summary>
+    public double? MaxThrusterForce { get; init; }
+
+    /// <summary>
+    /// Share of the average thrust of its working thrusters one thruster may pull down with to make a torque (0 = push only).
+    /// </summary>
+    public double DownforceFactorAllow { get; init; }
+
+    /// <summary>
+    /// How far broken thrusters unsettle it: the attitude its controller wants is drawn toward a noisy direction (down,
+    /// toward its broken thrusters) by the broken share of its thrusters times this.
+    /// </summary>
+    public double DestroyedThrusterUnstableFactor { get; init; }
+
+    /// <summary>
+    /// With broken thrusters, the least share of its planned thrust its controller keeps while the working thrusters cannot
+    /// give the whole torque that rights it (from 0 to 1): it gives up thrust for the torque down to this share, and torque
+    /// beyond it.
+    /// </summary>
+    public double KeptThrustShare { get; init; }
+
+    /// <summary>Whether with broken thrusters it turns its nose mostly away from its working thrusters.</summary>
+    public bool OmniDirectional { get; init; }
+
+    /// <summary>
+    /// What its speeds are multiplied by with broken thrusters: the first entry with one broken, the next with two and so
+    /// on, the last for any more; none leaves its speeds as they are.
+    /// </summary>
+    public IReadOnlyList<ArcHoverSpeedMultipliers> BrokenThrusterSpeedMultipliers { get; init; } = [];
+
+    /// <summary>What is wrong with its thruster settings, or null when they are usable.</summary>
+    /// <returns>A description naming the setting, or null.</returns>
+    public string? ThrusterSettingsProblem()
+    {
+        if (ThrusterBones.Count != 0 && (ThrusterBones.Count != Thrusters.Count || ThrusterBones.Any(string.IsNullOrWhiteSpace)
+            || ThrusterBones.Distinct(StringComparer.Ordinal).Count() != ThrusterBones.Count))
+        {
+            return "thrusterBones must name each thruster once, in the order of thrusters";
+        }
+
+        if (MaxThrusterForce is { } most && (most <= 0 || !double.IsFinite(most)))
+        {
+            return "maxThrusterForce must be a positive finite number";
+        }
+
+        if (DownforceFactorAllow < 0 || !double.IsFinite(DownforceFactorAllow) || DestroyedThrusterUnstableFactor is not (>= 0 and <= 1)
+            || KeptThrustShare is not (>= 0 and <= 1))
+        {
+            return "downforceFactorAllow must be zero or more, destroyedThrusterUnstableFactor and keptThrustShare from 0 to 1";
+        }
+
+        return BrokenThrusterSpeedMultipliers.Any(scale => !(scale.MaxLean >= 0) || !(scale.RotationSpeed > 0) || !(scale.AdditionalForce >= 0)
+            || !double.IsFinite(scale.MaxLean) || !double.IsFinite(scale.RotationSpeed) || !double.IsFinite(scale.AdditionalForce))
+            ? "each brokenThrusterSpeedMultipliers entry needs a maxLean and additionalForce of zero or more and a positive rotationSpeed, all finite"
+            : null;
+    }
 }
 
 /// <summary>The force class of the bullets each firearm fires, by the firearm's technical name.</summary>

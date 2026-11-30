@@ -71,7 +71,14 @@ internal sealed record ArcPhysicsDocument(
     [property: JsonPropertyName("minLiftShare")] double MinLiftShare,
     [property: JsonPropertyName("thrusterResponse")] double ThrusterResponse,
     [property: JsonPropertyName("minLookAhead")] double MinLookAhead,
-    [property: JsonPropertyName("hitAlertness")] int HitAlertness);
+    [property: JsonPropertyName("hitAlertness")] int HitAlertness,
+    [property: JsonPropertyName("thrusterBones")] IReadOnlyList<string>? ThrusterBones,
+    [property: JsonPropertyName("maxThrusterForce")] double MaxThrusterForce,
+    [property: JsonPropertyName("downforceFactorAllow")] double DownforceFactorAllow,
+    [property: JsonPropertyName("destroyedThrusterUnstableFactor")] double DestroyedThrusterUnstableFactor,
+    [property: JsonPropertyName("keptThrustShare")] double KeptThrustShare,
+    [property: JsonPropertyName("omniDirectional")] bool OmniDirectional,
+    [property: JsonPropertyName("brokenThrusterSpeedMultipliers")] IReadOnlyList<ArcHoverSpeedDocument>? BrokenThrusterSpeedMultipliers);
 
 /// <summary>A hovering ARC's movement speeds, by name.</summary>
 internal sealed record ArcHoverSpeedsDocument(
@@ -286,10 +293,21 @@ internal static class ArcContent
                 + $"hitMultipliers zero or more, minLiftShare above 0 and at most 1, hitAlertness from {ArcAlertness.Idle} to {ArcAlertness.Highest}");
         }
 
-        return new ArcPhysicsProfile(row.Mass, centerOfMass, inertia, row.LinearDamping, row.AngularDamping, [.. thrusters.Select(thruster => thruster!.Value)], speeds,
+        ArcPhysicsProfile physics = new(row.Mass, centerOfMass, inertia, row.LinearDamping, row.AngularDamping, [.. thrusters.Select(thruster => thruster!.Value)], speeds,
             speeds[recovery], row.RecoveryPush, ForceMagnitudes.Fixed.Zip(perClass).ToFrozenDictionary(pair => pair.First, pair => pair.Second), row.CalmSeconds,
             row.SettledSpin, row.SettledTilt, row.TiltResponse, row.TiltRateResponse, row.YawRateResponse, row.MinLiftShare, row.ThrusterResponse, row.MinLookAhead,
-            row.HitAlertness);
+            row.HitAlertness)
+        {
+            ThrusterBones = row.ThrusterBones ?? [],
+            MaxThrusterForce = row.MaxThrusterForce,
+            DownforceFactorAllow = row.DownforceFactorAllow,
+            DestroyedThrusterUnstableFactor = row.DestroyedThrusterUnstableFactor,
+            KeptThrustShare = row.KeptThrustShare,
+            OmniDirectional = row.OmniDirectional,
+            BrokenThrusterSpeedMultipliers =
+                [.. (row.BrokenThrusterSpeedMultipliers ?? []).Select(scale => new ArcHoverSpeedMultipliers(scale.MaxLean, scale.RotationSpeed, scale.AdditionalForce))],
+        };
+        return physics.ThrusterSettingsProblem() is { } problem ? throw invalid($"{where}: {problem}") : physics;
     }
 
     private static Vector3D? Vector(IReadOnlyList<double>? values) =>

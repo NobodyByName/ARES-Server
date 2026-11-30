@@ -183,6 +183,8 @@ public sealed class CollisionWorldTests
         Assert.Equal((2, 1), (layeredWorld.PlacementCount, layeredWorld.HeightFieldCount));
         CollisionHit hit = Assert.NotNull(layeredWorld.Raycast(new Vector3D(0, 0, 500), -Vector3.UnitZ, 1000, Pawn));
         Assert.Equal((CollisionHitKind.HeightField, 0, 100.0), (hit.Kind, hit.Index, hit.Point.Z));
+        Assert.Equal("landscape", layeredWorld.HitName(hit));
+        Assert.Equal("box", baseOnly.HitName(Assert.NotNull(baseOnly.Raycast(new Vector3D(0, 0, 500), -Vector3.UnitZ, 1000, Pawn))));
         Assert.Equal(60, layeredWorld.GroundHeight(0, 0, 90, 1000, Pawn));
     }
 

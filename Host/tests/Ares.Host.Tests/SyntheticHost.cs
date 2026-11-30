@@ -44,6 +44,8 @@ internal static class SyntheticHost
 
     private static readonly double[][] s_waspThrusters = [[20, -30, 0], [20, 30, 0], [-40, -30, 0], [-40, 30, 0]];
 
+    private static readonly string[] s_waspThrusterBones = ["Thruster_L_01", "Thruster_R_01", "Thruster_L_02", "Thruster_R_02"];
+
     /// <summary>The synthetic game data.</summary>
     internal static GameDataSet Data => s_data.Value;
 
@@ -184,6 +186,13 @@ internal static class SyntheticHost
                     thrusterResponse = 4,
                     minLookAhead = 200,
                     hitAlertness = 2,
+                    thrusterBones = s_waspThrusterBones,
+                    maxThrusterForce = 120000,
+                    downforceFactorAllow = 0.5,
+                    destroyedThrusterUnstableFactor = 0.3,
+                    omniDirectional = false,
+                    brokenThrusterSpeedMultipliers = new[] { HoverSpeed(1, 1, 1), HoverSpeed(1, 1, 0) },
+                    keptThrustShare = 0.6,
                 },
             },
         });

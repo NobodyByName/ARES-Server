@@ -87,6 +87,25 @@ public sealed partial class CollisionWorld
     public int HeightFieldCount => _tiles.Length;
 
     /// <summary>
+    /// A short name for what a query hit: the file name of the placed body's source (its name after the last '/', up to
+    /// its first '.'), or "landscape" for a height-field tile.
+    /// </summary>
+    /// <param name="hit">A hit of a query on this world.</param>
+    /// <returns>The name.</returns>
+    public string HitName(CollisionHit hit)
+    {
+        if (hit.Kind == CollisionHitKind.HeightField)
+        {
+            return "landscape";
+        }
+
+        string name = Map.Bodies[Map.Placements[hit.Index].BodyIndex].Name;
+        string leaf = name[(name.LastIndexOf('/') + 1)..];
+        int dot = leaf.IndexOf('.', StringComparison.Ordinal);
+        return dot > 0 ? leaf[..dot] : leaf;
+    }
+
+    /// <summary>
     /// Casts a ray on one channel; see <see cref="Raycast(Vector3D, Vector3, double, PlacementFlags, CollisionComplexity)"/>.
     /// </summary>
     public CollisionHit? Raycast(Vector3D origin, Vector3 direction, double maxDistance, CollisionChannel channel, CollisionComplexity complexity) =>

@@ -117,6 +117,82 @@ internal static class ArcHoverMath
         return Double3.Cross(newY, newZ);
     }
 
+    /// <summary>
+    /// The rotation whose up axis is <paramref name="z"/> and whose forward axis lies toward <paramref name="x"/> (the
+    /// engine's <c>FQuat::MakeFromZX</c>).
+    /// </summary>
+    public static Quaternion FromZx(Double3 z, Double3 x)
+    {
+        Double3 up = SafeNormal(z);
+        if (up.LengthSquared() == 0)
+        {
+            up = Up;
+        }
+
+        Double3 forward = ForwardFromZx(up, x);
+        Double3 right = Double3.Cross(up, forward);
+        double trace = forward.X + right.Y + up.Z;
+        Quaternion rotation;
+        if (trace > 0)
+        {
+            double s = 0.5 / Math.Sqrt(trace + 1);
+            rotation = new Quaternion((right.Z - up.Y) * s, (up.X - forward.Z) * s, (forward.Y - right.X) * s, 0.25 / s);
+        }
+        else if (forward.X > right.Y && forward.X > up.Z)
+        {
+            double s = 2 * Math.Sqrt(1 + forward.X - right.Y - up.Z);
+            rotation = new Quaternion(0.25 * s, (right.X + forward.Y) / s, (up.X + forward.Z) / s, (right.Z - up.Y) / s);
+        }
+        else if (right.Y > up.Z)
+        {
+            double s = 2 * Math.Sqrt(1 + right.Y - forward.X - up.Z);
+            rotation = new Quaternion((right.X + forward.Y) / s, 0.25 * s, (up.Y + right.Z) / s, (up.X - forward.Z) / s);
+        }
+        else
+        {
+            double s = 2 * Math.Sqrt(1 + up.Z - forward.X - right.Y);
+            rotation = new Quaternion((up.X + forward.Z) / s, (up.Y + right.Z) / s, 0.25 * s, (forward.Y - right.X) / s);
+        }
+
+        return Normalize(rotation);
+    }
+
+    /// <summary>The shortest rotation taking one unit vector to another (the engine's <c>FQuat::FindBetweenNormals</c>).</summary>
+    public static Quaternion FindBetween(Double3 from, Double3 to)
+    {
+        double w = 1 + Double3.Dot(from, to);
+        return w >= 1e-6
+            ? Normalize(new Quaternion((from.Y * to.Z) - (from.Z * to.Y), (from.Z * to.X) - (from.X * to.Z), (from.X * to.Y) - (from.Y * to.X), w))
+            : Normalize(Math.Abs(from.X) > Math.Abs(from.Y) ? new Quaternion(-from.Z, 0, from.X, 0) : new Quaternion(0, -from.Z, from.Y, 0));
+    }
+
+    /// <summary>
+    /// A rotation a share of the way from one to another along the shorter way, by blending the quaternions and normalizing
+    /// (the engine's <c>FQuat::FastLerp</c>).
+    /// </summary>
+    public static Quaternion FastLerp(Quaternion from, Quaternion to, double share)
+    {
+        double bias = (from.X * to.X) + (from.Y * to.Y) + (from.Z * to.Z) + (from.W * to.W) >= 0 ? 1 : -1;
+        double keep = bias * (1 - share);
+        return Normalize(new Quaternion(
+            (to.X * share) + (from.X * keep),
+            (to.Y * share) + (from.Y * keep),
+            (to.Z * share) + (from.Z * keep),
+            (to.W * share) + (from.W * keep)));
+    }
+
+    /// <summary>The horizontal part of a vector scaled to unit length, or zero (the engine's <c>GetSafeNormal2D</c>).</summary>
+    public static Double3 SafeNormal2D(Double3 value) => SafeNormal(value with { Z = 0 });
+
+    /// <summary>A random unit vector, uniform over the sphere (the engine's <c>FMath::VRand</c>).</summary>
+    public static Double3 RandomUnit(Random random)
+    {
+        double z = (2 * random.NextDouble()) - 1;
+        double angle = 2 * Math.PI * random.NextDouble();
+        double ring = Math.Sqrt(Math.Max(0, 1 - (z * z)));
+        return new Double3(ring * Math.Cos(angle), ring * Math.Sin(angle), z);
+    }
+
     /// <summary>An angle in degrees wrapped to (-180, 180].</summary>
     public static double NormalizeAxis(double degrees)
     {

@@ -28,7 +28,8 @@ public sealed record ArcHoverSpeed(double MaxLean, double RotationSpeed, double 
 
 /// <summary>A thruster: where it pushes from, in the body's own axes relative to its centre of mass (centimetres).</summary>
 /// <param name="Offset">Its position in the body's axes, in centimetres.</param>
-public sealed record ArcThruster(Vector3D Offset);
+/// <param name="Bone">The bone of its part, or null when it has no name.</param>
+public sealed record ArcThruster(Vector3D Offset, string? Bone = null);
 
 /// <summary>
 /// Everything that shapes how a hovering ARC's body and hover controller behave (see <see cref="ArcHoverController"/>).
@@ -127,12 +128,39 @@ public sealed record ArcHoverTuning
     /// </summary>
     public double ThrusterResponse { get; private init; } = double.PositiveInfinity;
 
-    /// <summary>Share of its average thrust a thruster may pull down with to make a torque (0 = push only).</summary>
-    public double DownforceFactorAllow { get; init; }
+    /// <summary>
+    /// Share of the average thrust of its working thrusters a thruster may pull down with to make a torque (0 = push only).
+    /// </summary>
+    public double DownforceFactorAllow { get; private init; }
+
+    /// <summary>Strongest force one thruster pushes with, in kg·cm/s² (infinite for no limit).</summary>
+    public double MaxThrusterForce { get; private init; } = double.PositiveInfinity;
 
     /// <summary>
-    /// The tuning of an ARC's physics profile: its body, thrusters (moved to be relative to its centre of mass), speeds,
-    /// look-ahead and controller responses; everything else keeps its default.
+    /// How far broken thrusters unsettle it: the attitude it wants is drawn toward its noisy impairment direction by the
+    /// broken share of its thrusters times this.
+    /// </summary>
+    public double DestroyedThrusterUnstableFactor { get; private init; }
+
+    /// <summary>
+    /// With broken thrusters, the least share of its planned thrust it keeps while its working thrusters cannot give the whole
+    /// torque that rights it: it gives up thrust for the torque down to this share, and torque beyond it.
+    /// </summary>
+    public double KeptThrustShare { get; private init; }
+
+    /// <summary>Whether with broken thrusters it turns its nose mostly away from its working thrusters.</summary>
+    public bool OmniDirectional { get; private init; }
+
+    /// <summary>
+    /// What its movement speed is multiplied by with broken thrusters: the first entry with one broken, the next with two
+    /// and so on, the last for any more; none leaves its speeds as they are.
+    /// </summary>
+    public IReadOnlyList<ArcHoverSpeedMultipliers> BrokenThrusterSpeedMultipliers { get; private init; } = [];
+
+    /// <summary>
+    /// The tuning of an ARC's physics profile: its body, thrusters (moved to be relative to its centre of mass, named by
+    /// their bones when it names them), speeds, look-ahead, controller responses, thruster limits and what broken thrusters
+    /// do to it; everything else keeps its default.
     /// </summary>
     /// <param name="physics">The profile.</param>
     /// <returns>The tuning.</returns>
@@ -140,13 +168,18 @@ public sealed record ArcHoverTuning
     {
         ArgumentNullException.ThrowIfNull(physics);
         Vector3D center = physics.CenterOfMass;
+        IReadOnlyList<string> bones = physics.ThrusterBones;
         return new ArcHoverTuning
         {
             Mass = physics.Mass,
             Inertia = physics.Inertia,
             LinearDamping = physics.LinearDamping,
             AngularDamping = physics.AngularDamping,
-            Thrusters = [.. physics.Thrusters.Select(thruster => new ArcThruster(new Vector3D(thruster.X - center.X, thruster.Y - center.Y, thruster.Z - center.Z)))],
+            Thrusters =
+            [
+                .. physics.Thrusters.Select((thruster, index) => new ArcThruster(new Vector3D(thruster.X - center.X, thruster.Y - center.Y, thruster.Z - center.Z),
+                    index < bones.Count ? bones[index] : null)),
+            ],
             Speeds = [.. physics.Speeds.Select(speed => new ArcHoverSpeed(speed.MaxLean, speed.RotationSpeed, speed.AdditionalForce))],
             TiltResponse = physics.TiltResponse,
             TiltRateResponse = physics.TiltRateResponse,
@@ -154,6 +187,12 @@ public sealed record ArcHoverTuning
             MinLiftShare = physics.MinLiftShare,
             MinLookAhead = physics.MinLookAhead,
             ThrusterResponse = physics.ThrusterResponse,
+            DownforceFactorAllow = physics.DownforceFactorAllow,
+            MaxThrusterForce = physics.MaxThrusterForce ?? double.PositiveInfinity,
+            DestroyedThrusterUnstableFactor = physics.DestroyedThrusterUnstableFactor,
+            KeptThrustShare = physics.KeptThrustShare,
+            OmniDirectional = physics.OmniDirectional,
+            BrokenThrusterSpeedMultipliers = physics.BrokenThrusterSpeedMultipliers,
         };
     }
 }
