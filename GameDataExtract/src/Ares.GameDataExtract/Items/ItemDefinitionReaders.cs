@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
+using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.GameDataExtract.Items;
@@ -13,6 +15,7 @@ internal static class ItemDefinitionReaders
 {
     private const string FirearmScriptClass = "UFirearmItem";
     private const string ModSlotsMember = "ModSlots";
+    private const string FalloffMember = "DamageFalloff";
     private const string QualitySetMember = "FixedWeaponQuailitySet";
     private const string ReloadModifiersMember = "Reload Time Modifier Set";
     private const string AugmentScriptClass = "UAugmentItemDataAsset";
@@ -74,7 +77,27 @@ internal static class ItemDefinitionReaders
             ReloadModifiers(sources, type),
             sources.Number(values, script, "BaseCameraZoomTime", WeaponItemDefaults.ZoomSeconds),
             sources.Number(values, script, "PartialReloadDuration", WeaponItemDefaults.PartialReloadSeconds),
-            ModSlots(sources, structures, type));
+            ModSlots(sources, structures, type),
+            sources.Number(values, script, "BasePhysicalDamage", WeaponItemDefaults.BasePhysicalDamage),
+            sources.Number(values, script, "AIArmorDamageMultiplier", WeaponItemDefaults.AiArmorDamageMultiplier),
+            sources.Number(values, script, "AIArmorPropagationMultiplier", WeaponItemDefaults.AiArmorPropagationMultiplier),
+            sources.Number(values, script, "AIWeakSpotDamageMultiplier", WeaponItemDefaults.AiWeakSpotDamageMultiplier),
+            Falloff(sources, type));
+    }
+
+    /// <summary>The keys of the damage falloff curve the most derived class of a firearm's chain sets, or none.</summary>
+    /// <exception cref="InvalidDataException">The curve cannot be resolved or does not decode.</exception>
+    private static IReadOnlyList<FloatCurveKey> Falloff(ItemSources sources, ItemClass type)
+    {
+        if (sources.Holder(type.DefaultObject, FalloffMember) is not ({ } own, { } package)
+            || own.Get<ObjectReference>(FalloffMember).Value == 0)
+        {
+            return [];
+        }
+
+        ExportRef curve = sources.Packages.Reference(package, own.Get<ObjectReference>(FalloffMember).Value)
+            ?? throw new InvalidDataException($"{type.Path}: the {FalloffMember} curve cannot be resolved");
+        return CurveKeyReader.ReadUnweighted(curve.Package, curve.Export);
     }
 
     /// <summary>Asset ids of the mod slot assets a firearm's <c>ModSlots</c> name, in slot order.</summary>

@@ -9,7 +9,7 @@ internal readonly record struct CurveKey(float Time, float Value, float ArriveTa
 /// <summary>
 /// Reads the keys of a float curve asset whose only stored member is its rich curve, whose only stored member is its
 /// keys: two one-member headers, an int32 key count, the keys (<see cref="AnimationFormats.RichCurveKeySize"/> bytes
-/// each), then the four-byte zero trailer. Every key must be a cubic key with both tangents weighted.
+/// each), then the four-byte zero trailer.
 /// </summary>
 internal static class CurveKeyReader
 {
@@ -28,14 +28,7 @@ internal static class CurveKeyReader
     /// <exception cref="InvalidDataException">The export is not laid out as described, or a key is not weighted cubic.</exception>
     public static IReadOnlyList<CurveKey> Read(CookedPackage package, ZenExport export)
     {
-        ReadOnlySpan<byte> raw = package.Data.AsSpan(CookedPackage.StartOf(export), (int)export.SerialSize);
-        int count = raw.Length >= KeysOffset ? ExportBytes.Int32(raw, 4) : -1;
-        if (count < 1 || raw.Length != KeysOffset + (count * AnimationFormats.RichCurveKeySize) + Trailer || !raw[..s_headers.Length].SequenceEqual(s_headers)
-            || raw[^Trailer..].ContainsAnyExcept((byte)0))
-        {
-            throw new InvalidDataException($"{package.Name}: unsupported curve serialization");
-        }
-
+        ReadOnlySpan<byte> raw = Layout(package, export, out int count);
         CurveKey[] keys = new CurveKey[count];
         for (int key = 0; key < count; key++)
         {
@@ -46,6 +39,37 @@ internal static class CurveKeyReader
             }
 
             keys[key] = Key(raw, at);
+        }
+
+        return keys;
+    }
+
+    /// <summary>
+    /// The keys of <paramref name="export"/>, laid out as for <see cref="Read"/>, with any interpolation, in stored order,
+    /// which must be increasing time. A cubic key must not weight its tangents.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The export is not laid out as described, or a key breaks the rules.</exception>
+    public static IReadOnlyList<FloatCurveKey> ReadUnweighted(CookedPackage package, ZenExport export)
+    {
+        ReadOnlySpan<byte> raw = Layout(package, export, out int count);
+        FloatCurveKey[] keys = new FloatCurveKey[count];
+        for (int key = 0; key < count; key++)
+        {
+            int at = KeysOffset + (key * AnimationFormats.RichCurveKeySize);
+            byte interpolation = raw[at];
+            if (interpolation > MaxInterpolation || raw[at + 1] > MaxTangentMode || raw[at + 2] > MaxTangentWeightMode
+                || (interpolation == AnimationFormats.CubicInterpolation && raw[at + 2] != 0))
+            {
+                throw new InvalidDataException($"{package.Name}: key {key} has unknown modes or weighted cubic tangents");
+            }
+
+            CurveKey read = Key(raw, at);
+            if (key > 0 && read.Time <= keys[key - 1].Time)
+            {
+                throw new InvalidDataException($"{package.Name}: the curve keys are not in increasing time");
+            }
+
+            keys[key] = new FloatCurveKey(read.Time, read.Value, (CurveInterpolation)interpolation, read.ArriveTangent, read.LeaveTangent);
         }
 
         return keys;
@@ -111,6 +135,19 @@ internal static class CurveKeyReader
         }
 
         return latest;
+    }
+
+    private static ReadOnlySpan<byte> Layout(CookedPackage package, ZenExport export, out int count)
+    {
+        ReadOnlySpan<byte> raw = package.Data.AsSpan(CookedPackage.StartOf(export), (int)export.SerialSize);
+        count = raw.Length >= KeysOffset ? ExportBytes.Int32(raw, 4) : -1;
+        if (count < 1 || count > MaxKeys || raw.Length != KeysOffset + (count * AnimationFormats.RichCurveKeySize) + Trailer || !raw[..s_headers.Length].SequenceEqual(s_headers)
+            || raw[^Trailer..].ContainsAnyExcept((byte)0))
+        {
+            throw new InvalidDataException($"{package.Name}: unsupported curve serialization");
+        }
+
+        return raw;
     }
 
     private static CurveKey Key(ReadOnlySpan<byte> raw, int at)

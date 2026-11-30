@@ -1,8 +1,10 @@
+using Ares.Structs.Core.Assets;
+
 namespace Ares.Structs.Game.Inventory;
 
 /// <summary>
 /// The authored values of a firearm item class (a Blueprint deriving from <c>UFirearmItem</c>): its class default
-/// object's members, or <see cref="WeaponItemDefaults"/> where it sets none.
+/// object's members, inherited from its parent Blueprint classes, or <see cref="WeaponItemDefaults"/> where none sets them.
 /// </summary>
 /// <param name="ItemClass">Class path of the firearm item, as <see cref="ItemDefinition.ItemClass"/> names it.</param>
 /// <param name="ClipSize">Rounds the magazine holds (<c>BaseClipSize</c>).</param>
@@ -16,6 +18,20 @@ namespace Ares.Structs.Game.Inventory;
 /// <param name="ZoomSeconds">Zoom time, in seconds (<c>BaseCameraZoomTime</c>).</param>
 /// <param name="PartialReloadSeconds">Authored partial reload time, in seconds (<c>PartialReloadDuration</c>).</param>
 /// <param name="ModSlots">Asset ids of the firearm's mod slots, in slot order.</param>
+/// <param name="BasePhysicalDamage">Physical damage of one bullet before modifiers (<c>BasePhysicalDamage</c>).</param>
+/// <param name="AiArmorDamageMultiplier">
+/// How much of an ARC armor part's resistance the bullet goes through (<c>AIArmorDamageMultiplier</c>): an armor part's
+/// resistance becomes <c>1 - AiArmorDamageMultiplier × (1 - resistance)</c>, clamped to 0..1.
+/// </param>
+/// <param name="AiArmorPropagationMultiplier">
+/// Share of the damage an ARC armor part passes on to the frame and its parent part (<c>AIArmorPropagationMultiplier</c>,
+/// at most 1 applies).
+/// </param>
+/// <param name="AiWeakSpotDamageMultiplier">Damage multiplier on an ARC's weak and critical parts (<c>AIWeakSpotDamageMultiplier</c>).</param>
+/// <param name="DamageFalloff">
+/// The damage multiplier by distance (<c>DamageFalloff</c>, a float curve over centimetres), keys in increasing distance;
+/// empty when the firearm has none (a multiplier of 1).
+/// </param>
 public sealed record FirearmDefinition(
     string ItemClass,
     double ClipSize,
@@ -24,7 +40,12 @@ public sealed record FirearmDefinition(
     IReadOnlyList<double> ReloadModifierSeconds,
     double ZoomSeconds,
     double PartialReloadSeconds,
-    IReadOnlyList<long> ModSlots);
+    IReadOnlyList<long> ModSlots,
+    double BasePhysicalDamage,
+    double AiArmorDamageMultiplier,
+    double AiArmorPropagationMultiplier,
+    double AiWeakSpotDamageMultiplier,
+    IReadOnlyList<FloatCurveKey> DamageFalloff);
 
 /// <summary>
 /// The class defaults of the weapon item scripts (<c>UWeaponItem</c>, and <c>UItemBase</c> for the zoom time) that a
@@ -46,6 +67,18 @@ public static class WeaponItemDefaults
 
     /// <summary><c>PartialReloadDuration</c>, in seconds.</summary>
     public const double PartialReloadSeconds = 1;
+
+    /// <summary><c>BasePhysicalDamage</c>.</summary>
+    public const double BasePhysicalDamage = 20;
+
+    /// <summary><c>AIArmorDamageMultiplier</c>.</summary>
+    public const double AiArmorDamageMultiplier = 1;
+
+    /// <summary><c>AIArmorPropagationMultiplier</c>.</summary>
+    public const double AiArmorPropagationMultiplier = 0.4;
+
+    /// <summary><c>AIWeakSpotDamageMultiplier</c>.</summary>
+    public const double AiWeakSpotDamageMultiplier = 1;
 }
 
 /// <summary>
