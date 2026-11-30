@@ -649,7 +649,7 @@ globalThis.AresContent = {
           "name": "Wasp",
           "technical": "DA_EnemyType_LightDrone_02",
           "status": "partial",
-          "note": "Operators can place a stationary Wasp (raid spawn-arc) or one at a map spawner (raid spawn-arc-at) that flies its idle movement along the spawner's route. Player bullets hit it: it is knocked and spun by each hit (force set per firearm in bullet-impacts.json), recovers with its thrusters and returns to its route; the recovery is close to the game's but not identical. It does not spawn by itself; it does not notice players, and attacks, damage and drops are not implemented."
+          "note": "Operators can place a stationary Wasp (raid spawn-arc) or one at a map spawner (raid spawn-arc-at) that flies its idle movement along the spawner's route. Player bullets hit it: it is knocked and spun by each hit (force set per firearm in bullet-impacts.json), recovers with its thrusters and returns to its route; the recovery is close to the game's but not identical. It takes damage per part with the game's health and weapon damage values (falloff, resistances, damage passed to the frame), and the shooter sees hit markers. Shot-off thrusters break away: it flies on three, falls when two are gone, and dies when its frame runs out of health, also from collisions or when stuck or upside down after landing; its wreck stays until the raid ends. It does not spawn by itself; it does not notice players, and attacks, wreck looting and drops are not implemented."
         },
         {
           "name": "Meerkat",
