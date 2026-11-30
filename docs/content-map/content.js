@@ -649,7 +649,7 @@ globalThis.AresContent = {
           "name": "Wasp",
           "technical": "DA_EnemyType_LightDrone_02",
           "status": "partial",
-          "note": "Operators can place a stationary Wasp (raid spawn-arc) or one at a map spawner (raid spawn-arc-at) that flies its idle movement along the spawner's route. It does not spawn by itself; it does not notice players, and attacks, damage and drops are not implemented."
+          "note": "Operators can place a stationary Wasp (raid spawn-arc) or one at a map spawner (raid spawn-arc-at) that flies its idle movement along the spawner's route. Player bullets hit it: it is knocked and spun by each hit (force set per firearm in bullet-impacts.json), recovers with its thrusters and returns to its route; the recovery is close to the game's but not identical. It does not spawn by itself; it does not notice players, and attacks, damage and drops are not implemented."
         },
         {
           "name": "Meerkat",
@@ -3965,7 +3965,7 @@ globalThis.AresContent = {
               "name": "Ferro I",
               "technical": "DA_Item_BattleRifle_BreachAction_01",
               "status": "partial",
-              "note": "Menu equipment, empty muzzle, underbarrel and stock mod slots in the menu and Raid, Raid inventory and weight, drawing and switching, fire cadence and single-round reloads from carried Heavy Ammo work, with known issues. Dropping it from the Raid inventory and picking it up again works; dropping the weapon in hand is not handled. Damage, ballistics, fitting mods and upgrades remain. It shows its value and sells from Storage for 475 coins, less when worn. Recycling it from Storage gives 1 Rubber Parts and 2 Metal Parts. Recycling from Storage works for Wires; other items are untested."
+              "note": "Menu equipment, empty muzzle, underbarrel and stock mod slots in the menu and Raid, Raid inventory and weight, drawing and switching, fire cadence and single-round reloads from carried Heavy Ammo work, with known issues. Dropping it from the Raid inventory and picking it up again works; dropping the weapon in hand is not handled. Its hits on a Wasp knock the Wasp around. Damage, fitting mods and upgrades remain. It shows its value and sells from Storage for 475 coins, less when worn. Recycling it from Storage gives 1 Rubber Parts and 2 Metal Parts. Recycling from Storage works for Wires; other items are untested."
             },
             {
               "name": "Battle Rifle Energy Burst 01",

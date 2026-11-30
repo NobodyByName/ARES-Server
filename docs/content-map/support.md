@@ -95,8 +95,8 @@ not checked yet.
 In Raid the slot-1 Ferro I starts drawn, and equipped guns start loaded from carried Heavy Ammo.
 Switching between the Ferro I, the Raider Tool and empty hands plays the put-away and draw
 animations; the Ferro I fires at its semi-automatic cadence and reloads one round at a time from
-carried Heavy Ammo. These work, with known issues. Damage, ballistics,
-fitting mods and upgrades remain future work.
+carried Heavy Ammo. These work, with known issues. Raid registers the hits the client reports; a hit on a Wasp
+knocks it around (see below). Damage, fitting mods and upgrades remain future work.
 
 The Snap Hook fits the quick-use slots and returns with the loadout. In Raid, drawing it puts the
 held item away; its throw aims at the crosshair against the map's complex collision, pulls the player
@@ -161,8 +161,10 @@ Limitations:
   cannot be unlocked yet. A cancelled breach starts over instead of keeping its progress.
 - No damage, death or end-of-round results screen yet, and no rejoin after leaving a raid.
 - ARCs do not spawn by themselves. Operators can place a stationary Wasp (`spawn-arc`), or one at a
-  map spawner (`spawn-arc-at`) that flies its idle movement along the spawner's route. Neither notices
-  players, attacks or takes damage.
+  map spawner (`spawn-arc-at`) that flies its idle movement along the spawner's route. Bullets knock a
+  Wasp around and it recovers with its thrusters before returning to its route; the recovery is close to the
+  game's, not identical, and the force per firearm is set in `bullet-impacts.json`. Neither notices players,
+  attacks or takes damage.
 - Loot drop rates are provisional, and a weapon found in a raid cannot be equipped in that raid. Plants and other nature
   containers, ARC wrecks, weapon racks (they need the Security Breach skill) and keycard rooms are not
   supported, and containers are only in Dam.
