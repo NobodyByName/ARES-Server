@@ -177,14 +177,23 @@ public sealed class PickupTests
     }
 
     [Fact]
-    public void Style_references_are_rejected()
+    public void Style_reference_is_two_set_flags_the_actor_id_and_sixteen_style_bits()
     {
         BitWriter writer = new();
-        writer.WriteBit(true);
-        writer.WriteBit(true);
-        NetGuid.Write(writer, RootCollider);
+        ComponentOrStyle.Style(RootCollider).Write(writer);
+        BitReader reader = new(writer.ToArray(), writer.Length);
 
-        Assert.Throws<InvalidPacketException>(() => ComponentOrStyle.Read(new BitReader(writer.ToArray(), writer.Length)));
+        Assert.True(reader.ReadBit());
+        Assert.True(reader.ReadBit());
+        Assert.Equal(RootCollider, NetGuid.Read(reader));
+        Assert.Equal(0UL, reader.ReadBits(16));
+        Assert.Equal(0, reader.Remaining);
+        Assert.Equal(ComponentOrStyle.Style(RootCollider), ComponentOrStyle.Read(new BitReader(writer.ToArray(), writer.Length)));
+
+        BitWriter empty = new();
+        empty.WriteBit(false);
+        empty.WriteBit(false);
+        Assert.Throws<InvalidPacketException>(() => ComponentOrStyle.Read(new BitReader(empty.ToArray(), empty.Length)));
     }
 
     [Fact]

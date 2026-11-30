@@ -54,6 +54,7 @@ public sealed partial class ValueCodec
 
     private const string ObjectClass = "/Script/CoreUObject.Object";
     private const string SceneComponentClass = "/Script/Engine.SceneComponent";
+    private const string ActorClass = "/Script/Engine.Actor";
     private const int MaxArrayElements = 128;
     private const int MaxTagLength = 1024;
 
@@ -121,7 +122,7 @@ public sealed partial class ValueCodec
         {
             case PropertyKind.StructProperty when property.TypePath == ComponentOrStyleStruct:
                 ComponentOrStyle reference = value as ComponentOrStyle ?? throw Invalid();
-                CheckObject(reference.Component, SceneComponentClass);
+                CheckObject(reference.Component, reference.IsStyle ? ActorClass : SceneComponentClass);
                 reference.Write(writer);
                 return;
             case PropertyKind.StructProperty:
