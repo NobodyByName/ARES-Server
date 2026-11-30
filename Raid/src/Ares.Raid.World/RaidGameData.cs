@@ -34,6 +34,7 @@ public sealed class RaidGameData
         LootRules = content.LootRules(data, Items.Definitions);
         ArcSpawners = content.ArcSpawners(data).GetValueOrDefault(Map.WorldName, []);
         ArcMovement = content.ArcMovement;
+        BulletImpacts = content.BulletImpacts;
         Settings = settings ?? RaidSettings.Default;
     }
 
@@ -61,8 +62,11 @@ public sealed class RaidGameData
     /// <summary>The ARC spawners of the map.</summary>
     public IReadOnlyList<ArcSpawner> ArcSpawners { get; }
 
-    /// <summary>How each ARC moves while idle.</summary>
+    /// <summary>How each ARC moves while idle, and its body and hover controller while it reacts to hits.</summary>
     public IReadOnlyDictionary<ArcClass, ArcMovementProfile> ArcMovement { get; }
+
+    /// <summary>The force class of each firearm's bullets.</summary>
+    public BulletImpacts BulletImpacts { get; }
 
     /// <summary>The plain raid values of the Host's configuration.</summary>
     public RaidSettings Settings { get; }

@@ -3,6 +3,7 @@ using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
@@ -13,7 +14,22 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Pitch">Pitch, in radians, positive nose up.</param>
 /// <param name="Flying">Whether it has started flying (a freshly spawned ARC has not).</param>
 /// <param name="Roll">Roll about its forward axis, in radians (its bank into a turn).</param>
-public readonly record struct ArcPose(Vector3D Location, Vector3D Velocity, double Yaw, double Pitch, bool Flying, double Roll = 0);
+/// <param name="AngularVelocity">Angular velocity in world space, in radians per second; zero while it flies its idle movement.</param>
+/// <param name="ThrusterForces">
+/// Its thrusters' force levels as its transform carries them (<see cref="ArcTransform.ThrusterForces"/>), or null for those
+/// of its idle flight.
+/// </param>
+/// <param name="Alertness">Its alertness (<see cref="ArcAlertness"/>).</param>
+public readonly record struct ArcPose(
+    Vector3D Location,
+    Vector3D Velocity,
+    double Yaw,
+    double Pitch,
+    bool Flying,
+    double Roll = 0,
+    Vector3D AngularVelocity = default,
+    ulong? ThrusterForces = null,
+    int Alertness = ArcAlertness.Idle);
 
 /// <summary>
 /// An idle flying ARC's movement (see <see cref="ArcMovementProfile"/>). It runs in fixed steps of
@@ -84,8 +100,10 @@ public sealed class ArcFlight
     private const double BrakingLagSeconds = 0.4;
     private const double FinalApproachSeconds = 0.5;
 
-    // Share of the way to its wanted bank it rolls each step, so that it eases into and out of turns.
+    // Share of the way to its wanted bank it rolls each step, so that it eases into and out of turns; after it takes over
+    // from another movement, it eases from the pitch it had into its own by the same share, until it is this close (radians).
     private const double BankBlend = 0.15;
+    private const double MinPitchOffset = 1e-4;
 
     // The vertical bob: two sines of these amplitudes (centimetres per second) and angular frequencies (radians per second).
     private const double BobAmplitude1 = 9;
@@ -110,10 +128,11 @@ public sealed class ArcFlight
     private double _previousYaw;
     private double _now;
     private Double3 _target;
+    private Double3 _aim;
     private double _yaw;
     private double _pitch;
     private double _roll;
-    private double _turnRate;
+    private double _pitchOffset;
     private double _speed;
     private double _acceleration;
     private double _time;
@@ -157,6 +176,7 @@ public sealed class ArcFlight
         _previousPosition = _position;
         _progressFrom = _position;
         _target = _position;
+        _aim = _position;
         _direction = _random.NextDouble() < 0.5 ? 1 : -1;
     }
 
@@ -180,6 +200,34 @@ public sealed class ArcFlight
 
     /// <summary>The home point it is heading for or pausing at.</summary>
     public int Home { get; private set; }
+
+    /// <summary>The point it steered for in its last step: a point a few metres ahead on its route, or its pick around a home point.</summary>
+    internal Vector3D Aim => _aim.ToVector3D();
+
+    /// <summary>Its turn rate, in radians per second.</summary>
+    internal double TurnRate { get; private set; }
+
+    /// <summary>
+    /// Takes over from another movement at a pose: it carries on from there with the pose's velocity, heading, bank and yaw
+    /// rate, easing from the pose's pitch into its own, and its plans and timers carry on from where they were left. Its
+    /// clock restarts at the time given, so it does not catch up on the time it was left.
+    /// </summary>
+    /// <param name="pose">The pose to carry on from.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    internal void Resume(ArcPose pose, double now)
+    {
+        _position = Double3.From(pose.Location);
+        (_previousPosition, _progressFrom, _progressAt) = (_position, _position, _time);
+        _velocity = Double3.From(pose.Velocity);
+        _flightVelocity = _velocity;
+        (_yaw, _previousYaw, _roll, TurnRate) = (pose.Yaw, pose.Yaw, pose.Roll, pose.AngularVelocity.Z);
+        double horizontal = Math.Sqrt((_velocity.X * _velocity.X) + (_velocity.Y * _velocity.Y));
+        _pitch = pose.Pitch;
+        _pitchOffset = pose.Pitch - PitchFor(horizontal);
+        (_speed, _acceleration, _blockedSteps) = (Math.Min(_velocity.Length(), _profile.CruiseSpeed), 0, 0);
+        _steps = Math.Max(_steps, 1);
+        (_clock, _now) = (now, now);
+    }
 
     /// <summary>Moves it on to a time on the raid clock; the first call only sets its clock.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
@@ -235,6 +283,7 @@ public sealed class ArcFlight
         }
 
         Double3 aim = _dwellUntil is null ? OnRoute() ?? _target : _target;
+        _aim = aim;
         // Its next leg may be picked while it still pauses; it only flies it once the pause is over.
         bool onLeg = _dwellUntil is null && _legEnd is not null;
         Double3 toTarget = aim - _position;
@@ -454,17 +503,26 @@ public sealed class ArcFlight
             wantedRate = Math.Clamp(turn / TurnSettleSeconds, -limit, limit);
         }
 
-        _turnRate += (wantedRate - _turnRate) * TurnBlend;
-        double turned = _turnRate * dt;
+        TurnRate += (wantedRate - TurnRate) * TurnBlend;
+        double turned = TurnRate * dt;
         _yaw = Math.IEEERemainder(_yaw + turned, 2 * Math.PI);
 
-        _pitch = -Math.Min(_profile.PitchPerSpeed * horizontal / 100, MaxPitch) * Math.PI / 180;
+        _pitch = PitchFor(horizontal);
+        if (_pitchOffset != 0)
+        {
+            _pitchOffset = Math.Abs(_pitchOffset) < MinPitchOffset ? 0 : _pitchOffset * (1 - BankBlend);
+            _pitch += _pitchOffset;
+        }
+
         // It banks as its turn swings its travel around, so with its speed as well as its turn rate: turning on the spot
         // it stays level.
         double turnRate = turned / dt * 180 / Math.PI * Math.Min(1, horizontal / _profile.CruiseSpeed);
         double bank = Math.Clamp(_profile.BankPerTurnRate * turnRate, -_profile.MaxBank, _profile.MaxBank) * Math.PI / 180;
         _roll += (bank - _roll) * BankBlend;
     }
+
+    // Its pitch at a horizontal speed (centimetres per second): nose down with its speed.
+    private double PitchFor(double horizontal) => -Math.Min(_profile.PitchPerSpeed * horizontal / 100, MaxPitch) * Math.PI / 180;
 
     // The speed it wants at a distance from the point it heads for, to stop there.
     private double BrakingSpeed(double distance) =>

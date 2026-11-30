@@ -105,6 +105,9 @@ public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
     /// </summary>
     public bool Armed => _selected is { } chosen ? Hand(InventoryBlackboard.UnarmedSlot)?.Id != chosen : Active(Equipped(), null) is not null;
 
+    /// <summary>Technical name of the gun in hand after the latest applied input, or null when no gun is.</summary>
+    public string? Firearm => Active(Equipped(), _selected) is { } gun && _items.Carried.TryGetValue(gun.AssetIndex, out ItemDefinition? item) ? item.TechnicalName : null;
+
     /// <summary>
     /// The item in hand after the latest applied input, as the movement rules read it: its movement members and the
     /// weapon's state. A firearm, the Raider Tool and empty hands keep the item defaults their classes leave; empty hands

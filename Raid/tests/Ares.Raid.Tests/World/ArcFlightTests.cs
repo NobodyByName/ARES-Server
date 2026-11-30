@@ -1,4 +1,5 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.Testing;
 using Ares.Raid.World.Actors;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
@@ -12,7 +13,7 @@ public sealed class ArcFlightTests
 {
     private static readonly ArcMovementProfile s_profile = new(CruiseSpeed: 320, Acceleration: 300, Deceleration: 200, VelocityBlend: 0.3, TurnRate: 1.2, PitchPerSpeed: 5.3,
         BankPerTurnRate: 0.2, MaxBank: 12, HoverHeight: 200, BodyRadius: 60, HomePointSpacing: 1.4, MinHomePointSpacing: 1000, ReplanSeconds: 10, ProbeDistance: 4000, ProbeAngles: [-50, -25, 0, 25],
-        WanderShare: 0.3, MinDwellSeconds: 1, MaxDwellSeconds: 10, TurnBackChance: 0.25, ArriveDistance: 150);
+        WanderShare: 0.3, MinDwellSeconds: 1, MaxDwellSeconds: 10, TurnBackChance: 0.25, ArriveDistance: 150, Physics: ShippedContent.Value.ArcMovement[Arcs.Wasp].Physics);
 
     // A 200 m square loop at 50 m height.
     private static readonly SplinePathPlacement s_square = new("Square", true)
@@ -134,7 +135,7 @@ public sealed class ArcFlightTests
         Assert.Equal(PendulumCodec.Quaternion((PendulumQuaternionField)fields[ArcTransform.RotationField], defaults),
             PendulumCodec.Quaternion((PendulumQuaternionField)fields[ArcTransform.RotationField], transform.Value));
         Assert.Equal([256UL, 256UL, 256UL], Enumerable.Range(ArcTransform.VelocityXField, 3).Select(field => Field(state, 6, field)));
-        Assert.Equal(0UL, Field(state, 6, ArcTransform.UnknownFlightField));
+        Assert.Equal(0UL, Field(state, 6, ArcTransform.ThrusterForcesField));
         // Positions on the 24-bit range around the origin.
         Assert.Equal(13266058UL, Field(state, 6, ArcTransform.PositionXField));
     }
@@ -147,7 +148,7 @@ public sealed class ArcFlightTests
         ArcPose flying = new(new Vector3D(1100, 2000, 300), new Vector3D(320, 0, -15.6), Math.PI / 2, -17 * Math.PI / 180, true);
         IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, flying);
         Assert.Equal([297UL, 256UL, 254UL], Enumerable.Range(ArcTransform.VelocityXField, 3).Select(field => Field(state, 6, field)));
-        Assert.Equal(ArcTransform.UnknownFlightValue, Field(state, 6, ArcTransform.UnknownFlightField));
+        Assert.Equal(ArcTransform.IdleThrusterForces, Field(state, 6, ArcTransform.ThrusterForcesField));
         PendulumQuaternionField rotation = (PendulumQuaternionField)PendulumRegistry.Descriptors[ArcTransform.DescriptorId].Fields[ArcTransform.RotationField];
         PendulumQuaternion quaternion = PendulumCodec.Quaternion(rotation, state[6].Value);
         Assert.Equal(90, PendulumRotations.Yaw(quaternion, rotation) * 180 / Math.PI, 0.5);

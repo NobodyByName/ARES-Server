@@ -53,8 +53,9 @@ public sealed class RaidWorld
         LootStates = new LootStates(Loot, GameData.Items);
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2);
-        Arcs = new WorldArcs(replication, Imports);
         Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers);
+        Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision);
+        BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, id => Player(id)?.Weapons.Firearm);
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision);
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count);

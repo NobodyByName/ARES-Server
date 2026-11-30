@@ -6,6 +6,7 @@ using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
@@ -36,8 +37,11 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
 
 /// <summary>
 /// The ARCs of a raid. An ARC placed by hand stays where it was spawned; one spawned at a spawner flies its idle
-/// movement (<see cref="ArcFlight"/>). Neither has a controller or abilities; each stays until it is despawned or the
-/// raid ends. Clients receive an ARC's state as blackboard frames (<see cref="ArcBlackboard"/>).
+/// movement (<see cref="ArcFlight"/>). A bullet hit throws either onto its body and hover controller
+/// (<see cref="ArcHitFlight"/>), which holds it where it was hit, until it is calm again, when one spawned at a spawner
+/// goes back to its idle movement and one placed by hand keeps hovering where it was hit. None has abilities; each stays until it is despawned or the
+/// raid ends. Clients receive an ARC's state as blackboard frames (<see cref="ArcBlackboard"/>). The ARCs are advanced and
+/// hit from one thread, the raid's network thread.
 /// </summary>
 public sealed class WorldArcs
 {
@@ -60,15 +64,22 @@ public sealed class WorldArcs
     private readonly Dictionary<ArcClass, ulong> _archetypes = [];
     private readonly ulong[] _attributeSetClasses;
     private readonly List<WorldArc> _arcs = [];
-    private readonly List<ArcFlight?> _flights = [];
+    private readonly List<ArcMotion> _motions = [];
+    private readonly IReadOnlyDictionary<ArcClass, ArcMovementProfile>? _profiles;
+    private readonly CollisionWorld? _collision;
+    private double? _now;
 
     /// <summary>Creates the raid's empty set of ARCs.</summary>
     /// <param name="replication">Replication context.</param>
     /// <param name="imports">The world's static exports; packages and classes it already exports keep their ids.</param>
-    public WorldArcs(ReplicationContext replication, WorldImports imports)
+    /// <param name="profiles">How each ARC moves, for the hit reactions of ARCs placed by hand; without, they do not react.</param>
+    /// <param name="collision">The map's collision, which ARCs placed by hand collide with while they react to hits.</param>
+    public WorldArcs(ReplicationContext replication, WorldImports imports, IReadOnlyDictionary<ArcClass, ArcMovementProfile>? profiles = null, CollisionWorld? collision = null)
     {
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
         ArgumentNullException.ThrowIfNull(imports);
+        _profiles = profiles;
+        _collision = collision;
         ReplicationCatalog catalog = replication.Catalog;
         Dictionary<ulong, ObjectExport> records = [];
         Dictionary<string, StaticObjectExport> packages = imports.Exports.Records.Values.OfType<StaticObjectExport>().Where(record => record.OuterGuid == 0)
@@ -146,7 +157,7 @@ public sealed class WorldArcs
 
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), location, rotation);
         _arcs.Add(spawned);
-        _flights.Add(null);
+        _motions.Add(new ArcMotion(null, _profiles?.GetValueOrDefault(arc), _collision, spawned.Index));
         return spawned;
     }
 
@@ -180,30 +191,100 @@ public sealed class WorldArcs
         int home = homes.Nearest(spawner.Location);
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), homes.Points[home], default) { Spawner = spawner };
         _arcs.Add(spawned);
-        _flights.Add(new ArcFlight(profile, homes, home, spawner.GroupSearchRadius, collision, random.Next()));
+        ArcFlight flight = new(profile, homes, home, spawner.GroupSearchRadius, collision, random.Next());
+        _motions.Add(new ArcMotion(flight, profile, collision, random.Next()));
         return spawned;
     }
 
-    /// <summary>Moves every flying ARC on to a time on the raid clock.</summary>
+    /// <summary>
+    /// Moves every flying or hit ARC on to a time on the raid clock. A hit ARC spawned at a spawner that has become calm
+    /// goes back to its idle movement from where it is.
+    /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Advance(double now)
     {
+        _now = now;
         for (int index = 0; index < _arcs.Count; index++)
         {
-            if (!_arcs[index].Destroyed)
+            if (_arcs[index].Destroyed)
             {
-                _flights[index]?.Advance(now);
+                continue;
             }
+
+            ArcMotion motion = _motions[index];
+            if (motion.Hit is not { } hit)
+            {
+                motion.Flight?.Advance(now);
+                continue;
+            }
+
+            hit.Advance(now);
+            if (motion.Flight is not { } flight || !hit.Calm)
+            {
+                continue;
+            }
+
+            flight.Resume(hit.Pose, now);
+            motion.Hit = null;
         }
+    }
+
+    /// <summary>
+    /// A bullet hit on an ARC. Unless it is reacting to hits already, it leaves its idle movement for its hit reaction
+    /// (<see cref="ArcHitFlight"/>), which holds it where it was hit. The hit is an impulse of the force class's force (<see cref="ArcPhysicsProfile.HitImpulse"/>)
+    /// at the impact point, along the shot. Call it from the thread that advances the ARCs; it acts on the ARC's state as of
+    /// the last <see cref="Advance"/>.
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="impactPoint">Where the bullet hit it, in world centimetres.</param>
+    /// <param name="shotDirection">The way the bullet flew (any length).</param>
+    /// <param name="magnitude">The bullet's force class.</param>
+    /// <returns>True when the hit pushed it; false for a despawned ARC, one without a movement profile, or a hit without force or direction.</returns>
+    public bool ApplyBulletHit(WorldArc arc, Vector3D impactPoint, Vector3D shotDirection, ForceMagnitude magnitude)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        ArcMotion motion = _motions[arc.Index];
+        double impulse = motion.Profile?.Physics.HitImpulse(magnitude) ?? 0;
+        double length = Math.Sqrt((shotDirection.X * shotDirection.X) + (shotDirection.Y * shotDirection.Y) + (shotDirection.Z * shotDirection.Z));
+        if (_arcs[arc.Index].Destroyed || motion.Profile is not { } profile || !(impulse > 0) || !(length > 1e-6))
+        {
+            return false;
+        }
+
+        motion.Hit ??= HitReaction(arc, motion, profile);
+        return motion.Hit.Hit(impactPoint, shotDirection, impulse);
+    }
+
+    // The hit reaction an ARC starts from its pose, carrying on with its idle movement's turn rate and holding its aim.
+    private ArcHitFlight HitReaction(WorldArc arc, ArcMotion motion, ArcMovementProfile profile)
+    {
+        ArcPose pose = Pose(arc);
+        if (motion.Flight is { } flight)
+        {
+            pose = pose with { AngularVelocity = new Vector3D(0, 0, flight.TurnRate) };
+        }
+
+        return new ArcHitFlight(profile, pose, motion.Flight?.Aim ?? arc.Location, motion.Collision, _now, motion.Seed);
+    }
+
+    /// <summary>An ARC's hit reaction while it lasts.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The reaction, or null while it moves its idle way.</returns>
+    public ArcHitFlight? HitFlight(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Hit;
     }
 
     /// <summary>Where an ARC is now.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <returns>Its pose; an ARC placed by hand stays at its spawn.</returns>
+    /// <returns>Its pose; an ARC placed by hand and never hit stays at its spawn.</returns>
     public ArcPose Pose(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return _flights[arc.Index]?.Pose ?? new ArcPose(arc.Location, default, arc.Rotation.Yaw * Math.PI / 180, arc.Rotation.Pitch * Math.PI / 180, false);
+        ArcMotion motion = _motions[arc.Index];
+        return motion.Hit?.Pose ?? motion.Flight?.Pose
+            ?? new ArcPose(arc.Location, default, arc.Rotation.Yaw * Math.PI / 180, arc.Rotation.Pitch * Math.PI / 180, false);
     }
 
     /// <summary>Despawns every ARC.</summary>
@@ -312,6 +393,21 @@ public sealed class WorldArcs
             [PropertyNames.SpawnedAttributes] = sets.Select(guid => (object?)guid).ToArray(),
         }, objects);
         return Bunches.Actor(channel, writer => new StableSubobjectContent(arc.AbilitySystem, content).Write(writer));
+    }
+
+    // How an ARC moves: its idle movement (none when placed by hand), what shapes its hit reactions (no profile: it does
+    // not react), the seed of its reactions and, while it reacts to hits, its reaction.
+    private sealed class ArcMotion(ArcFlight? flight, ArcMovementProfile? profile, CollisionWorld? collision, int seed)
+    {
+        public ArcFlight? Flight { get; } = flight;
+
+        public ArcMovementProfile? Profile { get; } = profile;
+
+        public CollisionWorld? Collision { get; } = collision;
+
+        public int Seed { get; } = seed;
+
+        public ArcHitFlight? Hit { get; set; }
     }
 
     private static (string Outer, string Name) Split(string path)
