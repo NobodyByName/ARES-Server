@@ -42,7 +42,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
     private readonly Dictionary<ConnectionEvent, int> _counts = [];
     private readonly Dictionary<IPEndPoint, DeliveryPhase> _phases = [];
-    private (RaidWorld? World, int Pickups, int LootOpens) _raid;
+    private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads) _raid;
     private double _summaryAt;
 
     /// <summary>Serves until <paramref name="stop"/> is cancelled.</summary>
@@ -114,7 +114,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
         if (_raid.World != raid)
         {
-            _raid = (raid, 0, 0);
+            _raid = (raid, 0, 0, 0, 0);
             LogLootSpawn(raid);
         }
 
@@ -129,7 +129,18 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             log.Write("raid_loot_open", entry);
         }
 
-        _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count);
+        // Reported bullet hits, and the raw content of the first bullet proxy calls for checking the format.
+        foreach (string entry in raid.BulletHits.Events.Skip(_raid.BulletHits))
+        {
+            log.Write("raid_bullet_hit", entry);
+        }
+
+        foreach (string entry in raid.BulletHits.RawPayloads.Skip(_raid.BulletPayloads))
+        {
+            log.Write("raid_bullet_call_hex", entry);
+        }
+
+        _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.Events.Count, raid.BulletHits.RawPayloads.Count);
     }
 
     private void LogLootSpawn(RaidWorld raid)
@@ -295,6 +306,13 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             ["unlock_requests"] = string.Join(' ', channels.UnlockRequests.OrderBy(entry => entry.Key).Select(entry => $"{entry.Key}x{entry.Value}")),
             ["inventory_moves"] = channels.InventoryMoves,
             ["shots_fired"] = channels.ShotsFired,
+            ["bullet_hits"] = new JsonObject
+            {
+                ["arc"] = channels.BulletHitCounts.Arc,
+                ["world"] = channels.BulletHitCounts.World,
+                ["unresolved"] = channels.BulletHitCounts.Unresolved,
+                ["undecoded"] = channels.BulletHitCounts.Undecoded,
+            },
             ["reloads_completed"] = channels.ReloadsCompleted,
             ["quick_item_requests"] = channels.QuickItemRequests,
             ["hook_throws"] = channels.HookThrows,

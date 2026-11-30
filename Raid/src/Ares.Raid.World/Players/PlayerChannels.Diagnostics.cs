@@ -246,6 +246,13 @@ public sealed partial class PlayerChannels
     /// </summary>
     public IReadOnlyList<string> UnknownInteractionRequests => _unknownRequests;
 
+    /// <summary>
+    /// Bullet hits this player's client reported, by what they landed on (an ARC, anything else known, a spawned actor
+    /// the client was never given), and bullet proxy calls that did not decode.
+    /// </summary>
+    public (int Arc, int World, int Unresolved, int Undecoded) BulletHitCounts =>
+        (_bullets.ArcHits, _bullets.WorldHits, _bullets.UnresolvedHits, _bullets.Undecoded);
+
     /// <summary>Client calls received and not handled yet, by name.</summary>
     public IReadOnlyDictionary<string, int> IgnoredCalls => _ignoredCalls;
 }

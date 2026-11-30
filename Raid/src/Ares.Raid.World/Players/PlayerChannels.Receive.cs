@@ -287,8 +287,9 @@ public sealed partial class PlayerChannels
     }
 
     // Reads the next block when it targets one of the actor's components rather than the actor: calls on the
-    // ability system are decoded and counted; components the server does not simulate yet (named by path,
-    // such as the controller's ping manager) are counted by name. Returns false for the actor's own content.
+    // ability system are decoded and counted; the controller's spectator manager and bullet proxy calls are handled;
+    // components the server does not simulate yet (named by path, such as the controller's ping manager) are counted
+    // by name. Returns false for the actor's own content.
     private bool SkipComponentCalls(ChannelBunch item, BitReader reader, ulong outer)
     {
         if (At(item, reader.Position + 1).ReadBit())
@@ -308,6 +309,14 @@ public sealed partial class PlayerChannels
             if (outer == _player.Controller && name == PlayerClasses.SpectatorManagerComponent)
             {
                 ReceiveSpectatorCalls(reference.Content);
+                return true;
+            }
+
+            if (outer == _player.Controller && name == BulletProxyCall.ComponentName)
+            {
+                // Hits the client's own bullet simulation reports.
+                _bullets.Receive(_raid, _member.Id, reference.Content, content => _raid.State.Replication.Calls(_raid.State.Objects(_mapped))
+                    .ReadFields(BulletProxyCall.ComponentClass, content, RpcDirection.Server), _mapped);
                 return true;
             }
 

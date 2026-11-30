@@ -185,6 +185,9 @@ public sealed class RaidWorld
     /// <summary>The ARCs in the raid.</summary>
     public WorldArcs Arcs { get; }
 
+    /// <summary>The bullet hits the raid's players reported.</summary>
+    public BulletHits BulletHits { get; } = new();
+
     /// <summary>Most players the raid can hold: one per spawn point of its player start.</summary>
     private int MaxPlayers => _starts[Seed % _starts.Count].SpawnPoints.Count;
 

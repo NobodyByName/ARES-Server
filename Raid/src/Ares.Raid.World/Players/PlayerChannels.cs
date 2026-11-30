@@ -78,6 +78,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerArcs _arcs;
     private PlayerElevators _elevators;
     private PlayerObserved _observed = new();
+    private PlayerBullets _bullets = new();
     private PlayerDeparture _departure = new();
 
     /// <summary>Creates the channels of a joined player.</summary>
@@ -151,6 +152,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._arcs = _arcs.Copy();
         copy._elevators = _elevators.Copy();
         copy._observed = _observed.Copy();
+        copy._bullets = _bullets.Copy();
         copy._frames = _frames.Copy();
         copy._departure = _departure.Copy();
         return copy;
@@ -245,6 +247,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             _possessionToCommit = false;
         }
 
+        _bullets.Commit(_raid.BulletHits);
         double now = _raid.Clock();
         _raid.Pickups.Expire(now);
         if (_departure.Departed)
