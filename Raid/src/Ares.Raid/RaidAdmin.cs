@@ -26,9 +26,27 @@ namespace Ares.Raid;
 /// <param name="Spawner">Id of the spawner to spawn the ARC at.</param>
 /// <param name="ArcIndex">Number of the ARC to damage or hold at an alertness.</param>
 /// <param name="Part">The part to break: a bone name or a part id.</param>
+/// <param name="Alertness">The alertness to hold the ARC at, or its release.</param>
+/// <param name="Vanished">Whether <c>vanish</c> hides the player (true) or shows them (false); null toggles.</param>
 public sealed record AdminRequest(string Name, string? Player = null, Vector3D? Position = null, double? YawDegrees = null,
     int? Container = null, int? FreeStanding = null, LootContainerClass? Class = null, ArcClass? Arc = null, string? Spawner = null,
-    int? ArcIndex = null, string? Part = null);
+    int? ArcIndex = null, string? Part = null, ArcAlertWord? Alertness = null, bool? Vanished = null);
+
+/// <summary>What <c>arc-alert</c> holds an ARC at: an alertness, or released to its own.</summary>
+public enum ArcAlertWord
+{
+    /// <summary>Released: the ARC shows its own alertness again.</summary>
+    Release,
+
+    /// <summary>Held idle.</summary>
+    Idle,
+
+    /// <summary>Held alert.</summary>
+    Alert,
+
+    /// <summary>Held in combat.</summary>
+    Combat,
+}
 
 /// <summary>
 /// The raid's admin commands. A command is read on the caller's thread, then runs on the game loop between packets
@@ -161,6 +179,10 @@ public sealed class RaidAdmin : IAdminService
                 return (new AdminRequest(AdminApi.ArcAlert, words.Length == 3 ? words[2] : null, ArcIndex: alerted, Alertness: word), []);
             case (AdminApi.Extract, 1):
                 return (new AdminRequest(AdminApi.Extract, words[0]), []);
+            case (AdminApi.Vanish, 1):
+                return (new AdminRequest(AdminApi.Vanish, words[0]), []);
+            case (AdminApi.Vanish, 2) when OnOff(words[1]) is { } on:
+                return (new AdminRequest(AdminApi.Vanish, words[0], Vanished: on), []);
             default:
                 return (null, Usage());
         }
@@ -248,6 +270,7 @@ public sealed class RaidAdmin : IAdminService
                 AdminApi.SpawnArc => SpawnArc(target, request.Arc!),
                 AdminApi.ArcAlert => AlertArc(target, request, target),
                 AdminApi.Extract => Extract(target),
+                AdminApi.Vanish => Vanish(target, request.Vanished),
                 _ => SpawnLoot(target, request.Class!),
             };
         }
@@ -325,6 +348,37 @@ public sealed class RaidAdmin : IAdminService
 
         AdminRefusal refusal = player.BreakArcPart(index, request.Part!, out int partId);
         return refusal == AdminRefusal.None ? AdminResult.Success([$"Broke part {partId} ({request.Part}) of ARC {index}."]) : Refused(refusal);
+    }
+
+    private static AdminResult AlertArc(PlayerChannels player, AdminRequest request, PlayerChannels? target)
+    {
+        int index = request.ArcIndex!.Value;
+        ArcAlertWord word = request.Alertness!.Value;
+        int? alertness = word switch
+        {
+            ArcAlertWord.Idle => ArcAiState.Idle,
+            ArcAlertWord.Alert => ArcAiState.Alert,
+            ArcAlertWord.Combat => ArcAiState.Combat,
+            _ => null,
+        };
+        AdminRefusal refusal = player.ForceArcAlertness(index, alertness, target);
+        if (refusal != AdminRefusal.None)
+        {
+            return Refused(refusal);
+        }
+
+        string whom = target is null ? "" : $", targeting {target.UserId}";
+        return AdminResult.Success([word == ArcAlertWord.Release ? $"ARC {index} shows its own alertness again." : $"ARC {index} is held {word.ToString().ToLowerInvariant()}{whom}."]);
+    }
+
+    private static AdminResult Vanish(PlayerChannels player, bool? vanish)
+    {
+        AdminRefusal refusal = player.Vanish(vanish, out bool vanished);
+        return refusal == AdminRefusal.None
+            ? AdminResult.Success([vanished
+                ? $"{player.UserId} has vanished: ARCs and other players no longer see them."
+                : $"{player.UserId} is visible again."])
+            : Refused(refusal);
     }
 
     private static AdminResult Extract(PlayerChannels player)

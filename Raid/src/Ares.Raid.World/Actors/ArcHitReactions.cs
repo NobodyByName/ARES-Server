@@ -9,7 +9,9 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Firearm">The technical name of the gun in its hands; null when none.</param>
 /// <param name="Pawn">Network id of its character, 0 when unknown.</param>
 /// <param name="Location">Where its character is, in world centimetres; null before its movement is known.</param>
-public sealed record ArcShooter(string? Firearm, ulong Pawn, Vector3D? Location);
+/// <param name="Target">Its character's component ARCs target (<see cref="ArcAiState.TargetComponentName"/>), 0 when unknown.</param>
+/// <param name="Vanished">The shooter vanished (an operator hid them): their hits still push ARCs, but no ARC is provoked by or hears them.</param>
+public sealed record ArcShooter(string? Firearm, ulong Pawn, Vector3D? Location, ulong Target = 0, bool Vanished = false);
 
 /// <summary>
 /// Turns the raid's accepted bullet hits on ARCs into their physical reactions (<see cref="WorldArcs.ApplyBulletHit"/>)
@@ -42,9 +44,21 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
         Vector3D from = who?.Location ?? hit.TraceStart;
         if (hit is { Target: BulletHitTarget.Arc, Arc: { } arc })
         {
-            return;
+            React(hit, arc, who);
+            if (who is not { Vanished: true })
+            {
+                _arcs.Provoke(arc, target, from, hit.At);
+            }
         }
 
+        if (who is not { Vanished: true })
+        {
+            _arcs.HearShot(target, from, hit.TraceStart, hit.ImpactPoint, hit.At);
+        }
+    }
+
+    private void React(BulletHit hit, WorldArc arc, ArcShooter? who)
+    {
         Double3 start = Double3.From(hit.TraceStart);
         Double3 direction = Double3.From(hit.TraceEnd) - start;
         if (direction.LengthSquared() < 1e-6)

@@ -69,6 +69,19 @@ public sealed class RaidPlayer
     /// <summary>The character's latest simulated movement, which other players see; null before its simulation starts.</summary>
     public PlayerMotion? Motion => Volatile.Read(ref _motion);
 
+    /// <summary>
+    /// An operator made the player vanish: ARCs do not perceive them and the other players' clients do not show their
+    /// character.
+    /// </summary>
+    public bool Vanished
+    {
+        get => Volatile.Read(ref field);
+        internal set => Volatile.Write(ref field, value);
+    }
+
+    /// <summary>Raid clock at which the character was first spawned for the player's client; null before that.</summary>
+    public double? SpawnedAt => Volatile.Read(ref _spawnedAt) is var at && double.IsFinite(at) ? at : null;
+
     // A player who connected and leaves without having departed has lost the raid: only the Safe Pocket items come home.
     // The result is frozen before the player is marked as left, so whoever sees Left also sees the result.
     internal void Leave()

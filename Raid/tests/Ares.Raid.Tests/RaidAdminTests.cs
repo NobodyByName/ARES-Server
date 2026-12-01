@@ -27,6 +27,8 @@ public sealed class RaidAdminTests
     [InlineData("arc-alert", "0", "combat", "Alice")]
     [InlineData("arc-alert", "2", "Release")]
     [InlineData("extract", "Alice")]
+    [InlineData("vanish", "Alice")]
+    [InlineData("vanish", "42", "OFF")]
     public void Valid_commands_are_read(string name, params string[] arguments)
     {
         (AdminRequest? request, IReadOnlyList<string> problem) = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand(name, arguments));
@@ -54,6 +56,8 @@ public sealed class RaidAdminTests
     [InlineData("arc-alert", "0", "angry", "Alice")]
     [InlineData("extract")]
     [InlineData("extract", "42", "now")]
+    [InlineData("vanish")]
+    [InlineData("vanish", "42", "maybe")]
     [InlineData("kill", "42")]
     public void Invalid_commands_explain_themselves(string name, params string[] arguments)
     {
@@ -73,6 +77,10 @@ public sealed class RaidAdminTests
         Assert.Equal(("Alice", 3, (int?)null), (free.Player, free.FreeStanding!.Value, free.Container));
         AdminRequest arc = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("spawn-arc", ["Wasp", "Alice"])).Request!;
         Assert.Equal(("Alice", Arcs.Wasp), (arc.Player, arc.Arc));
+        AdminRequest alert = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("arc-alert", ["3", "ALERT"])).Request!;
+        Assert.Equal(((string?)null, 3, ArcAlertWord.Alert), (alert.Player, alert.ArcIndex!.Value, alert.Alertness!.Value));
+        Assert.Equal(("Alice", (bool?)null), RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("vanish", ["Alice"])).Request! is { } toggle ? (toggle.Player, toggle.Vanished) : default);
+        Assert.Equal(("42", (bool?)true), RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("vanish", ["42", "On"])).Request! is { } on ? (on.Player, on.Vanished) : default);
         Assert.Same(rover, Assert.Single(RaidAdmin.Classes(TestGameData.Loot, rover.Container.Class)));
         Assert.Same(rover, Assert.Single(RaidAdmin.Classes(TestGameData.Loot, rover.Container.Class[(rover.Container.Class.LastIndexOf('.') + 1)..])));
     }

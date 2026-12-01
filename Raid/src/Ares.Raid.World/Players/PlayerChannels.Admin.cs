@@ -253,6 +253,26 @@ public sealed partial class PlayerChannels
         return _departure.Request() ? AdminRefusal.None : AdminRefusal.Departed;
     }
 
+    /// <summary>
+    /// Makes the player vanish or shows them again (<see cref="RaidPlayer.Vanished"/>): ARCs forget them at their next
+    /// look, and the other players' clients drop their character until they show again.
+    /// </summary>
+    /// <param name="vanish">Whether they vanish; null toggles.</param>
+    /// <param name="vanished">Whether they are vanished now.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal Vanish(bool? vanish, out bool vanished)
+    {
+        vanished = _member.Vanished;
+        if (_member.Departed)
+        {
+            return AdminRefusal.Departed;
+        }
+
+        vanished = vanish ?? !vanished;
+        _member.Vanished = vanished;
+        return AdminRefusal.None;
+    }
+
     /// <summary>Despawns every ARC of the raid.</summary>
     /// <returns>How many ARCs were despawned.</returns>
     public int DespawnArcs() => _raid.Arcs.DespawnAll();

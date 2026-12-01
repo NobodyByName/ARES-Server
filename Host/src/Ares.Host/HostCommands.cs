@@ -181,6 +181,8 @@ internal sealed class HostCommands(JsonEventLog log)
                 ? (Services?.ArcSpawners ?? []).Where(spawner => spawner.EnemyTypes.Contains(spawned.EnemyType, StringComparer.Ordinal)).Select(spawner => spawner.Id)
                 : [],
             AdminApi.ArcBreak when argument == 1 => Services?.ArcParts ?? [],
+            AdminApi.ArcAlert when argument == 1 => ["idle", "alert", "combat", "release"],
+            AdminApi.Vanish when argument == 1 => ["on", "off"],
             _ => AdminApi.PlayerArgument.TryGetValue(command, out int player) && player == argument
                 && running.Where(raid => raid.MatchId?.StartsWith(preceding[1], StringComparison.OrdinalIgnoreCase) == true).ToArray() is [{ } chosen]
                 ? chosen.Players.Select(PlayerName)

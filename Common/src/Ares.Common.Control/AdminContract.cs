@@ -57,6 +57,9 @@ public static class AdminApi
     /// <summary>Extracts a player on the spot, as if an elevator had left with them inside.</summary>
     public const string Extract = "extract";
 
+    /// <summary>Hides a player from ARCs and from the other players, or shows them again.</summary>
+    public const string Vanish = "vanish";
+
     /// <summary>The call carried no valid operator token.</summary>
     public const string AuthenticationRequired = "operator_authentication_required";
 
@@ -79,7 +82,7 @@ public static class AdminApi
     public const string Busy = "raid_busy";
 
     /// <summary>Command names.</summary>
-    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, Extract];
+    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, Extract, Vanish];
 
     /// <summary>Commands that act on one player, and where the player is among their arguments.</summary>
     public static IReadOnlyDictionary<string, int> PlayerArgument { get; } = new Dictionary<string, int>(StringComparer.Ordinal)
@@ -90,6 +93,7 @@ public static class AdminApi
         [SpawnArc] = 1,
         [ArcAlert] = 2,
         [Extract] = 0,
+        [Vanish] = 0,
     };
 
     /// <summary>One line per command: its arguments and what it does. A player is a user id or an in-game name.</summary>
@@ -106,5 +110,6 @@ public static class AdminApi
         "arc-kill <arc>  Kill an ARC (its number from spawn-arc): it becomes a wreck",
         "arc-alert <arc> <idle|alert|combat|release> [player]  Hold an ARC at an alertness, targeting a player, or release it",
         "extract <player>  Extract a player on the spot: they keep their whole loadout, as after an elevator",
+        "vanish <player> [on|off]  Hide a player from ARCs and other players, or show them again (toggles without on/off)",
     ];
 }

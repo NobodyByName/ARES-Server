@@ -107,6 +107,51 @@ public sealed class MultiplayerTests
     }
 
     [Fact]
+    public void A_vanished_players_character_leaves_the_others_and_comes_back_when_they_show_again()
+    {
+        ScriptedPlayer first = new();
+        ScriptedPlayer second = new(first, 43, WeaponTests.WithWeapons() with { UserId = 43 });
+        first.Possess();
+        second.Possess();
+        (_, double at) = first.Settle(30, 101);
+        (uint frame, at) = second.Settle(30, at);
+        second.Input(frame, frame + 3, position: second.Member.Spawn.Location with { X = second.Member.Spawn.Location.X + 50 });
+        at += 20;
+        for (int step = 0; step < 5; step++)
+        {
+            first.Service(at += 0.1);
+        }
+
+        ChannelBunch state = Assert.Single(first.Sent, bunch => OpenedActor(bunch) == second.Player.PlayerState);
+        ChannelBunch pawn = Assert.Single(first.Sent, bunch => OpenedActor(bunch) == second.Player.Pawn);
+
+        // Vanishing closes only the character, as gone out of relevance; no frames follow while they move.
+        Assert.Equal(AdminRefusal.None, second.Channels.Vanish(true, out _));
+        first.Sent.Clear();
+        first.Service(at += 0.1);
+        Assert.Equal([(pawn.Channel, Bunches.Relevancy)],
+            first.Sent.Where(bunch => bunch.CloseReason is not null).Select(bunch => (bunch.Channel, bunch.CloseReason!.Value)));
+        second.Input(frame + 3, frame + 6, position: second.Member.Spawn.Location with { X = second.Member.Spawn.Location.X + 80 });
+        first.Sent.Clear();
+        for (int step = 0; step < 5; step++)
+        {
+            first.Service(at += 0.1);
+        }
+
+        Assert.DoesNotContain(first.Sent, bunch => bunch.Channel == pawn.Channel || bunch.Channel == state.Channel);
+
+        // Shown again, the character opens again on its channel, at its latest movement.
+        Assert.Equal(AdminRefusal.None, second.Channels.Vanish(false, out _));
+        for (int step = 0; step < 5; step++)
+        {
+            first.Service(at += 0.1);
+        }
+
+        Assert.Equal(pawn.Channel, Assert.Single(first.Sent, bunch => OpenedActor(bunch) == second.Player.Pawn).Channel);
+        Assert.DoesNotContain(first.Sent, bunch => OpenedActor(bunch) == second.Player.PlayerState);
+    }
+
+    [Fact]
     public void Each_player_sees_the_other_as_a_simulated_character_that_moves_holds_its_gun_and_goes_when_they_leave()
     {
         ScriptedPlayer first = new();

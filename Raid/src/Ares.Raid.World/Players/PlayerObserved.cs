@@ -24,6 +24,9 @@ internal sealed class PlayerObserved : IPlayerFamily
     {
         Hidden,
         StateOpening,
+
+        // The player vanished: their player state stays open, their character's channel is closed.
+        Vanished,
         PawnOpening,
         Linking,
         Visible,
@@ -62,7 +65,8 @@ internal sealed class PlayerObserved : IPlayerFamily
     // as a simulated actor, then its character at its latest movement, links them and gives the character its
     // appearance; then sends that character's movement as it changes, unreliably, each frame coded
     // against the newest frame the client confirmed. A player who leaves the raid, or leaves it with an elevator, is
-    // removed.
+    // removed. A player who vanishes loses their character (closed as out of relevance, so it can open again when they
+    // show again); their player state stays.
     // Everyone is shown everywhere; far-away players are not filtered out yet.
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
@@ -97,6 +101,17 @@ internal sealed class PlayerObserved : IPlayerFamily
                 continue;
             }
 
+            if (member.Vanished)
+            {
+                _observed[member.Id] = observed.Stage switch
+                {
+                    ObservedStage.Hidden or ObservedStage.Vanished => observed,
+                    ObservedStage.StateOpening => observed with { Stage = ObservedStage.Vanished },
+                    _ => new ObservedPlayer(ObservedStage.Vanished) { Keys = [sender.Queue(Bunches.Close(pawnChannel, Bunches.Relevancy))] },
+                };
+                continue;
+            }
+
             if (member.Motion is not { } motion)
             {
                 continue;
@@ -105,7 +120,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             _observed[member.Id] = observed.Stage switch
             {
                 ObservedStage.Hidden => OpenObservedState(raid, sender, other, stateChannel),
-                ObservedStage.StateOpening => OpenObservedPawn(raid, sender, other, pawnChannel, motion, now),
+                ObservedStage.StateOpening or ObservedStage.Vanished => OpenObservedPawn(raid, sender, other, pawnChannel, motion, now),
                 ObservedStage.PawnOpening => LinkObservedPawn(player, sender, other, stateChannel, observed),
                 ObservedStage.Linking => observed with
                 {

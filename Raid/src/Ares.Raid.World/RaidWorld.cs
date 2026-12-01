@@ -118,10 +118,38 @@ public sealed class RaidWorld
         }
     }
 
-    // What the ARCs' hit reactions know of a player: the gun in hand, the character's id and where the character is.
-    private ArcShooter? Shooter(long id) => Player(id) is { } player
-        ? new ArcShooter(player.Weapons.Firearm, State.FindPlayer(id)?.Pawn ?? 0, player.Motion?.Motion.Position)
-        : null;
+    // What the ARCs' hit reactions know of a player: the gun in hand, the character's id, where the character is and the
+    // component ARCs target.
+    private ArcShooter? Shooter(long id)
+    {
+        if (Player(id) is not { } player)
+        {
+            return null;
+        }
+
+        WorldPlayer? world = State.FindPlayer(id);
+        return new ArcShooter(player.Weapons.Firearm, world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished);
+    }
+
+    // What ARCs perceive of the characters in the raid: those whose movement is known, that have not left and have not vanished.
+    private List<ArcSensedPlayer> SensedPlayers()
+    {
+        List<ArcSensedPlayer> sensed = [];
+        foreach (RaidPlayer player in Players)
+        {
+            if (player is not { Left: false, Departed: false, Vanished: false, Motion: { } motion } || State.FindPlayer(player.Id) is not { AiTarget: not 0 } world)
+            {
+                continue;
+            }
+
+            (Vector3D position, Vector3D velocity, _, CharacterState? character, _) = motion.Motion;
+            bool crouched = character is { } state && (state.Stance == CharacterStance.Crouch || state.MovementStance == CharacterStance.Crouch);
+            sensed.Add(new ArcSensedPlayer(world.AiTarget, position, velocity, character?.Stance ?? CharacterStance.Stand, crouched,
+                character?.MovementLocomotion ?? LocoMode.Still, player.SpawnedAt));
+        }
+
+        return sensed;
+    }
 
     /// <summary>A player of the raid.</summary>
     /// <param name="id">User id.</param>
