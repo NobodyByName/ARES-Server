@@ -196,11 +196,14 @@ internal sealed class PlayerLoot : IPlayerFamily
         }
 
         _requests.Add($"{request.Request}@{request.Frame}");
-        if ((request.Request & PendulumInput.PressRequest) != 0 && _search is null)
+        if ((request.Request & PendulumInput.PressRequest) == 0 || _search is not null)
         {
-            _press = (loot, (request.Request & PendulumInput.EquipToolRequestFlag) != 0);
+            return true;
         }
 
+        _press = (loot, (request.Request & PendulumInput.EquipToolRequestFlag) != 0);
+        // The search immobilizes the character, which blocks reloading from the press.
+        player.Member.Weapons.InteractionBlocksReload(request.Frame);
         return true;
     }
 

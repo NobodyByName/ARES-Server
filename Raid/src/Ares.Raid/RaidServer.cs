@@ -330,6 +330,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
                 ["undecoded"] = channels.BulletHitCounts.Undecoded,
             },
             ["reloads_completed"] = channels.ReloadsCompleted,
+            ["reload_log"] = string.Join(", ", channels.ReloadLog),
             ["quick_item_requests"] = channels.QuickItemRequests,
             ["hook_throws"] = channels.HookThrows,
             ["quick_item_frame_holds"] = channels.QuickItemHolds,

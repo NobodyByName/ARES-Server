@@ -222,6 +222,9 @@ public static class WeaponProtocol
     /// <summary>NoReloadStep in the supported weapon protocol.</summary>
     public const int NoReloadStep = 127;
 
+    /// <summary>ReloadStepBias in the supported weapon protocol.</summary>
+    public const int ReloadStepBias = 128;
+
     /// <summary>DurabilityMaximum in the supported weapon protocol.</summary>
     public const int DurabilityMaximum = 65535;
 
@@ -239,5 +242,8 @@ public static class WeaponProtocol
 
     /// <summary>ReloadingState in the supported weapon protocol.</summary>
     public const int ReloadingState = 4;
+
+    /// <summary>DryFireState in the supported weapon protocol.</summary>
+    public const int DryFireState = 6;
 
 }

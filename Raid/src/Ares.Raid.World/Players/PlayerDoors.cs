@@ -120,6 +120,7 @@ internal sealed class PlayerDoors : IPlayerFamily
         {
             Breaches++;
             _breach = (barricaded.Index, request.Frame);
+            player.Member.Weapons.InteractionBlocksReload(request.Frame);
         }
         else if (UnlockableDoor(player, request.Target) is { } locked && Unlock(player, locked, request.Frame))
         {

@@ -12,7 +12,7 @@ namespace Ares.Raid.World.Inventory;
 /// </summary>
 /// <param name="inventory">The player's inventory, with the raid's item rules.</param>
 /// <param name="data">The game data: the snap hook item's activation cost.</param>
-public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
+public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet data)
 {
     // A hook that comes back within its flight (out and back) hit nothing or was called back, and gives its power back.
     private static readonly uint s_flightFrames = Frames(SnapHookParameters.ExtendSeconds + SnapHookParameters.PullbackSeconds);
@@ -27,7 +27,27 @@ public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
         internal uint ReadyAt { get; set; }
         internal int State { get; set; }
         internal int Shots { get; set; }
-        internal bool AutoReload { get; set; }
+
+        /// <summary>The tick the shot's fire cooldown ends (<see cref="WeaponProtocol.WeaponFireCooldownField"/>).</summary>
+        internal uint FireCooldownEnd { get; set; }
+
+        /// <summary>The partial reload step an interrupted reload kept, or <see cref="NoReloadStep"/>.</summary>
+        internal int ReloadStep { get; set; } = NoReloadStep;
+
+        /// <summary>
+        /// How much of the reload's last tick its time does not fill, in time units: the reload ends on that tick, and its
+        /// time until ready reads that much less on every tick before.
+        /// </summary>
+        internal ulong ReloadSlackUnits { get; set; }
+
+        /// <summary>Reload time left, in time units, while the gun is put away mid-reload (its reload does not run).</summary>
+        internal ulong? FrozenUnits { get; set; }
+
+        /// <summary>The tick its put-away ends while the gun is put away mid-reload: the put-away interrupts the reload then.</summary>
+        internal uint? PutAwayAt { get; set; }
+
+        /// <summary>Whether drawing the gun resumes its interrupted reload once the draw ends.</summary>
+        internal bool ResumeReload { get; set; }
     }
 
     /// <summary>A quick-use item's node in the character state: its slot (the item's handle), page and lifetime in frames.</summary>
@@ -145,15 +165,17 @@ public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
     /// Whether the character's movement blocks equipping (ladder, roll, vault, heavy landing). The request then stays
     /// unhandled, as the client's inventory node leaves it, and goes through on the first frame the block has ended.
     /// </param>
-    public void Apply(WeaponInput input, IReadOnlyDictionary<Guid, ulong>? itemObjects = null, bool equipBlocked = false)
+    /// <param name="reloadBlocked">
+    /// Whether the character's movement blocks reloading (heavy landing, roll, vault, ladder, zipline): a reload press does
+    /// nothing and a running reload is interrupted.
+    /// </param>
+    public void Apply(WeaponInput input, IReadOnlyDictionary<Guid, ulong>? itemObjects = null, bool equipBlocked = false, bool reloadBlocked = false)
     {
         if (input.Frame <= _frame)
         {
             return;
         }
 
-        // A raid starts with the gun already in hand, so the first draw has no equip time.
-        bool atSpawn = _frame == 0;
         uint previous = _frame;
         uint frame = input.Frame;
         _frame = frame;
@@ -189,69 +211,43 @@ public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
         _selected = hand.Current.Item;
         _switching = frame < Latest.LastLeg?.End || _queued is not null;
         UseGadget(input, frame, hand);
+        foreach (Gun putAway in _guns.Values.Where(gun => gun.PutAwayAt <= frame))
+        {
+            PutAway(putAway, putAway.PutAwayAt!.Value);
+        }
+
         ContainerItem? equipped = Active(Equipped(), _selected);
         if (_active != equipped?.Id)
         {
             if (_active is { } old && _guns.TryGetValue(old, out Gun? previousGun))
             {
-                previousGun.State = WeaponProtocol.IdleState;
-                previousGun.AutoReload = false;
+                PutAway(previousGun, frame);
             }
 
             _active = equipped?.Id;
             if (equipped is not null)
             {
+                // The draw itself keeps the gun from firing (no weapon update while switching); its time until ready stays
+                // zero through the draw, as the official server sends it.
                 Gun next = Get(equipped.Id);
-                next.ReadyAt = atSpawn || !_switching ? 0 : CurrentLeg(frame)?.End ?? 0;
+                next.ReadyAt = 0;
                 next.State = WeaponProtocol.IdleState;
+                next.ResumeReload = next.ReloadStep != NoReloadStep;
             }
 
             Version++;
         }
 
+        // An interaction blocks reloading from its press; it interrupts only the reload running then.
+        bool interacting = _interactionBlocksReloadAt is { } blockedAt && frame >= blockedAt;
+        _interactionBlocksReloadAt = interacting ? null : _interactionBlocksReloadAt;
         if (equipped is not null && !_switching)
         {
             Gun gun = Get(equipped.Id);
-            if (gun.State == WeaponProtocol.ReloadingState && frame >= gun.ReadyAt)
+            Reload(gun, input, frame, reloadBlocked || interacting);
+            if (frame >= gun.ReadyAt)
             {
-                ContainerItem loading = Equipped().First(item => item?.Id == gun.Id)!;
-                if (inventory.SetChamber(gun.Id, Math.Min(_items.FerroClipSize, loading.AmmoInClip + inventory.HeavyAmmo), consumeReserve: true))
-                {
-                    ReloadsCompleted++;
-                }
-
-                gun.State = WeaponProtocol.IdleState;
-                Version++;
-            }
-
-            if (gun.State != WeaponProtocol.ReloadingState && frame >= gun.ReadyAt)
-            {
-                ContainerItem current = Equipped().First(item => item?.Id == gun.Id)!;
-                bool trigger = input is { AllowPrimary: true, FireBlocked: false, FireDown: true } && (!_fireDown || input.FirePressed);
-                if (trigger && current is { Durability: > 0, AmmoInClip: > 0 })
-                {
-                    inventory.SetChamber(gun.Id, 0);
-                    gun.ReadyAt = frame + Frames(60 / _items.FerroIFirearm.FireRate);
-                    gun.Shots++;
-                    gun.State = WeaponProtocol.FiringState;
-                    gun.AutoReload = true;
-                    _firedFrame = frame;
-                    ShotsFired++;
-                    Version++;
-                }
-                else if (current.AmmoInClip == 0 && inventory.HeavyAmmo > 0
-                    && ((input.ReloadDown && !_reloadDown) || trigger || gun.AutoReload))
-                {
-                    gun.State = WeaponProtocol.ReloadingState;
-                    gun.ReadyAt = frame + Frames(_items.FerroReloadSeconds);
-                    gun.AutoReload = false;
-                    Version++;
-                }
-                else if (gun.State == WeaponProtocol.FiringState)
-                {
-                    gun.State = WeaponProtocol.IdleState;
-                    Version++;
-                }
+                Dispatch(gun, input, frame);
             }
         }
 
@@ -356,7 +352,6 @@ public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
             }
 
             Gun gun = Get(item.Id);
-            int remaining = checked((int)(gun.ReadyAt > frame ? gun.ReadyAt - frame : 0));
             int slot = WeaponProtocol.FirstWeaponSlot + index;
             result.Add(new PendulumVariable(slot, WeaponProtocol.FirstWeaponPosition + index, 1, WeaponProtocol.WeaponDescriptor,
             [
@@ -375,13 +370,15 @@ public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
                 new PendulumIntegerValue(WeaponProtocol.WeaponReloadTimeField, Units(_items.FerroReloadSeconds)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponZoomTimeField, Units(_items.FerroIFirearm.ZoomSeconds)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponAmmoField, (ulong)item.AmmoInClip),
-                new PendulumIntegerValue(WeaponProtocol.WeaponReadyTimeField, Signed(checked(remaining * PawnBlackboard.TimePerTick))),
+                new PendulumIntegerValue(WeaponProtocol.WeaponReadyTimeField, Signed(checked((int)Remaining(gun, frame)))),
+                new PendulumIntegerValue(WeaponProtocol.WeaponFireCooldownField,
+                    gun.FireCooldownEnd > frame ? (ulong)(gun.FireCooldownEnd - frame) * PawnBlackboard.TimePerTick : 0),
                 new PendulumIntegerValue(WeaponProtocol.WeaponShotCountField, Signed(gun.Shots)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponAmmoIndexField, WeaponProtocol.HeavyAmmoIndex),
                 new PendulumIntegerValue(WeaponProtocol.WeaponClipSizeField, checked((ulong)_items.FerroClipSize)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponStateField, (ulong)gun.State),
                 new PendulumIntegerValue(WeaponProtocol.WeaponFiringModeField, FerroProtocol.FiringMode),
-                new PendulumIntegerValue(WeaponProtocol.WeaponReloadStepField, WeaponProtocol.NoReloadStep),
+                new PendulumIntegerValue(WeaponProtocol.WeaponReloadStepField, checked((ulong)(gun.ReloadStep + WeaponProtocol.ReloadStepBias))),
                 new PendulumIntegerValue(WeaponProtocol.WeaponFireRateField, (ulong)Math.Round(_items.FerroIFirearm.FireRate * WeaponProtocol.FireRateSteps / WeaponProtocol.FireRateMaximum)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponQualityField, WeaponProtocol.QualityBias),
                 // The client indexes one state per authored mod slot of the linked item.
@@ -485,10 +482,20 @@ public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
     /// </summary>
     private void Plan(HandState now, Guid wanted, uint start)
     {
+        Gun? reloading = null;
         if (Active(Equipped(), now.Current.Item) is { } held && _guns.TryGetValue(held.Id, out Gun? gun))
         {
-            gun.State = WeaponProtocol.IdleState;
-            gun.AutoReload = false;
+            // A reload stops running while the gun is put away; the end of the put-away interrupts it, also when the
+            // switch turns back to the same gun.
+            if (gun.State == WeaponProtocol.ReloadingState)
+            {
+                gun.FrozenUnits ??= Remaining(gun, start - 1);
+                reloading = gun;
+            }
+            else
+            {
+                gun.State = WeaponProtocol.IdleState;
+            }
         }
 
         Guid current = now.Current.Item ?? DefaultItem();
@@ -523,6 +530,7 @@ public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
             }
         }
 
+        reloading?.PutAwayAt = legs[0].DrawStart;
         _eras.Add(new Era(start, now, legs));
         if (_eras.Count > 8)
         {

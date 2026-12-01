@@ -144,10 +144,12 @@ public sealed class WeaponTests
 
         weapons.Apply(new WeaponInput(100, Reload, 0, 0));
         Assert.Equal(1725UL, Read(WeaponProtocol.WeaponReloadTimeField, 100));
-        Assert.Equal(0x80000000UL + 1740, Read(WeaponProtocol.WeaponReadyTimeField, 100));
-        Assert.Equal(0x80000000UL + 1720, Read(WeaponProtocol.WeaponReadyTimeField, 101));
-        weapons.Apply(new WeaponInput(187, 0, 0, 0));
-        Assert.Equal(0x80000000UL, Read(WeaponProtocol.WeaponReadyTimeField, 187));
+        // Like the client, the press tick already counts down one tick of the 1725 units.
+        Assert.Equal(0x80000000UL + 1705, Read(WeaponProtocol.WeaponReadyTimeField, 100));
+        Assert.Equal(0x80000000UL + 1685, Read(WeaponProtocol.WeaponReadyTimeField, 101));
+        Assert.Equal((ulong)WeaponProtocol.NoReloadStep, Read(WeaponProtocol.WeaponReloadStepField, 100));
+        weapons.Apply(new WeaponInput(186, 0, 0, 0));
+        Assert.Equal(0x80000000UL, Read(WeaponProtocol.WeaponReadyTimeField, 186));
         return;
 
         ulong Read(int field, uint frame)
@@ -208,9 +210,9 @@ public sealed class WeaponTests
         weapons.Apply(new WeaponInput(30, 0, 0, 0));
         weapons.Apply(new WeaponInput(100, Reload, 0, 0));
         Assert.Equal(59, inventory.HeavyAmmo);
-        weapons.Apply(new WeaponInput(186, 0, 0, 0));
+        weapons.Apply(new WeaponInput(185, 0, 0, 0));
         Assert.Equal(59, inventory.HeavyAmmo);
-        weapons.Apply(new WeaponInput(187, 0, 0, 0));
+        weapons.Apply(new WeaponInput(186, 0, 0, 0));
         Assert.Equal(58, inventory.HeavyAmmo);
         Assert.Equal(1, inventory.Containers[inventory.Loadout].Items[0]!.AmmoInClip);
         Assert.Equal(12.15, inventory.Weight, precision: 6);
@@ -220,8 +222,14 @@ public sealed class WeaponTests
         Assert.Equal(1, weapons.ReloadsCompleted);
         Assert.Equal(0, inventory.Containers[inventory.Loadout].Items[0]!.AmmoInClip);
         Assert.Equal(12.1, inventory.Weight, precision: 6);
+        // A trigger pull on the empty gun dry fires; the reload starts the tick after and lasts the whole 87 ticks.
+        weapons.Apply(new WeaponInput(189, 0, 0, 0));
+        weapons.Apply(new WeaponInput(223, 0, 0, 0));
         weapons.Apply(new WeaponInput(224, Fire, 0, 0));
-        weapons.Apply(new WeaponInput(311, Fire, 0, 0));
+        weapons.Apply(new WeaponInput(225, 0, 0, 0));
+        weapons.Apply(new WeaponInput(311, 0, 0, 0));
+        Assert.Equal(1, weapons.ReloadsCompleted);
+        weapons.Apply(new WeaponInput(312, 0, 0, 0));
         Assert.Equal(2, weapons.ReloadsCompleted);
         Assert.Equal(1, weapons.ShotsFired);
         weapons.Apply(new WeaponInput(312, 0, 0, 0));

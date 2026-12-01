@@ -131,6 +131,8 @@ internal sealed class PlayerElevators : IPlayerFamily
         {
             Descents++;
             _descent = (descend.Point, descend.Button, request.Frame, raid.WorldSeconds(now));
+            // The descend hold immobilizes the character, which blocks reloading; the call button's press does not.
+            player.Member.Weapons.InteractionBlocksReload(request.Frame);
         }
 
         return true;

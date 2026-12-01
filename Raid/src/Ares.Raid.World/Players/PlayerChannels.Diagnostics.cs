@@ -109,6 +109,9 @@ public sealed partial class PlayerChannels
     /// </summary>
     public IReadOnlyList<string> RejectedInventoryLog => _rejectedInventory;
 
+    /// <summary>The latest reload starts, interruptions and completions of the gun in hand.</summary>
+    public IReadOnlyList<string> ReloadLog => _member.Weapons.ReloadLog;
+
     /// <summary>Ladders whose climbable actor and interactions this client has.</summary>
     public int LaddersReady => _ladders.Ready;
 

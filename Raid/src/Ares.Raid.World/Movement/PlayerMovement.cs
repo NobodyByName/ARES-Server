@@ -182,6 +182,12 @@ public sealed class PlayerMovement
     /// </summary>
     public bool EquipBlocked => (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockEquipItemPendulumMove.Mask) != 0;
 
+    /// <summary>
+    /// Whether the latest simulated frame holds the movement's reload block (heavy landing, roll, vault, ladder), which the
+    /// next frame's weapon update reads: it interrupts a running reload and ignores a reload press.
+    /// </summary>
+    public bool ReloadBlocked => (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockReloadPendulumMove.Mask) != 0;
+
     /// <summary>An independent copy for speculative packet processing.</summary>
     /// <returns>The copy.</returns>
     public PlayerMovement Copy()
