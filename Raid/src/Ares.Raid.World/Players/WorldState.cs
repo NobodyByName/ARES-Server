@@ -7,6 +7,7 @@ using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
@@ -62,6 +63,9 @@ public sealed record WorldPlayer(
 
     /// <summary>The controller's end-of-round component.</summary>
     public ulong EndOfRound { get; init; }
+
+    /// <summary>The character's component ARCs target (<see cref="ArcAiState.TargetComponentName"/>).</summary>
+    public ulong AiTarget { get; init; }
 
     /// <summary>Replicated objects of the items the character can hold, keyed by their inventory identities.</summary>
     public IReadOnlyDictionary<Guid, ulong> HeldItems { get; init; } = new Dictionary<Guid, ulong>();
@@ -242,7 +246,7 @@ public sealed class WorldState
                     .OfType<ContainerItem>().Where(item => _imports.HeldItemClasses.ContainsKey(item.AssetIndex))
                     .ToDictionary(item => item.Id, _ => Next()) ?? [],
             };
-            player = player with { Interactor = Next(), EndOfRound = Next() };
+            player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next() };
             _players[principal.UserId] = player;
             return player;
         }
@@ -271,6 +275,29 @@ public sealed class WorldState
         {
             return _players.GetValueOrDefault(userId);
         }
+    }
+
+    /// <summary>The player whose character an ARC targets.</summary>
+    /// <param name="target">The character's <see cref="ArcAiState.TargetComponentName"/> component.</param>
+    /// <returns>The player, or null.</returns>
+    public WorldPlayer? FindAiTarget(ulong target)
+    {
+        lock (_lock)
+        {
+            return target == 0 ? null : _players.Values.FirstOrDefault(player => player.AiTarget == target);
+        }
+    }
+
+    /// <summary>Names the character's component ARCs target, so an ARC's AI state can name the character as its target.</summary>
+    /// <param name="player">The player.</param>
+    /// <returns>The exports.</returns>
+    public static ObjectExports AiTargetExports(WorldPlayer player)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        return new ObjectExports([
+            new DynamicActorExport(player.Pawn),
+            new StableSubobjectExport(player.AiTarget, player.Pawn, ArcAiState.TargetComponentName, 0),
+        ]);
     }
 
     /// <summary>Another player's player state as an observer sees it: simulated, with its id and unique id.</summary>

@@ -320,9 +320,9 @@ public sealed class ArcFlight
 
         _aim = aim;
         Double3 toTarget = aim - _position;
-        double distance = toTarget.Length();
+        double distance = remaining ?? toTarget.Length();
         if (_dwellUntil is null && _legEnd is null && (distance <= _profile.ArriveDistance
-            || (Horizontal(toTarget) <= _profile.ArriveDistance && Math.Abs(toTarget.Z) <= 2 * _profile.HoverHeight)))
+            || (remaining is null && Horizontal(toTarget) <= _profile.ArriveDistance && Math.Abs(toTarget.Z) <= 2 * _profile.HoverHeight)))
         {
             double dwell = _profile.MinDwellSeconds + (_random.NextDouble() * (_profile.MaxDwellSeconds - _profile.MinDwellSeconds));
             _dwellUntil = _time + dwell;
@@ -345,7 +345,8 @@ public sealed class ArcFlight
             (_speed, _acceleration) = (_profile.CruiseSpeed, Math.Min(_acceleration, 0));
         }
 
-        Double3 desired = distance > 1e-6 ? toTarget * (_speed / distance) : default;
+        double steer = toTarget.Length();
+        Double3 desired = steer > 1e-6 ? toTarget * (_speed / steer) : default;
         _velocity += (desired - _velocity) * _profile.VelocityBlend;
         double bob = (BobAmplitude1 * Math.Sin((BobFrequency1 * _time) + _bobPhase)) + (BobAmplitude2 * Math.Sin((BobFrequency2 * _time) + _bobPhase));
         Double3 wanted = (_velocity + new Double3(0, 0, bob)) * StepSeconds;

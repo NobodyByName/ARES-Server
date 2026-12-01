@@ -10,7 +10,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The raid's ARCs as one player sees them: each ARC relevant to the player is delivered on its own channel, which
-/// stays open while the ARC is relevant and closes when it is despawned or out of range. A flying ARC's movement, and
+/// stays open while the ARC is relevant and closes when it is despawned or out of range. The nearest ARCs get channels
+/// first; with every channel taken, the farthest delivered ARC gives its channel up to one well nearer. A flying ARC's movement, and
 /// any change of its damage table or debris list, follows as blackboard frames (<see cref="ArcFrames"/>). An ARC's death
 /// goes as one reliable bunch once its frame's search interaction is named (<see cref="WorldArcs.DeathBunch"/>); its
 /// wreck's frames follow until it comes to rest, its search interaction following it. A wreck that comes into range
@@ -114,17 +115,16 @@ internal sealed class PlayerArcs : IPlayerFamily
         _relevantAt = now + PlayerChannels.LootRelevanceInterval;
         foreach (WorldArc arc in raid.Arcs.All)
         {
-            if (_links.Contains(arc.Index) || _failed.ContainsKey(arc.Index) || !raid.Arcs.Relevant(arc, player.RelevancePosition)
-                || _links.FreeChannel() is not { } channel)
+            if (_links.FreeChannel() is not { } channel)
             {
                 continue;
             }
 
             // The class default and the attribute set classes go once per client.
-            ulong[] missing = [.. raid.Arcs.Roots(arc).Where(root => !_exports.ContainsKey(root))];
+            ulong[] missing = [.. arcs.Roots(arc).Where(root => !_exports.ContainsKey(root))];
             if (missing.Length > 0)
             {
-                ReliableKey key = sender.Queue(raid.Arcs.ExportBunch(missing));
+                ReliableKey key = sender.Queue(arcs.ExportBunch(missing));
                 foreach (ulong root in missing)
                 {
                     _exports[root] = key;
@@ -182,7 +182,8 @@ internal sealed class PlayerArcs : IPlayerFamily
             }
 
             Dictionary<ulong, ReliableKey> exports = arcs._exports;
-            return World.Roots(World.All[index]).Any(root => sender.Pending(exports[root]));
+            WorldArc arc = World.All[index];
+            return World.Roots(arc).Any(root => sender.Pending(exports[root])) || !arcs.TargetNamed(player, sender, World.Target(arc));
         }
 
         // The client refused the channel, or the ARC went away before it opened: nothing more goes to it.
@@ -250,6 +251,11 @@ internal sealed class PlayerArcs : IPlayerFamily
             // A reset clears the client's frames: its outcome comes first.
             if ((link.State is null && link.InFlight.Length != 0)
                 || now - link.SentAt < ArcFrames.Interval(ArcRoutes.Distance(pose.Location, player.RelevancePosition)))
+            {
+                return link;
+            }
+
+            if (!arcs.TargetNamed(player, sender, World.Target(arc)))
             {
                 return link;
             }

@@ -41,7 +41,7 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         return _motions[arc.Index].Health is { Life: ArcLife.Dead } health
-            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), health.TableBeforeDeath)
+            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), _motions[arc.Index].CombatRecord, health.TableBeforeDeath)
             : State(arc);
     }
 

@@ -163,7 +163,7 @@ public sealed class ArcFlightTests
     public void A_fresh_arc_s_state_holds_its_initial_variables_and_only_its_position_in_the_transform()
     {
         ArcBlackboard wasp = Arcs.Wasp.Blackboard;
-        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, new ArcPose(new Vector3D(465150, 584650, -37718), default, 0, 0, false));
+        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, new ArcPose(new Vector3D(465150, 584650, -37718), default, 0, 0, false), ArcAiStates.Idle);
         Assert.Equal(Enumerable.Range(0, 9), state.Keys.Order());
         Assert.Equal(8390136UL, Field(state, 4, 0));
         Assert.Equal(80UL, Field(state, 4, 4));
@@ -185,9 +185,9 @@ public sealed class ArcFlightTests
     public void A_flying_frame_carries_rotation_velocity_and_position_and_reads_back_as_the_client_reads_it()
     {
         ArcBlackboard wasp = Arcs.Wasp.Blackboard;
-        IReadOnlyDictionary<int, PendulumSlot> fresh = ArcFrames.State(wasp, new ArcPose(new Vector3D(1000, 2000, 300), default, 0, 0, false));
+        IReadOnlyDictionary<int, PendulumSlot> fresh = ArcFrames.State(wasp, new ArcPose(new Vector3D(1000, 2000, 300), default, 0, 0, false), ArcAiStates.Idle);
         ArcPose flying = new(new Vector3D(1100, 2000, 300), new Vector3D(320, 0, -15.6), Math.PI / 2, -17 * Math.PI / 180, true);
-        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, flying);
+        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, flying, ArcAiStates.Idle);
         Assert.Equal([297UL, 256UL, 254UL], Enumerable.Range(ArcTransform.VelocityXField, 3).Select(field => Field(state, 6, field)));
         Assert.Equal(ArcTransform.IdleThrusterForces, Field(state, 6, ArcTransform.ThrusterForcesField));
         PendulumQuaternionField rotation = (PendulumQuaternionField)PendulumRegistry.Descriptors[ArcTransform.DescriptorId].Fields[ArcTransform.RotationField];

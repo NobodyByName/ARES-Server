@@ -441,8 +441,9 @@ public sealed partial class WorldArcs
     public IReadOnlyDictionary<int, PendulumSlot> State(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        ArcHealth? health = _motions[arc.Index].Health;
-        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), health?.Table, health?.Debris);
+        ArcMotion motion = _motions[arc.Index];
+        ArcHealth? health = motion.Health;
+        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health?.Table, health?.Debris);
     }
 
     /// <summary>A blackboard frame of an ARC: a reset when there is no baseline, otherwise a delta from it.</summary>

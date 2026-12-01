@@ -22,8 +22,9 @@ public sealed class ArcTransformTests
     {
         PendulumScalarField forces = (PendulumScalarField)PendulumRegistry.Descriptors[ArcTransform.DescriptorId].Fields[ArcTransform.ThrusterForcesField];
         Assert.Equal(1U << ArcTransform.ThrusterForcesBits, forces.Maximum);
-        PendulumScalarField alertness = (PendulumScalarField)PendulumRegistry.Descriptors[ArcAlertness.DescriptorId].Fields[ArcAlertness.Field];
-        Assert.Equal((uint)ArcAlertness.Highest + 1, alertness.Maximum);
-        Assert.Equal(ArcAlertness.DescriptorId, ArcBlackboard.Wasp.InitialState[ArcBlackboard.Wasp.AlertnessSlot].DescriptorId);
+        PendulumScalarField alertness = (PendulumScalarField)PendulumRegistry.Descriptors[ArcAiState.DescriptorId].Fields[ArcAiState.AlertnessField];
+        Assert.Equal((uint)ArcAiState.Highest + 1, alertness.Maximum);
+        Assert.Equal(ArcAiState.DescriptorId, ArcBlackboard.Wasp.InitialState[ArcBlackboard.Wasp.AiStateSlot].DescriptorId);
+        Assert.Equal(ArcCombatRecord.DescriptorId, ArcBlackboard.Wasp.InitialState[ArcBlackboard.Wasp.CombatRecordSlot].DescriptorId);
     }
 }

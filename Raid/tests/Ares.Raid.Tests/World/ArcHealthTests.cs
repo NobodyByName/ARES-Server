@@ -134,7 +134,7 @@ public sealed class ArcHealthTests
         Assert.Equal(new ArcDebrisEntry(level, at, ArcDebrisEntry.OfPart(0), ArcDebrisEntry.WreckState), Assert.Single(health.Debris.Entries));
 
         ArcBlackboard wasp = Arcs.Wasp.Blackboard;
-        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, new ArcPose(at, default, 0, 0, true), health.Table, health.Debris);
+        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, new ArcPose(at, default, 0, 0, true), ArcAiStates.Idle, damage: health.Table, debris: health.Debris);
         Assert.Equal(health.Table.Entries.Select(entry => (entry.AffectedPartId, entry.Reason, entry.EventId)),
             ArcDamageTable.FromValue(state[wasp.DamageSlot].Value).Entries.Select(entry => (entry.AffectedPartId, entry.Reason, entry.EventId)));
         ArcDebrisEntry piece = Assert.Single(ArcDebrisList.FromValue(state[wasp.DebrisSlot].Value).Entries);
@@ -142,7 +142,7 @@ public sealed class ArcHealthTests
         Assert.Equal(at.X, piece.Location.X, 0.1);
 
         // A fresh ARC's slots keep their defaults.
-        IReadOnlyDictionary<int, PendulumSlot> fresh = ArcFrames.State(wasp, new ArcPose(at, default, 0, 0, true), ArcDamageTable.Empty, ArcDebrisList.Empty);
+        IReadOnlyDictionary<int, PendulumSlot> fresh = ArcFrames.State(wasp, new ArcPose(at, default, 0, 0, true), ArcAiStates.Idle, damage: ArcDamageTable.Empty, debris: ArcDebrisList.Empty);
         Assert.Equal(PendulumCodec.Default.DefaultValue(ArcDamageTable.DescriptorId), fresh[wasp.DamageSlot].Value);
         Assert.Equal(PendulumCodec.Default.DefaultValue(ArcDebrisList.DescriptorId), fresh[wasp.DebrisSlot].Value);
     }

@@ -9,29 +9,25 @@ namespace Ares.Structs.Game.Enemies;
 /// <param name="Field">Index of the blackboard field in the ARC class's field list.</param>
 /// <param name="FieldCount">Number of fields of the ARC class.</param>
 /// <param name="TransformSlot">Slot of the transform variable (<see cref="ArcTransform"/>).</param>
-/// <param name="AlertnessSlot">Slot of the variable holding the ARC's alertness (<see cref="ArcAlertness"/>).</param>
+/// <param name="AiStateSlot">Slot of the ARC's AI state (<see cref="ArcAiState"/>).</param>
+/// <param name="CombatRecordSlot">Slot of the ARC's combat record (<see cref="ArcCombatRecord"/>).</param>
 /// <param name="DamageSlot">Slot of the ARC's damage table (<see cref="ArcDamageTable"/>).</param>
 /// <param name="DebrisSlot">Slot of the ARC's debris list (<see cref="ArcDebrisList"/>).</param>
 /// <param name="InitialState">The variables of a freshly spawned ARC, by slot; fields not listed keep their defaults.</param>
-public sealed record ArcBlackboard(int Field, int FieldCount, int TransformSlot, int AlertnessSlot, int DamageSlot, int DebrisSlot,
+public sealed record ArcBlackboard(int Field, int FieldCount, int TransformSlot, int AiStateSlot, int CombatRecordSlot, int DamageSlot, int DebrisSlot,
     IReadOnlyList<PendulumVariable> InitialState)
 {
     /// <summary>The Wasp's blackboard.</summary>
-    public static ArcBlackboard Wasp { get; } = new(14, 20, 6, 4, 0, 2,
+    public static ArcBlackboard Wasp { get; } = new(14, 20, 6, 4, 7, 0, 2,
     [
         new PendulumVariable(0, 0, 8, ArcDamageTable.DescriptorId, []),
         new PendulumVariable(1, 8, 5, 24, []),
         new PendulumVariable(2, 13, 4, ArcDebrisList.DescriptorId, []),
         new PendulumVariable(3, 17, 1, 29, []),
-        new PendulumVariable(4, 18, 1, 15, [
-            new PendulumIntegerValue(0, 8390136UL),
-            new PendulumIntegerValue(4, 80UL),
-        ]),
+        new PendulumVariable(4, 18, 1, ArcAiState.DescriptorId, []),
         new PendulumVariable(5, 19, 1, 25, []),
         new PendulumVariable(6, 20, 1, ArcTransform.DescriptorId, []),
-        new PendulumVariable(7, 21, 1, 16, [
-            new PendulumIntegerValue(0, 1UL),
-        ]),
+        new PendulumVariable(7, 21, 1, ArcCombatRecord.DescriptorId, []),
         new PendulumVariable(8, 22, 1, 33, []),
     ]);
 }
@@ -116,26 +112,149 @@ public static class ArcTransform
 }
 
 /// <summary>
-/// An ARC's alertness: a field of its blackboard's <see cref="ArcBlackboard.AlertnessSlot"/> variable, which the client
-/// reads for the ARC's sounds and effects.
+/// An ARC's AI state, the variable in its blackboard's <see cref="ArcBlackboard.AiStateSlot"/>: how alert it is, its sight
+/// cone, how aware it is of its target and that target. The client shows it: the ARC's light colour, sounds and effects
+/// follow the alertness, its vision cone the sight range, half angle and awareness, and a target that is the local
+/// player's character starts the tension music.
 /// </summary>
-public static class ArcAlertness
+/// <param name="Alertness">Its alertness: <see cref="Idle"/>, <see cref="Alert"/> or <see cref="Combat"/>.</param>
+/// <param name="SightRange">Length of its sight cone, in centimetres.</param>
+/// <param name="SightHalfAngle">Half angle of its sight cone, in degrees.</param>
+/// <param name="Awareness">How aware it is of its target, from 0 to <see cref="FullAwareness"/>.</param>
+/// <param name="Target">The target's <see cref="TargetComponentName"/> component; 0 for none.</param>
+public sealed record ArcAiState(int Alertness, int SightRange, int SightHalfAngle, int Awareness, ulong Target)
 {
-    /// <summary>Descriptor of the variable that holds the alertness.</summary>
+    /// <summary>Descriptor of the AI state variable.</summary>
     public const int DescriptorId = 15;
 
-    /// <summary>Field of the alertness in that variable.</summary>
-    public const int Field = 1;
+    /// <summary>Field of the sight range.</summary>
+    public const int SightRangeField = 0;
+
+    /// <summary>Field of the alertness.</summary>
+    public const int AlertnessField = 1;
+
+    /// <summary>Field of the sight cone's half angle.</summary>
+    public const int SightHalfAngleField = 4;
+
+    /// <summary>Field of the awareness of the target.</summary>
+    public const int AwarenessField = 5;
+
+    /// <summary>Field of the target.</summary>
+    public const int TargetField = 6;
 
     /// <summary>Not aware of any threat (its value when spawned).</summary>
     public const int Idle = 0;
 
-    /// <summary>Aware of a threat.</summary>
-    public const int Alerted = 1;
+    /// <summary>Aware of a possible threat, looking for it.</summary>
+    public const int Alert = 1;
 
-    /// <summary>Fighting.</summary>
+    /// <summary>Fighting its target.</summary>
     public const int Combat = 2;
 
-    /// <summary>Highest value the field holds.</summary>
+    /// <summary>Highest value the alertness field holds.</summary>
     public const int Highest = 4;
+
+    /// <summary>Awareness of a target the ARC has fully identified.</summary>
+    public const int FullAwareness = 255;
+
+    /// <summary>Name of the character component an ARC targets, a stable subobject of the character.</summary>
+    public const string TargetComponentName = "AITargetComponent";
+
+    private static readonly IReadOnlyList<PendulumField> s_fields = PendulumRegistry.Descriptors[DescriptorId].Fields;
+
+    /// <summary>The variable's values that differ from its defaults.</summary>
+    /// <returns>The values.</returns>
+    public IReadOnlyList<PendulumValue> Values()
+    {
+        if (Alertness is < Idle or > Highest || SightHalfAngle is < 0 or > 255 || Awareness is < 0 or > FullAwareness || Target > uint.MaxValue)
+        {
+            throw new ArgumentException("AI state value outside its field");
+        }
+
+        PendulumScalarField range = (PendulumScalarField)s_fields[SightRangeField];
+        long sightRange = range.Default + SightRange;
+        if (sightRange < 0 || sightRange >= range.Maximum)
+        {
+            throw new ArgumentException("Sight range outside its field");
+        }
+
+        List<PendulumValue> values = [];
+        Add(values, SightRangeField, (ulong)sightRange);
+        Add(values, AlertnessField, (ulong)Alertness);
+        Add(values, SightHalfAngleField, (ulong)SightHalfAngle);
+        Add(values, AwarenessField, (ulong)Awareness);
+        Add(values, TargetField, Target);
+        return values;
+    }
+
+    /// <summary>Reads a state from the variable's value bytes.</summary>
+    /// <param name="value">The value bytes (the descriptor's size).</param>
+    /// <returns>The state.</returns>
+    public static ArcAiState Read(byte[] value)
+    {
+        PendulumScalarField range = (PendulumScalarField)s_fields[SightRangeField];
+        return new ArcAiState(
+            (int)PendulumCodec.Integer(s_fields[AlertnessField], value),
+            (int)((long)PendulumCodec.Integer(range, value) - range.Default),
+            (int)PendulumCodec.Integer(s_fields[SightHalfAngleField], value),
+            (int)PendulumCodec.Integer(s_fields[AwarenessField], value),
+            PendulumCodec.Integer(s_fields[TargetField], value));
+    }
+
+    private static void Add(List<PendulumValue> values, int field, ulong value)
+    {
+        ulong fieldDefault = s_fields[field] is PendulumScalarField scalar ? scalar.Default : 0;
+        if (value != fieldDefault)
+        {
+            values.Add(new PendulumIntegerValue(field, value));
+        }
+    }
+}
+
+/// <summary>
+/// An ARC's combat record, the variable in its blackboard's <see cref="ArcBlackboard.CombatRecordSlot"/>: one entry saying
+/// whether the ARC has fought since it spawned and whether it still is.
+/// </summary>
+public static class ArcCombatRecord
+{
+    /// <summary>Descriptor of the combat record variable.</summary>
+    public const int DescriptorId = 16;
+
+    /// <summary>Not fought since it spawned.</summary>
+    public const int NeverFought = 0;
+
+    /// <summary>Fighting now.</summary>
+    public const int Fighting = 1;
+
+    /// <summary>Fought, and left combat since.</summary>
+    public const int LeftCombat = 2;
+
+    private const int CountField = 0;
+    private const int EntriesField = 1;
+    private const int StateField = 1;
+
+    /// <summary>The variable's values for a combat state.</summary>
+    /// <param name="state"><see cref="NeverFought"/>, <see cref="Fighting"/> or <see cref="LeftCombat"/>.</param>
+    /// <returns>The values: one entry holding the state.</returns>
+    public static IReadOnlyList<PendulumValue> Values(int state)
+    {
+        if (state is < NeverFought or > LeftCombat)
+        {
+            throw new ArgumentOutOfRangeException(nameof(state), state, "Not a combat record state");
+        }
+
+        List<PendulumValue> values = [];
+        ArcSlotValues.AddList(values, CountField, EntriesField, [state == NeverFought ? [] : [new PendulumIntegerValue(StateField, (ulong)state)]]);
+        return values;
+    }
+
+    /// <summary>Reads the state from the variable's value bytes.</summary>
+    /// <param name="value">The value bytes (the descriptor's size).</param>
+    /// <returns>The first entry's state; <see cref="NeverFought"/> without entries.</returns>
+    public static int Read(byte[] value)
+    {
+        IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[DescriptorId].Fields;
+        IReadOnlyList<PendulumField> entry = ((PendulumArrayField)fields[EntriesField]).ElementFields;
+        return ArcSlotValues.Elements(value, fields, CountField, EntriesField).Select(element => (int)PendulumCodec.Integer(entry[StateField], element)).FirstOrDefault();
+    }
 }

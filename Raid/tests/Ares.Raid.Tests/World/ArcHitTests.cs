@@ -286,7 +286,7 @@ public sealed class ArcHitTests
         Assert.True(levels[ArcTransform.MaxThrusterForceLevel] > 0 && levels[0] + levels[1] > 0, "some thrusters push hard while others ease off");
 
         ArcBlackboard wasp = Arcs.Wasp.Blackboard;
-        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, hit.Pose);
+        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, hit.Pose, ArcAiStates.Idle);
         PendulumField forcesField = PendulumRegistry.Descriptors[ArcTransform.DescriptorId].Fields[ArcTransform.ThrusterForcesField];
         PendulumField alertnessField = PendulumRegistry.Descriptors[ArcAlertness.DescriptorId].Fields[ArcAlertness.Field];
         Assert.Equal(hit.Pose.ThrusterForces, PendulumCodec.Integer(forcesField, state[wasp.TransformSlot].Value));
@@ -322,24 +322,24 @@ public sealed class ArcHitTests
     {
         ArcBlackboard wasp = Arcs.Wasp.Blackboard;
         ArcPose idle = new(new Vector3D(1100, 2000, 300), new Vector3D(320, 0, -15.6), Math.PI / 2, -17 * Math.PI / 180, true);
-        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, idle);
+        IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, idle, ArcAiStates.Idle);
         byte[] defaults = PendulumCodec.Default.DefaultValue(ArcTransform.DescriptorId);
         PendulumField[] angular = [.. Enumerable.Range(ArcTransform.AngularVelocityXField, 3).Select(field => PendulumRegistry.Descriptors[ArcTransform.DescriptorId].Fields[field])];
         Assert.All(angular, field => Assert.Equal(PendulumCodec.Integer(field, defaults), PendulumCodec.Integer(field, state[wasp.TransformSlot].Value)));
 
         // 1000 deg/s each way: half the range.
         const double Spin = 1000 * Math.PI / 180;
-        IReadOnlyDictionary<int, PendulumSlot> spinning = ArcFrames.State(wasp, idle with { AngularVelocity = new Vector3D(0, -Spin, Spin) });
+        IReadOnlyDictionary<int, PendulumSlot> spinning = ArcFrames.State(wasp, idle with { AngularVelocity = new Vector3D(0, -Spin, Spin) }, ArcAiStates.Idle);
         Assert.Equal([256UL, 128UL, 384UL], angular.Select(field => PendulumCodec.Integer(field, spinning[wasp.TransformSlot].Value)));
     }
 
-    private static WorldArc SpawnOnRoute(ScriptedPlayer session)
+    internal static WorldArc SpawnOnRoute(ScriptedPlayer session)
     {
         ArcSpawner spawner = TestGameData.Raid.ArcSpawners.First(item => item is { EnemyTable: "EGT_StaticWorld_WaspSingle", Routes.Count: 1 });
         return session.Raid.Arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, Wasp, null, 5)!;
     }
 
-    private static BulletHit Shot(long shooter, WorldArc arc, Vector3D at, Vector3D direction)
+    internal static BulletHit Shot(long shooter, WorldArc arc, Vector3D at, Vector3D direction)
     {
         Vector3D start = new(at.X - (1000 * direction.X), at.Y - (1000 * direction.Y), at.Z - (1000 * direction.Z));
         Vector3D end = new(at.X + (1000 * direction.X), at.Y + (1000 * direction.Y), at.Z + (1000 * direction.Z));
