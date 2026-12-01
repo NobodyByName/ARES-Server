@@ -45,8 +45,9 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
 /// goes back to its idle movement and one placed by hand keeps hovering where it was hit. Bullets, collisions and
 /// self-destruct damage its parts (<see cref="ArcHealth"/>): a broken thruster leaves it in its hit flight for good, and a
 /// broken frame turns it into a wreck that falls and comes to rest. None has abilities; each stays, wreck or not, until it is despawned or the
-/// raid ends. Clients receive an ARC's state as blackboard frames (<see cref="ArcBlackboard"/>). The ARCs are advanced and
-/// hit from one thread, the raid's network thread.
+/// raid ends. Each perceives the raid's players and shows its alertness and target (<see cref="ArcAwareness"/>). Clients
+/// receive an ARC's state as blackboard frames (<see cref="ArcBlackboard"/>). The ARCs are advanced and hit from one
+/// thread, the raid's network thread.
 /// </summary>
 public sealed partial class WorldArcs
 {
@@ -71,6 +72,7 @@ public sealed partial class WorldArcs
     private readonly List<WorldArc> _arcs = [];
     private readonly List<ArcMotion> _motions = [];
     private readonly IReadOnlyDictionary<ArcClass, ArcMovementProfile>? _profiles;
+    private readonly IReadOnlyDictionary<ArcClass, ArcAwarenessProfile>? _awareness;
     private readonly CollisionWorld? _collision;
     private readonly ArcDamageData? _damage;
     private readonly double _worldStart;
@@ -83,12 +85,14 @@ public sealed partial class WorldArcs
     /// <param name="collision">The map's collision, which ARCs placed by hand collide with while they react to hits.</param>
     /// <param name="damage">How ARCs take damage; without, they take none.</param>
     /// <param name="worldStart">Raid clock at the start of the raid's world time, which damage events are stamped with.</param>
+    /// <param name="awareness">How each ARC perceives players; without, an ARC's sight cone is empty.</param>
     public WorldArcs(ReplicationContext replication, WorldImports imports, IReadOnlyDictionary<ArcClass, ArcMovementProfile>? profiles = null, CollisionWorld? collision = null,
-        ArcDamageData? damage = null, double worldStart = 0)
+        ArcDamageData? damage = null, double worldStart = 0, IReadOnlyDictionary<ArcClass, ArcAwarenessProfile>? awareness = null)
     {
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
         ArgumentNullException.ThrowIfNull(imports);
         _profiles = profiles;
+        _awareness = awareness;
         _collision = collision;
         _damage = damage;
         _worldStart = worldStart;
@@ -169,7 +173,7 @@ public sealed partial class WorldArcs
 
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), location, rotation);
         _arcs.Add(spawned);
-        _motions.Add(new ArcMotion(null, _profiles?.GetValueOrDefault(arc), _collision, spawned.Index, HealthOf(arc)));
+        _motions.Add(new ArcMotion(null, _profiles?.GetValueOrDefault(arc), _collision, spawned.Index, HealthOf(arc), SensesOf(spawned)));
         return spawned;
     }
 
@@ -204,7 +208,7 @@ public sealed partial class WorldArcs
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), homes.Points[home], default) { Spawner = spawner };
         _arcs.Add(spawned);
         ArcFlight flight = new(profile, homes, home, spawner.GroupSearchRadius, collision, random.Next());
-        _motions.Add(new ArcMotion(flight, profile, collision, random.Next(), HealthOf(arc)));
+        _motions.Add(new ArcMotion(flight, profile, collision, random.Next(), HealthOf(arc), SensesOf(spawned)));
         return spawned;
     }
 
@@ -224,23 +228,46 @@ public sealed partial class WorldArcs
                 continue;
             }
 
-            ArcMotion motion = _motions[index];
-            if (motion.Hit is not { } hit)
+            Move(index, _motions[index], now);
+        }
+
+        Sense(now);
+        for (int index = 0; index < _arcs.Count; index++)
+        {
+            if (!_arcs[index].Destroyed)
             {
-                motion.Flight?.Advance(now);
-                continue;
+                RecordCombat(_arcs[index], _motions[index]);
             }
+        }
+    }
 
             hit.Advance(now);
             Advanced(_arcs[index], motion, hit);
             if (motion.Flight is not { } flight || !hit.Calm)
             {
-                continue;
+                return;
             }
 
             flight.Resume(hit.Pose, now);
             motion.Hit = null;
+            return;
         }
+
+        if (motion.Hit is not { } hit)
+        {
+            motion.Flight?.Advance(now);
+            return;
+        }
+
+        hit.Advance(now);
+        Advanced(_arcs[index], motion, hit);
+        if (motion.Flight is not { } flight || !hit.Calm)
+        {
+            return;
+        }
+
+        flight.Resume(hit.Pose, now);
+        motion.Hit = null;
     }
 
     /// <summary>
@@ -445,7 +472,10 @@ public sealed partial class WorldArcs
         return (path[..dot], path[(dot + 1)..]);
     }
 
-    /// <summary>An ARC's blackboard state now (see <see cref="ArcFrames.State"/>): its pose, damage table and debris list.</summary>
+    /// <summary>
+    /// An ARC's blackboard state now (see <see cref="ArcFrames.State"/>): its pose, AI state, combat record, damage table and
+    /// debris list.
+    /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The slots by index.</returns>
     public IReadOnlyDictionary<int, PendulumSlot> State(WorldArc arc)

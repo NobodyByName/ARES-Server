@@ -56,6 +56,12 @@ public sealed class AresContent
     /// <summary>How ARCs take damage beyond what the game data holds.</summary>
     public const string ArcDamageFile = "arc-damage.json";
 
+    /// <summary>How each ARC perceives players.</summary>
+    public const string ArcAwarenessFile = "arc-awareness.json";
+
+    /// <summary>The size of the map's visibility blockers.</summary>
+    public const string VisibilityBlockersFile = "visibility-blockers.json";
+
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
@@ -78,6 +84,7 @@ public sealed class AresContent
         ArcMovement = ArcContent.Movement(Read<IReadOnlyDictionary<string, ArcMovementDocument>>(ArcMovementFile), problem => Invalid(ArcMovementFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), problem => Invalid(ArcDamageFile, problem));
+        ArcAwareness = ArcAwarenessContent.Profiles(Read<IReadOnlyDictionary<string, ArcAwarenessDocument>>(ArcAwarenessFile), problem => Invalid(ArcAwarenessFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
         if (Stash.Definitions.Concat(Loadout.Definitions).GroupBy(definition => definition.GameAssetId).FirstOrDefault(group => group.Count() > 1) is { } shared)
@@ -120,7 +127,7 @@ public sealed class AresContent
 
     /// <summary>Every content file, by name.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, QualityLevelsFile, LootSpawnFile, LootContentsFile, LootRulesFile,
-        ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile];
+        ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile, ArcAwarenessFile, VisibilityBlockersFile];
 
     /// <summary>Full path of the content folder it was loaded from.</summary>
     public string Directory { get; }
@@ -148,6 +155,9 @@ public sealed class AresContent
 
     /// <summary>The ARC damage rules the game data does not hold, with a profile for each ARC the servers spawn.</summary>
     public ArcDamageRules ArcDamage { get; }
+
+    /// <summary>How each ARC the servers spawn perceives players.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcAwarenessProfile> ArcAwareness { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>

@@ -161,7 +161,8 @@ Limitations:
   cannot be unlocked yet. A cancelled breach starts over instead of keeping its progress.
 - No damage to players, player death or end-of-round results screen yet, and no rejoin after leaving a raid.
 - ARCs do not spawn by themselves. Operators can place a stationary Wasp (`spawn-arc`), or one at a
-  map spawner (`spawn-arc-at`) that flies its idle movement along the spawner's route. Bullets knock a
+  map spawner (`spawn-arc-at`) that flies its idle movement along the spawner's route, around trees, bushes and buildings
+  on the map's air navigation. Bullets knock a
   Wasp around and it recovers with its thrusters before returning to its route; the recovery is close to the
   game's, not identical, and the force per firearm is set in `bullet-impacts.json`. Bullets also damage it per part
   with the game's values: thrusters break away, it flies on three and falls when two are gone, and it dies when its

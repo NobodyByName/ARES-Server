@@ -214,7 +214,7 @@ public sealed class ArcHitFlight
             Double3 velocity = _previousVelocity + ((body.VelocityVector - _previousVelocity) * share);
             Double3 spin = _previousSpin + ((body.AngularVelocityVector - _previousSpin) * share);
             return new ArcPose(location.ToVector3D(), velocity.ToVector3D(), rotation.Yaw * ToRadians, rotation.Pitch * ToRadians, true, rotation.Roll * ToRadians,
-                spin.ToVector3D(), ArcTransform.ThrusterForces(_thrusterShares), _physics.HitAlertness);
+                spin.ToVector3D(), ArcTransform.ThrusterForces(_thrusterShares));
         }
     }
 

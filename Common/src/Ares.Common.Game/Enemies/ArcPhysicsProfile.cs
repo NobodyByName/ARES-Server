@@ -41,7 +41,6 @@ public sealed record ArcHoverSpeedMultipliers(double MaxLean, double RotationSpe
 /// <param name="MinLiftShare">Smallest share of its thrust its controller counts as lifting when it is tilted (0 to 1).</param>
 /// <param name="ThrusterResponse">How fast each thruster's force follows the force its controller asks of it, per second.</param>
 /// <param name="MinLookAhead">Horizontal distance to its controller's aim at which it leans as far as its speed allows, in centimetres.</param>
-/// <param name="HitAlertness">Its alertness while it reacts to hits (0 idle, 1 alerted, 2 in combat).</param>
 public sealed record ArcPhysicsProfile(
     double Mass,
     Vector3D CenterOfMass,
@@ -61,8 +60,7 @@ public sealed record ArcPhysicsProfile(
     double YawRateResponse,
     double MinLiftShare,
     double ThrusterResponse,
-    double MinLookAhead,
-    int HitAlertness)
+    double MinLookAhead)
 {
     /// <summary>
     /// The impulse a hit of a force class gives it at the impact point: the class's force times its multiplier, applied at

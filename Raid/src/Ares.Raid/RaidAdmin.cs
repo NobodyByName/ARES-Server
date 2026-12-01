@@ -24,7 +24,7 @@ namespace Ares.Raid;
 /// <param name="Class">Container class to spawn.</param>
 /// <param name="Arc">ARC to spawn.</param>
 /// <param name="Spawner">Id of the spawner to spawn the ARC at.</param>
-/// <param name="ArcIndex">Number of the ARC to damage.</param>
+/// <param name="ArcIndex">Number of the ARC to damage or hold at an alertness.</param>
 /// <param name="Part">The part to break: a bone name or a part id.</param>
 public sealed record AdminRequest(string Name, string? Player = null, Vector3D? Position = null, double? YawDegrees = null,
     int? Container = null, int? FreeStanding = null, LootContainerClass? Class = null, ArcClass? Arc = null, string? Spawner = null,

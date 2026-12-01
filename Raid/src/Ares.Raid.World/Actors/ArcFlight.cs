@@ -19,7 +19,6 @@ namespace Ares.Raid.World.Actors;
 /// Its thrusters' force levels as its transform carries them (<see cref="ArcTransform.ThrusterForces"/>), or null for those
 /// of its idle flight.
 /// </param>
-/// <param name="Alertness">Its alertness (<see cref="ArcAlertness"/>).</param>
 public readonly record struct ArcPose(
     Vector3D Location,
     Vector3D Velocity,
@@ -28,8 +27,7 @@ public readonly record struct ArcPose(
     bool Flying,
     double Roll = 0,
     Vector3D AngularVelocity = default,
-    ulong? ThrusterForces = null,
-    int Alertness = ArcAlertness.Idle);
+    ulong? ThrusterForces = null);
 
 /// <summary>
 /// An idle flying ARC's movement (see <see cref="ArcMovementProfile"/>). It runs in fixed steps of
@@ -39,8 +37,12 @@ public readonly record struct ArcPose(
 /// route, sometimes turning back. It keeps a slight vertical bob and its height above the ground. Its collision sphere
 /// slides along what it touches, and it moves on along the route when it stays held back. Along the route it flies
 /// through foliage (routes are laid out across trees) but not through anything else: where the route runs into a
-/// building, a rock or the ground it climbs over it, rising before it and coming down after it. It is deterministic for
-/// its seed.
+/// building, a rock or the ground it climbs over it, rising before it and coming down after it. Where the map has air
+/// navigation, it flies a smooth detour around each stretch of its route that runs through blocked space, trees included,
+/// or into what it collides with, climbing over only where it finds none, and follows a path to a point off the route
+/// that it cannot fly to straight (<see cref="ArcFlightPathing"/>). There it also keeps clear of the map's bushes and tree
+/// canopies, which have no collision: it detours around them as around blocked space and pauses only outside them. It is
+/// deterministic for its seed.
 /// </summary>
 public sealed class ArcFlight
 {
@@ -173,7 +175,7 @@ public sealed class ArcFlight
     /// <param name="route">The home points it moves between and the route they lie on; one point keeps it around that point.</param>
     /// <param name="home">The home point it starts at.</param>
     /// <param name="radius">How far it wanders around a home point, in centimetres.</param>
-    /// <param name="collision">The map's collision, or null to fly through everything.</param>
+    /// <param name="collision">The map's collision (and its air navigation, <see cref="CollisionWorld.Air"/>), or null to fly through everything.</param>
     /// <param name="seed">Seed of its choices.</param>
     public ArcFlight(ArcMovementProfile profile, ArcHomePoints route, int home, double radius, CollisionWorld? collision, int seed)
     {

@@ -92,7 +92,8 @@ public sealed class ArcHitTests
         Assert.True(Distance(before.Location, taken.Location) < 1e-6);
         Assert.Equal(before.Yaw, taken.Yaw, 1e-6);
 
-        Assert.Equal(ArcAlertness.Combat, taken.Alertness);
+        // The shooter is identified at once: combat on them.
+        Assert.Equal((ArcAiState.Combat, ArcAiState.FullAwareness, session.Player.AiTarget), (arcs.AiState(arc).Alertness, arcs.AiState(arc).Awareness, arcs.Target(arc)));
         Assert.NotNull(taken.ThrusterForces);
         ArcPose previous = taken;
         double? handedBack = null;
@@ -138,8 +139,8 @@ public sealed class ArcHitTests
 
         Assert.True(Distance(resumed, arcs.Pose(arc).Location) > 100, "it flies on");
         Assert.Equal(default, arcs.Pose(arc).AngularVelocity);
-        // Back to its idle thrusters and alertness.
-        Assert.Equal((null, ArcAlertness.Idle), (arcs.Pose(arc).ThrusterForces, arcs.Pose(arc).Alertness));
+        // Back to its idle thrusters.
+        Assert.Null(arcs.Pose(arc).ThrusterForces);
     }
 
     [Fact]
@@ -272,7 +273,6 @@ public sealed class ArcHitTests
         {
             hit.Advance(index * Step);
             ArcPose pose = hit.Pose;
-            Assert.Equal(ArcAlertness.Combat, pose.Alertness);
             ulong forces = Assert.IsType<ulong>(pose.ThrusterForces);
             seen.Add(forces);
             for (int thruster = 0; thruster < Wasp.Physics.Thrusters.Count; thruster++)
@@ -288,12 +288,9 @@ public sealed class ArcHitTests
         ArcBlackboard wasp = Arcs.Wasp.Blackboard;
         IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, hit.Pose, ArcAiStates.Idle);
         PendulumField forcesField = PendulumRegistry.Descriptors[ArcTransform.DescriptorId].Fields[ArcTransform.ThrusterForcesField];
-        PendulumField alertnessField = PendulumRegistry.Descriptors[ArcAlertness.DescriptorId].Fields[ArcAlertness.Field];
         Assert.Equal(hit.Pose.ThrusterForces, PendulumCodec.Integer(forcesField, state[wasp.TransformSlot].Value));
-        Assert.Equal((ulong)ArcAlertness.Combat, PendulumCodec.Integer(alertnessField, state[wasp.AlertnessSlot].Value));
-        IReadOnlyDictionary<int, PendulumSlot> idle = ArcFrames.State(wasp, new ArcPose(at, default, 0, 0, true));
+        IReadOnlyDictionary<int, PendulumSlot> idle = ArcFrames.State(wasp, new ArcPose(at, default, 0, 0, true), ArcAiStates.Idle);
         Assert.Equal(ArcTransform.IdleThrusterForces, PendulumCodec.Integer(forcesField, idle[wasp.TransformSlot].Value));
-        Assert.Equal((ulong)ArcAlertness.Idle, PendulumCodec.Integer(alertnessField, idle[wasp.AlertnessSlot].Value));
     }
 
     [Fact]

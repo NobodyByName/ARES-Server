@@ -131,9 +131,10 @@ unusable), and raids then run without collision.
 
 Some data ARES needs is not in the installed game: the stash and loadout structures, what recycling each
 item gives, the trader offers, item quality levels, how loot spawns and what it holds, and where ARCs spawn, how
-they move and how they take damage. ARES ships it in `content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`,
-`item-quality-levels.json`, `loot-spawn.json`, `loot-contents.json`, `loot-rules.json`, `arc-spawners.json`,
-`arc-movement.json`, `bullet-impacts.json`, `arc-damage.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
+they move, how they take damage, how they perceive players and how much bushes and tree canopies hide. ARES ships it in
+`content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`, `item-quality-levels.json`,
+`loot-spawn.json`, `loot-contents.json`, `loot-rules.json`, `arc-spawners.json`, `arc-movement.json`, `bullet-impacts.json`,
+`arc-damage.json`, `arc-awareness.json`, `visibility-blockers.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
 the server's content: to change it, edit its files and restart Host. `content-dir` in `ares-host.conf` names
 the folder (default `content`). Host passes it to every Raid it starts (`--content-dir`), and each Raid loads
 it when it starts. Host and Raid refuse to start (exit code 2, with the reason on standard error) when the
@@ -199,6 +200,52 @@ official game as known:
   firearm's bullets, by the firearm's technical name, and the `default` class of any firearm not listed.
 - `arc-damage.json`: ARC damage rules the game files lack: resistances and damage propagation per resistance group, and
   per ARC the frame damage of each collision class and the stuck and upside-down self-destruct times of a damaged ARC.
+- `arc-awareness.json`: per ARC, the sight cone clients draw (its length `sightRange` in cm and its half angle in each
+  alertness, `sightHalfAngles`: `idle`, `alert`, `combat`, in degrees) and how it perceives players. It keeps an
+  awareness of each player from 0 to 255 and looks at every player every `sight.interval` seconds: a player it sees
+  gains the `perSecond` of the first of `sight.gains` whose `within` (cm) reaches them, in full within `frontHalfAngle`
+  degrees of its heading (measured level) and times `peripheralFactor` out to the sight cone's half angle, times the
+  player's visibility, times how little bush hides them. `sight.visibility` runs from `still` (at or below `stillSpeed`
+  cm/s) to `moving` (at `speedRange` cm/s above it, along the square of the share); crouching or sliding multiplies it
+  by `crouchedStill` or `crouchedMoving`, a downed player keeping still is unseen, and a player fades in over
+  `spawnRampSeconds` after spawning (by the square of the share). Anything that blocks AI sight in the map's collision
+  hides a player; `concealmentLength` cm of bushes and tree canopies along the sight line hides them, less in
+  proportion. It looks at `targetHeights` above the feet (`standing`, or `crouched` for crouched, sliding or downed
+  players). A player it sees in its sight cone within `instantIdentifyRadius` cm is identified at once (0 turns it off).
+  Past the last band it gains nothing, but while alert or in combat it keeps seeing its target (in its cone, with a clear
+  sight line) out to `trackRange` cm, which keeps the target located and its awareness from draining.
+  `hearing.ranges` (cm) say how far steps carry while a player moves (`crouchWalk`, `walk`, `run`, `sprint`, one every
+  `stepInterval` seconds), and how far a `slide`, a `landing` and a `gunshot` (from the shooter) carry; a bullet that
+  passes within `nearMissRadius` cm of it is heard wherever it came from. Each noise gives it the noise's source to look
+  at, which it may fly to within `investigateRange` cm (0 for never), adds `bump` to its awareness of the player, never
+  past `maxAwareness` (below 255, so noises alone never bring it into combat), and makes the player its target when it has
+  none; a shot (or near miss) from within `gunshotTargetRange` cm raises its awareness to at least `shotAwareness` (alert
+  at once by default), and one from farther only makes it look. `hearing.worldNoises` (cm, 0 for never) say how far the
+  loud things the world does carry: an extraction elevator from its call until its doors open (`elevatorCall`) and while
+  its doors close as it leaves (`elevatorDeparture`), and a player breaching a door (`doorBreach`, from the player). One it
+  hears makes it alert with nobody to target and it flies over to look and search around the source, until a player it
+  heard to its alert awareness would have drained away since the last time it heard it. When a player's bullet hits
+  another ARC (of any group) within `distress.range` cm (0 for never; no sight line needed), its awareness of the shooter
+  rises to at least `distress.awareness` and it takes the shooter's location (or the hit ARC's, when unknown) to look at and
+  as the shooter's last known location, so it comes over to help. A player it hears but has not
+  seen is last known at the noise's source; once seen, at the last place it saw them, until its awareness drains away. It turns alert at `alertness.alertAwareness` and goes into combat on a player it identifies: at 255, when
+  that player's bullet hits it, or within the instant radius. An awareness holds `holdSeconds` after the last thing it
+  sensed of the player, then drops by `decayPerSecond`; combat ends when it starts dropping, alert when every awareness
+  is gone, and it drops its target `targetClearSeconds` later. Every `targetInterval` seconds it picks its target: an
+  identified player first (the nearest), else the one it is most aware of, the current target counting its awareness
+  `targetStickiness` times higher and its distance as many times shorter. Every `groupShare.interval` seconds an ARC
+  alert to its target tells the ARCs of its spawner within `groupShare.range` cm (0 for none; a spawner's ARCs wander its
+  route apart, usually tens of metres): they turn alert, theirs rises toward its awareness at `fillPerSecond` while the
+  news is younger than `maxAge` seconds, and they take the player's last known location unless they know something newer.
+  Each change of an ARC's alertness or target is logged as a `raid_arc_alertness` event with its cause (`sight`,
+  `instant`, `step-crouch`, `step-walk`, `step-run`, `step-sprint`, `slide`, `landing`, `gunshot`, `near-miss`, `group`,
+  `distress`, `hit`, `world-elevator-call`, `world-elevator-departure`, `world-door-breach`, `forced` or `decay`), the
+  player, distance, angle off its heading, sight clearness and awareness.
+- `visibility-blockers.json`: the size of the bushes and tree canopies that block ARC sight and that flying ARCs keep clear
+  of (see `pathing` above). The game data places each one (a tagged socket of its mesh) but not its shape: each is a
+  sphere of the radius in cm of its tag in `radii` (the tag below `Socket.AIVisibilityBlocker`, for example `Sphere.Small`
+  or `Bush_01_A`), or `defaultRadius`, times the largest part of its scale. Every key must be a tag the game data's
+  blockers use.
 
 `loot-rules.json` decides, for chosen loot containers and loose item sockets, whether they spawn and what they
 hold; every other one follows the two files above. The shipped rules set how many doors of each server rack and

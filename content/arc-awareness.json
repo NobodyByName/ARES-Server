@@ -1,0 +1,77 @@
+{
+  "wasp": {
+    "sightRange": 1529,
+    "sightHalfAngles": {
+      "idle": 80,
+      "alert": 88,
+      "combat": 96
+    },
+    "sight": {
+      "interval": 0.1,
+      "gains": [
+        { "within": 1529, "perSecond": 50 },
+        { "within": 2500, "perSecond": 25 },
+        { "within": 3500, "perSecond": 8 }
+      ],
+      "frontHalfAngle": 25,
+      "peripheralFactor": 0.1,
+      "visibility": {
+        "still": 0.85,
+        "moving": 3.0,
+        "stillSpeed": 50,
+        "speedRange": 500,
+        "crouchedStill": 0.6,
+        "crouchedMoving": 0.8,
+        "spawnRampSeconds": 45
+      },
+      "concealmentLength": 200,
+      "targetHeights": {
+        "standing": 150,
+        "crouched": 90
+      },
+      "instantIdentifyRadius": 500,
+      "trackRange": 4500
+    },
+    "hearing": {
+      "ranges": {
+        "crouchWalk": 800,
+        "walk": 1500,
+        "run": 2200,
+        "sprint": 3000,
+        "slide": 2200,
+        "landing": 2200,
+        "gunshot": 20000
+      },
+      "nearMissRadius": 1000,
+      "gunshotTargetRange": 6000,
+      "stepInterval": 0.5,
+      "bump": 15,
+      "maxAwareness": 128,
+      "investigateRange": 6000,
+      "shotAwareness": 53,
+      "worldNoises": {
+        "elevatorCall": 10000,
+        "elevatorDeparture": 10000,
+        "doorBreach": 4300
+      }
+    },
+    "alertness": {
+      "alertAwareness": 53,
+      "holdSeconds": 10,
+      "decayPerSecond": 22,
+      "targetClearSeconds": 1.5,
+      "targetInterval": 0.5,
+      "targetStickiness": 1.42
+    },
+    "groupShare": {
+      "interval": 1,
+      "range": 8000,
+      "fillPerSecond": 80,
+      "maxAge": 5
+    },
+    "distress": {
+      "range": 5000,
+      "awareness": 53
+    }
+  }
+}

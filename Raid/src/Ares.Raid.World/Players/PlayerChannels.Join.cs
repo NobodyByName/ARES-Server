@@ -217,6 +217,7 @@ public sealed partial class PlayerChannels
                 ActorSpawn pawnSpawn = new(pawn.Guid, _raid.Imports.Archetypes[pawn.ClassPath], 0, pawn.Location, pawn.Rotation);
                 _keys = [sender.Queue(new ActorInitialization(pawnSpawn, null, [_frames.SpawnFrame(this)]).ToBunch(ChannelLayout.Pawn, sender.NextSequence(ChannelLayout.Pawn), []))];
                 _pawnSpawnedAt = _raid.Clock();
+                _member.Spawned(_pawnSpawnedAt);
                 Phase = DeliveryPhase.PawnOpenPending;
                 return true;
             case DeliveryPhase.PawnOpenPending when delivered:

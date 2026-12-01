@@ -51,7 +51,6 @@
       "minLiftShare": 0.5,
       "thrusterResponse": 4,
       "minLookAhead": 200,
-      "hitAlertness": 2,
       "thrusterBones": ["Thruster_L_01", "Thruster_R_01", "Thruster_L_02", "Thruster_R_02"],
       "maxThrusterForce": 120000,
       "downforceFactorAllow": 0.5,

@@ -71,7 +71,6 @@ internal sealed record ArcPhysicsDocument(
     [property: JsonPropertyName("minLiftShare")] double MinLiftShare,
     [property: JsonPropertyName("thrusterResponse")] double ThrusterResponse,
     [property: JsonPropertyName("minLookAhead")] double MinLookAhead,
-    [property: JsonPropertyName("hitAlertness")] int HitAlertness,
     [property: JsonPropertyName("thrusterBones")] IReadOnlyList<string>? ThrusterBones,
     [property: JsonPropertyName("maxThrusterForce")] double MaxThrusterForce,
     [property: JsonPropertyName("downforceFactorAllow")] double DownforceFactorAllow,
@@ -115,6 +114,16 @@ internal sealed record BulletImpactsDocument(
 internal static class ArcContent
 {
     private const string ForceClassNames = "verySmall, small, medium, heavy, veryHeavy or none";
+
+    // The names of a hovering ARC's movement speeds, slowest first (the order of ArcPhysicsProfile.Speeds).
+    private static readonly string[] s_speedNames = ["verySlow", "slow", "normal", "fast", "veryFast"];
+
+    /// <summary>The names of a hovering ARC's movement speeds, slowest first, for messages.</summary>
+    public static string SpeedNameList => string.Join(", ", s_speedNames);
+
+    /// <summary>The index in <see cref="ArcPhysicsProfile.Speeds"/> of a movement speed's name, or −1 for none.</summary>
+    /// <param name="name">The name.</param>
+    public static int SpeedIndex(string? name) => Array.IndexOf(s_speedNames, name);
 
     /// <summary>Checks the spawners against the game data's maps and their spline paths.</summary>
     /// <param name="document">The file.</param>
@@ -287,10 +296,10 @@ internal static class ArcContent
             row.MinLookAhead];
         double[] zeroOrMore = [row.LinearDamping, row.AngularDamping, row.CalmSeconds, .. perClass];
         if (positive.Any(value => value <= 0 || !double.IsFinite(value)) || zeroOrMore.Any(value => value < 0 || !double.IsFinite(value))
-            || row.MinLiftShare is not (> 0 and <= 1) || row.SettledTilt >= 90 || row.HitAlertness is < ArcAlertness.Idle or > ArcAlertness.Highest)
+            || row.MinLiftShare is not (> 0 and <= 1) || row.SettledTilt >= 90)
         {
             throw invalid($"{where}: mass, settledSpin, settledTilt (below 90), minLookAhead and the responses must be positive, the dampings, calmSeconds and "
-                + $"hitMultipliers zero or more, minLiftShare above 0 and at most 1, hitAlertness from {ArcAlertness.Idle} to {ArcAlertness.Highest}");
+                + "hitMultipliers zero or more, minLiftShare above 0 and at most 1");
         }
 
         ArcPhysicsProfile physics = new(row.Mass, centerOfMass, inertia, row.LinearDamping, row.AngularDamping, [.. thrusters.Select(thruster => thruster!.Value)], speeds,

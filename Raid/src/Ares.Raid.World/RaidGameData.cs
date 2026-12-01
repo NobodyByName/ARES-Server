@@ -38,6 +38,7 @@ public sealed class RaidGameData
         LootRules = content.LootRules(data, Items.Definitions);
         ArcSpawners = content.ArcSpawners(data).GetValueOrDefault(Map.WorldName, []);
         ArcMovement = content.ArcMovement;
+        ArcAwareness = content.ArcAwareness;
         BulletImpacts = content.BulletImpacts;
         ArcDamage = ArcDamageData.From(data, content.ArcDamage);
         AirNavigation = new AirNavigation(Map.AirNavigation);
@@ -72,11 +73,23 @@ public sealed class RaidGameData
     /// <summary>How each ARC moves while idle, and its body and hover controller while it reacts to hits.</summary>
     public IReadOnlyDictionary<ArcClass, ArcMovementProfile> ArcMovement { get; }
 
+    /// <summary>How each ARC perceives players.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcAwarenessProfile> ArcAwareness { get; }
+
     /// <summary>The force class of each firearm's bullets.</summary>
     public BulletImpacts BulletImpacts { get; }
 
     /// <summary>How ARCs take damage: the damage rules, each ARC's damage model and the firearms' damage values.</summary>
     public ArcDamageData ArcDamage { get; }
+
+    /// <summary>The map's air navigation octrees, which flying ARCs path through.</summary>
+    public AirNavigation AirNavigation { get; }
+
+    /// <summary>Where the map's bushes and tree canopies block AI sight (positions from the game data).</summary>
+    public MapVisibilityBlockers VisibilityBlockers => Map.VisibilityBlockers;
+
+    /// <summary>The size of the visibility blockers (operator content).</summary>
+    public VisibilityBlockerRadii VisibilityBlockerRadii { get; }
 
     /// <summary>The plain raid values of the Host's configuration.</summary>
     public RaidSettings Settings { get; }

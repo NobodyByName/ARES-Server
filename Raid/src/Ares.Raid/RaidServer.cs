@@ -43,7 +43,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
     private readonly Dictionary<ConnectionEvent, int> _counts = [];
     private readonly Dictionary<IPEndPoint, DeliveryPhase> _phases = [];
-    private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads, int ArcDamage) _raid;
+    private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads, int ArcDamage, int ArcAlertness) _raid;
     private double _summaryAt;
 
     /// <summary>Serves until <paramref name="stop"/> is cancelled.</summary>
@@ -115,7 +115,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
         if (_raid.World != raid)
         {
-            _raid = (raid, 0, 0, 0, 0, 0);
+            _raid = (raid, 0, 0, 0, 0, 0, 0);
             LogLootSpawn(raid);
         }
 
@@ -147,8 +147,14 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             log.Write(entry.Name, entry.Entry);
         }
 
+        // ARC alertness and target changes, with their causes.
+        foreach (ArcAlertnessLogEntry entry in raid.Arcs.AlertnessEvents.Skip(_raid.ArcAlertness))
+        {
+            log.Write(WorldArcs.AlertnessEventName, entry.ToJson());
+        }
+
         _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.Events.Count, raid.BulletHits.RawPayloads.Count,
-            raid.Arcs.DamageEvents.Count);
+            raid.Arcs.DamageEvents.Count, raid.Arcs.AlertnessEvents.Count);
     }
 
     private void LogLootSpawn(RaidWorld raid)

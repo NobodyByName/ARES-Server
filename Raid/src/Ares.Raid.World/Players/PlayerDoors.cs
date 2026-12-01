@@ -1,3 +1,4 @@
+using Ares.Common.Game.Enemies;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
@@ -10,8 +11,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The map doors as one player sees them: the doors of the cells the client reports visible, with their state
-/// changes, and the player's presses, breaches and unlocks. The doors come last among the families taking interaction
-/// requests: they take every request the others left.
+/// changes, and the player's presses, breaches and unlocks (a breach is loud to the raid's ARCs). The doors come last
+/// among the families taking interaction requests: they take every request the others left.
 /// </summary>
 internal sealed class PlayerDoors : IPlayerFamily
 {
@@ -178,6 +179,12 @@ internal sealed class PlayerDoors : IPlayerFamily
         // channel with usable buttons, sends state changes, and closes the channel when the cell unloads.
         RaidWorld raid = player.Raid;
         raid.DoorStates.Advance(now);
+        // A breach is loud: ARCs in earshot hear it from the breaching player.
+        if (_breach is { } breach && raid.DoorStates.Breaching(breach.Door))
+        {
+            raid.Arcs.HearWorldNoise(ArcWorldNoise.DoorBreach, player.RelevancePosition, now);
+        }
+
         int inFlight = _doors.Values.Count(door => door.Keys.Any(sender.Pending));
         foreach (Door door in raid.Doors.Doors)
         {

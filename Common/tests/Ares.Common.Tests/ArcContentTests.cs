@@ -10,7 +10,7 @@ using Ares.Structs.Game.Physics;
 namespace Ares.Common.Tests;
 
 /// <summary>
-/// <c>arc-spawners.json</c>, <c>arc-movement.json</c> and <c>bullet-impacts.json</c> in a content folder; the spawners are resolved against the
+/// <c>arc-spawners.json</c>, <c>arc-movement.json</c>, <c>bullet-impacts.json</c> and <c>arc-awareness.json</c> in a content folder; the spawners are resolved against the
 /// extracted game data, which the real-data tests need (<see cref="RealGameData.DirectoryVariable"/>).
 /// </summary>
 public sealed class ArcContentTests : IDisposable
@@ -76,7 +76,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal(4, physics.Thrusters.Count);
         Assert.Equal(5, physics.Speeds.Count);
         Assert.Equal(new ArcHoverSpeedProfile(25, 3, 1000), physics.RecoverySpeed);
-        Assert.Equal((true, 4.0, 200.0, ArcAlertness.Combat), (physics.RecoveryPush, physics.ThrusterResponse, physics.MinLookAhead, physics.HitAlertness));
+        Assert.Equal((true, 4.0, 200.0), (physics.RecoveryPush, physics.ThrusterResponse, physics.MinLookAhead));
         Assert.Equal(3.2, physics.HitMultipliers[ForceMagnitude.Medium]);
         // A medium hit: 160000 x 3.2 as an impulse.
         Assert.Equal(512000, physics.HitImpulse(ForceMagnitude.Medium), 1e-6);
@@ -100,8 +100,6 @@ public sealed class ArcContentTests : IDisposable
         Assert.Contains("mass", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(movement, text.Replace("\"thrusters\": [", "\"thrusters\": [[1, 2],", StringComparison.Ordinal));
         Assert.Contains("thruster", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
-        File.WriteAllText(movement, text.Replace("\"hitAlertness\": 2", "\"hitAlertness\": 5", StringComparison.Ordinal));
-        Assert.Contains("hitAlertness", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(movement, text.Replace("\"thrusterResponse\": 4", "\"thrusterResponse\": 0", StringComparison.Ordinal));
         Assert.Contains("responses", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(movement, text);

@@ -1,6 +1,7 @@
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
@@ -16,8 +17,9 @@ public sealed record ArcShooter(string? Firearm, ulong Pawn, Vector3D? Location)
 /// hand (<see cref="BulletImpacts"/>) and its direction the bullet's trace. Its impact point is moved by the way the ARC
 /// moved since the shooter's client saw it there, so the hit lands where it struck the ARC. Its damage is that of the
 /// shooter's gun on the hit bone's part over the distance from the shooter's character (the bullet's trace start while
-/// the character's position is unknown), credited to the shooter's character. It runs on the raid's network thread, like
-/// the ARCs' advance.
+/// the character's position is unknown), credited to the shooter's character. The hit ARC identifies the shooter and goes
+/// into combat on them (<see cref="WorldArcs.Provoke"/>), and every hit, on an ARC or not, is a shot the ARCs around may
+/// hear (<see cref="WorldArcs.HearShot"/>). It runs on the raid's network thread, like the ARCs' advance.
 /// </summary>
 /// <param name="arcs">The raid's ARCs.</param>
 /// <param name="impacts">The force class of each firearm's bullets.</param>
@@ -35,7 +37,10 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
     public void Hit(BulletHit hit)
     {
         ArgumentNullException.ThrowIfNull(hit);
-        if (hit is not { Target: BulletHitTarget.Arc, Arc: { } arc })
+        ArcShooter? who = _shooter(hit.Shooter);
+        ulong target = who?.Target ?? 0;
+        Vector3D from = who?.Location ?? hit.TraceStart;
+        if (hit is { Target: BulletHitTarget.Arc, Arc: { } arc })
         {
             return;
         }
@@ -53,7 +58,6 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
             point += Double3.From(_arcs.Pose(arc).Location) - Double3.From(seen);
         }
 
-        ArcShooter? who = _shooter(hit.Shooter);
         if (_arcs.ApplyBulletHit(arc, point.ToVector3D(), direction.ToVector3D(), _impacts.Of(who?.Firearm)))
         {
             Applied++;

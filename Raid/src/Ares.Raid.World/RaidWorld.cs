@@ -56,8 +56,13 @@ public sealed class RaidWorld
         LootStates = new LootStates(Loot, GameData.Items);
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2);
-        Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers);
-        Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt);
+        SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
+        Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers };
+        Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt, GameData.ArcAwareness)
+        {
+            Players = SensedPlayers,
+            SightBlockers = SightBlockers,
+        };
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter);
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision);
         LooseLoot.Place(Pickups);
@@ -152,6 +157,9 @@ public sealed class RaidWorld
 
     /// <summary>The raid's static collision (base map and active data layers), or null when the map has none.</summary>
     public CollisionWorld? Collision { get; }
+
+    /// <summary>The bushes and tree canopies that block AI sight in the raid (base map and active data layers).</summary>
+    private VisibilityBlockerIndex SightBlockers { get; }
 
     /// <summary>The extraction elevators.</summary>
     public ExtractionCatalog Extraction { get; }

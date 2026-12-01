@@ -15,7 +15,8 @@ namespace Ares.Raid.World.Players;
 /// any change of its damage table or debris list, follows as blackboard frames (<see cref="ArcFrames"/>). An ARC's death
 /// goes as one reliable bunch once its frame's search interaction is named (<see cref="WorldArcs.DeathBunch"/>); its
 /// wreck's frames follow until it comes to rest, its search interaction following it. A wreck that comes into range
-/// again is opened as it was just before its death (<see cref="WorldArcs.OpenState"/>) and dies at once.
+/// again is opened as it was just before its death (<see cref="WorldArcs.OpenState"/>) and dies at once. An ARC's target
+/// is named to the client before the first frame that names it.
 /// </summary>
 internal sealed class PlayerArcs : IPlayerFamily
 {

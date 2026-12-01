@@ -1,3 +1,4 @@
+using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
@@ -12,7 +13,7 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The extraction elevators as one player sees them: each elevator's state and buttons on its own channel, the
-/// player's calls, and the player's descend hold.
+/// player's calls, and the player's descend hold. A called or leaving elevator is loud to the raid's ARCs.
 /// </summary>
 internal sealed class PlayerElevators : IPlayerFamily
 {
@@ -157,6 +158,24 @@ internal sealed class PlayerElevators : IPlayerFamily
     /// <summary>The player left with an elevator: their descend hold ends with it.</summary>
     public void Depart() => _descent = null;
 
+    // An elevator is loud from its call until its doors open, and again while they close as it leaves: ARCs in earshot hear it.
+    private static void Sound(RaidWorld raid, double now)
+    {
+        foreach (ExtractionPoint point in raid.Extraction.Points)
+        {
+            ArcWorldNoise? noise = raid.ExtractionStates.Get(point.Index) switch
+            {
+                { State: ExtractionState.Closed, CalledAt: not null } or { State: ExtractionState.Arriving } => ArcWorldNoise.ElevatorCall,
+                { State: ExtractionState.Closing } => ArcWorldNoise.ElevatorDeparture,
+                _ => null,
+            };
+            if (noise is { } loud)
+            {
+                raid.Arcs.HearWorldNoise(loud, point.Placement.Location, now);
+            }
+        }
+    }
+
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
     {
@@ -164,6 +183,7 @@ internal sealed class PlayerElevators : IPlayerFamily
         // raid's elevator state and the button states. The channel stays open and gets every later change.
         RaidWorld raid = player.Raid;
         raid.ExtractionStates.Advance(raid.WorldSeconds(now), raid.PlayersInside);
+        Sound(raid, now);
         ServiceDescent(player, sender, now);
         foreach (ExtractionPoint point in raid.Extraction.Points)
         {

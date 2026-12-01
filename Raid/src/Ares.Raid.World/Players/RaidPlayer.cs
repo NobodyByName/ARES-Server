@@ -15,6 +15,7 @@ public sealed class RaidPlayer
     private bool _connected;
     private PlayerMotion? _motion;
     private PlayerRaidEnd? _end;
+    private double _spawnedAt = double.NegativeInfinity;
 
     internal RaidPlayer(RaidGameData gameData, long id, PlayerLoadout loadout, IReadOnlyList<CompactPlayerProfile> profiles, SpawnPlacement spawn)
     {
@@ -108,6 +109,15 @@ public sealed class RaidPlayer
     }
 
     internal void Publish(PlayerMotion motion) => Volatile.Write(ref _motion, motion);
+
+    // Called by the player's own channels; the first spawn stays, for a client that connects again finds its character where it was.
+    internal void Spawned(double at)
+    {
+        if (!double.IsFinite(Volatile.Read(ref _spawnedAt)))
+        {
+            Volatile.Write(ref _spawnedAt, at);
+        }
+    }
 }
 
 /// <summary>A character's movement and held weapons at one of its simulation ticks.</summary>
