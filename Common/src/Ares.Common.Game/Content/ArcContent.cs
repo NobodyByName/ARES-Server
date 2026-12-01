@@ -275,10 +275,10 @@ internal static class ArcContent
         }
 
         ArcHoverSpeedProfile[] speeds = [.. rows.Select(speed => new ArcHoverSpeedProfile(speed.MaxLean, speed.RotationSpeed, speed.AdditionalForce))];
-        int recovery = Array.IndexOf(["verySlow", "slow", "normal", "fast", "veryFast"], row.RecoverySpeed);
+        int recovery = SpeedIndex(row.RecoverySpeed);
         if (recovery < 0)
         {
-            throw invalid($"{where}: recoverySpeed must name one of the speeds (verySlow, slow, normal, fast, veryFast)");
+            throw invalid($"{where}: recoverySpeed must name one of the speeds ({SpeedNameList})");
         }
 
         ForceClassesDocument multipliers = row.HitMultipliers;
@@ -308,6 +308,22 @@ internal static class ArcContent
                 [.. (row.BrokenThrusterSpeedMultipliers ?? []).Select(scale => new ArcHoverSpeedMultipliers(scale.MaxLean, scale.RotationSpeed, scale.AdditionalForce))],
         };
         return physics.ThrusterSettingsProblem() is { } problem ? throw invalid($"{where}: {problem}") : physics;
+    }
+
+    private static ArcPathingProfile Pathing(string name, ArcPathingDocument row, Func<string, AresContentException> invalid)
+    {
+        double[] positive = [row.CornerSeconds, row.LookAhead];
+        double[] zeroOrMore = [row.DetourMargin, row.Clearance, row.BlockerMargin];
+        if (row.HeuristicWeight is not (>= 1 and <= 10) || row.ClearanceCost is not (>= 1 and <= 100) || row.MaxExpansions <= 0 || row.ExpansionsPerStep <= 0
+            || row.BlockerCost is not (>= 1 and <= 100) || zeroOrMore.Any(value => value < 0 || !double.IsFinite(value))
+            || positive.Any(value => value <= 0 || !double.IsFinite(value)))
+        {
+            throw invalid($"{name} pathing: heuristicWeight from 1 to 10, clearanceCost and blockerCost from 1 to 100, maxExpansions, expansionsPerStep, cornerSeconds and "
+                + "lookAhead positive, detourMargin, clearance and blockerMargin zero or more");
+        }
+
+        return new ArcPathingProfile(row.HeuristicWeight, row.ClearanceCost, row.Clearance, row.MaxExpansions, row.ExpansionsPerStep, row.CornerSeconds, row.DetourMargin, row.LookAhead,
+            row.AvoidBlockers, row.BlockerMargin, row.BlockerCost);
     }
 
     private static Vector3D? Vector(IReadOnlyList<double>? values) =>

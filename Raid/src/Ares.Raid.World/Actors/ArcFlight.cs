@@ -134,6 +134,7 @@ public sealed class ArcFlight
     private readonly CollisionWorld? _collision;
     private readonly CollisionWorld? _solid;
     private readonly double[]? _lift;
+    private readonly ArcFlightPathing? _pathing;
     private readonly Random _random;
     private readonly double _bobPhase;
 
@@ -188,11 +189,13 @@ public sealed class ArcFlight
         _collision = collision;
         _solid = collision?.WithoutFoliage;
         _lift = _solid is null || route.Line.Count < 2 || route.Length <= 0 ? null : Lift(_solid, route, profile.BodyRadius);
+        _pathing = ArcFlightPathing.For(profile, route, collision);
         _random = new Random(seed);
         _bobPhase = _random.NextDouble() * MaxBobPhase;
         _position = Double3.From(homes[home]);
         // It starts where it can fly from: at the route's height there, and out of the ground and anything solid.
         _position = Above(_position with { Z = Math.Max(_position.Z, RouteHeight(route.Distances[home])) });
+        _position = Freed(_position);
         _previousPosition = _position;
         _progressFrom = _position;
         _target = _position;
@@ -247,6 +250,7 @@ public sealed class ArcFlight
         (_speed, _acceleration, _blockedSteps) = (Math.Min(_velocity.Length(), _profile.CruiseSpeed), 0, 0);
         _steps = Math.Max(_steps, 1);
         (_clock, _now) = (now, now);
+        _pathing?.Reset();
     }
 
     /// <summary>Moves it on to a time on the raid clock; the first call only sets its clock.</summary>
@@ -302,10 +306,18 @@ public sealed class ArcFlight
             Replan();
         }
 
+        _pathing?.Step(_legEnd is null ? null : _along, _direction);
         Double3 aim = _dwellUntil is null ? OnRoute() ?? _target : _target;
         // Its next leg may be picked while it still pauses; it only flies it once the pause is over.
         bool onLeg = _dwellUntil is null && _legEnd is not null;
-        aim = onLeg ? Over(aim) : aim;
+        aim = onLeg ? _pathing?.Rejoin(_position, aim, LookAhead()) ?? Over(aim) : aim;
+        // Off the route it may follow a path to the point it heads for: it steers along the path and brakes for its end.
+        double? remaining = null;
+        if (_legEnd is null && _pathing?.Toward(_position, aim, LookAhead()) is { } way)
+        {
+            (aim, remaining) = way;
+        }
+
         _aim = aim;
         Double3 toTarget = aim - _position;
         double distance = toTarget.Length();
@@ -352,6 +364,7 @@ public sealed class ArcFlight
                     _blockedSteps = 0;
                     (_dwellUntil, _lookAt) = (null, null);
                     Detours++;
+                    _pathing?.Abandon();
                     NextHome(false);
                     Replan();
                     break;
@@ -377,21 +390,21 @@ public sealed class ArcFlight
         _flightVelocity = _velocity + new Double3(0, 0, bob);
         Watch();
         Face(move, StepSeconds);
-        if (_steps % ProbeInterval == 0 && _dwellUntil is null && _legEnd is null && Blocked(_position, _target))
+        if (_steps % ProbeInterval == 0 && _dwellUntil is null && _legEnd is null && _pathing is not { FollowsPath: true } && Blocked(_position, _target))
         {
             _replanAt = _time;
         }
     }
 
     // Picks the point to head for: the clearest of the probed directions toward the home point, kept within the wander
-    // radius of it, then most of the way back to the home point.
+    // radius of it, then most of the way back to the home point. A pick in a bush or tree canopy is moved out of it, and
+    // where it cannot be, the next clearest direction is taken, then the home point; failing all, the clearest.
     private void Replan()
     {
         Double3 home = Double3.From(_route.Points[Home]);
         Double3 toHome = new(home.X - _position.X, home.Y - _position.Y, 0);
         double heading = toHome.Length() > 1 ? Math.Atan2(toHome.Y, toHome.X) : _yaw;
-        Double3 best = home;
-        double bestScore = double.NegativeInfinity;
+        List<(Double3 Candidate, double Score)> probes = [];
         foreach (double angle in _profile.ProbeAngles)
         {
             double direction = heading + (angle * Math.PI / 180);
@@ -404,17 +417,45 @@ public sealed class ArcFlight
             }
 
             // How far the way is clear, plus a random share standing in for the game's own preference between directions.
-            double score = Clearance(_position, candidate) + _random.NextDouble();
-            if (score > bestScore)
+            probes.Add((candidate, Clearance(_position, candidate) + _random.NextDouble()));
+        }
+
+        Double3? picked = null;
+        Double3? clearest = null;
+        foreach ((Double3 candidate, _) in probes.OrderByDescending(probe => probe.Score).Append((home, 0)))
+        {
+            Double3 target = home + ((candidate - home) * _profile.WanderShare);
+            target = target with { Z = Math.Max(target.Z, RouteHeight(_route.Distances[Home])) };
+            target = Freed(target with { Z = Math.Max(Above(target).Z, Floor(target)) });
+            clearest ??= target;
+            picked = Unblocked(target);
+            if (picked is not null)
             {
-                (best, bestScore) = (candidate, score);
+                break;
             }
         }
 
-        Double3 target = home + ((best - home) * _profile.WanderShare);
-        target = target with { Z = Math.Max(target.Z, RouteHeight(_route.Distances[Home])) };
-        _target = target with { Z = Math.Max(Above(target).Z, Floor(target)) };
+        _target = picked ?? clearest ?? home;
         _replanAt = _time + _profile.ReplanSeconds;
+    }
+
+    // A pick moved out of the bushes and tree canopies it lies in, no lower than its floor, when its sphere can fly there
+    // from the pick; the pick itself clear of them; null when it cannot be.
+    private Double3? Unblocked(Double3 point)
+    {
+        if (_pathing is null)
+        {
+            return point;
+        }
+
+        Double3? unblocked = _pathing.Unblocked(point);
+        if (unblocked is not { } moved || moved == point)
+        {
+            return unblocked;
+        }
+
+        moved = moved with { Z = Math.Max(moved.Z, Floor(moved)) };
+        return Clearance(point, moved) >= 1 && !_pathing.InBlocker(moved) ? moved : null;
     }
 
     // Sets off along the route for the next home point, sometimes turning back when it may; an open route turns back at
@@ -491,7 +532,12 @@ public sealed class ArcFlight
             return null;
         }
 
-        double ahead = Math.Clamp(_velocity.Length(), MinLookAhead, MaxLookAhead);
+        double ahead = LookAhead();
+        if (_pathing?.Follow(_position, ref _along, end, ahead) is { } detour)
+        {
+            return detour with { Z = Math.Max(detour.Z, Floor(detour)) };
+        }
+
         int sign = end >= _along ? 1 : -1;
         Double3 point = Double3.From(_route.PointAt(_along));
         while (sign * (end - _along) > 0 && Horizontal(point - _position) < ahead)
@@ -510,6 +556,14 @@ public sealed class ArcFlight
         Replan();
         return null;
     }
+
+    // A point that lies in blocked air navigation space moved to the nearest free air, when its sphere can fly there from
+    // the point (nearest free air may lie past a floor or a wall).
+    private Double3 Freed(Double3 point) =>
+        _pathing?.Free(point) is { } free && free != point && Clearance(point, free) >= 1 ? free : point;
+
+    // How far ahead it steers: its speed's worth of a second, within bounds.
+    private double LookAhead() => Math.Clamp(_velocity.Length(), MinLookAhead, MaxLookAhead);
 
     // Turns toward its travel (or, pausing, where it goes next), easing in and out of the turn up to the turn rate,
     // pitching its nose down with its horizontal speed and banking into the turn with its turn rate.
@@ -613,6 +667,7 @@ public sealed class ArcFlight
 
         (_progressFrom, _progressAt) = (_position, _time);
         Detours++;
+        _pathing?.Abandon();
         NextHome(false);
         Replan();
     }
@@ -660,11 +715,13 @@ public sealed class ArcFlight
     private CollisionHit? Sweep(CollisionWorld world, Double3 from, Double3 to) =>
         world.SweepSphere(from.ToVector3D(), to.ToVector3D(), _profile.BodyRadius, Channel, CollisionComplexity.Simple);
 
-    // The height to fly the route at, a distance along it: the route's own, raised over what it runs into.
+    // The height to fly the route at, a distance along it: the route's own, raised over what it runs into; around a home
+    // point it picks its points no lower. With air navigation the route is raised only on its blocked stretches, where it
+    // flies around instead when it can.
     private double RouteHeight(double along)
     {
         double height = _route.PointAt(along).Z;
-        if (_lift is not { } lift)
+        if (_lift is not { } lift || _pathing?.Blocked(along) == false)
         {
             return height;
         }
