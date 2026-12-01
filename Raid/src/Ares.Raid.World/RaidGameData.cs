@@ -3,9 +3,11 @@ using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Loot;
 using Ares.Common.GameData;
+using Ares.Common.Maps;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
+using Ares.Raid.World.Navigation;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World;
@@ -38,6 +40,8 @@ public sealed class RaidGameData
         ArcMovement = content.ArcMovement;
         BulletImpacts = content.BulletImpacts;
         ArcDamage = ArcDamageData.From(data, content.ArcDamage);
+        AirNavigation = new AirNavigation(Map.AirNavigation);
+        VisibilityBlockerRadii = content.VisibilityBlockers(data);
         Settings = settings ?? RaidSettings.Default;
     }
 

@@ -74,6 +74,7 @@ public sealed class AresContent
         _lootContents = Read<LootContentsDocument>(LootContentsFile);
         _lootRules = Read<LootRulesDocument>(LootRulesFile);
         _arcSpawners = Read<ArcSpawnersDocument>(ArcSpawnersFile);
+        _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         ArcMovement = ArcContent.Movement(Read<IReadOnlyDictionary<string, ArcMovementDocument>>(ArcMovementFile), problem => Invalid(ArcMovementFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), problem => Invalid(ArcDamageFile, problem));

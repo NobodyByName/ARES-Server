@@ -77,6 +77,18 @@ public sealed partial class CollisionWorld
         _tileTree = BoundingVolumeHierarchy.Build(_tileBounds);
     }
 
+    /// <summary>
+    /// The map's air navigation, which flying ARCs path through, or null when the raid has none. It is the map's
+    /// collision for AI as the game precomputed it for flyers: static like the rest of the world, and shared by every raid.
+    /// </summary>
+    public Navigation.AirNavigation? Air { get; init; }
+
+    /// <summary>
+    /// The raid's bushes and tree canopies (its sight blockers), which flying ARCs steer clear of, or null when the raid
+    /// has none. They have no collision, so no query of this world hits them.
+    /// </summary>
+    public Sight.VisibilityBlockerIndex? Blockers { get; init; }
+
     /// <summary>The map the world was built from.</summary>
     private MapCollision Map { get; }
 

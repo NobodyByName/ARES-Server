@@ -38,6 +38,8 @@ public sealed partial class CollisionWorld
         _placementTree = BoundingVolumeHierarchy.Build([.. _placements.Select(index =>
             new WorldBox(Double3.From(Map.Placements[index].WorldMinimum), Double3.From(Map.Placements[index].WorldMaximum)))]);
         WithoutFoliage = this;
+        Air = source.Air;
+        Blockers = source.Blockers;
     }
 
     private static bool IsFoliage(MapCollision map, int index)
