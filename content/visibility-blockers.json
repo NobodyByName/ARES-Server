@@ -1,0 +1,16 @@
+{
+  "defaultRadius": 100,
+  "radii": {
+    "Sphere.Small": 50,
+    "Sphere.Medium": 100,
+    "Sphere.Large": 150,
+    "Bush_01_A": 120,
+    "Cypress_01_A": 250,
+    "Cypress_01_C": 250,
+    "FanPalm_01_A": 300,
+    "AleppoPine_01": 350,
+    "StonePine_01_A": 400,
+    "StonePine_01_B": 400,
+    "DeepForestTree_L_03": 400
+  }
+}

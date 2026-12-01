@@ -12,7 +12,8 @@ namespace Ares.Common.Game.Content;
 /// <summary>
 /// ARES content: the backend data the game's menu reads from its backend and the installed game does not hold (the
 /// stash and loadout structures, recycling yields, the trader offers and item quality levels), and how loot spawns,
-/// what it holds, the per-container loot rules, where ARCs spawn, how they move and how they take damage. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
+/// what it holds, the per-container loot rules, where ARCs spawn, how they move, how they take damage, how they perceive players and the size of the bushes
+/// and tree canopies that hide players from them. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
 /// ARES ships it as <c>content/</c>, as close to the official game as known, and an operator edits it in place. Every
 /// file must be there. Every file is JSON (the backend's wire format where the backend serves it). Host and Raid load it once at startup; it is independent of the game data, against
 /// which <see cref="ItemContent"/> and <see cref="ItemDefinitions"/> resolve it.
@@ -59,6 +60,7 @@ public sealed class AresContent
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
     private readonly ArcSpawnersDocument _arcSpawners;
+    private readonly VisibilityBlockersDocument _visibilityBlockers;
 
     private AresContent(string directory)
     {
@@ -217,6 +219,15 @@ public sealed class AresContent
     {
         ArgumentNullException.ThrowIfNull(data);
         return ArcContent.Spawners(_arcSpawners, data, problem => AresContentReader.Invalid(Directory, ArcSpawnersFile, problem));
+    }
+
+    /// <summary>The size of the map's visibility blockers, checked against the game data.</summary>
+    /// <param name="data">The game data: the maps' blocker tags.</param>
+    /// <exception cref="AresContentException">A radius is not positive, or a key names a tag no blocker of the game data uses.</exception>
+    public VisibilityBlockerRadii VisibilityBlockers(GameDataSet data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return VisibilityBlockerContent.Radii(_visibilityBlockers, data, problem => AresContentReader.Invalid(Directory, VisibilityBlockersFile, problem));
     }
 
     /// <summary>The shared item definitions of the game data and this content.</summary>
