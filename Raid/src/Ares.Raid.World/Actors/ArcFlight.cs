@@ -723,7 +723,7 @@ public sealed class ArcFlight
     private static double Surface(CollisionWorld world, Double3 at)
     {
         Vector3D from = at.ToVector3D();
-        for (int pass = 0; pass < SurfacePasses; pass++)
+        for (int pass = 0; pass < SurfacePasses && at.Z + MaxLift > from.Z; pass++)
         {
             if (world.Raycast(from, Vector3.UnitZ, at.Z + MaxLift - from.Z, Channel, CollisionComplexity.Simple) is not { } hit)
             {
