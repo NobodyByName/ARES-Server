@@ -1,5 +1,6 @@
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -187,6 +188,9 @@ public sealed class PlayerMovement
     /// next frame's weapon update reads: it interrupts a running reload and ignores a reload press.
     /// </summary>
     public bool ReloadBlocked => (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockReloadPendulumMove.Mask) != 0;
+
+    /// <summary>What the next frame's mood reads from the latest simulated frame: aiming, sprinting, a gadget's use.</summary>
+    public MoodInput MoodInput => new(Latest.HeldItem?.Zoom ?? false, Latest.Locomotion == LocoMode.Sprinting, Latest.HeldItem?.PrimaryUseTag ?? false);
 
     /// <summary>An independent copy for speculative packet processing.</summary>
     /// <returns>The copy.</returns>

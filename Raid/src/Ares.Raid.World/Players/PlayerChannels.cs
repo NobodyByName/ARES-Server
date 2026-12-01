@@ -298,7 +298,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             {
                 while (weapons.TryPeek(out WeaponInput input) && input.Frame <= movement.Frame + 1)
                 {
-                    _member.Weapons.Apply(weapons.Dequeue(), _frames.ItemsLinked ? _player.HeldItems : null, movement.EquipBlocked, movement.ReloadBlocked);
+                    _member.Weapons.Apply(weapons.Dequeue(), _frames.ItemsLinked ? _player.HeldItems : null, movement.EquipBlocked, movement.ReloadBlocked,
+                        movement.MoodInput);
                 }
 
                 movement.Advance(_input, _member.Weapons.Armed, _member.Weapons.HeldItem);
@@ -307,7 +308,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             foreach (WeaponInput input in weapons)
             {
                 _member.Weapons.Apply(input, _frames.ItemsLinked ? _player.HeldItems : null, _frames.Movement?.EquipBlocked ?? false,
-                    _frames.Movement?.ReloadBlocked ?? false);
+                    _frames.Movement?.ReloadBlocked ?? false, _frames.Movement?.MoodInput ?? default);
             }
 
             _weaponRequests.RemoveAll(input => input.Frame < latest);

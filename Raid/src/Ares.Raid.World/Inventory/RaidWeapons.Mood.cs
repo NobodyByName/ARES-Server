@@ -1,0 +1,115 @@
+using Ares.Raid.World.Movement;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
+
+namespace Ares.Raid.World.Inventory;
+
+/// <summary>What the character's mood reads from the movement on the tick before (the persistent action layer's own state).</summary>
+/// <param name="Zoom">Whether the character aimed.</param>
+/// <param name="Sprinting">Whether the action state's locomotion was sprinting.</param>
+/// <param name="PrimaryUse">Whether a gadget in hand was used (its primary-use tag).</param>
+public readonly record struct MoodInput(bool Zoom, bool Sprinting, bool PrimaryUse);
+
+/// <summary>
+/// The character's mood (<c>FPendulumMoodState.Update</c>), simulated each tick from the item in hand and the inventory as
+/// they were after the tick before: an action keeps the character in combat for a while; aiming, a switch and a reload
+/// hold the cooldown.
+/// </summary>
+public sealed partial class RaidWeapons
+{
+    private readonly Dictionary<uint, PawnMood> _moodByFrame = [];
+    private PawnMood _mood = PawnMood.Initial;
+
+    /// <summary>The character's mood after a tick (the latest one for a tick not simulated yet).</summary>
+    /// <param name="frame">The tick.</param>
+    /// <returns>The mood.</returns>
+    public PawnMood Mood(uint frame) => _moodByFrame.GetValueOrDefault(frame, _mood);
+
+    /// <summary>Steps the mood for <paramref name="frame"/> from the hand and weapon state after the tick before.</summary>
+    private void AdvanceMood(uint frame, MoodInput input)
+    {
+        PawnMood mood = _mood;
+        float cooldown = mood.CooldownSeconds;
+        bool hold = false;
+        HandState hand = State(frame - 1);
+        bool equipping = hand.Target is not null;
+        if (mood.Combat)
+        {
+            if (equipping)
+            {
+                hold = true;
+            }
+            else if (mood.LastEquipped)
+            {
+                cooldown = Arm(cooldown, MoodStateParameters.CombatSeconds);
+            }
+        }
+
+        if (input.Zoom)
+        {
+            cooldown = Arm(cooldown, MoodStateParameters.CombatSeconds);
+            hold = true;
+        }
+
+        bool fired = mood.LastFired;
+        bool reloaded = mood.LastReloaded;
+        Guid current = hand.Current.Item ?? DefaultItem();
+        if (Equipped().Any(item => item?.Id == current))
+        {
+            Gun gun = Get(current);
+            bool reloading = gun.State is WeaponProtocol.ReloadingState or WeaponProtocol.DryFireState;
+            bool firing = gun.State == WeaponProtocol.FiringState;
+            if (!firing && fired)
+            {
+                // The shot's cooldown: a sprinting shot keeps a short one; others add the time between shots.
+                double seconds = input.Sprinting ? MoodStateParameters.SprintingShotCombatSeconds
+                    : MoodStateParameters.CombatSeconds + (1f / MathF.Max((float)_items.FerroIFirearm.FireRate / 60f, 1e-8f));
+                cooldown = Arm(cooldown, seconds);
+            }
+
+            if (mood.Combat)
+            {
+                if (reloading)
+                {
+                    hold = true;
+                }
+                else if (reloaded)
+                {
+                    cooldown = Arm(cooldown, MoodStateParameters.CombatSeconds);
+                }
+            }
+
+            (fired, reloaded) = (firing, reloading);
+        }
+        else if (current == Hand(InventoryBlackboard.MeleeSlot)?.Id)
+        {
+            // The Raider Tool's melee attack is not simulated: it never attacks.
+            (fired, reloaded) = (false, false);
+        }
+        else if (current != DefaultUnarmed())
+        {
+            if (!input.PrimaryUse && fired)
+            {
+                cooldown = Arm(cooldown, MoodStateParameters.CombatSeconds);
+            }
+
+            (fired, reloaded) = (input.PrimaryUse, false);
+        }
+        else
+        {
+            (fired, reloaded, cooldown) = (false, false, 0f);
+        }
+
+        if (!hold)
+        {
+            cooldown = MathF.Max(cooldown - (float)PawnBlackboard.TickSeconds, 0f);
+        }
+
+        _mood = new PawnMood(cooldown, cooldown > MoodStateParameters.CombatThresholdSeconds || fired, fired, reloaded, equipping);
+        _moodByFrame[frame] = _mood;
+        _moodByFrame.Remove(frame - 64);
+        return;
+
+        static float Arm(float cooldown, double seconds) => (float)Math.Max(cooldown, seconds);
+    }
+}

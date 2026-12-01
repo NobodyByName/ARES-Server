@@ -45,6 +45,9 @@ public static class PawnBlackboardFrames
     private static readonly PendulumScalarField s_inputStrength = (PendulumScalarField)PendulumRegistry.Descriptors[
         PawnBlackboard.InitialState.First(variable => variable.Slot == PawnBlackboard.ActionStateSlot).DescriptorId].Fields[PawnBlackboard.ActionInputStrengthField];
 
+    private static readonly PendulumScalarField s_inCombatCooldown = (PendulumScalarField)PendulumRegistry.Descriptors[
+        PawnBlackboard.InitialState.First(variable => variable.Slot == PawnBlackboard.ActionStateSlot).DescriptorId].Fields[MoodStateParameters.InCombatCooldownField];
+
     private static readonly PendulumScalarField s_timeOffset = (PendulumScalarField)PendulumRegistry.Descriptors[
         PawnBlackboard.InitialState.First(variable => variable.Slot == PawnBlackboard.GraphStateSlot).DescriptorId].Fields[PawnBlackboard.TimeOffsetField];
 
@@ -64,10 +67,11 @@ public static class PawnBlackboardFrames
     /// <param name="interaction">The interaction under way and its last event, if the server runs one (an open container).</param>
     /// <param name="emptySlots">Slots that keep their place in the layout without a variable (see <c>RaidWeapons.EmptyItemSlots</c>).</param>
     /// <param name="equipPending">Whether the inventory had an equip target on the previous tick (<see cref="PawnBlackboard.EquipPendingActionFlag"/>).</param>
+    /// <param name="mood">The character's mood after the tick, or null to keep the initial one.</param>
     /// <returns>The slots by index.</returns>
     public static IReadOnlyDictionary<int, PendulumSlot> State(GameDataSet data, uint tick, PawnMotion motion, ulong focus, PendulumVariable? inventory = null,
         IReadOnlyList<PendulumVariable>? weapons = null, long timeOffset = 0, PawnInteraction? interaction = null, IReadOnlyList<PendulumSlot>? emptySlots = null,
-        bool equipPending = false)
+        bool equipPending = false, PawnMood? mood = null)
     {
         ArgumentNullException.ThrowIfNull(data);
         GraphStateFlags graphFlags = data.Names.GraphFlags;
@@ -148,6 +152,14 @@ public static class PawnBlackboardFrames
                     // client-kept state such as the camera's shoulder side.
                     ulong actionFlags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.ActionFlagsField)?.Value ?? 0;
                     actionFlags = equipPending ? actionFlags | PawnBlackboard.EquipPendingActionFlag : actionFlags & ~PawnBlackboard.EquipPendingActionFlag;
+                    if (mood is { } feeling)
+                    {
+                        // The client simulates its mood each tick; a frame without it would differ from every combat tick.
+                        actionFlags &= ~(MoodStateParameters.LastFiredActionFlag | MoodStateParameters.LastReloadedActionFlag);
+                        actionFlags |= (feeling.LastFired ? MoodStateParameters.LastFiredActionFlag : 0) | (feeling.LastReloaded ? MoodStateParameters.LastReloadedActionFlag : 0);
+                        Replace(values, new PendulumIntegerValue(MoodStateParameters.InCombatCooldownField, feeling.CooldownValue(s_inCombatCooldown.Maximum)));
+                        Replace(values, new PendulumIntegerValue(MoodStateParameters.AlertnessField, feeling.AlertnessValue));
+                    }
 
                     Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionFlagsField, actionFlags));
 

@@ -169,7 +169,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// Whether the character's movement blocks reloading (heavy landing, roll, vault, ladder, zipline): a reload press does
     /// nothing and a running reload is interrupted.
     /// </param>
-    public void Apply(WeaponInput input, IReadOnlyDictionary<Guid, ulong>? itemObjects = null, bool equipBlocked = false, bool reloadBlocked = false)
+    /// <param name="mood">What the character's mood reads from the movement on the tick before.</param>
+    public void Apply(WeaponInput input, IReadOnlyDictionary<Guid, ulong>? itemObjects = null, bool equipBlocked = false, bool reloadBlocked = false,
+        MoodInput mood = default)
     {
         if (input.Frame <= _frame)
         {
@@ -182,7 +184,10 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         for (uint skipped = previous + 1; previous != 0 && skipped < frame; skipped++)
         {
             Recharge(skipped);
+            AdvanceMood(skipped, mood);
         }
+
+        AdvanceMood(frame, mood);
 
         DropQuickItemsOutsideTheBelt(frame);
         StartQueuedSwitch(frame);
