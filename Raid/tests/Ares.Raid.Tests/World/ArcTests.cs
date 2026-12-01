@@ -189,6 +189,35 @@ public sealed class ArcTests
     }
 
     [Fact]
+    public void With_more_arcs_in_range_than_channels_the_nearest_reach_the_client_and_one_flying_close_takes_the_farthest_s_channel()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        int channels = session.Raid.Channels.Arcs.Count;
+        const int Near = 8;
+        // As many ARCs as channels, 150 m and more away (each 1 m farther than the one before), spawned first; then a few
+        // 20 to 34 m away.
+        WorldArc[] far = [.. Enumerable.Range(0, channels).Select(index => Around(session, at, 15000 + (100 * index), index * 2 * Math.PI / channels))];
+        WorldArc[] near = [.. Enumerable.Range(0, Near).Select(index => Around(session, at, 2000 + (200 * index), index * Math.PI / 4))];
+        (frame, time) = Stand(session, frame, time, at, 6);
+        Assert.All(near, arc => Assert.True(session.Channels.HasArc(arc.Index), $"near ARC {arc.Index} not delivered"));
+        Assert.All(far.Take(channels - Near), arc => Assert.True(session.Channels.HasArc(arc.Index), $"ARC {arc.Index} not delivered"));
+        Assert.All(far.Skip(channels - Near), arc => Assert.False(session.Channels.HasArc(arc.Index)));
+
+        // One more comes 10 m away: the farthest delivered ARC gives up its channel to it, closed as no longer relevant.
+        WorldArc farthest = far[channels - Near - 1];
+        int channel = session.Sent.Single(bunch => Spawns(bunch, farthest)).Channel;
+        WorldArc close = Around(session, at, 1000, 0.3);
+        Stand(session, frame, time, at, 4);
+        Assert.True(session.Channels.HasArc(close.Index));
+        Assert.False(session.Channels.HasArc(farthest.Index));
+        Assert.Equal(Bunches.Relevancy, session.Sent.Last(bunch => bunch.Channel == channel && bunch.CloseReason is not null).CloseReason);
+        Assert.All(far.Take(channels - Near - 1), arc => Assert.True(session.Channels.HasArc(arc.Index)));
+        Assert.Equal(channels, session.Channels.ArcChannelsInUse);
+    }
+
+    [Fact]
     public void A_raid_spawns_a_bounded_number_of_arcs_with_ids_clear_of_the_pickups()
     {
         ScriptedPlayer session = new();

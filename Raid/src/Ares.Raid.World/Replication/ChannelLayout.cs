@@ -37,8 +37,9 @@ public sealed class ChannelLayout
     // Channels the pickups share; a pickup holds one only while it is delivered or changes.
     private const int PickupChannels = 32;
 
-    // Channels the ARCs share; an ARC holds one while the client has it.
-    private const int ArcChannels = 16;
+    // Channels the ARCs share; an ARC holds one while the client has it. Enough for the ARCs of a crowded stretch of map
+    // within their relevance range; past that the nearest get them (see PlayerArcs).
+    private const int ArcChannels = 96;
 
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>

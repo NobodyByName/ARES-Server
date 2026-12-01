@@ -29,6 +29,9 @@ internal sealed class PlayerArcs : IPlayerFamily
     // Least move of a wreck that moves its search interaction, in centimetres.
     private const double WreckMoveDistance = 1;
 
+    // How much nearer (cm) a relevant ARC without a channel must be than the farthest delivered one to take its channel.
+    private const double EvictionMargin = 5000;
+
     private static readonly IReadOnlyDictionary<int, PendulumSlot> s_noBaseline = new Dictionary<int, PendulumSlot>();
 
     private readonly ChannelRange _channels;
@@ -114,11 +117,19 @@ internal sealed class PlayerArcs : IPlayerFamily
         }
 
         _relevantAt = now + PlayerChannels.LootRelevanceInterval;
-        foreach (WorldArc arc in raid.Arcs.All)
+        WorldArcs arcs = raid.Arcs;
+        Vector3D eye = player.RelevancePosition;
+        // The relevant ARCs this client lacks, nearest first: with too few channels free, the nearest get them.
+        IEnumerable<(WorldArc Arc, double Distance)> wanted = arcs.All
+            .Where(arc => !_links.Contains(arc.Index) && !_failed.ContainsKey(arc.Index) && arcs.Relevant(arc, eye))
+            .Select(arc => (Arc: arc, Distance: ArcRoutes.Distance(arcs.Pose(arc).Location, eye)))
+            .OrderBy(candidate => candidate.Distance);
+        foreach ((WorldArc arc, double distance) in wanted)
         {
             if (_links.FreeChannel() is not { } channel)
             {
-                continue;
+                Evict(arcs, eye, distance);
+                break;
             }
 
             // The class default and the attribute set classes go once per client.
@@ -138,10 +149,60 @@ internal sealed class PlayerArcs : IPlayerFamily
         _links.Advance(sender, new ArcSteps(this, player, now));
     }
 
+    // Every channel is taken while a relevant ARC this near lacks one: the farthest open ARC gives up its channel (closed
+    // as no longer relevant, freed once the client has the close) when it lies more than the eviction margin farther, so
+    // ARCs about as far apart do not trade channels back and forth. One closes at a time.
+    private void Evict(WorldArcs arcs, Vector3D eye, double nearest)
+    {
+        if (_links.Any(entry => entry.Value is { Stage: ActorChannelStage.Closing } or { Evicted: true }))
+        {
+            return;
+        }
+
+        (int Arc, ArcLink Link, double Distance)? farthest = null;
+        foreach ((int index, ArcLink link) in _links)
+        {
+            double distance = ArcRoutes.Distance(arcs.Pose(arcs.All[index]).Location, eye);
+            if (link.Stage == ActorChannelStage.Open && !(distance <= farthest?.Distance))
+            {
+                farthest = (index, link, distance);
+            }
+        }
+
+        if (farthest is { } evicted && evicted.Distance - nearest > EvictionMargin)
+        {
+            _links.Set(evicted.Arc, evicted.Link with { Evicted = true });
+        }
+    }
+
+    // Whether this client can resolve an ARC's target: the target's component is named to it and it has the names. The first
+    // time, the names are queued and the frames wait for them. A target that is no player's goes as it is.
+    private bool TargetNamed(IPlayerChannelsContext player, ReliableSender sender, ulong target)
+    {
+        if (target == 0)
+        {
+            return true;
+        }
+
+        if (_exports.TryGetValue(target, out ReliableKey key))
+        {
+            return !sender.Pending(key);
+        }
+
+        if (player.Raid.State.FindAiTarget(target) is not { } targeted)
+        {
+            return true;
+        }
+
+        _exports[target] = sender.Queue(Bunches.Exports(WorldState.AiTargetExports(targeted), [target]));
+        return false;
+    }
+
     // An ARC's channel on this connection: its stage and the bunch it waits for, then its blackboard frames: the
     // number of the last one sent and when, the newest one the client confirmed (number and state; no state while a
     // reset is on its way), and the frames whose delivery is not known yet. Once the ARC is dead: whether its search
     // interaction is named and its death sent, and the last move of that interaction (its bunch, when and where to).
+    // Evicted: it gives its channel up to a nearer ARC at its next update.
     private readonly record struct ArcLink(ActorChannelStage Stage, int Channel, ReliableKey? Key) : IActorChannelLink
     {
         public uint Sent { get; init; }
@@ -155,6 +216,8 @@ internal sealed class PlayerArcs : IPlayerFamily
         public ArcFrame[] InFlight { get; init; } = [];
 
         public bool WreckNamed { get; init; }
+
+        public bool Evicted { get; init; }
 
         public bool DeathSent { get; init; }
 
@@ -223,7 +286,7 @@ internal sealed class PlayerArcs : IPlayerFamily
                 return link;
             }
 
-            if (!World.Relevant(arc, player.RelevancePosition))
+            if (link.Evicted || !World.Relevant(arc, player.RelevancePosition))
             {
                 return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, arc.Destroyed ? Bunches.Destroyed : Bunches.Relevancy)) };
             }
