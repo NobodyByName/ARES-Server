@@ -211,6 +211,17 @@ public sealed class PawnBlackboardFramesTests
         Assert.Equal(flags, Field(dark, PawnBlackboard.GraphStateSlot, PawnBlackboard.GraphTagsField));
     }
 
+    [Fact]
+    public void Simulated_frames_list_the_shoulder_tag_in_the_tag_mask_on_top_of_the_official_mask()
+    {
+        IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(TestGameData.Data, 40, new PawnMotion(s_spawn, Character: new CharacterState(40, s_spawn, false)), 0);
+        IReadOnlyDictionary<int, PendulumSlot> initial = PawnBlackboardFrames.State(TestGameData.Data, 40, new PawnMotion(s_spawn), 0);
+
+        ulong official = Field(initial, PawnBlackboard.GraphStateSlot, PawnBlackboard.GraphTagMaskField);
+        Assert.Equal(0x5EFFFFFFFFFFFFFFUL, official);
+        Assert.Equal(official | TestGameData.Tags.AbilityShoulderSwap.Mask, Field(state, PawnBlackboard.GraphStateSlot, PawnBlackboard.GraphTagMaskField));
+    }
+
     [Theory]
     [InlineData(LocoMode.Sprinting, true)]
     [InlineData(LocoMode.Running, false)]

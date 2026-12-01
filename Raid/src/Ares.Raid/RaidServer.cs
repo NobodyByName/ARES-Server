@@ -303,6 +303,8 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             ["simulated_stance"] = channels.SimulatedCharacter?.Stance.ToString(),
             ["simulated_locomotion"] = channels.SimulatedCharacter?.Locomotion.ToString(),
             ["simulated_flashlight"] = channels.SimulatedCharacter?.Flashlight,
+            ["shoulder_swap_requests"] = channels.ShoulderSwapRequests,
+            ["simulated_shoulder_swap"] = channels.SimulatedCharacter?.ShoulderSwapped,
             ["simulated_missing_frames"] = channels.MissingInputFrames,
             ["simulated_airborne"] = channels.SimulatedCharacter?.Body?.Airborne,
             ["position_reseeds"] = channels.PositionReseeds,

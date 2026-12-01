@@ -60,6 +60,8 @@ public sealed class PlayerMovement
     private static readonly int s_attachedLadderTicks = (int)Math.Ceiling(LadderParameters.AlignmentSeconds / PawnBlackboard.TickSeconds) + 1;
 
     private uint _start;
+
+    private uint _lastShoulderSwapRequest;
     private Dictionary<uint, LadderStart> _ladderStarts = [];
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
@@ -112,7 +114,11 @@ public sealed class PlayerMovement
             (LastReseed, WorstReseed) = (kept.LastReseed, kept.WorstReseed);
         }
 
-        _simulation = CharacterSimulation.From(_data, new CharacterState(0, position, _simulation.State.Flashlight) { Yaw = yaw }, _collision);
+        _simulation = CharacterSimulation.From(_data, new CharacterState(0, position, _simulation.State.Flashlight)
+        {
+            Yaw = yaw,
+            ShoulderSwapped = _simulation.State.ShoulderSwapped,
+        }, _collision);
         (_start, Frame, _yaw, _air, _revisedFrom) = (frame, frame, yaw, default, null);
         _ladderStarts.Clear();
         _ticks = new Dictionary<uint, Tick>
@@ -152,6 +158,9 @@ public sealed class PlayerMovement
 
     /// <summary>Simulated frames whose input the client has not delivered.</summary>
     public int MissingFrames { get; private set; }
+
+    /// <summary>Delivered input frames that asked for a shoulder swap, each counted once.</summary>
+    public int ShoulderSwapRequests { get; private set; }
 
     /// <summary>Simulated frames after which the body continued from the reported position.</summary>
     public int Reseeds { get; private set; }
@@ -290,12 +299,14 @@ public sealed class PlayerMovement
             }
             : null;
 
+    // A repeated input holds the flashlight button rather than pressing it, and does not repeat a shoulder swap request.
     private static CharacterInput Held(CharacterInput input) =>
         input with
         {
-            Flags = (input.Flags & (1UL << PendulumInput.FlashlightDownBit)) != 0
+            Flags = ((input.Flags & (1UL << PendulumInput.FlashlightDownBit)) != 0
                 ? input.Flags | (1UL << PendulumInput.FlashlightPreviousDownBit)
-                : input.Flags & ~(1UL << PendulumInput.FlashlightPreviousDownBit),
+                : input.Flags & ~(1UL << PendulumInput.FlashlightPreviousDownBit))
+                & ~(1UL << PendulumInput.ShoulderSwapRequestedBit),
         };
 
     private CharacterState Simulate(InputHistory input, bool armed, HeldItemInput? heldItem)
@@ -307,6 +318,10 @@ public sealed class PlayerMovement
         {
             (_movement, _claims) = (movement, claims);
             _yaw = input.Yaw(frame) ?? _yaw;
+            if (claims.ShoulderSwapRequested && frame > _lastShoulderSwapRequest)
+            {
+                (ShoulderSwapRequests, _lastShoulderSwapRequest) = (ShoulderSwapRequests + 1, frame);
+            }
         }
         else
         {

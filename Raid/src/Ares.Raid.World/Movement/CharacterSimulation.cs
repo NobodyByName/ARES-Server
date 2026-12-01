@@ -14,6 +14,12 @@ namespace Ares.Raid.World.Movement;
 /// <param name="Flashlight">Whether the flashlight is enabled.</param>
 public readonly record struct CharacterState(uint Frame, Vector3D Position, bool Flashlight)
 {
+    /// <summary>
+    /// Whether the camera is over the left shoulder (<c>Ability.ShoulderSwap</c>). Only the player's swap input
+    /// changes it, as in the game's persistent action layer; the server keeps it so its frames do not swap it back.
+    /// </summary>
+    public bool ShoulderSwapped { get; init; }
+
     public Vector3D Velocity { get; init; }
     public double Yaw { get; init; }
     public double SimulationSeconds { get; init; }
@@ -126,6 +132,7 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
         GraphTagBits tags = data.Names.GraphTags;
         GraphStateFlags groups = data.Names.GraphFlags;
         ulong flags = Flashlight ? tags.AbilityFlashlightActive.Mask : 0;
+        flags |= ShoulderSwapped ? tags.AbilityShoulderSwap.Mask : 0;
         flags |= Body is { Jumping: true, Touching: false } ? tags.AnimationAbilityJumpStarted.Mask : 0;
         flags |= Body is { JumpRequestedAt: not null } ? tags.AbilityJumpPending.Mask : 0;
         flags |= JumpAirTicks is > 0 and <= AirMovementParameters.JumpTagTicks ? tags.AbilityJump.Mask : 0;
@@ -290,7 +297,8 @@ public sealed class CharacterSimulation
     public CharacterState Step(CharacterInput input, Vector3D? position = null, bool electrified = false)
     {
         bool flashlight = !electrified && (input.FlashlightPressed ? !State.Flashlight : State.Flashlight);
-        State = State with { Frame = input.Frame, Position = position ?? State.Position, Flashlight = flashlight };
+        bool shoulderSwapped = input.ShoulderSwapRequested ? !State.ShoulderSwapped : State.ShoulderSwapped;
+        State = State with { Frame = input.Frame, Position = position ?? State.Position, Flashlight = flashlight, ShoulderSwapped = shoulderSwapped };
         return State;
     }
 

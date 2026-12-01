@@ -107,6 +107,14 @@ public static class PawnBlackboardFrames
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphTagsField, (flags & ~simulated) | graph.GraphFlags(data)));
                         ulong upper = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.GraphUpperTagsField)?.Value ?? 0;
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphUpperTagsField, (upper & ~graphFlags.SimulatedUpper) | graph.UpperGraphFlags(data)));
+
+                        // Raid's frames differ from the client's prediction, so each one resyncs the client, and a resync
+                        // drops the tags left out of this mask (official's mask leaves out the shoulder side, but its frames
+                        // match and never resync). Listing the tag makes the client keep Raid's side.
+                        GraphTagBit shoulder = data.Names.GraphTags.AbilityShoulderSwap;
+                        int maskField = PawnBlackboard.GraphTagMaskField + shoulder.Word;
+                        ulong mask = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == maskField)?.Value ?? 0;
+                        Replace(values, new PendulumIntegerValue(maskField, mask | shoulder.Mask));
                     }
 
                     break;

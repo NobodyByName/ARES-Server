@@ -189,6 +189,9 @@ public static class GameNames
         /// <summary>Tag <c>Ability.Landing.Recovery</c>.</summary>
         public const string AbilityLandingRecovery = "Ability.Landing.Recovery";
 
+        /// <summary>Tag <c>Ability.ShoulderSwap</c>: the camera is over the left shoulder.</summary>
+        public const string AbilityShoulderSwap = "Ability.ShoulderSwap";
+
         /// <summary>Tag <c>Ability.Sprint.Active</c>.</summary>
         public const string AbilitySprintActive = "Ability.Sprint.Active";
 

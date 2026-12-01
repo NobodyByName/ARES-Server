@@ -27,6 +27,9 @@ public static class PendulumInput
     /// <summary>Bit indicating that the flashlight button was down on the previous input.</summary>
     public const int FlashlightPreviousDownBit = 10;
 
+    /// <summary>Bit asking to swap the camera to the other shoulder (<c>bShoulderSwapRequested</c>).</summary>
+    public const int ShoulderSwapRequestedBit = 11;
+
     /// <summary>Slot holding movement axes, buttons and control rotation.</summary>
     public const int MovementSlot = 4;
 

@@ -49,6 +49,23 @@ public sealed class PlayerMovementTests
     }
 
     [Fact]
+    public void A_missing_frame_does_not_repeat_a_shoulder_swap_and_a_restart_keeps_the_side()
+    {
+        InputHistory history = new();
+        Send(history, 0, Start + 1, _ => (0, MovementButtons.None, 1UL << PendulumInput.ShoulderSwapRequestedBit));
+        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+
+        Assert.True(movement.Advance(history, armed: false).ShoulderSwapped);
+        CharacterState missing = movement.Advance(history, armed: true);
+
+        Assert.Equal(1, movement.MissingFrames);
+        Assert.True(missing.ShoulderSwapped);
+        Assert.Equal(1, movement.ShoulderSwapRequests);
+        movement.Restart(movement.Frame, default, 0);
+        Assert.True(movement.Latest.ShoulderSwapped);
+    }
+
+    [Fact]
     public void Armed_characters_run_slower_than_unarmed_ones()
     {
         InputHistory history = new();

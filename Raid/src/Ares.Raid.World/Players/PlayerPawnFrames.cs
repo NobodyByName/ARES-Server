@@ -310,7 +310,11 @@ internal sealed class PlayerPawnFrames
     {
         RaidWorld raid = player.Raid;
         RaidPlayer member = player.Member;
-        CharacterState rest = new(latest, position, Movement?.Latest.Flashlight ?? false) { Yaw = yaw };
+        CharacterState rest = new(latest, position, Movement?.Latest.Flashlight ?? false)
+        {
+            Yaw = yaw,
+            ShoulderSwapped = Movement?.Latest.ShoulderSwapped ?? false,
+        };
         IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest), 0,
             member.Inventory.Blackboard, member.Weapons.Variables(latest, ItemsLinked ? player.Player.HeldItems : null), TimeOffsetAt(raid, latest, now),
             emptySlots: member.Weapons.EmptyItemSlots(latest));

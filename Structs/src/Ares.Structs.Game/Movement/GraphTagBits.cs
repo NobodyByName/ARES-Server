@@ -48,6 +48,7 @@ public sealed class GraphTagBits
         AbilityJumpPending = bitOf(GameNames.GraphTags.AbilityJumpPending);
         AbilityLandingHeavy = bitOf(GameNames.GraphTags.AbilityLandingHeavy);
         AbilityLandingRecovery = bitOf(GameNames.GraphTags.AbilityLandingRecovery);
+        AbilityShoulderSwap = bitOf(GameNames.GraphTags.AbilityShoulderSwap);
         AbilitySprintActive = bitOf(GameNames.GraphTags.AbilitySprintActive);
         AbilityVault = bitOf(GameNames.GraphTags.AbilityVault);
         AbilityZooming = bitOf(GameNames.GraphTags.AbilityZooming);
@@ -135,6 +136,9 @@ public sealed class GraphTagBits
 
     /// <summary>Tag <c>Ability.Landing.Recovery</c>.</summary>
     public GraphTagBit AbilityLandingRecovery { get; }
+
+    /// <summary>Tag <c>Ability.ShoulderSwap</c>.</summary>
+    public GraphTagBit AbilityShoulderSwap { get; }
 
     /// <summary>Tag <c>Ability.Sprint.Active</c>.</summary>
     public GraphTagBit AbilitySprintActive { get; }

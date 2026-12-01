@@ -33,6 +33,30 @@ public sealed class CharacterSimulationTests
     }
 
     [Fact]
+    public void Each_shoulder_swap_request_switches_the_camera_side_and_ground_steps_keep_it()
+    {
+        const ulong Swap = 1UL << PendulumInput.ShoulderSwapRequestedBit;
+        CharacterSimulation simulation = new(TestGameData.Data, default);
+        ulong tag = TestGameData.Tags.AbilityShoulderSwap.Mask;
+
+        CharacterState swapped = simulation.Step(Claims(1, Swap));
+        Assert.True(swapped.ShoulderSwapped);
+        Assert.Equal(tag, swapped.GraphFlags(TestGameData.Data) & tag);
+        Assert.Equal(tag, TestGameData.Flags.Simulated & tag);
+
+        // Nothing but the request changes the side: a flashlight press and ground steps keep it.
+        Assert.True(simulation.Step(Claims(2, 512)).ShoulderSwapped);
+        for (uint frame = 3; frame <= 10; frame++)
+        {
+            Assert.True(GroundStep(simulation, frame, crouch: false, moving: true).ShoulderSwapped);
+        }
+
+        CharacterState back = simulation.Step(Claims(11, Swap));
+        Assert.False(back.ShoulderSwapped);
+        Assert.Equal(0UL, back.GraphFlags(TestGameData.Data) & tag);
+    }
+
+    [Fact]
     public void A_speculative_simulation_does_not_change_the_original()
     {
         CharacterSimulation original = new(TestGameData.Data, new Vector3D(100, 200, 300));

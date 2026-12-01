@@ -46,6 +46,9 @@ public sealed partial class PlayerChannels
     /// <summary>Input frames the character simulation ran without the client's input.</summary>
     public int MissingInputFrames => _frames.Movement?.MissingFrames ?? 0;
 
+    /// <summary>Delivered input frames that asked for a shoulder swap.</summary>
+    public int ShoulderSwapRequests => _frames.Movement?.ShoulderSwapRequests ?? 0;
+
     /// <summary>Simulated frames after which the character continued from the position its client reported.</summary>
     public int PositionReseeds => _frames.Movement?.Reseeds ?? 0;
 

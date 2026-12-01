@@ -38,7 +38,8 @@ public sealed class GraphStateFlags
         LadderSprintActive = Lower(tags.AbilitySprintActive);
         Simulated = HeavyLandingRecovery | LadderClimbing | DodgeRolling | Vaulting | LadderSliding
             | Lower(tags.AbilitySprintActive, tags.AbilityCrouch, tags.AttributeStaminaBlockRechargePendulumMove, tags.AbilityBlockInputSprintPendulumMove,
-                tags.AnimationAbilityJumpStarted, tags.AbilityJumpPending, tags.AbilityFlashlightActive, tags.AbilityJump, tags.AbilityLandingRecovery);
+                tags.AnimationAbilityJumpStarted, tags.AbilityJumpPending, tags.AbilityFlashlightActive, tags.AbilityShoulderSwap, tags.AbilityJump,
+                tags.AbilityLandingRecovery);
         HeldItem = Lower(tags.AbilityZooming, tags.AbilityFirePrimaryPendulumWep);
         SimulatedUpper = Upper(tags.UiSkillStateActiveSprintBoost, tags.StatusExhausted);
         Swinging = Lower(tags.AbilityBlockEquipItemPendulumMove);

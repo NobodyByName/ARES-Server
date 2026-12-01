@@ -15,6 +15,9 @@ public readonly record struct CharacterInput(uint Frame, ulong Flags)
     public bool FlashlightPressed => (Flags & (1UL << PendulumInput.FlashlightDownBit)) != 0
         && (Flags & (1UL << PendulumInput.FlashlightPreviousDownBit)) == 0;
 
+    /// <summary>Whether this input asks to swap the camera to the other shoulder.</summary>
+    public bool ShoulderSwapRequested => (Flags & (1UL << PendulumInput.ShoulderSwapRequestedBit)) != 0;
+
     /// <summary>Reads the character button claims from a decoded input slot.</summary>
     /// <param name="frame">Input frame number.</param>
     /// <param name="slot">Decoded claims slot.</param>
