@@ -157,6 +157,8 @@ public sealed class RaidAdmin : IAdminService
                 return (new AdminRequest(AdminApi.ArcBreak, ArcIndex: broken, Part: words[1]), []);
             case (AdminApi.ArcKill, 1) when Count(words[0]) is { } killed:
                 return (new AdminRequest(AdminApi.ArcKill, ArcIndex: killed), []);
+            case (AdminApi.ArcAlert, 2 or 3) when Count(words[0]) is { } alerted && AlertWord(words[1]) is { } word:
+                return (new AdminRequest(AdminApi.ArcAlert, words.Length == 3 ? words[2] : null, ArcIndex: alerted, Alertness: word), []);
             case (AdminApi.Extract, 1):
                 return (new AdminRequest(AdminApi.Extract, words[0]), []);
             default:
@@ -168,6 +170,22 @@ public sealed class RaidAdmin : IAdminService
 
         static int? Count(string word) =>
             int.TryParse(word, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : null;
+
+        static bool? OnOff(string word) => word.ToLowerInvariant() switch
+        {
+            "on" => true,
+            "off" => false,
+            _ => null,
+        };
+
+        static ArcAlertWord? AlertWord(string word) => word.ToLowerInvariant() switch
+        {
+            "release" => ArcAlertWord.Release,
+            "idle" => ArcAlertWord.Idle,
+            "alert" => ArcAlertWord.Alert,
+            "combat" => ArcAlertWord.Combat,
+            _ => null,
+        };
     }
 
     // Arguments come from JSON, whose arrays can hold nulls the declared element type does not show.
@@ -209,6 +227,8 @@ public sealed class RaidAdmin : IAdminService
                     return players.Length == 0 ? AdminResult.Success(["No players connected."]) : SpawnArcAt(players[0], request.Arc!, request.Spawner!);
                 case AdminApi.ArcBreak or AdminApi.ArcKill:
                     return players.Length == 0 ? AdminResult.Success(["No players connected."]) : DamageArc(players[0], request);
+                case AdminApi.ArcAlert when request.Player is null:
+                    return players.Length == 0 ? AdminResult.Success(["No players connected."]) : AlertArc(players[0], request, null);
             }
 
             PlayerChannels[] matches = [.. players.Where(player => long.TryParse(request.Player, NumberStyles.None, CultureInfo.InvariantCulture, out long id)
@@ -226,6 +246,7 @@ public sealed class RaidAdmin : IAdminService
                 AdminApi.Teleport => Teleport(target, request.Position!.Value, request.YawDegrees),
                 AdminApi.TeleportToLoot => TeleportToLoot(target, request),
                 AdminApi.SpawnArc => SpawnArc(target, request.Arc!),
+                AdminApi.ArcAlert => AlertArc(target, request, target),
                 AdminApi.Extract => Extract(target),
                 _ => SpawnLoot(target, request.Class!),
             };
@@ -326,6 +347,7 @@ public sealed class RaidAdmin : IAdminService
         AdminRefusal.NoSuchSpawner => AdminResult.Failure(StatusCodes.Status404NotFound, "no_such_spawner", ["The map has no ARC spawner with that id."]),
         AdminRefusal.SpawnerLacksArc => AdminResult.Failure(StatusCodes.Status409Conflict, "spawner_lacks_arc", ["That spawner's enemy table has no such ARC."]),
         AdminRefusal.NoSuchArc => AdminResult.Failure(StatusCodes.Status404NotFound, "no_such_arc", ["The raid has no ARC with that number, or it was despawned."]),
+        AdminRefusal.ArcWrecked => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_wrecked", ["The ARC is a wreck."]),
         AdminRefusal.ArcUndamaged => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_part_unbreakable",
             ["The ARC is dead, takes no damage, has no such part, or the part is broken already."]),
         _ => AdminResult.Failure(StatusCodes.Status409Conflict, "no_container_ids", ["The raid has no ids left for another container."]),

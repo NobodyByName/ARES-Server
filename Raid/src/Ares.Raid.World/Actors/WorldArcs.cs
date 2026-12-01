@@ -413,6 +413,16 @@ public sealed partial class WorldArcs
     // not react), the seed of its reactions, while it reacts to hits its reaction, and its health (none: it takes no damage).
     private sealed class ArcMotion(ArcFlight? flight, ArcMovementProfile? profile, CollisionWorld? collision, int seed, ArcHealth? health)
     {
+        public ArcAwarenessProfile? Awareness => Senses?.Profile;
+
+        public ArcAwareness? Senses { get; } = senses;
+
+        public ArcForcedAlertness? Forced { get; set; }
+
+        public Vector3D? ForcedAt { get; set; }
+
+        public int CombatRecord { get; set; }
+
         public ArcHealth? Health { get; } = health;
 
         public ArcFlight? Flight { get; } = flight;

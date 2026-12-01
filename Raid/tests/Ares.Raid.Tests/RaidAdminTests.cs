@@ -24,6 +24,8 @@ public sealed class RaidAdminTests
     [InlineData("arc-break", "0", "Thruster_L_01")]
     [InlineData("arc-break", "3", "5")]
     [InlineData("arc-kill", "0")]
+    [InlineData("arc-alert", "0", "combat", "Alice")]
+    [InlineData("arc-alert", "2", "Release")]
     [InlineData("extract", "Alice")]
     public void Valid_commands_are_read(string name, params string[] arguments)
     {
@@ -47,6 +49,9 @@ public sealed class RaidAdminTests
     [InlineData("arc-break", "0")]
     [InlineData("arc-break", "-1", "Frame_01")]
     [InlineData("arc-kill", "wasp")]
+    [InlineData("arc-alert", "0")]
+    [InlineData("arc-alert", "0", "2")]
+    [InlineData("arc-alert", "0", "angry", "Alice")]
     [InlineData("extract")]
     [InlineData("extract", "42", "now")]
     [InlineData("kill", "42")]

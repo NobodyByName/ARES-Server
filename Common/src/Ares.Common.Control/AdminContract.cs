@@ -51,6 +51,9 @@ public static class AdminApi
     /// <summary>Kills an ARC: its frame breaks and it becomes a wreck.</summary>
     public const string ArcKill = "arc-kill";
 
+    /// <summary>Holds an ARC at an alertness (idle, alert or combat), toward a player, or releases it.</summary>
+    public const string ArcAlert = "arc-alert";
+
     /// <summary>Extracts a player on the spot, as if an elevator had left with them inside.</summary>
     public const string Extract = "extract";
 
@@ -85,6 +88,7 @@ public static class AdminApi
         [TeleportToLoot] = 0,
         [SpawnLoot] = 0,
         [SpawnArc] = 1,
+        [ArcAlert] = 2,
         [Extract] = 0,
     };
 
@@ -100,6 +104,7 @@ public static class AdminApi
         "despawn-arcs  Despawn every ARC of the raid",
         "arc-break <arc> <part>  Break one part of an ARC (its number from spawn-arc; a bone name such as Thruster_L_01, or a part id)",
         "arc-kill <arc>  Kill an ARC (its number from spawn-arc): it becomes a wreck",
+        "arc-alert <arc> <idle|alert|combat|release> [player]  Hold an ARC at an alertness, targeting a player, or release it",
         "extract <player>  Extract a player on the spot: they keep their whole loadout, as after an elevator",
     ];
 }

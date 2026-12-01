@@ -52,6 +52,9 @@ public enum AdminRefusal
 
     /// <summary>The ARC is dead or takes no damage, has no such part, or the part is broken already.</summary>
     ArcUndamaged,
+
+    /// <summary>The ARC is a wreck.</summary>
+    ArcWrecked,
 }
 
 /// <summary>
@@ -277,6 +280,25 @@ public sealed partial class PlayerChannels
     /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
     public AdminRefusal KillArc(int index) =>
         Arc(index) is not { } arc ? AdminRefusal.NoSuchArc : _raid.Arcs.Kill(arc) ? AdminRefusal.None : AdminRefusal.ArcUndamaged;
+
+    /// <summary>
+    /// Holds an ARC at an alertness, targeting a player's character, or releases it (see <see cref="WorldArcs.ForceAlertness"/>).
+    /// It acts on the raid, not on the player.
+    /// </summary>
+    /// <param name="index">The ARC's number.</param>
+    /// <param name="alertness">The alertness (<see cref="ArcAiState.Idle"/>, <see cref="ArcAiState.Alert"/> or <see cref="ArcAiState.Combat"/>); null releases it.</param>
+    /// <param name="target">The player it targets, or null for none.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal ForceArcAlertness(int index, int? alertness, PlayerChannels? target)
+    {
+        if (Arc(index) is not { } arc)
+        {
+            return AdminRefusal.NoSuchArc;
+        }
+
+        ArcForcedAlertness? forced = alertness is { } held ? new ArcForcedAlertness(held, target?._player.AiTarget ?? 0) : null;
+        return _raid.Arcs.ForceAlertness(arc, forced) ? AdminRefusal.None : AdminRefusal.ArcWrecked;
+    }
 
     private WorldArc? Arc(int index) => index >= 0 && index < _raid.Arcs.All.Count && !_raid.Arcs.All[index].Destroyed ? _raid.Arcs.All[index] : null;
 
