@@ -7,6 +7,7 @@ using Ares.Common.CommandLine;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Archives;
+using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Enemies;
 using Ares.GameDataExtract.Extraction;
 using Ares.GameDataExtract.Items;
@@ -29,8 +30,8 @@ namespace Ares.GameDataExtract;
 
 /// <summary>
 /// <c>ARES-GameDataExtract extract</c>: reads the installed game read-only and writes the game data into the output
-/// folder (created when missing, never inside the game folder): the Dam map's collision file, world, loot area and gameplay
-/// tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, ARC damage, movement and loot definition tables (see
+/// folder (created when missing, never inside the game folder): the Dam map's collision, air navigation and visibility
+/// blocker files, world, loot area and gameplay tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, ARC damage, movement and loot definition tables (see
 /// <see cref="GameTables"/>), then <c>manifest.json</c> (layout in <see cref="GameDataFiles"/>). Each file replaces an
 /// earlier one only once complete. Prints what was written and which components could not be decoded.
 /// </summary>
@@ -146,6 +147,9 @@ internal sealed class ExtractCommand
             MapCollision map;
             ExtractionSummary summary;
             MapWorldData world;
+            MapAirNavigation airNavigation;
+            VisibilityBlockerData blockers;
+            TimeSpan airTime;
             ItemTables? items = null;
             TimeSpan itemTime = TimeSpan.Zero;
             MovementData movement;
@@ -179,6 +183,10 @@ internal sealed class ExtractCommand
                 IReadOnlyList<string> cells = archive.PackagePathsUnder($"{mapPackage}/{RuntimeCellMembers.GeneratedFolder}");
                 (map, summary) = CollisionExtractor.Extract(packages, profiles, mapPackage, cells);
                 world = MapWorldExtractor.Extract(packages, mapPackage, cells, DamDataLayers.All);
+                long airStart = Stopwatch.GetTimestamp();
+                airNavigation = OctreeNavigationReader.Read(packages, new ComponentReader(packages).Scenes, GameBuild.GameDataBuildId, mapPackage, cells);
+                blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, DamDataLayers.All);
+                airTime = Stopwatch.GetElapsedTime(airStart);
                 if (gameAssetTables)
                 {
                     long itemStart = Stopwatch.GetTimestamp();
@@ -209,6 +217,8 @@ internal sealed class ExtractCommand
 
             GameDataWriter writer = new(OutputDirectory);
             string path = writer.WriteFile(GameDataFiles.CollisionPath(map.MapName), stream => MapCollisionFile.Write(stream, map));
+            string airPath = writer.WriteFile(GameDataFiles.AirNavigationPath(map.MapName), stream => MapAirNavigationFile.Write(stream, airNavigation));
+            string blockersPath = writer.WriteFile(GameDataFiles.VisibilityBlockersPath(map.MapName), stream => MapVisibilityBlockersFile.Write(stream, blockers.Blockers));
             WriteWorld(writer, map.MapName, world);
             WriteLootAreas(writer, map.MapName, lootAreas);
             if (items is not null)
@@ -234,6 +244,8 @@ internal sealed class ExtractCommand
             summary.Write(output);
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"World tables: {world.StreamingCells.Length:N0} streaming cells, {world.LootSockets.Length:N0} loot sockets on {world.LootSocketMeshes.Length:N0} meshes, {world.LooseItemSockets.Length:N0} loose item sockets, {world.PlacedLoot.Length:N0} placed loot containers, {world.PlayerStarts.Length:N0} player starts, {world.Ladders.Length:N0} ladders, {world.ZiplineLines.Length:N0} ziplines, {world.ZiplineLaunchers.Length:N0} zipline launchers"));
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"Air navigation: {(airNavigation.Octrees.IsEmpty ? "no octree" : string.Join(", ", airNavigation.Octrees.Select(octree => $"{octree.Name} ({octree.VoxelSize} cm voxels, depth {octree.Depth}, {octree.FirstChildren.Length:N0} nodes, {octree.Bricks.Length:N0} bricks)")))} in {airPath}; visibility blockers: {blockers.Blockers.Blockers.Length:N0} with {blockers.Blockers.Tags.Length:N0} tags in {blockersPath}, {blockers.Failures:N0} components not decoded (read in {airTime.TotalSeconds:F1} s)"));
             if (items is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,

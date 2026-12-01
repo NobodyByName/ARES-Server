@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization.Metadata;
+using Ares.Common.Maps;
 using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
@@ -89,7 +90,22 @@ internal static class GameDataReader
             ExtractionElevator = Single(directory, MapTables.ExtractionElevator(map), s_json.ExtractionElevator),
             ExtractionButtons = directory.ReadTable(MapTables.ExtractionButtons(map), s_json.ExtractionButton),
             ExtractionPoints = directory.ReadTable(MapTables.ExtractionPoints(map), s_json.ExtractionPointPlacement),
+            AirNavigation = ReadFile(directory, GameDataFiles.AirNavigationPath(map), MapAirNavigationFile.Read),
+            VisibilityBlockers = ReadFile(directory, GameDataFiles.VisibilityBlockersPath(map), MapVisibilityBlockersFile.Read),
         };
+    }
+
+    private static T ReadFile<T>(GameDataDirectory directory, string name, Func<Stream, T> read)
+    {
+        using FileStream stream = directory.OpenFile(name);
+        try
+        {
+            return read(stream);
+        }
+        catch (MapFileFormatException error)
+        {
+            throw new GameDataException($"Game data file {directory.PathOf(name)} cannot be used: {error.Message} Run the ARES-GameDataExtract of this ARES version again.", error);
+        }
     }
 
     private static TRow Single<TRow>(GameDataDirectory directory, string name, JsonTypeInfo<TRow> rowType)

@@ -110,6 +110,16 @@ public static class GameNames
         public const string PreferParent = "Part.Decorator.Propagation.PreferParent";
     }
 
+    /// <summary>Gameplay tags of static mesh sockets that a server reads, by tag name; a socket holds a tag below the one named.</summary>
+    public static class SocketTags
+    {
+        /// <summary>
+        /// Where the server places something that blocks AI sight but nothing else (a bush or a tree canopy); the tag below
+        /// it names the blocker's shape.
+        /// </summary>
+        public const string AiVisibilityBlocker = "Socket.AIVisibilityBlocker";
+    }
+
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>
     public static class GraphTags
     {

@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using Ares.Common.Maps;
+using Ares.Structs.Core;
 using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
@@ -57,6 +59,18 @@ public sealed class MapData
         ExtractionElevator = content.ExtractionElevator;
         ExtractionButtons = content.ExtractionButtons;
         ExtractionPoints = content.ExtractionPoints;
+        if (content.AirNavigation is { } air && air.MapName != WorldName)
+        {
+            throw Malformed($"its air navigation is for map {air.MapName}");
+        }
+
+        if (content.VisibilityBlockers is { } blockers && blockers.MapName != WorldName)
+        {
+            throw Malformed($"its visibility blockers are for map {blockers.MapName}");
+        }
+
+        AirNavigation = content.AirNavigation ?? new MapAirNavigation(GameBuild.GameDataBuildId, WorldName, []);
+        VisibilityBlockers = content.VisibilityBlockers ?? new MapVisibilityBlockers(GameBuild.GameDataBuildId, WorldName, [], [], []);
     }
 
     /// <summary>The map's world name, for example <c>TheDam_02_P</c>.</summary>
@@ -154,6 +168,12 @@ public sealed class MapData
 
     /// <summary>The elevators the persistent level places.</summary>
     public ImmutableArray<ExtractionPointPlacement> ExtractionPoints { get; }
+
+    /// <summary>The air navigation octrees flying AI paths through; none for a map the game gives none.</summary>
+    public MapAirNavigation AirNavigation { get; }
+
+    /// <summary>Where bushes and tree canopies block AI sight.</summary>
+    public MapVisibilityBlockers VisibilityBlockers { get; }
 
     private GameDataException Malformed(string problem) =>
         new($"The game data of map {World.WorldName} is inconsistent: {problem}. Run the ARES-GameDataExtract of this ARES version again.");

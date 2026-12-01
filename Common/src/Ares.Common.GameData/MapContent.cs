@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Ares.Common.Maps;
 using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
@@ -90,4 +91,10 @@ public sealed record MapContent
 
     /// <summary><see cref="MapTables.ExtractionPoints"/>.</summary>
     public ImmutableArray<ExtractionPointPlacement> ExtractionPoints { get; init; } = [];
+
+    /// <summary>The map's air navigation octrees (<see cref="GameDataFiles.AirNavigationPath"/>), or null when none are given.</summary>
+    public MapAirNavigation? AirNavigation { get; init; }
+
+    /// <summary>The map's visibility blockers (<see cref="GameDataFiles.VisibilityBlockersPath"/>), or null when none are given.</summary>
+    public MapVisibilityBlockers? VisibilityBlockers { get; init; }
 }

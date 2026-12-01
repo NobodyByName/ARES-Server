@@ -67,7 +67,8 @@ public sealed class ExtractionTests : IDisposable
             GameTables.LootContainerTypes, GameTables.LootContainerClasses, GameTables.StaticValueLootTables, GameTables.SkillLootTables,
         ];
         Assert.Equal(
-            tables.Append(collision).Append(GameDataFiles.ManifestFileName).Order(StringComparer.Ordinal),
+            tables.Append(collision).Append(GameDataFiles.AirNavigationPath(GameNames.Maps.Dam)).Append(GameDataFiles.VisibilityBlockersPath(GameNames.Maps.Dam))
+                .Append(GameDataFiles.ManifestFileName).Order(StringComparer.Ordinal),
             Directory.GetFiles(Output, "*", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(Output, file).Replace(Path.DirectorySeparatorChar, '/')).Order(StringComparer.Ordinal));
         GameDataDirectory data = GameDataDirectory.Open(Output);
         Assert.Equal(GameBuild.GameDataBuildId, data.Manifest.GameBuildId);
@@ -100,6 +101,17 @@ public sealed class ExtractionTests : IDisposable
         using (FileStream stream = data.OpenFile(collision))
         {
             map = MapCollisionFile.Read(stream);
+        }
+
+        // The synthetic map places no air navigation octree and no visibility blocker.
+        using (FileStream stream = data.OpenFile(GameDataFiles.AirNavigationPath(GameNames.Maps.Dam)))
+        {
+            Assert.Empty(MapAirNavigationFile.Read(stream).Octrees);
+        }
+
+        using (FileStream stream = data.OpenFile(GameDataFiles.VisibilityBlockersPath(GameNames.Maps.Dam)))
+        {
+            Assert.Empty(MapVisibilityBlockersFile.Read(stream).Blockers);
         }
 
         Assert.Equal(GameNames.Maps.Dam, map.MapName);

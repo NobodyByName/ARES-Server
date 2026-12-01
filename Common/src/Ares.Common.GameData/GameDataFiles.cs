@@ -22,6 +22,12 @@ public static partial class GameDataFiles
     /// <summary>File extension of map-collision files (the ARES map-collision format of <c>Ares.Common.Maps</c>).</summary>
     public const string CollisionExtension = ".collision";
 
+    /// <summary>File extension of air navigation files (the ARES air navigation format of <c>Ares.Common.Maps</c>).</summary>
+    public const string AirNavigationExtension = ".airnav";
+
+    /// <summary>File extension of visibility blocker files (the ARES visibility blocker format of <c>Ares.Common.Maps</c>).</summary>
+    public const string VisibilityBlockersExtension = ".blockers";
+
     /// <summary>Folder of the per-map folders.</summary>
     public const string MapsDirectory = "maps";
 
@@ -39,6 +45,14 @@ public static partial class GameDataFiles
     /// <summary>Name of a map's collision file, <c>maps/&lt;map&gt;/&lt;map&gt;.collision</c>.</summary>
     /// <param name="mapName">The map's world name, as in the collision's map name.</param>
     public static string CollisionPath(string mapName) => MapFile(mapName, mapName + CollisionExtension);
+
+    /// <summary>Name of a map's air navigation file, <c>maps/&lt;map&gt;/&lt;map&gt;.airnav</c>.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string AirNavigationPath(string mapName) => MapFile(mapName, mapName + AirNavigationExtension);
+
+    /// <summary>Name of a map's visibility blocker file, <c>maps/&lt;map&gt;/&lt;map&gt;.blockers</c>.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string VisibilityBlockersPath(string mapName) => MapFile(mapName, mapName + VisibilityBlockersExtension);
 
     /// <summary>Whether <paramref name="name"/> is a valid file name for the manifest (see the remarks).</summary>
     public static bool IsValidName(string name) => name != ManifestFileName && NamePattern().IsMatch(name);

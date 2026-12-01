@@ -100,7 +100,9 @@ dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
 All four options are required. The run takes up to a minute and about 2 GB of memory. It writes the global
 tables at the top of the output folder (items, menu item tables, item values, loot container types and classes, loot
 tables, movement tables; JSON, one file per table), each supported map's files under `maps/<map>/` (currently
-`TheDam_02_P`: the collision `TheDam_02_P.collision`, about 115 MB, and its JSON world tables, about 7 MB), then
+`TheDam_02_P`: the collision `TheDam_02_P.collision`, about 115 MB, the air navigation octrees flying ARCs path through
+`TheDam_02_P.airnav`, about 5 MB, the places where bushes and tree canopies block AI sight `TheDam_02_P.blockers`, about
+1 MB, and its JSON world tables, about 7 MB), then
 `manifest.json`, which records the game build, the ARES version and the SHA-256 of every file. Each file replaces an
 earlier one only once it is complete. It prints what it wrote. Exit code 0 means success, 1 that the game's files
 could not be read, and 2 invalid options or inputs: a missing folder or file, keys for another game build, or a TOC
