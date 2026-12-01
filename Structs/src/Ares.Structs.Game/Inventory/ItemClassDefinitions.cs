@@ -17,6 +17,15 @@ namespace Ares.Structs.Game.Inventory;
 /// </param>
 /// <param name="ZoomSeconds">Zoom time, in seconds (<c>BaseCameraZoomTime</c>).</param>
 /// <param name="PartialReloadSeconds">Authored partial reload time, in seconds (<c>PartialReloadDuration</c>).</param>
+/// <param name="ReloadGraceSeconds">
+/// A reload interrupted with less than this left completes instead (<c>ReloadGraceTime</c>), in seconds.
+/// </param>
+/// <param name="AutoReloadDelaySeconds">Wait between a dry fire and the reload it starts (<c>AutoReloadDelay</c>), in seconds.</param>
+/// <param name="PartialReload">
+/// Whether an interrupted reload keeps the last step it passed and resumes from it (<c>bPartialReload</c>).
+/// </param>
+/// <param name="PartialReloadSteps">The steps of a partial reload, in order (<c>PartialReloadSteps</c>).</param>
+/// <param name="PartialReloadAnimationScale">Speed of the partial reload timeline (<c>PartialReloadAnimationScale</c>).</param>
 /// <param name="ModSlots">Asset ids of the firearm's mod slots, in slot order.</param>
 /// <param name="BasePhysicalDamage">Physical damage of one bullet before modifiers (<c>BasePhysicalDamage</c>).</param>
 /// <param name="AiArmorDamageMultiplier">
@@ -40,12 +49,24 @@ public sealed record FirearmDefinition(
     IReadOnlyList<double> ReloadModifierSeconds,
     double ZoomSeconds,
     double PartialReloadSeconds,
+    double ReloadGraceSeconds,
+    double AutoReloadDelaySeconds,
+    bool PartialReload,
+    IReadOnlyList<PartialReloadStep> PartialReloadSteps,
+    double PartialReloadAnimationScale,
     IReadOnlyList<long> ModSlots,
     double BasePhysicalDamage,
     double AiArmorDamageMultiplier,
     double AiArmorPropagationMultiplier,
     double AiWeakSpotDamageMultiplier,
     IReadOnlyList<FloatCurveKey> DamageFalloff);
+
+/// <summary>A step of a partial reload (<c>FPartialReloadStep</c>).</summary>
+/// <param name="EntrySeconds">Time the reload resumed from this step spends before its point (<c>EntryTime</c>; negative skips ahead).</param>
+/// <param name="PartialSeconds">The step's point on the partial reload timeline, in seconds (<c>PartialTime</c>).</param>
+/// <param name="Resizes">Whether the step takes a share of the time a longer full reload adds (<c>bResizes</c>).</param>
+/// <param name="ResizeWeight">The step's weight in that share (<c>ResizeWeight</c>).</param>
+public sealed record PartialReloadStep(double EntrySeconds, double PartialSeconds, bool Resizes, double ResizeWeight);
 
 /// <summary>
 /// The class defaults of the weapon item scripts (<c>UWeaponItem</c>, and <c>UItemBase</c> for the zoom time) that a
@@ -67,6 +88,18 @@ public static class WeaponItemDefaults
 
     /// <summary><c>PartialReloadDuration</c>, in seconds.</summary>
     public const double PartialReloadSeconds = 1;
+
+    /// <summary><c>ReloadGraceTime</c>, in seconds.</summary>
+    public const double ReloadGraceSeconds = 0.5;
+
+    /// <summary><c>AutoReloadDelay</c>, in seconds.</summary>
+    public const double AutoReloadDelaySeconds = 0.4;
+
+    /// <summary><c>bPartialReload</c>.</summary>
+    public const bool PartialReload = false;
+
+    /// <summary><c>PartialReloadAnimationScale</c>.</summary>
+    public const double PartialReloadAnimationScale = 1;
 
     /// <summary><c>BasePhysicalDamage</c>.</summary>
     public const double BasePhysicalDamage = 20;

@@ -25,7 +25,7 @@ public sealed class ArcDamageCalculatorTests
     private static readonly ArcDamageRules s_rules = ShippedContent.Value.ArcDamage;
 
     /// <summary>The Ferro I: 40 damage, x1.2 up to 5 m, x1.001 from 15 m to 180 m, x0.6 at 200 m.</summary>
-    internal static FirearmDefinition FerroI { get; } = new("/Game/Items/BP_Item_Ferro.BP_Item_Ferro_C", 1, 50, 2.5, [], 1, 1.5, [], 40, 1.5, 1, 1,
+    internal static FirearmDefinition FerroI { get; } = new("/Game/Items/BP_Item_Ferro.BP_Item_Ferro_C", 1, 50, 2.5, [], 1, 1.5, 0.2, 0, false, [], 1, [], 40, 1.5, 1, 1,
     [
         new FloatCurveKey(0, 1.2f, CurveInterpolation.Linear, 0, 0),
         new FloatCurveKey(500, 1.2f, CurveInterpolation.Linear, 0, 0),

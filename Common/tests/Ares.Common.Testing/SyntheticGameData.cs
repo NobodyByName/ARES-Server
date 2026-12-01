@@ -107,7 +107,9 @@ public sealed class SyntheticGameData
             WorldItemList = [.. items.Select(item => item.ItemClass)],
             Augments = [.. augments.OrderBy(augment => Named(augment.TechnicalName).UsableIndex)],
             LoadoutFrames = [.. frames.OrderBy(frame => frame.TechnicalName, StringComparer.Ordinal)],
-            Firearms = [new FirearmDefinition(Named(GameNames.Items.FerroI).ItemClass, 1, 50, 2.5, [0.5], 1.0, 1.5, [3_000_001, 3_000_002, 3_000_003], 40, 1.5, 1, 1, [])],
+            Firearms = [new FirearmDefinition(Named(GameNames.Items.FerroI).ItemClass, 1, 50, 2.5, [0.5], 1.0, 1.5, 0.2, 0, true,
+                [new PartialReloadStep(0, 0.4, true, 1), new PartialReloadStep(-0.2, 1.0, false, 1), new PartialReloadStep(0.1, 1.65, false, 1)], 1,
+                [3_000_001, 3_000_002, 3_000_003], 40, 1.5, 1, 1, [])],
             Shields = [new ShieldDefinition(Named(GameNames.Items.LightShield).ItemClass, 40, 0.4)],
             MenuAugments =
             [

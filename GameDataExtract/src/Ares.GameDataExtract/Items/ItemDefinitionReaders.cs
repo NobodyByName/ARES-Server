@@ -18,6 +18,7 @@ internal static class ItemDefinitionReaders
     private const string FalloffMember = "DamageFalloff";
     private const string QualitySetMember = "FixedWeaponQuailitySet";
     private const string ReloadModifiersMember = "Reload Time Modifier Set";
+    private const string PartialReloadStepsMember = "PartialReloadSteps";
     private const string AugmentScriptClass = "UAugmentItemDataAsset";
 
     /// <summary>Every firearm class of the catalogue's items, ordered by class path (ordinal).</summary>
@@ -77,6 +78,11 @@ internal static class ItemDefinitionReaders
             ReloadModifiers(sources, type),
             sources.Number(values, script, "BaseCameraZoomTime", WeaponItemDefaults.ZoomSeconds),
             sources.Number(values, script, "PartialReloadDuration", WeaponItemDefaults.PartialReloadSeconds),
+            sources.Number(values, script, "ReloadGraceTime", WeaponItemDefaults.ReloadGraceSeconds),
+            sources.Number(values, script, "AutoReloadDelay", WeaponItemDefaults.AutoReloadDelaySeconds),
+            sources.Flag(values, script, "bPartialReload", WeaponItemDefaults.PartialReload),
+            PartialReloadSteps(sources, type),
+            sources.Number(values, script, "PartialReloadAnimationScale", WeaponItemDefaults.PartialReloadAnimationScale),
             ModSlots(sources, structures, type),
             sources.Number(values, script, "BasePhysicalDamage", WeaponItemDefaults.BasePhysicalDamage),
             sources.Number(values, script, "AIArmorDamageMultiplier", WeaponItemDefaults.AiArmorDamageMultiplier),
@@ -106,6 +112,24 @@ internal static class ItemDefinitionReaders
         return sources.Holder(type.DefaultObject, ModSlotsMember) is ({ } own, { } package)
             ? [.. own.Get<object[]>(ModSlotsMember).Cast<PropertyBag>().Select(slot => structures.Referenced(package, slot, "ModSlotAsset").AssetId)]
             : [];
+    }
+
+    /// <summary>The <c>PartialReloadSteps</c> the most derived class of a firearm's chain sets, in order, or none.</summary>
+    /// <exception cref="InvalidDataException">A step member holds no number.</exception>
+    private static PartialReloadStep[] PartialReloadSteps(ItemSources sources, ItemClass type)
+    {
+        return sources.Holder(type.DefaultObject, PartialReloadStepsMember) is ({ } own, _)
+            ? [.. own.Get<object[]>(PartialReloadStepsMember).Cast<PropertyBag>().Select(step => new PartialReloadStep(
+                Number(step, "EntryTime"), Number(step, "PartialTime"), step.Get("bResizes", false), Number(step, "ResizeWeight")))]
+            : [];
+
+        // A cooked struct leaves out members at their zero default.
+        static double Number(PropertyBag step, string member) => step.Get<object>(member, 0.0) switch
+        {
+            double value => value,
+            float value => value,
+            { } other => throw new InvalidDataException($"FPartialReloadStep.{member} holds a {other.GetType().Name}, not a number"),
+        };
     }
 
     /// <summary>The <c>Reload Time Modifier Set</c> of a firearm's fixed quality set (a Blueprint class's default object), or none.</summary>
