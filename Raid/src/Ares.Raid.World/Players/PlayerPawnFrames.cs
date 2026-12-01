@@ -261,7 +261,8 @@ internal sealed class PlayerPawnFrames
             // The character's interactor shows the server-run interaction (an open container is still its search).
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(character, position, before, yaw, input.ActionRotation(frame)), focus, member.Inventory.Blackboard,
                 member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
-                _interaction is { } interaction ? OnCharacterClock(interaction) : null, member.Weapons.EmptyItemSlots(frame));
+                _interaction is { } interaction ? OnCharacterClock(interaction) : null, member.Weapons.EmptyItemSlots(frame),
+                member.Weapons.EquipTargetSet(frame - 1));
         }
 
         // Delivery numbers address the client's snapshot ring; the graph inside carries the input tick.
@@ -317,7 +318,7 @@ internal sealed class PlayerPawnFrames
         };
         IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest), 0,
             member.Inventory.Blackboard, member.Weapons.Variables(latest, ItemsLinked ? player.Player.HeldItems : null), TimeOffsetAt(raid, latest, now),
-            emptySlots: member.Weapons.EmptyItemSlots(latest));
+            emptySlots: member.Weapons.EmptyItemSlots(latest), equipPending: member.Weapons.EquipTargetSet(latest - 1));
         uint delivery = checked((uint)BlackboardFrames);
         List<ReliableKey> keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.BlackboardFrame(delivery, delivery + 1, state, _blackboardState)))];
         if (_shield != member.Inventory.Shield)

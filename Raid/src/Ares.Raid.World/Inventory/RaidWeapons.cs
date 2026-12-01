@@ -284,6 +284,11 @@ public sealed class RaidWeapons(RaidInventory inventory, GameDataSet data)
     /// <param name="frame">The frame's tick.</param>
     public bool Describable(uint frame) => Named(frame, State(frame));
 
+    /// <summary>Whether the inventory state names an equip target at a frame: an item is being put away for another.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>Whether a target is set.</returns>
+    public bool EquipTargetSet(uint frame) => State(frame).Target is not null;
+
     /// <summary>Weapon and item nodes and their references in the inventory simulation node.</summary>
     /// <exception cref="InvalidOperationException">No frame may be sent for this tick (<see cref="HoldsFrames"/>).</exception>
     public IReadOnlyList<PendulumVariable> Variables(uint frame, IReadOnlyDictionary<Guid, ulong>? itemObjects = null) =>

@@ -141,6 +141,16 @@ public static class PawnBlackboard
     /// </summary>
     public const int ActionClockField = 22;
 
+    /// <summary>Packed flags of the action state (the persistent action layer's bools).</summary>
+    public const int ActionFlagsField = 25;
+
+    /// <summary>
+    /// Action flag (<see cref="ActionFlagsField"/>) set while the inventory had an equip target on the previous tick: from
+    /// the tick after an equip request to the tick the item in hand changes.
+    /// Likely <c>FPendulumMoodState.bLastEquipped</c>.
+    /// </summary>
+    public const ulong EquipPendingActionFlag = 1UL << 6;
+
     /// <summary>Strength of the movement input the action state keeps, over the field's range from zero to one.</summary>
     public const int ActionInputStrengthField = 17;
 

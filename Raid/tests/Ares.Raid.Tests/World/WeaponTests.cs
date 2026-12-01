@@ -548,6 +548,12 @@ public sealed class WeaponTests
         Assert.False(weapons.Armed);
         Expect(66, WeaponProtocol.EquipPhaseEquipping, Hands, WeaponProtocol.NoItemHandle, 20);
         Expect(67, WeaponProtocol.EquipPhaseIdle, Hands, WeaponProtocol.NoItemHandle, 0);
+
+        // The target stays set from the request to the last put-away frame: the frames after it carry the action
+        // state's equip-pending flag.
+        Assert.False(weapons.EquipTargetSet(39));
+        Assert.All(Enumerable.Range(40, 21), frame => Assert.True(weapons.EquipTargetSet((uint)frame)));
+        Assert.False(weapons.EquipTargetSet(61));
         return;
 
         void Expect(uint frame, int phase, int current, int target, int units)

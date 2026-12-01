@@ -212,6 +212,19 @@ public sealed class PawnBlackboardFramesTests
     }
 
     [Fact]
+    public void The_equip_pending_flag_follows_its_argument_and_keeps_the_other_action_flags()
+    {
+        CharacterState character = new(40, s_spawn, false);
+        IReadOnlyDictionary<int, PendulumSlot> idle = PawnBlackboardFrames.State(TestGameData.Data, 40, new PawnMotion(s_spawn, Character: character), 0);
+        IReadOnlyDictionary<int, PendulumSlot> pending = PawnBlackboardFrames.State(TestGameData.Data, 40, new PawnMotion(s_spawn, Character: character), 0,
+            equipPending: true);
+
+        ulong before = Field(idle, PawnBlackboard.ActionStateSlot, PawnBlackboard.ActionFlagsField);
+        Assert.Equal(0UL, before & PawnBlackboard.EquipPendingActionFlag);
+        Assert.Equal(before | PawnBlackboard.EquipPendingActionFlag, Field(pending, PawnBlackboard.ActionStateSlot, PawnBlackboard.ActionFlagsField));
+    }
+
+    [Fact]
     public void Simulated_frames_list_the_shoulder_tag_in_the_tag_mask_on_top_of_the_official_mask()
     {
         IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(TestGameData.Data, 40, new PawnMotion(s_spawn, Character: new CharacterState(40, s_spawn, false)), 0);
