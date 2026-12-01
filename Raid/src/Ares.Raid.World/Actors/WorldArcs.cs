@@ -42,7 +42,10 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
 /// The ARCs of a raid. An ARC placed by hand stays where it was spawned; one spawned at a spawner flies its idle
 /// movement (<see cref="ArcFlight"/>). A bullet hit throws either onto its body and hover controller
 /// (<see cref="ArcHitFlight"/>), which holds it where it was hit, until it is calm again, when one spawned at a spawner
-/// goes back to its idle movement and one placed by hand keeps hovering where it was hit. Bullets, collisions and
+/// goes back to its idle movement and one placed by hand keeps hovering where it was hit. Once it perceives a player
+/// (<see cref="Perception"/>) it flies its engaged flight (<see cref="ArcEngagedFlight"/>) on that body, hits pushing it
+/// the same way, until it is back at the point of its route it left, idle and calm again, when one spawned at a spawner
+/// takes up its idle movement from there; one placed by hand, or one with a broken thruster, hovers there instead. Bullets, collisions and
 /// self-destruct damage its parts (<see cref="ArcHealth"/>): a broken thruster leaves it in its hit flight for good, and a
 /// broken frame turns it into a wreck that falls and comes to rest. None has abilities; each stays, wreck or not, until it is despawned or the
 /// raid ends. Each perceives the raid's players and shows its alertness and target (<see cref="ArcAwareness"/>). Clients
@@ -213,9 +216,11 @@ public sealed partial class WorldArcs
     }
 
     /// <summary>
-    /// Moves every flying or hit ARC on to a time on the raid clock. A hit ARC spawned at a spawner that has become calm
-    /// goes back to its idle movement from where it is. A hit ARC takes the damage of its collisions and of its
-    /// self-destruct (see <see cref="ArcDamageProfile"/>), and a wreck's debris piece follows it.
+    /// Moves every flying or hit ARC on to a time on the raid clock. An ARC that perceives a player at its latest look
+    /// flies its engaged flight; a hit ARC spawned at a spawner that has become calm goes back to its idle movement from
+    /// where it is. A hit ARC takes the damage of its collisions and of its
+    /// self-destruct (see <see cref="ArcDamageProfile"/>), and a wreck's debris piece follows it. Then each ARC whose look
+    /// is due looks at and listens to the players (<see cref="ArcAwareness"/>).
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Advance(double now)
@@ -241,14 +246,24 @@ public sealed partial class WorldArcs
         }
     }
 
-            hit.Advance(now);
-            Advanced(_arcs[index], motion, hit);
-            if (motion.Flight is not { } flight || !hit.Calm)
+    // Moves an ARC on: its engaged flight while it perceives a player and until it is back on its route and calm, else its
+    // idle movement, or its hit reaction until it is calm again. It moves by what it perceived at its latest look; held idle
+    // by the operator, it perceives no one.
+    private void Move(int index, ArcMotion motion, double now)
+    {
+        WorldArc arc = _arcs[index];
+        ArcPerception perception = motion.Forced is { Alertness: ArcAiState.Idle } ? ArcPerception.None : Perception(arc);
+        if (Engage(arc, motion, perception) is { } engaged)
+        {
+            engaged.Advance(now, perception);
+            Advanced(arc, motion, engaged.Body);
+            if (!engaged.Returned || motion.Flight is not { } route || !engaged.Body.Calm)
             {
                 return;
             }
 
-            flight.Resume(hit.Pose, now);
+            route.Resume(engaged.Body.Pose, now);
+            Disengage(motion);
             motion.Hit = null;
             return;
         }
@@ -294,6 +309,42 @@ public sealed partial class WorldArcs
 
         motion.Hit ??= HitReaction(arc, motion, profile);
         return motion.Hit.Hit(impactPoint, shotDirection, impulse);
+    }
+
+    // The engaged flight an ARC flies: its own, or a new one on its body (its hit reaction's, else one started from its pose)
+    // once it perceives a player; null while it does not, or cannot (no movement profile, a wreck).
+    private ArcEngagedFlight? Engage(WorldArc arc, ArcMotion motion, ArcPerception perception)
+    {
+        if (motion.Engaged is { } engaged)
+        {
+            return engaged;
+        }
+
+        if (motion.Profile is not { } profile || IsWreck(arc) || !ArcEngagedFlight.Engages(perception))
+        {
+            return null;
+        }
+
+        motion.Hit ??= HitReaction(arc, motion, profile);
+        ArcEngagedSight? sight = motion.Awareness is { } awareness ? new ArcEngagedSight(Lines, awareness.Sight.StandingHeight, awareness.Sight.ConcealmentLength, awareness.Sight.CrouchedHeight) : null;
+        motion.Engaged = new ArcEngagedFlight(profile, motion.Hit, motion.Flight?.Aim ?? arc.Location, motion.Collision, motion.Seed, sight);
+        return motion.Engaged;
+    }
+
+    // Ends an ARC's engaged flight, giving its body back.
+    private static void Disengage(ArcMotion motion)
+    {
+        motion.Engaged?.Release();
+        motion.Engaged = null;
+    }
+
+    /// <summary>An ARC's engaged flight while it flies one.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The flight, or null while it does not.</returns>
+    public ArcEngagedFlight? EngagedFlight(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Engaged;
     }
 
     // The hit reaction an ARC starts from its pose, carrying on with its idle movement's turn rate and holding its aim.
@@ -438,7 +489,10 @@ public sealed partial class WorldArcs
 
     // How an ARC moves: its idle movement (none when placed by hand), what shapes its hit reactions (no profile: it does
     // not react), the seed of its reactions, while it reacts to hits its reaction, and its health (none: it takes no damage).
-    private sealed class ArcMotion(ArcFlight? flight, ArcMovementProfile? profile, CollisionWorld? collision, int seed, ArcHealth? health)
+    // What it perceives (none: its sight cone is empty and it perceives no one) and how, the alertness the operator holds it
+    // at (and where the held target was then), its combat record, and its engaged flight while it flies one.
+    private sealed class ArcMotion(ArcFlight? flight, ArcMovementProfile? profile, CollisionWorld? collision, int seed, ArcHealth? health,
+        ArcAwareness? senses)
     {
         public ArcAwarenessProfile? Awareness => Senses?.Profile;
 
@@ -461,6 +515,9 @@ public sealed partial class WorldArcs
         public int Seed { get; } = seed;
 
         public ArcHitFlight? Hit { get; set; }
+
+        // While it is engaged, its engaged flight, which pilots Hit.
+        public ArcEngagedFlight? Engaged { get; set; }
 
         // Whether its wreck's piece was placed where its wreck fell asleep.
         public bool WreckSettled { get; set; }

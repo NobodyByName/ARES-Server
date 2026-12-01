@@ -9,14 +9,22 @@ namespace Ares.Raid.World.Actors;
 /// <param name="FacingYaw">The heading it turns its nose to, in degrees, or null to keep its heading.</param>
 /// <param name="Speed">Its movement speed for the step.</param>
 /// <param name="Moving">Whether it is under way to a destination (only then does its speed's extra push apply).</param>
-public readonly record struct ArcHoverInput(Vector3D MoveDestination, double? FacingYaw, ArcHoverSpeed Speed, bool Moving);
+/// <param name="YawRateResponse">
+/// How fast its yaw rate follows the yaw rate its controller wants, per second, in place of
+/// <see cref="ArcHoverTuning.YawRateResponse"/>; null for that.
+/// </param>
+/// <param name="YawRate">
+/// The yaw rate it wants, in degrees per second, in place of the one its rotation controller wants for
+/// <paramref name="FacingYaw"/> (a pilot that turns it itself); null for that.
+/// </param>
+public readonly record struct ArcHoverInput(Vector3D MoveDestination, double? FacingYaw, ArcHoverSpeed Speed, bool Moving, double? YawRateResponse = null, double? YawRate = null);
 
 /// <summary>
 /// The hover controller of a flying ARC (the game's hover movement component), driving an <see cref="ArcRigidBody"/>
 /// with thruster forces. Each <see cref="Step"/> first clamps the body's velocities, then: it aims past its destination
 /// by the destination's offset less <see cref="ArcHoverTuning.OvershootVelocityTime"/> of its velocity; the lean
 /// controller sets how far it leans toward that aim (more the farther the aim lies, up to its speed's lean), the yaw
-/// controller how fast it turns its nose to its facing, and the height controller the vertical acceleration it plans for;
+/// controller how fast it turns its nose to its facing (unless its input sets the yaw rate), and the height controller the vertical acceleration it plans for;
 /// the working thrusters share the thrust and torque for those within their limits (see <see cref="ArcThrustAllocator"/>),
 /// each thruster's force follows its share at <see cref="ArcHoverTuning.ThrusterResponse"/>, its vertical force varies
 /// randomly by <see cref="ArcHoverTuning.StabilityNoise"/>, it pushes from where it sits on the body, and the body takes one
@@ -226,10 +234,10 @@ public sealed class ArcHoverController
 
         double desiredYaw = Math.Atan2(desiredForward.Y, desiredForward.X) * ToDegrees;
 
-        double yawRate = _rotationPid.Update(ArcHoverMath.NormalizeAxis(desiredYaw - facingYaw), 0);
+        double yawRate = input.YawRate ?? _rotationPid.Update(ArcHoverMath.NormalizeAxis(desiredYaw - facingYaw), 0);
         double verticalAcceleration = _heightPid.Update(location.Z, target.Z);
-        CalculateThrusterForces(bodyMass, speed.RotationSpeed, bodyUp, ArcHoverMath.SafeNormal(desiredUp), yawRate, verticalAcceleration, moveVector,
-            horizontal, additionalSpeed);
+        CalculateThrusterForces(bodyMass, speed.RotationSpeed, bodyUp, ArcHoverMath.SafeNormal(desiredUp), yawRate, input.YawRateResponse ?? _tuning.YawRateResponse,
+            verticalAcceleration, moveVector, horizontal, additionalSpeed);
 
         FollowThrusterForces(orientation);
         ApplyThrusterForces();
@@ -307,7 +315,7 @@ public sealed class ArcHoverController
     // and turns it at the yaw rate among the working thrusters: thrust along the body's up axis shared to also give the tilt
     // torque, the yaw torque from sideways forces around the thrusters' ring, and the extra push spread evenly; no
     // thruster's force goes past the strongest a thruster gives.
-    private void CalculateThrusterForces(double bodyMass, double rotationSpeed, Double3 bodyUp, Double3 desiredUp, double yawRate,
+    private void CalculateThrusterForces(double bodyMass, double rotationSpeed, Double3 bodyUp, Double3 desiredUp, double yawRate, double yawRateResponse,
         double verticalAcceleration, Double3 moveVector, double horizontal, double additionalSpeed)
     {
         if (desiredUp.LengthSquared() == 0)
@@ -323,7 +331,7 @@ public sealed class ArcHoverController
         double upSpin = Double3.Dot(spin, bodyUp);
         Double3 tiltSpin = spin - (bodyUp * upSpin);
         Double3 angularAcceleration = ((wantedTiltRate - tiltSpin) * _tuning.TiltRateResponse)
-            + (bodyUp * (((yawRate * ToRadians) - upSpin) * _tuning.YawRateResponse));
+            + (bodyUp * (((yawRate * ToRadians) - upSpin) * yawRateResponse));
         Double3 torque = ArcHoverMath.RotateInverse(Body.Orientation,
             Body.ApplyInertia(angularAcceleration) * ArcHoverTuning.BodyMassUnderestimationFactor);
 

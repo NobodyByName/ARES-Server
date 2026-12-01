@@ -167,7 +167,13 @@ Limitations:
   game's, not identical, and the force per firearm is set in `bullet-impacts.json`. Bullets also damage it per part
   with the game's values: thrusters break away, it flies on three and falls when two are gone, and it dies when its
   frame runs out of health (also from collisions, or when stuck or upside down after landing). Its wreck stays until
-  the raid ends but cannot be searched yet. Neither notices players or attacks.
+  the raid ends but cannot be searched yet. A Wasp sees players (by distance, angle, movement, crouching, walls and
+  bushes) and hears steps, landings, gunshots, called and leaving elevators and door breaches (`arc-awareness.json`); its
+  light, cone and sounds turn alert and combat, a close shot, a hit on a Wasp nearby or an alert from its group turns
+  it alert, it turns to noises and investigates close ones, holds a stand-off position in combat, pursues a target it
+  loses sight of at once (looking into buildings through doors, windows and holes), searches where it lost a player
+  (where the noise came from first, then behind cover around where they were headed) and returns to its route, keeping
+  clear of trees and buildings as it flies. It does not shoot yet; the timings are close estimates, not the game's own values.
 - Loot drop rates are provisional, and a weapon found in a raid cannot be equipped in that raid. Plants and other nature
   containers, ARC wrecks, weapon racks (they need the Security Breach skill) and keycard rooms are not
   supported, and containers are only in Dam.

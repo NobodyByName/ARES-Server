@@ -32,6 +32,8 @@ public sealed class ArcTests
         Assert.Equal(new Vector3D(Math.Round(feet.X + (350 * Math.Cos(yaw))), Math.Round(feet.Y + (350 * Math.Sin(yaw))), Math.Round(feet.Z + (2 * TestGameData.Dam.PlayerStartCapsule.HalfHeight))),
             arc.Location);
         Assert.Equal(((yaw * 180 / Math.PI) + 180 + 360) % 360, arc.Rotation.Yaw, 1);
+        // Held idle, so that it stays where it was spawned instead of engaging the character in front of it.
+        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
 
         (frame, time) = Stand(session, frame, time, at, 3);
         Assert.True(session.Channels.HasArc(arc.Index));
@@ -242,6 +244,10 @@ public sealed class ArcTests
 
         return (frame, at);
     }
+
+    // An ARC spawned at a distance and bearing from a point, at its height.
+    private static WorldArc Around(ScriptedPlayer session, Vector3D at, double distance, double bearing) =>
+        session.Raid.Arcs.Spawn(Arcs.Wasp, new Vector3D(at.X + (distance * Math.Cos(bearing)), at.Y + (distance * Math.Sin(bearing)), at.Z + 300), default)!;
 
     private static double Distance(Vector3D a, Vector3D b) =>
         Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)) + ((a.Z - b.Z) * (a.Z - b.Z)));

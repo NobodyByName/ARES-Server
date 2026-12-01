@@ -48,7 +48,23 @@ internal sealed record ArcMovementDocument(
     [property: JsonPropertyName("maxDwellSeconds")] double MaxDwellSeconds,
     [property: JsonPropertyName("turnBackChance")] double TurnBackChance,
     [property: JsonPropertyName("arriveDistance")] double ArriveDistance,
-    [property: JsonPropertyName("physics")] ArcPhysicsDocument Physics);
+    [property: JsonPropertyName("physics")] ArcPhysicsDocument Physics,
+    [property: JsonPropertyName("pathing")] ArcPathingDocument Pathing,
+    [property: JsonPropertyName("engagement")] ArcEngagementDocument Engagement);
+
+/// <summary>How one ARC paths through the air navigation in <c>arc-movement.json</c> (see <see cref="ArcPathingProfile"/>).</summary>
+internal sealed record ArcPathingDocument(
+    [property: JsonPropertyName("heuristicWeight")] double HeuristicWeight,
+    [property: JsonPropertyName("clearanceCost")] double ClearanceCost,
+    [property: JsonPropertyName("clearance")] double Clearance,
+    [property: JsonPropertyName("maxExpansions")] int MaxExpansions,
+    [property: JsonPropertyName("expansionsPerStep")] int ExpansionsPerStep,
+    [property: JsonPropertyName("cornerSeconds")] double CornerSeconds,
+    [property: JsonPropertyName("detourMargin")] double DetourMargin,
+    [property: JsonPropertyName("lookAhead")] double LookAhead,
+    [property: JsonPropertyName("avoidBlockers")] bool AvoidBlockers,
+    [property: JsonPropertyName("blockerMargin")] double BlockerMargin,
+    [property: JsonPropertyName("blockerCost")] double BlockerCost);
 
 /// <summary>An ARC's body and hover controller in <c>arc-movement.json</c> (see <see cref="ArcPhysicsProfile"/>).</summary>
 internal sealed record ArcPhysicsDocument(
@@ -218,7 +234,11 @@ internal static class ArcContent
                 row.MaxBank, row.HoverHeight,
                 row.BodyRadius, row.HomePointSpacing, row.MinHomePointSpacing, row.ReplanSeconds, row.ProbeDistance, [.. row.ProbeAngles], row.WanderShare,
                 row.MinDwellSeconds, row.MaxDwellSeconds, row.TurnBackChance, row.ArriveDistance,
-                Physics(name, row.Physics, invalid));
+                Physics(name, row.Physics, invalid))
+            {
+                Pathing = Pathing(name, row.Pathing, invalid),
+                Engagement = ArcEngagementContent.Profile(name, row.Engagement, invalid),
+            };
         }
 
         if (Arcs.All.FirstOrDefault(arc => !profiles.ContainsKey(arc)) is { } unprofiled)
@@ -304,8 +324,7 @@ internal static class ArcContent
 
         ArcPhysicsProfile physics = new(row.Mass, centerOfMass, inertia, row.LinearDamping, row.AngularDamping, [.. thrusters.Select(thruster => thruster!.Value)], speeds,
             speeds[recovery], row.RecoveryPush, ForceMagnitudes.Fixed.Zip(perClass).ToFrozenDictionary(pair => pair.First, pair => pair.Second), row.CalmSeconds,
-            row.SettledSpin, row.SettledTilt, row.TiltResponse, row.TiltRateResponse, row.YawRateResponse, row.MinLiftShare, row.ThrusterResponse, row.MinLookAhead,
-            row.HitAlertness)
+            row.SettledSpin, row.SettledTilt, row.TiltResponse, row.TiltRateResponse, row.YawRateResponse, row.MinLiftShare, row.ThrusterResponse, row.MinLookAhead)
         {
             ThrusterBones = row.ThrusterBones ?? [],
             MaxThrusterForce = row.MaxThrusterForce,

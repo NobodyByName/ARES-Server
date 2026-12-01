@@ -108,4 +108,105 @@ public sealed class ArcContentTests : IDisposable
         File.WriteAllText(impacts, File.ReadAllText(impacts).Replace("\"default\": \"verySmall\"", "\"default\": \"enormous\"", StringComparison.Ordinal));
         Assert.Contains("enormous", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void The_shipped_wasp_engagement_loads()
+    {
+        ArcMovementProfile wasp = ShippedContent.Value.ArcMovement[Arcs.Wasp];
+        ArcEngagementProfile engagement = wasp.Engagement;
+        Assert.Equal((1500, 150, 200, 1000), (engagement.StandOffDistance, engagement.StandOffSpread, engagement.MinHeight, engagement.MaxHeight));
+        Assert.Equal([0, 15, -15], engagement.ProbeAngles);
+        Assert.Equal((wasp.Physics.Speeds[2], wasp.Physics.Speeds[3]), (wasp.Physics.Speeds[engagement.HoverSpeed], wasp.Physics.Speeds[engagement.TransitHoverSpeed]));
+        Assert.Equal((1270, 460, 12000), (engagement.MaxDashSpeed, engagement.MaxClimbSpeed, engagement.LeashDistance));
+        Assert.Equal((1000, 50, 0.3), (engagement.TransitSpeed, engagement.Clearance, engagement.ReactionSeconds));
+        Assert.Equal([400, 700, 1100, 1600, 2200], engagement.VantageRadii);
+        Assert.Equal([150, 300, 550, 900], engagement.VantageHeights);
+        Assert.Equal(1.5, engagement.PursuitLeadSeconds);
+        // The values for profiles made in code are the shipped ones.
+        Assert.Equal(ArcEngagementProfile.Default with
+        {
+            ProbeAngles = engagement.ProbeAngles,
+            VantageRadii = engagement.VantageRadii,
+            VantageHeights = engagement.VantageHeights,
+        }, engagement);
+    }
+
+    [Fact]
+    public void An_engagement_out_of_range_is_refused()
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcMovementFile);
+        string text = File.ReadAllText(path);
+        File.WriteAllText(path, text.Replace("\"maxHeight\": 1000", "\"maxHeight\": 100", StringComparison.Ordinal));
+        Assert.Contains("engagement", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"hoverSpeed\": \"normal\"", "\"hoverSpeed\": \"ludicrous\"", StringComparison.Ordinal));
+        Assert.Contains("hoverSpeed", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"probeAngles\": [0, 15, -15]", "\"probeAngles\": []", StringComparison.Ordinal));
+        Assert.Contains("probe angle", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"transitSpeed\": 1000", "\"transitSpeed\": 100", StringComparison.Ordinal));
+        Assert.Contains("transitSpeed", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"vantageRadii\": [400, 700, 1100, 1600, 2200]", "\"vantageRadii\": []", StringComparison.Ordinal));
+        Assert.Contains("vantageRadii", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"pursuitLeadSeconds\": 1.5", "\"pursuitLeadSeconds\": -1", StringComparison.Ordinal));
+        Assert.Contains("pursuitLeadSeconds", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_shipped_wasp_awareness_loads()
+    {
+        Assert.Contains(AresContent.ArcAwarenessFile, AresContent.FileNames);
+        ArcAwarenessProfile wasp = ShippedContent.Value.ArcAwareness[Arcs.Wasp];
+        Assert.Equal((1529, 80, 88, 96), (wasp.SightRange, wasp.SightHalfAngle(ArcAiState.Idle), wasp.SightHalfAngle(ArcAiState.Alert), wasp.SightHalfAngle(ArcAiState.Combat)));
+        Assert.Equal(Arcs.All, ShippedContent.Value.ArcAwareness.Keys);
+
+        // Sight bands: 50 a second within the drawn cone's length, 25 to 25 m, 8 to 35 m, nothing beyond (an alert or
+        // fighting Wasp keeps seeing its target to 45 m).
+        ArcSightProfile sight = wasp.Sight;
+        Assert.Equal((50.0, 25.0, 8.0, 0.0, 3500.0, 4500.0), (sight.Gain(1529), sight.Gain(1530), sight.Gain(3500), sight.Gain(3501), sight.MaxRange, sight.TrackRange));
+        // Visibility: 0.85 still, 3 at 5.5 m/s and beyond; crouched still 0.6 of it; downed still unseen; a quarter of the way into the spawn fade-in, a sixteenth.
+        ArcVisibilityProfile visibility = sight.Visibility;
+        Assert.Equal((0.85, 3.0, 3.0), (visibility.Of(0, false, false, null), visibility.Of(550, false, false, null), visibility.Of(900, false, false, null)));
+        Assert.Equal(0.85 * 0.6, visibility.Of(20, true, false, null), 1e-12);
+        Assert.Equal((0.0, 0.85 / 16), (visibility.Of(0, false, true, null), visibility.Of(0, false, false, 11.25)));
+        ArcHearingProfile hearing = wasp.Hearing;
+        Assert.Equal((800.0, 1500.0, 2200.0, 3000.0), (hearing.CrouchWalkRange, hearing.WalkRange, hearing.RunRange, hearing.SprintRange));
+        Assert.Equal((20000.0, 6000.0, 128.0), (hearing.GunshotRange, hearing.GunshotTargetRange, hearing.MaxAwareness));
+        Assert.Equal((53.0, 10.0, 1.42), (wasp.Alertness.AlertAwareness, wasp.Alertness.HoldSeconds, wasp.Alertness.TargetStickiness));
+        Assert.Equal((8000.0, 5.0), (wasp.GroupShare.Range, wasp.GroupShare.MaxAge));
+        Assert.Equal((5000.0, 53.0, 53.0), (wasp.Distress.Range, wasp.Distress.Awareness, hearing.ShotAwareness));
+        Assert.Equal((10000.0, 10000.0, 4300.0), (hearing.WorldNoises.Of(ArcWorldNoise.ElevatorCall), hearing.WorldNoises.Of(ArcWorldNoise.ElevatorDeparture),
+            hearing.WorldNoises.Of(ArcWorldNoise.DoorBreach)));
+    }
+
+    [Fact]
+    public void An_awareness_profile_out_of_range_or_for_an_unknown_arc_is_refused()
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcAwarenessFile);
+        string text = File.ReadAllText(path);
+        File.WriteAllText(path, text.Replace("\"combat\": 96", "\"combat\": 200", StringComparison.Ordinal));
+        Assert.Contains("half angle", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"wasp\"", "\"hornet\"", StringComparison.Ordinal));
+        Assert.Contains("hornet", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"within\": 3500", "\"within\": 1500", StringComparison.Ordinal));
+        Assert.Contains("sight.gains", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"maxAwareness\": 128", "\"maxAwareness\": 300", StringComparison.Ordinal));
+        Assert.Contains("maxAwareness", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"targetStickiness\": 1.42", "\"targetStickiness\": 0.5", StringComparison.Ordinal));
+        Assert.Contains("targetStickiness", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"trackRange\": 4500", "\"trackRange\": -1", StringComparison.Ordinal));
+        Assert.Contains("other sight numbers", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"gunshotTargetRange\": 6000", "\"gunshotTargetRange\": -1", StringComparison.Ordinal));
+        Assert.Contains("other hearing numbers", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"shotAwareness\": 53", "\"shotAwareness\": 256", StringComparison.Ordinal));
+        Assert.Contains("shotAwareness", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"doorBreach\": 4300", "\"doorBreach\": -1", StringComparison.Ordinal));
+        Assert.Contains("worldNoises", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"awareness\": 53", "\"awareness\": 300", StringComparison.Ordinal));
+        Assert.Contains("distress.awareness", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"interval\": 0.1", "\"interval\": 0", StringComparison.Ordinal));
+        Assert.Contains("sight.interval", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"groupShare\": {", "\"groupShare\": { \"extra\": 1,", StringComparison.Ordinal));
+        Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
+    }
 }

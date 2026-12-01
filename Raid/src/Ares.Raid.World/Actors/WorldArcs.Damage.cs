@@ -215,10 +215,11 @@ public sealed partial class WorldArcs
         }
     }
 
-    // A dead ARC becomes a wreck: its power goes for good, so it falls and tumbles until it comes to rest, its piece in the
-    // debris list following it.
+    // A dead ARC becomes a wreck: its power goes for good and it flies no engaged flight, so it falls and tumbles until it
+    // comes to rest, its piece in the debris list following it.
     private void Die(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDeathCause cause, uint instigator)
     {
+        Disengage(motion);
         HitFlight(arc, motion)?.PowerOff();
         PlaceWreck(arc, health);
         DamageCounts = DamageCounts with { Deaths = DamageCounts.Deaths + 1 };

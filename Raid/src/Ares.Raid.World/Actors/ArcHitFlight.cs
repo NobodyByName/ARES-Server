@@ -19,7 +19,9 @@ namespace Ares.Raid.World.Actors;
 /// calm again, and with too few left it falls. Without power (<see cref="PowerOff"/>, a wreck) it falls and tumbles under
 /// gravity until it comes to rest, then sleeps where it lies (<see cref="Asleep"/>) until a hit wakes it. Once damaged it rubs on what it touches instead of sliding freely. Each advance lists
 /// the impacts of its collision sphere (<see cref="Impacts"/>) and it keeps time of how long it has been stuck against
-/// something and upside down, from its first broken thruster on once it has one. It is deterministic for its seed.
+/// something and upside down, from its first broken thruster on once it has one. A pilot (<see cref="Pilot"/>) can steer it
+/// instead of its hold, so that an engaged ARC flies on the same body and hits push it the same way. It is deterministic
+/// for its seed.
 /// </summary>
 public sealed class ArcHitFlight
 {
@@ -126,6 +128,12 @@ public sealed class ArcHitFlight
         (_clock, _now) = (clock, clock ?? 0);
         _lastHitAt = double.NegativeInfinity;
     }
+
+    /// <summary>
+    /// What steers it each step in place of holding where it was hit or heading for its destination (an engaged flight,
+    /// <see cref="ArcEngagedFlight"/>), or null. A hit still pushes it; its pilot then steers it on from where it was pushed.
+    /// </summary>
+    internal IArcPilot? Pilot { get; set; }
 
     /// <summary>Its rigid body: where it is and how it moves now (its centre of mass, not its actor's location).</summary>
     public ArcRigidBody Body => _controller.Body;
@@ -344,20 +352,7 @@ public sealed class ArcHitFlight
         _previousVelocity = body.VelocityVector;
         _previousSpin = body.AngularVelocityVector;
         Double3 before = body.PositionVector;
-        Double3 destination;
-        bool moving;
-        if (_hold is { } hold)
-        {
-            (destination, moving) = (hold, _physics.RecoveryPush);
-        }
-        else
-        {
-            destination = _destination + ArcHoverMath.Rotate(body.Orientation, _centerOfMass);
-            Double3 toDestination = destination - before;
-            moving = Math.Sqrt((toDestination.X * toDestination.X) + (toDestination.Y * toDestination.Y)) > _arriveDistance;
-        }
-
-        _controller.Step(new ArcHoverInput(destination.ToVector3D(), _facing, _speed, moving));
+        _controller.Step(Steering(before, clock));
         Touching = false;
         Collide(before, startVelocity, clock);
         MeasureThrusters();
@@ -367,6 +362,29 @@ public sealed class ArcHitFlight
         {
             Sleep();
         }
+    }
+
+    // What steers it this step: its pilot, else where it holds or heads. A pilot's destination is a location of the actor,
+    // taken to its centre of mass.
+    private ArcHoverInput Steering(Double3 before, double clock)
+    {
+        ArcRigidBody body = _controller.Body;
+        Double3 centerOffset = ArcHoverMath.Rotate(body.Orientation, _centerOfMass);
+        if (Pilot is { } pilot)
+        {
+            ArcHoverInput steer = pilot.Steer(new ArcPilotState(before - centerOffset, body.VelocityVector, body.Rotation.Yaw, clock));
+            return steer with { MoveDestination = (Double3.From(steer.MoveDestination) + centerOffset).ToVector3D() };
+        }
+
+        if (_hold is { } hold)
+        {
+            return new ArcHoverInput(hold.ToVector3D(), _facing, _speed, _physics.RecoveryPush);
+        }
+
+        Double3 destination = _destination + centerOffset;
+        Double3 toDestination = destination - before;
+        bool moving = Math.Sqrt((toDestination.X * toDestination.X) + (toDestination.Y * toDestination.Y)) > _arriveDistance;
+        return new ArcHoverInput(destination.ToVector3D(), _facing, _speed, moving);
     }
 
     // Falls asleep where it lies: still, its pose no longer blending from the step before.
@@ -503,6 +521,21 @@ public sealed class ArcHitFlight
             from.W + (((sign * to.W) - from.W) * share)));
     }
 }
+
+/// <summary>Steers a hovering ARC's body (<see cref="ArcHitFlight.Pilot"/>), asked once per step of its controller.</summary>
+internal interface IArcPilot
+{
+    /// <summary>What steers it this step; its destination is a location of the actor, in world centimetres.</summary>
+    /// <param name="state">Where it is at the start of the step.</param>
+    ArcHoverInput Steer(ArcPilotState state);
+}
+
+/// <summary>Where a piloted ARC is at the start of a step of its controller.</summary>
+/// <param name="Location">Its actor's location, in world centimetres.</param>
+/// <param name="Velocity">Its body's velocity, in cm/s.</param>
+/// <param name="Yaw">Its body's heading, in degrees.</param>
+/// <param name="Clock">Raid clock at the end of the step, in seconds.</param>
+internal readonly record struct ArcPilotState(Double3 Location, Double3 Velocity, double Yaw, double Clock);
 
 /// <summary>An impact of a flying ARC's collision sphere on the world.</summary>
 /// <param name="Time">Raid clock at the end of the step it happened in, in seconds.</param>

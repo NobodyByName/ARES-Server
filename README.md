@@ -193,9 +193,55 @@ official game as known:
   push when `recoveryPush`, leaning fully once its aim is `minLookAhead` cm away) and its own `tiltResponse`,
   `tiltRateResponse`, `yawRateResponse`, `thrusterResponse` (how fast each thruster's force follows what the controller
   asks; all per second) and `minLiftShare`. A hit is an impulse at the impact point along the shot: the bullet's force class's force
-  times `hitMultipliers` for that class. It holds where it was hit, shows `hitAlertness` (0 idle, 1 alerted, 2 combat)
-  and flies its idle movement again once no hit came for `calmSeconds` and it turns slower than `settledSpin` (°/s)
-  and tilts less than `settledTilt` (degrees).
+  times `hitMultipliers` for that class. It holds where it was hit and flies its idle movement again once no hit came for `calmSeconds` and it turns slower than `settledSpin` (°/s)
+  and tilts less than `settledTilt` (degrees). Its `pathing` sets how it paths through the map's air navigation octree:
+  where its route runs through trees, buildings or the ground it flies a smooth detour around them (searched for when
+  it comes within `lookAhead` cm, with `detourMargin` cm of route kept before and after), and off the route it follows a
+  path to a point it cannot fly to straight. A search expands at most `maxExpansions` cells and `expansionsPerStep` per
+  thirtieth of a second, weighs the straight-line distance by `heuristicWeight` and the cells next to geometry by
+  `clearanceCost`; paths keep `clearance` cm around its body where they can and round their corners to arcs of radius
+  speed times `cornerSeconds`. With `avoidBlockers` it also keeps `blockerMargin` cm around its body from the bushes and
+  tree canopies of `visibility-blockers.json`, which have no collision: its route's stretches through them get detours,
+  its paths weigh each centimetre inside them by `blockerCost` and go through only where there is no other way, and the
+  points it pauses at lie outside them.
+  Its `engagement` sets how it moves while it is aware of a player, on the same body and
+  controller (so hits push it the same way). Its velocity changes by at most `acceleration` cm/s² and its acceleration by
+  at most `jerk` cm/s³; it brakes to stop where it flies to, slowing to `arrivalResponse` times the distance left (per
+  second) close to it, and climbs or sinks at most `maxClimbSpeed`. It turns at most `maxYawRate` °/s, changing its turn
+  rate by at most `yawAcceleration` °/s², its yaw rate following what it wants at `yawRateResponse` per second (in place of
+  its physics' `yawRateResponse`). Its controller speed is `hoverSpeed`, blending to `transitHoverSpeed` (both name one of
+  its `speeds`) as it speeds up from `repositionSpeed` to `transitSpeed`. It keeps its body clear of the map's whole
+  collision, trees and shrubs included, at all times: it flies straight only where its body with `clearance` cm more
+  touches nothing (and its `pathing` blockers), else along a path; looking ahead along its velocity the distance it
+  brakes in plus `reactionSeconds` of travel, it brakes and slides along what it would run into; and the points it flies
+  to have that clearance. Noticing something it brakes and turns to it for `noticeSeconds`, then hovers facing what it
+  senses. The points it looks from are vantage points: around the spot it wants to see, on rings `vantageRadii` cm out at
+  `vantageHeights` cm above it and `vantageBearings` bearings around, in free air and not under a roof, it takes the one
+  whose sight line to a player standing there (the `standing` and `crouched` target heights of `arc-awareness.json`) is at
+  least `sightClearness` clear of bushes and blocked by nothing, scoring a clear sight 1 and taking off `vantageTravelWeight`
+  per 10 m from it and from the spot, `vantageHeightWeight` per 10 m above the spot and `vantageTurnWeight` for the far
+  side; its search spends `vantageChecksPerStep` sight lines and sweeps per thirtieth of a second, and a point it cannot
+  reach gives way to the next.
+  So it looks into a building through its door or a hole instead of hovering over its roof. To investigate a noise
+  close enough it flies at up to `transitSpeed` to a vantage point that sees it and looks around (`lookAroundAngle`
+  degrees either way over `lookAroundSeconds`). In combat it holds a point `standOffDistance` cm (± `standOffSpread`,
+  drawn per fight) from its target horizontally and `minHeight` to `maxHeight` above its feet, facing it; every
+  `repositionSeconds` it checks that point still sees its target and otherwise tries the bearings `probeAngles` (degrees)
+  from its own. The point slides sideways at `minStrafeSpeed` to `maxStrafeSpeed` (cm/s, side and speed changing about
+  every `strafeSeconds`); it flies to it at up to `repositionSpeed`, dashes at a top speed drawn from `minDashSpeed` to
+  `maxDashSpeed` when it is more than `dashDistance` cm away, and flies at `transitSpeed` when it is more than
+  `transitDistance` away. When no stand-off point sees its target it flies to the vantage point that sees it (or, with
+  none, close around there). When it cannot see its target at all it pursues it at once, searching as below (without
+  first looking at the noise) while it stays in combat, and takes up its stand-off again the moment it sees it. Having
+  lost its target it first looks where the latest noise came from for `stimulusLookSeconds`, then searches: of
+  `searchProbes` spots on the ground (indoors on the floor, not the roof) within `searchRadius` cm of where its target was
+  headed (`pursuitLeadSeconds` of the target's last seen velocity ahead of where it last knew it to be), it takes the one
+  it has yet to see nearest there (counting half its own way to the spot), flies to the vantage point that sees it and the
+  most other unseen ones, faces it for `searchDwellSeconds` while it already seeks the point for the next, and so on; a
+  spot counts as seen once it has a clear sight line to a crouched player there within `searchSightRange` cm, and once it
+  has seen them all it lays them out again. Every point it flies to while engaged stays within `leashDistance` cm (horizontally) of the
+  point of its route it left; once idle again it flies back there at `cruiseSpeed` and takes up its route within
+  `returnDistance` cm of it.
 - `bullet-impacts.json`: the force class (`verySmall`, `small`, `medium`, `heavy`, `veryHeavy` or `none`) of each
   firearm's bullets, by the firearm's technical name, and the `default` class of any firearm not listed.
 - `arc-damage.json`: ARC damage rules the game files lack: resistances and damage propagation per resistance group, and

@@ -44,6 +44,10 @@ internal static class SyntheticHost
 
     private static readonly double[][] s_waspThrusters = [[20, -30, 0], [20, 30, 0], [-40, -30, 0], [-40, 30, 0]];
 
+    // The rings and heights of the points an engaged ARC looks from.
+    private static readonly double[] s_vantageRadii = [400, 700, 1100, 1600, 2200];
+    private static readonly double[] s_vantageHeights = [150, 300, 550, 900];
+
     private static readonly string[] s_waspThrusterBones = ["Thruster_L_01", "Thruster_R_01", "Thruster_L_02", "Thruster_R_02"];
 
     /// <summary>The synthetic game data.</summary>
@@ -192,6 +196,68 @@ internal static class SyntheticHost
                     omniDirectional = false,
                     brokenThrusterSpeedMultipliers = new[] { HoverSpeed(1, 1, 1), HoverSpeed(1, 1, 0) },
                     keptThrustShare = 0.6,
+                },
+                pathing = new
+                {
+                    heuristicWeight = 1.2,
+                    clearanceCost = 1.5,
+                    clearance = 40,
+                    maxExpansions = 20000,
+                    expansionsPerStep = 500,
+                    cornerSeconds = 1.25,
+                    detourMargin = 400,
+                    lookAhead = 3000,
+                    avoidBlockers = true,
+                    blockerMargin = 40,
+                    blockerCost = 10,
+                },
+                engagement = new
+                {
+                    noticeSeconds = 1,
+                    acceleration = 800,
+                    jerk = 3000,
+                    arrivalResponse = 1.2,
+                    hoverSpeed = "normal",
+                    transitHoverSpeed = "fast",
+                    transitSpeed = 1000,
+                    transitDistance = 2500,
+                    standOffDistance = 1500,
+                    standOffSpread = 150,
+                    minHeight = 200,
+                    maxHeight = 1000,
+                    probeAngles = new[] { 0, 15, -15 },
+                    repositionSeconds = 0.5,
+                    repositionSpeed = 350,
+                    minStrafeSpeed = 10,
+                    maxStrafeSpeed = 200,
+                    strafeSeconds = 3,
+                    dashDistance = 500,
+                    minDashSpeed = 600,
+                    maxDashSpeed = 1270,
+                    maxClimbSpeed = 460,
+                    maxYawRate = 45,
+                    yawAcceleration = 120,
+                    yawRateResponse = 20,
+                    clearance = 50,
+                    reactionSeconds = 0.3,
+                    lookAroundSeconds = 4,
+                    lookAroundAngle = 60,
+                    vantageRadii = s_vantageRadii,
+                    vantageHeights = s_vantageHeights,
+                    vantageBearings = 24,
+                    vantageChecksPerStep = 12,
+                    vantageTravelWeight = 0.15,
+                    vantageHeightWeight = 0.1,
+                    vantageTurnWeight = 0.1,
+                    stimulusLookSeconds = 1.5,
+                    searchRadius = 1500,
+                    searchProbes = 16,
+                    searchSightRange = 3000,
+                    searchDwellSeconds = 2,
+                    pursuitLeadSeconds = 1.5,
+                    leashDistance = 12000,
+                    returnDistance = 300,
+                    sightClearness = 0.8,
                 },
             },
         });
