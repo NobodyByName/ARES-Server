@@ -29,7 +29,43 @@ public sealed record BulletHitData(
     (sbyte Pitch, sbyte Yaw) ImpactNormal,
     (sbyte Pitch, sbyte Yaw) Direction,
     NetObjectReference PhysicalMaterial,
-    bool MainHit);
+    bool MainHit)
+{
+    /// <summary>The data of an absent struct: every member zero or empty.</summary>
+    public static BulletHitData None { get; } = new(NetObjectReference.None, default, default, default, NetObjectReference.None, false);
+
+    /// <summary>Writes the members, one after another without presence bits of their own.</summary>
+    /// <param name="writer">Destination.</param>
+    public void Write(BitWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ProjectileClass.Write(writer);
+        QuantizedVector.Write(writer, ImpactPoint, QuantizedVector.Whole);
+        foreach ((sbyte pitch, sbyte yaw) in (ReadOnlySpan<(sbyte, sbyte)>)[ImpactNormal, Direction])
+        {
+            writer.WriteByte((byte)pitch);
+            writer.WriteByte((byte)yaw);
+        }
+
+        PhysicalMaterial.Write(writer);
+        writer.WriteBit(MainHit);
+    }
+
+    /// <summary>Reads the members.</summary>
+    /// <param name="reader">Source.</param>
+    /// <returns>The data.</returns>
+    public static BulletHitData Read(BitReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new BulletHitData(
+            NetObjectReference.Read(reader),
+            QuantizedVector.Read(reader, QuantizedVector.Whole),
+            ((sbyte)reader.ReadByte(), (sbyte)reader.ReadByte()),
+            ((sbyte)reader.ReadByte(), (sbyte)reader.ReadByte()),
+            NetObjectReference.Read(reader),
+            reader.ReadBit());
+    }
+}
 
 /// <summary>
 /// A server call on the player controller's bullet proxy component (class <c>BulletSubsystemPlayerProxy</c>): the
@@ -286,31 +322,14 @@ public sealed record BulletBreakReport(BulletHitData Data, NetObjectReference Br
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.WriteBit(true);
-        Data.ProjectileClass.Write(writer);
-        QuantizedVector.Write(writer, Data.ImpactPoint, QuantizedVector.Whole);
-        foreach ((sbyte pitch, sbyte yaw) in (ReadOnlySpan<(sbyte, sbyte)>)[Data.ImpactNormal, Data.Direction])
-        {
-            writer.WriteByte((byte)pitch);
-            writer.WriteByte((byte)yaw);
-        }
-
-        Data.PhysicalMaterial.Write(writer);
-        writer.WriteBit(Data.MainHit);
+        Data.Write(writer);
         WriteObject(writer, Breakable);
         WriteVector(writer, TraceStart);
     }
 
     internal static BulletBreakReport ReadParameters(BitReader reader)
     {
-        BulletHitData data = reader.ReadBit()
-            ? new BulletHitData(
-                NetObjectReference.Read(reader),
-                QuantizedVector.Read(reader, QuantizedVector.Whole),
-                ((sbyte)reader.ReadByte(), (sbyte)reader.ReadByte()),
-                ((sbyte)reader.ReadByte(), (sbyte)reader.ReadByte()),
-                NetObjectReference.Read(reader),
-                reader.ReadBit())
-            : new BulletHitData(NetObjectReference.None, default, default, default, NetObjectReference.None, false);
+        BulletHitData data = reader.ReadBit() ? BulletHitData.Read(reader) : BulletHitData.None;
         NetObjectReference breakable = ReadObject(reader);
         return new BulletBreakReport(data, breakable, ReadVector(reader));
     }

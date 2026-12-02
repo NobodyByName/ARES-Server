@@ -13,15 +13,16 @@ namespace Ares.Structs.Game.Enemies;
 /// <param name="CombatRecordSlot">Slot of the ARC's combat record (<see cref="ArcCombatRecord"/>).</param>
 /// <param name="DamageSlot">Slot of the ARC's damage table (<see cref="ArcDamageTable"/>).</param>
 /// <param name="DebrisSlot">Slot of the ARC's debris list (<see cref="ArcDebrisList"/>).</param>
+/// <param name="TurretAimSlot">Slot of the ARC's turret aim (<see cref="ArcTurretAim"/>).</param>
 /// <param name="InitialState">The variables of a freshly spawned ARC, by slot; fields not listed keep their defaults.</param>
 public sealed record ArcBlackboard(int Field, int FieldCount, int TransformSlot, int AiStateSlot, int CombatRecordSlot, int DamageSlot, int DebrisSlot,
-    IReadOnlyList<PendulumVariable> InitialState)
+    int TurretAimSlot, IReadOnlyList<PendulumVariable> InitialState)
 {
     /// <summary>The Wasp's blackboard.</summary>
-    public static ArcBlackboard Wasp { get; } = new(14, 20, 6, 4, 7, 0, 2,
+    public static ArcBlackboard Wasp { get; } = new(14, 20, 6, 4, 7, 0, 2, 1,
     [
         new PendulumVariable(0, 0, 8, ArcDamageTable.DescriptorId, []),
-        new PendulumVariable(1, 8, 5, 24, []),
+        new PendulumVariable(1, 8, 5, ArcTurretAim.DescriptorId, []),
         new PendulumVariable(2, 13, 4, ArcDebrisList.DescriptorId, []),
         new PendulumVariable(3, 17, 1, 29, []),
         new PendulumVariable(4, 18, 1, ArcAiState.DescriptorId, []),
