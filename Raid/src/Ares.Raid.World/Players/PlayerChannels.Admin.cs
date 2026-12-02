@@ -55,6 +55,9 @@ public enum AdminRefusal
 
     /// <summary>The ARC is a wreck.</summary>
     ArcWrecked,
+
+    /// <summary>The ARC cannot fire: it is dead or a wreck, has no weapon, or is firing already.</summary>
+    ArcCannotFire,
 }
 
 /// <summary>
@@ -318,6 +321,32 @@ public sealed partial class PlayerChannels
 
         ArcForcedAlertness? forced = alertness is { } held ? new ArcForcedAlertness(held, target?._player.AiTarget ?? 0) : null;
         return _raid.Arcs.ForceAlertness(arc, forced) ? AdminRefusal.None : AdminRefusal.ArcWrecked;
+    }
+
+    /// <summary>
+    /// Makes an ARC fire one full pattern at this player's character now, whatever its alertness (see
+    /// <see cref="WorldArcs.ForceFire"/>).
+    /// </summary>
+    /// <param name="index">The ARC's number.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal ForceArcFire(int index)
+    {
+        if (Phase != DeliveryPhase.Possessed)
+        {
+            return AdminRefusal.NotPossessed;
+        }
+
+        if (_departure.Departed)
+        {
+            return AdminRefusal.Departed;
+        }
+
+        if (Arc(index) is not { } arc)
+        {
+            return AdminRefusal.NoSuchArc;
+        }
+
+        return _raid.Arcs.ForceFire(arc, _player.AiTarget) ? AdminRefusal.None : AdminRefusal.ArcCannotFire;
     }
 
     private WorldArc? Arc(int index) => index >= 0 && index < _raid.Arcs.All.Count && !_raid.Arcs.All[index].Destroyed ? _raid.Arcs.All[index] : null;

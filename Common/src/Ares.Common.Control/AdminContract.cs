@@ -54,6 +54,9 @@ public static class AdminApi
     /// <summary>Holds an ARC at an alertness (idle, alert or combat), toward a player, or releases it.</summary>
     public const string ArcAlert = "arc-alert";
 
+    /// <summary>Makes an ARC fire one full pattern at a player now, whatever its alertness.</summary>
+    public const string ArcShoot = "arc-shoot";
+
     /// <summary>Extracts a player on the spot, as if an elevator had left with them inside.</summary>
     public const string Extract = "extract";
 
@@ -82,7 +85,7 @@ public static class AdminApi
     public const string Busy = "raid_busy";
 
     /// <summary>Command names.</summary>
-    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, Extract, Vanish];
+    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, Extract, Vanish];
 
     /// <summary>Commands that act on one player, and where the player is among their arguments.</summary>
     public static IReadOnlyDictionary<string, int> PlayerArgument { get; } = new Dictionary<string, int>(StringComparer.Ordinal)
@@ -92,6 +95,7 @@ public static class AdminApi
         [SpawnLoot] = 0,
         [SpawnArc] = 1,
         [ArcAlert] = 2,
+        [ArcShoot] = 1,
         [Extract] = 0,
         [Vanish] = 0,
     };
@@ -109,6 +113,7 @@ public static class AdminApi
         "arc-break <arc> <part>  Break one part of an ARC (its number from spawn-arc; a bone name such as Thruster_L_01, or a part id)",
         "arc-kill <arc>  Kill an ARC (its number from spawn-arc): it becomes a wreck",
         "arc-alert <arc> <idle|alert|combat|release> [player]  Hold an ARC at an alertness, targeting a player, or release it",
+        "arc-shoot <arc> [player]  Make an ARC fire one full pattern at a player now (the raid's first player by default)",
         "extract <player>  Extract a player on the spot: they keep their whole loadout, as after an elevator",
         "vanish <player> [on|off]  Hide a player from ARCs and other players, or show them again (toggles without on/off)",
     ];

@@ -26,6 +26,8 @@ public sealed class RaidAdminTests
     [InlineData("arc-kill", "0")]
     [InlineData("arc-alert", "0", "combat", "Alice")]
     [InlineData("arc-alert", "2", "Release")]
+    [InlineData("arc-shoot", "0")]
+    [InlineData("arc-shoot", "3", "Alice")]
     [InlineData("extract", "Alice")]
     [InlineData("vanish", "Alice")]
     [InlineData("vanish", "42", "OFF")]
@@ -54,6 +56,9 @@ public sealed class RaidAdminTests
     [InlineData("arc-alert", "0")]
     [InlineData("arc-alert", "0", "2")]
     [InlineData("arc-alert", "0", "angry", "Alice")]
+    [InlineData("arc-shoot")]
+    [InlineData("arc-shoot", "wasp")]
+    [InlineData("arc-shoot", "0", "Alice", "now")]
     [InlineData("extract")]
     [InlineData("extract", "42", "now")]
     [InlineData("vanish")]
@@ -79,6 +84,8 @@ public sealed class RaidAdminTests
         Assert.Equal(("Alice", Arcs.Wasp), (arc.Player, arc.Arc));
         AdminRequest alert = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("arc-alert", ["3", "ALERT"])).Request!;
         Assert.Equal(((string?)null, 3, ArcAlertWord.Alert), (alert.Player, alert.ArcIndex!.Value, alert.Alertness!.Value));
+        AdminRequest shoot = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("arc-shoot", ["2", "Alice"])).Request!;
+        Assert.Equal(("Alice", 2), (shoot.Player, shoot.ArcIndex!.Value));
         Assert.Equal(("Alice", (bool?)null), RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("vanish", ["Alice"])).Request! is { } toggle ? (toggle.Player, toggle.Vanished) : default);
         Assert.Equal(("42", (bool?)true), RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("vanish", ["42", "On"])).Request! is { } on ? (on.Player, on.Vanished) : default);
         Assert.Same(rover, Assert.Single(RaidAdmin.Classes(TestGameData.Loot, rover.Container.Class)));
@@ -109,6 +116,35 @@ public sealed class RaidAdminTests
         Assert.Equal(200, wasp.StatusCode);
         Assert.StartsWith("Spawned ARC 0 (wasp) id 0x", Assert.Single(wasp.Reply.Lines), StringComparison.Ordinal);
         Assert.Equal((200, "Despawned 1 ARCs."), (despawn.StatusCode, Assert.Single(despawn.Reply.Lines)));
+    }
+
+    [Fact]
+    public async Task Arc_shoot_targets_the_named_player_or_the_first_one()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        session.Input(30, 33, position: session.Member.Spawn.Location);
+        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+
+        AdminResult none = await Run(admin, "arc-shoot", "0");
+        AdminResult wasp = await Run(admin, "spawn-arc", "wasp", "42");
+        AdminResult first = await Run(admin, "arc-shoot", "0");
+        AdminResult busy = await Run(admin, "arc-shoot", "0");
+        AdminResult second = await Run(admin, "spawn-arc", "wasp", "42");
+        AdminResult named = await Run(admin, "arc-shoot", "1", "42");
+        AdminResult stranger = await Run(admin, "arc-shoot", "1", "43");
+        AdminResult killed = await Run(admin, "arc-kill", "0");
+        AdminResult wreck = await Run(admin, "arc-shoot", "0");
+
+        Assert.Equal((404, "no_such_arc"), (none.StatusCode, none.Reply.Error));
+        Assert.Equal(200, wasp.StatusCode);
+        Assert.Equal((200, "ARC 0 fires a full pattern at 42."), (first.StatusCode, Assert.Single(first.Reply.Lines)));
+        Assert.Equal((409, "arc_cannot_fire"), (busy.StatusCode, busy.Reply.Error));
+        Assert.Equal(200, second.StatusCode);
+        Assert.Equal((200, "ARC 1 fires a full pattern at 42."), (named.StatusCode, Assert.Single(named.Reply.Lines)));
+        Assert.Equal((404, AdminApi.PlayerNotFound), (stranger.StatusCode, stranger.Reply.Error));
+        Assert.Equal(200, killed.StatusCode);
+        Assert.Equal((409, "arc_cannot_fire"), (wreck.StatusCode, wreck.Reply.Error));
     }
 
     [Fact]

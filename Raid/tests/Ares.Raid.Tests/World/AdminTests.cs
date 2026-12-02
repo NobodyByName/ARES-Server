@@ -1,6 +1,8 @@
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
@@ -129,6 +131,23 @@ public sealed class AdminTests
 
         Assert.True(session.Channels.HasLoot(spawned.Index));
         Assert.NotNull(session.Raid.LootStates.Items(spawned.Index)[0]);
+    }
+
+    [Fact]
+    public void Arc_shoot_aims_an_arc_at_the_player_and_refuses_what_cannot_fire()
+    {
+        ScriptedPlayer session = new();
+        Vector3D spawn = session.Member.Spawn.Location;
+        Assert.Equal(AdminRefusal.NotPossessed, session.Channels.ForceArcFire(0));
+        session.Possess();
+        session.Settle(30, 100, spawn);
+        Assert.Equal(AdminRefusal.None, session.Channels.SpawnArc(Arcs.Wasp, out WorldArc? spawned));
+        WorldArc arc = Assert.IsType<WorldArc>(spawned);
+
+        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcFire(arc.Index));
+        Assert.Equal(AdminRefusal.NoSuchArc, session.Channels.ForceArcFire(99));
+        Assert.Equal(AdminRefusal.None, session.Channels.KillArc(arc.Index));
+        Assert.Equal(AdminRefusal.ArcCannotFire, session.Channels.ForceArcFire(arc.Index));
     }
 
     // Possession, the map and doors, then standing inputs until the held items are linked; returns the character's

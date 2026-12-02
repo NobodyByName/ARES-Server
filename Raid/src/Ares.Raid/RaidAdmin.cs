@@ -24,7 +24,7 @@ namespace Ares.Raid;
 /// <param name="Class">Container class to spawn.</param>
 /// <param name="Arc">ARC to spawn.</param>
 /// <param name="Spawner">Id of the spawner to spawn the ARC at.</param>
-/// <param name="ArcIndex">Number of the ARC to damage or hold at an alertness.</param>
+/// <param name="ArcIndex">Number of the ARC to damage, hold at an alertness or make fire.</param>
 /// <param name="Part">The part to break: a bone name or a part id.</param>
 /// <param name="Alertness">The alertness to hold the ARC at, or its release.</param>
 /// <param name="Vanished">Whether <c>vanish</c> hides the player (true) or shows them (false); null toggles.</param>
@@ -177,6 +177,8 @@ public sealed class RaidAdmin : IAdminService
                 return (new AdminRequest(AdminApi.ArcKill, ArcIndex: killed), []);
             case (AdminApi.ArcAlert, 2 or 3) when Count(words[0]) is { } alerted && AlertWord(words[1]) is { } word:
                 return (new AdminRequest(AdminApi.ArcAlert, words.Length == 3 ? words[2] : null, ArcIndex: alerted, Alertness: word), []);
+            case (AdminApi.ArcShoot, 1 or 2) when Count(words[0]) is { } shooting:
+                return (new AdminRequest(AdminApi.ArcShoot, words.Length == 2 ? words[1] : null, ArcIndex: shooting), []);
             case (AdminApi.Extract, 1):
                 return (new AdminRequest(AdminApi.Extract, words[0]), []);
             case (AdminApi.Vanish, 1):
@@ -251,6 +253,8 @@ public sealed class RaidAdmin : IAdminService
                     return players.Length == 0 ? AdminResult.Success(["No players connected."]) : DamageArc(players[0], request);
                 case AdminApi.ArcAlert when request.Player is null:
                     return players.Length == 0 ? AdminResult.Success(["No players connected."]) : AlertArc(players[0], request, null);
+                case AdminApi.ArcShoot when request.Player is null:
+                    return players.Length == 0 ? AdminResult.Success(["No players connected."]) : ShootArc(players[0], request.ArcIndex!.Value);
             }
 
             PlayerChannels[] matches = [.. players.Where(player => long.TryParse(request.Player, NumberStyles.None, CultureInfo.InvariantCulture, out long id)
@@ -269,6 +273,7 @@ public sealed class RaidAdmin : IAdminService
                 AdminApi.TeleportToLoot => TeleportToLoot(target, request),
                 AdminApi.SpawnArc => SpawnArc(target, request.Arc!),
                 AdminApi.ArcAlert => AlertArc(target, request, target),
+                AdminApi.ArcShoot => ShootArc(target, request.ArcIndex!.Value),
                 AdminApi.Extract => Extract(target),
                 AdminApi.Vanish => Vanish(target, request.Vanished),
                 _ => SpawnLoot(target, request.Class!),
@@ -371,6 +376,12 @@ public sealed class RaidAdmin : IAdminService
         return AdminResult.Success([word == ArcAlertWord.Release ? $"ARC {index} shows its own alertness again." : $"ARC {index} is held {word.ToString().ToLowerInvariant()}{whom}."]);
     }
 
+    private static AdminResult ShootArc(PlayerChannels target, int index)
+    {
+        AdminRefusal refusal = target.ForceArcFire(index);
+        return refusal == AdminRefusal.None ? AdminResult.Success([$"ARC {index} fires a full pattern at {target.UserId}."]) : Refused(refusal);
+    }
+
     private static AdminResult Vanish(PlayerChannels player, bool? vanish)
     {
         AdminRefusal refusal = player.Vanish(vanish, out bool vanished);
@@ -404,6 +415,8 @@ public sealed class RaidAdmin : IAdminService
         AdminRefusal.ArcWrecked => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_wrecked", ["The ARC is a wreck."]),
         AdminRefusal.ArcUndamaged => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_part_unbreakable",
             ["The ARC is dead, takes no damage, has no such part, or the part is broken already."]),
+        AdminRefusal.ArcCannotFire => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_cannot_fire",
+            ["The ARC cannot fire: it is dead or a wreck, has no weapon, or is firing already."]),
         _ => AdminResult.Failure(StatusCodes.Status409Conflict, "no_container_ids", ["The raid has no ids left for another container."]),
     };
 
