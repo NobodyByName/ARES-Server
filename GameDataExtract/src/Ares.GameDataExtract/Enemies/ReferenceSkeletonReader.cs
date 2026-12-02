@@ -1,11 +1,13 @@
 using Ares.GameDataExtract.Packages;
+using Ares.Structs.Core.Geometry;
 
 namespace Ares.GameDataExtract.Enemies;
 
 /// <summary>A bone of a reference skeleton.</summary>
 /// <param name="Name">The bone name.</param>
 /// <param name="Parent">Index of its parent bone; -1 for the root.</param>
-internal readonly record struct SkeletonBone(string Name, int Parent);
+/// <param name="Pose">Its reference pose, relative to its parent bone (to the mesh for the root).</param>
+internal readonly record struct SkeletonBone(string Name, int Parent, Transform Pose);
 
 /// <summary>
 /// Reads the reference skeleton of a skeletal mesh from the mesh's native data: the first block laid out as a reference
@@ -18,6 +20,8 @@ internal static class ReferenceSkeletonReader
     private const int MaxBones = 1024;
     private const int BoneInfoSize = 12;
     private const int PoseSize = 80;
+    private const int TranslationOffset = 32;
+    private const int ScaleOffset = 56;
     private const int NameSize = 8;
     private const double UnitTolerance = 1e-3;
 
@@ -58,7 +62,7 @@ internal static class ReferenceSkeletonReader
                 return null;
             }
 
-            bones[i] = new SkeletonBone(package.ReadName(info), parent);
+            bones[i] = new SkeletonBone(package.ReadName(info), parent, default);
         }
 
         if (package.ReadInt32(poses) != count || package.ReadInt32(map) != count)
@@ -77,6 +81,8 @@ internal static class ReferenceSkeletonReader
             {
                 return null;
             }
+
+            bones[i] = bones[i] with { Pose = new Transform(new Quaternion(x, y, z, w), package.ReadVector(pose + TranslationOffset), package.ReadVector(pose + ScaleOffset)) };
         }
 
         HashSet<int> mapped = [];

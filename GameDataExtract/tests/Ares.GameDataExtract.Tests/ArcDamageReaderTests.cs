@@ -2,6 +2,7 @@ using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Enemies;
 using Ares.GameDataExtract.Packages;
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Core.Geometry;
 
 namespace Ares.GameDataExtract.Tests;
 
@@ -38,7 +39,8 @@ public sealed class ArcDamageReaderTests
         CookedPackage package = Package([0xFF, 0x01, 0x02, .. skeleton, .. Name(Frame), .. Int(0), .. Name(Child), .. Int(1), 0, 0, 0, 0]);
         CookedPackage swapped = Package([.. skeleton, .. Name(Frame), .. Int(1), .. Name(Child), .. Int(0)]);
 
-        Assert.Equal([new SkeletonBone("Frame_01", -1), new SkeletonBone("Child_01", 0)], ReferenceSkeletonReader.Read(package, package.Exports[0]));
+        Transform identity = new(Quaternion.Identity, default, Vector3D.One);
+        Assert.Equal([new SkeletonBone("Frame_01", -1, identity), new SkeletonBone("Child_01", 0, identity)], ReferenceSkeletonReader.Read(package, package.Exports[0]));
         Assert.Throws<InvalidDataException>(() => ReferenceSkeletonReader.Read(swapped, swapped.Exports[0]));
     }
 
