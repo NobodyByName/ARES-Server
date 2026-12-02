@@ -167,6 +167,8 @@ internal sealed class ExtractCommand
             ImmutableArray<CosmeticItem> cosmetics = [];
             ImmutableArray<ArcWeaponSet> arcWeapons = [];
             TimeSpan sharedTime;
+            TimeSpan collisionTime;
+            TimeSpan worldTime;
             using (GameArchive archive = GameArchive.Open(GameDirectory, keys, tocKey))
             {
                 CollisionProfiles profiles;
@@ -185,8 +187,12 @@ internal sealed class ExtractCommand
                 PackageCache packages = PackageCache.FromArchive(archive);
                 string mapPackage = archive.MapPackage(GameNames.Maps.Dam);
                 IReadOnlyList<string> cells = archive.PackagePathsUnder($"{mapPackage}/{RuntimeCellMembers.GeneratedFolder}");
+                long collisionStart = Stopwatch.GetTimestamp();
                 (map, summary) = CollisionExtractor.Extract(packages, profiles, mapPackage, cells);
+                collisionTime = Stopwatch.GetElapsedTime(collisionStart);
+                long worldStart = Stopwatch.GetTimestamp();
                 world = MapWorldExtractor.Extract(packages, mapPackage, cells, DamDataLayers.All);
+                worldTime = Stopwatch.GetElapsedTime(worldStart);
                 long airStart = Stopwatch.GetTimestamp();
                 airNavigation = OctreeNavigationReader.Read(packages, new ComponentReader(packages).Scenes, GameBuild.GameDataBuildId, mapPackage, cells);
                 blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, DamDataLayers.All);
@@ -222,6 +228,7 @@ internal sealed class ExtractCommand
                 }
             }
 
+            TimeSpan readTime = watch.Elapsed;
             GameDataWriter writer = new(OutputDirectory);
             string path = writer.WriteFile(GameDataFiles.CollisionPath(map.MapName), stream => MapCollisionFile.Write(stream, map));
             string airPath = writer.WriteFile(GameDataFiles.AirNavigationPath(map.MapName), stream => MapAirNavigationFile.Write(stream, airNavigation));
@@ -250,6 +257,7 @@ internal sealed class ExtractCommand
             }
 
             string manifest = writer.WriteManifest(GameBuild.GameDataBuildId, AresVersion.Current);
+            TimeSpan writeTime = watch.Elapsed - readTime;
             summary.Write(output);
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"World tables: {world.StreamingCells.Length:N0} streaming cells, {world.LootSockets.Length:N0} loot sockets on {world.LootSocketMeshes.Length:N0} meshes, {world.LooseItemSockets.Length:N0} loose item sockets, {world.PlacedLoot.Length:N0} placed loot containers, {world.PlayerStarts.Length:N0} player starts, {world.Ladders.Length:N0} ladders, {world.ZiplineLines.Length:N0} ziplines, {world.ZiplineLaunchers.Length:N0} zipline launchers"));
@@ -278,6 +286,8 @@ internal sealed class ExtractCommand
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"Loot area tables: {lootAreas.PointsOfInterest.Length:N0} points of interest, {lootAreas.LootLimiters.Length:N0} loot limiters, {lootAreas.DynamicLootSpawners.Length:N0} dynamic loot spawners in {lootAreas.DynamicLootGroups.Length:N0} groups (read in {lootAreaTime.TotalSeconds:F1} s)"));
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"Phase times: reading {readTime.TotalSeconds:F1} s (collision {collisionTime.TotalSeconds:F1} s, world tables {worldTime.TotalSeconds:F1} s), writing {writeTime.TotalSeconds:F1} s"));
             string tables = gameAssetTables ? "the world, gameplay, item, movement, interaction animation, loot and loot area tables" : "the world, movement, loot and loot area tables";
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"Wrote {path} ({new FileInfo(path).Length / (1024.0 * 1024.0):F1} MB), {tables} and {manifest} in {watch.Elapsed.TotalSeconds:F1} s (asset registry read once in {sharedTime.TotalSeconds:F1} s)"));
