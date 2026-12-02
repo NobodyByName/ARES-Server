@@ -276,6 +276,7 @@ internal static class SyntheticHost
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ArcDamageFile), Path.Combine(directory, AresContent.ArcDamageFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.VisibilityBlockersFile), Path.Combine(directory, AresContent.VisibilityBlockersFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ArcAwarenessFile), Path.Combine(directory, AresContent.ArcAwarenessFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ArcShootingFile), Path.Combine(directory, AresContent.ArcShootingFile), overwrite: true);
         return AresContent.Load(directory);
     }
 

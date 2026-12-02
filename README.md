@@ -135,7 +135,7 @@ and the look it starts with, and where ARCs spawn, how
 they move, how they take damage, how they perceive players and how much bushes and tree canopies hide. ARES ships it in
 `content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`, `item-quality-levels.json`,
 `loot-spawn.json`, `loot-contents.json`, `loot-rules.json`, `arc-spawners.json`, `arc-movement.json`, `bullet-impacts.json`,
-`arc-damage.json`, `arc-awareness.json`, `visibility-blockers.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
+`arc-damage.json`, `arc-awareness.json`, `arc-shooting.json`, `visibility-blockers.json`, `cosmetics-seed.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
 the server's content: to change it, edit its files and restart Host. `content-dir` in `ares-host.conf` names
 the folder (default `content`). Host passes it to every Raid it starts (`--content-dir`), and each Raid loads
 it when it starts. Host and Raid refuse to start (exit code 2, with the reason on standard error) when the
@@ -288,6 +288,19 @@ official game as known:
   `instant`, `step-crouch`, `step-walk`, `step-run`, `step-sprint`, `slide`, `landing`, `gunshot`, `near-miss`, `group`,
   `distress`, `hit`, `world-elevator-call`, `world-elevator-departure`, `world-door-breach`, `forced` or `decay`), the
   player, distance, angle off its heading, sight clearness and awareness.
+- `arc-shooting.json`: per ARC, when and how it fires its weapon at its target; the weapon itself (wind-up, wind-down,
+  burst pattern, bullet speed, range and gravity, lead, muzzles) comes from the game data. In combat it starts its first
+  pattern a random `start.firstDelaySeconds` (`min` to `max`) after entering combat and the next `reengageSeconds` after
+  the previous one stopped, only while it sees its target when `sightRequired`, and not while tilted more than
+  `maxTiltDegrees` from level. `timing.windUpExtraSeconds` and `windDownExtraSeconds` lengthen the weapon's wind-up and
+  wind-down. Losing its target, its weapon (below the weapon's required intactness) or its life cuts a pattern short;
+  losing sight of the target for `interrupt.sightLossGraceSeconds` does so while winding up (`onSightLossInWindUp`) or
+  firing (`onSightLossInBurst`) when set (both off by default). It aims at `aim.height` cm above the target's feet
+  (with lead while it sees a moving target), each bullet within `spreadDegrees` of the aim. Wound up, it locks its aim;
+  with `trackInBurst` each shot aims anew instead, at the target while it sees it, else straight ahead along its heading
+  at the height where it last knew the target to be. `stampPerSecond` is the rate of the turret aim's time stamp. Bullets damage no one: a pattern is logged as a `raid_arc_shot` event with the shots whose path passed through
+  the `target` capsule (`radius`, `halfHeight` cm around the aim height). Clients within `audience.bulletEffectRange` cm
+  of the muzzle see the bullets, and those within `impactEffectRange` cm of an impact see it.
 - `visibility-blockers.json`: the size of the bushes and tree canopies that block ARC sight and that flying ARCs keep clear
   of (see `pathing` above). The game data places each one (a tagged socket of its mesh) but not its shape: each is a
   sphere of the radius in cm of its tag in `radii` (the tag below `Socket.AIVisibilityBlocker`, for example `Sphere.Small`

@@ -1,0 +1,33 @@
+{
+  "wasp": {
+    "start": {
+      "firstDelaySeconds": { "min": 1.5, "max": 2.2 },
+      "reengageSeconds": 1.87,
+      "sightRequired": true,
+      "maxTiltDegrees": 45
+    },
+    "timing": {
+      "windUpExtraSeconds": 0.4,
+      "windDownExtraSeconds": 0.37
+    },
+    "interrupt": {
+      "onSightLossInWindUp": false,
+      "onSightLossInBurst": false,
+      "sightLossGraceSeconds": 0.5
+    },
+    "aim": {
+      "height": 100,
+      "spreadDegrees": 1,
+      "trackInBurst": true,
+      "stampPerSecond": 32
+    },
+    "target": {
+      "radius": 35,
+      "halfHeight": 90
+    },
+    "audience": {
+      "bulletEffectRange": 13000,
+      "impactEffectRange": 5000
+    }
+  }
+}
