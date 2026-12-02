@@ -58,6 +58,10 @@ internal sealed class ItemSources
     /// <summary>The registry's assets of class <paramref name="classPath"/>, in registry order.</summary>
     public IEnumerable<RegistryAsset> AssetsOf(string classPath) => Registry.Assets.Where(asset => asset.ClassPath == classPath);
 
+    /// <summary>The property chain of the class of <paramref name="target"/>.</summary>
+    /// <exception cref="InvalidDataException">The class or one of its super classes has no known chain.</exception>
+    public StructSchema ChainOf(ExportRef target) => Classes.ForObject(target);
+
     /// <summary>The package of <paramref name="asset"/>.</summary>
     /// <exception cref="InvalidDataException">No container has it.</exception>
     public CookedPackage Package(RegistryAsset asset) =>

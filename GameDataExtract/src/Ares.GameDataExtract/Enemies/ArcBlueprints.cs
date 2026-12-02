@@ -1,0 +1,187 @@
+using Ares.GameDataExtract.Items;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
+using Ares.Structs.Core.Assets;
+
+namespace Ares.GameDataExtract.Enemies;
+
+/// <summary>
+/// Finds the cooked objects of an ARC class: its class export, its parent Blueprint classes, the components of its class
+/// default, and the style class with the tag config and skeletal mesh that style imports.
+/// </summary>
+internal sealed class ArcBlueprints
+{
+    private const string SkeletalMeshClass = "/Script/Engine.SkeletalMesh";
+    private const string DefaultPrefix = "Default__";
+    private const int MaxDepth = 32;
+
+    private readonly ItemSources _sources;
+
+    /// <summary>A finder over <paramref name="sources"/>.</summary>
+    public ArcBlueprints(ItemSources sources) => _sources = sources;
+
+    /// <summary>The export at <paramref name="objectPath"/> (<c>/Game/Package.Object</c>).</summary>
+    /// <exception cref="InvalidDataException">The package is not in the game archives or has no such export.</exception>
+    public ExportRef Export(string objectPath)
+    {
+        int dot = objectPath.LastIndexOf('.');
+        CookedPackage package = _sources.Packages.Load(objectPath[..dot]) ?? throw new InvalidDataException($"{objectPath[..dot]} is not in the game archives");
+        ZenExport export = package.Exports.FirstOrDefault(candidate => package.Header.ExportPath(candidate.Index) == objectPath)
+            ?? throw new InvalidDataException($"{package.Name} has no export {objectPath}");
+        return new ExportRef(package, export);
+    }
+
+    /// <summary>The class default object of the Blueprint class <paramref name="classExport"/>.</summary>
+    /// <exception cref="InvalidDataException">Its package has no class default object for it.</exception>
+    public static ExportRef ClassDefault(ExportRef classExport)
+    {
+        string path = $"{classExport.Package.Name}.{DefaultPrefix}{classExport.Export.Name}";
+        return classExport.Package.Exports.FirstOrDefault(export => classExport.Package.Header.ExportPath(export.Index) == path) is { } found
+            ? new ExportRef(classExport.Package, found)
+            : throw new InvalidDataException($"{classExport.Path} has no class default object");
+    }
+
+    /// <summary><paramref name="classExport"/>, then each parent Blueprint class up to the first script class.</summary>
+    /// <exception cref="InvalidDataException">A super class cannot be resolved, or the chain is too long.</exception>
+    private List<ExportRef> ClassChain(ExportRef classExport)
+    {
+        List<ExportRef> chain = [classExport];
+        while (chain[^1].Export.Super.Kind == PackageObjectKind.PackageImport)
+        {
+            if (chain.Count > MaxDepth)
+            {
+                throw new InvalidDataException($"{classExport.Path}: the class chain is too long");
+            }
+
+            chain.Add(_sources.Packages.Resolve(chain[^1].Package, chain[^1].Export.Super)
+                ?? throw new InvalidDataException($"{chain[^1].Path}: the super class cannot be resolved"));
+        }
+
+        return chain;
+    }
+
+    /// <summary>The script class the Blueprint class <paramref name="classExport"/> derives from (its first script super class).</summary>
+    /// <exception cref="InvalidDataException">The class chain cannot be followed or ends at no known script class.</exception>
+    public string ScriptClass(ExportRef classExport)
+    {
+        ExportRef last = ClassChain(classExport)[^1];
+        return last.Export.Super.Kind == PackageObjectKind.ScriptImport && _sources.Packages.ScriptPath(last.Export.Super) is { } path
+            ? path
+            : throw new InvalidDataException($"{classExport.Path} derives from no known script class");
+    }
+
+    /// <summary>The component <paramref name="name"/> of the class default of <paramref name="classExport"/> or of the nearest parent class that has it.</summary>
+    public ExportRef? Component(ExportRef classExport, string name)
+    {
+        foreach (ExportRef type in ClassChain(classExport))
+        {
+            string path = $"{type.Package.Name}.{DefaultPrefix}{type.Export.Name}:{name}";
+            if (type.Package.Exports.FirstOrDefault(export => type.Package.Header.ExportPath(export.Index) == path) is { } found)
+            {
+                return new ExportRef(type.Package, found);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The style class the class default's spawn size component names.</summary>
+    /// <exception cref="InvalidDataException">The class has no spawn size component, or it names no style class.</exception>
+    public ExportRef StyleClass(ExportRef classExport)
+    {
+        ExportRef component = Component(classExport, "SpawnSizeComponent") ?? throw new InvalidDataException($"{classExport.Path}: no spawn size component");
+        return _sources.Holder(component, "StyleAssemblyClass") is ({ } own, { } package)
+            && _sources.Packages.Reference(package, own.Get<ObjectReference>("StyleAssemblyClass").Value) is { } style
+            ? style
+            : throw new InvalidDataException($"{classExport.Path}: the spawn size component names no style class");
+    }
+
+    /// <summary>The tag config and the skeletal mesh the style class (or the nearest parent Blueprint class importing either) imports.</summary>
+    /// <exception cref="InvalidDataException">The style does not import exactly one of each.</exception>
+    public (ExportRef TagConfig, ExportRef Mesh) StyleAssets(ExportRef styleClass)
+    {
+        List<ExportRef> configs = [];
+        List<ExportRef> meshes = [];
+        foreach (ExportRef type in ClassChain(styleClass))
+        {
+            foreach (string name in type.Package.Header.ImportedPackageNames.Where(name => name.StartsWith("/Game/", StringComparison.Ordinal)))
+            {
+                if (_sources.Packages.Load(name) is not { } imported)
+                {
+                    continue;
+                }
+
+                foreach (ZenExport export in imported.Exports)
+                {
+                    switch (_sources.Packages.ScriptPath(export.Class))
+                    {
+                        case StyleTagConfigReader.TagConfigClass:
+                            configs.Add(new ExportRef(imported, export));
+                            break;
+                        case SkeletalMeshClass:
+                            meshes.Add(new ExportRef(imported, export));
+                            break;
+                    }
+                }
+            }
+
+            if (configs.Count > 0 || meshes.Count > 0)
+            {
+                break;
+            }
+        }
+
+        return configs.Count == 1 && meshes.Count == 1
+            ? (configs[0], meshes[0])
+            : throw new InvalidDataException($"{styleClass.Path}: expected one tag config and one skeletal mesh, found {configs.Count} and {meshes.Count}");
+    }
+
+    /// <summary>
+    /// The script members <paramref name="target"/> resolves to along its archetype chain, read up to the members past the
+    /// known part of each object's chain (the native base classes, which hold nothing these readers use).
+    /// </summary>
+    /// <exception cref="InvalidDataException">An object of the chain stores a member inside the known chain that cannot be read.</exception>
+    public PropertyBag ScriptMembers(ExportRef target)
+    {
+        IReadOnlyList<ExportRef> chain = _sources.Defaults.Archetypes(target);
+        PropertyBag? merged = null;
+        for (int i = chain.Count - 1; i >= 0; i--)
+        {
+            PropertyBag own = OwnScriptMembers(chain[i]);
+            merged = merged is null ? own : own.Over(merged);
+        }
+
+        return merged ?? throw new InvalidOperationException("An archetype chain holds at least the object itself");
+    }
+
+    /// <summary>
+    /// The script members of the most derived object along <paramref name="target"/>'s archetype chain that stores
+    /// <paramref name="member"/>, with its package (object references resolve against it), or <see langword="null"/>.
+    /// </summary>
+    /// <exception cref="InvalidDataException">An object of the chain stores a member inside the known chain that cannot be read.</exception>
+    public (PropertyBag Values, CookedPackage Package)? ScriptHolder(ExportRef target, string member)
+    {
+        foreach (ExportRef archetype in _sources.Defaults.Archetypes(target))
+        {
+            PropertyBag own = OwnScriptMembers(archetype);
+            if (own.Contains(member))
+            {
+                return (own, archetype.Package);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The script members <paramref name="target"/> stores itself (see <see cref="ScriptMembers"/>).</summary>
+    /// <exception cref="InvalidDataException">The object stores a member inside the known chain that cannot be read.</exception>
+    public PropertyBag OwnScriptMembers(ExportRef target)
+    {
+        StructSchema schema = _sources.ChainOf(target);
+        int start = CookedPackage.StartOf(target.Export);
+        PropertyBag own = PropertyReader.ReadPrefix(target.Package, start, schema, out bool complete);
+        return complete || UnversionedHeader.Read(target.Package.Data, start).Members.All(member => !member.IsNonZero || member.Index >= schema.ChainLength || schema.At(member.Index).Field is not null)
+            ? own
+            : throw new InvalidDataException($"{target.Path} stores an unknown member of {schema.Name}");
+    }
+}

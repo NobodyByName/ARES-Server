@@ -28,11 +28,8 @@ internal sealed class ArcDamageModelReader
     private const double DefaultDestructionMaxLevel = 1;
 
     private const string BalancingEntryClass = "/Script/Angelscript.BalancingEntryDataAsset";
-    private const string SkeletalMeshClass = "/Script/Engine.SkeletalMesh";
     private const string ResistanceGroupPrefix = "EPartResistanceGroup::";
     private const string CollisionTypePrefix = "EConstructableCollisionType::";
-    private const string DefaultPrefix = "Default__";
-    private const int MaxDepth = 32;
 
     /// <summary>The collision thresholds of a collision service that stores none (its class default).</summary>
     private static readonly (ArcCollisionType Type, double Threshold)[] s_defaultThresholds =
@@ -45,12 +42,14 @@ internal sealed class ArcDamageModelReader
     ];
 
     private readonly ItemSources _sources;
+    private readonly ArcBlueprints _blueprints;
     private readonly Lazy<Dictionary<string, PropertyBag>> _balancing;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public ArcDamageModelReader(ItemSources sources)
     {
         _sources = sources;
+        _blueprints = new ArcBlueprints(sources);
         _balancing = new Lazy<Dictionary<string, PropertyBag>>(ReadBalancing);
     }
 
@@ -63,9 +62,10 @@ internal sealed class ArcDamageModelReader
     /// <exception cref="InvalidDataException">The ARC's data does not decode or breaks a rule the model relies on.</exception>
     private ArcDamageModel Read(ArchetypeClass arc)
     {
-        ExportRef classExport = Export(arc.Class);
-        ExportRef styleClass = StyleClass(classExport);
-        (StyleTagConfig tags, IReadOnlyList<SkeletonBone> bones) = Style(styleClass);
+        ExportRef classExport = _blueprints.Export(arc.Class);
+        (ExportRef configExport, ExportRef mesh) = _blueprints.StyleAssets(_blueprints.StyleClass(classExport));
+        StyleTagConfig tags = StyleTagConfigReader.Read(configExport.Package, configExport.Export);
+        IReadOnlyList<SkeletonBone> bones = ReferenceSkeletonReader.Read(mesh.Package, mesh.Export);
         Dictionary<string, IReadOnlyList<string>> partTags = new(StringComparer.Ordinal);
         foreach ((string name, IReadOnlyList<string> own) in tags.PartTags)
         {
@@ -123,7 +123,7 @@ internal sealed class ArcDamageModelReader
     /// <summary>The health groups: the base group (the frame when the service stores no query), then each subgroup.</summary>
     private List<ArcHealthGroup> HealthGroups(ExportRef classExport, ArcDamagePart[] parts, int frame)
     {
-        PropertyBag service = Component(classExport, "HealthGroupService") is { } found ? _sources.Defaults.Resolve(found) : EmptyBag();
+        PropertyBag service = _blueprints.Component(classExport, "HealthGroupService") is { } found ? _sources.Defaults.Resolve(found) : EmptyBag();
         GameplayTagQuery? baseQuery = service.Get<PropertyBag?>("BaseGroup", null)?.Get<PropertyBag?>("RequiredTags", null) is { } stored
             && stored.Get<object[]>("QueryTokenStream", []).Length > 0 ? GameplayTagQuery.Of(stored) : null;
         List<int> baseParts = baseQuery is null ? [frame] : Matching(baseQuery, parts);
@@ -164,7 +164,7 @@ internal sealed class ArcDamageModelReader
     /// <summary>The collision classes: the service's thresholds (else its class default ones), lowest first, with their effects.</summary>
     private List<ArcCollisionClass> Collisions(ExportRef classExport)
     {
-        ExportRef? service = Component(classExport, "CollisionService");
+        ExportRef? service = _blueprints.Component(classExport, "CollisionService");
         PropertyBag values = service is { } found ? _sources.Defaults.Resolve(found) : EmptyBag();
         (ArcCollisionType Type, double Threshold)[] thresholds = values.Get<KeyValuePair<object, object>[]?>("CollisionTypeThresholds", null) is { } stored
             ? [.. stored.Select(pair => (CollisionType(pair.Key), NumberValue(pair.Value)))]
@@ -213,100 +213,6 @@ internal sealed class ArcDamageModelReader
 
     /// <summary>The values of an object that stores nothing: every member takes its class default.</summary>
     private static PropertyBag EmptyBag() => new(new StructSchema(CookedPackage.NoneName, []), []);
-
-    /// <summary>The style class the class default's spawn size component names.</summary>
-    private ExportRef StyleClass(ExportRef classExport)
-    {
-        ExportRef component = Component(classExport, "SpawnSizeComponent") ?? throw new InvalidDataException($"{classExport.Path}: no spawn size component");
-        return _sources.Holder(component, "StyleAssemblyClass") is ({ } own, { } package)
-            && _sources.Packages.Reference(package, own.Get<ObjectReference>("StyleAssemblyClass").Value) is { } style
-            ? style
-            : throw new InvalidDataException($"{classExport.Path}: the spawn size component names no style class");
-    }
-
-    /// <summary>The tag config and the mesh skeleton the style class (or a parent Blueprint class) imports.</summary>
-    private (StyleTagConfig Tags, IReadOnlyList<SkeletonBone> Bones) Style(ExportRef styleClass)
-    {
-        List<ExportRef> configs = [];
-        List<ExportRef> meshes = [];
-        foreach (ExportRef type in ClassChain(styleClass))
-        {
-            foreach (string name in type.Package.Header.ImportedPackageNames.Where(name => name.StartsWith("/Game/", StringComparison.Ordinal)))
-            {
-                if (_sources.Packages.Load(name) is not { } imported)
-                {
-                    continue;
-                }
-
-                foreach (ZenExport export in imported.Exports)
-                {
-                    switch (_sources.Packages.ScriptPath(export.Class))
-                    {
-                        case StyleTagConfigReader.TagConfigClass:
-                            configs.Add(new ExportRef(imported, export));
-                            break;
-                        case SkeletalMeshClass:
-                            meshes.Add(new ExportRef(imported, export));
-                            break;
-                    }
-                }
-            }
-
-            if (configs.Count > 0 || meshes.Count > 0)
-            {
-                break;
-            }
-        }
-
-        if (configs.Count != 1 || meshes.Count != 1)
-        {
-            throw new InvalidDataException($"{styleClass.Path}: expected one tag config and one skeletal mesh, found {configs.Count} and {meshes.Count}");
-        }
-
-        return (StyleTagConfigReader.Read(configs[0].Package, configs[0].Export), ReferenceSkeletonReader.Read(meshes[0].Package, meshes[0].Export));
-    }
-
-    /// <summary>The component <paramref name="name"/> of the class default of <paramref name="classExport"/> or of the nearest parent class that has it.</summary>
-    private ExportRef? Component(ExportRef classExport, string name)
-    {
-        foreach (ExportRef type in ClassChain(classExport))
-        {
-            string path = $"{type.Package.Name}.{DefaultPrefix}{type.Export.Name}:{name}";
-            if (type.Package.Exports.FirstOrDefault(export => type.Package.Header.ExportPath(export.Index) == path) is { } found)
-            {
-                return new ExportRef(type.Package, found);
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary><paramref name="classExport"/>, then each parent Blueprint class up to the first script class.</summary>
-    private List<ExportRef> ClassChain(ExportRef classExport)
-    {
-        List<ExportRef> chain = [classExport];
-        while (chain[^1].Export.Super.Kind == PackageObjectKind.PackageImport)
-        {
-            if (chain.Count > MaxDepth)
-            {
-                throw new InvalidDataException($"{classExport.Path}: the class chain is too long");
-            }
-
-            chain.Add(_sources.Packages.Resolve(chain[^1].Package, chain[^1].Export.Super)
-                ?? throw new InvalidDataException($"{chain[^1].Path}: the super class cannot be resolved"));
-        }
-
-        return chain;
-    }
-
-    private ExportRef Export(string objectPath)
-    {
-        int dot = objectPath.LastIndexOf('.');
-        CookedPackage package = _sources.Packages.Load(objectPath[..dot]) ?? throw new InvalidDataException($"{objectPath[..dot]} is not in the game archives");
-        ZenExport export = package.Exports.FirstOrDefault(candidate => package.Header.ExportPath(candidate.Index) == objectPath)
-            ?? throw new InvalidDataException($"{package.Name} has no export {objectPath}");
-        return new ExportRef(package, export);
-    }
 
     private Dictionary<string, PropertyBag> ReadBalancing()
     {
