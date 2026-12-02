@@ -73,10 +73,17 @@ socket.Bind(new IPEndPoint(configuration.Bind, configuration.Port));
 int port = ((IPEndPoint)socket.LocalEndPoint!).Port;
 
 log.Write(gameDataLoaded);
+long collisionStarted = Stopwatch.GetTimestamp();
 MapCollision? collision = MapCollisionLoader.Load(configuration.GameDataDirectory, raidData.Map.WorldName, out string? collisionProblem);
 log.Write(collision is null
     ? new JsonObject { ["map_collision"] = "unavailable", ["warning"] = collisionProblem }
-    : new JsonObject { ["map_collision"] = "loaded", ["placements"] = collision.Placements.Length, ["height_fields"] = collision.HeightFields.Length });
+    : new JsonObject
+    {
+        ["map_collision"] = "loaded",
+        ["placements"] = collision.Placements.Length,
+        ["height_fields"] = collision.HeightFields.Length,
+        ["load_ms"] = (long)Stopwatch.GetElapsedTime(collisionStarted).TotalMilliseconds,
+    });
 DamWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision);
 RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", "", false, "LOCAL"), worlds, Clock,
     configuration.MaxPlayers, fillWindow: configuration.FillSeconds, log: log);
