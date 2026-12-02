@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.Json.Nodes;
@@ -45,6 +46,9 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
     private readonly Dictionary<IPEndPoint, DeliveryPhase> _phases = [];
     private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads, int ArcDamage, int ArcAlertness, int ArcShots) _raid;
     private double _summaryAt;
+    private LoopTimes _receive;
+    private LoopTimes _service;
+    private LoopTimes _admin;
 
     /// <summary>Serves until <paramref name="stop"/> is cancelled.</summary>
     /// <param name="stop">Stops the loop.</param>
@@ -58,18 +62,24 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             {
                 if (socket.Poll(WaitMicroseconds, SelectMode.SelectRead))
                 {
+                    long received = Stopwatch.GetTimestamp();
                     EndPoint remote = new IPEndPoint(IPAddress.Any, 0);
                     int length = socket.ReceiveFrom(buffer, ref remote);
                     ConnectionResult result = connections.Handle(buffer[..length], (IPEndPoint)remote);
                     Send(result, remote);
+                    _receive.Add(received);
                 }
 
+                long serviced = Stopwatch.GetTimestamp();
                 foreach ((IPEndPoint peer, ConnectionResult result) in connections.Poll())
                 {
                     Send(result, peer);
                 }
 
+                _service.Add(serviced);
+                long administered = Stopwatch.GetTimestamp();
                 admin?.RunPending();
+                _admin.Add(administered);
                 Report();
             }
             catch (SocketException error)
@@ -261,8 +271,43 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             players.Add(traffic);
         }
 
-        log.Write(new JsonObject { ["raid_traffic"] = events, ["connections"] = connections.Count, ["players"] = players });
+        JsonObject loop = new() { ["receive"] = _receive.Take(), ["service"] = _service.Take(), ["admin"] = _admin.Take() };
+        log.Write(new JsonObject { ["raid_traffic"] = events, ["connections"] = connections.Count, ["players"] = players, ["loop_ms"] = loop });
         _counts.Clear();
+    }
+
+    // Time spent in one part of the socket loop over a summary interval: runs, average and worst in milliseconds, and how
+    // many runs took longer than one 30 Hz frame.
+    private struct LoopTimes
+    {
+        private const double SlowSeconds = 1.0 / 30;
+
+        private int _runs;
+        private double _totalSeconds;
+        private double _maxSeconds;
+        private int _slow;
+
+        public void Add(long started)
+        {
+            double seconds = Stopwatch.GetElapsedTime(started).TotalSeconds;
+            _runs++;
+            _totalSeconds += seconds;
+            _maxSeconds = Math.Max(_maxSeconds, seconds);
+            _slow += seconds > SlowSeconds ? 1 : 0;
+        }
+
+        public JsonObject Take()
+        {
+            JsonObject summary = new()
+            {
+                ["runs"] = _runs,
+                ["average"] = _runs == 0 ? 0 : Math.Round(_totalSeconds * 1000 / _runs, 3),
+                ["max"] = Math.Round(_maxSeconds * 1000, 3),
+                ["slow"] = _slow,
+            };
+            this = default;
+            return summary;
+        }
     }
 
     // Reliable delivery over the interval, in milliseconds: queued to acknowledged (average, worst and the worst one's
