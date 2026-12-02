@@ -29,8 +29,10 @@ internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Pl
 internal sealed class HostCommands(JsonEventLog log)
 {
     private const string ListRaids = "list";
+    private const int MaxListedMatches = 20;
     private static readonly string[] s_accountCommands = ["list", "create", "password", "rename", "ban", "unban", "delete"];
-    private static readonly string[] s_inventoryCommands = ["add", "import"];
+    private static readonly string[] s_inventoryCommands = ["add", "cosmetics", "import"];
+    private static readonly string[] s_cosmeticSets = ["starter", "all"];
 
     /// <summary>The services, once attached; commands that need them say so until then.</summary>
     internal HostServices? Services { get; set; }
@@ -52,14 +54,20 @@ internal sealed class HostCommands(JsonEventLog log)
         [
             "inventory <account>  Show stored items and the loadout reservation",
             "inventory <account> import <path>  Replace an idle inventory from a JSON file",
-            "inventory <account> add <technical-name> [quantity]  Add one supported stack to the stash (currencies: to the wallet)",
+            "inventory <account> add <technical-name> [quantity]  Add one supported stack to the stash (currencies: to the wallet; cosmetics: owned once)",
+            "inventory <account> add <in-game name>  Own the one cosmetic part or skin the game shows with that name (ignoring case)",
+            "inventory <account> cosmetics starter|all  Own every cosmetic a new account starts with, or every cosmetic part and skin (the look stays)",
         ], (words, line, reply) => RunGuarded("Inventory command", reply, services => Inventory(services, words, line, reply)), MinimumWords: 2,
             Complete: preceding => preceding switch
             {
                 [_, _] => s_inventoryCommands,
-                [_, _, var subcommand] when subcommand.Equals("add", StringComparison.OrdinalIgnoreCase) => Services?.Players.Catalog.ItemNames ?? [],
+                [_, _, var subcommand] when subcommand.Equals("add", StringComparison.OrdinalIgnoreCase) => Services is { } services ? [.. services.Players.Catalog.ItemNames, .. services.Players.Catalog.CosmeticNames] : [],
+                [_, _, var subcommand] when subcommand.Equals("cosmetics", StringComparison.OrdinalIgnoreCase) => s_cosmeticSets,
                 _ => [],
-            }),
+            },
+            Describe: (preceding, name) => preceding is [_, _, var subcommand] && subcommand.Equals("add", StringComparison.OrdinalIgnoreCase)
+                ? Services?.Players.Catalog.CosmeticDisplayName(name)
+                : null),
         new("raid",
         [
             $"raid {ListRaids}  List the running raids: id and players",
@@ -72,6 +80,7 @@ internal sealed class HostCommands(JsonEventLog log)
     [
         "A raid id is the id the game shows in its bottom-right corner; its first characters are enough",
         "Tab completes commands, subcommands, raid ids, players and item names; Shift+Tab cycles backward",
+        "Cosmetic names also complete from their in-game name, which shows below the log while cycling",
     ];
 
     /// <summary>The command line with its password masked, or null when it carries none.</summary>
@@ -306,7 +315,10 @@ internal sealed class HostCommands(JsonEventLog log)
                 ImportInventory(inventory, Remainder(line, 3).Trim('"'), reply);
                 break;
             case "add":
-                AddInventoryItem(inventory, words[3..], services.MenuInventorySync, reply);
+                AddInventoryItem(inventory, words[3..], Remainder(line, 3), services.MenuInventorySync, reply);
+                break;
+            case "cosmetics":
+                GrantCosmetics(inventory, words[3..], services.MenuInventorySync, reply);
                 break;
             default:
                 reply($"Use inventory <account> [{string.Join('|', s_inventoryCommands)}]. Type help for details.");
@@ -328,24 +340,60 @@ internal sealed class HostCommands(JsonEventLog log)
         }
     }
 
-    private static void AddInventoryItem(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
+    // Adds a stack by technical name, or the one grantable cosmetic whose display name is the whole argument text.
+    private static void AddInventoryItem(InventoryStore inventory, string[] parts, string argument, bool menuInventorySync, Action<string> reply)
     {
         try
         {
             long quantity = 1;
-            if (parts.Length is < 1 or > 2 || parts.Length == 2 && !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out quantity))
+            IReadOnlyList<string> named = inventory.Catalog.CosmeticNamesFor(argument);
+            switch (named.Count)
             {
-                throw new InvalidDataException("Use inventory <account> add <technical-name> [quantity]");
+                case > 1:
+                {
+                    string more = named.Count > MaxListedMatches ? $", and {named.Count - MaxListedMatches} more" : "";
+                    reply($"{OperatorConsole.SafeText(argument)} names {named.Count} cosmetics: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Add one by its technical name.");
+                    return;
+                }
+                case 0 when parts.Length is < 1 or > 2 || parts.Length == 2 && !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out quantity):
+                    throw new InvalidDataException("Use inventory <account> add <technical-name> [quantity]");
             }
 
-            inventory.AddItem(parts[0], DateTimeOffset.UtcNow, quantity);
+            string name = named.Count == 1 ? named[0] : parts[0];
+            inventory.AddItem(name, DateTimeOffset.UtcNow, quantity);
             reply(menuInventorySync
-                ? $"Added {quantity} x {parts[0]}. Clients at the main menu show it within 15 seconds."
-                : $"Added {quantity} x {parts[0]}. Start a fresh client to refresh inventory.");
+                ? $"Added {quantity} x {name}. Clients at the main menu show it within 15 seconds."
+                : $"Added {quantity} x {name}. Start a fresh client to refresh inventory.");
         }
         catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException or OverflowException)
         {
             reply($"Inventory add rejected: {OperatorConsole.SafeText(error.Message)}");
+        }
+    }
+
+    private static void GrantCosmetics(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
+    {
+        CosmeticSet? set = parts switch
+        {
+            [var name] when name.Equals("starter", StringComparison.OrdinalIgnoreCase) => CosmeticSet.Starter,
+            [var name] when name.Equals("all", StringComparison.OrdinalIgnoreCase) => CosmeticSet.All,
+            _ => null,
+        };
+        if (set is null)
+        {
+            reply($"Use inventory <account> cosmetics {string.Join('|', s_cosmeticSets)}");
+            return;
+        }
+
+        try
+        {
+            (int granted, int alreadyOwned) = inventory.GrantCosmetics(set.Value);
+            string refresh = granted == 0 ? "" : menuInventorySync ? " Clients at the main menu show them within 15 seconds." : " Start a fresh client to refresh inventory.";
+            reply($"Granted {granted} cosmetics ({alreadyOwned} already owned).{refresh}");
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException)
+        {
+            reply($"Cosmetics grant rejected: {OperatorConsole.SafeText(error.Message)}");
         }
     }
 

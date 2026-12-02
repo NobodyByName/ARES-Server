@@ -1,10 +1,14 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Ares.Common.Game.Identity;
+using Ares.Common.Game.Inventory;
+using Ares.Common.GameData;
 using Ares.Common.Logging;
 using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Players;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Cosmetics;
 using Microsoft.Extensions.Logging;
 
 namespace Ares.Host.Tests;
@@ -20,6 +24,9 @@ public sealed class ConsoleTests
     [InlineData("inventory tester im", "inventory tester import")]
     [InlineData("  INVENTORY  tester  a", "  INVENTORY  tester  add")]
     [InlineData("inventory tester import inv", "inventory tester import inv")]
+    [InlineData("inventory tester c", "inventory tester cosmetics")]
+    [InlineData("inventory tester cosmetics s", "inventory tester cosmetics starter")]
+    [InlineData("inventory tester cosmetics A", "inventory tester cosmetics all")]
     [InlineData("unknown inv", "unknown inv")]
     [InlineData("raid l", "raid list")]
     [InlineData("raid 0a spawn-l", "raid 0a spawn-loot")]
@@ -147,6 +154,150 @@ public sealed class ConsoleTests
         Assert.Single(inventory.Inventory.Stash.Items);
         Key(console, ConsoleKey.Enter);
         Assert.Contains(new InventoryStore(database.Store, TestDatabase.UserId, TestCatalog.Real).Inventory.Stash.Items, item => item.Type == ItemTechnicalNames.CombatMk1);
+    }
+
+    [Fact]
+    public void Cosmetic_grants_own_the_item_once_with_default_choices_and_complete_by_name()
+    {
+        using TestDatabase database = new();
+        InventoryStore inventory = new(database.Store, TestDatabase.UserId, TestCatalog.Real);
+        inventory.InitializeLayout(DateTimeOffset.UnixEpoch);
+        using StringWriter output = new();
+        using HostConsole console = new("plain", output);
+        using PlayerRegistry players = Attach(console, database);
+        CosmeticCatalog cosmetics = TestCatalog.Data.Cosmetics;
+        CosmeticItem enforcer = cosmetics.ByName["DA_OI_Outfit_Enforcer"];
+        long colour = cosmetics.ByName["DA_OI_Outfit_Recruit_Color_White"].AssetId;
+
+        console.ExecuteCommand("inventory tester add DA_OI_Outfit_Enforcer", () => { });
+        string saved = database.InventoryJson;
+        console.ExecuteCommand("inventory tester add DA_OI_Outfit_Enforcer", () => { });
+        Assert.Equal(saved, database.InventoryJson);
+        console.ExecuteCommand("inventory tester add DA_OI_Outfit_Recruit_Color_White", () => { });
+        console.ExecuteCommand("inventory tester add DA_OI_Outfit_Recruit_Color_White 2", () => { });
+        Type(console, "inventory tester add DA_OI_Outfit_Enforc");
+        Key(console, ConsoleKey.Tab);
+
+        PlayerCosmetics owned = inventory.Inventory.Cosmetics!;
+        Assert.Single(owned.Owned, asset => asset == enforcer.AssetId);
+        Assert.Single(owned.Owned, asset => asset == colour);
+        Assert.All(enforcer.Children, slot => Assert.Equal(cosmetics.Get(slot).DefaultChild, owned.Equipped[slot]));
+        InventoryItem branch = inventory.Snapshot.Items.Single(item => item.GameAssetId == enforcer.AssetId);
+        Assert.Equal(enforcer.Children.Count, branch.Slots.Count);
+        Assert.Contains("Added 1 x DA_OI_Outfit_Enforcer.", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Inventory add rejected: Invalid item quantity", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("> inventory tester add DA_OI_Outfit_Enforcer", console.Render(120, 24), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Cosmetics_complete_and_grant_by_their_in_game_name_and_ambiguous_names_list_the_matches()
+    {
+        using TestDatabase database = new();
+        InventoryStore inventory = new(database.Store, TestDatabase.UserId, TestCatalog.Real);
+        inventory.InitializeLayout(DateTimeOffset.UnixEpoch);
+        using StringWriter output = new();
+        using HostConsole console = new("plain", output);
+        using PlayerRegistry players = Attach(console, database);
+        CosmeticCatalog cosmetics = TestCatalog.Data.Cosmetics;
+
+        Type(console, "inventory tester add nessu");
+        Key(console, ConsoleKey.Tab);
+        string frame = console.Render(120, 24);
+        Assert.Contains("> inventory tester add DA_OI_Outfit_Bandit\e[0m", frame, StringComparison.Ordinal);
+        Assert.Contains("Tab 1/1 | DA_OI_Outfit_Bandit: Nessuno", frame, StringComparison.Ordinal);
+        Key(console, ConsoleKey.Escape);
+        Type(console, "inventory tester add DA_OI_Outfit_Butter");
+        Key(console, ConsoleKey.Tab);
+        Assert.Contains("> inventory tester add DA_OI_Outfit_Buttero\e[0m", console.Render(120, 24), StringComparison.Ordinal);
+        Key(console, ConsoleKey.Tab);
+        Assert.Matches(@"Tab 1/\d+ \| DA_OI_Outfit_Buttero: Dead Eye", console.Render(120, 24));
+
+        console.ExecuteCommand("inventory tester add dead eye", () => { });
+        string saved = database.InventoryJson;
+        console.ExecuteCommand("inventory tester add White", () => { });
+
+        Assert.Contains(cosmetics.ByName["DA_OI_Outfit_Buttero"].AssetId, inventory.Inventory.Cosmetics!.Owned);
+        Assert.Contains("Added 1 x DA_OI_Outfit_Buttero.", output.ToString(), StringComparison.Ordinal);
+        int whites = cosmetics.All.Count(item => item.Kind is CosmeticKind.Part or CosmeticKind.Skin && item.DisplayName == "White");
+        Assert.Contains($"White names {whites} cosmetics: DA_OI_", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Add one by its technical name.", output.ToString(), StringComparison.Ordinal);
+        Assert.Equal(saved, database.InventoryJson);
+    }
+
+    [Fact]
+    public void Cosmetic_sets_grant_each_missing_item_once_in_one_save_and_keep_the_look()
+    {
+        using TestDatabase database = new();
+        InventoryStore inventory = new(database.Store, TestDatabase.UserId, TestCatalog.Real);
+        inventory.InitializeLayout(DateTimeOffset.UnixEpoch);
+        PlayerInventory initial = inventory.Inventory;
+        inventory.Import(initial with { Cosmetics = new PlayerCosmetics([], new Dictionary<long, long>()) }, initial.Revision);
+        using StringWriter output = new();
+        using HostConsole console = new("plain", output);
+        using PlayerRegistry players = Attach(console, database);
+        CosmeticCatalog cosmetics = TestCatalog.Data.Cosmetics;
+        IReadOnlyList<long> starter = TestCatalog.Content.CosmeticSeed(TestCatalog.Data).Owned;
+        int grantable = TestCatalog.Real.CosmeticNames.Count;
+        PlayerAppearance look = inventory.Appearance();
+        long revision = inventory.Inventory.Revision;
+
+        console.ExecuteCommand("inventory tester cosmetics starter", () => { });
+        PlayerCosmetics owned = inventory.Inventory.Cosmetics!;
+        Assert.Equal(starter, owned.Owned);
+        Assert.Equal(revision + 1, inventory.Inventory.Revision);
+        Assert.All(starter.Select(cosmetics.Get).SelectMany(item => item.Children), slot => Assert.Equal(cosmetics.Get(slot).DefaultChild, owned.Equipped[slot]));
+        Assert.Equal(look, inventory.Appearance());
+        Assert.Contains($"Granted {starter.Count} cosmetics (0 already owned).", output.ToString(), StringComparison.Ordinal);
+
+        console.ExecuteCommand("inventory tester cosmetics ALL", () => { });
+        owned = inventory.Inventory.Cosmetics!;
+        Assert.Equal(grantable, owned.Owned.Count);
+        Assert.Equal(grantable, owned.Owned.Distinct().Count());
+        Assert.Equal(starter, owned.Owned.Take(starter.Count));
+        Assert.Equal(revision + 2, inventory.Inventory.Revision);
+        Assert.All(owned.Owned.Select(cosmetics.Get).SelectMany(item => item.Children), slot => Assert.True(owned.Equipped.ContainsKey(slot)));
+        Assert.Equal(look, inventory.Appearance());
+        Assert.Contains($"Granted {grantable - starter.Count} cosmetics ({starter.Count} already owned).", output.ToString(), StringComparison.Ordinal);
+
+        string saved = database.InventoryJson;
+        console.ExecuteCommand("inventory tester cosmetics all", () => { });
+        console.ExecuteCommand("inventory tester cosmetics starter", () => { });
+        Assert.Equal(saved, database.InventoryJson);
+        Assert.Contains($"Granted 0 cosmetics ({grantable} already owned).", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains($"Granted 0 cosmetics ({starter.Count} already owned).", output.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Cosmetics_are_granted_while_a_raid_holds_the_inventory_and_unknown_sets_and_stash_items_are_refused()
+    {
+        using TestDatabase database = new();
+        InventoryStore inventory = new(database.Store, TestDatabase.UserId, TestCatalog.Real);
+        inventory.InitializeLayout(DateTimeOffset.UnixEpoch);
+        using StringWriter output = new();
+        using HostConsole console = new("plain", output);
+        using PlayerRegistry players = Attach(console, database);
+        string ticket = Guid.NewGuid().ToString("D");
+        PlayerLoadout loadout = inventory.Reserve(ticket);
+        PlayerAppearance look = inventory.Appearance();
+        string skin = TestCatalog.Real.CosmeticNames.First(name => !inventory.Inventory.Cosmetics!.Owned.Contains(TestCatalog.Data.Cosmetics.ByName[name].AssetId));
+
+        console.ExecuteCommand($"inventory tester add {skin}", () => { });
+        console.ExecuteCommand("inventory tester cosmetics all", () => { });
+        string saved = database.InventoryJson;
+        console.ExecuteCommand($"inventory tester add {ItemTechnicalNames.CombatMk1}", () => { });
+        console.ExecuteCommand("inventory tester cosmetics", () => { });
+        console.ExecuteCommand("inventory tester cosmetics everything", () => { });
+        console.ExecuteCommand("inventory tester cosmetics all extra", () => { });
+
+        Assert.Equal(saved, database.InventoryJson);
+        Assert.Equal(TestCatalog.Real.CosmeticNames.Count, inventory.Inventory.Cosmetics!.Owned.Count);
+        Assert.Equal(look, inventory.Appearance());
+        Assert.Equal(ticket, inventory.ReservedTicketId);
+        Assert.True(InventorySnapshots.Same(loadout, inventory.Reserve(ticket)));
+        Assert.Contains($"Added 1 x {skin}.", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains($"Granted {TestCatalog.Real.CosmeticNames.Count - inventory.Catalog.CosmeticRules.Seed.Owned.Count - 1} cosmetics", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Inventory add rejected: The inventory is reserved for a raid", output.ToString(), StringComparison.Ordinal);
+        Assert.Equal(3, output.ToString().Split("Use inventory <account> cosmetics starter|all").Length - 1);
     }
 
     [Fact]

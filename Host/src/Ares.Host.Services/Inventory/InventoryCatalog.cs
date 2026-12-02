@@ -93,6 +93,19 @@ public sealed class InventoryCatalog
 
     internal IReadOnlyDictionary<long, ItemDescription> ByAsset => Items.ByAsset;
 
+    /// <summary>Technical names of the cosmetic parts and skins an operator can grant.</summary>
+    public IReadOnlyList<string> CosmeticNames => CosmeticRules.GrantableNames;
+
+    /// <summary>The display name of grantable cosmetic <paramref name="technicalName"/>; null when it is not one or has no display name.</summary>
+    public string? CosmeticDisplayName(string technicalName) =>
+        CosmeticRules.Catalog.ByName.GetValueOrDefault(technicalName) is { Kind: CosmeticKind.Part or CosmeticKind.Skin } item ? item.DisplayName : null;
+
+    /// <summary>Technical names of the grantable cosmetics whose display name is <paramref name="displayName"/> (ignoring case), ordered.</summary>
+    public IReadOnlyList<string> CosmeticNamesFor(string displayName) =>
+    [
+        .. CosmeticRules.Grantable.Where(item => string.Equals(item.DisplayName, displayName, StringComparison.OrdinalIgnoreCase)).Select(item => item.TechnicalName),
+    ];
+
     /// <summary>The customization trees of the inventory and the cosmetics a new inventory starts with.</summary>
     internal CosmeticRules CosmeticRules { get; }
 
