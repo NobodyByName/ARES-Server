@@ -123,10 +123,12 @@ public sealed class BackendRoutes
             new PcCafeMission(0, []), time.GetUtcNow().ToUnixTimeSeconds(), StartAt: 0, EndAt: 0));
         Add(Get, ProgressionPaths.Quests, new QuestsResponse([]));
         Player(Get, ProgressionPaths.Inventory, async (_, player, token) => ServiceReply.Ok(await player.Matchmaking.InventoryAsync(token).ConfigureAwait(false)));
-        Player(Post, ProgressionPaths.BatchOperation, (request, player, token) =>
+        Player(Post, ProgressionPaths.BatchOperation, async (request, player, token) =>
         {
             LogUndecodedOperations(request, log);
-            return player.Matchmaking.CommitInventoryAsync(request.Read<InventoryOperationsRequest>(), time.GetUtcNow(), token);
+            ServiceReply reply = await player.Matchmaking.CommitInventoryAsync(request.Read<InventoryOperationsRequest>(), time.GetUtcNow(), token).ConfigureAwait(false);
+            LogRefusedOperations(request, reply, log);
+            return reply;
         });
         Player(Post, ProgressionPaths.UpgradeInventoryItem, async (request, player, token) =>
         {
@@ -238,6 +240,18 @@ public sealed class BackendRoutes
             {
                 log.Write(new JsonObject { ["undecoded_batch_operation"] = JsonNode.Parse(operation.GetRawText()) });
             }
+        }
+    }
+
+    /// <summary>
+    /// Logs, as received, the operations of a batch Host refused as malformed or invalid, with the error code, so a batch
+    /// Host does not handle yet can be read back. Batch operations hold only item and offer ids.
+    /// </summary>
+    private static void LogRefusedOperations(BackendRequest request, ServiceReply reply, JsonEventLog log)
+    {
+        if (reply is { StatusCode: 400, Body: ErrorResponse error } && request.Json is { } body && body.TryGetProperty("operations", out JsonElement operations))
+        {
+            log.Write(new JsonObject { ["refused_batch_operations"] = JsonNode.Parse(operations.GetRawText()), ["error"] = error.Error });
         }
     }
 

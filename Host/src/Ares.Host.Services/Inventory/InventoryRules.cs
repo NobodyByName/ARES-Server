@@ -16,7 +16,11 @@ internal sealed record AppliedOperations(PlayerInventory Inventory, bool Changed
 /// </summary>
 internal sealed class InventoryRules(InventoryCatalog catalog)
 {
-    private const int MaximumOperations = 64;
+    /// <summary>
+    /// The most operations one batch may hold. The customization screen sends every equip made while browsing in one
+    /// batch when it closes, so a long session reaches hundreds.
+    /// </summary>
+    internal const int MaximumOperations = 4096;
 
     /// <summary>
     /// Checks a batch's shape before it touches any state: the request id, the operation count, every operation's
