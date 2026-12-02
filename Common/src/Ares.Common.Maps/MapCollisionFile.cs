@@ -500,10 +500,16 @@ public static class MapCollisionFile
                 throw Malformed("placement section", $"placement {i} {error}");
             }
 
-            placements[i] = placement with { Bounds = MapCollisionRules.PlacedBounds(bodies[bodyIndex], rotation, scale) };
+            placements[i] = placement;
         }
 
         reader.ExpectEnd();
+        // Placement bounds are independent of each other and are most of the map load time.
+        Parallel.For(0, placements.Length, i =>
+        {
+            BodyPlacement placement = placements[i];
+            placements[i] = placement with { Bounds = MapCollisionRules.PlacedBounds(bodies[placement.BodyIndex], placement.Rotation, placement.Scale) };
+        });
         return ImmutableCollectionsMarshal.AsImmutableArray(placements);
     }
 

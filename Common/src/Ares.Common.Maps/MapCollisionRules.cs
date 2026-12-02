@@ -206,14 +206,19 @@ internal static class MapCollisionRules
             bounds.Include(Rotate(rotation, Add(center, axis, -1)), radius);
         }
 
-        foreach (Vector3 vertex in body.ConvexHulls.SelectMany(hull => hull.Vertices))
+        foreach (ConvexHull hull in body.ConvexHulls)
         {
-            bounds.Include(Rotate(rotation, Scaled(vertex, scale)), 0);
+            bounds.IncludeVertices(hull.Vertices.AsSpan(), rotation, scale);
         }
 
-        foreach (Vector3 vertex in body.TriangleMeshes.Concat(body.ComplexMeshes).SelectMany(mesh => mesh.Vertices))
+        foreach (TriangleMesh mesh in body.TriangleMeshes)
         {
-            bounds.Include(Rotate(rotation, Scaled(vertex, scale)), 0);
+            bounds.IncludeVertices(mesh.Vertices.AsSpan(), rotation, scale);
+        }
+
+        foreach (TriangleMesh mesh in body.ComplexMeshes)
+        {
+            bounds.IncludeVertices(mesh.Vertices.AsSpan(), rotation, scale);
         }
 
         return bounds.ToBoundingBox();
@@ -389,6 +394,50 @@ internal static class MapCollisionRules
             _maximumX = Math.Max(_maximumX, point.X + radius);
             _maximumY = Math.Max(_maximumY, point.Y + radius);
             _maximumZ = Math.Max(_maximumZ, point.Z + radius);
+        }
+
+        /// <summary>
+        /// Includes every vertex scaled and then rotated, with the same arithmetic as <see cref="Scaled"/> and
+        /// <see cref="Rotate"/>. A map holds about a hundred million placed mesh vertices, so the loop is written out
+        /// in place: per-vertex calls cost seconds per map load in unoptimized builds.
+        /// </summary>
+        public void IncludeVertices(ReadOnlySpan<Vector3> vertices, Quaternion rotation, Vector3 scale)
+        {
+            double x = rotation.X;
+            double y = rotation.Y;
+            double z = rotation.Z;
+            double w = rotation.W;
+            double minimumX = _minimumX;
+            double minimumY = _minimumY;
+            double minimumZ = _minimumZ;
+            double maximumX = _maximumX;
+            double maximumY = _maximumY;
+            double maximumZ = _maximumZ;
+            foreach (Vector3 vertex in vertices)
+            {
+                double vx = vertex.X * (double)scale.X;
+                double vy = vertex.Y * (double)scale.Y;
+                double vz = vertex.Z * (double)scale.Z;
+                double tx = 2 * ((y * vz) - (z * vy));
+                double ty = 2 * ((z * vx) - (x * vz));
+                double tz = 2 * ((x * vy) - (y * vx));
+                double rx = vx + (w * tx) + ((y * tz) - (z * ty));
+                double ry = vy + (w * ty) + ((z * tx) - (x * tz));
+                double rz = vz + (w * tz) + ((x * ty) - (y * tx));
+                minimumX = Math.Min(minimumX, rx);
+                minimumY = Math.Min(minimumY, ry);
+                minimumZ = Math.Min(minimumZ, rz);
+                maximumX = Math.Max(maximumX, rx);
+                maximumY = Math.Max(maximumY, ry);
+                maximumZ = Math.Max(maximumZ, rz);
+            }
+
+            _minimumX = minimumX;
+            _minimumY = minimumY;
+            _minimumZ = minimumZ;
+            _maximumX = maximumX;
+            _maximumY = maximumY;
+            _maximumZ = maximumZ;
         }
 
         public readonly BoundingBox ToBoundingBox() =>
