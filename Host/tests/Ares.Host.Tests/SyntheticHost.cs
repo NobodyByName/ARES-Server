@@ -14,11 +14,13 @@ namespace Ares.Host.Tests;
 /// Tiny made-up game data and content that Host runs on, for tests that need no real items: the synthetic game data
 /// (<see cref="SyntheticGameData"/>) with every item <see cref="ItemTechnicalNames"/> names (stacks of up to 1000), loadout frames of seven
 /// branches and the augment structures, and content files written to a folder (so they load as operator overrides) with
-/// a two-tier stash, the standard frame, one recycling yield, one offer, one quality level and loot settings that spawn and
-/// fill nothing. Values are invented.
+/// a two-tier stash, the standard frame, one recycling yield, one offer, one quality level, loot settings that spawn and
+/// fill nothing, and a cosmetic seed owning the synthetic cosmetic parts. Values are invented.
 /// </summary>
 internal static class SyntheticHost
 {
+    private static readonly string[] s_seedOwned = ["DA_OI_Synthetic_Part", "DA_OI_Synthetic_CompanionPart"];
+
     /// <summary>Asset id of the synthetic stash slot; the tiers, content slot and frame slot follow.</summary>
     private const long StashSlot = 4_000_001;
 
@@ -265,6 +267,11 @@ internal static class SyntheticHost
         {
             @default = "verySmall",
             firearms = new Dictionary<string, string>(),
+        });
+        Write(directory, AresContent.CosmeticSeedFile, new
+        {
+            owned = s_seedOwned,
+            look = new Dictionary<string, string> { ["DA_OI_Synthetic_Slot"] = "DA_OI_Synthetic_Part" },
         });
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ArcDamageFile), Path.Combine(directory, AresContent.ArcDamageFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.VisibilityBlockersFile), Path.Combine(directory, AresContent.VisibilityBlockersFile), overwrite: true);

@@ -17,6 +17,12 @@ public sealed class AccountStore
     /// <summary>ETag of keys that still have their preset value.</summary>
     private const string InitialETag = "ares-host-initial";
 
+    /// <summary>
+    /// Longest stored key value. The client keeps lists of item ids in keys, such as the customization items it has shown,
+    /// which reach about 30,000 characters when every cosmetic is owned.
+    /// </summary>
+    public const int MaximumKeyValueLength = 65536;
+
     internal static JsonSerializerOptions SerializationOptions { get; } = new()
     {
         WriteIndented = true,
@@ -78,7 +84,7 @@ public sealed class AccountStore
                 return (null, "invalid_local_key");
             }
 
-            if (row.Key.Length is < 1 or > 256 || row.Value.Length > 8192)
+            if (row.Key.Length is < 1 or > 256 || row.Value.Length > MaximumKeyValueLength)
             {
                 return (null, "local_key_too_large");
             }
@@ -135,7 +141,7 @@ public sealed class AccountStore
     {
         if (state.Revision < 0
             || state.PersistentPlayerKeys?.Any(pair => pair.Key.Length is < 1 or > 256
-                || IsTransientKey(pair.Key) || pair.Value is not { Value.Length: <= 8192, ETag.Length: > 0 }) == true)
+                || IsTransientKey(pair.Key) || pair.Value is not { Value.Length: <= MaximumKeyValueLength, ETag.Length: > 0 }) == true)
         {
             throw new InvalidDataException("Invalid account document");
         }

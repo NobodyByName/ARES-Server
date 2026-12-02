@@ -46,6 +46,8 @@ internal sealed class InventoryProjection
         }
 
         items.AddRange(inventory.Wallet.Select(owned => Item(catalog, owned)));
+        Cosmetics = new CosmeticBranches(catalog.CosmeticRules, inventory.Cosmetics, Structure);
+        items.AddRange(Cosmetics.Items);
         Snapshot = InventorySnapshots.Copy(new InventorySnapshot(userId, inventory.Revision, items.AsReadOnly(), tree.Roots));
         return;
 
@@ -126,6 +128,10 @@ internal sealed class InventoryProjection
     }
 
     internal PlayerInventory Inventory { get; }
+
+    /// <summary>The customization branches, which hold no owned item stacks.</summary>
+    internal CosmeticBranches Cosmetics { get; }
+
     internal InventorySnapshot Snapshot { get; }
     internal static InventoryProjection Create(InventoryCatalog catalog, long userId, PlayerInventory inventory) => new(catalog, userId, inventory);
     // A batch may temporarily remove an augment before moving items out of its larger containers.

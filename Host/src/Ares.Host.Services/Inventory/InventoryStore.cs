@@ -1,15 +1,32 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Host.Services.Persistence;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Cosmetics;
 
 namespace Ares.Host.Services.Inventory;
 
 /// <summary>The selected client loadout for an outstanding raid handoff.</summary>
 public sealed record InventoryReservation(string TicketId, PlayerLoadout Loadout);
+
+/// <summary>A new equipped look saved while the inventory is reserved for a raid.</summary>
+/// <param name="TicketId">The reserved ticket.</param>
+/// <param name="Appearance">The new look.</param>
+public sealed record ReservedLook(string TicketId, PlayerAppearance Appearance);
+
+/// <summary>A set of cosmetics an operator can grant at once.</summary>
+public enum CosmeticSet
+{
+    /// <summary>The cosmetics a new inventory owns.</summary>
+    Starter,
+
+    /// <summary>Every cosmetic part and skin of the game data.</summary>
+    All,
+}
 
 /// <summary>A bounded receipt for an already committed inventory request.</summary>
 public sealed record InventoryOperationReceipt(string RequestId, string Sha256)
@@ -52,13 +69,22 @@ public sealed partial class InventoryStore
     /// <summary>The definitions the inventory is served with.</summary>
     public InventoryCatalog Catalog { get; }
 
+    /// <summary>
+    /// Raised after a save changed the equipped look while a raid reservation is held (an equip or a cosmetic grant),
+    /// outside the inventory lock. The reservation does not freeze the look.
+    /// </summary>
+    public event Action<ReservedLook>? ReservedLookChanged;
+
     private void Refresh()
     {
         (_state, _version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
         _projection = InventoryProjection.Create(Catalog, _userId, _state);
     }
 
-    /// <summary>Gives a missing stash its first container tier once. The tier survives emptying the inventory.</summary>
+    /// <summary>
+    /// Gives a missing stash its first container tier once, and missing cosmetics the seed's owned items and look. The
+    /// tier survives emptying the inventory.
+    /// </summary>
     public void InitializeLayout(DateTimeOffset now)
     {
         lock (_lock)
@@ -72,6 +98,11 @@ public sealed partial class InventoryStore
                         OwnedItem.FullDurability, OwnedItem.FullDurability, "ares-initial", now.ToUnixTimeMilliseconds())]
                     : candidate.Stash.Items;
                 candidate = candidate with { Stash = new PlayerStash(Catalog.FirstStashContainerAssetId, contents) };
+            }
+
+            if (candidate.Cosmetics is null)
+            {
+                candidate = candidate with { Cosmetics = Catalog.CosmeticRules.Initial };
             }
 
             if (candidate != _state)
@@ -104,6 +135,16 @@ public sealed partial class InventoryStore
                 Refresh();
                 return _projection.Snapshot;
             }
+        }
+    }
+
+    /// <summary>The raider's appearance as the inventory equips it, for a raid allocation.</summary>
+    public PlayerAppearance Appearance()
+    {
+        lock (_lock)
+        {
+            Refresh();
+            return Catalog.CosmeticRules.Appearance(_userId, _state.Cosmetics);
         }
     }
 
@@ -141,10 +182,22 @@ public sealed partial class InventoryStore
 
     /// <summary>
     /// Adds one supported item stack to the idle player's stash from the local operator console. A currency joins its
-    /// wallet stack instead.
+    /// wallet stack instead; a cosmetic part or skin becomes owned once (<see cref="CosmeticRules.Grant"/>), also while
+    /// a raid is reserved.
     /// </summary>
     public void AddItem(string technicalName, DateTimeOffset now, long quantity = 1)
     {
+        if (Catalog.CosmeticRules.Catalog.ByName.TryGetValue(technicalName, out CosmeticItem? cosmetic) && cosmetic.Kind is CosmeticKind.Part or CosmeticKind.Skin)
+        {
+            if (quantity != 1)
+            {
+                throw new InvalidDataException("Invalid item quantity");
+            }
+
+            _ = GrantCosmetics([cosmetic]);
+            return;
+        }
+
         ItemDescription definition = Catalog.ByAsset[Catalog.AssetId(technicalName)];
         if (quantity <= 0 || quantity > definition.MaxAmount || !definition.Stackable && quantity != 1)
         {
@@ -185,6 +238,56 @@ public sealed partial class InventoryStore
                 Stash = _state.Stash with { Items = [.. _state.Stash.Items, item] },
             });
         }
+    }
+
+    /// <summary>
+    /// Makes the player own every cosmetic of <paramref name="set"/> from the local operator console, each as
+    /// <see cref="AddItem"/> grants one, also while a raid is reserved; the equipped look stays as it is.
+    /// </summary>
+    /// <returns>How many cosmetics became owned, and how many were owned already.</returns>
+    public (int Granted, int AlreadyOwned) GrantCosmetics(CosmeticSet set)
+    {
+        IReadOnlyList<CosmeticItem> items = Catalog.CosmeticRules.Items(set);
+        int granted = GrantCosmetics(items);
+        return (granted, items.Count - granted);
+    }
+
+    // Owns the parts and skins in one save; returns how many became owned.
+    private int GrantCosmetics(IReadOnlyList<CosmeticItem> items)
+    {
+        int granted;
+        ReservedLook? look = null;
+        lock (_lock)
+        {
+            Refresh();
+            PlayerCosmetics? before = _state.Cosmetics;
+            PlayerCosmetics result = Catalog.CosmeticRules.Grant(before ?? Catalog.CosmeticRules.Initial, items, out granted);
+            if (result != before)
+            {
+                Save(_state with { Revision = checked(_state.Revision + 1), Cosmetics = result });
+                look = ReservedLookChange(before);
+            }
+        }
+
+        if (look is not null)
+        {
+            ReservedLookChanged?.Invoke(look);
+        }
+
+        return granted;
+    }
+
+    // The new look after a save that replaced the cosmetics before it while a raid reservation is held; null when
+    // nothing is reserved or the look is the same.
+    private ReservedLook? ReservedLookChange(PlayerCosmetics? before)
+    {
+        if (_state.RaidTicketId is not { } ticket || ReferenceEquals(before, _state.Cosmetics))
+        {
+            return null;
+        }
+
+        PlayerAppearance look = Catalog.CosmeticRules.Appearance(_userId, _state.Cosmetics);
+        return look == Catalog.CosmeticRules.Appearance(_userId, before) ? null : new ReservedLook(ticket, look);
     }
 
     public void Import(PlayerInventory inventory, long expectedRevision)

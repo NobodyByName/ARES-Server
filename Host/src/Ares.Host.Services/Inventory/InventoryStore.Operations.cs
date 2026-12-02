@@ -12,6 +12,18 @@ public sealed partial class InventoryStore
 
     public ServiceReply Commit(InventoryOperationsRequest request, DateTimeOffset now)
     {
+        ServiceReply reply = Commit(request, now, out ReservedLook? look);
+        if (look is not null)
+        {
+            ReservedLookChanged?.Invoke(look);
+        }
+
+        return reply;
+    }
+
+    private ServiceReply Commit(InventoryOperationsRequest request, DateTimeOffset now, out ReservedLook? look)
+    {
+        look = null;
         if (!_rules.TryValidate(request, out IReadOnlyList<InventoryOperation>? operations, out string invalid))
         {
             return ServiceReply.Error(400, invalid);
@@ -29,11 +41,7 @@ public sealed partial class InventoryStore
                     : ServiceReply.Error(409, "inventory_request_id_conflict");
             }
 
-            if (_state.RaidTicketId is not null)
-            {
-                return ServiceReply.Error(409, "inventory_reserved_for_raid");
-            }
-
+            PlayerCosmetics? lookBefore = _state.Cosmetics;
             PlayerInventory candidate;
             long revision = checked(_state.Revision + 1);
             bool changed;
@@ -41,6 +49,17 @@ public sealed partial class InventoryStore
             SetItemParents[] parentMoves = [.. operations.OfType<SetItemParents>()];
             HashSet<string> movedIds = [.. parentMoves.Select(operation => operation.ItemInstanceId)];
             HashSet<string> predictedParents = [.. parentMoves.SelectMany(operation => operation.ParentInstanceIds)];
+            // Moves into or out of the customization branches equip cosmetics; the others place owned item stacks.
+            CosmeticBranches cosmetics = _projection.Cosmetics;
+            ILookup<bool, SetItemParents> cosmeticMoves = parentMoves.ToLookup(move => cosmetics.Contains(move.ItemInstanceId) || cosmetics.Contains(move.ParentInstanceIds[0]));
+            SetItemParents[] equips = [.. cosmeticMoves[true]];
+            // A raid reservation freezes the carried loadout; the look is not part of it, so a batch of equips alone stays allowed.
+            if (_state.RaidTicketId is not null && equips.Length != operations.Count)
+            {
+                return ServiceReply.Error(409, "inventory_reserved_for_raid");
+            }
+
+            List<string> displaced = [];
             try
             {
                 string etag = ItemETag(revision);
@@ -50,14 +69,25 @@ public sealed partial class InventoryStore
                     return ServiceReply.Error(400, rejection);
                 }
 
+                bool equipped = false;
+                if (equips.Length > 0)
+                {
+                    if (applied.Inventory.Cosmetics is not { } owned || cosmetics.Equip(owned, equips, displaced, out equipped) is not { } looks)
+                    {
+                        return ServiceReply.Error(400, "invalid_inventory_move");
+                    }
+
+                    applied = applied with { Inventory = applied.Inventory with { Cosmetics = looks } };
+                }
+
                 string augmentSlot = _projection.Snapshot.Items.Single(item => item.GameAssetId == Catalog.AugmentContentSlotAssetId).InstanceId;
-                if (ParentMoveLayout.Apply(Catalog, _userId, applied, parentMoves, augmentSlot, etag, updatedAt, out bool moved) is not { } placed)
+                if (ParentMoveLayout.Apply(Catalog, _userId, applied, cosmeticMoves[false], augmentSlot, etag, updatedAt, out bool moved) is not { } placed)
                 {
                     return ServiceReply.Error(400, "invalid_inventory_move");
                 }
 
                 candidate = placed;
-                changed = applied.Changed || moved;
+                changed = applied.Changed || moved || equipped;
             }
             catch (Exception error) when (error is InvalidDataException or InvalidOperationException or OverflowException)
             {
@@ -76,6 +106,7 @@ public sealed partial class InventoryStore
                         : [.. _state.OperationReceipts.TakeLast(MaximumReceipts - 1), new InventoryOperationReceipt(request.RequestId, digest) { DeletedItemIds = deleted }],
                 };
                 Save(candidate);
+                look = ReservedLookChange(lookBefore);
             }
             catch (InvalidDataException)
             {
@@ -91,7 +122,8 @@ public sealed partial class InventoryStore
                 Items = new ItemChanges(
                     [.. after.Where(item => !before.ContainsKey(item.InstanceId))],
                     [.. after.Where(item => before.TryGetValue(item.InstanceId, out InventoryItem? previous)
-                        && (predictedParents.Contains(item.InstanceId) || movedIds.Contains(item.InstanceId) || item.Slots.Any(movedIds.Contains)
+                        && (predictedParents.Contains(item.InstanceId) || movedIds.Contains(item.InstanceId) || displaced.Contains(item.InstanceId)
+                            || item.Slots.Any(movedIds.Contains)
                             || item with { Slots = previous.Slots } != previous || !item.Slots.SequenceEqual(previous.Slots)))],
                     deleted),
             }));

@@ -62,11 +62,15 @@ public sealed class AresContent
     /// <summary>The size of the map's visibility blockers.</summary>
     public const string VisibilityBlockersFile = "visibility-blockers.json";
 
+    /// <summary>The cosmetic items a new account owns and the look it starts with.</summary>
+    public const string CosmeticSeedFile = "cosmetics-seed.json";
+
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
     private readonly ArcSpawnersDocument _arcSpawners;
     private readonly VisibilityBlockersDocument _visibilityBlockers;
+    private readonly CosmeticSeedDocument _cosmeticSeed;
 
     private AresContent(string directory)
     {
@@ -81,6 +85,7 @@ public sealed class AresContent
         _lootRules = Read<LootRulesDocument>(LootRulesFile);
         _arcSpawners = Read<ArcSpawnersDocument>(ArcSpawnersFile);
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
+        _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
         ArcMovement = ArcContent.Movement(Read<IReadOnlyDictionary<string, ArcMovementDocument>>(ArcMovementFile), problem => Invalid(ArcMovementFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), problem => Invalid(ArcDamageFile, problem));
@@ -239,6 +244,15 @@ public sealed class AresContent
     {
         ArgumentNullException.ThrowIfNull(data);
         return VisibilityBlockerContent.Radii(_visibilityBlockers, data, problem => AresContentReader.Invalid(Directory, VisibilityBlockersFile, problem));
+    }
+
+    /// <summary>The cosmetic items a new account owns and the look it starts with, checked against the game data.</summary>
+    /// <param name="data">The game data: the cosmetic items and the customization tree roots.</param>
+    /// <exception cref="AresContentException">The seed names something the game data does not have, or a slot starts with an item that is not owned.</exception>
+    public CosmeticSeed CosmeticSeed(GameDataSet data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return CosmeticSeedContent.Resolve(_cosmeticSeed, data, problem => AresContentReader.Invalid(Directory, CosmeticSeedFile, problem));
     }
 
     /// <summary>The shared item definitions of the game data and this content.</summary>

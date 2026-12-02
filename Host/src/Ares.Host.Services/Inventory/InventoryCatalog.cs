@@ -4,6 +4,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Host.Services.Content;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Cosmetics;
 
 namespace Ares.Host.Services.Inventory;
 
@@ -62,15 +63,20 @@ public sealed class InventoryCatalog
             Cost = new ItemAmountsOfferCost([new ItemAssetAmount(coins, pair.Second)]),
         });
         GameData = BackendContent.GameData(content.TraderOffers, Items.All.Select(definition =>
-            _upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition));
+            _upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
+            .Concat(CosmeticDescriptions.Of(data.Cosmetics)));
         _offers = GameData.OfferDescriptions.OfferDescriptions.ToDictionary(offer => offer.OfferId);
         ItemNames = new ReadOnlyCollection<string>([.. Items.AssetIds.Keys]);
+        CosmeticRules = new CosmeticRules(data, content);
     }
 
     /// <summary>The shared item definitions.</summary>
     public LoadoutDefinitions Items { get; }
 
-    /// <summary>The definition tables Host serves: every supported item and stash tier with its upgrade price, and the trader offers.</summary>
+    /// <summary>
+    /// The definition tables Host serves: every supported item and stash tier with its upgrade price, every cosmetic item,
+    /// and the trader offers.
+    /// </summary>
     public GameDataResponse GameData { get; }
 
     /// <summary>Technical names of the supported items.</summary>
@@ -86,6 +92,9 @@ public sealed class InventoryCatalog
     internal long AugmentContentSlotAssetId { get; }
 
     internal IReadOnlyDictionary<long, ItemDescription> ByAsset => Items.ByAsset;
+
+    /// <summary>The customization trees of the inventory and the cosmetics a new inventory starts with.</summary>
+    internal CosmeticRules CosmeticRules { get; }
 
     /// <summary>The slots of a player's stash and carried containers.</summary>
     public InventoryCapacities Capacities(PlayerInventory inventory)

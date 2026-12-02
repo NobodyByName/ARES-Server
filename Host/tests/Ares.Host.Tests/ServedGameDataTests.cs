@@ -23,7 +23,8 @@ public sealed class ServedGameDataTests
             Cost = new ItemAmountsOfferCost([new ItemAssetAmount(TestCatalog.Data.Names.Coins.AssetId, pair.Second)]),
         });
         GameDataResponse expected = BackendContent.GameData(ShippedContent.Value.TraderOffers, ShippedContent.Value.ItemDefinitions(TestCatalog.Data).All.Select(definition =>
-            upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition));
+            upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
+            .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)));
         ItemDefinition zipline = TestCatalog.Data.Items.ByTechnicalName["DA_Item_Zipline"];
 
         Assert.Equal(Json(expected), Json(catalog.GameData));

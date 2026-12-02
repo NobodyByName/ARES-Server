@@ -26,6 +26,14 @@ public sealed record PlayerItemContainer(IReadOnlyList<OwnedItem> Items);
 public sealed record PlayerLoadoutState(OwnedItem? Augment, OwnedItem? Shield, OwnedItem? MainWeapon, OwnedItem? SecondaryWeapon,
     PlayerItemContainer Backpack, PlayerItemContainer QuickUse, PlayerItemContainer SafePockets);
 
+/// <summary>
+/// Owned cosmetic items and the item chosen for each slot of the customization trees. The inventory's customization
+/// branches derive from it.
+/// </summary>
+/// <param name="Owned">Asset ids of the owned cosmetic parts and skins, in the order they were granted.</param>
+/// <param name="Equipped">The chosen item of each slot, by slot asset id; a slot without a valid choice holds its default.</param>
+public sealed record PlayerCosmetics(IReadOnlyList<long> Owned, IReadOnlyDictionary<long, long> Equipped);
+
 /// <summary>Persistent stash, equipped items and carried contents.</summary>
 public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoadoutState Loadout)
 {
@@ -36,6 +44,10 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
 
     /// <summary>Owned currency stacks, one per currency; they sit in no container.</summary>
     public IReadOnlyList<OwnedItem> Wallet { get; init; } = [];
+
+    /// <summary>Owned cosmetics and the look; null until the inventory is first initialized.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlayerCosmetics? Cosmetics { get; init; }
 
     [JsonIgnore]
     public int ItemCount => Enum.GetValues<InventoryArea>().Sum(area => InventoryAreas.Items(this, area).Count);

@@ -37,7 +37,8 @@ public sealed class InventoryStoreTests : IDisposable
     {
         InventoryStore store = Create();
         InventorySnapshot snapshot = store.Snapshot;
-        Assert.Equal(227, snapshot.Items.Count);
+        // 227 inventory nodes and 127 customization nodes.
+        Assert.Equal(354, snapshot.Items.Count);
         Assert.Equal(123, snapshot.Items.Count(item => item.GameAssetId == TestCatalog.StashContentSlot));
         Assert.Equal(1, store.Inventory.ItemCount);
         BsonDocument saved = _database.Account["inventory"].AsBsonDocument;

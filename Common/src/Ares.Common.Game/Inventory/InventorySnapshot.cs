@@ -20,8 +20,11 @@ public static class InventorySnapshots
     /// <summary>Largest selected item tree accepted for a Raid handoff.</summary>
     public const int MaximumItems = 256;
 
-    /// <summary>Menu inventory also includes the empty frames needed for local augment changes.</summary>
-    public const int MaximumSnapshotItems = 1024;
+    /// <summary>
+    /// Menu inventory also includes the empty frames needed for local augment changes and the customization branches, up
+    /// to every cosmetic of the game data.
+    /// </summary>
+    public const int MaximumSnapshotItems = 8192;
 
     private const int MaximumDepth = 32;
     private const int MaximumTextLength = 128;

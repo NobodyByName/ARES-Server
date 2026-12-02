@@ -130,7 +130,8 @@ unusable), and raids then run without collision.
 ## ARES content
 
 Some data ARES needs is not in the installed game: the stash and loadout structures, what recycling each
-item gives, the trader offers, item quality levels, how loot spawns and what it holds, and where ARCs spawn, how
+item gives, the trader offers, item quality levels, how loot spawns and what it holds, the cosmetics a new account owns
+and the look it starts with, and where ARCs spawn, how
 they move, how they take damage, how they perceive players and how much bushes and tree canopies hide. ARES ships it in
 `content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`, `item-quality-levels.json`,
 `loot-spawn.json`, `loot-contents.json`, `loot-rules.json`, `arc-spawners.json`, `arc-movement.json`, `bullet-impacts.json`,
@@ -355,6 +356,20 @@ drop tag the game data does not have.
 
 [ARES-Editor](https://github.com/NobodyByName/ARES-Editor) shows a map's loot containers, loose item sockets and placement limiters in 3D, estimates
 what each one holds, and edits these three files.
+
+### Cosmetics
+
+`cosmetics-seed.json` sets what a new account's raider and Scrappy start with:
+
+- **`owned`**: technical names (`DA_OI_…`) of the cosmetic parts and skins every account owns. A listed item must sit
+  in a slot of the raider's or Scrappy's tree or of a listed skin.
+- **`look`**: the starting item of a slot, slot name → item name, both technical names. The item must be listed in
+  `owned` and be one of that slot's items. A slot absent here starts with its game-data default, which must then
+  be owned.
+
+Host gives an account the seed the first time it signs in; changing the file later does not change existing
+accounts. Host refuses to start when the file names an item or slot the game data does not have, or a slot would
+start with an item that is not owned.
 
 ## Contributing
 
