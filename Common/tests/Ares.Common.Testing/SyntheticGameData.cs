@@ -3,6 +3,7 @@ using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -13,7 +14,8 @@ namespace Ares.Common.Testing;
 /// <summary>
 /// Builds tiny made-up game data for logic tests, never copied from extracted files. The default holds every name of
 /// <see cref="GameNames"/> (so that the data resolves) and one map, <see cref="GameNames.Maps.Dam"/>, with one door,
-/// ladder, loot socket and placed loot container and one player start. Values are invented: a test
+/// ladder, loot socket and placed loot container and one player start; each customization tree root has one slot holding
+/// one part. Values are invented: a test
 /// that depends on one sets it itself, through <see cref="AddItem"/>, <see cref="WithMap"/> or <see cref="With"/>.
 /// </summary>
 public sealed class SyntheticGameData
@@ -146,6 +148,15 @@ public sealed class SyntheticGameData
                 new InteractionAnimationContainer(GameNames.InteractionAnimations.DoorBreach, InteractionAlignment.LookAtMatrixComponentUp, true, false, false, 50, false, false),
             ],
             TaggedInteractionAnimationContainers = [new TaggedInteractionAnimationContainer([], GameNames.InteractionAnimations.DoorBreach)],
+            Cosmetics =
+            [
+                Cosmetic(7_000_001, GameNames.CosmeticRoots.Character, CosmeticKind.Archetype, [7_000_003]),
+                Cosmetic(7_000_002, GameNames.CosmeticRoots.Companion, CosmeticKind.Archetype, [7_000_004]),
+                Cosmetic(7_000_003, "DA_OI_Synthetic_Slot", CosmeticKind.Slot, [7_000_005], 7_000_005),
+                Cosmetic(7_000_004, "DA_OI_Synthetic_CompanionSlot", CosmeticKind.Slot, [7_000_006], 7_000_006),
+                Cosmetic(7_000_005, "DA_OI_Synthetic_Part", CosmeticKind.Part, []),
+                Cosmetic(7_000_006, "DA_OI_Synthetic_CompanionPart", CosmeticKind.Part, []),
+            ],
             Maps = [_map(DefaultMap())],
         };
         return _content(content);
@@ -177,6 +188,9 @@ public sealed class SyntheticGameData
 
     private static ItemDefinition Item(string name, long assetId) => new(0, name, $"/Game/Synthetic/{name}", assetId, assetId, [], ItemCategory.Misc, ItemRarity.Common, 1,
         1.0, false, false, false, [], [], [], [], [], $"/Game/Synthetic/BP_{name}.BP_{name}_C", 0.2, 0.2, 0.2, 0.2);
+
+    private static CosmeticItem Cosmetic(long assetId, string name, CosmeticKind kind, long[] children, long? defaultChild = null) =>
+        new(assetId, name, kind, [], children, defaultChild, kind is CosmeticKind.Part or CosmeticKind.Skin ? name.Replace("DA_OI_", "", StringComparison.Ordinal).Replace('_', ' ') : null);
 
     private static LoadoutFrameDefinition Frame(string name, long assetId) => new(name, assetId, [new LoadoutFrameContainer(0, assetId * 10), new LoadoutFrameContainer(1, (assetId * 10) + 1)]);
 

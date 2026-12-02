@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
@@ -70,4 +71,5 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ZiplineLineDefaults))]
 [JsonSerializable(typeof(PlayerStartCapsule))]
 [JsonSerializable(typeof(ArcDamageModel))]
+[JsonSerializable(typeof(CosmeticItem))]
 public sealed partial class GameDataJsonContext : JsonSerializerContext;

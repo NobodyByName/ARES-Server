@@ -73,6 +73,20 @@ internal sealed class ItemSources
             : throw new InvalidDataException($"{asset.PackageName}: expected one export, found {package.Exports.Count}");
     }
 
+    /// <summary>
+    /// The properties of a data asset's main export (the export named like the asset, next to its subobjects), read with its
+    /// class's chain up to the export trailer.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The package has no single such export, or it does not decode.</exception>
+    public PropertyBag ReadMainExport(RegistryAsset asset)
+    {
+        CookedPackage package = Package(asset);
+        ZenExport[] found = [.. package.Exports.Where(export => export.Name == asset.AssetName).Take(2)];
+        return found.Length == 1
+            ? PropertyReader.ReadExport(package, found[0], SchemaOf(asset.ClassPath), ExportTrailer)
+            : throw new InvalidDataException($"{asset.PackageName}: expected one export {asset.AssetName}, found {found.Length}");
+    }
+
     /// <summary>The property chain of script class <paramref name="classPath"/>.</summary>
     /// <exception cref="InvalidDataException">The class has no known chain.</exception>
     private StructSchema SchemaOf(string classPath) =>

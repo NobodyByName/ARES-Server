@@ -1,4 +1,5 @@
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
@@ -119,4 +120,10 @@ public static class GameTables
     /// The damage models of the ARCs the servers spawn (<see cref="ArcDamageModel"/>), ordered by ARC class path (ordinal).
     /// </summary>
     public const string ArcDamageModels = "arc-damage-models.json";
+
+    /// <summary>
+    /// The cosmetic items (<see cref="CosmeticItem"/>) of the character visual net registry, ordered by asset id: a row's
+    /// position is its net index.
+    /// </summary>
+    public const string Cosmetics = "cosmetics.json";
 }

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
@@ -94,6 +95,9 @@ public sealed record GameDataContent
 
     /// <summary><see cref="GameTables.ArcDamageModels"/>.</summary>
     public ImmutableArray<ArcDamageModel> ArcDamageModels { get; init; } = [];
+
+    /// <summary><see cref="GameTables.Cosmetics"/>.</summary>
+    public ImmutableArray<CosmeticItem> Cosmetics { get; init; } = [];
 
     /// <summary>The tables of each map.</summary>
     public ImmutableArray<MapContent> Maps { get; init; } = [];

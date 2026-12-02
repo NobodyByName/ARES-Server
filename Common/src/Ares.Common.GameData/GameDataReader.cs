@@ -43,6 +43,7 @@ internal static class GameDataReader
         InteractionAnimationContainers = directory.ReadTable(GameTables.InteractionAnimationContainers, s_json.InteractionAnimationContainer),
         TaggedInteractionAnimationContainers = directory.ReadTable(GameTables.TaggedInteractionAnimationContainers, s_json.TaggedInteractionAnimationContainer),
         ArcDamageModels = directory.ReadTable(GameTables.ArcDamageModels, s_json.ArcDamageModel),
+        Cosmetics = directory.ReadTable(GameTables.Cosmetics, s_json.CosmeticItem),
         Maps = [.. MapNames(directory.Manifest).Select(name => ReadMap(directory, name))],
     };
 

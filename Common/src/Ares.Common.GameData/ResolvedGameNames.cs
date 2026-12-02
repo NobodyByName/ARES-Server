@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 
@@ -43,6 +44,8 @@ public sealed class ResolvedGameNames
             items.LoadoutFrames.Where(frame => frame.TechnicalName == GameNames.ItemStructures.StandardLoadoutFrame));
         DoorBreachAnimation = resolver.One("interaction animation container", GameNames.InteractionAnimations.DoorBreach,
             data.Movement.InteractionAnimationContainers.Where(container => container.Path == GameNames.InteractionAnimations.DoorBreach));
+        CharacterCosmetics = resolver.One("cosmetic archetype", GameNames.CosmeticRoots.Character, Archetype(data.Cosmetics, GameNames.CosmeticRoots.Character));
+        CompanionCosmetics = resolver.One("cosmetic archetype", GameNames.CosmeticRoots.Companion, Archetype(data.Cosmetics, GameNames.CosmeticRoots.Companion));
         MovementTuning movement = data.Movement;
         GraphTags = new GraphTagBits(tag => resolver.One("graph state tag", tag, movement.FindGraphTag(tag) is { } bit ? [bit] : Array.Empty<GraphTagBit>(),
             s_graphTagMembers[tag]));
@@ -121,6 +124,12 @@ public sealed class ResolvedGameNames
     /// <summary>The door breach animation.</summary>
     public InteractionAnimationContainer DoorBreachAnimation { get; }
 
+    /// <summary>The root of the raider's customization tree.</summary>
+    public CosmeticItem CharacterCosmetics { get; }
+
+    /// <summary>The root of the companion's customization tree.</summary>
+    public CosmeticItem CompanionCosmetics { get; }
+
     /// <summary>
     /// The bits of the graph state tags a server reads or sets.
     /// </summary>
@@ -130,6 +139,9 @@ public sealed class ResolvedGameNames
     /// The groups of graph state tags the character holds together.
     /// </summary>
     public GraphStateFlags GraphFlags { get; }
+
+    private static IEnumerable<CosmeticItem> Archetype(CosmeticCatalog cosmetics, string name) =>
+        cosmetics.ByName.TryGetValue(name, out CosmeticItem? item) && item.Kind == CosmeticKind.Archetype ? [item] : [];
 
     /// <summary>The error for a game name the data does not have.</summary>
     internal static GameDataException Missing(string kind, string name, string member) => new(

@@ -22,6 +22,7 @@ public sealed class GameDataSet
         Loot = new LootData(content);
         Movement = new MovementTuning(content);
         ArcDamage = new ArcDamageModels(content);
+        Cosmetics = new CosmeticCatalog(content);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
@@ -47,6 +48,9 @@ public sealed class GameDataSet
 
     /// <summary>The damage models of the ARCs.</summary>
     public ArcDamageModels ArcDamage { get; }
+
+    /// <summary>The cosmetic items: the customization trees and the net registry of skin selections.</summary>
+    public CosmeticCatalog Cosmetics { get; }
 
     /// <summary>Every map's data, ordered by world name.</summary>
     public ImmutableArray<MapData> Maps { get; }

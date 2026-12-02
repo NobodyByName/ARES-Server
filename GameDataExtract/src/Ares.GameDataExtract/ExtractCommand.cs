@@ -8,6 +8,7 @@ using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Archives;
 using Ares.GameDataExtract.Components;
+using Ares.GameDataExtract.Cosmetics;
 using Ares.GameDataExtract.Enemies;
 using Ares.GameDataExtract.Extraction;
 using Ares.GameDataExtract.Items;
@@ -22,6 +23,7 @@ using Ares.GameDataExtract.World;
 using Ares.Structs.Core;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
@@ -162,6 +164,7 @@ internal sealed class ExtractCommand
             TimeSpan rulesTime = TimeSpan.Zero;
             InteractionAnimationData? animations = null;
             ImmutableArray<ArcDamageModel> arcDamage = [];
+            ImmutableArray<CosmeticItem> cosmetics = [];
             TimeSpan sharedTime;
             using (GameArchive archive = GameArchive.Open(GameDirectory, keys, tocKey))
             {
@@ -191,7 +194,9 @@ internal sealed class ExtractCommand
                 {
                     long itemStart = Stopwatch.GetTimestamp();
                     items = ItemExtractor.Extract(packages, registry, layouts);
-                    arcDamage = new ArcDamageModelReader(new ItemSources(packages, registry, layouts)).Read(Arcs.All.Select(arc => arc.Class));
+                    ItemSources sources = new(packages, registry, layouts);
+                    arcDamage = new ArcDamageModelReader(sources).Read(Arcs.All.Select(arc => arc.Class));
+                    cosmetics = CosmeticReader.Read(sources);
                     itemTime = Stopwatch.GetElapsedTime(itemStart);
                 }
 
@@ -225,6 +230,7 @@ internal sealed class ExtractCommand
             {
                 WriteItems(writer, items);
                 writer.WriteTable(GameTables.ArcDamageModels, arcDamage, GameDataJsonContext.Default.ArcDamageModel);
+                writer.WriteTable(GameTables.Cosmetics, cosmetics, GameDataJsonContext.Default.CosmeticItem);
             }
 
             WriteMovement(writer, movement);

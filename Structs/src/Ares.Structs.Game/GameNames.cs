@@ -2,7 +2,7 @@ namespace Ares.Structs.Game;
 
 /// <summary>
 /// Game names of everything a server treats specially: the maps it runs, the items, inventory structures, animation
-/// containers, ARC part tags and character graph tags its rules name. Hand-written; the values themselves (asset ids, usable indices,
+/// containers, customization tree roots, ARC part tags and character graph tags its rules name. Hand-written; the values themselves (asset ids, usable indices,
 /// timings, bits) come from the game data extracted from the operator's install, where a server looks these names up
 /// once at startup and refuses to start when one is missing.
 /// </summary>
@@ -83,6 +83,16 @@ public static class GameNames
     {
         /// <summary>The door breach animation.</summary>
         public const string DoorBreach = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_DoorBreach.DA_InteractionAnimation_DoorBreach";
+    }
+
+    /// <summary>Roots of the customization trees (cosmetic archetypes), by technical name (the item data asset's name).</summary>
+    public static class CosmeticRoots
+    {
+        /// <summary>The raider's appearance: face, hair, body, outfit, backpack and Raider Tool slots.</summary>
+        public const string Character = "DA_OI_Character_01";
+
+        /// <summary>The companion Scrappy's appearance.</summary>
+        public const string Companion = "DA_OI_Scrappy_Rooster";
     }
 
     /// <summary>Gameplay tags of ARC parts that decide how a part takes damage, by tag name; a part holds a tag or one below it.</summary>

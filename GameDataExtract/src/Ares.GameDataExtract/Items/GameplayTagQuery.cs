@@ -23,7 +23,8 @@ internal sealed class GameplayTagQuery
     private readonly string[] _tags;
     private readonly byte[] _tokens;
 
-    private GameplayTagQuery(string[] tags, byte[] tokens)
+    /// <summary>A query of tag dictionary <paramref name="tags"/> and token stream <paramref name="tokens"/>.</summary>
+    internal GameplayTagQuery(string[] tags, byte[] tokens)
     {
         _tags = tags;
         _tokens = tokens;
@@ -38,11 +39,14 @@ internal sealed class GameplayTagQuery
         return new GameplayTagQuery(tags, tokens);
     }
 
+    /// <summary>Whether the query has no root expression, so that it matches nothing.</summary>
+    public bool IsEmpty => _tokens.Length < 2 || _tokens[1] == 0;
+
     /// <summary>Whether a container of <paramref name="tags"/> matches the query; an empty query matches nothing.</summary>
     /// <exception cref="InvalidDataException">The token stream is malformed.</exception>
     public bool Matches(IReadOnlyCollection<string> tags)
     {
-        if (_tokens.Length < 2 || _tokens[1] == 0)
+        if (IsEmpty)
         {
             return false;
         }
