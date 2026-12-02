@@ -1,10 +1,8 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Host.Services.Persistence;
-using Ares.Structs.Backend;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Cosmetics;
 
@@ -163,10 +161,7 @@ public sealed partial class InventoryStore
     /// <summary>Shared definition tables, including every supported item and stash tier with its upgrade price.</summary>
     public GameDataResponse GameData() => Catalog.GameData;
 
-    public string DefinitionHash() => DefinitionHashOf(Catalog.GameData);
-
-    private static string DefinitionHashOf(GameDataResponse data) =>
-        "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options)));
+    public string DefinitionHash() => Catalog.DefinitionHash;
 
     public void ImportFile(string path, long expectedRevision)
     {

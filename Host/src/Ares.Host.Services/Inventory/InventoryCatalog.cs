@@ -1,8 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Host.Services.Content;
+using Ares.Structs.Backend;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Cosmetics;
 
@@ -65,6 +68,7 @@ public sealed class InventoryCatalog
         GameData = BackendContent.GameData(content.TraderOffers, Items.All.Select(definition =>
             _upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
             .Concat(CosmeticDescriptions.Of(data.Cosmetics)));
+        DefinitionHash = "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(GameData, BackendJson.Options)));
         _offers = GameData.OfferDescriptions.OfferDescriptions.ToDictionary(offer => offer.OfferId);
         ItemNames = new ReadOnlyCollection<string>([.. Items.AssetIds.Keys]);
         CosmeticRules = new CosmeticRules(data, content);
@@ -78,6 +82,9 @@ public sealed class InventoryCatalog
     /// and the trader offers.
     /// </summary>
     public GameDataResponse GameData { get; }
+
+    /// <summary>The hash the client's manifest compares to decide whether its cached <see cref="GameData"/> is current.</summary>
+    public string DefinitionHash { get; }
 
     /// <summary>Technical names of the supported items.</summary>
     public IReadOnlyList<string> ItemNames { get; }
