@@ -31,6 +31,10 @@ public sealed class InputHistory
     private static readonly IReadOnlyList<PendulumField> s_positionFields =
         PendulumRegistry.Descriptors[PendulumInput.SlotDescriptors[PendulumInput.PositionSlot]].Fields;
 
+    private static readonly PendulumScalarField s_positionX = (PendulumScalarField)s_positionFields[PendulumInput.PositionXField];
+    private static readonly PendulumScalarField s_positionY = (PendulumScalarField)s_positionFields[PendulumInput.PositionYField];
+    private static readonly PendulumScalarField s_positionZ = (PendulumScalarField)s_positionFields[PendulumInput.PositionZField];
+
     private static readonly PendulumQuaternionField s_rotationField = (PendulumQuaternionField)
         PendulumRegistry.Descriptors[PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot]].Fields[PendulumInput.ControlRotationField];
 
@@ -69,18 +73,20 @@ public sealed class InputHistory
             return null;
         }
 
-        int[] fields = [PendulumInput.PositionXField, PendulumInput.PositionYField, PendulumInput.PositionZField];
-        PendulumScalarField[] scalars = [.. fields.Select(field => (PendulumScalarField)s_positionFields[field])];
-        ulong[] values = [.. scalars.Select(field => PendulumCodec.Integer(field, slot.Value))];
-        if (values.Zip(scalars).All(pair => pair.First == pair.Second.Default))
+        ulong x = PendulumCodec.Integer(s_positionX, slot.Value);
+        ulong y = PendulumCodec.Integer(s_positionY, slot.Value);
+        ulong z = PendulumCodec.Integer(s_positionZ, slot.Value);
+        if (x == s_positionX.Default && y == s_positionY.Default && z == s_positionZ.Default)
         {
             return null;
         }
 
-        // The lowest and highest representable integers map to the two world-range endpoints.
-        double[] world = [.. values.Zip(scalars, (value, field) => value * (2 * PawnBlackboard.PositionRange / (field.Maximum - 1.0)) - PawnBlackboard.PositionRange)];
-        return new Vector3D(world[0], world[1], world[2]);
+        return new Vector3D(WorldCoordinate(x, s_positionX), WorldCoordinate(y, s_positionY), WorldCoordinate(z, s_positionZ));
     }
+
+    // The lowest and highest representable integers map to the two world-range endpoints.
+    private static double WorldCoordinate(ulong value, PendulumScalarField field) =>
+        value * (2 * PawnBlackboard.PositionRange / (field.Maximum - 1.0)) - PawnBlackboard.PositionRange;
 
     /// <summary>
     /// Where the client's camera was for a frame it sent, relative to the character's feet in the control heading's
