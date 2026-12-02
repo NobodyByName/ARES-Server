@@ -11,20 +11,25 @@ namespace Ares.Common.Terminal;
 /// <param name="reply">Adds a line to the console.</param>
 public delegate void ConsoleCommandHandler(string[] words, string line, Action<string> reply);
 
-/// <summary>An operator command: its name, help, accepted word counts, handler and argument completion.</summary>
+/// <summary>An operator command: its name, help, accepted word counts, handler, argument completion and completion descriptions.</summary>
 /// <param name="Name">Command name, matched case-insensitively.</param>
 /// <param name="Help">Help lines.</param>
 /// <param name="Run">Runs the command.</param>
 /// <param name="MinimumWords">Fewest words the command line has, the name included.</param>
 /// <param name="MaximumWords">Most words the command line has; null for no limit.</param>
 /// <param name="Complete">Completions for the word after the given preceding words (the name first); null for none.</param>
+/// <param name="Describe">
+/// A short description of a completion (given the preceding words and the completion), or null for none. The console shows
+/// the chosen completion's description below the log, and Tab also matches the typed text against descriptions.
+/// </param>
 public sealed record ConsoleCommand(
     string Name,
     IReadOnlyList<string> Help,
     ConsoleCommandHandler Run,
     int MinimumWords = 1,
     int? MaximumWords = null,
-    Func<string[], IEnumerable<string>>? Complete = null);
+    Func<string[], IEnumerable<string>>? Complete = null,
+    Func<string[], string, string?>? Describe = null);
 
 /// <summary>
 /// A server's operator console: an interactive terminal (log view, status header, command input with history and
@@ -46,6 +51,8 @@ public abstract class OperatorConsole : IDisposable
     private readonly StringBuilder _input = new();
     private readonly DateTimeOffset _started = DateTimeOffset.Now;
     private string[] _completionCandidates = [];
+    private string?[] _completionDescriptions = [];
+    private string? _completionHint;
     private string _completionInput = "";
     private int _completionCursor;
     private int _completionStart;
@@ -233,6 +240,7 @@ public abstract class OperatorConsole : IDisposable
         if (key.Key != ConsoleKey.Tab)
         {
             _completionCandidates = [];
+            _completionHint = null;
         }
 
         switch (key.Key)
@@ -351,7 +359,8 @@ public abstract class OperatorConsole : IDisposable
         }
 
         rows.Add(new string('-', columns));
-        rows.Add(_scroll == 0 ? "LIVE | help | Tab completion | Up/Down history | Home/End logs | Ctrl+C stop" : $"PAUSED {_scroll} rows above live | Home/End logs");
+        rows.Add(_scroll != 0 ? $"PAUSED {_scroll} rows above live | Home/End logs"
+            : _completionHint ?? "LIVE | help | Tab completion | Up/Down history | Home/End logs | Ctrl+C stop");
         int inputColumns = Math.Max(1, columns - 2);
         int inputStart = Math.Max(0, _cursor - inputColumns + 1);
         rows.Add("> " + _input.ToString(inputStart, Math.Min(inputColumns, _input.Length - inputStart)));
@@ -476,10 +485,19 @@ public abstract class OperatorConsole : IDisposable
             }
 
             string[] preceding = input[.._completionStart].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            IEnumerable<string> candidates = preceding.Length == 0 ? AllCommands.Select(command => command.Name)
-                : Find(preceding[0])?.Complete?.Invoke(preceding) ?? [];
+            ConsoleCommand? command = preceding.Length == 0 ? null : Find(preceding[0]);
+            IEnumerable<string> candidates = preceding.Length == 0 ? AllCommands.Select(known => known.Name) : command?.Complete?.Invoke(preceding) ?? [];
             string query = input[_completionStart.._cursor];
-            _completionCandidates = [.. candidates.Where(name => name.Contains(query, StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal)];
+            (string Name, string? Description)[] matches =
+            [
+                .. candidates.Select(name => (Name: name, Description: command?.Describe?.Invoke(preceding, name)))
+                    .Where(candidate => candidate.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                        || candidate.Description?.Contains(query, StringComparison.OrdinalIgnoreCase) == true)
+                    .OrderBy(candidate => candidate.Name, StringComparer.Ordinal),
+            ];
+            _completionCandidates = [.. matches.Select(match => match.Name)];
+            _completionDescriptions = [.. matches.Select(match => match.Description)];
+            _completionHint = null;
             if (_completionCandidates.Length == 0)
             {
                 return;
@@ -508,6 +526,7 @@ public abstract class OperatorConsole : IDisposable
             if (!reverse && common.StartsWith(query, StringComparison.OrdinalIgnoreCase) && common.Length > query.Length)
             {
                 ApplyCompletion(common);
+                _completionHint = _completionCandidates.Length == 1 ? Hint(0) : null;
                 return;
             }
         }
@@ -515,7 +534,13 @@ public abstract class OperatorConsole : IDisposable
         _completionIndex = reverse ? (_completionIndex <= 0 ? _completionCandidates.Length - 1 : _completionIndex - 1)
             : (_completionIndex + 1) % _completionCandidates.Length;
         ApplyCompletion(_completionCandidates[_completionIndex]);
+        _completionHint = Hint(_completionIndex);
     }
+
+    // The status line for the completion at index: its position among the matches and its description, or null when it has none.
+    private string? Hint(int index) => _completionDescriptions[index] is { } description
+        ? $"Tab {index + 1}/{_completionCandidates.Length} | {_completionCandidates[index]}: {SafeText(description)}"
+        : null;
 
     private void ApplyCompletion(string name)
     {
