@@ -186,11 +186,12 @@ internal sealed class PlayerDoors : IPlayerFamily
             raid.Arcs.HearWorldNoise(ArcWorldNoise.DoorBreach, player.RelevancePosition, now);
         }
 
-        int inFlight = _doors.Values.Count(door => door.Keys.Any(sender.Pending));
+        Func<ReliableKey, bool> pending = sender.Pending;
+        int inFlight = _doors.Values.Count(door => door.Keys.Any(pending));
         foreach (Door door in raid.Doors.Doors)
         {
             (DoorChannel state, ReliableKey[] keys) = _doors.GetValueOrDefault(door.Index, (DoorChannel.Closed, []));
-            if (keys.Any(sender.Pending))
+            if (keys.Any(pending))
             {
                 continue;
             }
@@ -229,7 +230,16 @@ internal sealed class PlayerDoors : IPlayerFamily
                     break;
             }
 
-            _doors[door.Index] = (state, keys);
+            // A door without an entry is closed with nothing pending, which keeps the table (copied with the connection
+            // state) to the doors the client has or is getting.
+            if (state == DoorChannel.Closed && keys.Length == 0)
+            {
+                _doors.Remove(door.Index);
+            }
+            else
+            {
+                _doors[door.Index] = (state, keys);
+            }
         }
     }
 

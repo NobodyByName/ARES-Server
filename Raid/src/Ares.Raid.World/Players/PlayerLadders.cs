@@ -117,7 +117,16 @@ internal sealed class PlayerLadders : IPlayerFamily
                     break;
             }
 
-            _ladders[ladder.Index] = (state, key);
+            // A ladder without an entry is closed with nothing pending, which keeps the table (copied with the
+            // connection state) to the ladders the client has or is getting.
+            if (state == LadderChannel.Closed && key is null)
+            {
+                _ladders.Remove(ladder.Index);
+            }
+            else
+            {
+                _ladders[ladder.Index] = (state, key);
+            }
         }
     }
 
