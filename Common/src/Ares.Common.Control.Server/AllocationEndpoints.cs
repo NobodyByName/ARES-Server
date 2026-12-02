@@ -17,6 +17,9 @@ public interface IAllocationService
 
     /// <summary>Confirms that Host saved the results of these players; repeating it changes nothing.</summary>
     AllocationResult Settle(AllocationSettleRequest request);
+
+    /// <summary>Replaces a reserved player's look (204), or answers 404 when no reservation holds the ticket and player.</summary>
+    AllocationResult UpdateAppearance(AllocationAppearanceRequest request);
 }
 
 /// <summary>Outcome of an allocation call: an allocation, or an HTTP error status with a reason.</summary>
@@ -61,7 +64,8 @@ public sealed record AllocationResult
 public static class AllocationEndpoints
 {
     /// <summary>
-    /// Adds <c>POST /allocations/reserve</c>, <c>POST /allocations/status</c> and <c>POST /allocations/settle</c>. Every call must carry
+    /// Adds <c>POST /allocations/reserve</c>, <c>POST /allocations/status</c>, <c>POST /allocations/settle</c> and
+    /// <c>POST /allocations/appearance</c>. Every call must carry
     /// <c>Authorization: Bearer {operatorToken}</c>; bodies are limited to 256 KiB of JSON.
     /// </summary>
     public static IEndpointRouteBuilder MapAllocationApi(this IEndpointRouteBuilder endpoints, IAllocationService service, string operatorToken)
@@ -73,6 +77,8 @@ public static class AllocationEndpoints
             HandleAsync<AllocationStatusRequest>(context, token, service.Status));
         endpoints.MapPost(AllocationApi.SettlePath, Task<IResult> (HttpContext context) =>
             HandleAsync<AllocationSettleRequest>(context, token, service.Settle));
+        endpoints.MapPost(AllocationApi.AppearancePath, Task<IResult> (HttpContext context) =>
+            HandleAsync<AllocationAppearanceRequest>(context, token, service.UpdateAppearance));
         return endpoints;
     }
 

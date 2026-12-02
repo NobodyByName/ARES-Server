@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Control;
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
 using Ares.Host.Services.Content;
@@ -27,12 +28,18 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
     /// <summary>Seconds between client polls.</summary>
     private const double PollingInterval = 2.0;
 
+    private readonly Lock _looks = new();
     private MatchTicket? _ticket;
     private string? _cancelledTicketId;
     private long _revision;
     private Allocation? _assignment;
     private bool _assignmentExpired;
     private string? _rejectedTicketId;
+
+    // Looks waiting to reach the reserved raid: the latest one, and the push sending them one at a time.
+    private ReservedLook? _nextLook;
+    private bool _pushingLooks;
+    private Task _lookPushes = Task.CompletedTask;
 
     /// <summary>Reconciles a persisted inventory lock independently of menu or matchmaking traffic.</summary>
     public async Task ReconcileInventoryAsync(CancellationToken cancellationToken)
@@ -130,7 +137,10 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
         return ServiceReply.Ok(_ticket);
     }
 
-    /// <summary>Commits menu edits before the next allocation freezes the selected loadout.</summary>
+    /// <summary>
+    /// Commits menu edits before the next allocation freezes the selected loadout. A new look saved while a raid is
+    /// reserved reaches that raid before the reply (<see cref="PushLook"/>).
+    /// </summary>
     public async Task<ServiceReply> CommitInventoryAsync(InventoryOperationsRequest request, DateTimeOffset now, CancellationToken cancellationToken)
     {
         using BackendGate.Releaser held = await gate.EnterAsync(cancellationToken).ConfigureAwait(false);
@@ -145,7 +155,73 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
             return ServiceReply.Error(503, "session_allocation_unavailable");
         }
 
-        return inventory.Commit(request, now);
+        ServiceReply reply = inventory.Commit(request, now);
+        Task pushes;
+        lock (_looks)
+        {
+            pushes = _lookPushes;
+        }
+
+        await pushes.ConfigureAwait(false);
+        return reply;
+    }
+
+    /// <summary>
+    /// Sends a look saved while the inventory is reserved (<see cref="InventoryStore.ReservedLookChanged"/>) to the raid
+    /// that holds the ticket, in the background: one push at a time, the latest look last. Nothing is sent while no
+    /// raid holds the ticket; the allocation then carries the look. A failed push is logged and leaves the raid with
+    /// the look it had.
+    /// </summary>
+    /// <param name="look">The reserved ticket and its new look.</param>
+    public void PushLook(ReservedLook look)
+    {
+        ArgumentNullException.ThrowIfNull(look);
+        if (raids is null)
+        {
+            return;
+        }
+
+        lock (_looks)
+        {
+            _nextLook = look;
+            if (_pushingLooks)
+            {
+                return;
+            }
+
+            _pushingLooks = true;
+            _lookPushes = Task.Run(() => PushLooksAsync(raids));
+        }
+    }
+
+    private async Task PushLooksAsync(RaidFleet fleet)
+    {
+        while (true)
+        {
+            ReservedLook look;
+            lock (_looks)
+            {
+                if (_nextLook is null)
+                {
+                    _pushingLooks = false;
+                    return;
+                }
+
+                (look, _nextLook) = (_nextLook, null);
+            }
+
+            try
+            {
+                if (await fleet.UpdateAppearanceAsync(look.TicketId, look.Appearance, CancellationToken.None).ConfigureAwait(false))
+                {
+                    log.Write("raid_appearance", "updated");
+                }
+            }
+            catch (Exception error) when (error is AllocationUnavailableException or InvalidDataException or ObjectDisposedException)
+            {
+                log.Write("raid_appearance", "update_failed");
+            }
+        }
     }
 
     /// <summary><c>POST /v1/shared/match/status</c>: reserves a raid while the ticket has none.</summary>
@@ -339,7 +415,9 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
             EmbarkProfile profile = profiles.Create();
             CompactPlayerProfile compact = new(new TenancyUserId((ulong)profile.TenancyUserId), profile.DisplayName.Name, profile.DisplayName.Discriminator,
                 profile.ThirdPartyUserId, profile.ThirdPartyLastSeenAccountName);
-            allocation = await raids.ReserveAsync(new AllocationRequest(_ticket.TicketId, _ticket.ScenarioName, _ticket.PartyMemberIds, [loadout], [compact]), cancellationToken).ConfigureAwait(false);
+            PlayerAppearance appearance = inventory.Appearance();
+            allocation = await raids.ReserveAsync(new AllocationRequest(_ticket.TicketId, _ticket.ScenarioName, _ticket.PartyMemberIds, [loadout], [compact], [appearance]),
+                cancellationToken).ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {

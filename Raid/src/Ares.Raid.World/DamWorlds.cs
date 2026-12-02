@@ -98,10 +98,12 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
     internal LootSpawnRules LootRules { get; }
 
     /// <inheritdoc />
-    public void Prepare(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null)
+    public void Prepare(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null,
+        IReadOnlyList<PlayerAppearance>? appearances = null)
     {
         ArgumentNullException.ThrowIfNull(matchId);
-        (IReadOnlyList<PlayerLoadout> snapshots, IReadOnlyList<CompactPlayerProfile> profileSnapshots) = Party(players, loadouts, profiles);
+        (IReadOnlyList<PlayerLoadout> snapshots, IReadOnlyList<CompactPlayerProfile> profileSnapshots, IReadOnlyList<PlayerAppearance>? looks) =
+            Party(players, loadouts, profiles, appearances);
         lock (_lock)
         {
             if (_current is { } current)
@@ -111,21 +113,29 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
                     throw new WorldPreparationException("Another reservation owns this server");
                 }
 
+                // A repeated reservation carries the party's current looks.
+                foreach (PlayerAppearance look in looks ?? [])
+                {
+                    current.UpdateAppearance(look);
+                }
+
                 return;
             }
 
             int seed = _random();
             RaidWorld raid = new(this, matchId, seed, _lighting ?? PickLighting(_random()));
-            raid.AddParty(players, snapshots, profileSnapshots);
+            raid.AddParty(players, snapshots, profileSnapshots, looks);
             _current = raid;
         }
     }
 
     /// <inheritdoc />
-    public void Join(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null)
+    public void Join(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null,
+        IReadOnlyList<PlayerAppearance>? appearances = null)
     {
         ArgumentNullException.ThrowIfNull(matchId);
-        (IReadOnlyList<PlayerLoadout> snapshots, IReadOnlyList<CompactPlayerProfile> profileSnapshots) = Party(players, loadouts, profiles);
+        (IReadOnlyList<PlayerLoadout> snapshots, IReadOnlyList<CompactPlayerProfile> profileSnapshots, IReadOnlyList<PlayerAppearance>? looks) =
+            Party(players, loadouts, profiles, appearances);
         lock (_lock)
         {
             if (_current is not { Ended: false } current || current.MatchId != matchId)
@@ -133,7 +143,17 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
                 throw new WorldPreparationException("The raid is not running");
             }
 
-            current.AddParty(players, snapshots, profileSnapshots);
+            current.AddParty(players, snapshots, profileSnapshots, looks);
+        }
+    }
+
+    /// <inheritdoc />
+    public bool UpdateAppearance(string matchId, PlayerAppearance appearance)
+    {
+        ArgumentNullException.ThrowIfNull(appearance);
+        lock (_lock)
+        {
+            return _current?.MatchId == matchId && _current.UpdateAppearance(appearance);
         }
     }
 
@@ -210,8 +230,9 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
     }
 
     // Parties are one player each until party invites exist: a reservation's routing credential admits its first player.
-    private static (IReadOnlyList<PlayerLoadout> Loadouts, IReadOnlyList<CompactPlayerProfile> Profiles) Party(IReadOnlyList<long> players,
-        IReadOnlyList<PlayerLoadout>? loadouts, IReadOnlyList<CompactPlayerProfile>? profiles)
+    private static (IReadOnlyList<PlayerLoadout> Loadouts, IReadOnlyList<CompactPlayerProfile> Profiles, IReadOnlyList<PlayerAppearance>? Appearances) Party(
+        IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts, IReadOnlyList<CompactPlayerProfile>? profiles,
+        IReadOnlyList<PlayerAppearance>? appearances)
     {
         ArgumentNullException.ThrowIfNull(players);
         if (players is not [> 0])
@@ -221,7 +242,7 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
 
         try
         {
-            return (InventorySnapshots.ForPlayers(players, loadouts), SquadProfiles.ForPlayers(players, profiles));
+            return (InventorySnapshots.ForPlayers(players, loadouts), SquadProfiles.ForPlayers(players, profiles), PlayerAppearances.ForPlayers(players, appearances));
         }
         catch (InvalidDataException error)
         {

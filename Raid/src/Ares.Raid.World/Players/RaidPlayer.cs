@@ -1,3 +1,4 @@
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
@@ -7,7 +8,7 @@ using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
-/// <summary>A reserved player of a raid: their frozen loadout and party profiles, inventory, weapons and spawn.</summary>
+/// <summary>A reserved player of a raid: their frozen loadout and party profiles, appearance, inventory, weapons and spawn.</summary>
 public sealed class RaidPlayer
 {
     private bool _left;
@@ -35,6 +36,16 @@ public sealed class RaidPlayer
 
     /// <summary>The frozen public squad profiles of the player's party (empty when omitted).</summary>
     public IReadOnlyList<CompactPlayerProfile> Profiles { get; }
+
+    /// <summary>
+    /// The character's appearance; null shows the default look. Host may replace it while the player is reserved; the
+    /// player's channels then send the new look to every client that shows the character.
+    /// </summary>
+    public PlayerAppearance? Appearance
+    {
+        get => Volatile.Read(ref field);
+        internal set => Volatile.Write(ref field, value);
+    }
 
     /// <summary>Where the player spawns.</summary>
     public SpawnPlacement Spawn { get; }

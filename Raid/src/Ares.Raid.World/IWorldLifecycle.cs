@@ -1,3 +1,4 @@
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Net.Replication;
@@ -12,14 +13,24 @@ public interface IWorldLifecycle
     /// <param name="players">Reserved players.</param>
     /// <param name="loadouts">Inventory snapshots, or empty inventories when omitted.</param>
     /// <param name="profiles">Public squad profiles, or null when omitted.</param>
-    void Prepare(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null);
+    /// <param name="appearances">Character appearances keyed by user id, or the default look when omitted.</param>
+    void Prepare(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null,
+        IReadOnlyList<PlayerAppearance>? appearances = null);
 
     /// <summary>Adds another party to a prepared world; throws <see cref="WorldPreparationException"/> when it cannot take them.</summary>
     /// <param name="matchId">Match id of the prepared world.</param>
     /// <param name="players">The joining players.</param>
     /// <param name="loadouts">Inventory snapshots, or empty inventories when omitted.</param>
     /// <param name="profiles">Public squad profiles, or null when omitted.</param>
-    void Join(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null);
+    /// <param name="appearances">Character appearances keyed by user id, or the default look when omitted.</param>
+    void Join(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null,
+        IReadOnlyList<PlayerAppearance>? appearances = null);
+
+    /// <summary>Replaces a player's look; characters already shown change with it.</summary>
+    /// <param name="matchId">Match id of the world.</param>
+    /// <param name="appearance">The new look, keyed by its user id.</param>
+    /// <returns>Whether the world holds that player.</returns>
+    bool UpdateAppearance(string matchId, PlayerAppearance appearance);
 
     /// <summary>Takes players out of the world after their reservation expired; they cannot rejoin it.</summary>
     /// <param name="matchId">Match id of the world.</param>

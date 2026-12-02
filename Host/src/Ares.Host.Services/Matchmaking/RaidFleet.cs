@@ -1,4 +1,5 @@
 using Ares.Common.Control;
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 
 namespace Ares.Host.Services.Matchmaking;
@@ -102,6 +103,36 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
             {
                 await slot.Server.Allocator.SettleAsync(new AllocationSettleRequest(allocation.TicketId, allocation.MatchId, userIds), cancellationToken).ConfigureAwait(false);
             }
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <summary>Sends a reserved player's new look to the raid that holds their ticket.</summary>
+    /// <param name="ticketId">The reserved ticket.</param>
+    /// <param name="appearance">The new look.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>Whether a running raid holds the ticket; nothing is sent otherwise.</returns>
+    /// <exception cref="AllocationExpiredException">The raid no longer holds the ticket or the player.</exception>
+    /// <exception cref="AllocationUnavailableException">Its server is unreachable or rejected the look.</exception>
+    public async Task<bool> UpdateAppearanceAsync(string ticketId, PlayerAppearance appearance, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ticketId);
+        ArgumentNullException.ThrowIfNull(appearance);
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            RemoveExited();
+            (_, Slot? slot) = Find(item => item.MatchId is not null && item.Tickets.ContainsKey(ticketId));
+            if (slot is null)
+            {
+                return false;
+            }
+
+            await slot.Server.Allocator.UpdateAppearanceAsync(new AllocationAppearanceRequest(ticketId, appearance), cancellationToken).ConfigureAwait(false);
+            return true;
         }
         finally
         {

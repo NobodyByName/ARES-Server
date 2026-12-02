@@ -1,3 +1,4 @@
+using Ares.Common.Game.Identity;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
@@ -64,7 +65,7 @@ internal sealed class PlayerObserved : IPlayerFamily
     // Shows the client the other players of the raid once their characters move: opens each one's player state
     // as a simulated actor, then its character at its latest movement, links them and gives the character its
     // appearance; then sends that character's movement as it changes, unreliably, each frame coded
-    // against the newest frame the client confirmed. A player who leaves the raid, or leaves it with an elevator, is
+    // against the newest frame the client confirmed, and its skin selection when the player's look changes. A player who leaves the raid, or leaves it with an elevator, is
     // removed. A player who vanishes loses their character (closed as out of relevance, so it can open again when they
     // show again); their player state stays.
     // Everyone is shown everywhere; far-away players are not filtered out yet.
@@ -117,6 +118,7 @@ internal sealed class PlayerObserved : IPlayerFamily
                 continue;
             }
 
+            PlayerAppearance? look = member.Appearance;
             _observed[member.Id] = observed.Stage switch
             {
                 ObservedStage.Hidden => OpenObservedState(raid, sender, other, stateChannel),
@@ -125,8 +127,10 @@ internal sealed class PlayerObserved : IPlayerFamily
                 ObservedStage.Linking => observed with
                 {
                     Stage = ObservedStage.Visible,
-                    Keys = [sender.Queue(Bunches.Actor(pawnChannel, raid.State.AppearanceContent(other).Write))],
+                    Look = look,
+                    Keys = [sender.Queue(Bunches.Actor(pawnChannel, raid.State.AppearanceContent(other, look).Write))],
                 },
+                ObservedStage.Visible when look != observed.Look => SendLook(raid, sender, other, pawnChannel, observed, look),
                 _ when motion.Tick > observed.SentTick && now - observed.SentAt >= ObservedFrameInterval =>
                     SendObservedFrame(raid, sender, pawnChannel, observed, motion, now),
                 _ => observed,
@@ -172,6 +176,14 @@ internal sealed class PlayerObserved : IPlayerFamily
                 sender.Queue(Bunches.Exports(exports, [appearance])),
             ],
         };
+    }
+
+    // A look Host replaced after the character opened goes out as a new skin selection. The character's channel delivers
+    // it in order; movement frames do not wait for it.
+    private static ObservedPlayer SendLook(RaidWorld raid, ReliableSender sender, WorldPlayer other, int channel, ObservedPlayer observed, PlayerAppearance? look)
+    {
+        sender.Queue(Bunches.Actor(channel, raid.State.SkinSelectionContent(other, look).Write));
+        return observed with { Look = look };
     }
 
     private static ObservedPlayer SendObservedFrame(RaidWorld raid, ReliableSender sender, int channel, ObservedPlayer observed, PlayerMotion motion, double now)
@@ -266,12 +278,14 @@ internal sealed class PlayerObserved : IPlayerFamily
     }
 
     // What this client has of another player: how far its actors' delivery got, the reliable bunches it waits
-    // for, the newest movement frame it confirmed (tick, state, aim pitch), when and which tick was last sent, and
-    // the unreliable frames whose delivery is not known yet.
+    // for, the newest movement frame it confirmed (tick, state, aim pitch), when and which tick was last sent, the
+    // unreliable frames whose delivery is not known yet, and the look its character was last sent.
     private readonly record struct ObservedPlayer(ObservedStage Stage, uint Tick = 0,
         IReadOnlyDictionary<int, PendulumSlot>? State = null, double SentAt = 0, ushort Pitch = 0, uint SentTick = 0)
     {
         public ReliableKey[] Keys { get; init; } = [];
+
+        public PlayerAppearance? Look { get; init; }
 
         public ObservedFrame[] InFlight { get; init; } = [];
     }

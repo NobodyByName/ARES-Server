@@ -132,16 +132,35 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
             return AllocationResult.Failure(StatusCodes.Status400BadRequest, "invalid_session_profiles");
         }
 
+        IReadOnlyList<PlayerAppearance>? appearances;
+        try
+        {
+            appearances = PlayerAppearances.ForPlayers(request.PartyMemberIds, request.Appearances);
+        }
+        catch (InvalidDataException)
+        {
+            return AllocationResult.Failure(StatusCodes.Status400BadRequest, "invalid_session_appearances");
+        }
+
         lock (_lock)
         {
             Maintain();
             if (_parties.Find(item => item.TicketId == request.TicketId) is { } existing)
             {
-                return !existing.Players.SequenceEqual(request.PartyMemberIds)
+                if (!existing.Players.SequenceEqual(request.PartyMemberIds)
                     || !existing.Profiles.SequenceEqual(profiles)
-                    || !existing.Loadouts.Zip(loadouts).All(pair => InventorySnapshots.Same(pair.First, pair.Second))
-                    ? AllocationResult.Failure(StatusCodes.Status409Conflict, "session_allocation_conflict")
-                    : AllocationResult.Success(Status(existing));
+                    || !existing.Loadouts.Zip(loadouts).All(pair => InventorySnapshots.Same(pair.First, pair.Second)))
+                {
+                    return AllocationResult.Failure(StatusCodes.Status409Conflict, "session_allocation_conflict");
+                }
+
+                // Looks may change while a player is reserved: a retry carries the current ones.
+                foreach (PlayerAppearance appearance in appearances ?? [])
+                {
+                    _worlds.UpdateAppearance(_matchId!, appearance);
+                }
+
+                return AllocationResult.Success(Status(existing));
             }
 
             if (_parties.Any(item => item.Players.Intersect(request.PartyMemberIds).Any()))
@@ -149,7 +168,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
                 return AllocationResult.Failure(StatusCodes.Status409Conflict, "session_allocation_conflict");
             }
 
-            return _matchId is null ? Open(request, loadouts, profiles) : Join(_matchId, request, loadouts, profiles);
+            return _matchId is null ? Open(request, loadouts, profiles, appearances) : Join(_matchId, request, loadouts, profiles, appearances);
         }
     }
 
@@ -197,6 +216,39 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     }
 
     /// <inheritdoc />
+    public AllocationResult UpdateAppearance(AllocationAppearanceRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!SessionAllocatorClient.IsCanonicalUuid(request.TicketId))
+        {
+            return AllocationResult.Failure(StatusCodes.Status400BadRequest, "invalid_session_lookup");
+        }
+
+        PlayerAppearance appearance;
+        try
+        {
+            appearance = PlayerAppearances.ForPlayer(request.Appearance);
+        }
+        catch (InvalidDataException)
+        {
+            return AllocationResult.Failure(StatusCodes.Status400BadRequest, "invalid_session_appearances");
+        }
+
+        lock (_lock)
+        {
+            Maintain();
+            if (_matchId is not { } matchId || _parties.Find(party => party.TicketId == request.TicketId) is not { } item)
+            {
+                return AllocationResult.Failure(StatusCodes.Status404NotFound, "unknown_session_allocation");
+            }
+
+            return item.Players.Contains(appearance.UserId) && _worlds.UpdateAppearance(matchId, appearance)
+                ? AllocationResult.NoContent()
+                : AllocationResult.Failure(StatusCodes.Status404NotFound, "unknown_session_player");
+        }
+    }
+
+    /// <inheritdoc />
     public SessionPrincipal? Route(ReadOnlySpan<byte> token, bool renew)
     {
         if (token.Length != RoutingAuthenticator.TokenBytes)
@@ -236,7 +288,8 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
         }
     }
 
-    private AllocationResult Open(AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles)
+    private AllocationResult Open(AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles,
+        IReadOnlyList<PlayerAppearance>? appearances)
     {
         if (_released || _clock() >= _idleDeadline)
         {
@@ -244,10 +297,10 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
         }
 
         string matchId = Guid.NewGuid().ToString();
-        Reservation candidate = Candidate(request, loadouts, profiles);
+        Reservation candidate = Candidate(request, loadouts, profiles, appearances);
         try
         {
-            _worlds.Prepare(matchId, candidate.Players, candidate.Loadouts, candidate.Profiles.Count == 0 ? null : candidate.Profiles);
+            _worlds.Prepare(matchId, candidate.Players, candidate.Loadouts, candidate.Profiles.Count == 0 ? null : candidate.Profiles, candidate.Appearances);
         }
         catch (WorldPreparationException)
         {
@@ -261,7 +314,8 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
         return AllocationResult.Success(Status(candidate));
     }
 
-    private AllocationResult Join(string matchId, AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles)
+    private AllocationResult Join(string matchId, AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles,
+        IReadOnlyList<PlayerAppearance>? appearances)
     {
         if (_clock() >= _fillDeadline || _parties.Sum(item => item.Players.Length) + request.PartyMemberIds.Count > _maxPlayers
             || _parties.TrueForAll(item => item.Finished is not null) || !_worlds.AcceptingPlayers(matchId))
@@ -269,10 +323,10 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
             return AllocationResult.Failure(StatusCodes.Status409Conflict, "session_capacity_reached");
         }
 
-        Reservation candidate = Candidate(request, loadouts, profiles);
+        Reservation candidate = Candidate(request, loadouts, profiles, appearances);
         try
         {
-            _worlds.Join(matchId, candidate.Players, candidate.Loadouts, candidate.Profiles.Count == 0 ? null : candidate.Profiles);
+            _worlds.Join(matchId, candidate.Players, candidate.Loadouts, candidate.Profiles.Count == 0 ? null : candidate.Profiles, candidate.Appearances);
         }
         catch (WorldPreparationException)
         {
@@ -284,10 +338,11 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
         return AllocationResult.Success(Status(candidate));
     }
 
-    private Reservation Candidate(AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles)
+    private Reservation Candidate(AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles,
+        IReadOnlyList<PlayerAppearance>? appearances)
     {
         return new Reservation(request.TicketId, [.. request.PartyMemberIds], RandomNumberGenerator.GetBytes(RoutingAuthenticator.TokenBytes),
-            loadouts, profiles)
+            loadouts, profiles, appearances)
         {
             Deadline = _clock() + _timeout,
         };
@@ -381,7 +436,8 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
             item.Results.Count == 0 ? null : [.. item.Results]);
     }
 
-    private sealed record Reservation(string TicketId, long[] Players, byte[] RoutingToken, IReadOnlyList<PlayerLoadout> Loadouts, IReadOnlyList<CompactPlayerProfile> Profiles)
+    private sealed record Reservation(string TicketId, long[] Players, byte[] RoutingToken, IReadOnlyList<PlayerLoadout> Loadouts, IReadOnlyList<CompactPlayerProfile> Profiles,
+        IReadOnlyList<PlayerAppearance>? Appearances)
     {
         public double Deadline { get; set; }
 

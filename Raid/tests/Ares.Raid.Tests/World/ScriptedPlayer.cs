@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Maps;
 using Ares.Raid.Transport;
@@ -43,23 +44,23 @@ internal sealed class ScriptedPlayer
     private readonly SortedDictionary<uint, (ulong Target, byte Change)> _equipInputs = [];
 
     public ScriptedPlayer(IReadOnlyList<CompactPlayerProfile>? profiles = null, PlayerLoadout? loadout = null, LootSpawnRules? lootRules = null,
-        MapCollision? collision = null)
+        MapCollision? collision = null, PlayerAppearance? appearance = null)
     {
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
         Worlds = new DamWorlds(TestGameData.Raid, () => _now[0], Lighting, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision);
         Principal = new SessionPrincipal(42, MatchId);
-        Worlds.Prepare(MatchId, [42], loadouts: loadout is null ? null : [loadout], profiles: profiles);
+        Worlds.Prepare(MatchId, [42], loadouts: loadout is null ? null : [loadout], profiles: profiles, appearances: appearance is null ? null : [appearance]);
         Io = new ChannelIo(new ReliableSender(SenderSeed), new ReliableReceiver(ReceiverSeed));
         Channels = Start();
     }
 
     // Another party of one joining the raid of an earlier scripted player; both share its clock.
-    public ScriptedPlayer(ScriptedPlayer host, long userId, PlayerLoadout? loadout = null)
+    public ScriptedPlayer(ScriptedPlayer host, long userId, PlayerLoadout? loadout = null, PlayerAppearance? appearance = null)
     {
         _now = host._now;
         Worlds = host.Worlds;
         Principal = new SessionPrincipal(userId, MatchId);
-        Worlds.Join(MatchId, [userId], loadouts: loadout is null ? null : [loadout]);
+        Worlds.Join(MatchId, [userId], loadouts: loadout is null ? null : [loadout], appearances: appearance is null ? null : [appearance]);
         Io = new ChannelIo(new ReliableSender(SenderSeed), new ReliableReceiver(ReceiverSeed));
         Channels = Start();
     }
@@ -181,6 +182,22 @@ internal sealed class ScriptedPlayer
             writer.WriteBits(content.Payload, content.PayloadBits);
         }
 
+        ref int sequence = ref channel == 2 ? ref _clientSequence : ref _pawnSequence;
+        sequence = (sequence + 1) & (ChannelBunch.SequenceCount - 1);
+        Channels.Receive(Io, new ChannelBunch(channel, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = sequence });
+        Channels.Commit();
+    }
+
+    // A reliable call from the client on a component of its controller (channel 2) or character (any other channel) that
+    // the server named to it, by its id.
+    public void SubobjectCall(int channel, ulong guid, ActorContentBlock content)
+    {
+        BitWriter writer = new();
+        writer.WriteBit(content.HasRepLayout);
+        writer.WriteBit(false);
+        NetGuid.Write(writer, guid);
+        writer.WritePacked(checked((uint)content.PayloadBits));
+        writer.WriteBits(content.Payload, content.PayloadBits);
         ref int sequence = ref channel == 2 ? ref _clientSequence : ref _pawnSequence;
         sequence = (sequence + 1) & (ChannelBunch.SequenceCount - 1);
         Channels.Receive(Io, new ChannelBunch(channel, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = sequence });

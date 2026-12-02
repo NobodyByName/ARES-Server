@@ -21,6 +21,7 @@ public sealed class PlayerServices : IDisposable
         Gate = new BackendGate();
         Party = new PartyService(Gate, Profiles, log, time);
         Matchmaking = new MatchmakingService(Gate, Party, Profiles, raids, log, Inventory, account.UserId, time);
+        Inventory.ReservedLookChanged += Matchmaking.PushLook;
     }
 
     /// <summary>The account, as last loaded or changed on this Host.</summary>

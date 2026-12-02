@@ -234,7 +234,7 @@ public sealed partial class PlayerChannels
                 Phase = DeliveryPhase.AppearanceExportsPending;
                 return true;
             case DeliveryPhase.AppearanceExportsPending when delivered:
-                _keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.AppearanceContent(_player).Write))];
+                _keys = [QueueAppearance(sender)];
                 Phase = DeliveryPhase.AppearanceContentPending;
                 return true;
             case DeliveryPhase.AppearanceContentPending when delivered:

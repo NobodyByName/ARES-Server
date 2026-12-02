@@ -52,6 +52,12 @@ internal sealed class FakeRaidServer : IAllocationService, IAdminService, IAsync
     /// <summary>The last reservation request received.</summary>
     public AllocationRequest? LastRequest { get; private set; }
 
+    /// <summary>While true, appearance updates answer 503.</summary>
+    public bool AppearanceUnavailable { get; set; }
+
+    /// <summary>Accepted appearance updates, in order.</summary>
+    public List<AllocationAppearanceRequest> AppearanceUpdates { get; } = [];
+
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
@@ -127,6 +133,25 @@ internal sealed class FakeRaidServer : IAllocationService, IAdminService, IAsync
                 && (request.MatchId is null || allocation.MatchId == request.MatchId)
                 ? AllocationResult.Success(Results is null ? allocation : allocation with { Results = Results })
                 : AllocationResult.Failure(StatusCodes.Status404NotFound, "unknown_session_allocation");
+        }
+    }
+
+    public AllocationResult UpdateAppearance(AllocationAppearanceRequest request)
+    {
+        if (AppearanceUnavailable)
+        {
+            return AllocationResult.Failure(StatusCodes.Status503ServiceUnavailable, "test_unavailable");
+        }
+
+        lock (_gate)
+        {
+            if (!_allocations.TryGetValue(request.TicketId, out Allocation? allocation) || !allocation.PartyMemberIds.Contains(request.Appearance.UserId))
+            {
+                return AllocationResult.Failure(StatusCodes.Status404NotFound, "unknown_session_allocation");
+            }
+
+            AppearanceUpdates.Add(request);
+            return AllocationResult.NoContent();
         }
     }
 

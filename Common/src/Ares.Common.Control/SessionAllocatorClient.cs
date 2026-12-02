@@ -50,6 +50,11 @@ public sealed class SessionAllocatorClient : IDisposable
             request = request with { Profiles = SquadProfiles.ForPlayers(request.PartyMemberIds, request.Profiles) };
         }
 
+        if (request.Appearances is not null)
+        {
+            request = request with { Appearances = PlayerAppearances.ForPlayers(request.PartyMemberIds, request.Appearances) };
+        }
+
         Allocation? reply = await PostAsync(AllocationApi.ReservePath, request, cancellationToken).ConfigureAwait(false);
         if (reply is not null && (reply.TicketId != request.TicketId || reply.ScenarioName != request.ScenarioName
             || !reply.PartyMemberIds.SequenceEqual(request.PartyMemberIds)))
@@ -109,6 +114,19 @@ public sealed class SessionAllocatorClient : IDisposable
     public async Task SettleAsync(AllocationSettleRequest request, CancellationToken cancellationToken = default)
     {
         await PostAsync(AllocationApi.SettlePath, request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Sends a reserved player's new look to this Raid server, which replaces the one it has.</summary>
+    /// <param name="request">The ticket and the new look.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="InvalidDataException">The look is not a non-empty selection of a player.</exception>
+    /// <exception cref="AllocationExpiredException">Raid holds no reservation with that ticket and player (HTTP 404).</exception>
+    /// <exception cref="AllocationUnavailableException">Raid unreachable or rejected the request.</exception>
+    public async Task UpdateAppearanceAsync(AllocationAppearanceRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        request = request with { Appearance = PlayerAppearances.ForPlayer(request.Appearance) };
+        await PostAsync(AllocationApi.AppearancePath, request, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Runs an admin command on this Raid server (its admin API shares the allocation API's port and token).</summary>
@@ -186,7 +204,7 @@ public sealed class SessionAllocatorClient : IDisposable
                     return error?.Error == "session_capacity_reached"
                         ? null
                         : throw new AllocationConflictException("Session allocation conflicts with an existing reservation");
-                case HttpStatusCode.NotFound when path == AllocationApi.StatusPath:
+                case HttpStatusCode.NotFound when path is AllocationApi.StatusPath or AllocationApi.AppearancePath:
                     throw new AllocationExpiredException("Session allocation no longer exists");
                 case HttpStatusCode.NotFound when path == AllocationApi.SettlePath:
                     return null;
@@ -196,7 +214,7 @@ public sealed class SessionAllocatorClient : IDisposable
                         throw new AllocationUnavailableException("Session allocation service rejected the request");
                     }
 
-                    if (path == AllocationApi.SettlePath)
+                    if (path is AllocationApi.SettlePath or AllocationApi.AppearancePath)
                     {
                         return null;
                     }

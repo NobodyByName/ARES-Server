@@ -1,3 +1,4 @@
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
@@ -251,7 +252,8 @@ public sealed class RaidWorld
     /// <summary>
     /// Adds a party: it spawns at the group start the seed selects, one spawn point each.
     /// </summary>
-    internal void AddParty(IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles)
+    internal void AddParty(IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles,
+        IReadOnlyList<PlayerAppearance>? appearances)
     {
         lock (_lock)
         {
@@ -269,14 +271,32 @@ public sealed class RaidWorld
                 throw new WorldPreparationException("The shared player start has no free spawn point");
             }
 
-            _players.AddRange(players.Select((id, slot) => new RaidPlayer(GameData, id, loadouts[slot], profiles, Spawns.Place(GameData.Map, start, firstSlot + slot))));
+            _players.AddRange(players.Select((id, slot) => new RaidPlayer(GameData, id, loadouts[slot], profiles, Spawns.Place(GameData.Map, start, firstSlot + slot))
+            {
+                Appearance = appearances?.FirstOrDefault(appearance => appearance.UserId == id),
+            }));
         }
     }
 
-    /// <summary>Whether a party is already in this raid with the same loadouts and profiles.</summary>
+    /// <summary>Whether a party is already in this raid with the same loadouts and profiles; looks may change during a raid.</summary>
     internal bool HasParty(IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles) =>
-        players.Select(Player).Zip(loadouts).All(pair => pair.First is { } player
-            && InventorySnapshots.Same(player.Loadout, pair.Second) && player.Profiles.SequenceEqual(profiles));
+        players.Select((id, slot) => Player(id) is { } player && InventorySnapshots.Same(player.Loadout, loadouts[slot])
+            && player.Profiles.SequenceEqual(profiles))
+            .All(same => same);
+
+    /// <summary>Replaces a player's look (<see cref="RaidPlayer.Appearance"/>).</summary>
+    /// <param name="appearance">The new look, keyed by its user id.</param>
+    /// <returns>Whether the player is in this raid.</returns>
+    internal bool UpdateAppearance(PlayerAppearance appearance)
+    {
+        if (Player(appearance.UserId) is not { } player)
+        {
+            return false;
+        }
+
+        player.Appearance = appearance;
+        return true;
+    }
 
     /// <summary>Level packages the client may report: the map and its streaming cells.</summary>
     public IReadOnlySet<string> LevelPackages { get; }

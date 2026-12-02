@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Ares.Common.Control;
 using Ares.Common.Control.Server;
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Structs.Backend.Progression;
 using Microsoft.AspNetCore.Builder;
@@ -42,6 +43,84 @@ public sealed class AllocationApiTests : IAsyncLifetime
         Assert.Equal(s_ticket, reserved!.TicketId);
         Assert.Equal(AllocationStates.Available, status.State);
         Assert.Equal("127.0.0.1", status.Gameserver.Host);
+    }
+
+    [Fact]
+    public async Task Appearances_round_trip_keyed_by_user_and_malformed_ones_are_refused_before_sending()
+    {
+        using SessionAllocatorClient client = Client(Token);
+        PlayerAppearance first = new(42, 57650, [.. Enumerable.Range(0, 25).Select(index => (ushort)(2662 - index))]);
+        PlayerAppearance second = new(43, 57650, [0xFFFF, 0, 1]);
+
+        await client.ReserveAsync(new AllocationRequest(s_ticket, "TheDam", [43, 42]) { Appearances = [second, first] }, TestContext.Current.CancellationToken);
+
+        Assert.Equal([first, second], _raid.LastRequest!.Appearances!);
+        Assert.Equal(25, _raid.LastRequest.Appearances![0].SkinIndices.Count);
+        await client.ReserveAsync(new AllocationRequest(s_ticket, "TheDam", [42]), TestContext.Current.CancellationToken);
+        Assert.Null(_raid.LastRequest.Appearances);
+        await Assert.ThrowsAsync<InvalidDataException>(() => client.ReserveAsync(
+            new AllocationRequest(s_ticket, "TheDam", [42]) { Appearances = [first, second] }, TestContext.Current.CancellationToken));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => client.ReserveAsync(
+            new AllocationRequest(s_ticket, "TheDam", [42]) { Appearances = [second] }, TestContext.Current.CancellationToken));
+
+        string json = JsonSerializer.Serialize(new AllocationRequest(s_ticket, "TheDam", [43]) { Appearances = [second] }, AllocationApi.JsonOptions);
+        Assert.Contains("\"appearances\":[{\"userId\":43,\"registryHash\":57650,\"skinIndices\":[65535,0,1]}]", json, StringComparison.Ordinal);
+        Assert.Equal(second, Assert.Single(JsonSerializer.Deserialize<AllocationRequest>(json, AllocationApi.JsonOptions)!.Appearances!));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<AllocationRequest>(
+            json.Replace("[65535,0,1]", "null", StringComparison.Ordinal), AllocationApi.JsonOptions));
+    }
+
+    [Fact]
+    public async Task An_appearance_update_round_trips_and_an_unknown_ticket_or_player_reports_a_lost_reservation()
+    {
+        using SessionAllocatorClient client = Client(Token);
+        PlayerAppearance look = new(42, 57650, [0xFFFF, 0, 1]);
+        await client.ReserveAsync(new AllocationRequest(s_ticket, "TheDam", [42]), TestContext.Current.CancellationToken);
+
+        await client.UpdateAppearanceAsync(new AllocationAppearanceRequest(s_ticket, look), TestContext.Current.CancellationToken);
+
+        Assert.Equal(new AllocationAppearanceRequest(s_ticket, look), _raid.LastAppearance);
+        await Assert.ThrowsAsync<AllocationExpiredException>(() => client.UpdateAppearanceAsync(
+            new AllocationAppearanceRequest(s_ticket, look with { UserId = 43 }), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<AllocationExpiredException>(() => client.UpdateAppearanceAsync(
+            new AllocationAppearanceRequest(Guid.NewGuid().ToString("D"), look), TestContext.Current.CancellationToken));
+        foreach (PlayerAppearance? malformed in (PlayerAppearance?[])[null, look with { SkinIndices = [] }, look with { UserId = 0 },
+            look with { SkinIndices = new ushort[PlayerAppearance.MaximumSkinIndices + 1] }])
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() => client.UpdateAppearanceAsync(
+                new AllocationAppearanceRequest(s_ticket, malformed!), TestContext.Current.CancellationToken));
+        }
+
+        Assert.Equal(look, _raid.LastAppearance!.Appearance);
+        string json = JsonSerializer.Serialize(new AllocationAppearanceRequest(s_ticket, look), AllocationApi.JsonOptions);
+        Assert.Equal($$$"""{"ticketId":"{{{s_ticket}}}","appearance":{"userId":42,"registryHash":57650,"skinIndices":[65535,0,1]}}""", json);
+        Assert.Equal(look, JsonSerializer.Deserialize<AllocationAppearanceRequest>(json, AllocationApi.JsonOptions)!.Appearance);
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<AllocationAppearanceRequest>(
+            json.Replace("[65535,0,1]", "null", StringComparison.Ordinal), AllocationApi.JsonOptions));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<AllocationAppearanceRequest>($$"""{"ticketId":"{{s_ticket}}"}""", AllocationApi.JsonOptions));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NoContent, null)]
+    [InlineData(HttpStatusCode.NotFound, typeof(AllocationExpiredException))]
+    [InlineData(HttpStatusCode.BadRequest, typeof(AllocationUnavailableException))]
+    [InlineData(HttpStatusCode.InternalServerError, typeof(AllocationUnavailableException))]
+    public async Task An_appearance_update_posts_to_its_path_and_needs_no_reply_body(HttpStatusCode status, Type? failure)
+    {
+        StubHandler handler = new(status);
+        using SessionAllocatorClient client = new(new Uri("http://localhost"), Token, handler);
+        Task call = client.UpdateAppearanceAsync(new AllocationAppearanceRequest(s_ticket, new PlayerAppearance(42, 57650, [1])), TestContext.Current.CancellationToken);
+        if (failure is null)
+        {
+            await call;
+        }
+        else
+        {
+            Assert.IsType(failure, await Assert.ThrowsAnyAsync<AllocationUnavailableException>(() => call));
+        }
+
+        Assert.Equal(AllocationApi.AppearancePath, handler.Path);
     }
 
     [Fact]
@@ -299,8 +378,11 @@ public sealed class AllocationApiTests : IAsyncLifetime
             _allocation = null;
         }
 
+        public AllocationRequest? LastRequest { get; private set; }
+
         public AllocationResult Reserve(AllocationRequest request)
         {
+            LastRequest = request;
             if (Conflict)
             {
                 return AllocationResult.Failure(409, "session_allocation_conflict");
@@ -335,6 +417,19 @@ public sealed class AllocationApiTests : IAsyncLifetime
             return _allocation is not null && _allocation.TicketId == request.TicketId && _allocation.MatchId == request.MatchId
                 ? AllocationResult.NoContent()
                 : AllocationResult.Failure(404, "unknown_session_allocation");
+        }
+
+        public AllocationAppearanceRequest? LastAppearance { get; private set; }
+
+        public AllocationResult UpdateAppearance(AllocationAppearanceRequest request)
+        {
+            if (_allocation is null || _allocation.TicketId != request.TicketId || !_allocation.PartyMemberIds.Contains(request.Appearance.UserId))
+            {
+                return AllocationResult.Failure(404, "unknown_session_allocation");
+            }
+
+            LastAppearance = request;
+            return AllocationResult.NoContent();
         }
     }
 }

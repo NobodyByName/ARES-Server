@@ -1,5 +1,6 @@
 using Ares.Common.Control;
 using Ares.Common.Control.Server;
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
 using Ares.Raid.Transport;
@@ -313,6 +314,95 @@ public sealed class RaidAllocationTests
     }
 
     [Fact]
+    public void Appearances_are_frozen_invalid_ones_are_rejected_and_a_retry_takes_the_current_look()
+    {
+        ushort[] indices = [.. Enumerable.Range(100, 25).Select(index => (ushort)index)];
+        PlayerAppearance look = new(42, 57650, indices);
+        AllocationRequest request = Request() with { Appearances = [look] };
+        RaidAllocations allocations = Allocations();
+        string match = allocations.Reserve(request).Allocation!.MatchId;
+        indices[0] = 7;
+        Assert.Equal(100, Assert.Single(_worlds.Appearances!).SkinIndices[0]);
+        Assert.Equal(match, allocations.Reserve(request).Allocation!.MatchId);
+        Assert.Equal(7, Assert.Single(_worlds.Updated).SkinIndices[0]);
+        indices[0] = 8;
+        Assert.Equal(7, Assert.Single(_worlds.Updated).SkinIndices[0]);
+        Assert.Equal(match, allocations.Reserve(Request()).Allocation!.MatchId);
+        Assert.Single(_worlds.Updated);
+        Assert.Equal("invalid_session_appearances", allocations.Reserve(request with { Appearances = [] }).Error);
+        Assert.Equal("invalid_session_appearances", allocations.Reserve(request with { Appearances = [null!] }).Error);
+        Assert.Equal("invalid_session_appearances", allocations.Reserve(request with { Appearances = [look with { SkinIndices = [] }] }).Error);
+        Assert.Equal("invalid_session_appearances", allocations.Reserve(request with { Appearances = [look with { SkinIndices = null! }] }).Error);
+        Assert.Equal("invalid_session_appearances",
+            allocations.Reserve(request with { Appearances = [look with { SkinIndices = new ushort[PlayerAppearance.MaximumSkinIndices + 1] }] }).Error);
+        Assert.Equal("invalid_session_appearances", allocations.Reserve(request with { Appearances = [look with { UserId = 43 }] }).Error);
+
+        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        worlds.Prepare(Ticket, [42], appearances: [look]);
+        Assert.Equal(look, Assert.Single(worlds.Current!.Players).Appearance);
+        worlds.Prepare(Ticket, [42], appearances: [look with { SkinIndices = [.. look.SkinIndices] }]);
+        worlds.Prepare(Ticket, [42]);
+        Assert.Equal(look, worlds.Current.Player(42)!.Appearance);
+        worlds.Prepare(Ticket, [42], appearances: [look with { RegistryHash = 1 }]);
+        Assert.Equal(1, worlds.Current.Player(42)!.Appearance!.RegistryHash);
+        Assert.Throws<WorldPreparationException>(() => worlds.Prepare(Ticket, [42], loadouts: [new PlayerLoadout(42, 7, [])]));
+        worlds.Join(Ticket, [43]);
+        Assert.Null(worlds.Current.Player(43)!.Appearance);
+        Assert.True(worlds.UpdateAppearance(Ticket, look with { UserId = 43 }));
+        Assert.Equal(look with { UserId = 43 }, worlds.Current.Player(43)!.Appearance);
+        Assert.False(worlds.UpdateAppearance(Ticket, look with { UserId = 44 }));
+        Assert.False(worlds.UpdateAppearance(OtherTicket, look));
+    }
+
+    [Fact]
+    public void A_reserved_players_look_is_replaced_and_an_unknown_ticket_or_player_is_rejected()
+    {
+        PlayerAppearance look = new(42, 57650, [1, 2, 3]);
+        PlayerAppearance changed = look with { SkinIndices = [4, 5] };
+        RaidAllocations allocations = Allocations();
+        Assert.Equal("unknown_session_allocation", allocations.UpdateAppearance(new AllocationAppearanceRequest(Ticket, changed)).Error);
+        AllocationRequest request = Request() with { Loadouts = [new PlayerLoadout(42, 7, [])], Appearances = [look] };
+        string match = allocations.Reserve(request).Allocation!.MatchId;
+
+        Assert.Equal(204, allocations.UpdateAppearance(new AllocationAppearanceRequest(Ticket, changed)).StatusCode);
+        Assert.Equal((404, "unknown_session_allocation"), Result(allocations.UpdateAppearance(new AllocationAppearanceRequest(OtherTicket, changed))));
+        Assert.Equal((404, "unknown_session_player"), Result(allocations.UpdateAppearance(new AllocationAppearanceRequest(Ticket, changed with { UserId = 43 }))));
+        Assert.Equal((400, "invalid_session_lookup"), Result(allocations.UpdateAppearance(new AllocationAppearanceRequest("not-a-ticket", changed))));
+        foreach (PlayerAppearance? malformed in (PlayerAppearance?[])[null, changed with { SkinIndices = [] }, changed with { SkinIndices = null! },
+            changed with { SkinIndices = new ushort[PlayerAppearance.MaximumSkinIndices + 1] }, changed with { UserId = 0 }])
+        {
+            Assert.Equal((400, "invalid_session_appearances"), Result(allocations.UpdateAppearance(new AllocationAppearanceRequest(Ticket, malformed!))));
+        }
+
+        Assert.Equal([changed], _worlds.Updated);
+
+        // A retry made after the look changed carries that look; only a changed loadout conflicts.
+        Assert.Equal(match, allocations.Reserve(request with { Appearances = [changed with { SkinIndices = [6] }] }).Allocation!.MatchId);
+        Assert.Equal([6], _worlds.Updated[^1].SkinIndices);
+        Assert.Equal("session_allocation_conflict", allocations.Reserve(request with { Loadouts = [new PlayerLoadout(42, 8, [])] }).Error);
+        Assert.Equal(2, _worlds.Updated.Count);
+        return;
+
+        static (int, string?) Result(AllocationResult result) => (result.StatusCode, result.Error);
+    }
+
+    [Fact]
+    public void A_partys_appearances_are_keyed_by_user_whatever_their_order()
+    {
+        PlayerAppearance first = new(42, 57650, [1, 2, 3]);
+        PlayerAppearance second = new(43, 57650, [4, 5]);
+        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 2);
+        AllocationRequest request = Request() with { PartyMemberIds = [43, 42], Appearances = [first, second] };
+
+        Assert.Equal(200, allocations.Reserve(request).StatusCode);
+        Assert.Equal([first, second], _worlds.Appearances!);
+        Assert.Equal(200, allocations.Reserve(request with { Appearances = [second, first] }).StatusCode);
+        Assert.Equal(200, allocations.Reserve(request with { Appearances = [first with { UserId = 43 }, second with { UserId = 42 }] }).StatusCode);
+        Assert.Equal([second with { UserId = 42 }, first with { UserId = 43 }], _worlds.Updated[^2..]);
+        Assert.Equal("invalid_session_appearances", allocations.Reserve(request with { Appearances = [first, first] }).Error);
+    }
+
+    [Fact]
     public void Players_are_admitted_by_their_routing_credential_and_identity()
     {
         RaidAllocations allocations = Allocations();
@@ -450,11 +540,15 @@ public sealed class RaidAllocationTests
 
         public IReadOnlyList<CompactPlayerProfile>? Profiles { get; private set; }
 
-        public void Prepare(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null)
+        public IReadOnlyList<PlayerAppearance>? Appearances { get; private set; }
+
+        public void Prepare(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null,
+            IReadOnlyList<PlayerAppearance>? appearances = null)
         {
             Prepared.Add(matchId);
             Loadouts = loadouts;
             Profiles = profiles;
+            Appearances = appearances;
             if (Fail)
             {
                 throw new WorldPreparationException("test");
@@ -465,7 +559,8 @@ public sealed class RaidAllocationTests
 
         public bool RefuseJoin { get; set; }
 
-        public void Join(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null)
+        public void Join(string matchId, IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts = null, IReadOnlyList<CompactPlayerProfile>? profiles = null,
+            IReadOnlyList<PlayerAppearance>? appearances = null)
         {
             if (RefuseJoin)
             {
@@ -473,6 +568,14 @@ public sealed class RaidAllocationTests
             }
 
             Joined.Add(matchId);
+        }
+
+        public List<PlayerAppearance> Updated { get; } = [];
+
+        public bool UpdateAppearance(string matchId, PlayerAppearance appearance)
+        {
+            Updated.Add(appearance);
+            return true;
         }
 
         public void Leave(string matchId, IReadOnlyList<long> players)

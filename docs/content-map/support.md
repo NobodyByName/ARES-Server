@@ -3,7 +3,8 @@
 [Back to ARES-Server](../../README.md) · [Content map](README.md)
 
 A stock client goes from a fresh launch through sign-in, the main menu and normal Dam matchmaking
-into a raid hosted by ARES-Raid: Dam loads with its lighting, the player gets the default Raider,
+into a raid hosted by ARES-Raid: Dam loads with its lighting, the player gets their Raider with the look
+chosen in Customize,
 moves (walk, sprint, crouch, slide, jump), climbs ladders, uses door buttons, breaches barricaded
 doors and unlocks locked rooms with their key, searches loot containers, calls an extraction elevator
 and descends with it, then leaves back to the main menu.
@@ -29,6 +30,12 @@ are lost. Items left in the world, even in the elevator, are gone. Surrendering,
 and not returning (final after the reservation times out, about two minutes), brings home only the
 Safe Pocket items; everything else, the augment included, is lost. A player who never got into the
 raid keeps their original inventory. The menu shows the result at once. This works with one player.
+
+Customize lists the player's owned character cosmetics (outfits, faces, hair, backpacks and their
+attachments, Raider Tool skins) with their in-game names and descriptions, and equipping them saves the look.
+Every account owns the game's default set; operators grant more from the Host console
+(`inventory <account> add <item or name>`, or `inventory <account> cosmetics starter|all`). Raid shows each
+player's saved look on their character. The character creator, emotes, the Scrappy screen, the store and the Reward Pass are not implemented.
 
 Combat, Looting and Tactical/Utility Mk.1 augments support persistent menu selection, atomic
 swaps, capacity validation and matching Raid frames. Raid initializes the carrying limit and

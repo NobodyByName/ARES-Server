@@ -10580,1957 +10580,2348 @@ globalThis.AresContent = {
             {
               "name": "Backpack Attachment Antenna",
               "technical": "DA_OI_BackpackAttachment_Antenna",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Aviator Mask 01 A",
               "technical": "DA_OI_BackpackAttachment_AviatorMask_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Bird House 01 A",
               "technical": "DA_OI_BackpackAttachment_BirdHouse_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Blanket Roll",
               "technical": "DA_OI_BackpackAttachment_BlanketRoll",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Boxing Gloves 01 A",
               "technical": "DA_OI_BackpackAttachment_BoxingGloves_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Briefcase 01 A",
               "technical": "DA_OI_BackpackAttachment_Briefcase_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Bucket 01 A",
               "technical": "DA_OI_BackpackAttachment_Bucket_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Can Six Pack 01 A",
               "technical": "DA_OI_BackpackAttachment_CanSixPack_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Canteen 01 A",
               "technical": "DA_OI_BackpackAttachment_Canteen_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Carbide Lamp 01 A",
               "technical": "DA_OI_BackpackAttachment_CarbideLamp_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Cauldron 01 A",
               "technical": "DA_OI_BackpackAttachment_Cauldron_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Ceramic Vase 01 A",
               "technical": "DA_OI_BackpackAttachment_CeramicVase_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Circular Saw 01 A",
               "technical": "DA_OI_BackpackAttachment_CircularSaw_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Diving Fins",
               "technical": "DA_OI_BackpackAttachment_DivingFins",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Drum",
               "technical": "DA_OI_BackpackAttachment_Drum",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Fax Machine 01 A",
               "technical": "DA_OI_BackpackAttachment_FaxMachine_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Fax Machine Dark 01 A",
               "technical": "DA_OI_BackpackAttachment_FaxMachineDark_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Field Kitchen 01 A",
               "technical": "DA_OI_BackpackAttachment_FieldKitchen_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment First Aid Kit",
               "technical": "DA_OI_BackpackAttachment_FirstAidKit",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Fish Trap 01 A",
               "technical": "DA_OI_BackpackAttachment_FishTrap_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Flight Recorder 01 A",
               "technical": "DA_OI_BackpackAttachment_FlightRecorder_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Football 01 A",
               "technical": "DA_OI_BackpackAttachment_Football_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Fuel Canister 01 A",
               "technical": "DA_OI_BackpackAttachment_FuelCanister_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Game Console 01 A",
               "technical": "DA_OI_BackpackAttachment_GameConsole_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Gas Canister 01 A",
               "technical": "DA_OI_BackpackAttachment_GasCanister_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Gas Canister 02 A",
               "technical": "DA_OI_BackpackAttachment_GasCanister_02_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Gasoline Can 01 A",
               "technical": "DA_OI_BackpackAttachment_GasolineCan_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Gauge Box 01 A",
               "technical": "DA_OI_BackpackAttachment_GaugeBox_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Globe 01 A",
               "technical": "DA_OI_BackpackAttachment_Globe_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Grain Sack 01 A",
               "technical": "DA_OI_BackpackAttachment_GrainSack_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Hookah",
               "technical": "DA_OI_BackpackAttachment_Hookah",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Hose Bundle",
               "technical": "DA_OI_BackpackAttachment_HoseBundle",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Hydraulic Pump 01 A",
               "technical": "DA_OI_BackpackAttachment_HydraulicPump_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Infrared Transmitter 01 A",
               "technical": "DA_OI_BackpackAttachment_InfraredTransmitter_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Keyboard 01 A",
               "technical": "DA_OI_BackpackAttachment_Keyboard_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Lithium Pack 01 A",
               "technical": "DA_OI_BackpackAttachment_LithiumPack_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Mailbox 01 A",
               "technical": "DA_OI_BackpackAttachment_Mailbox_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Maps 01 A",
               "technical": "DA_OI_BackpackAttachment_Maps_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Mine",
               "technical": "DA_OI_BackpackAttachment_Mine",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Nomad Jug 01 A",
               "technical": "DA_OI_BackpackAttachment_NomadJug_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment None",
               "technical": "DA_OI_BackpackAttachment_None",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Oxygen Respirator 01 A",
               "technical": "DA_OI_BackpackAttachment_OxygenRespirator_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Panettone 01 A",
               "technical": "DA_OI_BackpackAttachment_Panettone_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Picnic Basket 01 A",
               "technical": "DA_OI_BackpackAttachment_PicnicBasket_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Pocket Extinguisher 01 A",
               "technical": "DA_OI_BackpackAttachment_PocketExtinguisher_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Radiopack 01 A",
               "technical": "DA_OI_BackpackAttachment_Radiopack_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Radiopack 02 A",
               "technical": "DA_OI_BackpackAttachment_Radiopack_02_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Record Player 01",
               "technical": "DA_OI_BackpackAttachment_RecordPlayer_01",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Renegade Censer 01 A",
               "technical": "DA_OI_BackpackAttachment_RenegadeCenser_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Rocket Ship",
               "technical": "DA_OI_BackpackAttachment_RocketShip",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Sample Box 01 A",
               "technical": "DA_OI_BackpackAttachment_SampleBox_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Scrolls 01 A",
               "technical": "DA_OI_BackpackAttachment_Scrolls_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Ship Bell 01 A",
               "technical": "DA_OI_BackpackAttachment_ShipBell_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Shoes 01 A",
               "technical": "DA_OI_BackpackAttachment_Shoes_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Snow Rescue Kit",
               "technical": "DA_OI_BackpackAttachment_SnowRescueKit",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Spacecraft Module 01 A",
               "technical": "DA_OI_BackpackAttachment_SpacecraftModule_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Spinning Top 01 A",
               "technical": "DA_OI_BackpackAttachment_Spinning_Top_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Tick Trophy 01 A",
               "technical": "DA_OI_BackpackAttachment_TickTrophy_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Tool Bag 01 A",
               "technical": "DA_OI_BackpackAttachment_ToolBag_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Train Whistle 01 A",
               "technical": "DA_OI_BackpackAttachment_TrainWhistle_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Waterskin 01 A",
               "technical": "DA_OI_BackpackAttachment_Waterskin_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Weapons Case",
               "technical": "DA_OI_BackpackAttachment_WeaponsCase",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Attachment Wicker Basket 01 A",
               "technical": "DA_OI_BackpackAttachment_WickerBasket_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Anchor 01 A",
               "technical": "DA_OI_BackpackCharm_Anchor_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Anemometer 01",
               "technical": "DA_OI_BackpackCharm_Anemometer_01",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Antler Talisman 01 A",
               "technical": "DA_OI_BackpackCharm_AntlerTalisman_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Banana 01 A",
               "technical": "DA_OI_BackpackCharm_Banana_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Baseball 01",
               "technical": "DA_OI_BackpackCharm_Baseball_01",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Binoculars 01 A",
               "technical": "DA_OI_BackpackCharm_Binoculars_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Bobble Head 01 A",
               "technical": "DA_OI_BackpackCharm_BobbleHead_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Bolt Buddies 01",
               "technical": "DA_OI_BackpackCharm_BoltBuddies_01",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Bone Saw 01",
               "technical": "DA_OI_BackpackCharm_BoneSaw_01",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Brass Tap 01",
               "technical": "DA_OI_BackpackCharm_BrassTap_01",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Burger Plushie 01 A",
               "technical": "DA_OI_BackpackCharm_BurgerPlushie_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Cactus Pot 01 A",
               "technical": "DA_OI_BackpackCharm_CactusPot_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Canned Tomatoes 01 A",
               "technical": "DA_OI_BackpackCharm_CannedTomatoes_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Car Freshner 01 A",
               "technical": "DA_OI_BackpackCharm_CarFreshner_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Casette Player 01 A",
               "technical": "DA_OI_BackpackCharm_CasettePlayer_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Cassette 01 A",
               "technical": "DA_OI_BackpackCharm_Cassette_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Chattering Teeth",
               "technical": "DA_OI_BackpackCharm_ChatteringTeeth",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Christmas Horn 01 A",
               "technical": "DA_OI_BackpackCharm_ChristmasHorn_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Coffee Pot 01 A",
               "technical": "DA_OI_BackpackCharm_CoffeePot_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Computer Mouse 01 A",
               "technical": "DA_OI_BackpackCharm_ComputerMouse_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Computer Mouse Dark 01 A",
               "technical": "DA_OI_BackpackCharm_ComputerMouseDark_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Conch Shell 01 A",
               "technical": "DA_OI_BackpackCharm_ConchShell_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Cow Bell 01 A",
               "technical": "DA_OI_BackpackCharm_CowBell_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Deer Skull 01 A",
               "technical": "DA_OI_BackpackCharm_DeerSkull_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Depth Gauge",
               "technical": "DA_OI_BackpackCharm_DepthGauge",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Diving Goggles",
               "technical": "DA_OI_BackpackCharm_DivingGoggles",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Enamel 01 A",
               "technical": "DA_OI_BackpackCharm_Enamel_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Field Glass 01 A",
               "technical": "DA_OI_BackpackCharm_FieldGlass_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Film Reel 01 A",
               "technical": "DA_OI_BackpackCharm_FilmReel_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Fish 01 A",
               "technical": "DA_OI_BackpackCharm_Fish_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Floater 01 A",
               "technical": "DA_OI_BackpackCharm_Floater_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Floppy Disk 01 A",
               "technical": "DA_OI_BackpackCharm_FloppyDisk_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Gear Bracelet 01 A",
               "technical": "DA_OI_BackpackCharm_GearBracelet_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Glowstick Bundle 01 A",
               "technical": "DA_OI_BackpackCharm_GlowstickBundle_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Gourd 01 A",
               "technical": "DA_OI_BackpackCharm_Gourd_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Handheld Lamp 01",
               "technical": "DA_OI_BackpackCharm_HandheldLamp_01",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Harmonica 01 A",
               "technical": "DA_OI_BackpackCharm_Harmonica_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Hatchlingchick",
               "technical": "DA_OI_BackpackCharm_Hatchlingchick",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Highway Torch",
               "technical": "DA_OI_BackpackCharm_HighwayTorch",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Horse 01",
               "technical": "DA_OI_BackpackCharm_Horse_01",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Hot Air Balloon 01 A",
               "technical": "DA_OI_BackpackCharm_HotAirBalloon_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Ice Screws Bundle 01 A",
               "technical": "DA_OI_BackpackCharm_IceScrewsBundle_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Joystick 01 A",
               "technical": "DA_OI_BackpackCharm_Joystick_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Kill Counter 01 A",
               "technical": "DA_OI_BackpackCharm_KillCounter_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Lance Key Chain 01 A",
               "technical": "DA_OI_BackpackCharm_LanceKeyChain_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Lemons 01 A",
               "technical": "DA_OI_BackpackCharm_Lemons_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Lizzie 01 A",
               "technical": "DA_OI_BackpackCharm_Lizzie_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Medal 01 A",
               "technical": "DA_OI_BackpackCharm_Medal_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Medal 02 A",
               "technical": "DA_OI_BackpackCharm_Medal_02_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Mini Remote 01 A",
               "technical": "DA_OI_BackpackCharm_MiniRemote_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Moon Lander 01 A",
               "technical": "DA_OI_BackpackCharm_MoonLander_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm None",
               "technical": "DA_OI_BackpackCharm_None",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Origami 01 A",
               "technical": "DA_OI_BackpackCharm_Origami_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Pager 01 A",
               "technical": "DA_OI_BackpackCharm_Pager_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Pink Rabbits Foot",
               "technical": "DA_OI_BackpackCharm_PinkRabbitsFoot",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Pocket Radar",
               "technical": "DA_OI_BackpackCharm_PocketRadar",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Polaroid Camera 01 A",
               "technical": "DA_OI_BackpackCharm_PolaroidCamera_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Portable Jammer 01 A",
               "technical": "DA_OI_BackpackCharm_PortableJammer_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Pressure Gauge 01 A",
               "technical": "DA_OI_BackpackCharm_PressureGauge_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Rabbit Foot",
               "technical": "DA_OI_BackpackCharm_RabbitFoot",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Radio 01 A",
               "technical": "DA_OI_BackpackCharm_Radio_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Remove Before Flight 01 A",
               "technical": "DA_OI_BackpackCharm_RemoveBeforeFlight_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Rubber Duck 01 A",
               "technical": "DA_OI_BackpackCharm_RubberDuck_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Rubber Duck 02 A",
               "technical": "DA_OI_BackpackCharm_RubberDuck_02_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Sample Tube 01 A",
               "technical": "DA_OI_BackpackCharm_SampleTube_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Sextant 01 A",
               "technical": "DA_OI_BackpackCharm_Sextant_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Shears 01 A",
               "technical": "DA_OI_BackpackCharm_Shears_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Sheriff Badge 01 A",
               "technical": "DA_OI_BackpackCharm_SheriffBadge_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Shuttle Key Chain 01 A",
               "technical": "DA_OI_BackpackCharm_ShuttleKeyChain_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Snow Globe 01 A",
               "technical": "DA_OI_BackpackCharm_SnowGlobe_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Soccer Finals Ticket 01 A",
               "technical": "DA_OI_BackpackCharm_SoccerFinalsTicket_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Soda Can 01 A",
               "technical": "DA_OI_BackpackCharm_SodaCan_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Space Blaster",
               "technical": "DA_OI_BackpackCharm_SpaceBlaster",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Spotting Scope 01 A",
               "technical": "DA_OI_BackpackCharm_SpottingScope_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Stapler 01 A",
               "technical": "DA_OI_BackpackCharm_Stapler_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Sundial",
               "technical": "DA_OI_BackpackCharm_Sundial",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Toy Plane 01 A",
               "technical": "DA_OI_BackpackCharm_ToyPlane_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Toy Robot 01 A",
               "technical": "DA_OI_BackpackCharm_ToyRobot_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Traffic Band 01 A",
               "technical": "DA_OI_BackpackCharm_TrafficBand_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Twig Trinket 01 A",
               "technical": "DA_OI_BackpackCharm_TwigTrinket_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Vintage Mic 01 A",
               "technical": "DA_OI_BackpackCharm_VintageMic_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Vintage Toy Car 01 A",
               "technical": "DA_OI_BackpackCharm_VintageToyCar_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Water Bottle 01 A",
               "technical": "DA_OI_BackpackCharm_WaterBottle_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Whistle Bundle 01 A",
               "technical": "DA_OI_BackpackCharm_WhistleBundle_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Wine Bottle 01 A",
               "technical": "DA_OI_BackpackCharm_WineBottle_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Charm Wire Spool 01 A",
               "technical": "DA_OI_BackpackCharm_WireSpool_01_A",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Apocalypse Bag",
               "technical": "DA_OI_BackpackContainer_ApocalypseBag",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Arc Pack",
               "technical": "DA_OI_BackpackContainer_ArcPack",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Barrel",
               "technical": "DA_OI_BackpackContainer_Barrel",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Basket Backpack",
               "technical": "DA_OI_BackpackContainer_BasketBackpack",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Boiler",
               "technical": "DA_OI_BackpackContainer_Boiler",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Cartographer",
               "technical": "DA_OI_BackpackContainer_Cartographer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Duffelbag",
               "technical": "DA_OI_BackpackContainer_Duffelbag",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Fieldphone",
               "technical": "DA_OI_BackpackContainer_Fieldphone",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Hardcase",
               "technical": "DA_OI_BackpackContainer_Hardcase",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Hiking Bag",
               "technical": "DA_OI_BackpackContainer_HikingBag",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Iron Stove",
               "technical": "DA_OI_BackpackContainer_IronStove",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Luggage",
               "technical": "DA_OI_BackpackContainer_Luggage",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Occult",
               "technical": "DA_OI_BackpackContainer_Occult",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Oxygen Tank",
               "technical": "DA_OI_BackpackContainer_OxygenTank",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Portmanteau",
               "technical": "DA_OI_BackpackContainer_Portmanteau",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Rollupbackpack",
               "technical": "DA_OI_BackpackContainer_Rollupbackpack",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Scout",
               "technical": "DA_OI_BackpackContainer_Scout",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Seasack",
               "technical": "DA_OI_BackpackContainer_Seasack",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Souls Offering Bag",
               "technical": "DA_OI_BackpackContainer_SoulsOfferingBag",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Standard",
               "technical": "DA_OI_BackpackContainer_Standard",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Survival",
               "technical": "DA_OI_BackpackContainer_Survival",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Tactical Bag",
               "technical": "DA_OI_BackpackContainer_TacticalBag",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Tech Bag",
               "technical": "DA_OI_BackpackContainer_TechBag",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Tennis Bag",
               "technical": "DA_OI_BackpackContainer_TennisBag",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Toolbox",
               "technical": "DA_OI_BackpackContainer_Toolbox",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Trash Pile Bag",
               "technical": "DA_OI_BackpackContainer_TrashPileBag",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Treasure Chest",
               "technical": "DA_OI_BackpackContainer_TreasureChest",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Treasure Hunter Backpack",
               "technical": "DA_OI_BackpackContainer_TreasureHunterBackpack",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Trunk",
               "technical": "DA_OI_BackpackContainer_Trunk",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Tvoltpack",
               "technical": "DA_OI_BackpackContainer_Tvoltpack",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Urn",
               "technical": "DA_OI_BackpackContainer_Urn",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Utility",
               "technical": "DA_OI_BackpackContainer_Utility",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Vessel",
               "technical": "DA_OI_BackpackContainer_Vessel",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Container Water Tank",
               "technical": "DA_OI_BackpackContainer_WaterTank",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Backpack Frame Standard",
               "technical": "DA_OI_BackpackFrame_Standard",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Body Body A",
               "technical": "DA_OI_Body_BodyA",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Body Body B",
               "technical": "DA_OI_Body_BodyB",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 01 Pio",
               "technical": "DA_OI_Face_Face_01_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 02 Pio",
               "technical": "DA_OI_Face_Face_02_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 03 Pio",
               "technical": "DA_OI_Face_Face_03_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 04 Pio",
               "technical": "DA_OI_Face_Face_04_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 05 Pio",
               "technical": "DA_OI_Face_Face_05_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 06 Pio",
               "technical": "DA_OI_Face_Face_06_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 07 Pio",
               "technical": "DA_OI_Face_Face_07_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 08 Pio",
               "technical": "DA_OI_Face_Face_08_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 09 Pio",
               "technical": "DA_OI_Face_Face_09_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 10 Pio",
               "technical": "DA_OI_Face_Face_10_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 11 Pio",
               "technical": "DA_OI_Face_Face_11_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 12 Pio",
               "technical": "DA_OI_Face_Face_12_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 13 Pio",
               "technical": "DA_OI_Face_Face_13_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 14 Pio",
               "technical": "DA_OI_Face_Face_14_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 15 Pio",
               "technical": "DA_OI_Face_Face_15_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 18 Pio",
               "technical": "DA_OI_Face_Face_18_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 19 Pio",
               "technical": "DA_OI_Face_Face_19_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Face 20 Pio",
               "technical": "DA_OI_Face_Face_20_Pio",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Acne Scar",
               "technical": "DA_OI_FaceStyle_AcneScar",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Bandaid Cheek",
               "technical": "DA_OI_FaceStyle_BandaidCheek",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Bandaid Nose",
               "technical": "DA_OI_FaceStyle_BandaidNose",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Black Eye",
               "technical": "DA_OI_FaceStyle_BlackEye",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Bruised",
               "technical": "DA_OI_FaceStyle_Bruised",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Burn Scar",
               "technical": "DA_OI_FaceStyle_BurnScar",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Dirt Full",
               "technical": "DA_OI_FaceStyle_DirtFull",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Dirt Spray",
               "technical": "DA_OI_FaceStyle_DirtSpray",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Eye Band",
               "technical": "DA_OI_FaceStyle_EyeBand",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Eyebrow Bandaid",
               "technical": "DA_OI_FaceStyle_EyebrowBandaid",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Eyeliner",
               "technical": "DA_OI_FaceStyle_Eyeliner",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Eye Scar",
               "technical": "DA_OI_FaceStyle_EyeScar",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Eye Stripe",
               "technical": "DA_OI_FaceStyle_EyeStripe",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Eye Stripe Blue",
               "technical": "DA_OI_FaceStyle_EyeStripeBlue",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Eye Stripe Green",
               "technical": "DA_OI_FaceStyle_EyeStripeGreen",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Freckles",
               "technical": "DA_OI_FaceStyle_Freckles",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Gel Patches",
               "technical": "DA_OI_FaceStyle_GelPatches",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Henna Tattoo",
               "technical": "DA_OI_FaceStyle_HennaTattoo",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Henna Tattoo Red",
               "technical": "DA_OI_FaceStyle_HennaTattooRed",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Kabuki Face",
               "technical": "DA_OI_FaceStyle_KabukiFace",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Lip Scar",
               "technical": "DA_OI_FaceStyle_LipScar",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Makeup Glam Purple",
               "technical": "DA_OI_FaceStyle_MakeupGlamPurple",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Military Paint",
               "technical": "DA_OI_FaceStyle_MilitaryPaint",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Military Paint White",
               "technical": "DA_OI_FaceStyle_MilitaryPaintWhite",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Neutral Makeup",
               "technical": "DA_OI_FaceStyle_NeutralMakeup",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style None",
               "technical": "DA_OI_FaceStyle_None",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Nose Stripe",
               "technical": "DA_OI_FaceStyle_NoseStripe",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Oil Splatter",
               "technical": "DA_OI_FaceStyle_OilSplatter",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Painted Mask",
               "technical": "DA_OI_FaceStyle_PaintedMask",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Painted Mask Black",
               "technical": "DA_OI_FaceStyle_PaintedMaskBlack",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Shark Bite",
               "technical": "DA_OI_FaceStyle_SharkBite",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Skull Paint",
               "technical": "DA_OI_FaceStyle_SkullPaint",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Smokey Eye",
               "technical": "DA_OI_FaceStyle_SmokeyEye",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Smokey Eye Red",
               "technical": "DA_OI_FaceStyle_SmokeyEyeRed",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Sot",
               "technical": "DA_OI_FaceStyle_Sot",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style SOTBlue",
               "technical": "DA_OI_FaceStyle_SOTBlue",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Speckled Face Art",
               "technical": "DA_OI_FaceStyle_SpeckledFaceArt",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Sport Face Paint",
               "technical": "DA_OI_FaceStyle_SportFacePaint",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Sport Face Paint Blue",
               "technical": "DA_OI_FaceStyle_SportFacePaintBlue",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Sprayed Eyes",
               "technical": "DA_OI_FaceStyle_SprayedEyes",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Sprayed Eyes Red",
               "technical": "DA_OI_FaceStyle_SprayedEyesRed",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Tattoo Glitch",
               "technical": "DA_OI_FaceStyle_TattooGlitch",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Tattoo Kraken",
               "technical": "DA_OI_FaceStyle_TattooKraken",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Tattoo Snake",
               "technical": "DA_OI_FaceStyle_TattooSnake",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Tattoo Spider",
               "technical": "DA_OI_FaceStyle_TattooSpider",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Tribal Eye",
               "technical": "DA_OI_FaceStyle_TribalEye",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Tribal Eye Red",
               "technical": "DA_OI_FaceStyle_TribalEyeRed",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Tribal Face",
               "technical": "DA_OI_FaceStyle_TribalFace",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Face Style Tribal Sheep Face",
               "technical": "DA_OI_FaceStyle_TribalSheepFace",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Facial Hair Beard Full",
               "technical": "DA_OI_FacialHair_BeardFull",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Facial Hair Moustache Regular",
               "technical": "DA_OI_FacialHair_MoustacheRegular",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Facial Hair Mutton Chops",
               "technical": "DA_OI_FacialHair_MuttonChops",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Facial Hair None",
               "technical": "DA_OI_FacialHair_None",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Facial Hair Side Burns",
               "technical": "DA_OI_FacialHair_SideBurns",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Facial Hair Stubble",
               "technical": "DA_OI_FacialHair_Stubble",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Facial Hair Stubble Short",
               "technical": "DA_OI_FacialHair_StubbleShort",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Afro Fade",
               "technical": "DA_OI_Hair_AfroFade",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Afro Long",
               "technical": "DA_OI_Hair_AfroLong",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Back Slick Messy",
               "technical": "DA_OI_Hair_BackSlickMessy",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Backslick Short",
               "technical": "DA_OI_Hair_BackslickShort",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Bald",
               "technical": "DA_OI_Hair_Bald",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Bob",
               "technical": "DA_OI_Hair_Bob",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Bob Slick",
               "technical": "DA_OI_Hair_BobSlick",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Bowl Cut Messy",
               "technical": "DA_OI_Hair_BowlCutMessy",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Braided Bun",
               "technical": "DA_OI_Hair_BraidedBun",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Buzzcut",
               "technical": "DA_OI_Hair_Buzzcut",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Curly Short",
               "technical": "DA_OI_Hair_CurlyShort",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Curtain Fade",
               "technical": "DA_OI_Hair_CurtainFade",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Dreads Short",
               "technical": "DA_OI_Hair_DreadsShort",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Dreads Sidecut",
               "technical": "DA_OI_Hair_DreadsSidecut",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair French Braids",
               "technical": "DA_OI_Hair_FrenchBraids",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair High Ponytail",
               "technical": "DA_OI_Hair_HighPonytail",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Lob Bangs",
               "technical": "DA_OI_Hair_LobBangs",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Low Bun",
               "technical": "DA_OI_Hair_LowBun",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Middle Fade",
               "technical": "DA_OI_Hair_MiddleFade",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Mohawk Messy",
               "technical": "DA_OI_Hair_MohawkMessy",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Mullet",
               "technical": "DA_OI_Hair_Mullet",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Mullet Curly",
               "technical": "DA_OI_Hair_MulletCurly",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Ponytail Big Curly",
               "technical": "DA_OI_Hair_PonytailBigCurly",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Recede Messy",
               "technical": "DA_OI_Hair_RecedeMessy",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Short Upswept",
               "technical": "DA_OI_Hair_ShortUpswept",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Hair Short Wavy",
               "technical": "DA_OI_Hair_ShortWavy",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Abandoned Astronaut",
               "technical": "DA_OI_Outfit_AbandonedAstronaut",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Abyss",
               "technical": "DA_OI_Outfit_Abyss",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Agile Astronaut",
               "technical": "DA_OI_Outfit_AgileAstronaut",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Angler",
               "technical": "DA_OI_Outfit_Angler",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Antler Shaman",
               "technical": "DA_OI_Outfit_AntlerShaman",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Arc Core",
               "technical": "DA_OI_Outfit_ArcCore",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Aviator",
               "technical": "DA_OI_Outfit_Aviator",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Banshee",
               "technical": "DA_OI_Outfit_Banshee",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Beekeeper",
               "technical": "DA_OI_Outfit_Beekeeper",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Bells",
               "technical": "DA_OI_Outfit_Bells",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Bomber",
               "technical": "DA_OI_Outfit_Bomber",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Buttero",
               "technical": "DA_OI_Outfit_Buttero",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Casual Pilot",
               "technical": "DA_OI_Outfit_CasualPilot",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Cosmonaut",
               "technical": "DA_OI_Outfit_Cosmonaut",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Cowboy Missionary",
               "technical": "DA_OI_Outfit_CowboyMissionary",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Dashwood",
               "technical": "DA_OI_Outfit_Dashwood",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Deep Sea Diver",
               "technical": "DA_OI_Outfit_DeepSeaDiver",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Drafty",
               "technical": "DA_OI_Outfit_Drafty",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Driftcoat",
               "technical": "DA_OI_Outfit_Driftcoat",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Dweller",
               "technical": "DA_OI_Outfit_Dweller",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Enforcer",
               "technical": "DA_OI_Outfit_Enforcer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Expeditioner",
               "technical": "DA_OI_Outfit_Expeditioner",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Explorer",
               "technical": "DA_OI_Outfit_Explorer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Fencer",
               "technical": "DA_OI_Outfit_Fencer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Fighter Pilot",
               "technical": "DA_OI_Outfit_FighterPilot",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Flamethrower",
               "technical": "DA_OI_Outfit_Flamethrower",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Ghillie",
               "technical": "DA_OI_Outfit_Ghillie",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Glitch",
               "technical": "DA_OI_Outfit_Glitch",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Goalie",
               "technical": "DA_OI_Outfit_Goalie",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Grand Racer",
               "technical": "DA_OI_Outfit_GrandRacer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Greenhorn",
               "technical": "DA_OI_Outfit_Greenhorn",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Gsuit",
               "technical": "DA_OI_Outfit_Gsuit",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit GWRanger",
               "technical": "DA_OI_Outfit_GWRanger",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Helix",
               "technical": "DA_OI_Outfit_Helix",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Hi Tech Hiker",
               "technical": "DA_OI_Outfit_HiTechHiker",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Hoplomachus",
               "technical": "DA_OI_Outfit_Hoplomachus",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Hornet Hunter",
               "technical": "DA_OI_Outfit_HornetHunter",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Hornveil",
               "technical": "DA_OI_Outfit_Hornveil",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Huntsman",
               "technical": "DA_OI_Outfit_Huntsman",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Hydro Scav",
               "technical": "DA_OI_Outfit_HydroScav",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Ironclad",
               "technical": "DA_OI_Outfit_Ironclad",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Janitor",
               "technical": "DA_OI_Outfit_Janitor",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Jet Pilot",
               "technical": "DA_OI_Outfit_JetPilot",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Jukebox",
               "technical": "DA_OI_Outfit_Jukebox",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Lemans",
               "technical": "DA_OI_Outfit_Lemans",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Loomer",
               "technical": "DA_OI_Outfit_Loomer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Macrame",
               "technical": "DA_OI_Outfit_Macrame",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Mask Shift",
               "technical": "DA_OI_Outfit_MaskShift",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Matador",
               "technical": "DA_OI_Outfit_Matador",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Moonball",
               "technical": "DA_OI_Outfit_Moonball",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Moto Racer",
               "technical": "DA_OI_Outfit_MotoRacer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Mountaineer",
               "technical": "DA_OI_Outfit_Mountaineer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Night Runner",
               "technical": "DA_OI_Outfit_NightRunner",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Nomad Shroud",
               "technical": "DA_OI_Outfit_NomadShroud",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Nova",
               "technical": "DA_OI_Outfit_Nova",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Nox",
               "technical": "DA_OI_Outfit_Nox",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Nurse",
               "technical": "DA_OI_Outfit_Nurse",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Orvax",
               "technical": "DA_OI_Outfit_Orvax",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Outlander",
               "technical": "DA_OI_Outfit_Outlander",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Patcher",
               "technical": "DA_OI_Outfit_Patcher",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Pauldroid",
               "technical": "DA_OI_Outfit_Pauldroid",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Picket",
               "technical": "DA_OI_Outfit_Picket",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Pirate",
               "technical": "DA_OI_Outfit_Pirate",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Popstar",
               "technical": "DA_OI_Outfit_Popstar",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Recon",
               "technical": "DA_OI_Outfit_Recon",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Recruit",
               "technical": "DA_OI_Outfit_Recruit",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Relaxed Astronaut",
               "technical": "DA_OI_Outfit_RelaxedAstronaut",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Renzo",
               "technical": "DA_OI_Outfit_Renzo",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Ruin Walker",
               "technical": "DA_OI_Outfit_RuinWalker",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Scourge Rider",
               "technical": "DA_OI_Outfit_ScourgeRider",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Scout",
               "technical": "DA_OI_Outfit_Scout",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Shock Warden",
               "technical": "DA_OI_Outfit_ShockWarden",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Shroud",
               "technical": "DA_OI_Outfit_Shroud",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Shroud Horns",
               "technical": "DA_OI_Outfit_ShroudHorns",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Space Chaps",
               "technical": "DA_OI_Outfit_SpaceChaps",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Sport",
               "technical": "DA_OI_Outfit_Sport",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Station Master",
               "technical": "DA_OI_Outfit_StationMaster",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Stealth",
               "technical": "DA_OI_Outfit_Stealth",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit The Kid",
               "technical": "DA_OI_Outfit_TheKid",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Tick Hunter",
               "technical": "DA_OI_Outfit_TickHunter",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Vale",
               "technical": "DA_OI_Outfit_Vale",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Vanguard",
               "technical": "DA_OI_Outfit_Vanguard",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Wasteland Rebel",
               "technical": "DA_OI_Outfit_WastelandRebel",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Wayfarer",
               "technical": "DA_OI_Outfit_Wayfarer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Welder",
               "technical": "DA_OI_Outfit_Welder",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Wrapper",
               "technical": "DA_OI_Outfit_Wrapper",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Yarnface",
               "technical": "DA_OI_Outfit_Yarnface",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Outfit Yeti",
               "technical": "DA_OI_Outfit_Yeti",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool 10Mil Tool",
               "technical": "DA_OI_RaiderTool_10MilTool",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Anthropologist Staff Tool",
               "technical": "DA_OI_RaiderTool_AnthropologistStaffTool",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Arctic Fox",
               "technical": "DA_OI_RaiderTool_ArcticFox",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Arc Tool",
               "technical": "DA_OI_RaiderTool_ArcTool",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Bastion Mace",
               "technical": "DA_OI_RaiderTool_BastionMace",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Default",
               "technical": "DA_OI_RaiderTool_Default",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Goalie Tool",
               "technical": "DA_OI_RaiderTool_GoalieTool",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Ice Climber",
               "technical": "DA_OI_RaiderTool_IceClimber",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Moby Dick",
               "technical": "DA_OI_RaiderTool_MobyDick",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Reaver Tool",
               "technical": "DA_OI_RaiderTool_ReaverTool",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Relaxed Austronaut Tool",
               "technical": "DA_OI_RaiderTool_RelaxedAustronautTool",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Renegade",
               "technical": "DA_OI_RaiderTool_Renegade",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Riot Sledge Hammer",
               "technical": "DA_OI_RaiderTool_RiotSledgeHammer",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Scrap Mechanic",
               "technical": "DA_OI_RaiderTool_ScrapMechanic",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Shroud Horns Tool",
               "technical": "DA_OI_RaiderTool_ShroudHornsTool",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool The Kid Tool",
               "technical": "DA_OI_RaiderTool_TheKidTool",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Raider Tool Urchin Harvester Tool",
               "technical": "DA_OI_RaiderTool_UrchinHarvesterTool",
-              "status": "unassessed"
+              "status": "partial",
+              "note": "Shows in Customize when owned and can be equipped; the saved look is used for the player's character in raids. Every account owns the game's default set; other items are granted from the Host console (inventory <account> add). The store, Reward Pass and other ways to earn items are not implemented."
             },
             {
               "name": "Rooster Body Austria White",

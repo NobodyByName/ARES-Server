@@ -78,7 +78,7 @@ public sealed record WorldPlayer(
 /// The server actors of one raid: the game state and each player's controller, player state and character
 /// with their components. Builds the content each actor and component replicates.
 /// </summary>
-public sealed class WorldState
+public sealed partial class WorldState
 {
     // Replication id of the spawn-in effect in a character's active effects.
     private const int SpawnInEffectId = 1;
@@ -565,37 +565,6 @@ public sealed class WorldState
             [PropertyNames.AllSquads] = new object?[] { player.Squad },
             [PropertyNames.PlayerStates] = new object?[] { player.PlayerState },
         }, Objects(mapped));
-    }
-
-    /// <summary>Exports naming the character's appearance component.</summary>
-    /// <param name="player">The player.</param>
-    /// <returns>The exports and the component id.</returns>
-    public (ObjectExports Exports, ulong Root) AppearanceExports(WorldPlayer player)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        DefaultAppearance appearance = CharacterDefaults.Appearance;
-        return (new ObjectExports([
-            new DynamicActorExport(player.Pawn),
-            new StableSubobjectExport(player.Appearance, player.Pawn, appearance.ComponentName, Replication.Catalog.Class(appearance.ComponentClass).Checksum),
-        ]), player.Appearance);
-    }
-
-    /// <summary>The appearance component's content: the default skin.</summary>
-    /// <param name="player">The player.</param>
-    /// <returns>The content.</returns>
-    public StableSubobjectContent AppearanceContent(WorldPlayer player)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        DefaultAppearance appearance = CharacterDefaults.Appearance;
-        const string Skin = PropertyNames.SkinSelection;
-        return new StableSubobjectContent(player.Appearance, Replication.Encode(appearance.ComponentClass, new Dictionary<string, object?>
-        {
-            [PropertyNames.Replicates] = true,
-            [PropertyNames.IsActive] = true,
-            [$"{Skin}.{PropertyNames.RegistryHash}"] = appearance.RegistryHash,
-            [$"{Skin}.{PropertyNames.ChosenSkinNetIndices}"] = appearance.SlotSelections.Select(index => (object?)index).ToArray(),
-            [PropertyNames.IsOnboardingCharacter] = false,
-        }, Objects([])));
     }
 
     /// <summary>Exports naming the character's inventory component.</summary>

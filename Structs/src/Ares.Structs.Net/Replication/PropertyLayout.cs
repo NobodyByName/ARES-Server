@@ -130,7 +130,9 @@ public sealed class PropertyLayout
 /// <param name="values">Value codec.</param>
 public sealed class PropertyCodec(ValueCodec values)
 {
-    private const int MaxArrayElements = 128;
+    /// <summary>Most elements of a dynamic array one delta carries.</summary>
+    public const int MaxArrayElements = 128;
+
     private const string RoleProperty = "/Script/Engine.Actor.Role";
     private const string RemoteRoleProperty = "/Script/Engine.Actor.RemoteRole";
 

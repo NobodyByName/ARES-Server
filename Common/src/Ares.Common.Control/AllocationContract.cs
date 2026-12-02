@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Structs.Net.Replication;
 
@@ -11,8 +12,12 @@ namespace Ares.Common.Control;
 /// <param name="PartyMemberIds">Tenancy user ids of the players in the party.</param>
 /// <param name="Loadouts">Optional inventory snapshot per player; omitted requests use empty loadouts.</param>
 /// <param name="Profiles">Optional public squad profiles, one per player.</param>
+/// <param name="Appearances">
+/// Optional character appearance per player, keyed by user id; omitted requests use the default look.
+/// </param>
 public sealed record AllocationRequest(string TicketId, string ScenarioName, IReadOnlyList<long> PartyMemberIds,
-    IReadOnlyList<PlayerLoadout>? Loadouts = null, IReadOnlyList<CompactPlayerProfile>? Profiles = null);
+    IReadOnlyList<PlayerLoadout>? Loadouts = null, IReadOnlyList<CompactPlayerProfile>? Profiles = null,
+    IReadOnlyList<PlayerAppearance>? Appearances = null);
 
 /// <summary>Host → Raid: poll a reservation. Several tickets can share one raid, so the ticket is the key.</summary>
 /// <param name="MatchId">The match id returned by the reservation, or null to look up a persisted ticket.</param>
@@ -47,6 +52,14 @@ public sealed record Allocation(
 /// <param name="MatchId">The match id of the reservation.</param>
 /// <param name="UserIds">Players whose results Host has saved.</param>
 public sealed record AllocationSettleRequest(string TicketId, string MatchId, IReadOnlyList<long> UserIds);
+
+/// <summary>
+/// Host → Raid: a reserved player's new look, which replaces the one the raid has; characters already shown change
+/// with it. Repeating it changes nothing.
+/// </summary>
+/// <param name="TicketId">The ticket the reservation was made for.</param>
+/// <param name="Appearance">The new look; its user is one of the ticket's players.</param>
+public sealed record AllocationAppearanceRequest(string TicketId, PlayerAppearance Appearance);
 
 /// <summary>The player-reachable raid endpoint of an allocation.</summary>
 /// <param name="Name">Raid server name.</param>
@@ -106,6 +119,9 @@ public static class AllocationApi
 
     /// <summary>Settle endpoint path.</summary>
     public const string SettlePath = "/allocations/settle";
+
+    /// <summary>Appearance update endpoint path.</summary>
+    public const string AppearancePath = "/allocations/appearance";
 
     /// <summary>Largest request or response body, in bytes.</summary>
     public const int MaximumBodyBytes = 262144;

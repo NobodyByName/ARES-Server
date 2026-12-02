@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Ares.Common.Game.Identity;
+using Ares.Common.GameData;
 using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend.Progression;
@@ -41,6 +43,32 @@ public sealed class MatchmakingFlowTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_equipped_look_crosses_the_allocation_api_and_refused_batches_are_logged()
+    {
+        string bearer = await _host.SignIn();
+        CosmeticCatalog cosmetics = TestCatalog.Data.Cosmetics;
+        JsonElement[] items = [.. (await _host.GetJson("/v1/pioneer/inventory")).GetProperty("items").EnumerateArray()];
+        string red = Id("DA_OI_Hair_AfroFade_Color_Red");
+        HttpResponseMessage refused = await _host.Post("/v1/pioneer/v1/batch-operation",
+            new { operations = new[] { new { discriminator = "setParents", itemInstanceId = red, parentInstanceIds = new[] { Id("DA_OI_Face") } } } }, bearer);
+        HttpResponseMessage equipped = await _host.Post("/v1/pioneer/v1/batch-operation",
+            new { operations = new[] { new { discriminator = "setParents", itemInstanceId = red, parentInstanceIds = new[] { Id("DA_OI_Hair_AfroFade_Color") } } } }, bearer);
+        await _host.Post("/v1/shared/social/party/v2/create", new { });
+        string ticket = await _host.StartMatch(bearer);
+        await _host.Post("/v1/shared/match/status", new { ticketId = ticket }, bearer);
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("refused_batch_operations", _host.Log, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, equipped.StatusCode);
+        PlayerAppearance appearance = Assert.Single(_host.Raid.LastRequest!.Appearances!);
+        Assert.Equal((TestDatabase.UserId, cosmetics.RegistryHash, 16), (appearance.UserId, appearance.RegistryHash, appearance.SkinIndices.Count));
+        Assert.Contains(cosmetics.NetIndex(cosmetics.ByName["DA_OI_Hair_AfroFade_Color_Red"].AssetId)!.Value, appearance.SkinIndices);
+        return;
+
+        string Id(string name) => items.Single(item => item.GetProperty("gameAssetId").GetInt64() == cosmetics.ByName[name].AssetId).GetProperty("instanceId").GetString()!;
+    }
+
+    [Fact]
     public async Task Lost_reservations_report_expired()
     {
         string bearer = await _host.SignIn();
@@ -73,7 +101,8 @@ public sealed class MatchmakingFlowTests : IAsyncLifetime
         using HttpRequestMessage read = new(HttpMethod.Get, "/v1/pioneer/inventory");
         read.Headers.Authorization = AuthenticationHeaderValue.Parse(bearer);
         JsonElement items = await HostHarness.Json(await _host.Client.SendAsync(read, TestContext.Current.CancellationToken));
-        Assert.Equal(228, items.GetProperty("items").GetArrayLength());
+        // 228 inventory nodes and 127 customization nodes.
+        Assert.Equal(355, items.GetProperty("items").GetArrayLength());
         JsonElement definitions = await _host.GetJson("/v1/pioneer/game-data");
         Assert.Contains(definitions.GetProperty("items-description").GetProperty("itemDescriptions").EnumerateArray(),
             item => item.GetProperty("gameAssetId").GetInt64() == TestCatalog.Asset(ItemTechnicalNames.RubberDuck));
