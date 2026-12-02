@@ -416,6 +416,11 @@ internal sealed partial class PlayerArcs : IPlayerFamily
         // The link with its baseline moved to the newest frame the client confirmed; lost or forgotten frames are dropped.
         private ArcLink Confirmed(ReliableSender sender, ArcLink link)
         {
+            if (link.InFlight.Length == 0)
+            {
+                return link;
+            }
+
             ArcLink result = link;
             List<ArcFrame> waiting = [];
             foreach (ArcFrame frame in link.InFlight)

@@ -97,6 +97,9 @@ internal sealed class ActorChannelPool<TLink> : IReadOnlyCollection<KeyValuePair
     private readonly ChannelRange _channels;
     private readonly Dictionary<int, TLink> _links;
 
+    // The links as they were when an advance started; reused so advancing allocates nothing.
+    private readonly List<KeyValuePair<int, TLink>> _advancing = [];
+
     /// <summary>Creates an empty pool.</summary>
     /// <param name="channels">The channels it shares.</param>
     public ActorChannelPool(ChannelRange channels)
@@ -154,7 +157,9 @@ internal sealed class ActorChannelPool<TLink> : IReadOnlyCollection<KeyValuePair
     public void Advance<TSteps>(ReliableSender sender, TSteps steps)
         where TSteps : IActorChannelSteps<TLink>
     {
-        foreach ((int index, TLink link) in _links.ToArray())
+        _advancing.Clear();
+        _advancing.AddRange(_links);
+        foreach ((int index, TLink link) in _advancing)
         {
             bool waiting = steps.Waits(sender, index, link);
             switch (waiting)
