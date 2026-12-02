@@ -5,7 +5,7 @@ namespace Ares.Common.GameData;
 
 /// <summary>
 /// The game data a server runs on, loaded once at startup into an immutable object graph: the item catalogue and menu
-/// items, the world item list, loot and movement definitions, the ARC damage models, each map's data, and <see cref="GameNames"/> resolved
+/// items, the world item list, loot and movement definitions, the ARC damage models and weapons, the cosmetic items, each map's data, and <see cref="GameNames"/> resolved
 /// against them. Pass the instance to what needs it; there is no global one.
 /// </summary>
 public sealed class GameDataSet
@@ -23,6 +23,7 @@ public sealed class GameDataSet
         Movement = new MovementTuning(content);
         ArcDamage = new ArcDamageModels(content);
         Cosmetics = new CosmeticCatalog(content);
+        ArcWeapons = new ArcWeapons(content, ArcDamage);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
@@ -51,6 +52,9 @@ public sealed class GameDataSet
 
     /// <summary>The cosmetic items: the customization trees and the net registry of skin selections.</summary>
     public CosmeticCatalog Cosmetics { get; }
+
+    /// <summary>The weapons of the ARCs.</summary>
+    public ArcWeapons ArcWeapons { get; }
 
     /// <summary>Every map's data, ordered by world name.</summary>
     public ImmutableArray<MapData> Maps { get; }

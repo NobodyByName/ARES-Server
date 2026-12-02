@@ -99,6 +99,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.Cosmetics"/>.</summary>
     public ImmutableArray<CosmeticItem> Cosmetics { get; init; } = [];
 
+    /// <summary><see cref="GameTables.ArcWeapons"/>.</summary>
+    public ImmutableArray<ArcWeaponSet> ArcWeapons { get; init; } = [];
+
     /// <summary>The tables of each map.</summary>
     public ImmutableArray<MapContent> Maps { get; init; } = [];
 }

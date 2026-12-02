@@ -126,4 +126,9 @@ public static class GameTables
     /// position is its net index.
     /// </summary>
     public const string Cosmetics = "cosmetics.json";
+
+    /// <summary>
+    /// The weapons of the ARCs the servers spawn that have any (<see cref="ArcWeaponSet"/>), ordered by ARC class path (ordinal).
+    /// </summary>
+    public const string ArcWeapons = "arc-weapons.json";
 }

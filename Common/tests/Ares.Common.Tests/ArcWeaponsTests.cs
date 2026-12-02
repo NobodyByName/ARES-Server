@@ -1,0 +1,107 @@
+using System.Text.Json;
+using Ares.Common.GameData;
+using Ares.Common.Testing;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Common.Tests;
+
+/// <summary>
+/// The ARC weapon table: its JSON form, the checks against the damage models on made-up data, and the extracted Wasp rifle
+/// (<see cref="RealGameData.DirectoryVariable"/>).
+/// </summary>
+public sealed class ArcWeaponsTests
+{
+    private static readonly ArcDamageModel s_model = ArcDamageCalculatorTests.Wasp;
+
+    private static readonly ArcWeaponSet s_set = new(s_model.ArcClass,
+    [
+        new ArcWeapon(0, "Gun", [9, 10], 0.5, true, "/Game/Enemies/CSM_Gun.CSM_Gun_C", 2, 1, true,
+            new ArcActivationPattern(ArcActivationPatternKind.Procedural, 1, 0.05, 0.01, 1.5, true, ArcProceduralBurstType.Long),
+            new ArcProjectileAbility("/Game/Enemies/GA_Gun.GA_Gun_C", "/Game/Enemies/BP_Bullet.BP_Bullet_C", ["/Game/Enemies/GE_Hit.GE_Hit_C"],
+                30000, 3, 0.5, true, 0.8, false, 7, 4, "Muzzle"),
+            [Muzzle(9, -20), Muzzle(10, 20)]),
+    ]);
+
+    [Fact]
+    public void A_weapon_set_reads_back_from_its_json_and_computes_its_range()
+    {
+        string json = JsonSerializer.Serialize(s_set, GameDataJsonContext.Default.ArcWeaponSet);
+
+        ArcWeaponSet read = JsonSerializer.Deserialize(json, GameDataJsonContext.Default.ArcWeaponSet)!;
+
+        ArcWeapon weapon = Assert.Single(read.Weapons);
+        Assert.Equal([9, 10], weapon.PartIds);
+        Assert.Equal(s_set.Weapons[0].Pattern, weapon.Pattern);
+        Assert.Equal(["/Game/Enemies/GE_Hit.GE_Hit_C"], weapon.Ability.DamageEffects);
+        Assert.Equal(90000, weapon.Ability.Range);
+        Assert.Equal(s_set.Weapons[0].Muzzles, weapon.Muzzles);
+        Assert.DoesNotContain("\"range\"", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Weapons_load_by_class_next_to_their_damage_model()
+    {
+        GameDataSet data = Build(s_set);
+
+        Assert.Same(data.ArcWeapons.All[0], data.ArcWeapons.ByClass[s_model.ArcClass]);
+        Assert.Equal(0.05, data.ArcWeapons.ByClass[s_model.ArcClass].Weapons[0].Pattern.TimeBetweenActivations);
+    }
+
+    [Theory]
+    [InlineData("class")]
+    [InlineData("part")]
+    [InlineData("muzzle")]
+    [InlineData("id")]
+    [InlineData("intactness")]
+    [InlineData("pattern")]
+    [InlineData("speed")]
+    public void Weapons_that_do_not_fit_their_model_or_hold_values_out_of_range_are_refused(string fault)
+    {
+        ArcWeapon weapon = s_set.Weapons[0];
+        ArcWeaponSet set = fault switch
+        {
+            "class" => s_set with { ArcClass = "/Game/Enemies/C_Other.C_Other_C" },
+            "part" => With(weapon with { PartIds = [9, 11], Muzzles = [Muzzle(9, -20), Muzzle(11, 20)] }),
+            "muzzle" => With(weapon with { Muzzles = [Muzzle(10, 20), Muzzle(9, -20)] }),
+            "id" => s_set with { Weapons = [weapon, weapon] },
+            "intactness" => With(weapon with { RequiredIntactness = 1.5 }),
+            "pattern" => With(weapon with { Pattern = weapon.Pattern with { TimeBetweenActivations = 0 } }),
+            _ => With(weapon with { Ability = weapon.Ability with { MuzzleSpeed = double.NaN } }),
+        };
+
+        GameDataException error = Assert.Throws<GameDataException>(() => Build(set));
+
+        Assert.Contains("ARC weapon", error.Message, StringComparison.Ordinal);
+    }
+
+    [RealDataFact]
+    public void The_extracted_wasp_rifle_has_its_cooked_settings()
+    {
+        (int capabilityId, string name, IReadOnlyList<int> partIds, double requiredIntactness, bool requireTargetToStart, _, double windUpSeconds,
+            double windDownSeconds, bool lockBeforeActivation, ArcActivationPattern pattern, ArcProjectileAbility ability, IReadOnlyList<ArcMuzzle> muzzles) =
+            Assert.Single(RealGameData.Data.ArcWeapons.ByClass[Arcs.Wasp.Class.Class].Weapons);
+        ArcDamageModel wasp = RealGameData.Data.ArcDamage.ByClass[Arcs.Wasp.Class.Class];
+
+        Assert.Equal((0, "Rifle", 0.5, true), (capabilityId, name, requiredIntactness, requireTargetToStart));
+        Assert.Equal(["Weapon_LightRifle_L_01", "Weapon_LightRifle_R_01"], partIds.Select(part => wasp.Parts[part].Bone));
+        Assert.Equal((3.0, 3.0, true), (windUpSeconds, windDownSeconds, lockBeforeActivation));
+        Assert.Equal(new ArcActivationPattern(ArcActivationPatternKind.Procedural, 1, 0.06, 0, 2, false, ArcProceduralBurstType.Mixed), pattern with
+        {
+            TimeBetweenActivations = Math.Round(pattern.TimeBetweenActivations, 6),
+        });
+        Assert.EndsWith(".BP_Projectile_DroneBullets_C", ability.ProjectileClass, StringComparison.Ordinal);
+        Assert.Equal((40000.0, 80000.0, 1.0), (ability.MuzzleSpeed, ability.Range, ability.GravityScale));
+        Assert.Equal((true, true, 10.0), (ability.PredictTargetMovement, ability.OnlyPredictMovementWithSight, ability.MaxMuzzleDeviationDegrees));
+        Assert.Equal([9, 10], muzzles.Select(muzzle => muzzle.PartId));
+        Assert.All(muzzles, muzzle => Assert.True(muzzle.Transform.Translation.X > 0, "a muzzle is in front of the frame"));
+        Assert.Equal(-muzzles[0].Transform.Translation.Y, muzzles[1].Transform.Translation.Y, 1e-3);
+    }
+
+    private static ArcWeaponSet With(ArcWeapon weapon) => s_set with { Weapons = [weapon] };
+
+    private static ArcMuzzle Muzzle(int part, double y) => new(part, "Muzzle_" + part, new Transform(Quaternion.Identity, new Vector3D(50, y, -35), Vector3D.One));
+
+    private static GameDataSet Build(ArcWeaponSet set) =>
+        new SyntheticGameData().With(content => content with { ArcDamageModels = [s_model], ArcWeapons = [set] }).Build();
+}

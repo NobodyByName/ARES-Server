@@ -1,0 +1,78 @@
+using System.Collections.Immutable;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Common.GameData;
+
+/// <summary>
+/// The weapons of the ARC classes, checked for consistency with their damage models: capability ids, parts, muzzles and
+/// value ranges.
+/// </summary>
+public sealed class ArcWeapons
+{
+    internal ArcWeapons(GameDataContent content, ArcDamageModels damage)
+    {
+        All = content.ArcWeapons;
+        foreach (ArcWeaponSet set in All)
+        {
+            Check(set, damage);
+        }
+
+        ByClass = GameDataIndex.Unique(All.Select(set => (set.ArcClass, set)), "ARC weapon set of class", StringComparer.Ordinal);
+    }
+
+    /// <summary>Every ARC class that has weapons, ordered by class path.</summary>
+    public ImmutableArray<ArcWeaponSet> All { get; }
+
+    /// <summary>The weapon sets by ARC class path (<see cref="ArcWeaponSet.ArcClass"/>); a class without weapons has none.</summary>
+    public IReadOnlyDictionary<string, ArcWeaponSet> ByClass { get; }
+
+    private static void Check(ArcWeaponSet set, ArcDamageModels damage)
+    {
+        if (!damage.ByClass.TryGetValue(set.ArcClass, out ArcDamageModel? model))
+        {
+            throw Invalid($"The ARC weapons of {set.ArcClass} belong to a class without a damage model");
+        }
+
+        if (set.Weapons.Count == 0 || set.Weapons.Select(weapon => weapon.CapabilityId).Distinct().Count() != set.Weapons.Count)
+        {
+            throw Invalid($"The ARC weapons of {set.ArcClass} need at least one weapon and distinct capability ids");
+        }
+
+        foreach (ArcWeapon weapon in set.Weapons)
+        {
+            Check($"The ARC weapon {weapon.CapabilityId} of {set.ArcClass}", weapon, model.Parts.Count);
+        }
+    }
+
+    private static void Check(string where, ArcWeapon weapon, int parts)
+    {
+        if (weapon.CapabilityId < 0 || weapon.PartIds.Count == 0 || weapon.PartIds.Any(part => part < 0 || part >= parts)
+            || !weapon.Muzzles.Select(muzzle => muzzle.PartId).SequenceEqual(weapon.PartIds))
+        {
+            throw Invalid($"{where} needs a capability id of zero or more, parts among its ARC's parts and a muzzle per part, in part order");
+        }
+
+        ArcActivationPattern pattern = weapon.Pattern;
+        ArcProjectileAbility ability = weapon.Ability;
+        bool valid = weapon.RequiredIntactness is >= 0 and <= 1
+            && Positive(pattern.TimeBetweenActivations) && Positive(pattern.DesiredPatternDuration) && NonNegative(pattern.TimeBetweenActivationsRandomness)
+            && pattern.NumberOfActivations >= 0 && Enum.IsDefined(pattern.Kind) && Enum.IsDefined(pattern.BurstType)
+            && NonNegative(weapon.WindUpSeconds) && NonNegative(weapon.WindDownSeconds)
+            && Positive(ability.MuzzleSpeed) && Positive(ability.BulletRangeMultiplier) && double.IsFinite(ability.GravityScale)
+            && double.IsFinite(ability.PredictionWeight) && NonNegative(ability.MaxMuzzleDeviationDegrees) && double.IsFinite(ability.SpawnLocationOutOffset)
+            && weapon.Muzzles.All(muzzle => Finite(muzzle.Transform.Translation) && Finite(muzzle.Transform.Scale3D));
+        if (!valid)
+        {
+            throw Invalid($"{where} needs an intactness share from 0 to 1, positive pattern times, muzzle speed and range, and finite timings, angles and muzzles");
+        }
+    }
+
+    private static bool Positive(double value) => double.IsFinite(value) && value > 0;
+
+    private static bool NonNegative(double value) => double.IsFinite(value) && value >= 0;
+
+    private static bool Finite(Vector3D value) => double.IsFinite(value.X) && double.IsFinite(value.Y) && double.IsFinite(value.Z);
+
+    private static GameDataException Invalid(string problem) => new($"{problem}. Run the ARES-GameDataExtract of this ARES version again.");
+}

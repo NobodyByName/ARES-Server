@@ -33,7 +33,7 @@ namespace Ares.GameDataExtract;
 /// <summary>
 /// <c>ARES-GameDataExtract extract</c>: reads the installed game read-only and writes the game data into the output
 /// folder (created when missing, never inside the game folder): the Dam map's collision, air navigation and visibility
-/// blocker files, world, loot area and gameplay tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, ARC damage, movement and loot definition tables (see
+/// blocker files, world, loot area and gameplay tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, cosmetic, ARC damage, movement and loot definition tables (see
 /// <see cref="GameTables"/>), then <c>manifest.json</c> (layout in <see cref="GameDataFiles"/>). Each file replaces an
 /// earlier one only once complete. Prints what was written and which components could not be decoded.
 /// </summary>
@@ -165,6 +165,7 @@ internal sealed class ExtractCommand
             InteractionAnimationData? animations = null;
             ImmutableArray<ArcDamageModel> arcDamage = [];
             ImmutableArray<CosmeticItem> cosmetics = [];
+            ImmutableArray<ArcWeaponSet> arcWeapons = [];
             TimeSpan sharedTime;
             using (GameArchive archive = GameArchive.Open(GameDirectory, keys, tocKey))
             {
@@ -197,6 +198,7 @@ internal sealed class ExtractCommand
                     ItemSources sources = new(packages, registry, layouts);
                     arcDamage = new ArcDamageModelReader(sources).Read(Arcs.All.Select(arc => arc.Class));
                     cosmetics = CosmeticReader.Read(sources);
+                    arcWeapons = new ArcWeaponReader(sources).Read(Arcs.All.Select(arc => arc.Class), arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal));
                     itemTime = Stopwatch.GetElapsedTime(itemStart);
                 }
 
@@ -231,6 +233,7 @@ internal sealed class ExtractCommand
                 WriteItems(writer, items);
                 writer.WriteTable(GameTables.ArcDamageModels, arcDamage, GameDataJsonContext.Default.ArcDamageModel);
                 writer.WriteTable(GameTables.Cosmetics, cosmetics, GameDataJsonContext.Default.CosmeticItem);
+                writer.WriteTable(GameTables.ArcWeapons, arcWeapons, GameDataJsonContext.Default.ArcWeaponSet);
             }
 
             WriteMovement(writer, movement);
@@ -255,7 +258,7 @@ internal sealed class ExtractCommand
             if (items is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.Shields.Length:N0} shields, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models (read in {itemTime.TotalSeconds:F1} s)"));
+                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.Shields.Length:N0} shields, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items (read in {itemTime.TotalSeconds:F1} s)"));
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
