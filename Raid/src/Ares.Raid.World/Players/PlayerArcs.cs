@@ -16,9 +16,11 @@ namespace Ares.Raid.World.Players;
 /// goes as one reliable bunch once its frame's search interaction is named (<see cref="WorldArcs.DeathBunch"/>); its
 /// wreck's frames follow until it comes to rest, its search interaction following it. A wreck that comes into range
 /// again is opened as it was just before its death (<see cref="WorldArcs.OpenState"/>) and dies at once. An ARC's target
-/// is named to the client before the first frame that names it.
+/// is named to the client before the first frame that names it. An ARC's weapon fire goes to the clients that have its
+/// channel as calls on its capability service (<see cref="ArcCapabilityService"/>); its bullets and their impacts go to every
+/// client near enough, on its controller's bullet proxy.
 /// </summary>
-internal sealed class PlayerArcs : IPlayerFamily
+internal sealed partial class PlayerArcs : IPlayerFamily
 {
     // Most unconfirmed frames kept per ARC; older ones are forgotten.
     private const int MaxFramesInFlight = 32;
@@ -77,6 +79,7 @@ internal sealed class PlayerArcs : IPlayerFamily
         copy._links = _links.Copy();
         copy._exports = new Dictionary<ulong, ReliableKey>(_exports);
         copy._failed = new Dictionary<int, ActorChannelStage>(_failed);
+        CopyShots(copy);
         return copy;
     }
 
@@ -111,6 +114,7 @@ internal sealed class PlayerArcs : IPlayerFamily
         RaidWorld raid = player.Raid;
         raid.Arcs.Advance(now);
         _links.Advance(sender, new ArcSteps(this, player, now));
+        ServiceShots(player, sender, now);
         if (now < _relevantAt)
         {
             return;
@@ -202,7 +206,8 @@ internal sealed class PlayerArcs : IPlayerFamily
     // number of the last one sent and when, the newest one the client confirmed (number and state; no state while a
     // reset is on its way), and the frames whose delivery is not known yet. Once the ARC is dead: whether its search
     // interaction is named and its death sent, and the last move of that interaction (its bunch, when and where to).
-    // Evicted: it gives its channel up to a nearer ARC at its next update.
+    // Evicted: it gives its channel up to a nearer ARC at its next update. Its fire: the position in its fire log up to
+    // which the client has its calls, and the bunch naming its capability service (none before its first call).
     private readonly record struct ArcLink(ActorChannelStage Stage, int Channel, ReliableKey? Key) : IActorChannelLink
     {
         public uint Sent { get; init; }
@@ -226,6 +231,10 @@ internal sealed class PlayerArcs : IPlayerFamily
         public double WreckMovedAt { get; init; }
 
         public Vector3D WreckMovedTo { get; init; }
+
+        public long FireCursor { get; init; }
+
+        public ReliableKey? ServiceKey { get; init; }
     }
 
     // A blackboard frame sent to this client: unreliable, or riding in a reliable bunch (the death).
@@ -274,8 +283,14 @@ internal sealed class PlayerArcs : IPlayerFamily
         public ArcLink Name(ReliableSender sender, int index, ArcLink link) =>
             link with { Stage = ActorChannelStage.Naming, Key = sender.Queue(WorldArcs.ComponentExportBunch(World.All[index])) };
 
+        // Fire from here on reaches the client; what the ARC fired before stays with the clients that had it then.
         public ArcLink Fill(ReliableSender sender, int index, ArcLink link) =>
-            link with { Stage = ActorChannelStage.Open, Key = sender.Queue(World.AbilitySystemBunch(World.All[index], link.Channel)) };
+            link with
+            {
+                Stage = ActorChannelStage.Open,
+                Key = sender.Queue(World.AbilitySystemBunch(World.All[index], link.Channel)),
+                FireCursor = World.FireLog(World.All[index]).End,
+            };
 
         // The channel stays open while the ARC is relevant, sending its frames; a channel waiting for the client is left as it is.
         public ArcLink Update(ReliableSender sender, int index, ArcLink link, bool waiting)
@@ -296,6 +311,7 @@ internal sealed class PlayerArcs : IPlayerFamily
                 return link;
             }
 
+            link = arcs.SendFire(player, sender, arc, link);
             if (World.IsWreck(arc) && !link.DeathSent)
             {
                 return Die(sender, arc, link);

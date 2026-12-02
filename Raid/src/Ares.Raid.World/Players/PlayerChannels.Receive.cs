@@ -314,9 +314,7 @@ public sealed partial class PlayerChannels
 
             if (outer == _player.Controller && name == BulletProxyCall.ComponentName)
             {
-                // Hits the client's own bullet simulation reports.
-                _bullets.Receive(_raid, _member.Id, reference.Content, content => _raid.State.Replication.Calls(_raid.State.Objects(_mapped))
-                    .ReadFields(BulletProxyCall.ComponentClass, content, RpcDirection.Server), _mapped);
+                ReceiveBulletCalls(reference.Content);
                 return true;
             }
 
@@ -325,6 +323,12 @@ public sealed partial class PlayerChannels
         }
 
         StableSubobjectContent content = StableSubobjectContent.ReadFromClient(reader);
+        if (content.Guid == _player.BulletProxy && outer == _player.Controller)
+        {
+            ReceiveBulletCalls(content.Content);
+            return true;
+        }
+
         if (content.Guid != _player.AbilitySystem || outer != _player.Pawn)
         {
             Count($"subobject:{content.Guid}");
@@ -338,6 +342,12 @@ public sealed partial class PlayerChannels
 
         return true;
     }
+
+    // Hits the client's own bullet simulation reports on the controller's bullet proxy, named by path until the server
+    // names the proxy to the client and by its id after.
+    private void ReceiveBulletCalls(ActorContentBlock content) =>
+        _bullets.Receive(_raid, _member.Id, content, calls => _raid.State.Replication.Calls(_raid.State.Objects(_mapped))
+            .ReadFields(BulletProxyCall.ComponentClass, calls, RpcDirection.Server), _mapped);
 
     // Calls on the controller's spectator manager: the client says it is ready for the end of the round once its
     // end-of-round data is collected. Other calls are counted.

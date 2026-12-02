@@ -9,7 +9,7 @@ namespace Ares.Raid.World.Actors;
 /// unreliably, coded against the newest frame the client confirmed. Only the transform changes while the ARC is idle.
 /// Frames are numbered per client from <see cref="First"/>, and go less often the farther the client is. While an ARC
 /// reacts to hits its transform also carries its angular velocity and its thrusters' force levels. Its AI state, combat
-/// record, damage table and, once it is a wreck, its debris list ride in their own variables.
+/// record, damage table, turret aim while it fires and, once it is a wreck, its debris list ride in their own variables.
 /// </summary>
 public static class ArcFrames
 {
@@ -51,8 +51,8 @@ public static class ArcFrames
     }
 
     /// <summary>
-    /// An ARC's blackboard state: the initial variables, with the pose in the transform, its AI state and combat record, and
-    /// its damage table and debris list. A pose at rest without rotation leaves the transform's rotation and velocities at
+    /// An ARC's blackboard state: the initial variables, with the pose in the transform, its AI state and combat record,
+    /// its damage table and debris list, and its turret aim. A pose at rest without rotation leaves the transform's rotation and velocities at
     /// their defaults, as a freshly spawned ARC has them.
     /// </summary>
     /// <param name="blackboard">The ARC's blackboard.</param>
@@ -61,9 +61,10 @@ public static class ArcFrames
     /// <param name="combatRecord">Its combat record (<see cref="ArcCombatRecord"/>).</param>
     /// <param name="damage">Its damage table; none by default.</param>
     /// <param name="debris">Its debris list; none by default.</param>
+    /// <param name="turretAim">Its turret aim; no gun aims by default.</param>
     /// <returns>The slots by index.</returns>
     public static IReadOnlyDictionary<int, PendulumSlot> State(ArcBlackboard blackboard, ArcPose pose, ArcAiState ai, int combatRecord = ArcCombatRecord.NeverFought,
-        ArcDamageTable? damage = null, ArcDebrisList? debris = null)
+        ArcDamageTable? damage = null, ArcDebrisList? debris = null, ArcTurretAim? turretAim = null)
     {
         ArgumentNullException.ThrowIfNull(blackboard);
         ArgumentNullException.ThrowIfNull(ai);
@@ -75,6 +76,7 @@ public static class ArcFrames
                 : variable.Slot == blackboard.CombatRecordSlot ? ArcCombatRecord.Values(combatRecord)
                 : variable.Slot == blackboard.DamageSlot && damage is { Entries.Count: > 0 } ? damage.Values()
                 : variable.Slot == blackboard.DebrisSlot && debris is { Entries.Count: > 0 } ? debris.Values()
+                : variable.Slot == blackboard.TurretAimSlot && turretAim is { Guns.Count: > 0 } ? turretAim.Values()
                 : variable.Values;
             slots[variable.Slot] = new PendulumSlot(variable.Slot, variable.Position, variable.Size, variable.DescriptorId,
                 PendulumCodec.Default.Value(variable.DescriptorId, values));

@@ -1,0 +1,74 @@
+using System.Numerics;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>One thing clients are told about an ARC's weapon fire, at raid time <see cref="Time"/>.</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+public abstract record ArcFireMessage(double Time);
+
+/// <summary>A capability event (start, reset, stop) on the ARC's capability service.</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+/// <param name="Event">The event, its sequence number already assigned.</param>
+public sealed record ArcCapabilityEventMessage(double Time, CapabilityEvent Event) : ArcFireMessage(Time);
+
+/// <summary>Capability state-machine state changes on the ARC's capability service, sent as one call.</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+/// <param name="States">The changes, their sequence numbers already assigned.</param>
+public sealed record ArcCapabilityStatesMessage(double Time, IReadOnlyList<CapabilityStateChange> States) : ArcFireMessage(Time);
+
+/// <summary>A procedural activation pattern the ARC starts (the client derives the pattern from it).</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+/// <param name="Activation">The call.</param>
+public sealed record ArcActivationMessage(double Time, ProceduralActivationCall Activation) : ArcFireMessage(Time);
+
+/// <summary>One bullet the ARC fires.</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+/// <param name="Start">Muzzle position, world centimetres.</param>
+/// <param name="Velocity">Initial velocity, centimetres per second.</param>
+/// <param name="Range">Bullet range, centimetres.</param>
+/// <param name="GravityScale">Gravity scale of the projectile.</param>
+/// <param name="Impact">Where the bullet hits the world, if it does within its range (players are not hit).</param>
+public sealed record ArcShotMessage(double Time, Vector3D Start, Vector3 Velocity, float Range, float GravityScale, ArcBulletImpact? Impact)
+    : ArcFireMessage(Time);
+
+/// <summary>Where a bullet hits the world.</summary>
+/// <param name="Point">Impact point, world centimetres.</param>
+/// <param name="Normal">Surface normal at the impact.</param>
+/// <param name="Direction">Bullet direction at the impact (unit).</param>
+public readonly record struct ArcBulletImpact(Vector3D Point, Vector3 Normal, Vector3 Direction);
+
+/// <summary>
+/// An ARC's fire messages in order. Each client keeps a cursor (<see cref="End"/> when its channel opens) and takes what
+/// came after it; old messages are dropped, so a client that falls far behind skips them.
+/// </summary>
+public sealed class ArcFireLog
+{
+    private const int Capacity = 256;
+    private readonly Queue<ArcFireMessage> _messages = new();
+    private long _start;
+
+    /// <summary>Position after the newest message.</summary>
+    public long End => _start + _messages.Count;
+
+    /// <summary>Appends a message.</summary>
+    /// <param name="message">The message.</param>
+    public void Add(ArcFireMessage message)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        _messages.Enqueue(message);
+        if (_messages.Count <= Capacity)
+        {
+            return;
+        }
+
+        _messages.Dequeue();
+        _start++;
+    }
+
+    /// <summary>The messages from a cursor on (those still kept).</summary>
+    /// <param name="cursor">Position the client has taken up to.</param>
+    /// <returns>The messages, oldest first.</returns>
+    public IEnumerable<ArcFireMessage> Since(long cursor) => _messages.Skip((int)Math.Clamp(cursor - _start, 0, _messages.Count));
+}

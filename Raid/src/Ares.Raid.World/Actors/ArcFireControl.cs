@@ -1,0 +1,457 @@
+using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>Where an ARC's weapon is in its cycle.</summary>
+internal enum ArcFirePhase
+{
+    /// <summary>Not running: waiting for a target to start on.</summary>
+    Idle,
+
+    /// <summary>Started; it winds up on its next update.</summary>
+    Starting,
+
+    /// <summary>Winding up while the guns track the target.</summary>
+    WindingUp,
+
+    /// <summary>Ready and firing its pattern.</summary>
+    Firing,
+
+    /// <summary>The pattern ended; it cools down on its next update.</summary>
+    PatternEnded,
+
+    /// <summary>Cooling down after a full pattern.</summary>
+    CoolingDown,
+
+    /// <summary>Winding down after a cut-short pattern.</summary>
+    WindingDown,
+}
+
+/// <summary>What an ARC's fire control knows of the ARC and its target at an update.</summary>
+/// <param name="Armed">Whether it can fire: alive, not a wreck, its weapon intact enough.</param>
+/// <param name="Dead">Whether it is a wreck.</param>
+/// <param name="Alertness">Its alertness.</param>
+/// <param name="Target">Its target's <see cref="ArcAiState.TargetComponentName"/> component, 0 for none.</param>
+/// <param name="TargetVisible">Whether it saw its target at its latest look.</param>
+/// <param name="TargetFeet">Where it knows its target's feet to be, null when it knows of no location.</param>
+/// <param name="Steady">Whether it is steady enough to start (not knocked about by a hit).</param>
+internal readonly record struct ArcFireSituation(bool Armed, bool Dead, int Alertness, ulong Target, bool TargetVisible, Vector3D? TargetFeet, bool Steady);
+
+/// <summary>How an ARC aims and fires, which its fire control asks for at the moments it decides.</summary>
+internal interface IArcGunner
+{
+    /// <summary>Where the ARC aims at its target now (the target with lead), null when it cannot tell where the target is.</summary>
+    /// <param name="target">The target.</param>
+    /// <returns>The aim point, in world centimetres.</returns>
+    Vector3D? AimAt(ulong target);
+
+    /// <summary>
+    /// Where the ARC's guns point now while it fires: at its target with lead while it sees it (or the operator made it
+    /// fire), else straight ahead where it looks.
+    /// </summary>
+    /// <param name="target">The target.</param>
+    /// <returns>The aim point, in world centimetres.</returns>
+    Vector3D AimAhead(ulong target);
+
+    /// <summary>Fires one bullet toward an aim point.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="aimPoint">The aim point, in world centimetres.</param>
+    /// <param name="target">The target.</param>
+    /// <returns>The bullet, and whether its path passes through the target.</returns>
+    (ArcShotMessage Shot, bool ReachesTarget) Fire(double now, Vector3D aimPoint, ulong target);
+
+    /// <summary>Distance from the ARC to a location, in centimetres.</summary>
+    /// <param name="location">The location.</param>
+    /// <returns>The distance.</returns>
+    double DistanceTo(Vector3D location);
+}
+
+/// <summary>How a pattern went, once its firing is over.</summary>
+/// <param name="Target">The target.</param>
+/// <param name="Distance">Distance to the target when it started, in centimetres.</param>
+/// <param name="Forced">Whether the operator made it fire.</param>
+/// <param name="StartedAt">Raid clock at its start.</param>
+/// <param name="EndedAt">Raid clock when its firing ended.</param>
+/// <param name="Planned">Shots of the pattern, null when it was cut short before it was ready.</param>
+/// <param name="Shots">Shots fired.</param>
+/// <param name="ReachedTarget">Shots whose path passed through the target.</param>
+/// <param name="Interruption">What cut it short, null for a full pattern.</param>
+public readonly record struct ArcPatternSummary(ulong Target, double Distance, bool Forced, double StartedAt, double EndedAt, int? Planned, int Shots, int ReachedTarget,
+    string? Interruption);
+
+/// <summary>
+/// An ARC's weapon state machine, timed by the raid clock and updated once per distinct time. In combat with a target it
+/// sees, a random delay after entering combat, it starts: the start event (target and its location), then winding up on
+/// its next update while the guns track the target. Once wound up it locks its aim on the target (with lead) and turns
+/// ready; then it sends the activation pattern with its first shot and fires the pattern, each shot a shot state and a
+/// bullet (aimed anew at each shot when its profile tracks in bursts: at the target while seen, else ahead where it looks),
+/// followed by a wait state on the next update, and each shot once more than its delay has passed since the
+/// previous one. After the last wait the pattern ends, and it cools down on the next update; wound down, it stops and
+/// turns idle. Losing the target, its weapon or (by its profile) sight of the target cuts the pattern short: the
+/// interrupted state with a reset event, then the same wind-down. Its death stops it at once. Everything clients are told
+/// goes to its <see cref="ArcFireLog"/> in send order: per update, the activation, then the state changes as one call,
+/// then the events as one call, then the bullet. State changes and events share one sequence, assigned in the order the
+/// state machine makes them.
+/// </summary>
+internal sealed class ArcFireControl
+{
+    private readonly ArcFireLog _log;
+    private readonly ProceduralPatternSettings _settings;
+    private readonly double _worldStart;
+    private readonly byte _capability;
+    private double _lastUpdate = double.NegativeInfinity;
+    private byte _sequence;
+    private double _phaseAt;
+    private double? _combatSince;
+    private double _nextStartAt;
+    private double? _sightLostAt;
+    private ProceduralPattern? _pattern;
+    private ProceduralActivationCall? _activation;
+    private double _startedAt;
+    private int _shot;
+    private double _lastShotAt;
+    private bool _waitDue;
+    private int _reached;
+    private double _distance;
+
+    /// <summary>A fire control for an ARC's weapon.</summary>
+    /// <param name="weapon">The weapon (game data).</param>
+    /// <param name="profile">The ARC's shooting profile.</param>
+    /// <param name="log">The ARC's fire log, which it appends to.</param>
+    /// <param name="fullHealth">Each part's full health by part id, null for an ARC that takes no damage.</param>
+    /// <param name="worldStart">Raid clock at the start of the raid's world time, which the aim stamp counts from.</param>
+    /// <param name="seed">Seed of its delays, patterns and spread.</param>
+    public ArcFireControl(ArcWeapon weapon, ArcShootingProfile profile, ArcFireLog log, IReadOnlyList<double>? fullHealth, double worldStart, int seed)
+    {
+        Weapon = weapon;
+        Profile = profile;
+        _log = log;
+        FullHealth = fullHealth;
+        _worldStart = worldStart;
+        _capability = checked((byte)weapon.CapabilityId);
+        ArcActivationPattern pattern = weapon.Pattern;
+        _settings = new ProceduralPatternSettings(pattern.TimeBetweenActivations, pattern.TimeBetweenActivationsRandomness, pattern.DesiredPatternDuration,
+            pattern.AddImmediateInitialBurst, pattern.BurstType switch
+            {
+                ArcProceduralBurstType.Short => ProceduralBurstType.Short,
+                ArcProceduralBurstType.Long => ProceduralBurstType.Long,
+                _ => ProceduralBurstType.Mixed,
+            });
+        Random = new Random(seed);
+    }
+
+    /// <summary>The weapon.</summary>
+    public ArcWeapon Weapon { get; }
+
+    /// <summary>The ARC's shooting profile.</summary>
+    public ArcShootingProfile Profile { get; }
+
+    /// <summary>Each part's full health by part id, null for an ARC that takes no damage.</summary>
+    public IReadOnlyList<double>? FullHealth { get; }
+
+    /// <summary>Its random numbers: delays, patterns and spread.</summary>
+    public Random Random { get; }
+
+    /// <summary>Where it is in its cycle.</summary>
+    public ArcFirePhase Phase { get; private set; }
+
+    /// <summary>The target of the running pattern, 0 while idle.</summary>
+    public ulong Target { get; private set; }
+
+    /// <summary>Whether the running pattern was made by the operator.</summary>
+    public bool Forced { get; private set; }
+
+    /// <summary>The operator's hold that a forced pattern puts on the ARC, and the hold it replaced; null when none.</summary>
+    public (ArcForcedAlertness Hold, ArcForcedAlertness? Previous)? Hold { get; set; }
+
+    /// <summary>Whether the operator asked for a pattern that has not started yet.</summary>
+    public bool ForcePending { get; set; }
+
+    /// <summary>Where its start event put the target (the aim height above its feet).</summary>
+    private Vector3D StartLocation { get; set; }
+
+    /// <summary>The guns' aim point: the latest locked one or shot's (when it tracks in bursts), zero before the first lock.</summary>
+    public Vector3D AimPoint { get; private set; }
+
+    /// <summary>Whether the guns hold their aim point (from ready to the stop) rather than track the target.</summary>
+    public bool Locked { get; private set; }
+
+    /// <summary>The aim's time stamp: raid world time at its latest change, in the profile's steps.</summary>
+    public int Stamp { get; private set; }
+
+    /// <summary>Moves the state machine on to a time; a time not after the previous update changes nothing.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="situation">The ARC and its target now.</param>
+    /// <param name="gunner">Aims and fires for it.</param>
+    /// <returns>How the pattern went when its firing ended at this update, else null.</returns>
+    public ArcPatternSummary? Update(double now, ArcFireSituation situation, IArcGunner gunner)
+    {
+        if (!(now > _lastUpdate))
+        {
+            return null;
+        }
+
+        _lastUpdate = now;
+        TrackCombat(now, situation);
+        if (Phase != ArcFirePhase.Idle && situation.Dead)
+        {
+            return Halt(now);
+        }
+
+        _sightLostAt = situation.TargetVisible ? null : _sightLostAt ?? now;
+        switch (Phase)
+        {
+            case ArcFirePhase.Idle:
+                TryStart(now, situation, gunner);
+                return null;
+            case ArcFirePhase.Starting:
+                if (Interruption(now, situation, Profile.InterruptOnSightLossInWindUp) is { } early)
+                {
+                    return Interrupt(now, early);
+                }
+
+                States(now, State(WaspRifleStates.Windup));
+                Phase = ArcFirePhase.WindingUp;
+                return null;
+            case ArcFirePhase.WindingUp:
+                return WindUp(now, situation, gunner);
+            case ArcFirePhase.Firing:
+                return Fire(now, situation, gunner);
+            case ArcFirePhase.PatternEnded:
+                States(now, State(WaspRifleStates.Cooldown));
+                (Phase, _phaseAt) = (ArcFirePhase.CoolingDown, now);
+                return null;
+            default:
+                if (now - _phaseAt >= Weapon.WindDownSeconds + Profile.WindDownExtraSeconds)
+                {
+                    Stop(now, Phase == ArcFirePhase.CoolingDown ? WaspRifleStates.Cooldown : WaspRifleStates.Interrupted);
+                }
+
+                return null;
+        }
+    }
+
+    /// <summary>Forgets the running pattern without telling clients (the ARC is gone).</summary>
+    public void Abandon()
+    {
+        Phase = ArcFirePhase.Idle;
+        Target = 0;
+        Forced = false;
+        ForcePending = false;
+    }
+
+    // Entering combat sets the first start a random delay later; leaving it forgets that.
+    private void TrackCombat(double now, ArcFireSituation situation)
+    {
+        if (situation.Alertness != ArcAiState.Combat)
+        {
+            _combatSince = null;
+            return;
+        }
+
+        if (_combatSince is not null)
+        {
+            return;
+        }
+
+        _combatSince = now;
+        double delay = Profile.FirstDelayMinSeconds + ((Profile.FirstDelayMaxSeconds - Profile.FirstDelayMinSeconds) * Random.NextDouble());
+        _nextStartAt = Math.Max(_nextStartAt, now + delay);
+    }
+
+    private void TryStart(double now, ArcFireSituation situation, IArcGunner gunner)
+    {
+        bool forced = ForcePending;
+        ForcePending = false;
+        if (!situation.Armed || situation.Target == 0 || situation.Alertness != ArcAiState.Combat || situation.TargetFeet is not { } feet)
+        {
+            return;
+        }
+
+        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || !situation.Steady))
+        {
+            return;
+        }
+
+        (Target, Forced, Locked, Phase, _phaseAt, _startedAt) = (situation.Target, forced, false, ArcFirePhase.Starting, now, now);
+        (_pattern, _activation, _shot, _reached, _waitDue, _sightLostAt) = (null, null, 0, 0, false, null);
+        _distance = gunner.DistanceTo(feet);
+        StartLocation = feet with { Z = feet.Z + Profile.AimHeight };
+        Restamp(now);
+        Events(now, Event(CapabilityEventType.Start, Target, StartLocation));
+    }
+
+    // Wound up: the aim locks on the target with lead and it turns ready, drawing its pattern.
+    private ArcPatternSummary? WindUp(double now, ArcFireSituation situation, IArcGunner gunner)
+    {
+        if (Interruption(now, situation, Profile.InterruptOnSightLossInWindUp) is { } interruption)
+        {
+            return Interrupt(now, interruption);
+        }
+
+        if (now - _phaseAt < Weapon.WindUpSeconds + Profile.WindUpExtraSeconds)
+        {
+            return null;
+        }
+
+        if (gunner.AimAt(Target) is not { } aim)
+        {
+            return Interrupt(now, "target");
+        }
+
+        if (Weapon.LockBeforeActivation)
+        {
+            (AimPoint, Locked) = (aim, true);
+        }
+
+        Restamp(now);
+        States(now, State(WaspRifleStates.Ready));
+        ProceduralActivation activation = ProceduralActivation.Pick(Random);
+        _pattern = ProceduralPattern.Generate(_settings, activation);
+        _activation = new ProceduralActivationCall(_capability, activation.CalculationData, activation.Seed);
+        (Phase, _lastShotAt) = (ArcFirePhase.Firing, now);
+        return null;
+    }
+
+    // Each update: the wait after the previous shot, then the next shot once its delay has passed; after the last shot's
+    // wait, the pattern's end on the next update.
+    private ArcPatternSummary? Fire(double now, ArcFireSituation situation, IArcGunner gunner)
+    {
+        if (Interruption(now, situation, Profile.InterruptOnSightLossInBurst) is { } interruption)
+        {
+            return Interrupt(now, interruption);
+        }
+
+        ProceduralPattern pattern = _pattern!;
+        List<CapabilityStateChange> states = [];
+        if (_waitDue)
+        {
+            states.Add(State(WaspRifleStates.Wait));
+            _waitDue = false;
+        }
+        else if (_shot >= pattern.Delays.Count)
+        {
+            States(now, State(WaspRifleStates.PatternEnd));
+            Phase = ArcFirePhase.PatternEnded;
+            return Summary(now, null);
+        }
+
+        if (_shot >= pattern.Delays.Count || !(now - _lastShotAt > pattern.Delays[_shot]))
+        {
+            States(now, [.. states]);
+            return null;
+        }
+
+        if (_shot == 0 && _activation is { } activation)
+        {
+            _log.Add(new ArcActivationMessage(now, activation));
+        }
+
+        if (Profile.TrackInBurst)
+        {
+            AimPoint = gunner.AimAhead(Target);
+        }
+        else if (!Locked)
+        {
+            AimPoint = gunner.AimAt(Target) ?? AimPoint;
+        }
+
+        states.Add(State(WaspRifleStates.Shot));
+        States(now, [.. states]);
+        (ArcShotMessage shot, bool reaches) = gunner.Fire(now, AimPoint, Target);
+        _log.Add(shot);
+        _reached += reaches ? 1 : 0;
+        (_shot, _lastShotAt, _waitDue) = (_shot + 1, now, true);
+        Restamp(now);
+        return null;
+    }
+
+    // What cuts the running pattern short now: its weapon broken, the target lost, or (when the phase's rule says so and the
+    // operator did not force it) the target out of sight past the grace time.
+    private string? Interruption(double now, ArcFireSituation situation, bool onSightLoss)
+    {
+        if (!situation.Armed)
+        {
+            return "weapon";
+        }
+
+        if (situation.Alertness != ArcAiState.Combat || situation.Target != Target)
+        {
+            return "target";
+        }
+
+        return onSightLoss && !Forced && _sightLostAt is { } lost && now - lost >= Profile.SightLossGraceSeconds ? "sight" : null;
+    }
+
+    // Cut short: the reset event and the interrupted state, then the wind-down.
+    private ArcPatternSummary Interrupt(double now, string interruption)
+    {
+        CapabilityEvent reset = Event(CapabilityEventType.Reset, 0, StartLocation);
+        States(now, State(WaspRifleStates.Interrupted));
+        Events(now, reset);
+        (Phase, _phaseAt) = (ArcFirePhase.WindingDown, now);
+        return Summary(now, interruption);
+    }
+
+    // Its death stops it at once: a pattern still firing is cut short and stopped in the same update.
+    private ArcPatternSummary? Halt(double now)
+    {
+        if (Phase is ArcFirePhase.Starting or ArcFirePhase.WindingUp or ArcFirePhase.Firing)
+        {
+            CapabilityEvent reset = Event(CapabilityEventType.Reset, 0, StartLocation);
+            CapabilityStateChange interrupted = State(WaspRifleStates.Interrupted);
+            CapabilityEvent stop = Event(CapabilityEventType.Stop, 0, StartLocation);
+            States(now, interrupted, State(WaspRifleStates.Idle));
+            Events(now, reset, stop);
+            Idle(now);
+            return Summary(now, "death");
+        }
+
+        Stop(now, Phase == ArcFirePhase.WindingDown ? WaspRifleStates.Interrupted : WaspRifleStates.Cooldown);
+        return null;
+    }
+
+    // Wound down: the current state again with idle as one call, the stop event between them in sequence.
+    private void Stop(double now, ushort current)
+    {
+        CapabilityStateChange state = State(current);
+        CapabilityEvent stop = Event(CapabilityEventType.Stop, 0, StartLocation);
+        States(now, state, State(WaspRifleStates.Idle));
+        Events(now, stop);
+        Idle(now);
+    }
+
+    private void Idle(double now)
+    {
+        (Phase, Target, Forced) = (ArcFirePhase.Idle, 0, false);
+        _nextStartAt = now + Profile.ReengageSeconds;
+    }
+
+    private ArcPatternSummary Summary(double now, string? interruption) =>
+        new(Target, _distance, Forced, _startedAt, now, _pattern?.Delays.Count, _shot, _reached, interruption);
+
+    private void Restamp(double now) => Stamp = (int)Math.Clamp(Math.Round(Profile.AimStampPerSecond * (now - _worldStart)), 0, int.MaxValue);
+
+    private CapabilityStateChange State(ushort state) => new(_capability, WaspRifleStates.UnknownKind, state, _sequence++);
+
+    private CapabilityEvent Event(CapabilityEventType type, ulong target, Vector3D location) => new(type, target, location, _capability, _sequence++);
+
+    private void States(double now, params CapabilityStateChange[] states)
+    {
+        if (states.Length > 0)
+        {
+            _log.Add(new ArcCapabilityStatesMessage(now, states));
+        }
+    }
+
+    private void Events(double now, params CapabilityEvent[] events)
+    {
+        foreach (CapabilityEvent element in events)
+        {
+            _log.Add(new ArcCapabilityEventMessage(now, element));
+        }
+    }
+}

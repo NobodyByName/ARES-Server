@@ -176,7 +176,7 @@ public sealed partial class WorldArcs
 
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), location, rotation);
         _arcs.Add(spawned);
-        _motions.Add(new ArcMotion(null, _profiles?.GetValueOrDefault(arc), _collision, spawned.Index, HealthOf(arc), SensesOf(spawned)));
+        _motions.Add(Motion(spawned, null, _profiles?.GetValueOrDefault(arc), _collision, spawned.Index));
         return spawned;
     }
 
@@ -211,8 +211,20 @@ public sealed partial class WorldArcs
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), homes.Points[home], default) { Spawner = spawner };
         _arcs.Add(spawned);
         ArcFlight flight = new(profile, homes, home, spawner.GroupSearchRadius, collision, random.Next());
-        _motions.Add(new ArcMotion(flight, profile, collision, random.Next(), HealthOf(arc), SensesOf(spawned)));
+        _motions.Add(Motion(spawned, flight, profile, collision, random.Next()));
         return spawned;
+    }
+
+    // A new ARC's motion: its health, its senses and its fire control (seeded apart from its movement).
+    private ArcMotion Motion(WorldArc arc, ArcFlight? flight, ArcMovementProfile? profile, CollisionWorld? collision, int seed)
+    {
+        ArcHealth? health = HealthOf(arc.Class);
+        ArcFireLog log = new();
+        return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
+        {
+            FireLog = log,
+            Fire = FireControlOf(arc.Class, log, health, ~seed),
+        };
     }
 
     /// <summary>
@@ -220,7 +232,8 @@ public sealed partial class WorldArcs
     /// flies its engaged flight; a hit ARC spawned at a spawner that has become calm goes back to its idle movement from
     /// where it is. A hit ARC takes the damage of its collisions and of its
     /// self-destruct (see <see cref="ArcDamageProfile"/>), and a wreck's debris piece follows it. Then each ARC whose look
-    /// is due looks at and listens to the players (<see cref="ArcAwareness"/>).
+    /// is due looks at and listens to the players (<see cref="ArcAwareness"/>). Last, each ARC's weapon moves on
+    /// (<see cref="ArcFireControl"/>); advancing again to the same time adds no fire.
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Advance(double now)
@@ -244,6 +257,8 @@ public sealed partial class WorldArcs
                 RecordCombat(_arcs[index], _motions[index]);
             }
         }
+
+        Fire(now);
     }
 
     // Moves an ARC on: its engaged flight while it perceives a player and until it is back on its route and calm, else its
@@ -490,7 +505,7 @@ public sealed partial class WorldArcs
     // How an ARC moves: its idle movement (none when placed by hand), what shapes its hit reactions (no profile: it does
     // not react), the seed of its reactions, while it reacts to hits its reaction, and its health (none: it takes no damage).
     // What it perceives (none: its sight cone is empty and it perceives no one) and how, the alertness the operator holds it
-    // at (and where the held target was then), its combat record, and its engaged flight while it flies one.
+    // at (and where the held target was then), its combat record, its engaged flight while it flies one, and its weapon fire.
     private sealed class ArcMotion(ArcFlight? flight, ArcMovementProfile? profile, CollisionWorld? collision, int seed, ArcHealth? health,
         ArcAwareness? senses)
     {
@@ -521,6 +536,12 @@ public sealed partial class WorldArcs
 
         // Whether its wreck's piece was placed where its wreck fell asleep.
         public bool WreckSettled { get; set; }
+
+        // What clients are told of its weapon fire.
+        public ArcFireLog FireLog { get; init; } = new();
+
+        // Its weapon's state machine; none for an ARC that does not fire.
+        public ArcFireControl? Fire { get; init; }
     }
 
     private static (string Outer, string Name) Split(string path)
@@ -530,8 +551,8 @@ public sealed partial class WorldArcs
     }
 
     /// <summary>
-    /// An ARC's blackboard state now (see <see cref="ArcFrames.State"/>): its pose, AI state, combat record, damage table and
-    /// debris list.
+    /// An ARC's blackboard state now (see <see cref="ArcFrames.State"/>): its pose, AI state, combat record, damage table,
+    /// debris list and turret aim (<see cref="TurretAim"/>).
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The slots by index.</returns>
@@ -540,7 +561,7 @@ public sealed partial class WorldArcs
         ArgumentNullException.ThrowIfNull(arc);
         ArcMotion motion = _motions[arc.Index];
         ArcHealth? health = motion.Health;
-        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health?.Table, health?.Debris);
+        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health?.Table, health?.Debris, TurretAim(arc));
     }
 
     /// <summary>A blackboard frame of an ARC: a reset when there is no baseline, otherwise a delta from it.</summary>

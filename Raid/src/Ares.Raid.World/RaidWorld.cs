@@ -63,7 +63,9 @@ public sealed class RaidWorld
         {
             Players = SensedPlayers,
             SightBlockers = SightBlockers,
+            Shooting = GameData.ArcShooting,
         };
+        ArcProjectiles = new ArcProjectiles(GameData.Data.ArcWeapons, Imports);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter);
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision);
         LooseLoot.Place(Pickups);
@@ -230,6 +232,9 @@ public sealed class RaidWorld
 
     /// <summary>The ARCs in the raid.</summary>
     public WorldArcs Arcs { get; }
+
+    /// <summary>The projectile classes the ARCs' bullets name.</summary>
+    public ArcProjectiles ArcProjectiles { get; }
 
     /// <summary>The bullet hits the raid's players reported.</summary>
     public BulletHits BulletHits { get; } = new();

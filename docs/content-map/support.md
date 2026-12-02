@@ -180,7 +180,9 @@ Limitations:
   it alert, it turns to noises and investigates close ones, holds a stand-off position in combat, pursues a target it
   loses sight of at once (looking into buildings through doors, windows and holes), searches where it lost a player
   (where the noise came from first, then behind cover around where they were headed) and returns to its route, keeping
-  clear of trees and buildings as it flies. It does not shoot yet; the timings are close estimates, not the game's own values.
+  clear of trees and buildings as it flies; the timings are close estimates, not the game's own values. In combat it
+  shoots bursts at its target with the game's warning sound, laser, gun tracking, muzzle flashes, tracers and impacts
+  (`arc-shooting.json`); its bullets do no damage yet.
 - Loot drop rates are provisional, and a weapon found in a raid cannot be equipped in that raid. Plants and other nature
   containers, ARC wrecks, weapon racks (they need the Security Breach skill) and keycard rooms are not
   supported, and containers are only in Dam.

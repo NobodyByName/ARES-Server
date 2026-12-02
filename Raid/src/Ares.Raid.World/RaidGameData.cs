@@ -39,6 +39,7 @@ public sealed class RaidGameData
         ArcSpawners = content.ArcSpawners(data).GetValueOrDefault(Map.WorldName, []);
         ArcMovement = content.ArcMovement;
         ArcAwareness = content.ArcAwareness;
+        ArcShooting = ArcShootingData.From(data, content.ArcShooting);
         BulletImpacts = content.BulletImpacts;
         ArcDamage = ArcDamageData.From(data, content.ArcDamage);
         AirNavigation = new AirNavigation(Map.AirNavigation);
@@ -75,6 +76,9 @@ public sealed class RaidGameData
 
     /// <summary>How each ARC perceives players.</summary>
     public IReadOnlyDictionary<ArcClass, ArcAwarenessProfile> ArcAwareness { get; }
+
+    /// <summary>How each ARC fires at players: its weapon and its shooting profile.</summary>
+    public ArcShootingData ArcShooting { get; }
 
     /// <summary>The force class of each firearm's bullets.</summary>
     public BulletImpacts BulletImpacts { get; }

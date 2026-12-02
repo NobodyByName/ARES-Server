@@ -67,6 +67,9 @@ public sealed record WorldPlayer(
     /// <summary>The character's component ARCs target (<see cref="ArcAiState.TargetComponentName"/>).</summary>
     public ulong AiTarget { get; init; }
 
+    /// <summary>The controller's bullet proxy component (<see cref="BulletProxyCall.ComponentName"/>).</summary>
+    public ulong BulletProxy { get; init; }
+
     /// <summary>Replicated objects of the items the character can hold, keyed by their inventory identities.</summary>
     public IReadOnlyDictionary<Guid, ulong> HeldItems { get; init; } = new Dictionary<Guid, ulong>();
 
@@ -246,7 +249,7 @@ public sealed partial class WorldState
                     .OfType<ContainerItem>().Where(item => _imports.HeldItemClasses.ContainsKey(item.AssetIndex))
                     .ToDictionary(item => item.Id, _ => Next()) ?? [],
             };
-            player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next() };
+            player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next() };
             _players[principal.UserId] = player;
             return player;
         }
@@ -611,6 +614,18 @@ public sealed partial class WorldState
         return new ObjectExports([
             new DynamicActorExport(player.Controller),
             new StableSubobjectExport(player.EndOfRound, player.Controller, PlayerClasses.EndOfRoundComponent, Replication.Catalog.Class(ClassPaths.EndOfRoundComponent).Checksum),
+        ]);
+    }
+
+    /// <summary>Names the controller's bullet proxy component.</summary>
+    /// <param name="player">The player.</param>
+    /// <returns>The exports.</returns>
+    public ObjectExports BulletProxyExports(WorldPlayer player)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        return new ObjectExports([
+            new DynamicActorExport(player.Controller),
+            new StableSubobjectExport(player.BulletProxy, player.Controller, BulletProxyCall.ComponentName, Replication.Catalog.Class(BulletProxyCall.ComponentClass).Checksum),
         ]);
     }
 

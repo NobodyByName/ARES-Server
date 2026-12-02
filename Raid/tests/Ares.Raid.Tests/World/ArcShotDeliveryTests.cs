@@ -1,0 +1,356 @@
+using System.Numerics;
+using Ares.Common.GameData;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Players;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.Replication;
+using Ares.Structs.Net.Session;
+
+namespace Ares.Raid.Tests.World;
+
+public sealed class ArcShotDeliveryTests
+{
+    private const int ControllerChannel = 2;
+
+    // Bullet speed of the shots, in centimetres per second.
+    private const float Speed = 40000;
+
+    private static readonly NetFieldTable s_proxy = new(GameReplication.Catalog, BulletProxyCall.ComponentClass);
+
+    [Fact]
+    public void An_arc_s_capability_service_is_named_before_its_first_call_and_each_moment_of_fire_goes_as_one_reliable_bunch_in_order()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
+        (frame, time) = Stand(session, frame, time, at, 3);
+        int channel = ArcChannel(session, arc);
+        ArcFireLog log = session.Raid.Arcs.FireLog(arc);
+        ulong service = ArcCapabilityService.Guid(arc);
+
+        // The first call: the service is named first, and the call waits for the client to have the name.
+        session.Sent.Clear();
+        session.HoldAcknowledgements = true;
+        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifleStates.CapabilityId, 1)));
+        log.Add(new ArcCapabilityStatesMessage(time + 0.03, [State(WaspRifleStates.Windup, 2)]));
+        session.Input(frame, frame + 3, position: at);
+        session.Service(time);
+        ChannelBunch naming = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(service));
+        (ObjectExports exports, IReadOnlyList<ulong> roots) = Exports(naming);
+        Assert.Equal([service], roots);
+        StableSubobjectExport component = Assert.IsType<StableSubobjectExport>(exports.Records[service]);
+        Assert.Equal((arc.Guid, CapabilityService.ComponentName, CapabilityService.ExportChecksum), (component.OuterGuid, component.Path, component.Checksum));
+        Assert.IsType<DynamicActorExport>(exports.Records[arc.Guid]);
+        Assert.Empty(Calls(session, channel, arc));
+
+        // Once named, each moment goes as one reliable bunch, its calls in the order of the log; shots are not calls.
+        session.HoldAcknowledgements = false;
+        session.AcknowledgeSent();
+        double shotAt = time + 0.3;
+        log.Add(new ArcActivationMessage(shotAt, new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1234)));
+        log.Add(new ArcShotMessage(shotAt, at, new Vector3(Speed, 0, 0), 80000, 1, null));
+        log.Add(new ArcCapabilityStatesMessage(shotAt, [State(WaspRifleStates.Shot, 3), State(WaspRifleStates.Wait, 4)]));
+        (frame, time) = Stand(session, frame + 3, time + 0.3, at, 0.6);
+        Assert.Equal(
+        [
+            [CapabilityService.EventsField],
+            [CapabilityService.StatesField],
+            [CapabilityService.ProceduralActivationField, CapabilityService.StatesField],
+        ], Calls(session, channel, arc).Select(bunch => bunch.Calls.Select(call => call.Index).ToArray()));
+        Assert.All(Calls(session, channel, arc), bunch => Assert.NotNull(bunch.Bunch.Sequence));
+        IReadOnlyList<ActorFieldPayload> moment = Calls(session, channel, arc)[^1].Calls;
+        Assert.Equal(new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1234), CapabilityService.ReadActivation(moment[0]));
+        Assert.Equal([State(WaspRifleStates.Shot, 3), State(WaspRifleStates.Wait, 4)], CapabilityService.ReadStates(moment[1]));
+
+        // The name goes once.
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifleStates.PatternEnd, 5)]));
+        Stand(session, frame, time, at, 0.6);
+        Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(service));
+        Assert.Equal(4, Calls(session, channel, arc).Count);
+    }
+
+    [Fact]
+    public void A_start_naming_a_target_waits_until_the_client_can_resolve_the_target()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
+        (frame, time) = Stand(session, frame, time, at, 3);
+        int channel = ArcChannel(session, arc);
+        ulong target = session.Player.AiTarget;
+
+        session.Sent.Clear();
+        session.HoldAcknowledgements = true;
+        session.Raid.Arcs.FireLog(arc).Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, target, at, WaspRifleStates.CapabilityId, 1)));
+        (frame, time) = Stand(session, frame, time, at, 0.6);
+        // The service's name and the target's names go together; the start waits for both.
+        Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(ArcCapabilityService.Guid(arc)));
+        Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(target));
+        Assert.Empty(Calls(session, channel, arc));
+
+        session.HoldAcknowledgements = false;
+        session.AcknowledgeSent();
+        Stand(session, frame, time, at, 0.6);
+        CapabilityEvent start = Assert.Single(CapabilityService.ReadEvents(Assert.Single(Assert.Single(Calls(session, channel, arc)).Calls)));
+        Assert.Equal((CapabilityEventType.Start, target), (start.Type, start.Target));
+    }
+
+    [Fact]
+    public void Fire_before_an_arc_s_channel_opens_does_not_reach_the_client()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
+        ArcFireLog log = session.Raid.Arcs.FireLog(arc);
+        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifleStates.CapabilityId, 1)));
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifleStates.Windup, 2)]));
+        (frame, time) = Stand(session, frame, time, at, 3);
+        int channel = ArcChannel(session, arc);
+        Assert.Empty(Calls(session, channel, arc));
+        Assert.DoesNotContain(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(ArcCapabilityService.Guid(arc)));
+
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifleStates.Ready, 3)]));
+        Stand(session, frame, time, at, 0.6);
+        Assert.Equal([State(WaspRifleStates.Ready, 3)], CapabilityService.ReadStates(Assert.Single(Assert.Single(Calls(session, channel, arc)).Calls)));
+    }
+
+    [Fact]
+    public void Bullets_reach_the_clients_near_their_muzzle_on_their_own_bullet_proxy_named_once()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        WorldArc near = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
+        WorldArc far = session.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + Arcs.NetCullDistance + 5000 }, default)!;
+        (frame, time) = Stand(session, frame, time, at, 3);
+        Assert.True(session.Channels.HasArc(near.Index));
+        Assert.False(session.Channels.HasArc(far.Index));
+        (double bulletRange, _) = session.Raid.Arcs.ShotAudience(near);
+
+        // The proxy and the projectile classes are named while the ARC gets ready, ahead of its bullets.
+        session.Raid.Arcs.FireLog(near).Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1)));
+        (frame, time) = Stand(session, frame, time, at, 0.6);
+        Vector3D inRange = at with { X = at.X - bulletRange + 500 };
+        Vector3D outOfRange = at with { X = at.X - bulletRange - 500 };
+        session.Raid.Arcs.FireLog(near).Add(new ArcShotMessage(time, inRange, new Vector3(Speed, 0, 0), 80000, 1, null));
+        session.Raid.Arcs.FireLog(near).Add(new ArcShotMessage(time, outOfRange, new Vector3(Speed, 0, 0), 80000, 1, null));
+        // An ARC the client does not have still shows its bullets, fired by nobody the client knows.
+        session.Raid.Arcs.FireLog(far).Add(new ArcShotMessage(time, inRange, new Vector3(0, Speed, 0), 80000, 1, null));
+        (frame, time) = Stand(session, frame, time, at, 0.6);
+
+        WorldPlayer player = session.Player;
+        ChannelBunch naming = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(player.BulletProxy));
+        (ObjectExports exports, IReadOnlyList<ulong> roots) = Exports(naming);
+        ArcProjectiles projectiles = session.Raid.ArcProjectiles;
+        Assert.Equal([player.BulletProxy, .. projectiles.Classes], roots);
+        StableSubobjectExport proxy = Assert.IsType<StableSubobjectExport>(exports.Records[player.BulletProxy]);
+        Assert.Equal((player.Controller, BulletProxyCall.ComponentName), (proxy.OuterGuid, proxy.Path));
+        string projectilePath = TestGameData.Data.ArcWeapons.ByClass[Arcs.Wasp.Class.Class].Weapons[0].Ability.ProjectileClass;
+        ulong projectile = projectiles.Class(projectilePath);
+        StaticObjectExport projectileClass = Assert.IsType<StaticObjectExport>(exports.Records[projectile]);
+        Assert.Equal(projectilePath, $"{Assert.IsType<StaticObjectExport>(exports.Records[projectileClass.OuterGuid]).Path}.{projectileClass.Path}");
+
+        BulletSpawnEffect[] bullets = [.. Bullets(session)];
+        Assert.Equal(2, bullets.Length);
+        Assert.Equal((projectile, near.Guid, ArcWeaponDefaults.BulletTraceChannel), (bullets[0].ProjectileClass.Guid, bullets[0].FiredBy.Guid, bullets[0].TraceChannel));
+        Assert.Equal((new Vector3((float)inRange.X, (float)inRange.Y, (float)inRange.Z), new Vector3(Speed, 0, 0), 80000f, 1f),
+            (bullets[0].StartLocation, bullets[0].Velocity, bullets[0].Range, bullets[0].GravityMod));
+        Assert.Equal((projectile, 0UL, new Vector3(0, Speed, 0)), (bullets[1].ProjectileClass.Guid, bullets[1].FiredBy.Guid, bullets[1].Velocity));
+
+        // Later bullets do not name the proxy again.
+        session.Raid.Arcs.FireLog(near).Add(new ArcShotMessage(time, inRange, new Vector3(Speed, 0, 0), 80000, 1, null));
+        Stand(session, frame, time, at, 0.6);
+        Assert.Equal(3, Bullets(session).Count);
+        Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(player.BulletProxy));
+    }
+
+    [Fact]
+    public void Impacts_reach_the_clients_near_them_when_the_bullet_arrives()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
+        (frame, time) = Stand(session, frame, time, at, 3);
+        (_, double impactRange) = session.Raid.Arcs.ShotAudience(arc);
+        ArcFireLog log = session.Raid.Arcs.FireLog(arc);
+        log.Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1)));
+        (frame, time) = Stand(session, frame, time, at, 0.6);
+
+        // A bullet from 300 m away that hits the ground 10 m from the client, and one that hits farther than the impact range.
+        Vector3D start = at with { X = at.X + 30000 };
+        Vector3D near = new(Math.Round(at.X + 1000), Math.Round(at.Y), Math.Round(at.Z));
+        Vector3D far = near with { Y = near.Y + impactRange + 1000 };
+        Vector3 down = new(0, 0, -1);
+        Vector3 west = new(-1, 0, 0);
+        log.Add(new ArcShotMessage(time, start, new Vector3(-Speed, 0, 0), 80000, 1, new ArcBulletImpact(near, new Vector3(0, 0, 1), west)));
+        log.Add(new ArcShotMessage(time, start, new Vector3(-Speed, 0, 0), 80000, 1, new ArcBulletImpact(far, new Vector3(0, 0, 1), west)));
+        double arrival = time + (ArcRoutes.Distance(start, near) / Speed);
+        session.Input(frame, frame + 3, position: at);
+        session.Service(arrival - 0.05);
+        Assert.Empty(Hits(session));
+        session.Input(frame + 3, frame + 6, position: at);
+        session.Service(arrival + 0.3);
+        session.Input(frame + 6, frame + 9, position: at);
+        session.Service(arrival + 1.5);
+
+        BulletHitData hit = Assert.Single(Hits(session));
+        ulong projectile = session.Raid.ArcProjectiles.Class(TestGameData.Data.ArcWeapons.ByClass[Arcs.Wasp.Class.Class].Weapons[0].Ability.ProjectileClass);
+        Assert.Equal((projectile, near, 0UL, true), (hit.ProjectileClass.Guid, hit.ImpactPoint, hit.PhysicalMaterial.Guid, hit.MainHit));
+        Assert.Equal(QuantizedDirection.Compress(new Vector3(0, 0, 1)), hit.ImpactNormal);
+        Assert.Equal(QuantizedDirection.Compress(west), hit.Direction);
+        Assert.Equal(down, QuantizedDirection.Decompress(QuantizedDirection.Compress(down)), new ToleranceComparer(0.02f));
+    }
+
+    [Fact]
+    public void Bullet_hits_still_arrive_once_the_client_calls_the_named_proxy_by_its_id()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
+        (frame, time) = Stand(session, frame, time, at, 3);
+        session.Raid.Arcs.FireLog(arc).Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1)));
+        Stand(session, frame, time, at, 0.6);
+
+        BulletHitReport report = new(FunctionNames.ServerHandleClientHit, 1, 5f, [new HitResult { BlockingHit = true, Location = at, ImpactPoint = at, HitObject = ActorInstanceHandle.Of(0) }], []);
+        BitWriter parameters = new();
+        report.WriteParameters(parameters);
+        BitWriter block = new();
+        new ActorFieldPayload(s_proxy.Field(report.Function).Index, parameters.ToArray(), parameters.Length).Write(block, s_proxy.Count);
+        session.SubobjectCall(ControllerChannel, session.Player.BulletProxy, new ActorContentBlock(block.ToArray(), block.Length, false));
+
+        Assert.Equal(1, session.Channels.BulletHitCounts.World);
+        Assert.DoesNotContain($"subobject:{session.Player.BulletProxy}", session.Channels.IgnoredCalls.Keys);
+    }
+
+    private static CapabilityStateChange State(ushort state, byte sequence) => new(WaspRifleStates.CapabilityId, WaspRifleStates.UnknownKind, state, sequence);
+
+    // An ARC held idle, so that it stays where it was spawned.
+    private static WorldArc Idle(ScriptedPlayer session, Vector3D at)
+    {
+        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Wasp, at, default)!;
+        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
+        return arc;
+    }
+
+    private static int ArcChannel(ScriptedPlayer session, WorldArc arc)
+    {
+        Assert.True(session.Channels.HasArc(arc.Index));
+        return session.Sent.Single(bunch => bunch is { Opened: true, MustBeMapped: true } && Spawned(bunch) == arc.Guid).Channel;
+    }
+
+    private static ulong Spawned(ChannelBunch bunch)
+    {
+        BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+        MustMapGuids.Read(reader);
+        return NetGuid.Read(reader);
+    }
+
+    // The capability service calls sent on an ARC's channel, by bunch.
+    private static List<(ChannelBunch Bunch, IReadOnlyList<ActorFieldPayload> Calls)> Calls(ScriptedPlayer session, int channel, WorldArc arc)
+    {
+        ulong service = ArcCapabilityService.Guid(arc);
+        List<(ChannelBunch, IReadOnlyList<ActorFieldPayload>)> found = [];
+        foreach (ChannelBunch bunch in session.Sent.Where(bunch => bunch is { Opened: false, CloseReason: null } && bunch.Channel == channel))
+        {
+            BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+            List<ActorFieldPayload> calls = [];
+            while (reader.Remaining > 0 && !ActorBlockNext(bunch, reader.Position))
+            {
+                StableSubobjectContent content = StableSubobjectContent.Read(reader);
+                if (content.Guid != service)
+                {
+                    calls.Clear();
+                    break;
+                }
+
+                calls.Add(Assert.Single(CapabilityService.ReadBlock(content.Content)));
+            }
+
+            if (calls.Count > 0)
+            {
+                found.Add((bunch, calls));
+            }
+        }
+
+        return found;
+    }
+
+    // Whether the block at a position is the actor's own content rather than a subobject's.
+    private static bool ActorBlockNext(ChannelBunch bunch, long position)
+    {
+        BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+        reader.ReadBitArray(position + 1);
+        return reader.ReadBit();
+    }
+
+    private static List<BulletSpawnEffect> Bullets(ScriptedPlayer session) => [.. ProxyCalls(session, BulletSpawnEffect.Function).Select(BulletSpawnEffect.Read)];
+
+    private static List<BulletHitData> Hits(ScriptedPlayer session) => [.. ProxyCalls(session, BulletHitEffect.Function).Select(payload => BulletHitEffect.Read(payload).Data)];
+
+    // The calls of a function on the player's bullet proxy, sent unreliably on its controller's channel.
+    private static IEnumerable<ActorFieldPayload> ProxyCalls(ScriptedPlayer session, string function)
+    {
+        int index = s_proxy.Field(function).Index;
+        foreach (ChannelBunch bunch in session.Sent.Where(bunch => bunch is { Channel: ControllerChannel, Sequence: null }))
+        {
+            if (ActorBlockNext(bunch, 0))
+            {
+                continue;
+            }
+
+            BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+
+            StableSubobjectContent content = StableSubobjectContent.Read(reader);
+            Assert.Equal(0, reader.Remaining);
+            if (content.Guid != session.Player.BulletProxy)
+            {
+                continue;
+            }
+
+            BitReader call = new(content.Content.Payload, content.Content.PayloadBits);
+            ActorFieldPayload payload = ActorFieldPayload.Read(call, s_proxy.Count);
+            if (payload.Index == index)
+            {
+                yield return payload;
+            }
+        }
+    }
+
+    private static (ObjectExports Exports, IReadOnlyList<ulong> Roots) Exports(ChannelBunch bunch) => ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits));
+
+    private static (uint Frame, double At) Ready(ScriptedPlayer session, Vector3D at)
+    {
+        session.Possess();
+        (uint frame, double time) = session.Settle(30, 100, at);
+        return Stand(session, frame, time, at, 16);
+    }
+
+    // Standing inputs at a place, each followed by a service 0.3 s later, for some seconds.
+    private static (uint Frame, double At) Stand(ScriptedPlayer session, uint frame, double at, Vector3D position, double seconds)
+    {
+        for (double end = at + seconds; at < end; at += 0.3)
+        {
+            session.Input(frame, frame + 3, position: position);
+            session.Service(at);
+            frame += 3;
+        }
+
+        return (frame, at);
+    }
+
+    private sealed class ToleranceComparer(float tolerance) : IEqualityComparer<Vector3>
+    {
+        public bool Equals(Vector3 x, Vector3 y) => Vector3.Distance(x, y) <= tolerance;
+
+        public int GetHashCode(Vector3 obj) => 0;
+    }
+}
