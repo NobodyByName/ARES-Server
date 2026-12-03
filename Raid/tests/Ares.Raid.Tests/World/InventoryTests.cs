@@ -36,7 +36,7 @@ public sealed class InventoryTests
         Assert.Equal(expected, attributes[$"{PropertyNames.MaxWeight}.{PropertyNames.CurrentValue}"]);
         Assert.Equal(1.2f, attributes[$"{PropertyNames.Weight}.{PropertyNames.BaseValue}"]);
         Assert.Equal(1.2f, attributes[$"{PropertyNames.Weight}.{PropertyNames.CurrentValue}"]);
-        Assert.Equal(4, attributes.Count);
+        Assert.Equal(12, attributes.Count);
     }
 
     [Theory]
@@ -247,7 +247,7 @@ public sealed class InventoryTests
     {
         ScriptedPlayer session = new(loadout: StandardLoadout(TestGameData.AssetId(GameNames.Items.LootingMk1)));
         session.Possess();
-        Assert.Empty(WeightDeliveries(session));
+        Assert.Empty(AttributeDeliveries(session));
         RaidInventory inventory = session.Member.Inventory;
         (uint start, double at) = session.Settle(30, 100);
 
@@ -256,14 +256,14 @@ public sealed class InventoryTests
         session.Input(start + 1, start + 2, position: session.Member.Spawn.Location);
         session.Service(at);
         Assert.NotNull(inventory.Containers[inventory.Belt].Items[0]);
-        Assert.Empty(WeightDeliveries(session));
+        Assert.Empty(AttributeDeliveries(session));
 
         // Dropping the only carried item sends 0 explicitly, with the unchanged limit.
         session.Input(start + 2, start + 3, position: session.Member.Spawn.Location, inventory: Drop(inventory.Belt, 0));
         session.Input(start + 3, start + 4, position: session.Member.Spawn.Location);
         session.Service(at + 0.1);
         Assert.Equal(0, inventory.Weight);
-        Dictionary<string, object?> attributes = Assert.Single(WeightDeliveries(session));
+        Dictionary<string, object?> attributes = Assert.Single(AttributeDeliveries(session));
         Assert.Equal(0f, attributes[$"{PropertyNames.Weight}.{PropertyNames.BaseValue}"]);
         Assert.Equal(0f, attributes[$"{PropertyNames.Weight}.{PropertyNames.CurrentValue}"]);
         Assert.Equal(50f, attributes[$"{PropertyNames.MaxWeight}.{PropertyNames.CurrentValue}"]);
@@ -272,10 +272,10 @@ public sealed class InventoryTests
         session.Input(start + 4, start + 5, position: session.Member.Spawn.Location, inventory: Swap(inventory.Backpack, 0, inventory.Backpack, 1));
         session.Input(start + 5, start + 6, position: session.Member.Spawn.Location);
         session.Service(at + 0.2);
-        Assert.Single(WeightDeliveries(session));
+        Assert.Single(AttributeDeliveries(session));
     }
 
-    private static List<Dictionary<string, object?>> WeightDeliveries(ScriptedPlayer session)
+    internal static List<Dictionary<string, object?>> AttributeDeliveries(ScriptedPlayer session)
     {
         int index = CharacterDefaults.AttributeSets.Select(set => set.Class).ToList().IndexOf(ClassPaths.PioneerCharacterAttributeSet);
         ulong guid = session.Player.AttributeSets[index];
@@ -300,7 +300,7 @@ public sealed class InventoryTests
         return updates;
     }
 
-    private static Dictionary<string, object?> CharacterAttributes(ScriptedPlayer session)
+    internal static Dictionary<string, object?> CharacterAttributes(ScriptedPlayer session)
     {
         int index = CharacterDefaults.AttributeSets.Select(set => set.Class).ToList().IndexOf(ClassPaths.PioneerCharacterAttributeSet);
         ulong guid = session.Player.AttributeSets[index];
@@ -336,7 +336,7 @@ public sealed class InventoryTests
     private static InventoryCommand Split(int fromContainer, ushort fromSlot, int toContainer, ushort toSlot, int amount) =>
         Swap(fromContainer, fromSlot, toContainer, toSlot) with { Type = InventoryCommandType.SplitItems, Amount = amount };
 
-    private static InventoryCommand Drop(int container, ushort slot, int amount = 0) =>
+    internal static InventoryCommand Drop(int container, ushort slot, int amount = 0) =>
         Swap(container, slot, container, slot) with { Type = amount == 0 ? InventoryCommandType.DropItem : InventoryCommandType.DropPartialItem, Amount = amount };
 
     private static ContainerItem LootDuck(int amount) =>

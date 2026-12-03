@@ -3,6 +3,7 @@ using Ares.Raid.Transport;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Net.Replication;
 
@@ -18,6 +19,9 @@ internal sealed class PlayerObserved : IPlayerFamily
     // Other players' movement is sent at most this often.
     private const double ObservedFrameInterval = 0.05;
     private const int MaxObservedFramesInFlight = 32;
+
+    // Most hit reactions in one bunch, which keeps them well inside a packet.
+    private const int ReactionsPerBunch = 16;
 
     private Dictionary<long, ObservedPlayer> _observed = [];
 
@@ -119,6 +123,11 @@ internal sealed class PlayerObserved : IPlayerFamily
             }
 
             PlayerAppearance? look = member.Appearance;
+            if (observed.Stage == ObservedStage.Visible)
+            {
+                observed = ShowHits(player, sender, other, member.Hits, pawnChannel, observed);
+            }
+
             _observed[member.Id] = observed.Stage switch
             {
                 ObservedStage.Hidden => OpenObservedState(raid, sender, other, stateChannel),
@@ -128,6 +137,7 @@ internal sealed class PlayerObserved : IPlayerFamily
                 {
                     Stage = ObservedStage.Visible,
                     Look = look,
+                    HitCursor = member.Hits.End,
                     Keys = [sender.Queue(Bunches.Actor(pawnChannel, raid.State.AppearanceContent(other, look).Write))],
                 },
                 ObservedStage.Visible when look != observed.Look => SendLook(raid, sender, other, pawnChannel, observed, look),
@@ -176,6 +186,35 @@ internal sealed class PlayerObserved : IPlayerFamily
                 sender.Queue(Bunches.Exports(exports, [appearance])),
             ],
         };
+    }
+
+    // The hit reactions of the hits the observed player took since the last ones shown, reliable on the character's health
+    // component; the component is named to this client first, once per opening of the character.
+    private static ObservedPlayer ShowHits(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, PlayerHitLog hits, int channel,
+        ObservedPlayer observed)
+    {
+        if (observed.HitCursor >= hits.End)
+        {
+            return observed;
+        }
+
+        if (observed.HealthNaming is not { } naming)
+        {
+            return observed with { HealthNaming = sender.Queue(Bunches.Exports(player.Raid.State.InventoryExports(other), [other.Health])) };
+        }
+
+        if (sender.Pending(naming))
+        {
+            return observed;
+        }
+
+        ActorFieldPayload[] reactions = [.. hits.Since(observed.HitCursor).Select(hit => PlayerHitMessages.HitReact(hit, player.HitNames(sender, hit.Source).Causer).ToPayload())];
+        foreach (ActorFieldPayload[] batch in reactions.Chunk(ReactionsPerBunch))
+        {
+            sender.Queue(Bunches.Actor(channel, new StableSubobjectContent(other.Health, HealthComponentCalls.Block(batch)).Write));
+        }
+
+        return observed with { HitCursor = hits.End };
     }
 
     // A look Host replaced after the character opened goes out as a new skin selection. The character's channel delivers
@@ -279,7 +318,8 @@ internal sealed class PlayerObserved : IPlayerFamily
 
     // What this client has of another player: how far its actors' delivery got, the reliable bunches it waits
     // for, the newest movement frame it confirmed (tick, state, aim pitch), when and which tick was last sent, the
-    // unreliable frames whose delivery is not known yet, and the look its character was last sent.
+    // unreliable frames whose delivery is not known yet, the look its character was last sent, the position in the
+    // player's hit log up to which it was shown their hits and the bunch naming their character's health component.
     private readonly record struct ObservedPlayer(ObservedStage Stage, uint Tick = 0,
         IReadOnlyDictionary<int, PendulumSlot>? State = null, double SentAt = 0, ushort Pitch = 0, uint SentTick = 0)
     {
@@ -288,6 +328,10 @@ internal sealed class PlayerObserved : IPlayerFamily
         public PlayerAppearance? Look { get; init; }
 
         public ObservedFrame[] InFlight { get; init; } = [];
+
+        public long HitCursor { get; init; }
+
+        public ReliableKey? HealthNaming { get; init; }
     }
 
     // An unreliable movement frame sent to this client.

@@ -44,7 +44,8 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
     private readonly Dictionary<ConnectionEvent, int> _counts = [];
     private readonly Dictionary<IPEndPoint, DeliveryPhase> _phases = [];
-    private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads, int ArcDamage, int ArcAlertness, int ArcShots) _raid;
+    private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads, int ArcDamage, int ArcAlertness, int ArcShots, int PlayerDamage,
+        int PlayerHealing) _raid;
     private double _summaryAt;
     private LoopTimes _receive;
     private LoopTimes _service;
@@ -125,7 +126,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
         if (_raid.World != raid)
         {
-            _raid = (raid, 0, 0, 0, 0, 0, 0, 0);
+            _raid = (raid, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             LogLootSpawn(raid);
         }
 
@@ -169,8 +170,21 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             log.Write(WorldArcs.ShotEventName, entry.ToJson());
         }
 
+        // Damage to players, from ARCs and operators.
+        foreach (string entry in raid.PlayerDamage.Events.Skip(_raid.PlayerDamage))
+        {
+            log.Write(PlayerDamageLog.EventName, entry);
+        }
+
+        // Healing item uses and the ends of heals and repairs over time.
+        foreach (string entry in raid.HealingLog.Events.Skip(_raid.PlayerHealing))
+        {
+            log.Write(PlayerHealingLog.EventName, entry);
+        }
+
         _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.Events.Count, raid.BulletHits.RawPayloads.Count,
-            raid.Arcs.DamageEvents.Count, raid.Arcs.AlertnessEvents.Count, raid.Arcs.ShotEvents.Count);
+            raid.Arcs.DamageEvents.Count, raid.Arcs.AlertnessEvents.Count, raid.Arcs.ShotEvents.Count, raid.PlayerDamage.Events.Count,
+            raid.HealingLog.Events.Count);
     }
 
     private void LogLootSpawn(RaidWorld raid)

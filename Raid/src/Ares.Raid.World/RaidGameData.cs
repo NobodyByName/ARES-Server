@@ -2,12 +2,14 @@ using Ares.Common.Game;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Loot;
+using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Navigation;
+using Ares.Raid.World.Players;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World;
@@ -34,7 +36,7 @@ public sealed class RaidGameData
         LootSpawn = content.LootSpawn(data);
         LootContentSettings contents = content.LootContents(data);
         LootRolls = new LootContentRolls(Items.Definitions, data.Loot, contents);
-        LooseRolls = new LooseItemRolls(Items.Definitions.PlainItems.Where(item => Items.Carried.ContainsKey(checked((ushort)item.UsableIndex))), data.Loot, contents);
+        LooseRolls = new LooseItemRolls(Items.Definitions.LootItems.Where(item => Items.Carried.ContainsKey(checked((ushort)item.UsableIndex))), data.Loot, contents);
         LootRules = content.LootRules(data, Items.Definitions);
         ArcSpawners = content.ArcSpawners(data).GetValueOrDefault(Map.WorldName, []);
         ArcMovement = content.ArcMovement;
@@ -45,6 +47,9 @@ public sealed class RaidGameData
         AirNavigation = new AirNavigation(Map.AirNavigation);
         VisibilityBlockerRadii = content.VisibilityBlockers(data);
         Settings = settings ?? RaidSettings.Default;
+        PlayerVitals = new PlayerBaseVitals(data.PlayerHealth.MaxHealth, data.PlayerHealth.MaxDbnoHealth);
+        PlayerDamage = content.PlayerDamage;
+        PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
     }
 
     /// <summary>The loaded game data.</summary>
@@ -94,6 +99,15 @@ public sealed class RaidGameData
 
     /// <summary>The size of the visibility blockers (operator content).</summary>
     public VisibilityBlockerRadii VisibilityBlockerRadii { get; }
+
+    /// <summary>A Raider's base vitals, from the game data's player health table.</summary>
+    public PlayerBaseVitals PlayerVitals { get; }
+
+    /// <summary>How players take damage where the game data does not say (operator content).</summary>
+    public PlayerDamageRules PlayerDamage { get; }
+
+    /// <summary>How a hit on a player's capsule lands: its zone and the zone's damage multiplier.</summary>
+    public PlayerHitZones PlayerHitZones { get; }
 
     /// <summary>The plain raid values of the Host's configuration.</summary>
     public RaidSettings Settings { get; }

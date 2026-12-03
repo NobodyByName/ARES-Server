@@ -149,13 +149,15 @@ public sealed class ArcShotDeliveryTests
         ChannelBunch naming = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(player.BulletProxy));
         (ObjectExports exports, IReadOnlyList<ulong> roots) = Exports(naming);
         ArcProjectiles projectiles = session.Raid.ArcProjectiles;
-        Assert.Equal([player.BulletProxy, .. projectiles.Classes], roots);
+        Assert.Equal([player.BulletProxy, .. projectiles.Classes, .. projectiles.Defaults], roots);
         StableSubobjectExport proxy = Assert.IsType<StableSubobjectExport>(exports.Records[player.BulletProxy]);
         Assert.Equal((player.Controller, BulletProxyCall.ComponentName), (proxy.OuterGuid, proxy.Path));
         string projectilePath = TestGameData.Data.ArcWeapons.ByClass[Arcs.Wasp.Class.Class].Weapons[0].Ability.ProjectileClass;
         ulong projectile = projectiles.Class(projectilePath);
         StaticObjectExport projectileClass = Assert.IsType<StaticObjectExport>(exports.Records[projectile]);
         Assert.Equal(projectilePath, $"{Assert.IsType<StaticObjectExport>(exports.Records[projectileClass.OuterGuid]).Path}.{projectileClass.Path}");
+        StaticObjectExport projectileDefaults = Assert.IsType<StaticObjectExport>(exports.Records[projectiles.Default(projectilePath)]);
+        Assert.Equal((projectileClass.OuterGuid, $"Default__{projectileClass.Path}"), (projectileDefaults.OuterGuid, projectileDefaults.Path));
 
         BulletSpawnEffect[] bullets = [.. Bullets(session)];
         Assert.Equal(2, bullets.Length);

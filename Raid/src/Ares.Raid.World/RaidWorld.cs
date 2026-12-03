@@ -1,5 +1,7 @@
+using System.Globalization;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
@@ -9,6 +11,7 @@ using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -64,6 +67,7 @@ public sealed class RaidWorld
             Players = SensedPlayers,
             SightBlockers = SightBlockers,
             Shooting = GameData.ArcShooting,
+            BulletLanded = hit => ApplyArcBullet(hit),
         };
         ArcProjectiles = new ArcProjectiles(GameData.Data.ArcWeapons, Imports);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter);
@@ -154,6 +158,26 @@ public sealed class RaidWorld
         return sensed;
     }
 
+    /// <summary>
+    /// Lands an ARC's bullet on the player it reached (<see cref="WorldArcs.BulletLanded"/>): the weapon's damage on the zone
+    /// at the bullet's height on the capsule, through <see cref="PlayerDamage"/>. A player who left the raid, left it with an
+    /// elevator or vanished meanwhile takes nothing.
+    /// </summary>
+    /// <param name="hit">The bullet.</param>
+    /// <returns>What the hit did; null when it landed on no one or its weapon deals no damage.</returns>
+    public PlayerDamageOutcome? ApplyArcBullet(ArcBulletHit hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        RaidPlayer? player = Players.FirstOrDefault(candidate => State.FindPlayer(candidate.Id) is { } world && world.AiTarget == hit.Target);
+        if (player is not { Left: false, Departed: false, Vanished: false } || GameData.PlayerHitZones.ArcWeaponHit(hit.Weapon, hit.HeightFraction) is not { } damage)
+        {
+            return null;
+        }
+
+        PlayerHitSource shown = new(hit.ArcGuid, hit.Arc, hit.Weapon.Ability.ProjectileClass, hit.Muzzle, hit.Impact, hit.Normal, DamageTags.UnknownWaspBulletHit);
+        return PlayerDamage.Apply(player, damage, string.Create(CultureInfo.InvariantCulture, $"{hit.Class.Name} {hit.Arc}"), shown);
+    }
+
     /// <summary>A player of the raid.</summary>
     /// <param name="id">User id.</param>
     /// <returns>The player, or null when not in this raid.</returns>
@@ -239,6 +263,15 @@ public sealed class RaidWorld
     /// <summary>The bullet hits the raid's players reported.</summary>
     public BulletHits BulletHits { get; } = new();
 
+    /// <summary>
+    /// Where damage to the raid's players goes through: it applies each hit to the player's vitals and logs it. Called on the
+    /// game loop only.
+    /// </summary>
+    public PlayerDamageLog PlayerDamage { get; } = new();
+
+    /// <summary>Where the raid's players' healing is logged. Written on the game loop only.</summary>
+    public PlayerHealingLog HealingLog { get; } = new();
+
     /// <summary>Most players the raid can hold: one per spawn point of its player start.</summary>
     private int MaxPlayers => _starts[Seed % _starts.Count].SpawnPoints.Count;
 
@@ -276,7 +309,8 @@ public sealed class RaidWorld
                 throw new WorldPreparationException("The shared player start has no free spawn point");
             }
 
-            _players.AddRange(players.Select((id, slot) => new RaidPlayer(GameData, id, loadouts[slot], profiles, Spawns.Place(GameData.Map, start, firstSlot + slot))
+            _players.AddRange(players.Select((id, slot) => new RaidPlayer(GameData, id, loadouts[slot], profiles, Spawns.Place(GameData.Map, start, firstSlot + slot),
+                HealingLog)
             {
                 Appearance = appearances?.FirstOrDefault(appearance => appearance.UserId == id),
             }));

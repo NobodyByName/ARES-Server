@@ -3,6 +3,8 @@ using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
@@ -16,23 +18,38 @@ namespace Ares.Raid.World.Players;
 /// frames back while the client plays an interaction or a thrown Snap Hook, the server-run interaction they show, and
 /// the character's movement as other players get it.
 /// </summary>
-internal sealed class PlayerPawnFrames
+internal sealed partial class PlayerPawnFrames
 {
+    // Most hits shown in one bunch, which keeps their calls well inside a packet.
+    private const int HitsPerBunch = 4;
+
     private ReliableKey[] _blackboardKeys = [];
     private IReadOnlyDictionary<int, PendulumSlot> _blackboardState = new Dictionary<int, PendulumSlot>();
     private ulong _blackboardFocus;
     private double _framesHeldUntil;
     private uint _weaponVersion;
     private bool _populatedInventorySent;
-    private bool _weaponCreationSent;
-    private bool _weaponItemsCreated;
-    private ReliableKey[] _weaponCreationKeys = [];
-    private bool _weaponReferencesSent;
-    private ReliableKey[] _weaponReferenceKeys = [];
     private uint _inventoryFrame;
     private uint _inventoryVersion = 1;
-    private ContainerItem? _shield;
-    private (float Weight, float Maximum) _weight;
+
+    // The shield and attributes the client has: the equipped shield's item and vitals, the weight and the health.
+    private (Guid? Item, ShieldVitals Vitals) _shield;
+    private WeightAttributes _weight;
+    private HealthAttributes _health;
+    private ItemUseState? _itemUse;
+
+    // The healing the client's health component shows: the heal over time target and the running shield repair; and the
+    // latest repair it got, whose members it keeps once the repair ends.
+    private (double HealOverTimeTarget, ShieldRepairShown? Repair) _healing;
+    private ShieldRepairShown? _repairSent;
+
+    // Completion effects of healing items waiting for the client (in order), the effect exports it has and the one under way.
+    private HealingItemDefinition[] _finishEffects = [];
+    private ulong[] _exportedEffects = [];
+    private (ulong Effect, ReliableKey Key)? _effectExport;
+
+    // Position in the character's hit log up to which the client was shown its hits; none before the first vitals.
+    private long? _hitCursor;
 
     // The interaction the server runs for the character (a container search, a descend hold), times in raid world
     // seconds.
@@ -61,9 +78,6 @@ internal sealed class PlayerPawnFrames
     /// <summary>The character simulation, from the first frame on.</summary>
     public PlayerMovement? Movement { get; private set; }
 
-    /// <summary>Whether the client has the held items created and linked to their item objects.</summary>
-    public bool ItemsLinked { get; private set; }
-
     /// <summary>Whether the client has the character's interactor named, so it takes the interaction calls on it.</summary>
     public bool InteractorExported { get; private set; }
 
@@ -81,13 +95,15 @@ internal sealed class PlayerPawnFrames
     /// <returns>True while it does.</returns>
     public bool Pending(ReliableSender sender) => _blackboardKeys.Any(sender.Pending);
 
-    /// <summary>The client got the inventory's shield: frames send it again once it changes.</summary>
-    /// <param name="shield">The shield the client has.</param>
-    public void ShieldSent(ContainerItem? shield) => _shield = shield;
+    /// <summary>The client got the equipped shield: it is sent again once it changes.</summary>
+    /// <param name="vitals">The vitals the shield was sent from.</param>
+    public void ShieldSent(PlayerVitals vitals) => _shield = Shield(vitals);
 
-    /// <summary>The client got the character's attribute sets: frames send the carried weight again once it changes.</summary>
+    /// <summary>The client got the character's attribute sets: the weight and the health are sent again once they change.</summary>
     /// <param name="inventory">The inventory the attribute sets were created from.</param>
-    public void WeightSent(RaidInventory inventory) => _weight = Weight(inventory);
+    /// <param name="vitals">The vitals the attribute sets were created from.</param>
+    public void AttributesSent(RaidInventory inventory, PlayerVitals vitals) =>
+        (_weight, _health) = (WeightAttributes.Of(inventory), HealthAttributes.Of(vitals));
 
     /// <summary>A request of an input frame changed the inventory: no pawn frame before that frame goes out.</summary>
     /// <param name="frame">Input frame.</param>
@@ -162,7 +178,7 @@ internal sealed class PlayerPawnFrames
     /// full character state, so later frames carry the movement the client itself predicted (accepted as is): input
     /// frame N reports the position before tick N, so a frame describes the tick before the latest input. They are
     /// sent when the usable focused button changes: the client's interaction (and its animation) only starts once the
-    /// server says it may use the button.
+    /// server says it may use the button. Between frames, changed health and shield vitals go out on their own.
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="input">The client's input frames.</param>
@@ -170,54 +186,30 @@ internal sealed class PlayerPawnFrames
     /// <param name="now">Raid clock.</param>
     public void Service(IPlayerChannelsContext player, InputHistory input, ReliableSender sender, double now)
     {
+        if (!ServiceFrame(player, input, sender, now))
+        {
+            QueueVitals(player, sender, null);
+        }
+    }
+
+    // Sends the character's next frame when one is due; returns whether it did.
+    private bool ServiceFrame(IPlayerChannelsContext player, InputHistory input, ReliableSender sender, double now)
+    {
         if (player.InputFrame is not { } latest || latest is < PawnBlackboardFrames.FirstTick or > PawnBlackboardFrames.LastTick || _blackboardKeys.Any(sender.Pending))
         {
-            return;
+            return false;
         }
 
         RaidWorld raid = player.Raid;
         RaidPlayer member = player.Member;
         WorldPlayer actors = player.Player;
 
-        // Item initialization caches its inventory owner even when FindSlotOf fails. Registering
-        // before populated containers arrive leaves the item permanently assigned to an invalid slot.
-        if (_populatedInventorySent && actors.HeldItems.Count > 0 && !ItemsLinked)
+        if (ItemObjectsHoldFrames(player, sender))
         {
-            if (!_weaponCreationSent)
-            {
-                _weaponCreationKeys = [.. raid.State.WeaponItemCreation(actors, member.Inventory)
-                    .Select(item => sender.Queue(Bunches.Actor(ChannelLayout.Pawn, item.Write)))];
-                _weaponCreationSent = true;
-                return;
-            }
-
-            if (!_weaponItemsCreated)
-            {
-                if (_weaponCreationKeys.Any(sender.Pending))
-                {
-                    return;
-                }
-
-                _weaponItemsCreated = true;
-            }
-
-            if (!_weaponReferencesSent)
-            {
-                _weaponReferenceKeys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.WeaponItemReferences(actors).Write))];
-                _weaponReferencesSent = true;
-                return;
-            }
-
-            if (_weaponReferenceKeys.Any(sender.Pending))
-            {
-                return;
-            }
-
-            ItemsLinked = true;
-            _weaponVersion = uint.MaxValue;
+            return false;
         }
 
-        IReadOnlyDictionary<Guid, ulong>? weaponObjects = ItemsLinked ? actors.HeldItems : null;
+        IReadOnlyDictionary<Guid, ulong>? weaponObjects = ItemObjects;
         IReadOnlyDictionary<int, PendulumSlot> state;
         uint frame = latest;
         ulong focus = 0;
@@ -235,12 +227,12 @@ internal sealed class PlayerPawnFrames
         {
             if (InteractionFramesHeld(player, now))
             {
-                return;
+                return false;
             }
 
             if (QuickItemHeld(member, latest - 1))
             {
-                return;
+                return false;
             }
 
             focus = player.FocusUsable(input.Focus) ? input.Focus : 0;
@@ -255,7 +247,7 @@ internal sealed class PlayerPawnFrames
                 // A frame lacks the state of the client's own slide, roll, vault, landing and Snap Hook nodes: it would end a
                 // slide, a roll, a vault, a landing recovery or a hook's flight and pull, and drop a jumping or falling character
                 // to the ground. Wait until the character is back in ordinary ground movement.
-                return;
+                return false;
             }
 
             // The character's interactor shows the server-run interaction (an open container is still its search).
@@ -268,13 +260,8 @@ internal sealed class PlayerPawnFrames
         // Delivery numbers address the client's snapshot ring; the graph inside carries the input tick.
         uint delivery = checked((uint)BlackboardFrames);
         List<ReliableKey> keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.BlackboardFrame(delivery, delivery + 1, state, _blackboardState)))];
-        if (_shield != member.Inventory.Shield)
-        {
-            keys.Add(sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.ShieldContent(actors, member.Inventory).Write)));
-            _shield = member.Inventory.Shield;
-        }
-
-        QueueWeight(raid, actors, member.Inventory, sender, keys);
+        QueueVitals(player, sender, keys);
+        QueueItemUse(raid, actors, member.Weapons, sender, keys);
 
         _blackboardKeys = [.. keys];
         (Frame, _blackboardState, _blackboardFocus) = (frame, state, focus);
@@ -282,22 +269,196 @@ internal sealed class PlayerPawnFrames
         _weaponVersion = member.Weapons.Version;
         _populatedInventorySent = !initializingContainers;
         BlackboardFrames++;
+        return true;
     }
 
-    // The weight as the attribute holds it: a float, so sub-float noise in the double sum sends nothing.
-    private static (float Weight, float Maximum) Weight(RaidInventory inventory) => ((float)inventory.Weight, (float)inventory.MaxWeight);
+    private static (Guid? Item, ShieldVitals Vitals) Shield(PlayerVitals vitals) => (vitals.ShieldItem?.Id, vitals.Shield);
 
-    /// <summary>Queues the carried weight with a frame when it differs from what the client has (the HUD reads the attribute).</summary>
-    private void QueueWeight(RaidWorld raid, WorldPlayer actors, RaidInventory inventory, ReliableSender sender, List<ReliableKey> keys)
+    /// <summary>
+    /// Queues what the client lacks of the character's vitals, in the order the game shows a hit: the hits the character
+    /// took since the previous call, each its hit reaction and damage record on the health component (reliable, a few hits
+    /// per block), and the same for each heal of a heal over time; then the changed character attributes the HUD reads
+    /// (weight and health in one update); then the hits' gameplay cues on the ability system (unreliable, as many per
+    /// block); then the completion effects of healing item uses (<see cref="QueueFinishEffects"/>); then the changed shield
+    /// on the health component with the changed healing fields, followed by its break when
+    /// a hit broke it (healing fields without a shield change go in their own block). With a frame (its keys given; they
+    /// wait for the reliable ones too) everything goes out; between frames only what damage and healing change: the
+    /// health, the healing fields and the shield the client already has. The weight and an equipped or removed shield
+    /// follow the inventory, which only frames carry. Only the changed health values and shield members go; a newly
+    /// equipped or removed shield goes whole. Last, the shield item's own object follows (<see cref="QueueArmorItem"/>).
+    /// </summary>
+    private void QueueVitals(IPlayerChannelsContext player, ReliableSender sender, List<ReliableKey>? keys)
     {
-        (float Weight, float Maximum) weight = Weight(inventory);
-        if (weight == _weight)
+        RaidWorld raid = player.Raid;
+        WorldPlayer actors = player.Player;
+        RaidPlayer member = player.Member;
+        bool frame = keys is not null;
+        PlayerHitLog log = member.Hits;
+        List<NamedHit> hits = [.. log.Since(_hitCursor ?? log.End).Select(hit => new NamedHit(hit, player.HitNames(sender, hit.Source)))];
+        _hitCursor = log.End;
+        foreach (NamedHit[] batch in hits.Chunk(HitsPerBunch))
+        {
+            Queue(sender, keys, new StableSubobjectContent(actors.Health, HealthComponentCalls.Block([.. batch.SelectMany(hit => (ActorFieldPayload[])
+            [
+                PlayerHitMessages.HitReact(hit.Hit, hit.Names.Causer).ToPayload(),
+                PlayerHitMessages.DamageTaken(hit.Hit, hit.Names.Instigator, hit.Names.Causer).ToPayload(),
+            ])])).Write);
+        }
+
+        NetObjectReference character = new(actors.Pawn);
+        foreach (HealTick[] batch in member.Healing.TakeHealTicks().Chunk(HitsPerBunch))
+        {
+            Queue(sender, keys, new StableSubobjectContent(actors.Health, HealthComponentCalls.Block([.. batch.SelectMany(heal => (ActorFieldPayload[])
+            [
+                PlayerHitMessages.HealReact(heal, character).ToPayload(),
+                PlayerHitMessages.HealTaken(heal, character).ToPayload(),
+            ])])).Write);
+        }
+
+        WeightAttributes weight = WeightAttributes.Of(member.Inventory);
+        HealthAttributes health = HealthAttributes.Of(member.Vitals);
+        bool weightChanged = frame && weight != _weight;
+        bool healthChanged = health != _health;
+        if (weightChanged || healthChanged)
+        {
+            Queue(sender, keys, raid.State.CharacterAttributesContent(actors, weightChanged ? weight : null, healthChanged ? health : null, _health).Write);
+            _weight = weightChanged ? weight : _weight;
+            _health = health;
+        }
+
+        foreach (NamedHit[] batch in hits.Chunk(HitsPerBunch))
+        {
+            ActorContentBlock cues = PlayerHitMessages.CueBlock(batch.Select(hit => PlayerHitMessages.Cue(hit.Hit, hit.Names.Instigator, member.Vitals.MaxHealth)));
+            sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Pawn, new StableSubobjectContent(actors.AbilitySystem, cues).Write));
+        }
+
+        QueueFinishEffects(raid, actors, member.Healing, sender, keys);
+        (Guid? Item, ShieldVitals Vitals) shield = Shield(member.Vitals);
+        HealingChange? healing = TakeHealingChange(member.Healing);
+        ActorContentBlock? shieldBlock = null;
+        if (shield != _shield && (frame || shield.Item == _shield.Item))
+        {
+            if (shield.Item == _shield.Item)
+            {
+                // The healing fields share the block of the shield change (a repair ends with the charge that filled the shield).
+                shieldBlock = raid.State.ShieldChangeContent(actors, _shield.Vitals, shield.Vitals, healing?.Values)?.Content;
+                healing = null;
+            }
+            else
+            {
+                shieldBlock = raid.State.ShieldContent(actors, member.Vitals).Content;
+            }
+
+            _shield = shield;
+        }
+
+        if (hits.FindLast(hit => hit.Hit.Outcome.ShieldBroke) is { } broke)
+        {
+            ActorContentBlock armorBreak = HealthComponentCalls.Block([new ArmorBreakCall(broke.Names.Instigator).ToPayload()]);
+            shieldBlock = shieldBlock is null ? armorBreak : WorldState.Merge(shieldBlock, armorBreak);
+        }
+
+        if (shieldBlock is not null)
+        {
+            Queue(sender, keys, new StableSubobjectContent(actors.Health, shieldBlock).Write);
+        }
+
+        if (healing is { } separate)
+        {
+            Queue(sender, keys, raid.State.HealingHealthContent(actors, separate.HealOverTimeTarget, separate.Repair, separate.Before, separate.RepairEnded).Write);
+        }
+
+        QueueArmorItem(actors, member.Vitals, sender, keys);
+    }
+
+    // Queues a pawn actor bunch and records its key when the keys of a frame are kept.
+    private static void Queue(ReliableSender sender, List<ReliableKey>? keys, Action<BitWriter> write)
+    {
+        ReliableKey key = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, write));
+        keys?.Add(key);
+    }
+
+    /// <summary>The health component's healing fields that differ from what the client has (see <see cref="WorldState.HealingHealthValues"/>).</summary>
+    /// <param name="HealOverTimeTarget">The changed heal over time target, or null.</param>
+    /// <param name="Repair">The started shield repair, or null.</param>
+    /// <param name="Before">The repair the client had before, or null.</param>
+    /// <param name="RepairEnded">Whether the shield repair ended.</param>
+    private readonly record struct HealingChange(double? HealOverTimeTarget, ShieldRepairShown? Repair, ShieldRepairShown? Before, bool RepairEnded)
+    {
+        /// <summary>The changed fields by member path.</summary>
+        public Dictionary<string, object?> Values => WorldState.HealingHealthValues(HealOverTimeTarget, Repair, Before, RepairEnded);
+    }
+
+    /// <summary>
+    /// The health component's healing fields when they differ from what the client has: the heal over time target (0 once
+    /// none runs) and a started or ended shield repair. The client is taken to have them from then on.
+    /// </summary>
+    private HealingChange? TakeHealingChange(PlayerHealing healing)
+    {
+        (double HealOverTimeTarget, ShieldRepairShown? Repair) shown = (healing.HealOverTimeTarget, healing.ShieldRepair?.Shown);
+        if (shown == _healing)
+        {
+            return null;
+        }
+
+        bool repairChanged = shown.Repair != _healing.Repair;
+        HealingChange change = new(shown.HealOverTimeTarget.Equals(_healing.HealOverTimeTarget) ? null : shown.HealOverTimeTarget,
+            repairChanged ? shown.Repair : null, _repairSent, repairChanged && shown.Repair is null);
+        _healing = shown;
+        _repairSent = shown.Repair ?? _repairSent;
+        return change;
+    }
+
+    /// <summary>
+    /// Queues the completion effects of the healing items whose uses completed, in order, each on the character's
+    /// inventory. An effect asset the client does not have yet is exported first; the effects wait (between frames too)
+    /// until the client has it.
+    /// </summary>
+    private void QueueFinishEffects(RaidWorld raid, WorldPlayer actors, PlayerHealing healing, ReliableSender sender, List<ReliableKey>? keys)
+    {
+        IReadOnlyList<HealingItemDefinition> finished = healing.TakeFinishEffects();
+        if (finished.Count > 0)
+        {
+            _finishEffects = [.. _finishEffects, .. finished];
+        }
+
+        if (_effectExport is { } export && !sender.Pending(export.Key))
+        {
+            _exportedEffects = [.. _exportedEffects, export.Effect];
+            _effectExport = null;
+        }
+
+        int sent = 0;
+        foreach (HealingItemDefinition item in _finishEffects)
+        {
+            ulong effect = raid.Imports.ItemEffects[item.FinishUseEffect!];
+            if (!_exportedEffects.Contains(effect))
+            {
+                _effectExport ??= (effect, sender.Queue(Bunches.Exports(raid.Imports.Exports, [effect])));
+                break;
+            }
+
+            ReliableKey key = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.ItemEffectCall(actors, effect, item.FinishUseEffectSource).Write));
+            keys?.Add(key);
+            sent++;
+        }
+
+        _finishEffects = sent == 0 ? _finishEffects : _finishEffects[sent..];
+    }
+
+    /// <summary>
+    /// Queues the used item's use state with a frame when it differs from what the client has: the item's object starts
+    /// and ends the client's use progress. Only items whose objects the client has get it.
+    /// </summary>
+    private void QueueItemUse(RaidWorld raid, WorldPlayer actors, RaidWeapons weapons, ReliableSender sender, List<ReliableKey> keys)
+    {
+        if (!ItemsLinked || weapons.UseState is not { } use || use == _itemUse || !_itemObjects.TryGetValue(use.Item, out ulong itemObject))
         {
             return;
         }
 
-        keys.Add(sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.WeightContent(actors, inventory).Write)));
-        _weight = weight;
+        keys.Add(sender.Queue(Bunches.Actor(ChannelLayout.Controller, raid.State.ItemBeingUsedContent(actors, itemObject, _itemObjectClasses[itemObject], use).Write)));
+        _itemUse = use;
     }
 
     /// <summary>Sends a frame that puts the character at rest at a place (an operator teleport).</summary>
@@ -317,17 +478,12 @@ internal sealed class PlayerPawnFrames
             ShoulderSwapped = Movement?.Latest.ShoulderSwapped ?? false,
         };
         IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest), 0,
-            member.Inventory.Blackboard, member.Weapons.Variables(latest, ItemsLinked ? player.Player.HeldItems : null), TimeOffsetAt(raid, latest, now),
+            member.Inventory.Blackboard, member.Weapons.Variables(latest, ItemObjects), TimeOffsetAt(raid, latest, now),
             emptySlots: member.Weapons.EmptyItemSlots(latest), equipPending: member.Weapons.EquipTargetSet(latest - 1), mood: member.Weapons.Mood(latest));
         uint delivery = checked((uint)BlackboardFrames);
         List<ReliableKey> keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.BlackboardFrame(delivery, delivery + 1, state, _blackboardState)))];
-        if (_shield != member.Inventory.Shield)
-        {
-            keys.Add(sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.ShieldContent(player.Player, member.Inventory).Write)));
-            _shield = member.Inventory.Shield;
-        }
-
-        QueueWeight(raid, player.Player, member.Inventory, sender, keys);
+        QueueVitals(player, sender, keys);
+        QueueItemUse(raid, player.Player, member.Weapons, sender, keys);
 
         _blackboardKeys = [.. keys];
         (Frame, _blackboardState, _blackboardFocus) = (latest, state, 0);
@@ -430,4 +586,7 @@ internal sealed class PlayerPawnFrames
         TimeOffset = offset;
         return offset;
     }
+
+    // A hit with the names the client has for its instigator and causer.
+    private sealed record NamedHit(PlayerHitReport Hit, (NetObjectReference Instigator, NetObjectReference Causer) Names);
 }

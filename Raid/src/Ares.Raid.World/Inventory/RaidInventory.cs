@@ -242,9 +242,6 @@ public sealed partial class RaidInventory
     /// <summary>The equipped shield; a broken shield remains equipped with no available health.</summary>
     public ContainerItem? Shield => Containers[Loadout].Items[InventoryBlackboard.ArmorSlot];
 
-    /// <summary>Available shield capacity: the equipped shield's full health while its durability is positive.</summary>
-    public double ShieldHealth => Shield is { Durability: > 0 } shield && Items.Shields.TryGetValue(shield.AssetIndex, out ShieldDefinition? type) ? type.MaxArmorHealth : 0;
-
     /// <summary>Equipment container handle.</summary>
     public int Loadout => _handles[nameof(Loadout)];
 
@@ -533,7 +530,8 @@ public sealed partial class RaidInventory
         }
     }
 
-    private IEnumerable<ItemContainerState> Carried => Containers.Where(container => container.Id != OpenLoot);
+    /// <summary>The player's own containers: all but an open world container.</summary>
+    public IEnumerable<ItemContainerState> Carried => Containers.Where(container => container.Id != OpenLoot);
 
     // Rounds of an ammunition item available in carried containers, excluding rounds already chambered.
     private int Rounds(int ammunition) => Carried.SelectMany(container => container.Items).OfType<ContainerItem>()
@@ -661,8 +659,8 @@ public sealed partial class RaidInventory
         Containers = Array.AsReadOnly(containers);
     }
 
-    // A carried item as a Host item record without child slots. Brought items keep their maximum durability and
-    // stamps; new items get Host's initial maximum durability and are stamped by Host.
+    // A carried item as a Host item record without child slots. Brought items keep their asset id (their quality level),
+    // maximum durability and stamps; new items get Host's initial maximum durability and are stamped by Host.
     private InventoryItem Record(ContainerItem item)
     {
         if (!Items.AssetIds.TryGetValue(item.AssetIndex, out long asset))
@@ -679,7 +677,7 @@ public sealed partial class RaidInventory
         return original with
         {
             InstanceId = item.Id.ToString("D"),
-            GameAssetId = asset,
+            GameAssetId = Items.Definitions.UsableIndex(original.GameAssetId) == item.AssetIndex ? original.GameAssetId : asset,
             Amount = item.Amount,
             Slots = [],
             Durability = item.Durability.Equals(DurabilityFraction(original)) ? original.Durability : item.Durability * original.MaxDurability,

@@ -1,6 +1,7 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
@@ -107,6 +108,15 @@ internal interface IPlayerChannelsContext
     /// <summary>Logs a press no family acted on when its target is no interaction the server gave the client.</summary>
     /// <param name="request">The request.</param>
     void LogUnhandled(InteractionRequest request);
+
+    /// <summary>
+    /// How this client can name what dealt a hit: the ARC while the client has it, the projectile's class default object once
+    /// the client has it named (the names are queued the first time); none otherwise.
+    /// </summary>
+    /// <param name="sender">The connection's sender.</param>
+    /// <param name="source">Where the hit came from.</param>
+    /// <returns>The instigator and the causer.</returns>
+    (NetObjectReference Instigator, NetObjectReference Causer) HitNames(ReliableSender sender, PlayerHitSource source);
 
     /// <summary>Queues a call on the client's player controller.</summary>
     /// <param name="sender">The connection's sender.</param>

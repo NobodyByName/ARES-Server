@@ -130,7 +130,7 @@ public sealed class ShieldTests
         Assert.Throws<WorldPreparationException>(() => new RaidInventory(TestGameData.Items, loadout));
     }
 
-    private static List<StableSubobjectContent> ShieldDeliveries(ScriptedPlayer session)
+    internal static List<StableSubobjectContent> ShieldDeliveries(ScriptedPlayer session)
     {
         List<StableSubobjectContent> contents = [];
         foreach (ChannelBunch bunch in session.Sent.Where(bunch => bunch is { Channel: 6, Opened: false, PackageExports: false } && (bunch.Payload[0] & 2) == 0))
@@ -154,13 +154,13 @@ public sealed class ShieldTests
         return checked((int)PendulumCodec.Integer(items.ElementFields[InventoryBlackboard.AssetIndexField], item));
     }
 
-    private static Dictionary<string, object?> ShieldProperties(ScriptedPlayer session, ActorContentBlock content)
+    internal static Dictionary<string, object?> ShieldProperties(ScriptedPlayer session, ActorContentBlock content)
     {
         PropertyCodec codec = new(new ValueCodec(session.Raid.State.Replication.Catalog, []));
         return codec.Decode(new PropertyLayout(GameReplication.Catalog, ClassPaths.HealthComponent), content);
     }
 
-    private static PlayerLoadout WithShield(long? augment = null, bool inBackpack = false)
+    internal static PlayerLoadout WithShield(long? augment = null, bool inBackpack = false)
     {
         PlayerLoadout loadout = InventoryTests.StandardLoadout(augment);
         InventoryItem branch = loadout.Items.Single(item => TestGameData.Items.Definitions.StandardBranch(item.GameAssetId) == (inBackpack ? TestGameData.Loadout.Branches.Backpack : TestGameData.Loadout.Branches.Shield));

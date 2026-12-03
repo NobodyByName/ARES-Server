@@ -29,7 +29,7 @@ public sealed record ArcActivationMessage(double Time, ProceduralActivationCall 
 /// <param name="Velocity">Initial velocity, centimetres per second.</param>
 /// <param name="Range">Bullet range, centimetres.</param>
 /// <param name="GravityScale">Gravity scale of the projectile.</param>
-/// <param name="Impact">Where the bullet hits the world, if it does within its range (players are not hit).</param>
+/// <param name="Impact">Where the bullet hits the world, if it does within its range and does not hit its target first.</param>
 public sealed record ArcShotMessage(double Time, Vector3D Start, Vector3 Velocity, float Range, float GravityScale, ArcBulletImpact? Impact)
     : ArcFireMessage(Time);
 

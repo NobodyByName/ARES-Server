@@ -18,14 +18,17 @@ public sealed class RaidPlayer
     private PlayerRaidEnd? _end;
     private double _spawnedAt = double.NegativeInfinity;
 
-    internal RaidPlayer(RaidGameData gameData, long id, PlayerLoadout loadout, IReadOnlyList<CompactPlayerProfile> profiles, SpawnPlacement spawn)
+    internal RaidPlayer(RaidGameData gameData, long id, PlayerLoadout loadout, IReadOnlyList<CompactPlayerProfile> profiles, SpawnPlacement spawn,
+        PlayerHealingLog healingLog)
     {
         Id = id;
         Loadout = loadout;
         Profiles = profiles;
         Spawn = spawn;
         Inventory = new RaidInventory(gameData.Items, loadout);
-        Weapons = new RaidWeapons(Inventory, gameData.Data);
+        Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory);
+        Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
+        Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals);
     }
 
     /// <summary>The player's user id.</summary>
@@ -55,6 +58,15 @@ public sealed class RaidPlayer
 
     /// <summary>The player's weapon simulation.</summary>
     public RaidWeapons Weapons { get; }
+
+    /// <summary>The character's health and shield.</summary>
+    public PlayerVitals Vitals { get; }
+
+    /// <summary>The hits with damage the character took, for the clients to show.</summary>
+    public PlayerHitLog Hits { get; } = new();
+
+    /// <summary>The healing items' effects running on the character.</summary>
+    public PlayerHealing Healing { get; }
 
     /// <summary>How the player's character searches containers; the defaults until character skills apply.</summary>
     public LootRevealModifiers LootReveal { get; set; } = new();

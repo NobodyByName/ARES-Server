@@ -138,8 +138,26 @@ internal sealed partial class PlayerArcs
         _impacts = waiting;
     }
 
-    // Whether the client has the controller's bullet proxy and the projectile classes named; the first time, the names
-    // are queued.
+    /// <summary>
+    /// How the client can name what dealt a hit: the ARC while the client has it, the projectile's class default object once
+    /// the client has the projectile names (queued the first time); none otherwise.
+    /// </summary>
+    /// <param name="player">The player's channels.</param>
+    /// <param name="sender">The connection's sender.</param>
+    /// <param name="source">Where the hit came from.</param>
+    /// <returns>The instigator and the causer.</returns>
+    public (NetObjectReference Instigator, NetObjectReference Causer) HitNames(IPlayerChannelsContext player, ReliableSender sender, PlayerHitSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        NetObjectReference instigator = source.Arc is { } arc && Has(arc) ? new NetObjectReference(source.Instigator) : NetObjectReference.None;
+        NetObjectReference causer = source.ProjectileClass is { } projectile && ProxyNamed(player, sender)
+            ? new NetObjectReference(player.Raid.ArcProjectiles.Default(projectile))
+            : NetObjectReference.None;
+        return (instigator, causer);
+    }
+
+    // Whether the client has the controller's bullet proxy, the projectile classes and their default objects named; the
+    // first time, the names are queued.
     private bool ProxyNamed(IPlayerChannelsContext player, ReliableSender sender)
     {
         if (_proxyKey is { } key)
@@ -150,7 +168,7 @@ internal sealed partial class PlayerArcs
         WorldPlayer named = player.Player;
         ArcProjectiles projectiles = player.Raid.ArcProjectiles;
         ObjectExports exports = new([.. player.Raid.State.BulletProxyExports(named).Records.Values, .. projectiles.Exports.Records.Values]);
-        _proxyKey = sender.Queue(Bunches.Exports(exports, [named.BulletProxy, .. projectiles.Classes]));
+        _proxyKey = sender.Queue(Bunches.Exports(exports, [named.BulletProxy, .. projectiles.Classes, .. projectiles.Defaults]));
         return false;
     }
 

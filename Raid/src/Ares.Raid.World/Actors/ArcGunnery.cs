@@ -2,7 +2,13 @@ using Ares.Structs.Core.Geometry;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>The geometry of an ARC's shots: muzzle positions, lead, spread and whether a bullet's path crosses a capsule.</summary>
+/// <summary>Where a bullet's path enters a target's capsule.</summary>
+/// <param name="Point">The entry point, in world centimetres.</param>
+/// <param name="Normal">The capsule's surface normal there (unit).</param>
+/// <param name="HeightFraction">Height of the entry on the capsule, from 0 at its bottom to 1 at its top.</param>
+internal readonly record struct ArcCapsuleEntry(Vector3D Point, Vector3D Normal, double HeightFraction);
+
+/// <summary>The geometry of an ARC's shots: muzzle positions, lead, spread and where a bullet's path enters a capsule.</summary>
 internal static class ArcGunnery
 {
     private const double ToRadians = Math.PI / 180;
@@ -91,66 +97,88 @@ internal static class ArcGunnery
         return Add(Add(Scale(direction, cosine), side, sine * Math.Cos(around)), up, sine * Math.Sin(around));
     }
 
-    /// <summary>Whether a straight path comes within a vertical capsule.</summary>
+    /// <summary>
+    /// Where a straight path first enters a vertical capsule (a cylinder with a half sphere on each end), with the capsule's
+    /// surface normal there and the entry's height on the capsule.
+    /// </summary>
     /// <param name="start">The path's start.</param>
     /// <param name="end">The path's end.</param>
     /// <param name="centre">The capsule's centre.</param>
     /// <param name="radius">The capsule's radius.</param>
     /// <param name="halfHeight">Half the capsule's height, caps included.</param>
-    /// <returns>True when the path passes within the capsule.</returns>
-    public static bool PassesCapsule(Vector3D start, Vector3D end, Vector3D centre, double radius, double halfHeight)
+    /// <returns>The entry (the start when it lies inside the capsule), or null when the path misses the capsule.</returns>
+    public static ArcCapsuleEntry? CapsuleEntry(Vector3D start, Vector3D end, Vector3D centre, double radius, double halfHeight)
     {
         double axis = Math.Max(halfHeight - radius, 0);
-        Vector3D bottom = centre with { Z = centre.Z - axis };
-        Vector3D top = centre with { Z = centre.Z + axis };
-        return SegmentDistance(start, end, bottom, top) <= radius;
-    }
-
-    // Shortest distance between two segments.
-    private static double SegmentDistance(Vector3D p1, Vector3D q1, Vector3D p2, Vector3D q2)
-    {
-        Vector3D d1 = Sub(q1, p1);
-        Vector3D d2 = Sub(q2, p2);
-        Vector3D r = Sub(p1, p2);
-        double a = Dot(d1, d1);
-        double e = Dot(d2, d2);
-        double f = Dot(d2, r);
-        double s;
-        double t;
-        switch (a)
+        double bottom = centre.Z - axis;
+        double top = centre.Z + axis;
+        Vector3D path = Sub(end, start);
+        double length = Length(path);
+        Vector3D direction = length * length > NoLength ? Scale(path, 1 / length) : default;
+        if (Distance(start, AxisPoint(centre, bottom, top, start.Z)) <= radius)
         {
-            case <= NoLength when e <= NoLength:
-                return Distance(p1, p2);
-            case <= NoLength:
-                (s, t) = (0, Math.Clamp(f / e, 0, 1));
-                break;
-            default:
-            {
-                double c = Dot(d1, r);
-                if (e <= NoLength)
-                {
-                    (s, t) = (Math.Clamp(-c / a, 0, 1), 0);
-                }
-                else
-                {
-                    double b = Dot(d1, d2);
-                    double denominator = (a * e) - (b * b);
-                    s = denominator > 0 ? Math.Clamp(((b * f) - (c * e)) / denominator, 0, 1) : 0;
-                    t = ((b * s) + f) / e;
-                    (s, t) = t switch
-                    {
-                        < 0 => (Math.Clamp(-c / a, 0, 1), 0),
-                        > 1 => (Math.Clamp((b - c) / a, 0, 1), 1),
-                        _ => (s, t),
-                    };
-                }
+            return Entry(start, direction, centre, bottom, top, halfHeight);
+        }
 
-                break;
+        if (length * length <= NoLength)
+        {
+            return null;
+        }
+
+        // The side: the nearer crossing of the cylinder around the axis, between the caps.
+        double along = double.PositiveInfinity;
+        double flat = (direction.X * direction.X) + (direction.Y * direction.Y);
+        if (flat > NoLength)
+        {
+            double offsetX = start.X - centre.X;
+            double offsetY = start.Y - centre.Y;
+            double half = (offsetX * direction.X) + (offsetY * direction.Y);
+            double discriminant = (half * half) - (flat * ((offsetX * offsetX) + (offsetY * offsetY) - (radius * radius)));
+            if (discriminant >= 0)
+            {
+                double distance = (-half - Math.Sqrt(discriminant)) / flat;
+                double height = start.Z + (direction.Z * distance);
+                if (distance >= 0 && distance <= length && height >= bottom && height <= top)
+                {
+                    along = distance;
+                }
             }
         }
 
-        return Distance(Add(p1, d1, s), Add(p2, d2, t));
+        // The caps: the nearer crossing of each end's sphere beyond the cylinder.
+        foreach ((double cap, bool lower) in ((double, bool)[])[(bottom, true), (top, false)])
+        {
+            Vector3D offset = Sub(start, centre with { Z = cap });
+            double half = Dot(offset, direction);
+            double discriminant = (half * half) - (Dot(offset, offset) - (radius * radius));
+            if (discriminant < 0)
+            {
+                continue;
+            }
+
+            double distance = -half - Math.Sqrt(discriminant);
+            double height = start.Z + (direction.Z * distance);
+            if (distance >= 0 && distance <= length && distance < along && (lower ? height <= bottom : height >= top))
+            {
+                along = distance;
+            }
+        }
+
+        return double.IsFinite(along) ? Entry(Add(start, direction, along), direction, centre, bottom, top, halfHeight) : null;
     }
+
+    // The entry at a point of the capsule: its normal away from the axis (against the path when on it), its height share.
+    private static ArcCapsuleEntry Entry(Vector3D point, Vector3D direction, Vector3D centre, double bottom, double top, double halfHeight)
+    {
+        Vector3D outward = Sub(point, AxisPoint(centre, bottom, top, point.Z));
+        double length = Length(outward);
+        Vector3D normal = length * length > NoLength ? Scale(outward, 1 / length) : Scale(direction, -1);
+        double fraction = halfHeight > 0 ? Math.Clamp((point.Z - (centre.Z - halfHeight)) / (2 * halfHeight), 0, 1) : 0.5;
+        return new ArcCapsuleEntry(point, normal, fraction);
+    }
+
+    // The point of the capsule's axis nearest a height.
+    private static Vector3D AxisPoint(Vector3D centre, double bottom, double top, double height) => centre with { Z = Math.Clamp(height, bottom, top) };
 
     private static Vector3D Add(Vector3D a, Vector3D b, double scale) => new(a.X + (b.X * scale), a.Y + (b.Y * scale), a.Z + (b.Z * scale));
 

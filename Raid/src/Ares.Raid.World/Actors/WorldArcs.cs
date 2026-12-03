@@ -232,8 +232,9 @@ public sealed partial class WorldArcs
     /// flies its engaged flight; a hit ARC spawned at a spawner that has become calm goes back to its idle movement from
     /// where it is. A hit ARC takes the damage of its collisions and of its
     /// self-destruct (see <see cref="ArcDamageProfile"/>), and a wreck's debris piece follows it. Then each ARC whose look
-    /// is due looks at and listens to the players (<see cref="ArcAwareness"/>). Last, each ARC's weapon moves on
-    /// (<see cref="ArcFireControl"/>); advancing again to the same time adds no fire.
+    /// is due looks at and listens to the players (<see cref="ArcAwareness"/>). Then each ARC's weapon moves on
+    /// (<see cref="ArcFireControl"/>); advancing again to the same time adds no fire. Last, the bullets that reach a player
+    /// and have arrived land (<see cref="BulletLanded"/>).
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Advance(double now)
@@ -259,6 +260,7 @@ public sealed partial class WorldArcs
         }
 
         Fire(now);
+        Land(now);
     }
 
     // Moves an ARC on: its engaged flight while it perceives a player and until it is back on its route and calm, else its

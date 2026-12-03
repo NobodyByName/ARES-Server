@@ -2,7 +2,6 @@ using Ares.Raid.Transport;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
-using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
@@ -127,8 +126,7 @@ public sealed partial class PlayerChannels
             .Concat(_raid.SpawnedActors.SelectMany(actor => actor.RequiredGuids))
             .Concat(_bindings.Select(binding => _raid.Imports.Archetypes[_raid.State.Actor(binding.Guid).ClassPath]))
             .Append(_raid.Imports.Archetypes[PlayerClasses.Squad.Class]);
-        roots = roots.Concat(_member.Inventory.Containers.SelectMany(container => container.Items).OfType<ContainerItem>()
-            .Where(item => _player.HeldItems.ContainsKey(item.Id)).Select(item => _raid.Imports.Classes[_raid.Imports.HeldItemClasses[item.AssetIndex]]));
+        roots = roots.Concat(_frames.JoinItemClasses(_raid, _player, _member));
 
         _keys = [.. roots.Distinct().Select(root => io.Sender.Queue(Bunches.Exports(_raid.Imports.Exports, [root])))];
         Phase = DeliveryPhase.ExportsPending;
@@ -245,9 +243,9 @@ public sealed partial class PlayerChannels
                 _keys =
                 [
                     sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.InventoryContent(_player, _member.Inventory).Write)),
-                    sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.ShieldContent(_player, _member.Inventory).Write)),
+                    sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.ShieldContent(_player, _member.Vitals).Write)),
                 ];
-                _frames.ShieldSent(_member.Inventory.Shield);
+                _frames.ShieldSent(_member.Vitals);
                 Phase = DeliveryPhase.InventoryContentPending;
                 return true;
             case DeliveryPhase.InventoryContentPending when delivered:
@@ -263,8 +261,8 @@ public sealed partial class PlayerChannels
                 Phase = DeliveryPhase.AbilityComponentPending;
                 return true;
             case DeliveryPhase.AbilityComponentPending when delivered:
-                IReadOnlyList<DynamicSubobjectContent> sets = _raid.State.AttributeSetCreation(_player, _member.Inventory);
-                _frames.WeightSent(_member.Inventory);
+                IReadOnlyList<DynamicSubobjectContent> sets = _raid.State.AttributeSetCreation(_player, _member.Inventory, _member.Vitals);
+                _frames.AttributesSent(_member.Inventory, _member.Vitals);
                 _keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, writer =>
                 {
                     foreach (DynamicSubobjectContent set in sets)
@@ -282,13 +280,14 @@ public sealed partial class PlayerChannels
                 // The character spawns in immobile with its input disabled; the client turns its body to the view
                 // direction while it is. The effect lasts from the character's creation, so most of it passes
                 // behind the loading screen.
-                (ObjectExports classDefaults, _, ulong spawnInEffect) = ClassDefaultExports();
+                (ObjectExports classDefaults, _, ulong spawnInEffect, _) = ClassDefaultExports();
                 _keys = [sender.Queue(Bunches.Exports(classDefaults, [spawnInEffect]))];
                 Phase = DeliveryPhase.SpawnInEffectExportPending;
                 return true;
             case DeliveryPhase.SpawnInEffectExportPending when delivered:
-                _keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn,
-                    _raid.State.SpawnInEffectAdded(_player, ClassDefaultExports().SpawnInEffect, _raid.WorldSeconds(_pawnSpawnedAt)).Write))];
+                (StableSubobjectContent spawnIn, _effectKeys) = _raid.State.SpawnInEffectAdded(_player, ClassDefaultExports().SpawnInEffect,
+                    _raid.WorldSeconds(_pawnSpawnedAt), _effectKeys);
+                _keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, spawnIn.Write))];
                 Phase = DeliveryPhase.SpawnInEffectPending;
                 return true;
             case DeliveryPhase.SpawnInEffectPending when delivered:

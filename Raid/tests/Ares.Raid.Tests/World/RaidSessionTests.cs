@@ -21,7 +21,7 @@ public sealed class RaidSessionTests
 {
     // SHA-256 of the expected bunch trace, including inventory and shield-health initialization, the elevators, the
     // game state's world item classes and the first loot containers around the start.
-    private const string ReferenceTrace = "52312ccdc055996ffe7ac6297393e716c07f0d6e817b3d054526ab13b30e154f";
+    private const string ReferenceTrace = "8c22f322f3bd629ae24e34b80d353fed386f83dbade22370fa5ca01c57ca02d3";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
@@ -51,7 +51,8 @@ public sealed class RaidSessionTests
     {
         ScriptedPlayer session = new();
         session.Possess();
-        ChannelBunch removal = Bunches.Actor(ChannelLayout.Pawn, session.Raid.State.SpawnInEffectRemoved(session.Player).Write);
+        ActiveEffectKeys added = ActiveEffectKeys.Initial.Next with { LastId = 1 };
+        ChannelBunch removal = Bunches.Actor(ChannelLayout.Pawn, session.Raid.State.SpawnInEffectRemoved(session.Player, added).Content.Write);
 
         session.Service(100.0 + SpawnInEffect.Seconds - 0.1);
         Assert.Equal(0, Removals());

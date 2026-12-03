@@ -70,7 +70,9 @@ public sealed record WorldPlayer(
     /// <summary>The controller's bullet proxy component (<see cref="BulletProxyCall.ComponentName"/>).</summary>
     public ulong BulletProxy { get; init; }
 
-    /// <summary>Replicated objects of the items the character can hold, keyed by their inventory identities.</summary>
+    /// <summary>
+    /// Network ids of the objects of the items the character can hold when it joins, keyed by their inventory identities.
+    /// </summary>
     public IReadOnlyDictionary<Guid, ulong> HeldItems { get; init; } = new Dictionary<Guid, ulong>();
 
     /// <summary>Whether the client confirmed possessing its character.</summary>
@@ -85,6 +87,9 @@ public sealed partial class WorldState
 {
     // Replication id of the spawn-in effect in a character's active effects.
     private const int SpawnInEffectId = 1;
+
+    // Durability of an unworn item, an item object's default.
+    private const double FullDurability = 1.0;
 
     private readonly Lock _lock = new();
     private readonly WorldImports _imports;
@@ -146,7 +151,8 @@ public sealed partial class WorldState
             channel,
             GameState.Guid,
             _imports.Archetypes[GameState.ClassPath],
-            [.. _imports.Classes.Where(item => !_imports.HeldItemClasses.Values.Contains(item.Key)).Select(item => item.Value)],
+            [.. _imports.Classes.Where(item => !_imports.HeldItemClasses.Values.Contains(item.Key) && !_imports.ShieldItemClasses.Values.Contains(item.Key))
+                .Select(item => item.Value)],
             [Replication.Encode(GameState.ClassPath, properties, Objects([GameState.Guid]))]);
     }
 
@@ -640,26 +646,6 @@ public sealed partial class WorldState
         return new StableSubobjectContent(player.EndOfRound, Replication.Calls().Call(ClassPaths.EndOfRoundComponent, function, parameters, RpcDirection.Client));
     }
 
-    /// <summary>Replicates the equipped shield's initial health for the Raid HUD.</summary>
-    /// <param name="player">The player.</param>
-    /// <param name="inventory">The current loadout.</param>
-    /// <returns>The health component properties.</returns>
-    public StableSubobjectContent ShieldContent(WorldPlayer player, RaidInventory inventory)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        ArgumentNullException.ThrowIfNull(inventory);
-        // TODO: Apply shield damage mitigation and drain shield health when server-side damage is
-        // implemented. These values only initialize/display the shield; no damage is processed yet.
-        // Movement penalties, equip charge-up and repair are future work.
-        return new StableSubobjectContent(player.Health, Replication.Encode(ClassPaths.HealthComponent, new Dictionary<string, object?>
-        {
-            [PropertyNames.Replicates] = true,
-            [PropertyNames.IsActive] = true,
-            [$"{PropertyNames.Armor}.{PropertyNames.Health}"] = inventory.ShieldHealth,
-            [$"{PropertyNames.Armor}.{PropertyNames.CurrentMaxArmor}"] = inventory.ShieldHealth,
-        }, Objects([])));
-    }
-
     /// <summary>The inventory handles that enable the client's container-state receiver.</summary>
     /// <param name="player">The player.</param>
     /// <param name="inventory">The player's containers.</param>
@@ -689,42 +675,51 @@ public sealed partial class WorldState
         return new StableSubobjectContent(player.Inventory, Replication.Encode(ClassPaths.InventoryComponent, values, Objects([])));
     }
 
-    /// <summary>Creates the held items' gameplay objects before the inventory references them.</summary>
-    public IReadOnlyList<DynamicSubobjectContent> WeaponItemCreation(WorldPlayer player, RaidInventory inventory)
+    /// <summary>
+    /// Creates a held item's gameplay object on the player controller's channel, owned by the character, with its item base
+    /// members (<see cref="ItemObjectValues"/>).
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="item">The held item.</param>
+    /// <param name="itemObject">Network id of the object.</param>
+    /// <returns>The construction block.</returns>
+    public DynamicSubobjectContent HeldItemCreation(WorldPlayer player, ContainerItem item, ulong itemObject)
     {
-        return [.. inventory.Containers.SelectMany(container => container.Items).OfType<ContainerItem>()
-            .Where(item => player.HeldItems.ContainsKey(item.Id)).Select(item =>
-            {
-                Dictionary<string, object?> values = new()
-                {
-                    [PropertyNames.QualityLevel] = 0,
-                    [PropertyNames.DurabilityVal] = item.Durability,
-                    [$"{PropertyNames.SubItemContainer}.{PropertyNames.Id}"] = item.ModContainerId ?? -1,
-                    [$"{PropertyNames.SubItemContainer}.{PropertyNames.Revision}"] = item.ModContainerId is null ? ushort.MaxValue : ushort.MinValue,
-                };
-                string id = item.Id.ToString("N");
-                foreach ((string name, int index) in ((string, int)[])
-                    [(PropertyNames.A, 0), (PropertyNames.B, 1), (PropertyNames.C, 2), (PropertyNames.D, 3)])
-                {
-                    values[$"{PropertyNames.Id}.{name}"] = unchecked((int)uint.Parse(id.AsSpan(index * 8, 8), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
-                }
-
-                return new DynamicSubobjectContent(player.HeldItems[item.Id], _imports.Classes[_imports.HeldItemClasses[item.AssetIndex]],
-                    Replication.Encode(ClassPaths.ItemBase, values, Objects([])), player.Inventory);
-            })];
+        ArgumentNullException.ThrowIfNull(player);
+        ArgumentNullException.ThrowIfNull(item);
+        return new DynamicSubobjectContent(itemObject, _imports.Classes[_imports.HeldItemClasses[item.AssetIndex]],
+            Replication.Encode(ClassPaths.ItemBase, ItemObjectValues(item), Objects([])), player.Pawn);
     }
 
-    /// <summary>Publishes acknowledged item objects so the client recognizes the items it can hold.</summary>
-    public StableSubobjectContent WeaponItemReferences(WorldPlayer player)
+    /// <summary>
+    /// An item object's item base members as its creation sends them: its identity and quality, its durability once the item
+    /// is worn, and its mod container when it has one; the others stay at the class defaults.
+    /// </summary>
+    private static Dictionary<string, object?> ItemObjectValues(ContainerItem item)
     {
-        Dictionary<ulong, string> objects = Objects([]);
-        foreach (ulong guid in player.HeldItems.Values)
+        Dictionary<string, object?> values = new()
         {
-            objects[guid] = ClassPaths.ItemBase;
+            [PropertyNames.QualityLevel] = 0,
+        };
+        if (!item.Durability.Equals(FullDurability))
+        {
+            values[PropertyNames.DurabilityVal] = item.Durability;
         }
 
-        return new StableSubobjectContent(player.Inventory, Replication.Encode(ClassPaths.InventoryComponent,
-            new Dictionary<string, object?> { [PropertyNames.KnownReplicatedItems] = player.HeldItems.Values.Select(guid => (object?)guid).ToArray() }, objects));
+        if (item.ModContainerId is { } mods)
+        {
+            values[$"{PropertyNames.SubItemContainer}.{PropertyNames.Id}"] = mods;
+            values[$"{PropertyNames.SubItemContainer}.{PropertyNames.Revision}"] = ushort.MinValue;
+        }
+
+        string id = item.Id.ToString("N");
+        foreach ((string name, int index) in ((string, int)[])
+            [(PropertyNames.A, 0), (PropertyNames.B, 1), (PropertyNames.C, 2), (PropertyNames.D, 3)])
+        {
+            values[$"{PropertyNames.Id}.{name}"] = unchecked((int)uint.Parse(id.AsSpan(index * 8, 8), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+        }
+
+        return values;
     }
 
     /// <summary>Exports naming the character's ability system component.</summary>
@@ -747,62 +742,6 @@ public sealed partial class WorldState
     {
         ArgumentNullException.ThrowIfNull(player);
         return new StableSubobjectContent(player.AbilitySystem, Replication.Encode(CharacterDefaults.AbilitySystem.Class, AbilityValues(player), Objects([player.Pawn])));
-    }
-
-    /// <summary>Creates the character's attribute sets with the selected loadout's carrying limit.</summary>
-    /// <param name="player">The player.</param>
-    /// <param name="inventory">The selected loadout.</param>
-    /// <returns>The construction blocks.</returns>
-    public IReadOnlyList<DynamicSubobjectContent> AttributeSetCreation(WorldPlayer player, RaidInventory inventory)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        ArgumentNullException.ThrowIfNull(inventory);
-        return
-        [
-            .. player.AttributeSets.Select((guid, index) =>
-            {
-                string classPath = CharacterDefaults.AttributeSets[index].Class;
-                if (classPath != ClassPaths.PioneerCharacterAttributeSet)
-                {
-                    return new DynamicSubobjectContent(guid, _imports.Classes[classPath], new ActorContentBlock([], 0, false), null);
-                }
-
-                Dictionary<string, object?> values = new()
-                {
-                    [$"{PropertyNames.MaxWeight}.{PropertyNames.BaseValue}"] = (float)inventory.MaxWeight,
-                    [$"{PropertyNames.MaxWeight}.{PropertyNames.CurrentValue}"] = (float)inventory.MaxWeight,
-                };
-                if (inventory.Weight != 0)
-                {
-                    values[$"{PropertyNames.Weight}.{PropertyNames.BaseValue}"] = (float)inventory.Weight;
-                    values[$"{PropertyNames.Weight}.{PropertyNames.CurrentValue}"] = (float)inventory.Weight;
-                }
-
-                ActorContentBlock content = Replication.Encode(classPath, values, Objects([]));
-                return new DynamicSubobjectContent(guid, _imports.Classes[classPath], content, null);
-            }),
-        ];
-    }
-
-    /// <summary>
-    /// Replicates the carried weight and the carrying limit to the existing character attribute set, for the Raid HUD's
-    /// weight readout after the inventory changed. An empty inventory sends 0 (the creation left it at its default).
-    /// </summary>
-    /// <param name="player">The player.</param>
-    /// <param name="inventory">The current inventory.</param>
-    /// <returns>The attribute set properties.</returns>
-    public StableSubobjectContent WeightContent(WorldPlayer player, RaidInventory inventory)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        ArgumentNullException.ThrowIfNull(inventory);
-        int index = CharacterDefaults.AttributeSets.Select(set => set.Class).ToList().IndexOf(ClassPaths.PioneerCharacterAttributeSet);
-        return new StableSubobjectContent(player.AttributeSets[index], Replication.Encode(ClassPaths.PioneerCharacterAttributeSet, new Dictionary<string, object?>
-        {
-            [$"{PropertyNames.MaxWeight}.{PropertyNames.BaseValue}"] = (float)inventory.MaxWeight,
-            [$"{PropertyNames.MaxWeight}.{PropertyNames.CurrentValue}"] = (float)inventory.MaxWeight,
-            [$"{PropertyNames.Weight}.{PropertyNames.BaseValue}"] = (float)inventory.Weight,
-            [$"{PropertyNames.Weight}.{PropertyNames.CurrentValue}"] = (float)inventory.Weight,
-        }, Objects([])));
     }
 
     /// <summary>Registers the attribute sets on the ability system.</summary>
@@ -837,24 +776,28 @@ public sealed partial class WorldState
     /// <param name="player">The player.</param>
     /// <param name="effect">The effect's exported class default.</param>
     /// <param name="startedAt">World time the character spawned at, in seconds.</param>
-    /// <returns>The content.</returns>
-    public StableSubobjectContent SpawnInEffectAdded(WorldPlayer player, ulong effect, double startedAt)
+    /// <param name="keys">The client's active effect keys before the change: no effect added yet.</param>
+    /// <returns>The content and the keys after it.</returns>
+    public (StableSubobjectContent Content, ActiveEffectKeys Keys) SpawnInEffectAdded(WorldPlayer player, ulong effect, double startedAt, ActiveEffectKeys keys)
     {
         ArgumentNullException.ThrowIfNull(player);
+        ActiveEffectKeys after = keys.Next with { LastId = keys.LastId + 1 };
+        if (after.LastId != SpawnInEffectId)
+        {
+            throw new InvalidOperationException("The spawn-in effect is the first effect a character gets");
+        }
+
         ActiveEffect added = new(SpawnInEffectId, effect, SpawnInEffect.Seconds, (float)startedAt);
-        return new StableSubobjectContent(player.AbilitySystem, Field(CharacterDefaults.AbilitySystem.Class, PropertyNames.ActiveGameplayEffects,
-            writer => ActiveGameplayEffects.WriteAdded(writer, ActiveGameplayEffects.InitialKey + 1, 0, [added])));
+        return (new StableSubobjectContent(player.AbilitySystem, Field(CharacterDefaults.AbilitySystem.Class, PropertyNames.ActiveGameplayEffects,
+            writer => ActiveGameplayEffects.WriteAdded(writer, after.Key, keys.BaseKey, [added]))), after);
     }
 
     /// <summary>Removes the spawn-in effect from the character's active effects.</summary>
     /// <param name="player">The player.</param>
-    /// <returns>The content.</returns>
-    public StableSubobjectContent SpawnInEffectRemoved(WorldPlayer player)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        return new StableSubobjectContent(player.AbilitySystem, Field(CharacterDefaults.AbilitySystem.Class, PropertyNames.ActiveGameplayEffects,
-            writer => ActiveGameplayEffects.WriteRemoved(writer, ActiveGameplayEffects.InitialKey + 2, ActiveGameplayEffects.InitialKey + 1, [SpawnInEffectId])));
-    }
+    /// <param name="keys">The client's active effect keys before the change.</param>
+    /// <returns>The content and the keys after it.</returns>
+    public (StableSubobjectContent Content, ActiveEffectKeys Keys) SpawnInEffectRemoved(WorldPlayer player, ActiveEffectKeys keys) =>
+        EffectRemoved(player, SpawnInEffectId, keys);
 
     /// <summary>Exports naming the controller's input-correction component.</summary>
     /// <param name="player">The player.</param>

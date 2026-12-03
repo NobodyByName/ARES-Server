@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Raid.Transport;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -60,6 +61,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private bool _abilitiesGranted;
     private double _pawnSpawnedAt;
     private bool _spawnInEffectRemoved;
+    private ActiveEffectKeys _effectKeys = ActiveEffectKeys.Initial;
+    private IReadOnlyDictionary<string, ulong> _healingEffectDefaults = new Dictionary<string, ulong>();
+    private Dictionary<int, int> _healingEffects = [];
+    private Guid? _cancelledUse;
     private ReliableKey? _worldTimeKey;
     private double? _worldTimeSentAt;
 
@@ -155,6 +160,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._bullets = _bullets.Copy();
         copy._frames = _frames.Copy();
         copy._departure = _departure.Copy();
+        copy._healingEffects = new Dictionary<int, int>(_healingEffects);
         return copy;
     }
 
@@ -215,6 +221,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceStreaming(io.Sender, now);
         ServiceSpawnInEffect(io.Sender, now);
         ServiceAbilities(io.Sender);
+        ServiceHealingEffects(io.Sender);
         foreach (IPlayerFamily family in Families)
         {
             family.Service(this, io.Sender, now);
@@ -288,6 +295,12 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         _inventoryRequests.Clear();
+        if (_cancelledUse is { } cancelled)
+        {
+            _member.Weapons.CancelUse(cancelled);
+            _cancelledUse = null;
+        }
+
         if (Phase == DeliveryPhase.Possessed && _frames.Frame != 0 && InputFrame is { } latest)
         {
             // Late input frames revise the ticks they reach, even when no newer frame arrived. Each newly simulated frame
@@ -299,7 +312,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             {
                 while (weapons.TryPeek(out WeaponInput input) && input.Frame <= movement.Frame + 1)
                 {
-                    _member.Weapons.Apply(weapons.Dequeue(), _frames.ItemsLinked ? _player.HeldItems : null, movement.EquipBlocked, movement.ReloadBlocked,
+                    _member.Weapons.Apply(weapons.Dequeue(), _frames.ItemObjects, movement.EquipBlocked, movement.ReloadBlocked,
                         movement.MoodInput);
                 }
 
@@ -308,10 +321,18 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
             foreach (WeaponInput input in weapons)
             {
-                _member.Weapons.Apply(input, _frames.ItemsLinked ? _player.HeldItems : null, _frames.Movement?.EquipBlocked ?? false,
+                _member.Weapons.Apply(input, _frames.ItemObjects, _frames.Movement?.EquipBlocked ?? false,
                     _frames.Movement?.ReloadBlocked ?? false, _frames.Movement?.MoodInput ?? default);
             }
 
+            // Completed healing item uses take effect, then the healing running on the character catches up with the newest
+            // frame its weapons reached.
+            foreach (CompletedUse use in _member.Weapons.TakeCompletedUses())
+            {
+                _member.Healing.Complete(use, _raid.WorldSeconds(now), DateTime.UtcNow);
+            }
+
+            _member.Healing.Advance(latest - 1);
             _weaponRequests.RemoveAll(input => input.Frame < latest);
         }
         else
@@ -431,11 +452,12 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             return;
         }
 
-        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.SpawnInEffectRemoved(_player).Write));
+        (StableSubobjectContent removal, _effectKeys) = _raid.State.SpawnInEffectRemoved(_player, _effectKeys);
+        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
         _spawnInEffectRemoved = true;
     }
 
-    // Exports the class defaults of the Raider's abilities, then grants them.
+    // Exports the class defaults of the Raider's abilities and of the healing items' effects, then grants the abilities.
     private void ServiceAbilities(ReliableSender sender)
     {
         if (_abilitiesGranted || _abilityKeys.Any(sender.Pending))
@@ -445,9 +467,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_abilityDefaults is null)
         {
-            (ObjectExports exports, ulong[] defaults, _) = ClassDefaultExports();
-            _abilityKeys = [.. defaults.Chunk(AbilityExportsPerBunch).Select(group => sender.Queue(Bunches.Exports(exports, group)))];
+            (ObjectExports exports, ulong[] defaults, _, IReadOnlyDictionary<string, ulong> healingEffects) = ClassDefaultExports();
+            _abilityKeys = [.. defaults.Concat(healingEffects.Values).Chunk(AbilityExportsPerBunch).Select(group => sender.Queue(Bunches.Exports(exports, group)))];
             _abilityDefaults = defaults;
+            _healingEffectDefaults = healingEffects;
             return;
         }
 
@@ -456,8 +479,40 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _abilitiesGranted = true;
     }
 
-    // The class defaults of the Raider's abilities and of the spawn-in effect, with the packages they are in.
-    private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect) ClassDefaultExports()
+    // Adds each running heal over time's effect to the character's active effects once its class default is exported, and
+    // removes it once the heal ends. A heal whose item names no effect shows none.
+    private void ServiceHealingEffects(ReliableSender sender)
+    {
+        if (!_abilitiesGranted)
+        {
+            return;
+        }
+
+        IReadOnlyList<HealOverTimeRun> running = _member.Healing.HealsOverTime;
+        foreach ((int heal, int replicationId) in _healingEffects.Where(pair => running.All(run => run.Id != pair.Key)).ToArray())
+        {
+            (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectRemoved(_player, replicationId, _effectKeys);
+            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
+            _healingEffects.Remove(heal);
+        }
+
+        foreach (HealOverTimeRun run in running)
+        {
+            if (_healingEffects.ContainsKey(run.Id) || run.Item.EffectClass is not { } effectClass
+                || !_healingEffectDefaults.TryGetValue(effectClass, out ulong effect))
+            {
+                continue;
+            }
+
+            (StableSubobjectContent added, _effectKeys) = _raid.State.HealOverTimeAdded(_player, effect, run.Heal, run.StartedAt, _effectKeys);
+            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, added.Write));
+            _healingEffects[run.Id] = _effectKeys.LastId;
+        }
+    }
+
+    // The class defaults of the Raider's abilities, of the spawn-in effect and of the healing items' heal over time effects
+    // (by class path), with the packages they are in.
+    private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect, IReadOnlyDictionary<string, ulong> HealingEffects) ClassDefaultExports()
     {
         IReadOnlyCollection<ObjectExport> existing = _raid.Imports.Exports.Records.Values as IReadOnlyCollection<ObjectExport> ?? [.. _raid.Imports.Exports.Records.Values];
         Dictionary<string, StaticObjectExport> packages = existing.OfType<StaticObjectExport>().Where(record => record.OuterGuid == 0)
@@ -466,7 +521,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         List<StaticObjectExport> records = [];
         List<ulong> defaults = [];
         ulong guid = FirstAbilityGuid;
-        foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault))
+        HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
+            .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
+        int abilities = DefaultAbilities.Raider.Count;
+        foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value)))
         {
             if (!packages.TryGetValue(grant.Package, out StaticObjectExport? package))
             {
@@ -482,13 +540,18 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             defaults.Add(classDefault.Guid);
         }
 
-        return (new ObjectExports(records), [.. defaults[..^1]], defaults[^1]);
+        return (new ObjectExports(records), [.. defaults[..abilities]], defaults[abilities],
+            healing.Select((item, index) => (item.EffectClass!, defaults[abilities + 1 + index])).ToDictionary(StringComparer.Ordinal));
     }
 
     /// <inheritdoc />
     void IPlayerChannelsContext.QueueControllerCall(ReliableSender sender, string function, Dictionary<string, object?> parameters) =>
         sender.Queue(Bunches.Actor(ChannelLayout.Controller, _raid.State.Replication.Calls(_raid.State.Objects(_mapped))
             .Call(PlayerClasses.PlayerController.Class, function, parameters, RpcDirection.Client)));
+
+    /// <inheritdoc />
+    (NetObjectReference Instigator, NetObjectReference Causer) IPlayerChannelsContext.HitNames(ReliableSender sender, PlayerHitSource source) =>
+        _arcs.HitNames(this, sender, source);
 
     internal static string Seconds(double value) => value.ToString("0.000", CultureInfo.InvariantCulture);
 
