@@ -5,6 +5,7 @@ using Ares.Common.Game;
 using Ares.Common.Game.Content;
 using Ares.Common.Testing;
 using Ares.Host.Services;
+using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Bootstrap;
 using Ares.Structs.Backend.Progression;
@@ -118,6 +119,9 @@ public sealed class ConfigurationFileTests : IDisposable
             game-data-dir = gamedata
             content-dir = content
             stash-upgrade-coins = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0
+            bonus-stash-upgrade-value = 300000, 600000
+            envoy-rotation-start = 2026-12-01T13:00Z
+            envoy-rotation-days = 14
             console = json
             log-file = logs/host.log
             """);
@@ -135,6 +139,8 @@ public sealed class ConfigurationFileTests : IDisposable
         Assert.Equal(new RaidLaunch(Path.Combine(_directory, "ARES-Raid"), Path.Combine(_directory, "operator-token"), new string('a', 64), IPAddress.Any,
             "192.0.2.4", 7000, 17000, 4, 45, "Lighting.GreyMorning", RaidSettings.Default, Path.Combine(_directory, "gamedata"), Path.Combine(_directory, "content")), configuration.Raids);
         Assert.Equal([1L, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0], configuration.Settings.StashUpgrades.Coins);
+        Assert.Equal([300000L, 600000], configuration.Settings.StashUpgrades.BonusValues);
+        Assert.Equal(new EnvoyRotation(new DateTimeOffset(2026, 12, 1, 13, 0, 0, TimeSpan.Zero), TimeSpan.FromDays(14)), configuration.Settings.EnvoyRotation);
         Assert.Equal("json", configuration.ConsoleMode);
         Assert.Equal(Path.Combine(_directory, "logs/host.log"), configuration.LogFile);
     }
@@ -203,6 +209,10 @@ public sealed class ConfigurationFileTests : IDisposable
     [InlineData("archive-keys-file =", "must not be empty")]
     [InlineData("stash-upgrade-coins = 1, 2, 3", "--stash-upgrade-coins expects 11 comma-separated coin prices")]
     [InlineData("stash-upgrade-coins = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, -1", "--stash-upgrade-coins expects 11")]
+    [InlineData("bonus-stash-upgrade-value = 1", "--bonus-stash-upgrade-value expects 2 comma-separated positive scrap values")]
+    [InlineData("bonus-stash-upgrade-value = 1, 0", "--bonus-stash-upgrade-value expects 2")]
+    [InlineData("envoy-rotation-start = Tuesday", "--envoy-rotation-start expects a UTC time")]
+    [InlineData("envoy-rotation-days = 0", "--envoy-rotation-days must be 1 to 365")]
     [InlineData("client-feature-flags = Periodic", "--client-feature-flags expects flag names")]
     [InlineData("client-feature-flags = !", "--client-feature-flags expects flag names")]
     [InlineData("config = another.conf", "unknown setting")]
@@ -232,10 +242,13 @@ public sealed class ConfigurationFileTests : IDisposable
         {
             stashSlot = defaults.SlotAssetId,
             firstContainer = defaults.FirstContainerAssetId,
+            bonusStashSlot = defaults.BonusSlotAssetId,
+            firstBonusContainer = defaults.FirstBonusContainerAssetId,
             definitions = (ItemDescription[])
             [
-                .. defaults.Definitions.Where(definition => definition.GameAssetId == defaults.SlotAssetId || definition.GameAssetId == contentSlot),
-                defaults.Tiers[0], defaults.Tiers[1] with { Upgrade = null },
+                .. defaults.Definitions.Where(definition => definition.GameAssetId == defaults.SlotAssetId || definition.GameAssetId == contentSlot
+                    || definition.GameAssetId == defaults.BonusSlotAssetId),
+                defaults.Tiers[0], defaults.Tiers[1] with { Upgrade = null }, .. defaults.BonusTiers,
             ],
         }, BackendJson.Options));
 

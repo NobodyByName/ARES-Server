@@ -15,7 +15,7 @@ public sealed class GadgetTests : IDisposable
         OwnedItem hook = Assert.Single(store.Inventory.Stash.Items, item => item.Type == ItemTechnicalNames.SnapHook);
         Assert.Equal((1L, OwnedItem.FullDurability, OwnedItem.FullDurability), (hook.Quantity, hook.Durability, hook.MaxDurability));
         Assert.Equal(TestCatalog.Asset(ItemTechnicalNames.SnapHook), Assert.Single(store.Snapshot.Items, item => item.InstanceId == hook.InstanceId).GameAssetId);
-        Assert.Contains(store.GameData().ItemDescriptions.ItemDescriptions, item => item.GameAssetId == TestCatalog.Asset(ItemTechnicalNames.SnapHook));
+        Assert.Contains(store.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions, item => item.GameAssetId == TestCatalog.Asset(ItemTechnicalNames.SnapHook));
         string saved = _database.InventoryJson;
         Assert.Throws<InvalidDataException>(() => store.AddItem(ItemTechnicalNames.SnapHook, DateTimeOffset.UnixEpoch, 2));
         Assert.Equal(saved, _database.InventoryJson);

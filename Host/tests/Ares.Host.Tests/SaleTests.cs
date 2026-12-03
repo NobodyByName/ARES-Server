@@ -12,7 +12,7 @@ public sealed class SaleTests : IDisposable
     [Fact]
     public void Game_data_gives_sellable_items_their_coin_value_and_describes_coins()
     {
-        IReadOnlyList<ItemDescription> descriptions = Create().GameData().ItemDescriptions.ItemDescriptions;
+        IReadOnlyList<ItemDescription> descriptions = Create().GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions;
 
         Assert.All(descriptions.Where(item => item.Scrap is not null), item =>
         {

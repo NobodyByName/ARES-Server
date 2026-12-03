@@ -66,7 +66,7 @@ public sealed class CosmeticDescriptionTests : IDisposable
     public void The_catalogue_serves_every_cosmetic_item_without_supporting_it_as_an_inventory_item()
     {
         InventoryCatalog catalog = SyntheticHost.Catalog(_directory);
-        IReadOnlyList<ItemDescription> served = catalog.GameData.ItemDescriptions.ItemDescriptions;
+        IReadOnlyList<ItemDescription> served = catalog.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions;
 
         long[] cosmetics = [.. SyntheticHost.Data.Cosmetics.All.Select(item => item.AssetId)];
         Assert.Equal(cosmetics, served.Where(item => item.ItemType == CosmeticItem.ItemType).Select(item => item.GameAssetId));
@@ -78,7 +78,7 @@ public sealed class CosmeticDescriptionTests : IDisposable
     public void Host_serves_the_extracted_customization_trees()
     {
         CosmeticCatalog cosmetics = TestCatalog.Data.Cosmetics;
-        Dictionary<long, ItemDescription> served = TestCatalog.Real.GameData.ItemDescriptions.ItemDescriptions
+        Dictionary<long, ItemDescription> served = TestCatalog.Real.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions
             .Where(item => item.ItemType == CosmeticItem.ItemType).ToDictionary(item => item.GameAssetId);
 
         Assert.Equal(cosmetics.All.Length, served.Count);

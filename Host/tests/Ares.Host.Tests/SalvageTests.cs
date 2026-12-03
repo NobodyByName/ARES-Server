@@ -39,7 +39,7 @@ public sealed class SalvageTests : IDisposable
         Assert.Equal(maxStack, stack.Quantity);
         InventoryItem owned = Assert.Single(store.Snapshot.Items, item => item.InstanceId == stack.InstanceId);
         Assert.Equal((assetId, maxStack), (owned.GameAssetId, owned.Amount));
-        ItemDescription description = Assert.Single(store.GameData().ItemDescriptions.ItemDescriptions, item => item.GameAssetId == assetId);
+        ItemDescription description = Assert.Single(store.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions, item => item.GameAssetId == assetId);
         Assert.Equal((maxStack, true), (description.MaxAmount, description.Stackable));
         Assert.True(TestCatalog.Definitions.SupportsCarriedItem(assetId));
         Assert.Equal(TestCatalog.Data.Menu.Salvage.ItemWeights[assetId], TestCatalog.Definitions.ItemWeight(assetId));

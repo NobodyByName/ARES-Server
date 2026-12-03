@@ -17,7 +17,7 @@ internal static class TestStash
             Items =
             [
                 .. inventory.Stash.Items,
-                .. Enumerable.Range(0, TestCatalog.Real.StashCapacity(inventory.Stash.ContainerAssetId) - inventory.Stash.Items.Count).Select(index => new OwnedItem(
+                .. Enumerable.Range(0, TestCatalog.Real.StashCapacity(inventory.Stash) - inventory.Stash.Items.Count).Select(index => new OwnedItem(
                     "padding-" + index.ToString(System.Globalization.CultureInfo.InvariantCulture), ItemTechnicalNames.RubberDuck, 1,
                     OwnedItem.FullDurability, OwnedItem.FullDurability, "test", 0)),
             ],

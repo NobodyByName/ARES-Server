@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ares.Common.Game;
 using Ares.Host.Services;
+using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend.Bootstrap;
 using Ares.Structs.Core;
 
@@ -66,6 +67,12 @@ internal static class HostOptions
         "Folder with the ARES content files (ARES ships content/), passed to every raid", "content");
     internal static HostOption StashUpgradeCoins { get; } = new("stash-upgrade-coins", "<list>", "Coin price of each stash upgrade, comma-separated from the first",
         DefaultNote: "the game's prices");
+    internal static HostOption BonusStashUpgradeValue { get; } = new("bonus-stash-upgrade-value", "<list>",
+        "Scrap value of each Bonus stash upgrade at the Nomadic Envoys, comma-separated from the first", DefaultNote: "the content's values");
+    internal static HostOption EnvoyRotationStart { get; } = new("envoy-rotation-start", "<time>",
+        "UTC start of the Nomadic Envoys window that sells the first week of envoy-offers.json", EnvoyRotation.DefaultStart.ToString("yyyy-MM-ddTHH:mmZ", CultureInfo.InvariantCulture));
+    internal static HostOption EnvoyRotationDays { get; } = new("envoy-rotation-days", "<n>", "Days each Nomadic Envoys week is on sale",
+        Text((int)EnvoyRotation.DefaultPeriod.TotalDays));
     internal static HostOption ClientFeatureFlags { get; } = new("client-feature-flags", "<list>",
         "Client feature flags turned on, comma-separated; !name turns one off", ClientFeatureFlagNames.PeriodicSyncOfInventory);
     internal static HostOption AuthKeyFile { get; } = new("auth-key-file", "<f>", "Identity signing key, 32-4096 bytes", DefaultNote: "none; tokens are not checked");
@@ -85,7 +92,7 @@ internal static class HostOptions
     internal static IReadOnlyList<HostOption> Settings { get; } =
     [
         Port, Bind, PublicOrigin, AllowNetworkClients, MongoDbUri, MongoDbUriFile, MongoDbDatabase, RaidExecutable, SessionControlTokenFile,
-        RaidPlayers, RaidFillSeconds, RaidPort, RaidControlPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, ClientFeatureFlags, AuthKeyFile,
+        RaidPlayers, RaidFillSeconds, RaidPort, RaidControlPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, ClientFeatureFlags, AuthKeyFile,
         ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, LogFile, Console,
     ];
 

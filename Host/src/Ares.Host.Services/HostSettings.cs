@@ -44,8 +44,11 @@ public sealed record HostSettings
     /// <summary>One database per independent Host/private server.</summary>
     public string MongoDbDatabase { get; init; } = "ares_host";
 
-    /// <summary>Coin price of each stash upgrade, for the tiers of the stash content Host serves.</summary>
+    /// <summary>Coin price of each stash upgrade and scrap value of each Bonus stash upgrade, for the tiers of the stash content Host serves.</summary>
     public required StashUpgradePrices StashUpgrades { get; init; }
+
+    /// <summary>When the Nomadic Envoys' weekly offers change.</summary>
+    public EnvoyRotation EnvoyRotation { get; init; } = EnvoyRotation.Default;
 
     /// <summary>Client feature flags the manifest overrides: flag name to enabled.</summary>
     public IReadOnlyDictionary<string, bool> ClientFeatureFlags { get; init; } = new Dictionary<string, bool>();

@@ -110,7 +110,7 @@ public sealed class InventoryAmountTests : IDisposable
     private static long Amount(InventoryStore store, string itemId) => store.Snapshot.Items.Single(item => item.InstanceId == itemId).Amount;
 
     private static long MaxAmmo(InventoryStore store) =>
-        store.GameData().ItemDescriptions.ItemDescriptions.Single(item => item.GameAssetId == TestCatalog.Asset(ItemTechnicalNames.HeavyAmmo)).MaxAmount;
+        store.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions.Single(item => item.GameAssetId == TestCatalog.Asset(ItemTechnicalNames.HeavyAmmo)).MaxAmount;
 
     private static string AddAmmo(InventoryStore store, long quantity)
     {

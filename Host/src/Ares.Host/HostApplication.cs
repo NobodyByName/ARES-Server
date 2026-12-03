@@ -33,7 +33,7 @@ public static class HostApplication
         ArgumentNullException.ThrowIfNull(gameData);
         time ??= TimeProvider.System;
         HostSettings settings = configuration.Settings;
-        InventoryCatalog catalog = new(gameData, configuration.Content, settings.StashUpgrades);
+        InventoryCatalog catalog = new(gameData, configuration.Content, settings.StashUpgrades, settings.EnvoyRotation);
 
         // Every Raid reads the loot content and the ARC spawners; checking them here stops a bad file before the first raid.
         _ = configuration.Content.LootSpawn(gameData);

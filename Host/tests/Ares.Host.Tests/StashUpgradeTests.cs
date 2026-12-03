@@ -33,7 +33,7 @@ public sealed class StashUpgradeTests : IDisposable
         Assert.Contains(changes.Updated, item => item.GameAssetId == TestCatalog.Asset(ItemTechnicalNames.Coins) && item.Amount == 2000);
         InventoryStore restarted = new(_database.Store, TestDatabase.UserId, TestCatalog.Real);
         Assert.Equal(next, restarted.Inventory.Stash.ContainerAssetId);
-        Assert.Equal(88, TestCatalog.Real.StashCapacity(restarted.Inventory.Stash.ContainerAssetId));
+        Assert.Equal(88, TestCatalog.Real.StashCapacity(restarted.Inventory.Stash));
         Assert.Equal([duck], restarted.Inventory.Stash.Items);
     }
 
@@ -71,7 +71,7 @@ public sealed class StashUpgradeTests : IDisposable
         while (true)
         {
             store.Import(store.Inventory with { Stash = store.Inventory.Stash with { ContainerAssetId = tier } }, store.Inventory.Revision);
-            sizes.Add(TestCatalog.Real.StashCapacity(store.Inventory.Stash.ContainerAssetId));
+            sizes.Add(TestCatalog.Real.StashCapacity(store.Inventory.Stash));
             if (TestCatalog.Content.Stash.Definitions.Single(definition => definition.GameAssetId == tier).Upgrade is not { } upgrade)
             {
                 break;
@@ -112,9 +112,9 @@ public sealed class StashUpgradeTests : IDisposable
         InventoryStore store = new(_database.Store, TestDatabase.UserId, new InventoryCatalog(TestCatalog.Data, TestCatalog.Content, prices));
         store.InitializeLayout(DateTimeOffset.UnixEpoch);
         store.AddItem(ItemTechnicalNames.Coins, DateTimeOffset.UnixEpoch, 2000);
-        ItemDescription first = store.GameData().ItemDescriptions.ItemDescriptions.Single(item => item.GameAssetId == TestCatalog.StashContainer);
+        ItemDescription first = store.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions.Single(item => item.GameAssetId == TestCatalog.StashContainer);
         Assert.Equal(1234, Assert.Single(first.Upgrade!.CostPackage.CostItems).Amount);
-        Assert.Equal(5000, Assert.Single(Assert.IsType<ItemAmountsOfferCost>(TestCatalog.Real.GameData.ItemDescriptions.ItemDescriptions
+        Assert.Equal(5000, Assert.Single(Assert.IsType<ItemAmountsOfferCost>(TestCatalog.Real.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions
             .Single(item => item.GameAssetId == TestCatalog.StashContainer).Upgrade!.Cost).ItemAmounts).Amount);
 
         Assert.Equal(200, store.Commit(Upgrade(Container(store).InstanceId), DateTimeOffset.UnixEpoch).StatusCode);

@@ -23,7 +23,7 @@ public sealed class PlainItemTests : IDisposable
         OwnedItem stack = Assert.Single(store.Inventory.Stash.Items, owned => owned.Type == type);
         InventoryItem owned = Assert.Single(store.Snapshot.Items, entry => entry.InstanceId == stack.InstanceId);
         Assert.Equal((item.AssetId, (long)item.MaxStack), (owned.GameAssetId, owned.Amount));
-        ItemDescription description = Assert.Single(store.GameData().ItemDescriptions.ItemDescriptions, entry => entry.GameAssetId == item.AssetId);
+        ItemDescription description = Assert.Single(store.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions, entry => entry.GameAssetId == item.AssetId);
         Assert.Equal(((long)item.MaxStack, item.Stackable), (description.MaxAmount, description.Stackable));
         Assert.Equal(200, store.Commit(Move(stack.InstanceId, Slots(store, TestCatalog.Branches.Backpack)[0], "backpack"), DateTimeOffset.UnixEpoch).StatusCode);
     }

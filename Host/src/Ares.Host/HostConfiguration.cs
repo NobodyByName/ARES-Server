@@ -131,6 +131,9 @@ public sealed record HostConfiguration
         }
 
         string? stashUpgradeCoins = EmptyToNull(file.GetString(HostOptions.StashUpgradeCoins));
+        string? bonusStashUpgradeValue = EmptyToNull(file.GetString(HostOptions.BonusStashUpgradeValue));
+        string envoyRotationStart = EmptyToNull(file.GetString(HostOptions.EnvoyRotationStart)) ?? HostOptions.EnvoyRotationStart.Default!;
+        int envoyRotationDays = file.GetInt32(HostOptions.EnvoyRotationDays);
         IReadOnlyDictionary<string, bool> clientFeatureFlags = ReadClientFeatureFlags(file.GetString(HostOptions.ClientFeatureFlags) ?? "");
         string consoleMode = file.GetString(HostOptions.Console)!;
         string? logFile = file.GetPath(HostOptions.LogFile);
@@ -182,7 +185,8 @@ public sealed record HostConfiguration
         RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds);
         RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
-        StashUpgradePrices stashUpgrades = stashUpgradeCoins is null ? StashUpgradePrices.Of(content.Stash) : ReadStashUpgrades(content.Stash, stashUpgradeCoins);
+        StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);
+        EnvoyRotation envoyRotation = ReadEnvoyRotation(envoyRotationStart, envoyRotationDays);
         byte[]? identityKey = authKeyFile is null ? null : ReadIdentityKey(authKeyFile);
         ArchiveKeys archiveKeys = ReadArchiveKeys(archiveKeysFile, archiveKeysSha256);
 
@@ -202,6 +206,7 @@ public sealed record HostConfiguration
                 MongoDbUri = mongoUri,
                 MongoDbDatabase = mongoDatabase,
                 StashUpgrades = stashUpgrades,
+                EnvoyRotation = envoyRotation,
                 ClientFeatureFlags = clientFeatureFlags,
             },
             ConsoleMode = consoleMode,
@@ -236,13 +241,41 @@ public sealed record HostConfiguration
         return flags;
     }
 
-    private static StashUpgradePrices ReadStashUpgrades(StashContent stash, string text)
+    // The stash upgrade prices: the content's own where a setting is empty.
+    private static StashUpgradePrices ReadStashUpgrades(StashContent stash, string? coinsText, string? bonusText)
     {
-        string[] parts = text.Split(',', StringSplitOptions.TrimEntries);
-        int expected = stash.Tiers.Count - 1;
-        long[] coins = [.. parts.Select(part => long.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out long price) ? price : -1)];
-        return coins.Length == expected && coins.All(price => price >= 0) ? new StashUpgradePrices(stash, coins)
-            : throw new CommandLineException($"--stash-upgrade-coins expects {expected} comma-separated coin prices of zero or more");
+        IReadOnlyList<long> coins = coinsText is null ? StashUpgradePrices.Of(stash).Coins : ReadCoins(coinsText, stash.Tiers.Count - 1);
+        return new StashUpgradePrices(stash, coins, bonusText is null ? null : ReadBonus(bonusText, stash.BonusTiers.Count - 1));
+
+        static long[] ReadCoins(string text, int expected)
+        {
+            long[] coins = ReadPrices(text);
+            return coins.Length == expected && coins.All(price => price >= 0)
+                ? coins
+                : throw new CommandLineException($"--stash-upgrade-coins expects {expected} comma-separated coin prices of zero or more");
+        }
+
+        static long[] ReadBonus(string text, int expected)
+        {
+            long[] bonus = ReadPrices(text);
+            return bonus.Length == expected && bonus.All(value => value > 0)
+                ? bonus
+                : throw new CommandLineException($"--bonus-stash-upgrade-value expects {expected} comma-separated positive scrap values");
+        }
+
+        static long[] ReadPrices(string text) =>
+            [.. text.Split(',', StringSplitOptions.TrimEntries).Select(part => long.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out long price) ? price : -1)];
+    }
+
+    private static EnvoyRotation ReadEnvoyRotation(string start, int days)
+    {
+        if (!DateTimeOffset.TryParse(start, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out DateTimeOffset anchor))
+        {
+            throw new CommandLineException("--envoy-rotation-start expects a UTC time such as 2026-05-19T13:00Z");
+        }
+
+        return days is >= 1 and <= 365 ? new EnvoyRotation(anchor, TimeSpan.FromDays(days))
+            : throw new CommandLineException("--envoy-rotation-days must be 1 to 365");
     }
 
     private static RaidSettings ReadRaidSettings(int lootCullDistance, int extractionSeconds, int extractionReadySeconds, int exploitTrapResetSeconds)

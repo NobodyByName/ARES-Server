@@ -67,7 +67,7 @@ internal static class ParentMoveLayout
             }
 
             IReadOnlyList<OwnedItem> destination = InventoryAreas.Items(candidate, target.Area);
-            if (target.Area == InventoryArea.Stash ? destination.Count >= catalog.StashCapacity(candidate.Stash.ContainerAssetId)
+            if (target.Area == InventoryArea.Stash ? destination.Count >= catalog.StashCapacity(candidate.Stash)
                 : InventoryAreas.UsesSlots(target.Area) ? destination.Any(occupied => occupied.Slot == target.Index) : destination.Count > 0)
             {
                 return null;

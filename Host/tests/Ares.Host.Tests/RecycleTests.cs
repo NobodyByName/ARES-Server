@@ -12,7 +12,7 @@ public sealed class RecycleTests : IDisposable
     [Fact]
     public void Game_data_describes_recycling_for_items_whose_outputs_are_all_supported()
     {
-        IReadOnlyList<ItemDescription> descriptions = Create().GameData().ItemDescriptions.ItemDescriptions;
+        IReadOnlyList<ItemDescription> descriptions = Create().GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions;
         HashSet<long> supported = [.. descriptions.Select(item => item.GameAssetId)];
 
         Assert.All(descriptions, item =>
