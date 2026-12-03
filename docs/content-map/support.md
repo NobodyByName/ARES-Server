@@ -84,8 +84,8 @@ below their spot when the raid has collision (untested). How much loot each area
 chances for ammo, grenades, mods and blueprints are ARES defaults, so drop rates are provisional.
 All of it is operator content (`content/loot-spawn.json`, `loot-contents.json`, `loot-rules.json`):
 spawn chances, pools and tiers, and per-container or per-group rules that set whether a container
-spawns and exactly what it holds (rules can also cover loose item spots by tag or id). The shipped content places no weapons; a rule can put the Ferro I or
-the Light Shield in containers, where players take, carry and bring them home (automated coverage only). In the Raid inventory, stacks can also be split and merged up
+spawns and exactly what it holds (rules can also cover loose item spots by tag or id). The shipped content places no weapons; a rule can put any weapon or
+shield in containers, where players take, carry and bring them home (automated coverage only). In the Raid inventory, stacks can also be split and merged up
 to their stack limit. Searching several kinds of containers, taking items, splitting and bringing the
 loot home by extraction work with one player.
 
@@ -118,7 +118,14 @@ Every usable item without attachment slots (materials, recyclables, trinkets, co
 other throwables, deployables, gadgets, ammo, weapon mods, blueprints and recipes) can be kept in
 Storage, carried in a raid with its weight, taken from loot containers, brought home by extraction and
 granted with `inventory add`. Using them in a raid and fitting mods are not implemented yet, except for
-the items described above. Weapons, shields and augments are limited to the ones described above.
+the items described above.
+
+Every other weapon (each quality level, and the Amplified variants), the Medium and Heavy Shields, the higher-tier
+augments and the Zipline can also be kept in Storage, carried in a raid with their weight, brought home by
+extraction and granted with `inventory add`; loot rules can put weapons and shields in containers. Drawing and
+firing weapons other than the Ferro, equipping augments other than the Mk. 1, placing the Zipline and fitting mods
+are not implemented. Workshop stations, the Outpost, experience, skills, research and currencies other than coins
+are progression systems rather than items, listed in their own content map categories; their support is not assessed yet.
 
 Assorted Seeds, seven basic materials (Metal Parts, Plastic Parts, Rubber Parts, Chemicals, Fabric,
 Sheet Metal and Planks) and thirteen uncommon materials (Wires, Battery, Steel Spring, Duct Tape, Oil,

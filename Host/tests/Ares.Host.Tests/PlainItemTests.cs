@@ -29,11 +29,28 @@ public sealed class PlainItemTests : IDisposable
     }
 
     [Fact]
-    public void Weapons_without_their_own_support_cannot_be_added()
+    public void Every_weapon_is_added_with_an_empty_node_per_mod_slot()
+    {
+        InventoryStore store = Create();
+        store.AddItem("DA_Item_SMG_01", DateTimeOffset.UnixEpoch);
+        store.AddItem("DA_Item_Pistol_01_Burst", DateTimeOffset.UnixEpoch);
+        foreach (string type in (string[])["DA_Item_SMG_01", "DA_Item_Pistol_01_Burst"])
+        {
+            OwnedItem weapon = Assert.Single(store.Inventory.Stash.Items, owned => owned.Type == type);
+            InventoryItem owned = Assert.Single(store.Snapshot.Items, entry => entry.InstanceId == weapon.InstanceId);
+            StructuralItemSlots modSlots = Assert.IsType<StructuralItemSlots>(TestCatalog.Definitions.ByAsset[owned.GameAssetId].SlotConfig);
+            Assert.NotEmpty(modSlots.SlotAssetIds);
+            Assert.Equal(modSlots.SlotAssetIds, owned.Slots.Select(id => store.Snapshot.Items.Single(item => item.InstanceId == id).GameAssetId));
+        }
+    }
+
+    [Fact]
+    public void Progression_entries_are_not_items_and_cannot_be_added()
     {
         InventoryStore store = Create();
         string saved = _database.InventoryJson;
-        Assert.Throws<InvalidDataException>(() => store.AddItem("DA_Item_SMG_01", DateTimeOffset.UnixEpoch));
+        Assert.Throws<InvalidDataException>(() => store.AddItem("DA_Item_XP_Points", DateTimeOffset.UnixEpoch));
+        Assert.Throws<InvalidDataException>(() => store.AddItem("DA_Item_WeaponBench_01", DateTimeOffset.UnixEpoch));
         Assert.Equal(saved, _database.InventoryJson);
     }
 

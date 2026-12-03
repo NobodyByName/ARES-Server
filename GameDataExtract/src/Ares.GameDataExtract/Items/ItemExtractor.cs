@@ -49,6 +49,6 @@ internal static class ItemExtractor
             firearms,
             ItemDefinitionReaders.Shields(sources, classes, items),
             HealingItemReader.Read(sources, classes, items),
-            MenuItems.Build(items, structures, firearms));
+            MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)));
     }
 }

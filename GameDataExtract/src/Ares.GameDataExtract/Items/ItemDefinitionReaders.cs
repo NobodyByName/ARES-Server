@@ -136,8 +136,8 @@ internal static class ItemDefinitionReaders
         return CurveKeyReader.ReadUnweighted(curve.Package, curve.Export);
     }
 
-    /// <summary>Asset ids of the mod slot assets a firearm's <c>ModSlots</c> name, in slot order.</summary>
-    private static long[] ModSlots(ItemSources sources, InventoryStructures structures, ItemClass type)
+    /// <summary>Asset ids of the mod slot assets a weapon class's <c>ModSlots</c> name, in slot order.</summary>
+    internal static long[] ModSlots(ItemSources sources, InventoryStructures structures, ItemClass type)
     {
         return sources.Holder(type.DefaultObject, ModSlotsMember) is ({ } own, { } package)
             ? [.. own.Get<object[]>(ModSlotsMember).Cast<PropertyBag>().Select(slot => structures.Referenced(package, slot, "ModSlotAsset").AssetId)]
