@@ -54,7 +54,7 @@ What an entry does itself, by kind:
 
 ## Interactive view
 
-Open `index.html` in a browser from a checkout to use zoomable groups, content selection and direct links to entries. All required scripts and styles are included; no server or external downloads are needed.
+Open the [interactive view](https://nobodybyname.github.io/ARES-Server/content-map/), or open `index.html` in a browser from a checkout, to use zoomable groups, content selection and direct links to entries. All required scripts and styles are included; no server or external downloads are needed locally.
 
 ## Updating the map
 

@@ -71,7 +71,7 @@ for (const category of root.children) {
     section(category, 0);
     outputs.set(`categories/${file}.md`, lines.join("\n").trimEnd() + "\n");
 }
-index.push("", ...statusRules, "## Interactive view", "", "Open `index.html` in a browser from a checkout to use zoomable groups, content selection and direct links to entries. All required scripts and styles are included; no server or external downloads are needed.", "", "## Updating the map", "", "Edit the labels, statuses, notes and `waitingOn` ids in `content.js` (an entry another one waits on carries an `id`), then run:", "", "```sh", "node tools/render-content-map.mjs", "node tools/render-content-map.mjs --check", "```", "", "The interactive view, README image and category pages use the same content tree.", "");
+index.push("", ...statusRules, "## Interactive view", "", "Open the [interactive view](https://nobodybyname.github.io/ARES-Server/content-map/), or open `index.html` in a browser from a checkout, to use zoomable groups, content selection and direct links to entries. All required scripts and styles are included; no server or external downloads are needed locally.", "", "## Updating the map", "", "Edit the labels, statuses, notes and `waitingOn` ids in `content.js` (an entry another one waits on carries an `id`), then run:", "", "```sh", "node tools/render-content-map.mjs", "node tools/render-content-map.mjs --check", "```", "", "The interactive view, README image and category pages use the same content tree.", "");
 outputs.set("README.md", index.join("\n"));
 
 for (const [file, text] of outputs) {

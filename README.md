@@ -30,9 +30,9 @@ knowledge needed: I host, you install
 
 ## Content progress
 
-[![ARES content map: individual maps, ARC enemies, items and equipment, world objects, objectives, skills, traders, furniture and appearance](docs/content-map/overview.svg)](docs/content-map/README.md)
+[![ARES content map: individual maps, ARC enemies, items and equipment, world objects, objectives, skills, traders, furniture and appearance](docs/content-map/overview.svg)](https://nobodybyname.github.io/ARES-Server/content-map/)
 
-[Explore content](docs/content-map/README.md) · [Current server support](docs/content-map/support.md)
+[Interactive map](https://nobodybyname.github.io/ARES-Server/content-map/) · [Browse categories](docs/content-map/README.md) · [Current server support](docs/content-map/support.md)
 
 Each cell is one content piece: **green** = done, **blue** = partial, **orange** = not implemented,
 **gray** = not assessed. Group sizes are balanced for readability; internal names and
