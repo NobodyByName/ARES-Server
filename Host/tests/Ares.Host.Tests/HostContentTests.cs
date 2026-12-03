@@ -24,14 +24,14 @@ public sealed class HostContentTests : IDisposable
         IReadOnlyDictionary<long, ItemDescription> served = catalog.Items.ByAsset;
         long duck = SyntheticHost.Asset(ItemTechnicalNames.RubberDuck);
 
-        Assert.Equal(SyntheticHost.OfferId, Assert.Single(catalog.GameData.OfferDescriptions.OfferDescriptions).OfferId);
+        Assert.Equal(SyntheticHost.OfferId, Assert.Single(catalog.GameData(DateTimeOffset.UnixEpoch).OfferDescriptions.OfferDescriptions).OfferId);
         Assert.Equal(1, served[duck].QualityLevel);
         Assert.Equal(0, served[SyntheticHost.Asset(ItemTechnicalNames.Wires)].QualityLevel);
         OfferRewardedItem recycled = Assert.Single(served[duck].Recycle!.RewardedItems);
         Assert.Equal((SyntheticHost.Asset(ItemTechnicalNames.MetalParts), 2L), (recycled.GameAssetId, recycled.Amount));
-        Assert.Equal(SyntheticHost.UpgradeCoins, Assert.Single(Assert.Single(catalog.GameData.ItemDescriptions.ItemDescriptions,
+        Assert.Equal(SyntheticHost.UpgradeCoins, Assert.Single(Assert.Single(catalog.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions,
             item => item.GameAssetId == SyntheticHost.FirstTier).Upgrade!.CostPackage.CostItems).Amount);
-        Assert.Equal(4, catalog.StashCapacity(SyntheticHost.FirstTier));
+        Assert.Equal(4, catalog.StashCapacity(new PlayerStash(SyntheticHost.FirstTier, [])));
         Assert.Equal(new InventoryCapacities(4, 2, 2, 1), catalog.Capacities(PlayerInventory.Empty with { Stash = new PlayerStash(SyntheticHost.FirstTier, []) }));
     }
 

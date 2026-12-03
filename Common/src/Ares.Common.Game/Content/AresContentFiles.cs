@@ -24,11 +24,20 @@ public sealed class AresContentException : Exception
 /// <summary><c>stash.json</c>: the stash structure.</summary>
 /// <param name="SlotAssetId">The stash slot, the root holding the owned container tier.</param>
 /// <param name="FirstContainerAssetId">The container tier a new stash starts with; each tier's upgrade names the next one.</param>
-/// <param name="Definitions">The stash slot, every container tier and their content slot, in serving order.</param>
+/// <param name="BonusSlotAssetId">The Bonus stash slot, the root holding the owned Bonus container tier.</param>
+/// <param name="FirstBonusContainerAssetId">The Bonus container tier every stash starts with; each tier's upgrade names the next one.</param>
+/// <param name="Definitions">The stash slot, the Bonus stash slot, every container tier and their content slot, in serving order.</param>
 internal sealed record StashDocument(
     [property: JsonPropertyName("stashSlot")] long SlotAssetId,
     [property: JsonPropertyName("firstContainer")] long FirstContainerAssetId,
+    [property: JsonPropertyName("bonusStashSlot")] long BonusSlotAssetId,
+    [property: JsonPropertyName("firstBonusContainer")] long FirstBonusContainerAssetId,
     [property: JsonPropertyName("definitions")] IReadOnlyList<ItemDescription> Definitions);
+
+/// <summary><c>envoy-offers.json</c>: the Nomadic Envoys' weekly offers.</summary>
+/// <param name="Weeks">The weeks of the rotation, in order; after the last week the rotation starts again.</param>
+internal sealed record EnvoyOffersDocument(
+    [property: JsonPropertyName("weeks")] IReadOnlyList<EnvoyWeek> Weeks);
 
 /// <summary><c>loadout.json</c>: the loadout structure.</summary>
 /// <param name="FrameSlotAssetId">The loadout root holding the selected frame.</param>
