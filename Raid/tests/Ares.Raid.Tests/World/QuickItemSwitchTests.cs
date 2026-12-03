@@ -1,0 +1,189 @@
+using Ares.Common.Game.Inventory;
+using Ares.Raid.World.Inventory;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
+
+namespace Ares.Raid.Tests.World;
+
+/// <summary>Switches away from a quick-use item in hand while the Ferro is the offhand.</summary>
+public sealed class QuickItemSwitchTests
+{
+    private const ulong Ferro = 30;
+    private const ulong Unarmed = 34;
+    private const ulong First = 36;
+    private const ulong Second = 37;
+    private const ulong Allowed = 1UL << WeaponProtocol.AllowPrimaryBit;
+    private const ulong Hold = Allowed | (1UL << WeaponProtocol.FireDownBit);
+    private const ulong Press = Hold | (1UL << WeaponProtocol.FirePressedBit);
+    private const int FerroHandle = WeaponProtocol.FirstWeaponSlot;
+    private const int NoItem = WeaponProtocol.NoItemHandle;
+
+    // The first item is requested on this frame (the Ferro goes to the offhand), is idle in hand well before the control
+    // is pressed, and the switch is requested with the control held.
+    private const uint Drawn = 40;
+    private const uint Pressed = 100;
+    private const uint Switched = 120;
+    private const uint Last = 200;
+
+    [Fact]
+    public void Another_quick_use_item_replaces_the_one_in_hand_without_drawing_the_offhand_ferro()
+    {
+        HealingItemDefinition recharger = HealingItemUseTests.Shield();
+        HealingItemDefinition bandage = HealingItemUseTests.Bandage();
+        (RaidWeapons weapons, Dictionary<Guid, ulong> objects) = Prepare(recharger, bandage);
+        Assert.Null(Run(weapons, objects, Second, 2));
+        int from = Slot(weapons, Switched - 1, objects, recharger);
+        int to = Slot(weapons, Last, objects, bandage);
+        uint unequip = Ticks(Units(Times(recharger).UnequipSeconds));
+        uint equip = Ticks(Units(Times(bandage).EquipSeconds));
+
+        // The recharger is put away over its own put-away time, then the bandage is drawn over its draw time; the Ferro stays
+        // the offhand throughout and never fires.
+        List<(int, int, int, int, int, ulong, int)> expected = [];
+        List<(int, int, int, int, int, ulong, int)> seen = [];
+        for (uint frame = Switched; frame <= Last; frame++)
+        {
+            expected.Add(frame < Switched + unequip
+                ? (from, to, from, FerroHandle, WeaponProtocol.EquipPhaseUnequipping, Units(Times(recharger).UnequipSeconds) - Elapsed(frame - Switched), FerroHandle)
+                : frame < Switched + unequip + equip
+                    ? (to, NoItem, from, FerroHandle, WeaponProtocol.EquipPhaseEquipping, Units(Times(bandage).EquipSeconds) - Elapsed(frame - Switched - unequip),
+                        FerroHandle)
+                    : (to, NoItem, from, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0, FerroHandle));
+            seen.Add(Fields(weapons, frame, objects));
+        }
+
+        Assert.Equal(expected, seen);
+        Assert.Equal(0, weapons.ShotsFired);
+        Assert.Null(weapons.Firearm);
+    }
+
+    [Fact]
+    public void Another_stack_of_the_same_item_is_in_hand_at_once()
+    {
+        HealingItemDefinition bandage = HealingItemUseTests.Bandage();
+        (RaidWeapons weapons, Dictionary<Guid, ulong> objects) = Prepare(bandage, bandage);
+        Assert.Null(Run(weapons, objects, Second, 2));
+        int from = Slot(weapons, Switched - 1, objects, bandage);
+        int to = Slot(weapons, Switched + 1, objects, bandage);
+
+        // On the request frame the new stack is in hand and still the target, the old one the item put away; from the next
+        // frame the new one is also the item put away and the old node is gone.
+        Assert.NotEqual(from, to);
+        Assert.Equal((to, to, from, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Switched, objects));
+        Assert.Equal(2, Nodes(weapons, Switched, objects).Count);
+        Assert.True(weapons.EquipTargetSet(Switched));
+        Assert.All(Enumerable.Range((int)Switched + 1, (int)(Last - Switched)), frame =>
+        {
+            Assert.Equal((to, NoItem, to, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, (uint)frame, objects));
+            Assert.Single(Nodes(weapons, (uint)frame, objects));
+            Assert.False(weapons.EquipTargetSet((uint)frame));
+        });
+        Assert.Equal(0, weapons.ShotsFired);
+    }
+
+    [Fact]
+    public void The_offhand_ferro_is_drawn_back_over_its_offhand_draw_time_and_fires_only_once_idle()
+    {
+        HealingItemDefinition recharger = HealingItemUseTests.Shield();
+        HealingItemDefinition bandage = HealingItemUseTests.Bandage();
+        (RaidWeapons weapons, Dictionary<Guid, ulong> objects) = Prepare(recharger, bandage);
+        uint? shot = Run(weapons, objects, Ferro, 2);
+        int from = Slot(weapons, Switched - 1, objects, recharger);
+        uint unequip = Ticks(Units(Times(recharger).UnequipSeconds));
+        uint equip = Ticks(Units(TestGameData.Items.FerroI.ReEquipFromItemSeconds));
+        uint idle = Switched + unequip + equip;
+
+        List<(int, int, int, int, int, ulong, int)> expected = [];
+        List<(int, int, int, int, int, ulong, int)> seen = [];
+        for (uint frame = Switched; frame <= Last; frame++)
+        {
+            expected.Add(frame < Switched + unequip
+                ? (from, FerroHandle, from, FerroHandle, WeaponProtocol.EquipPhaseUnequipping, Units(Times(recharger).UnequipSeconds) - Elapsed(frame - Switched),
+                    FerroHandle)
+                : frame < idle
+                    ? (FerroHandle, NoItem, from, NoItem, WeaponProtocol.EquipPhaseEquipping,
+                        Units(TestGameData.Items.FerroI.ReEquipFromItemSeconds) - Elapsed(frame - Switched - unequip), FerroHandle)
+                    : (FerroHandle, NoItem, from, NoItem, WeaponProtocol.EquipPhaseIdle, 0, FerroHandle));
+            seen.Add(Fields(weapons, frame, objects));
+        }
+
+        Assert.Equal(expected, seen);
+        Assert.True(shot is null || shot >= idle, $"A shot on frame {shot} before the Ferro is idle on frame {idle}");
+    }
+
+    private static (RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) Prepare(HealingItemDefinition first, HealingItemDefinition second)
+    {
+        RaidInventory inventory = new(TestGameData.Items,
+            HealingItemUseTests.AddBeltItem(HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, Asset(first), 3), 1, Asset(second), 3));
+        ContainerItem?[] slots = [.. inventory.Containers[inventory.Loadout].Items];
+        ContainerItem?[] belt = [.. inventory.Containers[inventory.Belt].Items];
+        Dictionary<Guid, ulong> objects = new()
+        {
+            [slots[InventoryBlackboard.Firearm1Slot]!.Id] = Ferro,
+            [slots[InventoryBlackboard.UnarmedSlot]!.Id] = Unarmed,
+            [belt[0]!.Id] = First,
+            [belt[1]!.Id] = Second,
+        };
+        return (new RaidWeapons(inventory, TestGameData.Data), objects);
+    }
+
+    /// <summary>
+    /// The Ferro is in hand, the first item is drawn, the control is pressed and held, and the switch is requested with it
+    /// held. A shot goes off only on a frame with the Ferro idle in hand; returns the first one after the Ferro was put
+    /// away, if any.
+    /// </summary>
+    private static uint? Run(RaidWeapons weapons, Dictionary<Guid, ulong> objects, ulong target, byte change)
+    {
+        uint? shot = null;
+        for (uint frame = 30; frame <= Last; frame++)
+        {
+            ulong flags = frame < Pressed ? Allowed : frame == Pressed ? Press : Hold;
+            (ulong wanted, byte count) = frame < Drawn ? (0UL, (byte)0) : frame < Switched ? (First, (byte)1) : (target, change);
+            int shots = weapons.ShotsFired;
+            weapons.Apply(new WeaponInput(frame, flags, wanted, count), objects);
+            if (weapons.ShotsFired == shots)
+            {
+                continue;
+            }
+
+            (int current, _, _, _, int phase, _, _) = Fields(weapons, frame, objects);
+            Assert.Equal((FerroHandle, WeaponProtocol.EquipPhaseIdle), (current, phase));
+            shot ??= frame >= Drawn ? frame : null;
+        }
+
+        return shot;
+    }
+
+    private static (int Current, int Target, int PutAway, int Offhand, int Phase, ulong Timer, int LastWanted) Fields(RaidWeapons weapons, uint frame,
+        Dictionary<Guid, ulong> objects)
+    {
+        PendulumVariable node = weapons.Variables(frame, objects).Single(variable => variable.Slot == WeaponProtocol.InventorySlot);
+        return ((int)Field(node, WeaponProtocol.InventoryCurrentField), (int)Field(node, WeaponProtocol.InventoryTargetField),
+            (int)Field(node, WeaponProtocol.InventoryUnequipFromField), (int)Field(node, WeaponProtocol.InventoryOffhandField),
+            (int)Field(node, WeaponProtocol.InventoryEquipPhaseField), Field(node, WeaponProtocol.InventoryEquipTimerField) ^ 0x80000000U,
+            (int)Field(node, WeaponProtocol.InventoryLastWantedField));
+    }
+
+    private static List<PendulumVariable> Nodes(RaidWeapons weapons, uint frame, Dictionary<Guid, ulong> objects) =>
+        [.. weapons.Variables(frame, objects).Where(variable => variable.DescriptorId == QuickItemNodes.PlainItemNodeDescriptor)];
+
+    // The slot of the newest node of the item at the frame.
+    private static int Slot(RaidWeapons weapons, uint frame, Dictionary<Guid, ulong> objects, HealingItemDefinition item) =>
+        Nodes(weapons, frame, objects).Last(node => Field(node, QuickItemNodes.PlainItemNodeAssetField) == Index(item)).Slot;
+
+    private static ulong Field(PendulumVariable node, int field) =>
+        PendulumCodec.Integer(PendulumRegistry.Descriptors[node.DescriptorId].Fields[field], PendulumCodec.Default.Value(node.DescriptorId, node.Values));
+
+    private static long Asset(HealingItemDefinition item) => TestGameData.Data.Items.ByTechnicalName[item.TechnicalName].AssetId;
+
+    private static ulong Index(HealingItemDefinition item) => checked((ulong)TestGameData.Data.Items.ByTechnicalName[item.TechnicalName].UsableIndex);
+
+    private static QuickUseTimes Times(HealingItemDefinition item) => TestGameData.Items.Traits.Of(checked((int)Index(item))).QuickUse!;
+
+    private static ulong Units(double seconds) => (ulong)Math.Round(seconds * PawnBlackboard.TimePerTick / PawnBlackboard.TickSeconds);
+
+    private static uint Ticks(ulong units) => Math.Max(1, (uint)((units + PawnBlackboard.TimePerTick - 1) / PawnBlackboard.TimePerTick));
+
+    private static ulong Elapsed(uint frames) => frames * PawnBlackboard.TimePerTick;
+}
