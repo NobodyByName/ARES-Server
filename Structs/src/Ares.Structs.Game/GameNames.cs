@@ -51,6 +51,9 @@ public static class GameNames
 
         /// <summary>The Tactical Mk. 1 augment.</summary>
         public const string TacticalMk1 = "DA_Item_Augment_Utility_T1";
+
+        /// <summary>The Zipline deployable.</summary>
+        public const string Zipline = "DA_Item_Zipline";
     }
 
     /// <summary>Inventory structures of the menu item tables and loadout frames, by technical name.</summary>
