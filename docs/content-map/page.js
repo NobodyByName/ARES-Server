@@ -1,7 +1,7 @@
 (() => {
     "use strict";
     const map = globalThis.AresContentMap;
-    const { root, nodes } = map.index(globalThis.AresContent);
+    const { root, nodes, ids } = map.index(globalThis.AresContent);
     const chart = document.getElementById("chart");
     const breadcrumbs = document.getElementById("breadcrumbs");
     const groups = document.getElementById("groups");
@@ -39,7 +39,7 @@
         });
         groups.replaceChildren();
         for (const node of current.children || []) if (node.children) button(node, groups);
-        selection.textContent = selected ? `${selected.name} · ${map.labels[selected.status]} — ${selected.note || "Availability and server behavior have not been assessed."}` : "Select a cell for its status. Open a group to explore its content.";
+        selection.textContent = selected ? map.describe(selected, ids) : "Select a cell for its status. Open a group to explore its content.";
         if (selected) {
             const mark = chart.querySelector(`[data-node="${selected.key}"]`);
             if (mark) mark.setAttribute("aria-current", "true");

@@ -2,7 +2,7 @@
 (() => {
     "use strict";
 
-    const labels = { done: "Done", partial: "Partial", pending: "Not implemented", unassessed: "Not assessed" };
+    const labels = { unassessed: "Not assessed", missing: "Not implemented", present: "Present", working: "Working", almost: "Almost complete", done: "Done" };
     const escape = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 
     function index(data) {
@@ -18,7 +18,35 @@
             }
             return result;
         }
-        return { root: visit(data, null, "root"), nodes };
+        const root = visit(data, null, "root");
+        const ids = new Map();
+        for (const node of nodes.values()) if (node.id) ids.set(node.id, node);
+        return { root, nodes, ids };
+    }
+
+    // The rules a content tree follows; returns one message per broken rule.
+    function validate(nodes, ids) {
+        const problems = [];
+        const seen = new Set();
+        for (const node of nodes.values()) {
+            const where = node.technical || node.name;
+            if (node.id && seen.has(node.id)) problems.push(`${where}: id ${node.id} is used twice`);
+            if (node.id) seen.add(node.id);
+            if (node.children) continue;
+            if (!(node.status in labels)) problems.push(`${where}: unknown status ${node.status}`);
+            const waiting = node.waitingOn || [];
+            for (const id of waiting) if (!ids.has(id)) problems.push(`${where}: waits on unknown id ${id}`);
+            if (node.status === "almost" && !waiting.length) problems.push(`${where}: almost complete needs waitingOn`);
+            if (node.status === "done" && waiting.length) problems.push(`${where}: done cannot wait on anything`);
+        }
+        return problems;
+    }
+
+    // One line for a selected piece: its status, note and what it waits on.
+    function describe(node, ids) {
+        const waiting = (node.waitingOn || []).map(id => ids.get(id).name);
+        const parts = [node.note, waiting.length ? `Waiting on: ${waiting.join(", ")}.` : ""].filter(Boolean);
+        return `${node.name} · ${labels[node.status]}${parts.length ? ` — ${parts.join(" ")}` : ""}`;
     }
 
     function worst(row, side) {
@@ -98,20 +126,20 @@
     }
 
     const svgStyle = `
-        svg{--background:#ffffff;--foreground:#24292f;--heading:#eaeef2;--border:#d0d7de;--done:#b4e6c2;--partial:#b6d9ff;--pending:#ffead8;--unassessed:#eaedef;font-family:system-ui,sans-serif}
-        @media(prefers-color-scheme:dark){svg{--background:#0d1117;--foreground:#e6edf3;--heading:#21262d;--border:#30363d;--done:#1d4b2c;--partial:#173d66;--pending:#49301d;--unassessed:#242a32}}
-        text{fill:var(--foreground);font-size:12px}a{cursor:pointer}.frame{fill:none;stroke:var(--border);stroke-width:1}.heading{fill:var(--heading)}.cell{fill:var(--unassessed)}.done .cell{fill:var(--done)}.partial .cell{fill:var(--partial)}.pending .cell{fill:var(--pending)}a:hover .cell,a[aria-current=true] .cell{stroke:var(--foreground);stroke-width:1.5}.group-label{font-weight:600}
+        svg{--background:#ffffff;--foreground:#24292f;--heading:#eaeef2;--border:#d0d7de;--unassessed:#eaedef;--missing:#ffc2c2;--present:#ffd8a8;--working:#fff0a0;--almost:#c8efb0;--done:#6fcf8a;font-family:system-ui,sans-serif}
+        @media(prefers-color-scheme:dark){svg{--background:#0d1117;--foreground:#e6edf3;--heading:#21262d;--border:#30363d;--unassessed:#2a3038;--missing:#6b2226;--present:#6b4214;--working:#5c5214;--almost:#2f5a22;--done:#1f7a3d}}
+        text{fill:var(--foreground);font-size:12px}a{cursor:pointer}.frame{fill:none;stroke:var(--border);stroke-width:1}.heading{fill:var(--heading)}.cell{fill:var(--unassessed)}.missing .cell{fill:var(--missing)}.present .cell{fill:var(--present)}.working .cell{fill:var(--working)}.almost .cell{fill:var(--almost)}.done .cell{fill:var(--done)}a:hover .cell,a[aria-current=true] .cell{stroke:var(--foreground);stroke-width:1.5}.group-label{font-weight:600}
     `;
 
     function svg(root, width, height, options = {}) {
         const positions = layout(root, width, height);
-        const parts = [`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="map-title map-description">`, `<title id="map-title">${escape(root.name)} content map</title>`, `<desc id="map-description">Each small cell is an individual content piece. Green: done; blue: partial; orange: not implemented; gray: not assessed. Groups are balanced for readability.</desc>`, `<style>${svgStyle}</style>`, `<rect width="100%" height="100%" fill="var(--background)"/>`];
+        const parts = [`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="map-title map-description">`, `<title id="map-title">${escape(root.name)} content map</title>`, `<desc id="map-description">Each small cell is an individual content piece, coloured by status from gray (not assessed) through red (not implemented), orange (present), yellow (working) and light green (almost complete) to green (done). Groups are balanced for readability.</desc>`, `<style>${svgStyle}</style>`, `<rect width="100%" height="100%" fill="var(--background)"/>`];
         const f = number => number.toFixed(2);
         for (const box of positions.filter(box => !box.node.children)) {
             if (box.w < 1 || box.h < 1) continue;
             const n = box.node;
             const href = options.link ? options.link(n) : `#${n.key}`;
-            parts.push(`<a href="${escape(href)}" class="${escape(n.status)}" data-node="${n.key}" aria-label="${escape(n.name)}; ${labels[n.status]}"><title>${escape(n.name)} · ${labels[n.status]} · ${escape(n.technical)}</title><rect class="cell" x="${f(box.x)}" y="${f(box.y)}" width="${f(box.w)}" height="${f(box.h)}"/>`);
+            parts.push(`<a href="${escape(href)}" class="${escape(n.status)}" data-node="${n.key}" aria-label="${escape(n.name)}; ${labels[n.status]}"><title>${escape(n.name)} · ${labels[n.status]}${n.technical ? ` · ${escape(n.technical)}` : ""}</title><rect class="cell" x="${f(box.x)}" y="${f(box.y)}" width="${f(box.w)}" height="${f(box.h)}"/>`);
             if (box.w > 43 && box.h > 22) {
                 parts.push(`<text x="${f(box.x + 5)}" y="${f(box.y + 17)}">`);
                 lines(n.name, box.w, box.h).forEach((line, i) => parts.push(`<tspan x="${f(box.x + 5)}" dy="${i ? 16 : 0}">${escape(line)}</tspan>`));
@@ -128,5 +156,5 @@
         return parts.join("");
     }
 
-    globalThis.AresContentMap = { index, layout, svg, labels };
+    globalThis.AresContentMap = { index, validate, describe, layout, svg, labels };
 })();
