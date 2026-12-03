@@ -69,7 +69,7 @@ flowchart LR
 | Area | State |
 | --- | --- |
 | Linux | ✅ Host and Raid run; one player signs in, reaches the main menu and raids the Dam |
-| Windows | ⚠️ Not tested yet |
+| Windows | ✅ Built from source; Host and Raid run, one player reaches the main menu and raids the Dam |
 | Multiplayer | ⚠️ Parties, shared raids and PvP never tried with a real second player |
 | Over the internet | ⚠️ Tested on one PC only |
 | Maps | ⚠️ The Dam only so far |
