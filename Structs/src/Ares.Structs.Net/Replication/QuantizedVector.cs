@@ -5,14 +5,17 @@ using Ares.Structs.Core.Serialization;
 namespace Ares.Structs.Net.Replication;
 
 /// <summary>
-/// A vector quantized for the network, as <c>FVector_NetQuantize</c> and <c>FVector_NetQuantize100</c> send it: the components are scaled,
-/// rounded to whole numbers and sent with the bit count the largest needs, or sent as full doubles when they are
-/// too large to scale. A header of 7 bits carries the bit count (6 bits) and whether the values are scaled.
+/// A vector quantized for the network, as <c>FVector_NetQuantize</c>, <c>FVector_NetQuantize10</c> and
+/// <c>FVector_NetQuantize100</c> send it: the components are scaled, rounded to whole numbers and sent with the bit count
+/// the largest needs, or sent as full doubles when they are too large to scale. A header of 7 bits carries the bit count (6 bits) and whether the values are scaled.
 /// </summary>
 public static class QuantizedVector
 {
     /// <summary>Scale of <c>FVector_NetQuantize</c> (whole units).</summary>
     public const int Whole = 1;
+
+    /// <summary>Scale of <c>FVector_NetQuantize10</c> (one decimal place).</summary>
+    public const int Tenths = 10;
 
     /// <summary>Scale of <c>FVector_NetQuantize100</c> (two decimal places).</summary>
     public const int Hundredths = 100;

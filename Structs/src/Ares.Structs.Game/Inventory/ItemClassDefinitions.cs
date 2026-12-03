@@ -121,7 +121,60 @@ public static class WeaponItemDefaults
 /// <param name="ItemClass">Class path of the shield item, as <see cref="ItemDefinition.ItemClass"/> names it.</param>
 /// <param name="MaxArmorHealth">Shield health of a full shield (<c>MaxArmorHealth</c>).</param>
 /// <param name="DamageMitigationPerPlate">Fraction of incoming damage the shield absorbs (<c>DamageMitigationPerPlate</c>).</param>
-public sealed record ShieldDefinition(string ItemClass, double MaxArmorHealth, double DamageMitigationPerPlate);
+/// <param name="DurabilityLossFromArmorDamage">
+/// Durability the shield item loses when its whole shield health is taken (<c>DurabilityLossFromArmorDamage</c>): a hit
+/// taking <c>d</c> shield health costs <c>DurabilityLossFromArmorDamage × d / MaxArmorHealth</c> durability.
+/// </param>
+/// <param name="ArmorZones">The zones of the body the shield covers (<c>ArmorZones</c>), in stored order.</param>
+/// <param name="EquipChargeUp">How the shield charges up after it is equipped (<c>EquipChargeUpConfig</c>).</param>
+public sealed record ShieldDefinition(
+    string ItemClass,
+    double MaxArmorHealth,
+    double DamageMitigationPerPlate,
+    double DurabilityLossFromArmorDamage,
+    IReadOnlyList<ArmorZone> ArmorZones,
+    ShieldChargeUp EquipChargeUp);
+
+/// <summary>Shield health given over time (<c>FArmorOverTimeConfig</c>).</summary>
+/// <param name="ArmorPerSecond">Shield health given per second (<c>ArmorPerSecond</c>).</param>
+/// <param name="ReceivePeriod">Seconds between two gifts (<c>ReceivePeriod</c>).</param>
+/// <param name="InitialExtraDelay">Seconds before the first gift (<c>InitialExtraDelay</c>).</param>
+public sealed record ShieldChargeUp(double ArmorPerSecond, double ReceivePeriod, double InitialExtraDelay);
+
+/// <summary>A zone of a raider's body a shield can cover (<c>EArmorZone</c>).</summary>
+public enum ArmorZone : byte
+{
+    /// <summary>The head.</summary>
+    Head = 0,
+
+    /// <summary>The body.</summary>
+    Body = 1,
+
+    /// <summary>The legs.</summary>
+    Legs = 2,
+}
+
+/// <summary>
+/// The class defaults of the armor item script (<c>UArmorItemBase</c>) and its over-time struct that a shield item class
+/// whose class default objects set none of them takes.
+/// </summary>
+public static class ShieldItemDefaults
+{
+    /// <summary><c>DurabilityLossFromArmorDamage</c>.</summary>
+    public const double DurabilityLossFromArmorDamage = 0.2;
+
+    /// <summary><c>ArmorPerSecond</c> of <c>EquipChargeUpConfig</c>.</summary>
+    public const double ChargeUpArmorPerSecond = 2;
+
+    /// <summary><c>ReceivePeriod</c> of <c>EquipChargeUpConfig</c>, in seconds.</summary>
+    public const double ChargeUpReceivePeriod = 1;
+
+    /// <summary><c>InitialExtraDelay</c> of <c>EquipChargeUpConfig</c>, in seconds.</summary>
+    public const double ChargeUpInitialExtraDelay = 1;
+
+    /// <summary><c>ArmorZones</c>: the body only.</summary>
+    public static IReadOnlyList<ArmorZone> ArmorZones { get; } = [ArmorZone.Body];
+}
 
 /// <summary>An augment: the loadout frame it gives the raider and its carrying limit.</summary>
 /// <param name="TechnicalName">Name of the augment's item data asset.</param>

@@ -137,6 +137,59 @@ public sealed record BulletHitEffect(BulletHitData Data)
     }
 }
 
+/// <summary>
+/// A client call on the damaged player's bullet proxy component (<see cref="BulletProxyCall.ComponentName"/>) that shows a
+/// bullet hitting the player (<c>Client_SpawnExpensiveHitEffect</c>): the hit (always sent), whether it is the bullet's main
+/// hit, the projectile class (left out when none) and whether the shield kept health from being damaged.
+/// </summary>
+/// <param name="Hit">The hit.</param>
+/// <param name="MainHit">Whether this is the bullet's main hit.</param>
+/// <param name="ProjectileClass">The projectile class.</param>
+/// <param name="NoHealthDamageWhileArmored">Whether the hit dealt no health damage because of the shield.</param>
+public sealed record BulletExpensiveHitEffect(HitResult Hit, bool MainHit, NetObjectReference ProjectileClass, bool NoHealthDamageWhileArmored)
+{
+    /// <summary>The function (<c>Client_SpawnExpensiveHitEffect</c>).</summary>
+    public const string Function = FunctionNames.ClientSpawnExpensiveHitEffect;
+
+    /// <summary>Writes the parameters.</summary>
+    /// <param name="writer">Destination.</param>
+    public void WriteParameters(BitWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(Hit);
+        ArgumentNullException.ThrowIfNull(ProjectileClass);
+        writer.WriteBit(true);
+        Hit.Write(writer);
+        writer.WriteBit(MainHit);
+        BulletEffect.WriteObject(writer, ProjectileClass);
+        writer.WriteBit(NoHealthDamageWhileArmored);
+    }
+
+    /// <summary>The call as a content block for the player's bullet proxy component.</summary>
+    /// <returns>The block.</returns>
+    public ActorContentBlock ToBlock()
+    {
+        BitWriter writer = new();
+        WriteParameters(writer);
+        return BulletEffect.Block(Function, writer);
+    }
+
+    /// <summary>Reads the parameters of a call.</summary>
+    /// <param name="payload">The call.</param>
+    /// <returns>The call.</returns>
+    public static BulletExpensiveHitEffect Read(ActorFieldPayload payload)
+    {
+        BitReader reader = BulletEffect.Reader(payload, Function);
+        HitResult hit = reader.ReadBit() ? HitResult.Read(reader) : new HitResult();
+        bool mainHit = reader.ReadBit();
+        NetObjectReference projectileClass = BulletEffect.ReadObject(reader);
+        bool noHealthDamage = reader.ReadBit();
+        return reader.Remaining == 0
+            ? new BulletExpensiveHitEffect(hit, mainHit, projectileClass, noHealthDamage)
+            : throw new InvalidPacketException("Trailing bullet effect bits");
+    }
+}
+
 /// <summary>Field addressing shared by the bullet effect calls.</summary>
 internal static class BulletEffect
 {

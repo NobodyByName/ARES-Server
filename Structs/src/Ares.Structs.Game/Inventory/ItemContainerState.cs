@@ -20,6 +20,12 @@ public sealed record ContainerItem(ushort AssetIndex, Guid Id, int Amount, doubl
 
     /// <summary>Where the item came from; <see langword="null"/> leaves it unsent.</summary>
     public ItemSource? Source { get; init; }
+
+    /// <summary>
+    /// Shield health of a shield item (<c>ArmorValue</c>); <see langword="null"/> for a shield at its full shield health. It
+    /// stays with the item wherever the item goes; the pawn blackboard does not carry it.
+    /// </summary>
+    public double? ArmorValue { get; init; }
 }
 
 /// <summary>A container and its slots, including empty slots.</summary>
