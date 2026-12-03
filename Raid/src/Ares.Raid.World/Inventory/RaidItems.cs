@@ -41,12 +41,12 @@ public sealed class RaidItems
         RubberDuckIndex = checked((ushort)Definitions.UsableIndex(Definitions.AssetIds[ItemTechnicalNames.RubberDuck]));
         HeldItemClasses = Traits.All.Where(traits => traits.HeldClass is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.HeldClass!);
+        HealingItems = Traits.All.Where(traits => traits.Healing is not null)
+            .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.Healing!);
         Carried = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex));
         UnitWeights = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.Weight);
-        MaxAmounts = Definitions.All.Where(item => Definitions.SupportsCarriedItem(item.GameAssetId))
-            .ToDictionary(item => checked((ushort)Definitions.UsableIndex(item.GameAssetId)), item => checked((int)item.MaxAmount));
-        AssetIds = Definitions.All.Where(item => Definitions.SupportsCarriedItem(item.GameAssetId))
-            .ToDictionary(item => checked((ushort)Definitions.UsableIndex(item.GameAssetId)), item => item.GameAssetId);
+        MaxAmounts = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => checked((int)Definitions.ByAsset[item.AssetId].MaxAmount));
+        AssetIds = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.AssetId);
     }
 
     /// <summary>The shared item definitions.</summary>
@@ -109,6 +109,9 @@ public sealed class RaidItems
     /// <summary>Gameplay classes of the items a character can hold, by usable index, in the order the raid exports them.</summary>
     public IReadOnlyDictionary<ushort, string> HeldItemClasses { get; }
 
+    /// <summary>The use values of each healing item, by usable index.</summary>
+    public IReadOnlyDictionary<ushort, HealingItemDefinition> HealingItems { get; }
+
     /// <summary>The items players can carry in a raid (and so drop), by usable index.</summary>
     public IReadOnlyDictionary<ushort, ItemDefinition> Carried { get; }
 
@@ -118,7 +121,10 @@ public sealed class RaidItems
     /// <summary>Maximum stack size of each carried item, by usable index; items without one, such as hand items, never stack.</summary>
     public IReadOnlyDictionary<ushort, int> MaxAmounts { get; }
 
-    /// <summary>Asset id of each carried item by its usable index, for reporting carried items as Host item records.</summary>
+    /// <summary>
+    /// Asset id of each carried item by its usable index (quality 0 for an item with quality levels), for reporting items
+    /// new in the raid as Host item records.
+    /// </summary>
     public IReadOnlyDictionary<ushort, long> AssetIds { get; }
 
     /// <summary>The maximum stack size of an item; 0 for items that never stack or leave the inventory, such as hand items.</summary>

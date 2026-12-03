@@ -80,11 +80,24 @@ public sealed class HeldItemMovementTests
     }
 
     [Fact]
+    public void An_item_whose_use_decides_the_walk_walks_exactly_while_the_use_runs()
+    {
+        HeldItemInput input = new(HeldItemMovementParameters.Default with { WalkOnPrimaryUse = true }) { UseDecidesWalk = true, FireDown = true, AllowPrimary = true };
+        Assert.False(HeldItemMovement.Step(default, input, 1, Tick).ForceWalk);
+        Assert.True(HeldItemMovement.Step(default, input with { BeingUsed = true }, 1, Tick).ForceWalk);
+        Assert.True(HeldItemMovement.Step(default, input with { BeingUsed = true, FireDown = false, AllowPrimary = false }, 1, Tick).ForceWalk);
+        Assert.False(HeldItemMovement.Step(default, input with { Item = HeldItemMovementParameters.Default, BeingUsed = true }, 1, Tick).ForceWalk);
+    }
+
+    [Fact]
     public void A_use_blocks_sprinting_for_the_one_byte_timer_and_it_counts_down_without_shots()
     {
-        // 0.35 s + 0.33 s is 408 time units; the timer keeps its low byte.
-        Assert.Equal(152, HeldItemMovement.NextUseSprintBlockTimer(0, s_rifle with { Fired = true }, Tick));
-        Assert.Equal(132, HeldItemMovement.NextUseSprintBlockTimer(0, s_rifle with { BeingUsed = true }, Tick));
+        // The item's 0.2 s sprint-use block + 0.33 s is 318 time units; the timer keeps its low byte (62).
+        Assert.Equal(62, HeldItemMovement.NextUseSprintBlockTimer(0, s_rifle with { Fired = true }, Tick));
+        Assert.Equal(42, HeldItemMovement.NextUseSprintBlockTimer(0, s_rifle with { BeingUsed = true }, Tick));
+        Assert.Equal(22, HeldItemMovement.NextUseSprintBlockTimer(42, s_rifle, Tick));
+        Assert.Equal(2, HeldItemMovement.NextUseSprintBlockTimer(22, s_rifle, Tick));
+        Assert.Equal(0, HeldItemMovement.NextUseSprintBlockTimer(2, s_rifle, Tick));
         Assert.Equal(112, HeldItemMovement.NextUseSprintBlockTimer(132, s_rifle, Tick));
         Assert.Equal(0, HeldItemMovement.NextUseSprintBlockTimer(12, s_rifle, Tick));
         Assert.Equal(0, HeldItemMovement.NextUseSprintBlockTimer(132, s_rifle with { Fired = true, PrimaryStartAllowed = false }, Tick));

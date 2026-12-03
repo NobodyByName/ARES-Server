@@ -89,9 +89,9 @@ public sealed class GadgetTests
         RaidInventory inventory = session.Member.Inventory;
         ContainerItem hook = inventory.Containers[inventory.Belt].Items[1]!;
         ulong itemGuid = session.Player.HeldItems[hook.Id];
-        DynamicSubobjectContent created = Assert.Single(session.Raid.State.WeaponItemCreation(session.Player, inventory), item => item.Guid == itemGuid);
+        DynamicSubobjectContent created = session.Raid.State.HeldItemCreation(session.Player, hook, itemGuid);
         Assert.Equal(classGuid, created.ClassGuid);
-        Assert.Equal(session.Player.Inventory, created.OuterGuid);
+        Assert.Equal(session.Player.Pawn, created.OuterGuid);
 
         Dictionary<ulong, string> objects = session.Raid.State.Objects([]);
         foreach (ulong guid in session.Player.HeldItems.Values)
@@ -101,8 +101,8 @@ public sealed class GadgetTests
 
         PropertyCodec codec = new(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole], objects));
         Dictionary<string, object?> values = codec.Decode(new PropertyLayout(GameReplication.Catalog, ClassPaths.ItemBase), created.Content);
-        Assert.Equal(-1, values[$"{PropertyNames.SubItemContainer}.{PropertyNames.Id}"]);
-        StableSubobjectContent known = session.Raid.State.WeaponItemReferences(session.Player);
+        Assert.DoesNotContain($"{PropertyNames.SubItemContainer}.{PropertyNames.Id}", values.Keys);
+        StableSubobjectContent known = session.Raid.State.ItemObjectReferences(session.Player, session.Player.HeldItems.Values, null);
         Assert.Contains(itemGuid, Assert.IsType<IReadOnlyList<object?>>(codec.Decode(
             new PropertyLayout(GameReplication.Catalog, ClassPaths.InventoryComponent), known.Content)[PropertyNames.KnownReplicatedItems], exactMatch: false));
     }

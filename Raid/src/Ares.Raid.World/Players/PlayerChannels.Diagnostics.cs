@@ -100,6 +100,9 @@ public sealed partial class PlayerChannels
     /// <summary>The latest such hold: the first and the last withheld frame tick (none while it lasts).</summary>
     public (uint From, uint? To)? LastQuickItemHold => _frames.LastQuickItemHold;
 
+    /// <summary>Network id of the client's object of the equipped shield item, once its creation started; null without one.</summary>
+    public ulong? ArmorItemObject => _frames.ArmorItemObject;
+
     /// <summary>Inventory requests rejected and corrected.</summary>
     public int RejectedInventoryRequests { get; private set; }
 

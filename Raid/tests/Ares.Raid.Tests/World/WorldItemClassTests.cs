@@ -62,8 +62,9 @@ public sealed class WorldItemClassTests
         ScriptedPlayer session = new();
         SpawnedWorldActor gameState = Assert.Single(session.Raid.SpawnedActors);
         Dictionary<ulong, string> classes = session.Raid.Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key);
-        ValueCodec values = new(GameReplication.Catalog, [KnownEnums.NetRole, KnownEnums.GamePhase], session.Raid.State.Objects([]), classes);
-        Dictionary<string, object?> content = new PropertyCodec(values).Decode(new PropertyLayout(GameReplication.Catalog, TestGameData.Dam.GameMode.GameState.Class), Assert.Single(gameState.Content));
+        ReplicationCatalog catalog = session.Raid.State.Replication.Catalog;
+        ValueCodec values = new(catalog, [KnownEnums.NetRole, KnownEnums.GamePhase], session.Raid.State.Objects([]), classes);
+        Dictionary<string, object?> content = new PropertyCodec(values).Decode(new PropertyLayout(catalog, TestGameData.Dam.GameMode.GameState.Class), Assert.Single(gameState.Content));
 
         IReadOnlyList<object?> words = Assert.IsType<IReadOnlyList<object?>>(content[PropertyNames.PossibleWorldItemClassIndexBitFields], exactMatch: false);
         Assert.Equal(session.Raid.Loot.WorldItemClassBits, words.Cast<ulong>());

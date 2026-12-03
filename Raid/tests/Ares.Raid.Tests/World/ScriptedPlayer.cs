@@ -8,6 +8,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
@@ -186,6 +187,42 @@ internal sealed class ScriptedPlayer
         sequence = (sequence + 1) & (ChannelBunch.SequenceCount - 1);
         Channels.Receive(Io, new ChannelBunch(channel, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = sequence });
         Channels.Commit();
+    }
+
+    // The item object blocks sent on the controller's channel, in order: every block that names its object's class and the
+    // character as the owner (creations and updates alike), with the bunch it rode in.
+    public List<(ChannelBunch Bunch, DynamicSubobjectContent Item)> ItemObjectBlocks()
+    {
+        List<(ChannelBunch, DynamicSubobjectContent)> found = [];
+        foreach (ChannelBunch bunch in Sent.Where(bunch => bunch is { Channel: ChannelLayout.Controller, Opened: false, PackageExports: false, PayloadBits: > 2 }))
+        {
+            BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+            while (reader.Remaining > 0 && NamesItsClass(bunch, reader.Position))
+            {
+                DynamicSubobjectContent item = DynamicSubobjectContent.Read(reader);
+                if (item.OuterGuid != Player.Pawn)
+                {
+                    break;
+                }
+
+                found.Add((bunch, item));
+            }
+        }
+
+        return found;
+
+        static bool NamesItsClass(ChannelBunch bunch, long position)
+        {
+            BitReader header = new(bunch.Payload, bunch.PayloadBits);
+            header.ReadBitArray(position + 1);
+            if (header.ReadBit())
+            {
+                return false;
+            }
+
+            NetGuid.Read(header);
+            return !header.ReadBit() && !header.ReadBit();
+        }
     }
 
     // A reliable call from the client on a component of its controller (channel 2) or character (any other channel) that

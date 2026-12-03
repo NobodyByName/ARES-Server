@@ -40,7 +40,7 @@ public sealed class WeaponTests
         session.Possess();
         ContainerItem gun = session.Member.Inventory.Containers[session.Member.Inventory.Loadout].Items[0]!;
         ulong itemGuid = session.Player.HeldItems[gun.Id];
-        Assert.DoesNotContain(session.Sent, bunch => bunch.Channel == 6 && Subobject(bunch) == itemGuid);
+        Assert.DoesNotContain(session.ItemObjectBlocks(), block => block.Item.Guid == itemGuid);
         session.Sent.Clear();
         session.Input(30, 33, position: session.Member.Spawn.Location);
         session.Service(100);
@@ -52,14 +52,16 @@ public sealed class WeaponTests
         session.Service(100.1);
         Dictionary<int, PendulumSlot> populated = session.PawnFrame(initial);
         Assert.Equal(0UL, ItemReference(populated, WeaponProtocol.FirstWeaponSlot));
-        Assert.DoesNotContain(session.Sent, bunch => bunch.Channel == 6 && Subobject(bunch) == itemGuid);
+        Assert.Empty(session.ItemObjectBlocks());
 
+        // All the held items' objects go in one bunch on the controller's channel, owned by the character.
         session.Sent.Clear();
         session.Service(100.2);
-        ChannelBunch created = Assert.Single(session.Sent, bunch => bunch.Channel == 6 && Subobject(bunch) == itemGuid);
-        DynamicSubobjectContent item = DynamicSubobjectContent.Read(new BitReader(created.Payload, created.PayloadBits));
+        List<(ChannelBunch Bunch, DynamicSubobjectContent Item)> created = session.ItemObjectBlocks();
+        Assert.Equal(session.Player.HeldItems.Values, created.Select(block => block.Item.Guid));
+        Assert.Single(created.Select(block => block.Bunch).Distinct());
+        DynamicSubobjectContent item = Assert.Single(created, block => block.Item.Guid == itemGuid).Item;
         Assert.Equal(session.Raid.Imports.Classes[TestGameData.Items.FerroI.ItemClass], item.ClassGuid);
-        Assert.Equal(session.Player.Inventory, item.OuterGuid);
         Dictionary<ulong, string> objects = session.Raid.State.Objects([]);
         foreach (ulong guid in session.Player.HeldItems.Values)
         {
@@ -71,6 +73,7 @@ public sealed class WeaponTests
         Assert.Equal(expected, string.Concat(((string[])[PropertyNames.A, PropertyNames.B, PropertyNames.C, PropertyNames.D])
             .Select(name => unchecked((uint)Assert.IsType<int>(values[$"{PropertyNames.Id}.{name}"])).ToString("x8", System.Globalization.CultureInfo.InvariantCulture))));
         Assert.Equal(gun.Durability, values[PropertyNames.DurabilityVal]);
+        Assert.Equal(gun.ModContainerId, values.GetValueOrDefault($"{PropertyNames.SubItemContainer}.{PropertyNames.Id}") as int?);
         Assert.Equal(0, values[PropertyNames.QualityLevel]);
         Assert.DoesNotContain(session.Sent, IsReference);
         session.Sent.Clear();
@@ -125,6 +128,48 @@ public sealed class WeaponTests
             reader.ReadBit();
             return reader.ReadBit() ? 0 : NetGuid.Read(reader);
         }
+    }
+
+    [Fact]
+    public void A_held_item_picked_up_in_the_raid_gets_its_object_after_the_frame_that_shows_it()
+    {
+        ScriptedPlayer session = new(loadout: WithWeapons());
+        session.Possess();
+        (uint frame, double at) = session.Settle(30, 100);
+        ulong hookClass = session.Raid.Imports.Classes[TestGameData.Items.SnapHook.ItemClass];
+        ContainerItem hook = new(TestGameData.Items.SnapHookIndex, Guid.NewGuid(), 1, 1);
+        session.Sent.Clear();
+        Assert.Equal(1, session.Member.Inventory.PickUp(hook));
+        for (int step = 0; step < 5; step++)
+        {
+            session.Input(frame, frame + 3, position: session.Member.Spawn.Location);
+            session.Service(at);
+            (frame, at) = (frame + 3, at + 0.1);
+        }
+
+        // The frame showing the hook, the export of its class, its object on the controller's channel owned by the character,
+        // then the inventory's known items with it, in that order.
+        ChannelBunch shown = session.Sent.First(bunch => bunch.Channel == 6 && (bunch.Payload[0] & 3) == 2);
+        ChannelBunch exported = Assert.Single(session.Sent, bunch => bunch.PackageExports && ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits))
+            .Exports.Records.Values.OfType<StaticObjectExport>().Any(record => record.Guid == hookClass));
+        (ChannelBunch createdIn, DynamicSubobjectContent created) = Assert.Single(session.ItemObjectBlocks());
+        Assert.Equal(hookClass, created.ClassGuid);
+        Assert.DoesNotContain(created.Guid, session.Player.HeldItems.Values);
+        Dictionary<ulong, string> objects = session.Raid.State.Objects([]);
+        foreach (ulong guid in session.Player.HeldItems.Values.Append(created.Guid))
+        {
+            objects[guid] = ClassPaths.ItemBase;
+        }
+
+        PropertyCodec codec = new(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole], objects));
+        ChannelBunch named = Assert.Single(session.Sent, bunch => bunch.Channel == 6 && (bunch.Payload[0] & 2) == 0
+            && StableSubobjectContent.Read(new BitReader(bunch.Payload, bunch.PayloadBits)).Guid == session.Player.Inventory);
+        Assert.Equal(session.Player.HeldItems.Values.Append(created.Guid).Select(guid => (object?)guid), Assert.IsType<IReadOnlyList<object?>>(codec.Decode(
+            new PropertyLayout(GameReplication.Catalog, ClassPaths.InventoryComponent), StableSubobjectContent.Read(new BitReader(named.Payload, named.PayloadBits)).Content)
+            [PropertyNames.KnownReplicatedItems], exactMatch: false));
+        Assert.True(session.Sent.IndexOf(shown) < session.Sent.IndexOf(exported));
+        Assert.True(session.Sent.IndexOf(exported) < session.Sent.IndexOf(createdIn));
+        Assert.True(session.Sent.IndexOf(createdIn) < session.Sent.IndexOf(named));
     }
 
     [Fact]
@@ -593,10 +638,10 @@ public sealed class WeaponTests
         Assert.Equal(0, weapons.ShotsFired);
     }
 
-    internal static PlayerLoadout WithWeapons(long? augment = null)
+    internal static PlayerLoadout WithWeapons(long? augment = null, long? weapon = null)
     {
         PlayerLoadout loadout = InventoryTests.StandardLoadout(augment);
-        loadout = Add(loadout, TestGameData.Loadout.Branches.MainWeapon, 0, TestGameData.Items.FerroI.AssetId, 1, .65);
+        loadout = Add(loadout, TestGameData.Loadout.Branches.MainWeapon, 0, weapon ?? TestGameData.Items.FerroI.AssetId, 1, .65);
         return Add(loadout, TestGameData.Loadout.Branches.Backpack, 5, TestGameData.Items.HeavyAmmo.AssetId, 60, 1);
 
         static PlayerLoadout Add(PlayerLoadout source, long branchAsset, int index, long asset, long amount, double condition)

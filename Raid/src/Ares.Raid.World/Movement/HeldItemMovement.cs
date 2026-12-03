@@ -69,6 +69,12 @@ public readonly record struct HeldItemInput(HeldItemMovementParameters Item)
     /// <summary>Whether a primary use is still buffered after the item's update this tick.</summary>
     public bool PrimaryUseBuffered { get; init; }
 
+    /// <summary>
+    /// Whether the item's own use, not the controls, decides its primary-use walk: the character walks exactly while the
+    /// use runs (an item whose use the server runs, such as a healing item).
+    /// </summary>
+    public bool UseDecidesWalk { get; init; }
+
     /// <summary>Whether the weapon fired this tick.</summary>
     public bool Fired { get; init; }
 
@@ -142,7 +148,8 @@ public static class HeldItemMovement
         bool zoom = !input.Changing && WantsZoom(previous.Zoom, input) && input is { EnablesZoom: true, ZoomAllowed: true }
             && !ZoomRetriggerBlocked(previous, input.Item, time);
         bool secondaryUse = zoom || (input.SecondaryHeld && (input.SecondaryBeingUsed || input.AllowSecondary));
-        bool primaryWalk = input.Item.WalkOnPrimaryUse && input.PrimaryHeld && (input.BeingUsed || input.AllowPrimary);
+        bool primaryWalk = input.Item.WalkOnPrimaryUse
+            && (input.UseDecidesWalk ? input.BeingUsed : input.PrimaryHeld && (input.BeingUsed || input.AllowPrimary));
         bool primaryTag = input.Weapon ? input.Fired || input.Firing : input.BeingUsed;
         return new HeldItemState
         {
@@ -199,7 +206,7 @@ public static class HeldItemMovement
         else if (input.Item.BlockSprintDuringPrimaryUse && (input.PrimaryUseBuffered || input.Fired || input.BeingUsed || input.SecondaryBeingUsed))
         {
             // The timer is one byte: a longer block wraps around.
-            timer = TimeUnits(input.Item.BlockSprintAfterPrimaryUseSeconds + HeldItemMovementParameters.SprintBlockAfterUseExtraSeconds) & byte.MaxValue;
+            timer = TimeUnits(input.Item.BlockPrimaryUseAfterSprintSeconds + HeldItemMovementParameters.SprintBlockAfterUseExtraSeconds) & byte.MaxValue;
         }
 
         return !input.Fired && timer > 0 ? Math.Max(0, timer - TimeUnits(seconds)) : timer;

@@ -19,10 +19,12 @@ public sealed class PlayerChannelsCopyTests
         "_inputAckKeys",
         "_abilityKeys",
         "_abilityDefaults",
+        "_healingEffectDefaults",
     ];
 
     // The pawn frames' collections, all replaced as a whole.
-    private static readonly string[] s_pawnFramesReplacedWhole = ["_blackboardKeys", "_blackboardState", "_weaponCreationKeys", "_weaponReferenceKeys"];
+    private static readonly string[] s_pawnFramesReplacedWhole = ["_blackboardKeys", "_blackboardState", "_itemObjects", "_itemObjectClasses", "_exportedItemClasses",
+        "_finishEffects", "_exportedEffects"];
 
     // The families of world actors on a connection.
     private static readonly string[] s_families = ["_doors", "_ladders", "_loot", "_pickups", "_arcs", "_elevators", "_observed"];

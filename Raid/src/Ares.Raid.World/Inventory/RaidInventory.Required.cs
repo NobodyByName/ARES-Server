@@ -2,7 +2,7 @@ using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Inventory;
 
-/// <summary>Items an interaction asks the player to carry, such as the key of a locked door.</summary>
+/// <summary>Items an interaction asks the player to carry, such as the key of a locked door, and items a use consumes.</summary>
 public sealed partial class RaidInventory
 {
     /// <summary>How many items of <paramref name="assetIndexes"/> the carried containers hold, counting stack amounts.</summary>
@@ -55,5 +55,45 @@ public sealed partial class RaidInventory
         Version++;
         Blackboard = ItemContainerState.Encode(Containers, Version, OpenLoot);
         return true;
+    }
+
+    /// <summary>
+    /// Takes <paramref name="amount"/> from the stack of one carried item; a stack that runs out leaves its slot empty.
+    /// </summary>
+    /// <param name="item">Inventory identity of the item.</param>
+    /// <param name="amount">How many to take.</param>
+    /// <returns>Whether they were taken; nothing changes when no carried container holds the item or its stack is smaller.</returns>
+    public bool TakeFrom(Guid item, int amount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
+        ItemContainerState[] updated = [.. Containers];
+        for (int container = 0; container < updated.Length; container++)
+        {
+            if (updated[container].Id == OpenLoot)
+            {
+                continue;
+            }
+
+            ContainerItem?[] contents = [.. updated[container].Items];
+            int slot = Array.FindIndex(contents, entry => entry?.Id == item);
+            if (slot < 0)
+            {
+                continue;
+            }
+
+            if (contents[slot] is not { } stack || stack.Amount < amount)
+            {
+                return false;
+            }
+
+            contents[slot] = stack.Amount == amount ? null : stack with { Amount = stack.Amount - amount };
+            updated[container] = updated[container] with { Items = Array.AsReadOnly(contents) };
+            Containers = Array.AsReadOnly(updated);
+            Version++;
+            Blackboard = ItemContainerState.Encode(Containers, Version, OpenLoot);
+            return true;
+        }
+
+        return false;
     }
 }

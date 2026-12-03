@@ -2,6 +2,7 @@ using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 
@@ -42,6 +43,23 @@ public sealed class PawnBlackboardFramesTests
         Assert.Equal(flags, PendulumCodec.Integer(
             PendulumRegistry.Descriptors[graph.DescriptorId!.Value].Fields[PawnBlackboard.GraphTagsField], graph.Value)
             & (TestGameData.Tags.AnimationAbilityJumpStarted.Mask | TestGameData.Tags.AbilityJumpPending.Mask));
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 42)]
+    public void The_inventory_state_carries_the_held_items_forced_walk_and_sprint_block(bool walk, int timer)
+    {
+        CharacterState character = new(30, s_spawn, false) { HeldItem = new HeldItemState { ForceWalk = walk, UseSprintBlockTimer = timer } };
+
+        PendulumSlot inventory = PawnBlackboardFrames.State(TestGameData.Data, 30, new PawnMotion(s_spawn, Character: character), 0)[WeaponProtocol.InventorySlot];
+
+        IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[inventory.DescriptorId!.Value].Fields;
+        ulong initialFlags = PawnBlackboard.InitialState.Single(variable => variable.Slot == WeaponProtocol.InventorySlot).Values
+            .OfType<PendulumIntegerValue>().Single(value => value.Field == InventoryStateFields.FlagsField).Value;
+        Assert.Equal(walk ? initialFlags | InventoryStateFields.ItemForceWalkFlag : initialFlags & ~InventoryStateFields.ItemForceWalkFlag,
+            PendulumCodec.Integer(fields[InventoryStateFields.FlagsField], inventory.Value));
+        Assert.Equal((ulong)timer, PendulumCodec.Integer(fields[InventoryStateFields.BlockSprintFromFireTimerField], inventory.Value));
     }
 
     [Fact]

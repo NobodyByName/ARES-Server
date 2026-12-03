@@ -1,5 +1,6 @@
 using Ares.Common.GameData;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
@@ -9,14 +10,18 @@ namespace Ares.Raid.World;
 /// <summary>
 /// Static object exports of the Dam world: the player actors' class defaults, the map's persistent
 /// level and its script actor, the game state and game mode, the data layers and global actors, the
-/// HUD and the attribute set classes. Map objects are never loaded by the client from an export (it
-/// loads the map itself on Welcome).
+/// HUD, the attribute set classes and the effects healing items play when a use completes. Map objects
+/// are never loaded by the client from an export (it loads the map itself on Welcome).
 /// </summary>
 public sealed class WorldImports
 {
+    // A data asset is no class: its export carries no network checksum.
+    private const uint AssetChecksum = 0;
+
     private readonly List<StaticObjectExport> _records = [];
     private readonly Dictionary<string, ulong> _archetypes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ulong> _classes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ulong> _itemEffects = new(StringComparer.Ordinal);
     private readonly List<(GlobalActor Actor, ulong Guid)> _globalActors = [];
 
     /// <summary>Builds the exports.</summary>
@@ -28,6 +33,7 @@ public sealed class WorldImports
         ArgumentNullException.ThrowIfNull(gameData);
         MapData dam = gameData.Map;
         HeldItemClasses = gameData.Items.HeldItemClasses;
+        ShieldItemClasses = gameData.Items.Shields.ToDictionary(shield => shield.Key, shield => shield.Value.ItemClass);
         uint package = catalog.Class(ClassPaths.Package).Checksum;
         foreach (ArchetypeClass player in (ArchetypeClass[])[PlayerClasses.PlayerController, PlayerClasses.PlayerState, PlayerClasses.Pawn])
         {
@@ -70,15 +76,50 @@ public sealed class WorldImports
         _archetypes[PlayerClasses.Squad.Class] = Add(memberOuter, squadName, catalog.Class(PlayerClasses.Squad.Class).Checksum);
         _classes[PlayerClasses.SquadMember] = Add(memberOuter, memberName, catalog.Class(PlayerClasses.SquadMember).Checksum);
 
-        foreach (string itemClass in HeldItemClasses.Values)
+        foreach (string itemClass in HeldItemClasses.Values.Concat(ShieldItemClasses.Values).Distinct(StringComparer.Ordinal))
         {
             (string itemPackage, string itemName) = Split(itemClass);
             uint checksum = catalog.ReferenceClasses[itemClass].ExportChecksum
-                ?? throw new InvalidOperationException("Held item class has no export checksum");
+                ?? throw new InvalidOperationException("Item class has no export checksum");
             _classes[itemClass] = Add(Add(0, itemPackage, package), itemName, checksum);
         }
 
+        foreach (string effect in gameData.Items.HealingItems.Values.Select(item => item.FinishUseEffect).OfType<string>().Distinct(StringComparer.Ordinal))
+        {
+            (string effectPackage, string effectName) = Split(effect);
+            ulong outer = _records.FirstOrDefault(record => record.OuterGuid == 0 && record.Path == effectPackage)?.Guid ?? Add(0, effectPackage, package);
+            _itemEffects[effect] = Add(outer, effectName, AssetChecksum);
+        }
+
         Exports = new ObjectExports(_records);
+    }
+
+    /// <summary>
+    /// The replication schemas with the healing and shield item classes the schemas do not know, each known by its game
+    /// data. A healing item class has the replicated members of <see cref="ItemUseProtocol.HealingItemReplicatedClass"/>
+    /// and is exported with its checksum. A shield item class is known as an item base (its armor value is written apart,
+    /// <see cref="ArmorItemProperties"/>) and is exported with <see cref="ArmorItemProperties.ExportChecksum"/>. The class
+    /// of the effects healing items play on completion is known by its native ancestor.
+    /// </summary>
+    /// <param name="catalog">The replication schemas.</param>
+    /// <param name="gameData">The game data: the healing items and the shields.</param>
+    /// <returns>The schemas with the healing and shield item classes.</returns>
+    public static ReplicationCatalog WithItemClasses(ReplicationCatalog catalog, RaidGameData gameData)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(gameData);
+        uint checksum = catalog.Class(ItemUseProtocol.HealingItemReplicatedClass).Checksum;
+        IEnumerable<ReferenceClass> healing = Unknown(gameData.Items.HealingItems.Values.Select(item => item.ItemClass))
+            .Select(path => new ReferenceClass(path, ItemUseProtocol.HealingItemReplicatedClass, checksum));
+        IEnumerable<ReferenceClass> shields = Unknown(gameData.Items.Shields.Values.Select(shield => shield.ItemClass))
+            .Select(path => new ReferenceClass(path, ClassPaths.ItemBase, ArmorItemProperties.ExportChecksum));
+        IEnumerable<ReferenceClass> effects = Unknown([catalog.Property(ItemUseProtocol.ItemEffectParameter).TypePath
+                ?? throw new InvalidOperationException("The item effect parameter names no class")])
+            .Select(path => new ReferenceClass(path, ItemUseProtocol.EffectDataAssetNativeClass));
+        return catalog.WithReferenceClasses([.. healing, .. shields, .. effects]);
+
+        IEnumerable<string> Unknown(IEnumerable<string> paths) => paths.Distinct(StringComparer.Ordinal)
+            .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path));
     }
 
     /// <summary>All export records.</summary>
@@ -86,6 +127,9 @@ public sealed class WorldImports
 
     /// <summary>Gameplay classes of the items a character can hold, by usable-item index.</summary>
     public IReadOnlyDictionary<ushort, string> HeldItemClasses { get; }
+
+    /// <summary>Gameplay classes of the shields a character can equip, by usable-item index.</summary>
+    public IReadOnlyDictionary<ushort, string> ShieldItemClasses { get; }
 
     /// <summary>The level script actor.</summary>
     public ulong LevelScriptGuid { get; }
@@ -98,6 +142,9 @@ public sealed class WorldImports
 
     /// <summary>Class exports by class path.</summary>
     public IReadOnlyDictionary<string, ulong> Classes => _classes;
+
+    /// <summary>Exports of the effect data assets healing items play when a use completes, by object path.</summary>
+    public IReadOnlyDictionary<string, ulong> ItemEffects => _itemEffects;
 
     /// <summary>Global actors of the persistent level with their ids.</summary>
     public IReadOnlyList<(GlobalActor Actor, ulong Guid)> GlobalActors => _globalActors;

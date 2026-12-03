@@ -287,8 +287,9 @@ public sealed partial class PlayerChannels
     }
 
     // Reads the next block when it targets one of the actor's components rather than the actor: calls on the
-    // ability system are decoded and counted; the controller's spectator manager and bullet proxy calls are handled;
-    // components the server does not simulate yet (named by path, such as the controller's ping manager) are counted
+    // ability system are decoded and counted; the controller's spectator manager and bullet proxy calls and the calls on
+    // the held items' objects (which live on the controller's channel, owned by the character) are handled; components
+    // the server does not simulate yet (named by path, such as the controller's ping manager) are counted
     // by name. Returns false for the actor's own content.
     private bool SkipComponentCalls(ChannelBunch item, BitReader reader, ulong outer)
     {
@@ -329,6 +330,12 @@ public sealed partial class PlayerChannels
             return true;
         }
 
+        if ((outer == _player.Controller || outer == _player.Pawn) && _frames.ItemObjects?.FirstOrDefault(entry => entry.Value == content.Guid) is { Value: not 0 } held)
+        {
+            ReceiveItemCalls(held.Key, content.Content);
+            return true;
+        }
+
         if (content.Guid != _player.AbilitySystem || outer != _player.Pawn)
         {
             Count($"subobject:{content.Guid}");
@@ -341,6 +348,23 @@ public sealed partial class PlayerChannels
         }
 
         return true;
+    }
+
+    // Calls on a held item's object: the client's cancel of the item's use ends it with the next input frame. Other calls
+    // are counted.
+    private void ReceiveItemCalls(Guid item, ActorContentBlock content)
+    {
+        foreach (string name in Calls(ClassPaths.ItemBase, content))
+        {
+            if (name == FunctionNames.ServerCancelUse)
+            {
+                _cancelledUse = item;
+            }
+            else
+            {
+                Count($"item:{name}");
+            }
+        }
     }
 
     // Hits the client's own bullet simulation reports on the controller's bullet proxy, named by path until the server

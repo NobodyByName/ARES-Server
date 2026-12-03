@@ -56,6 +56,9 @@ public static class PawnBlackboardFrames
 
     private static readonly IReadOnlyList<PendulumField> s_slideFields = PendulumRegistry.Descriptors[PawnSlideState.DescriptorId].Fields;
 
+    private static readonly PendulumBitfieldField s_inventoryFlags =
+        (PendulumBitfieldField)PendulumRegistry.Descriptors[WeaponProtocol.InventoryDescriptor].Fields[InventoryStateFields.FlagsField];
+
     /// <summary>The pawn's state at a tick.</summary>
     /// <param name="data">The game data: the graph state flags the simulation decides.</param>
     /// <param name="tick">Simulation tick (an input frame of the client).</param>
@@ -241,6 +244,14 @@ public static class PawnBlackboardFrames
                         }
                     }
 
+                    break;
+                // The held item's forced walk and sprint block, which the inventory state keeps.
+                case WeaponProtocol.InventorySlot when motion.Character?.HeldItem is { } held:
+                    ulong inventoryFlags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == InventoryStateFields.FlagsField)?.Value
+                        ?? s_inventoryFlags.Default;
+                    Replace(values, new PendulumIntegerValue(InventoryStateFields.FlagsField,
+                        held.ForceWalk ? inventoryFlags | InventoryStateFields.ItemForceWalkFlag : inventoryFlags & ~InventoryStateFields.ItemForceWalkFlag));
+                    Replace(values, new PendulumIntegerValue(InventoryStateFields.BlockSprintFromFireTimerField, (ulong)held.UseSprintBlockTimer));
                     break;
                 // The hand item nodes name their items by the installed build's usable index.
                 case HandItemFields.RaiderToolHandle:

@@ -1,3 +1,4 @@
+using Ares.Common.Game.Healing;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Raid.World.Movement;
@@ -8,15 +9,22 @@ using Ares.Structs.Game.Pendulum;
 namespace Ares.Raid.World.Inventory;
 
 /// <summary>
-/// Server-owned choice of the item in hand, plus Ferro chambers, fire cadence, reload transfers and gadget power.
+/// Server-owned choice of the item in hand, plus Ferro chambers, fire cadence, reload transfers, gadget power and the
+/// use of healing items.
 /// </summary>
 /// <param name="inventory">The player's inventory, with the raid's item rules.</param>
 /// <param name="data">The game data: the snap hook item's activation cost.</param>
-public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet data)
+/// <param name="healingVitals">
+/// The raider's vitals as the healing rules read them when a healing item's use starts and completes; null reads
+/// <see cref="UnmodelledVitals"/>.
+/// </param>
+public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet data, Func<RaiderVitals>? healingVitals = null)
 {
     // A hook that comes back within its flight (out and back) hit nothing or was called back, and gives its power back.
     private static readonly uint s_flightFrames = Frames(SnapHookParameters.ExtendSeconds + SnapHookParameters.PullbackSeconds);
     private static readonly uint s_rechargePauseFrames = Frames(QuickItemProtocol.PowerRechargePauseSeconds);
+    private static readonly PendulumBitfieldField s_inventoryFlags =
+        (PendulumBitfieldField)PendulumRegistry.Descriptors[WeaponProtocol.InventoryDescriptor].Fields[InventoryStateFields.FlagsField];
 
     private readonly GameDataSet _data = data ?? throw new ArgumentNullException(nameof(data));
     private readonly RaidItems _items = inventory.Items;
@@ -50,11 +58,16 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         internal bool ResumeReload { get; set; }
     }
 
-    /// <summary>A quick-use item's node in the character state: its slot (the item's handle), page and lifetime in frames.</summary>
-    private sealed class ItemNode(Guid item, int asset, int slot, int position, uint from)
+    /// <summary>
+    /// A quick-use item's node in the character state: its layout, slot (the item's handle), page, lifetime in frames and
+    /// the item's uses while it lives.
+    /// </summary>
+    private sealed class ItemNode(Guid item, int asset, QuickItemNodeLayout layout, int slot, int position, uint from)
     {
         internal Guid Item { get; } = item;
         internal int Asset { get; } = asset;
+        internal QuickItemNodeLayout Layout { get; } = layout;
+        internal List<NodeUse> Uses { get; } = [];
         internal int Slot { get; } = slot;
         internal int Position { get; } = position;
         internal uint From { get; } = from;
@@ -90,7 +103,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private readonly Dictionary<Guid, Gun> _guns = [];
     private readonly List<Era> _eras = [new(0, new HandState(new Held(null), null, new Held(null), null, null, WeaponProtocol.EquipPhaseIdle, 0), [])];
     private readonly List<ItemNode> _nodes = [];
-    private readonly Dictionary<int, (int Position, uint From)> _itemSlots = [];
+    private readonly Dictionary<int, (int Position, int Pages, uint From)> _itemSlots = [];
     private readonly Dictionary<uint, double> _powerByFrame = [];
     private readonly Dictionary<uint, byte> _changeByFrame = [];
     private Guid? _queued;
@@ -138,10 +151,13 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         get
         {
             HandState hand = State(_frame);
-            HeldItemInput held = new(Armed ? HeldItemMovementParameters.Default : HeldItemMovementParameters.Unarmed)
+            HeldItemInput held = new(ItemMovement(Armed ? HeldItemMovementParameters.Default : HeldItemMovementParameters.Unarmed, hand))
             {
                 Changing = _switching,
                 SnapHookReady = hand.Current.Node?.Asset == _items.SnapHookIndex && hand.Phase != WeaponProtocol.EquipPhaseUnequipping,
+                BeingUsed = _latestUse is { } latest && latest.Use.Running(_frame),
+                PrimaryUseBuffered = _buffer.Buffered,
+                UseDecidesWalk = HealingItemInHand(hand) is not null,
             };
             if (_active is not { } active || !_guns.TryGetValue(active, out Gun? gun))
             {
@@ -189,6 +205,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         AdvanceMood(frame, mood);
 
+        TakeFinishedUses(frame);
         DropQuickItemsOutsideTheBelt(frame);
         StartQueuedSwitch(frame);
         if (input.EquipChange != _handledEquipChange && !equipBlocked)
@@ -215,7 +232,11 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         HandState hand = State(frame);
         _selected = hand.Current.Item;
         _switching = frame < Latest.LastLeg?.End || _queued is not null;
+        FireBuffer buffer = _buffer;
+        BufferFire(input, frame);
         UseGadget(input, frame, hand);
+        UseItem(input, frame, hand);
+        TakeBufferedFireForHandItem(input, frame, hand);
         foreach (Gun putAway in _guns.Values.Where(gun => gun.PutAwayAt <= frame))
         {
             PutAway(putAway, putAway.PutAwayAt!.Value);
@@ -252,6 +273,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             Reload(gun, input, frame, reloadBlocked || interacting);
             if (frame >= gun.ReadyAt)
             {
+                TakeBufferedFireForGun(gun, input, frame, hand);
                 Dispatch(gun, input, frame);
             }
         }
@@ -266,6 +288,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         _changeByFrame[frame] = _handledEquipChange;
         _changeByFrame.Remove(frame - 64);
+        RecordFireBuffer(frame, buffer);
         _fireDown = input.FireDown;
         _reloadDown = input.ReloadDown;
     }
@@ -330,6 +353,12 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         Set(WeaponProtocol.InventoryLastWantedField, (ulong)Handle(hand.LastWanted));
         Set(WeaponProtocol.InventoryEquipChangeField, _changeByFrame.GetValueOrDefault(frame, _handledEquipChange));
         Set(QuickItemProtocol.GadgetPowerField, PowerValue(_powerByFrame.GetValueOrDefault(frame, GadgetPower)));
+        foreach (PendulumIntegerValue buffered in FireBufferValues(frame,
+            values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == InventoryStateFields.FlagsField)?.Value ?? s_inventoryFlags.Default))
+        {
+            Set(buffered.Field, buffered.Value);
+        }
+
         Set(WeaponProtocol.ReserveCountField, WeaponProtocol.AmmoTypeCount);
         values.RemoveAll(value => value.Field == WeaponProtocol.ReserveArrayField);
         values.Add(new PendulumArrayValue(WeaponProtocol.ReserveArrayField,
@@ -396,14 +425,14 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         // A quick-use item in hand, or being drawn or put away, has its own node.
         result.AddRange(_nodes.Where(node => node.Live(frame)).Select(node => new PendulumVariable(node.Slot, node.Position,
-            QuickItemProtocol.ItemNodePages, QuickItemProtocol.ItemNodeDescriptor,
+            node.Layout.Pages, node.Layout.Descriptor,
             [
-                new PendulumIntegerValue(QuickItemProtocol.ItemNodeDataField, Signed(QuickItemProtocol.ItemNodeDataId)),
-                new PendulumIntegerValue(QuickItemProtocol.ItemNodeAssetField, (ulong)node.Asset),
-                new PendulumIntegerValue(QuickItemProtocol.ItemNodeDurabilityField,
-                    (ulong)((Belt(node.Item)?.Durability ?? 1) * WeaponProtocol.DurabilityMaximum)),
-                new PendulumIntegerValue(QuickItemProtocol.ItemNodeItemInstanceField, itemObjects?.GetValueOrDefault(node.Item) ?? 0),
+                new PendulumIntegerValue(node.Layout.NodeDataField, Signed(QuickItemProtocol.ItemNodeDataId)),
+                new PendulumIntegerValue(node.Layout.AssetField, (ulong)node.Asset),
+                new PendulumIntegerValue(node.Layout.DurabilityField, NodeDurability(node)),
+                new PendulumIntegerValue(node.Layout.ItemInstanceField, itemObjects?.GetValueOrDefault(node.Item) ?? 0),
                 .. hook is { } use && node.Asset == _items.SnapHookIndex ? use.ItemNodeValues(node.From) : [],
+                .. UseValues(node, frame),
             ])));
 
         return result;
@@ -423,7 +452,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     {
         HashSet<int> taken = [.. FixedLayout().Select(entry => entry.Slot), .. _nodes.Where(node => node.Live(frame)).Select(node => node.Slot)];
         return [.. _itemSlots.Where(entry => entry.Value.From <= frame && !taken.Contains(entry.Key)).OrderBy(entry => entry.Key)
-            .Select(entry => new PendulumSlot(entry.Key, entry.Value.Position, QuickItemProtocol.ItemNodePages, null, []))];
+            .Select(entry => new PendulumSlot(entry.Key, entry.Value.Position, entry.Value.Pages, null, []))];
     }
 
     private Era Latest => _eras[^1];
@@ -483,7 +512,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
     /// <summary>
     /// Plans a switch from the settled state at <paramref name="start"/>. A firearm or hand item stays the offhand while a
-    /// quick-use item is in hand; putting the quick-use item away draws the offhand back first, then switches on.
+    /// quick-use item is in hand. Another quick-use item replaces it directly and the offhand stays (another of the same item
+    /// at once); for anything else, putting the quick-use item away draws the offhand back first, then switches on.
     /// </summary>
     private void Plan(HandState now, Guid wanted, uint start)
     {
@@ -505,25 +535,46 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         Guid current = now.Current.Item ?? DefaultItem();
         List<Leg> legs = [];
-        if (now.Current.Node is { } node)
+        switch (now.Current.Node)
         {
-            Guid offhand = now.Offhand ?? DefaultUnarmed();
-            Guid target = IsQuick(wanted) ? offhand : wanted;
-            Leg restore = new(start, now.Current, new Held(offhand), new Held(target), Units(QuickUse(node.Asset).UnequipSeconds), Units(ReEquipSeconds(offhand)),
-                now.Offhand, null, target);
-            legs.Add(restore);
-            if (IsQuick(wanted))
+            case { } from when now.Offhand is not null && Belt(wanted) is { } quick && _items.Traits.Of(quick.AssetIndex).QuickUse is { } times:
             {
-                _queued = wanted;
+                if (quick.AssetIndex == from.Asset)
+                {
+                    Swap(now, from, new Held(wanted, Allocate(wanted, quick.AssetIndex, start)), start);
+                    return;
+                }
+
+                // The item in hand is put away over its own put-away time, then the next one is drawn over its draw time.
+                Held drawn = new(wanted, Allocate(wanted, quick.AssetIndex, start));
+                legs.Add(new Leg(start, now.Current, drawn, drawn, Units(QuickUse(from.Asset).UnequipSeconds), Units(times.EquipSeconds), now.Offhand,
+                    now.Offhand, now.LastWanted));
+                break;
             }
-            else if (wanted != offhand)
+
+            case { } node:
             {
-                legs.Add(Draw(offhand, wanted, restore.End + 1));
+                Guid offhand = now.Offhand ?? DefaultUnarmed();
+                Guid target = IsQuick(wanted) ? offhand : wanted;
+                Leg restore = new(start, now.Current, new Held(offhand), new Held(target), Units(QuickUse(node.Asset).UnequipSeconds), Units(ReEquipSeconds(offhand)),
+                    now.Offhand, null, target);
+                legs.Add(restore);
+                if (IsQuick(wanted))
+                {
+                    _queued = wanted;
+                }
+                else if (wanted != offhand)
+                {
+                    legs.Add(Draw(offhand, wanted, restore.End + 1));
+                }
+                break;
             }
-        }
-        else
-        {
-            legs.Add(Draw(current, wanted, start));
+
+            default:
+            {
+                legs.Add(Draw(current, wanted, start));
+                break;
+            }
         }
 
         // A node lives while the inventory node names it: from its leg's start until a later leg puts something else away.
@@ -536,7 +587,29 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         }
 
         reloading?.PutAwayAt = legs[0].DrawStart;
-        _eras.Add(new Era(start, now, legs));
+        AddEra(new Era(start, now, legs));
+    }
+
+    /// <summary>
+    /// Swaps the quick-use item in hand for another of the same item, with no put-away or draw: on the request frame the
+    /// new one is in hand and still the target, the old one the item put away; from the next frame the new one is also the
+    /// item put away and the old node is gone.
+    /// </summary>
+    private void Swap(HandState now, ItemNode from, Held drawn, uint start)
+    {
+        foreach (ItemNode live in _nodes.Where(item => item.To is null && item != from && item != drawn.Node && item.From <= start))
+        {
+            live.To = start;
+        }
+
+        from.To = start + 1;
+        AddEra(new Era(start, now with { Current = drawn, Target = drawn, PutAway = now.Current }, []));
+        AddEra(new Era(start + 1, now with { Current = drawn, PutAway = drawn }, []));
+    }
+
+    private void AddEra(Era era)
+    {
+        _eras.Add(era);
         if (_eras.Count > 8)
         {
             _eras.RemoveAt(0);
@@ -551,33 +624,37 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             return new Leg(start, new Held(from), new Held(wanted), new Held(wanted), Units(Times(from).Unequip), Units(Times(wanted).Equip), null, null, from);
         }
 
-        Held drawn = new(wanted, Allocate(wanted, quick.AssetIndex, start));
+        ItemNode node = Allocate(wanted, quick.AssetIndex, start);
+        Held drawn = new(wanted, node);
         return new Leg(start, new Held(from), drawn, drawn, Units(UnequipToItemsSeconds(from)), Units(times.EquipSeconds), from, from, from);
     }
 
     /// <summary>
-    /// A new node for a quick-use item: the lowest slot after the other variables that no node holds (an emptied slot keeps
-    /// its page), else a new slot on the pages after every other variable.
+    /// A new node for a quick-use item: the lowest slot after the other variables that no node holds and that an earlier
+    /// node of the same size laid out, if any (an emptied slot keeps its pages), else a new slot on the pages after every
+    /// other variable.
     /// </summary>
     private ItemNode Allocate(Guid item, int asset, uint frame)
     {
+        QuickItemNodeLayout layout = asset == _items.SnapHookIndex ? QuickItemNodes.SnapHookNode : QuickItemNodes.PlainItemNode;
         List<(int Slot, int Position, int Size)> fixedLayout = FixedLayout();
         int slot = fixedLayout.Max(entry => entry.Slot) + 1;
-        while (_nodes.Any(node => node.Slot == slot && (node.To is null || node.Live(frame))) || fixedLayout.Any(entry => entry.Slot == slot))
+        while (_nodes.Any(node => node.Slot == slot && (node.To is null || node.Live(frame))) || fixedLayout.Any(entry => entry.Slot == slot)
+            || (_itemSlots.TryGetValue(slot, out (int Position, int Pages, uint From) other) && other.Pages != layout.Pages))
         {
             slot++;
         }
 
-        if (!_itemSlots.TryGetValue(slot, out (int Position, uint From) laidOut))
+        if (!_itemSlots.TryGetValue(slot, out (int Position, int Pages, uint From) laidOut))
         {
             int position = Math.Max(fixedLayout.Max(entry => entry.Position + entry.Size),
-                _itemSlots.Count == 0 ? 0 : _itemSlots.Values.Max(entry => entry.Position + QuickItemProtocol.ItemNodePages));
-            laidOut = (position, frame);
+                _itemSlots.Count == 0 ? 0 : _itemSlots.Values.Max(entry => entry.Position + entry.Pages));
+            laidOut = (position, layout.Pages, frame);
             _itemSlots[slot] = laidOut;
         }
 
         _nodes.RemoveAll(node => node.To is { } end && end + 64 < frame);
-        ItemNode created = new(item, asset, slot, laidOut.Position, frame);
+        ItemNode created = new(item, asset, layout, slot, laidOut.Position, frame);
         _nodes.Add(created);
         return created;
     }
@@ -654,7 +731,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             Version++;
         }
 
-        if (_hookOut is not { Released: null } && hand.Current.Node is not null && hand.Phase != WeaponProtocol.EquipPhaseUnequipping
+        if (_hookOut is not { Released: null } && hand.Current.Node?.Asset == _items.SnapHookIndex && hand.Phase != WeaponProtocol.EquipPhaseUnequipping
             && input is { FirePressed: true, AllowPrimary: true, FireBlocked: false } && SnapHookThrow.CanThrow(_data, SnapHookHook.Stowed, GadgetPower))
         {
             GadgetPower = SnapHookThrow.PowerAfterThrow(_data, GadgetPower);

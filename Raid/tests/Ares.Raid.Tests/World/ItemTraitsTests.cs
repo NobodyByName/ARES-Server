@@ -13,7 +13,7 @@ public sealed class ItemTraitsTests
     private static readonly long[] s_branches = [TestGameData.Loadout.Branches.Backpack, TestGameData.Loadout.Branches.MainWeapon, TestGameData.Loadout.Branches.Shield];
 
     [Fact]
-    public void Held_item_classes_are_the_firearm_hand_items_and_snap_hook()
+    public void Held_item_classes_are_the_firearm_hand_items_snap_hook_and_healing_items()
     {
         Dictionary<ushort, string> expected = new()
         {
@@ -22,6 +22,12 @@ public sealed class ItemTraitsTests
             [TestGameData.Items.UnarmedIndex] = TestGameData.Items.Unarmed.ItemClass,
             [TestGameData.Items.SnapHookIndex] = TestGameData.Items.SnapHook.ItemClass,
         };
+        foreach ((ushort index, HealingItemDefinition item) in TestGameData.Items.HealingItems)
+        {
+            expected[index] = item.ItemClass;
+        }
+
+        Assert.NotEmpty(TestGameData.Items.HealingItems);
         Assert.Equal(expected.OrderBy(entry => entry.Key), TestGameData.Items.HeldItemClasses.OrderBy(entry => entry.Key));
     }
 
@@ -38,7 +44,7 @@ public sealed class ItemTraitsTests
     }
 
     [Fact]
-    public void Only_the_ferro_and_light_shield_get_a_mod_container_of_their_mod_slot_count()
+    public void Only_carried_weapons_and_shields_get_a_mod_container_of_their_mod_slot_count()
     {
         Dictionary<int, int> modSlots = [];
         foreach (ItemDefinition carried in TestGameData.Items.Definitions.CarriedItems)
@@ -53,13 +59,15 @@ public sealed class ItemTraitsTests
             }
         }
 
-        Assert.Equal([(TestGameData.Data.Names.LightShield.UsableIndex, 0), (TestGameData.Items.FerroIIndex, TestGameData.Items.FerroModSlotCount)],
+        Assert.Equal(TestGameData.Items.Definitions.CarriedItems.Where(item => item.Category is ItemCategory.Launcher or ItemCategory.Rifle or ItemCategory.Armor)
+                .Select(item => (item.UsableIndex, TestGameData.Items.Definitions.ByAsset[item.AssetId].SlotConfig is StructuralItemSlots slots ? slots.SlotAssetIds.Count : 0)),
             modSlots.OrderBy(entry => entry.Key).Select(entry => (entry.Key, entry.Value)));
-        Assert.Equal(3, TestGameData.Items.FerroModSlotCount);
+        Assert.Equal(3, modSlots[TestGameData.Items.FerroIIndex]);
+        Assert.Equal(0, modSlots[TestGameData.Data.Names.LightShield.UsableIndex]);
     }
 
     [Fact]
-    public void Only_the_ferro_fits_the_firearm_slots_and_only_the_light_shield_the_armor_slot()
+    public void Only_carried_weapons_fit_the_firearm_slots_and_only_the_light_shield_the_armor_slot()
     {
         List<(int Item, int Slot)> accepted = [];
         foreach (ItemDefinition usable in TestGameData.Data.Items.All)
@@ -75,8 +83,14 @@ public sealed class ItemTraitsTests
             }
         }
 
-        Assert.Equal([(TestGameData.Data.Names.LightShield.UsableIndex, InventoryBlackboard.ArmorSlot), (TestGameData.Items.FerroIIndex, InventoryBlackboard.Firearm1Slot),
-            (TestGameData.Items.FerroIIndex, InventoryBlackboard.Firearm2Slot)], accepted.Order());
+        int[] weapons = [.. TestGameData.Items.Definitions.CarriedItems.Where(item => item.Category is ItemCategory.Launcher or ItemCategory.Rifle).Select(item => item.UsableIndex)];
+        Assert.Contains(TestGameData.Items.FerroIIndex, weapons);
+        (int Item, int Slot)[] expected =
+        [
+            (TestGameData.Data.Names.LightShield.UsableIndex, InventoryBlackboard.ArmorSlot),
+            .. weapons.SelectMany(_ => (int[])[InventoryBlackboard.Firearm1Slot, InventoryBlackboard.Firearm2Slot], (weapon, slot) => (weapon, slot)),
+        ];
+        Assert.Equal(expected.Order(), accepted.Order());
     }
 
     [Fact]
@@ -105,7 +119,7 @@ public sealed class ItemTraitsTests
     }
 
     [Fact]
-    public void Only_the_snap_hook_is_drawn_from_the_belt()
+    public void Only_the_snap_hook_and_healing_items_are_drawn_from_the_belt()
     {
         List<int> quick = [];
         foreach (ItemDefinition usable in TestGameData.Items.Definitions.CarriedItems)
@@ -129,7 +143,8 @@ public sealed class ItemTraitsTests
             }
         }
 
-        Assert.Equal([TestGameData.Items.SnapHookIndex], quick);
+        Assert.Equal([.. TestGameData.Items.Definitions.CarriedItems.Select(item => item.UsableIndex)
+            .Where(index => index == TestGameData.Items.SnapHookIndex || TestGameData.Items.HealingItems.ContainsKey(checked((ushort)index)))], quick);
     }
 
     // Moves the loot item into the first loadout, backpack or belt slot that takes it.
