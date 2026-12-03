@@ -1,0 +1,157 @@
+# Outpost
+
+[All content](../README.md) · [Current server support](../support.md)
+
+![Outpost content map](outpost.svg)
+
+Each small cell is one content piece, coloured by [status](../README.md#statuses). Group sizes are balanced for readability.
+
+<a id="content-root-7-0"></a>
+
+## Research Station
+
+| Content | Status | Details |
+| --- | --- | --- |
+| <a id="content-root-7-0-0"></a>Research Station I | Not assessed |  |
+| <a id="content-root-7-0-1"></a>Research Station II | Not assessed |  |
+| <a id="content-root-7-0-2"></a>Research Station III | Not assessed |  |
+| <a id="content-root-7-0-3"></a>Research Station IV | Not assessed |  |
+
+<a id="content-root-7-1"></a>
+
+## Amplified research
+
+| Content | Status | Details |
+| --- | --- | --- |
+| <a id="content-root-7-1-0"></a>Research points | Not assessed |  |
+| <a id="content-root-7-1-1"></a>Research: Anti Shield | Not assessed |  |
+| <a id="content-root-7-1-2"></a>Research: Anti Weak Point | Not assessed |  |
+| <a id="content-root-7-1-3"></a>Research: Burst Fire | Not assessed |  |
+| <a id="content-root-7-1-4"></a>Research: Charged Burst | Not assessed |  |
+| <a id="content-root-7-1-5"></a>Research: Drum Mag | Not assessed |  |
+| <a id="content-root-7-1-6"></a>Research: Incendiary Grenades | Not assessed |  |
+| <a id="content-root-7-1-7"></a>Research: Incendiary Rounds | Not assessed |  |
+| <a id="content-root-7-1-8"></a>Research: Increased Burst | Not assessed |  |
+| <a id="content-root-7-1-9"></a>Research: Ramping Damage | Not assessed |  |
+| <a id="content-root-7-1-10"></a>Research: Scoped | Not assessed |  |
+| <a id="content-root-7-1-11"></a>Research: Semi Auto | Not assessed |  |
+| <a id="content-root-7-1-12"></a>Research: Slug Rounds | Not assessed |  |
+| <a id="content-root-7-1-13"></a>Research: Sprint Shooting | Not assessed |  |
+| <a id="content-root-7-1-14"></a>Research: Straight Bolt | Not assessed |  |
+| <a id="content-root-7-1-15"></a>Research: X Rounds | Not assessed |  |
+
+<a id="content-root-7-2"></a>
+
+## Rooms
+
+| Content | Status | Details |
+| --- | --- | --- |
+| <a id="content-root-7-2-0"></a>Rooms installed | Not assessed |  |
+
+<a id="content-root-7-3"></a>
+
+## Furniture
+
+| Content | Status | Details |
+| --- | --- | --- |
+| <a id="content-root-7-3-0"></a>Alpine Wardrobe 01 | Not assessed |  |
+| <a id="content-root-7-3-1"></a>Bar Stool 01 A | Not assessed |  |
+| <a id="content-root-7-3-2"></a>Bird Cage Project Table 01 A | Not assessed |  |
+| <a id="content-root-7-3-3"></a>Bird Cage Project Table 02 A | Not assessed |  |
+| <a id="content-root-7-3-4"></a>CA Lamp Floor 02 A | Not assessed |  |
+| <a id="content-root-7-3-5"></a>Chambers Bed Table 01 A | Not assessed |  |
+| <a id="content-root-7-3-6"></a>Chambers Lamp 01 A | Not assessed |  |
+| <a id="content-root-7-3-7"></a>Chambers Shelf 01 A | Not assessed |  |
+| <a id="content-root-7-3-8"></a>Chandelier 01 A | Not assessed |  |
+| <a id="content-root-7-3-9"></a>Cmr Cupboard Cafe 01 A | Not assessed |  |
+| <a id="content-root-7-3-10"></a>Cmr Lamp Ceiling 01 A | Not assessed |  |
+| <a id="content-root-7-3-11"></a>Cmr Shelf 03 A | Not assessed |  |
+| <a id="content-root-7-3-12"></a>Cmr Sofa 03 A | Not assessed |  |
+| <a id="content-root-7-3-13"></a>Console Chest 01 A | Not assessed |  |
+| <a id="content-root-7-3-14"></a>Construction Light 01 A | Not assessed |  |
+| <a id="content-root-7-3-15"></a>DA Outpost Furniture Bar Table 01 A | Not assessed |  |
+| <a id="content-root-7-3-16"></a>DA Outpost Furniture Cafeteria Table 01 A | Not assessed |  |
+| <a id="content-root-7-3-17"></a>DA Outpost Furniture Cmr Chair 01 A | Not assessed |  |
+| <a id="content-root-7-3-18"></a>DA Outpost Furniture Cmr Chair 03 A | Not assessed |  |
+| <a id="content-root-7-3-19"></a>DA Outpost Furniture Cmr Table 02 A | Not assessed |  |
+| <a id="content-root-7-3-20"></a>DA Outpost Furniture Gvt Chair 01 | Not assessed |  |
+| <a id="content-root-7-3-21"></a>DA Outpost Furniture Gvt Chair 02 A | Not assessed |  |
+| <a id="content-root-7-3-22"></a>DA Outpost Furniture HOR Chair 01 A | Not assessed |  |
+| <a id="content-root-7-3-23"></a>DA Outpost Furniture Res Armchair 01 A | Not assessed |  |
+| <a id="content-root-7-3-24"></a>DA Outpost Furniture Res Chair 02 A | Not assessed |  |
+| <a id="content-root-7-3-25"></a>DA Outpost Furniture Res Chair 03 A | Not assessed |  |
+| <a id="content-root-7-3-26"></a>DA Outpost Furniture Res Table 01 A | Not assessed |  |
+| <a id="content-root-7-3-27"></a>DA Outpost Furniture Res Table 02 A | Not assessed |  |
+| <a id="content-root-7-3-28"></a>DA Outpost Furniture Res Table 03 A | Not assessed |  |
+| <a id="content-root-7-3-29"></a>DA Outpost Furniture Rsr Chair 01 A | Not assessed |  |
+| <a id="content-root-7-3-30"></a>DA Outpost Furniture Rsr Chair 02 A | Not assessed |  |
+| <a id="content-root-7-3-31"></a>DA Outpost Furniture RST Table 01 A | Not assessed |  |
+| <a id="content-root-7-3-32"></a>DA Outpost Furniture Sct Chair 01 A | Not assessed |  |
+| <a id="content-root-7-3-33"></a>DA Outpost Furniture Wrh Chair 01 A | Not assessed |  |
+| <a id="content-root-7-3-34"></a>Debris Draped 01 | Not assessed |  |
+| <a id="content-root-7-3-35"></a>Debris Draped 02 | Not assessed |  |
+| <a id="content-root-7-3-36"></a>Debris Draped 03 | Not assessed |  |
+| <a id="content-root-7-3-37"></a>Debris Draped 04 | Not assessed |  |
+| <a id="content-root-7-3-38"></a>Debris Draped 05 | Not assessed |  |
+| <a id="content-root-7-3-39"></a>Debris Draped 06 | Not assessed |  |
+| <a id="content-root-7-3-40"></a>Floor Lamp 02 A | Not assessed |  |
+| <a id="content-root-7-3-41"></a>Glass Ceiling Lamp 01 A | Not assessed |  |
+| <a id="content-root-7-3-42"></a>Gvt Lamp Ceiling 01 A | Not assessed |  |
+| <a id="content-root-7-3-43"></a>Gvt Sofa 01 A | Not assessed |  |
+| <a id="content-root-7-3-44"></a>Gvt Sofa 02 A | Not assessed |  |
+| <a id="content-root-7-3-45"></a>Gvt Sofa 03 A | Not assessed |  |
+| <a id="content-root-7-3-46"></a>Hme Stool 01 A | Not assessed |  |
+| <a id="content-root-7-3-47"></a>Offerings Console | Not assessed |  |
+| <a id="content-root-7-3-48"></a>Project Winter Table 01 A | Not assessed |  |
+| <a id="content-root-7-3-49"></a>DA Outpost Furniture Raider Den Bed 01 | Not assessed |  |
+| <a id="content-root-7-3-50"></a>DA Outpost Furniture Raider Den Bed 02 | Not assessed |  |
+| <a id="content-root-7-3-51"></a>DA Outpost Furniture Raider Den Bed 03 | Not assessed |  |
+| <a id="content-root-7-3-52"></a>DA Outpost Furniture Raider Den Bed 04 | Not assessed |  |
+| <a id="content-root-7-3-53"></a>Raider Den Shelves 01 | Not assessed |  |
+| <a id="content-root-7-3-54"></a>Raider Den Shelves 02 | Not assessed |  |
+| <a id="content-root-7-3-55"></a>Raider Den Shelves 03 | Not assessed |  |
+| <a id="content-root-7-3-56"></a>Raider Den Shelves 04 | Not assessed |  |
+| <a id="content-root-7-3-57"></a>Res Ceiling Lamp 01 A | Not assessed |  |
+| <a id="content-root-7-3-58"></a>Res Closet 01 A | Not assessed |  |
+| <a id="content-root-7-3-59"></a>Res Drawer 01 A | Not assessed |  |
+| <a id="content-root-7-3-60"></a>Res Drawer Medical 01 A | Not assessed |  |
+| <a id="content-root-7-3-61"></a>Res Piano 01 A | Not assessed |  |
+| <a id="content-root-7-3-62"></a>Res Sofa 01 Y150 A | Not assessed |  |
+| <a id="content-root-7-3-63"></a>Res Sofa 01 Y150 A Patterns | Not assessed |  |
+| <a id="content-root-7-3-64"></a>Res Sofa 01 Y150 A Patterns Geo | Not assessed |  |
+| <a id="content-root-7-3-65"></a>Res Sofa 01 Y150 A Patterns Green Grometry | Not assessed |  |
+| <a id="content-root-7-3-66"></a>Res Sofa 01 Y150 A Research Company BC | Not assessed |  |
+| <a id="content-root-7-3-67"></a>Res Sofa 01 Y300 A | Not assessed |  |
+| <a id="content-root-7-3-68"></a>Res Sofa 01 Y300 A Patterns | Not assessed |  |
+| <a id="content-root-7-3-69"></a>Res Sofa 01 Y300 A Patterns Geo | Not assessed |  |
+| <a id="content-root-7-3-70"></a>Res Sofa 01 Y300 A Patterns Green Grometry | Not assessed |  |
+| <a id="content-root-7-3-71"></a>Res Sofa 01 Y300 A Research Company BC | Not assessed |  |
+| <a id="content-root-7-3-72"></a>Res Sofa 03 A | Not assessed |  |
+| <a id="content-root-7-3-73"></a>Res Tv Unit 01 A | Not assessed |  |
+| <a id="content-root-7-3-74"></a>Rsr Cabinet M 02 X100cm A | Not assessed |  |
+| <a id="content-root-7-3-75"></a>Rsr Cabinet M 02 X100cm B | Not assessed |  |
+| <a id="content-root-7-3-76"></a>Rsr Cabinet M 02 X200cm A | Not assessed |  |
+| <a id="content-root-7-3-77"></a>Rsr Cabinet M 02 X200cm B | Not assessed |  |
+| <a id="content-root-7-3-78"></a>Rsr Cabinet S 01 B | Not assessed |  |
+| <a id="content-root-7-3-79"></a>Rsr Cabinet S 02 A Blue | Not assessed |  |
+| <a id="content-root-7-3-80"></a>Rsr Ceiling Light 01 A | Not assessed |  |
+| <a id="content-root-7-3-81"></a>Rsr Stool 01 A | Not assessed |  |
+| <a id="content-root-7-3-82"></a>Shelves 02 A | Not assessed |  |
+| <a id="content-root-7-3-83"></a>Shelves 02 B | Not assessed |  |
+| <a id="content-root-7-3-84"></a>Sofa 01 A | Not assessed |  |
+| <a id="content-root-7-3-85"></a>South Forest Bush Holly 01 C | Not assessed |  |
+| <a id="content-root-7-3-86"></a>Stash 01 A | Not assessed |  |
+| <a id="content-root-7-3-87"></a>Stash 01 B | Not assessed |  |
+| <a id="content-root-7-3-88"></a>Stash 01 C | Not assessed |  |
+| <a id="content-root-7-3-89"></a>Stash 01 D | Not assessed |  |
+| <a id="content-root-7-3-90"></a>Venetian Dresser 01 A | Not assessed |  |
+| <a id="content-root-7-3-91"></a>Wardrobe 01 B | Not assessed |  |
+| <a id="content-root-7-3-92"></a>Wardrobe 01 C | Not assessed |  |
+| <a id="content-root-7-3-93"></a>Wardrobe 01 D | Not assessed |  |
+| <a id="content-root-7-3-94"></a>Weapon Display 01 A | Not assessed |  |
+| <a id="content-root-7-3-95"></a>Weapon Display 01 B | Not assessed |  |
+| <a id="content-root-7-3-96"></a>Weapon Display 01 C | Not assessed |  |
+| <a id="content-root-7-3-97"></a>Weather Monitor 01 Chair | Not assessed |  |
+| <a id="content-root-7-3-98"></a>Weather Monitor 01 Table | Not assessed |  |
+| <a id="content-root-7-3-99"></a>Wrh Desk 01 A | Not assessed |  |
+| <a id="content-root-7-3-100"></a>Wrh Drawers 01 A | Not assessed |  |
