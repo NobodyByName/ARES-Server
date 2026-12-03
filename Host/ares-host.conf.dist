@@ -66,12 +66,12 @@ extraction-ready-seconds = 45
 # Seconds a locked room's anti-exploit jets keep firing after the last player left the still-locked room: 0 or more,
 # 0 turns the trap off.
 exploit-trap-reset-seconds = 10
-# Folder with the game data written by ARES-GameDataExtract (see "Game data" in the README).
+# Folder with the game data written by ARES-GameDataExtract (see docs/game-data.md).
 # Required: Host and every raid refuse to start without it.
 game-data-dir =
 
 # CONTENT
-# Folder with the ARES content files (see "ARES content" in the README): stash.json, loadout.json,
+# Folder with the ARES content files (see docs/content.md): stash.json, loadout.json,
 # item-recycling.json, trader-offers.json, envoy-offers.json, unlock-items.json, item-quality-levels.json, loot-spawn.json,
 # loot-contents.json, loot-rules.json, cosmetics-seed.json. ARES ships it
 # next to ARES-Host as content/, as close to the official game as known; edit the files there.

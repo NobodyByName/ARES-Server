@@ -24,7 +24,7 @@ ARES works with the unmodified game. Contributions that break these rules are no
 
 | Component | May depend on | Rules |
 | --- | --- | --- |
-| Structs | nothing; no third-party packages, no ASP.NET or `Microsoft.Extensions` | Decoded game formats and protocol only (structures, schemas, codecs, wire formats), nothing ARES-specific: other community projects use it too. Everything is a C# type (structs, records, classes, enums), never JSON, text or binary blobs, and no data tables read from the game installation (those are game data, see the README). Members whose meaning is not understood yet are named `Unknown…`. Only the supported game build. |
+| Structs | nothing; no third-party packages, no ASP.NET or `Microsoft.Extensions` | Decoded game formats and protocol only (structures, schemas, codecs, wire formats), nothing ARES-specific: other community projects use it too. Everything is a C# type (structs, records, classes, enums), never JSON, text or binary blobs, and no data tables read from the game installation (those are game data, see [docs/game-data.md](docs/game-data.md)). Members whose meaning is not understood yet are named `Unknown…`. Only the supported game build. |
 | Common | Structs | Logic that Host and Raid both use (identity tokens, the allocation contract, shared game rules and helpers). Code only one of them needs belongs in that component. |
 | Host | Structs, Common | Never references Raid; talks to it only through the allocation contract in Common. Secrets come from files, never from the command line, and are never logged. |
 | Raid | Structs, Common | Never references Host. Each raid owns its state and configuration; no mutable static state. |
@@ -54,7 +54,7 @@ dotnet format --verify-no-changes
 ```
 
 Tests that need the real game data run when `ARES_GAMEDATA_DIR` names a folder written by
-ARES-GameDataExtract (see "Game data" in the README); without it they are skipped, and the logic tests run on
+ARES-GameDataExtract (see [docs/game-data.md](docs/game-data.md)); without it they are skipped, and the logic tests run on
 small made-up data.
 
 Code style is defined in `.editorconfig` (dotnet/runtime conventions; explicit types instead of
