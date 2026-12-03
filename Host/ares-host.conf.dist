@@ -72,7 +72,7 @@ game-data-dir =
 
 # CONTENT
 # Folder with the ARES content files (see "ARES content" in the README): stash.json, loadout.json,
-# item-recycling.json, trader-offers.json, item-quality-levels.json, loot-spawn.json,
+# item-recycling.json, trader-offers.json, envoy-offers.json, unlock-items.json, item-quality-levels.json, loot-spawn.json,
 # loot-contents.json, loot-rules.json, cosmetics-seed.json. ARES ships it
 # next to ARES-Host as content/, as close to the official game as known; edit the files there.
 # Every file must be present. Host passes the folder to every raid it starts.
@@ -82,6 +82,14 @@ content-dir = content
 # Coin price of each stash upgrade (tier 2 to tier 12, 64 to 328 slots, 24 more each),
 # comma-separated. Empty: 5000, 10000, 15000, 25000, 40000, 60000, 90000, 130000, 200000, 750000, 1500000.
 stash-upgrade-coins =
+# Scrap value of each Bonus stash upgrade (Stash Expansion at the Nomadic Envoys), comma-separated,
+# one per upgrade of the Bonus stash chain in stash.json, paid in the items its upgrades accept.
+# Empty: the content's values, 200000, 400000.
+bonus-stash-upgrade-value =
+# The Nomadic Envoys sell one week of envoy-offers.json at a time, in order, then start again.
+# UTC start of the window that sells the first week, and the days each week is on sale.
+envoy-rotation-start = 2026-05-19T13:00Z
+envoy-rotation-days = 7
 
 # CLIENT
 # Game client feature flags Host turns on for every player, comma-separated; !name turns one off.

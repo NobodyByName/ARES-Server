@@ -17,7 +17,7 @@ public sealed class InventoryStoreTests : IDisposable
         InventoryStore store = Create();
         OwnedItem duck = Assert.Single(store.Inventory.Stash.Items);
         Assert.Equal(ItemTechnicalNames.RubberDuck, duck.Type);
-        Assert.Equal(TestCatalog.StashSlotCount, TestCatalog.Real.StashCapacity(store.Inventory.Stash.ContainerAssetId));
+        Assert.Equal(TestCatalog.StashSlotCount, TestCatalog.Real.StashCapacity(store.Inventory.Stash));
         Assert.Equal(TestCatalog.Real.LoadoutCapacity(PlayerInventory.Empty.Loadout, InventoryArea.Backpack),
             TestCatalog.Real.LoadoutCapacity(store.Inventory.Loadout, InventoryArea.Backpack));
         long revision = store.Inventory.Revision;
@@ -28,7 +28,7 @@ public sealed class InventoryStoreTests : IDisposable
         InventoryStore restarted = new(_database.Store, TestDatabase.UserId, TestCatalog.Real);
         restarted.InitializeLayout(DateTimeOffset.UnixEpoch.AddDays(2));
         Assert.Equal(0, restarted.Inventory.ItemCount);
-        Assert.Equal(TestCatalog.StashSlotCount, TestCatalog.Real.StashCapacity(restarted.Inventory.Stash.ContainerAssetId));
+        Assert.Equal(TestCatalog.StashSlotCount, TestCatalog.Real.StashCapacity(restarted.Inventory.Stash));
         Assert.Equal(revision + 1, restarted.Inventory.Revision);
     }
 
@@ -37,8 +37,8 @@ public sealed class InventoryStoreTests : IDisposable
     {
         InventoryStore store = Create();
         InventorySnapshot snapshot = store.Snapshot;
-        // 227 inventory nodes and 127 customization nodes.
-        Assert.Equal(354, snapshot.Items.Count);
+        // 229 inventory nodes (the Bonus stash slot and its empty first tier among them), 127 customization nodes and 3 unlock items.
+        Assert.Equal(359, snapshot.Items.Count);
         Assert.Equal(123, snapshot.Items.Count(item => item.GameAssetId == TestCatalog.StashContentSlot));
         Assert.Equal(1, store.Inventory.ItemCount);
         BsonDocument saved = _database.Account["inventory"].AsBsonDocument;
@@ -58,11 +58,11 @@ public sealed class InventoryStoreTests : IDisposable
         long next = TestStash.Next(TestCatalog.StashContainer);
         store.Import(store.Inventory with { Stash = store.Inventory.Stash with { ContainerAssetId = next } }, store.Inventory.Revision);
         InventoryStore restarted = new(_database.Store, TestDatabase.UserId, TestCatalog.Real);
-        Assert.Equal(88, TestCatalog.Real.StashCapacity(restarted.Inventory.Stash.ContainerAssetId));
+        Assert.Equal(88, TestCatalog.Real.StashCapacity(restarted.Inventory.Stash));
         Assert.Equal(itemId, Assert.Single(restarted.Inventory.Stash.Items).InstanceId);
         InventoryItem stash = Assert.Single(restarted.Snapshot.Items, item => item.GameAssetId == next);
         Assert.Equal(88, stash.Slots.Count);
-        ItemDescription definition = Assert.Single(restarted.GameData().ItemDescriptions.ItemDescriptions, item => item.GameAssetId == next);
+        ItemDescription definition = Assert.Single(restarted.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions, item => item.GameAssetId == next);
         Assert.Equal(88, Assert.IsType<ItemSlotArray>(definition.SlotConfig).NumberOfSlots);
         Assert.Single(_database.Account["inventory"]["stash"]["items"].AsBsonArray);
     }
@@ -103,7 +103,7 @@ public sealed class InventoryStoreTests : IDisposable
             int capacity = checked((int)Assert.IsType<ItemSlotArray>(TestCatalog.Real.ByAsset[slot.DefaultSlotAssetId].SlotConfig).NumberOfSlots);
             InventoryItem container = Assert.Single(store.Snapshot.Items, item => item.GameAssetId == slot.DefaultSlotAssetId);
             Assert.Equal(capacity, container.Slots.Count);
-            ItemDescription definition = Assert.Single(store.GameData().ItemDescriptions.ItemDescriptions, item => item.GameAssetId == slot.DefaultSlotAssetId);
+            ItemDescription definition = Assert.Single(store.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions, item => item.GameAssetId == slot.DefaultSlotAssetId);
             Assert.Equal(capacity, Assert.IsType<ItemSlotArray>(definition.SlotConfig).NumberOfSlots);
         }
 
@@ -202,7 +202,7 @@ public sealed class InventoryStoreTests : IDisposable
         Assert.Throws<PersistenceException>(() => store.Import(
             store.Inventory with { Stash = store.Inventory.Stash with { ContainerAssetId = TestStash.Next(TestCatalog.StashContainer) } }, revision));
         Assert.Equal(revision, store.Inventory.Revision);
-        Assert.Equal(TestCatalog.StashSlotCount, TestCatalog.Real.StashCapacity(store.Inventory.Stash.ContainerAssetId));
+        Assert.Equal(TestCatalog.StashSlotCount, TestCatalog.Real.StashCapacity(store.Inventory.Stash));
     }
 
     [Fact]
@@ -236,7 +236,7 @@ public sealed class InventoryStoreTests : IDisposable
         PlayerInventory after = restarted.Inventory;
         Assert.Equal(before.Revision + 1, after.Revision);
         Assert.Null(after.RaidTicketId);
-        Assert.Equal(TestCatalog.Real.StashCapacity(before.Stash.ContainerAssetId), TestCatalog.Real.StashCapacity(after.Stash.ContainerAssetId));
+        Assert.Equal(TestCatalog.Real.StashCapacity(before.Stash), TestCatalog.Real.StashCapacity(after.Stash));
         Assert.Equal(before.Stash.Items, after.Stash.Items);
         Assert.Equal(augment, after.Loadout.Augment);
         Assert.Equal(before.Loadout.SafePockets.Items, after.Loadout.SafePockets.Items);

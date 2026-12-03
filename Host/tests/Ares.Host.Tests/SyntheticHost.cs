@@ -28,6 +28,13 @@ internal static class SyntheticHost
 
     private const long SecondTier = 4_000_003;
 
+    /// <summary>Asset id of the synthetic Bonus stash slot; its two tiers follow.</summary>
+    private const long BonusSlot = 4_000_005;
+
+    private const long FirstBonusTier = 4_000_006;
+
+    private const long SecondBonusTier = 4_000_007;
+
     private const long FrameSlot = 4_000_010;
 
     /// <summary>Coin price of the synthetic stash upgrade.</summary>
@@ -69,8 +76,17 @@ internal static class SyntheticHost
         {
             stashSlot = StashSlot,
             firstContainer = FirstTier,
+            bonusStashSlot = BonusSlot,
+            firstBonusContainer = FirstBonusTier,
             definitions = new[]
             {
+                Structure(BonusSlot, new SingleItemSlot([FirstBonusTier, SecondBonusTier], true, FirstBonusTier)),
+                Structure(FirstBonusTier, new ItemSlotArray(ContentSlot, 0)) with
+                {
+                    Upgrade = new ItemUpgradeDescription(SecondBonusTier, new OfferCostPackage([]),
+                        new ItemScrapValueOfferCost([Asset(ItemTechnicalNames.MetalParts)], [], 1000), new ItemUpgradeRequirements([], [])),
+                },
+                Structure(SecondBonusTier, new ItemSlotArray(ContentSlot, 2)),
                 Structure(StashSlot, new SingleItemSlot([FirstTier, SecondTier], true, FirstTier)),
                 Structure(FirstTier, new ItemSlotArray(ContentSlot, 4)) with
                 {
@@ -112,6 +128,7 @@ internal static class SyntheticHost
                 new OfferRewardPackage([new OfferRewardedItem(Asset(ItemTechnicalNames.MetalParts), 1, 1.0, [], "", 0, false)]),
                 1, OfferDescription.NoDate, OfferDescription.NoDate, new OfferLimit(0, 0)),
         });
+        Write(directory, AresContent.EnvoyOffersFile, new { weeks = Array.Empty<EnvoyWeek>() });
         Write(directory, AresContent.QualityLevelsFile, new Dictionary<string, long> { [ItemTechnicalNames.RubberDuck] = 1 });
         Write(directory, AresContent.LootSpawnFile, new
         {
@@ -277,6 +294,8 @@ internal static class SyntheticHost
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.VisibilityBlockersFile), Path.Combine(directory, AresContent.VisibilityBlockersFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ArcAwarenessFile), Path.Combine(directory, AresContent.ArcAwarenessFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ArcShootingFile), Path.Combine(directory, AresContent.ArcShootingFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.UnlockItemsFile), Path.Combine(directory, AresContent.UnlockItemsFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.PlayerDamageFile), Path.Combine(directory, AresContent.PlayerDamageFile), overwrite: true);
         return AresContent.Load(directory);
     }
 

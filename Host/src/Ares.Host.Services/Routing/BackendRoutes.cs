@@ -83,7 +83,7 @@ public sealed class BackendRoutes
         Player(Post, IdentityPaths.PlatformProfiles, (request, player) =>
             IdentityService.PlatformProfiles(player.Profiles.Create(), request.Read<PlatformProfilesRequest>()).Response);
         Player(Get, IdentityPaths.ThirdPartyAccessToken, (_, player) => identity.ThirdPartyAccessToken(player.Account));
-        Player(Post, BootstrapPaths.Manifest, (request, player) => identity.Manifest(request.Read<ManifestRequest>(), player.Inventory.DefinitionHash()));
+        Player(Post, BootstrapPaths.Manifest, (request, player) => identity.Manifest(request.Read<ManifestRequest>(), player.Inventory.DefinitionHash(time.GetUtcNow())));
         Add(Post, BootstrapPaths.LatestBuild, request => IdentityService.LatestBuild(request.Read<LatestBuildRequest>()));
         Add(Get, EosEndpoints.DefaultSdkConfigurationPath, EosSdkConfigurationDefaults.Configuration);
         Add(Get, EosEndpoints.GameProductSdkConfigurationPath, EosSdkConfigurationDefaults.Configuration);
@@ -116,7 +116,7 @@ public sealed class BackendRoutes
         Player(Post, MatchmakingPaths.PlayerActivity, async (_, player, token) => ServiceReply.Ok(await player.Matchmaking.ActivityAsync(token).ConfigureAwait(false)));
 
         // Progression: empty state for a fresh account.
-        Player(Get, ProgressionPaths.GameData, (_, player) => player.Inventory.GameData());
+        Player(Get, ProgressionPaths.GameData, (_, player) => player.Inventory.GameData(time.GetUtcNow()));
         Player(Get, ProgressionPaths.Ftue, (_, player) => new FtueResponse(player.Settings.GetKeys().Any(key =>
             key.Key == PersistentPlayerKeyNames.FirstStartupExtracted && string.Equals(key.Value, "true", StringComparison.OrdinalIgnoreCase))));
         Add(Get, ProgressionPaths.PcCafeList, _ => new PcCafeEventResponse([], [], new PcCafeAttendance(0, []),
@@ -137,6 +137,7 @@ public sealed class BackendRoutes
                 .ConfigureAwait(false);
             return InventoryStore.UpgradeReply(reply, upgrade.InstanceId ?? "");
         });
+        Player(Get, ProgressionPaths.TimedOfferTransactions, (_, player) => player.Inventory.TimedOfferTransactions(time.GetUtcNow()));
         Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
         Add(Get, ProgressionPaths.Levels, new LevelsResponse(BackendContent.Levels));
@@ -193,7 +194,6 @@ public sealed class BackendRoutes
         (Get, SocialPaths.RecentlyPlayedWith),
         (Post, SocialPaths.InboxMessages),
         (Get, ProgressionPaths.BattlePasses),
-        (Get, ProgressionPaths.TimedOfferTransactions),
         (Get, ProgressionPaths.MasteryObjectives),
         (Get, ProgressionPaths.League),
         (Post, ProgressionPaths.Ranks),

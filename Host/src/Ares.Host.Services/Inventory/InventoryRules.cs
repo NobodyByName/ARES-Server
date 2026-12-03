@@ -60,11 +60,12 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
     /// <summary>
     /// Applies a validated batch's amount moves, purchases, sales, recycling and upgrades in order, stamping changed items
     /// with <paramref name="etag"/> and <paramref name="updatedAt"/>; parent moves are skipped. <paramref name="before"/> is
-    /// the client view of the inventory before the batch. Returns null with the error code when an operation is refused,
-    /// and throws <see cref="InvalidDataException"/> or <see cref="OverflowException"/> when one is malformed.
+    /// the client view of the inventory before the batch and <paramref name="now"/> the time in Unix seconds, which decides
+    /// the stock of limited offers. Returns null with the error code when an operation is refused, and throws
+    /// <see cref="InvalidDataException"/> or <see cref="OverflowException"/> when one is malformed.
     /// </summary>
     internal AppliedOperations? Apply(PlayerInventory inventory, IReadOnlyList<InventoryOperation> operations,
-        IReadOnlyDictionary<string, InventoryItem> before, string etag, long updatedAt, out string rejection)
+        IReadOnlyDictionary<string, InventoryItem> before, string etag, long updatedAt, long now, out string rejection)
     {
         // Amount moves and purchases only change quantities, create split stacks and add bought
         // stacks to the stash; the parent moves then decide the final layout, which also places
@@ -82,7 +83,7 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
                     changed = true;
                     break;
                 case AcceptOffer purchase:
-                    if (Accept(inventory, purchase, consumed, etag, updatedAt, out rejection) is not { } bought)
+                    if (Accept(inventory, purchase, consumed, etag, updatedAt, now, out rejection) is not { } bought)
                     {
                         return null;
                     }
@@ -178,36 +179,74 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
     }
 
     /// <summary>
-    /// Buys an offer <see cref="AcceptOffer.Times"/> times. The cost comes from the named stacks, or else from
-    /// the player's stacks of each cost item, stash first and smaller stacks first. The rewards go to the stash,
-    /// filling stacks of the same item before starting new ones. Returns null with the reason when the player
-    /// cannot pay or the stash has no room.
+    /// Buys an offer <see cref="AcceptOffer.Times"/> times at <paramref name="now"/> (Unix seconds). The offer must be on
+    /// sale (<see cref="InventoryCatalog.OfferOnSale"/>), the player must own its required items, and a limited offer must
+    /// have that much stock left in the current period, which the purchases are recorded against (<see cref="OfferStock"/>).
+    /// A cost of item amounts comes from the named stacks, or else from the player's stacks of each cost item, stash first and
+    /// smaller stacks first; a scrap value cost from the named stacks (<see cref="PayValue"/>). The item rewards go to the
+    /// stash, filling stacks of the same item before starting new ones; cosmetic rewards become owned. Returns null with the
+    /// reason when the offer is not on sale, locked or sold out, the player cannot pay or the stash has no room.
     /// </summary>
     private PlayerInventory? Accept(PlayerInventory inventory, AcceptOffer purchase, HashSet<string> consumed, string etag, long updatedAt,
-        out string rejection)
+        long now, out string rejection)
     {
-        OfferDescription offer = catalog.Offer(purchase.OfferId)!;
+        rejection = "offer_not_available";
+        if (catalog.OfferOnSale(purchase.OfferId, now) is not { } offer)
+        {
+            return null;
+        }
+
+        rejection = "offer_requirements_not_met";
+        if (offer.RequiredItems.Any(required => Owned(inventory, required.ItemGameAssetId) < required.Amount))
+        {
+            return null;
+        }
+
+        rejection = "offer_limit_reached";
+        if (OfferStock.Buy(inventory.OfferTransactions, offer, purchase.Times, now) is not { } transactions)
+        {
+            return null;
+        }
+
         rejection = "offer_cost_not_met";
-        if (offer.Cost is not ItemAmountsOfferCost cost
-            || Pay(inventory, cost.ItemAmounts, purchase.Times, purchase.Payment, consumed, etag, updatedAt) is not { } paid)
+        if (PayCost(inventory, offer.Cost, purchase.Times, purchase.Payment, consumed, etag, updatedAt) is not { } paid)
         {
             return null;
         }
 
         rejection = "stash_full";
-        return Give(paid, offer.RewardPackage, purchase.Times, etag, updatedAt);
+        OfferRewardedItem[] cosmetics = [.. offer.RewardPackage.RewardedItems.Where(reward => catalog.CosmeticReward(reward.GameAssetId) is not null)];
+        if (Give(paid, new OfferRewardPackage([.. offer.RewardPackage.RewardedItems.Except(cosmetics)]), purchase.Times, etag, updatedAt)
+            is not { } given)
+        {
+            return null;
+        }
+
+        CosmeticRules rules = catalog.CosmeticRules;
+        return given with
+        {
+            OfferTransactions = transactions,
+            Cosmetics = cosmetics.Length == 0 ? given.Cosmetics
+                : rules.Grant(given.Cosmetics ?? rules.Initial, cosmetics.Select(reward => catalog.CosmeticReward(reward.GameAssetId)!), out _),
+        };
     }
 
+    /// <summary>How many of item <paramref name="assetId"/> the player owns: its stacks in every area, and the unlock item itself.</summary>
+    private long Owned(PlayerInventory inventory, long assetId) =>
+        Enum.GetValues<InventoryArea>().SelectMany(area => InventoryAreas.Items(inventory, area)).Where(item => catalog.AssetId(item.Type) == assetId)
+            .Sum(item => item.Quantity) + (inventory.Unlocks.Contains(assetId) ? 1 : 0);
+
     /// <summary>
-    /// Upgrades the stash container into the next tier of its chain at this Host's stash upgrade price, paid like an
-    /// offer. The container keeps its identity and contents. Returns null with the reason when the item cannot be
-    /// upgraded or the player cannot pay.
+    /// Upgrades the stash container or the Bonus stash container into the next tier of its chain at this Host's upgrade
+    /// price, paid like an offer. The container keeps its identity and contents. Returns null with the reason when the item
+    /// cannot be upgraded or the player cannot pay.
     /// </summary>
     private PlayerInventory? Upgrade(PlayerInventory inventory, UpgradeItem upgrade, IReadOnlyDictionary<string, InventoryItem> before,
         HashSet<string> consumed, string etag, long updatedAt, out string rejection)
     {
         rejection = "item_not_upgradable";
-        if (!before.TryGetValue(upgrade.ItemInstanceId, out InventoryItem? item) || item.GameAssetId != inventory.Stash.ContainerAssetId
+        if (!before.TryGetValue(upgrade.ItemInstanceId, out InventoryItem? item)
+            || item.GameAssetId != inventory.Stash.ContainerAssetId && item.GameAssetId != inventory.Stash.BonusContainerAssetId
             || catalog.Upgrade(item.GameAssetId) is not { NextItemGameAssetId: not 0 } description
             || upgrade.TargetItemGameAssetId != 0 && upgrade.TargetItemGameAssetId != description.NextItemGameAssetId)
         {
@@ -215,10 +254,55 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
         }
 
         rejection = "upgrade_cost_not_met";
-        return description.Cost is ItemAmountsOfferCost cost
-            && Pay(inventory, cost.ItemAmounts, 1, upgrade.Payment?.Items, consumed, etag, updatedAt) is { } paid
+        if (PayCost(inventory, description.Cost, 1, upgrade.Payment?.Items, consumed, etag, updatedAt) is not { } paid)
+        {
+            return null;
+        }
+
+        return item.GameAssetId == inventory.Stash.ContainerAssetId
             ? paid with { Stash = paid.Stash with { ContainerAssetId = description.NextItemGameAssetId } }
-            : null;
+            : paid with { Stash = paid.Stash with { BonusContainerAssetId = description.NextItemGameAssetId } };
+    }
+
+    /// <summary>
+    /// Takes <paramref name="cost"/> <paramref name="times"/> over: item amounts with <see cref="Pay"/>, a scrap value with
+    /// <see cref="PayValue"/>. Returns null when the player cannot pay.
+    /// </summary>
+    private PlayerInventory? PayCost(PlayerInventory inventory, OfferCost cost, long times, IReadOnlyList<ItemAmountToConsume>? chosen,
+        HashSet<string> consumed, string etag, long updatedAt) => cost switch
+        {
+            ItemAmountsOfferCost amounts => Pay(inventory, amounts.ItemAmounts, times, chosen, consumed, etag, updatedAt),
+            ItemScrapValueOfferCost scrap => PayValue(inventory, scrap, times, chosen, consumed, etag, updatedAt),
+            _ => null,
+        };
+
+    /// <summary>
+    /// Takes the stacks named by <paramref name="chosen"/> as a scrap value payment of <paramref name="cost"/>
+    /// <paramref name="times"/> over. Each named stack must be a different owned stack outside the wallet, accepted by the
+    /// cost (<see cref="InventoryCatalog.Accepts"/>), and the amount taken at most its quantity. Together they must be worth
+    /// at least the value (<see cref="InventoryCatalog.ScrapValue"/>); the player keeps no change for value beyond it. Returns
+    /// null when the payment does not fit.
+    /// </summary>
+    private PlayerInventory? PayValue(PlayerInventory inventory, ItemScrapValueOfferCost cost, long times, IReadOnlyList<ItemAmountToConsume>? chosen,
+        HashSet<string> consumed, string etag, long updatedAt)
+    {
+        Dictionary<string, (InventoryArea Area, OwnedItem Item)> owned = Enum.GetValues<InventoryArea>().Where(area => area != InventoryArea.Wallet)
+            .SelectMany(area => InventoryAreas.Items(inventory, area).Select(item => (Area: area, Item: item)))
+            .ToDictionary(entry => entry.Item.InstanceId, StringComparer.Ordinal);
+        Dictionary<string, long> taken = new(StringComparer.Ordinal);
+        long value = 0;
+        foreach (ItemAmountToConsume payment in chosen ?? [])
+        {
+            if (!owned.TryGetValue(payment.ItemInstanceId, out (InventoryArea Area, OwnedItem Item) entry) || payment.Amount > entry.Item.Quantity
+                || !taken.TryAdd(payment.ItemInstanceId, payment.Amount) || !catalog.Accepts(cost, catalog.AssetId(entry.Item.Type)))
+            {
+                return null;
+            }
+
+            value = checked(value + catalog.ScrapValue(catalog.AssetId(entry.Item.Type), entry.Item.Durability, payment.Amount));
+        }
+
+        return taken.Count > 0 && value >= checked(cost.Value * times) ? TakeStacks(inventory, owned, taken, consumed, etag, updatedAt) : null;
     }
 
     /// <summary>
@@ -264,6 +348,13 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
             return null;
         }
 
+        return TakeStacks(inventory, owned, taken, consumed, etag, updatedAt);
+    }
+
+    // Removes the amount taken of each owned stack named in taken; a stack taken in full is consumed.
+    private static PlayerInventory TakeStacks(PlayerInventory inventory, Dictionary<string, (InventoryArea Area, OwnedItem Item)> owned,
+        Dictionary<string, long> taken, HashSet<string> consumed, string etag, long updatedAt)
+    {
         foreach ((string instanceId, long amount) in taken)
         {
             (InventoryArea area, OwnedItem stack) = owned[instanceId];
@@ -306,7 +397,7 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
 
             while (remaining > 0)
             {
-                if (stash.Count >= catalog.StashCapacity(inventory.Stash.ContainerAssetId))
+                if (stash.Count >= catalog.StashCapacity(inventory.Stash))
                 {
                     return null;
                 }

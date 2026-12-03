@@ -80,8 +80,9 @@ public sealed partial class InventoryStore
     }
 
     /// <summary>
-    /// Gives a missing stash its first container tier once, and missing cosmetics the seed's owned items and look. The
-    /// tier survives emptying the inventory.
+    /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
+    /// cosmetics the seed's owned items and look, and every unlock item the player lacks. The tiers survive emptying the
+    /// inventory.
     /// </summary>
     public void InitializeLayout(DateTimeOffset now)
     {
@@ -98,9 +99,21 @@ public sealed partial class InventoryStore
                 candidate = candidate with { Stash = new PlayerStash(Catalog.FirstStashContainerAssetId, contents) };
             }
 
+            if (candidate.Stash.BonusContainerAssetId == 0)
+            {
+                candidate = candidate with { Stash = candidate.Stash with { BonusContainerAssetId = Catalog.FirstBonusContainerAssetId } };
+            }
+
             if (candidate.Cosmetics is null)
             {
                 candidate = candidate with { Cosmetics = Catalog.CosmeticRules.Initial };
+            }
+
+            // Every account owns every unlock item: a stand-in for the player level rewards that grant them officially,
+            // until ARES has XP and levels.
+            if (Catalog.UnlockItems.Except(candidate.Unlocks).ToList() is [_, ..] missing)
+            {
+                candidate = candidate with { Unlocks = [.. candidate.Unlocks, .. missing] };
             }
 
             if (candidate != _state)
@@ -158,10 +171,14 @@ public sealed partial class InventoryStore
         }
     }
 
-    /// <summary>Shared definition tables, including every supported item and stash tier with its upgrade price.</summary>
-    public GameDataResponse GameData() => Catalog.GameData;
+    /// <summary>
+    /// Shared definition tables at <paramref name="now"/>, including every supported item and stash tier with its upgrade
+    /// price and the offers on sale (<see cref="InventoryCatalog.GameData"/>).
+    /// </summary>
+    public GameDataResponse GameData(DateTimeOffset now) => Catalog.GameData(now);
 
-    public string DefinitionHash() => Catalog.DefinitionHash;
+    /// <summary>The hash of <see cref="GameData"/> at <paramref name="now"/>.</summary>
+    public string DefinitionHash(DateTimeOffset now) => Catalog.DefinitionHash(now);
 
     public void ImportFile(string path, long expectedRevision)
     {

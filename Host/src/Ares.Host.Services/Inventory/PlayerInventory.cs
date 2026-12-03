@@ -17,7 +17,14 @@ public sealed record OwnedItem(string InstanceId, string Type, long Quantity, do
 /// The stash container tier the player owns and its unordered contents. <paramref name="ContainerAssetId"/> is zero
 /// until the stash is initialized; the tier's definition gives the capacity.
 /// </summary>
-public sealed record PlayerStash(long ContainerAssetId, IReadOnlyList<OwnedItem> Items);
+public sealed record PlayerStash(long ContainerAssetId, IReadOnlyList<OwnedItem> Items)
+{
+    /// <summary>
+    /// The Bonus stash container tier the player owns, or zero until the stash gets one. Its slots add to the stash's:
+    /// <see cref="Items"/> holds the contents of both.
+    /// </summary>
+    public long BonusContainerAssetId { get; init; }
+}
 
 /// <summary>Occupied positions in one carried container. Capacity comes from the loadout definition.</summary>
 public sealed record PlayerItemContainer(IReadOnlyList<OwnedItem> Items);
@@ -34,6 +41,15 @@ public sealed record PlayerLoadoutState(OwnedItem? Augment, OwnedItem? Shield, O
 /// <param name="Equipped">The chosen item of each slot, by slot asset id; a slot without a valid choice holds its default.</param>
 public sealed record PlayerCosmetics(IReadOnlyList<long> Owned, IReadOnlyDictionary<long, long> Equipped);
 
+/// <summary>
+/// A player's purchases of a limited offer in the period that started at <paramref name="StartTime"/>. The stock left
+/// derives from it and the offer's limit; the transaction and owner ids derive from the player and the offer.
+/// </summary>
+/// <param name="OfferId">The limited offer.</param>
+/// <param name="StartTime">Unix seconds at which the period started.</param>
+/// <param name="Amount">Purchases in that period.</param>
+public sealed record PlayerOfferTransaction(long OfferId, long StartTime, long Amount);
+
 /// <summary>Persistent stash, equipped items and carried contents.</summary>
 public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoadoutState Loadout)
 {
@@ -48,6 +64,12 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     /// <summary>Owned cosmetics and the look; null until the inventory is first initialized.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlayerCosmetics? Cosmetics { get; init; }
+
+    /// <summary>Asset ids of the owned unlock items (<see cref="InventoryCatalog.UnlockItems"/>), in the order they were granted.</summary>
+    public IReadOnlyList<long> Unlocks { get; init; } = [];
+
+    /// <summary>The purchases of each limited offer the player has bought, one transaction per offer.</summary>
+    public IReadOnlyList<PlayerOfferTransaction> OfferTransactions { get; init; } = [];
 
     [JsonIgnore]
     public int ItemCount => Enum.GetValues<InventoryArea>().Sum(area => InventoryAreas.Items(this, area).Count);

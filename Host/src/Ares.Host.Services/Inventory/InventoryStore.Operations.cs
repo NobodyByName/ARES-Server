@@ -37,11 +37,13 @@ public sealed partial class InventoryStore
             if (receipt is not null)
             {
                 HashSet<string> currentIds = _projection.Snapshot.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
-                return receipt.Sha256 == digest ? Reply(_projection.Snapshot.Items, [.. receipt.DeletedItemIds.Where(id => !currentIds.Contains(id))])
+                return receipt.Sha256 == digest ? Reply(_projection.Snapshot.Items, [.. receipt.DeletedItemIds.Where(id => !currentIds.Contains(id))],
+                        OfferTransactionsOf(_state.OfferTransactions, operations))
                     : ServiceReply.Error(409, "inventory_request_id_conflict");
             }
 
             PlayerCosmetics? lookBefore = _state.Cosmetics;
+            IReadOnlyList<PlayerOfferTransaction> transactionsBefore = _state.OfferTransactions;
             PlayerInventory candidate;
             long revision = checked(_state.Revision + 1);
             bool changed;
@@ -64,7 +66,7 @@ public sealed partial class InventoryStore
             {
                 string etag = ItemETag(revision);
                 long updatedAt = now.ToUnixTimeMilliseconds();
-                if (_rules.Apply(_state, operations, before, etag, updatedAt, out string rejection) is not { } applied)
+                if (_rules.Apply(_state, operations, before, etag, updatedAt, now.ToUnixTimeSeconds(), out string rejection) is not { } applied)
                 {
                     return ServiceReply.Error(400, rejection);
                 }
@@ -126,6 +128,7 @@ public sealed partial class InventoryStore
                             || item.Slots.Any(movedIds.Contains)
                             || item with { Slots = previous.Slots } != previous || !item.Slots.SequenceEqual(previous.Slots)))],
                     deleted),
+                Offers = ChangedTransactions(transactionsBefore, _state.OfferTransactions),
             }));
         }
     }
@@ -146,6 +149,10 @@ public sealed partial class InventoryStore
     /// <summary>Version stamped on items an inventory change creates or modifies.</summary>
     private static string ItemETag(long revision) => "ares-host-inventory-" + revision.ToString(CultureInfo.InvariantCulture);
 
-    private static ServiceReply Reply(IReadOnlyList<InventoryItem> updated, IReadOnlyList<string> deleted) =>
-        ServiceReply.Ok(new InventoryOperationsResponse(Changeset.Empty with { Items = new ItemChanges([], updated, deleted) }));
+    private static ServiceReply Reply(IReadOnlyList<InventoryItem> updated, IReadOnlyList<string> deleted, IReadOnlyList<OfferTransaction> transactions) =>
+        ServiceReply.Ok(new InventoryOperationsResponse(Changeset.Empty with
+        {
+            Items = new ItemChanges([], updated, deleted),
+            Offers = new OfferChanges([], transactions, []),
+        }));
 }

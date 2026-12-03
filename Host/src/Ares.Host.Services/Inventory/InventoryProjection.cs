@@ -9,6 +9,9 @@ namespace Ares.Host.Services.Inventory;
 /// <summary>Builds the game's inventory graph from owned items, the stash container tier and shared loadout definitions.</summary>
 internal sealed class InventoryProjection
 {
+    /// <summary>Version of every unlock item, which never changes once owned.</summary>
+    private const string UnlockETag = "ares-unlock";
+
     private readonly Dictionary<string, InventoryPosition> _positions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, IReadOnlyList<long>> _allowed = new(StringComparer.Ordinal);
     private readonly InventoryCatalog _catalog;
@@ -21,6 +24,12 @@ internal sealed class InventoryProjection
         if (inventory.Stash.ContainerAssetId != 0)
         {
             BuildNode(catalog.StashSlotAssetId, "stash", new InventoryPosition(InventoryArea.Stash, 0));
+        }
+
+        // The Bonus stash's slots hold the stash items past the stash container's slots.
+        if (inventory.Stash.BonusContainerAssetId != 0)
+        {
+            BuildNode(catalog.BonusStashSlotAssetId, "bonus-stash", new InventoryPosition(InventoryArea.Stash, catalog.MainStashCapacity(inventory.Stash)));
         }
 
         // The stock menu looks up the next frame and migrates items locally before committing
@@ -46,6 +55,9 @@ internal sealed class InventoryProjection
         }
 
         items.AddRange(inventory.Wallet.Select(owned => Item(catalog, owned)));
+        // Unlock items sit at the top level, like the official inventory's, under an id derived from the player and the item.
+        items.AddRange(inventory.Unlocks.Select(asset => new InventoryItem(UnlockInstanceId(userId, asset), asset, 1, [], OwnedItem.FullDurability,
+            OwnedItem.FullDurability, "", UnlockETag, 0)));
         Cosmetics = new CosmeticBranches(catalog.CosmeticRules, inventory.Cosmetics, Structure);
         items.AddRange(Cosmetics.Items);
         Snapshot = InventorySnapshots.Copy(new InventorySnapshot(userId, inventory.Revision, items.AsReadOnly(), tree.Roots));
@@ -59,7 +71,7 @@ internal sealed class InventoryProjection
                 (InventoryAreas.UsesSlots(area) ? owned.SingleOrDefault(stored => stored.Slot == index) : owned.SingleOrDefault()) is { } item ? Item(catalog, item) : null)];
         }
 
-        // The stash slot, its owned container tier and the stored items.
+        // A stash slot, its owned container tier and the stored items.
         string BuildNode(long asset, string path, InventoryPosition? position)
         {
             ItemDescription definition = catalog.ByAsset[asset];
@@ -68,9 +80,10 @@ internal sealed class InventoryProjection
             switch (definition.SlotConfig)
             {
                 case SingleItemSlot { DefaultSlotAssetId: not 0, IsRequired: true } single:
-                    // The stash slot holds the owned container tier; its structural id stays the same across upgrades.
-                    children.Add(BuildNode(asset == catalog.StashSlotAssetId ? inventory.Stash.ContainerAssetId : single.DefaultSlotAssetId,
-                        path + "/container", position));
+                    // A stash slot holds the owned container tier; its structural id stays the same across upgrades.
+                    children.Add(BuildNode(asset == catalog.StashSlotAssetId ? inventory.Stash.ContainerAssetId
+                        : asset == catalog.BonusStashSlotAssetId ? inventory.Stash.BonusContainerAssetId
+                        : single.DefaultSlotAssetId, path + "/container", position));
                     break;
                 case ItemSlotArray array:
                     int count = checked((int)array.NumberOfSlots);
@@ -170,6 +183,18 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid player inventory");
         }
 
+        if (inventory.Unlocks.Distinct().Count() != inventory.Unlocks.Count || inventory.Unlocks.Any(asset => !catalog.UnlockItems.Contains(asset)))
+        {
+            throw new InvalidDataException("Invalid unlock items");
+        }
+
+        if (inventory.OfferTransactions.DistinctBy(transaction => transaction.OfferId).Count() != inventory.OfferTransactions.Count
+            || inventory.OfferTransactions.Any(transaction => transaction is not { StartTime: >= 0, Amount: > 0 }
+                || catalog.Offer(transaction.OfferId) is not { Limited.MaxAmount: > 0 }))
+        {
+            throw new InvalidDataException("Invalid offer transactions");
+        }
+
         HashSet<string> ids = [];
         foreach (InventoryArea area in Enum.GetValues<InventoryArea>())
         {
@@ -214,7 +239,11 @@ internal sealed class InventoryProjection
     private static InventoryItem Item(InventoryCatalog catalog, OwnedItem owned) => new(owned.InstanceId, catalog.AssetId(owned.Type), owned.Quantity, [],
         owned.Durability, owned.MaxDurability, "", owned.ETag, owned.UpdatedAt);
 
-    private static string StructuralId(long userId, string path)
+    /// <summary>The instance id of the player's unlock item <paramref name="assetId"/>.</summary>
+    private static string UnlockInstanceId(long userId, long assetId) => StructuralId(userId, "unlocks/" + assetId.ToString(CultureInfo.InvariantCulture));
+
+    /// <summary>A stable instance id (a GUID) for <paramref name="path"/> of the player's inventory.</summary>
+    internal static string StructuralId(long userId, string path)
     {
         byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(userId.ToString(CultureInfo.InvariantCulture) + "/" + path));
         return new Guid(hash.AsSpan(0, 16)).ToString("D");
