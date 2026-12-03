@@ -42,9 +42,9 @@ swaps, capacity validation and matching Raid frames. Raid initializes the carryi
 current weight from the selected loadout and updates the HUD weight whenever the carried weight changes. Carrying more than the limit does not slow the character yet. Higher tiers and
 augment skills remain unsupported.
 
-Light Shields support persistent menu selection, atomic swaps and Raid backpack/armor-slot moves.
-Raid replicates their initial shield health and includes their weight. Damage mitigation, depletion,
-equip charge-up, repair, heavier shields and movement penalties remain future work. Shield support
+Light and Medium Shields support persistent menu selection, atomic swaps and Raid backpack/armor-slot moves.
+In raids an equipped shield absorbs damage on the zones it covers, breaks when empty and is refilled by shield
+rechargers. Durability wear, equip charge-up, the Heavy Shield and movement penalties remain future work. Shield support
 has automated coverage; menu equipment, Raid shield bars and inventory display work in game.
 
 Ferro I and Heavy Ammo have menu item definitions and persistent storage. Ferro I fits both
@@ -103,7 +103,11 @@ In Raid the slot-1 Ferro I starts drawn, and equipped guns start loaded from car
 Switching between the Ferro I, the Raider Tool and empty hands plays the put-away and draw
 animations; the Ferro I fires at its semi-automatic cadence and reloads one round at a time from
 carried Heavy Ammo. These work, with known issues. Raid registers the hits the client reports; a hit on a Wasp
-knocks it around and damages it (see below). Damage to players, fitting mods and upgrades remain future work.
+knocks it around and damages it (see below). Fitting mods and upgrades remain future work.
+
+Wasp bullets damage players: the shield first, then health, per hit zone, with the game's hit reactions and
+HUD updates. Health stops at 1 by default (`player-damage.json`); there is no death yet. Healing items and shield
+rechargers work in raids, with their use times, effects over time and slowed movement.
 
 The Snap Hook fits the quick-use slots and returns with the loadout. In Raid, drawing it puts the
 held item away; its throw aims at the crosshair against the map's complex collision, pulls the player
@@ -120,9 +124,16 @@ Assorted Seeds, seven basic materials (Metal Parts, Plastic Parts, Rubber Parts,
 Sheet Metal and Planks) and thirteen uncommon materials (Wires, Battery, Steel Spring, Duct Tape, Oil,
 Canister, Magnet, Durable Cloth, Mechanical Components, Electrical Components, Simple Gun Parts, Crude
 Explosives and ARC Alloy) are stackable items in the menu and in Raid, with their stack limits and weights.
-The trader Celeste lists her seven permanent offers, one material for one or three Assorted Seeds, and
-buying any quantity takes the seeds from the stash and puts the materials there, all in one saved change.
-Buying works in the menu.
+The trader Celeste lists all 30 of her offers for Assorted Seeds: seven basic materials in any quantity, and
+23 daily-limited materials and parts whose stock restocks at 00:00 UTC. Buying takes the seeds from the stash and
+puts the items there, all in one saved change, and refuses a purchase beyond the day's stock. The limited offers need
+a trader tier unlock; every account owns all three tiers, since player levels, which grant them officially, are not
+implemented. Buying works in the menu.
+
+Apollo, Shani, Tian Wen and Lance list all their offers too (18, 11, 30 and 22). Juanito's Nomadic Envoys tab
+lists a weekly rotation with limited lifetime stock and sells the Bonus stash upgrade (12 more slots per tier, two
+tiers) for high-tier parts by scrap value. Weapons other than the Ferro, the Zipline and higher-tier augments
+bought there are carried but cannot be used or equipped yet.
 
 Every supported item shows its value in the menu, and right-clicking it in Storage sells all or part of
 the stack for coins, which collect in one stack shown as the wallet. The price is the item's game value
@@ -166,7 +177,8 @@ Limitations:
   follows the client's position, and it does not reject any movement yet.
 - A locked room's anti-exploit jets fire but do no damage, and the one Dam locked door without a key
   cannot be unlocked yet. A cancelled breach starts over instead of keeping its progress.
-- No damage to players, player death or end-of-round results screen yet, and no rejoin after leaving a raid.
+- No player death or end-of-round results screen yet, and no rejoin after leaving a raid. Only ARC bullets
+  damage players.
 - ARCs do not spawn by themselves. Operators can place a stationary Wasp (`spawn-arc`), or one at a
   map spawner (`spawn-arc-at`) that flies its idle movement along the spawner's route, around trees, bushes and buildings
   on the map's air navigation. Bullets knock a
@@ -182,20 +194,18 @@ Limitations:
   (where the noise came from first, then behind cover around where they were headed) and returns to its route, keeping
   clear of trees and buildings as it flies; the timings are close estimates, not the game's own values. In combat it
   shoots bursts at its target with the game's warning sound, laser, gun tracking, muzzle flashes, tracers and impacts
-  (`arc-shooting.json`); its bullets do no damage yet.
+  (`arc-shooting.json`); its bullets damage the player they target.
 - Loot drop rates are provisional, and a weapon found in a raid cannot be equipped in that raid. Plants and other nature
   containers, ARC wrecks, weapon racks (they need the Security Breach skill) and keycard rooms are not
   supported, and containers are only in Dam.
 - Broken-elevator repair and other extraction types are not implemented.
-- Other weapons and equipment, higher augment tiers, using consumables, throwables, deployables and
+- Other weapons and equipment, higher augment tiers, using consumables other than healing items, throwables, deployables and
   gadgets other than the Snap Hook, fitting weapon mods, and inventory operations beyond whole-stack
   moves, drops, pickups, splitting and merging are not implemented yet.
-- Only Celeste trades, and only her permanent offers: daily-limited offers, unlock requirements, other
-  traders and crafting are not implemented. A full stash refuses recycling instead of overflowing, and
+- Crafting is not implemented, and trader tier unlocks come with every account instead of player levels. A full stash refuses recycling instead of overflowing, and
   recycling in raids (field salvaging) is not implemented. Selling gives no experience or quest progress
   yet, and a weapon sells without mods since mods cannot be fitted yet.
-- Only the main stash grows: the Stash Expansion offers, the expedition stash and the secret stash are
-  not implemented.
+- The Bonus stash grows two tiers only, and the expedition stash and the secret stash are not implemented.
 - Dropped items have no physics, never expire, and a dropped weapon carries no mods; dropping the weapon in hand is not handled.
 - Plain HTTP between the game and ARES-Host; connection trust is not verified.
 - Tested on one PC only (loopback or its own LAN address). Other machines and the internet have not

@@ -776,7 +776,7 @@ globalThis.AresContent = {
               "name": "Armorpack",
               "technical": "DA_Item_Armorpack",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Assembly Station 01",
@@ -891,7 +891,7 @@ globalThis.AresContent = {
               "name": "Consumable Agave",
               "technical": "DA_Item_Consumable_Agave",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Consumable Agave Juice",
@@ -921,13 +921,13 @@ globalThis.AresContent = {
               "name": "Consumable Moss",
               "technical": "DA_Item_Consumable_Moss",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Consumable Mushroom",
               "technical": "DA_Item_Consumable_Mushroom",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Consumable Olives",
@@ -945,13 +945,13 @@ globalThis.AresContent = {
               "name": "Consumable Resin",
               "technical": "DA_Item_Consumable_Resin",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Consumable Shield Over Time Pack",
               "technical": "DA_Item_Consumable_ShieldOverTimePack",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Crash Pad",
@@ -963,7 +963,7 @@ globalThis.AresContent = {
               "name": "Defibrillator",
               "technical": "DA_Item_Defibrillator",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Deployable Barricade",
@@ -1064,19 +1064,19 @@ globalThis.AresContent = {
               "name": "Healing Ho T Improvised",
               "technical": "DA_Item_HealingHoT_Improvised",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Healing Ho T Medium",
               "technical": "DA_Item_HealingHoT_Medium",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Healing Ho T Small",
               "technical": "DA_Item_HealingHoT_Small",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Health Cloud",
@@ -1088,7 +1088,7 @@ globalThis.AresContent = {
               "name": "Health Pack 01",
               "technical": "DA_Item_HealthPack_01",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Health Spray",
@@ -1118,13 +1118,13 @@ globalThis.AresContent = {
               "name": "Integrated Defibrillator",
               "technical": "DA_Item_IntegratedDefibrillator",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Integrated Shield Repair",
               "technical": "DA_Item_IntegratedShieldRepair",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Item Bench 01",
@@ -1706,20 +1706,20 @@ globalThis.AresContent = {
             {
               "name": "Heavy Shield",
               "technical": "DA_Item_Armor_HeavyBody",
-              "status": "pending",
-              "note": "Shield gameplay support is not implemented."
+              "status": "partial",
+              "note": "Lance sells it and it is kept in Storage; no augment that can hold it can be equipped yet."
             },
             {
               "name": "Light Shield",
               "technical": "DA_Item_Armor_LightBody",
               "status": "partial",
-              "note": "Menu selection, Raid slot moves, initial shield health and weight work; damage absorption, depletion and repair remain. It shows its value and sells from Storage for 640 coins, less when worn. Recycling it from Storage gives 4 Plastic Parts. Recycling from Storage works for Wires; other items are untested."
+              "note": "Menu selection, Raid slot moves and weight work. In raids it absorbs damage from ARC bullets on the zones it covers, breaks when empty and is refilled by shield rechargers; durability wear and the equip charge-up are not modelled. It shows its value and sells from Storage for 640 coins, less when worn."
             },
             {
               "name": "Medium Shield",
               "technical": "DA_Item_Armor_MediumBody",
-              "status": "pending",
-              "note": "Shield gameplay support is not implemented."
+              "status": "partial",
+              "note": "Lance sells it. It equips with a Combat or Tactical Mk.1 augment and absorbs damage in raids like the Light Shield; durability wear and the equip charge-up are not modelled."
             }
           ]
         },
@@ -2198,7 +2198,7 @@ globalThis.AresContent = {
               "name": "Salvage Event Item Candleberries",
               "technical": "DA_Item_Salvage_Event_Item_Candleberries",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Salvage Exodus Book",
@@ -2234,7 +2234,7 @@ globalThis.AresContent = {
               "name": "Salvage Fabric",
               "technical": "DA_Item_Salvage_Fabric",
               "status": "partial",
-              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It also fits quick-use slots; using it in a raid is not implemented. It shows its value and sells from Storage for 50 coins each."
+              "note": "Stacks of up to 50 in the menu with weight; Celeste sells it for Assorted Seeds. Raid carries it like other stackable items (automated coverage only). Dam loot containers can hold it (drop rates are provisional). Recycling supported items gives it; it cannot be recycled itself. Crafting and its use in recipes are not implemented. It also fits quick-use slots; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement). It shows its value and sells from Storage for 50 coins each."
             },
             {
               "name": "Salvage Fertilizer",
@@ -2540,7 +2540,7 @@ globalThis.AresContent = {
               "name": "Salvage Mat ARC Core",
               "technical": "DA_Item_Salvage_Mat_ARC_Core",
               "status": "partial",
-              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid is not implemented."
+              "note": "Can be kept in Storage, carried in a raid, taken from loot containers, brought home by extraction and granted with `inventory add`; using it in a raid restores health or shield like the game (use time, effects over time, slowed movement)."
             },
             {
               "name": "Salvage Mat ARC Metal",
@@ -3410,7 +3410,7 @@ globalThis.AresContent = {
               "name": "Salvage Seeds",
               "technical": "DA_Item_Salvage_Seeds",
               "status": "partial",
-              "note": "Assorted Seeds: stacks of up to 100 in the menu with weight, and the currency of Celeste's permanent offers; buying with them works. Raid carries it like other stackable items (automated coverage only). Dam loot containers do not hold seeds, and finding them in raids is not implemented. It shows its value and sells from Storage for 100 coins each."
+              "note": "Assorted Seeds: stacks of up to 100 in the menu with weight, and the currency of Celeste's offers; buying with them works. Raid carries it like other stackable items (automated coverage only). Dam loot containers do not hold seeds, and finding them in raids is not implemented. It shows its value and sells from Storage for 100 coins each."
             },
             {
               "name": "Salvage Sensors",
@@ -9248,7 +9248,8 @@ globalThis.AresContent = {
         {
           "name": "NPC Apollo",
           "technical": "DA_Item_NPC_Apollo",
-          "status": "unassessed"
+          "status": "partial",
+          "note": "The trade screen lists all 18 of Apollo's offers; buying pays from the stash and puts the item there, and daily-limited offers restock at 00:00 UTC. Weapons other than the Ferro, the Zipline and higher-tier augments are carried but cannot be used or equipped yet."
         },
         {
           "name": "NPC Bilguun",
@@ -9259,17 +9260,19 @@ globalThis.AresContent = {
           "name": "NPC Celeste",
           "technical": "DA_Item_NPC_Celeste",
           "status": "partial",
-          "note": "The trade screen lists Celeste's seven permanent offers (basic materials for Assorted Seeds) and they can be bought in any quantity. Her daily-limited offers, their unlock requirements, her quests and dialogue are not implemented."
+          "note": "The trade screen lists all 30 of Celeste's offers for Assorted Seeds: seven basic materials in any quantity, and 23 daily-limited ones whose stock restocks at 00:00 UTC. The limited offers need a trader tier unlock, which every account owns until player levels exist. Her quests and dialogue are not implemented."
         },
         {
           "name": "NPC Juanito",
           "technical": "DA_Item_NPC_Juanito",
-          "status": "unassessed"
+          "status": "partial",
+          "note": "The Nomadic Envoys tab lists a weekly rotation of offers with limited lifetime stock, and offers the Bonus stash upgrade (12 more stash slots per tier, two tiers) paid in high-tier parts by scrap value."
         },
         {
           "name": "NPC Lance",
           "technical": "DA_Item_NPC_Lance",
-          "status": "unassessed"
+          "status": "partial",
+          "note": "The trade screen lists all 22 of Lance's offers; buying pays from the stash and puts the item there, and daily-limited offers restock at 00:00 UTC. Weapons other than the Ferro, the Zipline and higher-tier augments are carried but cannot be used or equipped yet."
         },
         {
           "name": "NPC Posh",
@@ -9279,12 +9282,14 @@ globalThis.AresContent = {
         {
           "name": "NPC Shani",
           "technical": "DA_Item_NPC_Shani",
-          "status": "unassessed"
+          "status": "partial",
+          "note": "The trade screen lists all 11 of Shani's offers; buying pays from the stash and puts the item there, and daily-limited offers restock at 00:00 UTC. Weapons other than the Ferro, the Zipline and higher-tier augments are carried but cannot be used or equipped yet."
         },
         {
           "name": "NPC Tian Wen",
           "technical": "DA_Item_NPC_TianWen",
-          "status": "unassessed"
+          "status": "partial",
+          "note": "The trade screen lists all 30 of Tian Wen's offers; buying pays from the stash and puts the item there, and daily-limited offers restock at 00:00 UTC. Weapons other than the Ferro, the Zipline and higher-tier augments are carried but cannot be used or equipped yet."
         }
       ]
     },

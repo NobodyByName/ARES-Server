@@ -130,18 +130,48 @@ unusable), and raids then run without collision.
 ## ARES content
 
 Some data ARES needs is not in the installed game: the stash and loadout structures, what recycling each
-item gives, the trader offers, item quality levels, how loot spawns and what it holds, the cosmetics a new account owns
+item gives, the trader offers, the Nomadic Envoys' weekly offers, the unlock items, item quality levels, how loot spawns and what it holds, the cosmetics a new account owns
 and the look it starts with, and where ARCs spawn, how
-they move, how they take damage, how they perceive players and how much bushes and tree canopies hide. ARES ships it in
-`content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`, `item-quality-levels.json`,
+they move, how they take damage, how they perceive players, how much bushes and tree canopies hide, and how players take damage. ARES ships it in
+`content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`, `envoy-offers.json`, `unlock-items.json`, `item-quality-levels.json`,
 `loot-spawn.json`, `loot-contents.json`, `loot-rules.json`, `arc-spawners.json`, `arc-movement.json`, `bullet-impacts.json`,
-`arc-damage.json`, `arc-awareness.json`, `arc-shooting.json`, `visibility-blockers.json`, `cosmetics-seed.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
+`arc-damage.json`, `arc-awareness.json`, `arc-shooting.json`, `player-damage.json`, `visibility-blockers.json`, `cosmetics-seed.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
 the server's content: to change it, edit its files and restart Host. `content-dir` in `ares-host.conf` names
 the folder (default `content`). Host passes it to every Raid it starts (`--content-dir`), and each Raid loads
 it when it starts. Host and Raid refuse to start (exit code 2, with the reason on standard error) when the
 folder or one of its files is missing, a file is malformed, inconsistent or does not fit the game data, or
 the folder holds another JSON file. Stash upgrade prices stay in `stash-upgrade-coins`, which needs one price per upgrade of the
 content's stash.
+
+`stash.json` also holds the Bonus stash, the Stash Expansion the Nomadic Envoys sell: its slot, its container tiers and
+the upgrades between them. Every account owns its first tier, and its slots count as stash slots. Its upgrades are paid in
+scrap value: the player hands over accepted items (`itemIds`, or items whose display tags lie under one of `itemTags`) worth
+at least the upgrade's `value`, scaled by durability like a sale; value beyond it is not given back.
+`bonus-stash-upgrade-value` overrides the values, one per upgrade of the content's Bonus stash chain.
+
+### Trader offers
+
+`trader-offers.json` lists every offer in the backend's own format. An offer with `limited.maxAmount` above zero sells that
+many per `limited.refreshInterval` seconds (periods follow each other from 00:00 UTC on 1 January 1970, so a daily offer
+restocks at 00:00 UTC); one with `refreshInterval` 0 sells that many for as long as it is on sale; one with `maxAmount` 0
+sells without limit. An offer's `requiredItems` must be owned to buy it. An offer's cost is either item amounts or a scrap
+value in accepted items, paid as described for the Bonus stash above.
+
+`envoy-offers.json` holds the Nomadic Envoys' rotation: a list of weeks, each a list of offers in the same format, without
+dates. Host sells one week at a time, in order, and starts again after the last: the week starting at
+`envoy-rotation-start` (a Tuesday, 13:00 UTC by default) sells the first week, and each week lasts `envoy-rotation-days`
+days. The client sees the current week's offers, with the week's start and end, and the next week's, which it shows once
+they start. A stock without a refresh interval counts per week: an offer that comes back in a later round has its full
+stock again. Rewards that are cosmetic parts or skins become owned like the customization items, not stash items.
+
+`unlock-items.json` defines the unlock items those requirements name (the trader tiers), in the same format as the
+backend's item definitions. Every account owns every unlock item: Host gives an account the ones it lacks each time it
+signs in. Officially the player levels grant them, which ARES does not have yet. Host refuses to start when an unlock
+item is not unique, stackable, more than 1 or a game data item too, or an offer requires an item it does not serve.
+
+In the Host console, `offers <account>` lists the limited offers a player bought in their current period and when they
+restock; `offers <account> reset [offer-id|title]` gives back the full stock of one limited offer, or of all of them. The
+client reads its purchases when it signs in, so it shows a reset from its next launch.
 
 ### Loot
 
@@ -298,9 +328,20 @@ official game as known:
   firing (`onSightLossInBurst`) when set (both off by default). It aims at `aim.height` cm above the target's feet
   (with lead while it sees a moving target), each bullet within `spreadDegrees` of the aim. Wound up, it locks its aim;
   with `trackInBurst` each shot aims anew instead, at the target while it sees it, else straight ahead along its heading
-  at the height where it last knew the target to be. `stampPerSecond` is the rate of the turret aim's time stamp. Bullets damage no one: a pattern is logged as a `raid_arc_shot` event with the shots whose path passed through
-  the `target` capsule (`radius`, `halfHeight` cm around the aim height). Clients within `audience.bulletEffectRange` cm
+  at the height where it last knew the target to be. `stampPerSecond` is the rate of the turret aim's time stamp. A bullet whose path passes through
+  the `target` capsule (`radius`, `halfHeight` cm around the aim height) before it hits the world hits that player when it
+  arrives (its flight time at the bullet's speed, judged by where the player stood when it was fired) and leaves no world
+  impact: it deals the weapon's damage on the zone at its height on the capsule (see `player-damage.json`), and the
+  player's client shows the hit reaction, the damage, the health and the shield going down (and the shield breaking);
+  other players see the hit reaction. A pattern is logged as a `raid_arc_shot` event with the shots whose path passed
+  through the capsule. Clients within `audience.bulletEffectRange` cm
   of the muzzle see the bullets, and those within `impactEffectRange` cm of an impact see it.
+- `player-damage.json`: how players take damage where the game data does not say. A player's health never drops below
+  `healthFloor` unless `lethal` is set (then it can reach 0). `damageMultiplier` scales all damage to players. A hit on a
+  player's capsule lands on the head in its top `hitZones.headTop` share of the height, on the legs in its bottom
+  `legsBottom` share and on the body between (estimates: the server tests the capsule, not the character's bones). The
+  game data gives the rest: each zone's damage multiplier (the head bone's for the head, the thighs' for the legs, the
+  default for the body), the zones each shield covers, and the damage of each ARC weapon's bullets.
 - `visibility-blockers.json`: the size of the bushes and tree canopies that block ARC sight and that flying ARCs keep clear
   of (see `pathing` above). The game data places each one (a tagged socket of its mesh) but not its shape: each is a
   sphere of the radius in cm of its tag in `radii` (the tag below `Socket.AIVisibilityBlocker`, for example `Sphere.Small`
