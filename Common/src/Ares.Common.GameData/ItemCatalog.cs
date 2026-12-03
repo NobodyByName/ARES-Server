@@ -4,8 +4,8 @@ using Ares.Structs.Game.Inventory;
 namespace Ares.Common.GameData;
 
 /// <summary>
-/// The usable-item catalogue and the item tables that go with it: item values and the class data of firearms, shields,
-/// augments and loadout frames.
+/// The usable-item catalogue and the item tables that go with it: item values, the class data of firearms and shields,
+/// healing items, augments and loadout frames.
 /// </summary>
 public sealed class ItemCatalog
 {
@@ -20,10 +20,13 @@ public sealed class ItemCatalog
         ByAssetId = GameDataIndex.Unique(All.SelectMany(item => item.QualityAssetIds.Count > 0 ? item.QualityAssetIds : [item.AssetId], (item, assetId) => (assetId, item)), "usable item with asset id");
         ByTechnicalName = GameDataIndex.Unique(All.Select(item => (item.TechnicalName, item)), "usable item", StringComparer.Ordinal);
         ScrapValues = GameDataIndex.Unique(content.ItemValues.Select(value => (value.AssetId, value.ScrapValue)), "item value of asset id");
+        DisplayTags = GameDataIndex.Unique(content.ItemDisplayTags.Select(row => (row.AssetId, row.Tags)), "display tags of asset id");
         Firearms = content.Firearms;
         FirearmsByClass = GameDataIndex.Unique(Firearms.Select(firearm => (firearm.ItemClass, firearm)), "firearm class", StringComparer.Ordinal);
         Shields = content.Shields;
         ShieldsByClass = GameDataIndex.Unique(Shields.Select(shield => (shield.ItemClass, shield)), "shield class", StringComparer.Ordinal);
+        HealingItems = content.HealingItems;
+        HealingItemsByTechnicalName = GameDataIndex.Unique(HealingItems.Select(item => (item.TechnicalName, item)), "healing item", StringComparer.Ordinal);
         Augments = content.Augments;
         AugmentsByTechnicalName = GameDataIndex.Unique(Augments.Select(augment => (augment.TechnicalName, augment)), "augment", StringComparer.Ordinal);
         LoadoutFrames = content.LoadoutFrames;
@@ -46,6 +49,9 @@ public sealed class ItemCatalog
     /// <summary>Scrap value of each item by asset id, in the value cache's order.</summary>
     public IReadOnlyDictionary<long, int> ScrapValues { get; }
 
+    /// <summary>The display tags of each item's menu metadata by asset id; an item absent here has none.</summary>
+    public IReadOnlyDictionary<long, IReadOnlyList<string>> DisplayTags { get; }
+
     /// <summary>Every firearm item class, ordered by class path.</summary>
     public ImmutableArray<FirearmDefinition> Firearms { get; }
 
@@ -57,6 +63,12 @@ public sealed class ItemCatalog
 
     /// <summary>Shield item classes by class path (<see cref="ItemDefinition.ItemClass"/>).</summary>
     public IReadOnlyDictionary<string, ShieldDefinition> ShieldsByClass { get; }
+
+    /// <summary>Every healing item, ordered by technical name.</summary>
+    public ImmutableArray<HealingItemDefinition> HealingItems { get; }
+
+    /// <summary>Healing items by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
+    public IReadOnlyDictionary<string, HealingItemDefinition> HealingItemsByTechnicalName { get; }
 
     /// <summary>Every augment, by usable index.</summary>
     public ImmutableArray<AugmentDefinition> Augments { get; }

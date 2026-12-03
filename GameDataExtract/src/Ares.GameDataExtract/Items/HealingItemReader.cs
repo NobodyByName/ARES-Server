@@ -1,0 +1,192 @@
+using System.Collections.Immutable;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
+using Ares.Structs.Game.Inventory;
+
+namespace Ares.GameDataExtract.Items;
+
+/// <summary>
+/// Reads the healing items of the catalogue (<see cref="HealingItemDefinition"/>): every item whose class derives from
+/// <c>UHealingDualUseItem</c>, <c>UShieldRepairItem</c> or <c>UDefibItem</c>, with the use values of its class default
+/// object (or <see cref="HealingItemDefaults"/> where its chain sets none) and the use flags of its data asset.
+/// </summary>
+internal static class HealingItemReader
+{
+    private const string HealingScriptClass = "UHealingDualUseItem";
+    private const string ShieldRepairScriptClass = "UShieldRepairItem";
+    private const string IntegratedShieldRepairScriptClass = "UIntegratedShieldRepairItem";
+    private const string DefibScriptClass = "UDefibItem";
+    private const string IntegratedDefibScriptClass = "UIntegratedDefibItem";
+    private const string DataAssetScriptClass = "UItemDataAsset";
+    private const string ArmorOverTimeScriptStruct = "FArmorOverTimeConfig";
+    private const string EffectMember = "Effect";
+    private const string FinishUseEffectMember = "FinishUseEffect";
+    private const string FinishUseEffectSourceMember = "FinishUseEffectSource";
+
+    /// <summary>Every healing item of the catalogue, ordered by technical name (ordinal).</summary>
+    /// <exception cref="InvalidDataException">A class default object or its effect class cannot be read.</exception>
+    public static ImmutableArray<HealingItemDefinition> Read(ItemSources sources, ItemClasses classes, IEnumerable<ItemAsset> items)
+    {
+        return [.. items
+            .Select(item => (Item: item, Kind: KindOf(sources, item.Class.ScriptClass)))
+            .Where(entry => entry.Kind is not null)
+            .OrderBy(entry => entry.Item.Row.TechnicalName, StringComparer.Ordinal)
+            .Select(entry => Definition(sources, entry.Item.Row.TechnicalName, entry.Item.Class.Path, entry.Item.Class.ScriptClass,
+                classes.Defaults(entry.Item.Class), entry.Item.Values, EffectClass(sources, entry.Item.Class, entry.Kind!.Value),
+                FinishUseEffect(sources, entry.Item.Class)))];
+    }
+
+    /// <summary>What an item of script class <paramref name="scriptClass"/> restores, or <see langword="null"/> for an item that heals nothing.</summary>
+    public static HealingEffectKind? KindOf(ItemSources sources, string scriptClass)
+    {
+        return sources.Derives(scriptClass, HealingScriptClass) ? HealingEffectKind.Health
+            : sources.Derives(scriptClass, ShieldRepairScriptClass) ? HealingEffectKind.Shield
+            : sources.Derives(scriptClass, DefibScriptClass) ? HealingEffectKind.Revive
+            : null;
+    }
+
+    /// <summary>
+    /// The healing item of data asset <paramref name="technicalName"/>, from the resolved class default object
+    /// <paramref name="values"/> of its item class, the properties <paramref name="asset"/> of its data asset, the class
+    /// path of the gameplay effect it applies and the object path of the effect it plays when a use completes.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The script class heals nothing, or a member holds a value of the wrong type.</exception>
+    public static HealingItemDefinition Definition(ItemSources sources, string technicalName, string itemClass, string scriptClass,
+        PropertyBag values, PropertyBag asset, string? effectClass, string? finishUseEffect)
+    {
+        HealingEffectKind kind = KindOf(sources, scriptClass) ?? throw new InvalidDataException($"{itemClass}: {scriptClass} is not a healing item class");
+        bool integrated = sources.Derives(scriptClass, IntegratedShieldRepairScriptClass) || sources.Derives(scriptClass, IntegratedDefibScriptClass);
+        bool infiniteUses = sources.Flag(values, scriptClass, "bInfiniteUses", integrated);
+        bool consumedOnUse = sources.Flag(asset, DataAssetScriptClass, "bConsumedOnUse", HealingItemDefaults.ConsumedOnUse);
+        bool enablesPrediction = sources.Flag(asset, DataAssetScriptClass, "bEnablesPrediction", HealingItemDefaults.EnablesPrediction);
+        bool blockSprint = sources.Flag(values, scriptClass, "bBlockSprintDuringPrimaryUse", HealingItemDefaults.BlockSprintDuringPrimaryUse);
+        double useDistance = sources.Number(values, scriptClass, "UseDistance", HealingItemDefaults.UseDistance);
+        ItemUseEffectPositionSource finishUseEffectSource = FinishUseEffectSource(sources, values, scriptClass);
+        return kind switch
+        {
+            HealingEffectKind.Health => new HealingItemDefinition(technicalName, itemClass, kind,
+                sources.Number(values, scriptClass, "Healing", HealingItemDefaults.Healing),
+                sources.Flag(values, scriptClass, "bOverTime", HealingItemDefaults.OverTime),
+                sources.Number(values, scriptClass, "Duration", HealingItemDefaults.Duration),
+                null,
+                sources.Number(values, scriptClass, "HoldDuration", HealingItemDefaults.HoldDuration),
+                useDistance,
+                0,
+                infiniteUses,
+                consumedOnUse,
+                sources.Flag(values, scriptClass, "bStopWhenAtMax", HealingItemDefaults.StopWhenAtMax),
+                sources.Flag(values, scriptClass, "bBlockUseWhenBeingHealedOverTime", HealingItemDefaults.BlockUseWhenBeingHealedOverTime),
+                enablesPrediction,
+                sources.Flag(values, scriptClass, "bWalkOnPrimaryUse", HealingItemDefaults.WalkOnPrimaryUse),
+                blockSprint,
+                effectClass,
+                finishUseEffect,
+                finishUseEffectSource),
+            HealingEffectKind.Shield => new HealingItemDefinition(technicalName, itemClass, kind,
+                sources.Number(values, scriptClass, "ArmorToRepair", HealingItemDefaults.ArmorToRepair),
+                sources.Flag(values, scriptClass, "bRepairOverTime", HealingItemDefaults.RepairOverTime),
+                0,
+                RepairOverTime(sources, values, scriptClass),
+                sources.Number(values, scriptClass, "HoldDuration", HealingItemDefaults.ShieldRepairHoldDuration),
+                useDistance,
+                integrated ? sources.Number(values, scriptClass, "Cooldown", HealingItemDefaults.IntegratedShieldRepairCooldown) : 0,
+                infiniteUses,
+                consumedOnUse,
+                sources.Flag(values, scriptClass, "bStopWhenAtMax", HealingItemDefaults.StopWhenAtMax),
+                false,
+                enablesPrediction,
+                sources.Flag(values, scriptClass, "bWalkOnPrimaryUse", HealingItemDefaults.ShieldRepairWalkOnPrimaryUse),
+                blockSprint,
+                effectClass,
+                finishUseEffect,
+                finishUseEffectSource),
+            HealingEffectKind.Revive => new HealingItemDefinition(technicalName, itemClass, kind,
+                sources.Number(values, scriptClass, "ReviveWithHealth", HealingItemDefaults.ReviveWithHealth),
+                false,
+                0,
+                null,
+                sources.Number(values, scriptClass, "HoldDuration", HealingItemDefaults.DefibHoldDuration),
+                useDistance,
+                integrated ? sources.Number(values, scriptClass, "Cooldown", HealingItemDefaults.IntegratedDefibCooldown) : 0,
+                infiniteUses,
+                consumedOnUse,
+                false,
+                false,
+                enablesPrediction,
+                sources.Flag(values, scriptClass, "bWalkOnPrimaryUse", HealingItemDefaults.WalkOnPrimaryUse),
+                blockSprint,
+                effectClass,
+                finishUseEffect,
+                finishUseEffectSource),
+            _ => throw new InvalidDataException($"{itemClass}: unknown healing kind {kind}"),
+        };
+    }
+
+    /// <summary>The <c>RepairOverTimeConfig</c> of a shield repair item, its members defaulting to the struct's.</summary>
+    private static ArmorOverTimeConfig RepairOverTime(ItemSources sources, PropertyBag values, string scriptClass)
+    {
+        PropertyBag? config = sources.Struct(values, scriptClass, "RepairOverTimeConfig");
+        return new ArmorOverTimeConfig(
+            Member("ArmorPerSecond", HealingItemDefaults.ArmorPerSecond),
+            Member("ReceivePeriod", HealingItemDefaults.ReceivePeriod),
+            Member("InitialExtraDelay", HealingItemDefaults.InitialExtraDelay));
+
+        double Member(string member, double fallback) =>
+            config is null ? fallback : sources.Number(config, ArmorOverTimeScriptStruct, member, fallback);
+    }
+
+    /// <summary>Where an item's completion effect plays (<c>FinishUseEffectSource</c>), the script class default when unset.</summary>
+    /// <exception cref="InvalidDataException">The member holds no known position, or the script class chain has no such member.</exception>
+    private static ItemUseEffectPositionSource FinishUseEffectSource(ItemSources sources, PropertyBag values, string scriptClass)
+    {
+        ItemUseEffectPositionSource source = (ItemUseEffectPositionSource)sources.Byte(values, scriptClass, FinishUseEffectSourceMember,
+            (byte)HealingItemDefaults.FinishUseEffectSource);
+        return Enum.IsDefined(source) ? source : throw new InvalidDataException($"{scriptClass}.{FinishUseEffectSourceMember} holds unknown position {source}");
+    }
+
+    /// <summary>
+    /// The object path of the effect data asset an item plays when a use completes (<c>FinishUseEffect</c>, set by the
+    /// most derived object of its chain that sets it), or <see langword="null"/> when it plays none.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The object reference cannot be resolved.</exception>
+    private static string? FinishUseEffect(ItemSources sources, ItemClass type)
+    {
+        if (sources.Holder(type.DefaultObject, FinishUseEffectMember) is not ({ } own, { } package))
+        {
+            return null;
+        }
+
+        int reference = own.Get<ObjectReference>(FinishUseEffectMember).Value;
+        return reference == 0
+            ? null
+            : sources.Packages.Reference(package, reference)?.Path ?? throw new InvalidDataException($"{type.Path}: the {FinishUseEffectMember} asset cannot be resolved");
+    }
+
+    /// <summary>
+    /// The class path of the gameplay effect an item applies (<c>Effect</c>, set by the most derived class of its chain
+    /// that sets it, else the script class default), or <see langword="null"/> when it applies none.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The class reference cannot be resolved.</exception>
+    private static string? EffectClass(ItemSources sources, ItemClass type, HealingEffectKind kind)
+    {
+        if (kind == HealingEffectKind.Revive)
+        {
+            return null;
+        }
+
+        if (sources.Holder(type.DefaultObject, EffectMember) is not ({ } own, { } package))
+        {
+            return kind == HealingEffectKind.Health ? HealingItemDefaults.HealingEffectClass : null;
+        }
+
+        int reference = own.Get<ObjectReference>(EffectMember).Value;
+        if (reference == 0)
+        {
+            return null;
+        }
+
+        return package.IsImportReference(reference) && package.Header.Imports[-reference - 1] is { Kind: PackageObjectKind.ScriptImport } script
+            ? sources.Packages.ScriptPath(script) ?? throw new InvalidDataException($"{type.Path}: the {EffectMember} script class is unknown")
+            : sources.Packages.Reference(package, reference)?.Path ?? throw new InvalidDataException($"{type.Path}: the {EffectMember} class cannot be resolved");
+    }
+}

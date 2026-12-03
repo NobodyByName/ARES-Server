@@ -65,6 +65,76 @@ public sealed class ItemReaderTests
             Assert.Throws<InvalidDataException>(() => sources.Number(empty, "UItemDataAsset", "EquipTime")).Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Healing_items_without_stored_members_take_their_script_class_defaults()
+    {
+        ItemSources sources = Sources();
+        PropertyBag empty = new(EngineStructs.GameplayTag, []);
+        ArmorOverTimeConfig repair = new(HealingItemDefaults.ArmorPerSecond, HealingItemDefaults.ReceivePeriod, HealingItemDefaults.InitialExtraDelay);
+
+        Assert.Equal(new HealingItemDefinition("DA_Heal", "BP_Heal_C", HealingEffectKind.Health, 10, false, 4, null, 0, 300, 0,
+                false, false, true, false, false, false, true, "Effect_C", null, HealingItemDefaults.FinishUseEffectSource),
+            HealingItemReader.Definition(sources, "DA_Heal", "BP_Heal_C", "UHealingDualUseItem", empty, empty, "Effect_C", null));
+        Assert.Equal(new HealingItemDefinition("DA_Repair", "BP_Repair_C", HealingEffectKind.Shield, 50, false, 0, repair, 5, 300, 0,
+                false, false, true, false, false, true, true, null, null, HealingItemDefaults.FinishUseEffectSource),
+            HealingItemReader.Definition(sources, "DA_Repair", "BP_Repair_C", "UShieldRepairItem", empty, empty, null, null));
+        Assert.Equal(new HealingItemDefinition("DA_Integrated", "BP_Integrated_C", HealingEffectKind.Shield, 50, false, 0, repair, 5, 300, 120,
+                true, false, true, false, false, true, true, null, null, HealingItemDefaults.FinishUseEffectSource),
+            HealingItemReader.Definition(sources, "DA_Integrated", "BP_Integrated_C", "UIntegratedShieldRepairItem", empty, empty, null, null));
+        Assert.Equal(new HealingItemDefinition("DA_Defib", "BP_Defib_C", HealingEffectKind.Revive, 50, false, 0, null, 1, 300, 0,
+                false, false, false, false, false, false, true, null, null, HealingItemDefaults.FinishUseEffectSource),
+            HealingItemReader.Definition(sources, "DA_Defib", "BP_Defib_C", "UDefibItem", empty, empty, null, null));
+        Assert.Equal(240, HealingItemReader.Definition(sources, "DA_Integrated", "BP_Integrated_C", "UIntegratedDefibItem", empty, empty, null, null).Cooldown);
+    }
+
+    [Fact]
+    public void Healing_item_members_and_data_asset_flags_replace_the_defaults()
+    {
+        ItemSources sources = Sources();
+        PropertyBag config = new(EngineStructs.GameplayTag, new Dictionary<string, object> { ["ArmorPerSecond"] = 4f });
+        PropertyBag heal = new(EngineStructs.GameplayTag, new Dictionary<string, object>
+        {
+            ["Healing"] = 20f,
+            ["bOverTime"] = true,
+            ["Duration"] = 10f,
+            ["HoldDuration"] = 1.5f,
+            ["bBlockUseWhenBeingHealedOverTime"] = true,
+        });
+        PropertyBag repair = new(EngineStructs.GameplayTag, new Dictionary<string, object>
+        {
+            ["ArmorToRepair"] = 40f,
+            ["bRepairOverTime"] = true,
+            ["RepairOverTimeConfig"] = config,
+            ["bWalkOnPrimaryUse"] = false,
+            ["FinishUseEffectSource"] = (byte)ItemUseEffectPositionSource.Item,
+        });
+        PropertyBag asset = new(EngineStructs.GameplayTag, new Dictionary<string, object> { ["bConsumedOnUse"] = true, ["bEnablesPrediction"] = true });
+
+        HealingItemDefinition bandage = HealingItemReader.Definition(sources, "DA_Heal", "BP_Heal_C", "UHealingDualUseItem", heal, asset, null, "/Game/DA_Done.DA_Done");
+        HealingItemDefinition recharger = HealingItemReader.Definition(sources, "DA_Repair", "BP_Repair_C", "UShieldRepairItem", repair, asset, null, null);
+
+        Assert.Equal((20.0, true, 10.0, 1.5, true, true, true), (bandage.Amount, bandage.OverTime, bandage.Duration, bandage.HoldDuration,
+            bandage.BlockUseWhenBeingHealedOverTime, bandage.ConsumedOnUse, bandage.EnablesPrediction));
+        Assert.Equal(("/Game/DA_Done.DA_Done", HealingItemDefaults.FinishUseEffectSource), (bandage.FinishUseEffect, bandage.FinishUseEffectSource));
+        Assert.Equal((40.0, true, false, ItemUseEffectPositionSource.Item), (recharger.Amount, recharger.OverTime, recharger.WalkOnPrimaryUse,
+            recharger.FinishUseEffectSource));
+        Assert.Equal(new ArmorOverTimeConfig(4, HealingItemDefaults.ReceivePeriod, HealingItemDefaults.InitialExtraDelay), recharger.RepairOverTime);
+    }
+
+    [Fact]
+    public void Only_healing_shield_repair_and_defib_classes_are_healing_items()
+    {
+        ItemSources sources = Sources();
+
+        Assert.Equal(HealingEffectKind.Health, HealingItemReader.KindOf(sources, "UHealingDualUseItem"));
+        Assert.Equal(HealingEffectKind.Shield, HealingItemReader.KindOf(sources, "UIntegratedShieldRepairItem"));
+        Assert.Equal(HealingEffectKind.Revive, HealingItemReader.KindOf(sources, "UIntegratedDefibItem"));
+        Assert.Null(HealingItemReader.KindOf(sources, "UDualUseItem"));
+        Assert.Null(HealingItemReader.KindOf(sources, "UFirearmItem"));
+        Assert.Throws<InvalidDataException>(() => HealingItemReader.Definition(sources, "DA_Gun", "BP_Gun_C", "UFirearmItem",
+            new PropertyBag(EngineStructs.GameplayTag, []), new PropertyBag(EngineStructs.GameplayTag, []), null, null));
+    }
+
     /// <summary>Item sources over the current script layouts, without packages or registry assets.</summary>
     private static ItemSources Sources() =>
         new(new PackageCache(_ => null, _ => null), AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current);

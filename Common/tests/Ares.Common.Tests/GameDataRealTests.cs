@@ -32,6 +32,16 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Every_weapon_quality_level_has_display_tags_shared_with_its_base_weapon()
+    {
+        ItemDefinition ferro = Data.Items.ByTechnicalName[ItemTechnicalNames.FerroI];
+
+        Assert.NotEmpty(Data.Items.DisplayTags[ferro.AssetId]);
+        Assert.All(ferro.QualityAssetIds, quality => Assert.Equal(Data.Items.DisplayTags[ferro.AssetId], Data.Items.DisplayTags[quality]));
+        Assert.All(Data.Items.DisplayTags.Values, tags => Assert.Equal(tags.Distinct(StringComparer.Ordinal).Count(), tags.Count));
+    }
+
+    [RealDataFact]
     public void Item_names_resolve_to_their_classes()
     {
         Assert.Equal(Data.Items.FirearmsByClass[Names.FerroI.ItemClass], Names.FerroIFirearm);
@@ -42,6 +52,33 @@ public sealed class GameDataRealTests
         Assert.All(ItemTechnicalNames.DataAssets, pair => Assert.Equal(pair.Value, Data.Items.ByTechnicalName[pair.Key].DataAsset));
         Assert.Equal(InventoryBlackboard.RubberDuckIndex, Data.Items.ByTechnicalName[ItemTechnicalNames.RubberDuck].UsableIndex);
     }
+
+    [RealDataFact]
+    public void Healing_items_hold_the_use_values_of_their_classes()
+    {
+        ItemCatalog items = Data.Items;
+        IReadOnlyDictionary<string, HealingItemDefinition> healing = items.HealingItemsByTechnicalName;
+
+        Assert.All(items.HealingItems, item => Assert.Equal(items.ByTechnicalName[item.TechnicalName].ItemClass, item.ItemClass));
+        Assert.Equal((HealingEffectKind.Health, 20.0, true, 10.0, 1.5), Use(healing["DA_Item_HealingHoT_Small"]));
+        Assert.Equal((HealingEffectKind.Health, 50.0, true, 10.0, 1.5), Use(healing["DA_Item_HealingHoT_Medium"]));
+        Assert.Equal((HealingEffectKind.Health, 35.0, true, 10.0, 1.5), Use(healing["DA_Item_HealingHoT_Improvised"]));
+        Assert.Equal((HealingEffectKind.Health, 50.0, false, 4.0, 4.0), Use(healing["DA_Item_HealthPack_01"]));
+        Assert.Equal((HealingEffectKind.Shield, 40.0, true, 0.0, 2.0), Use(healing["DA_Item_Consumable_ShieldOverTimePack"]));
+        Assert.Equal(new ArmorOverTimeConfig(4, 1, 0), healing["DA_Item_Consumable_ShieldOverTimePack"].RepairOverTime);
+        Assert.Equal((HealingEffectKind.Shield, 50.0, false, 0.0, 5.0), Use(healing["DA_Item_Armorpack"]));
+        Assert.Equal((HealingEffectKind.Revive, 50.0, false, 0.0, 1.5), Use(healing["DA_Item_Defibrillator"]));
+        Assert.Equal((true, 120.0), (healing["DA_Item_IntegratedShieldRepair"].InfiniteUses, healing["DA_Item_IntegratedShieldRepair"].Cooldown));
+        Assert.All(items.HealingItems.Where(item => !item.InfiniteUses), item => Assert.True(item.ConsumedOnUse, item.TechnicalName));
+        Assert.Equal("/Game/Pioneer/Effects/DataAssets/Items/DA_ArmourPatcher_OverTime_Complete.DA_ArmourPatcher_OverTime_Complete",
+            healing["DA_Item_Consumable_ShieldOverTimePack"].FinishUseEffect);
+        Assert.Equal("/Game/Pioneer/Effects/DataAssets/Items/DA_StopUseBandages.DA_StopUseBandages", healing["DA_Item_HealingHoT_Improvised"].FinishUseEffect);
+        Assert.Null(healing["DA_Item_HealingHoT_Small"].FinishUseEffect);
+        Assert.All(items.HealingItems, item => Assert.Equal(ItemUseEffectPositionSource.Character, item.FinishUseEffectSource));
+    }
+
+    private static (HealingEffectKind, double, bool, double, double) Use(HealingItemDefinition item) =>
+        (item.Kind, item.Amount, item.OverTime, item.Duration, item.HoldDuration);
 
     [RealDataFact]
     public void Every_graph_tag_name_resolves_to_a_distinct_bit()

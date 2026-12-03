@@ -45,3 +45,10 @@ internal sealed record TextValue(TextHistory History, string Namespace, string K
 
 /// <summary>A delegate: the object it is bound to and the function name.</summary>
 internal sealed record DelegateValue(ObjectReference Object, string Function);
+
+/// <summary>A field path: the names leading to the field and the struct that owns it.</summary>
+internal sealed record FieldPathValue(IReadOnlyList<string> Path, ObjectReference Owner)
+{
+    /// <summary>The path that points at nothing.</summary>
+    public static FieldPathValue Null { get; } = new([], new ObjectReference(0));
+}

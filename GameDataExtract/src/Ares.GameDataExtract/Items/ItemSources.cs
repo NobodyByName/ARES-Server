@@ -141,6 +141,28 @@ internal sealed class ItemSources
         return values.Get(member, fallback);
     }
 
+    /// <summary>
+    /// A byte or byte-sized enum member's value from <paramref name="values"/>, or <paramref name="fallback"/> (the class
+    /// default) when the block does not hold it.
+    /// </summary>
+    /// <exception cref="InvalidDataException">Script class <paramref name="scriptClass"/>'s chain has no such member.</exception>
+    public byte Byte(PropertyBag values, string scriptClass, string member, byte fallback)
+    {
+        ExpectMember(scriptClass, member);
+        return values.Get(member, fallback);
+    }
+
+    /// <summary>
+    /// A struct member's block from <paramref name="values"/>, or <see langword="null"/> (every member at the struct's
+    /// default) when the block does not hold it.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The member holds no struct, or script class <paramref name="scriptClass"/>'s chain has no such member.</exception>
+    public PropertyBag? Struct(PropertyBag values, string scriptClass, string member)
+    {
+        ExpectMember(scriptClass, member);
+        return values.Contains(member) ? values.Get<PropertyBag>(member) : null;
+    }
+
     /// <summary>A floating-point member's value from <paramref name="values"/>, which must hold it.</summary>
     /// <exception cref="InvalidDataException">The block does not hold a number for it, or script class <paramref name="scriptClass"/>'s chain has no such member.</exception>
     public double Number(PropertyBag values, string scriptClass, string member)

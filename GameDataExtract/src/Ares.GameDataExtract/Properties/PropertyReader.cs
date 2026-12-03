@@ -180,6 +180,14 @@ internal static class PropertyReader
                 }
 
                 return delegates;
+            case PropertyKind.FieldPath:
+                string[] path = new string[reader.ReadCount(MaxElements)];
+                for (int i = 0; i < path.Length; i++)
+                {
+                    path[i] = ReadName(package, ref reader);
+                }
+
+                return new FieldPathValue(path, new ObjectReference(reader.ReadInt32()));
             case PropertyKind.Opaque:
                 return reader.ReadBytes(type.Size).ToArray();
             default:
@@ -266,6 +274,7 @@ internal static class PropertyReader
             PropertyKind.Map => Array.Empty<KeyValuePair<object, object>>(),
             PropertyKind.Struct => ZeroStruct(type.Struct ?? throw MissingPart(type)),
             PropertyKind.Delegate => new DelegateValue(new ObjectReference(0), CookedPackage.NoneName),
+            PropertyKind.FieldPath => FieldPathValue.Null,
             PropertyKind.Opaque => new byte[type.Size],
             _ => throw new InvalidDataException($"Property kind {type.Kind} is not supported"),
         };

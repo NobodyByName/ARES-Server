@@ -96,6 +96,29 @@ public sealed class PropertyReaderTests
     }
 
     [Fact]
+    public void Field_paths_decode_their_names_and_owner()
+    {
+        StructSchema schema = new("FieldPaths",
+        [
+            new PropertyField("Field", PropertyType.FieldPath),
+            new PropertyField("After", PropertyType.Int32),
+        ]);
+        byte[] block =
+        [
+            .. PropertyBlocks.Header(0, 1),
+            .. BitConverter.GetBytes(2), .. PropertyBlocks.Name(Name("Alpha")), .. PropertyBlocks.Name(Name("Beta")), .. BitConverter.GetBytes(-3),
+            .. BitConverter.GetBytes(9),
+        ];
+
+        PropertyBag bag = Read(block, schema, out _);
+
+        FieldPathValue field = bag.Get<FieldPathValue>("Field");
+        Assert.Equal(["Alpha", "Beta"], field.Path);
+        Assert.Equal(new ObjectReference(-3), field.Owner);
+        Assert.Equal(9, bag.Get<int>("After"));
+    }
+
+    [Fact]
     public void A_map_that_removes_archetype_keys_is_rejected()
     {
         StructSchema schema = new("Map", [new PropertyField("Lookup", PropertyType.MapOf(PropertyType.Int32, PropertyType.Int32))]);

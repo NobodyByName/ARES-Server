@@ -11,16 +11,19 @@ namespace Ares.GameDataExtract.Items;
 internal sealed record ItemTables(
     ImmutableArray<ItemDefinition> UsableItems,
     ImmutableArray<ItemValue> ItemValues,
+    ImmutableArray<ItemDisplayTags> ItemDisplayTags,
     ImmutableArray<string> WorldItemList,
     ImmutableArray<AugmentDefinition> Augments,
     ImmutableArray<LoadoutFrameDefinition> LoadoutFrames,
     ImmutableArray<FirearmDefinition> Firearms,
     ImmutableArray<ShieldDefinition> Shields,
+    ImmutableArray<HealingItemDefinition> HealingItems,
     MenuItemTables Menu);
 
 /// <summary>
-/// Extracts the global item tables from the installed game: the usable-item catalogue, the item value cache, the
-/// world item class list, augments, loadout frames, firearm and shield classes, and the menu item definitions.
+/// Extracts the global item tables from the installed game: the usable-item catalogue, the item value cache, the items'
+/// display tags, the world item class list, augments, loadout frames, firearm and shield classes, healing items and the menu item
+/// definitions.
 /// </summary>
 internal static class ItemExtractor
 {
@@ -39,11 +42,13 @@ internal static class ItemExtractor
         return new ItemTables(
             [.. items.Select(item => item.Row)],
             ItemValueReader.Read(sources),
+            UsableItemReader.ReadDisplayTags(sources),
             WorldItemListReader.Read(packages),
             ItemDefinitionReaders.Augments(sources, structures, items),
             ItemDefinitionReaders.LoadoutFrames(structures),
             firearms,
             ItemDefinitionReaders.Shields(sources, classes, items),
+            HealingItemReader.Read(sources, classes, items),
             MenuItems.Build(items, structures, firearms));
     }
 }
