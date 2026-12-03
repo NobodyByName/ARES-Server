@@ -1,11 +1,13 @@
 using System.Collections.Immutable;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 
 namespace Ares.Common.GameData;
 
 /// <summary>
 /// The game data a server runs on, loaded once at startup into an immutable object graph: the item catalogue and menu
-/// items, the world item list, loot and movement definitions, the ARC damage models and weapons, the cosmetic items, each map's data, and <see cref="GameNames"/> resolved
+/// items, the world item list, loot and movement definitions, the ARC damage models and weapons, the cosmetic items, the
+/// raider's health settings, each map's data, and <see cref="GameNames"/> resolved
 /// against them. Pass the instance to what needs it; there is no global one.
 /// </summary>
 public sealed class GameDataSet
@@ -24,6 +26,7 @@ public sealed class GameDataSet
         ArcDamage = new ArcDamageModels(content);
         Cosmetics = new CosmeticCatalog(content);
         ArcWeapons = new ArcWeapons(content, ArcDamage);
+        PlayerHealth = Checked(content.PlayerHealth);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
@@ -55,6 +58,9 @@ public sealed class GameDataSet
 
     /// <summary>The weapons of the ARCs.</summary>
     public ArcWeapons ArcWeapons { get; }
+
+    /// <summary>The raider character's health settings: health, downed health, bone damage modifiers and armor zones.</summary>
+    public PlayerHealthDefinition PlayerHealth { get; }
 
     /// <summary>Every map's data, ordered by world name.</summary>
     public ImmutableArray<MapData> Maps { get; }
@@ -91,4 +97,26 @@ public sealed class GameDataSet
     /// <summary>The data of a map, or null when the game data has no such map.</summary>
     /// <param name="worldName">The map's world name.</param>
     public MapData? FindMap(string worldName) => _maps.GetValueOrDefault(worldName);
+
+    private static PlayerHealthDefinition Checked(PlayerHealthDefinition health)
+    {
+        bool valid = Positive(health.MaxHealth) && Positive(health.MaxDbnoHealth) && NonNegative(health.DefaultDamageMultiplier)
+            && health.BoneModifiers.All(bone => NonNegative(bone.DamageMultiplier))
+            && Distinct(health.BoneModifiers.Select(bone => bone.Bone)) && Distinct(health.BoneArmorZones.Select(bone => bone.Bone))
+            && health.BoneArmorZones.All(bone => Enum.IsDefined(bone.Zone));
+        return valid
+            ? health
+            : throw new GameDataException(
+                $"Game data table {GameTables.PlayerHealth} needs a positive health and downed health, damage multipliers of zero or more, known armor zones and one entry per bone. Run the ARES-GameDataExtract of this ARES version again.");
+
+        static bool Positive(double value) => double.IsFinite(value) && value > 0;
+
+        static bool NonNegative(double value) => double.IsFinite(value) && value >= 0;
+
+        static bool Distinct(IEnumerable<string> bones)
+        {
+            string[] all = [.. bones];
+            return all.Distinct(StringComparer.OrdinalIgnoreCase).Count() == all.Length;
+        }
+    }
 }

@@ -18,11 +18,13 @@ internal static class GameDataReader
     {
         UsableItems = directory.ReadTable(GameTables.UsableItems, s_json.ItemDefinition),
         ItemValues = directory.ReadTable(GameTables.ItemValues, s_json.ItemValue),
+        ItemDisplayTags = directory.ReadTable(GameTables.ItemDisplayTags, s_json.ItemDisplayTags),
         WorldItemList = directory.ReadTable(GameTables.WorldItemList, s_json.String),
         Augments = directory.ReadTable(GameTables.Augments, s_json.AugmentDefinition),
         LoadoutFrames = directory.ReadTable(GameTables.LoadoutFrames, s_json.LoadoutFrameDefinition),
         Firearms = directory.ReadTable(GameTables.Firearms, s_json.FirearmDefinition),
         Shields = directory.ReadTable(GameTables.Shields, s_json.ShieldDefinition),
+        HealingItems = directory.ReadTable(GameTables.HealingItems, s_json.HealingItemDefinition),
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),
         MenuCurrency = directory.ReadTable(GameTables.MenuCurrency, s_json.MenuItem),
         MenuGadgets = directory.ReadTable(GameTables.MenuGadgets, s_json.MenuItem),
@@ -45,6 +47,7 @@ internal static class GameDataReader
         ArcDamageModels = directory.ReadTable(GameTables.ArcDamageModels, s_json.ArcDamageModel),
         Cosmetics = directory.ReadTable(GameTables.Cosmetics, s_json.CosmeticItem),
         ArcWeapons = directory.ReadTable(GameTables.ArcWeapons, s_json.ArcWeaponSet),
+        PlayerHealth = Single(directory, GameTables.PlayerHealth, s_json.PlayerHealthDefinition),
         Maps = [.. MapNames(directory.Manifest).Select(name => ReadMap(directory, name))],
     };
 

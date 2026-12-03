@@ -9,7 +9,8 @@ namespace Ares.GameDataExtract.Items;
 
 /// <summary>
 /// Reads the per-class item tables: firearms (item classes deriving from <c>UFirearmItem</c>) and shields (the classes
-/// of armor items) from their class default objects, augments and loadout frames from their data assets.
+/// of armor items) from their class default objects, augments and loadout frames from their data assets. A shield's
+/// armor zones are stored whole (an array), its charge-up config member by member over the struct's defaults.
 /// </summary>
 internal static class ItemDefinitionReaders
 {
@@ -20,6 +21,9 @@ internal static class ItemDefinitionReaders
     private const string ReloadModifiersMember = "Reload Time Modifier Set";
     private const string PartialReloadStepsMember = "PartialReloadSteps";
     private const string AugmentScriptClass = "UAugmentItemDataAsset";
+    private const string ArmorZonesMember = "ArmorZones";
+    private const string ChargeUpMember = "EquipChargeUpConfig";
+    private const string ArmorZonePrefix = "EArmorZone::";
 
     /// <summary>Every firearm class of the catalogue's items, ordered by class path (ordinal).</summary>
     public static ImmutableArray<FirearmDefinition> Firearms(ItemSources sources, ItemClasses classes, InventoryStructures structures, IEnumerable<ItemAsset> items)
@@ -34,9 +38,17 @@ internal static class ItemDefinitionReaders
         return [.. DistinctClasses(items.Where(item => item.Row.Category == ItemCategory.Armor)).Select(type =>
         {
             PropertyBag values = classes.Defaults(type);
+            string script = type.ScriptClass;
+            PropertyBag? chargeUp = values.Get<PropertyBag?>(ChargeUpMember, null);
             return new ShieldDefinition(type.Path,
-                sources.Number(values, type.ScriptClass, "MaxArmorHealth"),
-                sources.Number(values, type.ScriptClass, "DamageMitigationPerPlate"));
+                sources.Number(values, script, "MaxArmorHealth"),
+                sources.Number(values, script, "DamageMitigationPerPlate"),
+                sources.Number(values, script, "DurabilityLossFromArmorDamage", ShieldItemDefaults.DurabilityLossFromArmorDamage),
+                values.Contains(ArmorZonesMember) ? [.. values.Get<object[]>(ArmorZonesMember).Select(Zone)] : ShieldItemDefaults.ArmorZones,
+                new ShieldChargeUp(
+                    ChargeUpNumber(chargeUp, "ArmorPerSecond", ShieldItemDefaults.ChargeUpArmorPerSecond),
+                    ChargeUpNumber(chargeUp, "ReceivePeriod", ShieldItemDefaults.ChargeUpReceivePeriod),
+                    ChargeUpNumber(chargeUp, "InitialExtraDelay", ShieldItemDefaults.ChargeUpInitialExtraDelay)));
         })];
     }
 
@@ -63,6 +75,24 @@ internal static class ItemDefinitionReaders
                     structures.Referenced(frame.Package, container, "ContainerSlotDataAsset").AssetId)),
             ]))];
     }
+
+    /// <summary>An armor zone as a block stores it: its enum name or its value.</summary>
+    /// <exception cref="InvalidDataException">The value is not a known armor zone.</exception>
+    internal static ArmorZone Zone(object value) => value switch
+    {
+        string name when name.StartsWith(ArmorZonePrefix, StringComparison.Ordinal)
+            && Enum.TryParse(name[ArmorZonePrefix.Length..], ignoreCase: false, out ArmorZone zone) && Enum.IsDefined(zone) => zone,
+        byte number when Enum.IsDefined((ArmorZone)number) => (ArmorZone)number,
+        _ => throw new InvalidDataException($"Unknown armor zone {value}"),
+    };
+
+    private static double ChargeUpNumber(PropertyBag? config, string member, double fallback) => config?.Get<object?>(member, null) switch
+    {
+        null => fallback,
+        double value => value,
+        float value => value,
+        { } other => throw new InvalidDataException($"{ChargeUpMember}.{member} holds a {other.GetType().Name}, not a number"),
+    };
 
     private static IEnumerable<ItemClass> DistinctClasses(IEnumerable<ItemAsset> items) =>
         items.Select(item => item.Class).DistinctBy(type => type.Path).OrderBy(type => type.Path, StringComparer.Ordinal);

@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
-using Ares.GameDataExtract.Registry;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
@@ -27,7 +26,6 @@ internal sealed class ArcDamageModelReader
     /// <summary>Destruction level of a health group that stores none (the health group struct's default).</summary>
     private const double DefaultDestructionMaxLevel = 1;
 
-    private const string BalancingEntryClass = "/Script/Angelscript.BalancingEntryDataAsset";
     private const string ResistanceGroupPrefix = "EPartResistanceGroup::";
     private const string CollisionTypePrefix = "EConstructableCollisionType::";
 
@@ -43,14 +41,14 @@ internal sealed class ArcDamageModelReader
 
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
-    private readonly Lazy<Dictionary<string, PropertyBag>> _balancing;
+    private readonly ArcBalancing _balancing;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public ArcDamageModelReader(ItemSources sources)
     {
         _sources = sources;
         _blueprints = new ArcBlueprints(sources);
-        _balancing = new Lazy<Dictionary<string, PropertyBag>>(ReadBalancing);
+        _balancing = new ArcBalancing(sources);
     }
 
     /// <summary>The damage models of <paramref name="arcs"/>, ordered by class path (ordinal).</summary>
@@ -78,10 +76,7 @@ internal sealed class ArcDamageModelReader
             groups[name] = group;
         }
 
-        string className = arc.Class[(arc.Class.LastIndexOf('.') + 1)..];
-        string entryName = className.EndsWith("_C", StringComparison.Ordinal) ? className[..^2] : className;
-        PropertyBag balancing = _balancing.Value.GetValueOrDefault(entryName)
-            ?? throw new InvalidDataException($"{arc.Class}: no balancing entry is named {entryName}");
+        PropertyBag balancing = _balancing.Entry(arc.Class);
         (GameplayTagQuery Query, double Health)[] sections = [.. balancing.Get<object[]>("AttributeData", []).Cast<PropertyBag>()
             .Select(section => (GameplayTagQuery.Of(section.Get<PropertyBag>("IdentifierQuery")), Number(section, "Health", 0)))];
 
@@ -213,19 +208,4 @@ internal sealed class ArcDamageModelReader
 
     /// <summary>The values of an object that stores nothing: every member takes its class default.</summary>
     private static PropertyBag EmptyBag() => new(new StructSchema(CookedPackage.NoneName, []), []);
-
-    private Dictionary<string, PropertyBag> ReadBalancing()
-    {
-        Dictionary<string, PropertyBag> entries = new(StringComparer.Ordinal);
-        foreach (RegistryAsset asset in _sources.AssetsOf(BalancingEntryClass))
-        {
-            PropertyBag values = _sources.ReadAsset(asset);
-            if (values.Get<string?>("EntryName", null) is { } name && !entries.TryAdd(name, values))
-            {
-                throw new InvalidDataException($"Two balancing assets have the entry name {name}");
-            }
-        }
-
-        return entries;
-    }
 }

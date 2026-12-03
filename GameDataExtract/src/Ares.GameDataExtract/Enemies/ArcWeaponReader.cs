@@ -21,7 +21,10 @@ namespace Ares.GameDataExtract.Enemies;
 /// struct's defaults, so its archetypes must store none of these members. The ability's members come from its class
 /// default along its archetype chain, else <see cref="ArcWeaponDefaults"/>. A part's muzzle is the socket of the style's
 /// skeletal mesh (or of the mesh's skeleton) on the part's bone whose name holds the ability's muzzle socket name, placed
-/// with every bone in its reference pose.
+/// with every bone in its reference pose. A weapon's damage is the damage the <c>DamageData</c> sections of the ARC's
+/// balancing entry give its parts: each part takes every section whose query matches its tags (none gives the script's
+/// fallback, <see cref="ArcWeaponDefaults.Damage"/> of type <see cref="ArcWeaponDefaults.DamageType"/>), and every part
+/// must end up with the same one damage.
 /// </summary>
 internal sealed class ArcWeaponReader
 {
@@ -34,17 +37,20 @@ internal sealed class ArcWeaponReader
     private const string ActivationPatternData = "ActivationPatternData";
     private const string ProceduralBurstPrefix = "ECapabilityProceduralBurstType::";
     private const string ActivationPatternPrefix = "ECapabilityActivationPattern::";
+    private const string DamageTypePrefix = "EPioneerDamageType::";
 
     private static readonly string[] s_stateMachineMembers = [WindUpTime, WindDownTime, LockBeforeActivation, ActivationPatternData];
 
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
+    private readonly ArcBalancing _balancing;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public ArcWeaponReader(ItemSources sources)
     {
         _sources = sources;
         _blueprints = new ArcBlueprints(sources);
+        _balancing = new ArcBalancing(sources);
     }
 
     /// <summary>
@@ -75,6 +81,7 @@ internal sealed class ArcWeaponReader
         }
 
         Lazy<(ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets)> style = new(() => Style(classExport));
+        Lazy<(GameplayTagQuery Query, ArcAttackDamage Damage)[]> damages = new(() => DamageSections(_balancing.Entry(arcClass)));
         List<ArcWeapon> weapons = [];
         for (int id = 0; id < definitions.Length; id++)
         {
@@ -117,6 +124,7 @@ internal sealed class ArcWeaponReader
                 turret.Contains(LockBeforeActivation) ? turret.Get<bool>(LockBeforeActivation) : throw new InvalidDataException($"{machineClass.Path} stores no {LockBeforeActivation}"),
                 Pattern(turret.Get<PropertyBag?>(ActivationPatternData, null)),
                 projectile,
+                AttackDamage(where, [.. parts.Select(part => model.Parts[part].Tags)], damages.Value),
                 [.. parts.Select(part => Muzzle(where, model.Parts[part], projectile.MuzzleSocketName, style.Value))]));
         }
 
@@ -209,6 +217,31 @@ internal sealed class ArcWeaponReader
             Number(values, "MaxMuzzleDeviationAngleDeg", ArcWeaponDefaults.MaxMuzzleDeviationDegrees),
             Number(values, "SpawnLocationOutOffset", ArcWeaponDefaults.SpawnLocationOutOffset),
             values.Get("MuzzleSocketName", ArcWeaponDefaults.MuzzleSocketName));
+    }
+
+    /// <summary>The damage sections (<c>DamageData</c>) of a balancing entry, in stored order.</summary>
+    private static (GameplayTagQuery Query, ArcAttackDamage Damage)[] DamageSections(PropertyBag entry) =>
+    [
+        .. entry.Get<object[]>("DamageData", []).Cast<PropertyBag>().Select(section => (
+            GameplayTagQuery.Of(section.Get<PropertyBag>("IdentifierQuery")),
+            new ArcAttackDamage(
+                section.Contains("DamageType") ? EnumValue<ArcDamageType>(section.Get<object>("DamageType"), DamageTypePrefix) : ArcWeaponDefaults.DamageType,
+                Number(section, "Damage", ArcWeaponDefaults.Damage)))),
+    ];
+
+    /// <summary>
+    /// The one damage the parts with tags <paramref name="partTags"/> get from <paramref name="sections"/>: each part takes
+    /// every section whose query matches its tags, or the script's fallback when none does.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The parts get more than one damage.</exception>
+    internal static ArcAttackDamage AttackDamage(string where, IReadOnlyList<IReadOnlyList<string>> partTags, IReadOnlyList<(GameplayTagQuery Query, ArcAttackDamage Damage)> sections)
+    {
+        ArcAttackDamage fallback = new(ArcWeaponDefaults.DamageType, ArcWeaponDefaults.Damage);
+        ArcAttackDamage[] damages =
+        [
+            .. partTags.SelectMany(tags => sections.Where(section => section.Query.Matches(tags)).Select(section => section.Damage).DefaultIfEmpty(fallback)).Distinct(),
+        ];
+        return damages.Length == 1 ? damages[0] : throw new InvalidDataException($"{where}: its parts get {damages.Length} different damages from the balancing entry");
     }
 
     /// <summary>The style's skeletal mesh and the sockets of the mesh, then of its skeleton.</summary>

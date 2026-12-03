@@ -28,6 +28,11 @@ public sealed record ArcWeaponSet(string ArcClass, IReadOnlyList<ArcWeapon> Weap
 /// <param name="LockBeforeActivation">Whether the turret locks its aim before it fires (<c>LockBeforeActivation</c>).</param>
 /// <param name="Pattern">The activation pattern of one firing.</param>
 /// <param name="Ability">The projectile ability each activation fires.</param>
+/// <param name="Damage">
+/// The damage one bullet's impact effects deal before the target's modifiers: the damage the ARC's balancing entry gives
+/// <paramref name="PartIds"/> (a <c>DamageData</c> section whose query matches the part's tags), else
+/// <see cref="ArcWeaponDefaults.DamageType"/> and <see cref="ArcWeaponDefaults.Damage"/>.
+/// </param>
 /// <param name="Muzzles">The muzzle of each part in <paramref name="PartIds"/>, in the same order.</param>
 public sealed record ArcWeapon(
     int CapabilityId,
@@ -41,7 +46,13 @@ public sealed record ArcWeapon(
     bool LockBeforeActivation,
     ArcActivationPattern Pattern,
     ArcProjectileAbility Ability,
+    ArcAttackDamage Damage,
     IReadOnlyList<ArcMuzzle> Muzzles);
+
+/// <summary>The damage of an ARC part's attack (<c>FDamageTypeAndValue</c>).</summary>
+/// <param name="Type">The damage type.</param>
+/// <param name="Amount">The damage.</param>
+public sealed record ArcAttackDamage(ArcDamageType Type, double Amount);
 
 /// <summary>
 /// How a capability's state machine spaces the activations of one firing (<c>FCapabilityActivationPatternData</c>). Times
@@ -212,6 +223,18 @@ public static class ArcWeaponDefaults
 
     /// <summary><c>BulletRangeMultiplier</c> of a trace projectile ability.</summary>
     public const double BulletRangeMultiplier = 2;
+
+    /// <summary>
+    /// The damage type of an attacking part its ARC's balancing entry gives no damage, and of a damage section that stores
+    /// none (<c>DamageType</c>).
+    /// </summary>
+    public const ArcDamageType DamageType = ArcDamageType.Blunt;
+
+    /// <summary>
+    /// The damage of an attacking part its ARC's balancing entry gives no damage, and of a damage section that stores none
+    /// (<c>Damage</c>).
+    /// </summary>
+    public const double Damage = 0;
 
     /// <summary>The collision channel a trace projectile ability's bullets trace on.</summary>
     public const CollisionChannel BulletTraceChannel = GameCollisionChannels.AiTraceProjectile;

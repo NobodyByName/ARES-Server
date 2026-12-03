@@ -7,6 +7,7 @@ using Ares.Common.CommandLine;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Archives;
+using Ares.GameDataExtract.Characters;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Cosmetics;
 using Ares.GameDataExtract.Enemies;
@@ -22,6 +23,7 @@ using Ares.GameDataExtract.Scripts;
 using Ares.GameDataExtract.World;
 using Ares.Structs.Core;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
@@ -166,6 +168,7 @@ internal sealed class ExtractCommand
             ImmutableArray<ArcDamageModel> arcDamage = [];
             ImmutableArray<CosmeticItem> cosmetics = [];
             ImmutableArray<ArcWeaponSet> arcWeapons = [];
+            PlayerHealthDefinition? playerHealth = null;
             TimeSpan sharedTime;
             TimeSpan collisionTime;
             TimeSpan worldTime;
@@ -205,6 +208,7 @@ internal sealed class ExtractCommand
                     arcDamage = new ArcDamageModelReader(sources).Read(Arcs.All.Select(arc => arc.Class));
                     cosmetics = CosmeticReader.Read(sources);
                     arcWeapons = new ArcWeaponReader(sources).Read(Arcs.All.Select(arc => arc.Class), arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal));
+                    playerHealth = PlayerHealthReader.Read(sources, PlayerClasses.Pawn.Class);
                     itemTime = Stopwatch.GetElapsedTime(itemStart);
                 }
 
@@ -243,6 +247,11 @@ internal sealed class ExtractCommand
                 writer.WriteTable(GameTables.ArcWeapons, arcWeapons, GameDataJsonContext.Default.ArcWeaponSet);
             }
 
+            if (playerHealth is not null)
+            {
+                writer.WriteTable(GameTables.PlayerHealth, [playerHealth], GameDataJsonContext.Default.PlayerHealthDefinition);
+            }
+
             WriteMovement(writer, movement);
             WriteLoot(writer, loot);
             if (rules is not null)
@@ -266,7 +275,7 @@ internal sealed class ExtractCommand
             if (items is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.Shields.Length:N0} shields, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items (read in {itemTime.TotalSeconds:F1} s)"));
+                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items (read in {itemTime.TotalSeconds:F1} s)"));
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -331,11 +340,13 @@ internal sealed class ExtractCommand
         GameDataJsonContext json = GameDataJsonContext.Default;
         writer.WriteTable(GameTables.UsableItems, items.UsableItems, json.ItemDefinition);
         writer.WriteTable(GameTables.ItemValues, items.ItemValues, json.ItemValue);
+        writer.WriteTable(GameTables.ItemDisplayTags, items.ItemDisplayTags, json.ItemDisplayTags);
         writer.WriteTable(GameTables.WorldItemList, items.WorldItemList, json.String);
         writer.WriteTable(GameTables.Augments, items.Augments, json.AugmentDefinition);
         writer.WriteTable(GameTables.LoadoutFrames, items.LoadoutFrames, json.LoadoutFrameDefinition);
         writer.WriteTable(GameTables.Firearms, items.Firearms, json.FirearmDefinition);
         writer.WriteTable(GameTables.Shields, items.Shields, json.ShieldDefinition);
+        writer.WriteTable(GameTables.HealingItems, items.HealingItems, json.HealingItemDefinition);
         writer.WriteTable(GameTables.MenuAugments, items.Menu.Augments, json.MenuItem);
         writer.WriteTable(GameTables.MenuCurrency, items.Menu.Currency, json.MenuItem);
         writer.WriteTable(GameTables.MenuGadgets, items.Menu.Gadgets, json.MenuItem);

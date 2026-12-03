@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -21,6 +22,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.ItemValues"/>.</summary>
     public ImmutableArray<ItemValue> ItemValues { get; init; } = [];
 
+    /// <summary><see cref="GameTables.ItemDisplayTags"/>.</summary>
+    public ImmutableArray<ItemDisplayTags> ItemDisplayTags { get; init; } = [];
+
     /// <summary><see cref="GameTables.WorldItemList"/>.</summary>
     public ImmutableArray<string> WorldItemList { get; init; } = [];
 
@@ -35,6 +39,9 @@ public sealed record GameDataContent
 
     /// <summary><see cref="GameTables.Shields"/>.</summary>
     public ImmutableArray<ShieldDefinition> Shields { get; init; } = [];
+
+    /// <summary><see cref="GameTables.HealingItems"/>.</summary>
+    public ImmutableArray<HealingItemDefinition> HealingItems { get; init; } = [];
 
     /// <summary><see cref="GameTables.MenuAugments"/>.</summary>
     public ImmutableArray<MenuItem> MenuAugments { get; init; } = [];
@@ -101,6 +108,9 @@ public sealed record GameDataContent
 
     /// <summary><see cref="GameTables.ArcWeapons"/>.</summary>
     public ImmutableArray<ArcWeaponSet> ArcWeapons { get; init; } = [];
+
+    /// <summary>The one row of <see cref="GameTables.PlayerHealth"/>.</summary>
+    public required PlayerHealthDefinition PlayerHealth { get; init; }
 
     /// <summary>The tables of each map.</summary>
     public ImmutableArray<MapContent> Maps { get; init; } = [];

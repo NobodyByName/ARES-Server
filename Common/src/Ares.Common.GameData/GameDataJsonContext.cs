@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -38,11 +39,13 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ActivatableZiplinePlacement))]
 [JsonSerializable(typeof(ItemDefinition))]
 [JsonSerializable(typeof(ItemValue))]
+[JsonSerializable(typeof(ItemDisplayTags))]
 [JsonSerializable(typeof(MenuItem))]
 [JsonSerializable(typeof(AugmentDefinition))]
 [JsonSerializable(typeof(LoadoutFrameDefinition))]
 [JsonSerializable(typeof(FirearmDefinition))]
 [JsonSerializable(typeof(ShieldDefinition))]
+[JsonSerializable(typeof(HealingItemDefinition))]
 [JsonSerializable(typeof(DodgeRollSequence))]
 [JsonSerializable(typeof(VaultDefinitionSet))]
 [JsonSerializable(typeof(HeavyLandingLevel))]
@@ -73,4 +76,5 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ArcDamageModel))]
 [JsonSerializable(typeof(CosmeticItem))]
 [JsonSerializable(typeof(ArcWeaponSet))]
+[JsonSerializable(typeof(PlayerHealthDefinition))]
 public sealed partial class GameDataJsonContext : JsonSerializerContext;

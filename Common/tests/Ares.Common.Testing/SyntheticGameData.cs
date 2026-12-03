@@ -3,6 +3,7 @@ using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
@@ -38,6 +39,7 @@ public sealed class SyntheticGameData
     [
         GameNames.Items.Unarmed, GameNames.Items.RaiderTool, GameNames.Items.FerroI, GameNames.Items.HeavyAmmo, GameNames.Items.SnapHook,
         GameNames.Items.LightShield, GameNames.Items.Coins, GameNames.Items.CombatMk1, GameNames.Items.LootingMk1, GameNames.Items.TacticalMk1,
+        GameNames.Items.Zipline,
     ];
 
     private readonly List<(string Name, Func<ItemDefinition, ItemDefinition> Configure)> _items = [.. s_items.Select(name => (name, Same<ItemDefinition>()))];
@@ -112,7 +114,7 @@ public sealed class SyntheticGameData
             Firearms = [new FirearmDefinition(Named(GameNames.Items.FerroI).ItemClass, 1, 50, 2.5, [0.5], 1.0, 1.5, 0.2, 0, true,
                 [new PartialReloadStep(0, 0.4, true, 1), new PartialReloadStep(-0.2, 1.0, false, 1), new PartialReloadStep(0.1, 1.65, false, 1)], 1,
                 [3_000_001, 3_000_002, 3_000_003], 40, 1.5, 1, 1, [])],
-            Shields = [new ShieldDefinition(Named(GameNames.Items.LightShield).ItemClass, 40, 0.4)],
+            Shields = [new ShieldDefinition(Named(GameNames.Items.LightShield).ItemClass, 40, 0.4, 0.2, [ArmorZone.Body, ArmorZone.Head, ArmorZone.Legs], new ShieldChargeUp(2, 0.25, 1))],
             MenuAugments =
             [
                 .. augments.Select(augment => Menu(Named(augment.TechnicalName))),
@@ -136,6 +138,8 @@ public sealed class SyntheticGameData
             RecoveryLandingLevels = [],
             GraphStateTags = GraphStateTags(),
             SnapHookItem = new SnapHookItemDefaults("/Game/Synthetic/DA_Item_SnapHook", 1800, 60),
+            PlayerHealth = new PlayerHealthDefinition("/Game/Synthetic/BP_Raider.BP_Raider_C", 100, 175, 1, false,
+                [new PlayerBoneModifier("head", 2, true), new PlayerBoneModifier("thigh_l", 0.75, false), new PlayerBoneModifier("thigh_r", 0.75, false)], PlayerHealthDefaults.BoneArmorZones),
             SprintBurstCurve = [new WeightedCurveKey(0f, 0f, 0f, 0f, 0f, 0f), new WeightedCurveKey(0.5f, 1f, 0f, 0f, 0f, 0f)],
             LootContainerTypes = [new LootContainerType(ContainerTag, [new ArchetypeClass(ContainerClass, "/Game/Synthetic/BP_Container.Default__BP_Container_C")], [], 2)],
             LootContainerClasses =

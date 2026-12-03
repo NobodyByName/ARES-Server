@@ -20,8 +20,12 @@ public sealed class ArcWeaponsTests
             new ArcActivationPattern(ArcActivationPatternKind.Procedural, 1, 0.05, 0.01, 1.5, true, ArcProceduralBurstType.Long),
             new ArcProjectileAbility("/Game/Enemies/GA_Gun.GA_Gun_C", "/Game/Enemies/BP_Bullet.BP_Bullet_C", ["/Game/Enemies/GE_Hit.GE_Hit_C"],
                 30000, 3, 0.5, true, 0.8, false, 7, 4, "Muzzle"),
+            new ArcAttackDamage(ArcDamageType.Blunt, 4),
             [Muzzle(9, -20), Muzzle(10, 20)]),
     ]);
+
+    /// <summary>A made-up ARC gun dealing 4 blunt damage per bullet.</summary>
+    internal static ArcWeapon Gun => s_set.Weapons[0];
 
     [Fact]
     public void A_weapon_set_reads_back_from_its_json_and_computes_its_range()
@@ -34,6 +38,7 @@ public sealed class ArcWeaponsTests
         Assert.Equal([9, 10], weapon.PartIds);
         Assert.Equal(s_set.Weapons[0].Pattern, weapon.Pattern);
         Assert.Equal(["/Game/Enemies/GE_Hit.GE_Hit_C"], weapon.Ability.DamageEffects);
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 4), weapon.Damage);
         Assert.Equal(90000, weapon.Ability.Range);
         Assert.Equal(s_set.Weapons[0].Muzzles, weapon.Muzzles);
         Assert.DoesNotContain("\"range\"", json, StringComparison.Ordinal);
@@ -56,6 +61,7 @@ public sealed class ArcWeaponsTests
     [InlineData("intactness")]
     [InlineData("pattern")]
     [InlineData("speed")]
+    [InlineData("damage")]
     public void Weapons_that_do_not_fit_their_model_or_hold_values_out_of_range_are_refused(string fault)
     {
         ArcWeapon weapon = s_set.Weapons[0];
@@ -67,7 +73,8 @@ public sealed class ArcWeaponsTests
             "id" => s_set with { Weapons = [weapon, weapon] },
             "intactness" => With(weapon with { RequiredIntactness = 1.5 }),
             "pattern" => With(weapon with { Pattern = weapon.Pattern with { TimeBetweenActivations = 0 } }),
-            _ => With(weapon with { Ability = weapon.Ability with { MuzzleSpeed = double.NaN } }),
+            "speed" => With(weapon with { Ability = weapon.Ability with { MuzzleSpeed = double.NaN } }),
+            _ => With(weapon with { Damage = new ArcAttackDamage(ArcDamageType.Blunt, -1) }),
         };
 
         GameDataException error = Assert.Throws<GameDataException>(() => Build(set));
@@ -79,7 +86,8 @@ public sealed class ArcWeaponsTests
     public void The_extracted_wasp_rifle_has_its_cooked_settings()
     {
         (int capabilityId, string name, IReadOnlyList<int> partIds, double requiredIntactness, bool requireTargetToStart, _, double windUpSeconds,
-            double windDownSeconds, bool lockBeforeActivation, ArcActivationPattern pattern, ArcProjectileAbility ability, IReadOnlyList<ArcMuzzle> muzzles) =
+            double windDownSeconds, bool lockBeforeActivation, ArcActivationPattern pattern, ArcProjectileAbility ability, ArcAttackDamage damage,
+            IReadOnlyList<ArcMuzzle> muzzles) =
             Assert.Single(RealGameData.Data.ArcWeapons.ByClass[Arcs.Wasp.Class.Class].Weapons);
         ArcDamageModel wasp = RealGameData.Data.ArcDamage.ByClass[Arcs.Wasp.Class.Class];
 
@@ -93,6 +101,7 @@ public sealed class ArcWeaponsTests
         Assert.EndsWith(".BP_Projectile_DroneBullets_C", ability.ProjectileClass, StringComparison.Ordinal);
         Assert.Equal((40000.0, 80000.0, 1.0), (ability.MuzzleSpeed, ability.Range, ability.GravityScale));
         Assert.Equal((true, true, 10.0), (ability.PredictTargetMovement, ability.OnlyPredictMovementWithSight, ability.MaxMuzzleDeviationDegrees));
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 2.5), damage);
         Assert.Equal([9, 10], muzzles.Select(muzzle => muzzle.PartId));
         Assert.All(muzzles, muzzle => Assert.True(muzzle.Transform.Translation.X > 0, "a muzzle is in front of the frame"));
         Assert.Equal(-muzzles[0].Transform.Translation.Y, muzzles[1].Transform.Translation.Y, 1e-3);

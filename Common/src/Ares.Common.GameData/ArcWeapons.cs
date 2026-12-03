@@ -61,10 +61,11 @@ public sealed class ArcWeapons
             && NonNegative(weapon.WindUpSeconds) && NonNegative(weapon.WindDownSeconds)
             && Positive(ability.MuzzleSpeed) && Positive(ability.BulletRangeMultiplier) && double.IsFinite(ability.GravityScale)
             && double.IsFinite(ability.PredictionWeight) && NonNegative(ability.MaxMuzzleDeviationDegrees) && double.IsFinite(ability.SpawnLocationOutOffset)
-            && weapon.Muzzles.All(muzzle => Finite(muzzle.Transform.Translation) && Finite(muzzle.Transform.Scale3D));
+            && weapon.Muzzles.All(muzzle => Finite(muzzle.Transform.Translation) && Finite(muzzle.Transform.Scale3D))
+            && Enum.IsDefined(weapon.Damage.Type) && NonNegative(weapon.Damage.Amount);
         if (!valid)
         {
-            throw Invalid($"{where} needs an intactness share from 0 to 1, positive pattern times, muzzle speed and range, and finite timings, angles and muzzles");
+            throw Invalid($"{where} needs an intactness share from 0 to 1, positive pattern times, muzzle speed and range, finite timings, angles and muzzles, and a known damage type with a damage of zero or more");
         }
     }
 

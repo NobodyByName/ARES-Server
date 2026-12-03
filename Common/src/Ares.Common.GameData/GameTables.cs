@@ -1,4 +1,5 @@
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -22,6 +23,9 @@ public static class GameTables
     /// <summary>The item value cache (<see cref="ItemValue"/>), in the cache's order.</summary>
     public const string ItemValues = "item-values.json";
 
+    /// <summary>The display tags of every item with menu metadata that has some (<see cref="ItemDisplayTags"/>), ordered by asset id.</summary>
+    public const string ItemDisplayTags = "item-display-tags.json";
+
     /// <summary>
     /// The world item class list (class path strings), in list order: a class's index is its bit in the game state's
     /// preload bitfield.
@@ -39,6 +43,9 @@ public static class GameTables
 
     /// <summary>Every shield item class (<see cref="ShieldDefinition"/>), ordered by class path (ordinal).</summary>
     public const string Shields = "shields.json";
+
+    /// <summary>Every healing item (<see cref="HealingItemDefinition"/>), ordered by technical name (ordinal).</summary>
+    public const string HealingItems = "healing-items.json";
 
     /// <summary>
     /// Menu definitions (<see cref="MenuItem"/>) of the tier-1 augments and the inventory structures of their loadout
@@ -58,7 +65,10 @@ public static class GameTables
     /// <summary>Menu definitions (<see cref="MenuItem"/>) of the shield items.</summary>
     public const string MenuShields = "menu-shields.json";
 
-    /// <summary>Menu definitions (<see cref="MenuItem"/>) of the firearm and ammunition items, then the firearms' mod slots in slot order.</summary>
+    /// <summary>
+    /// Menu definitions (<see cref="MenuItem"/>) of the firearm and ammunition items, then the firearms' higher quality levels,
+    /// then the firearms' mod slots in slot order.
+    /// </summary>
     public const string MenuWeapons = "menu-weapons.json";
 
     /// <summary>The dodge-roll variants (<see cref="DodgeRollSequence"/>), in <see cref="DodgeRollKind"/> order.</summary>
@@ -131,4 +141,7 @@ public static class GameTables
     /// The weapons of the ARCs the servers spawn that have any (<see cref="ArcWeaponSet"/>), ordered by ARC class path (ordinal).
     /// </summary>
     public const string ArcWeapons = "arc-weapons.json";
+
+    /// <summary>The raider character's health settings (<see cref="PlayerHealthDefinition"/>), one row.</summary>
+    public const string PlayerHealth = "player-health.json";
 }
