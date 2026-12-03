@@ -58,12 +58,63 @@ public sealed class AresContentTests : IDisposable
     [InlineData(AresContent.QualityLevelsFile, "{\"DA_Item_Unknown\": -1}", "must be zero or more")]
     [InlineData(AresContent.RecyclingFile, "[{\"gameAssetId\": 1, \"outputs\": [], \"extra\": 0}]", "is not valid content")]
     [InlineData(AresContent.RecyclingFile, "[{\"gameAssetId\": 1, \"outputs\": []}]", "must give at least one item")]
-    [InlineData(AresContent.StashFile, "{\"stashSlot\": 1, \"firstContainer\": 2, \"definitions\": []}", "stashSlot 1 must be defined")]
+    [InlineData(AresContent.StashFile, "{\"stashSlot\": 1, \"firstContainer\": 2, \"bonusStashSlot\": 3, \"firstBonusContainer\": 4, \"definitions\": []}", "stashSlot 1 must be defined")]
+    [InlineData(AresContent.UnlockItemsFile, "[{\"gameAssetId\": 1, \"itemType\": \"OnlineItem\", \"maxAmount\": 5, \"stackable\": true, \"unique\": true, \"tags\": [], \"groupIDs\": []}]",
+        "item 1 must be unique, not stackable, at most 1")]
     public void A_content_folder_with_an_unknown_or_invalid_file_is_refused(string file, string text, string expected)
     {
         Write(file, text);
 
         Assert.Contains(expected, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(-86400, 5, "must have a stock")]
+    [InlineData(-1, 0, "must have a stock")]
+    [InlineData(86400, -1, "must have a stock")]
+    public void A_limited_offer_needs_a_stock_and_a_refresh_interval(long refreshInterval, long maxAmount, string expected)
+    {
+        OfferDescription offer = ShippedContent.Value.TraderOffers[0] with { Limited = new OfferLimit(refreshInterval, maxAmount) };
+        Write(AresContent.TraderOffersFile, JsonSerializer.Serialize(new[] { offer }, BackendJson.Options));
+
+        Assert.Contains(expected, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_stock_without_a_refresh_interval_lasts_for_good()
+    {
+        OfferDescription offer = ShippedContent.Value.TraderOffers[0] with { Limited = new OfferLimit(0, 5) };
+        Write(AresContent.TraderOffersFile, JsonSerializer.Serialize(new[] { offer }, BackendJson.Options));
+
+        Assert.Equal(new OfferLimit(0, 5), Assert.Single(AresContent.Load(_directory).TraderOffers).Limited);
+    }
+
+    [Fact]
+    public void The_shipped_stash_has_a_Bonus_stash_chain_paid_in_scrap_value()
+    {
+        StashContent stash = ShippedContent.Value.Stash;
+
+        Assert.True(stash.BonusTiers.Count >= 2);
+        Assert.Equal(stash.FirstBonusContainerAssetId, stash.BonusTiers[0].GameAssetId);
+        Assert.All(stash.BonusTiers.SkipLast(1), tier => Assert.IsType<ItemScrapValueOfferCost>(tier.Upgrade!.Cost));
+        Assert.Contains(stash.Definitions, definition => definition.GameAssetId == stash.BonusSlotAssetId);
+    }
+
+    [Fact]
+    public void The_shipped_limited_offers_restock_daily_and_require_only_shipped_unlock_items()
+    {
+        AresContent content = ShippedContent.Value;
+        HashSet<long> unlocks = [.. content.UnlockItems.Select(item => item.GameAssetId)];
+
+        OfferDescription[] limited = [.. content.TraderOffers.Where(offer => offer.Limited.MaxAmount > 0)];
+
+        Assert.NotEmpty(limited);
+        Assert.All(limited, offer =>
+        {
+            Assert.Equal(86400, offer.Limited.RefreshInterval);
+            Assert.All(offer.RequiredItems, required => Assert.Contains(required.ItemGameAssetId, unlocks));
+        });
+        Assert.Contains(limited, offer => offer.RequiredItems.Count == 1);
     }
 
     [Fact]
