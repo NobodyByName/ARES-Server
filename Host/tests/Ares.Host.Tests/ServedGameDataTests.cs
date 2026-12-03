@@ -8,11 +8,11 @@ using Ares.Structs.Game.Inventory;
 
 namespace Ares.Host.Tests;
 
-/// <summary>Real-data tier: Host serves the definitions of the game data and the default content with its offers.</summary>
+/// <summary>Real-data tier: Host serves the definitions of the game data and the default content with its offers and unlock items.</summary>
 public sealed class ServedGameDataTests
 {
     [RealDataFact]
-    public void Host_serves_the_definitions_of_the_default_content_and_the_extracted_zipline_without_holding_it()
+    public void Host_serves_the_definitions_of_the_default_content_and_holds_the_extracted_zipline()
     {
         InventoryCatalog catalog = TestCatalog.Real;
         StashUpgradePrices prices = StashUpgradePrices.Of(ShippedContent.Value.Stash);
@@ -22,15 +22,15 @@ public sealed class ServedGameDataTests
             CostPackage = new OfferCostPackage([new OfferCostItem(TestCatalog.Data.Names.Coins.AssetId, pair.Second, 1.0)]),
             Cost = new ItemAmountsOfferCost([new ItemAssetAmount(TestCatalog.Data.Names.Coins.AssetId, pair.Second)]),
         });
-        GameDataResponse expected = BackendContent.GameData(ShippedContent.Value.TraderOffers, ShippedContent.Value.ItemDefinitions(TestCatalog.Data).All.Select(definition =>
+        GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.TraderOffers, .. catalog.EnvoyOffers(DateTimeOffset.UnixEpoch)], ShippedContent.Value.ItemDefinitions(TestCatalog.Data).All.Select(definition =>
             upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
-            .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)));
-        ItemDefinition zipline = TestCatalog.Data.Items.ByTechnicalName["DA_Item_Zipline"];
+            .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)).Concat(ShippedContent.Value.UnlockItems));
+        ItemDefinition zipline = TestCatalog.Data.Names.Zipline;
 
-        Assert.Equal(Json(expected), Json(catalog.GameData));
-        Assert.Contains(catalog.GameData.ItemDescriptions.ItemDescriptions, item => item.GameAssetId == zipline.AssetId);
-        Assert.DoesNotContain(zipline.TechnicalName, catalog.ItemNames);
-        Assert.False(catalog.Items.SupportsCarriedItem(zipline.AssetId));
+        Assert.Equal(Json(expected), Json(catalog.GameData(DateTimeOffset.UnixEpoch)));
+        Assert.Contains(catalog.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions, item => item.GameAssetId == zipline.AssetId);
+        Assert.Contains(zipline.TechnicalName, catalog.ItemNames);
+        Assert.True(catalog.Items.SupportsCarriedItem(zipline.AssetId));
     }
 
     private static string Json<T>(T value) => JsonSerializer.Serialize(value, BackendJson.Options);

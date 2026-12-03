@@ -24,7 +24,7 @@ public sealed record LootContents(string? Pool, IReadOnlyList<LootStack> Stacks)
 /// gets 2 or 3 stacks (the content's weighted targets, or the pool's own range), at most one per slot: one of the first
 /// stack's tier first when there is one, then by tier weight (scaled by the loot value of the area), each item at most
 /// once and never next to an item of a group either one avoids. Some containers then get the extra stack. A type pool
-/// draws its stacks from its entries. Only items any slot holds as plain stacks qualify (see <see cref="LoadoutDefinitions.PlainItems"/>).
+/// draws its stacks from its entries. Only the plain items loot may give qualify (see <see cref="LoadoutDefinitions.LootItems"/>).
 /// The container's contents profile (<see cref="MergedLootProfile"/>) shapes both: it filters and weights the items, adds
 /// items whatever their placement lists, and may set the stacks, the first stack's tier, the tier weights and the extra
 /// stack. Built once from the game data and shared by the raids.
@@ -59,11 +59,11 @@ public sealed class LootContentRolls
     private readonly Dictionary<LootTypeEntry, ItemDefinition[]> _typeItems;
 
     /// <summary>Prepares the pools from the game data and the loot settings.</summary>
-    /// <param name="definitions">The shared item definitions: their plain items are the items a container may hold.</param>
+    /// <param name="definitions">The shared item definitions: their loot items are the items a container may hold.</param>
     /// <param name="loot">The loot definitions: container types, value loot tables and the container defaults.</param>
     /// <param name="settings">The loot content settings.</param>
     public LootContentRolls(LoadoutDefinitions definitions, LootData loot, LootContentSettings settings)
-        : this((definitions ?? throw new ArgumentNullException(nameof(definitions))).PlainItems, loot, settings)
+        : this((definitions ?? throw new ArgumentNullException(nameof(definitions))).LootItems, loot, settings)
     {
     }
 

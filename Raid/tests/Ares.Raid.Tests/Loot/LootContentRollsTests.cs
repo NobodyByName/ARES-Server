@@ -31,9 +31,10 @@ public sealed class LootContentRollsTests
     }
 
     [Fact]
-    public void Candidates_are_plain_items_the_pool_selects_and_the_container_accepts()
+    public void Candidates_are_loot_items_the_pool_selects_and_the_container_accepts()
     {
-        HashSet<ItemDefinition> plain = [.. TestGameData.Items.Definitions.PlainItems];
+        HashSet<ItemDefinition> plain = [.. TestGameData.Items.Definitions.LootItems];
+        Assert.DoesNotContain(TestGameData.Data.Names.Zipline, plain);
         foreach (LootContainerType type in TestGameData.Loot.ContainerTypes)
         {
             IReadOnlyList<ItemDefinition> candidates = TestGameData.Raid.LootRolls.Candidates(type.Tag);

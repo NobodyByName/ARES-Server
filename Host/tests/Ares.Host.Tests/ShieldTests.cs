@@ -2,6 +2,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Host.Services;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Inventory;
 
 namespace Ares.Host.Tests;
 
@@ -87,7 +88,7 @@ public sealed class ShieldTests : IDisposable
     }
 
     [Fact]
-    public void Invalid_equipment_and_unsupported_shields_leave_persistence_unchanged()
+    public void Invalid_equipment_and_heavier_shields_without_a_frame_for_them_leave_persistence_unchanged()
     {
         InventoryStore store = Create();
         OwnedItem shield = store.Inventory.Stash.Items.Single(item => item.Type == ItemTechnicalNames.LightShield);
@@ -96,9 +97,12 @@ public sealed class ShieldTests : IDisposable
         Assert.Equal(400, store.Commit(Move(duck.InstanceId, Slot(store, TestCatalog.Branches.Shield), "duck"), DateTimeOffset.UnixEpoch).StatusCode);
         Assert.Equal(400, store.Commit(Move(shield.InstanceId, Slot(store, TestCatalog.Branches.QuickUse), "belt"), DateTimeOffset.UnixEpoch).StatusCode);
         Assert.Equal(400, store.Commit(Move(shield.InstanceId, Slot(store, TestCatalog.Branches.MainWeapon), "weapon"), DateTimeOffset.UnixEpoch).StatusCode);
-        foreach (string type in new[] { "DA_Item_Armor_MediumBody", "DA_Item_Armor_HeavyBody" })
+        // The standard frame's shield slot takes the Light Shield only.
+        string[] heavier = [.. TestCatalog.Data.Items.All.Where(item => item.Category == ItemCategory.Armor && item.TechnicalName != ItemTechnicalNames.LightShield)
+            .Select(item => item.TechnicalName)];
+        Assert.NotEmpty(heavier);
+        foreach (string type in heavier)
         {
-            Assert.Throws<InvalidDataException>(() => store.AddItem(type, DateTimeOffset.UnixEpoch));
             Assert.Throws<InvalidDataException>(() => store.Import(store.Inventory with { Loadout = store.Inventory.Loadout with { Shield = shield with { Type = type } } }, store.Inventory.Revision));
         }
 

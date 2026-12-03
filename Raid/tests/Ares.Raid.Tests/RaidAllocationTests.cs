@@ -274,6 +274,19 @@ public sealed class RaidAllocationTests
     }
 
     [Fact]
+    public void A_loadout_with_a_weapon_the_raid_cannot_draw_yet_can_be_reserved_against_the_real_dam_world()
+    {
+        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidAllocations allocations = new(s_endpoint, worlds, () => 0);
+        AllocationRequest request = Request() with { Loadouts = [World.WeaponTests.WithWeapons(weapon: World.HeldItemSupportTests.InertWeapon().AssetId)] };
+
+        AllocationResult result = allocations.Reserve(request);
+
+        Assert.Equal(200, result.StatusCode);
+        Assert.NotNull(worlds.Current);
+    }
+
+    [Fact]
     public void Prepared_worlds_retain_the_loadout_without_sharing_operator_mutations()
     {
         DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);

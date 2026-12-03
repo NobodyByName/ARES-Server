@@ -56,9 +56,6 @@ internal static class TestCatalog
     internal static long BackpackContainer => ((SingleItemSlot)Content.Loadout.Definitions.Single(definition => definition.GameAssetId == Branches.Backpack)
         .SlotConfig!).DefaultSlotAssetId;
 
-    /// <summary>The trader every default offer belongs to: Celeste.</summary>
-    internal static long CelesteAssetId => Content.TraderOffers.Select(offer => offer.OwnerGameAssetId).Distinct().Single();
-
     internal static long AugmentContentSlot => Data.Names.AugmentContentSlotAssetId;
 
     /// <summary>Loadout frame selected by each supported augment, by asset id.</summary>

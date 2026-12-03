@@ -16,11 +16,16 @@ public sealed class MenuInventoryTests : IAsyncLifetime
     public ValueTask DisposeAsync() => _host.DisposeAsync();
 
     [Fact]
-    public async Task Game_data_lists_celestes_offers_and_buying_one_is_saved()
+    public async Task Game_data_lists_the_trader_offers_and_buying_one_is_saved()
     {
         JsonElement offers = (await _host.GetJson("/v1/pioneer/game-data")).GetProperty("offer-descriptions").GetProperty("offerDescriptions");
-        Assert.Equal(TestCatalog.Content.TraderOffers.Select(offer => offer.OfferId), offers.EnumerateArray().Select(offer => offer.GetProperty("offerId").GetInt64()));
-        Assert.All(offers.EnumerateArray(), offer => Assert.Equal(TestCatalog.CelesteAssetId, offer.GetProperty("ownerGameAssetId").GetInt64()));
+        int traders = TestCatalog.Content.TraderOffers.Count;
+        Assert.Equal(TestCatalog.Content.TraderOffers.Select(offer => offer.OfferId), offers.EnumerateArray().Take(traders).Select(offer => offer.GetProperty("offerId").GetInt64()));
+        Assert.Equal(TestCatalog.Content.TraderOffers.Select(offer => offer.OwnerGameAssetId),
+            offers.EnumerateArray().Take(traders).Select(offer => offer.GetProperty("ownerGameAssetId").GetInt64()));
+        // The Nomadic Envoys' offers of this week and the next follow.
+        long[] envoy = [.. TestCatalog.Content.EnvoyWeeks.SelectMany(week => week.Offers).Select(offer => offer.OfferId)];
+        Assert.All(offers.EnumerateArray().Skip(traders), offer => Assert.Contains(offer.GetProperty("offerId").GetInt64(), envoy));
 
         OfferDescription bought = TestCatalog.Content.TraderOffers[0];
         long seeds = Assert.Single(Assert.IsType<ItemAmountsOfferCost>(bought.Cost).ItemAmounts).Amount;

@@ -109,9 +109,9 @@ public sealed class LooseLootRuleTests
     private static LooseLoot Roll(LootRules rules) => LooseLoot.Roll(TestGameData.Raid.LooseRolls, TestGameData.Dam.LooseItemSockets,
         LootSpawnRules.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn), rules, [], Seed, null);
 
-    // The items a loose item socket may hold: plain items players can carry.
+    // The items a loose item socket may hold: loot items players can carry.
     private static IEnumerable<ItemDefinition> Pickups() =>
-        TestGameData.Items.Definitions.PlainItems.Where(item => TestGameData.Items.Carried.ContainsKey(checked((ushort)item.UsableIndex)));
+        TestGameData.Items.Definitions.LootItems.Where(item => TestGameData.Items.Carried.ContainsKey(checked((ushort)item.UsableIndex)));
 
     // The sockets of a raid without data layers that hold an item by default.
     private static LooseItemSocket[] Servable() =>
