@@ -9252,11 +9252,6 @@ globalThis.AresContent = {
           "note": "The trade screen lists all 18 of Apollo's offers; buying pays from the stash and puts the item there, and daily-limited offers restock at 00:00 UTC. Weapons other than the Ferro, the Zipline and higher-tier augments are carried but cannot be used or equipped yet."
         },
         {
-          "name": "NPC Bilguun",
-          "technical": "DA_Item_NPC_Bilguun",
-          "status": "unassessed"
-        },
-        {
           "name": "NPC Celeste",
           "technical": "DA_Item_NPC_Celeste",
           "status": "partial",
@@ -9273,11 +9268,6 @@ globalThis.AresContent = {
           "technical": "DA_Item_NPC_Lance",
           "status": "partial",
           "note": "The trade screen lists all 22 of Lance's offers; buying pays from the stash and puts the item there, and daily-limited offers restock at 00:00 UTC. Weapons other than the Ferro, the Zipline and higher-tier augments are carried but cannot be used or equipped yet."
-        },
-        {
-          "name": "NPC Posh",
-          "technical": "DA_Item_NPC_Posh",
-          "status": "unassessed"
         },
         {
           "name": "NPC Shani",
