@@ -63,6 +63,12 @@ public static class AdminApi
     /// <summary>Hides a player from ARCs and from the other players, or shows them again.</summary>
     public const string Vanish = "vanish";
 
+    /// <summary>Deals damage of a damage type to a player's body, through their shield as any hit.</summary>
+    public const string Damage = "damage";
+
+    /// <summary>Heals a player by an amount, or to full health.</summary>
+    public const string Heal = "heal";
+
     /// <summary>The call carried no valid operator token.</summary>
     public const string AuthenticationRequired = "operator_authentication_required";
 
@@ -85,7 +91,7 @@ public static class AdminApi
     public const string Busy = "raid_busy";
 
     /// <summary>Command names.</summary>
-    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, Extract, Vanish];
+    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, Extract, Vanish, Damage, Heal];
 
     /// <summary>Commands that act on one player, and where the player is among their arguments.</summary>
     public static IReadOnlyDictionary<string, int> PlayerArgument { get; } = new Dictionary<string, int>(StringComparer.Ordinal)
@@ -98,7 +104,12 @@ public static class AdminApi
         [ArcShoot] = 1,
         [Extract] = 0,
         [Vanish] = 0,
+        [Damage] = 0,
+        [Heal] = 0,
     };
+
+    /// <summary>The damage type names <see cref="Damage"/> takes.</summary>
+    public static IReadOnlyList<string> DamageTypes { get; } = Enum.GetNames<ArcDamageType>();
 
     /// <summary>One line per command: its arguments and what it does. A player is a user id or an in-game name.</summary>
     public static IReadOnlyList<string> Usage { get; } =
@@ -116,5 +127,7 @@ public static class AdminApi
         "arc-shoot <arc> [player]  Make an ARC fire one full pattern at a player now (the raid's first player by default)",
         "extract <player>  Extract a player on the spot: they keep their whole loadout, as after an elevator",
         "vanish <player> [on|off]  Hide a player from ARCs and other players, or show them again (toggles without on/off)",
+        $"damage <player> <amount> [type]  Deal damage to a player's body, through their shield (type {string.Join(", ", DamageTypes)}; Blunt by default)",
+        "heal <player> [amount]  Heal a player by an amount, or to full health",
     ];
 }

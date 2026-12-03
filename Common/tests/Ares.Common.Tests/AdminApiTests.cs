@@ -70,6 +70,14 @@ public sealed class AdminApiTests : IAsyncLifetime
         Assert.Empty(_admin.Received);
     }
 
+    [Fact]
+    public void Every_command_has_a_usage_line_and_damage_and_heal_name_their_player_first()
+    {
+        Assert.All(AdminApi.Commands, command => Assert.Contains(AdminApi.Usage, line => line.StartsWith(command + " ", StringComparison.Ordinal)));
+        Assert.Equal((0, 0), (AdminApi.PlayerArgument[AdminApi.Damage], AdminApi.PlayerArgument[AdminApi.Heal]));
+        Assert.Equal(["Blunt", "Explosive", "Thermal", "Shock", "Melee", "ArmorBypass", "ArmorOnly"], AdminApi.DamageTypes);
+    }
+
     private sealed class FakeAdmin : IAdminService
     {
         public List<AdminCommand> Received { get; } = [];

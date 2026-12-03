@@ -1,10 +1,13 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Players;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
@@ -347,6 +350,54 @@ public sealed partial class PlayerChannels
         }
 
         return _raid.Arcs.ForceFire(arc, _player.AiTarget) ? AdminRefusal.None : AdminRefusal.ArcCannotFire;
+    }
+
+    /// <summary>
+    /// Deals damage to the character's body as any hit does (through <see cref="RaidWorld.PlayerDamage"/>, which logs it):
+    /// the shield mitigates it and takes its share, and health stops at the rules' health floor. The client is shown it as
+    /// a hit from no one, coming from and landing where the character is.
+    /// </summary>
+    /// <param name="amount">The damage before the shield and the player damage multiplier.</param>
+    /// <param name="type">The damage type.</param>
+    /// <param name="outcome">What the hit did; null when refused.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal Damage(double amount, ArcDamageType type, out PlayerDamageOutcome? outcome)
+    {
+        outcome = null;
+        AdminRefusal refusal = VitalsRefusal();
+        if (refusal != AdminRefusal.None)
+        {
+            return refusal;
+        }
+
+        PlayerHit hit = new(type, amount, ArmorZone.Body, _raid.GameData.PlayerHitZones.ZoneMultiplier(ArmorZone.Body));
+        Vector3D at = RelevancePosition;
+        outcome = _raid.PlayerDamage.Apply(_member, hit, "operator", new PlayerHitSource(0, null, null, at, at, default, DamageTags.UnknownWaspBulletHit));
+        return AdminRefusal.None;
+    }
+
+    /// <summary>Heals the character (<see cref="PlayerVitals.Heal"/>).</summary>
+    /// <param name="amount">Health to give; null heals to full health.</param>
+    /// <param name="healed">The health given.</param>
+    /// <param name="health">The character's health afterwards.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal Heal(double? amount, out double healed, out double health)
+    {
+        PlayerVitals vitals = _member.Vitals;
+        AdminRefusal refusal = VitalsRefusal();
+        healed = refusal == AdminRefusal.None ? vitals.Heal(amount ?? vitals.MaxHealth) : 0;
+        health = vitals.Health;
+        return refusal;
+    }
+
+    private AdminRefusal VitalsRefusal()
+    {
+        if (Phase != DeliveryPhase.Possessed)
+        {
+            return AdminRefusal.NotPossessed;
+        }
+
+        return _departure.Departed ? AdminRefusal.Departed : AdminRefusal.None;
     }
 
     private WorldArc? Arc(int index) => index >= 0 && index < _raid.Arcs.All.Count && !_raid.Arcs.All[index].Destroyed ? _raid.Arcs.All[index] : null;

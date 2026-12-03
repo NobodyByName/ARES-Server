@@ -26,7 +26,7 @@ internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Pl
 
 /// <summary>The Host console's commands: account, inventory and raid administration.</summary>
 /// <param name="log">Event log, for raid replies that arrive later.</param>
-internal sealed class HostCommands(JsonEventLog log)
+internal sealed partial class HostCommands(JsonEventLog log)
 {
     private const string ListRaids = "list";
     private const int MaxListedMatches = 20;
@@ -73,6 +73,7 @@ internal sealed class HostCommands(JsonEventLog log)
             $"raid {ListRaids}  List the running raids: id and players",
             .. AdminApi.Usage.Select(usage => $"raid <raid-id> {usage}"),
         ], Raid, MinimumWords: 2, Complete: RaidCompletions),
+        Offers,
     ];
 
     /// <summary>Help lines shown after the commands.</summary>
@@ -192,6 +193,7 @@ internal sealed class HostCommands(JsonEventLog log)
             AdminApi.ArcBreak when argument == 1 => Services?.ArcParts ?? [],
             AdminApi.ArcAlert when argument == 1 => ["idle", "alert", "combat", "release"],
             AdminApi.Vanish when argument == 1 => ["on", "off"],
+            AdminApi.Damage when argument == 2 => AdminApi.DamageTypes,
             _ => AdminApi.PlayerArgument.TryGetValue(command, out int player) && player == argument
                 && running.Where(raid => raid.MatchId?.StartsWith(preceding[1], StringComparison.OrdinalIgnoreCase) == true).ToArray() is [{ } chosen]
                 ? chosen.Players.Select(PlayerName)

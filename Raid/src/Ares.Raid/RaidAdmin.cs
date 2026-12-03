@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Ares.Common.Control;
 using Ares.Common.Control.Server;
+using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Common.Logging;
 using Ares.Raid.World.Actors;
@@ -28,9 +29,12 @@ namespace Ares.Raid;
 /// <param name="Part">The part to break: a bone name or a part id.</param>
 /// <param name="Alertness">The alertness to hold the ARC at, or its release.</param>
 /// <param name="Vanished">Whether <c>vanish</c> hides the player (true) or shows them (false); null toggles.</param>
+/// <param name="Amount">The damage of <c>damage</c>, or the health <c>heal</c> gives (null heals to full).</param>
+/// <param name="DamageType">The damage type of <c>damage</c>.</param>
 public sealed record AdminRequest(string Name, string? Player = null, Vector3D? Position = null, double? YawDegrees = null,
     int? Container = null, int? FreeStanding = null, LootContainerClass? Class = null, ArcClass? Arc = null, string? Spawner = null,
-    int? ArcIndex = null, string? Part = null, ArcAlertWord? Alertness = null, bool? Vanished = null);
+    int? ArcIndex = null, string? Part = null, ArcAlertWord? Alertness = null, bool? Vanished = null, double? Amount = null,
+    ArcDamageType? DamageType = null);
 
 /// <summary>What <c>arc-alert</c> holds an ARC at: an alertness, or released to its own.</summary>
 public enum ArcAlertWord
@@ -185,12 +189,25 @@ public sealed class RaidAdmin : IAdminService
                 return (new AdminRequest(AdminApi.Vanish, words[0]), []);
             case (AdminApi.Vanish, 2) when OnOff(words[1]) is { } on:
                 return (new AdminRequest(AdminApi.Vanish, words[0], Vanished: on), []);
+            case (AdminApi.Damage, 2 or 3) when Positive(words[1]) is { } damage:
+                return words.Length == 2 || DamageType(words[2]) is not null
+                    ? (new AdminRequest(AdminApi.Damage, words[0], Amount: damage, DamageType: words.Length == 3 ? DamageType(words[2]) : ArcDamageType.Blunt), [])
+                    : (null, [$"No damage type is named {words[2]}; types: {string.Join(", ", AdminApi.DamageTypes)}."]);
+            case (AdminApi.Heal, 1):
+                return (new AdminRequest(AdminApi.Heal, words[0]), []);
+            case (AdminApi.Heal, 2) when Positive(words[1]) is { } healing:
+                return (new AdminRequest(AdminApi.Heal, words[0], Amount: healing), []);
             default:
                 return (null, Usage());
         }
 
         static double? Number(string word) =>
             double.TryParse(word, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value) ? value : null;
+
+        static double? Positive(string word) => Number(word) is > 0 and var value ? value : null;
+
+        static ArcDamageType? DamageType(string word) =>
+            AdminApi.DamageTypes.FirstOrDefault(type => type.Equals(word, StringComparison.OrdinalIgnoreCase)) is { } name ? Enum.Parse<ArcDamageType>(name) : null;
 
         static int? Count(string word) =>
             int.TryParse(word, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : null;
@@ -276,6 +293,8 @@ public sealed class RaidAdmin : IAdminService
                 AdminApi.ArcShoot => ShootArc(target, request.ArcIndex!.Value),
                 AdminApi.Extract => Extract(target),
                 AdminApi.Vanish => Vanish(target, request.Vanished),
+                AdminApi.Damage => Damage(target, request.Amount!.Value, request.DamageType!.Value),
+                AdminApi.Heal => Heal(target, request.Amount),
                 _ => SpawnLoot(target, request.Class!),
             };
         }
@@ -389,6 +408,23 @@ public sealed class RaidAdmin : IAdminService
             ? AdminResult.Success([vanished
                 ? $"{player.UserId} has vanished: ARCs and other players no longer see them."
                 : $"{player.UserId} is visible again."])
+            : Refused(refusal);
+    }
+
+    private static AdminResult Damage(PlayerChannels player, double amount, ArcDamageType type)
+    {
+        AdminRefusal refusal = player.Damage(amount, type, out PlayerDamageOutcome? outcome);
+        return refusal == AdminRefusal.None && outcome is not null
+            ? AdminResult.Success([string.Create(CultureInfo.InvariantCulture,
+                $"{player.UserId} took {amount:0.###} {type} damage on the body: health {outcome.PreviousHealth:0.###} -> {outcome.CurrentHealth:0.###}, shield {outcome.PreviousShieldHealth:0.###} -> {outcome.CurrentShieldHealth:0.###}.")])
+            : Refused(refusal);
+    }
+
+    private static AdminResult Heal(PlayerChannels player, double? amount)
+    {
+        AdminRefusal refusal = player.Heal(amount, out double healed, out double health);
+        return refusal == AdminRefusal.None
+            ? AdminResult.Success([string.Create(CultureInfo.InvariantCulture, $"{player.UserId} healed by {healed:0.###}: health {health:0.###}.")])
             : Refused(refusal);
     }
 

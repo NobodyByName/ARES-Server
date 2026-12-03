@@ -31,6 +31,10 @@ public sealed class RaidAdminTests
     [InlineData("extract", "Alice")]
     [InlineData("vanish", "Alice")]
     [InlineData("vanish", "42", "OFF")]
+    [InlineData("damage", "42", "10")]
+    [InlineData("damage", "Alice", "2.5", "thermal")]
+    [InlineData("heal", "42")]
+    [InlineData("heal", "Alice", "30")]
     public void Valid_commands_are_read(string name, params string[] arguments)
     {
         (AdminRequest? request, IReadOnlyList<string> problem) = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand(name, arguments));
@@ -63,6 +67,13 @@ public sealed class RaidAdminTests
     [InlineData("extract", "42", "now")]
     [InlineData("vanish")]
     [InlineData("vanish", "42", "maybe")]
+    [InlineData("damage", "42")]
+    [InlineData("damage", "42", "0")]
+    [InlineData("damage", "42", "10", "laser")]
+    [InlineData("damage", "42", "10", "Blunt", "head")]
+    [InlineData("heal")]
+    [InlineData("heal", "42", "-5")]
+    [InlineData("heal", "42", "NaN")]
     [InlineData("kill", "42")]
     public void Invalid_commands_explain_themselves(string name, params string[] arguments)
     {
@@ -88,6 +99,12 @@ public sealed class RaidAdminTests
         Assert.Equal(("Alice", 2), (shoot.Player, shoot.ArcIndex!.Value));
         Assert.Equal(("Alice", (bool?)null), RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("vanish", ["Alice"])).Request! is { } toggle ? (toggle.Player, toggle.Vanished) : default);
         Assert.Equal(("42", (bool?)true), RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("vanish", ["42", "On"])).Request! is { } on ? (on.Player, on.Vanished) : default);
+        AdminRequest damage = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("damage", ["42", "12.5"])).Request!;
+        Assert.Equal(("42", (double?)12.5, (ArcDamageType?)ArcDamageType.Blunt), (damage.Player, damage.Amount, damage.DamageType));
+        AdminRequest shock = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("damage", ["42", "1", "SHOCK"])).Request!;
+        Assert.Equal(ArcDamageType.Shock, shock.DamageType);
+        Assert.Equal((null, 7), (RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("heal", ["42"])).Request!.Amount,
+            RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("heal", ["42", "7"])).Request!.Amount));
         Assert.Same(rover, Assert.Single(RaidAdmin.Classes(TestGameData.Loot, rover.Container.Class)));
         Assert.Same(rover, Assert.Single(RaidAdmin.Classes(TestGameData.Loot, rover.Container.Class[(rover.Container.Class.LastIndexOf('.') + 1)..])));
     }
@@ -145,6 +162,30 @@ public sealed class RaidAdminTests
         Assert.Equal((404, AdminApi.PlayerNotFound), (stranger.StatusCode, stranger.Reply.Error));
         Assert.Equal(200, killed.StatusCode);
         Assert.Equal((409, "arc_cannot_fire"), (wreck.StatusCode, wreck.Reply.Error));
+    }
+
+    [Fact]
+    public async Task Damage_and_heal_change_the_player_s_health_on_the_game_loop()
+    {
+        ScriptedPlayer early = new();
+        RaidAdmin before = new(TestGameData.Loot, () => [early.Channels]);
+        AdminResult unpossessed = await Run(before, "damage", "42", "10");
+        Assert.Equal((409, "player_not_possessed"), (unpossessed.StatusCode, unpossessed.Reply.Error));
+
+        ScriptedPlayer session = new();
+        session.Possess();
+        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+
+        AdminResult blunt = await Run(admin, "damage", "42", "30");
+        AdminResult thermal = await Run(admin, "damage", "42", "500", "thermal");
+        AdminResult partial = await Run(admin, "heal", "42", "20");
+        AdminResult full = await Run(admin, "heal", "42");
+
+        Assert.Equal((200, "42 took 30 Blunt damage on the body: health 100 -> 70, shield 0 -> 0."), (blunt.StatusCode, Assert.Single(blunt.Reply.Lines)));
+        Assert.Equal((200, "42 took 500 Thermal damage on the body: health 70 -> 1, shield 0 -> 0."), (thermal.StatusCode, Assert.Single(thermal.Reply.Lines)));
+        Assert.Equal((200, "42 healed by 20: health 21."), (partial.StatusCode, Assert.Single(partial.Reply.Lines)));
+        Assert.Equal((200, "42 healed by 79: health 100."), (full.StatusCode, Assert.Single(full.Reply.Lines)));
+        Assert.Equal(2, session.Raid.PlayerDamage.Events.Count);
     }
 
     [Fact]
