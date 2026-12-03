@@ -1,0 +1,5 @@
+[
+  {"gameAssetId":-500614359,"itemType":"OnlineItem","maxAmount":1,"stackable":false,"unique":true,"tags":["Item.Flag.Persistent","Item.Flag.Unique","Item.Flag.Unlock"],"groupIDs":[],"baseGameAssetId":-500614359,"qualityLevel":0},
+  {"gameAssetId":-1576971155,"itemType":"OnlineItem","maxAmount":1,"stackable":false,"unique":true,"tags":["Item.Flag.Persistent","Item.Flag.Unique","Item.Flag.Unlock"],"groupIDs":[],"baseGameAssetId":-1576971155,"qualityLevel":0},
+  {"gameAssetId":492330381,"itemType":"OnlineItem","maxAmount":1,"stackable":false,"unique":true,"tags":["Item.Flag.Persistent","Item.Flag.Unique","Item.Flag.Unlock"],"groupIDs":[],"baseGameAssetId":492330381,"qualityLevel":0}
+]
