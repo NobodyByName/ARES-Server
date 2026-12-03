@@ -75,6 +75,9 @@ public enum PropertyKind
     /// <summary>A multicast delegate: a four-byte count, then that many delegates.</summary>
     MulticastDelegate,
 
+    /// <summary>A field path: a four-byte count, then that many names (the path), then the owner's package index.</summary>
+    FieldPath,
+
     /// <summary>A member whose meaning is unknown but whose stored size is fixed (<see cref="PropertyType.Size"/> bytes).</summary>
     Opaque,
 }
@@ -126,6 +129,9 @@ public sealed record PropertyType
     public static PropertyType Delegate { get; } = new(PropertyKind.Delegate);
 
     public static PropertyType MulticastDelegate { get; } = new(PropertyKind.MulticastDelegate);
+
+    /// <summary>A field path (<see cref="PropertyKind.FieldPath"/>).</summary>
+    public static PropertyType FieldPath { get; } = new(PropertyKind.FieldPath);
 
     /// <summary>An enum stored as one byte, the usual underlying type.</summary>
     public static PropertyType ByteEnum { get; } = new(PropertyKind.Enum, Byte);

@@ -67,6 +67,7 @@ public static class ItemAssetSchemas
         new PropertyField("Description", PropertyType.Text),
         new PropertyField("QualityLevel", PropertyType.Byte),
         new PropertyField("UpgradeLevel", PropertyType.Byte),
+        new PropertyField("DisplayTags", PropertyType.StructOf(EngineStructs.GameplayTagContainer)),
     ]);
 
     /// <summary>
@@ -81,6 +82,17 @@ public static class ItemAssetSchemas
     ]);
 
     /// <summary>
+    /// <c>FGameplayAttribute</c> (native): the attribute a gameplay effect changes, as a property block of its name, the
+    /// field path of the attribute property and the attribute set class that owns it.
+    /// </summary>
+    public static StructSchema GameplayAttribute { get; } = new("GameplayAttribute",
+    [
+        new PropertyField("AttributeName", PropertyType.String),
+        new PropertyField("Attribute", PropertyType.FieldPath),
+        new PropertyField("AttributeOwner", PropertyType.Object),
+    ]);
+
+    /// <summary>
     /// The native classes and structs the item data asset script classes chain to or hold, by name with prefix (the
     /// natives of <see cref="Scripts.ScriptTypeSchemas"/>).
     /// </summary>
@@ -90,5 +102,6 @@ public static class ItemAssetSchemas
         ["UOptionalPrimaryDataAsset"] = OptionalPrimaryDataAsset,
         ["UDataAsset"] = DataAsset,
         ["FWeaponStatModifier"] = WeaponStatModifier,
+        ["FGameplayAttribute"] = GameplayAttribute,
     };
 }

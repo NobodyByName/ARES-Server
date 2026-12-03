@@ -90,4 +90,17 @@ public static class KnownEnums
     /// </summary>
     public static EnumDefinition ItemContainerSoundState { get; } =
         new(EnumPaths.EItemContainerSoundState, 4, ["None", "Opening", "Opened", "OpenedSearching"]);
+
+    /// <summary>
+    /// Reasons an item's use ended (<see cref="Inventory.ItemEndUseReason"/>). The script enum's largest value is
+    /// Cancelled (1); the appended native maximum (2) sets the wire width of two bits.
+    /// </summary>
+    public static EnumDefinition ItemEndUseReason { get; } = new(EnumPaths.EItemEndUseReason, 2, ["Finished", "Cancelled"]);
+
+    /// <summary>
+    /// Where an item's effect plays (<see cref="Inventory.ItemUseEffectPositionSource"/>). The script enum's largest value
+    /// is Item (5); the appended native maximum (6) sets the wire width of three bits.
+    /// </summary>
+    public static EnumDefinition ItemUseEffectPositionSource { get; } = new(EnumPaths.EItemUseEffectPositionSource, 6,
+        ["Character", "CharacterRightFoot", "CharacterLeftFoot", "CharacterRightHand", "CharacterLeftHand", "Item"]);
 }

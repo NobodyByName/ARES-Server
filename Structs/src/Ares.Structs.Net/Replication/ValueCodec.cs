@@ -14,7 +14,7 @@ namespace Ares.Structs.Net.Replication;
 /// mapped); <see cref="string"/>; <see cref="NetworkName"/>; <see cref="Vector3D"/>;
 /// <see cref="GameplayTag"/>; <see cref="UniqueNetId"/>; <see cref="LevelVisibility"/>;
 /// <see cref="VisibilityTransaction"/>; <see cref="PackedMovementBits"/>; <see cref="TenancyUserId"/>;
-/// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ComponentOrStyle"/>; and lists of level visibilities, tenancy ids or profiles.
+/// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids or profiles.
 /// </summary>
 public sealed partial class ValueCodec
 {
@@ -47,6 +47,9 @@ public sealed partial class ValueCodec
 
     /// <summary>An actor's replicated movement.</summary>
     public const string RepMovementStruct = "/Script/Engine.RepMovement";
+
+    /// <summary>A date and time, replicated as its ticks (100 ns since 0001-01-01, the same count as <see cref="DateTime.Ticks"/>).</summary>
+    public const string DateTimeStruct = "/Script/CoreUObject.DateTime";
 
     /// <summary>Character movement RPC bit containers.</summary>
     public static IReadOnlySet<string> MovementStructs { get; } =
@@ -263,6 +266,9 @@ public sealed partial class ValueCodec
             case RepMovementStruct:
                 (value as RepMovement ?? throw Invalid()).Write(writer);
                 return;
+            case DateTimeStruct:
+                writer.WriteBits(unchecked((ulong)(value as DateTime? ?? throw Invalid()).Ticks), 64);
+                return;
             case { } path when MovementStructs.Contains(path):
                 (value as PackedMovementBits ?? throw Invalid()).Write(writer);
                 return;
@@ -306,6 +312,9 @@ public sealed partial class ValueCodec
                 return UniqueNetId.Read(reader);
             case RepMovementStruct:
                 return RepMovement.Read(reader);
+            case DateTimeStruct:
+                long ticks = unchecked((long)reader.ReadBits(64));
+                return ticks >= DateTime.MinValue.Ticks && ticks <= DateTime.MaxValue.Ticks ? new DateTime(ticks, DateTimeKind.Utc) : throw new InvalidPacketException("Date out of range");
             case { } path when MovementStructs.Contains(path):
                 return PackedMovementBits.Read(reader);
             default:

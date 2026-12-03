@@ -1,0 +1,97 @@
+namespace Ares.Structs.Game.Inventory;
+
+/// <summary>
+/// The fields of a quick-use item's node in the character state. Fields an item's node type does not have are null and
+/// keep their defaults.
+/// </summary>
+/// <param name="Descriptor">Descriptor of the node.</param>
+/// <param name="Pages">Pages the node takes in the character state.</param>
+/// <param name="NodeDataField">Field naming its node data (<see cref="QuickItemProtocol.ItemNodeDataId"/>).</param>
+/// <param name="AssetField">Field holding the usable-item index.</param>
+/// <param name="DurabilityField">Field holding the durability over 0..<see cref="WeaponProtocol.DurabilityMaximum"/>.</param>
+/// <param name="ItemInstanceField">Field linking the held item object.</param>
+public sealed record QuickItemNodeLayout(int Descriptor, int Pages, int NodeDataField, int AssetField, int DurabilityField, int ItemInstanceField)
+{
+    /// <summary>Field holding the amount of the item's stack (<c>ItemCount</c>); the item cannot be used at 0 or below.</summary>
+    public int? ItemCountField { get; init; }
+
+    /// <summary>Field holding the simulation time the latest use started (<c>UseStartTimestamp</c>, biased like the other times).</summary>
+    public int? UseStartTimeField { get; init; }
+
+    /// <summary>Field holding the use bits (<see cref="QuickItemNodes.ItemBeingUsedBit"/>).</summary>
+    public int? UseBitsField { get; init; }
+
+    /// <summary>Field naming the latest use (<c>LastUseState</c>, a <see cref="LastItemUseState"/>).</summary>
+    public int? LastUseStateField { get; init; }
+
+    /// <summary>Field naming why the latest use ended (<c>LastEndUseReason</c>, an <see cref="ItemEndUseReason"/>).</summary>
+    public int? LastEndUseReasonField { get; init; }
+}
+
+/// <summary>
+/// The node layouts of quick-use items in hand: the Snap Hook's (<see cref="QuickItemProtocol"/>) and the plain item node
+/// (<c>UPendulumItemNode</c>) every other quick-use item has. Both use node data <see cref="QuickItemProtocol.ItemNodeDataId"/>.
+/// </summary>
+public static class QuickItemNodes
+{
+    /// <summary>
+    /// Descriptor of the node a plain quick-use item in hand, or being drawn or put away, has in the character state; its
+    /// slot is the item's handle in the inventory state.
+    /// </summary>
+    public const int PlainItemNodeDescriptor = 66;
+
+    /// <summary>Pages a plain item node takes in the character state.</summary>
+    public const int PlainItemNodePages = 1;
+
+    /// <summary>Plain item node field naming its node data.</summary>
+    public const int PlainItemNodeDataField = 1;
+
+    /// <summary>Plain item node field holding the amount of the item's stack.</summary>
+    public const int PlainItemNodeCountField = 3;
+
+    /// <summary>
+    /// Plain item node field holding the simulation time the latest use ended (<c>LastUseTimeStamp</c>); the server leaves
+    /// it at its default.
+    /// </summary>
+    public const int PlainItemNodeLastUseTimeField = 4;
+
+    /// <summary>Plain item node field holding the simulation time the latest use started.</summary>
+    public const int PlainItemNodeUseStartTimeField = 5;
+
+    /// <summary>Plain item node field holding the use bits.</summary>
+    public const int PlainItemNodeUseBitsField = 6;
+
+    /// <summary>Plain item node field holding the usable-item index.</summary>
+    public const int PlainItemNodeAssetField = 7;
+
+    /// <summary>Plain item node field holding the durability over 0..<see cref="WeaponProtocol.DurabilityMaximum"/>.</summary>
+    public const int PlainItemNodeDurabilityField = 8;
+
+    /// <summary>Plain item node field naming the latest use.</summary>
+    public const int PlainItemNodeLastUseStateField = 9;
+
+    /// <summary>Plain item node field naming why the latest use ended.</summary>
+    public const int PlainItemNodeLastEndUseReasonField = 10;
+
+    /// <summary>Plain item node field linking the held item object.</summary>
+    public const int PlainItemNodeItemInstanceField = 11;
+
+    /// <summary>Use bit set while the item's primary use runs (<c>bItemIsBeingUsed</c>).</summary>
+    public const int ItemBeingUsedBit = 0;
+
+    /// <summary>The Snap Hook's item node; its hook fields are in <see cref="QuickItemProtocol"/>.</summary>
+    public static QuickItemNodeLayout SnapHookNode { get; } = new(QuickItemProtocol.ItemNodeDescriptor, QuickItemProtocol.ItemNodePages,
+        QuickItemProtocol.ItemNodeDataField, QuickItemProtocol.ItemNodeAssetField, QuickItemProtocol.ItemNodeDurabilityField,
+        QuickItemProtocol.ItemNodeItemInstanceField);
+
+    /// <summary>The item node of any other quick-use item.</summary>
+    public static QuickItemNodeLayout PlainItemNode { get; } = new(PlainItemNodeDescriptor, PlainItemNodePages, PlainItemNodeDataField,
+        PlainItemNodeAssetField, PlainItemNodeDurabilityField, PlainItemNodeItemInstanceField)
+    {
+        ItemCountField = PlainItemNodeCountField,
+        UseStartTimeField = PlainItemNodeUseStartTimeField,
+        UseBitsField = PlainItemNodeUseBitsField,
+        LastUseStateField = PlainItemNodeLastUseStateField,
+        LastEndUseReasonField = PlainItemNodeLastEndUseReasonField,
+    };
+}

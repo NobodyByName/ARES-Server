@@ -47,6 +47,26 @@ public sealed class CharacterDataTests
     }
 
     [Fact]
+    public void An_effect_a_character_applies_to_itself_names_it_in_its_context_and_leaves_out_its_empty_arrays()
+    {
+        BitWriter writer = new();
+        ActiveGameplayEffects.WriteAdded(writer, 338, 337,
+        [
+            new ActiveEffect(59, 5867, 10.1f, 1111.1001f)
+            {
+                Period = 1,
+                Instigator = 18382,
+                EffectCauser = 18382,
+                Level = ActiveGameplayEffects.DefaultLevel,
+                SendsEmptyArrays = false,
+            },
+        ]);
+        Assert.Equal(
+            ("a5020000a20200000000000004000000ec00000014b8d632d0cc0c0942000000fc51000000fc61e85022000000c0a2000c3a3f043a3f04300000007f34f0a01957240200", 539),
+            (Convert.ToHexStringLower(writer.ToArray()), writer.Length));
+    }
+
+    [Fact]
     public void Removed_effect_is_written_by_replication_id()
     {
         BitWriter writer = new();

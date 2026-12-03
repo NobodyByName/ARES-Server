@@ -21,6 +21,12 @@ public sealed class ReplicationCatalog
         }
     }
 
+    /// <summary>This catalog with more classes known by ancestry.</summary>
+    /// <param name="referenceClasses">The added classes; paths must be new to the catalog.</param>
+    /// <returns>The extended catalog.</returns>
+    public ReplicationCatalog WithReferenceClasses(IEnumerable<ReferenceClass> referenceClasses) =>
+        new(Properties.Values, Classes.Values, [.. ReferenceClasses.Values, .. referenceClasses]);
+
     /// <summary>All property definitions by path.</summary>
     public IReadOnlyDictionary<string, PropertyDefinition> Properties { get; }
 

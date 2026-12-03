@@ -3,12 +3,34 @@ using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Game.Characters;
 
-/// <summary>An effect in the ability component's list of active effects, applied with no instigator.</summary>
+/// <summary>
+/// An effect in the ability component's list of active effects. By default it is applied with no instigator at level 0
+/// and sends its empty attribute, modifier and granted-ability arrays.
+/// </summary>
 /// <param name="ReplicationId">Element replication id (unique in the list).</param>
 /// <param name="Definition">Exported class default object of the effect.</param>
 /// <param name="Duration">How long the effect lasts, in seconds. The server ends it; clients do not.</param>
 /// <param name="StartServerWorldTime">Server world time the effect started at, in seconds.</param>
-public readonly record struct ActiveEffect(int ReplicationId, ulong Definition, float Duration, float StartServerWorldTime);
+public readonly record struct ActiveEffect(int ReplicationId, ulong Definition, float Duration, float StartServerWorldTime)
+{
+    /// <summary>Seconds between two executions of a periodic effect; 0 for an effect that does not repeat.</summary>
+    public float Period { get; init; }
+
+    /// <summary>Network id of the actor that applied the effect (its context's <c>Instigator</c>); 0 for none.</summary>
+    public ulong Instigator { get; init; }
+
+    /// <summary>Network id of what applied the effect (its context's <c>EffectCauser</c>); 0 for none.</summary>
+    public ulong EffectCauser { get; init; }
+
+    /// <summary>The effect's level.</summary>
+    public float Level { get; init; }
+
+    /// <summary>
+    /// Whether the element sends its empty arrays (modified attributes, modifiers, granted ability specs and handles); an
+    /// effect a character applies to itself leaves them out.
+    /// </summary>
+    public bool SendsEmptyArrays { get; init; } = true;
+}
 
 /// <summary>
 /// The effect a character carries while it spawns in. It grants the tags that keep the character immobile and its
@@ -37,9 +59,14 @@ public static class ActiveGameplayEffects
     /// <summary>The list's replication key before its first change.</summary>
     public const int InitialKey = 1;
 
+    /// <summary>The level of an effect applied at its default level.</summary>
+    public const float DefaultLevel = 1;
+
     private const int ContextBits = 12;
     private const uint UnknownContext = 2;
     private const int ContextReplicatedMembers = 7;
+    private const uint ContextInstigatorBit = 1 << 0;
+    private const uint ContextEffectCauserBit = 1 << 1;
 
     // Members of an element, numbered from 1 in the order they are sent.
     private enum Member
@@ -72,7 +99,8 @@ public static class ActiveGameplayEffects
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(effects);
         if (effects.Count is < 1 or > MaxEffects
-            || effects.Any(effect => effect.Definition < 3 || !NetGuid.IsStatic(effect.Definition) || !float.IsFinite(effect.Duration) || !float.IsFinite(effect.StartServerWorldTime)))
+            || effects.Any(effect => effect.Definition < 3 || !NetGuid.IsStatic(effect.Definition) || !float.IsFinite(effect.Duration)
+                || !float.IsFinite(effect.StartServerWorldTime) || !float.IsFinite(effect.Period) || effect.Period < 0 || !float.IsFinite(effect.Level)))
         {
             throw new InvalidPacketException("Invalid effect list");
         }
@@ -84,26 +112,23 @@ public static class ActiveGameplayEffects
             writer.WriteBit(true); // Unknown; set on every element.
             WriteMember(writer, Member.Definition);
             NetGuid.Write(writer, effect.Definition);
-            WriteEmptyArray(writer, Member.ModifiedAttributes);
+            WriteEmptyArray(writer, Member.ModifiedAttributes, effect.SendsEmptyArrays);
             WriteFloat(writer, Member.Duration, effect.Duration);
-            WriteFloat(writer, Member.Period, 0);
+            WriteFloat(writer, Member.Period, effect.Period);
             WriteFloat(writer, Member.ChanceToApplyToTarget, 1);
             WriteMember(writer, Member.DynamicGrantedTags);
             writer.WriteBit(true); // No tags.
             WriteMember(writer, Member.DynamicAssetTags);
             writer.WriteBit(true); // No tags.
-            WriteEmptyArray(writer, Member.Modifiers);
+            WriteEmptyArray(writer, Member.Modifiers, effect.SendsEmptyArrays);
             WriteMember(writer, Member.StackCount);
             WriteInt(writer, 1);
-            WriteEmptyArray(writer, Member.GrantedAbilitySpecs);
-            WriteMember(writer, Member.EffectContext);
-            writer.WriteBit(true); // Has a context.
-            writer.WriteBits(UnknownContext, ContextBits);
-            writer.WriteBits(0, ContextReplicatedMembers); // No instigator, causer or other context member.
-            WriteFloat(writer, Member.Level, 0);
+            WriteEmptyArray(writer, Member.GrantedAbilitySpecs, effect.SendsEmptyArrays);
+            WriteContext(writer, effect);
+            WriteFloat(writer, Member.Level, effect.Level);
             WriteMember(writer, Member.PredictionKey);
             writer.WriteBits(0, 2); // Not predicted.
-            WriteEmptyArray(writer, Member.GrantedAbilityHandles);
+            WriteEmptyArray(writer, Member.GrantedAbilityHandles, effect.SendsEmptyArrays);
             WriteFloat(writer, Member.StartServerWorldTime, effect.StartServerWorldTime);
             WriteMember(writer, Member.End);
         }
@@ -140,8 +165,31 @@ public static class ActiveGameplayEffects
         WriteInt(writer, changed);
     }
 
-    private static void WriteEmptyArray(BitWriter writer, Member member)
+    // The context: the game's own member, then the replicated members present (instigator and causer by network id).
+    private static void WriteContext(BitWriter writer, ActiveEffect effect)
     {
+        WriteMember(writer, Member.EffectContext);
+        writer.WriteBit(true); // Has a context.
+        writer.WriteBits(UnknownContext, ContextBits);
+        writer.WriteBits((effect.Instigator != 0 ? ContextInstigatorBit : 0) | (effect.EffectCauser != 0 ? ContextEffectCauserBit : 0), ContextReplicatedMembers);
+        if (effect.Instigator != 0)
+        {
+            NetGuid.Write(writer, effect.Instigator);
+        }
+
+        if (effect.EffectCauser != 0)
+        {
+            NetGuid.Write(writer, effect.EffectCauser);
+        }
+    }
+
+    private static void WriteEmptyArray(BitWriter writer, Member member, bool sent)
+    {
+        if (!sent)
+        {
+            return;
+        }
+
         WriteMember(writer, member);
         writer.WriteBits(0, 16); // Element count.
         WriteMember(writer, Member.End);
