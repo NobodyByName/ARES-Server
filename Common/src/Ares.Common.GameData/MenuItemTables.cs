@@ -30,7 +30,7 @@ public sealed class MenuItemTables
     /// <summary>The shield items.</summary>
     public MenuTable Shields { get; }
 
-    /// <summary>The firearm and ammunition items and the firearms' mod slots.</summary>
+    /// <summary>The firearm and ammunition items, each higher quality level of a firearm, and the firearms' mod slots.</summary>
     public MenuTable Weapons { get; }
 
     /// <summary>The tier-1 augments and the inventory structures of their frames.</summary>

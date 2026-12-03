@@ -17,9 +17,10 @@ internal sealed record MenuItemTables(
 /// Builds the menu definitions ARES gives the items its menus support today, from the install. The item sets are
 /// ARES's choice; the definitions follow the shape of the backend's: an item is a <c>GameItem</c>
 /// (<c>Generator</c> for outpost stations) with its menu asset id, base asset id, stack size, uniqueness and data asset
-/// tags without the <c>Inventory.*</c> ones, quality 0, and child slots only for a firearm's mod slots; an inventory
-/// structure is an <c>InventoryStructure</c> of one, without base asset id, with the child slots of
-/// <see cref="InventoryStructures.SlotsOf"/>.
+/// tags without the <c>Inventory.*</c> ones, quality 0, and child slots only for a firearm's mod slots; each higher
+/// quality level of a firearm is a game item of its own, named after its quality redirector, with its quality level and
+/// the quality-0 asset id as base asset id; an inventory structure is an <c>InventoryStructure</c> of one, without base
+/// asset id, with the child slots of <see cref="InventoryStructures.SlotsOf"/>.
 /// </summary>
 internal static class MenuItems
 {
@@ -39,10 +40,15 @@ internal static class MenuItems
 
     private static readonly string[] s_currency = ["DA_Item_GrindCurrency"];
     private static readonly string[] s_gadgets = ["DA_Item_SnapHook"];
-    private static readonly string[] s_shields = ["DA_Item_Armor_LightBody"];
+    private static readonly string[] s_shields = ["DA_Item_Armor_HeavyBody", "DA_Item_Armor_LightBody", "DA_Item_Armor_MediumBody"];
 
-    /// <summary>The firearms and ammunition; the firearms' mod slots come with them.</summary>
-    private static readonly string[] s_weapons = ["DA_Item_BattleRifle_BreachAction_01", "DA_Item_HeavyAmmo"];
+    /// <summary>The firearms and ammunition; the firearms' quality levels and mod slots come with them.</summary>
+    private static readonly string[] s_weapons =
+    [
+        "DA_Item_AssaultRifle_Burst_01", "DA_Item_AssaultRifle_Pneumatic_01", "DA_Item_BattleRifle_BreachAction_01", "DA_Item_BattleRifle_LeverAction_01",
+        "DA_Item_HandCannon_DoubleAction_Snubnose_01", "DA_Item_HeavyAmmo", "DA_Item_Launcher_AntiArc_SingleShot_01", "DA_Item_LMG_Medium_01",
+        "DA_Item_Pistol_01", "DA_Item_Shotgun_PumpAction_01", "DA_Item_SMG_LowTier_01", "DA_Item_SniperRifle_BoltAction_Medium_01",
+    ];
 
     private static readonly string[] s_salvage =
     [
@@ -61,6 +67,7 @@ internal static class MenuItems
         ImmutableArray<MenuItem> weaponRows =
         [
             .. weapons.Select(item => GameItem(item, firearmsByClass)),
+            .. weapons.SelectMany(item => QualityItems(item, firearmsByClass)),
             .. weapons.Where(item => item.Row.HasChildSlots)
                 .SelectMany(item => firearmsByClass[item.Row.ItemClass].ModSlots)
                 .Distinct()
@@ -137,6 +144,21 @@ internal static class MenuItems
             QualityLevel = 0,
             SlotConfig = slots,
         });
+    }
+
+    /// <summary>The game items of a firearm's quality levels above 0.</summary>
+    private static IEnumerable<MenuItem> QualityItems(ItemAsset item, Dictionary<string, FirearmDefinition> firearms)
+    {
+        MenuItem first = GameItem(item, firearms);
+        for (int level = 1; level < item.Row.QualityAssetIds.Count; level++)
+        {
+            yield return new MenuItem(item.QualityNames[level], first.Description with
+            {
+                GameAssetId = item.Row.QualityAssetIds[level],
+                BaseGameAssetId = item.Row.AssetId,
+                QualityLevel = level,
+            });
+        }
     }
 
     private static MenuItem Structure(InventoryStructure structure, InventoryStructures structures)

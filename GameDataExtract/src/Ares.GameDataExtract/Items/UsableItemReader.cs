@@ -6,8 +6,11 @@ using Ares.Structs.Game.Inventory;
 
 namespace Ares.GameDataExtract.Items;
 
-/// <summary>An item data asset as read: its registry entry, package, properties, item class and catalogue row.</summary>
-internal sealed record ItemAsset(RegistryAsset Asset, CookedPackage Package, PropertyBag Values, ItemClass Class, ItemDefinition Row);
+/// <summary>
+/// An item data asset as read: its registry entry, package, properties, item class, catalogue row and the asset name of
+/// each quality redirector, from quality 0 (empty when the item has no quality levels).
+/// </summary>
+internal sealed record ItemAsset(RegistryAsset Asset, CookedPackage Package, PropertyBag Values, ItemClass Class, ItemDefinition Row, ImmutableArray<string> QualityNames);
 
 /// <summary>
 /// Reads the usable-item catalogue (<see cref="ItemDefinition"/>). The catalogue is every <c>ItemDataAsset</c> and
@@ -38,7 +41,7 @@ internal static class UsableItemReader
             throw new InvalidDataException("The asset registry lists two item data assets of the same name");
         }
 
-        Dictionary<string, SortedDictionary<int, long>> qualities = ReadRedirectors(sources);
+        Dictionary<string, SortedDictionary<int, (long Id, string Name)>> qualities = ReadRedirectors(sources);
         Dictionary<long, int> rarities = ReadRarities(sources);
         ImmutableArray<ItemAsset>.Builder items = ImmutableArray.CreateBuilder<ItemAsset>(assets.Length);
         for (int index = 0; index < assets.Length; index++)
@@ -46,10 +49,10 @@ internal static class UsableItemReader
             RegistryAsset asset = assets[index];
             CookedPackage package = sources.Package(asset);
             PropertyBag values = sources.ReadAsset(asset);
-            qualities.Remove(asset.PackageName, out SortedDictionary<int, long>? levels);
+            qualities.Remove(asset.PackageName, out SortedDictionary<int, (long Id, string Name)>? levels);
             ItemClass type = classes.Get(values.Get<SoftObjectPath>("ItemClass").Path);
             ItemDefinition row = Row(sources, index, asset, package, values, levels, type, rarities);
-            items.Add(new ItemAsset(asset, package, values, type, row));
+            items.Add(new ItemAsset(asset, package, values, type, row, levels is null ? [] : [.. levels.Values.Select(level => level.Name)]));
         }
 
         return qualities.Count == 0
@@ -58,7 +61,7 @@ internal static class UsableItemReader
     }
 
     private static ItemDefinition Row(ItemSources sources, int index, RegistryAsset asset, CookedPackage package, PropertyBag values,
-        SortedDictionary<int, long>? levels, ItemClass type, Dictionary<long, int> rarities)
+        SortedDictionary<int, (long Id, string Name)>? levels, ItemClass type, Dictionary<long, int> rarities)
     {
         string name = asset.AssetName;
         if (values.Get<byte>("DevelopmentAvailability", 0) != ItemDataRules.UserFacingAvailability || values.Get("bOverrideItemAssetId", false))
@@ -78,7 +81,7 @@ internal static class UsableItemReader
             throw new InvalidDataException($"{name}: drop tag outside {ItemDataRules.DropTagPrefix}");
         }
 
-        long[] qualityIds = levels is null ? [] : [.. levels.Values];
+        long[] qualityIds = levels is null ? [] : [.. levels.Values.Select(level => level.Id)];
         if (levels is not null && !levels.Keys.SequenceEqual(Enumerable.Range(0, levels.Count)))
         {
             throw new InvalidDataException($"{name}: quality levels {string.Join(", ", levels.Keys)}");
@@ -122,18 +125,18 @@ internal static class UsableItemReader
             : throw new InvalidDataException($"{item}: unexpected loot placement {tag}");
     }
 
-    /// <summary>{item package: {quality level: redirector asset id}} of every quality redirector.</summary>
-    private static Dictionary<string, SortedDictionary<int, long>> ReadRedirectors(ItemSources sources)
+    /// <summary>{item package: {quality level: redirector asset id and name}} of every quality redirector.</summary>
+    private static Dictionary<string, SortedDictionary<int, (long Id, string Name)>> ReadRedirectors(ItemSources sources)
     {
-        Dictionary<string, SortedDictionary<int, long>> result = new(StringComparer.Ordinal);
+        Dictionary<string, SortedDictionary<int, (long Id, string Name)>> result = new(StringComparer.Ordinal);
         foreach (RegistryAsset asset in sources.Registry.Assets.Where(asset => s_redirectorClasses.Contains(asset.ClassPath)))
         {
             CookedPackage package = sources.Package(asset);
             PropertyBag values = sources.ReadAsset(asset);
             string target = ItemSources.ImportedPackage(package, values.Get<ObjectReference>("ActualItem"));
             int quality = values.Get("QualityLevel", 0);
-            SortedDictionary<int, long> levels = result.TryGetValue(target, out SortedDictionary<int, long>? known) ? known : result[target] = [];
-            if (!levels.TryAdd(quality, sources.PersistenceId(package, values)))
+            SortedDictionary<int, (long Id, string Name)> levels = result.TryGetValue(target, out SortedDictionary<int, (long Id, string Name)>? known) ? known : result[target] = [];
+            if (!levels.TryAdd(quality, (sources.PersistenceId(package, values), asset.AssetName)))
             {
                 throw new InvalidDataException($"{target}: two quality {quality} redirectors");
             }
@@ -142,10 +145,53 @@ internal static class UsableItemReader
         return result;
     }
 
+    /// <summary>
+    /// The display tags of every <c>UIGameplayItemMetaDataItem</c> of the items' UI metadata assets that has some, ordered
+    /// by asset id; an asset with several metadata items gets the union of their tags, in first-seen order.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A UI metadata item does not decode.</exception>
+    public static ImmutableArray<ItemDisplayTags> ReadDisplayTags(ItemSources sources)
+    {
+        SortedDictionary<long, List<string>> result = [];
+        foreach ((_, long assetId, PropertyBag values) in MetaDataItems(sources))
+        {
+            string[] tags = values.Get<string[]>("DisplayTags", []);
+            if (tags.Length == 0)
+            {
+                continue;
+            }
+
+            List<string> known = result.TryGetValue(assetId, out List<string>? existing) ? existing : result[assetId] = [];
+            known.AddRange(tags.Where(tag => !known.Contains(tag, StringComparer.Ordinal)));
+        }
+
+        return [.. result.Select(pair => new ItemDisplayTags(pair.Key, pair.Value.AsReadOnly()))];
+    }
+
     /// <summary>{asset id: QualityLevel} of every <c>UIGameplayItemMetaDataItem</c> of the items' UI metadata assets.</summary>
     private static Dictionary<long, int> ReadRarities(ItemSources sources)
     {
         Dictionary<long, int> result = [];
+        foreach ((string packageName, long assetId, PropertyBag values) in MetaDataItems(sources))
+        {
+            int quality = values.Get<byte>("QualityLevel", 0);
+            if (!Enum.IsDefined((ItemRarity)quality) || result.GetValueOrDefault(assetId, quality) != quality)
+            {
+                throw new InvalidDataException($"{packageName}: rarity {quality} of {assetId}");
+            }
+
+            result[assetId] = quality;
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Every <c>UIGameplayItemMetaDataItem</c> of the items' UI metadata assets that names an item, with its package name, the
+    /// item's asset id and its properties.
+    /// </summary>
+    private static IEnumerable<(string PackageName, long AssetId, PropertyBag Values)> MetaDataItems(ItemSources sources)
+    {
         foreach (RegistryAsset asset in sources.Registry.Assets.Where(asset => asset.ClassPath == UiMetaDataAssetClass && asset.PackageName.StartsWith(ItemsFolder, StringComparison.Ordinal)))
         {
             if (sources.Packages.Load(asset.PackageName) is not { } package)
@@ -159,21 +205,11 @@ internal static class UsableItemReader
                 long? id = values.Get("bOverrideAssetId", false) ? values.Get<long>("OverrideAssetId")
                     : values.Get("PersistenceDataAsset", new ObjectReference(0)).IsNull ? null
                     : sources.PersistenceIdOf(ItemSources.ImportedPackage(package, values.Get<ObjectReference>("PersistenceDataAsset")));
-                if (id is not { } assetId)
+                if (id is { } assetId)
                 {
-                    continue;
+                    yield return (asset.PackageName, assetId, values);
                 }
-
-                int quality = values.Get<byte>("QualityLevel", 0);
-                if (!Enum.IsDefined((ItemRarity)quality) || result.GetValueOrDefault(assetId, quality) != quality)
-                {
-                    throw new InvalidDataException($"{asset.PackageName}: rarity {quality} of {assetId}");
-                }
-
-                result[assetId] = quality;
             }
         }
-
-        return result;
     }
 }

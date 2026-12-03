@@ -32,6 +32,7 @@ public sealed class ResolvedGameNames
         CombatMk1 = resolver.Item(items, GameNames.Items.CombatMk1);
         LootingMk1 = resolver.Item(items, GameNames.Items.LootingMk1);
         TacticalMk1 = resolver.Item(items, GameNames.Items.TacticalMk1);
+        Zipline = resolver.Item(items, GameNames.Items.Zipline);
         FerroIFirearm = resolver.Dependent("firearm class", FerroI, item => items.FirearmsByClass.GetValueOrDefault(item.ItemClass), "class of GameNames.Items.FerroI");
         LightShieldClass = resolver.Dependent("shield class", LightShield, item => items.ShieldsByClass.GetValueOrDefault(item.ItemClass), "class of GameNames.Items.LightShield");
         MuzzleModSlotAssetId = resolver.Structure(data.Menu.Weapons, GameNames.ItemStructures.MuzzleModSlot);
@@ -99,6 +100,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The Tactical Mk. 1 augment.</summary>
     public ItemDefinition TacticalMk1 { get; }
+
+    /// <summary>The Zipline deployable.</summary>
+    public ItemDefinition Zipline { get; }
 
     /// <summary>Asset id of a firearm's muzzle mod slot.</summary>
     public long MuzzleModSlotAssetId { get; }
