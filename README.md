@@ -14,7 +14,7 @@ Operators can view and edit the loot content with [ARES-Editor](https://github.c
 Everything so far has been tested by one person on one PC, so parties, two players in the same
 raid and PvP have never been tried with a real second player. If you have ARC Raiders and can
 spare an evening, I'd love to play a few test raids with you. Say hi in the
-[Matrix room](https://matrix.to/#/#ares-arc-raiders-emulation-server:matrix.org). No setup
+[Fluxer server](https://fluxer.gg/8OkAz5OZ). No setup
 knowledge needed: I host, you install
 [ARES-Launcher](https://github.com/NobodyByName/ARES-Launcher) and join.
 
