@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
+using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Enemies;
@@ -11,8 +12,8 @@ namespace Ares.Common.Game.Content;
 
 /// <summary>
 /// ARES content: the backend data the game's menu reads from its backend and the installed game does not hold (the
-/// stash and loadout structures, recycling yields, the trader offers and item quality levels), and how loot spawns,
-/// what it holds, the per-container loot rules, the cosmetics a new account owns and its starting look, where ARCs spawn, how they move, how they take damage, how they perceive players and fire at them, and the size of the bushes
+/// stash and loadout structures, recycling yields, the trader offers, the Nomadic Envoys' weekly offers, the unlock items and item quality levels), and how loot spawns,
+/// what it holds, the per-container loot rules, the cosmetics a new account owns and its starting look, where ARCs spawn, how they move, how they take damage, how they perceive players and fire at them, how players take damage, and the size of the bushes
 /// and tree canopies that hide players from them. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
 /// ARES ships it as <c>content/</c>, as close to the official game as known, and an operator edits it in place. Every
 /// file must be there. Every file is JSON (the backend's wire format where the backend serves it). Host and Raid load it once at startup; it is independent of the game data, against
@@ -31,6 +32,12 @@ public sealed class AresContent
 
     /// <summary>The trader offers.</summary>
     public const string TraderOffersFile = "trader-offers.json";
+
+    /// <summary>The Nomadic Envoys' weekly offers.</summary>
+    public const string EnvoyOffersFile = "envoy-offers.json";
+
+    /// <summary>The unlock items: account-wide unlocks such as trader tiers.</summary>
+    public const string UnlockItemsFile = "unlock-items.json";
 
     /// <summary>The quality level of item menu descriptions, by technical name.</summary>
     public const string QualityLevelsFile = "item-quality-levels.json";
@@ -62,6 +69,9 @@ public sealed class AresContent
     /// <summary>When and how each ARC fires its weapon.</summary>
     public const string ArcShootingFile = "arc-shooting.json";
 
+    /// <summary>How players take damage beyond what the game data holds.</summary>
+    public const string PlayerDamageFile = "player-damage.json";
+
     /// <summary>The size of the map's visibility blockers.</summary>
     public const string VisibilityBlockersFile = "visibility-blockers.json";
 
@@ -82,6 +92,8 @@ public sealed class AresContent
         LoadoutDocument loadout = Read<LoadoutDocument>(LoadoutFile);
         IReadOnlyList<RecyclingRow> recycling = Read<IReadOnlyList<RecyclingRow>>(RecyclingFile);
         TraderOffers = Read<IReadOnlyList<OfferDescription>>(TraderOffersFile);
+        EnvoyWeeks = Read<EnvoyOffersDocument>(EnvoyOffersFile).Weeks;
+        UnlockItems = Read<IReadOnlyList<ItemDescription>>(UnlockItemsFile);
         QualityLevels = Read<IReadOnlyDictionary<string, long>>(QualityLevelsFile);
         _lootSpawn = Read<LootSpawnDocument>(LootSpawnFile);
         _lootContents = Read<LootContentsDocument>(LootContentsFile);
@@ -94,6 +106,7 @@ public sealed class AresContent
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), problem => Invalid(ArcDamageFile, problem));
         ArcAwareness = ArcAwarenessContent.Profiles(Read<IReadOnlyDictionary<string, ArcAwarenessDocument>>(ArcAwarenessFile), problem => Invalid(ArcAwarenessFile, problem));
         ArcShooting = ArcShootingContent.Profiles(Read<IReadOnlyDictionary<string, ArcShootingDocument>>(ArcShootingFile), problem => Invalid(ArcShootingFile, problem));
+        PlayerDamage = PlayerDamageContent.Rules(Read<PlayerDamageDocument>(PlayerDamageFile), problem => Invalid(PlayerDamageFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
         if (Stash.Definitions.Concat(Loadout.Definitions).GroupBy(definition => definition.GameAssetId).FirstOrDefault(group => group.Count() > 1) is { } shared)
@@ -107,7 +120,25 @@ public sealed class AresContent
             throw Invalid(RecyclingFile, $"item {empty.GameAssetId} must give at least one item, each a positive amount");
         }
 
-        _ = Unique(TraderOffers.Select(offer => (offer.OfferId, offer)), TraderOffersFile, "lists offer");
+        CheckOffers(TraderOffers, TraderOffersFile);
+        CheckOffers([.. EnvoyWeeks.SelectMany(week => week.Offers)], EnvoyOffersFile);
+        if (EnvoyWeeks.SelectMany(week => week.Offers).FirstOrDefault(offer => offer.StartDate != OfferDescription.NoDate || offer.EndDate != OfferDescription.NoDate)
+            is { } dated)
+        {
+            throw Invalid(EnvoyOffersFile, $"offer {dated.OfferId} must have no startDate and endDate ({OfferDescription.NoDate}): its week sets them");
+        }
+
+        if (EnvoyWeeks.SelectMany(week => week.Offers).FirstOrDefault(offer => TraderOffers.Any(trader => trader.OfferId == offer.OfferId)) is { } both)
+        {
+            throw Invalid(EnvoyOffersFile, $"lists offer {both.OfferId}, which {TraderOffersFile} lists too");
+        }
+
+        _ = Unique(UnlockItems.Select(item => (item.GameAssetId, item)), UnlockItemsFile, "defines item");
+        if (UnlockItems.FirstOrDefault(item => item is not { Unique: true, Stackable: false, MaxAmount: 1, SlotConfig: null }) is { } owned)
+        {
+            throw Invalid(UnlockItemsFile, $"item {owned.GameAssetId} must be unique, not stackable, at most 1 and without slots");
+        }
+
         if (QualityLevels.FirstOrDefault(pair => pair.Value < 0) is { Key: { } negative })
         {
             throw Invalid(QualityLevelsFile, $"quality level of {negative} must be zero or more");
@@ -116,6 +147,33 @@ public sealed class AresContent
         return;
 
         T Read<T>(string file) => AresContentReader.Read<T>(directory, file);
+
+        // Offer ids unique, stocks valid (zero for unlimited; a positive stock per refreshInterval seconds, or for good with
+        // none), positive requirements and well-formed costs.
+        void CheckOffers(IReadOnlyList<OfferDescription> offers, string file)
+        {
+            _ = Unique(offers.Select(offer => (offer.OfferId, offer)), file, "lists offer");
+            if (offers.FirstOrDefault(offer => offer.Limited is not { MaxAmount: >= 0, RefreshInterval: >= 0 }) is { } limited)
+            {
+                throw Invalid(file, $"offer {limited.OfferId} must have a stock (limited.maxAmount) of zero for unlimited, or a positive stock "
+                    + "with a refreshInterval of zero (never restocks) or more seconds");
+            }
+
+            if (offers.FirstOrDefault(offer => offer.RequiredItems.Any(required => required.Amount <= 0)) is { } requiring)
+            {
+                throw Invalid(file, $"offer {requiring.OfferId} must require positive item amounts");
+            }
+
+            if (offers.FirstOrDefault(offer => offer.Cost switch
+                {
+                    ItemAmountsOfferCost amounts => amounts.ItemAmounts.Count == 0 || amounts.ItemAmounts.Any(price => price.Amount <= 0),
+                    ItemScrapValueOfferCost scrap => scrap.Value <= 0 || scrap.ItemIds.Count + scrap.ItemTags.Count == 0 || scrap.ItemTags.Any(string.IsNullOrWhiteSpace),
+                    _ => true,
+                }) is { } priced)
+            {
+                throw Invalid(file, $"offer {priced.OfferId} must cost positive item amounts, or a positive scrap value in items accepted by id or by tag");
+            }
+        }
 
         AresContentException Invalid(string file, string problem) => AresContentReader.Invalid(directory, file, problem);
 
@@ -135,8 +193,8 @@ public sealed class AresContent
     }
 
     /// <summary>Every content file, by name.</summary>
-    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, QualityLevelsFile, LootSpawnFile, LootContentsFile, LootRulesFile,
-        ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile, ArcAwarenessFile, ArcShootingFile, VisibilityBlockersFile, CosmeticSeedFile];
+    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, QualityLevelsFile, LootSpawnFile, LootContentsFile,
+        LootRulesFile, ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile, ArcAwarenessFile, ArcShootingFile, PlayerDamageFile, VisibilityBlockersFile, CosmeticSeedFile];
 
     /// <summary>Full path of the content folder it was loaded from.</summary>
     public string Directory { get; }
@@ -149,6 +207,18 @@ public sealed class AresContent
 
     /// <summary>The trader offers, in serving order.</summary>
     public IReadOnlyList<OfferDescription> TraderOffers { get; }
+
+    /// <summary>
+    /// The Nomadic Envoys' weekly offers, one entry per week of the rotation in order. Offer ids are unique across every week
+    /// and the trader offers.
+    /// </summary>
+    public IReadOnlyList<EnvoyWeek> EnvoyWeeks { get; }
+
+    /// <summary>
+    /// The unlock items, in serving order: unique items that only gate other content (an offer's
+    /// <see cref="OfferDescription.RequiredItems"/>) and sit in no container.
+    /// </summary>
+    public IReadOnlyList<ItemDescription> UnlockItems { get; }
 
     /// <summary>Items one recycled item gives, in package order, by item asset id; items absent here cannot be recycled.</summary>
     public IReadOnlyDictionary<long, IReadOnlyList<ItemAssetAmount>> RecycleOutputs { get; }
@@ -170,6 +240,9 @@ public sealed class AresContent
 
     /// <summary>When and how each ARC the servers spawn fires its weapon.</summary>
     public IReadOnlyDictionary<ArcClass, ArcShootingProfile> ArcShooting { get; }
+
+    /// <summary>The player damage rules the game data does not hold.</summary>
+    public PlayerDamageRules PlayerDamage { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>
