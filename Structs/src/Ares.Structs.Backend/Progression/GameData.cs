@@ -81,11 +81,28 @@ public sealed record OfferCostItem(
 /// <summary>What an offer costs per purchase. Other cost kinds are not decoded here.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "discriminant")]
 [JsonDerivedType(typeof(ItemAmountsOfferCost), "itemAmounts")]
+[JsonDerivedType(typeof(ItemScrapValueOfferCost), "itemScrapValue")]
 public abstract record OfferCost;
 
 /// <summary>A cost of fixed item amounts, taken from any stacks of those items.</summary>
 public sealed record ItemAmountsOfferCost(
     [property: JsonPropertyName("itemAmounts")] IReadOnlyList<ItemAssetAmount> ItemAmounts) : OfferCost;
+
+/// <summary>
+/// A cost paid with items worth a total scrap value: the player picks stacks of accepted items until their value reaches
+/// <paramref name="Value"/> per purchase. An item's value is its scrap value scaled by its durability, times the amount.
+/// The offer's <see cref="OfferDescription.CostPackage"/> lists no items.
+/// </summary>
+/// <param name="ItemIds">Item assets accepted as payment.</param>
+/// <param name="ItemTags">
+/// Item display tags accepted as payment: an item whose display tags hold one of them, or a tag below one of them, is
+/// accepted too.
+/// </param>
+/// <param name="Value">Scrap value one purchase needs.</param>
+public sealed record ItemScrapValueOfferCost(
+    [property: JsonPropertyName("itemIds")] IReadOnlyList<long> ItemIds,
+    [property: JsonPropertyName("itemTags")] IReadOnlyList<string> ItemTags,
+    [property: JsonPropertyName("value")] long Value) : OfferCost;
 
 /// <summary>An amount of one item asset.</summary>
 public sealed record ItemAssetAmount(
@@ -169,7 +186,7 @@ public sealed record ItemDescription(
 /// <summary>An item's upgrade into the next item of its chain.</summary>
 /// <param name="NextItemGameAssetId">Item asset the upgraded item becomes.</param>
 /// <param name="CostPackage">Cost as read by the menu's upgrade confirmation.</param>
-/// <param name="Cost">The same cost as fixed item amounts.</param>
+/// <param name="Cost">The cost as the trade screen reads it: fixed item amounts, or a scrap value in accepted items.</param>
 /// <param name="Requirements">Items and projects the player must own first.</param>
 public sealed record ItemUpgradeDescription(
     [property: JsonPropertyName("nextItemGameAssetId")] long NextItemGameAssetId,
