@@ -18,11 +18,15 @@ namespace Ares.Common.Game.Inventory;
 /// <param name="AugmentMaxWeights">Carrying limit selected by each supported augment, by asset id.</param>
 /// <param name="AugmentBranches">The standard-frame branch of each branch of an augment's frame, by container slot asset id.</param>
 /// <param name="AugmentSlotAssetId">Asset id of the loadout's augment slot.</param>
+/// <param name="Equipment">
+/// The weapons and shields of the menu item tables, each quality level of a weapon a row of its own, by the technical name
+/// it is held under.
+/// </param>
 /// <param name="FerroI">The Ferro I.</param>
-/// <param name="LightShield">The Light Shield.</param>
 /// <param name="RaiderTool">The Raider Tool.</param>
 /// <param name="Unarmed">The empty-handed item.</param>
 /// <param name="SnapHook">The Snap Hook.</param>
+/// <param name="HealingItems">The use values of every healing item.</param>
 /// <param name="Content">The backend item content the menu definitions, frames, recycle packages and quality levels come from.</param>
 internal sealed record ItemDataSources(
     IReadOnlyList<ItemDefinition> Catalogue,
@@ -35,11 +39,12 @@ internal sealed record ItemDataSources(
     IReadOnlyDictionary<long, double> AugmentMaxWeights,
     IReadOnlyDictionary<long, long> AugmentBranches,
     long AugmentSlotAssetId,
+    IReadOnlyList<MenuItem> Equipment,
     ItemDefinition FerroI,
-    ItemDefinition LightShield,
     ItemDefinition RaiderTool,
     ItemDefinition Unarmed,
     ItemDefinition SnapHook,
+    IReadOnlyList<HealingItemDefinition> HealingItems,
     BackendItemContent Content)
 {
     /// <summary>The sources of loaded game data and backend item content.</summary>
@@ -55,6 +60,8 @@ internal sealed record ItemDataSources(
                 .. menu.Gadgets.Definitions, .. menu.Salvage.Definitions, .. menu.Currency.Definitions,
             ],
             data.Items.ScrapValues, names.Coins.AssetId, menu.Augments.FrameAssetIds, menu.Augments.MaxWeights, menu.Augments.BranchAssetIds, names.AugmentSlotAssetId,
-            names.FerroI, names.LightShield, names.RaiderTool, names.Unarmed, names.SnapHook, content);
+            [.. menu.Shields.Items.Concat(menu.Weapons.Items).Where(row => data.Items.ByAssetId.TryGetValue(row.Description.GameAssetId, out ItemDefinition? item)
+                && item.Category is ItemCategory.Launcher or ItemCategory.Rifle or ItemCategory.Armor)],
+            names.FerroI, names.RaiderTool, names.Unarmed, names.SnapHook, data.Items.HealingItems, content);
     }
 }

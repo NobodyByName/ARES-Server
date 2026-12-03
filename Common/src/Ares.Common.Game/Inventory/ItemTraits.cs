@@ -27,10 +27,13 @@ public sealed record ItemTraits(int UsableIndex)
 
     /// <summary>Draw and put-away times of an item drawn from the quick-use belt; null for other items.</summary>
     public QuickUseTimes? QuickUse { get; init; }
+
+    /// <summary>What a use of the item restores and how the use runs; null for items that do not heal.</summary>
+    public HealingItemDefinition? Healing { get; init; }
 }
 
 /// <summary>
-/// The traits of every item the servers handle: carried items, hand items and held gadgets. Built from the game data once
+/// The traits of every item the servers handle: carried items, hand items, held gadgets and healing items. Built from the game data once
 /// at startup and passed to what needs it.
 /// </summary>
 public sealed class ItemTraitsTable
@@ -59,6 +62,16 @@ public sealed class ItemTraitsTable
         {
             [sources.SnapHook.UsableIndex] = new QuickUseTimes(sources.SnapHook.UnequipSeconds, sources.SnapHook.EquipSeconds),
         };
+
+        // Healing items are held and drawn from the belt like the Snap Hook, with their own class and times.
+        Dictionary<int, HealingItemDefinition> healing = sources.HealingItems.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
+        foreach ((int index, HealingItemDefinition item) in healing)
+        {
+            ItemDefinition definition = sources.CatalogueByTechnicalName[item.TechnicalName];
+            heldClasses[index] = item.ItemClass;
+            quickUse[index] = new QuickUseTimes(definition.UnequipSeconds, definition.EquipSeconds);
+        }
+
         Dictionary<int, int> ammunition = WeaponAmmunition.ByWeapon.ToDictionary(pair => sources.CatalogueByTechnicalName[pair.Key].UsableIndex,
             pair => sources.CatalogueByTechnicalName[pair.Value].UsableIndex);
 
@@ -76,6 +89,7 @@ public sealed class ItemTraitsTable
                     ModSlotCount = modSlots.TryGetValue(index, out int slots) ? slots : null,
                     HeldClass = heldClasses.GetValueOrDefault(index),
                     QuickUse = quickUse.GetValueOrDefault(index),
+                    Healing = healing.GetValueOrDefault(index),
                 }),
         ];
         _byUsableIndex = All.ToDictionary(traits => traits.UsableIndex);
