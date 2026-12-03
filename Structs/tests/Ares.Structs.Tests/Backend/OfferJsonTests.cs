@@ -47,6 +47,18 @@ public sealed class OfferJsonTests
     }
 
     [Fact]
+    public void A_scrap_value_cost_writes_its_items_tags_and_value_next_to_the_discriminant()
+    {
+        OfferCost cost = new ItemScrapValueOfferCost([PriceAssetId], ["UI.Category"], 60_000);
+
+        string json = JsonSerializer.Serialize(cost, BackendJson.Options);
+
+        Assert.Equal($$"""{"discriminant":"itemScrapValue","itemIds":[{{PriceAssetId}}],"itemTags":["UI.Category"],"value":60000}""", json);
+        ItemScrapValueOfferCost read = Assert.IsType<ItemScrapValueOfferCost>(JsonSerializer.Deserialize<OfferCost>(json, BackendJson.Options));
+        Assert.Equal((60_000L, PriceAssetId, "UI.Category"), (read.Value, Assert.Single(read.ItemIds), Assert.Single(read.ItemTags)));
+    }
+
+    [Fact]
     public void An_accept_offer_operation_reads_its_offer_times_and_payment()
     {
         long offerId = s_offer.OfferId;
@@ -60,5 +72,34 @@ public sealed class OfferJsonTests
         Assert.Empty(purchase.Payment!);
         Assert.Empty(purchase.PaymentByAmounts!);
         Assert.StartsWith("""{"discriminator":"acceptOffer",""", JsonSerializer.Serialize<InventoryOperation>(purchase, BackendJson.Options), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_offer_transaction_writes_the_official_members()
+    {
+        const string Owner = "6a1f5b0e-0c3e-4a4b-9a43-6f1f0a3a1c11";
+        const string Id = "0b8f3d0c-5a7e-4f3c-8d36-2b51c2f8e0a4";
+        OfferTransaction transaction = new(3, 0, s_offer.OfferId, Owner, 1_761_782_400, Id);
+
+        string json = JsonSerializer.Serialize(new TimedOfferTransactionsResponse([transaction]), BackendJson.Options);
+
+        Assert.Equal($$"""{"timedOfferTransactions":[{"amount":3,"durationInSeconds":0,"offerId":42,"ownerInstanceId":"{{Owner}}","startTime":1761782400,"transactionId":"{{Id}}"}]}""",
+            json);
+        Assert.Equal(transaction, Assert.Single(JsonSerializer.Deserialize<TimedOfferTransactionsResponse>(json, BackendJson.Options)!.TimedOfferTransactions));
+    }
+
+    [Fact]
+    public void A_changeset_carries_created_and_updated_offer_transactions()
+    {
+        OfferTransaction transaction = new(1, 0, s_offer.OfferId, "owner", 0, "transaction");
+        Changeset changes = Changeset.Empty with { Offers = new OfferChanges([transaction], [transaction with { Amount = 2 }], []) };
+
+        using JsonDocument document = JsonDocument.Parse(JsonSerializer.Serialize(changes, BackendJson.Options));
+        JsonElement offers = document.RootElement.GetProperty("offers");
+
+        Assert.Equal(["transactionsCreated", "transactionsUpdated", "transactionsDeleted"], offers.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(1, offers.GetProperty("transactionsCreated")[0].GetProperty("amount").GetInt64());
+        Assert.Equal(2, offers.GetProperty("transactionsUpdated")[0].GetProperty("amount").GetInt64());
+        Assert.Equal(0, offers.GetProperty("transactionsDeleted").GetArrayLength());
     }
 }

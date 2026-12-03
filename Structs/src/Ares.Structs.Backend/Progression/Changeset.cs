@@ -4,7 +4,8 @@ namespace Ares.Structs.Backend.Progression;
 
 /// <summary>
 /// Changes to a player's server-side state, returned by every reconcile/claim route.
-/// Inventory changes contain full created/updated items and the instance ids of deleted items.
+/// Inventory changes contain full created/updated items and the instance ids of deleted items; offer changes contain
+/// full created/updated transactions.
 /// Other element types are not decoded yet.
 /// </summary>
 public sealed record Changeset(
@@ -39,10 +40,11 @@ public sealed record QuestChanges(
 public sealed record StatChanges(
     [property: JsonPropertyName("scopedPlayerStats")] IReadOnlyList<UnknownScopedPlayerStat> ScopedPlayerStats);
 
+/// <summary>Offer transactions a change created, updated or deleted; the element of a deletion is not decoded yet.</summary>
 public sealed record OfferChanges(
-    [property: JsonPropertyName("transactionsCreated")] IReadOnlyList<UnknownOfferTransaction> TransactionsCreated,
-    [property: JsonPropertyName("transactionsUpdated")] IReadOnlyList<UnknownOfferTransaction> TransactionsUpdated,
-    [property: JsonPropertyName("transactionsDeleted")] IReadOnlyList<UnknownOfferTransaction> TransactionsDeleted);
+    [property: JsonPropertyName("transactionsCreated")] IReadOnlyList<OfferTransaction> TransactionsCreated,
+    [property: JsonPropertyName("transactionsUpdated")] IReadOnlyList<OfferTransaction> TransactionsUpdated,
+    [property: JsonPropertyName("transactionsDeleted")] IReadOnlyList<UnknownDeletedOfferTransaction> TransactionsDeleted);
 
 public sealed record ProjectChanges(
     [property: JsonPropertyName("createdProjects")] IReadOnlyList<UnknownProject> CreatedProjects,
@@ -99,7 +101,7 @@ public sealed record UnknownQuestObjective;
 
 public sealed record UnknownScopedPlayerStat;
 
-public sealed record UnknownOfferTransaction;
+public sealed record UnknownDeletedOfferTransaction;
 
 public sealed record UnknownProject;
 
