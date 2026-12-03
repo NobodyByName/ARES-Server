@@ -15,12 +15,22 @@ public sealed class CarriedItemTests
 
     private static GameDataSet Data => RealGameData.Data;
 
+    // The weapons and shields of the menu item tables, as catalogue items.
+    private static ItemDefinition[] Equipment =>
+    [
+        .. Data.Menu.Weapons.Items.Concat(Data.Menu.Shields.Items)
+            .Select(row => Data.Items.ByAssetId.GetValueOrDefault(row.Description.GameAssetId))
+            .OfType<ItemDefinition>()
+            .Where(item => item.Category is ItemCategory.Launcher or ItemCategory.Rifle or ItemCategory.Armor)
+            .Distinct(),
+    ];
+
     [RealDataFact]
     public void Every_catalogue_item_without_its_own_gameplay_is_carried_with_its_catalogue_facts()
     {
         ItemDefinition[] plain =
         [
-            .. Data.Items.All.Where(item => ItemSupport.IsSupported(item.TechnicalName) && item is { HasChildSlots: false, Category: ItemCategory.Misc
+            .. Data.Items.All.Where(item => item is { HasChildSlots: false, Category: ItemCategory.Misc
                 or ItemCategory.Recipe or ItemCategory.Throwable or ItemCategory.Modification or ItemCategory.Consumable or ItemCategory.Deployable
                 or ItemCategory.Gadget or ItemCategory.RiflePayload }),
         ];
@@ -36,28 +46,32 @@ public sealed class CarriedItemTests
             Assert.Equal(item.DescriptionTags, description.Tags);
             Assert.IsType<NoItemSlots>(description.SlotConfig);
         });
-        Assert.Equal(plain.Length + 2 + Data.Menu.Augments.UsableIndices.Count, Definitions.CarriedItems.Count);
+        Assert.Equal(plain.Length + Equipment.Length + Data.Items.All.Count(item => item.Category == ItemCategory.Augment), Definitions.CarriedItems.Count);
         Assert.Equal(Definitions.CarriedItems.Count, Definitions.CarriedItems.Select(item => item.UsableIndex).Distinct().Count());
     }
 
     [RealDataFact]
-    public void Items_with_their_own_gameplay_keep_their_current_support()
+    public void Weapons_and_shields_are_held_by_their_menu_rows_and_other_ones_are_not()
     {
         ResolvedGameNames names = Data.Names;
-        long[] supported =
-        [
-            Data.Items.ByTechnicalName[ItemTechnicalNames.RubberDuck].AssetId, names.LightShield.AssetId, names.FerroI.AssetId, names.HeavyAmmo.AssetId,
-            names.SnapHook.AssetId, .. Data.Menu.Augments.UsableIndices.Keys, .. Data.Menu.Salvage.UsableIndices.Keys,
-        ];
-        Assert.All(supported, asset => Assert.True(Definitions.SupportsCarriedItem(asset)));
-        Assert.Equal(names.FerroI.UsableIndex, Definitions.UsableIndex(names.FerroI.AssetId));
-        Assert.Equal(names.LightShield.Weight, Definitions.ItemWeight(names.LightShield.AssetId));
+        MenuItem[] rows = [.. Data.Menu.Weapons.Items.Concat(Data.Menu.Shields.Items).Where(row => Data.Items.ByAssetId.ContainsKey(row.Description.GameAssetId))];
+        Assert.Contains(rows, row => row.Description.GameAssetId == names.FerroI.AssetId);
+        Assert.Contains(rows, row => row.Description.GameAssetId == names.LightShield.AssetId);
+        Assert.All(rows, row =>
+        {
+            ItemDefinition item = Data.Items.ByAssetId[row.Description.GameAssetId];
+            Assert.True(Definitions.SupportsCarriedItem(row.Description.GameAssetId));
+            Assert.Equal(row.Description.GameAssetId, Definitions.AssetIds[row.TechnicalName]);
+            Assert.Equal((item.UsableIndex, item.Weight), (Definitions.UsableIndex(row.Description.GameAssetId), Definitions.ItemWeight(row.Description.GameAssetId)));
+            Assert.Equal(row.Description, Definitions.ByAsset[row.Description.GameAssetId] with { Scrap = null, Recycle = null });
+        });
         Assert.IsType<StructuralItemSlots>(Definitions.ByAsset[names.FerroI.AssetId].SlotConfig);
+        Assert.Equal(Definitions.CarriedItems.Count, Definitions.CarriedItems.Select(item => item.UsableIndex).Distinct().Count());
 
         ItemDefinition[] unsupported =
         [
-            .. Data.Items.All.Where(item => item.Category is ItemCategory.Rifle or ItemCategory.Armor or ItemCategory.Augment or ItemCategory.Currency
-                or ItemCategory.Generator && !supported.Contains(item.AssetId)),
+            .. Data.Items.All.Where(item => item.Category is ItemCategory.Rifle or ItemCategory.Armor or ItemCategory.Currency or ItemCategory.Generator
+                && !Equipment.Contains(item) && item.TechnicalName != ItemTechnicalNames.Coins),
         ];
         Assert.NotEmpty(unsupported);
         Assert.All(unsupported, item =>
@@ -65,8 +79,59 @@ public sealed class CarriedItemTests
             Assert.False(Definitions.SupportsCarriedItem(item.AssetId));
             Assert.Throws<InvalidDataException>(() => Definitions.UsableIndex(item.AssetId));
         });
-        Assert.False(Definitions.SupportsCarriedItem(names.FerroI.QualityAssetIds[1]));
         Assert.Equal(names.Coins.AssetId, Definitions.AssetIds[ItemTechnicalNames.Coins]);
+    }
+
+    [RealDataFact]
+    public void A_higher_quality_weapon_is_held_under_its_own_name_as_the_same_catalogue_item()
+    {
+        ItemDefinition ferro = Data.Names.FerroI;
+        Assert.True(ferro.QualityAssetIds.Count > 1);
+        for (int level = 1; level < ferro.QualityAssetIds.Count; level++)
+        {
+            long asset = ferro.QualityAssetIds[level];
+            ItemDescription description = Definitions.ByAsset[asset];
+            string name = Assert.Single(Definitions.AssetIds, pair => pair.Value == asset).Key;
+            Assert.NotEqual(ferro.TechnicalName, name);
+            Assert.Equal((ferro.AssetId, (long)level), (description.BaseGameAssetId, description.QualityLevel));
+            Assert.Equal(((StructuralItemSlots)Definitions.ByAsset[ferro.AssetId].SlotConfig!).SlotAssetIds, Assert.IsType<StructuralItemSlots>(description.SlotConfig).SlotAssetIds);
+            Assert.True(Definitions.SupportsCarriedItem(asset));
+            Assert.Equal(ferro.UsableIndex, Definitions.UsableIndex(asset));
+        }
+
+        Assert.Single(Definitions.CarriedItems, item => item.UsableIndex == ferro.UsableIndex);
+    }
+
+    [RealDataFact]
+    public void Every_augment_is_held_and_only_the_menu_augments_select_a_frame()
+    {
+        ItemDefinition[] augments = [.. Data.Items.All.Where(item => item.Category == ItemCategory.Augment)];
+        Assert.Contains(augments, item => !Data.Menu.Augments.UsableIndices.ContainsKey(item.AssetId));
+        Assert.All(augments, item =>
+        {
+            Assert.True(Definitions.SupportsCarriedItem(item.AssetId));
+            Assert.Equal(item.AssetId, Definitions.AssetIds[item.TechnicalName]);
+            Assert.IsType<NoItemSlots>(Definitions.ByAsset[item.AssetId].SlotConfig);
+            bool menu = Data.Menu.Augments.UsableIndices.ContainsKey(item.AssetId);
+            Assert.Equal(menu, Definitions.SupportsAugment(item.AssetId));
+            if (!menu)
+            {
+                Assert.Throws<InvalidDataException>(() => Definitions.FrameAssetId(item.AssetId));
+            }
+        });
+        Assert.DoesNotContain(Definitions.PlainItems, item => item.Category == ItemCategory.Augment);
+    }
+
+    [RealDataFact]
+    public void The_zipline_is_a_carried_plain_item_loot_never_gives()
+    {
+        ItemDefinition zipline = Data.Names.Zipline;
+
+        Assert.True(Definitions.SupportsCarriedItem(zipline.AssetId));
+        Assert.Contains(zipline, Definitions.PlainItems);
+        Assert.DoesNotContain(zipline, Definitions.LootItems);
+        Assert.DoesNotContain(zipline, Definitions.ContainerItems);
+        Assert.Equal(Definitions.PlainItems.Count - 1, Definitions.LootItems.Count);
     }
 
     [RealDataFact]

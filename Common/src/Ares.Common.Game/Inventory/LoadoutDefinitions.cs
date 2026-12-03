@@ -43,45 +43,51 @@ public sealed class LoadoutDefinitions
                 or ItemCategory.MetaItem) }),
         ];
 
-        // Of those, the items Host and Raid hold without item-specific code: the ones ARES supports (ItemSupport). The
-        // others are served to the menu but never held, carried or rolled as loot.
-        ItemDefinition[] plainItems = [.. described.Where(item => ItemSupport.IsSupported(item.TechnicalName))];
+        // Augments without a loadout frame of the menu tables: served and held as plain items, but never equipped.
+        ItemDefinition[] heldAugments =
+        [
+            .. sources.Catalogue.Where(item => item is { HasChildSlots: false, Category: ItemCategory.Augment } && !sources.AugmentFrames.ContainsKey(item.AssetId)),
+        ];
         ItemDescription[] definitions =
         [
             .. sources.MenuDefinitions,
-            .. described.ExceptBy(sources.MenuDefinitions.Select(definition => definition.GameAssetId), item => item.AssetId)
+            .. described.Concat(heldAugments).ExceptBy(sources.MenuDefinitions.Select(definition => definition.GameAssetId), item => item.AssetId)
                 .Select(item => Description(item, qualityLevels.GetValueOrDefault(item.AssetId))),
         ];
-        _carried = [.. plainItems.Select(item => item.AssetId), sources.LightShield.AssetId, sources.FerroI.AssetId, .. sources.AugmentFrames.Keys];
-        HashSet<long> supported =
+        _carried =
         [
-            .. definitions.Select(definition => definition.GameAssetId)
-                .Except(described.Where(item => !ItemSupport.IsSupported(item.TechnicalName)).Select(item => item.AssetId)),
+            .. described.Select(item => item.AssetId), .. sources.Equipment.Select(row => row.Description.GameAssetId), .. sources.AugmentFrames.Keys,
+            .. heldAugments.Select(item => item.AssetId),
         ];
+        HashSet<long> served = [.. definitions.Select(definition => definition.GameAssetId)];
         All =
         [
             .. definitions.Select(definition => definition with
             {
                 Scrap = ItemRewardPackages.Scrap(sources.ScrapValues.GetValueOrDefault(definition.GameAssetId), sources.CoinsAssetId),
                 Recycle = sources.Content.RecycleOutputs.TryGetValue(definition.GameAssetId, out IReadOnlyList<ItemAssetAmount>? outputs)
-                    && outputs.All(item => supported.Contains(item.GameAssetId))
+                    && outputs.All(item => served.Contains(item.GameAssetId))
                     ? ItemRewardPackages.Recycle(outputs) : null,
             }),
         ];
         ByAsset = All.ToDictionary(item => item.GameAssetId);
         AssetIds = ItemTechnicalNames.All.Select(name => KeyValuePair.Create(name, sources.CatalogueByTechnicalName[name].AssetId))
-            .Concat(plainItems.Where(item => !ItemTechnicalNames.All.Contains(item.TechnicalName, StringComparer.Ordinal))
-                .Select(item => KeyValuePair.Create(item.TechnicalName, item.AssetId)))
+            .Concat(described.Concat(heldAugments).Select(item => KeyValuePair.Create(item.TechnicalName, item.AssetId)))
+            .Concat(sources.Equipment.Select(row => KeyValuePair.Create(row.TechnicalName, row.Description.GameAssetId)))
+            .DistinctBy(pair => pair.Key, StringComparer.Ordinal)
             .ToDictionary(StringComparer.Ordinal);
-        CarriedItems = [.. _carried.Select(asset => _catalogue[asset]).OrderBy(item => item.UsableIndex)];
-        PlainItems = [.. plainItems.OrderBy(item => item.UsableIndex)];
-        ContainerItems = [.. CarriedItems.Where(item => PlainItems.Contains(item) || item.Category is ItemCategory.Launcher or ItemCategory.Rifle or ItemCategory.Armor)];
+        CarriedItems = [.. _carried.Select(asset => _catalogue[asset]).Distinct().OrderBy(item => item.UsableIndex)];
+        PlainItems = [.. described.OrderBy(item => item.UsableIndex)];
+        LootItems = [.. PlainItems.Where(item => ItemSupport.IsLoot(item.TechnicalName))];
+        ContainerItems =
+        [
+            .. CarriedItems.Where(item => LootItems.Contains(item) || item.Category is ItemCategory.Launcher or ItemCategory.Rifle or ItemCategory.Armor),
+        ];
     }
 
     /// <summary>
     /// The served item definitions, each with its sell value when it has one, and its recycle package when it has one
-    /// and every recycled item is supported. They include the catalogue items ARES serves but does not support
-    /// (<see cref="ItemSupport"/>), which no player can hold.
+    /// and every recycled item is served.
     /// </summary>
     public IReadOnlyList<ItemDescription> All { get; }
 
@@ -113,8 +119,13 @@ public sealed class LoadoutDefinitions
     public IReadOnlyList<ItemDefinition> PlainItems { get; }
 
     /// <summary>
-    /// The carried items a world loot container can hold, by usable index: the plain items, and the weapons and armor,
-    /// which get their mod container when a player opens the container.
+    /// The plain items loot may give (<see cref="ItemSupport"/>), by usable index: the items loot rolls draw from.
+    /// </summary>
+    public IReadOnlyList<ItemDefinition> LootItems { get; }
+
+    /// <summary>
+    /// The carried items loot rules may put in a world loot container, by usable index: the loot items, and the weapons
+    /// and armor, which get their mod container when a player opens the container.
     /// </summary>
     public IReadOnlyList<ItemDefinition> ContainerItems { get; }
 
