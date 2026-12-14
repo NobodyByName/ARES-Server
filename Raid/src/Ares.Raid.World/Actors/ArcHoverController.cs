@@ -351,14 +351,18 @@ public sealed class ArcHoverController
             push = pushDirection * (bodyMass * additionalSpeed * share / working);
         }
 
+        // Sideways yaw and movement forces act above and away from the centre of mass, so their roll and pitch torque
+        // must be removed from the torque the axial thrust is asked to produce, even with every thruster working.
+        Double3 localPush = ArcHoverMath.RotateInverse(Body.Orientation, push);
+        Double3 sidewaysTorque = SidewaysTorque(yawShare, localPush);
         double kept = 1;
         if (BrokenThrusters > 0)
         {
-            kept = ShareImpaired(thrust, torque, yawShare, ArcHoverMath.RotateInverse(Body.Orientation, push), least, most);
+            kept = ShareImpaired(thrust, torque, sidewaysTorque, least, most);
         }
         else
         {
-            _allocator.Share(thrust, torque.X, torque.Y, least, most, _axial);
+            _allocator.Share(thrust, torque.X - sidewaysTorque.X, torque.Y - sidewaysTorque.Y, least, most, _axial);
         }
 
         for (int i = 0; i < _offsets.Length; i++)
@@ -381,12 +385,8 @@ public sealed class ArcHoverController
     // share of the righting torque it can beside that offset; when not even the offset fits, the sideways forces give way
     // until it can give the whole righting torque beside what is left of them. Returns the share of the sideways forces
     // it keeps.
-    private double ShareImpaired(double thrust, Double3 torque, double yawShare, Double3 localPush, double least, double most)
+    private double ShareImpaired(double thrust, Double3 torque, Double3 sideways, double least, double most)
     {
-        Double3 sideways = Enumerable.Range(0, _offsets.Length)
-            .Where(_allocator.IsWorking)
-            .Select(i => Double3.Cross(_offsets[i], new Double3(-_offsets[i].Y * yawShare, _offsets[i].X * yawShare, 0) + localPush))
-            .Aggregate(default(Double3), (sum, torqueOfOne) => sum + torqueOfOne);
         double leastThrust = Math.Max(thrust, 0) * _tuning.KeptThrustShare;
         if (Share(1, 1))
         {
@@ -406,6 +406,13 @@ public sealed class ArcHoverController
         bool Share(double righting, double kept) =>
             _allocator.Share(thrust, (torque.X * righting) - (sideways.X * kept), (torque.Y * righting) - (sideways.Y * kept), least, most, _axial, leastThrust);
     }
+
+    // The tilt torque given by the sideways yaw forces and extra push at the working thrusters.
+    private Double3 SidewaysTorque(double yawShare, Double3 localPush) =>
+        Enumerable.Range(0, _offsets.Length)
+            .Where(_allocator.IsWorking)
+            .Select(i => Double3.Cross(_offsets[i], new Double3(-_offsets[i].Y * yawShare, _offsets[i].X * yawShare, 0) + localPush))
+            .Aggregate(default(Double3), (sum, torqueOfOne) => sum + torqueOfOne);
 
     // The largest share from 0 to 1 that fits (to within 2^-10), for a fit that holds up to some share and fails beyond it.
     private static double LargestShare(Func<double, bool> fits)
