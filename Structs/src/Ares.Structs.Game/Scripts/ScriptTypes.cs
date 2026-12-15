@@ -58,6 +58,7 @@ public static class ScriptTypes
             .. ScriptTypesPart39.Entries,
             .. ScriptTypesPart40.Entries,
             .. ScriptTypesPart41.Entries,
+            .. ScriptTypesPart42.Entries,
         ];
 
     private static ScriptEnumDefinition[] CreateEnums() =>
