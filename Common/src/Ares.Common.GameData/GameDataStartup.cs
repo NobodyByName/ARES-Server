@@ -17,7 +17,7 @@ public static class GameDataStartup
         if (directory is null)
         {
             throw new GameDataException("game-data-dir is not set. ARES needs the game data that ARES-GameDataExtract writes from an installed copy of "
-                + "the supported game build: run ARES-GameDataExtract extract --game <game folder> --keys <archive keys file> --toc-key <TOC key file> "
+                + "the supported game build: run ARES-GameDataExtract extract --game <game folder> --keys <archive keys file> "
                 + "--out <folder>, then set game-data-dir to that folder.");
         }
 

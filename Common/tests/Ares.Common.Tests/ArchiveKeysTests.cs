@@ -5,14 +5,14 @@ namespace Ares.Common.Tests;
 public sealed class ArchiveKeysTests
 {
     /// <summary>Dummy keys: pak key bytes 00..1F, container key words 1..8.</summary>
-    private const string DummyFile = """
+    internal const string DummyFile = """
         # dummy keys
         pak-key = 0x000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F
         container-key = 0x00000001, 0x00000002, 0x3, 4, 0x00000005, 0x00000006, 0x00000007, 0x00000008
         """;
 
     /// <summary>Fingerprint of <see cref="DummyFile"/>.</summary>
-    private const string DummySha256 = "5c0d2cb321c672c26c4cbdfedb34f517600ce56f34d1b4244039146f63f8b309";
+    internal const string DummySha256 = "5c0d2cb321c672c26c4cbdfedb34f517600ce56f34d1b4244039146f63f8b309";
 
     [Fact]
     public void A_keys_file_parses_and_has_a_stable_fingerprint()
@@ -33,6 +33,17 @@ public sealed class ArchiveKeysTests
         Assert.Equal(ArchiveKeys.Parse(DummyFile).Fingerprint(), keys.Fingerprint());
     }
 
+    [Fact]
+    public void A_toc_key_line_is_optional_and_not_part_of_the_fingerprint()
+    {
+        ArchiveKeys keys = ArchiveKeys.Parse(DummyFile + "\ntoc-key = 0xA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBF");
+
+        Assert.NotNull(keys.TocKey);
+        Assert.Equal([.. Enumerable.Range(0xA0, 32).Select(i => (byte)i)], keys.TocKey);
+        Assert.Equal(DummySha256, keys.Fingerprint());
+        Assert.Null(ArchiveKeys.Parse(DummyFile).TocKey);
+    }
+
     [Theory]
     [InlineData("pak-key = 00")]
     [InlineData("container-key = 1, 2, 3, 4, 5, 6, 7, 8")]
@@ -40,7 +51,8 @@ public sealed class ArchiveKeysTests
     [InlineData("pak-key = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1G\ncontainer-key = 1, 2, 3, 4, 5, 6, 7, 8")]
     [InlineData("pak-key = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F\ncontainer-key = 1, 2, 3, 4, 5, 6, 7, 100000000")]
     [InlineData("pak-key = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F\npak-key = 00\ncontainer-key = 1, 2, 3, 4, 5, 6, 7, 8")]
-    [InlineData("pak-key = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F\ncontainer-key = 1, 2, 3, 4, 5, 6, 7, 8\ntoc-key = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F")]
+    [InlineData("pak-key = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F\ncontainer-key = 1, 2, 3, 4, 5, 6, 7, 8\ntoc-key = 00")]
+    [InlineData("pak-key = 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F\ncontainer-key = 1, 2, 3, 4, 5, 6, 7, 8\ntoc-key = 0x000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F\ntoc-key = 0x000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F")]
     [InlineData("aes = 00")]
     [InlineData("just text")]
     public void Malformed_keys_files_are_rejected(string text)

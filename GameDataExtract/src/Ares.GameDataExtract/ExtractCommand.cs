@@ -55,16 +55,18 @@ internal sealed class ExtractCommand
 
     /// <summary>Command-line help.</summary>
     public static readonly string Usage = $"""
-        Usage: ARES-GameDataExtract extract --game <dir> --keys <file> --toc-key <file> --out <dir>
+        Usage: ARES-GameDataExtract extract --game <dir> --keys <file> [--toc-key <file>] --out <dir>
 
         Reads an installed game (never changing its files) and writes the game data ARES loads:
         manifest.json, the global tables and the map files under maps/<map>/.
         Run it again after every game update.
 
           --game <dir>       Game folder, the one holding {GameBuild.ProjectName}/
-          --keys <file>      Archive keys file (the same file as ARES-Host's archive-keys-file)
+          --keys <file>      Archive keys file (the same file as ARES-Host's archive-keys-file);
+                             without --toc-key it needs a toc-key line
           --toc-key <file>   TOC key file: the key of the game's .utoc files as 64 hex digits
-                             (optional 0x prefix; whitespace and # comments are ignored)
+                             (optional 0x prefix; whitespace and # comments are ignored); it takes
+                             precedence over the keys' toc-key line
           --out <dir>        Folder for the game data (created when missing; not inside the game folder)
           --help             Show this help
           --version          Show the ARES and game build versions
@@ -74,7 +76,7 @@ internal sealed class ExtractCommand
 
     private static readonly HashSet<string> s_flags = ["help"];
 
-    private ExtractCommand(string gameDirectory, string keysFile, string tocKeyFile, string outputDirectory)
+    private ExtractCommand(string gameDirectory, string keysFile, string? tocKeyFile, string outputDirectory)
     {
         GameDirectory = gameDirectory;
         KeysFile = keysFile;
@@ -86,7 +88,7 @@ internal sealed class ExtractCommand
 
     private string KeysFile { get; }
 
-    private string TocKeyFile { get; }
+    private string? TocKeyFile { get; }
 
     private string OutputDirectory { get; }
 
@@ -103,10 +105,10 @@ internal sealed class ExtractCommand
 
         string game = Required(arguments, "game");
         string keys = Required(arguments, "keys");
-        string tocKey = Required(arguments, "toc-key");
+        string? tocKey = arguments.GetString("toc-key") is { Length: > 0 } value ? value : null;
         string output = Required(arguments, "out");
         arguments.RejectUnknown();
-        return new ExtractCommand(Path.GetFullPath(game), Path.GetFullPath(keys), Path.GetFullPath(tocKey), Path.GetFullPath(output));
+        return new ExtractCommand(Path.GetFullPath(game), Path.GetFullPath(keys), tocKey is null ? null : Path.GetFullPath(tocKey), Path.GetFullPath(output));
     }
 
     /// <summary>Runs the command and returns its exit code.</summary>
@@ -118,7 +120,7 @@ internal sealed class ExtractCommand
             return UsageError;
         }
 
-        if (ReadKeys(error) is not { } keys || ReadTocKey(error) is not { } tocKey)
+        if (ReadKeys(error) is not { } keys || ReadTocKey(error, keys) is not { } tocKey)
         {
             return UsageError;
         }
@@ -304,7 +306,8 @@ internal sealed class ExtractCommand
         }
         catch (WrongTocKeyException)
         {
-            error.WriteLine($"ARES-GameDataExtract: error: TOC key file {TocKeyFile}: the key does not decrypt the game's .utoc files (wrong key, or a key for another game build)");
+            string source = TocKeyFile is null ? $"the toc-key of archive keys file {KeysFile}" : $"TOC key file {TocKeyFile}";
+            error.WriteLine($"ARES-GameDataExtract: error: {source}: the key does not decrypt the game's .utoc files (wrong key, or a key for another game build)");
             return UsageError;
         }
         catch (DirectoryNotFoundException failure)
@@ -452,9 +455,23 @@ internal sealed class ExtractCommand
         return null;
     }
 
-    /// <summary>Reads <see cref="TocKeyFile"/>, or writes why it cannot be used and returns <see langword="null"/>.</summary>
-    internal TocKey? ReadTocKey(TextWriter error)
+    /// <summary>
+    /// Reads <see cref="TocKeyFile"/>, or without one takes the keys' <c>toc-key</c>; writes why it cannot be used and returns
+    /// <see langword="null"/>.
+    /// </summary>
+    internal TocKey? ReadTocKey(TextWriter error, ArchiveKeys? keys = null)
     {
+        if (TocKeyFile is null)
+        {
+            if (keys?.TocKey is { } bytes)
+            {
+                return TocKey.FromBytes(bytes);
+            }
+
+            error.WriteLine("ARES-GameDataExtract: error: the archive keys have no toc-key line; add one or pass --toc-key");
+            return null;
+        }
+
         if (!File.Exists(TocKeyFile))
         {
             error.WriteLine($"ARES-GameDataExtract: error: TOC key file not found: {TocKeyFile}");

@@ -13,10 +13,11 @@ public sealed class ExtractCommandTests : IDisposable
     }
 
     [Fact]
-    public void Every_option_is_required()
+    public void Game_keys_and_out_are_required_and_the_toc_key_file_is_optional()
     {
         Assert.Throws<CommandLineException>(() => ExtractCommand.Parse(["--game", _directory, "--keys", "k", "--toc-key", "t"]));
-        Assert.Throws<CommandLineException>(() => ExtractCommand.Parse(["--game", _directory, "--keys", "k", "--out", "o"]));
+        Assert.Throws<CommandLineException>(() => ExtractCommand.Parse(["--game", _directory, "--toc-key", "t", "--out", "o"]));
+        _ = ExtractCommand.Parse(["--game", _directory, "--keys", "k", "--out", "o"]);
         Assert.Throws<CommandLineException>(() => ExtractCommand.Parse(["--game", _directory, "--keys", "k", "--toc-key", "t", "--out", "o", "--extra", "x"]));
         Assert.Throws<HelpRequestedException>(() => ExtractCommand.Parse(["--help"]));
     }
@@ -93,6 +94,21 @@ public sealed class ExtractCommandTests : IDisposable
         StringWriter malformed = new();
         Assert.Null(command.ReadTocKey(malformed));
         Assert.Contains("expected one key of 64 hex digits", malformed.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Without_a_toc_key_file_the_keys_toc_key_line_is_used()
+    {
+        ExtractCommand command = ExtractCommand.Parse(["--game", _directory, "--keys", "k", "--out", "o"]);
+        Common.Archives.ArchiveKeys keys = ArchiveTests.Keys();
+
+        StringWriter missing = new();
+        Assert.Null(command.ReadTocKey(missing, keys));
+        Assert.Contains("no toc-key line; add one or pass --toc-key", missing.ToString(), StringComparison.Ordinal);
+
+        TocKey? key = command.ReadTocKey(new StringWriter(), keys with { TocKey = SyntheticArchives.TocKey });
+        Assert.NotNull(key);
+        Assert.Equal(SyntheticArchives.TocKey, key.Bytes);
     }
 
     private (int Code, string Error) Run(string game, string keys)

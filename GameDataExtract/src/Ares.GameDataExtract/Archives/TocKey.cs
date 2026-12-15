@@ -1,7 +1,7 @@
 namespace Ares.GameDataExtract.Archives;
 
 /// <summary>
-/// The 32-byte key of the containers' tables of contents (<c>.utoc</c>), supplied by the operator in a file of its own.
+/// The 32-byte key of the containers' tables of contents (<c>.utoc</c>), from the keys' <c>toc-key</c> line or a file of its own.
 /// </summary>
 internal sealed class TocKey
 {
@@ -13,6 +13,13 @@ internal sealed class TocKey
     }
 
     public byte[] Bytes { get; }
+
+    /// <summary>Wraps the 32 key bytes of a keys file's <c>toc-key</c> line.</summary>
+    /// <exception cref="ArgumentException"><paramref name="bytes"/> is not 32 bytes long.</exception>
+    public static TocKey FromBytes(byte[] bytes)
+    {
+        return bytes.Length == KeyBytes ? new TocKey(bytes) : throw new ArgumentException($"expected {KeyBytes} bytes", nameof(bytes));
+    }
 
     /// <summary>
     /// Parses a TOC key file: the key as 64 hex digits with an optional <c>0x</c> prefix. Whitespace and line breaks

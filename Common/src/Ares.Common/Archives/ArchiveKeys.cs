@@ -13,16 +13,25 @@ public sealed record ArchiveKeys(byte[] PakKey, IReadOnlyList<uint> ContainerKey
     private const int ContainerKeyWords = 8;
     private const string PakKeyName = "pak-key";
     private const string ContainerKeyName = "container-key";
+    private const string TocKeyName = "toc-key";
 
     /// <summary>
-    /// Parses a keys file: a <c>pak-key = …</c> line (64 hex digits) and a <c>container-key = …</c> line
-    /// (eight hex words separated by commas or spaces). <c>0x</c> prefixes are optional; <c>#</c> starts a comment.
+    /// The 32-byte key of the containers' tables of contents (<c>.utoc</c>), when the file has one. Only
+    /// ARES-GameDataExtract uses it; it is not part of <see cref="Fingerprint"/>.
+    /// </summary>
+    public byte[]? TocKey { get; init; }
+
+    /// <summary>
+    /// Parses a keys file: a <c>pak-key = …</c> line (64 hex digits), a <c>container-key = …</c> line
+    /// (eight hex words separated by commas or spaces) and an optional <c>toc-key = …</c> line (64 hex digits).
+    /// <c>0x</c> prefixes are optional; <c>#</c> starts a comment.
     /// </summary>
     /// <exception cref="FormatException">The text is not a valid keys file.</exception>
     public static ArchiveKeys Parse(string text)
     {
         string? pakKey = null;
         string? containerKey = null;
+        string? tocKey = null;
         foreach (string rawLine in text.Split('\n'))
         {
             string line = rawLine.Split('#')[0].Trim();
@@ -34,7 +43,7 @@ public sealed record ArchiveKeys(byte[] PakKey, IReadOnlyList<uint> ContainerKey
             int separator = line.IndexOf('=', StringComparison.Ordinal);
             if (separator < 0)
             {
-                throw new FormatException($"Expected '{PakKeyName} = …' or '{ContainerKeyName} = …', got '{line}'");
+                throw new FormatException($"Expected '{PakKeyName} = …', '{ContainerKeyName} = …' or '{TocKeyName} = …', got '{line}'");
             }
 
             string name = line[..separator].Trim();
@@ -47,7 +56,10 @@ public sealed record ArchiveKeys(byte[] PakKey, IReadOnlyList<uint> ContainerKey
                 case ContainerKeyName when containerKey is null:
                     containerKey = value;
                     break;
-                case PakKeyName or ContainerKeyName:
+                case TocKeyName when tocKey is null:
+                    tocKey = value;
+                    break;
+                case PakKeyName or ContainerKeyName or TocKeyName:
                     throw new FormatException($"'{name}' is given twice");
                 default:
                     throw new FormatException($"Unknown key '{name}'");
@@ -55,8 +67,11 @@ public sealed record ArchiveKeys(byte[] PakKey, IReadOnlyList<uint> ContainerKey
         }
 
         return new ArchiveKeys(
-            ParsePakKey(pakKey ?? throw new FormatException($"'{PakKeyName}' is missing")),
-            ParseContainerKey(containerKey ?? throw new FormatException($"'{ContainerKeyName}' is missing")));
+            ParseKey(PakKeyName, pakKey ?? throw new FormatException($"'{PakKeyName}' is missing")),
+            ParseContainerKey(containerKey ?? throw new FormatException($"'{ContainerKeyName}' is missing")))
+        {
+            TocKey = tocKey is null ? null : ParseKey(TocKeyName, tocKey),
+        };
     }
 
     /// <summary>SHA-256 (lowercase hex) of the pak key followed by the container key words, little-endian.</summary>
@@ -72,12 +87,12 @@ public sealed record ArchiveKeys(byte[] PakKey, IReadOnlyList<uint> ContainerKey
         return Convert.ToHexStringLower(SHA256.HashData(data));
     }
 
-    private static byte[] ParsePakKey(string value)
+    private static byte[] ParseKey(string name, string value)
     {
         string hex = WithoutHexPrefix(value.Replace(" ", "", StringComparison.Ordinal));
         if (hex.Length != PakKeyBytes * 2 || !hex.All(char.IsAsciiHexDigit))
         {
-            throw new FormatException($"'{PakKeyName}' must be {PakKeyBytes * 2} hex digits");
+            throw new FormatException($"'{name}' must be {PakKeyBytes * 2} hex digits");
         }
 
         return Convert.FromHexString(hex);
