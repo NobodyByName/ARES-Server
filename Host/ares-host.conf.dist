@@ -33,7 +33,8 @@ mongodb-uri = "mongodb://127.0.0.1:27017/?directConnection=true"
 # A private URI file takes precedence over mongodb-uri. Use it for credentials.
 mongodb-uri-file =
 mongodb-database = ares_host
-# Required: operator-supplied game archive keys for ARES-Launcher; never commit them.
+# Required: the game archive keys. Use the ipfs:// address posted for your game build in the ARES Fluxer
+# server (docs/game-data.md, "Archive keys"); keys files and http(s):// URLs work too, comma-separated.
 archive-keys-file = "archive-keys.txt"
 # Optional identity signing key file (32-4096 bytes). Empty: identity tokens are unchecked.
 auth-key-file =

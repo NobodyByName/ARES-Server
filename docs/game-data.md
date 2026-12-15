@@ -4,10 +4,38 @@
 
 ## Archive keys
 
-Operators must provide the supported build's pak and container keys in `archive-keys.txt` beside
-`ares-host.conf`, or select another file with `archive-keys-file`. Host requires matching keys at
-startup and supplies them to ARES-Launcher to read each player's own game files. Keep the key file
-private and out of Git.
+ARES needs three keys of the supported game build and does not include them: the pak and container keys, which Host
+hands to ARES-Launcher to read each player's own game files, and the TOC key, which only ARES-GameDataExtract uses.
+
+**Getting them:** the IPFS address of each game build's keys file is posted in the
+[ARES Fluxer server](https://fluxer.gg/8OkAz5OZ). Put it in `ares-host.conf`:
+
+```
+archive-keys-file = "ipfs://<address posted for your game build>"
+```
+
+and give ARES-GameDataExtract the same address (`--keys "ipfs://<address>"`). Both download the keys on first use and
+cache them per game build (`~/.local/share/ARES/archive-keys-<build>.txt` on Linux, `%LOCALAPPDATA%\ARES\` on Windows),
+so later starts need no network. After a game update, use the address posted for the new build.
+
+**How `ipfs://` works:** ARES looks up which IPFS nodes hold the file, downloads it from one of them and checks it
+against the address, which is the file's own hash, so no node can hand you a different file. ARES only downloads: it
+never announces that it holds the file, so fetching it does not list you as a provider (a seeder).
+
+**Other sources:** `archive-keys-file` and `--keys` take a comma-separated list, tried in order until one holds the
+supported build's keys: `ipfs://` addresses, `http://` or `https://` URLs of a keys file (your own IPFS node's gateway
+too: `http://127.0.0.1:8080/ipfs/<address>`) and local keys files. A keys file has three lines (`0x` prefixes are
+optional; `#` starts a comment; Host ignores `toc-key`):
+
+```
+pak-key = 0x<64 hex digits>
+container-key = 0x<word>, 0x<word>, 0x<word>, 0x<word>, 0x<word>, 0x<word>, 0x<word>, 0x<word>
+toc-key = 0x<64 hex digits>
+```
+
+Host does not start without the supported build's keys, and lists every source it tried and why it was not used. Never
+commit a keys file.
+
 ## Game data
 
 Host and Raid need the game's data: the item catalogue, loot tables, movement tuning, each map's world tables
@@ -25,31 +53,30 @@ version does not load.
 
 - **Game folder:** an installed copy of the game, build 27291732 (the folder holding `PioneerGame/`).
   It is only read, never changed.
-- **Archive keys file:** the same `archive-keys.txt` Host uses (see [Archive keys](#archive-keys)).
-- **TOC key file:** the key of the game's archive index (the `.utoc` files). Only ARES-GameDataExtract needs
-  it; Host does not. Operators must provide the supported build's TOC key in its own file, for example
-  `toc-key.txt`: the key as 64 hex digits, optionally prefixed with `0x`. Whitespace is ignored and
-  `#` starts a comment. Keep the file private and out of Git, like the archive keys.
+- **Archive keys:** the same source Host uses, usually the `ipfs://` address (see [Archive keys](#archive-keys)). The
+  keys include the TOC key, the key of the game's archive index (the `.utoc` files).
+- **TOC key file (optional):** the TOC key in a file of its own, for example `toc-key.txt`, which takes precedence
+  over the `toc-key` line: the key as 64 hex digits, optionally prefixed with `0x`. Whitespace is ignored and `#`
+  starts a comment.
 
 **Run it** from this repository (the .NET SDK is the only other requirement):
 
 ```sh
 dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
   --game "/path/to/Arc Raiders" \
-  --keys /path/to/archive-keys.txt \
-  --toc-key /path/to/toc-key.txt \
+  --keys "ipfs://<address posted for your game build>" \
   --out /path/to/gamedata
 ```
 
 | Option | Meaning |
 | --- | --- |
 | `--game <dir>` | Game folder, the one holding `PioneerGame/`. |
-| `--keys <file>` | Archive keys file (pak and container keys), the same file as Host's `archive-keys-file`. |
-| `--toc-key <file>` | TOC key file. |
+| `--keys <list>` | Archive keys sources (keys files, URLs or `ipfs://<cid>`, comma-separated), like Host's `archive-keys-file`. |
+| `--toc-key <file>` | Optional TOC key file; takes precedence over the keys' `toc-key` line. |
 | `--out <dir>` | Folder for the game data; created when missing; must not be inside the game folder. |
 | `--help`, `--version` | Show the usage, or the ARES version and supported game build. |
 
-All four options are required. The run takes up to a minute and about 2 GB of memory. It writes the global
+`--game`, `--keys` and `--out` are required. The run takes up to a minute and about 2 GB of memory. It writes the global
 tables at the top of the output folder (items, menu item tables, item values, loot container types and classes, loot
 tables, movement tables; JSON, one file per table), each supported map's files under `maps/<map>/` (currently
 `TheDam_02_P`: the collision `TheDam_02_P.collision`, about 115 MB, the air navigation octrees flying ARCs path through
@@ -57,8 +84,8 @@ tables, movement tables; JSON, one file per table), each supported map's files u
 1 MB, and its JSON world tables, about 7 MB), then
 `manifest.json`, which records the game build, the ARES version and the SHA-256 of every file. Each file replaces an
 earlier one only once it is complete. It prints what it wrote. Exit code 0 means success, 1 that the game's files
-could not be read, and 2 invalid options or inputs: a missing folder or file, keys for another game build, or a TOC
-key that does not decrypt the game's archive index. The keys are never printed.
+could not be read, and 2 invalid options or inputs: a missing folder or file, no key source holding the supported
+build's keys, or a TOC key that does not decrypt the game's archive index. The keys are never printed.
 
 **Point Host at it:** set `game-data-dir` in `ares-host.conf` to the output folder (relative paths are
 relative to the configuration file) and restart Host. It is required: Host loads the game data when it

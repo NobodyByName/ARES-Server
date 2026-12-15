@@ -88,7 +88,7 @@ flowchart LR
 | .NET 10 SDK | Version pinned in `global.json`. Building and testing need no game install. |
 | MongoDB replica set | Host persistence and integration tests. Tested with MongoDB 8.0. |
 | **ARC Raiders, Steam build 27291732** | Only to extract game data; the server itself doesn't need the game. |
-| Archive keys and TOC key | Supplied by you, kept private. See [Game data](docs/game-data.md). |
+| Archive keys (pak, container and TOC key) | Not included: the `ipfs://` address for your game build is posted in the [Fluxer server](https://fluxer.gg/8OkAz5OZ). See [Archive keys](docs/game-data.md#archive-keys). |
 
 ### Run a server
 
@@ -97,8 +97,7 @@ flowchart LR
    ```sh
    dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
      --game "/path/to/Arc Raiders" \
-     --keys /path/to/archive-keys.txt \
-     --toc-key /path/to/toc-key.txt \
+     --keys "ipfs://<address posted for your game build>" \
      --out /path/to/gamedata
    ```
 
