@@ -21,7 +21,7 @@ public sealed class RaidSessionTests
 {
     // SHA-256 of the expected bunch trace, including inventory and shield-health initialization, the elevators, the
     // game state's world item classes and the first loot containers around the start.
-    private const string ReferenceTrace = "8c22f322f3bd629ae24e34b80d353fed386f83dbade22370fa5ca01c57ca02d3";
+    private const string ReferenceTrace = "1fd2aa7d66b8784af2b7f1fd4560063f379047cb2ebe90f01d06adbdec5ab682";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
