@@ -64,9 +64,19 @@ public sealed class CommandLineTests : IDisposable
     }
 
     [Fact]
+    public void Archive_keys_come_from_the_first_usable_source_of_a_list()
+    {
+        HostConfiguration configuration = HostConfiguration.Parse(
+            ["--config", _configFile, "--content-dir", ShippedContent.Directory, "--archive-keys-file", $"{_keysFile}.missing, {_keysFile}"],
+            ArchiveKeysTests.DummySha256);
+
+        Assert.Equal(ArchiveKeysTests.DummySha256, configuration.Settings.ArchiveKeys.Fingerprint());
+    }
+
+    [Fact]
     public void Archive_keys_must_be_well_formed_and_match_the_supported_build()
     {
-        Assert.Contains("do not match", Assert.Throws<CommandLineException>(() => HostConfiguration.Parse(["--config", _configFile, "--content-dir", ShippedContent.Directory, "--archive-keys-file", _keysFile])).Message,
+        Assert.Contains("not the supported game build", Assert.Throws<CommandLineException>(() => HostConfiguration.Parse(["--config", _configFile, "--content-dir", ShippedContent.Directory, "--archive-keys-file", _keysFile])).Message,
             StringComparison.Ordinal);
         File.WriteAllText(_keysFile, "pak-key = 00");
         Assert.Contains("hex digits", Assert.Throws<CommandLineException>(() => Parse()).Message, StringComparison.Ordinal);

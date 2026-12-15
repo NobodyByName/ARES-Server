@@ -16,6 +16,7 @@
     <ProjectReference Include="../../../Structs/src/Ares.Structs.Game/Ares.Structs.Game.csproj" />
     <ProjectReference Include="../../../Common/src/Ares.Common/Ares.Common.csproj" />
     <ProjectReference Include="../../../Common/src/Ares.Common.GameData/Ares.Common.GameData.csproj" />
+    <ProjectReference Include="../../../Common/src/Ares.Common.Ipfs/Ares.Common.Ipfs.csproj" />
     <ProjectReference Include="../../../Common/src/Ares.Common.Maps/Ares.Common.Maps.csproj" />
   </ItemGroup>
 

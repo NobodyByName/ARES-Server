@@ -17,7 +17,7 @@ public sealed class ExtractCommandTests : IDisposable
     {
         Assert.Throws<CommandLineException>(() => ExtractCommand.Parse(["--game", _directory, "--keys", "k", "--toc-key", "t"]));
         Assert.Throws<CommandLineException>(() => ExtractCommand.Parse(["--game", _directory, "--toc-key", "t", "--out", "o"]));
-        _ = ExtractCommand.Parse(["--game", _directory, "--keys", "k", "--out", "o"]);
+        _ = ExtractCommand.Parse(["--game", _directory, "--keys", "k, ipfs://bafy", "--out", "o"]);
         Assert.Throws<CommandLineException>(() => ExtractCommand.Parse(["--game", _directory, "--keys", "k", "--toc-key", "t", "--out", "o", "--extra", "x"]));
         Assert.Throws<HelpRequestedException>(() => ExtractCommand.Parse(["--help"]));
     }
@@ -37,7 +37,7 @@ public sealed class ExtractCommandTests : IDisposable
         (int code, string error) = Run(_directory, Path.Combine(_directory, "keys.txt"));
 
         Assert.Equal(ExtractCommand.UsageError, code);
-        Assert.Contains("archive keys file not found", error, StringComparison.Ordinal);
+        Assert.Contains($"{Path.Combine(_directory, "keys.txt")}: not found", error, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class ExtractCommandTests : IDisposable
         (int code, string error) = Run(_directory, keys);
 
         Assert.Equal(ExtractCommand.UsageError, code);
-        Assert.Contains("do not match game build", error, StringComparison.Ordinal);
+        Assert.Contains("these keys are not the supported game build's", error, StringComparison.Ordinal);
     }
 
     [Fact]

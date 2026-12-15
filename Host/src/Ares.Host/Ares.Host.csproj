@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Ares.Host.Services/Ares.Host.Services.csproj" />
+    <ProjectReference Include="../../../Common/src/Ares.Common.Ipfs/Ares.Common.Ipfs.csproj" />
   </ItemGroup>
 
 </Project>

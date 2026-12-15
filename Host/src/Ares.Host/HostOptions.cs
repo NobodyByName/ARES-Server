@@ -76,7 +76,8 @@ internal static class HostOptions
     internal static HostOption ClientFeatureFlags { get; } = new("client-feature-flags", "<list>",
         "Client feature flags turned on, comma-separated; !name turns one off", ClientFeatureFlagNames.PeriodicSyncOfInventory);
     internal static HostOption AuthKeyFile { get; } = new("auth-key-file", "<f>", "Identity signing key, 32-4096 bytes", DefaultNote: "none; tokens are not checked");
-    internal static HostOption ArchiveKeysFile { get; } = new("archive-keys-file", "<f>", "Game archive keys for ARES-Launcher, required", "archive-keys.txt");
+    internal static HostOption ArchiveKeysFile { get; } = new("archive-keys-file", "<list>",
+        "Game archive keys for ARES-Launcher, required: keys files, URLs or ipfs://<cid>, comma-separated, first usable wins", "archive-keys.txt");
     internal static HostOption ServerName { get; } = new("server-name", "<text>", "Shown in launcher server lists", HostSettings.DefaultServerName);
     internal static HostOption Motd { get; } = new("motd", "<text>", "Message of the day for launcher server lists", "");
     internal static HostOption GameBuildId { get; } = new("game-build", "<digits>", "Steam build id this server supports",

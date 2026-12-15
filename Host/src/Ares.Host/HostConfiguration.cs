@@ -5,6 +5,7 @@ using Ares.Common.CommandLine;
 using Ares.Common.Endpoints;
 using Ares.Common.Game;
 using Ares.Common.Game.Content;
+using Ares.Common.Ipfs;
 using Ares.Common.Security;
 using Ares.Host.Services;
 using Ares.Host.Services.Inventory;
@@ -99,8 +100,9 @@ public sealed record HostConfiguration
         string? gameDataDirectory = file.GetPath(HostOptions.GameDataDirectory);
         string? contentDirectory = file.GetPath(HostOptions.ContentDirectory);
         string? authKeyFile = file.GetPath(HostOptions.AuthKeyFile);
-        string archiveKeysFile = file.GetPath(HostOptions.ArchiveKeysFile)
-            ?? throw new CommandLineException("archive-keys-file must not be empty");
+        IReadOnlyList<string> archiveKeySources = file.GetSources(HostOptions.ArchiveKeysFile) is { Count: > 0 } sources
+            ? sources
+            : throw new CommandLineException("archive-keys-file must not be empty");
         string? mongoUriFile = file.GetPath(HostOptions.MongoDbUriFile);
         string mongoDatabase = file.GetString(HostOptions.MongoDbDatabase)!;
         string? mongoUri = EmptyToNull(file.GetString(HostOptions.MongoDbUri));
@@ -188,7 +190,7 @@ public sealed record HostConfiguration
         StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);
         EnvoyRotation envoyRotation = ReadEnvoyRotation(envoyRotationStart, envoyRotationDays);
         byte[]? identityKey = authKeyFile is null ? null : ReadIdentityKey(authKeyFile);
-        ArchiveKeys archiveKeys = ReadArchiveKeys(archiveKeysFile, archiveKeysSha256);
+        ArchiveKeys archiveKeys = ReadArchiveKeys(archiveKeySources, archiveKeysSha256);
 
         return new HostConfiguration
         {
@@ -348,28 +350,17 @@ public sealed record HostConfiguration
         }
     }
 
-    private static ArchiveKeys ReadArchiveKeys(string path, string expectedSha256)
+    private static ArchiveKeys ReadArchiveKeys(IReadOnlyList<string> sources, string expectedSha256)
     {
-        string fullPath = Path.GetFullPath(path);
-        if (!File.Exists(fullPath))
-        {
-            throw new CommandLineException(
-                $"Archive keys file not found: {fullPath}. ARES-Host needs the game's archive keys in the configured archive-keys-file.");
-        }
-
-        ArchiveKeys keys;
         try
         {
-            keys = ArchiveKeys.Parse(File.ReadAllText(fullPath));
+            return ArchiveKeysLoader.Load(sources, expectedSha256, requireTocKey: false, ArchiveKeysLoader.DefaultCacheFile(GameBuild.SteamBuildId)).Keys;
         }
-        catch (Exception error) when (error is IOException or FormatException or UnauthorizedAccessException)
+        catch (ArchiveKeysException error)
         {
-            throw new CommandLineException($"Archive keys file {fullPath}: {error.Message}");
+            throw new CommandLineException(
+                $"ARES-Host needs the game's archive keys for Steam build {GameBuild.SteamBuildId} (archive-keys-file): {error.Message}");
         }
-
-        return keys.Fingerprint() == expectedSha256
-            ? keys
-            : throw new CommandLineException($"Archive keys file {fullPath}: these keys do not match Steam build {GameBuild.SteamBuildId}");
     }
 
     private static byte[] ReadIdentityKey(string path)

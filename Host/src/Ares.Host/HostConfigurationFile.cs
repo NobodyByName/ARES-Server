@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Common.CommandLine;
+using Ares.Common.Ipfs;
 
 namespace Ares.Host;
 
@@ -128,6 +129,33 @@ internal sealed class HostConfigurationFile
     }
 
     /// <summary>Settings read so far that neither the file nor the command line sets; they take their defaults.</summary>
+    /// <summary>
+    /// Reads a comma-separated list of key sources. Local paths resolve like <see cref="GetPath"/>; URLs and
+    /// <c>ipfs://</c> addresses stay as they are.
+    /// </summary>
+    internal IReadOnlyList<string> GetSources(HostOption option)
+    {
+        string? value = GetString(option);
+        if (string.IsNullOrEmpty(value))
+        {
+            return [];
+        }
+
+        bool fromCommandLine = _arguments.Has(option.Key);
+        try
+        {
+            return
+            [
+                .. ArchiveKeysLoader.SplitSources(value).Select(source => ArchiveKeysLoader.IsRemote(source) ? source
+                    : System.IO.Path.GetFullPath(source, fromCommandLine ? Environment.CurrentDirectory : _directory)),
+            ];
+        }
+        catch (Exception error) when (error is ArgumentException or NotSupportedException)
+        {
+            throw new CommandLineException($"{Path}: invalid path for '{option.Key}': {error.Message}");
+        }
+    }
+
     internal IReadOnlyList<string> Missing() => [.. _consumed.Where(key => !_values.ContainsKey(key) && !_arguments.Has(key)).Order(StringComparer.Ordinal)];
 
     internal void RejectUnknown()

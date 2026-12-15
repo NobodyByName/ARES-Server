@@ -8,5 +8,11 @@
     <PackageVersion Include="xunit.v3.assert" Version="4.0.2" />
     <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.2" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.3" />
+    <PackageVersion Include="Nethermind.Libp2p.Core" Version="1.2.3" />
+    <PackageVersion Include="Nethermind.Libp2p.Protocols.IpTcp" Version="1.2.3" />
+    <PackageVersion Include="Nethermind.Libp2p.Protocols.Multistream" Version="1.2.3" />
+    <PackageVersion Include="Nethermind.Libp2p.Protocols.Noise" Version="1.2.3" />
+    <PackageVersion Include="Nethermind.Libp2p.Protocols.Yamux" Version="1.2.3" />
+    <PackageVersion Include="Nethermind.Libp2p.Protocols.Identify" Version="1.2.3" />
   </ItemGroup>
 </Project>
