@@ -112,6 +112,7 @@ public static class ClassPaths
     public const string TetherSystem = "/Script/Angelscript.TetherSystem";
     public const string TraversableLine = "/Script/Angelscript.TraversableLine";
     public const string TraversableLineInterface = "/Script/Angelscript.TraversableLineInterface";
+    public const string UiInteractionComponent = "/Script/Angelscript.UIInteractionComponent";
     public const string UnarmedItem = "/Script/Angelscript.UnarmedItem";
     public const string WeaponItem = "/Script/Angelscript.WeaponItem";
     public const string WorldItem = "/Script/Angelscript.WorldItem";
@@ -231,6 +232,7 @@ public static class StructPaths
     public const string ExtractionPointReplicationInfo = "/Script/Angelscript.ExtractionPointReplicationInfo";
     public const string GameModeAnnouncement = "/Script/Angelscript.GameModeAnnouncement";
     public const string GameModeInfo = "/Script/Angelscript.GameModeInfo";
+    public const string InteractionMinigameRunStart = "/Script/Angelscript.InteractionMinigameRunStart";
     public const string ItemContainerComponentSoundData = "/Script/Angelscript.ItemContainerComponentSoundData";
     public const string ItemLootedEventEord = "/Script/Angelscript.ItemLootedEventEORD";
     public const string MainMissionAnnouncement = "/Script/Angelscript.MainMissionAnnouncement";
@@ -253,7 +255,7 @@ public static class StructPaths
     public const string RespawnInfo = "/Script/Angelscript.RespawnInfo";
     public const string ServerStatus = "/Script/Angelscript.ServerStatus";
     public const string SessionInfoEord = "/Script/Angelscript.SessionInfoEORD";
-    public const string SessionModifier = "/Script/Angelscript.SessionModifier";
+    public const string SessionModifierEntry = "/Script/Angelscript.SessionModifierEntry";
     public const string StageInfo = "/Script/Angelscript.StageInfo";
     public const string StageTimeAnnouncementInfoData = "/Script/Angelscript.StageTimeAnnouncementInfoData";
     public const string SyncedAnimationTriggerData = "/Script/Angelscript.SyncedAnimationTriggerData";

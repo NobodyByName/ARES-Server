@@ -226,7 +226,7 @@ public sealed class ExtractionTests
         Assert.All(readyValues, entry => Assert.Equal(entry.Value, content[entry.Key]));
 
         // The members sit at the handles the client expects.
-        Assert.Equal([25, 27, 28, 29, 30, 31], new[] { PropertyNames.CanExtract, StartedAtPath, ExtractionTimePath, PropertyNames.IsEnabled, PropertyNames.State, PropertyNames.StateChangeTimestamp }
+        Assert.Equal([25, 27, 28, 29, 31, 32], new[] { PropertyNames.CanExtract, StartedAtPath, ExtractionTimePath, PropertyNames.IsEnabled, PropertyNames.State, PropertyNames.StateChangeTimestamp }
             .Select(path => ActorLayout.Command(path).Handle));
     }
 

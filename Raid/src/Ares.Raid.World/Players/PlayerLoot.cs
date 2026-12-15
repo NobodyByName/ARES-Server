@@ -403,7 +403,7 @@ internal sealed class PlayerLoot : IPlayerFamily
         _search = null;
         _open = (container, id);
         Push(sender, raid, container);
-        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.InteractorCall(player.Player, FunctionNames.ClientLootInteractionHoldCompleted, container.Interaction, container.InteractionClass).Write));
+        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.InteractorCall(player.Player, FunctionNames.ClientOpenUiInteractionScreen, container.Interaction, container.InteractionClass).Write));
         player.RunInteraction(new PawnInteraction(container.Interaction, LastInteractionEvent.Restaged, requestedAt, requestedAt,
             requestedAt + container.Class.AlignmentSeconds, player.NextInteractionSequence(), container.Class.SearchLocation, container.SearchAnimation));
         Opens++;

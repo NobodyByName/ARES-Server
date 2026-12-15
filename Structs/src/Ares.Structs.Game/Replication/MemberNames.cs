@@ -297,6 +297,7 @@ public static class PropertyNames
     public const string EventType = "EventType";
     public const string ExceptionString = "ExceptionString";
     public const string ExistingPingOverlapThreshold = "ExistingPingOverlapThreshold";
+    public const string Exit = "Exit";
     public const string ExpectedPlayers = "ExpectedPlayers";
     public const string ExpectedPlayersInner = "ExpectedPlayers_Inner";
     public const string ExplosiveDamage = "ExplosiveDamage";
@@ -542,6 +543,7 @@ public static class PropertyNames
     public const string MilestoneReached = "MilestoneReached";
     public const string MinRange = "MinRange";
     public const string MinVal = "MinVal";
+    public const string MinigameRunStart = "MinigameRunStart";
     public const string MinimalReplicationGameplayCues = "MinimalReplicationGameplayCues";
     public const string MinimalReplicationTags = "MinimalReplicationTags";
     public const string MitigationPerPlate = "MitigationPerPlate";
@@ -812,9 +814,12 @@ public static class PropertyNames
     public const string RotationOffset = "RotationOffset";
     public const string RotationQuantizationLevel = "RotationQuantizationLevel";
     public const string RowName = "RowName";
+    public const string RunInteraction = "RunInteraction";
+    public const string RunInteractionIdx = "RunInteractionIdx";
     public const string RunSpeedModifier = "RunSpeedModifier";
     public const string S = "S";
     public const string SafePouch = "SafePouch";
+    public const string SavedServerTime = "SavedServerTime";
     public const string Scale = "Scale";
     public const string Scale3D = "Scale3D";
     public const string ScavangeSpeedMultiplier = "ScavangeSpeedMultiplier";
@@ -987,6 +992,8 @@ public static class PropertyNames
     public const string UserPlaySpaceRot = "UserPlaySpaceRot";
     public const string VsMode = "VSMode";
     public const string Value = "Value";
+    public const string Values = "Values";
+    public const string ValuesInner = "Values_Inner";
     public const string VectorPayload = "VectorPayload";
     public const string Velocity = "Velocity";
     public const string VelocityQuantizationLevel = "VelocityQuantizationLevel";
@@ -1100,7 +1107,6 @@ public static class PropertyNames
     public const string IsInactive = "bIsInactive";
     public const string IsInhibited = "bIsInhibited";
     public const string IsLogging = "bIsLogging";
-    public const string IsLoneWolf = "bIsLoneWolf";
     public const string IsLootable = "bIsLootable";
     public const string IsOnboardingCharacter = "bIsOnboardingCharacter";
     public const string IsReply = "bIsReply";
@@ -1205,6 +1211,7 @@ public static class FunctionNames
     public const string ClientCheatWalk = "ClientCheatWalk";
     public const string ClientClearCameraLensEffects = "ClientClearCameraLensEffects";
     public const string ClientClearReconnectData = "ClientClearReconnectData";
+    public const string ClientCloseUiInteractionScreen = "ClientCloseUIInteractionScreen";
     public const string ClientCommitMapChange = "ClientCommitMapChange";
     public const string ClientDetachPing = "ClientDetachPing";
     public const string ClientEmbarkWasKicked = "ClientEmbarkWasKicked";
@@ -1222,7 +1229,6 @@ public static class FunctionNames
     public const string ClientIgnoreLookInput = "ClientIgnoreLookInput";
     public const string ClientIgnoreMoveInput = "ClientIgnoreMoveInput";
     public const string ClientInteractWithExistingPing = "ClientInteractWithExistingPing";
-    public const string ClientLootInteractionHoldCompleted = "ClientLootInteractionHoldCompleted";
     public const string ClientMakeDialogueOnlyPing = "ClientMakeDialogueOnlyPing";
     public const string ClientMessage = "ClientMessage";
     public const string ClientMoveResponsePacked = "ClientMoveResponsePacked";
@@ -1236,6 +1242,7 @@ public static class FunctionNames
     public const string ClientOnQuestObjectiveAnnouncement = "ClientOnQuestObjectiveAnnouncement";
     public const string ClientOnStageTimeAnnouncement = "ClientOnStageTimeAnnouncement";
     public const string ClientOnWorldActivityAnnouncement = "ClientOnWorldActivityAnnouncement";
+    public const string ClientOpenUiInteractionScreen = "ClientOpenUIInteractionScreen";
     public const string ClientPlayForceFeedbackInternal = "ClientPlayForceFeedback_Internal";
     public const string ClientPlaySound = "ClientPlaySound";
     public const string ClientPlaySoundAtLocation = "ClientPlaySoundAtLocation";
