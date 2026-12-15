@@ -19,8 +19,14 @@ public static class BackendContent
             ScenarioNames.TheDam,
             new ScenarioParameters(ScenarioNames.RaidGameMode, ScenarioNames.TheDam, 0, 0, 3, new UnknownFeatureFlags()),
             new ScenarioUiSettings(Visible: true, Disabled: false, Active: true, [], []),
-            new ScenarioGameSettings(0, new MapConditions(IsOptIn: false, []))),
+            new ScenarioGameSettings(DamMapAssetId, new MapConditions(IsOptIn: false, []))),
     ]);
+
+    /// <summary>
+    /// Asset id of the Dam's location (<c>DA_Persistence_Level_TheDam_02</c>, <c>Online.Location.TheDam.02</c>): the map
+    /// selection places a scenario on the map by it (0 leaves it without a location and the screen shows none).
+    /// </summary>
+    private const int DamMapAssetId = -636184135;
 
     /// <summary>
     /// Synthetic level groups. Their tracking items are the ones the client looks up during user-data
