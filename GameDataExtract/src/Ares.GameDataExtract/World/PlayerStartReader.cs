@@ -22,7 +22,6 @@ internal static class PlayerStartReader
     private static readonly PackageObjectIndex s_placed = PackageObjectIndex.FromScriptPath(EmbarkPlayerStartMembers.ClassPath);
     private static readonly PackageObjectIndex s_group = PackageObjectIndex.FromScriptPath(PioneerPlayerStartMembers.ClassPath);
     private static readonly PackageObjectIndex s_capsule = PackageObjectIndex.FromScriptPath(CapsuleComponentMembers.ClassPath);
-    private static readonly PackageObjectIndex s_groupComponent = PackageObjectIndex.FromScriptPath(PioneerPlayerStartComponentMembers.ClassPath);
 
     /// <summary>The player starts placed in <paramref name="level"/>'s persistent level.</summary>
     /// <exception cref="InvalidDataException">A start stores a member this reader does not know, or its root does not decode.</exception>
@@ -102,13 +101,9 @@ internal static class PlayerStartReader
             throw new InvalidDataException($"the root component reference {root} is not one of the actor's components");
         }
 
-        SceneMembers scene = group
-            ? component.Class == s_groupComponent
-                ? ScenePart.Read(level, component, PioneerPlayerStartComponentMembers.ScenePart, NativeTail.None)
-                : throw new InvalidDataException($"the root component {component.Name} is not a group start component")
-            : component.Class == s_capsule
-                ? scenes.Scene(level, component)
-                : throw new InvalidDataException($"the root component {component.Name} is not a capsule");
+        SceneMembers scene = component.Class == s_capsule
+            ? scenes.Scene(level, component)
+            : throw new InvalidDataException($"the root component {component.Name} is not a capsule");
         if (scene.Parent is not (null or 0) || scene.Scale is not null)
         {
             throw new InvalidDataException($"the root component {component.Name} has an attach parent or a scale");
@@ -178,7 +173,8 @@ internal static class PlayerStartReader
         PioneerPlayerStartMembers.SpawnTags => Kind.Tags,
         PioneerPlayerStartMembers.SpawnPoints => Kind.SpawnPoints,
         PioneerPlayerStartMembers.NameForTelemetry => Kind.String,
-        PioneerPlayerStartMembers.PioneerPlayerStartComponent => Kind.Reference,
+        PioneerPlayerStartMembers.CapsuleComponent or PioneerPlayerStartMembers.GoodSprite or PioneerPlayerStartMembers.BadSprite => Kind.Reference,
+        PioneerPlayerStartMembers.SpawnCollisionHandlingMethod => Kind.Byte,
         PioneerPlayerStartMembers.RootComponent => Kind.Root,
         _ => Kind.Unknown,
     };

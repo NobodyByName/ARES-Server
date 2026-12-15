@@ -85,35 +85,32 @@ public static class PlaceableZiplineMembers
     /// <summary><c>EndAttachPosition</c>: vector of three doubles, in the actor's space.</summary>
     public const int EndAttachPosition = 17;
 
-    /// <summary><c>ZiplineEffect</c>: object reference.</summary>
-    public const int ZiplineEffect = 23;
-
     /// <summary><c>AttachInteraction</c>: object reference.</summary>
-    public const int AttachInteraction = 24;
+    public const int AttachInteraction = 21;
 
     /// <summary><c>AttachmentInformationContainerComponent</c>: object reference.</summary>
-    public const int AttachmentInformationContainerComponent = 25;
+    public const int AttachmentInformationContainerComponent = 22;
 
     /// <summary><c>bUseManualInteractionBoxSize</c>: one byte.</summary>
-    public const int UseManualInteractionBoxSize = 28;
+    public const int UseManualInteractionBoxSize = 24;
 
     /// <summary><c>ManualInteractionSizeZ</c>: double.</summary>
-    public const int ManualInteractionSizeZ = 30;
+    public const int ManualInteractionSizeZ = 26;
 
     /// <summary>
     /// <c>ForcedTravelDirectionThresholdHome</c>: double. Fitted, not unique: it would be <c>InteractionSizeY</c> if
     /// <c>InteractionSizeY</c> and <c>InteractionSizeZ</c> were reflected.
     /// </summary>
-    public const int ForcedTravelDirectionThresholdHome = 31;
+    public const int ForcedTravelDirectionThresholdHome = 27;
 
     /// <summary><c>ExitPoints</c>: array of <see cref="ZiplineExitPointMembers"/> structs.</summary>
-    public const int ExitPoints = 38;
+    public const int ExitPoints = 31;
 
     /// <summary><c>RootComponent</c>: object reference.</summary>
-    public const int RootComponent = 105;
+    public const int RootComponent = 98;
 
     /// <summary><c>BlueprintCreatedComponents</c>: array of object references.</summary>
-    public const int BlueprintCreatedComponents = 127;
+    public const int BlueprintCreatedComponents = 120;
 }
 
 /// <summary>

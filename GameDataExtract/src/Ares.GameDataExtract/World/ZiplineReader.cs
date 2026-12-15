@@ -328,7 +328,7 @@ internal sealed class ZiplineReader
         {
             PlaceableZiplineMembers.RoofAttachement or PlaceableZiplineMembers.BottomCablePile or PlaceableZiplineMembers.CableMesh
                 or PlaceableZiplineMembers.PioneerPingInfoComponent or PlaceableZiplineMembers.AttachSound or PlaceableZiplineMembers.DefaultSceneRoot
-                or PlaceableZiplineMembers.InteractionProxyObject or PlaceableZiplineMembers.ZiplineEffect or PlaceableZiplineMembers.AttachInteraction
+                or PlaceableZiplineMembers.InteractionProxyObject or PlaceableZiplineMembers.AttachInteraction
                 or PlaceableZiplineMembers.AttachmentInformationContainerComponent or PlaceableZiplineMembers.RootComponent => Kind.Reference,
             PlaceableZiplineMembers.AngledRoofAttachment or PlaceableZiplineMembers.DoExtraBlockBarricadeCheckAroundExits
                 or PlaceableZiplineMembers.UseManualInteractionBoxSize => Kind.Byte,

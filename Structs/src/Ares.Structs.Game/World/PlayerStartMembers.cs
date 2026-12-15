@@ -30,7 +30,8 @@ public static class EmbarkPlayerStartMembers
 
 /// <summary>
 /// Chain facts of an <c>APioneerPlayerStart</c> actor (a group start), derived class first: the members of
-/// <c>APioneerPlayerStartBase</c>, then <c>AActor</c>.
+/// <c>APioneerPlayerStartBase</c>, then <c>APlayerStart</c>'s chain (as for <see cref="EmbarkPlayerStartMembers"/>, three
+/// members later). Its root is its <c>CollisionCapsule</c>.
 /// </summary>
 public static class PioneerPlayerStartMembers
 {
@@ -46,27 +47,23 @@ public static class PioneerPlayerStartMembers
     /// <summary><c>NameForTelemetry</c>: string.</summary>
     public const int NameForTelemetry = 2;
 
-    /// <summary><c>PioneerPlayerStartComponent</c>: object reference (4 bytes).</summary>
-    public const int PioneerPlayerStartComponent = 3;
+    /// <summary><c>CapsuleComponent</c>: object reference (4 bytes).</summary>
+    public const int CapsuleComponent = 5;
+
+    /// <summary><c>GoodSprite</c>: object reference (4 bytes).</summary>
+    public const int GoodSprite = 6;
+
+    /// <summary><c>BadSprite</c>: object reference (4 bytes).</summary>
+    public const int BadSprite = 7;
+
+    /// <summary><c>SpawnCollisionHandlingMethod</c>: enum, one byte.</summary>
+    public const int SpawnCollisionHandlingMethod = 55;
 
     /// <summary><c>RootComponent</c>: object reference (4 bytes).</summary>
-    public const int RootComponent = 62;
+    public const int RootComponent = 67;
 
     /// <summary>Most spawn points a group start may hold.</summary>
     public const int MaxSpawnPoints = 64;
-}
-
-/// <summary>
-/// Chain facts of a <c>UPioneerPlayerStartComponent</c>, a group start's root: a scene component with no reflected
-/// members of its own.
-/// </summary>
-public static class PioneerPlayerStartComponentMembers
-{
-    /// <summary>Script path of the class.</summary>
-    public const string ClassPath = "/Script/Angelscript.PioneerPlayerStartComponent";
-
-    /// <summary>Index of the scene part.</summary>
-    public const int ScenePart = 0;
 }
 
 /// <summary>Members of the unversioned <c>FPlayerSpawnPoint</c> struct, one local spawn point of a group start.</summary>
