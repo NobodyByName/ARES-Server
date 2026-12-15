@@ -87,7 +87,7 @@ flowchart LR
 | --- | --- |
 | .NET 10 SDK | Version pinned in `global.json`. Building and testing need no game install. |
 | MongoDB replica set | Host persistence and integration tests. Tested with MongoDB 8.0. |
-| **ARC Raiders, Steam build 26619995** | Only to extract game data; the server itself doesn't need the game. |
+| **ARC Raiders, Steam build 27291732** | Only to extract game data; the server itself doesn't need the game. |
 | Archive keys and TOC key | Supplied by you, kept private. See [Game data](docs/game-data.md). |
 
 ### Run a server

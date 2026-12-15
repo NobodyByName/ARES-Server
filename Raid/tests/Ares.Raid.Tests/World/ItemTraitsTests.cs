@@ -47,7 +47,17 @@ public sealed class ItemTraitsTests
     public void Only_carried_weapons_and_shields_get_a_mod_container_of_their_mod_slot_count()
     {
         Dictionary<int, int> modSlots = [];
-        foreach (ItemDefinition carried in TestGameData.Items.Definitions.CarriedItems)
+        // The game's own slot queries leave out these carried items: the Blizzard event keys, the Outpost furniture
+        // recipes and the item skin recipes (item type tags below Misc and Recipe that the queries exclude).
+        ItemDefinition[] placeable = [.. TestGameData.Items.Definitions.CarriedItems.Where(item => Allowed(item.AssetId))];
+        Assert.Equal(
+            [
+                "DA_Item_OutpostFurnitureRecipe_AntiqueItalianSofa_01_A", "DA_Item_OutpostFurnitureRecipe_CastIronStove", "DA_Item_Recipe_ItemSkin_Fulgurite",
+                "DA_Item_Recipe_ItemSkin_RustScrape", "DA_Item_Recipe_ItemSkin_Theraphosa", "DA_Item_Salvage_BlizzardKeyItem",
+                "DA_Item_Salvage_BlizzardKeyItem_Expired",
+            ],
+            TestGameData.Items.Definitions.CarriedItems.Except(placeable).Select(item => item.TechnicalName).Order(StringComparer.Ordinal));
+        foreach (ItemDefinition carried in placeable)
         {
             RaidInventory inventory = new(TestGameData.Items, Placed(carried.AssetId));
             foreach (ContainerItem item in inventory.Containers.SelectMany(container => container.Items).OfType<ContainerItem>())
@@ -155,12 +165,16 @@ public sealed class ItemTraitsTests
 
     private static ContainerItem Item(int usableIndex) => new(checked((ushort)usableIndex), Guid.NewGuid(), 1, 1);
 
+    private static bool Allowed(long asset) => s_branches.Any(branch => AllowedIn(branch, asset));
+
+    private static bool AllowedIn(long branch, long asset) => ((SingleItemSlot)TestGameData.Items.Definitions.ByAsset[
+        TestGameData.Items.Definitions.Container(TestGameData.Loadout.StandardFrameAssetId, branch).SlotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(asset);
+
     // The standard loadout with the item in the first backpack, firearm or armor slot that allows it, with an empty node per mod slot.
     private static PlayerLoadout Placed(long asset)
     {
         PlayerLoadout loadout = InventoryTests.StandardLoadout();
-        long branchAsset = s_branches.First(branch => ((SingleItemSlot)TestGameData.Items.Definitions.ByAsset[TestGameData.Items.Definitions.Container(TestGameData.Loadout.StandardFrameAssetId, branch)
-            .SlotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(asset));
+        long branchAsset = s_branches.First(branch => AllowedIn(branch, asset));
         InventoryItem branchNode = loadout.Items.Single(item => TestGameData.Items.Definitions.StandardBranch(item.GameAssetId) == branchAsset);
         InventoryItem container = loadout.Items.Single(item => item.InstanceId == branchNode.Slots[0]);
         string slot = container.Slots[^1];

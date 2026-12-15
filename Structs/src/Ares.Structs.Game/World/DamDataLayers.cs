@@ -34,5 +34,6 @@ public static class DamDataLayers
         new("DataLayer_3C3EE7E64D63869AA76648BDD7C85FBB", "/Game/Pioneer/Core/DataLayers/RoundConfiguration_NightRaid.RoundConfiguration_NightRaid", DataLayerRuntimeState.Unloaded),
         new("DataLayer_37D0D12649E565F171954BADF3819818", "/Game/Pioneer/Core/DataLayers/Navmesh_Salvage.Navmesh_Salvage", DataLayerRuntimeState.Unloaded),
         new("DataLayer_302DC7E64361781C2D1C2BB18B5F4785", "/Game/Pioneer/Core/DataLayers/RoundConfiguration_Frigate.RoundConfiguration_Frigate", DataLayerRuntimeState.Unloaded),
+        new("DataLayer_E5B224C5487468E25FA9A1AB2F4FA23B", "/Game/Pioneer/Core/DataLayers/RoundConfiguration_Ceasefire.RoundConfiguration_Ceasefire", DataLayerRuntimeState.Unloaded),
     ];
 }

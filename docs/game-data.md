@@ -17,13 +17,13 @@ ARES-GameDataExtract reads it from the operator's own game installation and writ
 from the game: keep them on your own servers and never distribute them.
 
 The manifest and collision header identify the source game build. Run the extractor at first setup
-and whenever the required **data build** changes. For this trial, run it on an install of game build 26619995 (see
-[Requirements](../README.md#requirements)): its files still carry data build 26439197, the build Host and Raid check
-for. An extract made by an earlier ARES version does not load.
+and whenever the required **data build** changes. Run it on an install of game build 27291732 (see
+[Requirements](../README.md#requirements)), the build Host and Raid check for. An extract made by an earlier ARES
+version does not load.
 
 **What it needs:**
 
-- **Game folder:** an installed copy of the game, build 26619995 for this trial (the folder holding `PioneerGame/`).
+- **Game folder:** an installed copy of the game, build 27291732 (the folder holding `PioneerGame/`).
   It is only read, never changed.
 - **Archive keys file:** the same `archive-keys.txt` Host uses (see [Archive keys](#archive-keys)).
 - **TOC key file:** the key of the game's archive index (the `.utoc` files). Only ARES-GameDataExtract needs

@@ -4,16 +4,16 @@ namespace Ares.Structs.Core;
 public static class GameBuild
 {
     /// <summary>Target client build id.</summary>
-    public const int SteamBuildId = 26619995;
+    public const int SteamBuildId = 27291732;
 
     /// <summary>Build required for the game data and map collision files.</summary>
-    public const int GameDataBuildId = 26439197;
+    public const int GameDataBuildId = SteamBuildId;
 
     /// <summary>Project name in the network compatibility string.</summary>
     public const string ProjectName = "PioneerGame";
 
     /// <summary>Build identifier in the network compatibility string.</summary>
-    public const string BuildIdentifier = "CL1458797-9DFA055D-BK5004";
+    public const string BuildIdentifier = "CL1479628-7C35368F-BK5078";
 
     /// <summary>Engine network version.</summary>
     public const uint EngineNetworkVersion = 43;
@@ -22,7 +22,7 @@ public static class GameBuild
     public const uint GameNetworkVersion = 0;
 
     /// <summary>Network compatibility checksum of the identity above, checked in the handshake.</summary>
-    public const uint NetworkChecksum = 0x831545CBU;
+    public const uint NetworkChecksum = 0xF8274E0BU;
 
     /// <summary>
     /// SHA-256 (lowercase hex) of the archive keys: the 32-byte pak key followed by the eight container

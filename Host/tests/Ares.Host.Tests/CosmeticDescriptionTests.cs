@@ -86,7 +86,7 @@ public sealed class CosmeticDescriptionTests : IDisposable
                 "DA_OI_Face", "DA_OI_FaceStyle", "DA_OI_FacialHair", "DA_OI_Hair", "DA_OI_Outfit", "DA_OI_RaiderTool"),
             Assert.IsType<StructuralItemSlots>(served[TestCatalog.Data.Names.CharacterCosmetics.AssetId].SlotConfig).SlotAssetIds);
         SingleItemSlot hair = Assert.IsType<SingleItemSlot>(served[cosmetics.ByName["DA_OI_Hair"].AssetId].SlotConfig);
-        Assert.Equal(26, hair.AllowedSlotAssetIds.Count);
+        Assert.Equal(27, hair.AllowedSlotAssetIds.Count);
         Assert.Equal(hair.AllowedSlotAssetIds.Order(), hair.AllowedSlotAssetIds);
         Assert.Equal(cosmetics.ByName["DA_OI_Hair_AfroFade"].AssetId, hair.DefaultSlotAssetId);
         Assert.Equal(Ids(cosmetics, "DA_OI_Outfit_Popstar_Helmet-ChinGuard", "DA_OI_Outfit_Popstar_Helmet"),
