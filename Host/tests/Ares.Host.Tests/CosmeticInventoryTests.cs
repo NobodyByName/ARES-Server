@@ -228,7 +228,8 @@ public sealed class CosmeticInventoryTests : IDisposable
 
         Assert.Equal(TestCatalog.Real.CosmeticNames.Count, granted + alreadyOwned);
         // Every cosmetic of the game data appears once (owned items, their slots and the roots), next to a full largest stash.
-        Assert.Equal(cosmetics.All.Length, branch.Length);
+        // Everything but the Outpost mannequin's own slots, which sit under no root the Host serves.
+        Assert.Equal(cosmetics.All.Count(item => !(item.Kind == CosmeticKind.Slot && item.Tags.Contains("Character.Archetype.Mannequin"))), branch.Length);
         Assert.Equal(branch.Length, branch.Select(item => item.GameAssetId).Distinct().Count());
         Assert.InRange(snapshot.Items.Count, 0, InventorySnapshots.MaximumSnapshotItems);
 

@@ -124,8 +124,8 @@ public sealed class CosmeticTests
         GameDataSet data = RealGameData.Data;
         CosmeticCatalog cosmetics = data.Cosmetics;
 
-        Assert.Equal(2663, cosmetics.All.Length);
-        Assert.Equal(57650, cosmetics.RegistryHash);
+        Assert.Equal(2772, cosmetics.All.Length);
+        Assert.Equal(5164, cosmetics.RegistryHash);
         Assert.Equal(2, cosmetics.All.Count(item => item.Kind == CosmeticKind.Archetype));
         SkinSelection selection = SkinSelections.Build(cosmetics, data.Names.CharacterCosmetics, new Dictionary<long, long>());
         Assert.Equal(16, selection.NetIndices.Count);
@@ -142,7 +142,11 @@ public sealed class CosmeticTests
         CosmeticCatalog cosmetics = data.Cosmetics;
         HashSet<long> rootSlots = [.. data.Names.CharacterCosmetics.Children, .. data.Names.CompanionCosmetics.Children];
 
-        Assert.All(cosmetics.All, item => Assert.Equal(item.Kind == CosmeticKind.Archetype || rootSlots.Contains(item.AssetId), item.DisplayName is null));
+        // The Outpost mannequin's own slots and their empty choices are nameless; it offers the character's named items.
+        CosmeticItem[] mannequin = [.. cosmetics.All.Where(item => item.Tags.Contains("Character.Archetype.Mannequin"))];
+        Assert.Equal(8, mannequin.Length);
+        Assert.All(mannequin, item => Assert.Null(item.DisplayName));
+        Assert.All(cosmetics.All.Except(mannequin), item => Assert.Equal(item.Kind == CosmeticKind.Archetype || rootSlots.Contains(item.AssetId), item.DisplayName is null));
         Assert.Equal("Nessuno", cosmetics.ByName["DA_OI_Outfit_Bandit"].DisplayName);
         Assert.Equal("Bandit", cosmetics.ByName["DA_OI_BackpackContainer_FringeBag"].DisplayName);
         Assert.Equal("Dead Eye", cosmetics.ByName["DA_OI_Outfit_Buttero"].DisplayName);

@@ -24,17 +24,13 @@ public sealed class CosmeticCatalog
         _netIndices = GameDataIndex.Unique(All.Select((item, index) => (item.AssetId, index)), "cosmetic item of asset id");
         ByName = GameDataIndex.Unique(All.Select(item => (item.TechnicalName, item)), "cosmetic item", StringComparer.Ordinal);
         RegistryHash = CosmeticNetRegistry.Hash(All.Select(item => item.AssetId));
-        HashSet<long> held = [];
         foreach (CosmeticItem item in All)
         {
             Check(item);
-            if (item.Kind == CosmeticKind.Slot && item.Children.FirstOrDefault(child => !held.Add(child)) is var shared and not 0)
-            {
-                throw Invalid($"The cosmetic item {shared} sits in more than one slot");
-            }
         }
 
         CheckAcyclic();
+        CheckSlotsPerTree();
     }
 
     /// <summary>Every cosmetic item, by net index.</summary>
@@ -114,6 +110,36 @@ public sealed class CosmeticCatalog
                         state[child] = 1;
                         path.Push((child, 0));
                         break;
+                }
+            }
+        }
+    }
+
+    // Within one tree (the character, the companion, each Outpost mannequin slot) an item sits in at most one slot.
+    // Trees may share items: a mannequin slot lists the character's backpack attachments.
+    private void CheckSlotsPerTree()
+    {
+        HashSet<long> listed = [.. All.SelectMany(item => item.Children)];
+        foreach (CosmeticItem root in All.Where(item => !listed.Contains(item.AssetId)))
+        {
+            HashSet<long> held = [];
+            HashSet<long> seen = [];
+            Stack<CosmeticItem> pending = new([root]);
+            while (pending.TryPop(out CosmeticItem? item))
+            {
+                if (!seen.Add(item.AssetId))
+                {
+                    continue;
+                }
+
+                if (item.Kind == CosmeticKind.Slot && item.Children.FirstOrDefault(child => !held.Add(child)) is var shared and not 0)
+                {
+                    throw Invalid($"The cosmetic item {shared} sits in more than one slot below {root.TechnicalName}");
+                }
+
+                foreach (long child in item.Children)
+                {
+                    pending.Push(Get(child));
                 }
             }
         }
