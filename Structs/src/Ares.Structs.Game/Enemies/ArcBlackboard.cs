@@ -40,7 +40,7 @@ public sealed record ArcBlackboard(int Field, int FieldCount, int TransformSlot,
 public static class ArcTransform
 {
     /// <summary>Descriptor of the transform variable.</summary>
-    public const int DescriptorId = 37;
+    public const int DescriptorId = 38;
 
     /// <summary>Field of the actor rotation (a quaternion).</summary>
     public const int RotationField = 0;

@@ -51,11 +51,12 @@ public sealed class InputHistoryTests
     public void Stock_client_input_names_descriptors_by_their_index_in_the_input_list()
     {
         // A stock client's first two input payloads after spawning, both coded against the defaults (frames 1 and 1-2).
+        // The frames were re-encoded field by field for the current input layout.
         InputHistory history = new();
         Assert.Equal(1U, history.Read(Convert.FromHexString(
-            "010000001cfaffff03411008c1201481111c0112f4ffafb13164dfbf63530804783620c081858110508081ffffaf0967e6a561e7f172afff3526")).Latest);
+            "010000001cfaffff03411008c1201481111c0112f4ffafb13164dfbf63530804783620c081858110508081ffff5f13cecc4bc3cee3e55effeb3f26")).Latest);
         Assert.Equal(2U, history.Read(Convert.FromHexString(
-            "010000002cfaffff03411008c1201481111c0112f4ffafb13164dfbf63530804783620c081858110508081ffffaf0967e6a561e7f172afff352664fc6f0ae14b330fc111764c2d17452d22b4b80866249038ae550f6b88ff1be68d4300de98f93fa451f672")).Latest);
+            "010000002cfaffff03411008c1201481111c0112f4ffafb13164dfbf63530804783620c081858110508081ffff5f13cecc4bc3cee3e55effeb3f2664fc6f0ae14b330fc111764c2d17452d22b4b80866249038ae550f6b88ff37cc1b8700bc31f37f48a3ece500")).Latest);
         Assert.NotNull(history.Movement(2));
         Assert.NotNull(history.Claims(2));
         Assert.NotNull(history.Yaw(2));

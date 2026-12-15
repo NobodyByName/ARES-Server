@@ -405,8 +405,9 @@ public sealed class MultiplayerTests
             // Pulled: the client's reported position, the pull node pointing at the move target.
             pulled++;
             Assert.Equal((ulong)moveTarget!.Slot, PendulumCodec.Integer(node[QuickItemProtocol.PullNodeMoveTargetField], pull.Value));
-            // Reported positions are quantized to about 0.1 per axis; the body stands on the floor.
-            Assert.True(Math.Min(Distance(motion.Motion.Position, reports[tick]), Distance(motion.Motion.Position, reports[tick + 1])) < 0.5);
+            // The body follows the reported positions as the client's input quantizes them (a grid of about 0.76 per axis
+            // over the input's position range); it stands on the floor.
+            Assert.True(Math.Min(Distance(motion.Motion.Position, Snapped(reports[tick])), Distance(motion.Motion.Position, Snapped(reports[tick + 1]))) < 0.5);
         }
 
         Assert.InRange(pulled, 5, 60);
@@ -427,6 +428,16 @@ public sealed class MultiplayerTests
 
         double Coordinate(byte[] value, int field) =>
             (PendulumCodec.Integer(movement[field], value) * 2 * PawnBlackboard.PositionRange / (((PendulumScalarField)movement[field]).Maximum - 1.0)) - PawnBlackboard.PositionRange;
+
+        static Vector3D Snapped(Vector3D world) => new(SnappedAxis(world.X, PendulumInput.PositionXField), SnappedAxis(world.Y, PendulumInput.PositionXField + 1),
+            SnappedAxis(world.Z, PendulumInput.PositionXField + 2));
+
+        static double SnappedAxis(double world, int field)
+        {
+            double step = 2 * PawnBlackboard.PositionRange
+                / (((PendulumScalarField)PendulumRegistry.Descriptors[PendulumInput.SlotDescriptors[PendulumInput.PositionSlot]].Fields[field]).Maximum - 1.0);
+            return (Math.Round((world + PawnBlackboard.PositionRange) / step) * step) - PawnBlackboard.PositionRange;
+        }
     }
 
     [Fact]

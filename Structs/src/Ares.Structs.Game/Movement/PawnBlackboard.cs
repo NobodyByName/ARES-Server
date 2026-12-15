@@ -22,13 +22,13 @@ public static class PawnBlackboard
     public const int TimeField = 3;
 
     /// <summary>Field of the movement-state variable holding the quantized world X position.</summary>
-    public const int PositionXField = 28;
+    public const int PositionXField = 29;
 
     /// <summary>Field of the movement-state variable holding the quantized world Y position.</summary>
-    public const int PositionYField = 29;
+    public const int PositionYField = 30;
 
     /// <summary>Field of the movement-state variable holding the quantized world Z position.</summary>
-    public const int PositionZField = 30;
+    public const int PositionZField = 31;
 
     /// <summary>Field of the movement-state variable holding quantized X velocity divided by three (Y and Z follow).</summary>
     public const int VelocityXField = 1;
@@ -49,7 +49,7 @@ public static class PawnBlackboard
     public const double TickSeconds = 1.0 / 30;
 
     /// <summary>Field of the movement-state variable holding the character's facing (a rotation about the vertical axis).</summary>
-    public const int FacingField = 31;
+    public const int FacingField = 32;
 
     /// <summary>Slot of the interactor-state variable (focused and current interaction, interaction phase).</summary>
     public const int InteractorSlot = 9;
@@ -118,7 +118,7 @@ public static class PawnBlackboard
     public const int LocoModeField = 18;
 
     /// <summary>Physical surface type.</summary>
-    public const int SurfaceTypeField = 19;
+    public const int SurfaceTypeField = 20;
 
     /// <summary>Slot of persistent character actions.</summary>
     public const int ActionStateSlot = 2;
@@ -231,7 +231,7 @@ public static class PawnBlackboard
     /// <summary>Initial variables, by slot. Per-frame fields are left at their defaults.</summary>
     public static IReadOnlyList<PendulumVariable> InitialState { get; } =
     [
-        new(0, 0, 1, 80, [
+        new(0, 0, 1, 81, [
             new PendulumIntegerValue(0, 2147483648UL),
             new PendulumIntegerValue(1, 2147483649UL),
             new PendulumIntegerValue(4, 2147773508UL),
@@ -240,7 +240,7 @@ public static class PawnBlackboard
             new PendulumIntegerValue(7, 536870912UL),
             new PendulumIntegerValue(9, 1UL),
         ]),
-        new(1, 1, 1, 70, [
+        new(1, 1, 1, 71, [
             new PendulumIntegerValue(0, 2147483649UL),
             new PendulumArrayValue(1,
             [
@@ -261,17 +261,17 @@ public static class PawnBlackboard
                 ]),
             ]),
         ]),
-        new(2, 2, 2, 76, [
+        new(2, 2, 2, 77, [
             new PendulumQuaternionValue(0, new PendulumQuaternion(8U, 9U, 61U, 0U, 1, 0, 1, 2)),
             new PendulumIntegerValue(21, 2147483651UL),
             new PendulumIntegerValue(22, 19261UL),
             new PendulumIntegerValue(45, 3UL),
             new PendulumIntegerValue(46, 6UL),
         ]),
-        new(3, 4, 1, 82, [
+        new(3, 4, 1, 83, [
             new PendulumIntegerValue(0, 2147483671UL),
         ]),
-        new(4, 5, 3, 65, [
+        new(4, 5, 3, 66, [
             new PendulumIntegerValue(4, 4339UL),
             new PendulumIntegerValue(7, 8958UL),
             new PendulumIntegerValue(11, 3277UL),
@@ -311,19 +311,19 @@ public static class PawnBlackboard
                 ]),
             ]),
         ]),
-        new(5, 8, 1, 71, [
+        new(5, 8, 1, 72, [
             new PendulumIntegerValue(1, 2147483675UL),
             new PendulumIntegerValue(3, 2147483649UL),
             new PendulumIntegerValue(13, 45UL),
             new PendulumIntegerValue(14, 65535UL),
         ]),
-        new(6, 9, 1, 94, [
+        new(6, 9, 1, 95, [
             new PendulumIntegerValue(1, 2147483674UL),
             new PendulumIntegerValue(3, 2147483649UL),
             new PendulumIntegerValue(7, 852UL),
             new PendulumIntegerValue(8, 65535UL),
         ]),
-        new(7, 10, 2, 72, [
+        new(7, 10, 2, 73, [
             new PendulumQuaternionValue(0, new PendulumQuaternion(10U, 3U, 26U, 0U, 15, 1, 0, 2)),
             new PendulumIntegerValue(1, 1947UL),
             new PendulumIntegerValue(2, 2190UL),
@@ -333,10 +333,10 @@ public static class PawnBlackboard
             new PendulumIntegerValue(13, 76UL),
             new PendulumIntegerValue(14, 8UL),
             new PendulumIntegerValue(18, 3UL),
-            new PendulumIntegerValue(19, 26UL),
-            new PendulumQuaternionValue(31, new PendulumQuaternion(0U, 0U, 3991U, 0U, 15, 0, 1, 2)),
+            new PendulumIntegerValue(20, 26UL),
+            new PendulumQuaternionValue(32, new PendulumQuaternion(0U, 0U, 3991U, 0U, 15, 0, 1, 2)),
         ]),
-        new(8, 12, 1, 73, [
+        new(8, 12, 1, 74, [
             new PendulumIntegerValue(0, 8388616UL),
             new PendulumIntegerValue(1, 2046UL),
             new PendulumIntegerValue(2, 1331UL),
@@ -349,10 +349,10 @@ public static class PawnBlackboard
             new PendulumIntegerValue(13, 6UL),
             new PendulumIntegerValue(14, 3UL),
         ]),
-        new(9, 13, 1, 64, [
+        new(9, 13, 1, 65, [
             new PendulumIntegerValue(6, 2147483670UL),
         ]),
-        new(10, 14, 19, 39, [
+        new(10, 14, 19, 40, [
             new PendulumIntegerValue(1, 7UL),
             new PendulumIntegerValue(2, 30UL),
             new PendulumIntegerValue(4, 8UL),
@@ -459,7 +459,7 @@ public static class PawnBlackboard
                 ]),
             ]),
         ]),
-        new(11, 33, 1, 101, [
+        new(11, 33, 1, 102, [
             new PendulumIntegerValue(2, 46UL),
             new PendulumIntegerValue(4, 2147483673UL),
             new PendulumIntegerValue(6, 2147483649UL),

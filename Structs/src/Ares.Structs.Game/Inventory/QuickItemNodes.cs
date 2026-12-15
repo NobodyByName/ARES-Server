@@ -38,7 +38,7 @@ public static class QuickItemNodes
     /// Descriptor of the node a plain quick-use item in hand, or being drawn or put away, has in the character state; its
     /// slot is the item's handle in the inventory state.
     /// </summary>
-    public const int PlainItemNodeDescriptor = 66;
+    public const int PlainItemNodeDescriptor = 67;
 
     /// <summary>Pages a plain item node takes in the character state.</summary>
     public const int PlainItemNodePages = 1;

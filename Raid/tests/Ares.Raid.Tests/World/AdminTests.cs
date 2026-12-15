@@ -50,7 +50,7 @@ public sealed class AdminTests
         (ulong X, ulong Y, ulong Z) reported = Position(session.PawnFrame(state));
         (ulong X, ulong Y, ulong Z) expected = Quantized(destination);
         Assert.All([(reported.X, expected.X), (reported.Y, expected.Y), (reported.Z, expected.Z)], axis => Assert.InRange((long)axis.Item1 - (long)axis.Item2, -10, 10));
-        Assert.Equal(destination.X, session.Channels.CharacterPosition!.Value.X, 0);
+        Assert.Equal(destination.X, session.Channels.CharacterPosition!.Value.X, tolerance: 0.5);
     }
 
     [Fact]

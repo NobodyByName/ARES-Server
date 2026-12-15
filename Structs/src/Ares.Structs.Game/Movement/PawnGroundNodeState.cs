@@ -10,7 +10,7 @@ public static class PawnGroundNodeState
     public const int InitialSlot = 8;
 
     /// <summary>Descriptor of the ground-node variable.</summary>
-    public const int DescriptorId = 73;
+    public const int DescriptorId = 74;
 
     /// <summary>Unknown field; it holds <see cref="UnknownField0MovingOffset"/> above its default while movement input is held.</summary>
     public const int UnknownField0 = 0;

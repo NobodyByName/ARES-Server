@@ -7,10 +7,10 @@ public static class PendulumInput
     public const int DirectStreamKind = 1;
 
     /// <summary>Descriptor id of each input frame slot, by slot.</summary>
-    public static IReadOnlyList<int> SlotDescriptors { get; } = [80, 70, 103, 106, 43, 102, 104, 90];
+    public static IReadOnlyList<int> SlotDescriptors { get; } = [81, 71, 104, 107, 44, 103, 105, 91];
 
     /// <summary>Descriptors an input frame can carry; the frame names a slot's descriptor by its index here.</summary>
-    public static IReadOnlyList<int> Descriptors { get; } = [43, 70, 80, 90, 102, 103, 104, 105, 106, 117];
+    public static IReadOnlyList<int> Descriptors { get; } = [44, 71, 81, 91, 103, 104, 105, 106, 107, 118];
 
     /// <summary>Slot holding character button claims and inventory commands.</summary>
     public const int CharacterClaimsSlot = 5;
@@ -55,10 +55,10 @@ public static class PendulumInput
     public const int InteractionRequestField = 1;
 
     /// <summary>Field of the interaction claim holding the target object id (0 for none).</summary>
-    public const int InteractionTargetField = 2;
+    public const int InteractionTargetField = 9;
 
     /// <summary>Field of the interaction claim holding the focused object, whose prompt shows (0 for none).</summary>
-    public const int InteractionFocusField = 3;
+    public const int InteractionFocusField = 10;
 
     /// <summary>Slot of the input variable holding the character position the client predicted.</summary>
     public const int PositionSlot = 3;
