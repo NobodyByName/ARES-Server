@@ -26,13 +26,14 @@ public readonly record struct ArcHoverInput(Vector3D MoveDestination, double? Fa
 /// controller sets how far it leans toward that aim (more the farther the aim lies, up to its speed's lean), the yaw
 /// controller how fast it turns its nose to its facing (unless its input sets the yaw rate), and the height controller the vertical acceleration it plans for;
 /// the working thrusters share the thrust and torque for those within their limits (see <see cref="ArcThrustAllocator"/>),
-/// each thruster's force follows its share at <see cref="ArcHoverTuning.ThrusterResponse"/>, its vertical force varies
+/// with their axial thrust compensating the tilt torque of sideways yaw and movement forces whether or not any thruster
+/// is broken; each thruster's force follows its share at <see cref="ArcHoverTuning.ThrusterResponse"/>, its vertical force varies
 /// randomly by <see cref="ArcHoverTuning.StabilityNoise"/>, it pushes from where it sits on the body, and the body takes one
 /// physics step. Hits are impulses on <see cref="Body"/>; the controller then rights it and brings it back to its aim.
 /// A broken thruster (<see cref="BreakThruster"/>) pushes no more and the rest share the work; the attitude it wants is
 /// drawn toward a noisy direction, down and toward its broken thrusters, by the broken share of its thrusters times
-/// <see cref="ArcHoverTuning.DestroyedThrusterUnstableFactor"/>, its thrust also offsets the tilt torque of its sideways
-/// forces, and when the rest cannot give the whole torque it gives up thrust down to
+/// <see cref="ArcHoverTuning.DestroyedThrusterUnstableFactor"/>, and when the rest cannot give the whole torque it gives
+/// up thrust down to
 /// <see cref="ArcHoverTuning.KeptThrustShare"/>, then rights itself more slowly, and once it cannot even offset its
 /// sideways forces they give way. With too few thrusters left it cannot hold itself up and tumbles. Without power
 /// (<see cref="PowerOff"/>) it is a plain body under gravity. It is deterministic for its seed.
@@ -379,9 +380,9 @@ public sealed class ArcHoverController
         }
     }
 
-    // With broken thrusters, the thrust along the body's Z axis also offsets the tilt torque its sideways forces (yaw and
-    // extra push, in the body's axes) give from the thrusters' heights and off-centre spread. When the rest cannot give the
-    // whole torque even with the thrust lowered to its kept share (ArcHoverTuning.KeptThrustShare), it gives the largest
+    // The thrust along the body's Z axis always offsets the tilt torque its sideways forces (yaw and extra push, in the
+    // body's axes) give from the thrusters' heights and off-centre spread. With broken thrusters, when the rest cannot give
+    // the whole torque even with the thrust lowered to its kept share (ArcHoverTuning.KeptThrustShare), it gives the largest
     // share of the righting torque it can beside that offset; when not even the offset fits, the sideways forces give way
     // until it can give the whole righting torque beside what is left of them. Returns the share of the sideways forces
     // it keeps.
