@@ -49,17 +49,9 @@ public static class MovementAssetSchemas
         new PropertyField("CrashPadLandingAnimations", PropertyType.ArrayOf(PropertyType.StructOf(DirectionalLandings))),
     ]);
 
-    /// <summary>A vault horizontal distance clamp: the most horizontal distance a vault may cover in a height range.</summary>
-    public static StructSchema VaultHorizontalDistanceClamp { get; } = new("VaultHorizontalDistanceClamp",
-    [
-        new PropertyField("HeightRange", PropertyType.StructOf(EngineStructs.Vector2D)),
-        new PropertyField("MaxHorizontalDistanceAllowedForVault", PropertyType.Double),
-    ]);
-
     /// <summary><c>FVaultDefinitionSettings</c>: settings of a vault definition set.</summary>
     public static StructSchema VaultDefinitionSettings { get; } = new("VaultDefinitionSettings",
     [
-        new PropertyField("HorizontalDistanceClamps", PropertyType.ArrayOf(PropertyType.StructOf(VaultHorizontalDistanceClamp))),
         new PropertyField("GlobalPlayRate", PropertyType.Double),
     ]);
 
