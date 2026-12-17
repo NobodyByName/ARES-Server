@@ -4,6 +4,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Ares.Host.Services.Status;
 using Ares.Structs.Backend.Accounts;
+using Ares.Structs.Backend.Identity;
+using Ares.Structs.Backend.Platform;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core;
 
@@ -39,6 +41,18 @@ public sealed class HostRouteTests : IAsyncLifetime
         Assert.Equal("ARES-Host", (await _host.GetJson("/health")).GetProperty("service").GetString());
         Assert.Equal(HttpStatusCode.NotImplemented, unknown.StatusCode);
         Assert.Equal("ARES-Host", unknown.Headers.Server.ToString());
+    }
+
+    [Fact]
+    public async Task Prelude_and_device_lookup_answer_without_sign_in()
+    {
+        using HttpClient client = _host.Anonymous();
+        foreach (string path in new[] { IdentityPaths.Prelude, PlatformPaths.AnticheatLookupDeviceId })
+        {
+            using HttpResponseMessage response = await client.PostAsJsonAsync(path, new { }, TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(JsonValueKind.Object, (await HostHarness.Json(response)).ValueKind);
+        }
     }
 
     [Fact]

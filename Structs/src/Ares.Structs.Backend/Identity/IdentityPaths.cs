@@ -6,6 +6,9 @@ public static class IdentityPaths
     /// <summary><c>POST</c> with an <see cref="OAuthTokenForm"/> body; reply <see cref="OAuthTokenResponse"/>.</summary>
     public const string Token = "/oauth2/token";
 
+    /// <summary><c>POST</c>, sent before <see cref="Token"/>; reply format not decoded yet.</summary>
+    public const string Prelude = "/prelude";
+
     /// <summary><c>GET</c>; reply <see cref="ThirdPartyAccessTokenResponse"/>.</summary>
     public const string ThirdPartyAccessToken = "/v1/shared/auth/third-party-access-token";
 

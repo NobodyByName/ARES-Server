@@ -66,7 +66,9 @@ public sealed class BackendRoutes
             return Task.FromResult(ServiceReply.Ok(new RawReply(GrpcWeb.ContentType, GrpcWeb.EmptyOkResponse())));
         });
 
-        // Identity and bootstrap.
+        // Identity and bootstrap. Prelude comes before sign-in and the device lookup may carry no Host token; both get an empty object.
+        Open(Post, IdentityPaths.Prelude, (_, _) => Task.FromResult(ServiceReply.Ok(EmptyResponse.Instance)));
+        Open(Post, PlatformPaths.AnticheatLookupDeviceId, (_, _) => Task.FromResult(ServiceReply.Ok(EmptyResponse.Instance)));
         Open(Post, IdentityPaths.Token, (request, _) =>
         {
             (OAuthTokenResponse? signedIn, Account? account) = identity.SignIn(request);

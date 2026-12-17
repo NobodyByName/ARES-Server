@@ -12,6 +12,9 @@ public static class PlatformPaths
     /// <summary><c>POST</c>; reply <see cref="RestrictionsResponse"/>.</summary>
     public const string AnticheatRestrictions = "/v1/shared/anticheat/restrictions";
 
+    /// <summary><c>POST</c>; reply format not decoded yet.</summary>
+    public const string AnticheatLookupDeviceId = "/v1/shared/anticheat/lookup-deviceid";
+
     /// <summary><c>GET</c>; reply <see cref="RestrictionsResponse"/>.</summary>
     public const string IsRestricted = "/v1/shared/is-restricted";
 
