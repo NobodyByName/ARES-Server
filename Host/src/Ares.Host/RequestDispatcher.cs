@@ -9,6 +9,7 @@ using Ares.Host.Services.Players;
 using Ares.Host.Services.Routing;
 using Ares.Host.Services.Status;
 using Ares.Structs.Backend;
+using Ares.Structs.Backend.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Primitives;
 
@@ -53,6 +54,18 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
         if (path != PublicStatus.Path)
         {
             log.Write(RequestEvent(request, method, path, body.Length, declared, backend.Json, form, backend.Authorization));
+        }
+
+        string address = request.Headers.Host.ToString();
+        if (path == IdentityPaths.Token && !MatchesPublicOrigin(address))
+        {
+            log.Write(new JsonObject
+            {
+                ["level"] = "WARNING",
+                ["sign_in_address"] = address,
+                ["public_origin"] = settings.PublicOrigin,
+                ["action"] = "the game rejects tokens issued for another address; set the player's server address and public-origin to the same host and port",
+            });
         }
 
         (int status, object reply) = await DispatchAsync(backend, context.RequestAborted).ConfigureAwait(false);
@@ -185,6 +198,14 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
             JsonValueKind.Array => "array",
             _ => "null",
         };
+    }
+
+    // The game addresses Host by its configured server address and compares that to the token issuer (public-origin).
+    private bool MatchesPublicOrigin(string address)
+    {
+        Uri origin = new(settings.PublicOrigin);
+        return Uri.TryCreate(origin.Scheme + Uri.SchemeDelimiter + address, UriKind.Absolute, out Uri? requested)
+            && string.Equals(requested.Host, origin.Host, StringComparison.OrdinalIgnoreCase) && requested.Port == origin.Port;
     }
 
     private double Now()

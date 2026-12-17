@@ -55,6 +55,22 @@ public sealed class HostRouteTests : IAsyncLifetime
         }
     }
 
+    [Theory]
+    [InlineData("localhost", true)]
+    [InlineData("127.0.0.1:18081", true)]
+    [InlineData("127.0.0.1:18080", false)]
+    public async Task Sign_in_on_another_address_than_public_origin_warns(string address, bool warns)
+    {
+        using HttpClient client = _host.Anonymous();
+        using HttpRequestMessage request = new(HttpMethod.Post, IdentityPaths.Token);
+        request.Headers.Host = address;
+        request.Content = new FormUrlEncodedContent([new KeyValuePair<string, string>("grant_type", "external")]);
+        using HttpResponseMessage response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(warns, _host.Log.Contains("\"sign_in_address\":\"" + address + "\"", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task Menu_sync_reads_the_players_tutorial_state_and_an_empty_cafe_event()
     {
