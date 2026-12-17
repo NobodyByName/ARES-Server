@@ -1,7 +1,10 @@
+using System.Globalization;
 using System.Net;
 using Ares.Common.Game.Inventory;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend.Progression;
+using MongoDB.Bson;
+using MongoDB.Driver;
 
 namespace Ares.Host.Tests;
 
@@ -103,5 +106,17 @@ public sealed class RaidReservationTests : IAsyncLifetime
 
         store.AddItem(ItemTechnicalNames.CombatMk1, DateTimeOffset.UnixEpoch);
         Assert.Contains(store.Inventory.Stash.Items, item => item.Type == ItemTechnicalNames.CombatMk1);
+    }
+
+    [Fact]
+    public async Task A_reserved_player_with_unreadable_data_names_the_player_when_the_host_starts()
+    {
+        _ = await _host.ReserveLootingAugment();
+        await _host.Database.Accounts.UpdateOneAsync(FilterDefinition<BsonDocument>.Empty, Builders<BsonDocument>.Update.Set("inventoryVersion", -1L),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        InvalidDataException error = await Assert.ThrowsAsync<InvalidDataException>(_host.RestartAsync);
+
+        Assert.StartsWith("player " + TestDatabase.UserId.ToString(CultureInfo.InvariantCulture), error.Message, StringComparison.Ordinal);
     }
 }

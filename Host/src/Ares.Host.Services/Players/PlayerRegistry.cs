@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.Common.Logging;
 using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Identity;
@@ -89,7 +90,14 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
     {
         foreach (long userId in database.ReservationOwners())
         {
-            _ = Find(userId);
+            try
+            {
+                _ = Find(userId);
+            }
+            catch (InvalidDataException error)
+            {
+                throw new InvalidDataException($"player {userId.ToString(CultureInfo.InvariantCulture)} (holds a raid reservation): {error.Message}", error);
+            }
         }
     }
 
