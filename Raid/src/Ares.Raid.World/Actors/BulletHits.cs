@@ -10,6 +10,9 @@ public enum BulletHitTarget
     /// <summary>One of the raid's ARCs.</summary>
     Arc,
 
+    /// <summary>Another player's character.</summary>
+    Player,
+
     /// <summary>Anything else the client and server both know: map geometry, a static actor or another known actor.</summary>
     World,
 
@@ -28,6 +31,7 @@ public enum BulletHitTarget
 /// <param name="RangeLeft">Range the bullet had left, in centimetres.</param>
 /// <param name="ActorLocation">Where the client saw the hit actor at the hit, in centimetres, when it said so.</param>
 /// <param name="At">Raid clock at which the hit was accepted, in seconds.</param>
+/// <param name="Victim">The hit player's user id when <paramref name="Target"/> is <see cref="BulletHitTarget.Player"/>; 0 otherwise.</param>
 public sealed record BulletHit(
     long Shooter,
     string Function,
@@ -38,7 +42,8 @@ public sealed record BulletHit(
     HitResult Hit,
     float RangeLeft,
     Vector3D? ActorLocation,
-    double At)
+    double At,
+    long Victim = 0)
 {
     /// <summary>Name of the hit component: its path inside its outer when the client named it by path, else its id.</summary>
     public string Component => Hit.Component.ByPath ? Hit.Component.Path ?? "" : $"0x{Hit.Component.Guid:x}";
@@ -104,6 +109,7 @@ public sealed class BulletHits
         string target = hit.Target switch
         {
             BulletHitTarget.Arc => $"arc #{hit.Arc!.Index} {hit.Arc.Class.Name}",
+            BulletHitTarget.Player => $"player {hit.Victim}",
             BulletHitTarget.World => "world",
             _ => "unresolved",
         };
