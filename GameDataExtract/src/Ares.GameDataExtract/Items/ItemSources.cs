@@ -171,6 +171,17 @@ internal sealed class ItemSources
         return values.Contains(member) ? NumberOf(values, scriptClass, member) : throw NotSet(scriptClass, member);
     }
 
+    /// <summary>
+    /// An <see cref="int"/> member's value from <paramref name="values"/>, or <paramref name="fallback"/> (the class default)
+    /// when the block does not hold it.
+    /// </summary>
+    /// <exception cref="InvalidDataException">Script class <paramref name="scriptClass"/>'s chain has no such member.</exception>
+    public int Integer(PropertyBag values, string scriptClass, string member, int fallback)
+    {
+        ExpectMember(scriptClass, member);
+        return values.Get(member, fallback);
+    }
+
     /// <summary>An <see cref="int"/> member's value from <paramref name="values"/>, which must hold it.</summary>
     /// <exception cref="InvalidDataException">The block does not hold the member, or script class <paramref name="scriptClass"/>'s chain has no such member.</exception>
     public int Integer(PropertyBag values, string scriptClass, string member)

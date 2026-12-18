@@ -57,13 +57,13 @@ public sealed partial class RaidWeapons
         if (Equipped().Any(item => item?.Id == current))
         {
             Gun gun = Get(current);
-            bool reloading = gun.State is WeaponProtocol.ReloadingState or WeaponProtocol.DryFireState;
+            bool reloading = IsReloading(gun.State) || gun.State == WeaponProtocol.DryFireState;
             bool firing = gun.State == WeaponProtocol.FiringState;
             if (!firing && fired)
             {
                 // The shot's cooldown: a sprinting shot keeps a short one; others add the time between shots.
                 double seconds = input.Sprinting ? MoodStateParameters.SprintingShotCombatSeconds
-                    : MoodStateParameters.CombatSeconds + (1f / MathF.Max((float)_items.FerroIFirearm.FireRate / 60f, 1e-8f));
+                    : MoodStateParameters.CombatSeconds + (1f / MathF.Max((float)Stats(gun).FireRate / 60f, 1e-8f));
                 cooldown = Arm(cooldown, seconds);
             }
 

@@ -47,6 +47,13 @@ public sealed class RaidItems
         UnitWeights = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.Weight);
         MaxAmounts = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => checked((int)Definitions.ByAsset[item.AssetId].MaxAmount));
         AssetIds = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.AssetId);
+        Firearms = Definitions.CarriedItems.Where(item => data.Items.FirearmsByClass.ContainsKey(item.ItemClass))
+            .ToDictionary(item => checked((ushort)item.UsableIndex), item => data.Items.FirearmsByClass[item.ItemClass]);
+        AmmoTypes = [.. data.Items.AmmoTypes.Select(name => data.Items.ByTechnicalName.TryGetValue(name, out ItemDefinition? ammo) ? (ushort?)checked((ushort)ammo.UsableIndex) : null)];
+        AmmoIndices = AmmoTypes.Select((ammo, index) => (ammo, index)).Where(entry => entry.ammo is not null).DistinctBy(entry => entry.ammo)
+            .ToDictionary(entry => entry.ammo!.Value, entry => entry.index);
+        WeaponMods = Definitions.CarriedItems.Where(item => data.Items.WeaponModsByClass.ContainsKey(item.ItemClass))
+            .ToDictionary(item => checked((ushort)item.UsableIndex), item => data.Items.WeaponModsByClass[item.ItemClass]);
     }
 
     /// <summary>The shared item definitions.</summary>
@@ -105,6 +112,21 @@ public sealed class RaidItems
 
     /// <summary>Number of mod slots on the Ferro I.</summary>
     public int FerroModSlotCount => FerroIFirearm.ModSlots.Count;
+
+    /// <summary>The firearm class of each carried firearm, by usable index.</summary>
+    public IReadOnlyDictionary<ushort, FirearmDefinition> Firearms { get; }
+
+    /// <summary>
+    /// Usable indices of the ammunition the character's inventory state counts, in its order (its reserve array's order; a
+    /// firearm's ammunition index is its ammunition's position); null for an entry that is no usable item.
+    /// </summary>
+    public IReadOnlyList<ushort?> AmmoTypes { get; }
+
+    /// <summary>The position of each ammunition item in <see cref="AmmoTypes"/> (its first), by usable index.</summary>
+    public IReadOnlyDictionary<ushort, int> AmmoIndices { get; }
+
+    /// <summary>The weapon mod class of each carried weapon mod, by usable index.</summary>
+    public IReadOnlyDictionary<ushort, WeaponModDefinition> WeaponMods { get; }
 
     /// <summary>Gameplay classes of the items a character can hold, by usable index, in the order the raid exports them.</summary>
     public IReadOnlyDictionary<ushort, string> HeldItemClasses { get; }

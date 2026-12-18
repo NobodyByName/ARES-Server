@@ -23,6 +23,14 @@ public sealed class ItemCatalog
         DisplayTags = GameDataIndex.Unique(content.ItemDisplayTags.Select(row => (row.AssetId, row.Tags)), "display tags of asset id");
         Firearms = content.Firearms;
         FirearmsByClass = GameDataIndex.Unique(Firearms.Select(firearm => (firearm.ItemClass, firearm)), "firearm class", StringComparer.Ordinal);
+        if (Firearms.FirstOrDefault(firearm => firearm.AmmoType is { } ammo && !ByTechnicalName.ContainsKey(ammo)) is { } unloadable)
+        {
+            throw new GameDataException($"The firearm class {unloadable.ItemClass} loads {unloadable.AmmoType}, which is not in the usable-item catalogue.");
+        }
+
+        WeaponMods = content.WeaponMods;
+        WeaponModsByClass = GameDataIndex.Unique(WeaponMods.Select(mod => (mod.ItemClass, mod)), "weapon mod class", StringComparer.Ordinal);
+        AmmoTypes = content.AmmoTypes;
         Shields = content.Shields;
         ShieldsByClass = GameDataIndex.Unique(Shields.Select(shield => (shield.ItemClass, shield)), "shield class", StringComparer.Ordinal);
         HealingItems = content.HealingItems;
@@ -57,6 +65,19 @@ public sealed class ItemCatalog
 
     /// <summary>Firearm item classes by class path (<see cref="ItemDefinition.ItemClass"/>).</summary>
     public IReadOnlyDictionary<string, FirearmDefinition> FirearmsByClass { get; }
+
+    /// <summary>Every weapon mod item class, ordered by class path.</summary>
+    public ImmutableArray<WeaponModDefinition> WeaponMods { get; }
+
+    /// <summary>Weapon mod item classes by class path (<see cref="ItemDefinition.ItemClass"/>).</summary>
+    public IReadOnlyDictionary<string, WeaponModDefinition> WeaponModsByClass { get; }
+
+    /// <summary>
+    /// Asset names of the ammunition the character's inventory state counts, in its order (the reserve array's order; a
+    /// firearm's ammunition index is its ammunition's position here). A usable item's asset name is its technical name;
+    /// the list also names ammunition that is no usable item.
+    /// </summary>
+    public ImmutableArray<string> AmmoTypes { get; }
 
     /// <summary>Every shield item class, ordered by class path.</summary>
     public ImmutableArray<ShieldDefinition> Shields { get; }

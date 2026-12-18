@@ -9,7 +9,7 @@ using Ares.Structs.Game.Pendulum;
 namespace Ares.Raid.World.Inventory;
 
 /// <summary>
-/// Server-owned choice of the item in hand, plus Ferro chambers, fire cadence, reload transfers, gadget power and the
+/// Server-owned choice of the item in hand, plus firearm magazines, fire cadence, reload transfers, gadget power and the
 /// use of healing items.
 /// </summary>
 /// <param name="inventory">The player's inventory, with the raid's item rules.</param>
@@ -36,17 +36,29 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         internal int State { get; set; }
         internal int Shots { get; set; }
 
-        /// <summary>The tick the shot's fire cooldown ends (<see cref="WeaponProtocol.WeaponFireCooldownField"/>).</summary>
-        internal uint FireCooldownEnd { get; set; }
+        /// <summary>The tick the latest fire cooldown was set (<see cref="WeaponProtocol.WeaponFireCooldownField"/>).</summary>
+        internal uint FireCooldownFrom { get; set; }
+
+        /// <summary>The fire cooldown on that tick, in time units; it counts down one tick's time on each later tick.</summary>
+        internal ulong FireCooldownUnits { get; set; }
+
+        /// <summary>Shots of the running burst or trigger hold (<see cref="FirearmProtocol.ConsecutiveShotsField"/>).</summary>
+        internal int ConsecutiveShots { get; set; }
+
+        /// <summary>Shots of a burst, set when a trigger press starts firing (<see cref="WeaponProtocol.WeaponBurstSizeField"/>).</summary>
+        internal int BurstSize { get; set; } = 1;
+
+        /// <summary>Whether a shot or aim press asked the running looping reload to stop after its current load.</summary>
+        internal bool WantExitReload { get; set; }
 
         /// <summary>The partial reload step an interrupted reload kept, or <see cref="NoReloadStep"/>.</summary>
         internal int ReloadStep { get; set; } = NoReloadStep;
 
         /// <summary>
-        /// How much of the reload's last tick its time does not fill, in time units: the reload ends on that tick, and its
-        /// time until ready reads that much less on every tick before.
+        /// How much of the timer's last tick its time does not fill, in time units: the timer runs out on that tick, and its
+        /// time until ready reads that much less on every tick before (and that much below zero on that tick).
         /// </summary>
-        internal ulong ReloadSlackUnits { get; set; }
+        internal ulong SlackUnits { get; set; }
 
         /// <summary>Reload time left, in time units, while the gun is put away mid-reload (its reload does not run).</summary>
         internal ulong? FrozenUnits { get; set; }
@@ -141,6 +153,10 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <summary>Technical name of the gun in hand after the latest applied input, or null when no gun is.</summary>
     public string? Firearm => Active(Equipped(), _selected) is { } gun && _items.Carried.TryGetValue(gun.AssetIndex, out ItemDefinition? item) ? item.TechnicalName : null;
 
+    /// <summary>Seconds to put away the item in hand after the latest applied input: its authored put-away time.</summary>
+    public double PutAwaySeconds => State(_frame).Current is { Node: { } node } ? QuickUse(node.Asset).UnequipSeconds
+        : Times(State(_frame).Current.Item ?? DefaultItem()).Unequip;
+
     /// <summary>
     /// The item in hand after the latest applied input, as the movement rules read it: its movement members and the
     /// weapon's state. A firearm, the Raider Tool and empty hands keep the item defaults their classes leave; empty hands
@@ -169,7 +185,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 Weapon = true,
                 Fired = _firedFrame != 0 && _firedFrame == _frame,
                 Firing = gun.State == WeaponProtocol.FiringState,
-                Reloading = gun.State == WeaponProtocol.ReloadingState,
+                Reloading = IsReloading(gun.State),
             };
         }
     }
@@ -257,7 +273,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 // zero through the draw, as the official server sends it.
                 Gun next = Get(equipped.Id);
                 next.ReadyAt = 0;
-                next.State = WeaponProtocol.IdleState;
+                next.SlackUnits = 0;
+                next.State = next.State == FirearmProtocol.WaitForBoltActionState ? next.State : WeaponProtocol.IdleState;
                 next.ResumeReload = next.ReloadStep != NoReloadStep;
             }
 
@@ -359,11 +376,12 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             Set(buffered.Field, buffered.Value);
         }
 
-        Set(WeaponProtocol.ReserveCountField, WeaponProtocol.AmmoTypeCount);
+        // The reserve holds the carried rounds of each ammunition the inventory state counts, in its order.
+        Set(WeaponProtocol.ReserveCountField, checked((ulong)_items.AmmoTypes.Count));
         values.RemoveAll(value => value.Field == WeaponProtocol.ReserveArrayField);
         values.Add(new PendulumArrayValue(WeaponProtocol.ReserveArrayField,
-            [.. Enumerable.Range(0, WeaponProtocol.AmmoTypeCount).Select(index => new PendulumArrayElement(index,
-                [new PendulumIntegerValue(0, Signed(index == WeaponProtocol.HeavyAmmoIndex ? inventory.HeavyAmmo : 0))]))]));
+            [.. _items.AmmoTypes.Select((ammo, index) => new PendulumArrayElement(index,
+                [new PendulumIntegerValue(0, Signed(ammo is { } rounds ? inventory.Rounds(rounds) : 0))]))]));
         List<PendulumVariable> result = [template with { Values = values }];
         // The Raider Tool and empty hands nodes link their item objects once the client knows them.
         foreach ((int slot, int handle, int field) in ((int, int, int)[])[(InventoryBlackboard.MeleeSlot, HandItemFields.RaiderToolHandle, HandItemFields.RaiderToolItemInstanceField),
@@ -386,6 +404,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             }
 
             Gun gun = Get(item.Id);
+            ItemDefinition row = _items.Carried[item.AssetIndex];
+            FirearmStats stats = Stats(item);
             int slot = WeaponProtocol.FirstWeaponSlot + index;
             result.Add(new PendulumVariable(slot, WeaponProtocol.FirstWeaponPosition + index, 1, WeaponProtocol.WeaponDescriptor,
             [
@@ -396,29 +416,31 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 new PendulumIntegerValue(WeaponProtocol.WeaponVisualIndexField, Signed(-1)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponItemCountField, Signed(1)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponDurabilityField, (ulong)(item.Durability * WeaponProtocol.DurabilityMaximum)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponFlagsField, WeaponProtocol.ConsumeAmmoMask | WeaponProtocol.BlockSprintMask | WeaponProtocol.PlayFiringEffectsMask),
-                new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(_items.FerroI.EquipSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponUnequipTimeField, Units(_items.FerroI.UnequipSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(_items.FerroI.ReEquipFromItemSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponOffhandUnequipTimeField, Units(_items.FerroI.UnequipToItemsSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponReloadTimeField, Units(_items.FerroReloadSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponZoomTimeField, Units(_items.FerroIFirearm.ZoomSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponFlagsField, WeaponProtocol.ConsumeAmmoMask | WeaponProtocol.BlockSprintMask | WeaponProtocol.PlayFiringEffectsMask
+                    | (gun.WantExitReload ? FirearmProtocol.WantExitReloadMask : 0)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(row.EquipSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponUnequipTimeField, Units(row.UnequipSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(row.ReEquipFromItemSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponOffhandUnequipTimeField, Units(row.UnequipToItemsSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponReloadTimeField, Units(stats.ReloadSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponZoomTimeField, Units(stats.Firearm.ZoomSeconds)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponAmmoField, (ulong)item.AmmoInClip),
                 new PendulumIntegerValue(WeaponProtocol.WeaponReadyTimeField, Signed(checked((int)Remaining(gun, frame)))),
-                new PendulumIntegerValue(WeaponProtocol.WeaponFireCooldownField,
-                    gun.FireCooldownEnd > frame ? (ulong)(gun.FireCooldownEnd - frame) * PawnBlackboard.TimePerTick : 0),
+                new PendulumIntegerValue(WeaponProtocol.WeaponFireCooldownField, FireCooldown(gun, frame)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponShotCountField, Signed(gun.Shots)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponAmmoIndexField, WeaponProtocol.HeavyAmmoIndex),
-                new PendulumIntegerValue(WeaponProtocol.WeaponClipSizeField, checked((ulong)_items.FerroClipSize)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponAmmoIndexField, checked((ulong)AmmoIndex(item))),
+                new PendulumIntegerValue(FirearmProtocol.ConsecutiveShotsField, checked((ulong)gun.ConsecutiveShots)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponBurstSizeField, checked((ulong)gun.BurstSize)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponClipSizeField, checked((ulong)stats.ClipSize)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponStateField, (ulong)gun.State),
-                new PendulumIntegerValue(WeaponProtocol.WeaponFiringModeField, FerroProtocol.FiringMode),
+                new PendulumIntegerValue(WeaponProtocol.WeaponFiringModeField, (ulong)stats.Firearm.FiringMode),
                 new PendulumIntegerValue(WeaponProtocol.WeaponReloadStepField, checked((ulong)(gun.ReloadStep + WeaponProtocol.ReloadStepBias))),
-                new PendulumIntegerValue(WeaponProtocol.WeaponFireRateField, (ulong)Math.Round(_items.FerroIFirearm.FireRate * WeaponProtocol.FireRateSteps / WeaponProtocol.FireRateMaximum)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponFireRateField, (ulong)Math.Round(stats.FireRate * WeaponProtocol.FireRateSteps / WeaponProtocol.FireRateMaximum)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponQualityField, WeaponProtocol.QualityBias),
                 // The client indexes one state per authored mod slot of the linked item.
-                new PendulumIntegerValue(WeaponProtocol.WeaponModSlotCountField, checked((ulong)_items.FerroModSlotCount)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponModSlotCountField, checked((ulong)stats.Firearm.ModSlots.Count)),
                 new PendulumArrayValue(WeaponProtocol.WeaponModSlotStatesField,
-                    [.. Enumerable.Range(0, _items.FerroModSlotCount).Select(entry => new PendulumArrayElement(entry,
+                    [.. Enumerable.Range(0, stats.Firearm.ModSlots.Count).Select(entry => new PendulumArrayElement(entry,
                         [new PendulumIntegerValue(0, WeaponProtocol.EmptyModSlot)]))]),
             ]));
         }
@@ -520,14 +542,14 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         Gun? reloading = null;
         if (Active(Equipped(), now.Current.Item) is { } held && _guns.TryGetValue(held.Id, out Gun? gun))
         {
-            // A reload stops running while the gun is put away; the end of the put-away interrupts it, also when the
-            // switch turns back to the same gun.
-            if (gun.State == WeaponProtocol.ReloadingState)
+            // A reload or a bolt cycle stops running while the gun is put away; the end of the put-away interrupts it, also
+            // when the switch turns back to the same gun. A bolt cycle still waited for stays waited for.
+            if (IsReloading(gun.State) || gun.State == FirearmProtocol.BoltActionState)
             {
                 gun.FrozenUnits ??= Remaining(gun, start - 1);
                 reloading = gun;
             }
-            else
+            else if (gun.State != FirearmProtocol.WaitForBoltActionState)
             {
                 gun.State = WeaponProtocol.IdleState;
             }
@@ -821,7 +843,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     {
         HandItemFields.RaiderToolHandle => (_items.RaiderTool.UnequipSeconds, _items.RaiderTool.EquipSeconds),
         WeaponProtocol.UnarmedHandle => (_items.Unarmed.UnequipSeconds, _items.Unarmed.EquipSeconds),
-        _ => (_items.FerroI.UnequipSeconds, _items.FerroI.EquipSeconds),
+        _ => (GunItem(item).UnequipSeconds, GunItem(item).EquipSeconds),
     };
 
     /// <summary>Time to put a firearm or hand item away for a quick-use item (a firearm's from its node's offhand unequip time).</summary>
@@ -829,7 +851,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     {
         HandItemFields.RaiderToolHandle => _items.RaiderTool.UnequipToItemsSeconds,
         WeaponProtocol.UnarmedHandle => _items.Unarmed.UnequipToItemsSeconds,
-        _ => _items.FerroI.UnequipToItemsSeconds,
+        _ => GunItem(item).UnequipToItemsSeconds,
     };
 
     /// <summary>Time to draw a firearm or hand item back after a quick-use item (a firearm's from its node's offhand equip time).</summary>
@@ -837,8 +859,11 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     {
         HandItemFields.RaiderToolHandle => _items.RaiderTool.ReEquipFromItemSeconds,
         WeaponProtocol.UnarmedHandle => _items.Unarmed.ReEquipFromItemSeconds,
-        _ => _items.FerroI.ReEquipFromItemSeconds,
+        _ => GunItem(item).ReEquipFromItemSeconds,
     };
+
+    /// <summary>The item row of the gun an item choice resolves to (<see cref="Handle(Guid?)"/>).</summary>
+    private ItemDefinition GunItem(Guid item) => _items.Carried[Active(Equipped(), item)!.AssetIndex];
 
     /// <summary>Whether the item is a quick-use item in the belt.</summary>
     private bool IsQuick(Guid item) => Belt(item) is { } carried && _items.Traits.Of(carried.AssetIndex).QuickUse is not null;
@@ -864,8 +889,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
     private ContainerItem? Belt(Guid item) => inventory.Containers[inventory.Belt].Items.FirstOrDefault(entry => entry?.Id == item);
 
+    /// <summary>The loadout's two weapon slots, each holding a firearm a character can draw (one with a held class), or null.</summary>
     private ContainerItem?[] Equipped() => [.. inventory.Containers[inventory.Loadout].Items.Take(2)
-        .Select(item => item?.AssetIndex == _items.FerroIIndex ? item : null)];
+        .Select(item => item is not null && _items.Firearms.ContainsKey(item.AssetIndex) && _items.HeldItemClasses.ContainsKey(item.AssetIndex) ? item : null)];
 
     private Gun Get(Guid id)
     {

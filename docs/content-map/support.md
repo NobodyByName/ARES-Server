@@ -110,10 +110,14 @@ starts, and Raid simulates each player's movement on it: walking, crouching, spr
 rolls, jumps and landings, vaults and ladder climbs. Walking and running on flat ground work; the other moves are
 not checked yet.
 
-In Raid the slot-1 Ferro I starts drawn, and equipped guns start loaded from carried Heavy Ammo.
-Switching between the Ferro I, the Raider Tool and empty hands plays the put-away and draw
+In Raid the slot-1 gun starts drawn, and equipped guns start loaded from their own carried ammunition.
+Switching between guns, the Raider Tool and empty hands plays the put-away and draw
 animations; the Ferro I fires at its semi-automatic cadence and reloads one round at a time from
-carried Heavy Ammo. These work, with known issues. Raid registers the hits the client reports; a hit on a Wasp
+carried Heavy Ammo. These work with the Ferro I, with known issues. Every other gun with a plain firearm class
+(rifles, shotguns, pistols, SMGs, the LMG and others) draws, fires in its own mode (semi-automatic, automatic, burst or
+bolt action) and reloads with its own ammunition and magazine; this is untested. Beam, railgun, charged-burst,
+adjustable energy shotgun, double-action and launcher weapons cannot be drawn yet. Magazine, fire-rate and reload mods
+on a gun apply; burst-size, cooldown and firing-mode mods do not. Raid registers the hits the client reports; a hit on a Wasp
 knocks it around and damages it (see below). Fitting mods and upgrades remain future work.
 
 Wasp bullets damage players: the shield first, then health, per hit zone, with the game's hit reactions and
@@ -134,7 +138,7 @@ the items described above.
 Every other weapon (each quality level, and the Amplified variants), the Medium and Heavy Shields, the higher-tier
 augments and the Zipline can also be kept in Storage, carried in a raid with their weight, brought home by
 extraction and granted with `inventory add`; loot rules can put weapons and shields in containers. Drawing and
-firing weapons other than the Ferro, equipping augments other than the Mk. 1, placing the Zipline and fitting mods
+firing them is described above; equipping augments other than the Mk. 1, placing the Zipline and fitting mods
 are not implemented. Workshop stations, the Outpost, experience, skills, research and currencies other than coins
 are progression systems rather than items, listed in their own content map categories; their support is not assessed yet.
 
@@ -150,8 +154,8 @@ implemented. Buying works in the menu.
 
 Apollo, Shani, Tian Wen and Lance list all their offers too (18, 11, 30 and 22). Juanito's Nomadic Envoys tab
 lists a weekly rotation with limited lifetime stock and sells the Bonus stash upgrade (12 more slots per tier, two
-tiers) for high-tier parts by scrap value. Weapons other than the Ferro, the Zipline and higher-tier augments
-bought there are carried but cannot be used or equipped yet.
+tiers) for high-tier parts by scrap value. The Zipline and higher-tier augments bought there are carried but
+cannot be used or equipped yet; weapons bought there are used as described above.
 
 Every supported item shows its value in the menu, and right-clicking it in Storage sells all or part of
 the stack for coins, which collect in one stack shown as the wallet. The price is the item's game value

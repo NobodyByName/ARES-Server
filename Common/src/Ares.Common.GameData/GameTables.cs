@@ -41,6 +41,16 @@ public static class GameTables
     /// <summary>Every firearm item class (<see cref="FirearmDefinition"/>), ordered by class path (ordinal).</summary>
     public const string Firearms = "firearms.json";
 
+    /// <summary>Every weapon mod item class (<see cref="WeaponModDefinition"/>), ordered by class path (ordinal).</summary>
+    public const string WeaponMods = "weapon-mods.json";
+
+    /// <summary>
+    /// Asset names (strings) of the ammunition the character's inventory state counts, in its order: a firearm's
+    /// ammunition index is its ammunition's position here, and the reserve array follows the same order. A usable item's
+    /// asset name is its technical name; the list also names ammunition that is no usable item (bow arrows).
+    /// </summary>
+    public const string AmmoTypes = "ammo-types.json";
+
     /// <summary>Every shield item class (<see cref="ShieldDefinition"/>), ordered by class path (ordinal).</summary>
     public const string Shields = "shields.json";
 

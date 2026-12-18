@@ -316,8 +316,8 @@ internal sealed class PlayerLoot : IPlayerFamily
         _links.Advance(sender, new LootSteps(this, raid));
     }
 
-    // Longest time to put the held item away and draw the raider tool.
-    private static double ToolDrawSeconds(RaidItems items) => items.FerroI.UnequipSeconds + items.RaiderTool.EquipSeconds;
+    // Time to put the item in hand away and draw the raider tool.
+    private static double ToolDrawSeconds(RaidItems items, RaidWeapons weapons) => weapons.PutAwaySeconds + items.RaiderTool.EquipSeconds;
 
     // Runs this player's search: names the character's interactor once, starts a requested search (the client
     // lines up, then holds) unless another player holds the container, cancels it on movement, opens the container
@@ -336,7 +336,7 @@ internal sealed class PlayerLoot : IPlayerFamily
             // An opened container has no breach left: it opens again once the character is lined up. A press
             // that takes the raider tool out first lines up only once the held item is put away and the tool drawn.
             double? opened = states.OpenedAt(pressed.Index);
-            double draw = drawsTool && type.EquipsRaiderTool && opened is null ? ToolDrawSeconds(raid.GameData.Items) : 0;
+            double draw = drawsTool && type.EquipsRaiderTool && opened is null ? ToolDrawSeconds(raid.GameData.Items, player.Member.Weapons) : 0;
             double requested = raid.WorldSeconds(now) + draw;
             if (states.TryHold(pressed.Index, player.Member.Id, requested + type.AlignmentSeconds))
             {

@@ -41,6 +41,18 @@ namespace Ares.Structs.Game.Inventory;
 /// The damage multiplier by distance (<c>DamageFalloff</c>, a float curve over centimetres), keys in increasing distance;
 /// empty when the firearm has none (a multiplier of 1).
 /// </param>
+/// <param name="AmmoType">
+/// Technical name of the ammunition item the firearm loads (<c>AmmoType</c>); null when its class chain names none.
+/// </param>
+/// <param name="ScriptClass">The script class the firearm's Blueprint chain derives from, with its prefix (for example <c>UFirearmItem</c>).</param>
+/// <param name="FiringMode">How the trigger fires (<c>FiringMode</c>).</param>
+/// <param name="BurstSize">Shots of one burst of a <see cref="FiringMode.Burst"/> firearm (<c>BurstSize</c>).</param>
+/// <param name="ProjectilesPerShot">Projectiles one shot fires, for example a shotgun's pellets (<c>ProjectilesPerShot</c>); one round each shot.</param>
+/// <param name="CooldownSeconds">
+/// Wait after a burst, or the bolt cycle of a <see cref="FiringMode.BoltAction"/> firearm, in seconds (<c>BaseCooldownTime</c>).
+/// </param>
+/// <param name="OneAmmoReloadsFullClip">Whether a reload takes one round from the reserve and fills the magazine (<c>bOneAmmoReloadsFullClip</c>).</param>
+/// <param name="LoopingReload">The round-by-round reload (<c>bLoopingReloads</c>); null for a magazine reload.</param>
 public sealed record FirearmDefinition(
     string ItemClass,
     double ClipSize,
@@ -59,7 +71,47 @@ public sealed record FirearmDefinition(
     double AiArmorDamageMultiplier,
     double AiArmorPropagationMultiplier,
     double AiWeakSpotDamageMultiplier,
-    IReadOnlyList<FloatCurveKey> DamageFalloff);
+    IReadOnlyList<FloatCurveKey> DamageFalloff,
+    string? AmmoType,
+    string ScriptClass,
+    FiringMode FiringMode,
+    int BurstSize,
+    int ProjectilesPerShot,
+    double CooldownSeconds,
+    bool OneAmmoReloadsFullClip,
+    LoopingReload? LoopingReload);
+
+/// <summary>How a firearm's trigger fires (<c>EFiringMode</c>).</summary>
+public enum FiringMode
+{
+    /// <summary>One shot each press.</summary>
+    Single = 0,
+
+    /// <summary><see cref="FirearmDefinition.BurstSize"/> shots each press, then the cooldown.</summary>
+    Burst = 1,
+
+    /// <summary>Shots while the trigger is held.</summary>
+    Auto = 2,
+
+    /// <summary>A shot after a charge.</summary>
+    Charged = 3,
+
+    /// <summary>One shot each press, fired from a hold.</summary>
+    SingleHold = 4,
+
+    /// <summary>One shot each press, then a bolt cycle.</summary>
+    BoltAction = 5,
+}
+
+/// <summary>
+/// A round-by-round reload (<c>bLoopingReloads</c>): an entry, then one loop per load of up to <paramref name="BaseAmount"/>
+/// rounds until the magazine is full, the reserve is empty or a shot or aim press asks to stop, then an exit.
+/// </summary>
+/// <param name="EntrySeconds">Time before the first load (<c>LoopingReloadEntryTime</c>).</param>
+/// <param name="LoopSeconds">Time of each load (<c>LoopingReloadLoopTime</c>).</param>
+/// <param name="ExitSeconds">Time after the last load (<c>LoopingReloadExitTime</c>).</param>
+/// <param name="BaseAmount">Rounds each load takes (<c>LoopingReloadBaseAmount</c>).</param>
+public sealed record LoopingReload(double EntrySeconds, double LoopSeconds, double ExitSeconds, int BaseAmount);
 
 /// <summary>A step of a partial reload (<c>FPartialReloadStep</c>).</summary>
 /// <param name="EntrySeconds">Time the reload resumed from this step spends before its point (<c>EntryTime</c>; negative skips ahead).</param>
@@ -69,7 +121,8 @@ public sealed record FirearmDefinition(
 public sealed record PartialReloadStep(double EntrySeconds, double PartialSeconds, bool Resizes, double ResizeWeight);
 
 /// <summary>
-/// The class defaults of the weapon item scripts (<c>UWeaponItem</c>, and <c>UItemBase</c> for the zoom time) that a
+/// The class defaults of the weapon item scripts (<c>UWeaponItem</c>, <c>UModifiableItemBase</c> for the cooldown and
+/// <c>UItemBase</c> for the zoom time) that a
 /// firearm item class whose class default object sets none of them takes.
 /// </summary>
 public static class WeaponItemDefaults
@@ -112,6 +165,36 @@ public static class WeaponItemDefaults
 
     /// <summary><c>AIWeakSpotDamageMultiplier</c>.</summary>
     public const double AiWeakSpotDamageMultiplier = 1;
+
+    /// <summary><c>FiringMode</c>.</summary>
+    public const FiringMode Firing = FiringMode.Single;
+
+    /// <summary><c>BurstSize</c>.</summary>
+    public const int BurstSize = 3;
+
+    /// <summary><c>ProjectilesPerShot</c>.</summary>
+    public const int ProjectilesPerShot = 1;
+
+    /// <summary><c>BaseCooldownTime</c> (<c>UModifiableItemBase</c>), in seconds.</summary>
+    public const double CooldownSeconds = 0;
+
+    /// <summary><c>bOneAmmoReloadsFullClip</c>.</summary>
+    public const bool OneAmmoReloadsFullClip = false;
+
+    /// <summary><c>bLoopingReloads</c>.</summary>
+    public const bool LoopingReloads = false;
+
+    /// <summary><c>LoopingReloadEntryTime</c>, in seconds.</summary>
+    public const double LoopingReloadEntrySeconds = 0.5;
+
+    /// <summary><c>LoopingReloadLoopTime</c>, in seconds.</summary>
+    public const double LoopingReloadLoopSeconds = 0.5;
+
+    /// <summary><c>LoopingReloadExitTime</c>, in seconds.</summary>
+    public const double LoopingReloadExitSeconds = 0.5;
+
+    /// <summary><c>LoopingReloadBaseAmount</c>.</summary>
+    public const int LoopingReloadBaseAmount = 1;
 }
 
 /// <summary>

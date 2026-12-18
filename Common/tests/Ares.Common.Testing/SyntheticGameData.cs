@@ -122,7 +122,9 @@ public sealed class SyntheticGameData
             LoadoutFrames = [.. frames.OrderBy(frame => frame.TechnicalName, StringComparer.Ordinal)],
             Firearms = [new FirearmDefinition(Named(GameNames.Items.FerroI).ItemClass, 1, 50, 2.5, [0.5], 1.0, 1.5, 0.2, 0, true,
                 [new PartialReloadStep(0, 0.4, true, 1), new PartialReloadStep(-0.2, 1.0, false, 1), new PartialReloadStep(0.1, 1.65, false, 1)], 1,
-                [3_000_001, 3_000_002, 3_000_003], 40, 1.5, 1, 1, [])],
+                [3_000_001, 3_000_002, 3_000_003], 40, 1.5, 1, 1, [], GameNames.Items.HeavyAmmo, FirearmProtocol.WeaponNodeScriptClass,
+                FiringMode.Single, WeaponItemDefaults.BurstSize, 1, 0, false, null)],
+            AmmoTypes = [GameNames.Items.HeavyAmmo],
             Shields = [new ShieldDefinition(Named(GameNames.Items.LightShield).ItemClass, 40, 0.4, 0.2, [ArmorZone.Body, ArmorZone.Head, ArmorZone.Legs], new ShieldChargeUp(2, 0.25, 1))],
             MenuAugments =
             [

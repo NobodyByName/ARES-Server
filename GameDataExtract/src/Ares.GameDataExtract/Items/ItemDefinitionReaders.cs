@@ -8,13 +8,18 @@ using Ares.Structs.Game.Inventory;
 namespace Ares.GameDataExtract.Items;
 
 /// <summary>
-/// Reads the per-class item tables: firearms (item classes deriving from <c>UFirearmItem</c>) and shields (the classes
-/// of armor items) from their class default objects, augments and loadout frames from their data assets. A shield's
-/// armor zones are stored whole (an array), its charge-up config member by member over the struct's defaults.
+/// Reads the per-class item tables: firearms (item classes deriving from <c>UFirearmItem</c>), weapon mods (deriving from
+/// <c>UWeaponModItem</c>) and shields (the classes of armor items) from their class default objects, augments and loadout
+/// frames from their data assets. A shield's armor zones are stored whole (an array), its charge-up config member by
+/// member over the struct's defaults.
 /// </summary>
 internal static class ItemDefinitionReaders
 {
     private const string FirearmScriptClass = "UFirearmItem";
+    private const string AmmoTypeMember = "AmmoType";
+    private const string ModScriptClass = "UWeaponModItem";
+    private const string ModDataMember = "ModData";
+    private const string BakedDeltaMember = "BakedModifiersDelta";
     private const string ModSlotsMember = "ModSlots";
     private const string FalloffMember = "DamageFalloff";
     private const string QualitySetMember = "FixedWeaponQuailitySet";
@@ -26,10 +31,35 @@ internal static class ItemDefinitionReaders
     private const string ArmorZonePrefix = "EArmorZone::";
 
     /// <summary>Every firearm class of the catalogue's items, ordered by class path (ordinal).</summary>
-    public static ImmutableArray<FirearmDefinition> Firearms(ItemSources sources, ItemClasses classes, InventoryStructures structures, IEnumerable<ItemAsset> items)
+    public static ImmutableArray<FirearmDefinition> Firearms(ItemSources sources, ItemClasses classes, InventoryStructures structures, IReadOnlyList<ItemAsset> items)
     {
+        Dictionary<string, string> technicalNames = items.ToDictionary(item => item.Asset.PackageName, item => item.Row.TechnicalName, StringComparer.Ordinal);
         return [.. DistinctClasses(items.Where(item => sources.Derives(item.Class.ScriptClass, FirearmScriptClass)))
-            .Select(type => Firearm(sources, classes, structures, type))];
+            .Select(type => Firearm(sources, classes, structures, technicalNames, type))];
+    }
+
+    /// <summary>Every weapon mod class of the catalogue's items, ordered by class path (ordinal).</summary>
+    /// <exception cref="InvalidDataException">A baked modifier member holds no number.</exception>
+    public static ImmutableArray<WeaponModDefinition> WeaponMods(ItemSources sources, ItemClasses classes, IEnumerable<ItemAsset> items)
+    {
+        return [.. DistinctClasses(items.Where(item => sources.Derives(item.Class.ScriptClass, ModScriptClass))).Select(type =>
+        {
+            PropertyBag? delta = classes.Defaults(type).Get<PropertyBag?>(ModDataMember, null)?.Get<PropertyBag?>(BakedDeltaMember, null);
+            return new WeaponModDefinition(type.Path,
+                StatModifier(delta, "ClipSize"), StatModifier(delta, "FireRate"), StatModifier(delta, "ReloadTime"));
+        })];
+
+        // A cooked struct leaves out members at their zero default.
+        static WeaponStatModifier StatModifier(PropertyBag? delta, string stat) => delta?.Get<PropertyBag?>(stat, null) is { } block
+            ? new WeaponStatModifier(Number(block, stat, "Add"), Number(block, stat, "AddMultiply"), Number(block, stat, "Multiply"))
+            : WeaponStatModifier.None;
+
+        static double Number(PropertyBag block, string stat, string member) => block.Get<object>(member, 0.0) switch
+        {
+            double value => value,
+            float value => value,
+            { } other => throw new InvalidDataException($"{BakedDeltaMember}.{stat}.{member} holds a {other.GetType().Name}, not a number"),
+        };
     }
 
     /// <summary>Every shield class of the catalogue's armor items, ordered by class path (ordinal).</summary>
@@ -97,7 +127,8 @@ internal static class ItemDefinitionReaders
     private static IEnumerable<ItemClass> DistinctClasses(IEnumerable<ItemAsset> items) =>
         items.Select(item => item.Class).DistinctBy(type => type.Path).OrderBy(type => type.Path, StringComparer.Ordinal);
 
-    private static FirearmDefinition Firearm(ItemSources sources, ItemClasses classes, InventoryStructures structures, ItemClass type)
+    private static FirearmDefinition Firearm(ItemSources sources, ItemClasses classes, InventoryStructures structures,
+        IReadOnlyDictionary<string, string> technicalNames, ItemClass type)
     {
         PropertyBag values = classes.Defaults(type);
         string script = type.ScriptClass;
@@ -118,7 +149,36 @@ internal static class ItemDefinitionReaders
             sources.Number(values, script, "AIArmorDamageMultiplier", WeaponItemDefaults.AiArmorDamageMultiplier),
             sources.Number(values, script, "AIArmorPropagationMultiplier", WeaponItemDefaults.AiArmorPropagationMultiplier),
             sources.Number(values, script, "AIWeakSpotDamageMultiplier", WeaponItemDefaults.AiWeakSpotDamageMultiplier),
-            Falloff(sources, type));
+            Falloff(sources, type),
+            AmmoType(sources, technicalNames, type),
+            script,
+            (FiringMode)sources.Byte(values, script, "FiringMode", (byte)WeaponItemDefaults.Firing),
+            sources.Integer(values, script, "BurstSize", WeaponItemDefaults.BurstSize),
+            sources.Integer(values, script, "ProjectilesPerShot", WeaponItemDefaults.ProjectilesPerShot),
+            sources.Number(values, script, "BaseCooldownTime", WeaponItemDefaults.CooldownSeconds),
+            sources.Flag(values, script, "bOneAmmoReloadsFullClip", WeaponItemDefaults.OneAmmoReloadsFullClip),
+            sources.Flag(values, script, "bLoopingReloads", WeaponItemDefaults.LoopingReloads)
+                ? new LoopingReload(
+                    sources.Number(values, script, "LoopingReloadEntryTime", WeaponItemDefaults.LoopingReloadEntrySeconds),
+                    sources.Number(values, script, "LoopingReloadLoopTime", WeaponItemDefaults.LoopingReloadLoopSeconds),
+                    sources.Number(values, script, "LoopingReloadExitTime", WeaponItemDefaults.LoopingReloadExitSeconds),
+                    sources.Integer(values, script, "LoopingReloadBaseAmount", WeaponItemDefaults.LoopingReloadBaseAmount))
+                : null);
+    }
+
+    /// <summary>Technical name of the catalogue item the most derived class of a firearm's chain names as its <c>AmmoType</c>, or null.</summary>
+    /// <exception cref="InvalidDataException">The reference names no catalogue item.</exception>
+    private static string? AmmoType(ItemSources sources, IReadOnlyDictionary<string, string> technicalNames, ItemClass type)
+    {
+        if (sources.Holder(type.DefaultObject, AmmoTypeMember) is not ({ } own, { } package)
+            || own.Get<ObjectReference>(AmmoTypeMember) is not { Value: not 0 } reference)
+        {
+            return null;
+        }
+
+        string ammo = ItemSources.ImportedPackage(package, reference);
+        return technicalNames.TryGetValue(ammo, out string? name) ? name
+            : throw new InvalidDataException($"{type.Path}: {AmmoTypeMember} names {ammo}, which is no catalogue item");
     }
 
     /// <summary>The keys of the damage falloff curve the most derived class of a firearm's chain sets, or none.</summary>

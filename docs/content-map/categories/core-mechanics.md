@@ -42,7 +42,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-2-0"></a>Shooting | Working | Ferro only. |
+| <a id="content-root-0-2-0"></a>Shooting | Working | Tested with the Ferro. Other plain firearms draw, fire and reload with their own ammunition, untested; beam, railgun, charged-burst, energy shotgun, double-action and launcher weapons cannot be drawn yet. |
 | <a id="content-root-0-2-1"></a>Damaging ARCs | Working | Wasp only. |
 | <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp only. |
 | <a id="content-root-0-2-3"></a>ARC spawning | Not implemented | Operators place ARCs by command. |

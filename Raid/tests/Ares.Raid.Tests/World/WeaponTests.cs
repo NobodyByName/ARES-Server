@@ -23,10 +23,15 @@ public sealed class WeaponTests
     [InlineData(GameNames.Items.FerroI, 0xD0674436U)]
     [InlineData(GameNames.Items.Unarmed, 0xD0674436U)]
     [InlineData(GameNames.Items.RaiderTool, 0xB63AEA3CU)]
+    [InlineData("DA_Item_AssaultRifle_Heavy_01", 0xD0674436U)]
+    [InlineData("DA_Item_Shotgun_PumpAction_01", 0xD0674436U)]
+    [InlineData("DA_Item_SniperRifle_BoltAction_Medium_01", 0xD0674436U)]
     public void Held_item_class_exports_carry_their_own_network_checksums(string item, uint expected)
     {
-        string itemClass = TestGameData.Data.Items.ByTechnicalName[item].ItemClass;
-        ScriptedPlayer session = new(loadout: WithWeapons());
+        ItemDefinition definition = TestGameData.Data.Items.ByTechnicalName[item];
+        string itemClass = definition.ItemClass;
+        // A firearm's class goes out with the character that carries it.
+        ScriptedPlayer session = new(loadout: TestGameData.Items.Firearms.ContainsKey(checked((ushort)definition.UsableIndex)) ? WithWeapons(weapon: definition.AssetId) : WithWeapons());
         session.Flush("exports");
         ulong guid = session.Raid.Imports.Classes[itemClass];
         StaticObjectExport exported = Assert.Single(session.Sent.Where(bunch => bunch.PackageExports)
@@ -388,6 +393,27 @@ public sealed class WeaponTests
         Assert.Equal(0, inventory.HeavyAmmo);
         Assert.Equal(0, weapons.ReloadsCompleted);
         Assert.Equal(0, inventory.Containers[inventory.Loadout].Items[0]!.AmmoInClip);
+    }
+
+    [Fact]
+    public void A_raid_loads_any_loadout_gun_with_its_own_ammunition_up_to_its_own_magazine()
+    {
+        ItemDefinition medium = TestGameData.Data.Items.ByTechnicalName["DA_Item_MediumAmmo"];
+        ItemDefinition rifle = TestGameData.Items.Definitions.CarriedItems.First(item =>
+            TestGameData.Data.Items.FirearmsByClass.GetValueOrDefault(item.ItemClass) is { AmmoType: "DA_Item_MediumAmmo", ClipSize: > 1 });
+        int clip = checked((int)TestGameData.Data.Items.FirearmsByClass[rifle.ItemClass].ClipSize);
+        int stack = TestGameData.Items.MaxAmount(checked((ushort)medium.UsableIndex));
+        PlayerLoadout loadout = WithWeapons(weapon: rifle.AssetId);
+        loadout = loadout with { Items = [.. loadout.Items.Select(item => item.GameAssetId == TestGameData.Items.HeavyAmmo.AssetId ? item with { GameAssetId = medium.AssetId, Amount = stack } : item)] };
+        RaidInventory inventory = new(TestGameData.Items, loadout);
+        ContainerItem gun = inventory.Containers[inventory.Loadout].Items[0]!;
+        Assert.Equal((clip, clip, stack - clip), (inventory.Firearm(gun)!.ClipSize, gun.AmmoInClip, inventory.Reserve(gun)));
+        Assert.False(inventory.SetChamber(gun.Id, clip + 1));
+        // A chambered round weighs as much as one of its ammunition stack.
+        double loaded = inventory.Weight;
+        Assert.True(inventory.SetChamber(gun.Id, clip - 1));
+        Assert.Equal(loaded - medium.Weight, inventory.Weight, precision: 9);
+        Assert.Null(inventory.Firearm(inventory.Containers[inventory.Backpack].Items[5]!));
     }
 
     [Fact]

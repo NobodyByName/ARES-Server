@@ -1,3 +1,4 @@
+using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -5,8 +6,10 @@ using Ares.Structs.Game.Movement;
 namespace Ares.Raid.World.Inventory;
 
 /// <summary>
-/// The gun in hand's fire and reload, as the client's weapon update runs them each tick (<c>UWeaponItem.PendulumUpdate</c>):
-/// a reload press, else an interruption when reloading is blocked, then what the gun's timer ends.
+/// The gun in hand's reload, as the client's weapon update runs it each tick (<c>UWeaponItem.PendulumUpdate</c>): a reload
+/// press, else an interruption when reloading is blocked, then what the gun's timer ends. A magazine reload loads every
+/// round it can at its end; a looping reload loads a few rounds per loop until the magazine is full, the reserve is out
+/// or a shot or aim press asks it to stop.
 /// </summary>
 public sealed partial class RaidWeapons
 {
@@ -18,6 +21,12 @@ public sealed partial class RaidWeapons
     /// <c>PendulumHandleReloadCancel</c>), in seconds.
     /// </summary>
     private const double ReloadCancelLockoutSeconds = 0.4;
+
+    /// <summary>
+    /// A bolt cycle put away with at least this much left is done again on the next draw (a literal of
+    /// <c>HandleUndeploy</c>), in seconds.
+    /// </summary>
+    private const double BoltRestartSeconds = 0.4;
 
     private readonly BoundedLog _reloadLog = new(12);
     private uint? _interactionBlocksReloadAt;
@@ -48,64 +57,41 @@ public sealed partial class RaidWeapons
         if (input.ReloadDown && !_reloadDown)
         {
             // A press starts a reload in any state but reloading, also while the shot's cooldown runs.
-            if (gun.State != WeaponProtocol.ReloadingState && !blocked && CanReload(gun))
+            if (!IsReloading(gun.State) && !blocked && CanReload(gun))
             {
                 StartReload(gun, frame, pressed: true);
             }
         }
-        else if (gun.State == WeaponProtocol.ReloadingState && blocked)
+        else if (IsReloading(gun.State) && blocked)
         {
-            Interrupt(gun, frame, Remaining(gun, frame - 1));
-        }
-    }
-
-    /// <summary>What the gun does once its timer has run out: finish a reload, fire, or dry fire into a reload.</summary>
-    private void Dispatch(Gun gun, WeaponInput input, uint frame)
-    {
-        ContainerItem current = Loaded(gun);
-        bool trigger = input is { AllowPrimary: true, FireBlocked: false, FireDown: true } && (!_fireDown || input.FirePressed);
-        switch (gun.State)
-        {
-            case WeaponProtocol.ReloadingState:
-                CompleteReload(gun);
-                break;
-            case WeaponProtocol.FiringState:
-                // The shot's cooldown ends: the gun is idle, and may fire again from the next tick.
+            if (Stats(gun).Firearm.LoopingReload is not null)
+            {
+                // A blocked looping reload stops at once, with the lockout of a cancelled reload.
                 gun.State = WeaponProtocol.IdleState;
+                SetTimer(gun, frame, (long)Units(ReloadCancelLockoutSeconds), beforeStep: true);
+                _reloadLog.Add($"cancel@{frame}");
                 Version++;
-                break;
-            case WeaponProtocol.DryFireState:
-                // The reload a dry fire asks for; it starts after this tick's timer step.
-                if ((current.AmmoInClip >= _items.FerroClipSize && gun.ReloadStep == NoReloadStep) || !StartReload(gun, frame, pressed: false))
-                {
-                    gun.State = WeaponProtocol.IdleState;
-                    Version++;
-                }
-
-                break;
-            case var _ when trigger && current is { Durability: > 0, AmmoInClip: > 0 } && gun.ReloadStep == NoReloadStep:
-                // The shot tick already counts down one tick of the time between shots.
-                inventory.SetChamber(gun.Id, 0);
-                gun.ReadyAt = frame + Frames(60 / _items.FerroIFirearm.FireRate) - 1;
-                gun.FireCooldownEnd = gun.ReadyAt;
-                gun.Shots++;
-                gun.State = WeaponProtocol.FiringState;
-                _firedFrame = frame;
-                ShotsFired++;
-                Version++;
-                break;
-            case var _ when trigger && current.Durability > 0:
-                // An empty gun, or one with an interrupted reload, dry fires; the reload follows after the auto-reload delay.
-                gun.State = WeaponProtocol.DryFireState;
-                gun.ReadyAt = frame + Whole(Units(_items.FerroIFirearm.AutoReloadDelaySeconds));
-                Version++;
-                break;
+            }
+            else
+            {
+                Interrupt(gun, frame, Remaining(gun, frame - 1));
+            }
         }
+
+        // A shot or aim press during a looping reload's entry or loads stops it after its current load.
+        if (gun.State is not (WeaponProtocol.ReloadingState or FirearmProtocol.ReloadEnterState) || Stats(gun).Firearm.LoopingReload is null
+            || gun.WantExitReload || !((input is { FireDown: true, FireBlocked: false } && (!_fireDown || input.FirePressed)) || input.SecondaryPressed))
+        {
+            return;
+        }
+
+        gun.WantExitReload = true;
+        Version++;
     }
 
     /// <summary>Whether a reload may start: an interrupted one resumes, or the magazine has room and reserve ammo is carried.</summary>
     private bool CanReload(Gun gun) =>
-        gun.ReloadStep != NoReloadStep || (inventory.HeavyAmmo > 0 && Loaded(gun).AmmoInClip < _items.FerroClipSize);
+        gun.ReloadStep != NoReloadStep || (inventory.Reserve(Loaded(gun)) > 0 && Loaded(gun).AmmoInClip < Stats(gun).ClipSize);
 
     /// <summary>
     /// Starts a reload: from the interrupted reload's step when one is kept, else a full one. A press starts it before the
@@ -114,18 +100,18 @@ public sealed partial class RaidWeapons
     /// <returns>False when nothing could be loaded.</returns>
     private bool StartReload(Gun gun, uint frame, bool pressed)
     {
-        if (inventory.HeavyAmmo <= 0 && gun.ReloadStep == NoReloadStep)
+        if (inventory.Reserve(Loaded(gun)) <= 0 && gun.ReloadStep == NoReloadStep)
         {
             return false;
         }
 
-        FirearmDefinition firearm = _items.FerroIFirearm;
-        ulong units = gun.ReloadStep != NoReloadStep && firearm.PartialReload
-            ? Units(PartialReloads.ResumeSeconds(firearm, _items.FerroReloadSeconds, gun.ReloadStep))
-            : Units(_items.FerroReloadSeconds);
-        gun.State = WeaponProtocol.ReloadingState;
-        gun.ReadyAt = frame + Whole(units) - (pressed && units > 0 ? 1U : 0);
-        gun.ReloadSlackUnits = ((ulong)Whole(units) * PawnBlackboard.TimePerTick) - units;
+        FirearmStats stats = Stats(gun);
+        ulong units = stats.Firearm.LoopingReload is { } looping ? Units(looping.EntrySeconds)
+            : gun.ReloadStep != NoReloadStep && stats.Firearm.PartialReload
+                ? Units(PartialReloads.ResumeSeconds(stats.Firearm, stats.ReloadSeconds, gun.ReloadStep))
+                : Units(stats.ReloadSeconds);
+        gun.State = stats.Firearm.LoopingReload is null ? WeaponProtocol.ReloadingState : FirearmProtocol.ReloadEnterState;
+        SetTimer(gun, frame, (long)units, beforeStep: pressed);
         _reloadLog.Add($"start@{frame} step={gun.ReloadStep} units={units}{(pressed ? " press" : "")}");
         Version++;
         return true;
@@ -137,7 +123,7 @@ public sealed partial class RaidWeapons
     /// </summary>
     private void Interrupt(Gun gun, uint frame, ulong leftUnits)
     {
-        FirearmDefinition firearm = _items.FerroIFirearm;
+        (FirearmDefinition firearm, _, _, double reloadSeconds) = Stats(gun);
         double left = ClientSeconds(leftUnits);
         if (left < firearm.ReloadGraceSeconds)
         {
@@ -149,23 +135,25 @@ public sealed partial class RaidWeapons
         gun.State = WeaponProtocol.IdleState;
         if (firearm.PartialReload)
         {
-            gun.ReloadStep = PartialReloads.Step(firearm, _items.FerroReloadSeconds, left);
+            gun.ReloadStep = PartialReloads.Step(firearm, reloadSeconds, left);
             gun.ReadyAt = frame;
             _reloadLog.Add($"interrupt@{frame} left={leftUnits} step={gun.ReloadStep}");
         }
         else
         {
-            gun.ReadyAt = frame + Whole(Units(ReloadCancelLockoutSeconds)) - 1;
+            SetTimer(gun, frame, (long)Units(ReloadCancelLockoutSeconds), beforeStep: true);
         }
 
         Version++;
     }
 
-    /// <summary>Loads the magazine from the reserve; the kept step is spent.</summary>
+    /// <summary>
+    /// Loads the magazine from the reserve; the kept step is spent. A firearm whose one round fills the magazine takes one
+    /// round from the reserve.
+    /// </summary>
     private void CompleteReload(Gun gun)
     {
-        ContainerItem loading = Loaded(gun);
-        if (inventory.SetChamber(gun.Id, Math.Min(_items.FerroClipSize, loading.AmmoInClip + inventory.HeavyAmmo), consumeReserve: true))
+        if (Load(gun, Stats(gun).ClipSize - Loaded(gun).AmmoInClip) > 0)
         {
             ReloadsCompleted++;
         }
@@ -174,6 +162,47 @@ public sealed partial class RaidWeapons
         gun.State = WeaponProtocol.IdleState;
         _reloadLog.Add($"done@{_frame}");
         Version++;
+    }
+
+    /// <summary>
+    /// One load of a looping reload: up to its rounds per load into the magazine. The reload goes on with another load, or
+    /// exits once the magazine is full, nothing was loaded or a press asked it to stop.
+    /// </summary>
+    private void LoadRounds(Gun gun, uint frame, LoopingReload looping)
+    {
+        int room = Stats(gun).ClipSize - Loaded(gun).AmmoInClip;
+        int loaded = Load(gun, room > 0 ? Math.Clamp(looping.BaseAmount, 1, room) : 0);
+        gun.ReloadStep = NoReloadStep;
+        if (Loaded(gun).AmmoInClip >= Stats(gun).ClipSize || loaded == 0 || gun.WantExitReload)
+        {
+            gun.WantExitReload = false;
+            gun.State = FirearmProtocol.ReloadExitState;
+            SetTimer(gun, frame, (long)Units(looping.ExitSeconds), beforeStep: false);
+            ReloadsCompleted++;
+            _reloadLog.Add($"exit@{frame} loaded={loaded}");
+        }
+        else
+        {
+            gun.State = WeaponProtocol.ReloadingState;
+            SetTimer(gun, frame, (long)Units(looping.LoopSeconds), beforeStep: false);
+            _reloadLog.Add($"load@{frame} loaded={loaded}");
+        }
+
+        Version++;
+    }
+
+    /// <summary>
+    /// Moves up to <paramref name="wanted"/> rounds from the reserve into the gun's magazine: as many as the reserve holds,
+    /// or all of them for one reserve round when one round fills the magazine.
+    /// </summary>
+    /// <returns>The rounds loaded.</returns>
+    private int Load(Gun gun, int wanted)
+    {
+        ContainerItem loading = Loaded(gun);
+        int reserve = inventory.Reserve(loading);
+        bool oneFills = Stats(gun).Firearm.OneAmmoReloadsFullClip;
+        int loaded = oneFills ? (reserve > 0 ? Math.Max(0, wanted) : 0) : Math.Clamp(wanted, 0, reserve);
+        return loaded > 0 && inventory.SetChamber(gun.Id, loading.AmmoInClip + loaded, consumeReserve: true, reserveTaken: oneFills ? 1 : null) ? loaded : 0;
     }
 
     /// <summary>
@@ -188,13 +217,20 @@ public sealed partial class RaidWeapons
         gun.PutAwayAt = null;
         switch (gun.State)
         {
-            case WeaponProtocol.ReloadingState when Equipped().Any(item => item?.Id == gun.Id) && _items.FerroIFirearm.PartialReload:
+            case WeaponProtocol.ReloadingState when Equipped().Any(item => item?.Id == gun.Id) && Stats(gun).Firearm.PartialReload:
                 Interrupt(gun, frame, left);
                 gun.ResumeReload = gun.ReloadStep != NoReloadStep;
                 break;
-            case WeaponProtocol.ReloadingState:
+            case var state when IsReloading(state):
                 gun.ReloadStep = NoReloadStep;
                 break;
+            case FirearmProtocol.BoltActionState or FirearmProtocol.WaitForBoltActionState:
+                // A bolt cycle with most of its time left is to be done again on the next draw.
+                gun.State = gun.State == FirearmProtocol.BoltActionState && left < Units(BoltRestartSeconds)
+                    ? WeaponProtocol.IdleState
+                    : FirearmProtocol.WaitForBoltActionState;
+                gun.ReadyAt = Math.Min(gun.ReadyAt, frame);
+                return;
         }
 
         gun.State = WeaponProtocol.IdleState;
@@ -205,15 +241,16 @@ public sealed partial class RaidWeapons
     private static ulong Remaining(Gun gun, uint frame)
     {
         ulong ticks = gun.ReadyAt > frame ? (ulong)(gun.ReadyAt - frame) * PawnBlackboard.TimePerTick : 0;
-        ulong slack = gun.State == WeaponProtocol.ReloadingState ? gun.ReloadSlackUnits : 0;
-        return gun.FrozenUnits ?? (ticks > slack ? ticks - slack : 0);
+        return gun.FrozenUnits ?? (ticks > gun.SlackUnits ? ticks - gun.SlackUnits : 0);
     }
 
     private ContainerItem Loaded(Gun gun) => Equipped().First(item => item?.Id == gun.Id)!;
 
+    /// <summary>The values a gun in the loadout fires and reloads with.</summary>
+    private FirearmStats Stats(Gun gun) => Stats(Loaded(gun));
+
+    private FirearmStats Stats(ContainerItem gun) => inventory.Firearm(gun) ?? throw new InvalidOperationException("The equipped item is no firearm");
+
     /// <summary>Time units as the client reads them back in seconds (a single-precision value).</summary>
     private static double ClientSeconds(ulong units) => (float)(units * PawnBlackboard.TickSeconds / PawnBlackboard.TimePerTick);
-
-    /// <summary>Ticks a time spans, rounded up; zero for none.</summary>
-    private static uint Whole(ulong units) => checked((uint)((units + PawnBlackboard.TimePerTick - 1) / PawnBlackboard.TimePerTick));
 }

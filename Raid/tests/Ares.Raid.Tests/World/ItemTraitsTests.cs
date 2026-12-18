@@ -13,15 +13,25 @@ public sealed class ItemTraitsTests
     private static readonly long[] s_branches = [TestGameData.Loadout.Branches.Backpack, TestGameData.Loadout.Branches.MainWeapon, TestGameData.Loadout.Branches.Shield];
 
     [Fact]
-    public void Held_item_classes_are_the_firearm_hand_items_snap_hook_and_healing_items()
+    public void Held_item_classes_are_the_plain_firearms_hand_items_snap_hook_and_healing_items()
     {
-        Dictionary<ushort, string> expected = new()
+        // Firearms on the plain weapon state are held; beam, railgun, charged burst, energy shotgun and double-action ones
+        // are not.
+        Dictionary<ushort, string> expected = TestGameData.Items.Firearms
+            .Where(firearm => firearm.Value.ScriptClass == FirearmProtocol.WeaponNodeScriptClass)
+            .ToDictionary(firearm => firearm.Key, firearm => TestGameData.Items.Carried[firearm.Key].ItemClass);
+        Assert.Contains(TestGameData.Items.FerroIIndex, expected.Keys);
+        Assert.Contains(TestGameData.Items.Firearms.Values, firearm => firearm.ScriptClass != FirearmProtocol.WeaponNodeScriptClass);
+        foreach ((ushort index, string itemClass) in new Dictionary<ushort, string>
         {
-            [TestGameData.Items.FerroIIndex] = TestGameData.Items.FerroI.ItemClass,
             [TestGameData.Items.RaiderToolIndex] = TestGameData.Items.RaiderTool.ItemClass,
             [TestGameData.Items.UnarmedIndex] = TestGameData.Items.Unarmed.ItemClass,
             [TestGameData.Items.SnapHookIndex] = TestGameData.Items.SnapHook.ItemClass,
-        };
+        })
+        {
+            expected[index] = itemClass;
+        }
+
         foreach ((ushort index, HealingItemDefinition item) in TestGameData.Items.HealingItems)
         {
             expected[index] = item.ItemClass;
@@ -104,7 +114,7 @@ public sealed class ItemTraitsTests
     }
 
     [Fact]
-    public void Only_the_ferro_unloads_its_rounds_as_heavy_ammo_on_extraction()
+    public void Every_firearm_unloads_its_rounds_as_its_own_ammunition_on_extraction()
     {
         List<(int Item, long Ammo, long Rounds)> unloaded = [];
         foreach (ItemDefinition usable in TestGameData.Items.Definitions.CarriedItems)
@@ -125,7 +135,10 @@ public sealed class ItemTraitsTests
             Assert.Equal(0, lost);
         }
 
-        Assert.Equal([(TestGameData.Items.FerroIIndex, TestGameData.Items.HeavyAmmo.AssetId, 1L)], unloaded);
+        IReadOnlyDictionary<string, FirearmDefinition> firearms = TestGameData.Data.Items.FirearmsByClass;
+        Assert.Equal([.. TestGameData.Items.Definitions.CarriedItems.Where(item => firearms.ContainsKey(item.ItemClass))
+            .Select(item => (item.UsableIndex, TestGameData.Data.Items.ByTechnicalName[firearms[item.ItemClass].AmmoType!].AssetId, 1L))], unloaded);
+        Assert.Contains((TestGameData.Items.FerroIIndex, TestGameData.Items.HeavyAmmo.AssetId, 1L), unloaded);
     }
 
     [Fact]

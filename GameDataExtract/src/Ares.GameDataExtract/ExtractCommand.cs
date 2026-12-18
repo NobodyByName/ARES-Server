@@ -294,7 +294,7 @@ internal sealed class ExtractCommand
             if (items is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items, {emotes?.Emotes.Count ?? 0:N0} emotes (read in {itemTime.TotalSeconds:F1} s)"));
+                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items, {emotes?.Emotes.Count ?? 0:N0} emotes (read in {itemTime.TotalSeconds:F1} s)"));
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -366,6 +366,8 @@ internal sealed class ExtractCommand
         writer.WriteTable(GameTables.Augments, items.Augments, json.AugmentDefinition);
         writer.WriteTable(GameTables.LoadoutFrames, items.LoadoutFrames, json.LoadoutFrameDefinition);
         writer.WriteTable(GameTables.Firearms, items.Firearms, json.FirearmDefinition);
+        writer.WriteTable(GameTables.WeaponMods, items.WeaponMods, json.WeaponModDefinition);
+        writer.WriteTable(GameTables.AmmoTypes, items.AmmoTypes, json.String);
         writer.WriteTable(GameTables.Shields, items.Shields, json.ShieldDefinition);
         writer.WriteTable(GameTables.HealingItems, items.HealingItems, json.HealingItemDefinition);
         writer.WriteTable(GameTables.MenuAugments, items.Menu.Augments, json.MenuItem);

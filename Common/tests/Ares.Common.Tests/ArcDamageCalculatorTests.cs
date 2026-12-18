@@ -32,7 +32,7 @@ public sealed class ArcDamageCalculatorTests
         new FloatCurveKey(1500, 1.001f, CurveInterpolation.Linear, 0, 0),
         new FloatCurveKey(18000, 1.001f, CurveInterpolation.Linear, 0, 0),
         new FloatCurveKey(20000, 0.6f, CurveInterpolation.Linear, 0, 0),
-    ]);
+    ], "DA_Item_HeavyAmmo", FirearmProtocol.WeaponNodeScriptClass, FiringMode.Single, 1, 1, 0, false, null);
 
     /// <summary>A model shaped like the Wasp's: every part hangs from the frame; a health group per thruster and one for both weapons.</summary>
     internal static ArcDamageModel Wasp { get; } = new("/Game/Enemies/C_Wasp.C_Wasp_C", Frame,

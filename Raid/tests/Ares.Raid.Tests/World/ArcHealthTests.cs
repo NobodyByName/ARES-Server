@@ -26,7 +26,7 @@ internal static class ArcDamageSamples
         new FloatCurveKey(500, 1.2f, CurveInterpolation.Linear, 0, 0),
         new FloatCurveKey(1500, 1.001f, CurveInterpolation.Linear, 0, 0),
         new FloatCurveKey(18000, 1.001f, CurveInterpolation.Linear, 0, 0),
-    ]);
+    ], "DA_Item_HeavyAmmo", FirearmProtocol.WeaponNodeScriptClass, FiringMode.Single, 1, 1, 0, false, null);
 
     /// <summary>Frame 110, armor 100, a core of 1300, a head, four thrusters of 30 and two weapons that cannot break, all on the frame.</summary>
     public static ArcDamageModel Wasp { get; } = new("/Game/Enemies/C_Wasp.C_Wasp_C", Frame,

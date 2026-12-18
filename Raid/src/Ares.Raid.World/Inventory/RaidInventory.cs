@@ -97,7 +97,7 @@ public sealed partial class RaidInventory
                 if (Containers[Loadout].Items[slot] is { AmmoInClip: 0 } gun && items.Traits.Of(gun.AssetIndex).Ammunition is { } ammo
                     && Rounds(ammo) > 0)
                 {
-                    SetChamber(gun.Id, Math.Min(items.FerroClipSize, Rounds(ammo)), consumeReserve: true);
+                    SetChamber(gun.Id, Math.Min(Firearm(gun)?.ClipSize ?? 0, Rounds(ammo)), consumeReserve: true);
                 }
             }
 
@@ -175,18 +175,53 @@ public sealed partial class RaidInventory
     /// <summary>The carrying-weight limit selected by the equipped augment.</summary>
     public double MaxWeight => Items.Definitions.MaximumWeight(AugmentAssetId);
 
-    /// <summary>Current carried weight, counting stack amounts and excluding the equipped augment.</summary>
+    /// <summary>Current carried weight, counting stack amounts and chambered rounds, and excluding the equipped augment.</summary>
     public double Weight => Carried.SelectMany(container => container.Items).OfType<ContainerItem>()
-        .Sum(item => (_unitWeights[item.AssetIndex] * item.Amount) + (item.AmmoInClip * Items.HeavyAmmo.Weight));
+        .Sum(item => (_unitWeights[item.AssetIndex] * item.Amount)
+            + (item.AmmoInClip > 0 && Items.Traits.Of(item.AssetIndex).Ammunition is { } ammo ? item.AmmoInClip * Items.UnitWeights[checked((ushort)ammo)] : 0));
 
     /// <summary>Heavy Ammo available in carried containers, excluding rounds already chambered.</summary>
     public int HeavyAmmo => Rounds(Items.HeavyAmmoIndex);
 
-    /// <summary>Changes a Ferro chamber, optionally loading the added rounds from carried ammunition of the gun atomically.</summary>
-    /// <remarks>Loading takes from the first carried stacks and fails when they hold too few rounds.</remarks>
-    public bool SetChamber(Guid id, int amount, bool consumeReserve = false)
+    /// <summary>Rounds of an ammunition item in carried containers, excluding rounds already chambered.</summary>
+    /// <param name="ammunition">Usable index of the ammunition item.</param>
+    public int Rounds(ushort ammunition) => Rounds((int)ammunition);
+
+    /// <summary>Rounds of a gun's ammunition in carried containers, excluding rounds already chambered; 0 for an item that loads none.</summary>
+    /// <param name="gun">The gun.</param>
+    public int Reserve(ContainerItem gun) => Items.Traits.Of((gun ?? throw new ArgumentNullException(nameof(gun))).AssetIndex).Ammunition is { } ammo ? Rounds(ammo) : 0;
+
+    /// <summary>
+    /// The values a carried gun fires and reloads with: its firearm class's, with the weapon mods in its mod container
+    /// applied; null for an item that is no firearm.
+    /// </summary>
+    /// <param name="gun">The gun.</param>
+    public FirearmStats? Firearm(ContainerItem gun)
     {
-        if (amount < 0 || amount > Items.FerroClipSize)
+        ArgumentNullException.ThrowIfNull(gun);
+        if (!Items.Firearms.TryGetValue(gun.AssetIndex, out FirearmDefinition? firearm))
+        {
+            return null;
+        }
+
+        WeaponModDefinition[] mods = gun.ModContainerId is { } container && container < Containers.Count
+            ? [.. Containers[container].Items.OfType<ContainerItem>().Select(mod => Items.WeaponMods.GetValueOrDefault(mod.AssetIndex)).OfType<WeaponModDefinition>()]
+            : [];
+        return FirearmStats.Of(firearm, mods);
+    }
+
+    /// <summary>Changes a gun's chamber, optionally loading the added rounds from carried ammunition of the gun atomically.</summary>
+    /// <remarks>Loading takes from the first carried stacks and fails when they hold too few rounds or more than the magazine holds.</remarks>
+    /// <param name="id">The gun.</param>
+    /// <param name="amount">Rounds in the magazine afterwards.</param>
+    /// <param name="consumeReserve">Whether the added rounds come from carried ammunition.</param>
+    /// <param name="reserveTaken">
+    /// Rounds the load takes from carried ammunition when it differs from the rounds added (a firearm whose one round fills
+    /// the magazine); null takes the rounds added.
+    /// </param>
+    public bool SetChamber(Guid id, int amount, bool consumeReserve = false, int? reserveTaken = null)
+    {
+        if (amount < 0)
         {
             return false;
         }
@@ -196,14 +231,14 @@ public sealed partial class RaidInventory
             .SelectMany(container => Enumerable.Range(0, Containers[container].Items.Count), (container, slot) => (Container: container, Slot: slot))];
         int found = Array.FindIndex(carried, position => Item(position)?.Id == id);
         if (found < 0 || Item(carried[found]) is not { } gun || Items.Traits.Of(gun.AssetIndex).Ammunition is not { } ammunition
-            || gun.AmmoInClip == amount)
+            || gun.AmmoInClip == amount || amount > (Firearm(gun)?.ClipSize ?? 0))
         {
             return false;
         }
 
         (int Container, int Slot) target = carried[found];
         (int Container, int Slot)[] ammo = [.. carried.Where(position => Item(position) is { Amount: > 0 } item && item.AssetIndex == ammunition)];
-        int needed = consumeReserve ? amount - gun.AmmoInClip : 0;
+        int needed = consumeReserve ? reserveTaken ?? (amount - gun.AmmoInClip) : 0;
         if (consumeReserve && (needed <= 0 || needed > Rounds(ammunition)))
         {
             return false;

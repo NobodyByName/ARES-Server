@@ -53,7 +53,6 @@ public sealed class ItemTraitsTable
         ArgumentNullException.ThrowIfNull(definitions);
         Dictionary<int, string> heldClasses = new()
         {
-            [sources.FerroI.UsableIndex] = sources.FerroI.ItemClass,
             [sources.RaiderTool.UsableIndex] = sources.RaiderTool.ItemClass,
             [sources.Unarmed.UsableIndex] = sources.Unarmed.ItemClass,
             [sources.SnapHook.UsableIndex] = sources.SnapHook.ItemClass,
@@ -72,8 +71,22 @@ public sealed class ItemTraitsTable
             quickUse[index] = new QuickUseTimes(definition.UnequipSeconds, definition.EquipSeconds);
         }
 
-        Dictionary<int, int> ammunition = WeaponAmmunition.ByWeapon.ToDictionary(pair => sources.CatalogueByTechnicalName[pair.Key].UsableIndex,
-            pair => sources.CatalogueByTechnicalName[pair.Value].UsableIndex);
+        // Every firearm loads the ammunition item its class names. A firearm on the plain weapon state whose ammunition
+        // the inventory state counts is held: it can be drawn and fired.
+        Dictionary<int, int> ammunition = [];
+        foreach (ItemDefinition item in sources.Catalogue)
+        {
+            if (sources.FirearmsByClass.GetValueOrDefault(item.ItemClass) is not { AmmoType: { } ammo } firearm)
+            {
+                continue;
+            }
+
+            ammunition[item.UsableIndex] = sources.CatalogueByTechnicalName[ammo].UsableIndex;
+            if (firearm.ScriptClass == FirearmProtocol.WeaponNodeScriptClass && sources.AmmoTypes.Contains(ammo))
+            {
+                heldClasses[item.UsableIndex] = item.ItemClass;
+            }
+        }
 
         // Carried weapons and armor get a mod container with one slot per mod slot of their definition.
         Dictionary<int, int> modSlots = definitions.CarriedItems

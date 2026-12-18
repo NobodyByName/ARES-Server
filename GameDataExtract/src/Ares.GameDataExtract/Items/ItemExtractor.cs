@@ -16,13 +16,16 @@ internal sealed record ItemTables(
     ImmutableArray<AugmentDefinition> Augments,
     ImmutableArray<LoadoutFrameDefinition> LoadoutFrames,
     ImmutableArray<FirearmDefinition> Firearms,
+    ImmutableArray<string> AmmoTypes,
+    ImmutableArray<WeaponModDefinition> WeaponMods,
     ImmutableArray<ShieldDefinition> Shields,
     ImmutableArray<HealingItemDefinition> HealingItems,
     MenuItemTables Menu);
 
 /// <summary>
 /// Extracts the global item tables from the installed game: the usable-item catalogue, the item value cache, the items'
-/// display tags, the world item class list, augments, loadout frames, firearm and shield classes, healing items and the menu item
+/// display tags, the world item class list, augments, loadout frames, firearm classes and the ammunition order, weapon mod and shield classes, healing items
+/// and the menu item
 /// definitions.
 /// </summary>
 internal static class ItemExtractor
@@ -47,6 +50,8 @@ internal static class ItemExtractor
             ItemDefinitionReaders.Augments(sources, structures, items),
             ItemDefinitionReaders.LoadoutFrames(structures),
             firearms,
+            AmmoTypeReader.Read(sources),
+            ItemDefinitionReaders.WeaponMods(sources, classes, items),
             ItemDefinitionReaders.Shields(sources, classes, items),
             HealingItemReader.Read(sources, classes, items),
             MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)));

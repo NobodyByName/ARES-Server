@@ -218,8 +218,8 @@ public sealed class LootTests
         Dictionary<string, object?> searching = Search(container, session.Sent.Last(bunch => bunch.Channel == reopen.Channel));
         Assert.Equal((ulong)CurrentInteractionState.Ongoing, searching[PropertyNames.CurrentInteractionState]);
 
-        // Not before the tool is out, the character lined up and the breach held.
-        double drawn = at + TestGameData.Items.FerroI.UnequipSeconds + TestGameData.Items.RaiderTool.EquipSeconds;
+        // Not before empty hands are put away, the tool is out, the character lined up and the breach held.
+        double drawn = at + TestGameData.Items.Unarmed.UnequipSeconds + TestGameData.Items.RaiderTool.EquipSeconds;
         double opensAt = drawn + container.Class.AlignmentSeconds + container.Class.HoldSeconds;
         session.Input(frame + 3, frame + 6, focus: container.Interaction, position: container.Prompt);
         session.Service(opensAt - 0.1);
@@ -281,7 +281,7 @@ public sealed class LootTests
         session.Input(frame, frame + 3, container.Interaction, container.Interaction, container.Prompt, request: PressWithTool);
         session.Service(at);
         Assert.Equal(1, session.Channels.LootSearches);
-        double ready = container.Class.EquipsRaiderTool ? at + TestGameData.Items.FerroI.UnequipSeconds + TestGameData.Items.RaiderTool.EquipSeconds : at;
+        double ready = container.Class.EquipsRaiderTool ? at + TestGameData.Items.Unarmed.UnequipSeconds + TestGameData.Items.RaiderTool.EquipSeconds : at;
         session.Input(frame + 3, frame + 6, focus: container.Interaction, position: container.Prompt);
         session.Service(ready + container.Class.AlignmentSeconds + container.Class.HoldSeconds);
         Assert.Equal(1, session.Channels.LootOpens);

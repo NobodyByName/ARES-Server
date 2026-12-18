@@ -24,13 +24,36 @@ public static class HandItemFields
 }
 
 /// <summary>
-/// Ferro weapon-state values that the installed game does not hold, written by hand; its authored values (magazine,
-/// fire rate, reload, zoom, mod slots, equip times) are in the game data's firearm and usable-item tables.
+/// Firearm facts that the installed game's item assets do not hold, written by hand; the authored firearm values are in
+/// the game data's firearm table.
 /// </summary>
-public static class FerroProtocol
+public static class FirearmProtocol
 {
-    /// <summary>Firing mode index sent in the weapon state (the Ferro has one firing mode).</summary>
-    public const int FiringMode = 0;
+    /// <summary>
+    /// The script class of the firearms whose state is the plain weapon node (<see cref="WeaponProtocol.WeaponDescriptor"/>,
+    /// <c>UPendulumWeaponNode</c>) and whose fire and reload are <c>UWeaponItem</c>'s. Its subclasses (beam, railgun, charged
+    /// burst, energy shotgun, double action) have their own node or fire states. Between such a firearm's Blueprint and
+    /// <c>UItemBase</c> no class declares replicated members, so its item class exports with <c>UItemBase</c>'s checksum.
+    /// </summary>
+    public const string WeaponNodeScriptClass = "UFirearmItem";
+
+    /// <summary>Weapon state field holding the shots of the running burst (<c>ConsecutiveShots</c>).</summary>
+    public const int ConsecutiveShotsField = WeaponProtocol.WeaponAmmoIndexField + 1;
+
+    /// <summary>Weapon state flag set while a shot or aim press asks a looping reload to stop (<c>bWantExitReload</c>).</summary>
+    public const ulong WantExitReloadMask = WeaponProtocol.ConsumeAmmoMask >> 1;
+
+    /// <summary>Weapon state (<c>EFireState</c>) waiting for the bolt cycle of a bolt-action firearm.</summary>
+    public const int WaitForBoltActionState = 2;
+
+    /// <summary>Weapon state (<c>EFireState</c>) of a looping reload's entry.</summary>
+    public const int ReloadEnterState = 3;
+
+    /// <summary>Weapon state (<c>EFireState</c>) of a looping reload's exit.</summary>
+    public const int ReloadExitState = 5;
+
+    /// <summary>Weapon state (<c>EFireState</c>) of a bolt cycle.</summary>
+    public const int BoltActionState = 7;
 }
 
 /// <summary>
