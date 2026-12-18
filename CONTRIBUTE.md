@@ -57,6 +57,12 @@ Tests that need the real game data run when `ARES_GAMEDATA_DIR` names a folder w
 ARES-GameDataExtract (see [docs/game-data.md](docs/game-data.md)); without it they are skipped, and the logic tests run on
 small made-up data.
 
+The Host tests need a MongoDB replica set (see the [README](README.md)) on `127.0.0.1:27017`; set
+`ARES_TEST_MONGODB_URI`, or `ARES_TEST_MONGODB_URI_FILE` to a file holding the URI, to use another one. Each
+test creates its own database, so MongoDB needs the open-file limit it recommends (64000): with a limit of
+1024, the default in some Docker installations, it stops partway through the run. With Docker, add
+`--ulimit nofile=64000:64000`.
+
 Code style is defined in `.editorconfig` (dotnet/runtime conventions; explicit types instead of
 `var`) and enforced at build time; warnings are errors. Fix the code instead of suppressing
 warnings. `dotnet format` applies most style fixes.
