@@ -121,6 +121,12 @@ public sealed partial class PlayerChannels
     /// <summary>Ladders whose delivery started and has not finished.</summary>
     public int LaddersInProgress => _ladders.InProgress;
 
+    /// <summary>Rideable ziplines whose attach interaction this client has.</summary>
+    public int ZiplinesReady => _ziplines.Ready;
+
+    /// <summary>Attach presses on ziplines this client has.</summary>
+    public int ZiplineAttaches => _ziplines.Attaches;
+
     /// <summary>Loot containers whose actor and search interaction this client has.</summary>
     public int LootReady => _loot.Ready;
 

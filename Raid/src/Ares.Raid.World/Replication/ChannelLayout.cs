@@ -48,7 +48,8 @@ public sealed class ChannelLayout
     /// <param name="elevators">Number of extraction elevators.</param>
     /// <param name="maxPlayers">Most players the raid can hold.</param>
     /// <param name="exploitAreas">Number of locked rooms' exploit prevention areas.</param>
-    public ChannelLayout(int globals, int doors, int ladders, int elevators, int maxPlayers, int exploitAreas)
+    /// <param name="ziplines">Number of rideable map ziplines.</param>
+    public ChannelLayout(int globals, int doors, int ladders, int elevators, int maxPlayers, int exploitAreas, int ziplines)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -59,6 +60,7 @@ public sealed class ChannelLayout
         Pickups = new ChannelRange(ObservedPlayers.End, PickupChannels);
         Arcs = new ChannelRange(Pickups.End, ArcChannels);
         ExploitAreas = new ChannelRange(Arcs.End, exploitAreas);
+        Ziplines = new ChannelRange(ExploitAreas.End, ziplines);
     }
 
     /// <summary>The map's global actors, one channel each.</summary>
@@ -89,6 +91,9 @@ public sealed class ChannelLayout
 
     /// <summary>The locked rooms' exploit prevention areas, one channel each.</summary>
     public ChannelRange ExploitAreas { get; }
+
+    /// <summary>The rideable map ziplines, one channel each.</summary>
+    public ChannelRange Ziplines { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

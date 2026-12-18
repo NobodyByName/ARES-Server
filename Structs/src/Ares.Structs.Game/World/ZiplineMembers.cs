@@ -30,6 +30,15 @@ public static class ZiplineClasses
     /// <summary>Name of a zipline actor's root component.</summary>
     public const string DefaultSceneRoot = "DefaultSceneRoot";
 
+    /// <summary>Name of a line's component that carries its attach prompt.</summary>
+    public const string InteractionProxyObject = "InteractionProxyObject";
+
+    /// <summary>
+    /// Class whose replication layout a line actor uses on the wire: <see cref="LineClass"/> adds no replicated
+    /// members to it.
+    /// </summary>
+    public const string LineReplicationClass = Replication.ClassPaths.TraversableLine;
+
     /// <summary>Name prefix of placed line actors.</summary>
     public const string LineActorPrefix = "BP_PlaceableZipline";
 

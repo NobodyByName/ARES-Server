@@ -95,6 +95,8 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
 
     internal LadderCatalog Ladders { get; }
 
+    internal ZiplineCatalog Ziplines { get; }
+
     internal ExtractionCatalog Extraction { get; }
 
     internal MapCollision? MapCollision { get; }

@@ -54,6 +54,7 @@ public sealed class RaidWorld
         Doors = worlds.Doors;
         ExploitAreas = new ExploitAreaStates(Doors.Areas, DoorStates, GameData.Settings.ExploitTrapResetSeconds);
         Ladders = worlds.Ladders;
+        Ziplines = worlds.Ziplines;
         Extraction = worlds.Extraction;
         ExtractionStates = new ExtractionStates(map, GameData.Settings, Extraction.Points.Count);
         Clock = worlds.Clock;
@@ -84,7 +85,7 @@ public sealed class RaidWorld
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter);
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision);
         LooseLoot.Place(Pickups);
-        Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count);
+        Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count);
         StaticActors =
         [
             new StaticWorldActor(ChannelLayout.LevelScript, Imports.LevelScriptGuid, map.World.LevelScriptClass, [replication.Encode(map.World.LevelScriptClass, new Dictionary<string, object?>
@@ -217,6 +218,9 @@ public sealed class RaidWorld
 
     /// <summary>The map ladders.</summary>
     public LadderCatalog Ladders { get; }
+
+    /// <summary>The map's rideable ziplines.</summary>
+    public ZiplineCatalog Ziplines { get; }
 
     /// <summary>The loot containers of this raid.</summary>
     public LootCatalog Loot { get; }

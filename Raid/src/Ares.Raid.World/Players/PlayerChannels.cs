@@ -101,6 +101,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _doors = new PlayerDoors(raid.Channels.Doors);
         _areas = new PlayerExploitAreas(raid.Channels.ExploitAreas);
         _ladders = new PlayerLadders(raid.Channels.Ladders);
+        _ziplines = new PlayerZiplines(raid.Channels.Ziplines);
         _loot = new PlayerLoot(raid.Channels.Loot);
         _pickups = new PlayerPickups(raid.Channels.Pickups);
         _arcs = new PlayerArcs(raid.Channels.Arcs);
@@ -573,10 +574,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     private static string Slot(ItemContainerSlot slot) => $"{slot.Parent.Id}r{slot.Parent.Revision}/{slot.Index}";
 
-    // Whether an id names an interaction the server gave the client: a door, ladder, loot, elevator button or pickup.
+    // Whether an id names an interaction the server gave the client: a door, ladder, zipline, loot, elevator button or pickup.
     private bool KnownInteraction(ulong target) =>
         _raid.Doors.ByButton(target) is not null || _raid.Doors.ByBreach(target) is not null || _raid.Loot.ByInteraction(target) is not null
         || _raid.Extraction.ByButton(target) is not null || _raid.Ladders.Ladders.Any(ladder => ladder.Interactions.Contains(target))
+        || _raid.Ziplines.ByInteraction(target) is not null
         || _raid.Pickups.ByTarget(target) is not null;
 
     /// <inheritdoc />
