@@ -44,6 +44,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(AugmentDefinition))]
 [JsonSerializable(typeof(LoadoutFrameDefinition))]
 [JsonSerializable(typeof(FirearmDefinition))]
+[JsonSerializable(typeof(WeaponModDefinition))]
 [JsonSerializable(typeof(ShieldDefinition))]
 [JsonSerializable(typeof(HealingItemDefinition))]
 [JsonSerializable(typeof(DodgeRollSequence))]

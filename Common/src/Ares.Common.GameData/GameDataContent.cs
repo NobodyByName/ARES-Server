@@ -37,6 +37,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.Firearms"/>.</summary>
     public ImmutableArray<FirearmDefinition> Firearms { get; init; } = [];
 
+    /// <summary><see cref="GameTables.WeaponMods"/>; empty when the game data predates the weapon-mod table.</summary>
+    public ImmutableArray<WeaponModDefinition> WeaponMods { get; init; } = [];
+
     /// <summary><see cref="GameTables.Shields"/>.</summary>
     public ImmutableArray<ShieldDefinition> Shields { get; init; } = [];
 

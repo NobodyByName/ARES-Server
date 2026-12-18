@@ -15,6 +15,11 @@ if (args[0] == "--version")
     return ExtractCommand.Success;
 }
 
+if (args[0] == ModProbeCommand.Name)
+{
+    return ModProbeCommand.Run(args[1..], Console.Out, Console.Error);
+}
+
 if (args[0] != ExtractCommand.Name)
 {
     Console.Error.WriteLine(ExtractCommand.Usage);

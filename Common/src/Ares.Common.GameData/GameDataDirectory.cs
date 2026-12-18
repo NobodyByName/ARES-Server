@@ -98,6 +98,11 @@ public sealed class GameDataDirectory
             : throw new GameDataException($"Game data table {path} holds {rows.Length} rows, but the manifest lists {expectedRows}. {RerunHint}");
     }
 
+    /// <summary>Whether the manifest lists <paramref name="name"/> as a table (a file with a row count).</summary>
+    /// <param name="name">The table's file name.</param>
+    /// <returns>True when the table is present; false when an older extraction did not write it.</returns>
+    public bool HasTable(string name) => _files.TryGetValue(name, out GameDataFileEntry? entry) && entry.RowCount is not null;
+
     /// <summary>
     /// Opens a listed file for reading after checking its SHA-256 against the manifest; the stream is positioned at the
     /// start. Use it for files that are not JSON tables, such as map collision.

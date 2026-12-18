@@ -41,6 +41,9 @@ public static class GameTables
     /// <summary>Every firearm item class (<see cref="FirearmDefinition"/>), ordered by class path (ordinal).</summary>
     public const string Firearms = "firearms.json";
 
+    /// <summary>Every weapon mod item (<see cref="WeaponModDefinition"/>), ordered by technical name (ordinal).</summary>
+    public const string WeaponMods = "weapon-mods.json";
+
     /// <summary>Every shield item class (<see cref="ShieldDefinition"/>), ordered by class path (ordinal).</summary>
     public const string Shields = "shields.json";
 

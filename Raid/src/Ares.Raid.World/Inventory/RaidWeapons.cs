@@ -886,9 +886,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private FirearmSpec SpecOf(Gun gun) => EffectiveSpec(Equipped().First(item => item?.Id == gun.Id)!);
 
     /// <summary>
-    /// A gun's spec with its installed mods applied. The mod effects are ARES approximations of the authored values
-    /// (which the extract does not read yet): extended magazines grow the clip, extended barrels quicken the reload.
-    /// Recoil, spread and sound mods are the client's own gameplay and change no server stat.
+    /// A gun's spec with its installed mods applied, using the game's baked mod values (<see cref="RaidItems.WithMods"/>):
+    /// extended magazines add rounds, the active stabilizer raises the fire rate. Recoil, spread and sound mods are the
+    /// client's own gameplay and change no server stat.
     /// </summary>
     private FirearmSpec EffectiveSpec(ContainerItem gun)
     {
@@ -898,17 +898,10 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             return spec;
         }
 
-        double clip = 1, reload = 1;
-        foreach (ContainerItem mod in inventory.Containers[mods].Items.OfType<ContainerItem>())
-        {
-            string name = _items.Carried.TryGetValue(mod.AssetIndex, out ItemDefinition? item) ? item.TechnicalName : "";
-            (double Clip, double Reload) effect = RaidItems.ModEffect(name);
-            clip *= effect.Clip;
-            reload *= effect.Reload;
-        }
-
-        return clip.Equals(1) && reload.Equals(1) ? spec
-            : spec with { Firearm = spec.Firearm with { ClipSize = Math.Round(spec.Firearm.ClipSize * clip), BaseReloadSeconds = spec.Firearm.BaseReloadSeconds * reload } };
+        IEnumerable<string> names = inventory.Containers[mods].Items.OfType<ContainerItem>()
+            .Select(mod => _items.Carried.TryGetValue(mod.AssetIndex, out ItemDefinition? item) ? item.TechnicalName : "");
+        FirearmDefinition effective = _items.WithMods(spec.Firearm, names);
+        return ReferenceEquals(effective, spec.Firearm) ? spec : spec with { Firearm = effective };
     }
 
     /// <summary>

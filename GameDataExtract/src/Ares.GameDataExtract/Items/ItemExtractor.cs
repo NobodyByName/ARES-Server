@@ -16,6 +16,7 @@ internal sealed record ItemTables(
     ImmutableArray<AugmentDefinition> Augments,
     ImmutableArray<LoadoutFrameDefinition> LoadoutFrames,
     ImmutableArray<FirearmDefinition> Firearms,
+    ImmutableArray<WeaponModDefinition> WeaponMods,
     ImmutableArray<ShieldDefinition> Shields,
     ImmutableArray<HealingItemDefinition> HealingItems,
     MenuItemTables Menu);
@@ -47,6 +48,7 @@ internal static class ItemExtractor
             ItemDefinitionReaders.Augments(sources, structures, items),
             ItemDefinitionReaders.LoadoutFrames(structures),
             firearms,
+            ItemDefinitionReaders.WeaponMods(sources, classes, items),
             ItemDefinitionReaders.Shields(sources, classes, items),
             HealingItemReader.Read(sources, classes, items),
             MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)));

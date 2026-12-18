@@ -47,6 +47,7 @@ public sealed class RaidItems
         UnitWeights = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.Weight);
         MaxAmounts = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => checked((int)Definitions.ByAsset[item.AssetId].MaxAmount));
         AssetIds = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.AssetId);
+        Mods = data.Items.WeaponModsByTechnicalName;
 
         // The reserve-array slot of each ammunition item, by its usable index.
         Dictionary<string, int> reserveSlots = new(StringComparer.Ordinal)
@@ -161,24 +162,45 @@ public sealed class RaidItems
     /// <param name="assetIndex">Index of the item in the usable item table.</param>
     public FirearmSpec? Spec(ushort assetIndex) => Firearms.GetValueOrDefault(assetIndex);
 
+    /// <summary>The authored server-side stat modifiers of each weapon mod, by technical name; empty when the game data predates the weapon-mod table.</summary>
+    public IReadOnlyDictionary<string, WeaponModDefinition> Mods { get; }
+
     /// <summary>
-    /// The clip and reload multipliers of a weapon mod by its technical name; 1 for mods with no server-side effect.
-    /// ARES approximations of the authored values (which the extract does not read yet): extended magazines grow the
-    /// clip, extended barrels quicken the reload. Recoil, spread and sound mods are the client's own gameplay.
+    /// A firearm's authored values with installed mods applied: the magazine grows by the mods' added rounds, the fire
+    /// rate, reload time and physical damage take the mods' multipliers. Mods the game data does not list (or mods with
+    /// no server-side effect, such as recoil and dispersion mods) change nothing. The values are the game's baked
+    /// modifiers, read by the extract; recoil, spread, zoom and equip modifiers are the client's own presentation.
     /// </summary>
-    public static (double Clip, double Reload) ModEffect(string name)
+    /// <param name="firearm">The firearm's authored values.</param>
+    /// <param name="modNames">Technical names of the installed mods.</param>
+    /// <returns>The firearm with the mods applied, or the same values when no mod changes a server stat.</returns>
+    public FirearmDefinition WithMods(FirearmDefinition firearm, IEnumerable<string> modNames)
     {
-        if (name.Contains("Magazine", StringComparison.Ordinal) && name.Contains("Extended", StringComparison.Ordinal))
+        double clipAdd = 0, clipMul = 1, rateMul = 1, reloadMul = 1, damageAdd = 0, damageMul = 1;
+        foreach (string name in modNames)
         {
-            return (name.EndsWith("_03", StringComparison.Ordinal) ? 1.75 : name.EndsWith("_02", StringComparison.Ordinal) ? 1.5 : 1.25, 1);
+            if (!Mods.TryGetValue(name, out WeaponModDefinition? mod))
+            {
+                continue;
+            }
+
+            clipAdd += mod.ClipSize.Add;
+            clipMul *= mod.ClipSize.Multiplier;
+            rateMul *= mod.FireRate.Multiplier;
+            reloadMul *= mod.ReloadTime.Multiplier;
+            damageAdd += mod.PhysicalDamage.Add;
+            damageMul *= mod.PhysicalDamage.Multiplier;
         }
 
-        if (name.Contains("ExtendedBarrel", StringComparison.Ordinal))
-        {
-            return (1, name.EndsWith("_03", StringComparison.Ordinal) ? 0.85 : name.EndsWith("_02", StringComparison.Ordinal) ? 0.9 : 0.95);
-        }
-
-        return (1, 1);
+        return clipAdd == 0 && clipMul == 1 && rateMul == 1 && reloadMul == 1 && damageAdd == 0 && damageMul == 1
+            ? firearm
+            : firearm with
+            {
+                ClipSize = Math.Round((firearm.ClipSize + clipAdd) * clipMul),
+                FireRate = firearm.FireRate * rateMul,
+                BaseReloadSeconds = firearm.BaseReloadSeconds * reloadMul,
+                BasePhysicalDamage = (firearm.BasePhysicalDamage + damageAdd) * damageMul,
+            };
     }
 
     /// <summary>Unit weight of each carried item, by usable index.</summary>

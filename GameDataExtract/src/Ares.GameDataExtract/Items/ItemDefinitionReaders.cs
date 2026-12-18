@@ -15,6 +15,9 @@ namespace Ares.GameDataExtract.Items;
 internal static class ItemDefinitionReaders
 {
     private const string FirearmScriptClass = "UFirearmItem";
+    private const string ModScriptClass = "UWeaponModItem";
+    private const string ModDataMember = "ModData";
+    private const string BakedDeltaMember = "BakedModifiersDelta";
     private const string ModSlotsMember = "ModSlots";
     private const string FalloffMember = "DamageFalloff";
     private const string QualitySetMember = "FixedWeaponQuailitySet";
@@ -31,6 +34,37 @@ internal static class ItemDefinitionReaders
         return [.. DistinctClasses(items.Where(item => sources.Derives(item.Class.ScriptClass, FirearmScriptClass)))
             .Select(type => Firearm(sources, classes, structures, type))];
     }
+
+    /// <summary>Every weapon mod item of the catalogue, ordered by technical name (ordinal), with its baked server-side stat modifiers.</summary>
+    public static ImmutableArray<WeaponModDefinition> WeaponMods(ItemSources sources, ItemClasses classes, IEnumerable<ItemAsset> items)
+    {
+        return [.. items.Where(item => sources.Derives(item.Class.ScriptClass, ModScriptClass))
+            .OrderBy(item => item.Row.TechnicalName, StringComparer.Ordinal)
+            .Select(item => WeaponMod(classes, item))];
+    }
+
+    private static WeaponModDefinition WeaponMod(ItemClasses classes, ItemAsset item)
+    {
+        PropertyBag values = classes.Defaults(item.Class);
+        PropertyBag? baked = values.Get<PropertyBag?>(ModDataMember, null)?.Get<PropertyBag?>(BakedDeltaMember, null);
+        return new WeaponModDefinition(item.Class.Path, item.Row.TechnicalName,
+            ModStat(baked, "ClipSize"), ModStat(baked, "FireRate"), ModStat(baked, "ReloadTime"), ModStat(baked, "PhysicalDamage"));
+    }
+
+    // One FWeaponStatModifier block of the baked delta; a cooked block leaves out members at their zero default.
+    private static WeaponStatModifier ModStat(PropertyBag? baked, string member)
+    {
+        PropertyBag? block = baked?.Get<PropertyBag?>(member, null);
+        return block is null ? WeaponStatModifier.None
+            : new WeaponStatModifier(ModNumber(block, "Add"), ModNumber(block, "AddMultiply"), ModNumber(block, "Multiply"));
+    }
+
+    private static double ModNumber(PropertyBag block, string member) => block.Get<object>(member, 0.0) switch
+    {
+        double value => value,
+        float value => value,
+        { } other => throw new InvalidDataException($"FWeaponStatModifier.{member} holds a {other.GetType().Name}, not a number"),
+    };
 
     /// <summary>Every shield class of the catalogue's armor items, ordered by class path (ordinal).</summary>
     public static ImmutableArray<ShieldDefinition> Shields(ItemSources sources, ItemClasses classes, IEnumerable<ItemAsset> items)

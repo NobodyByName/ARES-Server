@@ -23,6 +23,7 @@ internal static class GameDataReader
         Augments = directory.ReadTable(GameTables.Augments, s_json.AugmentDefinition),
         LoadoutFrames = directory.ReadTable(GameTables.LoadoutFrames, s_json.LoadoutFrameDefinition),
         Firearms = directory.ReadTable(GameTables.Firearms, s_json.FirearmDefinition),
+        WeaponMods = directory.HasTable(GameTables.WeaponMods) ? directory.ReadTable(GameTables.WeaponMods, s_json.WeaponModDefinition) : [],
         Shields = directory.ReadTable(GameTables.Shields, s_json.ShieldDefinition),
         HealingItems = directory.ReadTable(GameTables.HealingItems, s_json.HealingItemDefinition),
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),

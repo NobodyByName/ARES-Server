@@ -190,22 +190,18 @@ public sealed partial class RaidInventory
     /// <param name="ammunition">Usable index of the ammunition item.</param>
     public int RoundsOf(int ammunition) => Rounds(ammunition);
 
-    /// <summary>The magazine capacity of a gun with its installed mods applied (extended magazines grow it).</summary>
+    /// <summary>The magazine capacity of a gun with its installed mods applied (extended magazines add rounds).</summary>
     public int EffectiveClip(ContainerItem gun)
     {
-        int clip = Items.Spec(gun.AssetIndex)?.ClipSize ?? Items.FerroClipSize;
+        FirearmDefinition firearm = Items.Spec(gun.AssetIndex)?.Firearm ?? Items.FerroIFirearm;
         if (gun.ModContainerId is not { } mods)
         {
-            return clip;
+            return (int)Math.Round(firearm.ClipSize);
         }
 
-        double multiplier = 1;
-        foreach (ContainerItem mod in Containers[mods].Items.OfType<ContainerItem>())
-        {
-            multiplier *= RaidItems.ModEffect(Items.Carried.TryGetValue(mod.AssetIndex, out ItemDefinition? item) ? item.TechnicalName : "").Clip;
-        }
-
-        return (int)Math.Round(clip * multiplier);
+        IEnumerable<string> names = Containers[mods].Items.OfType<ContainerItem>()
+            .Select(mod => Items.Carried.TryGetValue(mod.AssetIndex, out ItemDefinition? item) ? item.TechnicalName : "");
+        return (int)Math.Round(Items.WithMods(firearm, names).ClipSize);
     }
 
     // Weight of one chambered round of a gun: its own ammunition's unit weight, the Heavy Ammo default for a gun without one.

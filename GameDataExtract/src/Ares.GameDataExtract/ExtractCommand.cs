@@ -354,6 +354,7 @@ internal sealed class ExtractCommand
         writer.WriteTable(GameTables.Augments, items.Augments, json.AugmentDefinition);
         writer.WriteTable(GameTables.LoadoutFrames, items.LoadoutFrames, json.LoadoutFrameDefinition);
         writer.WriteTable(GameTables.Firearms, items.Firearms, json.FirearmDefinition);
+        writer.WriteTable(GameTables.WeaponMods, items.WeaponMods, json.WeaponModDefinition);
         writer.WriteTable(GameTables.Shields, items.Shields, json.ShieldDefinition);
         writer.WriteTable(GameTables.HealingItems, items.HealingItems, json.HealingItemDefinition);
         writer.WriteTable(GameTables.MenuAugments, items.Menu.Augments, json.MenuItem);

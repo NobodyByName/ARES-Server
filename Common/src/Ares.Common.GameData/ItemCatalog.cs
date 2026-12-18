@@ -23,6 +23,8 @@ public sealed class ItemCatalog
         DisplayTags = GameDataIndex.Unique(content.ItemDisplayTags.Select(row => (row.AssetId, row.Tags)), "display tags of asset id");
         Firearms = content.Firearms;
         FirearmsByClass = GameDataIndex.Unique(Firearms.Select(firearm => (firearm.ItemClass, firearm)), "firearm class", StringComparer.Ordinal);
+        WeaponMods = content.WeaponMods;
+        WeaponModsByTechnicalName = GameDataIndex.Unique(WeaponMods.Select(mod => (mod.TechnicalName, mod)), "weapon mod", StringComparer.Ordinal);
         Shields = content.Shields;
         ShieldsByClass = GameDataIndex.Unique(Shields.Select(shield => (shield.ItemClass, shield)), "shield class", StringComparer.Ordinal);
         HealingItems = content.HealingItems;
@@ -57,6 +59,12 @@ public sealed class ItemCatalog
 
     /// <summary>Firearm item classes by class path (<see cref="ItemDefinition.ItemClass"/>).</summary>
     public IReadOnlyDictionary<string, FirearmDefinition> FirearmsByClass { get; }
+
+    /// <summary>Every weapon mod item, ordered by technical name; empty when the game data predates the weapon-mod table.</summary>
+    public ImmutableArray<WeaponModDefinition> WeaponMods { get; }
+
+    /// <summary>Weapon mod items by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
+    public IReadOnlyDictionary<string, WeaponModDefinition> WeaponModsByTechnicalName { get; }
 
     /// <summary>Every shield item class, ordered by class path.</summary>
     public ImmutableArray<ShieldDefinition> Shields { get; }
