@@ -31,6 +31,7 @@ public sealed class RaidWorld
     private readonly Lock _lock = new();
     private readonly IReadOnlyList<PlayerStart> _starts;
     private readonly List<RaidPlayer> _players = [];
+    private bool _ticked;
 
     internal RaidWorld(DamWorlds worlds, string matchId, int seed, string lighting)
     {
@@ -352,6 +353,27 @@ public sealed class RaidWorld
 
     /// <summary>Monotonic clock in seconds.</summary>
     public Func<double> Clock { get; }
+
+    /// <summary>
+    /// Advances what the whole raid shares once per server tick, before the tick's player services: the ARCs. From the
+    /// first tick on, player services no longer advance them.
+    /// </summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    public void Tick(double now)
+    {
+        _ticked = true;
+        Arcs.Advance(now);
+    }
+
+    /// <summary>Advances the ARCs to a player service's time in a raid that no server tick drives (served without ticks).</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    internal void AdvanceArcsWithoutTicks(double now)
+    {
+        if (!_ticked)
+        {
+            Arcs.Advance(now);
+        }
+    }
 
     /// <summary>The players' input frame service in the loop profile.</summary>
     internal LoopProfile.Timed FramesSection { get; }

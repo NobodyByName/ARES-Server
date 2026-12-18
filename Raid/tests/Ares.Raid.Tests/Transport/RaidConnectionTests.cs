@@ -142,6 +142,47 @@ public sealed class RaidConnectionTests
         Assert.IsType<ControlChallenge>(Assert.Single(client.Read(result.Reply!)));
     }
 
+    [Fact]
+    public void In_the_raid_packets_are_answered_on_server_ticks_with_their_acknowledgements()
+    {
+        (RaidConnections connections, Client client) = Start();
+        client.SendControl(new ControlHello(Version, "42", 0));
+        _world.Ready = true;
+        client.SendControl(new ControlLogin("0", "?EncryptionToken=42", new UniqueNetId(5, "42", "", false, false), "WIN"));
+        client.SendControl(new ControlNetspeed(50000), new ControlJoin());
+        foreach ((IPEndPoint _, ConnectionResult sent) in connections.Poll())
+        {
+            client.Read(sent.Reply!);
+        }
+
+        _world.InRaid = true;
+        ConnectionResult received = client.SendEmpty();
+        Assert.Equal((ConnectionEvent.Acknowledged, null), (received.Event, received.Reply));
+        _now[0] = connections.NextTickAt!.Value - 0.001;
+        Assert.Empty(connections.Poll());
+        _now[0] = connections.NextTickAt!.Value;
+        (IPEndPoint peer, ConnectionResult tick) = Assert.Single(connections.Poll());
+        Assert.Equal((s_peer, ConnectionEvent.KeepaliveSent), (peer, tick.Event));
+        client.Read(tick.Reply!);
+
+        // Nothing new from the client: the next tick owes it nothing.
+        _now[0] = connections.NextTickAt!.Value;
+        Assert.Empty(connections.Poll());
+    }
+
+    [Fact]
+    public void The_world_ticks_once_per_server_tick()
+    {
+        (RaidConnections connections, Client _) = Start();
+        connections.Poll();
+        connections.Poll();
+        Assert.Equal(1, _world.Ticks);
+        _now[0] = connections.NextTickAt!.Value;
+        connections.Poll();
+        Assert.Equal(2, _world.Ticks);
+        Assert.Equal(10 + (2 * RaidConnections.DefaultServiceInterval), connections.NextTickAt!.Value, 9);
+    }
+
     private sealed class Routes : IRouteResolver
     {
         public SessionPrincipal? Route(ReadOnlySpan<byte> token, bool renew) => token.SequenceEqual(s_token) ? s_player : null;
@@ -162,6 +203,12 @@ public sealed class RaidConnectionTests
             FakePlayer player = new(principal, login, this);
             return player;
         }
+
+        public bool InRaid { get; set; }
+
+        public int Ticks { get; private set; }
+
+        public void Tick(double now) => Ticks++;
     }
 
     private sealed class FakePlayer(SessionPrincipal principal, PlayerLogin login, FakeWorld world) : IPlayerChannels
@@ -171,6 +218,8 @@ public sealed class RaidConnectionTests
         public PlayerLogin Login { get; } = login;
 
         public List<int> Failures { get; private init; } = [];
+
+        public bool OnTicks => world.InRaid;
 
         public IPlayerChannels Copy() => new FakePlayer(Principal, Login, world) { Failures = [.. Failures] };
 
@@ -258,6 +307,8 @@ public sealed class RaidConnectionTests
             _opened = true;
             return result;
         }
+
+        public ConnectionResult SendEmpty() => connections.Handle(Wrap(Envelope([])), s_peer);
 
         public ConnectionResult Replay() => connections.Handle(Wrap(Envelope(_lastPacket!)), s_peer);
 

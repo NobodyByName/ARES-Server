@@ -111,6 +111,9 @@ public sealed partial class PlayerChannels
     /// <summary>Where the actor delivery stands.</summary>
     public DeliveryPhase Phase { get; private set; }
 
+    /// <inheritdoc />
+    public bool OnTicks => Phase == DeliveryPhase.Possessed;
+
     /// <summary>Queues the static exports.</summary>
     /// <param name="io">The connection's channels.</param>
     public void Start(ChannelIo io)

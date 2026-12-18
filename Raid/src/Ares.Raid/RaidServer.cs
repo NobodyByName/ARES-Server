@@ -28,7 +28,6 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
     LoopProfile? profile = null)
 {
     private const int MaxDatagramBytes = 65536;
-    private const int WaitMicroseconds = 50_000;
     private const double SummaryInterval = 5.0;
 
     private static readonly HashSet<ConnectionEvent> s_routine =
@@ -65,7 +64,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
         {
             try
             {
-                if (socket.Poll(WaitMicroseconds, SelectMode.SelectRead))
+                if (socket.Poll(WaitMicroseconds(), SelectMode.SelectRead))
                 {
                     long received = Stopwatch.GetTimestamp();
                     EndPoint remote = new IPEndPoint(IPAddress.Any, 0);
@@ -97,6 +96,17 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
                 log.Write(new JsonObject { ["unexpected_error"] = error.GetType().Name, ["message"] = error.Message });
             }
         }
+    }
+
+    // Without client traffic the loop wakes for the next server tick (every 50 ms without ticks).
+    private int WaitMicroseconds()
+    {
+        if (connections.NextTickAt is not { } next)
+        {
+            return connections.ServiceInterval > 0 ? 1000 : 50_000;
+        }
+
+        return (int)Math.Clamp((next - clock()) * 1_000_000, 1000, connections.ServiceInterval * 1_000_000);
     }
 
     private void Send(ConnectionResult result, EndPoint peer)

@@ -225,6 +225,9 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
     public ControlWelcome? WelcomeFor(SessionPrincipal principal) => Raid(principal)?.Raid.Welcome;
 
     /// <inheritdoc />
+    public void Tick(double now) => Current?.Tick(now);
+
+    /// <inheritdoc />
     public IPlayerChannels StartPlayer(SessionPrincipal principal, PlayerLogin login, ChannelIo io)
     {
         ArgumentNullException.ThrowIfNull(login);

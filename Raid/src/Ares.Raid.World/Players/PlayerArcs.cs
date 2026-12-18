@@ -112,7 +112,7 @@ internal sealed partial class PlayerArcs : IPlayerFamily
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
     {
         RaidWorld raid = player.Raid;
-        raid.Arcs.Advance(now);
+        raid.AdvanceArcsWithoutTicks(now);
         _links.Advance(sender, new ArcSteps(this, player, now));
         ServiceShots(player, sender, now);
         if (now < _relevantAt)

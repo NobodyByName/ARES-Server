@@ -92,6 +92,9 @@ public sealed class RaidConnections
 
     private const int InitialControlMessages = 256;
 
+    /// <summary>Default seconds between server ticks: 30 per second, the rate official servers send at.</summary>
+    public const double DefaultServiceInterval = 1.0 / 30;
+
     // Sections in the loop profile: work on a received datagram, and the poll that services every connection.
     private const string ReceiveGroup = "receive";
     private const string PollGroup = "poll";
@@ -119,9 +122,14 @@ public sealed class RaidConnections
     /// <param name="clock">Monotonic clock in seconds (the handshake's clock).</param>
     /// <param name="keepaliveInterval">Seconds between keepalives and reliable retries.</param>
     /// <param name="profile">Where the connection work's section times go; a private one by default.</param>
+    /// <param name="serviceInterval">
+    /// Seconds between server ticks (<see cref="Poll"/>); 0 services every connection at every poll and answers every
+    /// received packet, without world ticks.
+    /// </param>
     public RaidConnections(HandshakeServer handshake, RoutingAuthenticator authenticator, IRaidWorld world, Func<byte[], byte[]> unpad, Func<double> clock, double keepaliveInterval = 1.0,
-        LoopProfile? profile = null)
+        LoopProfile? profile = null, double serviceInterval = DefaultServiceInterval)
     {
+        ServiceInterval = double.IsFinite(serviceInterval) && serviceInterval >= 0 ? serviceInterval : throw new ArgumentOutOfRangeException(nameof(serviceInterval));
         profile ??= new LoopProfile();
         _receiveInput = profile.Section(ReceiveGroup, "input");
         _receiveCopy = profile.Section(ReceiveGroup, "copy");
@@ -137,6 +145,12 @@ public sealed class RaidConnections
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _keepaliveInterval = double.IsFinite(keepaliveInterval) && keepaliveInterval > 0 ? keepaliveInterval : throw new ArgumentOutOfRangeException(nameof(keepaliveInterval));
     }
+
+    /// <summary>Seconds between server ticks; 0 for none (every poll services every connection).</summary>
+    public double ServiceInterval { get; }
+
+    /// <summary>When the next server tick is due (raid clock), or null before the first poll or without ticks.</summary>
+    public double? NextTickAt { get; private set; }
 
     /// <summary>Number of connections with connection state.</summary>
     public int Count => _states.Count;
@@ -226,17 +240,30 @@ public sealed class RaidConnections
         return string.Join(" < ", methods);
     }
 
-    /// <summary>Sends due retries and keepalives without waiting for client traffic.</summary>
+    /// <summary>
+    /// Runs the server tick when it is due: the world's tick (<see cref="IRaidWorld.Tick"/>), then a service of every
+    /// connection (its world updates, retries and keepalives) and at most one packet to each. Between ticks it services
+    /// only the connections whose bunches are waiting (bursts such as the join, retries, answers to the client's own
+    /// requests), so they go out at once.
+    /// </summary>
     /// <returns>Datagrams to send.</returns>
     public IReadOnlyList<(IPEndPoint Peer, ConnectionResult Result)> Poll()
     {
         double now = _clock();
         _handshake.Maintain();
         Prune();
+        bool tick = ServiceInterval <= 0 || NextTickAt is not { } next || now >= next;
+        if (tick && ServiceInterval > 0)
+        {
+            // Ticks keep their cadence; one that fell more than an interval behind starts it again from now.
+            NextTickAt = NextTickAt is { } scheduled && now - scheduled < ServiceInterval ? scheduled + ServiceInterval : now + ServiceInterval;
+            _world.Tick(now);
+        }
+
         List<(IPEndPoint, ConnectionResult)> results = [];
         foreach ((IPEndPoint peer, ConnectionState previous) in _states.ToArray())
         {
-            if (previous.Hello is null)
+            if (previous.Hello is null || (!tick && !previous.Backlogged))
             {
                 continue;
             }
@@ -264,14 +291,17 @@ public sealed class RaidConnections
                 using LoopProfile.Timer send = _pollSend.Time();
                 IReadOnlyList<ReliableKey> selected = state.Io.Sender.Select(now, Budget(state));
 
-                // The serviced state is kept even when nothing is due, so the work is not repeated on the next poll.
+                // The serviced state is kept even when nothing is due, so the work is not repeated on the next poll. Like
+                // official servers, a tick also sends when the client's packets since the last one wait for acknowledgement.
                 _states[peer] = state;
-                if (selected.Count == 0 && state.LastSentAt is { } sentAt && now - sentAt < _keepaliveInterval)
+                if (selected.Count == 0 && !(tick && state.AcknowledgementsOwed) && state.LastSentAt is { } sentAt && now - sentAt < _keepaliveInterval)
                 {
+                    Serviced(state, now);
                     continue;
                 }
 
                 byte[] reply = Encode(state, _handshake.Connections[peer], selected, now);
+                Serviced(state, now);
                 results.Add((peer, new ConnectionResult(reply, ConnectionEvent.KeepaliveSent)));
             }
             catch (Exception error) when (error is InvalidPacketException or AuthenticationRejectedException)
@@ -420,14 +450,21 @@ public sealed class RaidConnections
             }
         }
 
-        using (_receivePlayer.Time())
+        // In the raid a player's updates go out on server ticks (Poll), like official servers; until then each packet is
+        // answered at once, which paces the join.
+        bool answer = ServiceInterval <= 0 || state.Player is not { OnTicks: true };
+        if (answer)
         {
-            state.Player?.Service(state.Io, now);
+            using (_receivePlayer.Time())
+            {
+                state.Player?.Service(state.Io, now);
+            }
         }
 
-        IReadOnlyList<ReliableKey> selected = state.Io.Sender.Select(now, Budget(state));
-        bool quiet = incoming.Bunches.Count == 0 && selected.Count == 0
-            && (state.Hello is null || state.LastSentAt is null || now - state.LastSentAt < _keepaliveInterval);
+        IReadOnlyList<ReliableKey> selected = answer ? state.Io.Sender.Select(now, Budget(state)) : [];
+        state.AcknowledgementsOwed = true;
+        bool quiet = !answer || (incoming.Bunches.Count == 0 && selected.Count == 0
+            && (state.Hello is null || state.LastSentAt is null || now - state.LastSentAt < _keepaliveInterval));
         byte[]? reply = quiet ? null : Encode(state, connection, selected, now);
         if (state.Login is { } refreshed)
         {
@@ -438,6 +475,8 @@ public sealed class RaidConnections
         {
             state.Player?.Commit();
         }
+
+        Serviced(state, now);
         _handshake.Touch(peer);
         _states[peer] = state;
         return new ConnectionResult(reply, quiet ? ConnectionEvent.Acknowledged : ConnectionEvent.ReplySent);
@@ -551,6 +590,9 @@ public sealed class RaidConnections
         return new ChannelBunch(0, writer.ToArray(), writer.Length) { Name = ChannelName.Control };
     }
 
+    // After a connection's packet or service: whether bunches still wait, for the polls between ticks.
+    private static void Serviced(ConnectionState state, double now) => state.Backlogged = state.Io.Sender.HasDue(now);
+
     private static long Budget(ConnectionState state)
     {
         BitWriter writer = new();
@@ -584,6 +626,7 @@ public sealed class RaidConnections
 
         state.Window.CommitSent();
         state.LastSentAt = now;
+        state.AcknowledgementsOwed = false;
         return datagram;
     }
 
@@ -631,6 +674,12 @@ public sealed class RaidConnections
 
         public IPlayerChannels? Player { get; set; }
 
+        /// <summary>Whether client packets arrived since the last packet sent to it, which acknowledges them.</summary>
+        public bool AcknowledgementsOwed { get; set; }
+
+        /// <summary>Whether bunches waited to be sent after its last packet or service.</summary>
+        public bool Backlogged { get; set; }
+
         public static ConnectionState Create(TransportConnection connection, double retryInterval)
         {
             SequenceSeeds seeds = connection.Seeds;
@@ -657,6 +706,8 @@ public sealed class RaidConnections
             Travel = Travel?.Copy(),
             WelcomeKey = WelcomeKey,
             Player = Player?.Copy(),
+            Backlogged = Backlogged,
+            AcknowledgementsOwed = AcknowledgementsOwed,
         };
     }
 }

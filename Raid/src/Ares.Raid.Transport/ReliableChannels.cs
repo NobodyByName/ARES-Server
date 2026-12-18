@@ -281,6 +281,16 @@ public sealed class ReliableSender
             ? (_next.GetValueOrDefault(channel, _seed) + 1) & (ChannelBunch.SequenceCount - 1)
             : throw new InvalidPacketException("Invalid outgoing channel index");
 
+    /// <summary>Whether a bunch waits to be sent now (unsent, due for retry, or to resend at once), whatever its size.</summary>
+    /// <param name="now">Current time in seconds.</param>
+    /// <returns>True when <see cref="Select"/> would take one with room enough.</returns>
+    public bool HasDue(double now) => _order.Any(key => Due(_records[key], now));
+
+    // Unsent, due for retry, or to resend at once; an unreliable bunch goes once.
+    private bool Due(OutgoingBunch record, double now) =>
+        !record.Acknowledged && (record is not { LastSentAt: { } sentAt, RetryNow: false } || now - sentAt >= _retryInterval)
+        && (record.Key.Sequence >= 0 || record.LastSentAt is null);
+
     /// <summary>Bunches to send now: unsent, due for retry, or to resend at once; within the bit budget.</summary>
     /// <param name="now">Current time in seconds.</param>
     /// <param name="budgetBits">Bits available in the packet.</param>
@@ -297,8 +307,7 @@ public sealed class ReliableSender
         foreach (ReliableKey key in _order)
         {
             OutgoingBunch record = _records[key];
-            if (record.Acknowledged || (record is { LastSentAt: { } sentAt, RetryNow: false } && now - sentAt < _retryInterval)
-                || (record.Key.Sequence < 0 && record.LastSentAt is not null))
+            if (!Due(record, now))
             {
                 continue;
             }

@@ -115,6 +115,21 @@ public sealed class ReliableChannelTests
     }
 
     [Fact]
+    public void Bunches_are_due_while_unsent_and_again_when_their_retry_comes()
+    {
+        ReliableSender sender = new(50);
+        Assert.False(sender.HasDue(100));
+        ReliableKey key = sender.Queue(Control("challenge"));
+        Assert.True(sender.HasDue(100));
+        sender.Sent(50, [key], 100);
+        Assert.False(sender.HasDue(100.9));
+        Assert.True(sender.HasDue(101.1));
+        sender.Sent(51, [key], 101.1);
+        sender.Acknowledge(Ack(1, 51, 2));
+        Assert.False(sender.HasDue(103));
+    }
+
+    [Fact]
     public void Closed_channels_need_a_new_open_and_keep_their_counter()
     {
         ReliableSender sender = new(10);

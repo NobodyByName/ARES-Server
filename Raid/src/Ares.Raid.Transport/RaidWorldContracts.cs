@@ -22,6 +22,10 @@ public interface IRaidWorld
     /// <param name="io">The connection's channels.</param>
     /// <returns>The player's channel state.</returns>
     IPlayerChannels StartPlayer(SessionPrincipal principal, PlayerLogin login, ChannelIo io);
+
+    /// <summary>Advances what the whole raid shares, once per server tick, before the tick's connection services.</summary>
+    /// <param name="now">Current time in seconds.</param>
+    void Tick(double now);
 }
 
 /// <summary>
@@ -33,6 +37,12 @@ public interface IPlayerChannels
     /// <summary>A copy for speculative packet processing.</summary>
     /// <returns>The copy.</returns>
     IPlayerChannels Copy();
+
+    /// <summary>
+    /// Whether the player's updates go out on server ticks only (in the raid); before, every packet from the client is
+    /// answered at once.
+    /// </summary>
+    bool OnTicks { get; }
 
     /// <summary>Applies an already validated acknowledgement and advances delivery.</summary>
     /// <param name="io">The connection's channels.</param>
