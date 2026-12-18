@@ -86,7 +86,7 @@ flowchart LR
 | You need | Notes |
 | --- | --- |
 | .NET 10 SDK | Version pinned in `global.json`. Building and testing need no game install. |
-| MongoDB replica set | Host persistence and integration tests. Tested with MongoDB 8.0. |
+| MongoDB replica set | Host persistence and integration tests. Tested with MongoDB 8.0. MongoDB 5.0 and newer need a CPU with AVX and can crash with an "illegal instruction" error on older processors; use MongoDB 4.4 there (the oldest version the driver supports) with a fresh data folder, since 4.4 cannot open one written by 8.0. |
 | **ARC Raiders, Steam build 27291732** | Only to extract game data; the server itself doesn't need the game. |
 | Archive keys (pak, container and TOC key) | Not included: the `ipfs://` address for your game build is posted in the [Fluxer server](https://fluxer.gg/8OkAz5OZ). See [Archive keys](docs/game-data.md#archive-keys). |
 
