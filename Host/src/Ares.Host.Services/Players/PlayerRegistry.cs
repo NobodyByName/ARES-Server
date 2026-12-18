@@ -37,7 +37,10 @@ public sealed class PlayerServices : IDisposable
     /// <summary>Profile builder.</summary>
     public ProfileFactory Profiles { get; }
 
-    /// <summary>The player's party and notifications.</summary>
+    /// <summary>The player's notification stream; publishing needs no gate.</summary>
+    public NotificationStream Notifications { get; }
+
+    /// <summary>The player's party.</summary>
     public PartyService Party { get; }
 
     /// <summary>The player's matchmaking ticket and raid assignment.</summary>
@@ -83,6 +86,36 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
     {
         PlayerServices? player = Find(userId);
         return player is { Account.Record.Banned: false } ? player : null;
+    }
+
+    /// <summary>
+    /// The loaded player with <paramref name="userId"/> while their client is connected, else null. Never loads a
+    /// player and takes no player gate.
+    /// </summary>
+    public PlayerServices? Online(long userId)
+    {
+        PlayerServices? player;
+        lock (_lock)
+        {
+            player = _players.GetValueOrDefault(userId);
+        }
+
+        return player is { Account.Record.Banned: false, Notifications.IsOnline: true } ? player : null;
+    }
+
+    /// <summary>
+    /// A game signed in as <paramref name="userId"/> after starting: its notification stream starts empty, so the new game
+    /// gets no notifications meant for an earlier game of the account. A player that is not loaded has no stream yet.
+    /// </summary>
+    public void GameStarted(long userId)
+    {
+        PlayerServices? player;
+        lock (_lock)
+        {
+            player = _players.GetValueOrDefault(userId);
+        }
+
+        player?.Notifications.StartGame();
     }
 
     /// <summary>Loads every player that holds a raid reservation, so their locks are reconciled.</summary>

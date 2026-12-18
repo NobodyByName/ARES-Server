@@ -38,6 +38,9 @@ public static class PartyPrivacies
 {
     /// <summary>Only invited players can join.</summary>
     public const string InviteOnly = "INVITE_ONLY";
+
+    /// <summary>Anyone can join, without an invite.</summary>
+    public const string Open = "OPEN";
 }
 
 /// <summary>Values of <see cref="Party.InvitePermission"/>.</summary>
@@ -78,3 +81,50 @@ public sealed record UpdatePartyMemberDataRequest(
 
 /// <summary>Request of <c>POST /v1/shared/social/party/set-ready-for-matchmaking</c>.</summary>
 public sealed record SetReadyForMatchmakingRequest([property: JsonPropertyName("is_ready")] bool? IsReady);
+
+/// <summary>
+/// A party with its readiness and member data, as <c>GET /v1/shared/social/party/get</c>, <c>POST .../v2/join</c> and
+/// <c>POST .../leave</c> reply.
+/// </summary>
+public sealed record PartyStateResponse(
+    [property: JsonPropertyName("party")] Party Party,
+    [property: JsonPropertyName("matchmaking_readiness")] IReadOnlyList<PartyMemberReadiness> MatchmakingReadiness,
+    [property: JsonPropertyName("members_data")] IReadOnlyList<PartyMemberData> MembersData,
+    [property: JsonPropertyName("max_party_size")] int MaxPartySize);
+
+/// <summary>Request of <c>POST /v1/shared/social/party/invite</c>.</summary>
+/// <param name="TargetTenancyUserId">The invited player's tenancy user id, as a number or a decimal string.</param>
+/// <param name="Provider">The inviting player's platform.</param>
+/// <param name="PlatformData">The inviting player's platform session data.</param>
+public sealed record InviteToPartyRequest(
+    [property: JsonPropertyName("target_tenancy_user_id")] JsonElement? TargetTenancyUserId,
+    [property: JsonPropertyName("provider")] JsonElement? Provider,
+    [property: JsonPropertyName("platformData")] JsonElement? PlatformData);
+
+/// <summary>Request of <c>POST /v1/shared/social/party/v2/join</c>: joins a party by invite, or an open party.</summary>
+public sealed record JoinPartyRequest(
+    [property: JsonPropertyName("party_id")] string? PartyId,
+    [property: JsonPropertyName("can_user_cross_play")] JsonElement? CanUserCrossPlay,
+    [property: JsonPropertyName("crossplay")] JsonElement? UnknownCrossplay,
+    [property: JsonPropertyName("cross_play_platform")] JsonElement? CrossPlayPlatform,
+    [property: JsonPropertyName("platform_session_id")] JsonElement? PlatformSessionId,
+    [property: JsonPropertyName("join_secret")] JsonElement? JoinSecret,
+    [property: JsonPropertyName("language")] JsonElement? Language);
+
+/// <summary>Request of <c>POST /v1/shared/social/party/kick</c> (leader only).</summary>
+/// <param name="TargetTenancyUserId">The member's tenancy user id, as a number or a decimal string.</param>
+public sealed record KickFromPartyRequest(
+    [property: JsonPropertyName("target_tenancy_user_id")] JsonElement? TargetTenancyUserId);
+
+/// <summary>Request of <c>POST /v1/shared/social/party/update-party-data</c>.</summary>
+public sealed record UpdatePartyDataRequest(
+    [property: JsonPropertyName("partyId")] string? PartyId,
+    [property: JsonPropertyName("platformSessions")] JsonElement? PlatformSessions,
+    [property: JsonPropertyName("privacySettings")] PartyPrivacySettings? PrivacySettings);
+
+/// <summary>Who may join a party and who may invite.</summary>
+/// <param name="PartyPrivacy">One of <see cref="PartyPrivacies"/>.</param>
+/// <param name="InvitePermission">One of <see cref="InvitePermissions"/>.</param>
+public sealed record PartyPrivacySettings(
+    [property: JsonPropertyName("partyPrivacy")] string? PartyPrivacy,
+    [property: JsonPropertyName("invitePermission")] string? InvitePermission);

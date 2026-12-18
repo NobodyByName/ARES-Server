@@ -109,3 +109,16 @@ public sealed record PartyPlayerReadyForMatchmakingNotification(
     [JsonIgnore]
     public override string Name => Discriminator;
 }
+
+/// <summary>A member's matchmaking readiness changed; the social-service form of <see cref="PartyPlayerReadyForMatchmakingNotification"/>, same members.</summary>
+public sealed record SocialReadyForMatchmakingNotification(
+    [property: JsonPropertyName("tenancyUserId")] long TenancyUserId,
+    [property: JsonPropertyName("partyId")] string PartyId,
+    [property: JsonPropertyName("isReadyForMatchmaking")] bool IsReadyForMatchmaking) : NotificationPayload
+{
+    public const string Discriminator = "socialReadyForMatchmakingNotification";
+
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string Name => Discriminator;
+}

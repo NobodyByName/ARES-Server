@@ -14,6 +14,7 @@ using Ares.Host.Services;
 using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Players;
+using Ares.Host.Services.Social;
 using Ares.Structs.Backend.Progression;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
@@ -64,6 +65,8 @@ internal sealed class HostHarness : IAsyncLifetime
     public HttpClient Client => _client!;
 
     public PlayerRegistry Players => App.Services.GetRequiredService<PlayerRegistry>();
+
+    public SocialService Social => App.Services.GetRequiredService<SocialService>();
 
     /// <summary>The inventory catalogue the Host serves.</summary>
     public InventoryCatalog Catalog => App.Services.GetRequiredService<InventoryCatalog>();

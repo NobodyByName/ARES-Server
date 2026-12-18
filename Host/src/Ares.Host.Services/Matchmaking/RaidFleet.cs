@@ -29,6 +29,12 @@ public interface IRaidStarter
 /// <param name="Players">User ids of the players reserved in it.</param>
 public sealed record RunningRaid(int Slot, string? MatchId, IReadOnlyList<long> Players);
 
+/// <summary>A ticket placed in a raid.</summary>
+/// <param name="MatchId">The raid.</param>
+/// <param name="Joined">User ids of the ticket's players.</param>
+/// <param name="Present">User ids of the players of the raid's other tickets.</param>
+public sealed record RaidPlacement(string MatchId, IReadOnlyList<long> Joined, IReadOnlyList<long> Present);
+
 /// <summary>
 /// The Raid servers Host starts during matchmaking: one per raid, at most <c>capacity</c> at once.
 /// A new ticket joins a running raid that still takes parties, else starts a new server. A slot is
@@ -50,6 +56,9 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
     // Held, besides the turn lock, while the slots change, so that Running can read them without waiting its turn.
     private readonly Lock _state = new();
 
+    /// <summary>Raised, outside the fleet's lock, each time a reservation places a ticket in a raid.</summary>
+    public event Action<RaidPlacement>? Placed;
+
     /// <summary>
     /// Reserves a raid for <paramref name="request"/>: the ticket's own raid, a running raid that takes
     /// it, or a newly started server. Returns null while a server starts or while every slot is busy; the
@@ -59,15 +68,29 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
     public async Task<Allocation?> ReserveAsync(AllocationRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        Allocation? allocation;
+        long[] present = [];
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return await ReserveLockedAsync(request, cancellationToken).ConfigureAwait(false);
+            allocation = await ReserveLockedAsync(request, cancellationToken).ConfigureAwait(false);
+            if (allocation is not null)
+            {
+                present = [.. _slots.Values.Where(slot => slot.MatchId == allocation.MatchId)
+                    .SelectMany(slot => slot.Tickets.Where(ticket => ticket.Key != request.TicketId).SelectMany(ticket => ticket.Value))];
+            }
         }
         finally
         {
             _lock.Release();
         }
+
+        if (allocation is not null)
+        {
+            Placed?.Invoke(new RaidPlacement(allocation.MatchId, request.PartyMemberIds, present));
+        }
+
+        return allocation;
     }
 
     /// <summary>Polls a reservation.</summary>

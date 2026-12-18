@@ -32,14 +32,16 @@ public sealed class IdentityService(HostSettings settings, AccountDirectory acco
     /// <summary>
     /// Reply of <c>POST /oauth2/token</c>: tokens for the account owning the launch key in
     /// <c>client_secret</c>, or for the account of a valid refresh token. Null when neither
-    /// names an unbanned account.
+    /// names an unbanned account. <c>GameStarted</c> is true for a launch-key sign-in: the game signs in that way once
+    /// when it starts and renews its sign-in with the refresh token afterwards.
     /// </summary>
-    public (OAuthTokenResponse? Response, Account? Account) SignIn(BackendRequest request)
+    public (OAuthTokenResponse? Response, Account? Account, bool GameStarted) SignIn(BackendRequest request)
     {
-        Account? account = request.FormValue(OAuthTokenForm.GrantType) == OAuthTokenForm.RefreshTokenGrant
+        bool refresh = request.FormValue(OAuthTokenForm.GrantType) == OAuthTokenForm.RefreshTokenGrant;
+        Account? account = refresh
             ? RefreshTokenOwner(request.FormValue(OAuthTokenForm.RefreshToken))
             : accounts.RedeemLaunchKey(request.FormValue(OAuthTokenForm.ClientSecret));
-        return account is null ? (null, null) : (OAuth(account, settings.Issuer, IdentityKey), account);
+        return account is null ? (null, null, false) : (OAuth(account, settings.Issuer, IdentityKey), account, !refresh);
     }
 
     /// <summary>The user id of a valid <c>Bearer</c> identity token, or null.</summary>

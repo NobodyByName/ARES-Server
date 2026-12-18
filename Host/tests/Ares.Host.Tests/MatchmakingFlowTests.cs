@@ -150,7 +150,10 @@ public sealed class MatchmakingFlowTests : IAsyncLifetime
         JsonElement reply = await HostHarness.Json(await _host.Post("/v1/shared/notifications", new { fromNotificationId = "0" }));
         string[] names = [.. reply.GetProperty("notifications").EnumerateArray().Select(item => item.GetProperty("name").GetString()!)];
 
-        Assert.Equal(["socialPartyArrangeNotification", "partyPlayerReadyForMatchmakingNotification"], names);
-        Assert.Equal("2", reply.GetProperty("nextFromNotificationId").GetString());
+        Assert.Equal(["socialPartyArrangeNotification", "partyPlayerReadyForMatchmakingNotification", "socialReadyForMatchmakingNotification"], names);
+        JsonElement ready = reply.GetProperty("notifications")[2].GetProperty("payload");
+        Assert.Equal(TestDatabase.UserId, ready.GetProperty("tenancyUserId").GetInt64());
+        Assert.True(ready.GetProperty("isReadyForMatchmaking").GetBoolean());
+        Assert.Equal("3", reply.GetProperty("nextFromNotificationId").GetString());
     }
 }

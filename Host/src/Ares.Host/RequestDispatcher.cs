@@ -25,6 +25,9 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
     /// <summary>Largest accepted request body.</summary>
     public const int MaximumBodyBytes = 1048576;
 
+    /// <summary>Error code of routes Host does not serve; their method, path and body member names are logged under it.</summary>
+    private const string UnimplementedRoute = "unimplemented_local_route";
+
     /// <summary>Handles one request.</summary>
     public async Task HandleAsync(HttpContext context)
     {
@@ -69,6 +72,18 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
         }
 
         (int status, object reply) = await DispatchAsync(backend, context.RequestAborted).ConfigureAwait(false);
+        if (reply is ErrorResponse { Error: UnimplementedRoute })
+        {
+            log.Write(new JsonObject
+            {
+                [UnimplementedRoute] = $"{method} {path}",
+                ["method"] = method,
+                ["path"] = path,
+                ["body_keys"] = backend.Json is { } json ? JsonKeyShape.Of(json)
+                    : new JsonArray([.. (form?.Keys ?? Enumerable.Empty<string>()).Order(StringComparer.Ordinal).Select(key => (JsonNode?)key)]),
+            });
+        }
+
         if (reply is not RawReply)
         {
             log.Write(new JsonObject { ["response"] = $"{method} {path}", ["status"] = status });
@@ -82,7 +97,7 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
         BackendRoute? route = routes.Find(request.Method, request.Path);
         if (route is null)
         {
-            return (501, new ErrorResponse("unimplemented_local_route"));
+            return (501, new ErrorResponse(UnimplementedRoute));
         }
 
         try

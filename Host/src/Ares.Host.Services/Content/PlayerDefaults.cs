@@ -23,9 +23,6 @@ public static class PlayerDefaults
     /// <summary>The account's single raider.</summary>
     public static string RaiderId(long userId) => DerivedId("raider", userId);
 
-    /// <summary>The party led by <paramref name="leader"/>.</summary>
-    public static string PartyId(long leader) => DerivedId("party", leader);
-
     private static string DerivedId(string kind, long userId)
     {
         byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(kind + "/" + userId.ToString(CultureInfo.InvariantCulture)));

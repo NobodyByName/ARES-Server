@@ -6,6 +6,7 @@ using Ares.Host.Services.Content;
 using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Players;
+using Ares.Host.Services.Social;
 using Ares.Host.Services.Status;
 using Ares.Host.Services.Telemetry;
 using Ares.Host.Services.Voice;
@@ -54,8 +55,8 @@ public sealed class BackendRoutes
     private readonly Dictionary<string, BackendRoute> _routes = new(StringComparer.Ordinal);
 
     /// <summary>Registers all routes against the services.</summary>
-    public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SignInService signIn, JsonEventLog log, TimeProvider time,
-        VoiceServer? voice = null)
+    public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SocialService social, SignInService signIn, JsonEventLog log,
+        TimeProvider time, VoiceServer? voice = null)
     {
         // ARES endpoints.
         Open(Get, PublicStatus.Path, (_, _) => Task.FromResult(ServiceReply.Ok(PublicStatus.Current(settings, players))));
@@ -74,7 +75,12 @@ public sealed class BackendRoutes
         Open(Post, PlatformPaths.AnticheatLookupDeviceId, (_, _) => Task.FromResult(ServiceReply.Ok(EmptyResponse.Instance)));
         Open(Post, IdentityPaths.Token, (request, _) =>
         {
-            (OAuthTokenResponse? signedIn, Account? account) = identity.SignIn(request);
+            (OAuthTokenResponse? signedIn, Account? account, bool gameStarted) = identity.SignIn(request);
+            if (gameStarted)
+            {
+                players.GameStarted(account!.UserId);
+            }
+
             log.Write("game_sign_in", new JsonObject
             {
                 ["name"] = account?.Name,
@@ -109,13 +115,40 @@ public sealed class BackendRoutes
         Player(Patch, SocialPaths.UpdatePartyAttributes, (request, player, _) => player.Party.UpdateAttributesAsync(request.Read<UpdatePartyAttributesRequest>()));
         Player(Post, SocialPaths.UpdatePartyMemberData, (request, player, _) => player.Party.UpdateMemberAsync(request.Read<UpdatePartyMemberDataRequest>()));
         Player(Post, SocialPaths.SetReadyForMatchmaking, (request, player, _) => player.Party.SetReadyAsync(request.Read<SetReadyForMatchmakingRequest>()));
-        Player(Post, SocialPaths.Notifications, (request, player, token) => player.Party.PollAsync(request.Read<NotificationsRequest>(), token));
+        Player(Get, SocialPaths.GetParty, (_, player, _) => player.Party.GetAsync());
+        Player(Post, SocialPaths.InviteToParty, (request, player, _) => player.Party.InviteAsync(request.Read<InviteToPartyRequest>(), social));
+        Player(Post, SocialPaths.JoinParty, (request, player, _) => player.Party.JoinAsync(request.Read<JoinPartyRequest>()));
+        Player(Post, SocialPaths.KickFromParty, (request, player, _) => player.Party.KickAsync(request.Read<KickFromPartyRequest>()));
+        Player(Post, SocialPaths.LeaveParty, (_, player, _) => player.Party.LeaveAsync());
+        Player(Post, SocialPaths.UpdatePartyData, (request, player, _) => player.Party.UpdatePartyDataAsync(request.Read<UpdatePartyDataRequest>()));
+        Player(Post, ProgressionPaths.PartyInventory, (_, player, _) => player.Party.PublishInventoryChangedAsync());
+        Player(Post, ProgressionPaths.ListInventories, (request, player) =>
+            players.PartyInventories(player.Account.UserId, request.Read<ListInventoriesRequest>().EmbarkUserIds ?? []));
+        Player(Post, SocialPaths.Notifications, (request, player, token) => player.Notifications.PollAsync(request.Read<NotificationsRequest>(), token));
+
+        // Friends and presence.
+        Player(Get, SocialPaths.Friends, (_, player) => social.Friends(player.Account.UserId));
+        Player(Get, SocialPaths.RecentlyPlayedWith, (_, player) => social.RecentlyPlayedWith(player.Account.UserId));
+        Player(Post, SocialPaths.SetRichPresence, (request, player) => social.SetPresence(player.Account, request.Read<SetRichPresenceRequest>()));
+        Player(Post, SocialPaths.GetRichPresence, (request, _) => social.GetPresence(request.Read<GetRichPresenceRequest>()));
+        Add(Post, SocialPaths.PresenceAllowlist, EmptyResponse.Instance);
+        Player(Post, SocialPaths.RequestFriendship, (request, player, _) =>
+            Task.FromResult(social.RequestFriendship(player.Account, request.Read<RequestFriendshipRequest>())));
+        Player(Post, SocialPaths.RequestFriendshipByDisplayName, (request, player, _) =>
+            Task.FromResult(social.RequestFriendshipByDisplayName(player.Account, request.Read<RequestFriendshipByDisplayNameRequest>())));
+        Player(Post, SocialPaths.DeleteFriendship, (request, player, _) =>
+            Task.FromResult(social.DeleteFriendship(player.Account, request.Read<DeleteFriendshipRequest>())));
+        Player(Post, ProfilePaths.ByDisplayName, (request, _, _) => Task.FromResult(social.ProfileByDisplayName(request.Read<ProfileByDisplayNameRequest>())));
+        Player(Get, SocialPaths.BlockedPlayers, (_, player) => social.BlockedPlayers(player.Account.UserId));
+        Player(Post, SocialPaths.BlockPlayer, (request, player, _) => Task.FromResult(social.Block(player.Account, request.Read<BlockPlayerRequest>())));
+        Player(Post, SocialPaths.UnblockPlayer, (request, player, _) => Task.FromResult(social.Unblock(player.Account, request.Read<BlockPlayerRequest>())));
 
         // Voice chat.
         if (voice is not null)
         {
             Player(Post, VoicePaths.Credentials, (request, player) =>
-                VoiceCredentials.Issue(voice.ClientUrl, voice.Tickets, player.Account.UserId, request.Read<VoiceChatCredentialsRequest>(), log));
+                VoiceCredentials.Issue(voice.ClientUrl, voice.Tickets, player.Account.UserId, player.Party.Roster?.PartyId,
+                    request.Read<VoiceChatCredentialsRequest>(), log));
         }
 
         // Matchmaking.
@@ -193,17 +226,10 @@ public sealed class BackendRoutes
         (Post, ProgressionPaths.GameDataStore),
         (Get, PlatformPaths.Proxy),
         (Get, PlatformPaths.Quilkin),
-        (Post, SocialPaths.SetRichPresence),
-        (Post, SocialPaths.GetRichPresence),
-        (Post, SocialPaths.PresenceAllowlist),
-        (Post, SocialPaths.LeaveParty),
         (Get, ProgressionPaths.Expeditions),
         (Get, ProgressionPaths.ExpeditionsCatchUp),
         (Get, ProgressionPaths.QuestRerollCost),
         (Get, ProgressionPaths.Compensations),
-        (Get, SocialPaths.BlockedPlayers),
-        (Get, SocialPaths.Friends),
-        (Get, SocialPaths.RecentlyPlayedWith),
         (Post, SocialPaths.InboxMessages),
         (Get, ProgressionPaths.BattlePasses),
         (Get, ProgressionPaths.MasteryObjectives),

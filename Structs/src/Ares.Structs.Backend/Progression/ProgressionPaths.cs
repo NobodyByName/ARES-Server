@@ -12,6 +12,15 @@ public static class ProgressionPaths
     /// <summary><c>GET</c>; reply <see cref="InventoryResponse"/>.</summary>
     public const string Inventory = "/v1/pioneer/inventory";
 
+    /// <summary>
+    /// <c>POST</c> with an empty body when the player's loadout changed, for their party members to fetch it again; reply
+    /// <see cref="EmptyResponse"/>.
+    /// </summary>
+    public const string PartyInventory = "/v1/pioneer/inventory/party";
+
+    /// <summary><c>POST</c> <see cref="ListInventoriesRequest"/>; reply <see cref="ListInventoriesResponse"/>.</summary>
+    public const string ListInventories = "/v1/pioneer/inventory/list";
+
     /// <summary><c>POST</c> <see cref="InventoryOperationsRequest"/>; reply <see cref="InventoryOperationsResponse"/>.</summary>
     public const string BatchOperation = "/v1/pioneer/v1/batch-operation";
 

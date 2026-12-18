@@ -1,0 +1,170 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Ares.Common.Logging;
+using Ares.Structs.Backend.Social;
+
+namespace Ares.Host.Services.Social;
+
+/// <summary>
+/// One player's ordered notification stream, long-polled by the client. It has its own lock, so any service can
+/// publish to any player without that player's <see cref="BackendGate"/>. A player counts as online while a poll
+/// waits and for <see cref="s_onlineGrace"/> after the last one ended; <paramref name="wentOffline"/> runs once that time
+/// has passed without a new poll.
+/// </summary>
+public sealed class NotificationStream(JsonEventLog log, TimeProvider time, Action? wentOffline = null)
+{
+    /// <summary>Notifications kept for clients that poll late.</summary>
+    private const int RetainedNotifications = 128;
+
+    /// <summary>Longest wait of one notifications poll.</summary>
+    private static readonly TimeSpan s_pollTimeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>How long a player stays online after a poll ends; the client polls again right away.</summary>
+    private static readonly TimeSpan s_onlineGrace = TimeSpan.FromSeconds(30);
+
+    private readonly Lock _lock = new();
+    private readonly List<Notification> _notifications = [];
+    private long _sequence;
+    private TaskCompletionSource _published = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private int _polls;
+    private DateTimeOffset? _lastPollEnded;
+    private bool _offlineReported;
+
+    /// <summary>True while the player's client polls its notifications.</summary>
+    public bool IsOnline
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _polls > 0 || (_lastPollEnded is { } ended && time.GetUtcNow() - ended < s_onlineGrace);
+            }
+        }
+    }
+
+    /// <summary>Appends <paramref name="payload"/> and wakes the waiting poll.</summary>
+    public void Publish(NotificationPayload payload)
+    {
+        long sequence;
+        TaskCompletionSource published;
+        lock (_lock)
+        {
+            _sequence++;
+            sequence = _sequence;
+            _notifications.Add(new Notification(sequence.ToString(CultureInfo.InvariantCulture), payload.Name, payload));
+            if (_notifications.Count > RetainedNotifications)
+            {
+                _notifications.RemoveRange(0, _notifications.Count - RetainedNotifications);
+            }
+
+            published = _published;
+            _published = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+
+        log.Write(new JsonObject { ["local_notification_created"] = sequence, ["type"] = payload.Name });
+        published.SetResult();
+    }
+
+    /// <summary>
+    /// Drops the notifications kept so far: a newly started game polls from the start (cursor 0) and must not receive
+    /// what earlier games of the account were sent. Ids keep counting, so a poll still running never sees them repeat.
+    /// </summary>
+    public void StartGame()
+    {
+        int dropped;
+        long sequence;
+        lock (_lock)
+        {
+            dropped = _notifications.Count;
+            sequence = _sequence;
+            _notifications.Clear();
+        }
+
+        log.Write(new JsonObject { ["local_notifications_cleared"] = dropped, ["sequence"] = sequence });
+    }
+
+    /// <summary><c>POST /v1/shared/notifications</c>: waits up to <see cref="s_pollTimeout"/> for notifications after the cursor.</summary>
+    public async Task<ServiceReply> PollAsync(NotificationsRequest request, CancellationToken cancellationToken)
+    {
+        string text = string.IsNullOrEmpty(request.FromNotificationId) ? "0" : request.FromNotificationId.Trim();
+        if (!long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long cursor))
+        {
+            return ServiceReply.Error(400, "invalid_notification_cursor");
+        }
+
+        lock (_lock)
+        {
+            _polls++;
+            _offlineReported = false;
+        }
+
+        try
+        {
+            return await WaitAsync(cursor, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                _polls--;
+                _lastPollEnded = time.GetUtcNow();
+            }
+
+            if (wentOffline is not null)
+            {
+                _ = ReportOfflineAsync(wentOffline);
+            }
+        }
+    }
+
+    // Runs the callback when no poll followed this one within the grace period.
+    private async Task ReportOfflineAsync(Action callback)
+    {
+        await Task.Delay(s_onlineGrace + TimeSpan.FromSeconds(1), time).ConfigureAwait(false);
+        lock (_lock)
+        {
+            if (_offlineReported || _polls > 0 || _lastPollEnded is not { } ended || time.GetUtcNow() - ended < s_onlineGrace)
+            {
+                return;
+            }
+
+            _offlineReported = true;
+        }
+
+        callback();
+    }
+
+    private async Task<ServiceReply> WaitAsync(long cursor, CancellationToken cancellationToken)
+    {
+        DateTimeOffset deadline = time.GetUtcNow() + s_pollTimeout;
+        while (true)
+        {
+            Task published;
+            lock (_lock)
+            {
+                TimeSpan remaining = deadline - time.GetUtcNow();
+                if (_sequence > cursor || remaining <= TimeSpan.Zero)
+                {
+                    Notification[] pending = [.. _notifications.Where(item => long.Parse(item.Id, CultureInfo.InvariantCulture) > cursor)];
+                    long next = Math.Max(cursor, _sequence);
+                    log.Write("local_notification_delivery", new JsonObject { ["cursor"] = cursor, ["next"] = next, ["count"] = pending.Length });
+                    return ServiceReply.Ok(new NotificationsResponse(pending, next.ToString(CultureInfo.InvariantCulture)));
+                }
+
+                published = _published.Task;
+            }
+
+            TimeSpan wait = deadline - time.GetUtcNow();
+            if (wait <= TimeSpan.Zero)
+            {
+                continue;
+            }
+
+            using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            Task timer = Task.Delay(wait, time, timeout.Token);
+            await Task.WhenAny(published, timer).ConfigureAwait(false);
+            await timeout.CancelAsync().ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+    }
+}

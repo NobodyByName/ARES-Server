@@ -9,6 +9,7 @@ using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Persistence;
 using Ares.Host.Services.Players;
+using Ares.Host.Services.Social;
 using Ares.Host.Services.Voice;
 using Ares.Structs.Backend.Bootstrap;
 using Ares.Structs.Core;
@@ -81,7 +82,7 @@ console.Attach(new HostServices(app.Services.GetRequiredService<AccountDirectory
     app.Services.GetService<RaidFleet>(), configuration.Settings.ClientFeatureFlags.GetValueOrDefault(ClientFeatureFlagNames.PeriodicSyncOfInventory),
     configuration.Content.ArcSpawners(gameData).GetValueOrDefault(gameData.Names.Dam.WorldName, []),
     [.. gameData.ArcDamage.All.SelectMany(model => model.Parts.Select(part => part.Bone)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
-    app.Services.GetService<VoiceServer>()));
+    app.Services.GetRequiredService<SocialService>(), app.Services.GetService<VoiceServer>()));
 await app.StartAsync().ConfigureAwait(false);
 await using WebApplication? adminApi = configuration is { AdminPort: > 0, Raids: { } launch }
     ? HostAdminApi.Build(new HostAdminApi(console, app.Lifetime.StopApplication, log), launch.OperatorToken, configuration.AdminPort)

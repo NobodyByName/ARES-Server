@@ -10,6 +10,7 @@ using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Persistence;
 using Ares.Host.Services.Players;
 using Ares.Host.Services.Routing;
+using Ares.Host.Services.Social;
 using Ares.Host.Services.Voice;
 using Ares.Structs.Backend.Voice;
 
@@ -99,6 +100,7 @@ public static class HostApplication
 
         builder.Services.AddSingleton(accounts);
         builder.Services.AddSingleton(players);
+        builder.Services.AddSingleton(social);
         if (raids is not null)
         {
             builder.Services.AddSingleton(raids);
@@ -111,7 +113,7 @@ public static class HostApplication
 
         builder.Services.AddHostedService(_ => new InventoryReservationRecovery(players, time));
         IdentityService identity = new(settings, accounts, time);
-        BackendRoutes routes = new(settings, identity, players, new SignInService(accounts, log, time), log, time, voice);
+        BackendRoutes routes = new(settings, identity, players, social, new SignInService(accounts, log, time), log, time, voice);
         RequestDispatcher dispatcher = new(settings, routes, identity, players, log, time);
 
         WebApplication app = builder.Build();

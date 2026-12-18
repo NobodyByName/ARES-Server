@@ -19,7 +19,7 @@ public sealed class PersistenceException(string message, Exception cause) : Inva
 /// One operator-owned MongoDB database per Host. Each account is one document: its sign-in fields
 /// plus the game's settings and inventory sections, which use optimistic concurrency for atomic updates.
 /// </summary>
-public sealed class HostDatabase : IDisposable
+public sealed partial class HostDatabase : IDisposable
 {
     private static readonly JsonWriterSettings s_json = new() { OutputMode = JsonOutputMode.RelaxedExtendedJson };
 
@@ -72,6 +72,7 @@ public sealed class HostDatabase : IDisposable
             new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("nameKey"), new CreateIndexOptions { Unique = true }),
             new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("launchKey.hash"), new CreateIndexOptions { Sparse = true }),
         ]));
+        InitializeSocial();
     }
 
     /// <summary>Stores a new account with empty game settings and inventory.</summary>
@@ -112,6 +113,7 @@ public sealed class HostDatabase : IDisposable
             {
                 bool deleted = _accounts.DeleteOne(transaction, new BsonDocument("_id", id), cancellationToken: cancellationToken).DeletedCount == 1;
                 _reservations.DeleteMany(transaction, new BsonDocument("playerId", id), cancellationToken: cancellationToken);
+                DeleteSocial(transaction, id, cancellationToken);
                 return deleted;
             });
         });

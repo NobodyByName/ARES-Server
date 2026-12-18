@@ -89,6 +89,17 @@ public sealed record FtueResponse([property: JsonPropertyName("extracted")] bool
 /// <summary>Response of <c>GET /v1/pioneer/inventory</c>.</summary>
 public sealed record InventoryResponse([property: JsonPropertyName("items")] IReadOnlyList<InventoryItem> Items);
 
+/// <summary>Request of <c>POST /v1/pioneer/inventory/list</c>: whose inventories to send, by Embark user id.</summary>
+public sealed record ListInventoriesRequest([property: JsonPropertyName("embarkUserIds")] IReadOnlyList<long>? EmbarkUserIds);
+
+/// <summary>Response of <c>POST /v1/pioneer/inventory/list</c>.</summary>
+public sealed record ListInventoriesResponse([property: JsonPropertyName("inventories")] IReadOnlyList<EmbarkUserInventory> Inventories);
+
+/// <summary>One player's items in <see cref="ListInventoriesResponse"/>, as <see cref="InventoryResponse"/> holds them.</summary>
+public sealed record EmbarkUserInventory(
+    [property: JsonPropertyName("embarkUserId")] long EmbarkUserId,
+    [property: JsonPropertyName("items")] IReadOnlyList<InventoryItem> Items);
+
 /// <summary>Response of <c>GET /v1/pioneer/codex/entries/list</c>.</summary>
 public sealed record CodexEntriesResponse([property: JsonPropertyName("entries")] IReadOnlyList<UnknownCodexEntry> Entries);
 
