@@ -64,7 +64,12 @@ catch (AresContentException error)
     Console.Error.WriteLine($"ARES-Host: cannot start: {error.Message}");
     return 2;
 }
-catch (Exception error) when (error is PersistenceException or InvalidDataException or System.Text.Json.JsonException)
+catch (PersistenceException error)
+{
+    Console.Error.WriteLine($"ARES-Host: cannot start: {error.Message}");
+    return 2;
+}
+catch (Exception error) when (error is InvalidDataException or System.Text.Json.JsonException)
 {
     Console.Error.WriteLine($"ARES-Host: cannot load player data: {error.Message}. Check MongoDB and the player document structure.");
     return 2;

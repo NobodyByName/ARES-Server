@@ -12,8 +12,8 @@ namespace Ares.Host.Services.Persistence;
 /// <summary>A stale database update; callers must reload before trying the operation again.</summary>
 public sealed class PersistenceConflictException() : InvalidOperationException("Player data changed; reload before retrying");
 
-/// <summary>A database failure identified by its operation and exception category.</summary>
-public sealed class PersistenceException(string operation) : InvalidOperationException($"MongoDB operation failed ({operation}); check database availability, permissions and schema");
+/// <summary>A database failure: MongoDB unreachable, or an operation it rejected.</summary>
+public sealed class PersistenceException(string message, Exception cause) : InvalidOperationException(message, cause);
 
 /// <summary>
 /// One operator-owned MongoDB database per Host. Each account is one document: its sign-in fields
@@ -326,9 +326,13 @@ public sealed class HostDatabase : IDisposable
         {
             return operation();
         }
-        catch (Exception error) when (error is MongoException or TimeoutException)
+        catch (Exception error) when (error is MongoConnectionException or TimeoutException)
         {
-            throw new PersistenceException(error.GetType().Name);
+            throw new PersistenceException($"MongoDB is unreachable or stopped responding ({error.GetType().Name}); check that mongod is running and the connection URI", error);
+        }
+        catch (MongoException error)
+        {
+            throw new PersistenceException($"MongoDB rejected the operation: {error.Message}", error);
         }
     }
 
