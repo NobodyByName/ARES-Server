@@ -92,6 +92,18 @@ public static class GameTables
     /// </summary>
     public const string GraphStateTags = "graph-state-tags.json";
 
+    /// <summary>
+    /// The character graph's node list (strings): each node's data class, in id order (see
+    /// <see cref="CharacterGraphLayout"/>).
+    /// </summary>
+    public const string CharacterGraph = "character-graph.json";
+
+    /// <summary>
+    /// The game's network tag list (strings): every gameplay tag its config files declare and each of their parents, in the
+    /// order the engine numbers them, so a tag's position is its network index (see <see cref="GameplayTagTable"/>).
+    /// </summary>
+    public const string GameplayTags = "gameplay-tags.json";
+
     /// <summary>The snap hook item's class defaults (<see cref="SnapHookItemDefaults"/>), one row.</summary>
     public const string SnapHookItem = "snap-hook-item.json";
 
@@ -125,6 +137,12 @@ public static class GameTables
     /// list order: an interaction without a container of its own uses the first entry whose tags it has, else the first.
     /// </summary>
     public const string TaggedInteractionAnimationContainers = "tagged-interaction-animation-containers.json";
+
+    /// <summary>
+    /// The interaction animation containers the character graph's interact node supports (<see cref="InteractNodeContainer"/>),
+    /// in the node's list order, which numbers its clip nodes.
+    /// </summary>
+    public const string InteractNodeContainers = "interact-node-containers.json";
 
     /// <summary>
     /// The damage models of the ARCs the servers spawn (<see cref="ArcDamageModel"/>), ordered by ARC class path (ordinal).

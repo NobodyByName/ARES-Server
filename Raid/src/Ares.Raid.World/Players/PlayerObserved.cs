@@ -262,8 +262,9 @@ internal sealed class PlayerObserved : IPlayerFamily
         return observed with { Look = look };
     }
 
-    private static ObservedPlayer SendObservedFrame(RaidWorld raid, ReliableSender sender, int channel, ObservedPlayer observed, PlayerMotion motion, double now)
+    private static ObservedPlayer SendObservedFrame(IPlayerChannelsContext player, ReliableSender sender, int channel, ObservedPlayer observed, PlayerMotion motion, double now)
     {
+        RaidWorld raid = player.Raid;
         observed = Confirmed(sender, observed);
         // A reset clears the receiver's history. Wait for its outcome before sending another frame.
         if (observed.State is null && observed.InFlight.Length != 0)
@@ -271,7 +272,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             return observed;
         }
 
-        IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(raid.GameData.Data, motion.Tick, motion.Motion, 0, weapons: motion.Weapons, timeOffset: motion.TimeOffset);
+        IReadOnlyDictionary<int, PendulumSlot> state = ObservedState(player, motion);
         // The client may already have overwritten a baseline this far back; a reset frame starts from the defaults.
         bool reset = observed.State is null || motion.Tick - observed.Tick >= PendulumFrames.History;
         if (!reset && WithEndedSlots(state, observed.State!) is { } kept)
@@ -303,6 +304,16 @@ internal sealed class PlayerObserved : IPlayerFamily
             InFlight = reset ? [sent] : [.. observed.InFlight.TakeLast(MaxObservedFramesInFlight - 1), sent],
             Keys = [],
         };
+    }
+
+    // The other character's state at a movement tick as this client sees it, with its interaction in its interactor (the
+    // client animates it). The interaction and its animation set are named only while this client has the interaction (a
+    // loot container or door button it was given); otherwise they go as none.
+    private static IReadOnlyDictionary<int, PendulumSlot> ObservedState(IPlayerChannelsContext player, PlayerMotion motion)
+    {
+        PawnInteraction? interaction = motion.Interaction is { } shown && !player.HasInteraction(shown.Current) ? shown with { Current = 0, Animation = 0 } : motion.Interaction;
+        return PawnBlackboardFrames.State(player.Raid.GameData.Data, motion.Tick, motion.Motion, 0, weapons: motion.Weapons, timeOffset: motion.TimeOffset,
+            interaction: interaction);
     }
 
     // A frame cannot take a slot out of the client's layout: the client keeps what its baseline has in a slot the frame

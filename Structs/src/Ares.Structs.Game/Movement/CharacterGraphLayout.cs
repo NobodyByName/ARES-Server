@@ -1,0 +1,349 @@
+namespace Ares.Structs.Game.Movement;
+
+/// <summary>
+/// The fixed nodes of the character's Pendulum graph, the first entries of its node list. Each value is the node's id: its
+/// index in the list, which blackboard variables store biased by <see cref="CharacterGraphLayout.IdBias"/>.
+/// </summary>
+public enum CharacterGraphNode
+{
+    Root,
+    Layer,
+    MovementStateMachine,
+    PersistentActionLayer,
+    Ground,
+    Ladder,
+    Zipline,
+    LadderClimbOffTop,
+    Death,
+    Downed,
+    Knockback,
+    Slide,
+    Interact,
+    Vault,
+    VaultJumpOff,
+    HeavyLanding,
+    DodgeRoll,
+    Ram,
+    SnapHook,
+    SwingMovement,
+    WallClimb,
+    SyncedAnimation,
+    Interactor,
+    Skill,
+    Inventory,
+}
+
+/// <summary>The runs of clip nodes the graph makes from its animation assets, each a contiguous range of the node list.</summary>
+public enum CharacterGraphClips
+{
+    /// <summary>One clip per animation of each supported interaction container, in list order.</summary>
+    Interact,
+
+    /// <summary>One clip per animation of each vault definition set, in <see cref="PawnVaultState.ClipPackageOrder"/>.</summary>
+    Vault,
+
+    /// <summary>One clip per direction of each heavy, recovery and crash-pad landing level.</summary>
+    HeavyLanding,
+
+    /// <summary>One clip per dodge-roll variant, in <see cref="DodgeRollKind"/> order.</summary>
+    DodgeRoll,
+}
+
+/// <summary>The graph transitions the server writes, each one entry of <see cref="CharacterGraphLayout.Transitions"/>.</summary>
+public enum CharacterGraphTransitionKind
+{
+    /// <summary>Ground movement into the vault node as a fall catch.</summary>
+    FallCatchEntry,
+
+    /// <summary>Ground movement into the vault node.</summary>
+    VaultEntry,
+
+    /// <summary>Ground movement into the heavy landing.</summary>
+    HeavyLandingEntry,
+
+    /// <summary>Ground movement into the slide.</summary>
+    SlideEntry,
+
+    /// <summary>Ground movement into the interact node.</summary>
+    InteractEntry,
+
+    /// <summary>The vault back to ground movement.</summary>
+    VaultExit,
+
+    /// <summary>The zipline ride back to ground movement.</summary>
+    ZiplineExit,
+
+    /// <summary>A heavy landing that played to its end back to ground movement.</summary>
+    HeavyLandingFinishedExit,
+
+    /// <summary>A heavy landing left early back to ground movement.</summary>
+    HeavyLandingQuickExit,
+
+    /// <summary>The dodge roll back to ground movement.</summary>
+    DodgeRollExit,
+
+    /// <summary>The slide back to ground movement.</summary>
+    SlideExit,
+
+    /// <summary>The slide into a dodge roll.</summary>
+    SlideToDodgeRoll,
+
+    /// <summary>The interact node back to ground movement once its clips let it go.</summary>
+    InteractExit,
+
+    /// <summary>The interact node back to ground movement out of a failed interaction.</summary>
+    InteractFailedExit,
+}
+
+/// <summary>One transition of the graph's transition list.</summary>
+/// <param name="From">The node it leaves.</param>
+/// <param name="To">The node it enters.</param>
+/// <param name="ClassName">Its node data class.</param>
+public sealed record CharacterGraphTransition(CharacterGraphNode From, CharacterGraphNode To, string ClassName);
+
+/// <summary>
+/// How the character's Pendulum graph lays out its node list (<c>UPioneerCharacterLocalSimLogic</c>): the fixed nodes
+/// (<see cref="CharacterGraphNode"/>) first, then the nodes its subtrees make from animation assets (clip runs and their
+/// transitions, sized by the game data), then the transitions between fixed nodes (<see cref="Transitions"/>) last. A
+/// node's id is its index in the list; blackboard variables that name a node store <see cref="IdBias"/> plus the id.
+/// </summary>
+public static class CharacterGraphLayout
+{
+    /// <summary>Bias blackboard variables add to a node id.</summary>
+    public const ulong IdBias = 1UL << 31;
+
+    /// <summary>Class of a plain transition, also the one a subtree makes between its own clips.</summary>
+    public const string TransitionClass = "PendulumTransitionNodeData";
+
+    private static readonly string[] s_nodeClasses =
+    [
+        "PendulumRootNodeData", "PendulumLayerNodeData", "PendulumMovementStateMachineNodeData", "PendulumPersistentActionLayerData",
+        "PendulumMoveonGroundASNodeData", "PendulumClimbLadderNodeData", "PendulumRideZiplineNodeData", "PendulumSimpleRootMotionNodeData",
+        "PendulumDeathAnimationNodeData", "PendulumDBNOMovementNodeData", "PendulumKnockBackNodeData", "PendulumSlideNodeData",
+        "PendulumInteractNodeData", "PendulumVaultASNodeData", "PendulumVaultJumpOffASNodeData", "PendulumHeavyLandingASNodeData",
+        "PendulumDodgeRollNodeData", "PendulumRamNodeData", "PendulumSnapHookNodeData", "PendulumSwingMovementNodeData",
+        "PendulumWallClimbASNodeData", "PendulumSyncedAnimationNodeData", "PendulumInteractorNodeData", "PendulumSkillNodeData",
+        "PendulumInventoryNodeData",
+    ];
+
+    /// <summary>The transitions between fixed nodes, in list order; the graph's node list ends with them.</summary>
+    public static IReadOnlyList<CharacterGraphTransition> Transitions { get; } =
+    [
+        new(CharacterGraphNode.Ground, CharacterGraphNode.Vault, "PendulumOnGroundToFallCatchTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.Vault, "PendulumOnGroundToVaultTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.WallClimb, "PendulumToWallClimbTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.DodgeRoll, "PendulumToDodgeRollTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.Ram, "PendulumToRamTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.Slide, "PendulumToSlideTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.SyncedAnimation, "PendulumToSyncedAnimationTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.Zipline, "PendulumToZipLineTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.Ladder, "PendulumToLadderTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.Interact, "PendulumToInteractionTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.SnapHook, "PendulumToSnapHookTransitionNodeData"),
+        new(CharacterGraphNode.Ground, CharacterGraphNode.SwingMovement, "PendulumToSwingMovementTransitionNodeData"),
+        new(CharacterGraphNode.Vault, CharacterGraphNode.VaultJumpOff, "PendulumVaultJumpOffTransitionNodeData"),
+        new(CharacterGraphNode.Vault, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Vault, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Vault, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Ground, "PendulumVaultJumpOffToLandOnGroundTransitionNodeData"),
+        new(CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Zipline, "PendulumToZipLineTransitionNodeData"),
+        new(CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Ladder, "PendulumToLadderTransitionNodeData"),
+        new(CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.Zipline, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.Zipline, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.Zipline, CharacterGraphNode.SnapHook, "PendulumToSnapHookTransitionNodeData"),
+        new(CharacterGraphNode.Zipline, CharacterGraphNode.SwingMovement, "PendulumToSwingMovementTransitionNodeData"),
+        new(CharacterGraphNode.Zipline, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Zipline, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Ladder, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Ladder, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Ladder, CharacterGraphNode.LadderClimbOffTop, "PendulumLadderClimbOffTopTransitionNodeData"),
+        new(CharacterGraphNode.Ladder, CharacterGraphNode.SnapHook, "PendulumToSnapHookTransitionNodeData"),
+        new(CharacterGraphNode.Ladder, CharacterGraphNode.SwingMovement, "PendulumToSwingMovementTransitionNodeData"),
+        new(CharacterGraphNode.Ladder, CharacterGraphNode.VaultJumpOff, "PendulumVaultJumpOffTransitionNodeData"),
+        new(CharacterGraphNode.Ladder, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.Ladder, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.Ladder, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.LadderClimbOffTop, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.LadderClimbOffTop, CharacterGraphNode.Ground, "PendulumLadderClimbOffTopExitEarlyNodeData"),
+        new(CharacterGraphNode.LadderClimbOffTop, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.LadderClimbOffTop, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.HeavyLanding, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.HeavyLanding, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.HeavyLanding, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.HeavyLanding, CharacterGraphNode.Downed, "PendulumDBNOTransitionNodeData"),
+        new(CharacterGraphNode.HeavyLanding, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.DodgeRoll, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.DodgeRoll, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.DodgeRoll, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.DodgeRoll, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Ram, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Ram, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.Ram, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.Ram, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Slide, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Slide, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.Slide, CharacterGraphNode.DodgeRoll, "PendulumToDodgeRollTransitionNodeData"),
+        new(CharacterGraphNode.Slide, CharacterGraphNode.Zipline, "PendulumToZipLineTransitionNodeData"),
+        new(CharacterGraphNode.Slide, CharacterGraphNode.SwingMovement, "PendulumToSwingMovementTransitionNodeData"),
+        new(CharacterGraphNode.Slide, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.Slide, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Death, CharacterGraphNode.Downed, "PendulumDeathToDBNOTransitionData"),
+        new(CharacterGraphNode.Downed, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Downed, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.Downed, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.Downed, CharacterGraphNode.Death, "PendulumDBNOToDeathTransitionNodeData"),
+        new(CharacterGraphNode.Downed, CharacterGraphNode.Interact, "PendulumToInteractionTransitionNodeData"),
+        new(CharacterGraphNode.Knockback, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.Knockback, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Knockback, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Interact, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Interact, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.Interact, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.Interact, CharacterGraphNode.Death, "PendulumDeathTransitionNodeData"),
+        new(CharacterGraphNode.Interact, CharacterGraphNode.Downed, "PendulumDBNOTransitionNodeData"),
+        new(CharacterGraphNode.Interact, CharacterGraphNode.Interact, "PendulumInbetweenInteractionsTransitionNodeData"),
+        new(CharacterGraphNode.SnapHook, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.SnapHook, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.SnapHook, CharacterGraphNode.Vault, "PendulumOnGroundToVaultTransitionNodeData"),
+        new(CharacterGraphNode.SnapHook, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.SnapHook, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.SwingMovement, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.SwingMovement, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.SwingMovement, CharacterGraphNode.Vault, "PendulumOnGroundToVaultTransitionNodeData"),
+        new(CharacterGraphNode.SwingMovement, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.SwingMovement, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.WallClimb, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.WallClimb, CharacterGraphNode.Vault, "PendulumOnGroundToVaultTransitionNodeData"),
+        new(CharacterGraphNode.WallClimb, CharacterGraphNode.VaultJumpOff, "PendulumVaultJumpOffTransitionNodeData"),
+        new(CharacterGraphNode.WallClimb, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData"),
+        new(CharacterGraphNode.WallClimb, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+        new(CharacterGraphNode.WallClimb, CharacterGraphNode.Zipline, "PendulumToZipLineTransitionNodeData"),
+        new(CharacterGraphNode.WallClimb, CharacterGraphNode.Ladder, "PendulumToLadderTransitionNodeData"),
+        new(CharacterGraphNode.WallClimb, CharacterGraphNode.Death, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.SyncedAnimation, CharacterGraphNode.Ground, "PendulumFromSyncedAnimationTransitionNodeData"),
+        new(CharacterGraphNode.SyncedAnimation, CharacterGraphNode.Ground, "PendulumTransitionNodeData"),
+        new(CharacterGraphNode.SyncedAnimation, CharacterGraphNode.Death, "PendulumDeathTransitionNodeData"),
+        new(CharacterGraphNode.SyncedAnimation, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData"),
+    ];
+
+    /// <summary>The class of a fixed node.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>Its node data class.</returns>
+    public static string NodeClass(CharacterGraphNode node) => s_nodeClasses[(int)node];
+
+    /// <summary>The class of a run's clip nodes.</summary>
+    /// <param name="clips">The run.</param>
+    /// <returns>Its clip node data class.</returns>
+    public static string ClipClass(CharacterGraphClips clips) => clips switch
+    {
+        CharacterGraphClips.Interact => "PendulumInteractClipNodeData",
+        CharacterGraphClips.Vault => "PendulumVaultClipNodeData",
+        CharacterGraphClips.HeavyLanding => "PendulumHeavyLandingClipNodeData",
+        CharacterGraphClips.DodgeRoll => "PendulumDodgeRollClipNodeData",
+        _ => throw new ArgumentOutOfRangeException(nameof(clips)),
+    };
+
+    /// <summary>The index of a transition in <see cref="Transitions"/>.</summary>
+    /// <param name="kind">The transition.</param>
+    /// <returns>Its index.</returns>
+    public static int TransitionIndex(CharacterGraphTransitionKind kind)
+    {
+        (CharacterGraphNode from, CharacterGraphNode to, string className, int occurrence) = kind switch
+        {
+            CharacterGraphTransitionKind.FallCatchEntry => (CharacterGraphNode.Ground, CharacterGraphNode.Vault, "PendulumOnGroundToFallCatchTransitionNodeData", 0),
+            CharacterGraphTransitionKind.VaultEntry => (CharacterGraphNode.Ground, CharacterGraphNode.Vault, "PendulumOnGroundToVaultTransitionNodeData", 0),
+            CharacterGraphTransitionKind.HeavyLandingEntry => (CharacterGraphNode.Ground, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData", 0),
+            CharacterGraphTransitionKind.SlideEntry => (CharacterGraphNode.Ground, CharacterGraphNode.Slide, "PendulumToSlideTransitionNodeData", 0),
+            CharacterGraphTransitionKind.InteractEntry => (CharacterGraphNode.Ground, CharacterGraphNode.Interact, "PendulumToInteractionTransitionNodeData", 0),
+            CharacterGraphTransitionKind.VaultExit => (CharacterGraphNode.Vault, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.ZiplineExit => (CharacterGraphNode.Zipline, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.HeavyLandingFinishedExit => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.HeavyLandingQuickExit => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Ground, TransitionClass, 1),
+            CharacterGraphTransitionKind.DodgeRollExit => (CharacterGraphNode.DodgeRoll, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.SlideExit => (CharacterGraphNode.Slide, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.SlideToDodgeRoll => (CharacterGraphNode.Slide, CharacterGraphNode.DodgeRoll, "PendulumToDodgeRollTransitionNodeData", 0),
+            CharacterGraphTransitionKind.InteractExit => (CharacterGraphNode.Interact, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.InteractFailedExit => (CharacterGraphNode.Interact, CharacterGraphNode.Ground, TransitionClass, 1),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
+        return Transitions.Select((transition, index) => (transition, index))
+            .Where(entry => entry.transition.From == from && entry.transition.To == to && entry.transition.ClassName == className)
+            .Select(entry => entry.index).ElementAt(occurrence);
+    }
+
+    /// <summary>
+    /// Checks that a node list (each node's class, in id order) is laid out as this type describes: the fixed nodes first,
+    /// <see cref="Transitions"/> last, each clip run present and contiguous, and the interact run preceded by the
+    /// transition its node plays between clips.
+    /// </summary>
+    /// <param name="nodes">The node classes.</param>
+    /// <returns>Why the list does not fit, or <see langword="null"/> when it does.</returns>
+    public static string? Validate(IReadOnlyList<string> nodes)
+    {
+        ArgumentNullException.ThrowIfNull(nodes);
+        if (nodes.Count < s_nodeClasses.Length + Transitions.Count)
+        {
+            return $"{nodes.Count} nodes, fewer than the fixed nodes and transitions";
+        }
+
+        for (int node = 0; node < s_nodeClasses.Length; node++)
+        {
+            if (nodes[node] != s_nodeClasses[node])
+            {
+                return $"node {node} is {nodes[node]}, expected {s_nodeClasses[node]}";
+            }
+        }
+
+        int first = nodes.Count - Transitions.Count;
+        for (int transition = 0; transition < Transitions.Count; transition++)
+        {
+            if (nodes[first + transition] != Transitions[transition].ClassName)
+            {
+                return $"node {first + transition} is {nodes[first + transition]}, expected transition {Transitions[transition].ClassName}";
+            }
+        }
+
+        foreach (CharacterGraphClips clips in Enum.GetValues<CharacterGraphClips>())
+        {
+            string className = ClipClass(clips);
+            int start = IndexOf(nodes, className);
+            int end = start;
+            while (end < nodes.Count && nodes[end] == className)
+            {
+                end++;
+            }
+
+            if (start < 0 || nodes.Skip(end).Contains(className))
+            {
+                return $"the {className} nodes are missing or not contiguous";
+            }
+        }
+
+        int interact = IndexOf(nodes, ClipClass(CharacterGraphClips.Interact));
+        return nodes[interact - 1] == TransitionClass ? null : $"node {interact - 1} before the interaction clips is {nodes[interact - 1]}, expected {TransitionClass}";
+    }
+
+    /// <summary>The first index of a class in a node list, or -1.</summary>
+    /// <param name="nodes">The node classes.</param>
+    /// <param name="className">The class.</param>
+    /// <returns>The index.</returns>
+    public static int IndexOf(IReadOnlyList<string> nodes, string className)
+    {
+        ArgumentNullException.ThrowIfNull(nodes);
+        for (int node = 0; node < nodes.Count; node++)
+        {
+            if (nodes[node] == className)
+            {
+                return node;
+            }
+        }
+
+        return -1;
+    }
+}

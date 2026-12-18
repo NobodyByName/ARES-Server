@@ -17,8 +17,8 @@ namespace Ares.Raid.World.Players;
 /// <summary>
 /// The loot containers as one player sees them: containers relevant to the player delivered on their own channels
 /// (dormant once the client is up to date, woken when they change), and the player's searches and open container,
-/// whose hidden items <see cref="LootReveal"/> reveals. A container another player holds shows their search and cannot
-/// be searched. The loot sees every interaction request first: a looting-menu close ends there.
+/// whose hidden items <see cref="LootReveal"/> reveals; other players see the search as the character's interaction. A
+/// container another player holds shows their search and cannot be searched. The loot sees every interaction request first: a looting-menu close ends there.
 /// </summary>
 internal sealed class PlayerLoot : IPlayerFamily
 {
@@ -344,6 +344,13 @@ internal sealed class PlayerLoot : IPlayerFamily
                     now + draw + type.AlignmentSeconds + (opened is null ? type.HoldSeconds : LootInteractions.OpenedHoldSeconds));
                 Push(sender, raid, pressed);
                 Searches++;
+                // A first search of a pried or kicked container plays it in the interact node.
+                InteractNodeSource? node = opened is null
+                    ? InteractNodeSource.Of(raid.GameData.Data, type.SearchAnimation, Offset(pressed.Location, pressed.Rotation.Rotate(type.SearchLocation)),
+                        pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, type.HoldSeconds, restages: true)
+                    : null;
+                player.ShowInteraction(new PawnInteraction(pressed.Interaction, LastInteractionEvent.AlignmentStarted, requested, requested,
+                    requested + type.AlignmentSeconds, 0, type.SearchLocation, pressed.SearchAnimation, Immobilizes: true), null, node);
             }
         }
 
@@ -357,6 +364,7 @@ internal sealed class PlayerLoot : IPlayerFamily
                 states.Release(container.Index, player.Member.Id);
                 Push(sender, raid, container);
                 CancelledSearches++;
+                player.ShownInteractionEvent(LastInteractionEvent.Failed);
             }
             else if (now >= opensAt && player.InteractorExported)
             {
@@ -379,6 +387,7 @@ internal sealed class PlayerLoot : IPlayerFamily
                 Close(player, open.Container);
                 Push(sender, raid, open.Container);
                 player.SucceedInteraction();
+                player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
                 sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.InteractorCall(player.Player, FunctionNames.ClientEndInteractionSuccessfullyImplementation, open.Container.Interaction, open.Container.InteractionClass).Write));
             }
             else
@@ -389,6 +398,9 @@ internal sealed class PlayerLoot : IPlayerFamily
 
         _closeRequested = false;
     }
+
+    // A location moved by an offset.
+    private static Vector3D Offset(Vector3D location, Vector3D offset) => new(location.X + offset.X, location.Y + offset.Y, location.Z + offset.Z);
 
     // Opens the container at the end of its hold, its unseen items hidden.
     private void Open(IPlayerChannelsContext player, ReliableSender sender, LootContainer container, double requestedAt, double now)
@@ -406,6 +418,7 @@ internal sealed class PlayerLoot : IPlayerFamily
         sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.InteractorCall(player.Player, FunctionNames.ClientOpenUiInteractionScreen, container.Interaction, container.InteractionClass).Write));
         player.RunInteraction(new PawnInteraction(container.Interaction, LastInteractionEvent.Restaged, requestedAt, requestedAt,
             requestedAt + container.Class.AlignmentSeconds, player.NextInteractionSequence(), container.Class.SearchLocation, container.SearchAnimation));
+        player.ShownInteractionEvent(LastInteractionEvent.Restaged);
         Opens++;
     }
 

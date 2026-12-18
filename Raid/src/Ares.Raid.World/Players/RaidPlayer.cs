@@ -172,7 +172,9 @@ public sealed class RaidPlayer
 /// </param>
 /// <param name="Pitch">Aim pitch in radians, positive up.</param>
 /// <param name="TimeOffset">Time units from the tick's simulation time to the raid's server time.</param>
-public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<PendulumVariable> Weapons, double Pitch, long TimeOffset);
+/// <param name="Interaction">The character's latest interaction as other players see it (times on the character's clock), or null for none.</param>
+public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<PendulumVariable> Weapons, double Pitch, long TimeOffset,
+    PawnInteraction? Interaction = null);
 
 /// <summary>How a player's raid ended and what they carry home.</summary>
 /// <param name="Outcome">See <see cref="RaidOutcomes"/>.</param>

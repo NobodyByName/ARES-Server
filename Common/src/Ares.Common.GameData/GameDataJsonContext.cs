@@ -53,6 +53,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(WeightedCurveKey))]
 [JsonSerializable(typeof(InteractionAnimationContainer))]
 [JsonSerializable(typeof(TaggedInteractionAnimationContainer))]
+[JsonSerializable(typeof(InteractNodeContainer))]
 [JsonSerializable(typeof(LootContainerType))]
 [JsonSerializable(typeof(LootContainerClass))]
 [JsonSerializable(typeof(StaticValueLootTable))]

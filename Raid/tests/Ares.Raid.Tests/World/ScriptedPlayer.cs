@@ -247,11 +247,12 @@ internal sealed class ScriptedPlayer
             [PropertyNames.LevelVisibilities] = levels.Select(object? (level, index) => new LevelVisibility(level.Package, level.Package, level.Visible, false, new VisibilityTransaction(index == 0 ? 1 : 0, level.Client))).ToArray(),
         });
 
-    public void Input(uint baseline, uint latest, ulong? press = null, ulong focus = 0, Vector3D? position = null, InventoryCommand? inventory = null, ulong weaponFlags = 0, sbyte? forward = null, int request = PendulumInput.PressRequest)
+    public void Input(uint baseline, uint latest, ulong? press = null, ulong focus = 0, Vector3D? position = null, InventoryCommand? inventory = null, ulong weaponFlags = 0, sbyte? forward = null, int request = PendulumInput.PressRequest,
+        MovementButtons buttons = MovementButtons.None)
     {
-        if (forward is { } axis)
+        if (forward is not null || buttons != MovementButtons.None)
         {
-            _movementInputs[latest] = axis;
+            _movementInputs[latest] = (forward ?? 0, buttons);
         }
 
         if (inventory is not null)
@@ -274,7 +275,7 @@ internal sealed class ScriptedPlayer
     // The client's input history: a header and the last frames, every slot at its descriptor default
     // (the new frames optionally report a position and focus a button, and the latest frame optionally presses one).
     private static byte[] InputPayload(uint baseline, uint latest, ulong? press, (ulong Baseline, ulong Latest) focus, (Vector3D? Baseline, Vector3D? Latest) reported, Dictionary<uint, InventoryCommand> inventory,
-        Dictionary<uint, ulong>? weapons = null, Dictionary<uint, sbyte>? movement = null, int request = PendulumInput.PressRequest,
+        Dictionary<uint, ulong>? weapons = null, Dictionary<uint, (sbyte Forward, MovementButtons Buttons)>? movement = null, int request = PendulumInput.PressRequest,
         SortedDictionary<uint, (ulong Target, byte Change)>? equips = null)
     {
         BitWriter writer = new();
@@ -323,10 +324,11 @@ internal sealed class ScriptedPlayer
 
                         value = PendulumCodec.Default.Value(descriptor, claim);
                         break;
-                    case PendulumInput.MovementSlot when movement is not null && movement.TryGetValue(frame, out sbyte forward):
+                    case PendulumInput.MovementSlot when movement is not null && movement.TryGetValue(frame, out (sbyte Forward, MovementButtons Buttons) move):
                         value = PendulumCodec.Default.Value(descriptor, [
-                            new PendulumIntegerValue(PendulumInput.ForwardField, (ulong)(forward + PendulumInput.MovementAxisBias)),
+                            new PendulumIntegerValue(PendulumInput.ForwardField, (ulong)(move.Forward + PendulumInput.MovementAxisBias)),
                             new PendulumIntegerValue(PendulumInput.RightField, PendulumInput.MovementAxisBias),
+                            new PendulumIntegerValue(PendulumInput.MovementFlagsField, (ulong)move.Buttons),
                         ]);
                         break;
                     case PendulumInput.PositionSlot when (frame == baseline ? reported.Baseline : reported.Latest) is { } at:

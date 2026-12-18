@@ -159,6 +159,11 @@ public static class HeavyLandingMovement
         throw new ArgumentException("The animation never hands over", nameof(clip));
     }
 
+    /// <summary>How a landing whose last step was taken hands over: the state its animation raised, else a finished landing.</summary>
+    /// <param name="state">The landing after its last step.</param>
+    /// <returns>The raised state.</returns>
+    public static HeavyLandingTransientState ExitOf(HeavyLandingState state) => Raised(state.Clip, state.Ticks) ?? HeavyLandingTransientState.Finished;
+
     /// <summary>Advances a running heavy landing by one simulation tick.</summary>
     /// <param name="state">Landing state.</param>
     /// <param name="previous">World velocity before the step.</param>

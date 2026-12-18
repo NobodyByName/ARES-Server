@@ -6,6 +6,7 @@ using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Replication;
@@ -610,6 +611,16 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     uint IPlayerChannelsContext.NextInteractionSequence() => _frames.NextInteractionSequence();
+
+    /// <inheritdoc />
+    void IPlayerChannelsContext.ShowInteraction(PawnInteraction interaction, double? succeedsAt, InteractNodeSource? node) =>
+        _frames.ShowInteraction(interaction, succeedsAt, node);
+
+    /// <inheritdoc />
+    void IPlayerChannelsContext.ShownInteractionEvent(LastInteractionEvent @event) => _frames.ShownInteractionEvent(@event);
+
+    /// <inheritdoc />
+    bool IPlayerChannelsContext.HasInteraction(ulong interaction) => _loot.Usable(this, interaction) || _doors.Has(this, interaction);
 
     /// <inheritdoc />
     void IPlayerChannelsContext.ExtendFrameHold(double until) => _frames.ExtendFrameHold(until);

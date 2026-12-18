@@ -6,7 +6,8 @@ namespace Ares.GameDataExtract.Tests;
 /// <summary>
 /// Made-up movement assets for an extraction run: the packages of <see cref="MovementAssets"/> with one roll animation
 /// (shared by every dodge roll, whose metrics set nothing but the animation) and one landing animation (every
-/// heavy-landing level). Vault sets are empty and the graph tracks <see cref="TagCount"/> tags.
+/// heavy-landing level). Vault sets are empty, the graph tracks <see cref="TagCount"/> tags and its node list holds the
+/// fixed nodes, the interact node's transition, one clip of each run (one per roll for rolls) and the fixed-node transitions.
 /// </summary>
 internal static class SyntheticMovementGame
 {
@@ -16,8 +17,16 @@ internal static class SyntheticMovementGame
     private const string RollAnimation = "/Game/Anims/Roll";
     private const string LandingAnimation = "/Game/Anims/Land";
     private const int InputTags = 8;
+    private const string ScriptPackage = "/Script/Angelscript";
 
     private static readonly PackageObjectIndex s_firstImport = new((ulong)PackageObjectKind.PackageImport << 62);
+
+    /// <summary>The script classes the node list's exports are made of, for the script object table.</summary>
+    public static IEnumerable<(string Name, string Path, string? OuterPath)> ScriptClasses() =>
+    [
+        (ScriptPackage, ScriptPackage, null),
+        .. GraphNodes().Distinct(StringComparer.Ordinal).Select(name => (name, $"{ScriptPackage}.{name}", (string?)ScriptPackage)),
+    ];
 
     /// <summary>The movement packages by path.</summary>
     public static IEnumerable<(string Path, byte[] Data)> Packages()
@@ -74,14 +83,34 @@ internal static class SyntheticMovementGame
                 _ => $"Test.Tag{i}",
             }),
         ];
-        const int FirstTagName = 2;
         byte[] settings = [.. BitConverter.GetBytes(TagCount), .. Enumerable.Repeat<byte[]>([0x00, 0x07, 0, 0, 0], TagCount).SelectMany(item => item)];
         const string PackagePath = MovementAssets.SimulationLogicPackage;
-        return SyntheticArchives.Package(PackagePath, [(ShortName(PackagePath), PackageObjectIndex.Null, PackageObjectIndex.Null, 0, [.. Names(TagCount), .. settings, .. Names(InputTags), 0, 0, 0, 0])],
+        string[] nodes = [.. GraphNodes()];
+
+        // The name map holds the package path and the export names (the logic object's, then the nodes'), then the tags.
+        int firstTagName = 2 + nodes.Length;
+        byte[] list = [.. BitConverter.GetBytes(nodes.Length), .. Enumerable.Range(0, nodes.Length).SelectMany(node => BitConverter.GetBytes(node + 2))];
+        int firstTransition = nodes.Length - CharacterGraphLayout.Transitions.Count;
+        return SyntheticArchives.Package(PackagePath,
+            [
+                (ShortName(PackagePath), PackageObjectIndex.Null, PackageObjectIndex.Null, 0, [.. list, .. Names(TagCount), .. settings, .. Names(InputTags), 0, 0, 0, 0]),
+                .. nodes.Select((name, node) => ($"{name}_{node}", PackageObjectIndex.FromExport(0), PackageObjectIndex.FromScriptPath($"{ScriptPackage}.{name}"), 0UL,
+                    node < firstTransition ? [] : (byte[])[.. PropertyBlocks.Header(0), .. BitConverter.GetBytes((int)CharacterGraphLayout.Transitions[node - firstTransition].To + 2)])),
+            ],
             extraNames: tags);
 
-        byte[] Names(int count) => [.. BitConverter.GetBytes(count), .. Enumerable.Range(0, count).SelectMany(i => PropertyBlocks.Name(FirstTagName + i))];
+        byte[] Names(int count) => [.. BitConverter.GetBytes(count), .. Enumerable.Range(0, count).SelectMany(i => PropertyBlocks.Name(firstTagName + i))];
     }
+
+    /// <summary>The graph's node classes in id order.</summary>
+    private static IEnumerable<string> GraphNodes() =>
+    [
+        .. Enum.GetValues<CharacterGraphNode>().Select(CharacterGraphLayout.NodeClass),
+        CharacterGraphLayout.TransitionClass,
+        .. Enum.GetValues<CharacterGraphClips>().SelectMany(clips => Enumerable.Repeat(CharacterGraphLayout.ClipClass(clips),
+            clips == CharacterGraphClips.DodgeRoll ? Enum.GetValues<DodgeRollKind>().Length : 1)),
+        .. CharacterGraphLayout.Transitions.Select(transition => transition.ClassName),
+    ];
 
     /// <summary>The snap hook class default: range 1800, cost 60, the data asset, a zero member, zoom time 0.2 and a flag.</summary>
     private static byte[] SnapHook()

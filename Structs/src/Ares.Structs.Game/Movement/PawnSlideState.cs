@@ -40,7 +40,7 @@ public static class PawnSlideState
     public const int UnknownField6 = 6;
 
     /// <summary>Value of <see cref="UnknownField6"/> in every slide.</summary>
-    public const ulong UnknownField6Value = 2147483659;
+    public const ulong UnknownField6Value = CharacterGraphLayout.IdBias + (ulong)CharacterGraphNode.Slide;
 
     /// <summary>Field holding the slide's start: <see cref="TimeBias"/> plus the simulation time (in time units) of the tick that started it.</summary>
     public const int StartTimeField = 7;

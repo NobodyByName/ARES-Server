@@ -11,7 +11,9 @@ namespace Ares.GameDataExtract.Movement;
 /// <summary>The interaction animation tables (see <see cref="InteractionAnimationReader"/>).</summary>
 /// <param name="Containers">The containers, ordered by the last segment of the path their source names (ordinal).</param>
 /// <param name="TagBased">The character's fallback list, in list order.</param>
-internal sealed record InteractionAnimationData(ImmutableArray<InteractionAnimationContainer> Containers, ImmutableArray<TaggedInteractionAnimationContainer> TagBased);
+/// <param name="NodeContainers">The containers the character graph's interact node supports, in list order (<see cref="InteractNodeReader"/>).</param>
+internal sealed record InteractionAnimationData(ImmutableArray<InteractionAnimationContainer> Containers, ImmutableArray<TaggedInteractionAnimationContainer> TagBased,
+    ImmutableArray<InteractNodeContainer> NodeContainers);
 
 /// <summary>
 /// Reads the interaction animation containers (<c>UInteractionAnimationContainer</c> data assets) that change character
@@ -111,7 +113,7 @@ internal static class InteractionAnimationReader
                 .Distinct(StringComparer.Ordinal)
                 .Select(path => Container(sources, schemas, path)),
         ];
-        return new InteractionAnimationData(containers, entries);
+        return new InteractionAnimationData(containers, entries, InteractNodeReader.Read(packages, layouts));
     }
 
     private static InteractionAnimationContainer Container(MapRuleSources sources, ScriptTypeSchemas schemas, string path)

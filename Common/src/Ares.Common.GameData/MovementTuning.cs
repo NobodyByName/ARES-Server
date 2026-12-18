@@ -21,6 +21,21 @@ public sealed class MovementTuning
         SprintBurstCurve = content.SprintBurstCurve;
         InteractionAnimationContainers = content.InteractionAnimationContainers;
         TaggedInteractionAnimationContainers = content.TaggedInteractionAnimationContainers;
+        InteractNodeContainers = content.InteractNodeContainers;
+        Graph = new CharacterGraph(content.CharacterGraph);
+        AtLeast(CharacterGraphClips.Interact, InteractNodeContainers.Sum(container => container.Animations.Count));
+        AtLeast(CharacterGraphClips.Vault, vaults.Sum(set => set.SequenceCount));
+        AtLeast(CharacterGraphClips.HeavyLanding, HeavyLandingLevels.Concat(RecoveryLandingLevels).Sum(level => new[] { level.Backward, level.Forward, level.Left, level.Right }.Count(clip => clip is not null) + 1));
+        AtLeast(CharacterGraphClips.DodgeRoll, DodgeRolls.Length);
+        return;
+
+        void AtLeast(CharacterGraphClips clips, int count)
+        {
+            if (Graph.ClipCount(clips) < count)
+            {
+                throw new GameDataException($"{GameTables.CharacterGraph}: {Graph.ClipCount(clips)} {clips} clips, fewer than the {count} the movement tables give");
+            }
+        }
     }
 
     /// <summary>The dodge-roll variants, in <see cref="DodgeRollKind"/> order.</summary>
@@ -64,6 +79,12 @@ public sealed class MovementTuning
     /// </summary>
     public ImmutableArray<TaggedInteractionAnimationContainer> TaggedInteractionAnimationContainers { get; }
 
+    /// <summary>The ids of the character graph's nodes.</summary>
+    public CharacterGraph Graph { get; }
+
+    /// <summary>The interaction animation containers the interact node supports, in its list order.</summary>
+    public ImmutableArray<InteractNodeContainer> InteractNodeContainers { get; }
+
     /// <summary>The vault definition set for the character's equipment and condition.</summary>
     /// <param name="armed">Whether an item other than empty hands is held.</param>
     /// <param name="exhausted">Whether the character is exhausted (and exhausted vaults are not disabled) or carries a heavy load.</param>
@@ -74,6 +95,25 @@ public sealed class MovementTuning
         (true, true) => ArmedExhaustedVaults,
         (false, true) => UnarmedExhaustedVaults,
     };
+
+    /// <summary>The id of a vault clip's clip node (see <see cref="PawnVaultState.ClipId"/>).</summary>
+    /// <param name="set">The set the clip comes from, one of this tuning's vault sets.</param>
+    /// <param name="clip">The clip.</param>
+    /// <returns>The clip id.</returns>
+    public ulong VaultClipId(VaultDefinitionSet set, VaultClip clip) =>
+        PawnVaultState.ClipId([ArmedVaults, UnarmedVaults, ArmedExhaustedVaults, UnarmedExhaustedVaults], set, clip, Graph.FirstClip(CharacterGraphClips.Vault));
+
+    /// <summary>The id of a heavy or recovery landing clip's clip node (see <see cref="PawnHeavyLandingState.ClipId"/>).</summary>
+    /// <param name="clip">The clip, one of this tuning's landing animations.</param>
+    /// <returns>The clip id.</returns>
+    public ulong HeavyLandingClipId(HeavyLandingClip clip) =>
+        PawnHeavyLandingState.ClipId(HeavyLandingLevels, RecoveryLandingLevels, clip, Graph.FirstClip(CharacterGraphClips.HeavyLanding));
+
+    /// <summary>The id of the first clip of an interact node container's animations, by its index in <see cref="InteractNodeContainers"/>.</summary>
+    /// <param name="index">The container's index.</param>
+    /// <returns>The clip id.</returns>
+    public ulong InteractClipId(int index) =>
+        Graph.FirstClip(CharacterGraphClips.Interact) + (ulong)InteractNodeContainers.Take(index).Sum(container => container.Animations.Count);
 
     /// <summary>The dodge roll of a kind.</summary>
     public DodgeRollSequence DodgeRoll(DodgeRollKind kind) => DodgeRolls[(int)kind];
@@ -88,6 +128,14 @@ public sealed class MovementTuning
     /// <param name="path">Object path, or package path of a data asset named like its package.</param>
     public InteractionAnimationContainer? FindInteractionAnimation(string path) => InteractionAnimationContainers.FirstOrDefault(container =>
         container.Path == path || container.Path.StartsWith(path + ".", StringComparison.Ordinal));
+
+    /// <summary>
+    /// The index in <see cref="InteractNodeContainers"/> of the container with the given object or package path (the first
+    /// such entry, as the node looks it up), or -1.
+    /// </summary>
+    /// <param name="path">Object path, or package path of a data asset named like its package.</param>
+    public int InteractNodeIndex(string path) => InteractNodeContainers.Select((container, index) => (container, index))
+        .FirstOrDefault(entry => entry.container.Path == path || entry.container.Path.StartsWith(path + ".", StringComparison.Ordinal), (null!, -1)).index;
 
     private static ImmutableArray<TRow> Exactly<TRow>(ImmutableArray<TRow> rows, int count, string table) => rows.Length == count ? rows
         : throw new GameDataException($"Game data table {table} holds {rows.Length} rows, but ARES expects {count}. Run the ARES-GameDataExtract of this ARES version again.");

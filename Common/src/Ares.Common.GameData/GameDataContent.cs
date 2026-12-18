@@ -76,6 +76,12 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.GraphStateTags"/>.</summary>
     public ImmutableArray<string> GraphStateTags { get; init; } = [];
 
+    /// <summary><see cref="GameTables.CharacterGraph"/>.</summary>
+    public ImmutableArray<string> CharacterGraph { get; init; } = [];
+
+    /// <summary><see cref="GameTables.GameplayTags"/>.</summary>
+    public ImmutableArray<string> GameplayTags { get; init; } = [];
+
     /// <summary>The one row of <see cref="GameTables.SnapHookItem"/>.</summary>
     public required SnapHookItemDefaults SnapHookItem { get; init; }
 
@@ -99,6 +105,9 @@ public sealed record GameDataContent
 
     /// <summary><see cref="GameTables.TaggedInteractionAnimationContainers"/>.</summary>
     public ImmutableArray<TaggedInteractionAnimationContainer> TaggedInteractionAnimationContainers { get; init; } = [];
+
+    /// <summary><see cref="GameTables.InteractNodeContainers"/>.</summary>
+    public ImmutableArray<InteractNodeContainer> InteractNodeContainers { get; init; } = [];
 
     /// <summary><see cref="GameTables.ArcDamageModels"/>.</summary>
     public ImmutableArray<ArcDamageModel> ArcDamageModels { get; init; } = [];

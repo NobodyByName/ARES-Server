@@ -56,6 +56,9 @@ public static class PawnBlackboardFrames
 
     private static readonly IReadOnlyList<PendulumField> s_slideFields = PendulumRegistry.Descriptors[PawnSlideState.DescriptorId].Fields;
 
+    private static readonly PendulumQuaternionField s_rollOrientation =
+        (PendulumQuaternionField)PendulumRegistry.Descriptors[PawnDodgeRollState.ClipDescriptorId].Fields[PawnDodgeRollState.ClipOrientationField];
+
     private static readonly PendulumBitfieldField s_inventoryFlags =
         (PendulumBitfieldField)PendulumRegistry.Descriptors[WeaponProtocol.InventoryDescriptor].Fields[InventoryStateFields.FlagsField];
 
@@ -126,6 +129,7 @@ public static class PawnBlackboardFrames
                         Replace(values, new PendulumIntegerValue(maskField, mask | shoulder.Mask));
                     }
 
+                    HoldInteractionTags(values, data, interaction, motion.Character?.Nodes);
                     break;
                 case PawnBlackboard.ActionStateSlot:
                     if (motion.ActionRotation is { } actionRotation)
@@ -278,7 +282,7 @@ public static class PawnBlackboardFrames
                 continue;
             }
 
-            PendulumSlot node = NodeSlot(tick, slot, nodes, nodeSlots);
+            PendulumSlot node = NodeSlot(data, tick, slot, nodes, nodeSlots, interaction?.Current ?? 0);
             slots[node.Slot] = node;
         }
 
@@ -286,12 +290,12 @@ public static class PawnBlackboardFrames
     }
 
     // A node variable in the slot the client numbers it with (see NodeSlots).
-    private static PendulumSlot NodeSlot(uint tick, int node, CharacterState character, NodeSlots nodeSlots)
+    private static PendulumSlot NodeSlot(GameDataSet data, uint tick, int node, CharacterState character, NodeSlots nodeSlots, ulong interaction)
     {
         NodeLayout layout = character.Nodes;
         int slot = nodeSlots.Slot(node);
         int position = nodeSlots.Position(slot);
-        if (node == layout.GroundSlot)
+        if (node == layout.GroundSlot || (layout.VaultEntrySlot >= 0 && node == layout.VaultEntrySlots.From))
         {
             return new PendulumSlot(slot, position, 1, PawnGroundNodeState.DescriptorId,
                 PendulumCodec.Default.Value(PawnGroundNodeState.DescriptorId, character.GroundNode.Values()));
@@ -301,13 +305,54 @@ public static class PawnBlackboardFrames
         {
             List<PendulumValue> transition =
             [
-                new PendulumIntegerValue(PawnTransitionState.UnknownField0,
-                    layout.TransitionOut ? PawnTransitionState.SlideExitUnknownField0Value : PawnTransitionState.SlideEntryUnknownField0Value),
+                new PendulumIntegerValue(PawnTransitionState.UnknownField0, data.Movement.Graph.Transition(layout.Transition switch
+                {
+                    NodeTransition.SlideExit => CharacterGraphTransitionKind.SlideExit,
+                    NodeTransition.DodgeRollExit => CharacterGraphTransitionKind.DodgeRollExit,
+                    NodeTransition.VaultExit => CharacterGraphTransitionKind.VaultExit,
+                    _ => CharacterGraphTransitionKind.SlideEntry,
+                })),
                 new PendulumIntegerValue(PawnTransitionState.StartTimeField, PawnSlideState.TimeBias + ((ulong)layout.TransitionStart * PawnBlackboard.TimePerTick)),
                 new PendulumIntegerValue(PawnTransitionState.FromSlotField, (ulong)nodeSlots.Slot(layout.TransitionSlots.From)),
                 new PendulumIntegerValue(PawnTransitionState.ToSlotField, (ulong)nodeSlots.Slot(layout.TransitionSlots.To)),
             ];
             return new PendulumSlot(slot, position, 1, PawnTransitionState.DescriptorId, PendulumCodec.Default.Value(PawnTransitionState.DescriptorId, transition));
+        }
+
+        if (node == layout.RollEntrySlot)
+        {
+            List<PendulumValue> entry =
+            [
+                new PendulumIntegerValue(PawnTransitionState.UnknownField0, data.Movement.Graph.Transition(CharacterGraphTransitionKind.SlideToDodgeRoll)),
+                new PendulumIntegerValue(PawnTransitionState.StartTimeField, PawnSlideState.TimeBias + ((ulong)layout.RollStart * PawnBlackboard.TimePerTick)),
+                new PendulumIntegerValue(PawnTransitionState.FromSlotField, (ulong)nodeSlots.Slot(layout.SlideSlot)),
+                new PendulumIntegerValue(PawnTransitionState.ToSlotField, (ulong)nodeSlots.Slot(layout.RollSlot)),
+            ];
+            return new PendulumSlot(slot, position, 1, PawnTransitionState.DescriptorId, PendulumCodec.Default.Value(PawnTransitionState.DescriptorId, entry));
+        }
+
+        if (layout.Roll is { } roll && (node == layout.RollSlot || node == layout.RollClipSlot))
+        {
+            return node == layout.RollSlot
+                ? new PendulumSlot(slot, position, 1, PawnDodgeRollState.DescriptorId,
+                    PendulumCodec.Default.Value(PawnDodgeRollState.DescriptorId, RollValues(data, tick, layout, roll, nodeSlots)))
+                : new PendulumSlot(slot, position, 1, PawnDodgeRollState.ClipDescriptorId,
+                    PendulumCodec.Default.Value(PawnDodgeRollState.ClipDescriptorId, RollClipValues(data, roll)));
+        }
+
+        if (InteractNodeValues.Slot(layout, node, slot, position, nodeSlots, interaction, data.Movement.Graph) is { } interacting)
+        {
+            return interacting;
+        }
+
+        if (VaultNodeValues.Slot(layout, node, slot, position, nodeSlots, data.Movement.Graph) is { } vaulting)
+        {
+            return vaulting;
+        }
+
+        if (HeavyLandingNodeValues.Slot(layout, node, slot, position, nodeSlots, data.Movement.Graph) is { } landing)
+        {
+            return landing;
         }
 
         if (node == layout.SlideSlot && (character.Slide ?? layout.Slide) is { } slide)
@@ -318,6 +363,54 @@ public static class PawnBlackboardFrames
 
         return new PendulumSlot(slot, position, 1, null, []);
     }
+
+    // While an immobilizing interaction lines up or runs, the persistent action layer holds the interaction tags; while the
+    // interact node holds the character, the node's own tags.
+    private static void HoldInteractionTags(List<PendulumValue> values, GameDataSet data, PawnInteraction? interaction, NodeLayout? nodes)
+    {
+        GraphStateFlags graphFlags = data.Names.GraphFlags;
+        ulong nodeTags = nodes is { } layout ? InteractNodeValues.GraphTags(data, layout) : 0;
+        bool immobilized = interaction is { Immobilizes: true, Event: LastInteractionEvent.AlignmentStarted or LastInteractionEvent.Started or LastInteractionEvent.Restaged };
+        if (!immobilized && nodeTags == 0)
+        {
+            return;
+        }
+
+        ulong flags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.GraphTagsField)?.Value ?? 0;
+        Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphTagsField, flags | nodeTags | (immobilized ? graphFlags.InteractionTags : 0)));
+        if (!immobilized)
+        {
+            return;
+        }
+
+        ulong upper = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.GraphUpperTagsField)?.Value ?? 0;
+        Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphUpperTagsField, upper | graphFlags.InteractionUpperTags));
+    }
+
+    // The roll node's variable: its start, when the body touches the ground (and whether it has), its clip node's slot.
+    private static List<PendulumValue> RollValues(GameDataSet data, uint tick, NodeLayout layout, DodgeRollState roll, NodeSlots nodeSlots)
+    {
+        DodgeRollSequence sequence = data.Movement.DodgeRoll(roll.Kind);
+        ulong contact = PawnDodgeRollState.ContactTime(sequence.ContactAnimationSeconds, sequence.Speed);
+        bool touched = (ulong)(tick - layout.RollStart) * PawnBlackboard.TimePerTick >= contact;
+        return
+        [
+            new PendulumIntegerValue(PawnDodgeRollState.UnknownField0, PawnDodgeRollState.UnknownField0Value),
+            new PendulumIntegerValue(PawnDodgeRollState.StartTimeField, PawnSlideState.TimeBias + ((ulong)layout.RollStart * PawnBlackboard.TimePerTick)),
+            new PendulumIntegerValue(PawnDodgeRollState.ContactTimeField, PawnSlideState.TimeBias + contact),
+            new PendulumIntegerValue(PawnDodgeRollState.FlagsField, touched ? PawnDodgeRollState.BodyContactFlag : 0),
+            new PendulumIntegerValue(PawnDodgeRollState.ClipSlotField, (ulong)nodeSlots.Slot(layout.RollClipSlot)),
+        ];
+    }
+
+    // The roll's clip node variable: the roll's fixed heading and its variant.
+    private static List<PendulumValue> RollClipValues(GameDataSet data, DodgeRollState roll) =>
+    [
+        new PendulumQuaternionValue(PawnDodgeRollState.ClipOrientationField,
+            PendulumRotations.FromYaw(Math.Atan2(roll.Direction.Y, roll.Direction.X), s_rollOrientation)),
+        new PendulumIntegerValue(PawnDodgeRollState.ClipUnknownField1,
+            PawnDodgeRollState.ClipUnknownField1Value(roll.Kind, data.Movement.Graph.FirstClip(CharacterGraphClips.DodgeRoll))),
+    ];
 
     // The slide's own variable; on the press tick it holds its initial values apart from the slide's start.
     private static List<PendulumValue> SlideValues(uint tick, SlideState slide, bool falling)
@@ -447,8 +540,12 @@ public static class PawnBlackboardFrames
 /// <param name="Sequence">The character's interaction count, this one included.</param>
 /// <param name="Location">Where it started, in the space of the interaction's prompt.</param>
 /// <param name="Animation">Animation set the character plays for it (0 for none).</param>
+/// <param name="Immobilizes">
+/// Whether the character holds the interaction tags (<see cref="GraphStateFlags.InteractionTags"/>) while it lines up and
+/// runs, as for a search or a breach.
+/// </param>
 public readonly record struct PawnInteraction(ulong Current, LastInteractionEvent Event, double RequestedAt, double AlignedAt, double StartedAt, uint Sequence,
-    Vector3D Location = default, ulong Animation = 0);
+    Vector3D Location = default, ulong Animation = 0, bool Immobilizes = false);
 
 /// <summary>
 /// How the client numbers the movement nodes' slots: the ground node's initial slot, then the slots after every other

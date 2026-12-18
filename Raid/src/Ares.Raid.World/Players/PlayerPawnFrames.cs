@@ -57,6 +57,14 @@ internal sealed partial class PlayerPawnFrames
     private uint _interactionCount;
     private ReliableKey? _interactorExport;
 
+    // The interaction other players see the character in (it stays after it ended, until the next one) and how many
+    // such interactions there were.
+    private ShownInteraction? _shown;
+
+    // The interact node other players see the shown interaction in.
+    private ObservedInteractNodes _observedNodes;
+    private uint _shownCount;
+
     /// <summary>Pawn blackboard frames sent (the first frame and focus updates).</summary>
     public int BlackboardFrames { get; private set; }
 
@@ -128,6 +136,26 @@ internal sealed partial class PlayerPawnFrames
     /// <summary>Numbers a new server-run interaction.</summary>
     /// <returns>Its sequence number.</returns>
     public uint NextInteractionSequence() => ++_interactionCount;
+
+    /// <summary>
+    /// Other players see the character start a new interaction (it gets the next number). It lines up until its start
+    /// time, then runs; a press succeeds at its given time.
+    /// </summary>
+    /// <param name="interaction">The interaction at its first event, times in raid world seconds; its sequence is replaced.</param>
+    /// <param name="succeedsAt">When a press succeeds, in raid world seconds; null when a later event ends it.</param>
+    /// <param name="node">What the interaction plays in the interact node (a root-motion interaction), or null.</param>
+    public void ShowInteraction(PawnInteraction interaction, double? succeedsAt, InteractNodeSource? node = null) =>
+        _shown = new ShownInteraction(interaction with { Sequence = ++_shownCount }, succeedsAt, node);
+
+    /// <summary>The interaction other players see, if any, moves on to an event (restaged, succeeded or failed).</summary>
+    /// <param name="event">The event.</param>
+    public void ShownInteractionEvent(LastInteractionEvent @event)
+    {
+        if (_shown is { } shown)
+        {
+            _shown = shown with { Interaction = shown.Interaction with { Event = @event }, SucceedsAt = null };
+        }
+    }
 
     /// <summary>Names the character's interactor to the client once; it counts as named once acknowledged.</summary>
     /// <param name="player">The player's channels.</param>
@@ -509,7 +537,8 @@ internal sealed partial class PlayerPawnFrames
     /// without item links: the client draws an equipped gun or gadget from its item type. Other clients only show the
     /// character, so its movement goes out through a Snap Hook's throw and pull too, while this player's own frames are
     /// held: the Snap Hook's node carries the hook (other clients draw it and its cable from it), and the move target
-    /// and pull node the pulled pose.
+    /// and pull node the pulled pose. The character's interaction goes with it (see <see cref="ShowInteraction"/>): other
+    /// clients play its animation from the interactor state.
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="input">The client's input frames.</param>
@@ -531,8 +560,12 @@ internal sealed partial class PlayerPawnFrames
         }
 
         IReadOnlyList<PendulumVariable> weapons = member.Weapons.ObservedVariables(tick, character.SnapHook);
+        long timeOffset = TimeOffsetAt(player.Raid, tick, now);
+        double world = player.Raid.WorldSeconds(now);
+        PawnInteraction? shown = _shown is { } interaction ? OnCharacterClock(interaction.At(world)) : null;
+        (_observedNodes, character) = _observedNodes.Apply(character, tick, shown, _shown?.Node, _shown is { } lining && world >= lining.Interaction.AlignedAt);
         member.Publish(new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)),
-            [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, TimeOffsetAt(player.Raid, tick, now)));
+            [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, timeOffset, shown));
     }
 
     // While a thrown Snap Hook is out (its flight and pull, until the client may use it again) the client keeps its own
@@ -589,4 +622,25 @@ internal sealed partial class PlayerPawnFrames
 
     // A hit with the names the client has for its instigator and causer.
     private sealed record NamedHit(PlayerHitReport Hit, (NetObjectReference Instigator, NetObjectReference Causer) Names);
+
+    // An interaction other players see (times in raid world seconds), for a press when it succeeds, and what it plays in the
+    // interact node.
+    private readonly record struct ShownInteraction(PawnInteraction Interaction, double? SucceedsAt, InteractNodeSource? Node)
+    {
+        // Its state at a time: a lining-up interaction has started once its start time came, a due press has succeeded.
+        public PawnInteraction At(double worldSeconds)
+        {
+            if (Interaction.Event != LastInteractionEvent.AlignmentStarted)
+            {
+                return Interaction;
+            }
+
+            if (SucceedsAt is { } succeeds && worldSeconds >= succeeds)
+            {
+                return Interaction with { Event = LastInteractionEvent.Succeeded };
+            }
+
+            return worldSeconds >= Interaction.StartedAt ? Interaction with { Event = LastInteractionEvent.Started } : Interaction;
+        }
+    }
 }

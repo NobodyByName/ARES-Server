@@ -10,14 +10,11 @@ public static class PawnTransitionState
     /// <summary>Descriptor of the transition variable.</summary>
     public const int DescriptorId = 94;
 
-    /// <summary>Unknown field: <see cref="SlideEntryUnknownField0Value"/> into a slide, <see cref="SlideExitUnknownField0Value"/> out of one.</summary>
+    /// <summary>
+    /// Field naming the transition's node: <see cref="CharacterGraphLayout.IdBias"/> plus its id, one of the graph's
+    /// <see cref="CharacterGraphLayout.Transitions"/> or a transition inside a node.
+    /// </summary>
     public const int UnknownField0 = 0;
-
-    /// <summary>Value of <see cref="UnknownField0"/> on the transition into a slide.</summary>
-    public const ulong SlideEntryUnknownField0Value = 2147484114;
-
-    /// <summary>Value of <see cref="UnknownField0"/> on the transition out of a slide.</summary>
-    public const ulong SlideExitUnknownField0Value = 2147484165;
 
     /// <summary>Field holding the transition's start: <see cref="PawnSlideState.TimeBias"/> plus the simulation time of its first tick.</summary>
     public const int StartTimeField = 1;
@@ -28,6 +25,9 @@ public static class PawnTransitionState
     /// <summary>Field holding the slot of the node variable the transition blends to.</summary>
     public const int ToSlotField = 3;
 
-    /// <summary>Ticks a transition's variable lasts, its first tick included.</summary>
+    /// <summary>
+    /// Ticks a transition's variable lasts, its first tick included. The transition from a slide into a dodge roll
+    /// lasts until the roll's last tick instead.
+    /// </summary>
     public const int Ticks = 15;
 }

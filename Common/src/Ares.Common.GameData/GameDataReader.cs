@@ -36,6 +36,8 @@ internal static class GameDataReader
         HeavyLandingLevels = directory.ReadTable(GameTables.HeavyLandingLevels, s_json.HeavyLandingLevel),
         RecoveryLandingLevels = directory.ReadTable(GameTables.RecoveryLandingLevels, s_json.HeavyLandingLevel),
         GraphStateTags = directory.ReadTable(GameTables.GraphStateTags, s_json.String),
+        CharacterGraph = directory.ReadTable(GameTables.CharacterGraph, s_json.String),
+        GameplayTags = directory.ReadTable(GameTables.GameplayTags, s_json.String),
         SnapHookItem = Single(directory, GameTables.SnapHookItem, s_json.SnapHookItemDefaults),
         SprintBurstCurve = directory.ReadTable(GameTables.SprintBurstCurve, s_json.WeightedCurveKey),
         LootContainerTypes = directory.ReadTable(GameTables.LootContainerTypes, s_json.LootContainerType),
@@ -44,10 +46,12 @@ internal static class GameDataReader
         SkillLootTables = directory.ReadTable(GameTables.SkillLootTables, s_json.SkillLootTable),
         InteractionAnimationContainers = directory.ReadTable(GameTables.InteractionAnimationContainers, s_json.InteractionAnimationContainer),
         TaggedInteractionAnimationContainers = directory.ReadTable(GameTables.TaggedInteractionAnimationContainers, s_json.TaggedInteractionAnimationContainer),
+        InteractNodeContainers = directory.ReadTable(GameTables.InteractNodeContainers, s_json.InteractNodeContainer),
         ArcDamageModels = directory.ReadTable(GameTables.ArcDamageModels, s_json.ArcDamageModel),
         Cosmetics = directory.ReadTable(GameTables.Cosmetics, s_json.CosmeticItem),
         ArcWeapons = directory.ReadTable(GameTables.ArcWeapons, s_json.ArcWeaponSet),
         PlayerHealth = Single(directory, GameTables.PlayerHealth, s_json.PlayerHealthDefinition),
+        Emotes = Single(directory, GameTables.Emotes, s_json.EmoteTable),
         Maps = [.. MapNames(directory.Manifest).Select(name => ReadMap(directory, name))],
     };
 

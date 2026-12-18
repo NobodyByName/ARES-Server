@@ -1,7 +1,41 @@
+using Ares.Common.GameData;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.World.Movement;
+
+/// <summary>Which movement nodes a transition variable blends between.</summary>
+public enum NodeTransition : byte
+{
+    /// <summary>From ground movement into a slide.</summary>
+    SlideEntry,
+
+    /// <summary>From a slide back to ground movement.</summary>
+    SlideExit,
+
+    /// <summary>From a dodge roll back to ground movement.</summary>
+    DodgeRollExit,
+
+    /// <summary>From a vault back to ground movement.</summary>
+    VaultExit,
+}
+
+/// <summary>What a tick does with the dodge roll's node.</summary>
+public enum RollNodeStep : byte
+{
+    /// <summary>No roll runs on this tick (an exit transition may still blend out of one).</summary>
+    None,
+
+    /// <summary>The press tick: the roll's node and clip node start and the ground node ends.</summary>
+    Start,
+
+    /// <summary>The roll runs.</summary>
+    Rolling,
+
+    /// <summary>The roll's last tick: the transition back to ground movement and a new ground node start.</summary>
+    Exit,
+}
 
 /// <summary>
 /// Which pawn slots hold the movement nodes' own variables. A node that starts takes the lowest free node slot (the
@@ -9,10 +43,14 @@ namespace Ares.Raid.World.Movement;
 /// keeps its place in the layout, empty. A slide adds the transition into it and the slide's variable on its press
 /// tick; when the transition's <see cref="PawnTransitionState.Ticks"/> are over, it ends together with the ground
 /// node. The slide's finishing tick adds the transition out of it and a new ground node; when that transition is over,
-/// it ends together with the slide's variable. A slide another movement ends early (a roll, a vault, a jump, a ladder)
-/// leaves its slots empty and the ground node running again.
+/// it ends together with the slide's variable. A slide another movement ends early (a vault, a jump, a ladder) leaves
+/// its slots empty and the ground node running again. A dodge roll adds its node and clip node on its press tick
+/// without a transition, and the ground node ends (a transition into the ground node then blends into the roll). Out of
+/// a slide, the press tick first adds a transition from the slide into the roll (a transition into the slide then
+/// blends into that one), and the slide's variable stays with it until the roll's last tick. That last tick ends them,
+/// adds the transition out of the roll and a new ground node, and the roll's variables end with that transition.
 /// </summary>
-public readonly record struct NodeLayout
+public readonly partial record struct NodeLayout
 {
     /// <summary>The first node slot after the pawn's initial variables.</summary>
     public static int FirstExtraSlot { get; } = PawnBlackboard.InitialState.Where(variable => variable.Slot != PawnGroundNodeState.InitialSlot)
@@ -29,6 +67,12 @@ public readonly record struct NodeLayout
         GroundSlot = PawnGroundNodeState.InitialSlot,
         TransitionSlot = -1,
         SlideSlot = -1,
+        RollSlot = -1,
+        RollClipSlot = -1,
+        RollEntrySlot = -1,
+        VaultEntrySlot = -1,
+        VaultSlot = -1,
+        VaultClipSlot = -1,
     };
 
     /// <summary>Node slots in the layout, one bit per slot.</summary>
@@ -46,8 +90,11 @@ public readonly record struct NodeLayout
     /// <summary>Ticks the running transition has lasted after its first one.</summary>
     private int TransitionTicks { get; init; }
 
-    /// <summary>Whether the running transition leaves a slide (else it enters one).</summary>
-    public bool TransitionOut { get; private init; }
+    /// <summary>Which nodes the running transition blends between.</summary>
+    public NodeTransition Transition { get; private init; }
+
+    /// <summary>Whether the running transition leaves a slide (else it enters one or leaves a roll).</summary>
+    public bool TransitionOut => Transition == NodeTransition.SlideExit;
 
     /// <summary>First tick of the running transition.</summary>
     public uint TransitionStart { get; private init; }
@@ -55,8 +102,57 @@ public readonly record struct NodeLayout
     /// <summary>Slots of the node variables the running transition blends from and to.</summary>
     public (int From, int To) TransitionSlots { get; private init; }
 
-    /// <summary>Slot of the active node's variable: the running transition's, else the ground node's, else the slide's.</summary>
-    public int ActiveSlot => TransitionSlot >= 0 ? TransitionSlot : GroundSlot >= 0 ? GroundSlot : SlideSlot;
+    /// <summary>Slot of the dodge roll node's variable, or -1.</summary>
+    public int RollSlot { get; private init; }
+
+    /// <summary>Slot of the dodge roll's clip node variable, or -1.</summary>
+    public int RollClipSlot { get; private init; }
+
+    /// <summary>Slot of the transition from a slide into the roll, which lasts until the roll's last tick, or -1.</summary>
+    public int RollEntrySlot { get; private init; }
+
+    /// <summary>The roll's press tick, which its node counts from.</summary>
+    public uint RollStart { get; private init; }
+
+    /// <summary>The roll whose variables the layout holds, which they keep until they end.</summary>
+    public DodgeRollState? Roll { get; private init; }
+
+    /// <summary>Slot of the transition into the vault, or -1 once it is over.</summary>
+    public int VaultEntrySlot { get; private init; }
+
+    /// <summary>Slots of the node variables the transition into the vault blends from and to.</summary>
+    public (int From, int To) VaultEntrySlots { get; private init; }
+
+    /// <summary>Slot of the vault node's variable, or -1.</summary>
+    public int VaultSlot { get; private init; }
+
+    /// <summary>Slot of the vault's clip node variable, or -1.</summary>
+    public int VaultClipSlot { get; private init; }
+
+    /// <summary>The vault's first tick, which its node and the transition into it count from.</summary>
+    public uint VaultStart { get; private init; }
+
+    /// <summary>The vault whose variables the layout holds, which they keep until they end.</summary>
+    public VaultNode? Vault { get; private init; }
+
+    // Ticks the transition into the vault has lasted after its first one.
+    private int VaultEntryTicks { get; init; }
+
+    /// <summary>The heavy landing whose variables the layout holds, or null.</summary>
+    public HeavyLandingSlots? HeavyLanding { get; private init; }
+
+    /// <summary>The interact node's slots, or null while none is laid out.</summary>
+    public InteractSlots? Interact { get; private init; }
+
+    /// <summary>
+    /// Slot of the active node's variable: the earlier of the running transition and the one into the vault, else the
+    /// one from a slide into the roll, else the roll's, else the vault's, else the ground node's, else the slide's. While a
+    /// heavy landing's variables are laid out: the transition out of it, else the running transition, else the transition
+    /// into the landing, else its node.
+    /// </summary>
+    public int ActiveSlot => InteractActiveSlot ?? HeavyLandingActiveSlot ?? (VaultEntrySlot >= 0 && (TransitionSlot < 0 || VaultStart <= TransitionStart) ? VaultEntrySlot
+        : TransitionSlot >= 0 ? TransitionSlot : RollEntrySlot >= 0 ? RollEntrySlot : RollSlot >= 0 ? RollSlot : VaultSlot >= 0 ? VaultSlot
+        : GroundSlot >= 0 ? GroundSlot : SlideSlot);
 
     /// <summary>Whether this tick added the ground node's variable.</summary>
     public bool GroundAdded { get; private init; }
@@ -64,12 +160,17 @@ public readonly record struct NodeLayout
     /// <summary>The slide's last state, which its variable keeps until it ends.</summary>
     public SlideState? Slide { get; private init; }
 
+    // Whether the running transition blends out of the roll.
+    private bool LeavingRoll => TransitionSlot >= 0 && Transition == NodeTransition.DodgeRollExit;
+
     /// <summary>The layout of a frame's slots, the running transition counted from its start.</summary>
     /// <param name="frame">The frame's slots.</param>
     /// <param name="tick">The frame's tick.</param>
+    /// <param name="graph">The character graph's node ids the frame names nodes by.</param>
     /// <returns>The layout.</returns>
-    public static NodeLayout From(IReadOnlyDictionary<int, PendulumSlot> frame, uint tick)
+    public static NodeLayout From(IReadOnlyDictionary<int, PendulumSlot> frame, uint tick, CharacterGraph graph)
     {
+        ArgumentNullException.ThrowIfNull(graph);
         // The frame's node slots follow its other variables (equipped weapons move them); the layout numbers them as
         // if they started at FirstExtraSlot.
         int firstSlot = frame.Values.Where(slot => slot.DescriptorId is { } descriptor && !IsNodeDescriptor(descriptor))
@@ -80,32 +181,85 @@ public readonly record struct NodeLayout
                 .Aggregate(0UL, (mask, slot) => mask | (1UL << Logical(slot))),
             GroundSlot = Find(PawnGroundNodeState.DescriptorId),
             SlideSlot = Find(PawnSlideState.DescriptorId),
-            TransitionSlot = Find(PawnTransitionState.DescriptorId),
+            TransitionSlot = -1,
+            RollSlot = Find(PawnDodgeRollState.DescriptorId),
+            RollClipSlot = Find(PawnDodgeRollState.ClipDescriptorId),
+            RollEntrySlot = -1,
+            VaultEntrySlot = -1,
+            VaultSlot = -1,
+            VaultClipSlot = -1,
         };
-        if (layout.TransitionSlot < 0)
+        layout = ReadVault(layout, frame, tick, Logical, graph);
+        layout = ReadHeavyLanding(layout, frame, tick, Logical, graph);
+        if (layout.RollSlot >= 0)
         {
-            return layout;
+            PendulumSlot roll = frame.Values.First(slot => slot.DescriptorId == PawnDodgeRollState.DescriptorId);
+            layout = layout with { RollStart = Time(roll, PawnDodgeRollState.StartTimeField), Roll = RollOf() };
         }
 
+        // A transition from a slide into the roll is the roll's entry; another one is the running transition.
         IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[PawnTransitionState.DescriptorId].Fields;
-        byte[] value = frame.Values.First(slot => slot.DescriptorId == PawnTransitionState.DescriptorId).Value;
-        uint start = (uint)((PendulumCodec.Integer(fields[PawnTransitionState.StartTimeField], value) - PawnSlideState.TimeBias) / PawnBlackboard.TimePerTick);
-        int from = Logical((int)PendulumCodec.Integer(fields[PawnTransitionState.FromSlotField], value));
-        return layout with
+        foreach (PendulumSlot transition in frame.Values.Where(slot => slot.DescriptorId == PawnTransitionState.DescriptorId))
         {
-            TransitionStart = start,
-            TransitionTicks = (int)(tick - start),
-            TransitionSlots = (from, Logical((int)PendulumCodec.Integer(fields[PawnTransitionState.ToSlotField], value))),
-            TransitionOut = from == layout.SlideSlot,
-        };
+            int from = Logical((int)PendulumCodec.Integer(fields[PawnTransitionState.FromSlotField], transition.Value));
+            int to = Logical((int)PendulumCodec.Integer(fields[PawnTransitionState.ToSlotField], transition.Value));
+            if (Logical(transition.Slot) == layout.VaultEntrySlot || layout.HoldsHeavyLanding(Logical(transition.Slot)))
+            {
+                continue;
+            }
+
+            if (from == layout.SlideSlot && to >= 0 && to == layout.RollSlot)
+            {
+                layout = layout with { RollEntrySlot = Logical(transition.Slot) };
+                continue;
+            }
+
+            uint start = Time(transition, PawnTransitionState.StartTimeField);
+            layout = layout with
+            {
+                TransitionSlot = Logical(transition.Slot),
+                TransitionStart = start,
+                TransitionTicks = (int)(tick - start),
+                TransitionSlots = (from, to),
+                Transition = from == layout.SlideSlot ? NodeTransition.SlideExit
+                    : from >= 0 && from == layout.RollSlot ? NodeTransition.DodgeRollExit
+                    : from >= 0 && from == layout.VaultSlot ? NodeTransition.VaultExit
+                    : NodeTransition.SlideEntry,
+            };
+        }
+
+        return layout;
 
         int Logical(int slot) => slot is PawnGroundNodeState.InitialSlot or < 0 ? slot : slot - firstSlot + FirstExtraSlot;
         int Find(int descriptor) => Logical(frame.Values.FirstOrDefault(slot => slot.DescriptorId == descriptor)?.Slot ?? -1);
+
+        static uint Time(PendulumSlot variable, int field) =>
+            (uint)((PendulumCodec.Integer(PendulumRegistry.Descriptors[variable.DescriptorId!.Value].Fields[field], variable.Value) - PawnSlideState.TimeBias)
+                / PawnBlackboard.TimePerTick);
+
+        // The roll's variant and heading as its clip node stores them.
+        DodgeRollState? RollOf()
+        {
+            if (frame.Values.FirstOrDefault(slot => slot.DescriptorId == PawnDodgeRollState.ClipDescriptorId) is not { } clip)
+            {
+                return null;
+            }
+
+            IReadOnlyList<PendulumField> clipFields = PendulumRegistry.Descriptors[PawnDodgeRollState.ClipDescriptorId].Fields;
+            DodgeRollKind? kind = PawnDodgeRollState.KindOf(PendulumCodec.Integer(clipFields[PawnDodgeRollState.ClipUnknownField1], clip.Value),
+                graph.FirstClip(CharacterGraphClips.DodgeRoll));
+            PendulumQuaternionField orientation = (PendulumQuaternionField)clipFields[PawnDodgeRollState.ClipOrientationField];
+            double heading = PendulumRotations.Yaw(PendulumCodec.Quaternion(orientation, clip.Value), orientation);
+            return kind is { } variant ? new DodgeRollState(variant, new Vector3D(Math.Cos(heading), Math.Sin(heading), 0)) : null;
+        }
     }
 
     // Whether a descriptor is a movement node's variable.
     private static bool IsNodeDescriptor(int descriptor) =>
-        descriptor is PawnGroundNodeState.DescriptorId or PawnSlideState.DescriptorId or PawnTransitionState.DescriptorId;
+        descriptor is PawnGroundNodeState.DescriptorId or PawnSlideState.DescriptorId or PawnTransitionState.DescriptorId
+            or PawnDodgeRollState.DescriptorId or PawnDodgeRollState.ClipDescriptorId or PawnVaultState.DescriptorId or PawnVaultState.ClipDescriptorId
+            or PawnHeavyLandingState.DescriptorId or PawnHeavyLandingState.ClipDescriptorId
+            or PawnInteractNodeState.DescriptorId or PawnInteractNodeState.ClipDescriptorId;
 
     /// <summary>Position of a node slot's variable in the blackboard.</summary>
     /// <param name="slot">The node slot.</param>
@@ -116,15 +270,48 @@ public readonly record struct NodeLayout
     /// <param name="frame">The tick's input frame.</param>
     /// <param name="slide">The slide this tick shows, or null.</param>
     /// <param name="exitTicks">Ticks of the slide's exit taken so far (1 on its finishing tick).</param>
+    /// <param name="roll">What the tick does with the dodge roll's node.</param>
+    /// <param name="rolled">The roll under way on this tick, if any.</param>
+    /// <param name="vault">What the tick does with the vault's node.</param>
+    /// <param name="vaulted">The vault that starts on this tick (<see cref="VaultNodeStep.Start"/>).</param>
+    /// <param name="landing">What the tick does with the heavy landing's node.</param>
     /// <returns>The next layout.</returns>
-    public NodeLayout Next(uint frame, SlideState? slide, int exitTicks)
+    public NodeLayout Next(uint frame, SlideState? slide, int exitTicks, RollNodeStep roll = RollNodeStep.None, DodgeRollState? rolled = null,
+        VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null, HeavyLandingNodeStep landing = default) =>
+        NextNodes(frame, slide, exitTicks, roll, rolled).StepVault(frame, vault, vaulted).StepHeavyLanding(frame, landing);
+
+    // The layout after a tick's slide, roll and ground steps.
+    private NodeLayout NextNodes(uint frame, SlideState? slide, int exitTicks, RollNodeStep roll, DodgeRollState? rolled)
     {
-        NodeLayout next = this with { GroundAdded = false, Slide = slide ?? Slide };
-        if (slide is null && SlideSlot >= 0 && !(TransitionSlot >= 0 && TransitionOut))
+        NodeLayout next = this with { GroundAdded = false, Slide = slide ?? Slide, Roll = rolled ?? Roll };
+        if (roll == RollNodeStep.None && RollSlot >= 0 && !LeavingRoll)
         {
-            // Another movement ended the slide before its exit: the slide's variables end and the ground node runs again.
+            // Another movement ended the roll before its exit: the roll's variables end (with a transition blending
+            // into it) and the ground node runs again.
+            next = next.EndRoll();
+            if (next.TransitionSlot >= 0 && (next.TransitionSlots.To == RollSlot || next.TransitionSlots.To == RollEntrySlot))
+            {
+                next = next with { TransitionSlot = -1, TransitionTicks = 0, SlideSlot = next.TransitionOut ? -1 : next.SlideSlot };
+            }
+
+            if (RollEntrySlot >= 0)
+            {
+                next = next with { SlideSlot = -1, Slide = null };
+            }
+
+            if (next is { GroundSlot: < 0, SlideSlot: < 0 })
+            {
+                int ground = next.Free();
+                return next with { GroundSlot = ground, LaidOut = next.LaidOut | (1UL << ground), GroundAdded = true };
+            }
+        }
+
+        if (slide is null && next is { SlideSlot: >= 0, RollEntrySlot: < 0 } and not { TransitionSlot: >= 0, TransitionOut: true })
+        {
+            // Another movement ended the slide before its exit: the slide's variables end and the ground node runs again,
+            // unless a roll took its place.
             next = next with { SlideSlot = -1, Slide = null, TransitionSlot = -1, TransitionTicks = 0 };
-            if (next.GroundSlot >= 0)
+            if (next.GroundSlot >= 0 || next.RollSlot >= 0)
             {
                 return next;
             }
@@ -137,13 +324,27 @@ public readonly record struct NodeLayout
         {
             next = TransitionTicks + 1 < PawnTransitionState.Ticks
                 ? next with { TransitionTicks = TransitionTicks + 1 }
-                : TransitionOut
-                    ? next with { TransitionSlot = -1, TransitionTicks = 0, SlideSlot = -1, Slide = null }
-                    : next with { TransitionSlot = -1, TransitionTicks = 0, GroundSlot = -1 };
+                : Transition switch
+                {
+                    NodeTransition.SlideExit => next with { TransitionSlot = -1, TransitionTicks = 0, SlideSlot = -1, Slide = null },
+                    NodeTransition.DodgeRollExit => next.EndRoll() with { TransitionSlot = -1, TransitionTicks = 0 },
+                    NodeTransition.VaultExit => next.EndVault() with { TransitionSlot = -1, TransitionTicks = 0 },
+                    _ => next with { TransitionSlot = -1, TransitionTicks = 0, GroundSlot = -1 },
+                };
+        }
+
+        switch (roll)
+        {
+            case RollNodeStep.Start:
+                return next.StartRoll(frame);
+            case RollNodeStep.Exit when next.RollSlot >= 0:
+                return next.ExitRoll(frame);
         }
 
         if (slide is { Ticks: 0 } && next.SlideSlot < 0)
         {
+            // A slide that starts while the roll's exit still blends ends the roll's variables first.
+            next = next.LeavingRoll ? next.EndRoll() with { TransitionSlot = -1, TransitionTicks = 0 } : next;
             int transition = next.Free();
             int sliding = next.Free(transition);
             return next with
@@ -151,7 +352,7 @@ public readonly record struct NodeLayout
                 LaidOut = next.LaidOut | (1UL << transition) | (1UL << sliding),
                 TransitionSlot = transition,
                 TransitionTicks = 0,
-                TransitionOut = false,
+                Transition = NodeTransition.SlideEntry,
                 TransitionStart = frame,
                 TransitionSlots = (next.GroundSlot, sliding),
                 SlideSlot = sliding,
@@ -167,26 +368,93 @@ public readonly record struct NodeLayout
         next = next with { TransitionSlot = -1 };
         int exitTransition = next.Free();
         bool added = next.GroundSlot < 0;
-        int ground = added ? next.Free(exitTransition) : next.GroundSlot;
+        int groundSlot = added ? next.Free(exitTransition) : next.GroundSlot;
         return next with
         {
-            LaidOut = next.LaidOut | (1UL << exitTransition) | (1UL << ground),
+            LaidOut = next.LaidOut | (1UL << exitTransition) | (1UL << groundSlot),
             TransitionSlot = exitTransition,
             TransitionTicks = 0,
-            TransitionOut = true,
+            Transition = NodeTransition.SlideExit,
             TransitionStart = frame,
-            TransitionSlots = (next.SlideSlot, ground),
-            GroundSlot = ground,
+            TransitionSlots = (next.SlideSlot, groundSlot),
+            GroundSlot = groundSlot,
             GroundAdded = added,
         };
     }
 
-    // The lowest node slot no node variable holds, other than one just taken.
-    private int Free(int taken = -1)
+    // The press tick of a roll. The roll's node and clip node take the lowest free slots, the ground node still holding
+    // its own; then the ground node ends, and a transition into it blends into the roll instead. A roll that starts while
+    // the last one's exit still blends ends that one's variables first.
+    private NodeLayout StartRoll(uint frame)
+    {
+        NodeLayout next = LeavingRoll ? EndRoll() with { TransitionSlot = -1, TransitionTicks = 0 } : this;
+        if (next.SlideSlot >= 0)
+        {
+            // Out of a slide: the transition into the roll, then the roll's node and clip node; the ground node
+            // ends with the transition into the slide, which now blends into the new one.
+            int entry = next.Free();
+            int fromSlide = next.Free(entry);
+            int slideClip = next.Free(entry, fromSlide);
+            return next with
+            {
+                LaidOut = next.LaidOut | (1UL << entry) | (1UL << fromSlide) | (1UL << slideClip),
+                RollEntrySlot = entry,
+                RollSlot = fromSlide,
+                RollClipSlot = slideClip,
+                RollStart = frame,
+                TransitionSlots = next.TransitionSlot >= 0 && next.TransitionSlots.To == next.SlideSlot
+                    ? (next.TransitionSlots.From, entry)
+                    : next.TransitionSlots,
+            };
+        }
+
+        int rolling = next.Free();
+        int clip = next.Free(rolling);
+        bool retarget = next.TransitionSlot >= 0 && next.TransitionSlots.To == next.GroundSlot;
+        return next with
+        {
+            LaidOut = next.LaidOut | (1UL << rolling) | (1UL << clip),
+            RollSlot = rolling,
+            RollClipSlot = clip,
+            RollStart = frame,
+            GroundSlot = -1,
+            TransitionSlots = retarget ? (next.TransitionSlots.From, rolling) : next.TransitionSlots,
+        };
+    }
+
+    // The roll's last tick: the transition out of it and a new ground node (a slide the roll left ends here).
+    private NodeLayout ExitRoll(uint frame)
+    {
+        NodeLayout next = RollEntrySlot >= 0
+            ? this with { RollEntrySlot = -1, SlideSlot = -1, Slide = null, TransitionSlot = -1, TransitionTicks = 0 }
+            : this with { TransitionSlot = -1, TransitionTicks = 0 };
+        int exit = next.Free();
+        bool restarted = next.GroundSlot < 0;
+        int ground = restarted ? next.Free(exit) : next.GroundSlot;
+        return next with
+        {
+            LaidOut = next.LaidOut | (1UL << exit) | (1UL << ground),
+            TransitionSlot = exit,
+            TransitionTicks = 0,
+            Transition = NodeTransition.DodgeRollExit,
+            TransitionStart = frame,
+            TransitionSlots = (next.RollSlot, ground),
+            GroundSlot = ground,
+            GroundAdded = restarted,
+        };
+    }
+
+    // The layout without the roll's variables (their slots stay laid out, empty).
+    private NodeLayout EndRoll() => this with { RollSlot = -1, RollClipSlot = -1, RollEntrySlot = -1, Roll = null };
+
+    // The lowest node slot no node variable holds, other than ones just taken.
+    private int Free(int taken = -1, int alsoTaken = -1)
     {
         for (int slot = PawnGroundNodeState.InitialSlot; slot < PendulumCodec.SlotCount; slot = slot == PawnGroundNodeState.InitialSlot ? FirstExtraSlot : slot + 1)
         {
-            if (slot != GroundSlot && slot != SlideSlot && slot != TransitionSlot && slot != taken)
+            if (slot != GroundSlot && slot != SlideSlot && slot != TransitionSlot && slot != RollSlot && slot != RollClipSlot && slot != RollEntrySlot
+                && slot != VaultEntrySlot && slot != VaultSlot && slot != VaultClipSlot && !HoldsVaultEntrySource(slot) && slot != taken && slot != alsoTaken
+                && !HoldsHeavyLanding(slot) && !HoldsInteract(slot))
             {
                 return slot;
             }

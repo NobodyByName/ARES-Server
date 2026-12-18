@@ -48,7 +48,7 @@ public sealed class FrameReadBackTests
                     .Select((field, index) => (field, index)).Where(pair => pair.field is PendulumScalarField or PendulumBitfieldField)
                     .Select(pair => new PendulumIntegerValue(pair.index, PendulumCodec.Integer(pair.field, node.Value))))
                 : state.GroundNode;
-            NodeLayout layout = NodeLayout.From(written, frame);
+            NodeLayout layout = NodeLayout.From(written, frame, TestGameData.Data.Movement.Graph);
 
             // The layout reads back its slots and a running transition. The slide's own state stays the character's,
             // and whether this tick added the ground node needs the frame before.

@@ -36,6 +36,7 @@ public sealed record VaultSequence(string Name, float Length, float SampleSecond
 /// <param name="DistanceMatching">Whether the animation starts where its root path is closest to the character.</param>
 /// <param name="MaxEntrySecondsFromGround">Latest start time, in animation seconds, for a vault from the ground.</param>
 /// <param name="MaxEntrySeconds">Latest start time, in animation seconds, otherwise.</param>
+/// <param name="SequenceIndex">Index of the clip in its definition set's animation list (see <see cref="VaultDefinitionSet.SequenceCount"/>).</param>
 public sealed record VaultClip(
     VaultSequence Sequence,
     double PlayRate,
@@ -43,7 +44,8 @@ public sealed record VaultClip(
     bool StepUp,
     bool DistanceMatching,
     float MaxEntrySecondsFromGround,
-    float MaxEntrySeconds);
+    float MaxEntrySeconds,
+    int SequenceIndex);
 
 /// <summary>The clips for one approach speed.</summary>
 /// <param name="Speed">Horizontal approach speed the clips were made for.</param>
@@ -62,11 +64,16 @@ public sealed record VaultHeightDefinition(string Name, double Height, IReadOnly
 /// <param name="FallCatch">Rows used when catching a ledge while falling fast.</param>
 /// <param name="InAir">Rows used in the air otherwise.</param>
 /// <param name="Ground">Rows used on the ground.</param>
+/// <param name="SequenceCount">
+/// Length of the set's animation list: every vault and jump-off animation of the set, each with the index its definitions
+/// refer to. The game makes one clip node per entry (see <see cref="PawnVaultState.ClipId"/>).
+/// </param>
 public sealed record VaultDefinitionSet(
     double GlobalPlayRate,
     IReadOnlyList<VaultHeightDefinition> FallCatch,
     IReadOnlyList<VaultHeightDefinition> InAir,
-    IReadOnlyList<VaultHeightDefinition> Ground);
+    IReadOnlyList<VaultHeightDefinition> Ground,
+    int SequenceCount);
 
 /// <summary>Vault detection, selection and timing rules.</summary>
 public static class VaultParameters

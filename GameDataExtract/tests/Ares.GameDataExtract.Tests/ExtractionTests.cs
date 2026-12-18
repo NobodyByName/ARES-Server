@@ -64,7 +64,7 @@ public sealed class ExtractionTests : IDisposable
             MapTables.ZiplineLaunchers(GameNames.Maps.Dam), MapTables.PointsOfInterest(GameNames.Maps.Dam), MapTables.LootLimiters(GameNames.Maps.Dam),
             MapTables.DynamicLootSpawners(GameNames.Maps.Dam), MapTables.DynamicLootGroups(GameNames.Maps.Dam),
             GameTables.DodgeRolls, GameTables.VaultDefinitions, GameTables.HeavyLandingLevels, GameTables.RecoveryLandingLevels,
-            GameTables.GraphStateTags, GameTables.SnapHookItem, GameTables.SprintBurstCurve,
+            GameTables.GraphStateTags, GameTables.CharacterGraph, GameTables.SnapHookItem, GameTables.SprintBurstCurve, GameTables.GameplayTags,
             GameTables.LootContainerTypes, GameTables.LootContainerClasses, GameTables.StaticValueLootTables, GameTables.SkillLootTables,
         ];
         Assert.Equal(
@@ -231,6 +231,7 @@ public sealed class ExtractionTests : IDisposable
             ("Default__StaticMeshActor", StaticMeshActorDefault, ScriptPackage),
             ("StaticMeshComponent0", StaticMeshActorComponent, StaticMeshActorDefault),
             ("Default__BoxComponent", BoxComponentMembers.DefaultObject, ScriptPackage),
+            .. SyntheticMovementGame.ScriptClasses(),
         ]);
         SyntheticArchives.WriteContainer(paks, "pakchunk1",
         [

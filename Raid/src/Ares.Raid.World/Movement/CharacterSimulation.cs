@@ -488,6 +488,7 @@ public sealed class CharacterSimulation
         DodgeRollState? roll = null;
         bool rollFinished = false;
         int rollExit = 0;
+        RollNodeStep rollNode = RollNodeStep.None;
         switch (State)
         {
             case { Roll: { } running } when rollRunning:
@@ -500,6 +501,7 @@ public sealed class CharacterSimulation
                 roll = step.State;
                 rollFinished = !State.RollFinished && step.Finished;
                 rollExit = State.RollFinished ? 1 : 0;
+                rollNode = State.RollFinished ? RollNodeStep.Exit : RollNodeStep.Rolling;
                 (slideStarted, slideState, exitTicks) = (null, null, 0);
                 break;
             case { Roll: { } ending, RollExitTicks: > 0 and < DodgeRollParameters.ExitBlendTicks }:
@@ -512,6 +514,7 @@ public sealed class CharacterSimulation
             case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne):
                 // The tick of the press keeps its ground or slide movement; the roll steps from the next tick and ends a slide.
                 roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting), movement, yaw, velocity, yaw);
+                rollNode = RollNodeStep.Start;
                 (slideStarted, exitTicks) = (null, 0);
                 break;
         }
@@ -548,7 +551,8 @@ public sealed class CharacterSimulation
         }
 
         unsettled = unsettled || landing is not null;
-        NodeLayout nodes = State.Nodes.Next(input.Frame, slideState, exitTicks);
+        NodeLayout nodes = State.Nodes.Next(input.Frame, slideState, exitTicks, rollNode, rollNode == RollNodeStep.None ? null : roll,
+            landing: HeavyLandingNodeStep.Of(_data, State, heavyLanding > 0 ? landing : null));
 
         Step(input, position, electrified);
         State = State with
@@ -802,15 +806,15 @@ public sealed class CharacterSimulation
     {
         int followed = State.VaultFollowedTicks + 1;
         Step(input, reported, electrified);
-        AdvanceNodes(input.Frame);
+        AdvanceNodes(input.Frame, State.Nodes.VaultRunning ? VaultNodeStep.Vaulting : VaultNodeStep.None);
         return Follow(seconds, reported, before, yaw, unsettled, State.SimulationSeconds + seconds, followed, 0);
     }
 
     // A tick the ground movement does not run: running transitions go on, a slide it cut short ends, and the ground node
-    // starts again where that left it without one.
-    private void AdvanceNodes(uint frame)
+    // starts again where that left it without one; a vault's node takes the tick's vault step.
+    private void AdvanceNodes(uint frame, VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null)
     {
-        NodeLayout nodes = State.Nodes.Next(frame, null, 0);
+        NodeLayout nodes = State.Nodes.Next(frame, null, 0, vault: vault, vaulted: vaulted);
         State = State with
         {
             Nodes = nodes,
@@ -887,6 +891,7 @@ public sealed class CharacterSimulation
         }
 
         VaultState? vault = State is { Vault: { } running, VaultFinished: false } ? running : null;
+        VaultNode? started = null;
         if (vault is null)
         {
             if (vaults is null || State.Vault is not null || State.Roll is not null || State.Slide is not null || State.HeavyLandingTicks > 0
@@ -905,6 +910,7 @@ public sealed class CharacterSimulation
             }
 
             vault = VaultMovement.Begin(clip, vaults, trace, body.Position, State.Velocity, !body.Airborne);
+            started = VaultNode.Of(_data, _world, vault.Value, vaults);
         }
 
         // The vault places the feet along its path; over an obstacle the character is in the air, onto one on the ground.
@@ -912,7 +918,7 @@ public sealed class CharacterSimulation
         bool over = step.Mode == RoughMovementMode.Air;
         BodyState moved = BodyMotion.Start(_world, step.Position, step.Velocity) with { Airborne = over, Jumping = false, JumpRequestedAt = null, Landing = false };
         Step(input, step.Position, electrified);
-        AdvanceNodes(input.Frame);
+        AdvanceNodes(input.Frame, started is not null ? VaultNodeStep.Start : step.Finished ? VaultNodeStep.Exit : VaultNodeStep.Vaulting, started);
         State = State with
         {
             Body = moved,

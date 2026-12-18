@@ -17,6 +17,10 @@ internal static class VaultReader
     private const double SampleTolerance = 1e-4;
     private static readonly string[] s_tables = ["FallToVaultDefinitions", "InAirVaultDefinitions", "VaultDefinitions"];
 
+    // The jump-off definitions of a set, whose animations its animation list holds too.
+    private static readonly string[] s_jumpOffs =
+        ["JumpOffBackwards", "JumpOffLeft", "JumpOffRight", "JumpOffDown", "SpringJumpOffForwards", "SpringJumpOffBackwards", "SpringJumpOffDown"];
+
     /// <summary>The sets in <see cref="MovementAssets.VaultPackages"/> order.</summary>
     /// <exception cref="InvalidDataException">An asset or an animation does not have the expected layout, or two definitions disagree on a root path.</exception>
     public static IReadOnlyList<VaultDefinitionSet> Read(PackageCache packages)
@@ -43,7 +47,11 @@ internal static class VaultReader
                 vertical.Get("Height", 0.0),
                 [.. Bags(vertical, "Speeds").Select(speed => SpeedRowOf(package, speed, paths))])).ToArray()),
         ];
-        return new SetRows(asset.Get("Settings", Empty()).Get("GlobalPlayRate", 1.0), tables);
+        // The animation list holds one entry per index the definitions refer to.
+        int sequences = tables.SelectMany(table => table).SelectMany(row => row.Speeds).SelectMany(speed => new[] { speed.Over.SequenceIndex, speed.Onto.SequenceIndex })
+            .Concat(s_jumpOffs.Select(member => asset.Get(member, Empty()).Get("SequenceIndex", -1)))
+            .DefaultIfEmpty(-1).Max() + 1;
+        return new SetRows(asset.Get("Settings", Empty()).Get("GlobalPlayRate", 1.0), tables, sequences);
     }
 
     private static VaultDefinitionSet Set(SetRows set, Dictionary<string, VaultSequence> sequences)
@@ -53,7 +61,7 @@ internal static class VaultReader
             .. set.Tables.Select(table => table.Select(row => new VaultHeightDefinition(row.Name, row.Height,
                 [.. row.Speeds.Select(speed => new VaultSpeedDefinition(speed.Speed, Clip(speed.Over, sequences), Clip(speed.Onto, sequences)))])).ToArray()),
         ];
-        return new VaultDefinitionSet(set.GlobalPlayRate, tables[0], tables[1], tables[2]);
+        return new VaultDefinitionSet(set.GlobalPlayRate, tables[0], tables[1], tables[2], set.SequenceCount);
     }
 
     /// <summary>The over and onto clips of one speed row.</summary>
@@ -113,7 +121,8 @@ internal static class VaultReader
             definition.Get("bStepUp", false),
             matched == 1,
             matching.Get("MaxAllowedEntryTimeFromOnGround", MovementAssets.DefaultVaultEntrySeconds),
-            matching.Get("MaxAllowedEntryTime", MovementAssets.DefaultVaultEntrySeconds));
+            matching.Get("MaxAllowedEntryTime", MovementAssets.DefaultVaultEntrySeconds),
+            definition.Get("SequenceIndex", 0));
     }
 
     /// <summary>The sequences with their play lengths, by package path.</summary>
@@ -137,7 +146,7 @@ internal static class VaultReader
     private static VaultClip Clip(ClipDefinition clip, Dictionary<string, VaultSequence> sequences)
     {
         return new VaultClip(sequences[clip.Sequence], clip.PlayRate, clip.KeepDirection, clip.StepUp, clip.DistanceMatching,
-            SingleRounding.ToSingle(clip.MaxEntrySecondsFromGround), SingleRounding.ToSingle(clip.MaxEntrySeconds));
+            SingleRounding.ToSingle(clip.MaxEntrySecondsFromGround), SingleRounding.ToSingle(clip.MaxEntrySeconds), clip.SequenceIndex);
     }
 
     /// <summary>A vertical row's name; a row marked as zero is named <c>None</c>.</summary>
@@ -151,7 +160,7 @@ internal static class VaultReader
     private static PropertyBag Empty() => new(MovementAssetSchemas.VaultDefinition, []);
 
     /// <summary>A vault definition set before its sequences are read.</summary>
-    private sealed record SetRows(double GlobalPlayRate, HeightRow[][] Tables);
+    private sealed record SetRows(double GlobalPlayRate, HeightRow[][] Tables, int SequenceCount);
 
     /// <summary>A vertical row before its sequences are read.</summary>
     private sealed record HeightRow(string Name, double Height, SpeedRow[] Speeds);
@@ -170,5 +179,6 @@ internal static class VaultReader
         bool StepUp,
         bool DistanceMatching,
         float MaxEntrySecondsFromGround,
-        float MaxEntrySeconds);
+        float MaxEntrySeconds,
+        int SequenceIndex);
 }

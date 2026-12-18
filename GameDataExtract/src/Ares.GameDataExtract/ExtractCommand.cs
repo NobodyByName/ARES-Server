@@ -281,6 +281,7 @@ internal sealed class ExtractCommand
             {
                 writer.WriteTable(GameTables.InteractionAnimationContainers, animations.Containers, GameDataJsonContext.Default.InteractionAnimationContainer);
                 writer.WriteTable(GameTables.TaggedInteractionAnimationContainers, animations.TagBased, GameDataJsonContext.Default.TaggedInteractionAnimationContainer);
+                writer.WriteTable(GameTables.InteractNodeContainers, animations.NodeContainers, GameDataJsonContext.Default.InteractNodeContainer);
             }
 
             string manifest = writer.WriteManifest(GameBuild.GameDataBuildId, AresVersion.Current);
@@ -293,11 +294,12 @@ internal sealed class ExtractCommand
             if (items is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items (read in {itemTime.TotalSeconds:F1} s)"));
+                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items, {emotes?.Emotes.Count ?? 0:N0} emotes (read in {itemTime.TotalSeconds:F1} s)"));
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"Movement tables: {movement.DodgeRolls.Count} dodge rolls, {movement.VaultDefinitions.Count} vault definition sets, {movement.HeavyLanding.Heavy.Count + movement.HeavyLanding.Recovery.Count} landing levels, {movement.GraphStateTags.Count} graph tags, {movement.SprintBurstCurve.Count} sprint curve keys (read in {movementTime.TotalSeconds:F1} s)"));
+                $"Movement tables: {movement.DodgeRolls.Count} dodge rolls, {movement.VaultDefinitions.Count} vault definition sets, {movement.HeavyLanding.Heavy.Count + movement.HeavyLanding.Recovery.Count} landing levels, {movement.GraphStateTags.Count} graph tags, {movement.CharacterGraph.Count} graph nodes, {movement.SprintBurstCurve.Count} sprint curve keys (read in {movementTime.TotalSeconds:F1} s)"));
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Gameplay tags: {gameplayTags.Count:N0} in the network tag list"));
             if (animations is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -382,6 +384,7 @@ internal sealed class ExtractCommand
         writer.WriteTable(GameTables.HeavyLandingLevels, movement.HeavyLanding.Heavy, json.HeavyLandingLevel);
         writer.WriteTable(GameTables.RecoveryLandingLevels, movement.HeavyLanding.Recovery, json.HeavyLandingLevel);
         writer.WriteTable(GameTables.GraphStateTags, movement.GraphStateTags, json.String);
+        writer.WriteTable(GameTables.CharacterGraph, movement.CharacterGraph, json.String);
         writer.WriteTable(GameTables.SnapHookItem, [movement.SnapHook], json.SnapHookItemDefaults);
         writer.WriteTable(GameTables.SprintBurstCurve, movement.SprintBurstCurve, json.WeightedCurveKey);
     }

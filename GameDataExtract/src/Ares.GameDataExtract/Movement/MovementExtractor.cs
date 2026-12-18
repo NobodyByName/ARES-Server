@@ -10,17 +10,19 @@ namespace Ares.GameDataExtract.Movement;
 /// <param name="GraphStateTags">The tags the character graph tracks, in bit order.</param>
 /// <param name="SnapHook">The snap hook item's class defaults.</param>
 /// <param name="SprintBurstCurve">The sprint burst alpha curve.</param>
+/// <param name="CharacterGraph">The character graph's node classes, in id order.</param>
 internal sealed record MovementData(
     IReadOnlyList<DodgeRollSequence> DodgeRolls,
     IReadOnlyList<VaultDefinitionSet> VaultDefinitions,
     HeavyLandingTables HeavyLanding,
     IReadOnlyList<string> GraphStateTags,
     SnapHookItemDefaults SnapHook,
-    IReadOnlyList<WeightedCurveKey> SprintBurstCurve);
+    IReadOnlyList<WeightedCurveKey> SprintBurstCurve,
+    IReadOnlyList<string> CharacterGraph);
 
 /// <summary>
 /// Extracts the movement tuning tables from the movement data assets, their animations, the character graph's logic
-/// object, the snap hook Blueprint and the sprint curve (see <see cref="MovementAssets"/>).
+/// object (its tracked tags and node list), the snap hook Blueprint and the sprint curve (see <see cref="MovementAssets"/>).
 /// </summary>
 internal static class MovementExtractor
 {
@@ -34,6 +36,7 @@ internal static class MovementExtractor
             HeavyLandingReader.Read(packages),
             GraphTagReader.Read(packages),
             SnapHookReader.Read(packages),
-            SprintCurveReader.Read(packages));
+            SprintCurveReader.Read(packages),
+            CharacterGraphReader.Read(packages));
     }
 }

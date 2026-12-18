@@ -42,14 +42,119 @@ public sealed class NodeLayoutTests
             Step(simulation, frame++, MovementButtons.Sprint);
         }
 
+        // The roll left its slots and its transition's laid out and empty (8, 12, 13) and the ground node in 14.
         CharacterState pressed = Step(simulation, frame++, MovementButtons.Sprint | MovementButtons.Crouch);
-        Assert.Equal((PawnGroundNodeState.InitialSlot, 12, 13), (pressed.Nodes.GroundSlot, pressed.Nodes.TransitionSlot, pressed.Nodes.SlideSlot));
+        Assert.Equal((14, PawnGroundNodeState.InitialSlot, 12), (pressed.Nodes.GroundSlot, pressed.Nodes.TransitionSlot, pressed.Nodes.SlideSlot));
         for (int tick = 0; tick < 120; tick++)
         {
             Step(simulation, frame++, MovementButtons.None);
         }
 
         AssertGround(simulation.State);
+    }
+
+    [Fact]
+    public void A_sprint_roll_takes_the_ground_nodes_place_and_hands_back_through_a_transition()
+    {
+        // The press tick adds the roll node and its clip node in the lowest free slots
+        // (the ground node still holding its own) and ends the ground node; the roll's last tick adds the transition
+        // and a new ground node in the lowest free slots; the roll's variables end with the transition.
+        CharacterSimulation simulation = Sprinting(out uint frame);
+        uint press = frame;
+        CharacterState pressed = Step(simulation, frame++, MovementButtons.Sprint | MovementButtons.DodgeRoll);
+        Assert.Equal((12, 13, -1, -1, 12), (pressed.Nodes.RollSlot, pressed.Nodes.RollClipSlot, pressed.Nodes.GroundSlot, pressed.Nodes.TransitionSlot, pressed.Nodes.ActiveSlot));
+        Assert.Equal(DodgeRollKind.Sprint, pressed.Roll!.Value.Kind);
+        AssertRollVariables(pressed, press, contact: false);
+
+        int duration = DodgeRollMovement.Duration(TestGameData.Data, DodgeRollKind.Sprint);
+        List<CharacterState> roll = [];
+        for (int tick = 0; tick < duration + PawnTransitionState.Ticks + 2; tick++)
+        {
+            roll.Add(Step(simulation, frame++, MovementButtons.Sprint));
+        }
+
+        // The body touches the ground 362 time units (19 ticks) after the press.
+        AssertRollVariables(roll[17], press, contact: false);
+        AssertRollVariables(roll[18], press, contact: true);
+        Assert.All(roll.Take(duration), state => Assert.Equal((12, -1, -1), (state.Nodes.ActiveSlot, state.Nodes.GroundSlot, state.Nodes.TransitionSlot)));
+
+        // The tick after the last roll step (the first without the roll's tags) blends back into a new ground node.
+        CharacterState exit = roll[duration];
+        Assert.False(exit.Rolling);
+        Assert.Equal((PawnGroundNodeState.InitialSlot, 14, (12, 14), NodeTransition.DodgeRollExit, press + (uint)duration + 1, true),
+            (exit.Nodes.TransitionSlot, exit.Nodes.GroundSlot, exit.Nodes.TransitionSlots, exit.Nodes.Transition, exit.Nodes.TransitionStart, exit.Nodes.GroundAdded));
+        Assert.Equal(PawnGroundNodeState.InitialSlot, exit.Nodes.ActiveSlot);
+        IReadOnlyDictionary<int, PendulumSlot> slots = PawnBlackboardFrames.State(TestGameData.Data, exit.Frame, new PawnMotion(default, Character: exit), 0);
+        IReadOnlyList<PendulumField> transition = PendulumRegistry.Descriptors[PawnTransitionState.DescriptorId].Fields;
+        Assert.Equal(TestGameData.Data.Movement.Graph.Transition(CharacterGraphTransitionKind.DodgeRollExit), PendulumCodec.Integer(transition[PawnTransitionState.UnknownField0], slots[PawnGroundNodeState.InitialSlot].Value));
+        Assert.Equal(PawnDodgeRollState.DescriptorId, slots[12].DescriptorId);
+
+        // When the transition is over only the ground node holds a variable; the other slots stay laid out.
+        CharacterState during = roll[duration + PawnTransitionState.Ticks - 1];
+        CharacterState after = roll[duration + PawnTransitionState.Ticks];
+        Assert.Equal(PawnGroundNodeState.InitialSlot, during.Nodes.TransitionSlot);
+        Assert.Equal((-1, -1, -1, 14), (after.Nodes.RollSlot, after.Nodes.RollClipSlot, after.Nodes.TransitionSlot, after.Nodes.ActiveSlot));
+        AssertGround(after);
+        slots = PawnBlackboardFrames.State(TestGameData.Data, after.Frame, new PawnMotion(default, Character: after), 0);
+        Assert.Equal([null, null, null, PawnGroundNodeState.DescriptorId], new[] { PawnGroundNodeState.InitialSlot, 12, 13, 14 }.Select(slot => slots[slot].DescriptorId));
+    }
+
+    [Fact]
+    public void A_roll_out_of_a_slide_blends_from_the_slide_until_its_last_tick()
+    {
+        // A roll pressed 12 ticks into a slide adds the transition from the slide (14), the
+        // roll (15) and its clip (16); the transition into the slide (12) now blends into 14 and ends with the ground
+        // node; the slide and the transition from it last until the roll's last tick, which adds the transition out of
+        // the roll (8) and the ground node (12).
+        CharacterSimulation simulation = Sliding(out uint frame, 12);
+        uint slid = frame - 12;
+        uint press = frame;
+        NodeLayout pressed = Step(simulation, frame++, MovementButtons.Sprint | MovementButtons.DodgeRoll).Nodes;
+        Assert.Equal((14, 15, 16, 13, 12, (PawnGroundNodeState.InitialSlot, 14), PawnGroundNodeState.InitialSlot, 12),
+            (pressed.RollEntrySlot, pressed.RollSlot, pressed.RollClipSlot, pressed.SlideSlot, pressed.TransitionSlot, pressed.TransitionSlots, pressed.GroundSlot,
+                pressed.ActiveSlot));
+        List<NodeLayout> layouts = [];
+        int duration = DodgeRollMovement.Duration(TestGameData.Data, pressed.Roll!.Value.Kind);
+        for (int tick = 0; tick < duration + PawnTransitionState.Ticks + 2; tick++)
+        {
+            layouts.Add(Step(simulation, frame++, MovementButtons.None).Nodes);
+        }
+
+        // The transition into the slide ends with the ground node 15 ticks after the slide's press.
+        NodeLayout entered = layouts[(int)(slid + PawnTransitionState.Ticks - press - 1)];
+        Assert.Equal((-1, -1, 14, 14, 13), (entered.TransitionSlot, entered.GroundSlot, entered.RollEntrySlot, entered.ActiveSlot, entered.SlideSlot));
+        NodeLayout last = layouts[duration - 1];
+        Assert.Equal((14, 13), (last.RollEntrySlot, last.SlideSlot));
+        NodeLayout exit = layouts[duration];
+        Assert.Equal((-1, -1, PawnGroundNodeState.InitialSlot, (15, 12), 12, NodeTransition.DodgeRollExit),
+            (exit.RollEntrySlot, exit.SlideSlot, exit.TransitionSlot, exit.TransitionSlots, exit.GroundSlot, exit.Transition));
+
+        IReadOnlyDictionary<int, PendulumSlot> slots = PawnBlackboardFrames.State(TestGameData.Data, press, new PawnMotion(default, Character: simulation.State with { Nodes = pressed, Frame = press }), 0);
+        IReadOnlyList<PendulumField> transition = PendulumRegistry.Descriptors[PawnTransitionState.DescriptorId].Fields;
+        Assert.Equal((TestGameData.Data.Movement.Graph.Transition(CharacterGraphTransitionKind.SlideToDodgeRoll), PawnSlideState.TimeBias + ((ulong)press * PawnBlackboard.TimePerTick), 13UL, 15UL),
+            (PendulumCodec.Integer(transition[PawnTransitionState.UnknownField0], slots[14].Value), PendulumCodec.Integer(transition[PawnTransitionState.StartTimeField], slots[14].Value),
+                PendulumCodec.Integer(transition[PawnTransitionState.FromSlotField], slots[14].Value), PendulumCodec.Integer(transition[PawnTransitionState.ToSlotField], slots[14].Value)));
+        Assert.Equal(14UL, PendulumCodec.Integer(transition[PawnTransitionState.ToSlotField], slots[12].Value));
+
+        NodeLayout after = layouts[duration + PawnTransitionState.Ticks];
+        Assert.Equal((-1, -1, -1, -1, 12), (after.RollSlot, after.RollEntrySlot, after.SlideSlot, after.TransitionSlot, after.ActiveSlot));
+        NodeLayout read = NodeLayout.From(slots, press, TestGameData.Data.Movement.Graph);
+        Assert.Equal((pressed.RollEntrySlot, pressed.RollSlot, pressed.TransitionSlot, pressed.TransitionSlots), (read.RollEntrySlot, read.RollSlot, read.TransitionSlot, read.TransitionSlots));
+    }
+
+    [Fact]
+    public void A_roll_variable_reads_back_from_a_frame()
+    {
+        CharacterSimulation simulation = Sprinting(out uint frame);
+        Step(simulation, frame++, MovementButtons.Sprint | MovementButtons.DodgeRoll);
+        CharacterState rolling = Step(simulation, frame, MovementButtons.Sprint);
+        IReadOnlyDictionary<int, PendulumSlot> slots = PawnBlackboardFrames.State(TestGameData.Data, rolling.Frame, new PawnMotion(default, Character: rolling), 0);
+        NodeLayout read = NodeLayout.From(slots, rolling.Frame, TestGameData.Data.Movement.Graph);
+        Assert.Equal((rolling.Nodes.LaidOut, rolling.Nodes.RollSlot, rolling.Nodes.RollClipSlot, rolling.Nodes.RollStart, rolling.Nodes.GroundSlot),
+            (read.LaidOut, read.RollSlot, read.RollClipSlot, read.RollStart, read.GroundSlot));
+        Assert.Equal(rolling.Nodes.Roll!.Value.Kind, read.Roll!.Value.Kind);
+        Assert.True(Math.Abs(Math.Atan2(rolling.Nodes.Roll!.Value.Direction.Y, rolling.Nodes.Roll!.Value.Direction.X)
+            - Math.Atan2(read.Roll!.Value.Direction.Y, read.Roll!.Value.Direction.X)) < 0.02);
     }
 
     [Fact]
@@ -128,10 +233,36 @@ public sealed class NodeLayoutTests
         Assert.Equal((ulong)groundSlot, PendulumCodec.Integer(fields[PawnBlackboard.ActiveNodeSlotField], movement.Value));
     }
 
+    private static void AssertRollVariables(CharacterState state, uint press, bool contact)
+    {
+        IReadOnlyDictionary<int, PendulumSlot> slots = PawnBlackboardFrames.State(TestGameData.Data, state.Frame, new PawnMotion(default, Character: state), 0);
+        IReadOnlyList<PendulumField> roll = PendulumRegistry.Descriptors[PawnDodgeRollState.DescriptorId].Fields;
+        IReadOnlyList<PendulumField> clip = PendulumRegistry.Descriptors[PawnDodgeRollState.ClipDescriptorId].Fields;
+        PendulumSlot node = slots[12];
+        PendulumSlot clipNode = slots[13];
+        Assert.Equal((PawnDodgeRollState.DescriptorId, PawnDodgeRollState.ClipDescriptorId), (node.DescriptorId, clipNode.DescriptorId));
+        Assert.Null(slots[PawnGroundNodeState.InitialSlot].DescriptorId);
+        Assert.Equal(
+            (PawnDodgeRollState.UnknownField0Value, PawnSlideState.TimeBias + ((ulong)press * PawnBlackboard.TimePerTick), PawnSlideState.TimeBias + 362,
+                contact ? PawnDodgeRollState.BodyContactFlag : 0, 13UL),
+            (PendulumCodec.Integer(roll[PawnDodgeRollState.UnknownField0], node.Value), PendulumCodec.Integer(roll[PawnDodgeRollState.StartTimeField], node.Value),
+                PendulumCodec.Integer(roll[PawnDodgeRollState.ContactTimeField], node.Value), PendulumCodec.Integer(roll[PawnDodgeRollState.FlagsField], node.Value),
+                PendulumCodec.Integer(roll[PawnDodgeRollState.ClipSlotField], node.Value)));
+        Assert.Equal(PawnDodgeRollState.ClipUnknownField1Value(DodgeRollKind.Sprint, TestGameData.Data.Movement.Graph.FirstClip(CharacterGraphClips.DodgeRoll)),
+            PendulumCodec.Integer(clip[PawnDodgeRollState.ClipUnknownField1], clipNode.Value));
+
+        // The clip holds the roll's heading: straight ahead of the control heading (0) for a forward roll.
+        PendulumQuaternionField orientation = (PendulumQuaternionField)clip[PawnDodgeRollState.ClipOrientationField];
+        Assert.True(Math.Abs(PendulumRotations.Yaw(PendulumCodec.Quaternion(orientation, clipNode.Value), orientation)) < 0.02);
+        PendulumSlot movement = slots[PawnBlackboard.MovementStateSlot];
+        Assert.Equal(12UL, PendulumCodec.Integer(PendulumRegistry.Descriptors[movement.DescriptorId!.Value].Fields[PawnBlackboard.ActiveNodeSlotField], movement.Value));
+    }
+
     private static void AssertGround(CharacterState state)
     {
         NodeLayout layout = state.Nodes;
         Assert.True(layout.GroundSlot >= 0);
+        Assert.Equal((-1, -1), (layout.RollSlot, layout.RollClipSlot));
         Assert.Equal((-1, -1, layout.GroundSlot), (layout.SlideSlot, layout.TransitionSlot, layout.ActiveSlot));
         Assert.NotEqual(0UL, layout.LaidOut & (1UL << layout.GroundSlot));
     }

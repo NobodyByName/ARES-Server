@@ -28,7 +28,7 @@ public static class PawnGroundNodeState
     public const int UnknownField4 = 4;
 
     /// <summary>Value of <see cref="UnknownField4"/>.</summary>
-    public const ulong UnknownField4Value = 2147483652;
+    public const ulong UnknownField4Value = CharacterGraphLayout.IdBias + (ulong)CharacterGraphNode.Ground;
 
     /// <summary>
     /// Field holding the node's start: <see cref="PawnSlideState.TimeBias"/> plus the simulation time of the tick the

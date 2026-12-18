@@ -4,6 +4,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.World;
 
@@ -11,8 +12,9 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The map doors as one player sees them: the doors of the cells the client reports visible, with their state
-/// changes, and the player's presses, breaches and unlocks (a breach is loud to the raid's ARCs). The doors come last
-/// among the families taking interaction requests: they take every request the others left.
+/// changes, and the player's presses, breaches and unlocks (a breach is loud to the raid's ARCs). Other players see the
+/// player's presses and breaches as the character's interaction. The doors come last among the families taking
+/// interaction requests: they take every request the others left.
 /// </summary>
 internal sealed class PlayerDoors : IPlayerFamily
 {
@@ -115,12 +117,19 @@ internal sealed class PlayerDoors : IPlayerFamily
         else if (UsableDoor(player, request.Target) is { } door && raid.DoorStates.Press(door.Index, now))
         {
             Presses++;
+            double pressed = raid.WorldSeconds(now);
+            double started = pressed + InteractionMovementParameters.DoorButtonAlignmentSeconds;
+            player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, pressed, pressed, started, 0), started);
         }
         else if (BreachableDoor(player, request.Target) is { } barricaded && raid.DoorStates.StartBreach(barricaded.Index, now))
         {
             Breaches++;
             _breach = (barricaded.Index, request.Frame);
             player.Member.Weapons.InteractionBlocksReload(request.Frame);
+            double pressed = raid.WorldSeconds(now);
+            player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, pressed, pressed, pressed + DoorClasses.BreachAlignmentSeconds, 0,
+                Immobilizes: true), null, InteractNodeSource.Of(raid.GameData.Data, raid.GameData.Data.Names.DoorBreachAnimation.Path, null, 0,
+                DoorClasses.BreachAlignmentSeconds, DoorClasses.BreachHoldSeconds, restages: false));
         }
         else if (UnlockableDoor(player, request.Target) is { } locked && Unlock(player, locked, request.Frame))
         {
@@ -142,6 +151,13 @@ internal sealed class PlayerDoors : IPlayerFamily
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         UsableDoor(player, target) is not null || BreachableDoor(player, target) is not null || UnlockableDoor(player, target) is not null;
 
+    /// <summary>Whether the client has a door button (open/close, breach or unlock): its door is replicated on this connection.</summary>
+    /// <param name="player">The player's channels.</param>
+    /// <param name="button">The button's interaction.</param>
+    /// <returns>True while the client has it.</returns>
+    public bool Has(IPlayerChannelsContext player, ulong button) =>
+        (player.Raid.Doors.ByButton(button) ?? player.Raid.Doors.ByBreach(button) ?? player.Raid.Doors.ByUnlock(button)) is { } door && Replicated(player, door);
+
     /// <summary>
     /// Watches the breaching player's movement axes after the start frame: the breach is a hold that movement input
     /// cancels (the client stops it on its side and sends no request when it does).
@@ -159,6 +175,7 @@ internal sealed class PlayerDoors : IPlayerFamily
         {
             _breach = null;
             player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
+            player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
             return;
         }
 
@@ -167,6 +184,7 @@ internal sealed class PlayerDoors : IPlayerFamily
             player.Raid.DoorStates.CancelBreach(breach.Door);
             CancelledBreaches++;
             _breach = null;
+            player.ShownInteractionEvent(LastInteractionEvent.Failed);
             return;
         }
 

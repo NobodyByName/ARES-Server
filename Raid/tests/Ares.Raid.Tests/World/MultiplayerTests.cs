@@ -4,6 +4,7 @@ using Ares.Raid.Transport;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -441,6 +442,320 @@ public sealed class MultiplayerTests
     }
 
     [Fact]
+    public void Other_players_see_a_dodge_roll_as_the_roll_node_in_place_of_the_ground_node_and_a_transition_back()
+    {
+        ScriptedPlayer first = new();
+        ScriptedPlayer second = new(first, 43, WeaponTests.WithWeapons() with { UserId = 43 });
+        first.Possess();
+        second.Possess();
+        (_, double at) = first.Settle(30, 101);
+        (uint frame, at) = second.Settle(30, at);
+        Vector3D start = second.Member.Spawn.Location;
+        at += 20;
+        for (int step = 0; step < 5; step++)
+        {
+            second.Input(frame, frame + 1, position: start, forward: 100);
+            frame++;
+            first.Service(at += 0.1);
+        }
+
+        while (first.Channels.LootWaiting > 0 || first.Channels.LootChannelsInUse > 0)
+        {
+            first.Service(at += 0.1);
+        }
+
+        ChannelBunch pawn = Assert.Single(first.Sent, bunch => OpenedActor(bunch) == second.Player.Pawn);
+        first.Sent.Clear();
+        second.Input(frame, frame + 1, position: start, forward: 100);
+        frame++;
+        first.Service(at += 0.1);
+        PlayerMotion opened = second.Member.Motion!;
+        Dictionary<int, PendulumSlot> seen = new(PawnBlackboardFrames.State(TestGameData.Data, opened.Tick, opened.Motion, 0, weapons: opened.Weapons, timeOffset: opened.TimeOffset));
+        seen = first.PawnFrame(seen, pawn.Channel, PendulumCodec.Others);
+
+        // Walk forward, press the roll once, and keep walking until the roll and its transition back are over.
+        uint pressed = frame + 5;
+        List<(uint Tick, Dictionary<int, PendulumSlot> State, CharacterState Character)> shown = [];
+        for (int step = 0; step < 70; step++)
+        {
+            second.Input(frame, frame + 1, position: start, forward: 100, buttons: frame + 1 == pressed ? MovementButtons.DodgeRoll : MovementButtons.None);
+            frame++;
+            second.Service(at += 0.06);
+            first.Sent.Clear();
+            first.Service(at);
+            if (!first.Sent.Any(bunch => bunch.Channel == pawn.Channel && (bunch.Payload[0] & 3) == 2))
+            {
+                continue;
+            }
+
+            seen = first.PawnFrame(seen, pawn.Channel, PendulumCodec.Others);
+            shown.Add((first.LastFrameNumbers.Latest, seen, second.Member.Motion!.Motion.Character!.Value));
+        }
+
+        IReadOnlyList<PendulumField> rollFields = PendulumRegistry.Descriptors[PawnDodgeRollState.DescriptorId].Fields;
+        IReadOnlyList<PendulumField> clipFields = PendulumRegistry.Descriptors[PawnDodgeRollState.ClipDescriptorId].Fields;
+        IReadOnlyList<PendulumField> transitionFields = PendulumRegistry.Descriptors[PawnTransitionState.DescriptorId].Fields;
+        IReadOnlyList<PendulumField> movement = PendulumRegistry.Descriptors[PawnBlackboard.InitialState.Single(variable => variable.Slot == PawnBlackboard.MovementStateSlot).DescriptorId].Fields;
+        int rolling = 0;
+        bool exited = false;
+        foreach ((uint tick, Dictionary<int, PendulumSlot> state, CharacterState character) in shown)
+        {
+            PendulumSlot? roll = state.Values.SingleOrDefault(slot => slot.DescriptorId == PawnDodgeRollState.DescriptorId);
+            PendulumSlot? clip = state.Values.SingleOrDefault(slot => slot.DescriptorId == PawnDodgeRollState.ClipDescriptorId);
+            PendulumSlot? ground = state.Values.SingleOrDefault(slot => slot.DescriptorId == PawnGroundNodeState.DescriptorId);
+            PendulumSlot? transition = state.Values.SingleOrDefault(slot => slot.DescriptorId == PawnTransitionState.DescriptorId);
+            ulong active = PendulumCodec.Integer(movement[PawnBlackboard.ActiveNodeSlotField], state[PawnBlackboard.MovementStateSlot].Value);
+            Assert.Equal(roll is not null, clip is not null);
+            if (tick < pressed)
+            {
+                Assert.Null(roll);
+                Assert.Equal((ulong)ground!.Slot, active);
+                continue;
+            }
+
+            if (character.Rolling)
+            {
+                // While it rolls, the character shows the roll node (pointing at its clip node) as its active node, no ground node.
+                rolling++;
+                Assert.NotNull(roll);
+                Assert.Null(ground);
+                Assert.Equal((ulong)roll.Slot, active);
+                Assert.Equal((ulong)clip!.Slot, PendulumCodec.Integer(rollFields[PawnDodgeRollState.ClipSlotField], roll.Value));
+                Assert.Equal(PawnSlideState.TimeBias + ((ulong)pressed * PawnBlackboard.TimePerTick),
+                    PendulumCodec.Integer(rollFields[PawnDodgeRollState.StartTimeField], roll.Value));
+                Assert.Equal(PawnDodgeRollState.ClipUnknownField1Value(DodgeRollKind.Standard, TestGameData.Data.Movement.Graph.FirstClip(CharacterGraphClips.DodgeRoll)),
+                    PendulumCodec.Integer(clipFields[PawnDodgeRollState.ClipUnknownField1], clip.Value));
+            }
+            else if (transition is not null && roll is not null)
+            {
+                // The roll's last tick blends back into a new ground node.
+                exited = true;
+                Assert.Equal(TestGameData.Data.Movement.Graph.Transition(CharacterGraphTransitionKind.DodgeRollExit), PendulumCodec.Integer(transitionFields[PawnTransitionState.UnknownField0], transition.Value));
+                Assert.Equal(((ulong)roll.Slot, (ulong)ground!.Slot),
+                    (PendulumCodec.Integer(transitionFields[PawnTransitionState.FromSlotField], transition.Value),
+                        PendulumCodec.Integer(transitionFields[PawnTransitionState.ToSlotField], transition.Value)));
+                Assert.Equal((ulong)transition.Slot, active);
+            }
+        }
+
+        Assert.InRange(rolling, 20, DodgeRollMovement.Duration(TestGameData.Data, DodgeRollKind.Standard));
+        Assert.True(exited);
+        Dictionary<int, PendulumSlot> after = shown[^1].State;
+        Assert.DoesNotContain(after.Values, slot => slot.DescriptorId is PawnDodgeRollState.DescriptorId or PawnDodgeRollState.ClipDescriptorId or PawnTransitionState.DescriptorId);
+        Assert.Single(after.Values, slot => slot.DescriptorId == PawnGroundNodeState.DescriptorId);
+        Assert.Equal(0, second.Channels.InputDecodeFailures);
+    }
+
+    [Fact]
+    public void Other_players_see_a_container_search_in_the_searchers_interactor_from_its_lining_up_to_its_close()
+    {
+        ScriptedPlayer searcher = new();
+        ScriptedPlayer watcher = new(searcher, 43);
+        LootContainer container = LootTests.Cabinet(searcher);
+        (uint frame, double at) = LootTests.Reach(searcher, container);
+        (_, at) = LootTests.Reach(watcher, container, at);
+        (int channel, Dictionary<int, PendulumSlot> seen) = Watch(watcher, searcher, ref frame, ref at, container.Prompt);
+        Assert.Equal(LastInteractionEvent.None, Interactor(seen).Event);
+
+        // Press, hold until the container opens, keep it open a moment, then close the looting menu.
+        const int Closed = PendulumInput.LootingMenuClosedRequest | PendulumInput.LastInteractionSuccessfulFlag;
+        double closeAt = at + container.Class.AlignmentSeconds + container.Class.HoldSeconds + 1.5;
+        bool closed = false;
+        searcher.Input(frame, frame + 1, container.Interaction, container.Interaction, container.Prompt);
+        frame++;
+        List<ShownInteractor> shown = [];
+        for (int step = 0; step < 80; step++)
+        {
+            searcher.Service(at += 0.1);
+            if (!closed && at >= closeAt && searcher.Member.Inventory.OpenLoot is not null)
+            {
+                searcher.Input(frame, frame + 1, 0, container.Interaction, container.Prompt, request: Closed);
+                closed = true;
+            }
+            else
+            {
+                searcher.Input(frame, frame + 1, focus: container.Interaction, position: container.Prompt);
+            }
+
+            frame++;
+            if (WatchedFrame(watcher, channel, at, seen) is not { } next)
+            {
+                continue;
+            }
+
+            seen = next;
+            shown.Add(Interactor(seen));
+        }
+
+        Assert.True(closed);
+        Assert.Null(searcher.Member.Inventory.OpenLoot);
+
+        // The watcher sees one interaction on the container: lining up, holding, open, then succeeded, with the interaction
+        // tags while it runs.
+        ShownInteractor[] running = [.. shown.Where(item => item.Event != LastInteractionEvent.None)];
+        Assert.All(running, item => Assert.Equal((container.Interaction, 0x80000001UL, container.SearchAnimation), (item.Current, item.Sequence, item.Animation)));
+        Assert.Equal([LastInteractionEvent.AlignmentStarted, LastInteractionEvent.Started, LastInteractionEvent.Restaged, LastInteractionEvent.Succeeded],
+            running.Select(item => item.Event).Distinct());
+        Assert.All(running, item => Assert.Equal(item.Event != LastInteractionEvent.Succeeded, item.Tagged));
+        Assert.All(running, item => Assert.True(item.StartedAt > item.RequestedAt));
+        Assert.Equal(LastInteractionEvent.Succeeded, shown[^1].Event);
+    }
+
+    [Fact]
+    public void Other_players_see_a_door_press_and_get_no_name_for_a_button_they_do_not_have()
+    {
+        ScriptedPlayer watcher = new();
+        ScriptedPlayer presser = new(watcher, 43);
+        watcher.Possess();
+        presser.Possess();
+        (_, double at) = watcher.Settle(30, 101);
+        (uint frame, at) = presser.Settle(30, at);
+        Vector3D start = presser.Member.Spawn.Location;
+        (int channel, Dictionary<int, PendulumSlot> seen) = Watch(watcher, presser, ref frame, ref at, start);
+
+        // A press on the door both clients have: lining up, then succeeded, without the interaction tags.
+        List<ShownInteractor> shown = Press(presser.Door.Buttons[0]);
+        Assert.Equal(1, presser.Channels.DoorPresses);
+        Assert.Equal([LastInteractionEvent.AlignmentStarted, LastInteractionEvent.Succeeded], shown.Select(item => item.Event).Distinct());
+        Assert.All(shown, item => Assert.Equal((presser.Door.Buttons[0], 0x80000001UL, false), (item.Current, item.Sequence, item.Tagged)));
+
+        // A door only the presser has: the watcher sees the next interaction without naming its button.
+        Door hidden = presser.HiddenDoor;
+        presser.ReportVisible((hidden.Cell, true, false));
+        for (int step = 0; step < 10; step++)
+        {
+            presser.Input(frame, frame + 1, position: start);
+            frame++;
+            presser.Service(at += 0.1);
+        }
+
+        shown = Press(hidden.Buttons[0]);
+        Assert.Equal(2, presser.Channels.DoorPresses);
+        Assert.Equal(LastInteractionEvent.Succeeded, shown[^1].Event);
+        Assert.All(shown, item => Assert.Equal((0UL, 0x80000002UL), (item.Current, item.Sequence)));
+        return;
+
+        // The press's frames as the watcher decodes them.
+        List<ShownInteractor> Press(ulong button)
+        {
+            presser.Input(frame, frame + 1, button, button, start);
+            frame++;
+            List<ShownInteractor> pressed = [];
+            for (int step = 0; step < 10; step++)
+            {
+                presser.Service(at += 0.1);
+                presser.Input(frame, frame + 1, position: start);
+                frame++;
+                if (WatchedFrame(watcher, channel, at, seen) is not { } next)
+                {
+                    continue;
+                }
+
+                seen = next;
+                pressed.Add(Interactor(seen));
+            }
+
+            Assert.NotEmpty(pressed);
+            return pressed;
+        }
+    }
+
+    [Fact]
+    public void Other_players_see_a_pried_container_search_as_the_interact_node_playing_its_clips()
+    {
+        ScriptedPlayer searcher = new();
+        ScriptedPlayer watcher = new(searcher, 43);
+        LootContainer container = searcher.Raid.Loot.Containers.First(candidate =>
+            InteractNodeSource.Of(TestGameData.Data, candidate.Class.SearchAnimation, null, 0, 0, 0, restages: true) is not null);
+        int index = TestGameData.Data.Movement.InteractNodeIndex(container.Class.SearchAnimation!);
+        (uint frame, double at) = LootTests.Reach(searcher, container);
+        (_, at) = LootTests.Reach(watcher, container, at);
+        (int channel, Dictionary<int, PendulumSlot> seen) = Watch(watcher, searcher, ref frame, ref at, container.Prompt);
+        Assert.Null(ShownNode(seen).Container);
+
+        // Press and hold until the container opens.
+        searcher.Input(frame, frame + 1, container.Interaction, container.Interaction, container.Prompt);
+        frame++;
+        List<ShownInteractNode> shown = [];
+        for (int step = 0; step < 120; step++)
+        {
+            searcher.Service(at += 0.1);
+            searcher.Input(frame, frame + 1, focus: container.Interaction, position: container.Prompt);
+            frame++;
+            if (WatchedFrame(watcher, channel, at, seen) is not { } next)
+            {
+                continue;
+            }
+
+            seen = next;
+            shown.Add(ShownNode(seen));
+        }
+
+        Assert.NotNull(searcher.Member.Inventory.OpenLoot);
+
+        // The watcher sees the node name the container and the interaction, the transition into it, its way in, loop and
+        // way out (the container no longer named), the root-motion tags while it holds the character, then the transition
+        // back to ground movement and the node gone.
+        ShownInteractNode[] running = [.. shown.Where(node => node.Container is not null)];
+        Assert.NotEmpty(running);
+        Assert.All(running, node => Assert.Equal((PawnInteractNodeState.UnknownField8Value, container.Interaction), (node.Unknown8, node.Interaction)));
+        Assert.Contains(running, node => node.Container == (ulong)index && node.Tagged);
+        Assert.Contains(running, node => node.Container == PawnInteractNodeState.NoContainer);
+        InteractNodeContainer played = TestGameData.Data.Movement.InteractNodeContainers[index];
+        ulong first = InteractNodeSource.Of(TestGameData.Data, container.Class.SearchAnimation, null, 0, 0, 0, restages: true)!.FirstClip;
+        InteractionAnimationType[] types = [.. running.SelectMany(node => node.Clips).Distinct().Select(clip => played.Animations[(int)(clip - first)].Type).Distinct()];
+        Assert.Equal([InteractionAnimationType.Attachment, InteractionAnimationType.Loop, InteractionAnimationType.DetachmentSuccess], types);
+        ulong[] transitions = [.. shown.SelectMany(node => node.Transitions).Distinct()];
+        Assert.Contains(TestGameData.Data.Movement.Graph.Transition(CharacterGraphTransitionKind.InteractEntry), transitions);
+        Assert.Contains(TestGameData.Data.Movement.Graph.InteractClipTransition, transitions);
+        Assert.Contains(TestGameData.Data.Movement.Graph.Transition(CharacterGraphTransitionKind.InteractExit), transitions);
+        Assert.Null(shown[^1].Container);
+    }
+
+    [Fact]
+    public void Other_players_see_a_door_breach_as_the_interact_node_looping_until_the_barricade_goes()
+    {
+        ScriptedPlayer watcher = new();
+        ScriptedPlayer breacher = new(watcher, 43);
+        Door barricaded = breacher.Raid.Doors.Doors.First(door => TestGameData.Dam.Doors[door.Index].StartAsSealed);
+        watcher.Possess();
+        breacher.Possess();
+        watcher.ReportVisible((barricaded.Cell, true, false));
+        breacher.ReportVisible((barricaded.Cell, true, false));
+        (_, double at) = watcher.Settle(30, 101);
+        (uint frame, at) = breacher.Settle(30, at);
+        Vector3D start = breacher.Member.Spawn.Location;
+        (int channel, Dictionary<int, PendulumSlot> seen) = Watch(watcher, breacher, ref frame, ref at, start);
+
+        breacher.Input(frame, frame + 1, barricaded.Breach, barricaded.Breach, start);
+        frame++;
+        List<ShownInteractNode> shown = [];
+        for (int step = 0; step < 150; step++)
+        {
+            breacher.Service(at += 0.1);
+            breacher.Input(frame, frame + 1, focus: barricaded.Breach, position: start);
+            frame++;
+            if (WatchedFrame(watcher, channel, at, seen) is not { } next)
+            {
+                continue;
+            }
+
+            seen = next;
+            shown.Add(ShownNode(seen));
+        }
+
+        Assert.Equal(1, breacher.Channels.DoorBreaches);
+        Assert.False(breacher.Raid.DoorStates.Breaching(barricaded.Index));
+        int index = TestGameData.Data.Movement.InteractNodeIndex(TestGameData.Data.Names.DoorBreachAnimation.Path);
+        ulong first = InteractNodeSource.Of(TestGameData.Data, TestGameData.Data.Names.DoorBreachAnimation.Path, null, 0, 0, 0, restages: false)!.FirstClip;
+        ShownInteractNode[] running = [.. shown.Where(node => node.Container is not null)];
+        Assert.Contains(running, node => node.Container == (ulong)index && node.Interaction == barricaded.Breach);
+        Assert.Equal([first, first + 1, first + 2], running.SelectMany(node => node.Clips).Distinct().Order());
+        Assert.Contains(TestGameData.Data.Movement.Graph.Transition(CharacterGraphTransitionKind.InteractExit), shown.SelectMany(node => node.Transitions));
+        Assert.Null(shown[^1].Container);
+    }
+
+    [Fact]
     public void Aim_pitch_is_compressed_like_the_pawn_replicates_it()
     {
         Assert.Equal(0, WorldState.CompressedPitch(0));
@@ -449,6 +764,79 @@ public sealed class MultiplayerTests
     }
 
     private static double Distance(Vector3D a, Vector3D b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2) + Math.Pow(a.Z - b.Z, 2));
+
+    // The watcher gets the other player's character while that player stands at a place, then one movement frame of it;
+    // returns the character's channel on the watcher's connection and the decoded state.
+    private static (int Channel, Dictionary<int, PendulumSlot> State) Watch(ScriptedPlayer watcher, ScriptedPlayer other, ref uint frame, ref double at, Vector3D position)
+    {
+        for (int step = 0; step < 5; step++)
+        {
+            other.Input(frame, frame + 1, position: position);
+            frame++;
+            watcher.Service(at += 0.1);
+        }
+
+        while (watcher.Channels.LootWaiting > 0 || watcher.Channels.LootChannelsInUse > 0)
+        {
+            watcher.Service(at += 0.1);
+        }
+
+        int channel = Assert.Single(watcher.Sent, bunch => OpenedActor(bunch) == other.Player.Pawn).Channel;
+        watcher.Sent.Clear();
+        other.Input(frame, frame + 1, position: position);
+        frame++;
+        watcher.Service(at += 0.1);
+        PlayerMotion opened = other.Member.Motion!;
+        Dictionary<int, PendulumSlot> seen = new(PawnBlackboardFrames.State(TestGameData.Data, opened.Tick, opened.Motion, 0, weapons: opened.Weapons, timeOffset: opened.TimeOffset));
+        return (channel, watcher.PawnFrame(seen, channel, PendulumCodec.Others));
+    }
+
+    // The watcher's next movement frame of another character, decoded on top of the state it had; null when none went out.
+    private static Dictionary<int, PendulumSlot>? WatchedFrame(ScriptedPlayer watcher, int channel, double at, Dictionary<int, PendulumSlot> seen)
+    {
+        watcher.Sent.Clear();
+        watcher.Service(at);
+        return watcher.Sent.Any(bunch => bunch.Channel == channel && (bunch.Payload[0] & 3) == 2) ? watcher.PawnFrame(seen, channel, PendulumCodec.Others) : null;
+    }
+
+    // A character's interactor state and whether it holds the interaction tags, as another client decodes them.
+    private static ShownInteractor Interactor(Dictionary<int, PendulumSlot> state)
+    {
+        PendulumSlot interactor = state[PawnBlackboard.InteractorSlot];
+        IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[interactor.DescriptorId!.Value].Fields;
+        PendulumSlot graph = state[PawnBlackboard.GraphStateSlot];
+        IReadOnlyList<PendulumField> graphFields = PendulumRegistry.Descriptors[graph.DescriptorId!.Value].Fields;
+        GraphStateFlags tags = TestGameData.Data.Names.GraphFlags;
+        bool tagged = (PendulumCodec.Integer(graphFields[PawnBlackboard.GraphTagsField], graph.Value) & tags.InteractionTags) == tags.InteractionTags
+            && (PendulumCodec.Integer(graphFields[PawnBlackboard.GraphUpperTagsField], graph.Value) & tags.InteractionUpperTags) == tags.InteractionUpperTags;
+        return new ShownInteractor((LastInteractionEvent)Field(PawnBlackboard.LastInteractionEventField), Field(PawnBlackboard.CurrentInteractionField),
+            Field(PawnBlackboard.InteractionSequenceField), Field(PawnBlackboard.InteractionAnimationField), Field(PawnBlackboard.InteractionRequestedTimeField),
+            Field(PawnBlackboard.InteractionStartedTimeField), tagged);
+
+        ulong Field(int index) => PendulumCodec.Integer(fields[index], interactor.Value);
+    }
+
+    // The interact node a client decodes from a character's state (no container while none is laid out).
+    private static ShownInteractNode ShownNode(Dictionary<int, PendulumSlot> state)
+    {
+        IReadOnlyList<PendulumField> transitionFields = PendulumRegistry.Descriptors[PawnTransitionState.DescriptorId].Fields;
+        ulong[] transitions = [.. state.Values.Where(slot => slot.DescriptorId == PawnTransitionState.DescriptorId)
+            .Select(slot => PendulumCodec.Integer(transitionFields[PawnTransitionState.UnknownField0], slot.Value))];
+        if (state.Values.FirstOrDefault(slot => slot.DescriptorId == PawnInteractNodeState.DescriptorId) is not { } node)
+        {
+            return new ShownInteractNode(null, 0, 0, [], transitions, false);
+        }
+
+        IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[PawnInteractNodeState.DescriptorId].Fields;
+        IReadOnlyList<PendulumField> clipFields = PendulumRegistry.Descriptors[PawnInteractNodeState.ClipDescriptorId].Fields;
+        PendulumSlot graph = state[PawnBlackboard.GraphStateSlot];
+        ulong tags = TestGameData.Data.Names.GraphFlags.InteractionRootMotionNodeTags & ~TestGameData.Tags.AbilityBlockEquipItemPendulumMove.Mask;
+        return new ShownInteractNode(PendulumCodec.Integer(fields[PawnInteractNodeState.ContainerField], node.Value),
+            PendulumCodec.Integer(fields[PawnInteractNodeState.UnknownField8], node.Value), PendulumCodec.Integer(fields[PawnInteractNodeState.InteractionField], node.Value),
+            [.. state.Values.Where(slot => slot.DescriptorId == PawnInteractNodeState.ClipDescriptorId)
+                .Select(slot => PendulumCodec.Integer(clipFields[PawnInteractNodeState.ClipIdField], slot.Value))],
+            transitions, (PendulumCodec.Integer(PendulumRegistry.Descriptors[graph.DescriptorId!.Value].Fields[PawnBlackboard.GraphTagsField], graph.Value) & tags) == tags);
+    }
 
     // The actor a dynamic actor's open spawns, or 0 for other bunches.
     private static ulong OpenedActor(ChannelBunch bunch)
@@ -496,6 +884,15 @@ public sealed class MultiplayerTests
 
         return blocks;
     }
+
+    // The interact node a watching client plays another character's root-motion interaction in: the container it names
+    // (or NoContainer), its unknown field 8, the interaction, its clips' ids, the kinds of transition laid out with it, and
+    // whether the character holds the node's tags.
+    private readonly record struct ShownInteractNode(ulong? Container, ulong Unknown8, ulong Interaction, ulong[] Clips, ulong[] Transitions, bool Tagged);
+
+    // The interactor fields a watching client animates another character's interaction from.
+    private readonly record struct ShownInteractor(LastInteractionEvent Event, ulong Current, ulong Sequence, ulong Animation, ulong RequestedAt, ulong StartedAt,
+        bool Tagged);
 
     private sealed class ContentComparer : IEqualityComparer<ActorContentBlock>
     {

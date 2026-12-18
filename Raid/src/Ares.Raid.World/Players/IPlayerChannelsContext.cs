@@ -1,6 +1,7 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
@@ -86,6 +87,24 @@ internal interface IPlayerChannelsContext
     /// <summary>Numbers a new server-run interaction.</summary>
     /// <returns>Its sequence number.</returns>
     uint NextInteractionSequence();
+
+    /// <summary>
+    /// Other players see the character start a new interaction: it lines up until its start time, then runs; a press
+    /// succeeds at its given time.
+    /// </summary>
+    /// <param name="interaction">The interaction at its first event, times in raid world seconds; it gets the next number.</param>
+    /// <param name="succeedsAt">When a press succeeds, in raid world seconds; null when a later event ends it.</param>
+    /// <param name="node">What the interaction plays in the interact node (a root-motion interaction), or null.</param>
+    void ShowInteraction(PawnInteraction interaction, double? succeedsAt, InteractNodeSource? node = null);
+
+    /// <summary>The interaction other players see, if any, moves on to an event (restaged, succeeded or failed).</summary>
+    /// <param name="event">The event.</param>
+    void ShownInteractionEvent(LastInteractionEvent @event);
+
+    /// <summary>Whether the client has an interaction the server gave it (a loot container's search, a door's button).</summary>
+    /// <param name="interaction">The interaction component.</param>
+    /// <returns>True while the client has it.</returns>
+    bool HasInteraction(ulong interaction);
 
     /// <summary>A request of an input frame changed the inventory: no pawn frame before that frame goes out.</summary>
     /// <param name="frame">Input frame.</param>
