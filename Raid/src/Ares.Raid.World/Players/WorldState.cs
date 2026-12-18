@@ -70,6 +70,9 @@ public sealed record WorldPlayer(
     /// <summary>The controller's bullet proxy component (<see cref="BulletProxyCall.ComponentName"/>).</summary>
     public ulong BulletProxy { get; init; }
 
+    /// <summary>The character's emote component (<see cref="EmoteProtocol.ComponentName"/>).</summary>
+    public ulong Emote { get; init; }
+
     /// <summary>
     /// Network ids of the objects of the items the character can hold when it joins, keyed by their inventory identities.
     /// </summary>

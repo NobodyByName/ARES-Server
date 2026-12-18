@@ -20,8 +20,9 @@ namespace Ares.Raid.Tests.World;
 public sealed class RaidSessionTests
 {
     // SHA-256 of the expected bunch trace, including inventory and shield-health initialization, the elevators, the
-    // game state's world item classes and the first loot containers around the start.
-    private const string ReferenceTrace = "1fd2aa7d66b8784af2b7f1fd4560063f379047cb2ebe90f01d06adbdec5ab682";
+    // game state's world item classes, the first loot containers around the start and the character's emote
+    // component with the emotes' animation sequences and emote list.
+    private const string ReferenceTrace = "6061fad889f0447430a26305809c38a5526afe61a7415e43e6b66fd19fc632ce";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

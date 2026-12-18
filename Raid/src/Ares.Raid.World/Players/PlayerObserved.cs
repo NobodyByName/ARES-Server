@@ -172,18 +172,25 @@ internal sealed class PlayerObserved : IPlayerFamily
         };
     }
 
+    // The character's appearance, emote component and ability system are named with the links; the emotes' animation
+    // sequences once per client.
     private static ObservedPlayer LinkObservedPawn(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, int stateChannel, ObservedPlayer observed)
     {
-        WorldState state = player.Raid.State;
+        RaidWorld raid = player.Raid;
+        WorldState state = raid.State;
         player.MapObjects([other.PlayerState, other.Pawn]);
-        (ObjectExports exports, ulong appearance) = state.AppearanceExports(other);
+        (ObjectExports appearanceExports, ulong appearance) = state.AppearanceExports(other);
+        (ObjectExports emoteExports, ulong emote) = state.EmoteExports(other);
+        (ObjectExports abilityExports, ulong abilitySystem) = WorldState.AbilityExports(other);
+        ObjectExports exports = new([.. ((ObjectExports[])[appearanceExports, emoteExports, abilityExports]).SelectMany(group => group.Records.Values).DistinctBy(record => record.Guid)]);
         return observed with
         {
             Stage = ObservedStage.Linking,
             Keys =
             [
                 sender.Queue(Bunches.Actor(stateChannel, state.ObservedPawnLinks(other))),
-                sender.Queue(Bunches.Exports(exports, [appearance])),
+                sender.Queue(Bunches.Exports(exports, [appearance, emote, abilitySystem])),
+                .. player.ExportEmoteAnimations(sender),
             ],
         };
     }
@@ -215,6 +222,36 @@ internal sealed class PlayerObserved : IPlayerFamily
         }
 
         return observed with { HitCursor = hits.End };
+    }
+
+    // The observed player's emote once it changed: a new activation sends the emote component's update (animation and
+    // dialogue data), and the emote ability's tag is added to the character's tag counts when an emote starts playing and
+    // removed when none plays any more. The character's channel delivers them in order with its other content.
+    private static ObservedPlayer ShowEmote(RaidWorld raid, ReliableSender sender, WorldPlayer other, PlayerEmote? emote, int channel, ObservedPlayer observed)
+    {
+        if (emote is null || emote == observed.Emote)
+        {
+            return observed;
+        }
+
+        List<StableSubobjectContent> blocks = [];
+        if (emote.Activation != observed.Emote?.Activation)
+        {
+            blocks.Add(raid.State.EmoteContent(other, emote));
+        }
+
+        bool tagged = observed.Emote?.Active ?? false;
+        if (emote.Active != tagged)
+        {
+            blocks.Add(raid.State.EmoteTagChange(other, raid.GameData.Data.Names.AbilityEmoteTag, emote.Active));
+        }
+
+        if (blocks.Count != 0)
+        {
+            sender.Queue(Bunches.Actor(channel, writer => blocks.ForEach(block => block.Write(writer))));
+        }
+
+        return observed with { Emote = emote };
     }
 
     // A look Host replaced after the character opened goes out as a new skin selection. The character's channel delivers
@@ -319,7 +356,8 @@ internal sealed class PlayerObserved : IPlayerFamily
     // What this client has of another player: how far its actors' delivery got, the reliable bunches it waits
     // for, the newest movement frame it confirmed (tick, state, aim pitch), when and which tick was last sent, the
     // unreliable frames whose delivery is not known yet, the look its character was last sent, the position in the
-    // player's hit log up to which it was shown their hits and the bunch naming their character's health component.
+    // player's hit log up to which it was shown their hits, the bunch naming their character's health component and the
+    // emote it was last shown.
     private readonly record struct ObservedPlayer(ObservedStage Stage, uint Tick = 0,
         IReadOnlyDictionary<int, PendulumSlot>? State = null, double SentAt = 0, ushort Pitch = 0, uint SentTick = 0)
     {
@@ -332,6 +370,8 @@ internal sealed class PlayerObserved : IPlayerFamily
         public long HitCursor { get; init; }
 
         public ReliableKey? HealthNaming { get; init; }
+
+        public PlayerEmote? Emote { get; init; }
     }
 
     // An unreliable movement frame sent to this client.

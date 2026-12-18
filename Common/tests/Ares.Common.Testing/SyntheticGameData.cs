@@ -17,7 +17,7 @@ namespace Ares.Common.Testing;
 /// Builds tiny made-up game data for logic tests, never copied from extracted files. The default holds every name of
 /// <see cref="GameNames"/> (so that the data resolves) and one map, <see cref="GameNames.Maps.Dam"/>, with one door,
 /// ladder, loot socket and placed loot container and one player start; each customization tree root has one slot holding
-/// one part. Values are invented: a test
+/// one part; the character has two emotes, both on its fallback list and its wheel. Values are invented: a test
 /// that depends on one sets it itself, through <see cref="AddItem"/>, <see cref="WithMap"/> or <see cref="With"/>.
 /// </summary>
 public sealed class SyntheticGameData
@@ -208,6 +208,11 @@ public sealed class SyntheticGameData
 
     private static CosmeticItem Cosmetic(long assetId, string name, CosmeticKind kind, long[] children, long? defaultChild = null) =>
         new(assetId, name, kind, [], children, defaultChild, kind is CosmeticKind.Part or CosmeticKind.Skin ? name.Replace("DA_OI_", "", StringComparison.Ordinal).Replace('_', ' ') : null);
+
+    private static EmoteDefinition Emote(long assetId, string name) => new(assetId, name, $"/Game/Synthetic/Emotes/{name}.{name}", [], null,
+        new EmoteAnimation(null, null, $"/Game/Synthetic/Emotes/HM_{name}.HM_{name}", null, EmoteDefaults.Looping, EmoteDefaults.Fullbody),
+        EmoteDefaults.HighestAllowedLocoMode, EmoteDefaults.AllowInCrouch, EmoteDefaults.Synced, EmoteDefaults.BlockShooting, EmoteDefaults.HasDuration,
+        EmoteDefaults.Duration, EmoteDefaults.CanBeCanceled, null, null, null, EmoteDefaults.DialogueDelay, EmoteDefaults.AlwaysLoud, EmoteDefaults.AlwaysSubtle);
 
     private static LoadoutFrameDefinition Frame(string name, long assetId) => new(name, assetId, [new LoadoutFrameContainer(0, assetId * 10), new LoadoutFrameContainer(1, (assetId * 10) + 1)]);
 

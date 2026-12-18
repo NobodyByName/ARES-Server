@@ -12,9 +12,9 @@ namespace Ares.Structs.Net.Replication;
 /// <see cref="uint"/>, <see cref="long"/>, <see cref="ulong"/>, <see cref="sbyte"/>, <see cref="short"/>, <see cref="ushort"/>
 /// for numbers; <see cref="ulong"/> for bytes, enums, objects and classes (object and class ids must be
 /// mapped); <see cref="string"/>; <see cref="NetworkName"/>; <see cref="Vector3D"/>;
-/// <see cref="GameplayTag"/>; <see cref="UniqueNetId"/>; <see cref="LevelVisibility"/>;
+/// <see cref="GameplayTag"/>; <see cref="PredictionKey"/>; <see cref="UniqueNetId"/>; <see cref="LevelVisibility"/>;
 /// <see cref="VisibilityTransaction"/>; <see cref="PackedMovementBits"/>; <see cref="TenancyUserId"/>;
-/// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids or profiles.
+/// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids, profiles or 64-bit integers.
 /// </summary>
 public sealed partial class ValueCodec
 {
@@ -50,6 +50,9 @@ public sealed partial class ValueCodec
 
     /// <summary>A date and time, replicated as its ticks (100 ns since 0001-01-01, the same count as <see cref="DateTime.Ticks"/>).</summary>
     public const string DateTimeStruct = "/Script/CoreUObject.DateTime";
+
+    /// <summary>A gameplay ability prediction key (<see cref="PredictionKey"/>).</summary>
+    public const string PredictionKeyStruct = "/Script/GameplayAbilities.PredictionKey";
 
     /// <summary>Character movement RPC bit containers.</summary>
     public static IReadOnlySet<string> MovementStructs { get; } =
@@ -269,6 +272,9 @@ public sealed partial class ValueCodec
             case DateTimeStruct:
                 writer.WriteBits(unchecked((ulong)(value as DateTime? ?? throw Invalid()).Ticks), 64);
                 return;
+            case PredictionKeyStruct:
+                (value as PredictionKey ?? throw Invalid()).Write(writer);
+                return;
             case { } path when MovementStructs.Contains(path):
                 (value as PackedMovementBits ?? throw Invalid()).Write(writer);
                 return;
@@ -315,6 +321,8 @@ public sealed partial class ValueCodec
             case DateTimeStruct:
                 long ticks = unchecked((long)reader.ReadBits(64));
                 return ticks >= DateTime.MinValue.Ticks && ticks <= DateTime.MaxValue.Ticks ? new DateTime(ticks, DateTimeKind.Utc) : throw new InvalidPacketException("Date out of range");
+            case PredictionKeyStruct:
+                return PredictionKey.Read(reader);
             case { } path when MovementStructs.Contains(path):
                 return PackedMovementBits.Read(reader);
             default:
@@ -393,7 +401,8 @@ public sealed partial class ValueCodec
     }
 
     private bool IsSupportedArray(PropertyDefinition property) =>
-        property.Inner is { } inner && Catalog.Property(inner).TypePath is LevelVisibilityStruct or TenancyUserIdStruct or CompactPlayerProfileStruct;
+        property.Inner is { } inner && (Catalog.Property(inner).TypePath is LevelVisibilityStruct or TenancyUserIdStruct or CompactPlayerProfileStruct
+            || Catalog.Property(inner).Kind == PropertyKind.Int64Property);
 
     private (int Width, ulong Maximum) EnumRange(PropertyDefinition property)
     {

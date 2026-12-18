@@ -123,4 +123,12 @@ internal interface IPlayerChannelsContext
     /// <param name="function">The client function.</param>
     /// <param name="parameters">Its parameters.</param>
     void QueueControllerCall(ReliableSender sender, string function, Dictionary<string, object?> parameters);
+
+    /// <summary>
+    /// Names the emotes' animation sequences to the client the first time it is asked (<see cref="WorldImports.Animations"/>);
+    /// emote animation data may be sent once these bunches are delivered.
+    /// </summary>
+    /// <param name="sender">The connection's reliable sender.</param>
+    /// <returns>The bunches naming them.</returns>
+    ReliableKey[] ExportEmoteAnimations(ReliableSender sender);
 }

@@ -35,6 +35,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private const int AsyncLoadLimit = 30;
     private const double WorldTimeInterval = 1.0;
     private const int AbilityExportsPerBunch = 3;
+
     private const ulong FirstAbilityGuid = 0x100001;
 
     private readonly RaidWorld _raid;
@@ -224,6 +225,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceSpawnInEffect(io.Sender, now);
         ServiceAbilities(io.Sender);
         ServiceHealingEffects(io.Sender);
+        ServiceEmote(io.Sender);
         foreach (IPlayerFamily family in Families)
         {
             using LoopProfile.Timer timer = _raid.FamilySections.For(family.GetType()).Time();
@@ -260,6 +262,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         _bullets.Commit(_raid.BulletHits);
         double now = _raid.Clock();
+        _emotes.Commit(_member, _raid.GameData.Emotes, now, _raid.WorldSeconds(now));
         _raid.Pickups.Expire(now);
         if (_departure.Departed)
         {

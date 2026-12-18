@@ -6,8 +6,8 @@ namespace Ares.Common.GameData;
 
 /// <summary>
 /// The game data a server runs on, loaded once at startup into an immutable object graph: the item catalogue and menu
-/// items, the world item list, loot and movement definitions, the ARC damage models and weapons, the cosmetic items, the
-/// raider's health settings, each map's data, and <see cref="GameNames"/> resolved
+/// items, the world item list, loot and movement definitions, the network tag list, the ARC damage models and weapons, the cosmetic items, the
+/// raider's health settings, the emotes, each map's data, and <see cref="GameNames"/> resolved
 /// against them. Pass the instance to what needs it; there is no global one.
 /// </summary>
 public sealed class GameDataSet
@@ -23,10 +23,12 @@ public sealed class GameDataSet
         WorldItems = new WorldItemClasses(content.WorldItemList);
         Loot = new LootData(content);
         Movement = new MovementTuning(content);
+        GameplayTags = new GameplayTagTable(content.GameplayTags);
         ArcDamage = new ArcDamageModels(content);
         Cosmetics = new CosmeticCatalog(content);
         ArcWeapons = new ArcWeapons(content, ArcDamage);
         PlayerHealth = Checked(content.PlayerHealth);
+        Emotes = new EmoteCatalog(content);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
@@ -64,6 +66,9 @@ public sealed class GameDataSet
 
     /// <summary>The raider character's health settings: health, downed health, bone damage modifiers and armor zones.</summary>
     public PlayerHealthDefinition PlayerHealth { get; }
+
+    /// <summary>The emotes and the character's default emote lists.</summary>
+    public EmoteCatalog Emotes { get; }
 
     /// <summary>Every map's data, ordered by world name.</summary>
     public ImmutableArray<MapData> Maps { get; }

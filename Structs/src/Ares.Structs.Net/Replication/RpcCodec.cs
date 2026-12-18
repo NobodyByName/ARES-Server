@@ -263,6 +263,7 @@ public sealed class RpcCodec(ValueCodec values)
         ValueCodec.VectorStruct => default(Vector3D),
         ValueCodec.LevelVisibilityStruct => new LevelVisibility("None", "None", false, false, new VisibilityTransaction(0, false)),
         ValueCodec.VisibilityTransactionStruct => new VisibilityTransaction(0, false),
+        ValueCodec.PredictionKeyStruct => PredictionKey.None,
         not null when ValueCodec.MovementStructs.Contains(typePath) => PackedMovementBits.Empty,
         _ => throw new InvalidPacketException("Parameter needs a serializer that is not implemented"),
     };

@@ -53,18 +53,19 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
         _lighting = lighting;
         MapCollision = collision;
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn);
-        ReplicationCatalog catalog = WorldImports.WithItemClasses(GameReplication.Catalog, gameData);
+        ReplicationCatalog catalog = WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData));
         Imports = new WorldImports(catalog, gameData);
         Replication = new ReplicationContext(
             catalog,
             [KnownEnums.NetRole, KnownEnums.GamePhase, KnownEnums.ViewTargetBlendFunction, DoorClasses.InteractionState,
                 DoorClasses.ExploitPreventionAreaState, ExtractionClasses.StateEnum, KnownEnums.ItemContainerSoundState, KnownEnums.ItemEndUseReason,
-                KnownEnums.ItemUseEffectPositionSource],
+                KnownEnums.ItemUseEffectPositionSource, KnownEnums.EmoteLocoMode, KnownEnums.EmoteQuickReplyState, KnownEnums.PingBroadcastType],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         Doors = new DoorCatalog(Replication, paths, gameData.Map, gameData.Data.Items);
         Ladders = new LadderCatalog(Replication, paths, gameData.Map);
         Extraction = new ExtractionCatalog(Replication, paths, gameData.Map, gameData.Settings);
+        Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>

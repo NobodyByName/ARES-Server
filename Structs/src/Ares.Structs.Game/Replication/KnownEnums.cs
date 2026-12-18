@@ -103,4 +103,23 @@ public static class KnownEnums
     /// </summary>
     public static EnumDefinition ItemUseEffectPositionSource { get; } = new(EnumPaths.EItemUseEffectPositionSource, 6,
         ["Character", "CharacterRightFoot", "CharacterLeftFoot", "CharacterRightHand", "CharacterLeftHand", "Item"]);
+
+    /// <summary>
+    /// The fastest locomotion an emote allows (<see cref="Characters.EmoteLocoMode"/>). The script enum's largest value is
+    /// Sprinting (3); the appended native maximum (4) sets the wire width of three bits.
+    /// </summary>
+    public static EnumDefinition EmoteLocoMode { get; } =
+        new(EnumPaths.EEmoteHighestAllowedLocoMode, 4, ["Still", "Walking", "Running", "Sprinting"]);
+
+    /// <summary>
+    /// Who an emote's quick reply is for (<see cref="Characters.EmoteQuickReplyState"/>). The script enum's largest value is
+    /// Global (2); the appended native maximum (3) sets the wire width of two bits.
+    /// </summary>
+    public static EnumDefinition EmoteQuickReplyState { get; } = new(EnumPaths.EEmoteQuickReplyDialogueState, 3, ["None", "Squad", "Global"]);
+
+    /// <summary>
+    /// Who a ping or quick reply goes to (<see cref="Characters.PingBroadcastType"/>). The script enum's largest value is
+    /// Global (1); the appended native maximum (2) sets the wire width of two bits.
+    /// </summary>
+    public static EnumDefinition PingBroadcastType { get; } = new(EnumPaths.EPioneerPingBroadcastType, 2, ["Squad", "Global"]);
 }

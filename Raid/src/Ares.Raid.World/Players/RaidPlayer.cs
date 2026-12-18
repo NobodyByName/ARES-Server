@@ -15,6 +15,7 @@ public sealed class RaidPlayer
     private bool _departed;
     private bool _connected;
     private PlayerMotion? _motion;
+    private PlayerEmote? _emote;
     private PlayerRaidEnd? _end;
     private double _spawnedAt = double.NegativeInfinity;
 
@@ -92,6 +93,9 @@ public sealed class RaidPlayer
     /// <summary>The character's latest simulated movement, which other players see; null before its simulation starts.</summary>
     public PlayerMotion? Motion => Volatile.Read(ref _motion);
 
+    /// <summary>The character's latest emote, which other players see; null before its first.</summary>
+    public PlayerEmote? Emote => Volatile.Read(ref _emote);
+
     /// <summary>
     /// An operator made the player vanish: ARCs do not perceive them and the other players' clients do not show their
     /// character.
@@ -145,6 +149,9 @@ public sealed class RaidPlayer
     }
 
     internal void Publish(PlayerMotion motion) => Volatile.Write(ref _motion, motion);
+
+    // Called by the player's own channels when a packet commits.
+    internal void PublishEmote(PlayerEmote emote) => Volatile.Write(ref _emote, emote);
 
     // Called by the player's own channels; the first spawn stays, for a client that connects again finds its character where it was.
     internal void Spawned(double at)

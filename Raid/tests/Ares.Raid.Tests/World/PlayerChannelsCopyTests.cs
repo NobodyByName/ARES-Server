@@ -20,6 +20,8 @@ public sealed class PlayerChannelsCopyTests
         "_abilityKeys",
         "_abilityDefaults",
         "_healingEffectDefaults",
+        "_animationKeys",
+        "_emoteKeys",
     ];
 
     // The pawn frames' collections, all replaced as a whole.

@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Raid.World.Players;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
@@ -10,7 +11,8 @@ namespace Ares.Raid.World;
 /// <summary>
 /// Static object exports of the Dam world: the player actors' class defaults, the map's persistent
 /// level and its script actor, the game state and game mode, the data layers and global actors, the
-/// HUD, the attribute set classes and the effects healing items play when a use completes. Map objects
+/// HUD, the attribute set classes, the effects healing items play when a use completes and the animation sequences of the
+/// emotes. Map objects
 /// are never loaded by the client from an export (it loads the map itself on Welcome).
 /// </summary>
 public sealed class WorldImports
@@ -22,6 +24,7 @@ public sealed class WorldImports
     private readonly Dictionary<string, ulong> _archetypes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ulong> _classes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ulong> _itemEffects = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ulong> _animations = new(StringComparer.Ordinal);
     private readonly List<(GlobalActor Actor, ulong Guid)> _globalActors = [];
 
     /// <summary>Builds the exports.</summary>
@@ -91,6 +94,13 @@ public sealed class WorldImports
             _itemEffects[effect] = Add(outer, effectName, AssetChecksum);
         }
 
+        foreach (string animation in gameData.Emotes.Animations)
+        {
+            (string animationPackage, string animationName) = Split(animation);
+            ulong outer = _records.FirstOrDefault(record => record.OuterGuid == 0 && record.Path == animationPackage)?.Guid ?? Add(0, animationPackage, package);
+            _animations[animation] = Add(outer, animationName, AssetChecksum);
+        }
+
         Exports = new ObjectExports(_records);
     }
 
@@ -122,6 +132,31 @@ public sealed class WorldImports
             .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path));
     }
 
+    /// <summary>
+    /// The replication schemas with the class of the emotes' animation sequences, which the schemas know only as the type
+    /// of the emote animation members; it is known as an object.
+    /// </summary>
+    /// <param name="catalog">The replication schemas.</param>
+    /// <returns>The schemas with the animation sequence class.</returns>
+    public static ReplicationCatalog WithEmoteClasses(ReplicationCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        string sequence = AnimationSequenceClass(catalog);
+        return catalog.Classes.ContainsKey(sequence) || catalog.ReferenceClasses.ContainsKey(sequence)
+            ? catalog
+            : catalog.WithReferenceClasses([new ReferenceClass(sequence, ClassPaths.Object)]);
+    }
+
+    /// <summary>The class of the animation sequences an emote's animation data names.</summary>
+    /// <param name="catalog">The replication schemas.</param>
+    /// <returns>The class path.</returns>
+    public static string AnimationSequenceClass(ReplicationCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return catalog.Property($"{StructPaths.EmoteAnimationData}.{PropertyNames.AnimSequence}").TypePath
+            ?? throw new InvalidOperationException("The emote animation names no sequence class");
+    }
+
     /// <summary>All export records.</summary>
     public ObjectExports Exports { get; }
 
@@ -145,6 +180,9 @@ public sealed class WorldImports
 
     /// <summary>Exports of the effect data assets healing items play when a use completes, by object path.</summary>
     public IReadOnlyDictionary<string, ulong> ItemEffects => _itemEffects;
+
+    /// <summary>Exports of the animation sequences of the raid's emotes (<see cref="RaidEmotes.Animations"/>), by object path.</summary>
+    public IReadOnlyDictionary<string, ulong> Animations => _animations;
 
     /// <summary>Global actors of the persistent level with their ids.</summary>
     public IReadOnlyList<(GlobalActor Actor, ulong Guid)> GlobalActors => _globalActors;

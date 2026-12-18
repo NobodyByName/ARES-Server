@@ -36,7 +36,7 @@ namespace Ares.GameDataExtract;
 /// <summary>
 /// <c>ARES-GameDataExtract extract</c>: reads the installed game read-only and writes the game data into the output
 /// folder (created when missing, never inside the game folder): the Dam map's collision, air navigation and visibility
-/// blocker files, world, loot area and gameplay tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, cosmetic, ARC damage, movement and loot definition tables (see
+/// blocker files, world, loot area and gameplay tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, cosmetic, emote, ARC damage, movement and loot definition tables (see
 /// <see cref="GameTables"/>), then <c>manifest.json</c> (layout in <see cref="GameDataFiles"/>). Each file replaces an
 /// earlier one only once complete. Prints what was written and which components could not be decoded.
 /// </summary>
@@ -177,7 +177,9 @@ internal sealed class ExtractCommand
             ImmutableArray<CosmeticItem> cosmetics = [];
             ImmutableArray<ArcWeaponSet> arcWeapons = [];
             PlayerHealthDefinition? playerHealth = null;
+            EmoteTable? emotes = null;
             TimeSpan sharedTime;
+            IReadOnlyList<string> gameplayTags;
             TimeSpan collisionTime;
             TimeSpan worldTime;
             using (GameArchive archive = GameArchive.Open(GameDirectory, keys, tocKey))
@@ -218,6 +220,7 @@ internal sealed class ExtractCommand
                     cosmetics = CosmeticReader.Read(sources);
                     arcWeapons = new ArcWeaponReader(sources).Read(Arcs.All.Select(arc => arc.Class), arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal));
                     playerHealth = PlayerHealthReader.Read(sources, PlayerClasses.Pawn.Class);
+                    emotes = EmoteReader.Read(sources, PlayerClasses.Pawn.Class);
                     itemTime = Stopwatch.GetElapsedTime(itemStart);
                 }
 
@@ -261,7 +264,13 @@ internal sealed class ExtractCommand
                 writer.WriteTable(GameTables.PlayerHealth, [playerHealth], GameDataJsonContext.Default.PlayerHealthDefinition);
             }
 
+            if (emotes is not null)
+            {
+                writer.WriteTable(GameTables.Emotes, [emotes], GameDataJsonContext.Default.EmoteTable);
+            }
+
             WriteMovement(writer, movement);
+            writer.WriteTable(GameTables.GameplayTags, gameplayTags, GameDataJsonContext.Default.String);
             WriteLoot(writer, loot);
             if (rules is not null)
             {

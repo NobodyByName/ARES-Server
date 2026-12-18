@@ -50,6 +50,7 @@ public sealed class RaidGameData
         PlayerVitals = new PlayerBaseVitals(data.PlayerHealth.MaxHealth, data.PlayerHealth.MaxDbnoHealth);
         PlayerDamage = content.PlayerDamage;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
+        Emotes = new RaidEmotes(data.Emotes);
     }
 
     /// <summary>The loaded game data.</summary>
@@ -111,4 +112,7 @@ public sealed class RaidGameData
 
     /// <summary>The plain raid values of the Host's configuration.</summary>
     public RaidSettings Settings { get; }
+
+    /// <summary>The emotes the characters play.</summary>
+    public RaidEmotes Emotes { get; }
 }

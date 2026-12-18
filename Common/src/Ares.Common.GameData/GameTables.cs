@@ -144,4 +144,7 @@ public static class GameTables
 
     /// <summary>The raider character's health settings (<see cref="PlayerHealthDefinition"/>), one row.</summary>
     public const string PlayerHealth = "player-health.json";
+
+    /// <summary>The emotes and the default emote lists (<see cref="EmoteTable"/>), one row.</summary>
+    public const string Emotes = "emotes.json";
 }
