@@ -36,7 +36,10 @@ internal sealed class InventoryProjection
         // operations. The tree keeps every supported frame present, with independent permanent slot IDs.
         LoadoutContents contents = new(InventoryAreas.Items(inventory, InventoryArea.Augment).SingleOrDefault() is { } augment ? Item(catalog, augment) : null,
             ((StructuralItemSlots)catalog.ByAsset[catalog.Items.StandardFrameAssetId].SlotConfig!).SlotAssetIds.ToDictionary(branch => branch,
-                branch => catalog.Branch(branch) is { } location ? Contents(location.Area) : []));
+                branch => catalog.Branch(branch) is { } location ? Contents(location.Area) : []))
+        {
+            Mods = WeaponMods(),
+        };
         LoadoutTree tree = LoadoutTree.Build(catalog.Items, contents, Structure);
         items.AddRange(tree.Items);
         foreach ((string id, LoadoutSlot slot) in tree.Slots)
@@ -54,6 +57,16 @@ internal sealed class InventoryProjection
             _allowed.Add(id, slot.AllowedAssetIds);
         }
 
+        // The mod slots of every carried weapon and armor accept the mods their structure allows.
+        foreach (InventoryArea area in (InventoryArea[])[InventoryArea.MainWeapon, InventoryArea.SecondaryWeapon, InventoryArea.Shield,
+            InventoryArea.Backpack, InventoryArea.QuickUse, InventoryArea.SafePockets])
+        {
+            foreach (OwnedItem weapon in InventoryAreas.Items(inventory, area))
+            {
+                RegisterModSlots(weapon, area);
+            }
+        }
+
         items.AddRange(inventory.Wallet.Select(owned => Item(catalog, owned)));
         // Unlock items sit at the top level, like the official inventory's, under an id derived from the player and the item.
         items.AddRange(inventory.Unlocks.Select(asset => new InventoryItem(UnlockInstanceId(userId, asset), asset, 1, [], OwnedItem.FullDurability,
@@ -69,6 +82,70 @@ internal sealed class InventoryProjection
             IReadOnlyList<OwnedItem> owned = InventoryAreas.Items(inventory, area);
             return [.. Enumerable.Range(0, catalog.LoadoutCapacity(inventory.Loadout, area)).Select(index =>
                 (InventoryAreas.UsesSlots(area) ? owned.SingleOrDefault(stored => stored.Slot == index) : owned.SingleOrDefault()) is { } item ? Item(catalog, item) : null)];
+        }
+
+        // The installed mods of every owned weapon, by weapon instance id and mod-slot index, for the loadout tree.
+        IReadOnlyDictionary<string, IReadOnlyList<InventoryItem?>> WeaponMods()
+        {
+            Dictionary<string, IReadOnlyList<InventoryItem?>> mods = new(StringComparer.Ordinal);
+            foreach (InventoryArea area in Enum.GetValues<InventoryArea>())
+            {
+                foreach (OwnedItem weapon in InventoryAreas.Items(inventory, area))
+                {
+                    if (weapon.Mods is not { Count: > 0 } installed
+                        || catalog.ByAsset[catalog.AssetId(weapon.Type)].SlotConfig is not StructuralItemSlots slots)
+                    {
+                        continue;
+                    }
+
+                    InventoryItem?[] bySlot = new InventoryItem?[slots.SlotAssetIds.Count];
+                    foreach (OwnedItem mod in installed)
+                    {
+                        if (mod.Slot is { } slot && slot >= 0 && slot < bySlot.Length)
+                        {
+                            bySlot[slot] = Item(catalog, mod);
+                        }
+                    }
+
+                    mods[weapon.InstanceId] = bySlot;
+                }
+            }
+
+            return mods;
+        }
+
+        // Registers the position and allowed mods of each of a weapon's mod slots, so a move can target them.
+        void RegisterModSlots(OwnedItem weapon, InventoryArea area)
+        {
+            if (catalog.ByAsset[catalog.AssetId(weapon.Type)].SlotConfig is not StructuralItemSlots slots)
+            {
+                return;
+            }
+
+            for (int index = 0; index < slots.SlotAssetIds.Count; index++)
+            {
+                if (catalog.ByAsset[slots.SlotAssetIds[index]].SlotConfig is SingleItemSlot single)
+                {
+                    string id = StructuralId(userId, "items/" + weapon.InstanceId + "/" + index.ToString(CultureInfo.InvariantCulture));
+                    _positions[id] = new InventoryPosition(area, index, ParentItemId: weapon.InstanceId);
+                    _allowed[id] = single.AllowedSlotAssetIds;
+                }
+            }
+        }
+
+        // A stash weapon's mod-slot node, holding its installed mod when it has one.
+        string StashModSlot(OwnedItem weapon, long slotAsset, int index)
+        {
+            List<string> modChildren = [];
+            if (weapon.Mods?.FirstOrDefault(mod => mod.Slot == index) is { } mod)
+            {
+                items.Add(Item(catalog, mod));
+                modChildren.Add(mod.InstanceId);
+            }
+
+            InventoryItem node = Structure(slotAsset, "items/" + weapon.InstanceId + "/" + index.ToString(CultureInfo.InvariantCulture), modChildren.AsReadOnly());
+            items.Add(node);
+            return node.InstanceId;
         }
 
         // A stash slot, its owned container tier and the stored items.
@@ -114,10 +191,10 @@ internal sealed class InventoryProjection
                             throw new InvalidDataException("Item is incompatible with its equipment slot");
                         }
 
-                        // The menu shows a weapon's mod slots only from these child nodes. They stay empty until mods are supported.
+                        // The menu shows a weapon's mod slots only from these child nodes; an installed mod rides in its slot.
+                        RegisterModSlots(owned, InventoryArea.Stash);
                         List<string> modSlots = catalog.ByAsset[itemAsset].SlotConfig is StructuralItemSlots weaponSlots
-                            ? [.. weaponSlots.SlotAssetIds.Select((slot, index) =>
-                                BuildNode(slot, "items/" + owned.InstanceId + "/" + index.ToString(CultureInfo.InvariantCulture), null))]
+                            ? [.. weaponSlots.SlotAssetIds.Select((slot, index) => StashModSlot(owned, slot, index))]
                             : [];
                         items.Add(Item(catalog, owned) with { Slots = modSlots.AsReadOnly() });
                         children.Add(owned.InstanceId);
@@ -229,6 +306,27 @@ internal sealed class InventoryProjection
                     || area == InventoryArea.Wallet && contents.Count(other => other.Type == item.Type) != 1)
                 {
                     throw new InvalidDataException("Currencies belong in the wallet, one stack each");
+                }
+
+                // Installed mods: one per mod slot, an item the slot allows, with a unique identity.
+                if (item.Mods is { } mods)
+                {
+                    int modSlotCount = definition.SlotConfig is StructuralItemSlots weaponSlots ? weaponSlots.SlotAssetIds.Count : 0;
+                    HashSet<int> modSlots = [];
+                    foreach (OwnedItem mod in mods)
+                    {
+                        if (mod is not { InstanceId.Length: > 0 and <= 128, Quantity: 1, Slot: { } modSlot }
+                            || mod.InstanceId.Any(char.IsControl) || !ids.Add(mod.InstanceId)
+                            || modSlot < 0 || modSlot >= modSlotCount || !modSlots.Add(modSlot)
+                            || !double.IsFinite(mod.Durability) || !double.IsFinite(mod.MaxDurability)
+                            || mod.Durability < 0 || mod.MaxDurability < mod.Durability
+                            || definition.SlotConfig is not StructuralItemSlots modSlotDefs
+                            || catalog.ByAsset[modSlotDefs.SlotAssetIds[modSlot]].SlotConfig is not SingleItemSlot single
+                            || !single.AllowedSlotAssetIds.Contains(catalog.AssetId(mod.Type)))
+                        {
+                            throw new InvalidDataException("Invalid installed weapon mod");
+                        }
+                    }
                 }
             }
         }

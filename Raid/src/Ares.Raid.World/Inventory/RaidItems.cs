@@ -47,7 +47,46 @@ public sealed class RaidItems
         UnitWeights = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.Weight);
         MaxAmounts = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => checked((int)Definitions.ByAsset[item.AssetId].MaxAmount));
         AssetIds = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.AssetId);
+
+        // The reserve-array slot of each ammunition item, by its usable index.
+        Dictionary<string, int> reserveSlots = new(StringComparer.Ordinal)
+        {
+            [ItemTechnicalNames.LightAmmo] = WeaponProtocol.LightAmmoIndex,
+            [ItemTechnicalNames.MediumAmmo] = WeaponProtocol.MediumAmmoIndex,
+            [ItemTechnicalNames.HeavyAmmo] = WeaponProtocol.HeavyAmmoIndex,
+            [ItemTechnicalNames.EnergyAmmo] = WeaponProtocol.EnergyAmmoIndex,
+            [ItemTechnicalNames.ShotgunAmmo] = WeaponProtocol.ShotgunAmmoIndex,
+            [ItemTechnicalNames.LauncherAmmo] = WeaponProtocol.LauncherAmmoIndex,
+        };
+        Dictionary<int, int> reserves = [];
+        foreach ((string name, int slot) in reserveSlots)
+        {
+            if (data.Items.ByTechnicalName.TryGetValue(name, out ItemDefinition? round))
+            {
+                reserves[round.UsableIndex] = slot;
+            }
+        }
+
+        AmmoReserveIndex = reserves;
+
+        // Every firearm the raid can draw and fire, by usable index, with the ammunition it loads.
+        Dictionary<ushort, FirearmSpec> firearms = [];
+        foreach (ItemDefinition item in Definitions.CarriedItems)
+        {
+            if (data.Items.FirearmsByClass.TryGetValue(item.ItemClass, out FirearmDefinition? firearm)
+                && Traits.Of(item.UsableIndex).Ammunition is { } ammo)
+            {
+                firearms[checked((ushort)item.UsableIndex)] = new FirearmSpec(firearm, item, ammo, AmmoReserveIndex.GetValueOrDefault(ammo, WeaponProtocol.HeavyAmmoIndex));
+            }
+        }
+
+        Firearms = firearms;
     }
+
+    /// <summary>The reserve-array slot of each ammunition item, by its usable index; the client's HUD reads it.</summary>
+    /// <remarks>Only the Heavy slot (2) is verified against the build; the others follow the ammo family order and are
+    /// adjustable once a running client confirms them. The chamber is server-authoritative regardless of this mapping.</remarks>
+    public IReadOnlyDictionary<int, int> AmmoReserveIndex { get; }
 
     /// <summary>The shared item definitions.</summary>
     public LoadoutDefinitions Definitions { get; }
@@ -115,6 +154,33 @@ public sealed class RaidItems
     /// <summary>The items players can carry in a raid (and so drop), by usable index.</summary>
     public IReadOnlyDictionary<ushort, ItemDefinition> Carried { get; }
 
+    /// <summary>The firearms the raid draws and fires, by usable index, each with its ammunition and reserve slot.</summary>
+    public IReadOnlyDictionary<ushort, FirearmSpec> Firearms { get; }
+
+    /// <summary>The firearm spec of an item, or null when it is not a firearm the raid handles.</summary>
+    /// <param name="assetIndex">Index of the item in the usable item table.</param>
+    public FirearmSpec? Spec(ushort assetIndex) => Firearms.GetValueOrDefault(assetIndex);
+
+    /// <summary>
+    /// The clip and reload multipliers of a weapon mod by its technical name; 1 for mods with no server-side effect.
+    /// ARES approximations of the authored values (which the extract does not read yet): extended magazines grow the
+    /// clip, extended barrels quicken the reload. Recoil, spread and sound mods are the client's own gameplay.
+    /// </summary>
+    public static (double Clip, double Reload) ModEffect(string name)
+    {
+        if (name.Contains("Magazine", StringComparison.Ordinal) && name.Contains("Extended", StringComparison.Ordinal))
+        {
+            return (name.EndsWith("_03", StringComparison.Ordinal) ? 1.75 : name.EndsWith("_02", StringComparison.Ordinal) ? 1.5 : 1.25, 1);
+        }
+
+        if (name.Contains("ExtendedBarrel", StringComparison.Ordinal))
+        {
+            return (1, name.EndsWith("_03", StringComparison.Ordinal) ? 0.85 : name.EndsWith("_02", StringComparison.Ordinal) ? 0.9 : 0.95);
+        }
+
+        return (1, 1);
+    }
+
     /// <summary>Unit weight of each carried item, by usable index.</summary>
     public IReadOnlyDictionary<ushort, double> UnitWeights { get; }
 
@@ -131,4 +197,22 @@ public sealed class RaidItems
     /// <param name="assetIndex">Index of the item in the usable item table.</param>
     /// <returns>The maximum amount of one stack.</returns>
     public int MaxAmount(ushort assetIndex) => MaxAmounts.GetValueOrDefault(assetIndex);
+}
+
+/// <summary>One firearm the raid handles: its authored class values, its item row, the ammunition it loads and the
+/// reserve-array slot the client's HUD reads that ammunition from.</summary>
+/// <param name="Firearm">The firearm class's authored values.</param>
+/// <param name="Item">The firearm's usable-item row (equip times, weight, technical name).</param>
+/// <param name="AmmoUsableIndex">Usable index of the ammunition item the firearm loads.</param>
+/// <param name="ReserveIndex">The reserve-array slot of that ammunition.</param>
+public sealed record FirearmSpec(FirearmDefinition Firearm, ItemDefinition Item, int AmmoUsableIndex, int ReserveIndex)
+{
+    /// <summary>Rounds the magazine holds.</summary>
+    public int ClipSize => (int)Firearm.ClipSize;
+
+    /// <summary>The full reload time, in seconds: the base reload time with the modifier of quality 0, when it has one.</summary>
+    public double ReloadSeconds => Firearm.BaseReloadSeconds + (Firearm.ReloadModifierSeconds.Count > 0 ? Firearm.ReloadModifierSeconds[0] : 0);
+
+    /// <summary>Number of mod slots on the firearm.</summary>
+    public int ModSlotCount => Firearm.ModSlots.Count;
 }

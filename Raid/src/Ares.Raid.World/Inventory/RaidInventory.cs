@@ -81,9 +81,13 @@ public sealed partial class RaidInventory
         Add(nameof(Belt), Branch(places.QuickUse), places.QuickUse);
         Add(nameof(SafePouch), Branch(places.SafePockets), places.SafePockets);
         Add(nameof(Auxiliary), []);
+        Dictionary<Guid, IReadOnlyList<InventoryItem?>> modsByItem = parsed.Mods
+            .Where(entry => Guid.TryParse(entry.Key, out _))
+            .ToDictionary(entry => Guid.Parse(entry.Key), entry => entry.Value);
         for (int container = 0, count = containers.Count; container < count; container++)
         {
-            ContainerItem?[] contents = [.. containers[container].Items.Select(item => item is null ? null : WithModContainer(item, containers, []))];
+            ContainerItem?[] contents = [.. containers[container].Items.Select(item => item is null ? null
+                : WithModContainer(item, containers, [], modsByItem.GetValueOrDefault(item.Id)))];
             containers[container] = containers[container] with { Items = Array.AsReadOnly(contents) };
         }
 
@@ -97,7 +101,7 @@ public sealed partial class RaidInventory
                 if (Containers[Loadout].Items[slot] is { AmmoInClip: 0 } gun && items.Traits.Of(gun.AssetIndex).Ammunition is { } ammo
                     && Rounds(ammo) > 0)
                 {
-                    SetChamber(gun.Id, Math.Min(items.FerroClipSize, Rounds(ammo)), consumeReserve: true);
+                    SetChamber(gun.Id, Math.Min(EffectiveClip(gun), Rounds(ammo)), consumeReserve: true);
                 }
             }
 
@@ -177,16 +181,43 @@ public sealed partial class RaidInventory
 
     /// <summary>Current carried weight, counting stack amounts and excluding the equipped augment.</summary>
     public double Weight => Carried.SelectMany(container => container.Items).OfType<ContainerItem>()
-        .Sum(item => (_unitWeights[item.AssetIndex] * item.Amount) + (item.AmmoInClip * Items.HeavyAmmo.Weight));
+        .Sum(item => (_unitWeights[item.AssetIndex] * item.Amount) + (item.AmmoInClip * ChamberedRoundWeight(item)));
 
     /// <summary>Heavy Ammo available in carried containers, excluding rounds already chambered.</summary>
     public int HeavyAmmo => Rounds(Items.HeavyAmmoIndex);
 
-    /// <summary>Changes a Ferro chamber, optionally loading the added rounds from carried ammunition of the gun atomically.</summary>
+    /// <summary>Rounds of an ammunition item available in carried containers, excluding rounds already chambered.</summary>
+    /// <param name="ammunition">Usable index of the ammunition item.</param>
+    public int RoundsOf(int ammunition) => Rounds(ammunition);
+
+    /// <summary>The magazine capacity of a gun with its installed mods applied (extended magazines grow it).</summary>
+    public int EffectiveClip(ContainerItem gun)
+    {
+        int clip = Items.Spec(gun.AssetIndex)?.ClipSize ?? Items.FerroClipSize;
+        if (gun.ModContainerId is not { } mods)
+        {
+            return clip;
+        }
+
+        double multiplier = 1;
+        foreach (ContainerItem mod in Containers[mods].Items.OfType<ContainerItem>())
+        {
+            multiplier *= RaidItems.ModEffect(Items.Carried.TryGetValue(mod.AssetIndex, out ItemDefinition? item) ? item.TechnicalName : "").Clip;
+        }
+
+        return (int)Math.Round(clip * multiplier);
+    }
+
+    // Weight of one chambered round of a gun: its own ammunition's unit weight, the Heavy Ammo default for a gun without one.
+    private double ChamberedRoundWeight(ContainerItem gun) =>
+        Items.Traits.Of(gun.AssetIndex).Ammunition is { } ammo ? Items.UnitWeights.GetValueOrDefault(checked((ushort)ammo), Items.HeavyAmmo.Weight)
+            : Items.HeavyAmmo.Weight;
+
+    /// <summary>Changes a gun's chamber, optionally loading the added rounds from carried ammunition of the gun atomically.</summary>
     /// <remarks>Loading takes from the first carried stacks and fails when they hold too few rounds.</remarks>
     public bool SetChamber(Guid id, int amount, bool consumeReserve = false)
     {
-        if (amount < 0 || amount > Items.FerroClipSize)
+        if (amount < 0)
         {
             return false;
         }
@@ -196,7 +227,7 @@ public sealed partial class RaidInventory
             .SelectMany(container => Enumerable.Range(0, Containers[container].Items.Count), (container, slot) => (Container: container, Slot: slot))];
         int found = Array.FindIndex(carried, position => Item(position)?.Id == id);
         if (found < 0 || Item(carried[found]) is not { } gun || Items.Traits.Of(gun.AssetIndex).Ammunition is not { } ammunition
-            || gun.AmmoInClip == amount)
+            || gun.AmmoInClip == amount || amount > EffectiveClip(gun))
         {
             return false;
         }
@@ -730,10 +761,11 @@ public sealed partial class RaidInventory
     private static double DurabilityFraction(InventoryItem item) => item.MaxDurability == 0 ? 1 : item.Durability / item.MaxDurability;
 
     // The client indexes the container list with every weapon's and armor item's mod container and stops its whole
-    // character tick when the index is invalid. An item entering the set with mod slots gets an empty mod container of
-    // its own, which no move can fill: a free one of its slot count (taken from the list), else a new one at the end of
-    // the set. Other items name none.
-    private ContainerItem WithModContainer(ContainerItem item, List<ItemContainerState> containers, List<int> free)
+    // character tick when the index is invalid. An item entering the set with mod slots gets a mod container of its own:
+    // a free one of its slot count (taken from the list), else a new one at the end of the set. Its installed mods fill
+    // the slots, and each slot accepts the mods its structure allows. Other items name none.
+    private ContainerItem WithModContainer(ContainerItem item, List<ItemContainerState> containers, List<int> free,
+        IReadOnlyList<InventoryItem?>? installed = null)
     {
         if (Items.Traits.Of(item.AssetIndex).ModSlotCount is not { } modSlots)
         {
@@ -741,15 +773,62 @@ public sealed partial class RaidInventory
         }
 
         int reused = free.FindIndex(id => containers[id].Items.Count == modSlots);
+        int id;
         if (reused >= 0)
         {
-            int id = free[reused];
+            id = free[reused];
             free.RemoveAt(reused);
-            return item with { ModContainerId = id };
+        }
+        else
+        {
+            id = containers.Count;
+            containers.Add(new ItemContainerState(id, Array.AsReadOnly(new ContainerItem?[modSlots])));
         }
 
-        containers.Add(new ItemContainerState(containers.Count, Array.AsReadOnly(new ContainerItem?[modSlots])));
-        return item with { ModContainerId = containers.Count - 1 };
+        ContainerItem?[] slots = new ContainerItem?[modSlots];
+        for (int index = 0; index < modSlots; index++)
+        {
+            if (installed?.ElementAtOrDefault(index) is { } mod)
+            {
+                slots[index] = CarryMod(mod);
+            }
+        }
+
+        containers[id] = containers[id] with { Items = Array.AsReadOnly(slots) };
+        AllowModSlots(id, item);
+        return item with { ModContainerId = id };
+    }
+
+    // A brought mod keeps its identity and weight, as a carried item of its weapon's mod container.
+    private ContainerItem CarryMod(InventoryItem mod)
+    {
+        if (!Guid.TryParse(mod.InstanceId, out Guid guid) || !_brought.TryAdd(guid, mod))
+        {
+            throw new WorldPreparationException("Unsupported carried inventory item");
+        }
+
+        ushort usableIndex = checked((ushort)Items.Definitions.UsableIndex(mod.GameAssetId));
+        _unitWeights[usableIndex] = Items.Definitions.ItemWeight(mod.GameAssetId);
+        return new ContainerItem(usableIndex, guid, checked((int)mod.Amount), DurabilityFraction(mod));
+    }
+
+    // Registers the mods each of a weapon's mod slots accepts, so a raid move can install one.
+    private void AllowModSlots(int containerId, ContainerItem gun)
+    {
+        if (!Items.AssetIds.TryGetValue(gun.AssetIndex, out long gunAsset)
+            || Items.Definitions.ByAsset[gunAsset].SlotConfig is not StructuralItemSlots slots)
+        {
+            return;
+        }
+
+        for (int index = 0; index < slots.SlotAssetIds.Count; index++)
+        {
+            if (Items.Definitions.ByAsset[slots.SlotAssetIds[index]].SlotConfig is SingleItemSlot single)
+            {
+                _allowedSlots[(containerId, index)] = [.. single.AllowedSlotAssetIds.Where(Items.Definitions.SupportsCarriedItem)
+                    .Select(asset => Items.Definitions.UsableIndex(asset))];
+            }
+        }
     }
 
     // Mod containers no item of the set names, in id order.

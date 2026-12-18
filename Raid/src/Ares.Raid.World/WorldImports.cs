@@ -18,6 +18,10 @@ public sealed class WorldImports
     // A data asset is no class: its export carries no network checksum.
     private const uint AssetChecksum = 0;
 
+    // The export checksum the build's held item classes (the Ferro firearm, the Raider Tool, the Snap Hook) are exported
+    // with; every firearm class shares it, as they replicate the same native FirearmItem layout.
+    private const uint FirearmExportChecksum = 0xD0674436U;
+
     private readonly List<StaticObjectExport> _records = [];
     private readonly Dictionary<string, ulong> _archetypes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ulong> _classes = new(StringComparer.Ordinal);
@@ -113,10 +117,15 @@ public sealed class WorldImports
             .Select(path => new ReferenceClass(path, ItemUseProtocol.HealingItemReplicatedClass, checksum));
         IEnumerable<ReferenceClass> shields = Unknown(gameData.Items.Shields.Values.Select(shield => shield.ItemClass))
             .Select(path => new ReferenceClass(path, ClassPaths.ItemBase, ArmorItemProperties.ExportChecksum));
+        // Every firearm class is known by its native FirearmItem ancestry and exported with the item export checksum
+        // the build's other held items (the Ferro, the Raider Tool, the Snap Hook) use, so the raid draws any weapon.
+        IEnumerable<ReferenceClass> firearms = Unknown(gameData.Items.Carried.Values
+                .Where(item => item.Category is ItemCategory.Launcher or ItemCategory.Rifle).Select(item => item.ItemClass))
+            .Select(path => new ReferenceClass(path, ClassPaths.FirearmItem, FirearmExportChecksum));
         IEnumerable<ReferenceClass> effects = Unknown([catalog.Property(ItemUseProtocol.ItemEffectParameter).TypePath
                 ?? throw new InvalidOperationException("The item effect parameter names no class")])
             .Select(path => new ReferenceClass(path, ItemUseProtocol.EffectDataAssetNativeClass));
-        return catalog.WithReferenceClasses([.. healing, .. shields, .. effects]);
+        return catalog.WithReferenceClasses([.. healing, .. shields, .. firearms, .. effects]);
 
         IEnumerable<string> Unknown(IEnumerable<string> paths) => paths.Distinct(StringComparer.Ordinal)
             .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path));

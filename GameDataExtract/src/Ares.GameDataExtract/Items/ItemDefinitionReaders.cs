@@ -118,8 +118,51 @@ internal static class ItemDefinitionReaders
             sources.Number(values, script, "AIArmorDamageMultiplier", WeaponItemDefaults.AiArmorDamageMultiplier),
             sources.Number(values, script, "AIArmorPropagationMultiplier", WeaponItemDefaults.AiArmorPropagationMultiplier),
             sources.Number(values, script, "AIWeakSpotDamageMultiplier", WeaponItemDefaults.AiWeakSpotDamageMultiplier),
-            Falloff(sources, type));
+            Falloff(sources, type),
+            Ammo(sources, type),
+            FiringModeOf(sources, type),
+            IntMember(sources, type, "BurstSize", 0),
+            IntMember(sources, type, "ProjectilesPerShot", 1));
     }
+
+    /// <summary>The ammunition item a firearm's class chain names (<c>AmmoType</c>), or null when none does.</summary>
+    /// <exception cref="InvalidDataException">The reference does not resolve to an asset.</exception>
+    private static string? Ammo(ItemSources sources, ItemClass type)
+    {
+        if (sources.Holder(type.DefaultObject, "AmmoType") is not ({ } own, { } package)
+            || own.Get<ObjectReference>("AmmoType") is not { Value: not 0 } reference)
+        {
+            return null;
+        }
+
+        ExportRef ammo = sources.Packages.Reference(package, reference.Value)
+            ?? throw new InvalidDataException($"{type.Path}: AmmoType does not resolve to an asset");
+        return ammo.Export.Name.StartsWith("DA_Item_", StringComparison.Ordinal) ? ammo.Export.Name : null;
+    }
+
+    /// <summary>The firearm's firing mode (<c>EFiringMode</c>) as its index; 0 (Single) when the chain sets none.</summary>
+    private static int FiringModeOf(ItemSources sources, ItemClass type)
+    {
+        if (sources.Holder(type.DefaultObject, "FiringMode") is not ({ } own, _))
+        {
+            return 0;
+        }
+
+        return own.Get<object>("FiringMode") switch
+        {
+            byte number => number,
+            int number => number,
+            string name when name.StartsWith("EFiringMode::", StringComparison.Ordinal)
+                && Array.IndexOf(s_firingModes, name["EFiringMode::".Length..]) is >= 0 and var index => index,
+            _ => 0,
+        };
+    }
+
+    private static readonly string[] s_firingModes = ["Single", "Burst", "Auto", "Charged", "SingleHold", "BoltAction"];
+
+    /// <summary>An int member of the firearm's class chain, or <paramref name="fallback"/> when none sets it.</summary>
+    private static int IntMember(ItemSources sources, ItemClass type, string member, int fallback) =>
+        sources.Holder(type.DefaultObject, member) is ({ } own, _) ? own.Get<int>(member) : fallback;
 
     /// <summary>The keys of the damage falloff curve the most derived class of a firearm's chain sets, or none.</summary>
     /// <exception cref="InvalidDataException">The curve cannot be resolved or does not decode.</exception>

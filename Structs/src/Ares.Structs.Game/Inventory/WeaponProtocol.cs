@@ -60,8 +60,23 @@ public static class WeaponProtocol
     /// <summary>FirstWeaponSlot in the supported weapon protocol.</summary>
     public const int FirstWeaponSlot = 11;
 
-    /// <summary>HeavyAmmoIndex in the supported weapon protocol.</summary>
+    /// <summary>HeavyAmmoIndex in the supported weapon protocol (verified against a running client).</summary>
     public const int HeavyAmmoIndex = 2;
+
+    /// <summary>LightAmmoIndex in the reserve array; family-order guess, adjust once a running client confirms it.</summary>
+    public const int LightAmmoIndex = 0;
+
+    /// <summary>MediumAmmoIndex in the reserve array; family-order guess, adjust once a running client confirms it.</summary>
+    public const int MediumAmmoIndex = 1;
+
+    /// <summary>EnergyAmmoIndex in the reserve array; family-order guess, adjust once a running client confirms it.</summary>
+    public const int EnergyAmmoIndex = 3;
+
+    /// <summary>ShotgunAmmoIndex in the reserve array; family-order guess, adjust once a running client confirms it.</summary>
+    public const int ShotgunAmmoIndex = 4;
+
+    /// <summary>LauncherAmmoIndex in the reserve array; family-order guess, adjust once a running client confirms it.</summary>
+    public const int LauncherAmmoIndex = 5;
 
     /// <summary>IdleState in the supported weapon protocol.</summary>
     public const int IdleState = 0;

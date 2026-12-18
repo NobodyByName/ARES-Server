@@ -2,6 +2,7 @@ using Ares.Common.Game.Healing;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
@@ -361,9 +362,15 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         Set(WeaponProtocol.ReserveCountField, WeaponProtocol.AmmoTypeCount);
         values.RemoveAll(value => value.Field == WeaponProtocol.ReserveArrayField);
+        int[] reserves = new int[WeaponProtocol.AmmoTypeCount];
+        foreach ((int ammo, int reserve) in _items.AmmoReserveIndex)
+        {
+            reserves[reserve] = inventory.RoundsOf(ammo);
+        }
+
         values.Add(new PendulumArrayValue(WeaponProtocol.ReserveArrayField,
             [.. Enumerable.Range(0, WeaponProtocol.AmmoTypeCount).Select(index => new PendulumArrayElement(index,
-                [new PendulumIntegerValue(0, Signed(index == WeaponProtocol.HeavyAmmoIndex ? inventory.HeavyAmmo : 0))]))]));
+                [new PendulumIntegerValue(0, Signed(reserves[index]))]))]));
         List<PendulumVariable> result = [template with { Values = values }];
         // The Raider Tool and empty hands nodes link their item objects once the client knows them.
         foreach ((int slot, int handle, int field) in ((int, int, int)[])[(InventoryBlackboard.MeleeSlot, HandItemFields.RaiderToolHandle, HandItemFields.RaiderToolItemInstanceField),
@@ -386,6 +393,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             }
 
             Gun gun = Get(item.Id);
+            FirearmSpec spec = EffectiveSpec(item);
             int slot = WeaponProtocol.FirstWeaponSlot + index;
             result.Add(new PendulumVariable(slot, WeaponProtocol.FirstWeaponPosition + index, 1, WeaponProtocol.WeaponDescriptor,
             [
@@ -397,29 +405,29 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 new PendulumIntegerValue(WeaponProtocol.WeaponItemCountField, Signed(1)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponDurabilityField, (ulong)(item.Durability * WeaponProtocol.DurabilityMaximum)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponFlagsField, WeaponProtocol.ConsumeAmmoMask | WeaponProtocol.BlockSprintMask | WeaponProtocol.PlayFiringEffectsMask),
-                new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(_items.FerroI.EquipSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponUnequipTimeField, Units(_items.FerroI.UnequipSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(_items.FerroI.ReEquipFromItemSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponOffhandUnequipTimeField, Units(_items.FerroI.UnequipToItemsSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponReloadTimeField, Units(_items.FerroReloadSeconds)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponZoomTimeField, Units(_items.FerroIFirearm.ZoomSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(spec.Item.EquipSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponUnequipTimeField, Units(spec.Item.UnequipSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(spec.Item.ReEquipFromItemSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponOffhandUnequipTimeField, Units(spec.Item.UnequipToItemsSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponReloadTimeField, Units(spec.ReloadSeconds)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponZoomTimeField, Units(spec.Firearm.ZoomSeconds)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponAmmoField, (ulong)item.AmmoInClip),
                 new PendulumIntegerValue(WeaponProtocol.WeaponReadyTimeField, Signed(checked((int)Remaining(gun, frame)))),
                 new PendulumIntegerValue(WeaponProtocol.WeaponFireCooldownField,
                     gun.FireCooldownEnd > frame ? (ulong)(gun.FireCooldownEnd - frame) * PawnBlackboard.TimePerTick : 0),
                 new PendulumIntegerValue(WeaponProtocol.WeaponShotCountField, Signed(gun.Shots)),
-                new PendulumIntegerValue(WeaponProtocol.WeaponAmmoIndexField, WeaponProtocol.HeavyAmmoIndex),
-                new PendulumIntegerValue(WeaponProtocol.WeaponClipSizeField, checked((ulong)_items.FerroClipSize)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponAmmoIndexField, (ulong)spec.ReserveIndex),
+                new PendulumIntegerValue(WeaponProtocol.WeaponClipSizeField, checked((ulong)spec.ClipSize)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponStateField, (ulong)gun.State),
                 new PendulumIntegerValue(WeaponProtocol.WeaponFiringModeField, FerroProtocol.FiringMode),
                 new PendulumIntegerValue(WeaponProtocol.WeaponReloadStepField, checked((ulong)(gun.ReloadStep + WeaponProtocol.ReloadStepBias))),
-                new PendulumIntegerValue(WeaponProtocol.WeaponFireRateField, (ulong)Math.Round(_items.FerroIFirearm.FireRate * WeaponProtocol.FireRateSteps / WeaponProtocol.FireRateMaximum)),
+                new PendulumIntegerValue(WeaponProtocol.WeaponFireRateField, (ulong)Math.Round(spec.Firearm.FireRate * WeaponProtocol.FireRateSteps / WeaponProtocol.FireRateMaximum)),
                 new PendulumIntegerValue(WeaponProtocol.WeaponQualityField, WeaponProtocol.QualityBias),
-                // The client indexes one state per authored mod slot of the linked item.
-                new PendulumIntegerValue(WeaponProtocol.WeaponModSlotCountField, checked((ulong)_items.FerroModSlotCount)),
+                // The client indexes one state per authored mod slot of the linked item; an installed mod names its asset.
+                new PendulumIntegerValue(WeaponProtocol.WeaponModSlotCountField, checked((ulong)spec.ModSlotCount)),
                 new PendulumArrayValue(WeaponProtocol.WeaponModSlotStatesField,
-                    [.. Enumerable.Range(0, _items.FerroModSlotCount).Select(entry => new PendulumArrayElement(entry,
-                        [new PendulumIntegerValue(0, WeaponProtocol.EmptyModSlot)]))]),
+                    [.. Enumerable.Range(0, spec.ModSlotCount).Select(entry => new PendulumArrayElement(entry,
+                        [new PendulumIntegerValue(0, ModSlotState(item, entry))]))]),
             ]));
         }
 
@@ -821,7 +829,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     {
         HandItemFields.RaiderToolHandle => (_items.RaiderTool.UnequipSeconds, _items.RaiderTool.EquipSeconds),
         WeaponProtocol.UnarmedHandle => (_items.Unarmed.UnequipSeconds, _items.Unarmed.EquipSeconds),
-        _ => (_items.FerroI.UnequipSeconds, _items.FerroI.EquipSeconds),
+        _ => (GunItem(item).UnequipSeconds, GunItem(item).EquipSeconds),
     };
 
     /// <summary>Time to put a firearm or hand item away for a quick-use item (a firearm's from its node's offhand unequip time).</summary>
@@ -829,7 +837,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     {
         HandItemFields.RaiderToolHandle => _items.RaiderTool.UnequipToItemsSeconds,
         WeaponProtocol.UnarmedHandle => _items.Unarmed.UnequipToItemsSeconds,
-        _ => _items.FerroI.UnequipToItemsSeconds,
+        _ => GunItem(item).UnequipToItemsSeconds,
     };
 
     /// <summary>Time to draw a firearm or hand item back after a quick-use item (a firearm's from its node's offhand equip time).</summary>
@@ -837,8 +845,12 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     {
         HandItemFields.RaiderToolHandle => _items.RaiderTool.ReEquipFromItemSeconds,
         WeaponProtocol.UnarmedHandle => _items.Unarmed.ReEquipFromItemSeconds,
-        _ => _items.FerroI.ReEquipFromItemSeconds,
+        _ => GunItem(item).ReEquipFromItemSeconds,
     };
+
+    /// <summary>The item row of a firearm in the loadout by its identity, falling back to the Ferro's row.</summary>
+    private ItemDefinition GunItem(Guid item) =>
+        (Equipped().FirstOrDefault(entry => entry?.Id == item) is { } gun ? _items.Spec(gun.AssetIndex)?.Item : null) ?? _items.FerroI;
 
     /// <summary>Whether the item is a quick-use item in the belt.</summary>
     private bool IsQuick(Guid item) => Belt(item) is { } carried && _items.Traits.Of(carried.AssetIndex).QuickUse is not null;
@@ -865,7 +877,68 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private ContainerItem? Belt(Guid item) => inventory.Containers[inventory.Belt].Items.FirstOrDefault(entry => entry?.Id == item);
 
     private ContainerItem?[] Equipped() => [.. inventory.Containers[inventory.Loadout].Items.Take(2)
-        .Select(item => item?.AssetIndex == _items.FerroIIndex ? item : null)];
+        .Select(item => item is not null && _items.Spec(item.AssetIndex) is not null ? item : null)];
+
+    /// <summary>The firearm spec of a carried gun, falling back to the Ferro's when the item is somehow not a firearm.</summary>
+    private FirearmSpec Spec(ContainerItem item) => _items.Spec(item.AssetIndex) ?? _items.Spec(_items.FerroIIndex)!;
+
+    /// <summary>The firearm spec of a gun in the loadout by its identity, with its installed mods applied.</summary>
+    private FirearmSpec SpecOf(Gun gun) => EffectiveSpec(Equipped().First(item => item?.Id == gun.Id)!);
+
+    /// <summary>
+    /// A gun's spec with its installed mods applied. The mod effects are ARES approximations of the authored values
+    /// (which the extract does not read yet): extended magazines grow the clip, extended barrels quicken the reload.
+    /// Recoil, spread and sound mods are the client's own gameplay and change no server stat.
+    /// </summary>
+    private FirearmSpec EffectiveSpec(ContainerItem gun)
+    {
+        FirearmSpec spec = Spec(gun);
+        if (gun.ModContainerId is not { } mods)
+        {
+            return spec;
+        }
+
+        double clip = 1, reload = 1;
+        foreach (ContainerItem mod in inventory.Containers[mods].Items.OfType<ContainerItem>())
+        {
+            string name = _items.Carried.TryGetValue(mod.AssetIndex, out ItemDefinition? item) ? item.TechnicalName : "";
+            (double Clip, double Reload) effect = RaidItems.ModEffect(name);
+            clip *= effect.Clip;
+            reload *= effect.Reload;
+        }
+
+        return clip.Equals(1) && reload.Equals(1) ? spec
+            : spec with { Firearm = spec.Firearm with { ClipSize = Math.Round(spec.Firearm.ClipSize * clip), BaseReloadSeconds = spec.Firearm.BaseReloadSeconds * reload } };
+    }
+
+    /// <summary>
+    /// The client's mod-slot state (<c>FWeaponModSlotPendulum.ModIndex</c>, a byte): the installed mod's position in the
+    /// slot's allowed-mod list, or <see cref="WeaponProtocol.EmptyModSlot"/> when the slot is empty. The position is the
+    /// build's mod index hypothesis; the mod item itself rides in the gun's mod container regardless.
+    /// </summary>
+    private ulong ModSlotState(ContainerItem gun, int slot)
+    {
+        if (gun.ModContainerId is not { } mods || slot >= inventory.Containers[mods].Items.Count
+            || inventory.Containers[mods].Items[slot] is not { } mod
+            || !_items.AssetIds.TryGetValue(mod.AssetIndex, out long modAsset)
+            || !_items.AssetIds.TryGetValue(gun.AssetIndex, out long gunAsset)
+            || _items.Definitions.ByAsset[gunAsset].SlotConfig is not StructuralItemSlots slots
+            || slot >= slots.SlotAssetIds.Count
+            || _items.Definitions.ByAsset[slots.SlotAssetIds[slot]].SlotConfig is not SingleItemSlot single)
+        {
+            return WeaponProtocol.EmptyModSlot;
+        }
+
+        for (int index = 0; index < single.AllowedSlotAssetIds.Count; index++)
+        {
+            if (single.AllowedSlotAssetIds[index] == modAsset)
+            {
+                return checked((ulong)index);
+            }
+        }
+
+        return WeaponProtocol.EmptyModSlot;
+    }
 
     private Gun Get(Guid id)
     {

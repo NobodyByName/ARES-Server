@@ -27,6 +27,8 @@ namespace Ares.Common.Game.Inventory;
 /// <param name="Unarmed">The empty-handed item.</param>
 /// <param name="SnapHook">The Snap Hook.</param>
 /// <param name="HealingItems">The use values of every healing item.</param>
+/// <param name="FirearmItems">The catalogue's firearm items (every quality level and permutation), by usable index.</param>
+/// <param name="AmmunitionByUsableIndex">Usable index of the ammunition each firearm loads, by the firearm's usable index.</param>
 /// <param name="Content">The backend item content the menu definitions, frames, recycle packages and quality levels come from.</param>
 internal sealed record ItemDataSources(
     IReadOnlyList<ItemDefinition> Catalogue,
@@ -45,6 +47,8 @@ internal sealed record ItemDataSources(
     ItemDefinition Unarmed,
     ItemDefinition SnapHook,
     IReadOnlyList<HealingItemDefinition> HealingItems,
+    IReadOnlyList<ItemDefinition> FirearmItems,
+    IReadOnlyDictionary<int, int> AmmunitionByUsableIndex,
     BackendItemContent Content)
 {
     /// <summary>The sources of loaded game data and backend item content.</summary>
@@ -54,6 +58,19 @@ internal sealed record ItemDataSources(
         ArgumentNullException.ThrowIfNull(content);
         MenuItemTables menu = data.Menu;
         ResolvedGameNames names = data.Names;
+        ItemDefinition[] firearms = [.. data.Items.All.Where(item => data.Items.FirearmsByClass.ContainsKey(item.ItemClass))];
+        Dictionary<int, int> ammunition = [];
+        foreach (ItemDefinition firearm in firearms)
+        {
+            // The class chain's AmmoType, or the hand-written fallback for the weapons it names.
+            string? ammo = data.Items.FirearmsByClass[firearm.ItemClass].AmmoType
+                ?? (WeaponAmmunition.ByWeapon.TryGetValue(firearm.TechnicalName, out string? named) ? named : null);
+            if (ammo is not null && data.Items.ByTechnicalName.TryGetValue(ammo, out ItemDefinition? round))
+            {
+                ammunition[firearm.UsableIndex] = round.UsableIndex;
+            }
+        }
+
         return new ItemDataSources(data.Items.All, data.Items.ByAssetId, data.Items.ByTechnicalName,
             [
                 .. content.Storage, .. content.Loadout, .. menu.Augments.Definitions, .. menu.Shields.Definitions, .. menu.Weapons.Definitions,
@@ -62,6 +79,6 @@ internal sealed record ItemDataSources(
             data.Items.ScrapValues, names.Coins.AssetId, menu.Augments.FrameAssetIds, menu.Augments.MaxWeights, menu.Augments.BranchAssetIds, names.AugmentSlotAssetId,
             [.. menu.Shields.Items.Concat(menu.Weapons.Items).Where(row => data.Items.ByAssetId.TryGetValue(row.Description.GameAssetId, out ItemDefinition? item)
                 && item.Category is ItemCategory.Launcher or ItemCategory.Rifle or ItemCategory.Armor)],
-            names.FerroI, names.RaiderTool, names.Unarmed, names.SnapHook, data.Items.HealingItems, content);
+            names.FerroI, names.RaiderTool, names.Unarmed, names.SnapHook, data.Items.HealingItems, firearms, ammunition, content);
     }
 }

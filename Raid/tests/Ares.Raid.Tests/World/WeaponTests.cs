@@ -452,7 +452,7 @@ public sealed class WeaponTests
     }
 
     [Fact]
-    public void Ferro_mod_slots_must_be_present_in_order_and_empty()
+    public void Ferro_mod_slots_must_be_present_in_order_and_accept_mods()
     {
         PlayerLoadout loadout = WithWeapons();
         InventoryItem gun = loadout.Items.Single(item => item.GameAssetId == TestGameData.Items.FerroI.AssetId);
@@ -467,7 +467,11 @@ public sealed class WeaponTests
         InventoryItem mod = new(Guid.NewGuid().ToString("D"), ((SingleItemSlot)TestGameData.Items.Definitions.ByAsset[TestGameData.Data.Names.MuzzleModSlotAssetId].SlotConfig!).AllowedSlotAssetIds[0],
             1, [], 1, 1, "", "weapon-test", 0);
         PlayerLoadout filled = loadout with { Items = [.. loadout.Items.Select(item => item.InstanceId == gun.Slots[0] ? item with { Slots = [mod.InstanceId] } : item), mod] };
-        Assert.Throws<WorldPreparationException>(() => new RaidInventory(TestGameData.Items, filled));
+        // An installed mod the slot allows now rides in the gun's mod container instead of being rejected.
+        RaidInventory withMod = new(TestGameData.Items, filled);
+        ContainerItem filledGun = withMod.Containers[withMod.Loadout].Items[InventoryBlackboard.Firearm1Slot]!;
+        ContainerItem installed = withMod.Containers[filledGun.ModContainerId!.Value].Items[0]!;
+        Assert.Equal(mod.GameAssetId, withMod.Items.AssetIds[installed.AssetIndex]);
         return;
 
         static IReadOnlyList<long> StructuralSlots(long asset) => ((StructuralItemSlots)TestGameData.Items.Definitions.ByAsset[asset].SlotConfig!).SlotAssetIds;

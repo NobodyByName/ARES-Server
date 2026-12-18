@@ -27,6 +27,12 @@ public sealed class ItemTraitsTests
             expected[index] = item.ItemClass;
         }
 
+        // Every firearm the raid handles is held by its own class, not only the Ferro.
+        foreach (FirearmSpec spec in TestGameData.Items.Firearms.Values)
+        {
+            expected[checked((ushort)spec.Item.UsableIndex)] = spec.Item.ItemClass;
+        }
+
         Assert.NotEmpty(TestGameData.Items.HealingItems);
         Assert.Equal(expected.OrderBy(entry => entry.Key), TestGameData.Items.HeldItemClasses.OrderBy(entry => entry.Key));
     }
@@ -104,7 +110,7 @@ public sealed class ItemTraitsTests
     }
 
     [Fact]
-    public void Only_the_ferro_unloads_its_rounds_as_heavy_ammo_on_extraction()
+    public void Firearms_unload_their_rounds_as_their_own_ammunition_on_extraction()
     {
         List<(int Item, long Ammo, long Rounds)> unloaded = [];
         foreach (ItemDefinition usable in TestGameData.Items.Definitions.CarriedItems)
@@ -125,7 +131,13 @@ public sealed class ItemTraitsTests
             Assert.Equal(0, lost);
         }
 
-        Assert.Equal([(TestGameData.Items.FerroIIndex, TestGameData.Items.HeavyAmmo.AssetId, 1L)], unloaded);
+        // Each firearm unloads one round of its own ammunition; the Ferro its Heavy Ammo, the others their family's.
+        (int Item, long Ammo, long Rounds)[] expected =
+        [
+            .. TestGameData.Items.Firearms.Values.Select(spec => (spec.Item.UsableIndex,
+                TestGameData.Items.AssetIds[checked((ushort)spec.AmmoUsableIndex)], 1L)),
+        ];
+        Assert.Equal(expected.OrderBy(entry => entry.Item), unloaded.OrderBy(entry => entry.Item));
     }
 
     [Fact]

@@ -58,6 +58,11 @@ public sealed class ItemTraitsTable
             [sources.Unarmed.UsableIndex] = sources.Unarmed.ItemClass,
             [sources.SnapHook.UsableIndex] = sources.SnapHook.ItemClass,
         };
+        // Every firearm is held by its own item class, so the raid draws and fires it, not only the Ferro.
+        foreach (ItemDefinition firearm in sources.FirearmItems)
+        {
+            heldClasses[firearm.UsableIndex] = firearm.ItemClass;
+        }
         Dictionary<int, QuickUseTimes> quickUse = new()
         {
             [sources.SnapHook.UsableIndex] = new QuickUseTimes(sources.SnapHook.UnequipSeconds, sources.SnapHook.EquipSeconds),
@@ -72,8 +77,7 @@ public sealed class ItemTraitsTable
             quickUse[index] = new QuickUseTimes(definition.UnequipSeconds, definition.EquipSeconds);
         }
 
-        Dictionary<int, int> ammunition = WeaponAmmunition.ByWeapon.ToDictionary(pair => sources.CatalogueByTechnicalName[pair.Key].UsableIndex,
-            pair => sources.CatalogueByTechnicalName[pair.Value].UsableIndex);
+        Dictionary<int, int> ammunition = new(sources.AmmunitionByUsableIndex);
 
         // Carried weapons and armor get a mod container with one slot per mod slot of their definition.
         Dictionary<int, int> modSlots = definitions.CarriedItems

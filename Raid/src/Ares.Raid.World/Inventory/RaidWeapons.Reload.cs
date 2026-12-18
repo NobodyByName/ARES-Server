@@ -76,7 +76,7 @@ public sealed partial class RaidWeapons
                 break;
             case WeaponProtocol.DryFireState:
                 // The reload a dry fire asks for; it starts after this tick's timer step.
-                if ((current.AmmoInClip >= _items.FerroClipSize && gun.ReloadStep == NoReloadStep) || !StartReload(gun, frame, pressed: false))
+                if ((current.AmmoInClip >= SpecOf(gun).ClipSize && gun.ReloadStep == NoReloadStep) || !StartReload(gun, frame, pressed: false))
                 {
                     gun.State = WeaponProtocol.IdleState;
                     Version++;
@@ -86,7 +86,7 @@ public sealed partial class RaidWeapons
             case var _ when trigger && current is { Durability: > 0, AmmoInClip: > 0 } && gun.ReloadStep == NoReloadStep:
                 // The shot tick already counts down one tick of the time between shots.
                 inventory.SetChamber(gun.Id, 0);
-                gun.ReadyAt = frame + Frames(60 / _items.FerroIFirearm.FireRate) - 1;
+                gun.ReadyAt = frame + Frames(60 / SpecOf(gun).Firearm.FireRate) - 1;
                 gun.FireCooldownEnd = gun.ReadyAt;
                 gun.Shots++;
                 gun.State = WeaponProtocol.FiringState;
@@ -97,7 +97,7 @@ public sealed partial class RaidWeapons
             case var _ when trigger && current.Durability > 0:
                 // An empty gun, or one with an interrupted reload, dry fires; the reload follows after the auto-reload delay.
                 gun.State = WeaponProtocol.DryFireState;
-                gun.ReadyAt = frame + Whole(Units(_items.FerroIFirearm.AutoReloadDelaySeconds));
+                gun.ReadyAt = frame + Whole(Units(SpecOf(gun).Firearm.AutoReloadDelaySeconds));
                 Version++;
                 break;
         }
@@ -105,7 +105,7 @@ public sealed partial class RaidWeapons
 
     /// <summary>Whether a reload may start: an interrupted one resumes, or the magazine has room and reserve ammo is carried.</summary>
     private bool CanReload(Gun gun) =>
-        gun.ReloadStep != NoReloadStep || (inventory.HeavyAmmo > 0 && Loaded(gun).AmmoInClip < _items.FerroClipSize);
+        gun.ReloadStep != NoReloadStep || (inventory.RoundsOf(SpecOf(gun).AmmoUsableIndex) > 0 && Loaded(gun).AmmoInClip < SpecOf(gun).ClipSize);
 
     /// <summary>
     /// Starts a reload: from the interrupted reload's step when one is kept, else a full one. A press starts it before the
@@ -114,15 +114,16 @@ public sealed partial class RaidWeapons
     /// <returns>False when nothing could be loaded.</returns>
     private bool StartReload(Gun gun, uint frame, bool pressed)
     {
-        if (inventory.HeavyAmmo <= 0 && gun.ReloadStep == NoReloadStep)
+        FirearmSpec spec = SpecOf(gun);
+        if (inventory.RoundsOf(spec.AmmoUsableIndex) <= 0 && gun.ReloadStep == NoReloadStep)
         {
             return false;
         }
 
-        FirearmDefinition firearm = _items.FerroIFirearm;
+        FirearmDefinition firearm = spec.Firearm;
         ulong units = gun.ReloadStep != NoReloadStep && firearm.PartialReload
-            ? Units(PartialReloads.ResumeSeconds(firearm, _items.FerroReloadSeconds, gun.ReloadStep))
-            : Units(_items.FerroReloadSeconds);
+            ? Units(PartialReloads.ResumeSeconds(firearm, spec.ReloadSeconds, gun.ReloadStep))
+            : Units(spec.ReloadSeconds);
         gun.State = WeaponProtocol.ReloadingState;
         gun.ReadyAt = frame + Whole(units) - (pressed && units > 0 ? 1U : 0);
         gun.ReloadSlackUnits = ((ulong)Whole(units) * PawnBlackboard.TimePerTick) - units;
@@ -137,7 +138,8 @@ public sealed partial class RaidWeapons
     /// </summary>
     private void Interrupt(Gun gun, uint frame, ulong leftUnits)
     {
-        FirearmDefinition firearm = _items.FerroIFirearm;
+        FirearmSpec spec = SpecOf(gun);
+        FirearmDefinition firearm = spec.Firearm;
         double left = ClientSeconds(leftUnits);
         if (left < firearm.ReloadGraceSeconds)
         {
@@ -149,7 +151,7 @@ public sealed partial class RaidWeapons
         gun.State = WeaponProtocol.IdleState;
         if (firearm.PartialReload)
         {
-            gun.ReloadStep = PartialReloads.Step(firearm, _items.FerroReloadSeconds, left);
+            gun.ReloadStep = PartialReloads.Step(firearm, spec.ReloadSeconds, left);
             gun.ReadyAt = frame;
             _reloadLog.Add($"interrupt@{frame} left={leftUnits} step={gun.ReloadStep}");
         }
@@ -165,7 +167,8 @@ public sealed partial class RaidWeapons
     private void CompleteReload(Gun gun)
     {
         ContainerItem loading = Loaded(gun);
-        if (inventory.SetChamber(gun.Id, Math.Min(_items.FerroClipSize, loading.AmmoInClip + inventory.HeavyAmmo), consumeReserve: true))
+        FirearmSpec spec = SpecOf(gun);
+        if (inventory.SetChamber(gun.Id, Math.Min(spec.ClipSize, loading.AmmoInClip + inventory.RoundsOf(spec.AmmoUsableIndex)), consumeReserve: true))
         {
             ReloadsCompleted++;
         }
@@ -188,7 +191,7 @@ public sealed partial class RaidWeapons
         gun.PutAwayAt = null;
         switch (gun.State)
         {
-            case WeaponProtocol.ReloadingState when Equipped().Any(item => item?.Id == gun.Id) && _items.FerroIFirearm.PartialReload:
+            case WeaponProtocol.ReloadingState when Equipped().Any(item => item?.Id == gun.Id) && SpecOf(gun).Firearm.PartialReload:
                 Interrupt(gun, frame, left);
                 gun.ResumeReload = gun.ReloadStep != NoReloadStep;
                 break;

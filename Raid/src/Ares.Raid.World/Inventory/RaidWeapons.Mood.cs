@@ -63,7 +63,7 @@ public sealed partial class RaidWeapons
             {
                 // The shot's cooldown: a sprinting shot keeps a short one; others add the time between shots.
                 double seconds = input.Sprinting ? MoodStateParameters.SprintingShotCombatSeconds
-                    : MoodStateParameters.CombatSeconds + (1f / MathF.Max((float)_items.FerroIFirearm.FireRate / 60f, 1e-8f));
+                    : MoodStateParameters.CombatSeconds + (1f / MathF.Max((float)SpecOf(gun).Firearm.FireRate / 60f, 1e-8f));
                 cooldown = Arm(cooldown, seconds);
             }
 

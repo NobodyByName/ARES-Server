@@ -10,6 +10,11 @@ public static class ItemTechnicalNames
     public const string LightShield = "DA_Item_Armor_LightBody";
     public const string FerroI = "DA_Item_BattleRifle_BreachAction_01";
     public const string HeavyAmmo = "DA_Item_HeavyAmmo";
+    public const string LightAmmo = "DA_Item_LightAmmo";
+    public const string MediumAmmo = "DA_Item_MediumAmmo";
+    public const string EnergyAmmo = "DA_Item_EnergyAmmo";
+    public const string ShotgunAmmo = "DA_Item_ShotgunAmmo";
+    public const string LauncherAmmo = "DA_Item_LauncherAmmo";
     public const string SnapHook = "DA_Item_SnapHook";
     public const string AssortedSeeds = "DA_Item_Salvage_Seeds";
     public const string Chemicals = "DA_Item_Salvage_Chemicals";

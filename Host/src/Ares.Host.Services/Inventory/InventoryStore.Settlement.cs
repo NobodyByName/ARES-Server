@@ -67,10 +67,15 @@ public sealed partial class InventoryStore
                 {
                     Slot = InventoryAreas.UsesSlots(area) ? carried.Slot : null,
                 };
-                if (brought.TryGetValue(item.InstanceId, out (InventoryArea Area, OwnedItem Item) previous) && previous.Area == area
-                    && previous.Item == item with { ETag = previous.Item.ETag, UpdatedAt = previous.Item.UpdatedAt })
+                if (brought.TryGetValue(item.InstanceId, out (InventoryArea Area, OwnedItem Item) previous))
                 {
-                    item = previous.Item;
+                    // A weapon keeps the mods it went in with; the raid reports its chamber and wear, not its mod layout yet.
+                    item = item with { Mods = previous.Item.Mods };
+                    if (previous.Area == area
+                        && previous.Item == item with { ETag = previous.Item.ETag, UpdatedAt = previous.Item.UpdatedAt })
+                    {
+                        item = previous.Item;
+                    }
                 }
 
                 if (!placed.TryGetValue(area, out List<OwnedItem>? items))

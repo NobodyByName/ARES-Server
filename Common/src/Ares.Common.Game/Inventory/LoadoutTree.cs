@@ -17,6 +17,13 @@ public sealed record LoadoutSlot(long Branch, int Index, long? FrameAssetId, IRe
 /// </param>
 public sealed record LoadoutContents(InventoryItem? Augment, IReadOnlyDictionary<long, IReadOnlyList<InventoryItem?>> Branches)
 {
+    /// <summary>
+    /// The mods installed in each weapon's mod slots, by the weapon's instance id; a missing weapon or slot is empty.
+    /// Each list is ordered by mod-slot index and holds the mod item, or null for an empty slot.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<InventoryItem?>> Mods { get; init; } =
+        new Dictionary<string, IReadOnlyList<InventoryItem?>>(StringComparer.Ordinal);
+
     /// <summary>The inventory frame selected by the equipped augment.</summary>
     /// <param name="definitions">The shared item definitions.</param>
     public long FrameAssetId(LoadoutDefinitions definitions)
@@ -118,9 +125,19 @@ public sealed class LoadoutTree
                     throw new InvalidDataException("Item is incompatible with its equipment slot");
                 }
 
-                // The menu shows a weapon's mod slots only from these child nodes. They stay empty until mods are supported.
+                // The menu shows a weapon's mod slots only from these child nodes; an installed mod rides in its slot.
+                IReadOnlyList<InventoryItem?> installed = contents.Mods.GetValueOrDefault(item.InstanceId) ?? [];
                 IReadOnlyList<string> modSlots = descriptions[item.GameAssetId].SlotConfig is StructuralItemSlots weaponSlots
-                    ? [.. weaponSlots.SlotAssetIds.Select((modSlot, index) => Node(modSlot, "items/" + item.InstanceId + "/" + Text(index), []))]
+                    ? [.. weaponSlots.SlotAssetIds.Select((modSlot, index) =>
+                    {
+                        InventoryItem? mod = installed.ElementAtOrDefault(index);
+                        if (mod is not null)
+                        {
+                            items.Add(mod with { Slots = [] });
+                        }
+
+                        return Node(modSlot, "items/" + item.InstanceId + "/" + Text(index), mod is null ? [] : [mod.InstanceId]);
+                    })]
                     : [];
                 items.Add(item with { Slots = modSlots });
                 children.Add(item.InstanceId);
@@ -151,6 +168,7 @@ public sealed class LoadoutTree
         IReadOnlyDictionary<long, ItemDescription> descriptions = definitions.ByAsset;
         long augmentSlot = definitions.AugmentSlotAssetId;
         Dictionary<long, IReadOnlyList<InventoryItem?>> branches = [];
+        Dictionary<string, IReadOnlyList<InventoryItem?>> mods = new(StringComparer.Ordinal);
         if (items.Count == 0)
         {
             return new LoadoutContents(null, branches.AsReadOnly());
@@ -191,7 +209,7 @@ public sealed class LoadoutTree
         }
 
         return visited.Count == items.Count
-            ? new LoadoutContents(augment, branches.AsReadOnly())
+            ? new LoadoutContents(augment, branches.AsReadOnly()) { Mods = mods }
             : throw new InvalidDataException("Player loadout contains unsupported items");
 
         // A branch, or the augment slot, holding one container of content slots.
@@ -238,7 +256,7 @@ public sealed class LoadoutTree
 
             InventoryItem item = items[slot.Slots[0]];
             visited.Add(item.InstanceId);
-            if (!definitions.SupportsCarriedItem(item.GameAssetId) || !EmptyModSlots(item)
+            if (!definitions.SupportsCarriedItem(item.GameAssetId) || !ReadMods(item)
                 || item.Amount <= 0 || item.Amount > descriptions[item.GameAssetId].MaxAmount
                 || descriptions[asset].SlotConfig is not SingleItemSlot allowed || !allowed.AllowedSlotAssetIds.Contains(item.GameAssetId))
             {
@@ -248,8 +266,8 @@ public sealed class LoadoutTree
             return item with { Slots = [] };
         }
 
-        // An item carries one empty node per mod slot; mods themselves are not supported yet.
-        bool EmptyModSlots(InventoryItem item)
+        // An item carries one node per mod slot, each holding at most one installed mod the slot allows.
+        bool ReadMods(InventoryItem item)
         {
             IReadOnlyList<long> expected = descriptions[item.GameAssetId].SlotConfig is StructuralItemSlots modSlots ? modSlots.SlotAssetIds : [];
             if (item.Slots.Count != expected.Count)
@@ -257,14 +275,36 @@ public sealed class LoadoutTree
                 return false;
             }
 
+            List<InventoryItem?> installed = [];
             foreach ((string id, long asset) in item.Slots.Zip(expected))
             {
-                if (items[id] is not { Amount: 1, Slots.Count: 0 } modSlot || modSlot.GameAssetId != asset)
+                if (items[id] is not { Amount: 1, Slots.Count: <= 1 } modSlot || modSlot.GameAssetId != asset)
                 {
                     return false;
                 }
 
                 visited.Add(id);
+                InventoryItem? mod = null;
+                if (modSlot.Slots is [{ } modId])
+                {
+                    if (items[modId] is not { Amount: 1, Slots.Count: 0 } modItem
+                        || !definitions.SupportsCarriedItem(modItem.GameAssetId)
+                        || descriptions[asset].SlotConfig is not SingleItemSlot allowed
+                        || !allowed.AllowedSlotAssetIds.Contains(modItem.GameAssetId))
+                    {
+                        return false;
+                    }
+
+                    visited.Add(modId);
+                    mod = modItem;
+                }
+
+                installed.Add(mod);
+            }
+
+            if (installed.Any(mod => mod is not null))
+            {
+                mods[item.InstanceId] = installed;
             }
 
             return true;

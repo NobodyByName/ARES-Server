@@ -41,6 +41,13 @@ namespace Ares.Structs.Game.Inventory;
 /// The damage multiplier by distance (<c>DamageFalloff</c>, a float curve over centimetres), keys in increasing distance;
 /// empty when the firearm has none (a multiplier of 1).
 /// </param>
+/// <param name="AmmoType">
+/// Technical name of the ammunition item the firearm loads (<c>AmmoType</c>, resolved along the class chain); null when
+/// the class chain sets none.
+/// </param>
+/// <param name="FiringMode">The firearm's firing mode (<c>FiringMode</c>, <c>EFiringMode</c>): 0 Single, 1 Burst, 2 Auto, 3 Charged, 4 SingleHold, 5 BoltAction.</param>
+/// <param name="BurstSize">Rounds one burst fires (<c>BurstSize</c>); 0 when the firearm has no burst.</param>
+/// <param name="ProjectilesPerShot">Projectiles one shot fires (<c>ProjectilesPerShot</c>); 1 for a single bullet.</param>
 public sealed record FirearmDefinition(
     string ItemClass,
     double ClipSize,
@@ -59,7 +66,11 @@ public sealed record FirearmDefinition(
     double AiArmorDamageMultiplier,
     double AiArmorPropagationMultiplier,
     double AiWeakSpotDamageMultiplier,
-    IReadOnlyList<FloatCurveKey> DamageFalloff);
+    IReadOnlyList<FloatCurveKey> DamageFalloff,
+    string? AmmoType = null,
+    int FiringMode = 0,
+    int BurstSize = 0,
+    int ProjectilesPerShot = 1);
 
 /// <summary>A step of a partial reload (<c>FPartialReloadStep</c>).</summary>
 /// <param name="EntrySeconds">Time the reload resumed from this step spends before its point (<c>EntryTime</c>; negative skips ahead).</param>
