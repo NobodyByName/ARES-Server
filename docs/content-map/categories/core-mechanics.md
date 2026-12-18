@@ -108,9 +108,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-6-0"></a>Shared raids | Working | Players see each other's movement, held gun and aim only. |
-| <a id="content-root-0-6-1"></a>Parties and squads | Not implemented |  |
-| <a id="content-root-0-6-2"></a>Proximity voice | Working | Proximity voice in raids through Host; party and squad channels untested. |
-| <a id="content-root-0-6-3"></a>Emotes | Not implemented |  |
+| <a id="content-root-0-6-1"></a>Parties and squads | Working | Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; restoring a party after a game restart is untested. |
+| <a id="content-root-0-6-2"></a>Friends, blocking and online status | Working | Friend requests, accepting, declining, cancelling, removing, blocking and online status work; reporting a player is missing. |
+| <a id="content-root-0-6-3"></a>Proximity voice | Working | Proximity voice in raids and party voice in the menu and in raids, through Host. |
+| <a id="content-root-0-6-4"></a>Emotes | Working | Players play emotes with their sound, and other players see and hear them. |
 
 <a id="content-root-0-7"></a>
 

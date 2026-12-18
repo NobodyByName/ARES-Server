@@ -340,18 +340,26 @@ globalThis.AresContent = {
             {
               "name": "Parties and squads",
               "id": "parties",
-              "status": "missing"
+              "status": "working",
+              "note": "Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; restoring a party after a game restart is untested."
+            },
+            {
+              "name": "Friends, blocking and online status",
+              "id": "friends",
+              "status": "working",
+              "note": "Friend requests, accepting, declining, cancelling, removing, blocking and online status work; reporting a player is missing."
             },
             {
               "name": "Proximity voice",
               "id": "voice",
               "status": "working",
-              "note": "Proximity voice in raids through Host; party and squad channels untested."
+              "note": "Proximity voice in raids and party voice in the menu and in raids, through Host."
             },
             {
               "name": "Emotes",
               "id": "emotes",
-              "status": "missing"
+              "status": "working",
+              "note": "Players play emotes with their sound, and other players see and hear them."
             }
           ]
         },

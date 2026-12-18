@@ -22,7 +22,13 @@ their gun and aim. Each player leaves on their own, and the raid ends when the l
 Players in the same raid can talk over the game's proximity voice chat. Host is the voice server:
 signalling runs on Host's own port, and voice audio uses UDP `voice-port` (default 18081; 0 turns
 voice chat off), which players must reach like the raid ports. The Host console's `voice` command
-lists the voice rooms and their participants. Party and squad voice channels are untested.
+lists the voice rooms and their participants. A party also has its own voice channel, in the menu and in raids.
+
+Players can send, accept, decline and cancel friend requests, remove friends, block and unblock players, and
+see which friends are online. They can invite friends or recent players to a party, join, leave and kick; party
+members see each other's look in the lobby, ready up and queue into the same raid together, each with their own
+loadout. Restoring a party after a game restart is untested, and reporting a player is not implemented. Players can
+play emotes in raids; other players see and hear them.
 
 The standard player containers and rubber duck appear in the raid inventory, and whole-stack drag
 moves between compatible slots are
@@ -40,7 +46,7 @@ Customize lists the player's owned character cosmetics (outfits, faces, hair, ba
 attachments, Raider Tool skins) with their in-game names and descriptions, and equipping them saves the look.
 Every account owns the game's default set; operators grant more from the Host console
 (`inventory <account> add <item or name>`, or `inventory <account> cosmetics starter|all`). Raid shows each
-player's saved look on their character. The character creator, emotes, the Scrappy screen, the store and the Reward Pass are not implemented.
+player's saved look on their character. The character creator, the Scrappy screen, the store and the Reward Pass are not implemented.
 
 Combat, Looting and Tactical/Utility Mk.1 augments support persistent menu selection, atomic
 swaps, capacity validation and matching Raid frames. Raid initializes the carrying limit and
