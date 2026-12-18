@@ -212,14 +212,14 @@ public sealed record DamageTakenCall(
 /// <param name="CausedBy">What dealt the damage (for a bullet, the projectile's class default object).</param>
 /// <param name="Damage">The damage taken by health.</param>
 /// <param name="IsHeadshot">Whether the hit was a headshot.</param>
-/// <param name="DamageTypeTag">Network index of the damage type tag (see <see cref="DamageTags"/>); null for none.</param>
+/// <param name="DamageTypeTag">The damage type tag; null for none.</param>
 /// <param name="SkipLocalCauser">Whether the client that caused the hit skips the reaction (it played it already).</param>
 public sealed record HitReactCall(
     (sbyte X, sbyte Y, sbyte Z) HitNormal,
     NetObjectReference CausedBy,
     double Damage,
     bool IsHeadshot,
-    ushort? DamageTypeTag,
+    NetGameplayTag? DamageTypeTag,
     bool SkipLocalCauser)
 {
     /// <summary>The quantized value of a unit component.</summary>
@@ -267,7 +267,7 @@ public sealed record HitReactCall(
         writer.WriteBit(DamageTypeTag is not null);
         if (DamageTypeTag is { } tag)
         {
-            GameplayTagNetIndex.Write(writer, tag, DamageTags.NetIndexBits);
+            tag.Write(writer);
         }
 
         writer.WriteBit(SkipLocalCauser);
@@ -276,8 +276,9 @@ public sealed record HitReactCall(
 
     /// <summary>Reads the call.</summary>
     /// <param name="payload">Its field payload.</param>
+    /// <param name="tagBits">Index bits of the game build's network tag list (<see cref="GameplayTagNetIndex.BitsFor"/>).</param>
     /// <returns>The call.</returns>
-    public static HitReactCall Read(ActorFieldPayload payload)
+    public static HitReactCall Read(ActorFieldPayload payload, int tagBits)
     {
         BitReader reader = HealthComponentCalls.Reader(payload, HealthComponentCalls.HitReactField);
         (sbyte, sbyte, sbyte) normal = reader.ReadBit() ? ((sbyte)reader.ReadByte(), (sbyte)reader.ReadByte(), (sbyte)reader.ReadByte()) : default;
@@ -289,7 +290,7 @@ public sealed record HitReactCall(
         }
 
         bool headshot = reader.ReadBit();
-        ushort? tag = reader.ReadBit() ? GameplayTagNetIndex.Read(reader, DamageTags.NetIndexBits) : null;
+        NetGameplayTag? tag = reader.ReadBit() ? NetGameplayTag.Read(reader, tagBits) : null;
         bool skip = reader.ReadBit();
         return HealthComponentCalls.Finish(reader, new HitReactCall(normal, causedBy, damage, headshot, tag, skip));
     }

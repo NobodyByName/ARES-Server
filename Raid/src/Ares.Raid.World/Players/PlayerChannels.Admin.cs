@@ -1,11 +1,15 @@
+using System.Numerics;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
@@ -452,7 +456,7 @@ public sealed partial class PlayerChannels
 
         PlayerHit hit = new(type, amount, ArmorZone.Body, _raid.GameData.PlayerHitZones.ZoneMultiplier(ArmorZone.Body));
         Vector3D at = RelevancePosition;
-        outcome = _raid.PlayerDamage.Apply(_member, hit, "operator", new PlayerHitSource(0, null, null, at, at, default, DamageTags.UnknownWaspBulletHit));
+        outcome = _raid.PlayerDamage.Apply(_member, hit, "operator", new PlayerHitSource(0, null, null, at, at, default, _raid.GameData.Data.Names.BulletDamageTag));
         return AdminRefusal.None;
     }
 

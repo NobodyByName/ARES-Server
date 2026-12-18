@@ -1,5 +1,6 @@
 using Ares.Common.Game.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Raid.World.Players;
 
@@ -10,7 +11,7 @@ namespace Ares.Raid.World.Players;
 /// <param name="AttackOrigin">Where the attack came from, in world centimetres.</param>
 /// <param name="ImpactLocation">Where it hit the player, in world centimetres.</param>
 /// <param name="ImpactNormal">The surface normal there (unit; zero for none).</param>
-/// <param name="DamageTag">Network index of the hit's damage tag (its hit reaction's damage type and its gameplay cue).</param>
+/// <param name="DamageTag">The hit's damage tag (its hit reaction's damage type and its gameplay cue).</param>
 public sealed record PlayerHitSource(
     ulong Instigator,
     int? Arc,
@@ -18,7 +19,7 @@ public sealed record PlayerHitSource(
     Vector3D AttackOrigin,
     Vector3D ImpactLocation,
     Vector3D ImpactNormal,
-    ushort DamageTag);
+    NetGameplayTag DamageTag);
 
 /// <summary>A hit with damage a player took: what it did and where it came from.</summary>
 /// <param name="Outcome">What it did.</param>

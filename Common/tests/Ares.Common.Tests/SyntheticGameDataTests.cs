@@ -60,12 +60,14 @@ public sealed class SyntheticGameDataTests
             {
                 UsableItems = [.. content.UsableItems.Where(item => item.TechnicalName != GameNames.Items.FerroI).Select((item, index) => item with { UsableIndex = index })],
                 GraphStateTags = [.. content.GraphStateTags.Where(tag => tag != GameNames.GraphTags.AbilityCrouch)],
+                GameplayTags = [.. content.GameplayTags.Where(tag => tag != GameNames.NetworkTags.AbilityEmote)],
             });
 
         string message = Assert.Throws<GameDataException>(data.Build).Message;
 
         Assert.Contains($"usable item '{GameNames.Items.FerroI}' (GameNames.Items.FerroI) is missing", message, StringComparison.Ordinal);
         Assert.Contains($"graph state tag '{GameNames.GraphTags.AbilityCrouch}' (GameNames.GraphTags.AbilityCrouch) is missing", message, StringComparison.Ordinal);
+        Assert.Contains($"gameplay tag '{GameNames.NetworkTags.AbilityEmote}' (GameNames.NetworkTags.AbilityEmote) is missing", message, StringComparison.Ordinal);
         Assert.DoesNotContain("class of", message, StringComparison.Ordinal);
     }
 

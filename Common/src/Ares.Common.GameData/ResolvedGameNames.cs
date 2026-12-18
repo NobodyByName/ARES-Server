@@ -4,6 +4,7 @@ using Ares.Structs.Game;
 using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Common.GameData;
 
@@ -47,6 +48,9 @@ public sealed class ResolvedGameNames
             data.Movement.InteractionAnimationContainers.Where(container => container.Path == GameNames.InteractionAnimations.DoorBreach));
         CharacterCosmetics = resolver.One("cosmetic archetype", GameNames.CosmeticRoots.Character, Archetype(data.Cosmetics, GameNames.CosmeticRoots.Character));
         CompanionCosmetics = resolver.One("cosmetic archetype", GameNames.CosmeticRoots.Companion, Archetype(data.Cosmetics, GameNames.CosmeticRoots.Companion));
+        AbilityEmoteTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.AbilityEmote);
+        BulletDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageBullet);
+        PoisonDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamagePoison);
         MovementTuning movement = data.Movement;
         GraphTags = new GraphTagBits(tag => resolver.One("graph state tag", tag, movement.FindGraphTag(tag) is { } bit ? [bit] : Array.Empty<GraphTagBit>(),
             s_graphTagMembers[tag]));
@@ -134,6 +138,15 @@ public sealed class ResolvedGameNames
     /// <summary>The root of the companion's customization tree.</summary>
     public CosmeticItem CompanionCosmetics { get; }
 
+    /// <summary>The emote ability's tag (<see cref="GameNames.NetworkTags.AbilityEmote"/>).</summary>
+    public NetGameplayTag AbilityEmoteTag { get; }
+
+    /// <summary>The damage cue of a bullet hit (<see cref="GameNames.NetworkTags.GameplayCueDamageBullet"/>).</summary>
+    public NetGameplayTag BulletDamageTag { get; }
+
+    /// <summary>The damage cue of a healing item's heal over time (<see cref="GameNames.NetworkTags.GameplayCueDamagePoison"/>).</summary>
+    public NetGameplayTag PoisonDamageTag { get; }
+
     /// <summary>
     /// The bits of the graph state tags a server reads or sets.
     /// </summary>
@@ -193,6 +206,9 @@ public sealed class ResolvedGameNames
 
         public ItemDefinition Item(ItemCatalog items, string name, [CallerArgumentExpression(nameof(name))] string member = "") =>
             One("usable item", name, items.All.Where(item => item.TechnicalName == name), member);
+
+        public NetGameplayTag Tag(GameplayTagTable tags, string name, [CallerArgumentExpression(nameof(name))] string member = "") =>
+            One("gameplay tag", name, tags.Find(name) is { } tag ? [tag] : Array.Empty<NetGameplayTag>(), member);
 
         public long Structure(MenuTable table, string name, [CallerArgumentExpression(nameof(name))] string member = "") =>
             One<MenuItem?>("inventory structure", name, table.Items.Where(item => item.TechnicalName == name), member)?.Description.GameAssetId ?? 0;

@@ -190,6 +190,7 @@ internal sealed class ExtractCommand
                 using (PakFile configPak = PakFile.Open(Path.Combine(GameDirectory, CollisionProfileConfig.ConfigPak), keys))
                 {
                     profiles = CollisionProfiles.Load(configPak);
+                    gameplayTags = GameplayTagReader.Read(configPak);
                     long sharedStart = Stopwatch.GetTimestamp();
                     registry = AssetRegistry.Load(configPak);
                     sharedTime = Stopwatch.GetElapsedTime(sharedStart);

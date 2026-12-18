@@ -11,6 +11,7 @@ using Ares.Structs.Game;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.GameplayTags;
 using Vector3D = Ares.Structs.Core.Geometry.Vector3D;
 
 namespace Ares.GameDataExtract.Tests;
@@ -92,6 +93,7 @@ public sealed class ExtractionTests : IDisposable
             (roll.Distance, roll.Speed, roll.StaminaCost, roll.ContactAnimationSeconds)));
         Assert.Equal(new SnapHookItemDefaults(MovementAssets.SnapHookDataAsset, 1800, 60), Assert.Single(data.ReadTable(GameTables.SnapHookItem, GameDataJsonContext.Default.SnapHookItemDefaults)));
         Assert.Equal(SyntheticMovementGame.TagCount, data.ReadTable(GameTables.GraphStateTags, GameDataJsonContext.Default.String).Length);
+        Assert.Equal(10, data.ReadTable(GameTables.GameplayTags, GameDataJsonContext.Default.String).Length);
         Assert.Empty(data.ReadTable(GameTables.LootContainerClasses, GameDataJsonContext.Default.LootContainerClass));
         Assert.Empty(data.ReadTable(MapTables.PointsOfInterest(GameNames.Maps.Dam), GameDataJsonContext.Default.PointOfInterest));
         Assert.Empty(data.ReadTable(MapTables.LootLimiters(GameNames.Maps.Dam), GameDataJsonContext.Default.LootLimiter));
@@ -218,6 +220,8 @@ public sealed class ExtractionTests : IDisposable
         [
             new SyntheticPakEntry(CollisionProfileConfig.ConfigFiles[0], Encoding.UTF8.GetBytes(CollisionProfilesTests.Base)),
             new SyntheticPakEntry(CollisionProfileConfig.ConfigFiles[1], Encoding.UTF8.GetBytes(CollisionProfilesTests.Default)),
+            new SyntheticPakEntry(GameplayTagConfig.SettingsFile, Encoding.UTF8.GetBytes(GameplayTagReaderTests.Settings)),
+            new SyntheticPakEntry(GameBuild.ProjectName + GameplayTagConfig.TagFolder + "AnimationTags.ini", Encoding.UTF8.GetBytes(GameplayTagReaderTests.TagFile)),
             new SyntheticPakEntry(AssetRegistry.PakPath, SyntheticLootScripts.EmptyRegistry()),
         ]);
 

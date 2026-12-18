@@ -12,9 +12,9 @@ namespace Ares.Structs.Game.Characters;
 /// bit, then <see cref="GameplayTagNetIndex"/>), the prediction key (always sent; the server sends no key: two clear
 /// bits) and the cue parameters (always sent, <see cref="GameplayCueParameters"/>).
 /// </summary>
-/// <param name="CueTag">Network index of the cue's tag (see <see cref="DamageTags"/>).</param>
+/// <param name="CueTag">The cue's tag.</param>
 /// <param name="Parameters">The cue parameters.</param>
-public sealed record GameplayCueExecutedCall(ushort CueTag, GameplayCueParameters Parameters)
+public sealed record GameplayCueExecutedCall(NetGameplayTag CueTag, GameplayCueParameters Parameters)
 {
     private const int PredictionKeyBits = 2;
 
@@ -33,7 +33,7 @@ public sealed record GameplayCueExecutedCall(ushort CueTag, GameplayCueParameter
         ArgumentNullException.ThrowIfNull(Parameters);
         BitWriter writer = new();
         writer.WriteBit(true);
-        GameplayTagNetIndex.Write(writer, CueTag, DamageTags.NetIndexBits);
+        CueTag.Write(writer);
         writer.WriteBit(true);
         writer.WriteBits(0, PredictionKeyBits);
         writer.WriteBit(true);
@@ -52,8 +52,9 @@ public sealed record GameplayCueExecutedCall(ushort CueTag, GameplayCueParameter
 
     /// <summary>Reads the call.</summary>
     /// <param name="payload">Its field payload.</param>
+    /// <param name="tagBits">Index bits of the game build's network tag list (<see cref="GameplayTagNetIndex.BitsFor"/>).</param>
     /// <returns>The call.</returns>
-    public static GameplayCueExecutedCall Read(ActorFieldPayload payload)
+    public static GameplayCueExecutedCall Read(ActorFieldPayload payload, int tagBits)
     {
         ArgumentNullException.ThrowIfNull(payload);
         if (payload.Index != Field)
@@ -67,7 +68,7 @@ public sealed record GameplayCueExecutedCall(ushort CueTag, GameplayCueParameter
             throw new InvalidPacketException("Gameplay cue sent without a tag");
         }
 
-        ushort tag = GameplayTagNetIndex.Read(reader, DamageTags.NetIndexBits);
+        NetGameplayTag tag = NetGameplayTag.Read(reader, tagBits);
         if (reader.ReadBit() && reader.ReadBits(PredictionKeyBits) != 0)
         {
             throw new InvalidPacketException("Gameplay cue prediction keys are not supported");

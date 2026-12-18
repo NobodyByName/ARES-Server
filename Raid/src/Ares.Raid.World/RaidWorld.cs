@@ -12,7 +12,6 @@ using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -186,7 +185,7 @@ public sealed class RaidWorld
             return null;
         }
 
-        PlayerHitSource shown = new(hit.ArcGuid, hit.Arc, hit.Weapon.Ability.ProjectileClass, hit.Muzzle, hit.Impact, hit.Normal, DamageTags.UnknownWaspBulletHit);
+        PlayerHitSource shown = new(hit.ArcGuid, hit.Arc, hit.Weapon.Ability.ProjectileClass, hit.Muzzle, hit.Impact, hit.Normal, GameData.Data.Names.BulletDamageTag);
         return PlayerDamage.Apply(player, damage, string.Create(CultureInfo.InvariantCulture, $"{hit.Class.Name} {hit.Arc}"), shown);
     }
 

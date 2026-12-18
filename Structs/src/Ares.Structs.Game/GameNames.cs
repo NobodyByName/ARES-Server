@@ -2,8 +2,8 @@ namespace Ares.Structs.Game;
 
 /// <summary>
 /// Game names of everything a server treats specially: the maps it runs, the items, inventory structures, animation
-/// containers, customization tree roots, ARC part tags and character graph tags its rules name. Hand-written; the values themselves (asset ids, usable indices,
-/// timings, bits) come from the game data extracted from the operator's install, where a server looks these names up
+/// containers, customization tree roots, ARC part tags, network tags and character graph tags its rules name. Hand-written; the values themselves (asset ids, usable
+/// indices, tag network indices, timings, bits) come from the game data extracted from the operator's install, where a server looks these names up
 /// once at startup and refuses to start when one is missing.
 /// </summary>
 /// <remarks>
@@ -131,6 +131,24 @@ public static class GameNames
         /// it names the blocker's shape.
         /// </summary>
         public const string AiVisibilityBlocker = "Socket.AIVisibilityBlocker";
+    }
+
+    /// <summary>Gameplay tags a server sends by network index, by tag name.</summary>
+    public static class NetworkTags
+    {
+        /// <summary>
+        /// The emote ability's tag: the character has it while an emote plays, and other clients' animation graphs play the
+        /// emote only then.
+        /// </summary>
+        public const string AbilityEmote = "Ability.Emote";
+
+        /// <summary>The damage cue of a bullet hit: its hit reaction's damage type tag and the executed gameplay cue's tag.</summary>
+        public const string GameplayCueDamageBullet = "GameplayCue.Damage.Bullet";
+
+        /// <summary>
+        /// The damage cue of what a consumable item causes: the damage type tag of each heal of a healing item's heal over time.
+        /// </summary>
+        public const string GameplayCueDamagePoison = "GameplayCue.Damage.Poison";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

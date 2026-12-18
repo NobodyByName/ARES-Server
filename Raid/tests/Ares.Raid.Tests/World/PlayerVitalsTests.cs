@@ -3,7 +3,6 @@ using Ares.Common.Game.Players;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Backend.Progression;
-using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
@@ -220,7 +219,7 @@ public sealed class PlayerVitalsTests
         vitals.Damaged += _ => raised++;
 
         vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, 0, ArmorZone.Body));
-        PlayerHitSource shown = new(0, null, null, default, default, default, DamageTags.UnknownWaspBulletHit);
+        PlayerHitSource shown = new(0, null, null, default, default, default, TestGameData.Raid.Data.Names.BulletDamageTag);
         PlayerDamageOutcome hit = session.Raid.PlayerDamage.Apply(session.Member, new PlayerHit(ArcDamageType.Thermal, 10, ArmorZone.Body), "operator", shown);
 
         Assert.Equal((1, 90.0), (raised, vitals.Health));

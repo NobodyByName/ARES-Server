@@ -310,7 +310,7 @@ internal sealed partial class PlayerPawnFrames
         {
             Queue(sender, keys, new StableSubobjectContent(actors.Health, HealthComponentCalls.Block([.. batch.SelectMany(heal => (ActorFieldPayload[])
             [
-                PlayerHitMessages.HealReact(heal, character).ToPayload(),
+                PlayerHitMessages.HealReact(heal, character, raid.GameData.Data.Names.PoisonDamageTag).ToPayload(),
                 PlayerHitMessages.HealTaken(heal, character).ToPayload(),
             ])])).Write);
         }

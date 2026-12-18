@@ -13,6 +13,29 @@ public static class GameplayTagNetIndex
     /// <summary>Most index bits a build can use.</summary>
     public const int MaxBits = 16;
 
+    /// <summary>Most tags a network tag list can hold; the engine reserves index 65535 as no tag.</summary>
+    public const int MaxTags = ushort.MaxValue - 1;
+
+    /// <summary>
+    /// Index bits of a network tag list of <paramref name="tagCount"/> tags: the engine numbers them from 0 and keeps
+    /// <paramref name="tagCount"/> + 1 as its invalid index, and sends as many bits as that number's base-2 logarithm
+    /// rounded up.
+    /// </summary>
+    /// <param name="tagCount">Tags in the list (1 to <see cref="MaxTags"/>).</param>
+    /// <returns>The bit count.</returns>
+    public static int BitsFor(int tagCount)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(tagCount, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(tagCount, MaxTags);
+        int bits = 0;
+        while (1 << bits < tagCount + 1)
+        {
+            bits++;
+        }
+
+        return bits;
+    }
+
     /// <summary>Writes a tag by its network index.</summary>
     /// <param name="writer">Destination.</param>
     /// <param name="index">The tag's network index.</param>

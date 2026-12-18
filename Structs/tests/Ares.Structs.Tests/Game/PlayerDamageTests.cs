@@ -4,6 +4,7 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Tests.Game;
@@ -12,6 +13,11 @@ public sealed class PlayerDamageTests
 {
     private const ulong Wasp = 12010;
     private const ulong DroneBulletDefaults = 5631;
+
+    // The vectors' network tags (GameplayCue.Damage.Bullet and GameplayCue.Damage.Poison) and the index bits of their list.
+    private const int TagBits = 15;
+    private static readonly NetGameplayTag s_bulletDamage = new(5043, TagBits);
+    private static readonly NetGameplayTag s_poisonDamage = new(5049, TagBits);
 
     private static readonly NetFieldTable s_bulletProxy = new(GameReplication.Catalog, BulletProxyCall.ComponentClass);
 
@@ -31,7 +37,7 @@ public sealed class PlayerDamageTests
     {
         NetObjectReference character = new(18382);
         const float Heal = (float)(-20.0 / 11);
-        ActorFieldPayload react = new HitReactCall(default, character, Heal, false, DamageTags.UnknownHealOverTimeHeal, true).ToPayload();
+        ActorFieldPayload react = new HitReactCall(default, character, Heal, false, s_poisonDamage, true).ToPayload();
         ActorFieldPayload damage = new DamageTakenCall(character, character, Heal, Heal, ArcDamageType.Blunt, 83.5f - Heal, 83.5f, default, default, default).ToPayload();
 
         Assert.Equal(("010000767e08040000002fbae8ff75ee24", 134L), (Convert.ToHexStringLower(react.Payload), react.PayloadBits));
@@ -41,7 +47,7 @@ public sealed class PlayerDamageTests
     [Fact]
     public void A_shielded_hit_codes_as_official_sends_it()
     {
-        HitReactCall react = new((20, 125, 0), new NetObjectReference(DroneBulletDefaults), 1.5, false, DamageTags.UnknownWaspBulletHit, true);
+        HitReactCall react = new((20, 125, 0), new NetObjectReference(DroneBulletDefaults), 1.5, false, s_bulletDamage, true);
         DamageTakenCall damage = new(new NetObjectReference(Wasp), new NetObjectReference(DroneBulletDefaults), 2.5f, 1.5f, ArcDamageType.Blunt, 98.5f, 100f,
             new Vector3D(438667, 541828, -40420), new Vector3D(438740, 542289, -40663), new Vector3D(Normal(10193), Normal(9018), 0));
 
@@ -51,7 +57,7 @@ public sealed class PlayerDamageTests
             ("ca9fa20fe0bf55000000000000fc1fcf4ee233c1ab75ffad000040800000807f0000008a8500009085aa8bb18690087188fd2a75ac89324229613ffa4467040010", 517L),
             Hex(block));
         IReadOnlyList<ActorFieldPayload> calls = HealthComponentCalls.ReadBlock(block);
-        Assert.Equal(react, HitReactCall.Read(calls[0]));
+        Assert.Equal(react, HitReactCall.Read(calls[0], TagBits));
         Assert.Equal(damage, DamageTakenCall.Read(calls[1]));
     }
 
@@ -73,8 +79,8 @@ public sealed class PlayerDamageTests
     {
         foreach ((string hex, long bits) in PlayerDamageVectors.HitReacts)
         {
-            HitReactCall call = HitReactCall.Read(Payload(HealthComponentCalls.HitReactField, hex, bits));
-            Assert.Equal((DroneBulletDefaults, DamageTags.UnknownWaspBulletHit, true, false), (call.CausedBy.Guid, call.DamageTypeTag, call.SkipLocalCauser, call.IsHeadshot));
+            HitReactCall call = HitReactCall.Read(Payload(HealthComponentCalls.HitReactField, hex, bits), TagBits);
+            Assert.Equal((DroneBulletDefaults, s_bulletDamage, true, false), (call.CausedBy.Guid, call.DamageTypeTag, call.SkipLocalCauser, call.IsHeadshot));
             Assert.Equal((hex, bits), Hex(call.ToPayload()));
         }
     }
@@ -90,14 +96,14 @@ public sealed class PlayerDamageTests
     [Fact]
     public void A_hit_cue_codes_as_official_sends_it()
     {
-        GameplayCueExecutedCall cue = new(DamageTags.UnknownWaspBulletHit,
+        GameplayCueExecutedCall cue = new(s_bulletDamage,
             new GameplayCueParameters(1.5f / 100, 0, new Vector3D(438739.8, 542289, -40663), default, new NetObjectReference(Wasp), [0]));
 
         Assert.Equal(("609dc0b3934c817e14aee3c11ac90ba9fc4a692ee757eb060000", 208L), Hex(cue.ToBlock()));
         foreach ((string hex, long bits) in PlayerDamageVectors.Cues)
         {
-            GameplayCueExecutedCall read = GameplayCueExecutedCall.Read(Payload(GameplayCueExecutedCall.Field, hex, bits));
-            Assert.Equal((DamageTags.UnknownWaspBulletHit, Wasp, (short)0), (read.CueTag, read.Parameters.Instigator.Guid, Assert.Single(read.Parameters.AffectedPartIds)));
+            GameplayCueExecutedCall read = GameplayCueExecutedCall.Read(Payload(GameplayCueExecutedCall.Field, hex, bits), TagBits);
+            Assert.Equal((s_bulletDamage, Wasp, (short)0), (read.CueTag, read.Parameters.Instigator.Guid, Assert.Single(read.Parameters.AffectedPartIds)));
             Assert.Equal((hex, bits), Hex(read.ToPayload()));
         }
     }
@@ -177,7 +183,7 @@ public sealed class PlayerDamageTests
         DamageTakenCall damage = DamageTakenCall.Read(Payload(HealthComponentCalls.TakeDamageField, PlayerDamageVectors.DamageTaken[0].Hex, PlayerDamageVectors.DamageTaken[0].Bits));
         Assert.Throws<InvalidPacketException>(() => (damage with { UnknownFlags = 4 }).ToPayload());
         Assert.Throws<InvalidPacketException>(() => (damage with { CurrentHealth = float.NaN }).ToPayload());
-        Assert.Throws<InvalidPacketException>(() => HitReactCall.Read(damage.ToPayload()));
+        Assert.Throws<InvalidPacketException>(() => HitReactCall.Read(damage.ToPayload(), TagBits));
         Assert.Throws<InvalidPacketException>(() => new GameplayCueParameters(0, 0, default, default, NetObjectReference.None, new short[64]).Write(new BitWriter()));
         Assert.Throws<InvalidPacketException>(() => new ArmorItemProperties(double.PositiveInfinity, 0).ToBlock());
     }

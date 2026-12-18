@@ -2,6 +2,7 @@ using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
@@ -48,11 +49,12 @@ internal static class PlayerHitMessages
     /// </summary>
     /// <param name="heal">The heal.</param>
     /// <param name="character">The healed character, as its client names it.</param>
+    /// <param name="tag">The heal's tag (<see cref="Ares.Common.GameData.ResolvedGameNames.PoisonDamageTag"/>).</param>
     /// <returns>The call.</returns>
-    public static HitReactCall HealReact(HealTick heal, NetObjectReference character)
+    public static HitReactCall HealReact(HealTick heal, NetObjectReference character, NetGameplayTag tag)
     {
         ArgumentNullException.ThrowIfNull(heal);
-        return new HitReactCall(default, character, (float)-heal.Amount, false, DamageTags.UnknownHealOverTimeHeal, true);
+        return new HitReactCall(default, character, (float)-heal.Amount, false, tag, true);
     }
 
     /// <summary>

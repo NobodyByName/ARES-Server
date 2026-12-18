@@ -50,6 +50,9 @@ public sealed class GameDataSet
     /// <summary>The movement tuning.</summary>
     public MovementTuning Movement { get; }
 
+    /// <summary>The game's network tag list.</summary>
+    public GameplayTagTable GameplayTags { get; }
+
     /// <summary>The damage models of the ARCs.</summary>
     public ArcDamageModels ArcDamage { get; }
 

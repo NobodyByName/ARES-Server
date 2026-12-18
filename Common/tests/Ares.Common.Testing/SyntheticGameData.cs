@@ -9,6 +9,7 @@ using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Common.Testing;
 
@@ -180,6 +181,10 @@ public sealed class SyntheticGameData
     public GameDataSet Build() => GameDataSet.Create(BuildContent());
 
     private static Func<T, T> Same<T>() => value => value;
+
+    // The network tag list: every name of GameNames.NetworkTags and its parents, in network order.
+    private static ImmutableArray<string> NetworkTags() =>
+        [.. GameplayTagNetwork.Order(typeof(GameNames.NetworkTags).GetFields().Select(field => (string)field.GetRawConstantValue()!), [])];
 
     // The graph's tag list: every name of GameNames.GraphTags, those the upper tag word holds after made-up tags that fill
     // the graph tag word (GraphStateFlags groups each tag in its word).

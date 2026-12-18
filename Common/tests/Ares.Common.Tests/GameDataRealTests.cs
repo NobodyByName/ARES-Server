@@ -6,6 +6,7 @@ using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Common.Tests;
 
@@ -79,6 +80,19 @@ public sealed class GameDataRealTests
 
     private static (HealingEffectKind, double, bool, double, double) Use(HealingItemDefinition item) =>
         (item.Kind, item.Amount, item.OverTime, item.Duration, item.HoldDuration);
+
+    [RealDataFact]
+    public void The_network_tag_list_is_in_network_order_and_holds_the_tags_the_game_data_uses()
+    {
+        GameplayTagTable tags = Data.GameplayTags;
+
+        Assert.Equal(tags.Tags, GameplayTagNetwork.Order(tags.Tags, []));
+        Assert.Equal(GameplayTagNetIndex.BitsFor(tags.Tags.Length), tags.NetIndexBits);
+        Assert.All(Data.Movement.GraphStateTags, tag => Assert.NotNull(tags.Find(tag)));
+        Assert.Equal(
+            [GameNames.NetworkTags.AbilityEmote, GameNames.NetworkTags.GameplayCueDamageBullet, GameNames.NetworkTags.GameplayCueDamagePoison],
+            [.. new[] { Names.AbilityEmoteTag, Names.BulletDamageTag, Names.PoisonDamageTag }.Select(tag => tags.Tags[tag.Index])]);
+    }
 
     [RealDataFact]
     public void Every_graph_tag_name_resolves_to_a_distinct_bit()

@@ -10,6 +10,7 @@ using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
@@ -166,12 +167,12 @@ public sealed class PlayerHitTests
         Assert.Equal([player.Health, CharacterSet(player), player.AbilitySystem, player.Health], sent.Select(entry => entry.Content.Guid));
         Assert.Equal([true, true, false, true], sent.Select(entry => entry.Bunch.Sequence is not null));
         HitReactCall react = new(HitReactCall.HitNormalOf(new Vector3D(impact.X - muzzle.X, impact.Y - muzzle.Y, impact.Z - muzzle.Z)), causer, 1.5, false,
-            DamageTags.UnknownWaspBulletHit, true);
+            TestGameData.Raid.Data.Names.BulletDamageTag, true);
         DamageTakenCall damage = new(wasp, causer, 2.5f, 1.5f, ArcDamageType.Blunt, 98.5f, 100f, muzzle, impact, normal);
         Assert.Equal(Hex(HealthComponentCalls.Block([react.ToPayload(), damage.ToPayload()])), Hex(sent[0].Content.Content));
         Assert.Equal(Hex(Health(98.5f)), Hex(sent[1].Content.Content));
         Assert.Equal(89, sent[1].Content.Content.PayloadBits);
-        GameplayCueExecutedCall cue = new(DamageTags.UnknownWaspBulletHit, new GameplayCueParameters(0.015f, 0, impact, default, wasp, [0]));
+        GameplayCueExecutedCall cue = new(TestGameData.Raid.Data.Names.BulletDamageTag, new GameplayCueParameters(0.015f, 0, impact, default, wasp, [0]));
         Assert.Equal(Hex(cue.ToBlock()), Hex(sent[2].Content.Content));
         Assert.Equal(Hex(ShieldHealth(37.5)), Hex(sent[3].Content.Content));
         Assert.Equal(81, sent[3].Content.Content.PayloadBits);
@@ -211,7 +212,7 @@ public sealed class PlayerHitTests
         List<(ChannelBunch Bunch, StableSubobjectContent Content)> sent = VitalsBunches(session);
         Assert.Equal([player.Health, CharacterSet(player), player.AbilitySystem], sent.Select(entry => entry.Content.Guid));
         IReadOnlyList<ActorFieldPayload> calls = HealthComponentCalls.ReadBlock(sent[0].Content.Content);
-        HitReactCall react = HitReactCall.Read(calls[0]);
+        HitReactCall react = HitReactCall.Read(calls[0], TestGameData.Raid.Data.GameplayTags.NetIndexBits);
         DamageTakenCall damage = DamageTakenCall.Read(calls[1]);
         Assert.Equal((0UL, 99.0, (sbyte)0), (react.CausedBy.Guid, react.Damage, react.HitNormal.X));
         Assert.Equal((0UL, 0UL, 1f, 100f, 99f, ArcDamageType.ArmorBypass), (damage.DamageInstigatorActor.Guid, damage.DamageCauserActor.Guid, damage.CurrentHealth,
@@ -220,7 +221,7 @@ public sealed class PlayerHitTests
         Assert.Equal(damage.AttackOrigin, damage.ImpactLocation);
         Assert.Equal(Hex(Health(1f)), Hex(sent[1].Content.Content));
         BitReader cues = new(sent[2].Content.Content.Payload, sent[2].Content.Content.PayloadBits);
-        GameplayCueExecutedCall cue = GameplayCueExecutedCall.Read(ActorFieldPayload.Read(cues, GameplayCueExecutedCall.FieldCount));
+        GameplayCueExecutedCall cue = GameplayCueExecutedCall.Read(ActorFieldPayload.Read(cues, GameplayCueExecutedCall.FieldCount), TestGameData.Raid.Data.GameplayTags.NetIndexBits);
         Assert.Equal(0, cues.Remaining);
         Assert.Equal((0UL, 0.99f), (cue.Parameters.Instigator.Guid, cue.Parameters.NormalizedMagnitude));
 
@@ -264,8 +265,8 @@ public sealed class PlayerHitTests
         Assert.NotNull(reaction.Sequence);
         StableSubobjectContent content = StableSubobjectContent.Read(new BitReader(reaction.Payload, reaction.PayloadBits));
         Assert.Equal(second.Player.Health, content.Guid);
-        HitReactCall react = HitReactCall.Read(Assert.Single(HealthComponentCalls.ReadBlock(content.Content)));
-        Assert.Equal((10.0, 0UL, true, DamageTags.UnknownWaspBulletHit), (react.Damage, react.CausedBy.Guid, react.SkipLocalCauser, react.DamageTypeTag));
+        HitReactCall react = HitReactCall.Read(Assert.Single(HealthComponentCalls.ReadBlock(content.Content)), TestGameData.Raid.Data.GameplayTags.NetIndexBits);
+        Assert.Equal((10.0, 0UL, true, (NetGameplayTag?)TestGameData.Raid.Data.Names.BulletDamageTag), (react.Damage, react.CausedBy.Guid, react.SkipLocalCauser, react.DamageTypeTag));
     }
 
     // The raid's ARCs perceiving the listed players, with a wasp placed by hand facing along X; bullets that land are kept

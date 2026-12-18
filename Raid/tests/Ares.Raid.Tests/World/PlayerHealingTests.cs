@@ -10,6 +10,7 @@ using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
@@ -68,10 +69,10 @@ public sealed class PlayerHealingTests
             .SelectMany(content => HealthComponentCalls.ReadBlock(content.Content))];
         Assert.Equal(22, calls.Count);
         float heal = (float)-(item.Amount / 11);
-        HitReactCall react = HitReactCall.Read(calls[0]);
+        HitReactCall react = HitReactCall.Read(calls[0], TestGameData.Raid.Data.GameplayTags.NetIndexBits);
         DamageTakenCall first = DamageTakenCall.Read(calls[1]);
         DamageTakenCall last = DamageTakenCall.Read(calls[^1]);
-        Assert.Equal((default((sbyte, sbyte, sbyte)), session.Player.Pawn, (double)heal, (ushort?)DamageTags.UnknownHealOverTimeHeal, true),
+        Assert.Equal((default((sbyte, sbyte, sbyte)), session.Player.Pawn, (double)heal, (NetGameplayTag?)TestGameData.Raid.Data.Names.PoisonDamageTag, true),
             (react.HitNormal, react.CausedBy.Guid, react.Damage, react.DamageTypeTag, react.SkipLocalCauser));
         Assert.Equal((session.Player.Pawn, session.Player.Pawn, heal, heal, ArcDamageType.Blunt, (float)health, (float)(health + (item.Amount / 11))),
             (first.DamageInstigatorActor.Guid, first.DamageCauserActor.Guid, first.TotalRawDamageDealt, first.PhysicalDamageDealt, first.DamageType,
