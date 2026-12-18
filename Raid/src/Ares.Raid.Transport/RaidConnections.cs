@@ -92,6 +92,10 @@ public sealed class RaidConnections
 
     private const int InitialControlMessages = 256;
 
+    // Sections in the loop profile: work on a received datagram, and the poll that services every connection.
+    private const string ReceiveGroup = "receive";
+    private const string PollGroup = "poll";
+
     private readonly HandshakeServer _handshake;
     private readonly RoutingAuthenticator _authenticator;
     private readonly IRaidWorld _world;
@@ -99,6 +103,13 @@ public sealed class RaidConnections
     private readonly Func<double> _clock;
     private readonly double _keepaliveInterval;
     private readonly Dictionary<IPEndPoint, ConnectionState> _states = [];
+    private readonly LoopProfile.Timed _receiveInput;
+    private readonly LoopProfile.Timed _receiveCopy;
+    private readonly LoopProfile.Timed _receivePlayer;
+    private readonly LoopProfile.Timed _receiveCommit;
+    private readonly LoopProfile.Timed _pollCopy;
+    private readonly LoopProfile.Timed _pollPlayer;
+    private readonly LoopProfile.Timed _pollSend;
 
     /// <summary>Creates the connection layer.</summary>
     /// <param name="handshake">Handshake server (owns the connection table).</param>
@@ -107,8 +118,18 @@ public sealed class RaidConnections
     /// <param name="unpad">Removes client datagram padding; throws <see cref="InvalidPacketException"/> on bad sizes.</param>
     /// <param name="clock">Monotonic clock in seconds (the handshake's clock).</param>
     /// <param name="keepaliveInterval">Seconds between keepalives and reliable retries.</param>
-    public RaidConnections(HandshakeServer handshake, RoutingAuthenticator authenticator, IRaidWorld world, Func<byte[], byte[]> unpad, Func<double> clock, double keepaliveInterval = 1.0)
+    /// <param name="profile">Where the connection work's section times go; a private one by default.</param>
+    public RaidConnections(HandshakeServer handshake, RoutingAuthenticator authenticator, IRaidWorld world, Func<byte[], byte[]> unpad, Func<double> clock, double keepaliveInterval = 1.0,
+        LoopProfile? profile = null)
     {
+        profile ??= new LoopProfile();
+        _receiveInput = profile.Section(ReceiveGroup, "input");
+        _receiveCopy = profile.Section(ReceiveGroup, "copy");
+        _receivePlayer = profile.Section(ReceiveGroup, "player");
+        _receiveCommit = profile.Section(ReceiveGroup, "commit");
+        _pollCopy = profile.Section(PollGroup, "copy");
+        _pollPlayer = profile.Section(PollGroup, "player");
+        _pollSend = profile.Section(PollGroup, "send");
         _handshake = handshake ?? throw new ArgumentNullException(nameof(handshake));
         _authenticator = authenticator ?? throw new ArgumentNullException(nameof(authenticator));
         _world = world ?? throw new ArgumentNullException(nameof(world));
@@ -222,7 +243,12 @@ public sealed class RaidConnections
 
             try
             {
-                ConnectionState state = previous.Copy();
+                ConnectionState state;
+                using (_pollCopy.Time())
+                {
+                    state = previous.Copy();
+                }
+
                 state.Io.Sender.Now = now;
                 if (state.Login is { } login)
                 {
@@ -230,7 +256,12 @@ public sealed class RaidConnections
                 }
 
                 ResolveWorld(state);
-                state.Player?.Service(state.Io, now);
+                using (_pollPlayer.Time())
+                {
+                    state.Player?.Service(state.Io, now);
+                }
+
+                using LoopProfile.Timer send = _pollSend.Time();
                 IReadOnlyList<ReliableKey> selected = state.Io.Sender.Select(now, Budget(state));
 
                 // The serviced state is kept even when nothing is due, so the work is not repeated on the next poll.
@@ -276,12 +307,21 @@ public sealed class RaidConnections
                 return new ConnectionResult(null, ConnectionEvent.DirectStreamDropped);
             }
 
-            player.Commit();
+            using (_receiveInput.Time())
+            {
+                player.Commit();
+            }
+
             return new ConnectionResult(null, ConnectionEvent.DirectStreamReceived);
         }
 
         ConnectionPacket incoming = ConnectionPacket.Read(new BitReader(envelope.Payload, envelope.PayloadBits), fromServer: false, MaxPacketBytes);
-        ConnectionState state = previous?.Copy() ?? ConnectionState.Create(connection, _keepaliveInterval);
+        ConnectionState state;
+        using (_receiveCopy.Time())
+        {
+            state = previous?.Copy() ?? ConnectionState.Create(connection, _keepaliveInterval);
+        }
+
         state.Io.Sender.Now = _clock();
         if (!state.Cookie.AsSpan().SequenceEqual(connection.Cookie))
         {
@@ -380,7 +420,11 @@ public sealed class RaidConnections
             }
         }
 
-        state.Player?.Service(state.Io, now);
+        using (_receivePlayer.Time())
+        {
+            state.Player?.Service(state.Io, now);
+        }
+
         IReadOnlyList<ReliableKey> selected = state.Io.Sender.Select(now, Budget(state));
         bool quiet = incoming.Bunches.Count == 0 && selected.Count == 0
             && (state.Hello is null || state.LastSentAt is null || now - state.LastSentAt < _keepaliveInterval);
@@ -390,7 +434,10 @@ public sealed class RaidConnections
             _authenticator.Refresh(refreshed);
         }
 
-        state.Player?.Commit();
+        using (_receiveCommit.Time())
+        {
+            state.Player?.Commit();
+        }
         _handshake.Touch(peer);
         _states[peer] = state;
         return new ConnectionResult(reply, quiet ? ConnectionEvent.Acknowledged : ConnectionEvent.ReplySent);

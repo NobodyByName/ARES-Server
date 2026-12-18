@@ -215,6 +215,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceInputAcknowledgement(io.Sender);
         if (!ServiceTeleport(io.Sender, now))
         {
+            using LoopProfile.Timer frames = _raid.FramesSection.Time();
             _frames.Service(this, _input, io.Sender, now);
         }
 
@@ -224,6 +225,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceHealingEffects(io.Sender);
         foreach (IPlayerFamily family in Families)
         {
+            using LoopProfile.Timer timer = _raid.FamilySections.For(family.GetType()).Time();
             family.Service(this, io.Sender, now);
         }
 

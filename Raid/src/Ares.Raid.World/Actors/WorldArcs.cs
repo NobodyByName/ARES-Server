@@ -1,4 +1,5 @@
 using Ares.Common.Game.Enemies;
+using Ares.Raid.Transport;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -68,6 +69,9 @@ public sealed partial class WorldArcs
     private const ulong FirstGuid = 0x10000000;
     private const ulong GuidStride = 16;
 
+    // The ARCs' sections in the loop profile.
+    private const string ProfileGroup = "arcs";
+
     private readonly ReplicationContext _replication;
     private readonly ObjectExports _exports;
     private readonly Dictionary<ArcClass, ulong> _archetypes = [];
@@ -81,6 +85,8 @@ public sealed partial class WorldArcs
     private readonly double _worldStart;
     private double? _now;
 
+    private readonly (LoopProfile.Timed Advance, LoopProfile.Timed Move, LoopProfile.Timed Sense, LoopProfile.Timed Fire) _sections;
+
     /// <summary>Creates the raid's empty set of ARCs.</summary>
     /// <param name="replication">Replication context.</param>
     /// <param name="imports">The world's static exports; packages and classes it already exports keep their ids.</param>
@@ -89,10 +95,12 @@ public sealed partial class WorldArcs
     /// <param name="damage">How ARCs take damage; without, they take none.</param>
     /// <param name="worldStart">Raid clock at the start of the raid's world time, which damage events are stamped with.</param>
     /// <param name="awareness">How each ARC perceives players; without, an ARC's sight cone is empty.</param>
+    /// <param name="profile">Where <see cref="Advance"/> adds the time of its parts; a private one by default.</param>
     public WorldArcs(ReplicationContext replication, WorldImports imports, IReadOnlyDictionary<ArcClass, ArcMovementProfile>? profiles = null, CollisionWorld? collision = null,
-        ArcDamageData? damage = null, double worldStart = 0, IReadOnlyDictionary<ArcClass, ArcAwarenessProfile>? awareness = null)
+        ArcDamageData? damage = null, double worldStart = 0, IReadOnlyDictionary<ArcClass, ArcAwarenessProfile>? awareness = null, LoopProfile? profile = null)
     {
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
+        _sections = SectionsOf(profile ?? new LoopProfile());
         ArgumentNullException.ThrowIfNull(imports);
         _profiles = profiles;
         _awareness = awareness;
@@ -239,18 +247,27 @@ public sealed partial class WorldArcs
     /// <param name="now">Raid clock, in seconds.</param>
     public void Advance(double now)
     {
+        using LoopProfile.Timer advance = _sections.Advance.Time();
         _now = now;
-        for (int index = 0; index < _arcs.Count; index++)
+        using (_sections.Move.Time())
         {
-            if (_arcs[index].Destroyed)
+            for (int index = 0; index < _arcs.Count; index++)
             {
-                continue;
-            }
+                if (_arcs[index].Destroyed)
+                {
+                    continue;
+                }
 
-            Move(index, _motions[index], now);
+                Move(index, _motions[index], now);
+            }
         }
 
-        Sense(now);
+        using (_sections.Sense.Time())
+        {
+            Sense(now);
+        }
+
+        using LoopProfile.Timer fire = _sections.Fire.Time();
         for (int index = 0; index < _arcs.Count; index++)
         {
             if (!_arcs[index].Destroyed)
@@ -262,6 +279,9 @@ public sealed partial class WorldArcs
         Fire(now);
         Land(now);
     }
+
+    private static (LoopProfile.Timed Advance, LoopProfile.Timed Move, LoopProfile.Timed Sense, LoopProfile.Timed Fire) SectionsOf(LoopProfile profile) =>
+        (profile.Section(ProfileGroup, "advance"), profile.Section(ProfileGroup, "move"), profile.Section(ProfileGroup, "sense"), profile.Section(ProfileGroup, "fire"));
 
     // Moves an ARC on: its engaged flight while it perceives a player and until it is back on its route and calm, else its
     // idle movement, or its hit reaction until it is calm again. It moves by what it perceived at its latest look; held idle

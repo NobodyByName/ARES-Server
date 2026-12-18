@@ -36,9 +36,11 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
     /// <param name="random">Random numbers from 0 to 2^31 - 2 (seeds, lighting); a secure generator by default.</param>
     /// <param name="lootRules">How each raid picks the sockets that get a container; the map's rules with the content's spawn settings (<see cref="LootSpawnRules.Of"/>) by default.</param>
     /// <param name="collision">The map's static collision, or null when the operator has none; each raid indexes it.</param>
+    /// <param name="profile">Where the game loop's section times go; a private one by default.</param>
     public DamWorlds(RaidGameData gameData, Func<double> clock, string? lighting = null, Func<int>? random = null, LootSpawnRules? lootRules = null,
-        MapCollision? collision = null)
+        MapCollision? collision = null, LoopProfile? profile = null)
     {
+        Profile = profile ?? new LoopProfile();
         GameData = gameData ?? throw new ArgumentNullException(nameof(gameData));
         Clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _random = random ?? (() => RandomNumberGenerator.GetInt32(int.MaxValue));
@@ -64,6 +66,9 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
         Ladders = new LadderCatalog(Replication, paths, gameData.Map);
         Extraction = new ExtractionCatalog(Replication, paths, gameData.Map, gameData.Settings);
     }
+
+    /// <summary>Where the game loop's section times go.</summary>
+    public LoopProfile Profile { get; }
 
     /// <summary>Lightings a raid can use: those of the map's location with a weight.</summary>
     private IReadOnlyList<string> Lightings { get; }

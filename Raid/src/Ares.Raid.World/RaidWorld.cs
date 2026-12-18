@@ -3,6 +3,7 @@ using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
+using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
@@ -24,6 +25,9 @@ namespace Ares.Raid.World;
 /// <summary>A prepared Dam raid: its seed, round, lighting, players, actors, doors, ladders, loot, loose items and elevators.</summary>
 public sealed class RaidWorld
 {
+    // The player services' group in the loop profile.
+    private const string PlayerProfileGroup = "player";
+
     private readonly Lock _lock = new();
     private readonly IReadOnlyList<PlayerStart> _starts;
     private readonly List<RaidPlayer> _players = [];
@@ -52,6 +56,8 @@ public sealed class RaidWorld
         Extraction = worlds.Extraction;
         ExtractionStates = new ExtractionStates(map, GameData.Settings, Extraction.Points.Count);
         Clock = worlds.Clock;
+        FramesSection = worlds.Profile.Section(PlayerProfileGroup, "frames");
+        FamilySections = worlds.Profile.Sections(PlayerProfileGroup);
         StartedAt = Clock();
         State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed);
         ReplicationContext replication = worlds.Replication;
@@ -62,7 +68,7 @@ public sealed class RaidWorld
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2);
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
         Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers };
-        Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt, GameData.ArcAwareness)
+        Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt, GameData.ArcAwareness, worlds.Profile)
         {
             Players = SensedPlayers,
             SightBlockers = SightBlockers,
@@ -342,6 +348,12 @@ public sealed class RaidWorld
 
     /// <summary>Monotonic clock in seconds.</summary>
     public Func<double> Clock { get; }
+
+    /// <summary>The players' input frame service in the loop profile.</summary>
+    internal LoopProfile.Timed FramesSection { get; }
+
+    /// <summary>The players' family services in the loop profile, one section per family type.</summary>
+    internal LoopProfile.TypeSections FamilySections { get; }
 
     /// <summary>The raid's world time (seconds since it was prepared) at a clock reading.</summary>
     /// <param name="now">Clock reading.</param>

@@ -23,7 +23,9 @@ namespace Ares.Raid;
 /// <param name="clock">Monotonic clock in seconds.</param>
 /// <param name="admin">Admin commands, run between packets; null for none.</param>
 /// <param name="currentRaid">The raid being served, if any; null to log no raid-level events.</param>
-public sealed class RaidServer(Socket socket, RaidConnections connections, JsonEventLog log, Func<double> clock, RaidAdmin? admin = null, Func<RaidWorld?>? currentRaid = null)
+/// <param name="profile">The section times the connection layer and the world add; the traffic summary reports and clears them.</param>
+public sealed class RaidServer(Socket socket, RaidConnections connections, JsonEventLog log, Func<double> clock, RaidAdmin? admin = null, Func<RaidWorld?>? currentRaid = null,
+    LoopProfile? profile = null)
 {
     private const int MaxDatagramBytes = 65536;
     private const int WaitMicroseconds = 50_000;
@@ -47,6 +49,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
     private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads, int ArcDamage, int ArcAlertness, int ArcShots, int PlayerDamage,
         int PlayerHealing) _raid;
     private double _summaryAt;
+    private (long Allocated, int Gen0, int Gen1, int Gen2) _gc = Collections();
     private LoopTimes _receive;
     private LoopTimes _service;
     private LoopTimes _admin;
@@ -56,6 +59,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
     public void Run(CancellationToken stop)
     {
         byte[] buffer = new byte[MaxDatagramBytes];
+
         _summaryAt = clock() + SummaryInterval;
         while (!stop.IsCancellationRequested)
         {
@@ -231,7 +235,9 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
     private void ReportPhases()
     {
-        foreach ((IPEndPoint peer, IPlayerChannels? player) in connections.Players)
+        // Runs on every loop pass: the connection list is built once.
+        IReadOnlyList<(IPEndPoint Peer, IPlayerChannels? Player)> current = connections.Players;
+        foreach ((IPEndPoint peer, IPlayerChannels? player) in current)
         {
             if (player is not PlayerChannels channels || _phases.GetValueOrDefault(peer) == channels.Phase)
             {
@@ -242,7 +248,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             log.Write("player_phase", channels.Phase.ToString());
         }
 
-        foreach (IPEndPoint gone in _phases.Keys.Where(peer => connections.Players.All(entry => !entry.Peer.Equals(peer))).ToArray())
+        foreach (IPEndPoint gone in _phases.Keys.Where(peer => current.All(entry => !entry.Peer.Equals(peer))).ToArray())
         {
             _phases.Remove(gone);
         }
@@ -286,9 +292,64 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
         }
 
         JsonObject loop = new() { ["receive"] = _receive.Take(), ["service"] = _service.Take(), ["admin"] = _admin.Take() };
-        log.Write(new JsonObject { ["raid_traffic"] = events, ["connections"] = connections.Count, ["players"] = players, ["loop_ms"] = loop });
+        JsonObject summary = new() { ["raid_traffic"] = events, ["connections"] = connections.Count, ["players"] = players, ["loop_ms"] = loop };
+        if (profile is not null)
+        {
+            summary["sections_ms"] = Sections(profile.Take());
+        }
+
+        summary["gc"] = GarbageCollection();
+        if (currentRaid?.Invoke() is { } raid)
+        {
+            WorldArcs arcs = raid.Arcs;
+            summary["arcs"] = new JsonObject
+            {
+                ["alive"] = arcs.All.Count(arc => !arc.Destroyed),
+                ["engaged"] = arcs.All.Count(arc => !arc.Destroyed && arcs.EngagedFlight(arc) is not null),
+            };
+        }
+
+        log.Write(summary);
         _counts.Clear();
     }
+
+    // Each timed section over the interval, busiest first: runs, total, average and worst in milliseconds, and runs longer
+    // than one 30 Hz frame.
+    private static JsonObject Sections(IReadOnlyList<LoopSection> sections)
+    {
+        JsonObject result = [];
+        foreach (LoopSection section in sections)
+        {
+            result[section.Name] = new JsonObject
+            {
+                ["runs"] = section.Runs,
+                ["total"] = Math.Round(section.TotalSeconds * 1000, 1),
+                ["average"] = Math.Round(section.TotalSeconds * 1000 / section.Runs, 3),
+                ["max"] = Math.Round(section.MaxSeconds * 1000, 3),
+                ["slow"] = section.Slow,
+            };
+        }
+
+        return result;
+    }
+
+    // Managed memory allocated and collections of each generation since the last summary.
+    private JsonObject GarbageCollection()
+    {
+        (long Allocated, int Gen0, int Gen1, int Gen2) now = Collections();
+        JsonObject result = new()
+        {
+            ["allocated_mb"] = Math.Round((now.Allocated - _gc.Allocated) / (1024.0 * 1024.0), 1),
+            ["gen0"] = now.Gen0 - _gc.Gen0,
+            ["gen1"] = now.Gen1 - _gc.Gen1,
+            ["gen2"] = now.Gen2 - _gc.Gen2,
+        };
+        _gc = now;
+        return result;
+    }
+
+    private static (long Allocated, int Gen0, int Gen1, int Gen2) Collections() =>
+        (GC.GetTotalAllocatedBytes(), GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
 
     // Time spent in one part of the socket loop over a summary interval: runs, average and worst in milliseconds, and how
     // many runs took longer than one 30 Hz frame.
@@ -315,6 +376,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             JsonObject summary = new()
             {
                 ["runs"] = _runs,
+                ["total"] = Math.Round(_totalSeconds * 1000, 1),
                 ["average"] = _runs == 0 ? 0 : Math.Round(_totalSeconds * 1000 / _runs, 3),
                 ["max"] = Math.Round(_maxSeconds * 1000, 3),
                 ["slow"] = _slow,

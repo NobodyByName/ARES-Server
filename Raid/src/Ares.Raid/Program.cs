@@ -84,11 +84,12 @@ log.Write(collision is null
         ["height_fields"] = collision.HeightFields.Length,
         ["load_ms"] = (long)Stopwatch.GetElapsedTime(collisionStarted).TotalMilliseconds,
     });
-DamWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision);
+LoopProfile profile = new();
+DamWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile);
 RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", "", false, "LOCAL"), worlds, Clock,
     configuration.MaxPlayers, fillWindow: configuration.FillSeconds, log: log);
 HandshakeServer handshake = new(GameBuild.NetworkChecksum, 0, clock: Clock);
-RaidConnections connections = new(handshake, new RoutingAuthenticator(allocations), worlds, packet => UdpPadding.Remove(packet), Clock);
+RaidConnections connections = new(handshake, new RoutingAuthenticator(allocations), worlds, packet => UdpPadding.Remove(packet), Clock, profile: profile);
 
 WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });
 builder.Logging.ClearProviders();
@@ -119,7 +120,7 @@ log.Write(new JsonObject
     ["content"] = content.Directory,
 });
 
-RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current);
+RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);
 CancellationToken stopping = app.Lifetime.ApplicationStopping;
 using CancellationTokenSource consoleStopping = CancellationTokenSource.CreateLinkedTokenSource(stopping);
 Task consoleTask = console.RunAsync(app.Lifetime.StopApplication, consoleStopping.Token);
