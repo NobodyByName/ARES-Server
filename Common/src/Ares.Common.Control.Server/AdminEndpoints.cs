@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace Ares.Common.Control.Server;
 
-/// <summary>Raid-side logic behind the admin API.</summary>
+/// <summary>The server-side logic behind an admin API: a Raid's raid commands, or Host's console commands.</summary>
 public interface IAdminService
 {
     /// <summary>Runs an admin command.</summary>

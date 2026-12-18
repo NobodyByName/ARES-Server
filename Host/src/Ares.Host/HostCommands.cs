@@ -24,6 +24,11 @@ namespace Ares.Host;
 internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Players, RaidFleet? Raids, bool MenuInventorySync = false,
     IReadOnlyList<ArcSpawner>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null);
 
+/// <summary>A raid's reply to an admin command Host forwarded to it.</summary>
+/// <param name="StatusCode">HTTP status code of the raid's answer.</param>
+/// <param name="Reply">The raid's reply.</param>
+internal sealed record RaidAnswer(int StatusCode, AdminReply Reply);
+
 /// <summary>The Host console's commands: account, inventory and raid administration.</summary>
 /// <param name="log">Event log, for raid replies that arrive later.</param>
 internal sealed partial class HostCommands(JsonEventLog log)
@@ -33,6 +38,9 @@ internal sealed partial class HostCommands(JsonEventLog log)
     private static readonly string[] s_accountCommands = ["list", "create", "password", "rename", "ban", "unban", "delete"];
     private static readonly string[] s_inventoryCommands = ["add", "cosmetics", "import"];
     private static readonly string[] s_cosmeticSets = ["starter", "all"];
+
+    // The raid replies the current caller waits for (see CollectForwards); unset for console input.
+    private readonly AsyncLocal<List<Task<RaidAnswer?>>?> _forwards = new();
 
     /// <summary>The services, once attached; commands that need them say so until then.</summary>
     internal HostServices? Services { get; set; }
@@ -131,7 +139,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
         string id = words[1];
         AdminCommand command = new(words[2].ToLowerInvariant(), words[3..]);
         string text = string.Join(' ', words[1..]);
-        _ = Task.Run(async () =>
+        Task<RaidAnswer?> forward = Task.Run(async () =>
         {
             (string? MatchId, int StatusCode, AdminReply Reply) answer;
             try
@@ -140,7 +148,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
             }
             catch (ObjectDisposedException)
             {
-                return;
+                return null;
             }
 
             log.Write(new JsonObject
@@ -151,7 +159,32 @@ internal sealed partial class HostCommands(JsonEventLog log)
                 ["error"] = answer.Reply.Error,
                 ["result"] = string.Join(" | ", answer.Reply.Lines),
             });
+            return new RaidAnswer(answer.StatusCode, answer.Reply);
         });
+        _forwards.Value?.Add(forward);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="run"/> and returns the raid replies the commands it ran are still waiting for. Each call (and
+    /// its caller's flow) collects only its own forwards, so console input running meanwhile is not included.
+    /// </summary>
+    /// <param name="run">Runs one or more commands.</param>
+    /// <returns>The pending raid replies; null for a raid that went away with Host.</returns>
+    internal IReadOnlyList<Task<RaidAnswer?>> CollectForwards(Action run)
+    {
+        List<Task<RaidAnswer?>> forwards = [];
+        List<Task<RaidAnswer?>>? outer = _forwards.Value;
+        _forwards.Value = forwards;
+        try
+        {
+            run();
+        }
+        finally
+        {
+            _forwards.Value = outer;
+        }
+
+        return forwards;
     }
 
     // A raid id or the start of one: the hexadecimal digits and dashes of a match id.

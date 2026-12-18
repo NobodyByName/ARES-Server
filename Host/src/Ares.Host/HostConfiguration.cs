@@ -32,6 +32,12 @@ public sealed record HostConfiguration
     /// <summary>Listen port.</summary>
     public required int Port { get; init; }
 
+    /// <summary>
+    /// Loopback port of the operator command API (<see cref="HostAdminApi"/>), or 0 when it is off. It serves only with
+    /// <see cref="Raids"/>, whose operator token it requires.
+    /// </summary>
+    public int AdminPort { get; private init; }
+
     /// <summary>Whether non-loopback clients were explicitly allowed.</summary>
     public bool AllowNetworkClients { get; private init; }
 
@@ -92,6 +98,7 @@ public sealed record HostConfiguration
         int raidFillSeconds = file.GetInt32(HostOptions.RaidFillSeconds);
         int raidPort = file.GetInt32(HostOptions.RaidPort);
         int raidControlPort = file.GetInt32(HostOptions.RaidControlPort);
+        int adminPort = file.GetInt32(HostOptions.AdminPort);
         string? raidLighting = EmptyToNull(file.GetString(HostOptions.RaidLighting));
         int lootCullDistance = file.GetInt32(HostOptions.LootCullDistance);
         int extractionSeconds = file.GetInt32(HostOptions.ExtractionSeconds);
@@ -148,6 +155,11 @@ public sealed record HostConfiguration
         if (port is < 1 or > 65535)
         {
             throw new CommandLineException("--port must be 1-65535");
+        }
+
+        if (adminPort is < 0 or > 65535 || adminPort == port || adminPort >= raidControlPort && adminPort < raidControlPort + Math.Max(raidCapacity, 1))
+        {
+            throw new CommandLineException("--admin-port must be 0-65535, not --port and not in the --raid-control-port range");
         }
 
         if (serverName.Length > 64 || motd.Length > 200 || gameBuild.Length == 0 || !gameBuild.All(char.IsAsciiDigit))
@@ -215,6 +227,7 @@ public sealed record HostConfiguration
             LogFile = logFile,
             Bind = bind,
             Port = port,
+            AdminPort = adminPort,
             AllowNetworkClients = allowNetwork,
             Raids = raids,
             GameDataDirectory = gameDataDirectory is null ? null : Path.GetFullPath(gameDataDirectory),

@@ -203,30 +203,52 @@ public abstract class OperatorConsole : IDisposable
     /// <summary>Runs one command line.</summary>
     /// <param name="command">The command line.</param>
     /// <param name="stop">Called by the stop command.</param>
-    public void ExecuteCommand(string command, Action stop)
+    public void ExecuteCommand(string command, Action stop) => Execute(command, stop, echo: true, AddLine);
+
+    /// <summary>
+    /// Runs one command line sent through an operator API exactly as typed on the console, under the same lock, but hands
+    /// its reply lines to <paramref name="reply"/> instead of the log view; the caller logs the outcome.
+    /// </summary>
+    /// <param name="command">The command line.</param>
+    /// <param name="stop">Called by the stop command.</param>
+    /// <param name="reply">Receives every reply line.</param>
+    /// <returns>Whether the line named a known command with an accepted number of words.</returns>
+    protected bool ExecuteRemoteCommand(string command, Action stop, Action<string> reply)
+    {
+        ArgumentNullException.ThrowIfNull(reply);
+        return Execute(command, stop, echo: false, reply);
+    }
+
+    private bool Execute(string command, Action stop, bool echo, Action<string> reply)
     {
         lock (_gate)
         {
             string line = command.Trim();
             if (line.Length == 0)
             {
-                return;
+                return false;
             }
 
-            AddLine($"> {SafeText(Redact(line) ?? line)}");
+            if (echo)
+            {
+                AddLine($"> {SafeText(Redact(line) ?? line)}");
+            }
+
             string[] words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             ConsoleCommand? match = Find(words[0]);
             if (match is null || words.Length < match.MinimumWords || words.Length > match.MaximumWords)
             {
-                AddLine("Unknown command. Type help for commands.");
-                return;
+                reply("Unknown command. Type help for commands.");
+                return false;
             }
 
-            match.Run(words, line, AddLine);
+            match.Run(words, line, reply);
             if (match.Name == "stop")
             {
                 stop();
             }
+
+            return true;
         }
     }
 
@@ -421,30 +443,30 @@ public abstract class OperatorConsole : IDisposable
 
     private IReadOnlyList<ConsoleCommand> AllCommands => field ??=
     [
-        new ConsoleCommand("help", ["help    Show commands"], (_, _, _) => ShowHelp(), MaximumWords: 1),
+        new ConsoleCommand("help", ["help    Show commands"], (_, _, reply) => ShowHelp(reply), MaximumWords: 1),
         new ConsoleCommand("status", [$"status  Show {_product[(_product.IndexOf('-', StringComparison.Ordinal) + 1)..]} configuration and latest activity"],
-            (_, _, _) => ShowStatus(), MaximumWords: 1),
+            (_, _, reply) => ShowStatus(reply), MaximumWords: 1),
         new ConsoleCommand("clear", ["clear   Clear this console's log view"], (_, _, _) => Clear(), MaximumWords: 1),
-        new ConsoleCommand("stop", [$"stop    Gracefully stop {_product}"], (_, _, _) => AddLine($"Stopping {_product}..."), MaximumWords: 1),
+        new ConsoleCommand("stop", [$"stop    Gracefully stop {_product}"], (_, _, reply) => reply($"Stopping {_product}..."), MaximumWords: 1),
         .. Commands,
     ];
 
     private ConsoleCommand? Find(string name) => AllCommands.FirstOrDefault(command => command.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
-    private void ShowHelp()
+    private void ShowHelp(Action<string> reply)
     {
         foreach (string line in AllCommands.SelectMany(command => command.Help).Concat(HelpNotes))
         {
-            AddLine(line);
+            reply(line);
         }
     }
 
-    private void ShowStatus()
+    private void ShowStatus(Action<string> reply)
     {
-        AddLine($@"{_product} {AresVersion.Current} | Steam build {_build} | uptime {DateTimeOffset.Now - _started:hh\:mm\:ss}");
+        reply($@"{_product} {AresVersion.Current} | Steam build {_build} | uptime {DateTimeOffset.Now - _started:hh\:mm\:ss}");
         foreach ((string key, string value) in _status)
         {
-            AddLine($"{key}: {value}");
+            reply($"{key}: {value}");
         }
     }
 

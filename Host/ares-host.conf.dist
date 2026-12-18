@@ -56,6 +56,10 @@ raid-fill-seconds = 60
 raid-port = 7777
 # Loopback allocation API port of the first raid, counted the same way. Must not include port.
 raid-control-port = 17778
+# Loopback port of Host's operator command API (POST /admin/command with the operator token): runs any Host
+# console command for scripts and tools. Needs session-control-token-file; 0 turns it off. Must not be port or in
+# the raid-control-port range.
+admin-port = 18082
 # Lighting of every raid, e.g. Lighting.GreyMorning. Empty: picked by the map's weights.
 raid-lighting =
 # Distance within which a loot container is relevant to a player, in centimetres: at least 1.

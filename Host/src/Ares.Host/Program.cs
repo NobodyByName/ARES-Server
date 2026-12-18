@@ -76,12 +76,21 @@ console.Attach(new HostServices(app.Services.GetRequiredService<AccountDirectory
     configuration.Content.ArcSpawners(gameData).GetValueOrDefault(gameData.Names.Dam.WorldName, []),
     [.. gameData.ArcDamage.All.SelectMany(model => model.Parts.Select(part => part.Bone)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]));
 await app.StartAsync().ConfigureAwait(false);
+await using WebApplication? adminApi = configuration is { AdminPort: > 0, Raids: { } launch }
+    ? HostAdminApi.Build(new HostAdminApi(console, app.Lifetime.StopApplication, log), launch.OperatorToken, configuration.AdminPort)
+    : null;
+if (adminApi is not null)
+{
+    await adminApi.StartAsync().ConfigureAwait(false);
+}
+
 log.Write(new JsonObject
 {
     ["service"] = "ARES-Host",
     ["version"] = AresVersion.Current,
     ["configuration_file"] = configuration.ConfigurationFile,
     ["listening"] = $"{configuration.Bind}:{configuration.Port}",
+    ["admin_api"] = adminApi is null ? null : $"127.0.0.1:{configuration.AdminPort}",
     ["public_origin"] = configuration.Settings.PublicOrigin,
     ["network_clients"] = configuration.AllowNetworkClients,
     ["matchmaking"] = configuration.Raids is not null,

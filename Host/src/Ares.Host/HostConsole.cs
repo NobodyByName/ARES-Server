@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Ares.Common.Control;
+using Ares.Common.Control.Server;
 using Ares.Common.Logging;
 using Ares.Common.Terminal;
 using Ares.Structs.Core;
@@ -28,6 +30,40 @@ internal sealed class HostConsole : OperatorConsole, ILoggerProvider
     public void Attach(HostServices services) => _commands.Services = services;
 
     public ILogger CreateLogger(string categoryName) => new ServiceLogger(Log, categoryName);
+
+    /// <summary>
+    /// Runs one command line from the operator API as the console runs typed input, then waits for the replies of the
+    /// raids it forwarded a command to. Refusals: an unknown command, and a raid's own refusal with its status.
+    /// </summary>
+    /// <param name="line">The command line.</param>
+    /// <param name="stop">Called by the stop command.</param>
+    /// <param name="cancellationToken">Stops waiting for a raid's reply.</param>
+    /// <returns>The reply lines (the raids' after Host's own) and the outcome.</returns>
+    internal async Task<AdminResult> RunRemoteAsync(string line, Action stop, CancellationToken cancellationToken)
+    {
+        List<string> lines = [];
+        bool known = false;
+        IReadOnlyList<Task<RaidAnswer?>> forwards = _commands.CollectForwards(() => known = ExecuteRemoteCommand(line, stop, lines.Add));
+        if (!known)
+        {
+            return AdminResult.Failure(StatusCodes.Status400BadRequest, AdminApi.InvalidCommand, lines);
+        }
+
+        int status = StatusCodes.Status200OK;
+        string? error = null;
+        foreach (Task<RaidAnswer?> forward in forwards)
+        {
+            if (await forward.WaitAsync(cancellationToken).ConfigureAwait(false) is not { } answer)
+            {
+                return AdminResult.Failure(StatusCodes.Status503ServiceUnavailable, AdminApi.Busy, [.. lines, "Host is stopping its raids."]);
+            }
+
+            lines.AddRange(answer.Reply.Lines);
+            (status, error) = (answer.StatusCode, answer.Reply.Error);
+        }
+
+        return new AdminResult(status, new AdminReply(lines, error));
+    }
 
     protected override string? Redact(string line) => HostCommands.Redact(line);
 
