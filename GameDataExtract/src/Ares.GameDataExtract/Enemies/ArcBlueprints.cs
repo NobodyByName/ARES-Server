@@ -11,7 +11,9 @@ namespace Ares.GameDataExtract.Enemies;
 /// </summary>
 internal sealed class ArcBlueprints
 {
-    private const string SkeletalMeshClass = "/Script/Engine.SkeletalMesh";
+    /// <summary>The script class of a skeletal mesh.</summary>
+    public const string SkeletalMeshClass = "/Script/Engine.SkeletalMesh";
+
     private const string DefaultPrefix = "Default__";
     private const int MaxDepth = 32;
 

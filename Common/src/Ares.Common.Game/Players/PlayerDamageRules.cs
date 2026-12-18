@@ -38,14 +38,19 @@ public sealed record PlayerDamageRules(bool Lethal, double HealthFloor, double D
 }
 
 /// <summary>
-/// How a hit on a player's capsule lands: its zone from the height split of the <see cref="PlayerDamageRules"/>, and the
-/// zone's damage multiplier from the character's bone damage modifiers. A zone takes the largest modifier of the bones
-/// mapped to it (the head bone for the head, the thighs for the legs); the body, which no bone is mapped to, takes the
-/// default modifier.
+/// How a hit on a player lands. A capsule hit takes its zone from the height split of the <see cref="PlayerDamageRules"/>,
+/// and the zone's damage multiplier from the character's bone damage modifiers: a zone takes the largest modifier of the
+/// bones mapped to it (the head bone for the head, the thighs for the legs); the body, which no bone is mapped to, takes the
+/// default modifier. A hit on a bone takes the zone and the modifier of the nearest of the bone and its ancestors that has
+/// one, as the character's health settings map them.
 /// </summary>
 public sealed class PlayerHitZones
 {
     private readonly double[] _multipliers;
+    private readonly Dictionary<string, string?> _parents;
+    private readonly Dictionary<string, ArmorZone> _boneZones;
+    private readonly Dictionary<string, double> _boneMultipliers;
+    private readonly double _defaultMultiplier;
 
     /// <summary>Builds the zones.</summary>
     /// <param name="rules">The player damage rules.</param>
@@ -55,6 +60,10 @@ public sealed class PlayerHitZones
         Rules = rules ?? throw new ArgumentNullException(nameof(rules));
         ArgumentNullException.ThrowIfNull(health);
         _multipliers = [.. Enum.GetValues<ArmorZone>().Select(zone => Multiplier(health, zone))];
+        _parents = health.Bones.ToDictionary(bone => bone.Name, bone => bone.Parent, StringComparer.OrdinalIgnoreCase);
+        _boneZones = health.BoneArmorZones.ToDictionary(bone => bone.Bone, bone => bone.Zone, StringComparer.OrdinalIgnoreCase);
+        _boneMultipliers = health.BoneModifiers.ToDictionary(bone => bone.Bone, bone => bone.DamageMultiplier, StringComparer.OrdinalIgnoreCase);
+        _defaultMultiplier = health.DefaultDamageMultiplier;
     }
 
     /// <summary>The player damage rules.</summary>
@@ -64,6 +73,34 @@ public sealed class PlayerHitZones
     /// <param name="zone">The zone.</param>
     /// <returns>The multiplier.</returns>
     public double ZoneMultiplier(ArmorZone zone) => _multipliers[(int)zone];
+
+    /// <summary>
+    /// The zone of a hit on <paramref name="bone"/>: that of the nearest of the bone and its ancestors with a zone entry, else
+    /// <see cref="PlayerHealthDefaults.UnmappedArmorZone"/>. A bone the skeleton does not have takes only its own entry.
+    /// </summary>
+    /// <param name="bone">The hit bone's name (any case).</param>
+    /// <returns>The zone.</returns>
+    public ArmorZone BoneZone(string bone) => Nearest(bone, _boneZones) ?? PlayerHealthDefaults.UnmappedArmorZone;
+
+    /// <summary>
+    /// The damage multiplier of a hit on <paramref name="bone"/>: that of the nearest of the bone and its ancestors with a
+    /// damage modifier, else the default modifier. A bone the skeleton does not have takes only its own modifier.
+    /// </summary>
+    /// <param name="bone">The hit bone's name (any case).</param>
+    /// <returns>The multiplier.</returns>
+    public double BoneMultiplier(string bone) => Nearest(bone, _boneMultipliers) ?? _defaultMultiplier;
+
+    /// <summary>A hit of <paramref name="damage"/> on <paramref name="bone"/>, with the bone's zone and multiplier.</summary>
+    /// <param name="damageType">The kind of damage.</param>
+    /// <param name="damage">The damage the source deals, before the player's shield and resistance.</param>
+    /// <param name="bone">The hit bone's name (any case).</param>
+    /// <param name="falloff">The source's distance falloff multiplier.</param>
+    /// <returns>The hit.</returns>
+    public PlayerHit BoneHit(ArcDamageType damageType, double damage, string bone, double falloff = 1)
+    {
+        ArgumentNullException.ThrowIfNull(bone);
+        return new PlayerHit(damageType, damage, BoneZone(bone), BoneMultiplier(bone), falloff);
+    }
 
     /// <summary>A hit of <paramref name="damage"/> at <paramref name="heightFraction"/> of a player's capsule, with its zone's multiplier.</summary>
     /// <param name="damageType">The kind of damage.</param>
@@ -84,6 +121,22 @@ public sealed class PlayerHitZones
     {
         ArgumentNullException.ThrowIfNull(weapon);
         return weapon.Damage.Amount > 0 ? CapsuleHit(weapon.Damage.Type, weapon.Damage.Amount, heightFraction) : null;
+    }
+
+    // The entry of the nearest of the bone and its ancestors that has one; the game data's bone tree has its parents first,
+    // so the walk ends at the root.
+    private T? Nearest<T>(string bone, Dictionary<string, T> entries)
+        where T : struct
+    {
+        for (string? at = bone; at is not null; at = _parents.GetValueOrDefault(at))
+        {
+            if (entries.TryGetValue(at, out T value))
+            {
+                return value;
+            }
+        }
+
+        return null;
     }
 
     private static double Multiplier(PlayerHealthDefinition health, ArmorZone zone)

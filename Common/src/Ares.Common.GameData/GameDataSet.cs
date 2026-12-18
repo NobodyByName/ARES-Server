@@ -103,11 +103,11 @@ public sealed class GameDataSet
         bool valid = Positive(health.MaxHealth) && Positive(health.MaxDbnoHealth) && NonNegative(health.DefaultDamageMultiplier)
             && health.BoneModifiers.All(bone => NonNegative(bone.DamageMultiplier))
             && Distinct(health.BoneModifiers.Select(bone => bone.Bone)) && Distinct(health.BoneArmorZones.Select(bone => bone.Bone))
-            && health.BoneArmorZones.All(bone => Enum.IsDefined(bone.Zone));
+            && health.BoneArmorZones.All(bone => Enum.IsDefined(bone.Zone)) && Tree(health.Bones);
         return valid
             ? health
             : throw new GameDataException(
-                $"Game data table {GameTables.PlayerHealth} needs a positive health and downed health, damage multipliers of zero or more, known armor zones and one entry per bone. Run the ARES-GameDataExtract of this ARES version again.");
+                $"Game data table {GameTables.PlayerHealth} needs a positive health and downed health, damage multipliers of zero or more, known armor zones, one entry per bone and a bone tree with its root first and every bone after its parent. Run the ARES-GameDataExtract of this ARES version again.");
 
         static bool Positive(double value) => double.IsFinite(value) && value > 0;
 
@@ -117,6 +117,20 @@ public sealed class GameDataSet
         {
             string[] all = [.. bones];
             return all.Distinct(StringComparer.OrdinalIgnoreCase).Count() == all.Length;
+        }
+
+        static bool Tree(IReadOnlyList<PlayerBone> bones)
+        {
+            HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < bones.Count; i++)
+            {
+                if ((bones[i].Parent is { } parent ? i == 0 || !seen.Contains(parent) : i != 0) || !seen.Add(bones[i].Name))
+                {
+                    return false;
+                }
+            }
+
+            return bones.Count > 0;
         }
     }
 }

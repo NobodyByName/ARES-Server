@@ -26,6 +26,10 @@ namespace Ares.Structs.Game.Characters;
 /// Armor zones by bone (<c>BoneArmorMappingSetup</c>), ordered by bone name (ordinal): a bone is in the zone of the nearest
 /// of itself and its ancestors that has one, else in <see cref="PlayerHealthDefaults.UnmappedArmorZone"/>.
 /// </param>
+/// <param name="Bones">
+/// The character's bone tree, in which a hit bone's ancestors are found: each bone with its parent, the root first and every
+/// other bone after its parent.
+/// </param>
 public sealed record PlayerHealthDefinition(
     string CharacterClass,
     double MaxHealth,
@@ -33,7 +37,13 @@ public sealed record PlayerHealthDefinition(
     double DefaultDamageMultiplier,
     bool DefaultCritical,
     IReadOnlyList<PlayerBoneModifier> BoneModifiers,
-    IReadOnlyList<PlayerBoneArmorZone> BoneArmorZones);
+    IReadOnlyList<PlayerBoneArmorZone> BoneArmorZones,
+    IReadOnlyList<PlayerBone> Bones);
+
+/// <summary>A bone of the character's skeleton.</summary>
+/// <param name="Name">The bone name.</param>
+/// <param name="Parent">The parent bone's name; null for the root.</param>
+public sealed record PlayerBone(string Name, string? Parent);
 
 /// <summary>The damage modifier of hits on a bone and the bones under it (<c>FPerBoneModifier</c>).</summary>
 /// <param name="Bone">The bone name.</param>

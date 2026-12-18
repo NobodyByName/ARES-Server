@@ -13,7 +13,7 @@ namespace Ares.GameDataExtract.Characters;
 /// health component, and the one per-bone damage modifier component of its package. Values come from each component over
 /// its archetypes, else <see cref="PlayerHealthDefaults"/>. A map member is stored as the entries that differ from the
 /// archetype's map, so the bone maps merge entry by entry along the archetype chain, over the script's defaults; bone names
-/// compare ignoring case, as names do.
+/// compare ignoring case, as names do. The bone tree is that of the skeletal meshes the class's package imports.
 /// </summary>
 internal static class PlayerHealthReader
 {
@@ -53,7 +53,45 @@ internal static class PlayerHealthReader
             defaultMultiplier,
             defaultCritical,
             [.. bones.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => new PlayerBoneModifier(pair.Key, pair.Value.DamageMultiplier, pair.Value.Critical))],
-            [.. zones.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => new PlayerBoneArmorZone(pair.Key, pair.Value))]);
+            [.. zones.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => new PlayerBoneArmorZone(pair.Key, pair.Value))],
+            Bones(sources, classExport));
+    }
+
+    /// <summary>
+    /// The bone tree of the skeletal meshes the class's package imports: the bones of their reference skeletons, each the
+    /// first time a mesh has it (so parents come first), with its parent.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The package imports no skeletal mesh, or two meshes give a bone different parents.</exception>
+    private static PlayerBone[] Bones(ItemSources sources, ExportRef classExport)
+    {
+        Dictionary<string, string?> parents = new(StringComparer.OrdinalIgnoreCase);
+        List<PlayerBone> bones = [];
+        foreach (string name in classExport.Package.Header.ImportedPackageNames.Where(name => name.StartsWith("/Game/", StringComparison.Ordinal)))
+        {
+            if (sources.Packages.Load(name) is not { } imported)
+            {
+                continue;
+            }
+
+            foreach (ZenExport export in imported.Exports.Where(export => sources.Packages.ScriptPath(export.Class) == ArcBlueprints.SkeletalMeshClass))
+            {
+                IReadOnlyList<SkeletonBone> skeleton = ReferenceSkeletonReader.Read(imported, export);
+                foreach (SkeletonBone bone in skeleton)
+                {
+                    string? parent = bone.Parent < 0 ? null : skeleton[bone.Parent].Name;
+                    if (parents.TryAdd(bone.Name, parent))
+                    {
+                        bones.Add(new PlayerBone(bone.Name, parent));
+                    }
+                    else if (!string.Equals(parents[bone.Name], parent, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidDataException($"{classExport.Path}: the skeletal meshes it imports give bone {bone.Name} different parents");
+                    }
+                }
+            }
+        }
+
+        return bones.Count > 0 ? [.. bones] : throw new InvalidDataException($"{classExport.Path} imports no skeletal mesh");
     }
 
     /// <summary>

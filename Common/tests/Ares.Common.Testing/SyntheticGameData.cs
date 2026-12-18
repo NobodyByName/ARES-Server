@@ -33,6 +33,14 @@ public sealed class SyntheticGameData
     /// <summary>Class path of the made-up loot container class.</summary>
     public const string ContainerClass = "/Game/Synthetic/BP_Container.BP_Container_C";
 
+    /// <summary>The made-up raider's bone tree: a spine up to the head, and each leg down to its foot.</summary>
+    public static IReadOnlyList<PlayerBone> RaiderBones { get; } =
+    [
+        new("root", null), new("pelvis", "root"), new("spine_01", "pelvis"), new("neck_01", "spine_01"), new("head", "neck_01"),
+        new("thigh_l", "pelvis"), new("calf_l", "thigh_l"), new("foot_l", "calf_l"), new("thigh_r", "pelvis"), new("calf_r", "thigh_r"),
+        new("foot_r", "calf_r"),
+    ];
+
     private const string Cell = "/Game/Synthetic/Cells/Cell_0";
 
     private static readonly string[] s_items =
