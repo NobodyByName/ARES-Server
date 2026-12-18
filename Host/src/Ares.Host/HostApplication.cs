@@ -72,10 +72,7 @@ public static class HostApplication
         PlayerRegistry players = new(database, accounts, catalog, raids, log, time, settings.PartyMaxSize, settings.PartyConfirmSeconds);
         SocialService social = new(database, accounts, players, log, time, settings.MaxBlockedPlayers);
         players.WentOffline += social.ReportOffline;
-        if (raids is not null)
-        {
-            raids.Placed += social.RecordRaid;
-        }
+        raids?.Placed += social.RecordRaid;
 
         VoiceServer? voice = null;
         try
