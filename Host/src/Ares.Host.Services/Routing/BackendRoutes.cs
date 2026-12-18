@@ -8,6 +8,7 @@ using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Players;
 using Ares.Host.Services.Status;
 using Ares.Host.Services.Telemetry;
+using Ares.Host.Services.Voice;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Accounts;
 using Ares.Structs.Backend.Bootstrap;
@@ -19,6 +20,7 @@ using Ares.Structs.Backend.Profiles;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Backend.Social;
 using Ares.Structs.Backend.Telemetry;
+using Ares.Structs.Backend.Voice;
 
 namespace Ares.Host.Services.Routing;
 
@@ -52,7 +54,8 @@ public sealed class BackendRoutes
     private readonly Dictionary<string, BackendRoute> _routes = new(StringComparer.Ordinal);
 
     /// <summary>Registers all routes against the services.</summary>
-    public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SignInService signIn, JsonEventLog log, TimeProvider time)
+    public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SignInService signIn, JsonEventLog log, TimeProvider time,
+        VoiceServer? voice = null)
     {
         // ARES endpoints.
         Open(Get, PublicStatus.Path, (_, _) => Task.FromResult(ServiceReply.Ok(PublicStatus.Current(settings, players))));
@@ -107,6 +110,13 @@ public sealed class BackendRoutes
         Player(Post, SocialPaths.UpdatePartyMemberData, (request, player, _) => player.Party.UpdateMemberAsync(request.Read<UpdatePartyMemberDataRequest>()));
         Player(Post, SocialPaths.SetReadyForMatchmaking, (request, player, _) => player.Party.SetReadyAsync(request.Read<SetReadyForMatchmakingRequest>()));
         Player(Post, SocialPaths.Notifications, (request, player, token) => player.Party.PollAsync(request.Read<NotificationsRequest>(), token));
+
+        // Voice chat.
+        if (voice is not null)
+        {
+            Player(Post, VoicePaths.Credentials, (request, player) =>
+                VoiceCredentials.Issue(voice.ClientUrl, voice.Tickets, player.Account.UserId, request.Read<VoiceChatCredentialsRequest>(), log));
+        }
 
         // Matchmaking.
         Add(Post, MatchmakingPaths.Scenarios, _ => BackendContent.Scenarios);

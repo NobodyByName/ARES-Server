@@ -144,6 +144,19 @@ public sealed record HostConfiguration
         string envoyRotationStart = EmptyToNull(file.GetString(HostOptions.EnvoyRotationStart)) ?? HostOptions.EnvoyRotationStart.Default!;
         int envoyRotationDays = file.GetInt32(HostOptions.EnvoyRotationDays);
         IReadOnlyDictionary<string, bool> clientFeatureFlags = ReadClientFeatureFlags(file.GetString(HostOptions.ClientFeatureFlags) ?? "");
+        int voicePort = file.GetInt32(HostOptions.VoicePort);
+        if (voicePort is < 0 or > 65535)
+        {
+            throw new CommandLineException("--voice-port must be 0-65535");
+        }
+
+        string? voiceAddressText = EmptyToNull(file.GetString(HostOptions.VoiceAddress));
+        string? voiceUrl = EmptyToNull(file.GetString(HostOptions.VoiceUrl));
+        if (voiceUrl is not null && (!Uri.TryCreate(voiceUrl, UriKind.Absolute, out Uri? voiceUri) || voiceUri.Host.Length == 0))
+        {
+            throw new CommandLineException("--voice-url must be an absolute URL");
+        }
+
         string consoleMode = file.GetString(HostOptions.Console)!;
         string? logFile = file.GetPath(HostOptions.LogFile);
         file.RejectUnknown();
@@ -222,6 +235,9 @@ public sealed record HostConfiguration
                 StashUpgrades = stashUpgrades,
                 EnvoyRotation = envoyRotation,
                 ClientFeatureFlags = clientFeatureFlags,
+                VoicePort = voicePort,
+                VoiceAddress = voicePort == 0 ? null : ReadVoiceAddress(voiceAddressText ?? originUri.Host),
+                VoiceUrl = voiceUrl,
             },
             ConsoleMode = consoleMode,
             LogFile = logFile,
@@ -236,6 +252,26 @@ public sealed record HostConfiguration
     }
 
     private static string? EmptyToNull(string? value) => value == "" ? null : value;
+
+    // An IPv4 literal, or a name resolved once at startup.
+    private static IPAddress ReadVoiceAddress(string host)
+    {
+        if (IPAddress.TryParse(host, out IPAddress? literal))
+        {
+            return literal.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? literal
+                : throw new CommandLineException("--voice-address must be an IPv4 address or a name with one");
+        }
+
+        try
+        {
+            return Dns.GetHostAddresses(host).FirstOrDefault(address => address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                ?? throw new CommandLineException($"--voice-address: {host} has no IPv4 address");
+        }
+        catch (System.Net.Sockets.SocketException)
+        {
+            throw new CommandLineException($"--voice-address: cannot resolve {host}");
+        }
+    }
 
     // "name, !other": name on, other off; the game's flag names are lowercase snake case.
     private static Dictionary<string, bool> ReadClientFeatureFlags(string text)

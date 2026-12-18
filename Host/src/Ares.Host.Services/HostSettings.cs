@@ -53,6 +53,18 @@ public sealed record HostSettings
     /// <summary>Client feature flags the manifest overrides: flag name to enabled.</summary>
     public IReadOnlyDictionary<string, bool> ClientFeatureFlags { get; init; } = new Dictionary<string, bool>();
 
+    /// <summary>Default <see cref="VoicePort"/>.</summary>
+    public const int DefaultVoicePort = 18081;
+
+    /// <summary>UDP media port of Host's voice server; 0 turns voice chat off.</summary>
+    public int VoicePort { get; init; }
+
+    /// <summary>IPv4 address players send voice media to; null when voice chat is off.</summary>
+    public System.Net.IPAddress? VoiceAddress { get; init; }
+
+    /// <summary>Signalling URL handed to players' voice chat; null for Host's own voice server.</summary>
+    public string? VoiceUrl { get; init; }
+
     /// <summary>Scale factor applied to the bootstrap reply delays some routes need (tests use 0).</summary>
     public double RouteDelayScale { get; init; } = 1.0;
 }

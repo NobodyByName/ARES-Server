@@ -10,6 +10,7 @@ using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Persistence;
 using Ares.Host.Services.Players;
+using Ares.Host.Services.Voice;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Host;
@@ -21,8 +22,9 @@ namespace Ares.Host;
 /// <param name="MenuInventorySync">Whether clients at the main menu fetch their inventory again every 15 seconds.</param>
 /// <param name="ArcSpawners">The map's ARC spawners, which the console completes.</param>
 /// <param name="ArcParts">The bone names of the ARCs' parts, which the console completes.</param>
+/// <param name="Voice">Host's voice server; null when voice chat is off.</param>
 internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Players, RaidFleet? Raids, bool MenuInventorySync = false,
-    IReadOnlyList<ArcSpawner>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null);
+    IReadOnlyList<ArcSpawner>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null, VoiceServer? Voice = null);
 
 /// <summary>A raid's reply to an admin command Host forwarded to it.</summary>
 /// <param name="StatusCode">HTTP status code of the raid's answer.</param>
@@ -82,6 +84,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
             .. AdminApi.Usage.Select(usage => $"raid <raid-id> {usage}"),
         ], Raid, MinimumWords: 2, Complete: RaidCompletions),
         Offers,
+        Voice,
     ];
 
     /// <summary>Help lines shown after the commands.</summary>

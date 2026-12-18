@@ -77,6 +77,12 @@ internal static class HostOptions
         Text((int)EnvoyRotation.DefaultPeriod.TotalDays));
     internal static HostOption ClientFeatureFlags { get; } = new("client-feature-flags", "<list>",
         "Client feature flags turned on, comma-separated; !name turns one off", ClientFeatureFlagNames.PeriodicSyncOfInventory);
+    internal static HostOption VoicePort { get; } = new("voice-port", "<n>", "UDP port of Host's voice server (voice audio); 0 turns voice chat off",
+        Text(HostSettings.DefaultVoicePort));
+    internal static HostOption VoiceAddress { get; } = new("voice-address", "<host>", "IPv4 address or name players send voice audio to",
+        DefaultNote: "the public-origin host");
+    internal static HostOption VoiceUrl { get; } = new("voice-url", "<url>", "Voice signalling URL handed to players",
+        DefaultNote: "Host's own, ws://<public-origin host:port>/ares/v1/voice");
     internal static HostOption AuthKeyFile { get; } = new("auth-key-file", "<f>", "Identity signing key, 32-4096 bytes", DefaultNote: "none; tokens are not checked");
     internal static HostOption ArchiveKeysFile { get; } = new("archive-keys-file", "<list>",
         "Game archive keys for ARES-Launcher, required: keys files, URLs or ipfs://<cid>, comma-separated, first usable wins", "archive-keys.txt");
@@ -95,7 +101,7 @@ internal static class HostOptions
     internal static IReadOnlyList<HostOption> Settings { get; } =
     [
         Port, Bind, PublicOrigin, AllowNetworkClients, MongoDbUri, MongoDbUriFile, MongoDbDatabase, RaidExecutable, SessionControlTokenFile,
-        RaidPlayers, RaidFillSeconds, RaidPort, RaidControlPort, AdminPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, ClientFeatureFlags, AuthKeyFile,
+        RaidPlayers, RaidFillSeconds, RaidPort, RaidControlPort, AdminPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, AuthKeyFile,
         ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, LogFile, Console,
     ];
 

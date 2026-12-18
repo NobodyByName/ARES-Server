@@ -102,6 +102,14 @@ envoy-rotation-days = 7
 # items added from this console show up without restarting the game. Empty: the game's own defaults.
 client-feature-flags = periodic_sync_of_inventory
 
+# UDP port of Host's voice server, which carries the players' voice audio (open it like the raid ports): 1-65535;
+# 0 turns voice chat off. Signalling uses Host's own port.
+voice-port = 18081
+# IPv4 address or name players send voice audio to. Empty: the public-origin host.
+voice-address =
+# Voice signalling URL handed to players. Empty: Host's own, ws://<public-origin host:port>/ares/v1/voice.
+voice-url =
+
 # CONSOLE AND LOGGING
 # auto, interactive, plain or json. auto selects interactive output in a terminal.
 console = auto

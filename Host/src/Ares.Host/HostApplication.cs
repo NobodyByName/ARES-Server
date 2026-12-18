@@ -1,3 +1,4 @@
+using System.Net.WebSockets;
 using Ares.Common.Game.Content;
 using Ares.Common.GameData;
 using Ares.Common.Logging;
@@ -9,6 +10,8 @@ using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Persistence;
 using Ares.Host.Services.Players;
 using Ares.Host.Services.Routing;
+using Ares.Host.Services.Voice;
+using Ares.Structs.Backend.Voice;
 
 namespace Ares.Host;
 
@@ -66,13 +69,22 @@ public static class HostApplication
         RaidFleet? raids = raidStarter is null ? null : new RaidFleet(raidStarter, settings.RaidCapacity, configuration.Raids?.Players ?? 1, time);
         AccountDirectory accounts = new(database, time);
         PlayerRegistry players = new(database, accounts, catalog, raids, log, time);
+        VoiceServer? voice = null;
         try
         {
+            if (settings.VoicePort != 0 && settings.VoiceAddress is { } voiceAddress)
+            {
+                voice = new VoiceServer(configuration.Bind, settings.VoicePort, voiceAddress,
+                    settings.VoiceUrl ?? string.Concat("ws", settings.PublicOrigin.AsSpan(settings.PublicOrigin.IndexOf(':', StringComparison.Ordinal)), VoiceServer.Path),
+                    log, time);
+            }
+
             database.Initialize();
             players.LoadReservationOwners();
         }
         catch
         {
+            voice?.Dispose();
             players.Dispose();
             raids?.Dispose();
             database.Dispose();
@@ -92,18 +104,46 @@ public static class HostApplication
             builder.Services.AddSingleton(raids);
         }
 
+        if (voice is not null)
+        {
+            builder.Services.AddSingleton(voice);
+        }
+
         builder.Services.AddHostedService(_ => new InventoryReservationRecovery(players, time));
         IdentityService identity = new(settings, accounts, time);
-        BackendRoutes routes = new(settings, identity, players, new SignInService(accounts, log, time), log, time);
+        BackendRoutes routes = new(settings, identity, players, new SignInService(accounts, log, time), log, time, voice);
         RequestDispatcher dispatcher = new(settings, routes, identity, players, log, time);
 
         WebApplication app = builder.Build();
         _ = app.Services.GetRequiredService<HostDatabase>();
         app.Lifetime.ApplicationStopped.Register(() =>
         {
+            voice?.Dispose();
             raids?.Dispose();
             players.Dispose();
         });
+        if (voice is not null)
+        {
+            app.UseWebSockets();
+            app.Map(VoiceServer.Path, branch => branch.Run(async context =>
+            {
+                if (!context.WebSockets.IsWebSocketRequest)
+                {
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    return;
+                }
+
+                // The client asks for the "wss" subprotocol; echoing it is accepted.
+                string? protocol = context.WebSockets.WebSocketRequestedProtocols.FirstOrDefault(name => name == RtcSignalling.SubProtocol);
+                using WebSocket socket = await context.WebSockets.AcceptWebSocketAsync(new WebSocketAcceptContext
+                {
+                    SubProtocol = protocol,
+                    KeepAliveInterval = TimeSpan.Zero,
+                }).ConfigureAwait(false);
+                await voice.ServeAsync(socket, context.Connection.RemoteIpAddress?.ToString() ?? "", context.RequestAborted).ConfigureAwait(false);
+            }));
+        }
+
         app.Run(dispatcher.HandleAsync);
         return app;
     }
