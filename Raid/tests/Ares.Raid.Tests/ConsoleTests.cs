@@ -49,7 +49,6 @@ public sealed class ConsoleTests
             using RaidConsole console = new(mode, output, path);
             console.Log.Write("run", 2);
             console.CreateLogger("Test").LogWarning("persisted warning");
-            console.ExecuteCommand("help", () => { });
 
             using FileStream file = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             using StreamReader reader = new(file);
@@ -81,110 +80,7 @@ public sealed class ConsoleTests
     }
 
     [Fact]
-    public void Logs_do_not_overwrite_a_partially_edited_command()
-    {
-        using StringWriter output = new();
-        using RaidConsole console = new("plain", output);
-        Type(console, "sttus");
-        Key(console, ConsoleKey.Home, control: true);
-        Key(console, ConsoleKey.RightArrow);
-        Key(console, ConsoleKey.RightArrow);
-        Type(console, "a");
-        for (int index = 0; index < 1100; index++)
-        {
-            console.Log.Write("tick", index);
-        }
-
-        string frame = console.Render(80, 24);
-        Assert.Contains("> status", frame, StringComparison.Ordinal);
-        Assert.Contains("tick: 1099", frame, StringComparison.Ordinal);
-        Assert.Contains("\e[24;6H", frame, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void History_preserves_the_unsubmitted_draft_and_escape_clears_it()
-    {
-        using StringWriter output = new();
-        using RaidConsole console = new("plain", output);
-        Type(console, "help");
-        Key(console, ConsoleKey.Enter);
-        Type(console, "draft");
-        Key(console, ConsoleKey.UpArrow);
-        Assert.Contains("> help", console.Render(80, 24), StringComparison.Ordinal);
-        Key(console, ConsoleKey.DownArrow);
-        Assert.Contains("> draft", console.Render(80, 24), StringComparison.Ordinal);
-        Key(console, ConsoleKey.Escape);
-        Assert.DoesNotContain("draft", console.Render(80, 24), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Home_and_end_page_logs_while_preserving_command_input()
-    {
-        using StringWriter output = new();
-        using RaidConsole console = new("plain", output);
-        for (int index = 0; index < 50; index++)
-        {
-            console.Log.Write("tick", index);
-        }
-
-        Type(console, "draft");
-        Key(console, ConsoleKey.Home);
-        string paused = console.Render(80, 24);
-        Assert.Contains("PAUSED", paused, StringComparison.Ordinal);
-        Assert.DoesNotContain("tick: 49", paused, StringComparison.Ordinal);
-        Key(console, ConsoleKey.Home);
-        console.Render(80, 24);
-        console.Log.Write("tick", 50);
-        Assert.DoesNotContain("tick: 50", console.Render(80, 24), StringComparison.Ordinal);
-        Key(console, ConsoleKey.End);
-        Assert.Contains("PAUSED", console.Render(80, 24), StringComparison.Ordinal);
-        Key(console, ConsoleKey.End);
-        Assert.Contains("tick: 50", console.Render(80, 24), StringComparison.Ordinal);
-        Type(console, "x");
-        Assert.Contains("> draftx", console.Render(80, 24), StringComparison.Ordinal);
-        Key(console, ConsoleKey.Home, control: true);
-        Type(console, "y");
-        Key(console, ConsoleKey.End, control: true);
-        Type(console, "z");
-        Assert.Contains("> ydraftxz", console.Render(80, 24), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Commands_report_status_reject_unknown_input_and_stop_only_on_request()
-    {
-        using StringWriter output = new();
-        using RaidConsole console = new("plain", output);
-        bool stopped = false;
-        console.Log.Write("listening", "127.0.0.1:1234");
-        console.ExecuteCommand("status", () => stopped = true);
-        console.ExecuteCommand("unsupported", () => stopped = true);
-        Assert.False(stopped);
-        Assert.Contains("listening: 127.0.0.1:1234", output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("Unknown command", output.ToString(), StringComparison.Ordinal);
-        console.ExecuteCommand(" stop ", () => stopped = true);
-        Assert.True(stopped);
-        console.ExecuteCommand("clear", () => { });
-        Assert.DoesNotContain("unsupported", console.Render(80, 24), StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData(1, 1)]
-    [InlineData(10, 3)]
-    [InlineData(40, 12)]
-    [InlineData(120, 40)]
-    public void Long_commands_and_logs_fit_after_a_resize(int width, int height)
-    {
-        using StringWriter output = new();
-        using RaidConsole console = new("plain", output);
-        Type(console, new string('x', 600));
-        console.Log.Write("detail", new string('y', 500));
-        string frame = console.Render(width, height);
-        Assert.Contains($"\e[{height};", frame, StringComparison.Ordinal);
-        Assert.Equal(height - 1, frame.Split("\r\n").Length - 1);
-    }
-
-    [Fact]
-    public async Task Concurrent_events_remain_complete_and_input_remains_editable()
+    public async Task Concurrent_events_remain_complete()
     {
         await using StringWriter output = new();
         using RaidConsole console = new("plain", output);
@@ -195,9 +91,7 @@ public sealed class ConsoleTests
         }
 
         await Task.WhenAll(workers);
-        Type(console, "help");
         Assert.Equal(400, output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries).Length);
-        Assert.Contains("> help", console.Render(80, 24), StringComparison.Ordinal);
     }
 
     private static Task WriteEvents(RaidConsole console, int worker)
@@ -209,18 +103,5 @@ public sealed class ConsoleTests
                 console.Log.Write(new JsonObject { ["worker"] = worker, ["index"] = index });
             }
         });
-    }
-
-    private static void Type(RaidConsole console, string text)
-    {
-        foreach (char character in text)
-        {
-            console.HandleKey(new ConsoleKeyInfo(character, ConsoleKey.NoName, false, false, false), () => { }, 24);
-        }
-    }
-
-    private static void Key(RaidConsole console, ConsoleKey key, bool control = false)
-    {
-        console.HandleKey(new ConsoleKeyInfo('\0', key, false, false, control), () => { }, 24);
     }
 }

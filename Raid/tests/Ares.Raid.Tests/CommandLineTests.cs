@@ -11,10 +11,13 @@ public sealed class CommandLineTests
         Assert.Throws<VersionRequestedException>(() => RaidConfiguration.Parse(["--version"]));
     }
 
-    [Fact]
-    public void Unknown_console_modes_are_rejected_before_reading_secrets()
+    [Theory]
+    [InlineData("invalid")]
+    [InlineData("interactive")]
+    [InlineData("auto")]
+    public void Console_modes_other_than_plain_and_json_are_rejected_before_reading_secrets(string mode)
     {
-        Assert.Contains("--console", Assert.Throws<CommandLineException>(() => RaidConfiguration.Parse(["--console", "invalid"])).Message,
+        Assert.Contains("--console", Assert.Throws<CommandLineException>(() => RaidConfiguration.Parse(["--console", mode])).Message,
             StringComparison.Ordinal);
     }
 

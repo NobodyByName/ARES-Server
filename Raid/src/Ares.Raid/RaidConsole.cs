@@ -6,19 +6,19 @@ using Ares.Structs.Core;
 
 namespace Ares.Raid;
 
-/// <summary>The Raid operator console: Raid's status header and the built-in commands.</summary>
+/// <summary>
+/// Raid's log output: readable lines (<c>plain</c>) or JSON events (<c>json</c>), and an optional JSON log file. It never
+/// opens the terminal interface and takes no commands: operators control a raid through ARES-Host's raid commands, which
+/// reach it over its admin API.
+/// </summary>
+/// <param name="mode">plain or json.</param>
+/// <param name="output">Output writer; null for the process console.</param>
+/// <param name="logFile">JSON event log file to append to; null for none.</param>
 internal sealed class RaidConsole(string mode, TextWriter? output = null, string? logFile = null)
-    : OperatorConsole("ARES-Raid", GameBuild.SteamBuildId.ToString(CultureInfo.InvariantCulture), mode, output, logFile), ILoggerProvider
+    : OperatorConsole("ARES-Raid", GameBuild.SteamBuildId.ToString(CultureInfo.InvariantCulture), mode == "json" ? "json" : "plain", output, logFile), ILoggerProvider
 {
-    protected override string ActivityLine
-    {
-        get
-        {
-            string connections = Status("connections", "0");
-            string activity = connections == "0" ? "waiting for player" : Status("player_phase", "connecting");
-            return $"Listen {Status("listening", "starting")}   |   Connections {connections}   |   Player {activity}";
-        }
-    }
+    // Shown only by the terminal interface, which Raid never opens.
+    protected override string ActivityLine => "";
 
     public ILogger CreateLogger(string categoryName) => new ServiceLogger(Log, categoryName);
 

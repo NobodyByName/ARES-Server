@@ -38,8 +38,9 @@ public sealed record RaidConfiguration
           --game-data-dir <dir>       Folder with the game data written by ARES-GameDataExtract (required to start)
           --content-dir <dir>         Folder with the ARES content files (required to start; ARES-Host passes its
                                       content-dir)
-          --log-file <path>           Append JSON events to a file while keeping the console interactive
-          --console <mode>            Console: auto, interactive, plain or json (default auto)
+          --log-file <path>           Also append JSON events to a file
+          --console <mode>            Log output: plain (readable lines, default) or json. Raid takes no commands:
+                                      operators control raids through ARES-Host's raid commands
           --help                      Show this help
           --version                   Show the ARES version and supported game build
         """;
@@ -83,8 +84,8 @@ public sealed record RaidConfiguration
     /// <summary>Optional structured log file, independent of terminal output.</summary>
     public string? LogFile { get; private init; }
 
-    /// <summary>Operator console mode.</summary>
-    public string ConsoleMode { get; private init; } = "auto";
+    /// <summary>Log output mode: plain (readable lines) or json. Raid's console only shows events; it takes no commands.</summary>
+    public string ConsoleMode { get; private init; } = "plain";
 
     /// <summary>Parses and validates the command line.</summary>
     /// <param name="args">Arguments.</param>
@@ -118,12 +119,12 @@ public sealed record RaidConfiguration
         int extractionReadySeconds = arguments.GetInt32("extraction-ready-seconds", RaidSettings.DefaultExtractionReadySeconds);
         int exploitTrapResetSeconds = arguments.GetInt32("exploit-trap-reset-seconds", RaidSettings.DefaultExploitTrapResetSeconds);
         bool stopOnInputClose = arguments.Has("stop-on-input-close");
-        string consoleMode = arguments.GetString("console", "auto")!;
+        string consoleMode = arguments.GetString("console", "plain")!;
         string? logFile = arguments.GetString("log-file");
         arguments.RejectUnknown();
-        if (consoleMode is not ("auto" or "interactive" or "plain" or "json"))
+        if (consoleMode is not ("plain" or "json"))
         {
-            throw new CommandLineException("--console must be auto, interactive, plain or json");
+            throw new CommandLineException("--console must be plain or json");
         }
 
         if (maxPlayers < 1)

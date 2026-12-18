@@ -122,8 +122,6 @@ log.Write(new JsonObject
 
 RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);
 CancellationToken stopping = app.Lifetime.ApplicationStopping;
-using CancellationTokenSource consoleStopping = CancellationTokenSource.CreateLinkedTokenSource(stopping);
-Task consoleTask = console.RunAsync(app.Lifetime.StopApplication, consoleStopping.Token);
 Task closingTask = StopWhenClosedAsync(app.Lifetime.StopApplication, stopping);
 Task parentTask = configuration.StopOnInputClose ? StopWhenInputClosesAsync(app.Lifetime.StopApplication, stopping) : Task.CompletedTask;
 try
@@ -132,8 +130,6 @@ try
 }
 finally
 {
-    await consoleStopping.CancelAsync().ConfigureAwait(false);
-    await consoleTask.ConfigureAwait(false);
     await closingTask.ConfigureAwait(false);
 
     // A pending read of standard input cannot be cancelled; when the raid stopped for another reason, don't wait for it.
