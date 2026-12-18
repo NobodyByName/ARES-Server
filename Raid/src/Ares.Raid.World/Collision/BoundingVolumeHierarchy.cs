@@ -26,14 +26,9 @@ internal readonly record struct WorldBox(Double3 Minimum, Double3 Maximum)
     }
 
     /// <summary>
-    /// Where a ray enters the box, clipped to [0, <paramref name="maxDistance"/>], or <see cref="double.PositiveInfinity"/>
-    /// when it misses. <paramref name="inverseDirection"/> holds the reciprocal of each direction component, with
-    /// zero components replaced by a huge value of either sign.
+    /// The part of a ray inside the box, within [0, <paramref name="maxDistance"/>]. <paramref name="inverseDirection"/>
+    /// holds the reciprocal of each direction component, with zero components replaced by a huge value of either sign.
     /// </summary>
-    public double Entry(Double3 origin, Double3 inverseDirection, double maxDistance) =>
-        Clip(origin, inverseDirection, maxDistance, out double near, out _) ? near : double.PositiveInfinity;
-
-    /// <summary>The part of a ray inside the box, within [0, <paramref name="maxDistance"/>]; see <see cref="Entry"/>.</summary>
     public bool Clip(Double3 origin, Double3 inverseDirection, double maxDistance, out double near, out double far)
     {
         double x0 = (Minimum.X - origin.X) * inverseDirection.X;
@@ -133,8 +128,8 @@ internal sealed class BoundingVolumeHierarchy
             return;
         }
 
-        Double3 inverse = WorldBox.InverseDirection(direction);
-        if (double.IsPositiveInfinity(_nodes[0].Bounds.Inflated(halfExtent).Entry(origin, inverse, maxDistance)))
+        NodeQuery query = new(origin, WorldBox.InverseDirection(direction), halfExtent);
+        if (double.IsPositiveInfinity(Entry(_nodes[0], query, maxDistance)))
         {
             return;
         }
@@ -166,8 +161,8 @@ internal sealed class BoundingVolumeHierarchy
 
             int first = nodeIndex + 1;
             int second = node.Start;
-            double firstEntry = _nodes[first].Bounds.Inflated(halfExtent).Entry(origin, inverse, maxDistance);
-            double secondEntry = _nodes[second].Bounds.Inflated(halfExtent).Entry(origin, inverse, maxDistance);
+            double firstEntry = Entry(_nodes[first], query, maxDistance);
+            double secondEntry = Entry(_nodes[second], query, maxDistance);
             if (firstEntry > secondEntry)
             {
                 (first, second) = (second, first);
@@ -231,8 +226,56 @@ internal sealed class BoundingVolumeHierarchy
         }
     }
 
-    /// <summary>A leaf (<see cref="Count"/> items from <see cref="Start"/>) or an inner node (second child at <see cref="Start"/>).</summary>
-    private readonly record struct Node(WorldBox Bounds, int Start, int Count);
+    /// <summary>
+    /// Where the query's ray enters the node's box inflated by the query's half extent (the near end of
+    /// <c>node.Bounds.Inflated(halfExtent).Clip(origin, inverse, maxDistance, ...)</c>, with the same operations in the same
+    /// order), or <see cref="double.PositiveInfinity"/> when it misses. Written out on plain fields because it runs for every
+    /// node a query visits: unoptimized builds pay for each small call and property read.
+    /// </summary>
+    private static double Entry(in Node node, in NodeQuery query, double maxDistance)
+    {
+        double x0 = (node.MinimumX - query.HalfX - query.OriginX) * query.InverseX;
+        double x1 = (node.MaximumX + query.HalfX - query.OriginX) * query.InverseX;
+        double y0 = (node.MinimumY - query.HalfY - query.OriginY) * query.InverseY;
+        double y1 = (node.MaximumY + query.HalfY - query.OriginY) * query.InverseY;
+        double z0 = (node.MinimumZ - query.HalfZ - query.OriginZ) * query.InverseZ;
+        double z1 = (node.MaximumZ + query.HalfZ - query.OriginZ) * query.InverseZ;
+        double near = Math.Max(Math.Max(Math.Min(x0, x1), Math.Min(y0, y1)), Math.Max(Math.Min(z0, z1), 0));
+        double far = Math.Min(Math.Min(Math.Max(x0, x1), Math.Max(y0, y1)), Math.Min(Math.Max(z0, z1), maxDistance));
+        return near <= far ? near : double.PositiveInfinity;
+    }
+
+    /// <summary>
+    /// A leaf (<see cref="Count"/> items from <see cref="Start"/>) or an inner node (second child at <see cref="Start"/>), its
+    /// bounds kept as plain fields for <see cref="Entry"/>.
+    /// </summary>
+    private readonly struct Node(WorldBox bounds, int start, int count)
+    {
+        public readonly double MinimumX = bounds.Minimum.X;
+        public readonly double MinimumY = bounds.Minimum.Y;
+        public readonly double MinimumZ = bounds.Minimum.Z;
+        public readonly double MaximumX = bounds.Maximum.X;
+        public readonly double MaximumY = bounds.Maximum.Y;
+        public readonly double MaximumZ = bounds.Maximum.Z;
+        public readonly int Start = start;
+        public readonly int Count = count;
+
+        public WorldBox Bounds => new(new Double3(MinimumX, MinimumY, MinimumZ), new Double3(MaximumX, MaximumY, MaximumZ));
+    }
+
+    /// <summary>A swept box query's ray (with each direction component's reciprocal) and half size, as plain fields.</summary>
+    private readonly struct NodeQuery(Double3 origin, Double3 inverse, Double3 halfExtent)
+    {
+        public readonly double OriginX = origin.X;
+        public readonly double OriginY = origin.Y;
+        public readonly double OriginZ = origin.Z;
+        public readonly double InverseX = inverse.X;
+        public readonly double InverseY = inverse.Y;
+        public readonly double InverseZ = inverse.Z;
+        public readonly double HalfX = halfExtent.X;
+        public readonly double HalfY = halfExtent.Y;
+        public readonly double HalfZ = halfExtent.Z;
+    }
 
     private sealed class Builder(WorldBox[] boxes, Double3[] centers, int[] items, List<Node> nodes)
     {

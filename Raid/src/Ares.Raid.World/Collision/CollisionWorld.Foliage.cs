@@ -31,6 +31,7 @@ public sealed partial class CollisionWorld
     {
         Map = source.Map;
         _meshTrees = source._meshTrees;
+        _hullTrees = source._hullTrees;
         _tiles = source._tiles;
         _tileBounds = source._tileBounds;
         _tileTree = source._tileTree;

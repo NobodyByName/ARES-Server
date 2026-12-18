@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Immutable;
 using System.Numerics;
 using Ares.Common.Maps;
@@ -20,6 +21,11 @@ public sealed partial class CollisionWorld
 {
     private const float MinimumScale = 1e-6f;
     private const int MeshTreeMinimumTriangles = 16;
+    private const int HullTreeMinimumHulls = 16;
+
+    // Body units each hull's box grows by in its body's hull hierarchy, so rounding never drops a hull that the exact
+    // bounds test would keep.
+    private const double HullTreeMargin = 1;
 
     private readonly int[] _placements;
     private readonly BoundingVolumeHierarchy _placementTree;
@@ -27,6 +33,7 @@ public sealed partial class CollisionWorld
     private readonly WorldBox[] _tileBounds;
     private readonly BoundingVolumeHierarchy _tileTree;
     private readonly Dictionary<TriangleMesh, BoundingVolumeHierarchy> _meshTrees = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<CollisionBody, BoundingVolumeHierarchy> _hullTrees = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Indexes the collision of a map for one raid.</summary>
     /// <param name="map">The map's static collision.</param>
@@ -53,6 +60,7 @@ public sealed partial class CollisionWorld
 
             placements.Add(index);
             AddMeshTrees(map.Bodies[placement.BodyIndex]);
+            AddHullTree(map.Bodies[placement.BodyIndex]);
             placementBounds.Add(new WorldBox(Double3.From(placement.WorldMinimum), Double3.From(placement.WorldMaximum)));
         }
 
@@ -214,6 +222,35 @@ public sealed partial class CollisionWorld
         }
     }
 
+    // A body with many convex hulls gets a hierarchy of their bounds, so a query near it tests only the hulls it can reach.
+    private void AddHullTree(CollisionBody body)
+    {
+        if (body.ConvexHulls.Length < HullTreeMinimumHulls || _hullTrees.ContainsKey(body))
+        {
+            return;
+        }
+
+        Double3 margin = new(HullTreeMargin, HullTreeMargin, HullTreeMargin);
+        WorldBox[] boxes = [.. body.ConvexHulls.Select(hull => new WorldBox(Double3.From(hull.Bounds.Minimum) - margin, Double3.From(hull.Bounds.Maximum) + margin))];
+        _hullTrees.Add(body, BoundingVolumeHierarchy.Build(boxes));
+    }
+
+    /// <summary>
+    /// The indexes of a body's hulls whose grown bounds a box of half size <paramref name="halfExtent"/> touches while moving
+    /// along a body-space ray (a point for a zero extent), in the body's hull order: a superset of the hulls the exact bounds
+    /// tests accept. The array is rented from <see cref="ArrayPool{T}.Shared"/>; the caller returns it.
+    /// </summary>
+    private static int[] HullCandidates(BoundingVolumeHierarchy tree, int hullCount, Double3 origin, Double3 direction, Double3 halfExtent, double maxDistance,
+        out int count)
+    {
+        int[] buffer = ArrayPool<int>.Shared.Rent(hullCount);
+        HullCollector collector = new(buffer);
+        tree.Sweep(origin, direction, halfExtent, maxDistance, ref collector);
+        count = collector.Count;
+        buffer.AsSpan(0, count).Sort();
+        return buffer;
+    }
+
     private static WorldBox TileBounds(HeightFieldTile tile)
     {
         short lowest = short.MaxValue;
@@ -280,9 +317,24 @@ public sealed partial class CollisionWorld
         }
 
         // Body-space normals transform with the inverse transpose of the scale.
-        foreach (ConvexHull hull in body.ConvexHulls)
+        if (_hullTrees.TryGetValue(body, out BoundingVolumeHierarchy? hullTree))
         {
-            hit |= Closer(ShapeRaycasts.Hull(hull, localOrigin, localDirection, t, out double candidate, out Double3 shapeNormal), candidate, shapeNormal.DivideBy(scale), ref t, ref frameNormal);
+            int[] candidates = HullCandidates(hullTree, body.ConvexHulls.Length, localOrigin, localDirection, default, t, out int count);
+            foreach (int index in candidates.AsSpan(0, count))
+            {
+                hit |= Closer(ShapeRaycasts.Hull(body.ConvexHulls[index], localOrigin, localDirection, t, out double candidate, out Double3 shapeNormal), candidate,
+                    shapeNormal.DivideBy(scale), ref t, ref frameNormal);
+            }
+
+            ArrayPool<int>.Shared.Return(candidates);
+        }
+        else
+        {
+            foreach (ConvexHull hull in body.ConvexHulls)
+            {
+                hit |= Closer(ShapeRaycasts.Hull(hull, localOrigin, localDirection, t, out double candidate, out Double3 shapeNormal), candidate, shapeNormal.DivideBy(scale), ref t,
+                    ref frameNormal);
+            }
         }
 
         hit |= RaycastMeshes(placement, body.TriangleMeshes, localOrigin, localDirection, ref t, ref frameNormal, ref surface);
@@ -381,6 +433,18 @@ public sealed partial class CollisionWorld
             Distance = t;
             Normal = normal.Normalized();
             return t;
+        }
+    }
+
+    /// <summary>Collects every item a hierarchy query reaches, without narrowing the query.</summary>
+    private struct HullCollector(int[] buffer) : IRayVisitor
+    {
+        public int Count { get; private set; }
+
+        public double Visit(int item, double maxDistance)
+        {
+            buffer[Count++] = item;
+            return maxDistance;
         }
     }
 }

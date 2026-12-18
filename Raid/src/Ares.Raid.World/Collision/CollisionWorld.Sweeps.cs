@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Immutable;
 using System.Numerics;
 using Ares.Common.Maps;
@@ -11,6 +12,9 @@ namespace Ares.Raid.World.Collision;
 public sealed partial class CollisionWorld
 {
     private const int PenetrationPasses = 16;
+
+    // Centimetres a landscape cell must lie clear of a query's swept bounds to be skipped without building its triangles.
+    private const double CellSkipMargin = 1;
 
     /// <summary>
     /// Sweeps a sphere on one channel; see <see cref="SweepSphere(Vector3D, Vector3D, double, PlacementFlags, CollisionComplexity)"/>.
@@ -218,16 +222,52 @@ public sealed partial class CollisionWorld
             }
         }
 
-        foreach (ConvexHull hull in body.ConvexHulls)
+        return TestHulls(body, scale, ref test) && TestMeshes(body.TriangleMeshes, scale, ref test);
+    }
+
+    /// <summary>Runs a test against the convex hulls whose bounds the query reaches, in the body's order; false when the test stops.</summary>
+    private bool TestHulls<TTest>(CollisionBody body, Vector3 scale, ref TTest test)
+        where TTest : struct, IShapeTest
+    {
+        if (!_hullTrees.TryGetValue(body, out BoundingVolumeHierarchy? tree))
         {
-            ScaledBounds(hull.Bounds, scale, out Double3 minimum, out Double3 maximum);
-            if (test.Query.Reaches(minimum, maximum, test.Limit) && !test.Test(new HullShape(hull, scale), 0))
+            foreach (ConvexHull hull in body.ConvexHulls)
             {
-                return false;
+                if (!TestHull(hull, scale, ref test))
+                {
+                    return false;
+                }
             }
+
+            return true;
         }
 
-        return TestMeshes(body.TriangleMeshes, scale, ref test);
+        // The hull hierarchy is in body space, where the query's swept box divides by the scale. The limit only shrinks
+        // while hulls are tested, so the candidates found with the current one hold every hull the loop would accept.
+        CapsuleQuery query = test.Query;
+        int[] candidates = HullCandidates(tree, body.ConvexHulls.Length, query.Center.DivideBy(scale), query.Motion.DivideBy(scale), query.Extent.DivideBy(Vector3.Abs(scale)),
+            test.Limit, out int count);
+        bool goOn = true;
+        foreach (int index in candidates.AsSpan(0, count))
+        {
+            if (TestHull(body.ConvexHulls[index], scale, ref test))
+            {
+                continue;
+            }
+
+            goOn = false;
+            break;
+        }
+
+        ArrayPool<int>.Shared.Return(candidates);
+        return goOn;
+    }
+
+    private static bool TestHull<TTest>(ConvexHull hull, Vector3 scale, ref TTest test)
+        where TTest : struct, IShapeTest
+    {
+        ScaledBounds(hull.Bounds, scale, out Double3 minimum, out Double3 maximum);
+        return !test.Query.Reaches(minimum, maximum, test.Limit) || test.Test(new HullShape(hull, scale), 0);
     }
 
     /// <summary>Runs a test against the triangle meshes whose bounds the query reaches; false when the test stops.</summary>
@@ -296,10 +336,24 @@ public sealed partial class CollisionWorld
         int lastX = Math.Clamp((int)Math.Floor(high.X / tile.SpacingX), 0, cellsX - 1);
         int firstY = Math.Clamp((int)Math.Floor(low.Y / tile.SpacingY), 0, cellsY - 1);
         int lastY = Math.Clamp((int)Math.Floor(high.Y / tile.SpacingY), 0, cellsY - 1);
+        ReadOnlySpan<short> heights = tile.Heights.AsSpan();
+        double scale = tile.HeightScale;
         for (int y = firstY; y <= lastY; y++)
         {
             for (int x = firstX; x <= lastX; x++)
             {
+                // A cell whose corners all lie clear below or above the query's swept bounds holds no triangle the bounds
+                // test accepts (its triangles span its corners' heights; the margin covers rounding), so none is built.
+                int corner = (y * tile.CountX) + x;
+                double h00 = heights[corner] * scale;
+                double h10 = heights[corner + 1] * scale;
+                double h01 = heights[corner + tile.CountX] * scale;
+                double h11 = heights[corner + tile.CountX + 1] * scale;
+                if (Math.Max(Math.Max(h00, h10), Math.Max(h01, h11)) < low.Z - CellSkipMargin || Math.Min(Math.Min(h00, h10), Math.Min(h01, h11)) > high.Z + CellSkipMargin)
+                {
+                    continue;
+                }
+
                 for (int half = 0; half < 2; half++)
                 {
                     if (!HeightFieldRaycast.CellTriangle(tile, x, y, half == 1, out Double3 a, out Double3 b, out Double3 c))

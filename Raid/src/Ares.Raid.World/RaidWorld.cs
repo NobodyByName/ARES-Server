@@ -68,6 +68,10 @@ public sealed class RaidWorld
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2);
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
         Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers };
+
+        // ARCs fly against the world without foliage: built now, while the raid is prepared, instead of at the first ARC's
+        // spawn on the game loop.
+        _ = Collision?.WithoutFoliage;
         Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt, GameData.ArcAwareness, worlds.Profile)
         {
             Players = SensedPlayers,
