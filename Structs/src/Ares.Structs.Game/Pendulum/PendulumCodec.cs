@@ -163,7 +163,11 @@ public sealed class PendulumCodec
             buffer[at + 19]);
     }
 
-    /// <summary>Reads a frame coded against <paramref name="previous"/>.</summary>
+    /// <summary>
+    /// Reads a frame coded against <paramref name="previous"/>. A slot is read when the frame gives it a descriptor, names
+    /// it as changed, or lays it out anew while it holds a variable (from the previous frame or this one); a new
+    /// descriptor or layout restarts the value from the descriptor's default.
+    /// </summary>
     /// <param name="reader">Source.</param>
     /// <param name="previous">The previous frame's slots by index (empty for none).</param>
     /// <returns>The frame's slots by index.</returns>
@@ -221,10 +225,20 @@ public sealed class PendulumCodec
             fresh |= 1UL << slot;
         }
 
+        // A slot the frame moves or resizes has its value read whenever it holds a variable, named as changed or not.
+        ulong moved = 0;
+        for (int slot = 0; slot < SlotCount; slot++)
+        {
+            if (PendulumMasks.IsSet(layout, slot) && slots.GetValueOrDefault(slot) is { DescriptorId: not null, Position: not RemovedPosition })
+            {
+                moved |= 1UL << slot;
+            }
+        }
+
         ulong changed = PendulumMasks.ReadSparseMask(reader);
         for (int slot = 0; slot < SlotCount; slot++)
         {
-            if (!PendulumMasks.IsSet(fresh | changed, slot))
+            if (!PendulumMasks.IsSet(fresh | moved | changed, slot))
             {
                 continue;
             }

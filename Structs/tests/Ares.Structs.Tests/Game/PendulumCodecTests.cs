@@ -38,6 +38,36 @@ public sealed class PendulumCodecTests
         Assert.Equal((PendulumCodecVectors.PawnSteady, PendulumCodecVectors.PawnSteadyBits), Encode(writer => Codec.WriteFrame(writer, PawnSlots(5003, null), before)));
     }
 
+    // The game reads the value of a slot a frame lays out anew whenever the slot holds a variable: the frame does not
+    // name it as changed, and its value restarts from the descriptor's default.
+    [Fact]
+    public void A_slot_laid_out_anew_is_read_when_it_holds_a_variable()
+    {
+        Dictionary<int, PendulumSlot> before = PawnSlots(5000, null).ToDictionary(slot => slot.Slot);
+        PendulumSlot graph = before[PawnBlackboard.GraphStateSlot];
+        int descriptor = graph.DescriptorId!.Value;
+        int page = before.Values.Max(slot => slot.Position + slot.Size);
+        byte[] value = Codec.Value(descriptor, [new PendulumIntegerValue(PawnBlackboard.TickField, 7)]);
+
+        BitWriter writer = new();
+        writer.WriteBit(true);
+        SlotMask(writer, 1UL << graph.Slot);
+        SlotMask(writer, 0);
+        writer.WriteBounded((uint)page, 64);
+        writer.WriteBounded((uint)graph.Size, 63);
+        writer.WriteBit(false);
+        SlotMask(writer, 0);
+        Codec.WriteValue(writer, descriptor, value, Codec.DefaultValue(descriptor));
+
+        BitReader reader = new(writer.ToArray(), writer.Length);
+        Dictionary<int, PendulumSlot> decoded = Codec.ReadFrame(reader, before);
+
+        Assert.Equal(0, reader.Remaining);
+        Assert.Equal((page, graph.Size, graph.DescriptorId), (decoded[graph.Slot].Position, decoded[graph.Slot].Size, decoded[graph.Slot].DescriptorId));
+        Assert.Equal(value, decoded[graph.Slot].Value);
+        Assert.All(before.Values.Where(slot => slot.Slot != graph.Slot), slot => Assert.Same(slot, decoded[slot.Slot]));
+    }
+
     [Fact]
     public void Integer_fields_read_back_what_was_applied()
     {
@@ -129,6 +159,20 @@ public sealed class PendulumCodecTests
         }
 
         return [.. slots];
+    }
+
+    // A slot mask as frames code it: per eight slots, a bit for none of them, or their eight bits.
+    private static void SlotMask(BitWriter writer, ulong mask)
+    {
+        for (int offset = 0; offset < PendulumCodec.SlotCount; offset += 8)
+        {
+            ulong unit = (mask >> offset) & 0xFF;
+            writer.WriteBit(unit == 0);
+            if (unit != 0)
+            {
+                writer.WriteBits(unit, 8);
+            }
+        }
     }
 
     private static ulong Quantize(double world) => (ulong)Math.Round((world + PawnBlackboard.PositionRange) * ((1 << 24) - 1) / (2 * PawnBlackboard.PositionRange), MidpointRounding.ToEven);
