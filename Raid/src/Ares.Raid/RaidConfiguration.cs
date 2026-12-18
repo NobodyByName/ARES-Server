@@ -24,7 +24,7 @@ public sealed record RaidConfiguration
           --advertise-host <host>     Host name or IPv4 address players connect to (required)
           --control-port <n>          Allocation API port, on loopback (required)
           --control-token-file <f>    Operator token shared with the Host (required)
-          --max-players <n>           Most players in one raid, across every party (default 1)
+          --max-players <n>           Most players in one raid, across every party (default 16)
           --fill-seconds <n>          Seconds after the first party during which other parties may join (0 to 600, default 60)
           --stop-on-input-close       Stop when standard input closes (ARES-Host keeps it open while it runs)
           --lighting <tag>            Lighting of the raid (default: picked by the map's weights)
@@ -61,7 +61,7 @@ public sealed record RaidConfiguration
     public required string OperatorToken { get; init; }
 
     /// <summary>Most players in one raid, across every party.</summary>
-    public int MaxPlayers { get; private init; } = 1;
+    public int MaxPlayers { get; private init; } = 16;
 
     /// <summary>Seconds after the first party during which other parties may join.</summary>
     public int FillSeconds { get; private init; } = 60;
@@ -112,7 +112,7 @@ public sealed record RaidConfiguration
         string? lighting = arguments.GetString("lighting");
         string? gameDataDirectory = arguments.GetString("game-data-dir");
         string? contentDirectory = arguments.GetString("content-dir");
-        int maxPlayers = arguments.GetInt32("max-players", 1);
+        int maxPlayers = arguments.GetInt32("max-players", 16);
         int fillSeconds = arguments.GetInt32("fill-seconds", 60);
         int lootCullDistance = arguments.GetInt32("loot-cull-distance", RaidSettings.DefaultLootCullDistance);
         int extractionSeconds = arguments.GetInt32("extraction-seconds", RaidSettings.DefaultExtractionSeconds);

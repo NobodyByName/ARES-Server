@@ -14,7 +14,7 @@ and each process exits when its raid is over. Host persists each account's stash
 loadout. A raid's loadout stays locked until that raid is over; restarting Host ends its raids and
 unlocks the loadout.
 
-A raid holds up to `raid-players` players across its parties (default 1). A new party joins a
+A raid holds up to `raid-players` players across its parties (default 16). A new party joins a
 running raid that has room during that raid's first `raid-fill-seconds` (default 60); otherwise
 Host starts another raid. Players in the same raid see each other's characters walk, crouch, hold
 their gun and aim. Each player leaves on their own, and the raid ends when the last one leaves.

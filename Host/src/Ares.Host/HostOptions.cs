@@ -47,7 +47,7 @@ internal static class HostOptions
     internal static HostOption RaidExecutable { get; } = new("raid-executable", "<path>", "ARES-Raid executable Host starts for matchmaking",
         DefaultNote: "none; tickets stay MATCHING");
     internal static HostOption SessionControlTokenFile { get; } = new("session-control-token-file", "<f>", "Operator token Host shares with the Raid servers it starts");
-    internal static HostOption RaidPlayers { get; } = new("raid-players", "<n>", "Most players in one raid, across every party", "1");
+    internal static HostOption RaidPlayers { get; } = new("raid-players", "<n>", "Most players in one raid, across every party", "16");
     internal static HostOption RaidFillSeconds { get; } = new("raid-fill-seconds", "<n>",
         "Seconds after a raid's first party during which other parties may join, 0 to 600", "60");
     internal static HostOption RaidPort { get; } = new("raid-port", "<n>", "UDP game port of the first raid; each further raid uses the next port", "7777");

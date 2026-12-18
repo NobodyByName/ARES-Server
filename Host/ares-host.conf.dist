@@ -48,7 +48,7 @@ raid-executable =
 session-control-token-file =
 # Most players in one raid, across every party: at least 1. A new party joins a running raid
 # that has room, else Host starts another raid.
-raid-players = 1
+raid-players = 16
 # Seconds after a raid's first party during which other parties may join it (0 to 600).
 raid-fill-seconds = 60
 # Raids listen on Host's bind address and advertise the public-origin host to players.
