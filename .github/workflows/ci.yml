@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # Warnings are errors and the code style rules run in the build, so only whitespace is left to the format check.
+      - name: Build
+        run: dotnet build ARES-Server.slnx -c Release
+      - name: Check formatting
+        run: dotnet format whitespace ARES-Server.slnx --verify-no-changes
+      # The Host tests need a MongoDB replica set on 127.0.0.1:27017. Each test has its own database, so MongoDB
+      # needs its recommended open-file limit: with a default of 1024 it stops during the run.
+      - name: Start MongoDB
+        run: |
+          docker run --detach --name mongodb --publish 127.0.0.1:27017:27017 --ulimit nofile=64000:64000 \
+            mongo:8.0 --replSet rs0 --bind_ip_all
+          timeout 60 bash -c 'until docker exec mongodb mongosh --quiet --eval "db.adminCommand({ ping: 1 })"; do sleep 1; done'
+          docker exec mongodb mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] })'
+          timeout 60 bash -c 'until docker exec mongodb mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true; do sleep 1; done'
+      # Tests that need the real game data are skipped here (see CONTRIBUTE.md).
+      - name: Test
+        run: dotnet test --solution ARES-Server.slnx -c Release --no-build
+      - name: Check the content map
+        run: node tools/render-content-map.mjs --check
