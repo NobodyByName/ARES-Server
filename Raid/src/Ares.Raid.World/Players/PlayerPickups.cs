@@ -49,6 +49,9 @@ internal sealed class PlayerPickups : IPlayerFamily
     /// <summary>Pickup channels open now (or on the way).</summary>
     public int ChannelsInUse => _links.Count;
 
+    /// <summary>Whether every pickup channel is in use now, so a new pickup waits until one goes dormant.</summary>
+    public bool ChannelsFull => _links.FreeChannel() is null;
+
     /// <summary>Requests received on pickup interactions, oldest first, as pickup:request@input frame.</summary>
     public IReadOnlyList<string> Requests => _requests;
 

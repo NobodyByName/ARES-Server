@@ -31,10 +31,12 @@ namespace Ares.Raid;
 /// <param name="Vanished">Whether <c>vanish</c> hides the player (true) or shows them (false); null toggles.</param>
 /// <param name="Amount">The damage of <c>damage</c>, or the health <c>heal</c> gives (null heals to full).</param>
 /// <param name="DamageType">The damage type of <c>damage</c>.</param>
+/// <param name="Item">Technical name of the item <c>spawn-item</c> spawns.</param>
+/// <param name="Quantity">The amount of the stack <c>spawn-item</c> spawns.</param>
 public sealed record AdminRequest(string Name, string? Player = null, Vector3D? Position = null, double? YawDegrees = null,
     int? Container = null, int? FreeStanding = null, LootContainerClass? Class = null, ArcClass? Arc = null, string? Spawner = null,
     int? ArcIndex = null, string? Part = null, ArcAlertWord? Alertness = null, bool? Vanished = null, double? Amount = null,
-    ArcDamageType? DamageType = null);
+    ArcDamageType? DamageType = null, string? Item = null, int? Quantity = null);
 
 /// <summary>What <c>arc-alert</c> holds an ARC at: an alertness, or released to its own.</summary>
 public enum ArcAlertWord
@@ -165,6 +167,10 @@ public sealed class RaidAdmin : IAdminService
                     : (null, classes.Count == 0
                         ? [$"No supported container class matches {words[1]}."]
                         : [$"{classes.Count} container classes match {words[1]}:", .. classes.Take(ListedClasses).Select(ShortName)]);
+            case (AdminApi.SpawnItem, 2 or 3):
+                return words.Length == 2 || Count(words[2]) is > 0
+                    ? (new AdminRequest(AdminApi.SpawnItem, words[0], Item: words[1], Quantity: words.Length == 3 ? Count(words[2]) : 1), [])
+                    : (null, [$"The quantity {words[2]} is not a whole number of at least 1."]);
             case (AdminApi.SpawnArc, 2):
                 return Arcs.Find(words[0]) is { } arc
                     ? (new AdminRequest(AdminApi.SpawnArc, words[1], Arc: arc), [])
@@ -288,6 +294,7 @@ public sealed class RaidAdmin : IAdminService
             {
                 AdminApi.Teleport => Teleport(target, request.Position!.Value, request.YawDegrees),
                 AdminApi.TeleportToLoot => TeleportToLoot(target, request),
+                AdminApi.SpawnItem => SpawnItem(target, request.Item!, request.Quantity!.Value),
                 AdminApi.SpawnArc => SpawnArc(target, request.Arc!),
                 AdminApi.ArcAlert => AlertArc(target, request, target),
                 AdminApi.ArcShoot => ShootArc(target, request.ArcIndex!.Value),
@@ -338,6 +345,27 @@ public sealed class RaidAdmin : IAdminService
             ? AdminResult.Success([$"Spawned container {container.Index} ({ShortName(type)}) id 0x{container.Guid:x} at {Text(container.Location)} yaw {container.Rotation.Yaw.ToString("0.#", CultureInfo.InvariantCulture)}.",
                 $"Holds {player.DescribeLoot(container.Index)}"])
             : Refused(refusal);
+    }
+
+    private static AdminResult SpawnItem(PlayerChannels player, string name, int quantity)
+    {
+        AdminRefusal refusal = player.SpawnItem(name, quantity, out SpawnedItem? spawned, out long stackSize);
+        if (refusal != AdminRefusal.None || spawned is not { Pickup: { } pickup })
+        {
+            return refusal switch
+            {
+                AdminRefusal.NoSuchItem => AdminResult.Failure(StatusCodes.Status404NotFound, "no_such_item", [$"No item has the technical name {name}."]),
+                AdminRefusal.ItemNotCarried => AdminResult.Failure(StatusCodes.Status409Conflict, "item_not_carried", [$"{name} cannot be carried in a raid."]),
+                AdminRefusal.InvalidQuantity => AdminResult.Failure(StatusCodes.Status400BadRequest, "invalid_quantity",
+                    [stackSize == 1 ? $"{name} does not stack: the quantity must be 1." : $"{name} stacks up to {stackSize}: the quantity must be 1 to {stackSize}."]),
+                AdminRefusal.NoPickupChannels => AdminResult.Failure(StatusCodes.Status409Conflict, "no_pickup_channels",
+                    ["Every pickup channel of the player's client is busy delivering items; try again in a moment."]),
+                _ => Refused(refusal),
+            };
+        }
+
+        string where = spawned.OnGround ? "on the ground" : "just above their feet (no ground found below)";
+        return AdminResult.Success([$"Spawned pickup #{pickup.Index} ({name} x{quantity}) id 0x{pickup.Guid:x} at {Text(pickup.Location)}, in front of {player.UserId} {where}."]);
     }
 
     private static AdminResult SpawnArc(PlayerChannels player, ArcClass type)

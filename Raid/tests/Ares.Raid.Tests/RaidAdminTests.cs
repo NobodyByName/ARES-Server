@@ -2,6 +2,7 @@ using Ares.Common.Control;
 using Ares.Common.Control.Server;
 using Ares.Raid.Tests.World;
 using Ares.Raid.World.Loot;
+using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Loot;
@@ -18,6 +19,9 @@ public sealed class RaidAdminTests
     [InlineData("teleport-to-loot", "42", "17")]
     [InlineData("teleport-to-loot", "42", "free-standing", "3")]
     [InlineData("spawn-loot", "42", "BP_SocketContainer_Rover_01")]
+    [InlineData("spawn-item", "42", ItemTechnicalNames.HeavyAmmo)]
+    [InlineData("spawn-item", "Alice", ItemTechnicalNames.HeavyAmmo, "30")]
+    [InlineData("spawn-item", "42", "DA_Item_NoSuchItem")]
     [InlineData("spawn-arc", "wasp", "42")]
     [InlineData("spawn-arc", "WASP", "Alice")]
     [InlineData("despawn-arcs")]
@@ -51,6 +55,10 @@ public sealed class RaidAdminTests
     [InlineData("teleport-to-loot", "42", "-1")]
     [InlineData("teleport-to-loot", "42", "free", "1")]
     [InlineData("spawn-loot", "42", "NoSuchContainerClass")]
+    [InlineData("spawn-item", "42")]
+    [InlineData("spawn-item", "42", ItemTechnicalNames.HeavyAmmo, "-1")]
+    [InlineData("spawn-item", "42", ItemTechnicalNames.HeavyAmmo, "1.5")]
+    [InlineData("spawn-item", "42", ItemTechnicalNames.HeavyAmmo, "1", "2")]
     [InlineData("spawn-arc", "42", "wasp")]
     [InlineData("spawn-arc", "wasp")]
     [InlineData("despawn-arcs", "42")]
@@ -91,6 +99,9 @@ public sealed class RaidAdminTests
 
         Assert.Equal(("42", new Vector3D(1, -2.5, 300), 90.0), (teleport.Player, teleport.Position!.Value, teleport.YawDegrees!.Value));
         Assert.Equal(("Alice", 3, (int?)null), (free.Player, free.FreeStanding!.Value, free.Container));
+        AdminRequest item = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("spawn-item", ["Alice", ItemTechnicalNames.HeavyAmmo])).Request!;
+        Assert.Equal(("Alice", ItemTechnicalNames.HeavyAmmo, (int?)1), (item.Player, item.Item, item.Quantity));
+        Assert.Equal(30, RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("spawn-item", ["42", ItemTechnicalNames.HeavyAmmo, "30"])).Request!.Quantity);
         AdminRequest arc = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("spawn-arc", ["Wasp", "Alice"])).Request!;
         Assert.Equal(("Alice", Arcs.Wasp), (arc.Player, arc.Arc));
         AdminRequest alert = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("arc-alert", ["3", "ALERT"])).Request!;

@@ -1,11 +1,19 @@
+using System.Globalization;
+using System.Numerics;
+using Ares.Common.Control;
+using Ares.Common.Control.Server;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Maps;
+using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Replication;
@@ -319,6 +327,141 @@ public sealed class PickupTests
         Assert.Equal(new Dictionary<string, object?> { [PropertyNames.CurrentInteractionState] = (ulong)CurrentInteractionState.SuccessDisabled },
             new PropertyCodec(new ValueCodec(GameReplication.Catalog, [DoorClasses.InteractionState])).Decode(new PropertyLayout(GameReplication.Catalog, Pickups.InteractionClass), interaction.Content));
         Assert.Equal(0, reader.Remaining);
+    }
+
+    [Fact]
+    public async Task An_operator_spawned_stack_lies_on_the_ground_ahead_of_the_player_and_their_client_picks_it_up()
+    {
+        Vector3D at = new ScriptedPlayer().Member.Spawn.Location;
+        double floor = at.Z - 30;
+        ScriptedPlayer session = new(collision: Floor(at with { Z = floor }));
+        session.Possess();
+        (uint frame, double time) = Stand(session, 30, 100, at, 16);
+        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        ushort ammo = TestGameData.Items.HeavyAmmoIndex;
+        int stack = TestGameData.Items.MaxAmount(ammo);
+        HashSet<ushort> ammoIndexes = [ammo];
+        int carried = session.Member.Inventory.Carrying(ammoIndexes);
+        session.Sent.Clear();
+
+        AdminResult result = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, stack.ToString(CultureInfo.InvariantCulture));
+        WorldPickup pickup = session.Raid.Pickups.All[^1];
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal((ammo, stack, true, 0L), (pickup.Item.AssetIndex, pickup.Item.Amount, pickup.FromOperator, pickup.DroppedBy));
+        string location = string.Create(CultureInfo.InvariantCulture, $"({pickup.Location.X:0}, {pickup.Location.Y:0}, {pickup.Location.Z:0})");
+        Assert.Equal($"Spawned pickup #{pickup.Index} ({ItemTechnicalNames.HeavyAmmo} x{stack}) id 0x{pickup.Guid:x} at {location}, in front of 42 on the ground.",
+            Assert.Single(result.Reply.Lines));
+        Assert.Equal(string.Create(CultureInfo.InvariantCulture,
+            $"spawn #{pickup.Index} item {ammo} x{stack} for 42 at ({pickup.Location.X:0},{pickup.Location.Y:0},{pickup.Location.Z:0}) guid 0x{pickup.Guid:x}"),
+            session.Channels.PickupEvents[^1]);
+
+        // About one and a half metres ahead along the facing, just above the floor found there (below the feet).
+        double heading = pickup.Rotation.Yaw * Math.PI / 180;
+        Assert.InRange(((pickup.Location.X - at.X) * Math.Cos(heading)) + ((pickup.Location.Y - at.Y) * Math.Sin(heading)), 149, 151);
+        Assert.InRange(pickup.Location.Z, floor, floor + 20);
+
+        // The client gets it as a drop of no player, then picks it up into the inventory.
+        (frame, time) = Stand(session, frame, time, at, 2);
+        Assert.True(session.Channels.HasPickup(pickup.Index));
+        PickupProperties properties = OpenProperties(session, Assert.Single(session.Sent, bunch => Spawns(bunch, pickup)), pickup);
+        Assert.Equal((pickup.DroppedAt, null, stack), (properties.DropServerWorldTime, properties.DroppingPlayerId, properties.Item!.Amount));
+
+        session.Input(frame, frame + 3, pickup.Interaction, pickup.Interaction, at);
+        Assert.Equal(carried + stack, session.Member.Inventory.Carrying(ammoIndexes));
+        Assert.Equal(session.Player.Pawn, session.Raid.Pickups.All[pickup.Index].PickedUpBy);
+        Stand(session, frame + 3, time, at, 1.5);
+        Assert.True(session.Raid.Pickups.All[pickup.Index].Destroyed);
+    }
+
+    [Fact]
+    public async Task A_spawned_door_key_floats_above_the_feet_without_collision_and_once_picked_up_is_what_its_door_asks_for()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        DoorKey key = session.Raid.Doors.Doors.First(door => door.Keys.Count > 0).Keys[0];
+        ItemDefinition item = TestGameData.Data.Items.All.First(item => key.AssetIndexes.Contains(checked((ushort)item.UsableIndex)));
+        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+
+        AdminResult two = await Run(admin, AdminApi.SpawnItem, "42", item.TechnicalName, "2");
+        AdminResult result = await Run(admin, AdminApi.SpawnItem, "42", item.TechnicalName);
+        WorldPickup pickup = session.Raid.Pickups.All[^1];
+
+        Assert.Equal((400, "invalid_quantity", $"{item.TechnicalName} does not stack: the quantity must be 1."), (two.StatusCode, two.Reply.Error, Assert.Single(two.Reply.Lines)));
+        Assert.Equal(200, result.StatusCode);
+        Assert.EndsWith("in front of 42 just above their feet (no ground found below).", Assert.Single(result.Reply.Lines), StringComparison.Ordinal);
+        Assert.InRange(pickup.Location.Z, at.Z, at.Z + 20);
+        Assert.Equal(0, session.Member.Inventory.Carrying(key.AssetIndexes));
+
+        (frame, time) = Stand(session, frame, time, at, 2);
+        session.Input(frame, frame + 3, pickup.Interaction, pickup.Interaction, at);
+        Assert.True(session.Member.Inventory.Carrying(key.AssetIndexes) >= key.Amount);
+        Stand(session, frame + 3, time, at, 1);
+    }
+
+    [Fact]
+    public async Task Spawn_item_refuses_unknown_items_bad_quantities_unknown_players_and_full_pickup_channels()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        int stack = TestGameData.Items.MaxAmount(TestGameData.Items.HeavyAmmoIndex);
+
+        AdminResult unpossessed = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo);
+        (uint frame, double time) = Ready(session, at);
+        AdminResult unknown = await Run(admin, AdminApi.SpawnItem, "42", "DA_Item_NoSuchItem");
+        AdminResult currency = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.Coins);
+        AdminResult tooMany = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, (stack + 1).ToString(CultureInfo.InvariantCulture));
+        AdminResult none = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, "0");
+        AdminResult stranger = await Run(admin, AdminApi.SpawnItem, "43", ItemTechnicalNames.HeavyAmmo);
+
+        Assert.Equal((409, "player_not_possessed"), (unpossessed.StatusCode, unpossessed.Reply.Error));
+        Assert.Equal((404, "no_such_item", "No item has the technical name DA_Item_NoSuchItem."), (unknown.StatusCode, unknown.Reply.Error, Assert.Single(unknown.Reply.Lines)));
+        Assert.Equal((409, "item_not_carried"), (currency.StatusCode, currency.Reply.Error));
+        Assert.Equal((400, "invalid_quantity", $"{ItemTechnicalNames.HeavyAmmo} stacks up to {stack}: the quantity must be 1 to {stack}."),
+            (tooMany.StatusCode, tooMany.Reply.Error, Assert.Single(tooMany.Reply.Lines)));
+        Assert.Equal((400, AdminApi.InvalidCommand, "The quantity 0 is not a whole number of at least 1."), (none.StatusCode, none.Reply.Error, Assert.Single(none.Reply.Lines)));
+        Assert.Equal((404, AdminApi.PlayerNotFound), (stranger.StatusCode, stranger.Reply.Error));
+        Assert.DoesNotContain(session.Raid.Pickups.All, pickup => pickup.FromOperator);
+
+        // Every pickup channel busy: more pickups around the player than channels, none delivered yet.
+        session.HoldAcknowledgements = true;
+        for (int index = 0; index < 2 * session.Raid.Channels.Pickups.Count; index++)
+        {
+            session.Raid.Pickups.Place(Ducks(1), at, default);
+        }
+
+        Stand(session, frame, time, at, 3);
+        Assert.Equal(session.Raid.Channels.Pickups.Count, session.Channels.PickupChannelsInUse);
+        AdminResult full = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo);
+        Assert.Equal((409, "no_pickup_channels"), (full.StatusCode, full.Reply.Error));
+        Assert.DoesNotContain(session.Raid.Pickups.All, pickup => pickup.FromOperator);
+    }
+
+    private static async Task<AdminResult> Run(RaidAdmin admin, string name, params string[] arguments)
+    {
+        Task<AdminResult> running = admin.RunAsync(new AdminCommand(name, arguments), TestContext.Current.CancellationToken);
+        admin.RunPending();
+        return await running;
+    }
+
+    // A wide floor whose top is at a height, blocking physics bodies (what the ground probe looks for), with a 2 m square
+    // hole around a point so a character standing there is not on it: four slabs around the hole.
+    private static MapCollision Floor(Vector3D top)
+    {
+        const double Hole = 100;
+        const double Reach = 2000;
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        int slab = builder.AddBody(SyntheticMaps.Body("slab", boxes: [SyntheticMaps.Box(new Vector3((float)((Reach - Hole) / 2), (float)Reach, 10))]));
+        int strip = builder.AddBody(SyntheticMaps.Body("strip", boxes: [SyntheticMaps.Box(new Vector3((float)Hole, (float)((Reach - Hole) / 2), 10))]));
+        const double Middle = (Reach + Hole) / 2;
+        foreach ((int body, double x, double y) in (ReadOnlySpan<(int, double, double)>)[(slab, Middle, 0), (slab, -Middle, 0), (strip, 0, Middle), (strip, 0, -Middle)])
+        {
+            builder.AddPlacement(body, cell, SyntheticMaps.At(top.X + x, top.Y + y, top.Z - 10), CollisionChannelMask.Of(CollisionChannel.PhysicsBody));
+        }
+
+        return builder.Build();
     }
 
     private static ContainerItem Ducks(int amount) => new(s_duck.Value, Guid.NewGuid(), amount, 1);

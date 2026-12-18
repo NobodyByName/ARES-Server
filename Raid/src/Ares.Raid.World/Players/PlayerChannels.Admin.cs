@@ -61,7 +61,24 @@ public enum AdminRefusal
 
     /// <summary>The ARC cannot fire: it is dead or a wreck, has no weapon, or is firing already.</summary>
     ArcCannotFire,
+
+    /// <summary>No item has that technical name.</summary>
+    NoSuchItem,
+
+    /// <summary>The item cannot be carried in a raid (a currency, cosmetic or item with child slots).</summary>
+    ItemNotCarried,
+
+    /// <summary>The quantity is not between 1 and the item's stack size.</summary>
+    InvalidQuantity,
+
+    /// <summary>Every pickup channel of the player's client is in use right now.</summary>
+    NoPickupChannels,
 }
+
+/// <summary>An item stack an operator spawned in front of a player.</summary>
+/// <param name="Pickup">The pickup holding it.</param>
+/// <param name="OnGround">Whether it lies on the ground found below; otherwise it floats just above the character's feet.</param>
+public sealed record SpawnedItem(WorldPickup Pickup, bool OnGround);
 
 /// <summary>
 /// Operator commands acting on this player: moving the character and spawning containers and ARCs next to it. A teleport is a
@@ -83,6 +100,13 @@ public sealed partial class PlayerChannels
     // height, the top of the character's capsule.
     private const double SpawnedArcDistance = 350;
     private double SpawnedArcHeight => 2 * _raid.GameData.Map.PlayerStartCapsule.HalfHeight;
+
+    // How far in front of the character a spawned item lies, and how high above the ground below (or, with no ground
+    // there, above the character's feet). The ground is looked for from the capsule centre's height down to this many
+    // capsule half heights.
+    private const double SpawnedItemDistance = 150;
+    private const double SpawnedItemLift = 10;
+    private const double SpawnedItemGroundProbe = 4;
 
     // Seconds a teleport waits for the client's reports to come from its destination; then frames resume anyway.
     private const double TeleportConfirmSeconds = 3;
@@ -192,6 +216,62 @@ public sealed partial class PlayerChannels
         containerYaw = ((containerYaw % 360) + 360) % 360;
         container = _raid.Loot.Spawn(type, location, new Rotator(0, Math.Round(containerYaw, 1), 0));
         return container is null ? AdminRefusal.NoContainerIds : AdminRefusal.None;
+    }
+
+    /// <summary>
+    /// Spawns an item stack in front of the character as a pickup anyone may take (<see cref="WorldPickups.Spawn"/>): on the
+    /// ground there when the map collision finds one, else just above the character's feet. The item and quantity are
+    /// checked as the Host's console checks an added stack: a known technical name, the quantity within its stack size.
+    /// </summary>
+    /// <param name="technicalName">The item's technical name.</param>
+    /// <param name="quantity">The stack's amount.</param>
+    /// <param name="spawned">The spawned pickup.</param>
+    /// <param name="stackSize">The item's largest stack, once the name is known; 0 otherwise.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal SpawnItem(string technicalName, long quantity, out SpawnedItem? spawned, out long stackSize)
+    {
+        ArgumentNullException.ThrowIfNull(technicalName);
+        spawned = null;
+        stackSize = 0;
+        LoadoutDefinitions items = _raid.GameData.Items.Definitions;
+        if (!items.AssetIds.TryGetValue(technicalName, out long assetId) || !items.ByAsset.TryGetValue(assetId, out ItemDescription? item))
+        {
+            return AdminRefusal.NoSuchItem;
+        }
+
+        stackSize = item.Stackable ? item.MaxAmount : 1;
+        if (!items.SupportsCarriedItem(assetId))
+        {
+            return AdminRefusal.ItemNotCarried;
+        }
+
+        if (quantity <= 0 || quantity > stackSize)
+        {
+            return AdminRefusal.InvalidQuantity;
+        }
+
+        AdminRefusal refusal = VitalsRefusal();
+        if (refusal != AdminRefusal.None)
+        {
+            return refusal;
+        }
+
+        if (_pickups.ChannelsFull)
+        {
+            return AdminRefusal.NoPickupChannels;
+        }
+
+        double halfHeight = _raid.GameData.Map.PlayerStartCapsule.HalfHeight;
+        Vector3D feet = CharacterPosition ?? _member.Spawn.Location with { Z = _member.Spawn.Location.Z - halfHeight };
+        double yaw = CharacterYaw ?? (_member.Spawn.Yaw * Math.PI / 180);
+        Vector3D ahead = new(feet.X + (SpawnedItemDistance * Math.Cos(yaw)), feet.Y + (SpawnedItemDistance * Math.Sin(yaw)), feet.Z);
+        CollisionHit? ground = _raid.Collision?.Raycast(ahead with { Z = feet.Z + halfHeight }, -Vector3.UnitZ, SpawnedItemGroundProbe * halfHeight,
+            CollisionChannel.PhysicsBody, CollisionComplexity.Simple);
+        Vector3D location = new(Math.Round(ahead.X), Math.Round(ahead.Y), Math.Round((ground?.Point.Z ?? feet.Z) + SpawnedItemLift));
+        ContainerItem stack = new(checked((ushort)items.UsableIndex(assetId)), Guid.NewGuid(), checked((int)quantity), 1);
+        WorldPickup pickup = _raid.Pickups.Spawn(_member.Id, stack, location, new Rotator(0, Math.Round(yaw * 180 / Math.PI, 1), 0), _raid.WorldSeconds(_raid.Clock()));
+        spawned = new SpawnedItem(pickup, ground is not null);
+        return AdminRefusal.None;
     }
 
     /// <summary>Spawns an ARC in front of the character at about head height, facing it.</summary>

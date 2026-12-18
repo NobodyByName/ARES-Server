@@ -103,6 +103,17 @@ public sealed class ConsoleTests
     }
 
     [Fact]
+    public void Spawn_item_completes_item_technical_names()
+    {
+        using TestDatabase database = new();
+        using HostConsole console = new("plain", TextWriter.Null);
+        using PlayerRegistry players = AttachSynthetic(console, database);
+        Type(console, "raid 0a spawn-item tester " + ItemTechnicalNames.HeavyAmmo[..^2].ToLowerInvariant());
+        Key(console, ConsoleKey.Tab);
+        Assert.Contains("> raid 0a spawn-item tester " + ItemTechnicalNames.HeavyAmmo + "\e[0m", console.Render(120, 24), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Item_name_completion_extends_the_common_prefix_then_cycles_in_both_directions()
     {
         using TestDatabase database = new();

@@ -95,7 +95,7 @@ to their stack limit. Searching several kinds of containers, taking items, split
 loot home by extraction work with one player.
 
 Operators can steer running raids from the Host console: `raid list` shows the running raids, and
-`raid <raid-id> <command>` sends `players`, `teleport`, `teleport-to-loot`, `spawn-loot`, `spawn-arc`,
+`raid <raid-id> <command>` sends `players`, `teleport`, `teleport-to-loot`, `spawn-loot`, `spawn-item`, `spawn-arc`,
 `spawn-arc-at`, `despawn-arcs`, `arc-break`, `arc-kill`, `arc-alert`, `arc-shoot`, `vanish` or `extract` to one of them (see `help`); each raid's answer appears in the Host log. The raid id
 is also shown in the game's bottom-right corner. These are development tools.
 

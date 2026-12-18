@@ -36,6 +36,9 @@ public static class AdminApi
     /// <summary>Spawns a loot container in front of a player's character.</summary>
     public const string SpawnLoot = "spawn-loot";
 
+    /// <summary>Spawns an item stack lying in the world (a pickup) in front of a player's character.</summary>
+    public const string SpawnItem = "spawn-item";
+
     /// <summary>Spawns an ARC in front of a player's character.</summary>
     public const string SpawnArc = "spawn-arc";
 
@@ -91,7 +94,7 @@ public static class AdminApi
     public const string Busy = "raid_busy";
 
     /// <summary>Command names.</summary>
-    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, Extract, Vanish, Damage, Heal];
+    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnItem, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, Extract, Vanish, Damage, Heal];
 
     /// <summary>Commands that act on one player, and where the player is among their arguments.</summary>
     public static IReadOnlyDictionary<string, int> PlayerArgument { get; } = new Dictionary<string, int>(StringComparer.Ordinal)
@@ -99,6 +102,7 @@ public static class AdminApi
         [Teleport] = 0,
         [TeleportToLoot] = 0,
         [SpawnLoot] = 0,
+        [SpawnItem] = 0,
         [SpawnArc] = 1,
         [ArcAlert] = 2,
         [ArcShoot] = 1,
@@ -118,6 +122,7 @@ public static class AdminApi
         "teleport <player> <x> <y> <z> [yaw]  Move a player (feet position, yaw in degrees)",
         "teleport-to-loot <player> <index> | free-standing <n>  Move a player in front of a loot container",
         "spawn-loot <player> <class>  Spawn a loot container (class name or path) in front of a player",
+        "spawn-item <player> <technical-name> [quantity]  Spawn an item stack on the ground in front of a player, for anyone to pick up (quantity up to its stack size)",
         $"spawn-arc <arc> <player>  Spawn an ARC ({string.Join(", ", Arcs.All.Select(arc => arc.Name))}) in front of a player, at head height",
         "spawn-arc-at <arc> <spawner>  Spawn an ARC at one of the map's spawners (its id); it flies the spawner's route",
         "despawn-arcs  Despawn every ARC of the raid",

@@ -196,8 +196,9 @@ internal sealed partial class HostCommands(JsonEventLog log)
     // A player as the operator names them: the account name, else the user id.
     private string PlayerName(long userId) => Services?.Accounts.Find(userId)?.Name ?? userId.ToString(CultureInfo.InvariantCulture);
 
-    // Completions after "raid": list or a raid id, then a command, then the command's own arguments (ARC names, then the
-    // names of the chosen raid's players where the command takes a player).
+    // Completions after "raid": list or a raid id, then a command, then the command's own arguments (ARC names, the
+    // technical names of the items a raid can carry, then the names of the chosen raid's players where the command
+    // takes a player).
     private IEnumerable<string> RaidCompletions(string[] preceding)
     {
         IReadOnlyList<RunningRaid> running = Services?.Raids?.Running() ?? [];
@@ -225,6 +226,9 @@ internal sealed partial class HostCommands(JsonEventLog log)
             // The spawners whose enemy table holds the chosen ARC.
             AdminApi.SpawnArcAt when argument == 1 => Arcs.Find(preceding[3]) is { } spawned
                 ? (Services?.ArcSpawners ?? []).Where(spawner => spawner.EnemyTypes.Contains(spawned.EnemyType, StringComparer.Ordinal)).Select(spawner => spawner.Id)
+                : [],
+            AdminApi.SpawnItem when argument == 1 => Services?.Players.Catalog.Items is { } items
+                ? items.AssetIds.Where(item => items.SupportsCarriedItem(item.Value)).Select(item => item.Key)
                 : [],
             AdminApi.ArcBreak when argument == 1 => Services?.ArcParts ?? [],
             AdminApi.ArcAlert when argument == 1 => ["idle", "alert", "combat", "release"],
