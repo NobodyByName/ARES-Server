@@ -77,7 +77,7 @@ public sealed class HandshakeServer
     private const double CookieLifetime = 60;
 
     /// <summary>How long a connection entry lives without traffic.</summary>
-    private const double ConnectionLifetime = 60;
+    internal const double ConnectionLifetime = 60;
 
     private const int KeyBytes = 32;
     private static readonly byte[] s_label = [.. "ARES handshake cookie"u8];

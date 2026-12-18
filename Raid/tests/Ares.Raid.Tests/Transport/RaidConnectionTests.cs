@@ -131,6 +131,21 @@ public sealed class RaidConnectionTests
     }
 
     [Fact]
+    public void A_silent_connection_times_out_with_its_last_login_step()
+    {
+        (RaidConnections connections, Client client) = Start();
+        client.SendControl(new ControlHello(Version, "42", 0));
+        _now[0] += 61;
+
+        (IPEndPoint peer, ConnectionResult result) = Assert.Single(connections.Poll());
+
+        Assert.Equal((s_peer, ConnectionEvent.TimedOut), (peer, result.Event));
+        Assert.Equal("no client packet for 60 s; last step: Challenge sent, not acknowledged", result.Detail);
+        Assert.Equal(0, connections.Count);
+        Assert.Empty(connections.Poll());
+    }
+
+    [Fact]
     public void Polling_sends_keepalives_and_retries()
     {
         (RaidConnections connections, Client client) = Start();

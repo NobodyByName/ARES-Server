@@ -66,6 +66,9 @@ public enum ConnectionEvent
 
     /// <summary>The connection was dropped after an error while polling.</summary>
     Dropped,
+
+    /// <summary>No client packet arrived for the connection lifetime; the connection was dropped.</summary>
+    TimedOut,
 }
 
 /// <summary>Outcome of a datagram or poll.</summary>
@@ -106,6 +109,7 @@ public sealed class RaidConnections
     private readonly Func<double> _clock;
     private readonly double _keepaliveInterval;
     private readonly Dictionary<IPEndPoint, ConnectionState> _states = [];
+    private readonly List<(IPEndPoint Peer, ConnectionResult Result)> _timedOut = [];
     private readonly LoopProfile.Timed _receiveInput;
     private readonly LoopProfile.Timed _receiveCopy;
     private readonly LoopProfile.Timed _receivePlayer;
@@ -260,7 +264,8 @@ public sealed class RaidConnections
             _world.Tick(now);
         }
 
-        List<(IPEndPoint, ConnectionResult)> results = [];
+        List<(IPEndPoint, ConnectionResult)> results = [.. _timedOut];
+        _timedOut.Clear();
         foreach ((IPEndPoint peer, ConnectionState previous) in _states.ToArray())
         {
             if (previous.Hello is null || (!tick && !previous.Backlogged))
@@ -404,7 +409,7 @@ public sealed class RaidConnections
             {
                 byte[] goodbye = Encode(state, connection, [], _clock());
                 Drop(peer);
-                return new ConnectionResult(goodbye, ConnectionEvent.ClientClosed, "control channel closed");
+                return new ConnectionResult(goodbye, ConnectionEvent.ClientClosed, $"control channel closed ({bunch.CloseReason})");
             }
 
             if (Retransmission(state, bunch) is { } conflict)
@@ -630,13 +635,28 @@ public sealed class RaidConnections
         return datagram;
     }
 
+    // Drops connections whose handshake entry expired; the next poll reports each with the last login step it reached.
     private void Prune()
     {
-        foreach (IPEndPoint peer in _states.Keys.Where(peer => !_handshake.Connections.ContainsKey(peer)).ToArray())
+        foreach ((IPEndPoint peer, ConnectionState state) in _states.Where(entry => !_handshake.Connections.ContainsKey(entry.Key)).ToArray())
         {
+            string detail = FormattableString.Invariant($"no client packet for {HandshakeServer.ConnectionLifetime} s; last step: {LastStep(state)}");
+            _timedOut.Add((peer, new ConnectionResult(null, ConnectionEvent.TimedOut, detail)));
             Drop(peer);
         }
     }
+
+    private static string LastStep(ConnectionState state) => state switch
+    {
+        { Player: not null } => "in the world",
+        { WelcomeKey: not null } => "Welcome sent, no Join (map loading)",
+        { Login.Authenticated: true } => "logged in, Welcome pending",
+        { Login.LoginFingerprint: not null } => "Login received, not admitted",
+        { Login.ChallengeAcknowledged: true } => "Challenge acknowledged, no Login",
+        { Login.ChallengeSent: true } => "Challenge sent, not acknowledged",
+        { Hello: not null } => "Hello received",
+        _ => "handshake",
+    };
 
     private void Drop(IPEndPoint peer)
     {
