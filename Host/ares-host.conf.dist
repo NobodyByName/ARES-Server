@@ -110,6 +110,14 @@ voice-address =
 # Voice signalling URL handed to players. Empty: Host's own, ws://<public-origin host:port>/ares/v1/voice.
 voice-url =
 
+# PARTIES
+# Most players in one party: 1-100.
+party-max-size = 3
+# Seconds party members have to confirm the matchmaking ticket their leader started; then it is cancelled: 5-600.
+party-confirm-seconds = 30
+# Most players one player can block: 0-10000.
+max-blocked-players = 100
+
 # CONSOLE AND LOGGING
 # auto, interactive, plain or json. auto selects interactive output in a terminal.
 console = auto

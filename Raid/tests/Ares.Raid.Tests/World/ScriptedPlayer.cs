@@ -39,29 +39,34 @@ internal sealed class ScriptedPlayer
     private int _pawnSequence = ReceiverSeed & (ChannelBunch.SequenceCount - 1);
     private ulong _focus;
     private Vector3D? _position;
-    private readonly Dictionary<uint, sbyte> _movementInputs = [];
+    private readonly Dictionary<uint, (sbyte Forward, MovementButtons Buttons)> _movementInputs = [];
     private readonly Dictionary<uint, InventoryCommand> _inventoryInputs = [];
     private readonly Dictionary<uint, ulong> _weaponInputs = [];
     private readonly SortedDictionary<uint, (ulong Target, byte Change)> _equipInputs = [];
 
     public ScriptedPlayer(IReadOnlyList<CompactPlayerProfile>? profiles = null, PlayerLoadout? loadout = null, LootSpawnRules? lootRules = null,
-        MapCollision? collision = null, PlayerAppearance? appearance = null)
+        MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null)
     {
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
         Worlds = new DamWorlds(TestGameData.Raid, () => _now[0], Lighting, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision);
         Principal = new SessionPrincipal(42, MatchId);
-        Worlds.Prepare(MatchId, [42], loadouts: loadout is null ? null : [loadout], profiles: profiles, appearances: appearance is null ? null : [appearance]);
+        Worlds.Prepare(MatchId, party ?? [42], loadouts: loadout is null ? null : [loadout], profiles: profiles, appearances: appearance is null ? null : [appearance]);
         Io = new ChannelIo(new ReliableSender(SenderSeed), new ReliableReceiver(ReceiverSeed));
         Channels = Start();
     }
 
-    // Another party of one joining the raid of an earlier scripted player; both share its clock.
-    public ScriptedPlayer(ScriptedPlayer host, long userId, PlayerLoadout? loadout = null, PlayerAppearance? appearance = null)
+    // Another party of one joining the raid of an earlier scripted player, or (reserved) a member of that player's party
+    // connecting; both share its clock.
+    public ScriptedPlayer(ScriptedPlayer host, long userId, PlayerLoadout? loadout = null, PlayerAppearance? appearance = null, bool reserved = false)
     {
         _now = host._now;
         Worlds = host.Worlds;
         Principal = new SessionPrincipal(userId, MatchId);
-        Worlds.Join(MatchId, [userId], loadouts: loadout is null ? null : [loadout], appearances: appearance is null ? null : [appearance]);
+        if (!reserved)
+        {
+            Worlds.Join(MatchId, [userId], loadouts: loadout is null ? null : [loadout], appearances: appearance is null ? null : [appearance]);
+        }
+
         Io = new ChannelIo(new ReliableSender(SenderSeed), new ReliableReceiver(ReceiverSeed));
         Channels = Start();
     }

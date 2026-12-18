@@ -19,7 +19,7 @@ public sealed class RaidAllocationTests
     private const string OtherTicket = "1b7f6c3e-9d0a-4c1b-8e2f-3a4b5c6d7e8f";
     private const string ThirdTicket = "2b7f6c3e-9d0a-4c1b-8e2f-3a4b5c6d7e8f";
 
-    private static readonly GameServerEndpoint s_endpoint = new("ares-raid", "127.0.0.1", 7777, "", "", false, "LOCAL");
+    private static readonly GameServerEndpoint s_endpoint = new("ares-raid", "127.0.0.1", 7777, "", false, "LOCAL");
 
     private readonly double[] _now = [0];
     private readonly FakeWorlds _worlds = new();
@@ -38,7 +38,7 @@ public sealed class RaidAllocationTests
 
         // The client shows the server name in its build-version corner; operators address the raid by it.
         Assert.Equal(allocation.MatchId, allocation.Gameserver.Name);
-        byte[] token = Convert.FromBase64String(allocation.Gameserver.RoutingToken);
+        byte[] token = Convert.FromBase64String(allocation.Routes[0].RoutingToken);
         Assert.Equal(16, token.Length);
         Assert.Equal([allocation.MatchId], _worlds.Prepared);
         Assert.Equal(new SessionPrincipal(42, allocation.MatchId), allocations.Route(token, renew: false));
@@ -61,9 +61,9 @@ public sealed class RaidAllocationTests
         Assert.Equal(first.MatchId, second.MatchId);
         Assert.Equal([first.MatchId], _worlds.Prepared);
         Assert.Equal([first.MatchId], _worlds.Joined);
-        Assert.NotEqual(first.Gameserver.RoutingToken, second.Gameserver.RoutingToken);
-        Assert.Equal(new SessionPrincipal(42, first.MatchId), allocations.Route(Convert.FromBase64String(first.Gameserver.RoutingToken), renew: false));
-        Assert.Equal(new SessionPrincipal(43, first.MatchId), allocations.Route(Convert.FromBase64String(second.Gameserver.RoutingToken), renew: false));
+        Assert.NotEqual(first.Routes[0].RoutingToken, second.Routes[0].RoutingToken);
+        Assert.Equal(new SessionPrincipal(42, first.MatchId), allocations.Route(Convert.FromBase64String(first.Routes[0].RoutingToken), renew: false));
+        Assert.Equal(new SessionPrincipal(43, first.MatchId), allocations.Route(Convert.FromBase64String(second.Routes[0].RoutingToken), renew: false));
         Assert.Equal([43L], allocations.Status(new AllocationStatusRequest(first.MatchId, OtherTicket)).Allocation!.PartyMemberIds);
 
         Assert.Equal("session_allocation_conflict", allocations.Reserve(Request(ThirdTicket, player: 43)).Error);
@@ -83,7 +83,7 @@ public sealed class RaidAllocationTests
         Allocation kept = refused.Reserve(Request()).Allocation!;
         Assert.Equal((409, "session_capacity_reached"), (refused.Reserve(Request(OtherTicket, player: 43)).StatusCode,
             refused.Reserve(Request(OtherTicket, player: 43)).Error));
-        Assert.NotNull(refused.Route(Convert.FromBase64String(kept.Gameserver.RoutingToken), renew: false));
+        Assert.NotNull(refused.Route(Convert.FromBase64String(kept.Routes[0].RoutingToken), renew: false));
         Assert.DoesNotContain(kept.MatchId, _worlds.Released);
         Assert.DoesNotContain(first.MatchId, _worlds.Released);
     }
@@ -96,8 +96,8 @@ public sealed class RaidAllocationTests
         _now[0] = 50;
         Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
         _now[0] = 121;
-        Assert.Null(allocations.Route(Convert.FromBase64String(first.Gameserver.RoutingToken), renew: false));
-        Assert.NotNull(allocations.Route(Convert.FromBase64String(second.Gameserver.RoutingToken), renew: false));
+        Assert.Null(allocations.Route(Convert.FromBase64String(first.Routes[0].RoutingToken), renew: false));
+        Assert.NotNull(allocations.Route(Convert.FromBase64String(second.Routes[0].RoutingToken), renew: false));
         Assert.Empty(_worlds.Released);
         Assert.Equal([42L], _worlds.Expired);
         Assert.False(allocations.Closed);
@@ -147,13 +147,13 @@ public sealed class RaidAllocationTests
         RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 2);
         Allocation first = allocations.Reserve(Request()).Allocation!;
         Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
-        byte[] token = Convert.FromBase64String(first.Gameserver.RoutingToken);
+        byte[] token = Convert.FromBase64String(first.Routes[0].RoutingToken);
         Assert.NotNull(allocations.Route(token, renew: true));
         _worlds.Left.Add(42);
 
         Assert.Equal(404, allocations.Status(new AllocationStatusRequest(null, Ticket)).StatusCode);
         Assert.Null(allocations.Route(token, renew: true));
-        Assert.NotNull(allocations.Route(Convert.FromBase64String(second.Gameserver.RoutingToken), renew: false));
+        Assert.NotNull(allocations.Route(Convert.FromBase64String(second.Routes[0].RoutingToken), renew: false));
         Assert.Empty(_worlds.Released);
         Assert.False(allocations.Closed);
 
@@ -164,6 +164,50 @@ public sealed class RaidAllocationTests
         Assert.Equal((409, "session_capacity_reached"), (allocations.Reserve(Request(ThirdTicket, player: 44)).StatusCode, allocations.Reserve(Request(ThirdTicket, player: 44)).Error));
         Assert.Equal([first.MatchId], _worlds.Prepared);
         Assert.Empty(_worlds.Expired);
+    }
+
+    [Fact]
+    public void Each_party_member_routes_with_their_own_credential_and_expires_alone()
+    {
+        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 3);
+        Allocation duo = allocations.Reserve(Request() with { PartyMemberIds = [42, 43] }).Allocation!;
+        Assert.Equal([42L, 43L], duo.Routes.Select(route => route.UserId));
+        byte[] leader = Convert.FromBase64String(duo.RoutingTokenFor(42));
+        byte[] member = Convert.FromBase64String(duo.RoutingTokenFor(43));
+        Assert.NotEqual(leader, member);
+        Assert.Equal(new SessionPrincipal(42, duo.MatchId), allocations.Route(leader, renew: false));
+        Assert.Equal(new SessionPrincipal(43, duo.MatchId), allocations.Route(member, renew: false));
+        Assert.Equal(duo.Routes, allocations.Status(new AllocationStatusRequest(duo.MatchId, Ticket)).Allocation!.Routes);
+
+        // The leader plays; the other member never shows up and expires without taking the leader along.
+        _now[0] = 100;
+        Assert.NotNull(allocations.Route(leader, renew: true));
+        _now[0] = 121;
+        Assert.Null(allocations.Route(member, renew: false));
+        Assert.Equal(new SessionPrincipal(42, duo.MatchId), allocations.Route(leader, renew: true));
+        Assert.Equal([43L], _worlds.Expired);
+        Assert.Equal(200, allocations.Status(new AllocationStatusRequest(null, Ticket)).StatusCode);
+
+        // A member who leaves keeps the other's credential working; the party ends with its last player.
+        _worlds.Left.Add(42);
+        Assert.Null(allocations.Route(leader, renew: false));
+        Assert.Equal(404, allocations.Status(new AllocationStatusRequest(null, Ticket)).StatusCode);
+        Assert.True(allocations.Closed);
+    }
+
+    [Fact]
+    public void A_late_party_member_keeps_their_seat_while_renewing()
+    {
+        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 3);
+        Allocation duo = allocations.Reserve(Request() with { PartyMemberIds = [42, 43] }).Allocation!;
+        byte[] leader = Convert.FromBase64String(duo.RoutingTokenFor(42));
+        byte[] member = Convert.FromBase64String(duo.RoutingTokenFor(43));
+        _now[0] = 100;
+        Assert.NotNull(allocations.Route(member, renew: true));
+        _now[0] = 121;
+        Assert.Null(allocations.Route(leader, renew: false));
+        Assert.NotNull(allocations.Route(member, renew: true));
+        Assert.Equal([42L], _worlds.Expired);
     }
 
     [Fact]
@@ -196,7 +240,7 @@ public sealed class RaidAllocationTests
     {
         RaidAllocations allocations = Allocations();
         Allocation allocation = allocations.Reserve(Request()).Allocation!;
-        byte[] token = Convert.FromBase64String(allocation.Gameserver.RoutingToken);
+        byte[] token = Convert.FromBase64String(allocation.Routes[0].RoutingToken);
         _now[0] = 100;
         Assert.NotNull(allocations.Route(token, renew: true));
         _now[0] = 219;
@@ -245,7 +289,7 @@ public sealed class RaidAllocationTests
         Assert.Equal([42L, 43L], worlds.Current!.Players.Select(player => player.Id));
         Assert.Equal("session_capacity_reached", allocations.Reserve(Request(ThirdTicket, player: 44)).Error);
 
-        byte[] token = Convert.FromBase64String(second.Gameserver.RoutingToken);
+        byte[] token = Convert.FromBase64String(second.Routes[0].RoutingToken);
         _now[0] = 100;
         Assert.NotNull(allocations.Route(token, renew: true));
         _now[0] = 121;
@@ -299,6 +343,21 @@ public sealed class RaidAllocationTests
 
         Assert.Equal(4, Assert.Single(worlds.Current!.Players).Loadout.Items[duck].Amount);
         Assert.Throws<WorldPreparationException>(() => worlds.Prepare(Ticket, [42], loadouts));
+    }
+
+    [Fact]
+    public void Each_party_member_gets_their_own_loadout_whatever_the_party_order()
+    {
+        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        PlayerLoadout member = World.InventoryTests.StandardLoadout() with { UserId = 42, Revision = 7 };
+        PlayerLoadout leader = World.InventoryTests.StandardLoadout() with { UserId = 43, Revision = 8 };
+
+        // The leader comes first in the party but has the larger user id.
+        worlds.Prepare(Ticket, [43, 42], [member, leader]);
+        worlds.Prepare(Ticket, [43, 42], [leader, member]);
+
+        Assert.Equal(8, worlds.Current!.Players.Single(player => player.Id == 43).Loadout.Revision);
+        Assert.Equal(7, worlds.Current.Players.Single(player => player.Id == 42).Loadout.Revision);
     }
 
     [Fact]
@@ -419,7 +478,7 @@ public sealed class RaidAllocationTests
     public void Players_are_admitted_by_their_routing_credential_and_identity()
     {
         RaidAllocations allocations = Allocations();
-        byte[] token = Convert.FromBase64String(allocations.Reserve(Request()).Allocation!.Gameserver.RoutingToken);
+        byte[] token = Convert.FromBase64String(allocations.Reserve(Request()).Allocation!.Routes[0].RoutingToken);
         RoutingAuthenticator authenticator = new(allocations);
 
         (byte[] packet, byte[] routed) = authenticator.Unwrap([1, 2, 3, .. token, 0]);
@@ -456,7 +515,7 @@ public sealed class RaidAllocationTests
 
         RaidResult result = Assert.Single(allocations.Status(new AllocationStatusRequest(null, Ticket)).Allocation!.Results!);
         Assert.Equal(new RaidResult(Ticket, 42, 7, RaidOutcomes.Extracted, []), result with { Items = [] });
-        Assert.Null(allocations.Route(Convert.FromBase64String(allocation.Gameserver.RoutingToken), renew: true));
+        Assert.Null(allocations.Route(Convert.FromBase64String(allocation.Routes[0].RoutingToken), renew: true));
         Assert.Equal("session_capacity_reached", allocations.Reserve(Request(OtherTicket, player: 43)).Error);
         Assert.False(allocations.Closed);
         Assert.Empty(_worlds.Released);
@@ -525,7 +584,7 @@ public sealed class RaidAllocationTests
         Allocation allocation = allocations.Reserve(Request()).Allocation!;
         _worlds.Ends[42] = new PlayerRaidEnd(RaidOutcomes.Lost, []);
         _now[0] = 121;
-        Assert.Null(allocations.Route(Convert.FromBase64String(allocation.Gameserver.RoutingToken), renew: true));
+        Assert.Null(allocations.Route(Convert.FromBase64String(allocation.Routes[0].RoutingToken), renew: true));
         Assert.Equal(RaidOutcomes.Lost, Assert.Single(allocations.Status(new AllocationStatusRequest(null, Ticket)).Allocation!.Results!).Outcome);
         _now[0] = 500;
         Assert.False(allocations.Closed);

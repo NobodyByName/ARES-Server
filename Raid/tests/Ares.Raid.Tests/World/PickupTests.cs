@@ -242,8 +242,9 @@ public sealed class PickupTests
     [Fact]
     public void The_first_of_two_players_grabbing_a_pickup_gets_it_and_the_other_sees_it_destroyed()
     {
-        ScriptedPlayer first = new();
-        ScriptedPlayer second = new(first, 43);
+        // One party, so the two start side by side.
+        ScriptedPlayer first = new(party: [42, 43]);
+        ScriptedPlayer second = new(first, 43, reserved: true);
         Vector3D at = first.Member.Spawn.Location;
         Vector3D other = second.Member.Spawn.Location;
         (uint frame, double time) = Ready(first, at);

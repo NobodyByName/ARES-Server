@@ -26,6 +26,20 @@ public sealed record Notification(
 [JsonDerivedType(typeof(PartyPlayerPlatformSessionIdNotification), PartyPlayerPlatformSessionIdNotification.Discriminator)]
 [JsonDerivedType(typeof(PartyPlayerCrossplayEnabledNotification), PartyPlayerCrossplayEnabledNotification.Discriminator)]
 [JsonDerivedType(typeof(PartyPlayerReadyForMatchmakingNotification), PartyPlayerReadyForMatchmakingNotification.Discriminator)]
+[JsonDerivedType(typeof(SocialReadyForMatchmakingNotification), SocialReadyForMatchmakingNotification.Discriminator)]
+[JsonDerivedType(typeof(SocialFriendListUpdateNotification), SocialFriendListUpdateNotification.Discriminator)]
+[JsonDerivedType(typeof(SocialUserPresenceUpdateNotification), SocialUserPresenceUpdateNotification.Discriminator)]
+[JsonDerivedType(typeof(SocialPartyInvitationNotification), SocialPartyInvitationNotification.Discriminator)]
+[JsonDerivedType(typeof(PartyPlayerInviteNotification), PartyPlayerInviteNotification.Discriminator)]
+[JsonDerivedType(typeof(PartyPlayerJoinNotification), PartyPlayerJoinNotification.Discriminator)]
+[JsonDerivedType(typeof(PartyInventoryChangedNotification), PartyInventoryChangedNotification.Discriminator)]
+[JsonDerivedType(typeof(PartyPlayerLeaveNotification), PartyPlayerLeaveNotification.Discriminator)]
+[JsonDerivedType(typeof(PartyPlayerKickNotification), PartyPlayerKickNotification.Discriminator)]
+[JsonDerivedType(typeof(SocialUpdatePartyDataNotification), SocialUpdatePartyDataNotification.Discriminator)]
+[JsonDerivedType(typeof(SocialUpdatePartyMemberDataNotification), SocialUpdatePartyMemberDataNotification.Discriminator)]
+[JsonDerivedType(typeof(SocialMatchmakingStartNotification), SocialMatchmakingStartNotification.Discriminator)]
+[JsonDerivedType(typeof(SocialMatchmakingCompleteNotification), SocialMatchmakingCompleteNotification.Discriminator)]
+[JsonDerivedType(typeof(SocialMatchmakingCancelNotification), SocialMatchmakingCancelNotification.Discriminator)]
 public abstract record NotificationPayload
 {
     /// <summary>The discriminator value of this payload type.</summary>

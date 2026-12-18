@@ -14,6 +14,15 @@ public sealed record HostSettings
     /// <summary>Default <see cref="RaidCapacity"/>.</summary>
     public const int DefaultRaidCapacity = 1;
 
+    /// <summary>Default <see cref="PartyMaxSize"/>.</summary>
+    public const int DefaultPartyMaxSize = 3;
+
+    /// <summary>Default <see cref="PartyConfirmSeconds"/>.</summary>
+    public const int DefaultPartyConfirmSeconds = 30;
+
+    /// <summary>Default <see cref="MaxBlockedPlayers"/>.</summary>
+    public const int DefaultMaxBlockedPlayers = 100;
+
     /// <summary>Name shown in launcher server lists.</summary>
     public string ServerName { get; init; } = DefaultServerName;
 
@@ -64,6 +73,15 @@ public sealed record HostSettings
 
     /// <summary>Signalling URL handed to players' voice chat; null for Host's own voice server.</summary>
     public string? VoiceUrl { get; init; }
+
+    /// <summary>Most players in one party.</summary>
+    public int PartyMaxSize { get; init; } = DefaultPartyMaxSize;
+
+    /// <summary>Seconds party members have to confirm the ticket their leader started before it is cancelled.</summary>
+    public int PartyConfirmSeconds { get; init; } = DefaultPartyConfirmSeconds;
+
+    /// <summary>Most players one player can block.</summary>
+    public int MaxBlockedPlayers { get; init; } = DefaultMaxBlockedPlayers;
 
     /// <summary>Scale factor applied to the bootstrap reply delays some routes need (tests use 0).</summary>
     public double RouteDelayScale { get; init; } = 1.0;

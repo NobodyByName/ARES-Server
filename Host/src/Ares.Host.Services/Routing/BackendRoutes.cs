@@ -156,6 +156,7 @@ public sealed class BackendRoutes
         Player(Post, MatchmakingPaths.MatchStart, (request, player, token) => player.Matchmaking.StartAsync(request.Read<MatchStartRequest>(), token));
         Player(Post, MatchmakingPaths.MatchStatus, (request, player, token) => player.Matchmaking.StatusAsync(request.Read<TicketRequest>(), token));
         Player(Post, MatchmakingPaths.MatchCancel, (request, player, token) => player.Matchmaking.CancelAsync(request.Read<TicketRequest>(), token));
+        Player(Post, MatchmakingPaths.ConfirmPartyMatch, (request, player, token) => player.Matchmaking.ConfirmAsync(request.Read<TicketRequest>(), token));
         Player(Post, MatchmakingPaths.SquadLayout, (request, player, token) => player.Matchmaking.SquadLayoutAsync(request.Read<TicketRequest>(), token));
         Player(Post, MatchmakingPaths.GameServerStatus, (request, player, token) => player.Matchmaking.GameServerAsync(request.Read<GameServerStatusRequest>(), token));
         Player(Post, MatchmakingPaths.PlayerActivity, async (_, player, token) => ServiceReply.Ok(await player.Matchmaking.ActivityAsync(token).ConfigureAwait(false)));

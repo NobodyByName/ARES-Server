@@ -222,7 +222,7 @@ public sealed class AllocationApiTests : IAsyncLifetime
     private static Allocation WithResults(params RaidResult[] results)
     {
         return new Allocation(s_ticket, Guid.NewGuid().ToString("D"), "TheDam", [42], AllocationStates.Available,
-            ServerInitializationStates.Ready, 2.0, new GameServerEndpoint("raid", "127.0.0.1", 7777, "", "", false, "LOCAL"), null, results);
+            ServerInitializationStates.Ready, 2.0, new GameServerEndpoint("raid", "127.0.0.1", 7777, "", false, "LOCAL"), [new PlayerRoute(42, "")], null, results);
     }
 
     [Fact]
@@ -247,6 +247,23 @@ public sealed class AllocationApiTests : IAsyncLifetime
     {
         Assert.Throws<InvalidDataException>(() => SessionAllocatorClient.Validate(WithResults(Result() with { UserId = 43 })));
         Assert.Throws<InvalidDataException>(() => SessionAllocatorClient.Validate(WithResults(Result() with { TicketId = Guid.NewGuid().ToString("D") })));
+    }
+
+    [Fact]
+    public async Task Each_party_member_gets_their_own_routing_credential()
+    {
+        using SessionAllocatorClient client = Client(Token);
+        Allocation reserved = (await client.ReserveAsync(new AllocationRequest(s_ticket, "TheDam", [42, 43]), TestContext.Current.CancellationToken))!;
+
+        Assert.Equal([42L, 43L], reserved.Routes.Select(route => route.UserId));
+        Assert.NotEqual(reserved.RoutingTokenFor(42), reserved.RoutingTokenFor(43));
+        Assert.Throws<KeyNotFoundException>(() => reserved.RoutingTokenFor(44));
+
+        string first = Convert.ToBase64String(new byte[16]);
+        Allocation duo = WithResults() with { PartyMemberIds = [42, 43], Routes = [new PlayerRoute(42, first), new PlayerRoute(43, first)] };
+        Assert.Throws<InvalidDataException>(() => SessionAllocatorClient.Validate(duo));
+        Assert.Throws<InvalidDataException>(() => SessionAllocatorClient.Validate(duo with { Routes = [new PlayerRoute(42, first)] }));
+        Assert.Throws<InvalidDataException>(() => SessionAllocatorClient.Validate(duo with { Routes = [new PlayerRoute(42, first), new PlayerRoute(43, "short")] }));
     }
 
     private static CarriedItem Carried(string place, int slot, InventoryItem? item = null) => new(place, slot, item ?? Item("a"));
@@ -395,7 +412,8 @@ public sealed class AllocationApiTests : IAsyncLifetime
 
             _allocation = new Allocation(request.TicketId, Guid.NewGuid().ToString("D"), request.ScenarioName, request.PartyMemberIds,
                 AllocationStates.Available, ServerInitializationStates.Ready, 2.0,
-                new GameServerEndpoint("raid", "127.0.0.1", 7777, "", Convert.ToBase64String(new byte[16]), Proxy, "LOCAL"),
+                new GameServerEndpoint("raid", "127.0.0.1", 7777, "", Proxy, "LOCAL"),
+                [.. request.PartyMemberIds.Select(id => new PlayerRoute(id, Convert.ToBase64String(BitConverter.GetBytes(id).Concat(new byte[8]).ToArray())))],
                 OmitLoadouts ? null : request.Loadouts?.Select(InventorySnapshots.Receipt).ToArray());
             return AllocationResult.Success(_allocation);
         }

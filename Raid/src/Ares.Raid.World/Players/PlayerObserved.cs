@@ -11,8 +11,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The other players of the raid as one player sees them: each one's player state and character on their own pair of
-/// channels, then the character's movement as it changes. A player who leaves the raid, or leaves it with an elevator,
-/// is removed.
+/// channels, then the character's movement as it changes. A squadmate's player state opens as soon as they join, with
+/// their squad and slot. A player who leaves the raid, or leaves it with an elevator, is removed.
 /// </summary>
 internal sealed class PlayerObserved : IPlayerFamily
 {
@@ -66,8 +66,8 @@ internal sealed class PlayerObserved : IPlayerFamily
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => false;
 
-    // Shows the client the other players of the raid once their characters move: opens each one's player state
-    // as a simulated actor, then its character at its latest movement, links them and gives the character its
+    // Shows the client the other players of the raid once their characters move (a squadmate's player state as soon as
+    // they join): opens each one's player state as a simulated actor, then its character at its latest movement, links them and gives the character its
     // appearance; then sends that character's movement as it changes, unreliably, each frame coded
     // against the newest frame the client confirmed, and its skin selection when the player's look changes. A player who leaves the raid, or leaves it with an elevator, is
     // removed. A player who vanishes loses their character (closed as out of relevance, so it can open again when they
@@ -106,6 +106,12 @@ internal sealed class PlayerObserved : IPlayerFamily
                 continue;
             }
 
+            // The client has the player state once its opening arrived.
+            if (observed.Stage >= ObservedStage.StateOpening)
+            {
+                player.MapObjects([other.PlayerState]);
+            }
+
             if (member.Vanished)
             {
                 _observed[member.Id] = observed.Stage switch
@@ -117,8 +123,15 @@ internal sealed class PlayerObserved : IPlayerFamily
                 continue;
             }
 
-            if (member.Motion is not { } motion)
+            // A squadmate's player state names the squad, which the client has once its own squad member was created.
+            bool squadmate = other.Squad == player.Player.Squad;
+            if (member.Motion is not { } motion || (squadmate && player.Phase < DeliveryPhase.SquadMemberPending))
             {
+                if (squadmate && observed.Stage == ObservedStage.Hidden && player.Phase >= DeliveryPhase.SquadMemberPending)
+                {
+                    _observed[member.Id] = OpenObservedState(raid, sender, other, stateChannel, squadmate);
+                }
+
                 continue;
             }
 
@@ -126,12 +139,13 @@ internal sealed class PlayerObserved : IPlayerFamily
             if (observed.Stage == ObservedStage.Visible)
             {
                 observed = ShowHits(player, sender, other, member.Hits, pawnChannel, observed);
+                observed = ShowEmote(raid, sender, other, member.Emote, pawnChannel, observed);
             }
 
             _observed[member.Id] = observed.Stage switch
             {
-                ObservedStage.Hidden => OpenObservedState(raid, sender, other, stateChannel),
-                ObservedStage.StateOpening or ObservedStage.Vanished => OpenObservedPawn(raid, sender, other, pawnChannel, motion, now),
+                ObservedStage.Hidden => OpenObservedState(raid, sender, other, stateChannel, squadmate),
+                ObservedStage.StateOpening or ObservedStage.Vanished => OpenObservedPawn(player, sender, other, pawnChannel, motion, now),
                 ObservedStage.PawnOpening => LinkObservedPawn(player, sender, other, stateChannel, observed),
                 ObservedStage.Linking => observed with
                 {
@@ -142,25 +156,26 @@ internal sealed class PlayerObserved : IPlayerFamily
                 },
                 ObservedStage.Visible when look != observed.Look => SendLook(raid, sender, other, pawnChannel, observed, look),
                 _ when motion.Tick > observed.SentTick && now - observed.SentAt >= ObservedFrameInterval =>
-                    SendObservedFrame(raid, sender, pawnChannel, observed, motion, now),
+                    SendObservedFrame(player, sender, pawnChannel, observed, motion, now),
                 _ => observed,
             };
         }
     }
 
-    private static ObservedPlayer OpenObservedState(RaidWorld raid, ReliableSender sender, WorldPlayer other, int channel)
+    private static ObservedPlayer OpenObservedState(RaidWorld raid, ReliableSender sender, WorldPlayer other, int channel, bool squadmate)
     {
         ActorSpawn spawn = new(other.PlayerState, raid.Imports.Archetypes[raid.State.Actor(other.PlayerState).ClassPath], 0, default);
-        ActorInitialization open = new(spawn, null, [raid.State.ObservedPlayerStateProperties(other)]);
+        ActorInitialization open = new(spawn, null, [raid.State.ObservedPlayerStateProperties(other, squadmate)]);
         return new ObservedPlayer(ObservedStage.StateOpening) { Keys = [sender.Queue(open.ToBunch(channel, sender.NextSequence(channel), []))] };
     }
 
     // The character opens as a simulated proxy with its movement's first (reset) frame.
     // Other players' frames carry only the fields the game sends to other clients (PendulumCodec.Others).
     // Frames are numbered by the character's simulation tick (about 30 per second).
-    private static ObservedPlayer OpenObservedPawn(RaidWorld raid, ReliableSender sender, WorldPlayer other, int channel, PlayerMotion motion, double now)
+    private static ObservedPlayer OpenObservedPawn(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, int channel, PlayerMotion motion, double now)
     {
-        IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(raid.GameData.Data, motion.Tick, motion.Motion, 0, weapons: motion.Weapons, timeOffset: motion.TimeOffset);
+        RaidWorld raid = player.Raid;
+        IReadOnlyDictionary<int, PendulumSlot> state = ObservedState(player, motion);
         Rotator facing = new(0, (motion.Motion.Yaw ?? 0) * 180 / Math.PI, 0);
         ActorSpawn spawn = new(other.Pawn, raid.Imports.Archetypes[raid.State.Actor(other.Pawn).ClassPath], 0, motion.Motion.Position, facing);
         ushort pitch = WorldState.CompressedPitch(motion.Pitch);

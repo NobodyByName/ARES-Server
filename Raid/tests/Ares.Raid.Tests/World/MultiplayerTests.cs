@@ -42,8 +42,8 @@ public sealed class MultiplayerTests
         Assert.NotSame(first.Member.Inventory, second.Member.Inventory);
         Assert.NotEqual(first.Member.Inventory.Containers.Sum(container => container.Items.Count(item => item is not null)),
             second.Member.Inventory.Containers.Sum(container => container.Items.Count(item => item is not null)));
-        Assert.Equal(first.Member.Spawn.Start, second.Member.Spawn.Start);
-        Assert.Equal((0, 1), (first.Member.Spawn.Slot, second.Member.Spawn.Slot));
+        Assert.NotEqual(first.Member.Spawn.Start, second.Member.Spawn.Start);
+        Assert.Equal((0, 0), (first.Member.Spawn.Slot, second.Member.Spawn.Slot));
     }
 
     [Fact]
@@ -88,23 +88,27 @@ public sealed class MultiplayerTests
     }
 
     [Fact]
-    public void Every_party_shares_one_start_and_the_raid_refuses_players_it_cannot_place()
+    public void Each_party_gets_its_own_start_and_the_raid_refuses_parties_it_cannot_place()
     {
         DamWorlds worlds = new(TestGameData.Raid, () => 0, null, () => 7);
-        worlds.Prepare("a", [1]);
+        worlds.Prepare("a", [1, 2]);
         RaidWorld raid = worlds.Current!;
         IReadOnlyList<PlayerStart> starts = Spawns.Eligible(TestGameData.Dam, TestGameData.Dam.Rounds[raid.Seed % TestGameData.Dam.Rounds.Length]);
-        int points = starts[raid.Seed % starts.Count].SpawnPoints.Count;
-        Assert.Throws<WorldPreparationException>(() => worlds.Join("b", [2]));
+        Assert.Equal(starts[raid.Seed % starts.Count].Actor, raid.Players[0].Spawn.Start);
+        Assert.Equal([0, 1], raid.Players.Select(player => player.Spawn.Slot));
+        Assert.Single(raid.Players.Select(player => player.Spawn.Start).Distinct());
+        Assert.Throws<WorldPreparationException>(() => worlds.Join("b", [3]));
         Assert.Throws<WorldPreparationException>(() => worlds.Join("a", [1]));
-        for (long player = 2; player <= points; player++)
+        PlayerStart next = starts[(raid.Seed + 1) % starts.Count];
+        Assert.Throws<WorldPreparationException>(() => worlds.Join("a", [.. Enumerable.Range(10, next.SpawnPoints.Count + 1).Select(id => (long)id)]));
+        for (long player = 3; player < starts.Count + 2; player++)
         {
             worlds.Join("a", [player]);
         }
 
-        Assert.Throws<WorldPreparationException>(() => worlds.Join("a", [points + 1]));
-        Assert.Single(raid.Players.Select(player => player.Spawn.Start).Distinct());
-        Assert.Equal(Enumerable.Range(0, points).Select(slot => (int?)slot), raid.Players.Select(player => player.Spawn.Slot));
+        Assert.Throws<WorldPreparationException>(() => worlds.Join("a", [starts.Count + 2]));
+        Assert.Equal(starts.Count, raid.Players.Select(player => player.Spawn.Start).Distinct().Count());
+        Assert.All(raid.Players.Skip(2), player => Assert.Equal(0, player.Spawn.Slot));
     }
 
     [Fact]
@@ -289,10 +293,13 @@ public sealed class MultiplayerTests
     [Fact]
     public void Other_players_see_a_snap_hook_throw_and_pull_as_it_happens_while_the_throwers_own_frames_are_held()
     {
-        // A floor just under the second player's start and a wall ahead of it (the default aim looks along +X at the feet).
+        // A floor just under each player's start and a wall ahead of the second (the default aim looks along +X at the feet).
         PlayerLoadout hooked = GadgetTests.AddSnapHook(WeaponTests.WithWeapons() with { UserId = 43 }, 0);
-        Vector3D start = new ScriptedPlayer(new ScriptedPlayer(), 43, hooked).Member.Spawn.Location;
+        ScriptedPlayer probe = new();
+        Vector3D own = probe.Member.Spawn.Location;
+        Vector3D start = new ScriptedPlayer(probe, 43, hooked).Member.Spawn.Location;
         ScriptedPlayer first = new(collision: ScriptedClient.Map(
+            (own with { Z = own.Z - 11 }, new System.Numerics.Vector3(3000, 3000, 10)),
             (start with { Z = start.Z - 11 }, new System.Numerics.Vector3(3000, 3000, 10)),
             (start with { X = start.X + 600 }, new System.Numerics.Vector3(50, 2000, 2000))));
         ScriptedPlayer second = new(first, 43, hooked);

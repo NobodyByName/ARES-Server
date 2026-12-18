@@ -193,8 +193,8 @@ public sealed partial class PlayerChannels
             case DeliveryPhase.SquadMemberPending when delivered:
                 _keys =
                 [
-                    sender.Queue(Bunches.Actor(ChannelLayout.Squad, _raid.State.SquadContent(_player, _mapped))),
-                    sender.Queue(Bunches.Actor(ChannelLayout.GameState, _raid.State.SquadRoster(_player, _mapped))),
+                    sender.Queue(Bunches.Actor(ChannelLayout.Squad, _raid.State.SquadContent(_player, [_player], _mapped))),
+                    sender.Queue(Bunches.Actor(ChannelLayout.GameState, _raid.State.SquadRoster(_player, [_player.PlayerState], _mapped))),
                 ];
                 Phase = DeliveryPhase.SquadPropertiesPending;
                 return true;

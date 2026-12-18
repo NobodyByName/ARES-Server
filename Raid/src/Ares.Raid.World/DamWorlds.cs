@@ -236,21 +236,21 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
         ArgumentNullException.ThrowIfNull(login);
         (RaidWorld raid, RaidPlayer member) = Raid(principal) ?? throw new InvalidPacketException("The player has left the raid");
         SpawnPlacement spawn = member.Spawn;
-        PlayerChannels channels = new(raid, member, raid.State.PlayerFor(principal, login.UniqueId, spawn.Location, new Rotator(0, spawn.Yaw, 0), member.Inventory), login);
+        PlayerChannels channels = new(raid, member, raid.State.PlayerFor(principal, login.UniqueId, spawn.Location, new Rotator(0, spawn.Yaw, 0), member.Inventory, member.Party), login);
         channels.Start(io);
         member.Connect();
         return channels;
     }
 
-    // Parties are one player each until party invites exist: a reservation's routing credential admits its first player.
+    // A party's players, leader first, with their frozen loadouts, profiles and looks.
     private static (IReadOnlyList<PlayerLoadout> Loadouts, IReadOnlyList<CompactPlayerProfile> Profiles, IReadOnlyList<PlayerAppearance>? Appearances) Party(
         IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout>? loadouts, IReadOnlyList<CompactPlayerProfile>? profiles,
         IReadOnlyList<PlayerAppearance>? appearances)
     {
         ArgumentNullException.ThrowIfNull(players);
-        if (players is not [> 0])
+        if (players.Count == 0 || players.Any(player => player <= 0) || players.Distinct().Count() != players.Count)
         {
-            throw new WorldPreparationException("The Dam supports parties of one player");
+            throw new WorldPreparationException("A party needs distinct players");
         }
 
         try

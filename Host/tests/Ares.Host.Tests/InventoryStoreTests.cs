@@ -112,7 +112,7 @@ public sealed class InventoryStoreTests : IDisposable
         InventoryStore restarted = new(_database.Store, TestDatabase.UserId, TestCatalog.Real);
         Assert.True(InventorySnapshots.Same(frozen, restarted.Reserve(ticket)));
         BsonDocument record = _database.Native.GetCollection<BsonDocument>("raidReservations")
-            .Find(new BsonDocument("_id", ticket)).Single(TestContext.Current.CancellationToken);
+            .Find(new BsonDocument("ticketId", ticket)).Single(TestContext.Current.CancellationToken);
         foreach (string container in new[] { "backpack", "quickUse", "safePockets" })
         {
             Assert.Equal(["items"], record["loadout"][container].AsBsonDocument.Names);

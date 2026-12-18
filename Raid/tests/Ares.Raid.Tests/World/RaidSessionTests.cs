@@ -460,7 +460,7 @@ public sealed class RaidSessionTests
         worlds.Prepare("a", [1]);
         worlds.Prepare("a", [1]);
         Assert.Throws<WorldPreparationException>(() => worlds.Prepare("b", [2]));
-        Assert.Throws<WorldPreparationException>(() => new DamWorlds(TestGameData.Raid, () => Now).Prepare("c", [1, 2]));
+        Assert.Throws<WorldPreparationException>(() => new DamWorlds(TestGameData.Raid, () => Now).Prepare("c", [1, 1]));
         Assert.Equal(worlds.Current!.Welcome, worlds.WelcomeFor(new SessionPrincipal(1, "a")));
         Assert.Throws<InvalidPacketException>(() => worlds.WelcomeFor(new SessionPrincipal(2, "a")));
         Assert.Contains(worlds.Current!.Lighting, DamWorlds.LightingsOf(TestGameData.Dam));

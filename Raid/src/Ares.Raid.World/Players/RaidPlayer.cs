@@ -41,6 +41,9 @@ public sealed class RaidPlayer
     /// <summary>The frozen public squad profiles of the player's party (empty when omitted).</summary>
     public IReadOnlyList<CompactPlayerProfile> Profiles { get; }
 
+    /// <summary>The user ids of the player's party, leader first; its players share one squad.</summary>
+    public IReadOnlyList<long> Party { get; init; } = [];
+
     /// <summary>
     /// The character's appearance; null shows the default look. Host may replace it while the player is reserved; the
     /// player's channels then send the new look to every client that shows the character.

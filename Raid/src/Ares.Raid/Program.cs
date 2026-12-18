@@ -86,7 +86,7 @@ log.Write(collision is null
     });
 LoopProfile profile = new();
 DamWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile);
-RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", "", false, "LOCAL"), worlds, Clock,
+RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", false, "LOCAL"), worlds, Clock,
     configuration.MaxPlayers, fillWindow: configuration.FillSeconds, log: log);
 HandshakeServer handshake = new(GameBuild.NetworkChecksum, 0, clock: Clock);
 RaidConnections connections = new(handshake, new RoutingAuthenticator(allocations), worlds, packet => UdpPadding.Remove(packet), Clock, profile: profile);

@@ -286,8 +286,8 @@ public sealed class RaidWorld
     /// <summary>Where the raid's players' healing is logged. Written on the game loop only.</summary>
     public PlayerHealingLog HealingLog { get; } = new();
 
-    /// <summary>Most players the raid can hold: one per spawn point of its player start.</summary>
-    private int MaxPlayers => _starts[Seed % _starts.Count].SpawnPoints.Count;
+    /// <summary>Most players the raid can hold: one per spawn point of its eligible player starts.</summary>
+    private int MaxPlayers => _starts.Sum(start => start.SpawnPoints.Count);
 
     /// <summary>Which actor channel carries what for the raid's connections.</summary>
     public ChannelLayout Channels { get; }
@@ -302,7 +302,8 @@ public sealed class RaidWorld
     public IReadOnlyList<SpawnedWorldActor> SpawnedActors { get; }
 
     /// <summary>
-    /// Adds a party: it spawns at the group start the seed selects, one spawn point each.
+    /// Adds a party: it spawns at a group start of its own, one spawn point each in party order. The first party gets
+    /// the start the seed selects, each later one the next start.
     /// </summary>
     internal void AddParty(IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles,
         IReadOnlyList<PlayerAppearance>? appearances)
@@ -314,28 +315,36 @@ public sealed class RaidWorld
                 throw new WorldPreparationException("A player of the party is already in this raid");
             }
 
-            // Temporary: every party shares the seed's group start, each player on the next free spawn point, so
-            // players meet right away while parties cannot be joined yet.
-            PlayerStart start = _starts[Seed % _starts.Count];
-            int firstSlot = _players.Count;
-            if (firstSlot + players.Count > MaxPlayers)
+            int party = _players.Select(player => player.Party[0]).Distinct().Count();
+            if (party >= _starts.Count)
             {
-                throw new WorldPreparationException("The shared player start has no free spawn point");
+                throw new WorldPreparationException("The raid has no free player start");
             }
 
-            _players.AddRange(players.Select((id, slot) => new RaidPlayer(GameData, id, loadouts[slot], profiles, Spawns.Place(GameData.Map, start, firstSlot + slot),
-                HealingLog)
+            PlayerStart start = _starts[(Seed + party) % _starts.Count];
+            if (players.Count > start.SpawnPoints.Count)
+            {
+                throw new WorldPreparationException("The party is larger than its player start");
+            }
+
+            long[] members = [.. players];
+            _players.AddRange(players.Select((id, slot) => new RaidPlayer(GameData, id, LoadoutOf(loadouts, id)
+                ?? throw new WorldPreparationException("A player of the party has no loadout"), profiles, Spawns.Place(GameData.Map, start, slot), HealingLog)
             {
                 Appearance = appearances?.FirstOrDefault(appearance => appearance.UserId == id),
+                Party = members,
             }));
         }
     }
 
     /// <summary>Whether a party is already in this raid with the same loadouts and profiles; looks may change during a raid.</summary>
     internal bool HasParty(IReadOnlyList<long> players, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles) =>
-        players.Select((id, slot) => Player(id) is { } player && InventorySnapshots.Same(player.Loadout, loadouts[slot])
-            && player.Profiles.SequenceEqual(profiles))
-            .All(same => same);
+        players.All(id => Player(id) is { } player && LoadoutOf(loadouts, id) is { } loadout && InventorySnapshots.Same(player.Loadout, loadout)
+            && player.Profiles.SequenceEqual(profiles));
+
+    // The loadout reserved for a player: loadouts are keyed by user id, not by party order.
+    private static PlayerLoadout? LoadoutOf(IReadOnlyList<PlayerLoadout> loadouts, long userId) =>
+        loadouts.FirstOrDefault(loadout => loadout.UserId == userId);
 
     /// <summary>Replaces a player's look (<see cref="RaidPlayer.Appearance"/>).</summary>
     /// <param name="appearance">The new look, keyed by its user id.</param>

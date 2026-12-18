@@ -197,7 +197,7 @@ public sealed partial class HostDatabase : IDisposable
             return null;
         }
 
-        BsonDocument record = Execute(() => _reservations.Find(new BsonDocument("_id", ticketId)).FirstOrDefault())
+        BsonDocument record = Execute(() => _reservations.Find(new BsonDocument("_id", ReservationId(ticketId, userId))).FirstOrDefault())
             ?? throw new InvalidDataException("Referenced raid reservation is missing");
         return new InventoryReservation(ticketId, ReservationLoadout(catalog, userId, record));
     }
@@ -244,7 +244,7 @@ public sealed partial class HostDatabase : IDisposable
 
                 if (previousTicket is not null)
                 {
-                    _reservations.DeleteOne(transaction, new BsonDocument { ["_id"] = previousTicket, ["playerId"] = playerId }, cancellationToken: cancellationToken);
+                    _reservations.DeleteOne(transaction, new BsonDocument("_id", ReservationId(previousTicket, userId)), cancellationToken: cancellationToken);
                 }
 
                 return true;
@@ -256,7 +256,7 @@ public sealed partial class HostDatabase : IDisposable
         CancellationToken cancellationToken)
     {
         string playerId = PlayerId(userId);
-        BsonDocument? existing = _reservations.Find(session, new BsonDocument("_id", reservation.TicketId)).FirstOrDefault(cancellationToken);
+        BsonDocument? existing = _reservations.Find(session, new BsonDocument("_id", ReservationId(reservation.TicketId, userId))).FirstOrDefault(cancellationToken);
         if (existing is not null)
         {
             if (existing["playerId"] != playerId || !InventorySnapshots.Same(reservation.Loadout,
@@ -270,7 +270,8 @@ public sealed partial class HostDatabase : IDisposable
 
         BsonDocument document = new()
         {
-            ["_id"] = reservation.TicketId,
+            ["_id"] = ReservationId(reservation.TicketId, userId),
+            ["ticketId"] = reservation.TicketId,
             ["playerId"] = playerId,
             ["inventoryRevision"] = inventory.Revision,
             ["loadout"] = Encode(inventory.Loadout, InventoryStore.SerializationOptions),
@@ -278,6 +279,9 @@ public sealed partial class HostDatabase : IDisposable
 
         _reservations.InsertOne(session, document, cancellationToken: cancellationToken);
     }
+
+    // One reservation per ticket and player: every member of a party ticket reserves their own loadout.
+    private static string ReservationId(string ticketId, long userId) => ticketId + ":" + PlayerId(userId);
 
     internal (T State, long Version) Read<T>(long userId, string section, JsonSerializerOptions options)
     {

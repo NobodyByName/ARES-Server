@@ -53,6 +53,11 @@ internal interface IPlayerChannelsContext
     /// <param name="objects">The objects' ids.</param>
     void MapObjects(IEnumerable<ulong> objects);
 
+    /// <summary>Whether the client has an object named (see <see cref="MapObjects"/>).</summary>
+    /// <param name="guid">The object's id.</param>
+    /// <returns>True when calls and properties may refer to it.</returns>
+    bool Mapped(ulong guid);
+
     /// <summary>
     /// Sends no pawn frame before a time, so the client keeps its interaction's ending long enough to play it (replaces
     /// an earlier hold).

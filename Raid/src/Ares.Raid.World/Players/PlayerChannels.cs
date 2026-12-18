@@ -80,11 +80,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerDoors _doors;
     private PlayerExploitAreas _areas;
     private PlayerLadders _ladders;
+    private PlayerZiplines _ziplines;
     private PlayerLoot _loot;
     private PlayerPickups _pickups;
     private PlayerArcs _arcs;
     private PlayerElevators _elevators;
     private PlayerObserved _observed = new();
+    private PlayerSquad _squad = new();
     private PlayerBullets _bullets = new();
     private PlayerDeparture _departure = new();
 
@@ -114,10 +116,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     public uint? InputFrame { get; private set; }
 
     // The families of world actors on this connection, in the order they are serviced.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _loot, _pickups, _arcs, _elevators, _observed];
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _elevators, _observed, _squad];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder => [_loot, _pickups, _ladders, _elevators, _doors];
+    private IPlayerFamily[] RequestOrder => [_loot, _pickups, _ladders, _ziplines, _elevators, _doors];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -155,14 +157,17 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._doors = _doors.Copy();
         copy._areas = _areas.Copy();
         copy._ladders = _ladders.Copy();
+        copy._ziplines = _ziplines.Copy();
         copy._loot = _loot.Copy();
         copy._pickups = _pickups.Copy();
         copy._arcs = _arcs.Copy();
         copy._elevators = _elevators.Copy();
         copy._observed = _observed.Copy();
+        copy._squad = _squad.Copy();
         copy._bullets = _bullets.Copy();
         copy._frames = _frames.Copy();
         copy._departure = _departure.Copy();
+        copy._emotes = _emotes.Copy();
         copy._healingEffects = new Dictionary<int, int>(_healingEffects);
         return copy;
     }
@@ -596,6 +601,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     void IPlayerChannelsContext.MapObjects(IEnumerable<ulong> objects) => _mapped.UnionWith(objects);
+
+    /// <inheritdoc />
+    bool IPlayerChannelsContext.Mapped(ulong guid) => _mapped.Contains(guid);
 
     /// <inheritdoc />
     void IPlayerChannelsContext.HoldFrames(double until) => _frames.HoldFrames(until);

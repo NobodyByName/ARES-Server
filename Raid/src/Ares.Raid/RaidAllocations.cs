@@ -15,10 +15,10 @@ namespace Ares.Raid;
 
 /// <summary>
 /// The raid's reservations, one per matchmaking ticket. The first ticket prepares the raid; later
-/// tickets join it while it has room and its fill window is open. Each reservation expires unless its
-/// player keeps it alive and admits that player through its own routing credential. A party ends once all its
-/// players have left (or its reservation expired) and Host has settled their results, or when the settle timeout
-/// passes. A Raid process hosts one raid: it closes once every party has ended, or when none arrives in time.
+/// tickets join it while it has room and its fill window is open. Every player of a reservation has their own
+/// routing credential, which admits only them and which they keep alive themselves: a player whose credential goes
+/// unused past the timeout is taken out of the raid without affecting the rest of the party. A party ends once all
+/// its players have left (or expired) and Host has settled their results, or when the settle timeout passes. A Raid process hosts one raid: it closes once every party has ended, or when none arrives in time.
 /// </summary>
 public sealed class RaidAllocations : IAllocationService, IRouteResolver
 {
@@ -50,7 +50,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
 
     /// <summary>Creates the service.</summary>
     /// <param name="endpoint">
-    /// Where players connect. Its routing token is filled in per reservation and its name is the match id, which the
+    /// Where players connect. Its name is the match id, which the
     /// client shows in its build-version corner; operators address the raid by it.
     /// </param>
     /// <param name="worlds">Prepares the raid world.</param>
@@ -266,22 +266,25 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
 
             foreach (Reservation item in _parties)
             {
-                if (!CryptographicOperations.FixedTimeEquals(token, item.RoutingToken))
+                foreach (Seat seat in item.Seats)
                 {
-                    continue;
-                }
+                    if (!CryptographicOperations.FixedTimeEquals(token, seat.RoutingToken))
+                    {
+                        continue;
+                    }
 
-                if (item.Finished is not null)
-                {
-                    return null;
-                }
+                    if (item.Finished is not null || seat.Expired)
+                    {
+                        return null;
+                    }
 
-                if (renew)
-                {
-                    item.Deadline = _clock() + _timeout;
-                }
+                    if (renew)
+                    {
+                        seat.Deadline = _clock() + _timeout;
+                    }
 
-                return new SessionPrincipal(item.Players[0], matchId);
+                    return new SessionPrincipal(seat.UserId, matchId);
+                }
             }
 
             return null;
@@ -341,11 +344,9 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     private Reservation Candidate(AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles,
         IReadOnlyList<PlayerAppearance>? appearances)
     {
-        return new Reservation(request.TicketId, [.. request.PartyMemberIds], RandomNumberGenerator.GetBytes(RoutingAuthenticator.TokenBytes),
-            loadouts, profiles, appearances)
-        {
-            Deadline = _clock() + _timeout,
-        };
+        double deadline = _clock() + _timeout;
+        Seat[] seats = [.. request.PartyMemberIds.Select(player => new Seat(player, RandomNumberGenerator.GetBytes(RoutingAuthenticator.TokenBytes)) { Deadline = deadline })];
+        return new Reservation(request.TicketId, [.. request.PartyMemberIds], seats, loadouts, profiles, appearances);
     }
 
     private void Maintain()
@@ -355,20 +356,27 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
             return;
         }
 
-        // A party finishes once its players all left; one that expired is taken out of the world first. Results are
-        // collected as players leave, and a finished party ends once Host settled them or the settle timeout passed.
+        // A player whose credential expired is taken out of the world; the party finishes once its players all left.
+        // Results are collected as players leave, and a finished party ends once Host settled them or the settle
+        // timeout passed.
         double now = _clock();
         foreach (Reservation item in _parties.Where(item => item.Finished is null))
         {
-            Collect(matchId, item);
-            if (item.Players.All(player => _worlds.HasLeft(matchId, player)))
+            long[] expired = [.. item.Seats.Where(seat => !seat.Expired && now >= seat.Deadline && !_worlds.HasLeft(matchId, seat.UserId))
+                .Select(seat => seat.UserId)];
+            if (expired.Length > 0)
             {
-                item.Finished = now;
+                _worlds.Leave(matchId, expired);
             }
-            else if (now >= item.Deadline)
+
+            foreach (Seat seat in item.Seats.Where(seat => !seat.Expired && now >= seat.Deadline))
             {
-                _worlds.Leave(matchId, item.Players);
-                Collect(matchId, item);
+                seat.Expired = true;
+            }
+
+            Collect(matchId, item);
+            if (item.Seats.All(seat => seat.Expired || _worlds.HasLeft(matchId, seat.UserId)))
+            {
                 item.Finished = now;
             }
         }
@@ -431,16 +439,15 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
             accepting ? AllocationStates.Available : AllocationStates.Waiting,
             accepting ? ServerInitializationStates.Ready : ServerInitializationStates.Initializing,
             PollingInterval,
-            _endpoint with { Name = matchId, RoutingToken = Convert.ToBase64String(item.RoutingToken) },
+            _endpoint with { Name = matchId },
+            [.. item.Seats.Select(seat => new PlayerRoute(seat.UserId, Convert.ToBase64String(seat.RoutingToken)))],
             [.. item.Loadouts.Select(InventorySnapshots.Receipt)],
             item.Results.Count == 0 ? null : [.. item.Results]);
     }
 
-    private sealed record Reservation(string TicketId, long[] Players, byte[] RoutingToken, IReadOnlyList<PlayerLoadout> Loadouts, IReadOnlyList<CompactPlayerProfile> Profiles,
+    private sealed record Reservation(string TicketId, long[] Players, Seat[] Seats, IReadOnlyList<PlayerLoadout> Loadouts, IReadOnlyList<CompactPlayerProfile> Profiles,
         IReadOnlyList<PlayerAppearance>? Appearances)
     {
-        public double Deadline { get; set; }
-
         /// <summary>When the last player left or the reservation expired; null while the party plays.</summary>
         public double? Finished { get; set; }
 
@@ -449,5 +456,19 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
 
         /// <summary>Collected results Host has not settled yet.</summary>
         public List<RaidResult> Results { get; } = [];
+    }
+
+    /// <summary>One player of a reservation and the credential that admits them.</summary>
+    private sealed class Seat(long userId, byte[] routingToken)
+    {
+        public long UserId { get; } = userId;
+
+        public byte[] RoutingToken { get; } = routingToken;
+
+        /// <summary>Until when the credential stays valid without activity.</summary>
+        public double Deadline { get; set; }
+
+        /// <summary>Whether the credential went unused past its deadline; the player cannot come back.</summary>
+        public bool Expired { get; set; }
     }
 }

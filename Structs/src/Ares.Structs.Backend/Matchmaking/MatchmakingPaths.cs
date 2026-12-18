@@ -12,6 +12,9 @@ public static class MatchmakingPaths
     /// <summary><c>POST</c> <see cref="TicketRequest"/>; reply <see cref="MatchTicket"/>.</summary>
     public const string MatchStatus = "/v1/shared/match/status";
 
+    /// <summary><c>POST</c> <see cref="TicketRequest"/> with the leader's ticket: a party member joins it; reply <see cref="EmptyResponse"/>.</summary>
+    public const string ConfirmPartyMatch = "/v1/shared/match/confirmPartyMatch";
+
     /// <summary><c>POST</c> <see cref="TicketRequest"/>; reply <see cref="CancelMatchResponse"/>.</summary>
     public const string MatchCancel = "/v1/shared/match/v2/cancel";
 

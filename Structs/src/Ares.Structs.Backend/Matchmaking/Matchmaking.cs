@@ -18,10 +18,13 @@ public sealed record MatchStartRequest(
     [property: JsonPropertyName("streamerMode")] bool? StreamerMode,
     [property: JsonPropertyName("tags")] JsonElement? Tags);
 
-/// <summary>Requests that only carry a ticket id: match status, cancel and squad layout.</summary>
+/// <summary>Requests that only carry a ticket id: match status, cancel, squad layout and party match confirmation.</summary>
 public sealed record TicketRequest([property: JsonPropertyName("ticketId")] string? TicketId);
 
-/// <summary>A matchmaking ticket (start and status responses).</summary>
+/// <summary>
+/// A matchmaking ticket (start and status responses). A party ticket lists every member; members confirm it one by one,
+/// and <see cref="CancellingPartyMemberId"/> names the member who ended it.
+/// </summary>
 public sealed record MatchTicket(
     [property: JsonPropertyName("ticketId")] string TicketId,
     [property: JsonPropertyName("pollingInterval")] double PollingInterval,
@@ -31,7 +34,8 @@ public sealed record MatchTicket(
     [property: JsonPropertyName("partyMemberIds")] IReadOnlyList<long> PartyMemberIds,
     [property: JsonPropertyName("confirmedPartyMemberIds")] IReadOnlyList<long> ConfirmedPartyMemberIds,
     [property: JsonPropertyName("scenarioName")] string ScenarioName,
-    [property: JsonPropertyName("redirectInfo"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RedirectInfo? RedirectInfo = null);
+    [property: JsonPropertyName("redirectInfo"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RedirectInfo? RedirectInfo = null,
+    [property: JsonPropertyName("cancellingPartyMemberId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? CancellingPartyMemberId = null);
 
 /// <summary>Where a completed ticket sends the client.</summary>
 public sealed record RedirectInfo(
@@ -46,6 +50,9 @@ public static class MatchStates
 
     /// <summary>A match was assigned; see <see cref="MatchTicket.RedirectInfo"/>.</summary>
     public const string Completed = "COMPLETED";
+
+    /// <summary>A party ticket ended without a match; see <see cref="MatchTicket.CancellingPartyMemberId"/>.</summary>
+    public const string Failed = "FAILED";
 }
 
 /// <summary>Values of <see cref="RedirectInfo.Target"/>.</summary>

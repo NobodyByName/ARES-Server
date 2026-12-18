@@ -20,13 +20,14 @@ namespace Ares.Host.Services.Matchmaking;
 /// <summary>
 /// Normal queue lifecycle: start a ticket, start a Raid server and reserve its raid while the
 /// client polls, relay the game server, and cancel. Without configured Raid servers, tickets
-/// stay <c>MATCHING</c>.
+/// stay <c>MATCHING</c>. A party with several members shares one ticket (<see cref="PartyMatches"/>): this
+/// player's view of it is refreshed from the shared ticket on each request.
 /// </summary>
-public sealed class MatchmakingService(BackendGate gate, PartyService party, ProfileFactory profiles, RaidFleet? raids, JsonEventLog log,
-    InventoryStore inventory, long userId, TimeProvider time)
+public sealed partial class MatchmakingService(BackendGate gate, PartyService party, ProfileFactory profiles, RaidFleet? raids, JsonEventLog log,
+    InventoryStore inventory, long userId, TimeProvider time, PartyMatches matches)
 {
     /// <summary>Seconds between client polls.</summary>
-    private const double PollingInterval = 2.0;
+    internal const double PollingInterval = 2.0;
 
     private readonly Lock _looks = new();
     private MatchTicket? _ticket;
@@ -35,6 +36,8 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
     private Allocation? _assignment;
     private bool _assignmentExpired;
     private string? _rejectedTicketId;
+    private PartyMatch? _match;
+    private MatchTicket? _failedTicket;
 
     // Looks waiting to reach the reserved raid: the latest one, and the push sending them one at a time.
     private ReservedLook? _nextLook;
@@ -71,16 +74,8 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
         return new InventoryResponse(inventory.Snapshot.Items);
     }
 
-    /// <summary>Players in the current live raid assignment (0 or the party size).</summary>
-    public (bool Active, int Players) CurrentRaid
-    {
-        get
-        {
-            Allocation? assignment = _assignment;
-            bool active = assignment is not null && !_assignmentExpired;
-            return (active, active ? assignment!.PartyMemberIds.Count : 0);
-        }
-    }
+    /// <summary>The live raid assignment, shared by every member of a party ticket; null when there is none.</summary>
+    public Allocation? CurrentRaid => _assignmentExpired ? null : _assignment;
 
     /// <summary><c>POST /v1/shared/match/start</c>.</summary>
     public async Task<ServiceReply> StartAsync(MatchStartRequest request, CancellationToken cancellationToken)
@@ -97,10 +92,12 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
         }
 
         using BackendGate.Releaser held = await gate.EnterAsync(cancellationToken).ConfigureAwait(false);
-        if (!party.HasPartyLocked)
+        if (party.Roster is not { } roster)
         {
             return ServiceReply.Error(409, "no_local_party");
         }
+
+        SyncMatchLocked();
 
         // A Raid restart loses the reservation: start a fresh ticket instead of
         // handing the client a dead match again.
@@ -128,9 +125,16 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
 
         string region = !string.IsNullOrEmpty(request.PreferredRegion) ? request.PreferredRegion
             : !string.IsNullOrEmpty(request.Region) ? request.Region : "europe";
+        if (roster.Members.Count > 1)
+        {
+            return StartPartyLocked(roster, scenario, region);
+        }
+
         long user = party.LeaderLocked;
         _ticket = new MatchTicket(inventory.ReservedTicketId ?? Guid.NewGuid().ToString("D"), PollingInterval, region, MatchStates.Matching, 0, [user], [user], scenario.Name);
         _cancelledTicketId = null;
+        _failedTicket = null;
+        _match = null;
         _assignment = null;
         _revision++;
         log.Write("local_matchmaking", "started");
@@ -235,6 +239,7 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
     public async Task<ServiceReply> GameServerAsync(GameServerStatusRequest request, CancellationToken cancellationToken)
     {
         using BackendGate.Releaser held = await gate.EnterAsync(cancellationToken).ConfigureAwait(false);
+        SyncMatchLocked();
         if (_assignment is null || raids is null || request.MatchId != _assignment.MatchId)
         {
             return ServiceReply.Error(404, "unknown_local_match");
@@ -260,13 +265,14 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
 
         GameServerEndpoint endpoint = allocation.Gameserver;
         return ServiceReply.Ok(new GameServerStatusResponse(allocation.State, allocation.MatchId, allocation.PollingInterval, allocation.ServerInitializationState,
-            new GameServer(endpoint.Name, endpoint.Host, endpoint.Port, endpoint.SecretKey, endpoint.RoutingToken, endpoint.ProxyEnabled, endpoint.DatacenterIcaoCode)));
+            new GameServer(endpoint.Name, endpoint.Host, endpoint.Port, endpoint.SecretKey, allocation.RoutingTokenFor(userId), endpoint.ProxyEnabled, endpoint.DatacenterIcaoCode)));
     }
 
     /// <summary><c>POST /v1/shared/squad/layout</c>.</summary>
     public async Task<ServiceReply> SquadLayoutAsync(TicketRequest request, CancellationToken cancellationToken)
     {
         using BackendGate.Releaser held = await gate.EnterAsync(cancellationToken).ConfigureAwait(false);
+        SyncMatchLocked();
         string? ticketId = request.TicketId == "" && _assignment is not null ? _ticket?.TicketId : request.TicketId;
         ServiceReply status = await StatusLockedAsync(ticketId, allocate: false, cancellationToken).ConfigureAwait(false);
         if (status.StatusCode != 200)
@@ -274,18 +280,34 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
             return status;
         }
 
-        return _assignment is null
-            ? ServiceReply.Error(409, "local_match_not_assigned")
-            : ServiceReply.Ok(new SquadLayoutResponse([new Squad(_assignment.MatchId, [new SquadMember(profiles.Create())])], 1, 1, 1, 1));
+        if (_assignment is null)
+        {
+            return ServiceReply.Error(409, "local_match_not_assigned");
+        }
+
+        if (_match is null)
+        {
+            return ServiceReply.Ok(new SquadLayoutResponse([new Squad(_assignment.MatchId, [new SquadMember(profiles.Create())])], 1, 1, 1, 1));
+        }
+
+        int members = _match.Members.Count;
+        return ServiceReply.Ok(new SquadLayoutResponse([new Squad(_assignment.MatchId, [.. _match.Members.Select(member => new SquadMember(member.Profiles.Create()))])],
+            members, matches.MaxPartySize, 1, members));
     }
 
     /// <summary><c>POST /v1/shared/match/v2/cancel</c>.</summary>
     public async Task<ServiceReply> CancelAsync(TicketRequest request, CancellationToken cancellationToken)
     {
         using BackendGate.Releaser held = await gate.EnterAsync(cancellationToken).ConfigureAwait(false);
+        SyncMatchLocked();
         if (_cancelledTicketId is not null && request.TicketId == _cancelledTicketId)
         {
             return ServiceReply.Ok(new CancelMatchResponse(_cancelledTicketId, HasAssignment: false));
+        }
+
+        if (_match is { Allocation: null } waiting && request.TicketId == waiting.TicketId)
+        {
+            return await CancelPartyLockedAsync(waiting).ConfigureAwait(false);
         }
 
         ServiceReply status = await StatusLockedAsync(request.TicketId, allocate: false, cancellationToken).ConfigureAwait(false);
@@ -305,6 +327,7 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
             await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false);
         }
         _ticket = null;
+        _match = null;
         _assignment = null;
         _assignmentExpired = false;
         _cancelledTicketId = ticket.TicketId;
@@ -318,6 +341,7 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
     public async Task<PlayerActivityResponse> ActivityAsync(CancellationToken cancellationToken)
     {
         using BackendGate.Releaser held = await gate.EnterAsync(cancellationToken).ConfigureAwait(false);
+        SyncMatchLocked();
         MatchTicket? ticket = _assignmentExpired ? null : _ticket;
         bool assigned = ticket?.MatchState == MatchStates.Completed;
         string state = assigned ? PlayerActivityStates.InMatch : ticket is not null ? PlayerActivityStates.Matchmaking : PlayerActivityStates.Idle;
@@ -327,7 +351,8 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
 
     private async Task RefreshAssignmentLockedAsync(CancellationToken cancellationToken)
     {
-        if (_assignmentExpired || raids is null)
+        SyncMatchLocked();
+        if (_assignmentExpired || raids is null || _match is { Allocation: null })
         {
             return;
         }
@@ -398,6 +423,12 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
 
     private async Task<ServiceReply> StatusLockedAsync(string? ticketId, bool allocate, CancellationToken cancellationToken)
     {
+        SyncMatchLocked();
+        if (_ticket is null && _failedTicket is not null && ticketId == _failedTicket.TicketId)
+        {
+            return ServiceReply.Ok(_failedTicket);
+        }
+
         if (_ticket is null || ticketId != _ticket.TicketId)
         {
             return ServiceReply.Error(404, "unknown_local_ticket");
@@ -406,6 +437,11 @@ public sealed class MatchmakingService(BackendGate gate, PartyService party, Pro
         if (!allocate || raids is null || _assignment is not null)
         {
             return ServiceReply.Ok(_ticket);
+        }
+
+        if (_match is not null)
+        {
+            return await PartyStatusLockedAsync(_match, raids).ConfigureAwait(false);
         }
 
         Allocation? allocation;

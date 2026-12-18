@@ -33,6 +33,7 @@ public sealed record AllocationStatusRequest(string? MatchId, string? TicketId =
 /// <param name="ServerInitializationState">See <see cref="ServerInitializationStates"/>.</param>
 /// <param name="PollingInterval">Seconds the client should wait between status polls.</param>
 /// <param name="Gameserver">Where players connect.</param>
+/// <param name="Routes">Each admitted player's own routing credential, in <paramref name="PartyMemberIds"/> order.</param>
 /// <param name="Loadouts">Receipts for the loadouts accepted by Raid, absent for older allocation services.</param>
 /// <param name="Results">Finished players' results awaiting settlement; absent while none.</param>
 public sealed record Allocation(
@@ -44,8 +45,32 @@ public sealed record Allocation(
     string ServerInitializationState,
     double PollingInterval,
     GameServerEndpoint Gameserver,
+    IReadOnlyList<PlayerRoute> Routes,
     IReadOnlyList<LoadoutReceipt>? Loadouts = null,
-    IReadOnlyList<RaidResult>? Results = null);
+    IReadOnlyList<RaidResult>? Results = null)
+{
+    /// <summary>The routing credential that admits one of the allocation's players.</summary>
+    /// <param name="userId">A player of <see cref="PartyMemberIds"/>.</param>
+    /// <returns>Base64 of the player's 16-byte credential, or empty.</returns>
+    /// <exception cref="KeyNotFoundException">The player is not part of the allocation.</exception>
+    public string RoutingTokenFor(long userId)
+    {
+        foreach (PlayerRoute route in Routes)
+        {
+            if (route.UserId == userId)
+            {
+                return route.RoutingToken;
+            }
+        }
+
+        throw new KeyNotFoundException("The player has no route in this allocation");
+    }
+}
+
+/// <summary>One player's credential for an allocation: every party member connects with their own.</summary>
+/// <param name="UserId">Tenancy user id.</param>
+/// <param name="RoutingToken">Base64 of the 16-byte routing credential, or empty.</param>
+public sealed record PlayerRoute(long UserId, string RoutingToken);
 
 /// <summary>Host → Raid: confirms the results for these players are saved. Idempotent.</summary>
 /// <param name="TicketId">The ticket the reservation was made for.</param>
@@ -66,7 +91,6 @@ public sealed record AllocationAppearanceRequest(string TicketId, PlayerAppearan
 /// <param name="Host">IPv4 address or DNS name players connect to.</param>
 /// <param name="Port">UDP port.</param>
 /// <param name="SecretKey">Unused; always empty.</param>
-/// <param name="RoutingToken">Base64 of the 16-byte routing credential, or empty.</param>
 /// <param name="ProxyEnabled">Proxied transport; not implemented, always false.</param>
 /// <param name="DatacenterIcaoCode">Datacenter label shown to the client.</param>
 public sealed record GameServerEndpoint(
@@ -74,7 +98,6 @@ public sealed record GameServerEndpoint(
     string Host,
     int Port,
     string SecretKey,
-    string RoutingToken,
     bool ProxyEnabled,
     string DatacenterIcaoCode);
 

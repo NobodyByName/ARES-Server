@@ -86,19 +86,24 @@ public sealed class SessionAllocatorClient : IDisposable
             throw new AllocationUnavailableException("Session allocation identity changed");
         }
 
-        return reply.Gameserver.RoutingToken == allocation.Gameserver.RoutingToken
+        return reply.Routes.SequenceEqual(allocation.Routes)
             ? reply
             : throw new AllocationUnavailableException("Session routing credential changed within an allocation");
     }
 
-    /// <summary>Looks up a persisted reservation after Host has lost its in-memory match id.</summary>
+    /// <summary>
+    /// Looks up a persisted reservation after Host has lost its in-memory match id. <paramref name="loadout"/> is one
+    /// player's reserved loadout; on a party ticket, the other players' loadouts are not checked.
+    /// </summary>
     /// <exception cref="AllocationExpiredException">Raid no longer knows the ticket.</exception>
     /// <exception cref="AllocationUnavailableException">Raid unreachable or the ticket's player/loadout differs.</exception>
     public async Task<Allocation> StatusByTicketAsync(string ticketId, PlayerLoadout loadout, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(loadout);
         Allocation? reply = await PostAsync(AllocationApi.StatusPath, new AllocationStatusRequest(null, ticketId), cancellationToken).ConfigureAwait(false);
-        if (reply is null || reply.TicketId != ticketId || reply.PartyMemberIds is not [var player] || player != loadout.UserId
-            || reply.Loadouts is not [var receipt] || receipt != InventorySnapshots.Receipt(loadout))
+        if (reply is null || reply.TicketId != ticketId || !reply.PartyMemberIds.Contains(loadout.UserId)
+            || reply.Loadouts is not { } receipts || receipts.Count != reply.PartyMemberIds.Count
+            || !receipts.Contains(InventorySnapshots.Receipt(loadout)))
         {
             throw new AllocationUnavailableException("Session allocation does not match the persisted reservation");
         }
@@ -311,14 +316,24 @@ public sealed class SessionAllocatorClient : IDisposable
             throw new InvalidDataException("Invalid allocation endpoint");
         }
 
-        if (endpoint.RoutingToken.Length > 0)
+        if (!reply.Routes.Select(route => route.UserId).SequenceEqual(reply.PartyMemberIds))
         {
-            Span<byte> raw = stackalloc byte[18];
-            if (endpoint.RoutingToken.Length != 24 || !Convert.TryFromBase64String(endpoint.RoutingToken, raw, out int written)
-                || written != 16 || Convert.ToBase64String(raw[..16]) != endpoint.RoutingToken)
+            throw new InvalidDataException("Invalid allocation routes");
+        }
+
+        Span<byte> raw = stackalloc byte[18];
+        foreach (PlayerRoute route in reply.Routes)
+        {
+            if (route.RoutingToken.Length > 0 && (route.RoutingToken.Length != 24 || !Convert.TryFromBase64String(route.RoutingToken, raw, out int written)
+                || written != 16 || Convert.ToBase64String(raw[..16]) != route.RoutingToken))
             {
                 throw new InvalidDataException("Invalid allocation routing credential");
             }
+        }
+
+        if (reply.Routes.Where(route => route.RoutingToken.Length > 0).GroupBy(route => route.RoutingToken).Any(group => group.Count() > 1))
+        {
+            throw new InvalidDataException("Allocation routing credentials are shared between players");
         }
 
         if (endpoint.ProxyEnabled)

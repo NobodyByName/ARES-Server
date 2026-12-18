@@ -6,13 +6,15 @@ using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Persistence;
 using Ares.Host.Services.Social;
+using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Services.Players;
 
 /// <summary>One account's settings, inventory, party and matchmaking.</summary>
 public sealed class PlayerServices : IDisposable
 {
-    internal PlayerServices(Account account, HostDatabase database, InventoryCatalog catalog, RaidFleet? raids, JsonEventLog log, TimeProvider time)
+    internal PlayerServices(Account account, HostDatabase database, InventoryCatalog catalog, RaidFleet? raids, JsonEventLog log, TimeProvider time,
+        PartyDirectory parties, PartyMatches matches, Action wentOffline)
     {
         Account = account;
         Settings = new AccountStore(database, account.UserId);
@@ -20,8 +22,10 @@ public sealed class PlayerServices : IDisposable
         Inventory.InitializeLayout(time.GetUtcNow());
         Profiles = new ProfileFactory(() => Account, time);
         Gate = new BackendGate();
-        Party = new PartyService(Gate, Profiles, log, time);
-        Matchmaking = new MatchmakingService(Gate, Party, Profiles, raids, log, Inventory, account.UserId, time);
+        Notifications = new NotificationStream(log, time, wentOffline);
+        Party = new PartyService(Gate, Profiles, Notifications, parties);
+        Matchmaking = new MatchmakingService(Gate, Party, Profiles, raids, log, Inventory, account.UserId, time, matches);
+        matches.Register(new MatchMember(account.UserId, Inventory, Profiles, Notifications));
         Inventory.ReservedLookChanged += Matchmaking.PushLook;
     }
 
@@ -55,16 +59,25 @@ public sealed class PlayerServices : IDisposable
 /// <summary>
 /// The players this Host has loaded, keyed by user id. A player is loaded on its first signed-in
 /// request, or at startup while it holds a raid reservation, and stays loaded until its account is deleted.
-/// Inventories are served with the definitions and stash upgrade prices of <paramref name="catalog"/>.
+/// Inventories are served with the definitions and stash upgrade prices of <paramref name="catalog"/>; parties hold at
+/// most <paramref name="maxPartySize"/> players, and members have <paramref name="partyConfirmSeconds"/> to confirm a
+/// party ticket.
 /// </summary>
 public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accounts, InventoryCatalog catalog, RaidFleet? raids, JsonEventLog log,
-    TimeProvider time) : IDisposable
+    TimeProvider time, int maxPartySize = HostSettings.DefaultPartyMaxSize, int partyConfirmSeconds = HostSettings.DefaultPartyConfirmSeconds) : IDisposable
 {
     private readonly Dictionary<long, PlayerServices> _players = [];
     private readonly Lock _lock = new();
+    private readonly (PartyDirectory Parties, PartyMatches Matches) _social = Social(raids, log, maxPartySize, partyConfirmSeconds);
+
+    /// <summary>Raised with a player's user id when their client stopped polling notifications (it went offline).</summary>
+    public event Action<long>? WentOffline;
 
     /// <summary>The definitions every inventory is served with.</summary>
     public InventoryCatalog Catalog => catalog;
+
+    /// <summary>The tickets of parties with several members.</summary>
+    public PartyMatches Matches => _social.Matches;
 
     /// <summary>True when Host starts Raid servers.</summary>
     public bool HasAllocator => raids is not null;
@@ -156,6 +169,35 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
                 player.Dispose();
             }
         }
+
+        _social.Parties.Forget(userId);
+        _social.Matches.Unregister(userId);
+    }
+
+    /// <summary>
+    /// <c>POST /v1/pioneer/inventory/list</c>: the items of each requested player who is <paramref name="userId"/> or in
+    /// their party, which the lobby dresses party members from. Other ids are left out.
+    /// </summary>
+    public ListInventoriesResponse PartyInventories(long userId, IReadOnlyList<long> embarkUserIds)
+    {
+        ArgumentNullException.ThrowIfNull(embarkUserIds);
+        IEnumerable<long> members = _social.Parties.RosterOf(userId)?.Members.Select(member => member.UserId) ?? [];
+        List<EmbarkUserInventory> inventories = [];
+        foreach (long member in members.Prepend(userId).Distinct())
+        {
+            PlayerServices? player;
+            lock (_lock)
+            {
+                player = _players.GetValueOrDefault(member);
+            }
+
+            if (player is not null && embarkUserIds.Contains(player.Account.Record.EmbarkUserId))
+            {
+                inventories.Add(new EmbarkUserInventory(player.Account.Record.EmbarkUserId, player.Inventory.Snapshot.Items));
+            }
+        }
+
+        return new ListInventoriesResponse(inventories);
     }
 
     /// <summary>Players in live raid assignments, and how many assignments are live.</summary>
@@ -163,16 +205,16 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
     {
         get
         {
-            int active = 0;
-            int players = 0;
+            Dictionary<string, int> assignments = new(StringComparer.Ordinal);
             foreach (PlayerServices player in Loaded)
             {
-                (bool live, int count) = player.Matchmaking.CurrentRaid;
-                active += live ? 1 : 0;
-                players += count;
+                if (player.Matchmaking.CurrentRaid is { } assignment)
+                {
+                    assignments[assignment.TicketId] = assignment.PartyMemberIds.Count;
+                }
             }
 
-            return (active, players);
+            return (assignments.Count, assignments.Values.Sum());
         }
     }
 
@@ -190,6 +232,15 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
         }
     }
 
+    // The party directory and the party tickets it cancels when a queued party changes.
+    private static (PartyDirectory Parties, PartyMatches Matches) Social(RaidFleet? raids, JsonEventLog log, int maxPartySize, int partyConfirmSeconds)
+    {
+        PartyDirectory parties = new(maxPartySize, log);
+        PartyMatches matches = new(raids, log, maxPartySize, TimeSpan.FromSeconds(partyConfirmSeconds));
+        parties.Changed += matches.OnPartyChanged;
+        return (parties, matches);
+    }
+
     /// <summary>The player with <paramref name="userId"/>, loading it when needed; null when the account is missing.</summary>
     public PlayerServices? Find(long userId)
     {
@@ -205,7 +256,11 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
                 return null;
             }
 
-            PlayerServices player = new(account, database, catalog, raids, log, time);
+            PlayerServices player = new(account, database, catalog, raids, log, time, _social.Parties, _social.Matches, () =>
+            {
+                _social.Parties.Disconnect(userId);
+                WentOffline?.Invoke(userId);
+            });
             _players.Add(userId, player);
             return player;
         }

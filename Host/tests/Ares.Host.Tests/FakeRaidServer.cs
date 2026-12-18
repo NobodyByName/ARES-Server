@@ -113,7 +113,8 @@ internal sealed class FakeRaidServer : IAllocationService, IAdminService, IAsync
 
             Allocation allocation = new(request.TicketId, MatchId, request.ScenarioName, request.PartyMemberIds,
                 AllocationStates.Available, ServerInitializationStates.Ready, 2,
-                new GameServerEndpoint("raid", "127.0.0.1", 7777, "", Convert.ToBase64String(new byte[16]), false, "LOCAL"),
+                new GameServerEndpoint("raid", "127.0.0.1", 7777, "", false, "LOCAL"),
+                [.. request.PartyMemberIds.Select(id => new PlayerRoute(id, Convert.ToBase64String(BitConverter.GetBytes(id).Concat(new byte[8]).ToArray())))],
                 request.Loadouts?.Select(InventorySnapshots.Receipt).ToArray());
             _allocations[request.TicketId] = allocation;
             return AllocationResult.Success(allocation);

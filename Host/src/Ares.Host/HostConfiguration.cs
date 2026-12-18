@@ -157,6 +157,24 @@ public sealed record HostConfiguration
             throw new CommandLineException("--voice-url must be an absolute URL");
         }
 
+        int partyMaxSize = file.GetInt32(HostOptions.PartyMaxSize);
+        if (partyMaxSize is < 1 or > 100)
+        {
+            throw new CommandLineException("--party-max-size must be 1-100");
+        }
+
+        int partyConfirmSeconds = file.GetInt32(HostOptions.PartyConfirmSeconds);
+        if (partyConfirmSeconds is < 5 or > 600)
+        {
+            throw new CommandLineException("--party-confirm-seconds must be 5-600");
+        }
+
+        int maxBlockedPlayers = file.GetInt32(HostOptions.MaxBlockedPlayers);
+        if (maxBlockedPlayers is < 0 or > 10000)
+        {
+            throw new CommandLineException("--max-blocked-players must be 0-10000");
+        }
+
         string consoleMode = file.GetString(HostOptions.Console)!;
         string? logFile = file.GetPath(HostOptions.LogFile);
         file.RejectUnknown();
@@ -238,6 +256,9 @@ public sealed record HostConfiguration
                 VoicePort = voicePort,
                 VoiceAddress = voicePort == 0 ? null : ReadVoiceAddress(voiceAddressText ?? originUri.Host),
                 VoiceUrl = voiceUrl,
+                PartyMaxSize = partyMaxSize,
+                PartyConfirmSeconds = partyConfirmSeconds,
+                MaxBlockedPlayers = maxBlockedPlayers,
             },
             ConsoleMode = consoleMode,
             LogFile = logFile,

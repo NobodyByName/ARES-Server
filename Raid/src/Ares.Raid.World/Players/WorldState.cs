@@ -52,6 +52,9 @@ public sealed record WorldPlayer(
     /// <summary>The replicated member inside the squad.</summary>
     public ulong SquadMember { get; init; }
 
+    /// <summary>The player's place in their squad (their place in the party, leader first), which picks their squad colour.</summary>
+    public int SquadSlot { get; init; }
+
     /// <summary>The character's inventory component.</summary>
     public ulong Inventory { get; init; }
 
@@ -99,6 +102,9 @@ public sealed partial class WorldState
     private readonly MapGameMode _gameMode;
     private readonly Dictionary<ulong, WorldActor> _actors = [];
     private readonly Dictionary<long, WorldPlayer> _players = [];
+
+    // Each party's squad, keyed by its leader.
+    private readonly Dictionary<long, WorldActor> _squads = [];
     private ulong _nextGuid = 2;
 
     /// <summary>Creates the world with its game state: begun play, match in progress, raid in its first phase.</summary>
@@ -171,11 +177,23 @@ public sealed partial class WorldState
     /// <param name="spawn">Spawn location for a new player.</param>
     /// <param name="rotation">Authored spawn rotation for a new player.</param>
     /// <param name="inventory">Carried items that need replicated gameplay objects.</param>
+    /// <param name="party">
+    /// The player's party, leader first; its members share one squad, each in the slot of their place in it. Null for a
+    /// party of one.
+    /// </param>
     /// <returns>The player.</returns>
-    public WorldPlayer PlayerFor(SessionPrincipal principal, UniqueNetId uniqueId, Vector3D spawn, Rotator rotation = default, RaidInventory? inventory = null)
+    public WorldPlayer PlayerFor(SessionPrincipal principal, UniqueNetId uniqueId, Vector3D spawn, Rotator rotation = default, RaidInventory? inventory = null,
+        IReadOnlyList<long>? party = null)
     {
         ArgumentNullException.ThrowIfNull(principal);
         ArgumentNullException.ThrowIfNull(uniqueId);
+        party ??= [principal.UserId];
+        int slot = party.ToList().IndexOf(principal.UserId);
+        if (slot < 0)
+        {
+            throw new ArgumentException("The player is not part of the party.", nameof(party));
+        }
+
         lock (_lock)
         {
             if (principal.MatchId != MatchId)
@@ -230,18 +248,10 @@ public sealed partial class WorldState
             ulong abilitySystem = Next();
             ulong[] sets = [.. CharacterDefaults.AttributeSets.Select(_ => Next())];
             ulong correction = Next();
-            Dictionary<string, object?> squadValues = new()
-            {
-                [PropertyNames.Role] = (ulong)NetRole.Authority,
-                [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
-                [PropertyNames.SquadId] = $"{MatchId}-{_players.Count}",
-                [PropertyNames.IsGeneratedSquad] = false,
-            };
-            WorldActor squad = Add(PlayerClasses.Squad.Class, default, squadValues);
+            WorldActor squad = SquadOf(party[0]);
             ulong member = Next();
-            squadValues[PropertyNames.Members] = new object?[] { member };
             stateValues[PropertyNames.Squad] = squad.Guid;
-            stateValues[PropertyNames.SquadSlotIndex] = 0;
+            stateValues[PropertyNames.SquadSlotIndex] = slot;
             foreach (ulong guid in (ulong[])[controller, playerState, pawn])
             {
                 WorldActor actor = _actors[guid];
@@ -252,13 +262,14 @@ public sealed partial class WorldState
             {
                 Squad = squad.Guid,
                 SquadMember = member,
+                SquadSlot = slot,
                 Inventory = Next(),
                 Health = Next(),
                 HeldItems = inventory?.Containers.SelectMany(container => container.Items)
                     .OfType<ContainerItem>().Where(item => _imports.HeldItemClasses.ContainsKey(item.AssetIndex))
                     .ToDictionary(item => item.Id, _ => Next()) ?? [],
             };
-            player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next() };
+            player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next(), Emote = Next() };
             _players[principal.UserId] = player;
             return player;
         }
@@ -312,20 +323,32 @@ public sealed partial class WorldState
         ]);
     }
 
-    /// <summary>Another player's player state as an observer sees it: simulated, with its id and unique id.</summary>
+    /// <summary>
+    /// Another player's player state as an observer sees it: simulated, with its id and unique id; a squadmate's also
+    /// names their squad and slot.
+    /// </summary>
     /// <param name="other">The observed player.</param>
+    /// <param name="squadmate">Whether the observer shares the other player's squad, which the observer's client then has.</param>
     /// <returns>The opening properties.</returns>
-    public ActorContentBlock ObservedPlayerStateProperties(WorldPlayer other)
+    public ActorContentBlock ObservedPlayerStateProperties(WorldPlayer other, bool squadmate = false)
     {
         ArgumentNullException.ThrowIfNull(other);
         WorldActor state = Actor(other.PlayerState);
-        return Replication.Encode(state.ClassPath, new Dictionary<string, object?>
+        Dictionary<string, object?> values = new()
         {
             [PropertyNames.Role] = (ulong)NetRole.Authority,
             [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
             [PropertyNames.PlayerId] = state.Properties[PropertyNames.PlayerId],
             [PropertyNames.UniqueId] = state.Properties[PropertyNames.UniqueId],
-        }, Objects([]));
+        };
+        if (!squadmate)
+        {
+            return Replication.Encode(state.ClassPath, values, Objects([]));
+        }
+
+        values[PropertyNames.Squad] = other.Squad;
+        values[PropertyNames.SquadSlotIndex] = other.SquadSlot;
+        return Replication.Encode(state.ClassPath, values, Objects([other.Squad]));
     }
 
     /// <summary>
@@ -535,48 +558,6 @@ public sealed partial class WorldState
             }, objects)),
             (player.Controller, calls.Call(controllerClass, FunctionNames.ClientRetryClientRestart, new Dictionary<string, object?> { [PropertyNames.NewPawn] = player.Pawn }, RpcDirection.Client)),
         ];
-    }
-
-    /// <summary>Creates the member inside the player's squad after its player state is mapped.</summary>
-    /// <param name="player">The player.</param>
-    /// <param name="mapped">Mapped actors.</param>
-    /// <returns>The member's construction and initial properties.</returns>
-    public DynamicSubobjectContent SquadMemberContent(WorldPlayer player, IReadOnlyCollection<ulong> mapped)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        return new DynamicSubobjectContent(player.SquadMember, _imports.Classes[PlayerClasses.SquadMember],
-            Replication.Encode(PlayerClasses.SquadMember, new Dictionary<string, object?>
-            {
-                [PropertyNames.UniqueId] = Actor(player.PlayerState).Properties[PropertyNames.UniqueId],
-                [PropertyNames.PlayerState] = player.PlayerState,
-            }, Objects(mapped)), null);
-    }
-
-    /// <summary>Links the squad's member after the member's construction is acknowledged.</summary>
-    /// <param name="player">The player.</param>
-    /// <param name="mapped">Mapped actors.</param>
-    /// <returns>The squad's initial properties.</returns>
-    public ActorContentBlock SquadContent(WorldPlayer player, IReadOnlyCollection<ulong> mapped)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        Dictionary<ulong, string> objects = Objects(mapped);
-        objects[player.SquadMember] = PlayerClasses.SquadMember;
-        WorldActor squad = Actor(player.Squad);
-        return Replication.Encode(squad.ClassPath, squad.Properties, objects);
-    }
-
-    /// <summary>Lists the player's squad and player state in the game state.</summary>
-    /// <param name="player">The player.</param>
-    /// <param name="mapped">Mapped actors.</param>
-    /// <returns>The game state roster.</returns>
-    public ActorContentBlock SquadRoster(WorldPlayer player, IReadOnlyCollection<ulong> mapped)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        return Replication.Encode(GameState.ClassPath, new Dictionary<string, object?>
-        {
-            [PropertyNames.AllSquads] = new object?[] { player.Squad },
-            [PropertyNames.PlayerStates] = new object?[] { player.PlayerState },
-        }, Objects(mapped));
     }
 
     /// <summary>Exports naming the character's inventory component.</summary>

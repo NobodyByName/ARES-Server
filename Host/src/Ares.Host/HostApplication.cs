@@ -69,7 +69,14 @@ public static class HostApplication
         raidStarter ??= configuration.Raids is { } launch ? new RaidProcesses(launch, log) : null;
         RaidFleet? raids = raidStarter is null ? null : new RaidFleet(raidStarter, settings.RaidCapacity, configuration.Raids?.Players ?? 1, time);
         AccountDirectory accounts = new(database, time);
-        PlayerRegistry players = new(database, accounts, catalog, raids, log, time);
+        PlayerRegistry players = new(database, accounts, catalog, raids, log, time, settings.PartyMaxSize, settings.PartyConfirmSeconds);
+        SocialService social = new(database, accounts, players, log, time, settings.MaxBlockedPlayers);
+        players.WentOffline += social.ReportOffline;
+        if (raids is not null)
+        {
+            raids.Placed += social.RecordRaid;
+        }
+
         VoiceServer? voice = null;
         try
         {
