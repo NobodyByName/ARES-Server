@@ -109,7 +109,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-0-6-0"></a>Shared raids | Working | Players see each other's movement, held gun and aim only. |
 | <a id="content-root-0-6-1"></a>Parties and squads | Not implemented |  |
-| <a id="content-root-0-6-2"></a>Proximity voice | Not assessed |  |
+| <a id="content-root-0-6-2"></a>Proximity voice | Working | Proximity voice in raids through Host; party and squad channels untested. |
 | <a id="content-root-0-6-3"></a>Emotes | Not implemented |  |
 
 <a id="content-root-0-7"></a>

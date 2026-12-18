@@ -19,6 +19,11 @@ running raid that has room during that raid's first `raid-fill-seconds` (default
 Host starts another raid. Players in the same raid see each other's characters walk, crouch, hold
 their gun and aim. Each player leaves on their own, and the raid ends when the last one leaves.
 
+Players in the same raid can talk over the game's proximity voice chat. Host is the voice server:
+signalling runs on Host's own port, and voice audio uses UDP `voice-port` (default 18081; 0 turns
+voice chat off), which players must reach like the raid ports. The Host console's `voice` command
+lists the voice rooms and their participants. Party and squad voice channels are untested.
+
 The standard player containers and rubber duck appear in the raid inventory, and whole-stack drag
 moves between compatible slots are
 validated by Raid. Inventory and map screens show their shared menu frame.

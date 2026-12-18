@@ -345,7 +345,8 @@ globalThis.AresContent = {
             {
               "name": "Proximity voice",
               "id": "voice",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Proximity voice in raids through Host; party and squad channels untested."
             },
             {
               "name": "Emotes",
