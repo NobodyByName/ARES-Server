@@ -67,6 +67,25 @@ public sealed class LoadoutTreeTests
         Assert.Throws<InvalidDataException>(() => LoadoutTree.Parse(Definitions, augmentOnly));
     }
 
+    [RealDataFact]
+    public void Installed_mods_survive_the_tree_handed_to_a_raid()
+    {
+        LoadoutContents contents = Contents(null);
+        InventoryItem ferro = contents.Branches[s_loadout.Branches.MainWeapon][0]!;
+        StructuralItemSlots slots = (StructuralItemSlots)Definitions.ByAsset[ferro.GameAssetId].SlotConfig!;
+        SingleItemSlot first = (SingleItemSlot)Definitions.ByAsset[slots.SlotAssetIds[0]].SlotConfig!;
+        InventoryItem mod = Item(first.AllowedSlotAssetIds[0], 1);
+        InventoryItem?[] bySlot = new InventoryItem?[slots.SlotAssetIds.Count];
+        bySlot[0] = mod;
+        contents = contents with { Mods = new Dictionary<string, IReadOnlyList<InventoryItem?>> { [ferro.InstanceId] = bySlot } };
+
+        LoadoutTree tree = LoadoutTree.Build(Definitions, contents, Structure);
+        PlayerLoadout loadout = InventorySnapshots.Loadout(new InventorySnapshot(1, 0, tree.Items, tree.Roots));
+        Assert.Equivalent(contents, LoadoutTree.Parse(Definitions, loadout, allowInstalledMods: true), strict: true);
+        // A raid that does not carry mods itself refuses a loadout with one installed.
+        Assert.Throws<InvalidDataException>(() => LoadoutTree.Parse(Definitions, loadout));
+    }
+
     // A loadout filling a slot of every kind: augment, firearm, armor, backpack, quick-use and safe pocket.
     private static LoadoutContents Contents(long? augment)
     {
