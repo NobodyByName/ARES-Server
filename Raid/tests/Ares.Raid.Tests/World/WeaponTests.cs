@@ -2,9 +2,11 @@ using Ares.Common.Game.Inventory;
 using Ares.Raid.World;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Replication;
@@ -127,6 +129,70 @@ public sealed class WeaponTests
             BitReader reader = new(bunch.Payload, bunch.PayloadBits);
             reader.ReadBit();
             return reader.ReadBit() ? 0 : NetGuid.Read(reader);
+        }
+    }
+
+    // A weapon that leaves its hand slot ends its variable in the character's next frame, its slot staying laid out. The
+    // movement nodes that later take that slot find it empty: no frame lays a slot out anew while the client still holds
+    // a weapon in it (the client would read a weapon out of the bits that follow).
+    [Fact]
+    public void A_dropped_weapons_variable_ends_before_movement_nodes_take_its_slot()
+    {
+        const int Secondary = WeaponProtocol.FirstWeaponSlot + 1;
+        ScriptedPlayer session = new(loadout: WithWeapons(secondary: TestGameData.Items.FerroI.AssetId));
+        session.Possess();
+        Vector3D spawn = session.Member.Spawn.Location;
+        Dictionary<int, PendulumSlot> seen = session.SpawnState;
+        (uint frame, double at) = (30, 100);
+        for (int step = 0; step < 10 && session.Channels.BlackboardFrames < ScriptedPlayer.SettledFrames; step++)
+        {
+            Step(3);
+        }
+
+        Assert.Equal(WeaponProtocol.WeaponDescriptor, seen[Secondary].DescriptorId);
+
+        // Dropped: the variable ends and the slot keeps its place.
+        Step(3, InventoryTests.Drop(session.Member.Inventory.Loadout, InventoryBlackboard.Firearm2Slot));
+        NextFrame();
+        Assert.Equal((WeaponProtocol.FirstWeaponPosition + 1, 1, null), (seen[Secondary].Position, seen[Secondary].Size, seen[Secondary].DescriptorId));
+
+        // A dodge roll lays out movement node slots from the dropped weapon's slot on.
+        uint pressed = frame + 5;
+        for (int step = 0; step < 70; step++)
+        {
+            Step(1, forward: 100, buttons: frame + 1 == pressed ? MovementButtons.DodgeRoll : MovementButtons.None);
+        }
+
+        // The next frame (dropped ammunition) leaves the slot empty in its place and has the ground node past it.
+        Step(3, InventoryTests.Drop(session.Member.Inventory.Backpack, 5));
+        NextFrame();
+        Assert.Equal((WeaponProtocol.FirstWeaponPosition + 1, 1, null), (seen[Secondary].Position, seen[Secondary].Size, seen[Secondary].DescriptorId));
+        Assert.True(Assert.Single(seen.Values, slot => slot.DescriptorId == PawnGroundNodeState.DescriptorId).Slot > Secondary);
+        return;
+
+        // Input frames at the spawn, a service, and the character's frame when one went out (decoded as the client does).
+        void Step(uint ticks, InventoryCommand? inventory = null, sbyte? forward = null, MovementButtons buttons = MovementButtons.None)
+        {
+            session.Sent.Clear();
+            session.Input(frame, frame + ticks, position: spawn, inventory: inventory, forward: forward, buttons: buttons);
+            frame += ticks;
+            session.Service(at += 0.1);
+            if (session.Sent.Any(bunch => bunch.Channel == 6 && (bunch.Payload[0] & 3) == 2))
+            {
+                seen = session.PawnFrame(seen);
+            }
+        }
+
+        // Standing inputs until the character's next frame went out.
+        void NextFrame()
+        {
+            int sent = session.Channels.BlackboardFrames;
+            for (int step = 0; step < 10 && session.Channels.BlackboardFrames == sent; step++)
+            {
+                Step(3);
+            }
+
+            Assert.True(session.Channels.BlackboardFrames > sent);
         }
     }
 
@@ -638,10 +704,11 @@ public sealed class WeaponTests
         Assert.Equal(0, weapons.ShotsFired);
     }
 
-    internal static PlayerLoadout WithWeapons(long? augment = null, long? weapon = null)
+    internal static PlayerLoadout WithWeapons(long? augment = null, long? weapon = null, long? secondary = null)
     {
         PlayerLoadout loadout = InventoryTests.StandardLoadout(augment);
         loadout = Add(loadout, TestGameData.Loadout.Branches.MainWeapon, 0, weapon ?? TestGameData.Items.FerroI.AssetId, 1, .65);
+        loadout = secondary is { } second ? Add(loadout, TestGameData.Loadout.Branches.SecondaryWeapon, 0, second, 1, .65) : loadout;
         return Add(loadout, TestGameData.Loadout.Branches.Backpack, 5, TestGameData.Items.HeavyAmmo.AssetId, 60, 1);
 
         static PlayerLoadout Add(PlayerLoadout source, long branchAsset, int index, long asset, long amount, double condition)

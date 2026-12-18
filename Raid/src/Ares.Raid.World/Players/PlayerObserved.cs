@@ -290,7 +290,7 @@ internal sealed class PlayerObserved : IPlayerFamily
         IReadOnlyDictionary<int, PendulumSlot> state = ObservedState(player, motion);
         // The client may already have overwritten a baseline this far back; a reset frame starts from the defaults.
         bool reset = observed.State is null || motion.Tick - observed.Tick >= PendulumFrames.History;
-        if (!reset && WithEndedSlots(state, observed.State!) is { } kept)
+        if (!reset && PawnBlackboardFrames.WithEndedSlots(state, observed.State!) is { } kept)
         {
             state = kept;
         }
@@ -329,33 +329,6 @@ internal sealed class PlayerObserved : IPlayerFamily
         PawnInteraction? interaction = motion.Interaction is { } shown && !player.HasInteraction(shown.Current) ? shown with { Current = 0, Animation = 0 } : motion.Interaction;
         return PawnBlackboardFrames.State(player.Raid.GameData.Data, motion.Tick, motion.Motion, 0, weapons: motion.Weapons, timeOffset: motion.TimeOffset,
             interaction: interaction);
-    }
-
-    // A frame cannot take a slot out of the client's layout: the client keeps what its baseline has in a slot the frame
-    // does not name. A slot whose variable ended (the Snap Hook's pull node) stays laid out without a variable, as the
-    // game keeps it. Null when such a slot shares pages with the frame's own slots, which only a reset frame can clear.
-    private static IReadOnlyDictionary<int, PendulumSlot>? WithEndedSlots(IReadOnlyDictionary<int, PendulumSlot> state,
-        IReadOnlyDictionary<int, PendulumSlot> baseline)
-    {
-        PendulumSlot[] ended = [.. baseline.Values.Where(slot => !state.ContainsKey(slot.Slot))];
-        if (ended.Length == 0)
-        {
-            return state;
-        }
-
-        HashSet<int> pages = [.. state.Values.SelectMany(slot => Enumerable.Range(slot.Position, slot.Size))];
-        if (ended.Any(slot => Enumerable.Range(slot.Position, slot.Size).Any(pages.Contains)))
-        {
-            return null;
-        }
-
-        Dictionary<int, PendulumSlot> kept = new(state);
-        foreach (PendulumSlot slot in ended)
-        {
-            kept[slot.Slot] = slot with { DescriptorId = null, Value = [] };
-        }
-
-        return kept;
     }
 
     // The observed player with its baseline moved to the newest frame the client confirmed; lost or forgotten

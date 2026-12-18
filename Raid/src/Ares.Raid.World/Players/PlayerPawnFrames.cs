@@ -285,6 +285,8 @@ internal sealed partial class PlayerPawnFrames
                 member.Weapons.EquipTargetSet(frame - 1), member.Weapons.Mood(frame));
         }
 
+        state = WithEndedSlots(state);
+
         // Delivery numbers address the client's snapshot ring; the graph inside carries the input tick.
         uint delivery = checked((uint)BlackboardFrames);
         List<ReliableKey> keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.BlackboardFrame(delivery, delivery + 1, state, _blackboardState)))];
@@ -299,6 +301,13 @@ internal sealed partial class PlayerPawnFrames
         BlackboardFrames++;
         return true;
     }
+
+    // A frame's state with the slots the client has from the frame before and the state does not name, laid out without
+    // a variable: the variable of a weapon that left its hand slot ends, and no later frame lays its slot out anew while
+    // the client still holds the weapon there.
+    private IReadOnlyDictionary<int, PendulumSlot> WithEndedSlots(IReadOnlyDictionary<int, PendulumSlot> state) =>
+        PawnBlackboardFrames.WithEndedSlots(state, _blackboardState)
+            ?? throw new InvalidOperationException("A slot whose variable ended shares pages with the frame's slots");
 
     private static (Guid? Item, ShieldVitals Vitals) Shield(PlayerVitals vitals) => (vitals.ShieldItem?.Id, vitals.Shield);
 
@@ -505,9 +514,9 @@ internal sealed partial class PlayerPawnFrames
             Yaw = yaw,
             ShoulderSwapped = Movement?.Latest.ShoulderSwapped ?? false,
         };
-        IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest), 0,
+        IReadOnlyDictionary<int, PendulumSlot> state = WithEndedSlots(PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest), 0,
             member.Inventory.Blackboard, member.Weapons.Variables(latest, ItemObjects), TimeOffsetAt(raid, latest, now),
-            emptySlots: member.Weapons.EmptyItemSlots(latest), equipPending: member.Weapons.EquipTargetSet(latest - 1), mood: member.Weapons.Mood(latest));
+            emptySlots: member.Weapons.EmptyItemSlots(latest), equipPending: member.Weapons.EquipTargetSet(latest - 1), mood: member.Weapons.Mood(latest)));
         uint delivery = checked((uint)BlackboardFrames);
         List<ReliableKey> keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.BlackboardFrame(delivery, delivery + 1, state, _blackboardState)))];
         QueueVitals(player, sender, keys);

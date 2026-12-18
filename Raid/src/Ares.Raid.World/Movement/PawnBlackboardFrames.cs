@@ -484,6 +484,41 @@ public static class PawnBlackboardFrames
         (codec ?? PendulumCodec.Default).WriteFrame(writer, state.Values, previous);
     }
 
+    /// <summary>
+    /// A frame's state with the slots its baseline holds and it does not name. A frame cannot take a slot out of the
+    /// client's layout: the client keeps what its baseline has in a slot the frame does not name. A slot whose variable
+    /// ended (a dropped weapon's, the Snap Hook's pull node) stays laid out without a variable, as the game keeps it.
+    /// </summary>
+    /// <param name="state">The frame's state.</param>
+    /// <param name="baseline">The state of the frame it is coded against.</param>
+    /// <returns>
+    /// The state to send and to code the next frame against; null when an ended slot shares pages with the state's own
+    /// slots, which only a reset frame can clear.
+    /// </returns>
+    internal static IReadOnlyDictionary<int, PendulumSlot>? WithEndedSlots(IReadOnlyDictionary<int, PendulumSlot> state,
+        IReadOnlyDictionary<int, PendulumSlot> baseline)
+    {
+        PendulumSlot[] ended = [.. baseline.Values.Where(slot => !state.ContainsKey(slot.Slot))];
+        if (ended.Length == 0)
+        {
+            return state;
+        }
+
+        HashSet<int> pages = [.. state.Values.SelectMany(slot => Enumerable.Range(slot.Position, slot.Size))];
+        if (ended.Any(slot => Enumerable.Range(slot.Position, slot.Size).Any(pages.Contains)))
+        {
+            return null;
+        }
+
+        Dictionary<int, PendulumSlot> kept = new(state);
+        foreach (PendulumSlot slot in ended)
+        {
+            kept[slot.Slot] = slot with { DescriptorId = null, Value = [] };
+        }
+
+        return kept;
+    }
+
     // The ground normal's stored rotation. On level ground the body's plane fit leaves float noise far below the
     // terrain's own precision; such a normal is stored as straight up.
     private static PendulumQuaternion GroundNormal(System.Numerics.Vector3 normal)
