@@ -25,7 +25,8 @@ voice chat off), which players must reach like the raid ports. The Host console'
 lists the voice rooms and their participants. A party also has its own voice channel, in the menu and in raids.
 
 Players can send, accept, decline and cancel friend requests, remove friends, block and unblock players, and
-see which friends are online. They can invite friends or recent players to a party, join, leave and kick; party
+see which friends are online. ARES-Launcher's Friends tab does the same for friends and requests (not blocks)
+without starting the game. They can invite friends or recent players to a party, join, leave and kick; party
 members see each other's look in the lobby, ready up and queue into the same raid together, each with their own
 loadout. Restoring a party after a game restart is untested, and reporting a player is not implemented. Players can
 play emotes in raids; other players see and hear them.

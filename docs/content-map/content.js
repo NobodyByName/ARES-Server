@@ -347,7 +347,7 @@ globalThis.AresContent = {
               "name": "Friends, blocking and online status",
               "id": "friends",
               "status": "working",
-              "note": "Friend requests, accepting, declining, cancelling, removing, blocking and online status work; reporting a player is missing."
+              "note": "Friend requests, accepting, declining, cancelling, removing, blocking and online status work, also from ARES-Launcher's Friends tab (except blocking); reporting a player is missing."
             },
             {
               "name": "Proximity voice",

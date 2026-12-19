@@ -55,14 +55,17 @@ public sealed class BackendRoutes
     private readonly Dictionary<string, BackendRoute> _routes = new(StringComparer.Ordinal);
 
     /// <summary>Registers all routes against the services.</summary>
-    public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SocialService social, SignInService signIn, JsonEventLog log,
-        TimeProvider time, VoiceServer? voice = null)
+    public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SocialService social, SignInService signIn,
+        LauncherTokens launcherTokens, JsonEventLog log, TimeProvider time, VoiceServer? voice = null)
     {
         // ARES endpoints.
         Open(Get, PublicStatus.Path, (_, _) => Task.FromResult(ServiceReply.Ok(PublicStatus.Current(settings, players))));
         Open(Get, ArchiveKeysEndpoint.Path, (_, _) => Task.FromResult(ServiceReply.Ok(settings.ArchiveKeys.ToDocument(settings.GameBuild))));
         Open(Post, SignInService.StartPath, (request, _) => Task.FromResult(signIn.Start(request.Read<SignInStartRequest>())));
         Open(Post, SignInService.FinishPath, (request, _) => Task.FromResult(signIn.Finish(request.Read<SignInFinishRequest>())));
+        Launcher(Get, SocialService.LauncherFriendsPath, launcherTokens, (_, account) => ServiceReply.Ok(social.LauncherFriends(account)));
+        Launcher(Post, SocialService.LauncherRequestPath, launcherTokens, (request, account) => social.LauncherRequest(account, request.Read<LauncherFriendRequest>()));
+        Launcher(Post, SocialService.LauncherRemovePath, launcherTokens, (request, account) => social.LauncherRemove(account, request.Read<LauncherFriendRequest>()));
         Open(AnyMethod, HealthPath, (_, _) => Task.FromResult(ServiceReply.Ok(new JsonObject { ["service"] = "ARES-Host" })));
         Open(AnyMethod, UiTelemetry.TransferBatchedPath, (request, _) =>
         {
@@ -307,6 +310,15 @@ public sealed class BackendRoutes
     private void Open(string method, string path, RouteHandler handler)
     {
         Register(method, path, new BackendRoute(handler, RequiresIdentity: false));
+    }
+
+    // A launcher endpoint: open to the dispatcher, which knows only game identity tokens, and checked here against
+    // launcher tokens instead. It never loads the player or marks them online.
+    private void Launcher(string method, string path, LauncherTokens tokens, Func<BackendRequest, Account, ServiceReply> handler)
+    {
+        Open(method, path, (request, _) => Task.FromResult(tokens.Authenticate(request.Authorization) is { } account
+            ? handler(request, account)
+            : ServiceReply.Error(401, "launcher_sign_in_required")));
     }
 
     private void Add(string method, string path, object reply, TimeSpan delay = default)
