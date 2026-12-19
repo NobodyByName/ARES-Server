@@ -21,6 +21,9 @@ internal sealed class PlayerBullets
     /// <summary>Hits on an ARC.</summary>
     public int ArcHits { get; private set; }
 
+    /// <summary>Hits on another player's character.</summary>
+    public int PlayerHits { get; private set; }
+
     /// <summary>Hits on anything else known (map geometry, static or known actors, breakables).</summary>
     public int WorldHits { get; private set; }
 
@@ -128,11 +131,25 @@ internal sealed class PlayerBullets
         NetObjectReference actor = hit.HitObject.Actor;
         ulong guid = actor.ByPath ? 0 : actor.Guid;
         WorldArc? arc = guid == 0 ? null : raid.Arcs.All.FirstOrDefault(candidate => candidate.Guid == guid);
+        long victim = 0;
+        if (arc is null && guid != 0)
+        {
+            foreach (RaidPlayer other in raid.Players)
+            {
+                if (other.Id != shooter && raid.State.FindPlayer(other.Id) is { } world && world.Pawn == guid)
+                {
+                    victim = other.Id;
+                    break;
+                }
+            }
+        }
+
         BulletHitTarget target = arc is not null ? BulletHitTarget.Arc
+            : victim != 0 ? BulletHitTarget.Player
             : guid == 0 || NetGuid.IsStatic(guid) || known.Contains(guid) ? BulletHitTarget.World
             : BulletHitTarget.Unresolved;
         Vector3D? location = report.Actors.FirstOrDefault(entry => entry.Actor == actor)?.Location;
-        return new BulletHit(shooter, report.Function, report.Id, target, guid, arc, hit, report.RangeLeft, location, now);
+        return new BulletHit(shooter, report.Function, report.Id, target, guid, arc, hit, report.RangeLeft, location, now, victim);
     }
 
     private void Add(BulletHit hit)
@@ -141,6 +158,9 @@ internal sealed class PlayerBullets
         {
             case BulletHitTarget.Arc:
                 ArcHits++;
+                break;
+            case BulletHitTarget.Player:
+                PlayerHits++;
                 break;
             case BulletHitTarget.World:
                 WorldHits++;
