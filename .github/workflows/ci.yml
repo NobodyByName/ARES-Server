@@ -8,7 +8,8 @@ on:
 permissions:
   contents: read
 
-# Three jobs that run side by side, so each result shows on its own. Inspect and test build the solution themselves.
+# Inspect and test start once build passes, so a build failure shows on its own instead of three times. Each job builds
+# the solution itself, with the NuGet packages restored from the cache.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,6 +18,12 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      - &nuget-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
       # Warnings are errors and the code style rules run in the build, so only whitespace is left to the format check.
       - name: Build
         run: dotnet build ARES-Server.slnx -c Release
@@ -26,33 +33,52 @@ jobs:
         run: node tools/render-content-map.mjs --check
 
   inspect:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      - *nuget-cache
       - name: Build
         run: dotnet build ARES-Server.slnx -c Release
+      # ReSharper's caches from the latest main run with the same inspection settings; only main runs save them.
+      - name: Restore the inspection cache
+        id: inspect-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/inspect-cache
+          key: inspect-${{ runner.os }}-${{ hashFiles('**/.editorconfig', '**/*.DotSettings', '**/Directory.Build.*', 'Directory.Packages.props', 'global.json', '.config/dotnet-tools.json') }}-${{ github.sha }}
+          restore-keys: inspect-${{ runner.os }}-${{ hashFiles('**/.editorconfig', '**/*.DotSettings', '**/Directory.Build.*', 'Directory.Packages.props', 'global.json', '.config/dotnet-tools.json') }}-
       # Rider/ReSharper inspections, hints included, must find nothing. Each finding becomes an annotation on its line.
       - name: Inspect code
         run: |
           dotnet tool restore
-          dotnet jb inspectcode ARES-Server.slnx --severity=HINT --no-build --format=Sarif --output=artifacts/inspections.sarif
+          dotnet jb inspectcode ARES-Server.slnx --severity=HINT --no-build --format=Sarif --output=artifacts/inspections.sarif \
+            --caches-home="$RUNNER_TEMP/inspect-cache"
           jq -r --arg root "file://$PWD/" '.runs[0].results[] | .locations[0].physicalLocation as $at
             | "::error file=\($at.artifactLocation.uri | ltrimstr($root)),line=\($at.region.startLine)::\(.ruleId): \(.message.text)"' \
             artifacts/inspections.sarif
           findings=$(jq '.runs[0].results | length' artifacts/inspections.sarif)
           echo "$findings findings"
           test "$findings" -eq 0
+      - name: Save the inspection cache
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/inspect-cache
+          key: ${{ steps.inspect-cache.outputs.cache-primary-key }}
 
   test:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      - *nuget-cache
       - name: Build
         run: dotnet build ARES-Server.slnx -c Release
       # The Host tests need a MongoDB replica set on 127.0.0.1:27017. Each test has its own database, so MongoDB
