@@ -21,6 +21,17 @@ jobs:
         run: dotnet build ARES-Server.slnx -c Release
       - name: Check formatting
         run: dotnet format whitespace ARES-Server.slnx --verify-no-changes
+      # Rider/ReSharper inspections, hints included, must find nothing. Each finding becomes an annotation on its line.
+      - name: Inspect code
+        run: |
+          dotnet tool restore
+          dotnet jb inspectcode ARES-Server.slnx --severity=HINT --no-build --format=Sarif --output=artifacts/inspections.sarif
+          jq -r --arg root "file://$PWD/" '.runs[0].results[] | .locations[0].physicalLocation as $at
+            | "::error file=\($at.artifactLocation.uri | ltrimstr($root)),line=\($at.region.startLine)::\(.ruleId): \(.message.text)"' \
+            artifacts/inspections.sarif
+          findings=$(jq '.runs[0].results | length' artifacts/inspections.sarif)
+          echo "$findings findings"
+          test "$findings" -eq 0
       # The Host tests need a MongoDB replica set on 127.0.0.1:27017. Each test has its own database, so MongoDB
       # needs its recommended open-file limit: with a default of 1024 it stops during the run.
       - name: Start MongoDB
