@@ -137,6 +137,21 @@ internal sealed class HostHarness : IAsyncLifetime
 
     public async Task<(string Bearer, string Refresh)> LauncherSignIn(string name, string password)
     {
+        SignInFinishResponse result = await FinishLauncherSignIn(name, password, purpose: null);
+        JsonElement token = await Json(await GameSignIn(("grant_type", "external"), ("client_secret", result.LaunchKey!)));
+        return ("Bearer " + token.GetProperty("access_token").GetString(), token.GetProperty("refresh_token").GetString()!);
+    }
+
+    /// <summary>Signs in as the launcher does for its own endpoints; returns the launcher token as a bearer header value.</summary>
+    public async Task<string> LauncherBearer(string name, string password)
+    {
+        SignInFinishResponse result = await FinishLauncherSignIn(name, password, SignInService.LauncherPurpose);
+        Assert.Null(result.LaunchKey);
+        return "Bearer " + result.LauncherToken;
+    }
+
+    private async Task<SignInFinishResponse> FinishLauncherSignIn(string name, string password, string? purpose)
+    {
         using HttpClient client = Anonymous();
         BigInteger secret = Srp.Number(RandomNumberGenerator.GetBytes(32));
         byte[] clientPublic = Srp.Pad(BigInteger.ModPow(Srp.G, secret, Srp.N));
@@ -145,11 +160,10 @@ internal sealed class HostHarness : IAsyncLifetime
         SignInStartResponse challenge = (await started.Content.ReadFromJsonAsync<SignInStartResponse>(TestContext.Current.CancellationToken))!;
         (byte[] proof, byte[] serverProof) = SrpClient.Prove(name, password, secret, clientPublic, challenge);
         HttpResponseMessage finished = await client.PostAsJsonAsync(SignInService.FinishPath,
-            new { session = challenge.Session, proof = Convert.ToBase64String(proof) }, TestContext.Current.CancellationToken);
+            new { session = challenge.Session, proof = Convert.ToBase64String(proof), purpose }, TestContext.Current.CancellationToken);
         SignInFinishResponse result = (await finished.Content.ReadFromJsonAsync<SignInFinishResponse>(TestContext.Current.CancellationToken))!;
         Assert.Equal(serverProof, Convert.FromBase64String(result.Proof));
-        JsonElement token = await Json(await GameSignIn(("grant_type", "external"), ("client_secret", result.LaunchKey)));
-        return ("Bearer " + token.GetProperty("access_token").GetString(), token.GetProperty("refresh_token").GetString()!);
+        return result;
     }
 
     public async Task<HttpResponseMessage> GameSignIn(params (string Name, string Value)[] fields)

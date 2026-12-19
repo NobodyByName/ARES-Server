@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Ares.Common.Logging;
 using Ares.Host.Services;
 using Ares.Host.Services.Accounts;
+using Ares.Host.Services.Identity;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -10,6 +11,7 @@ namespace Ares.Host.Tests;
 
 public sealed class AccountTests : IDisposable
 {
+    private static readonly byte[] s_launcherKey = RandomNumberGenerator.GetBytes(32);
     private readonly TestDatabase _database = new();
     private readonly ManualClock _clock = new();
     private readonly AccountDirectory _accounts;
@@ -20,6 +22,10 @@ public sealed class AccountTests : IDisposable
     }
 
     public void Dispose() => _database.Dispose();
+
+    private LauncherTokens NewLauncherTokens() => new(s_launcherKey, "http://host.test/", _accounts, _clock);
+
+    private SignInService NewSignIn() => new(_accounts, NewLauncherTokens(), new JsonEventLog(TextWriter.Null), _clock);
 
     [Fact]
     public void The_srp_group_is_a_2048_bit_safe_prime()
@@ -45,7 +51,7 @@ public sealed class AccountTests : IDisposable
     public void Signing_in_with_the_right_password_issues_a_launch_key_for_that_account()
     {
         Assert.Equal(AccountCreateResult.Created, _accounts.Create("Alice", "correct horse"));
-        SignInService signIn = new(_accounts, new JsonEventLog(TextWriter.Null), _clock);
+        SignInService signIn = NewSignIn();
 
         (ServiceReply reply, byte[] expectedServerProof) = SrpClient.SignIn(signIn, "ALICE", "correct horse");
 
@@ -53,17 +59,51 @@ public sealed class AccountTests : IDisposable
         Assert.Equal(200, reply.StatusCode);
         Assert.Equal(expectedServerProof, Convert.FromBase64String(finished.Proof));
         Assert.Equal("Alice", finished.Name);
-        Assert.Equal(44, finished.LaunchKey.Length);
+        Assert.Equal(44, finished.LaunchKey!.Length);
         Assert.Equal("Alice", _accounts.RedeemLaunchKey(finished.LaunchKey)?.Name);
         string stored = _database.Native.GetCollection<BsonDocument>("accounts").Find(FilterDefinition<BsonDocument>.Empty).ToList(TestContext.Current.CancellationToken).ToJson();
         Assert.DoesNotContain(finished.LaunchKey, stored, StringComparison.Ordinal);
+        Assert.Equal("Alice", NewLauncherTokens().Authenticate("Bearer " + finished.LauncherToken)?.Name);
+    }
+
+    [Fact]
+    public void A_launcher_sign_in_issues_only_a_launcher_token_and_keeps_the_launch_key()
+    {
+        _accounts.Create("Alice", "correct horse");
+        SignInService signIn = NewSignIn();
+        string key = ((SignInFinishResponse)SrpClient.SignIn(signIn, "Alice", "correct horse").Reply.Body).LaunchKey!;
+
+        SignInFinishResponse finished = (SignInFinishResponse)SrpClient.SignIn(signIn, "Alice", "correct horse", SignInService.LauncherPurpose).Reply.Body;
+
+        Assert.Null(finished.LaunchKey);
+        Assert.Null(finished.LaunchKeyExpiresIn);
+        Assert.Equal((int)LauncherTokens.Lifetime.TotalSeconds, finished.LauncherTokenExpiresIn);
+        Assert.Equal("Alice", _accounts.RedeemLaunchKey(key)?.Name);
+        Assert.Equal("Alice", NewLauncherTokens().Authenticate("Bearer " + finished.LauncherToken)?.Name);
+    }
+
+    [Fact]
+    public void Launcher_tokens_expire_and_stop_working_for_banned_accounts()
+    {
+        _accounts.Create("Alice", "correct horse");
+        LauncherTokens tokens = NewLauncherTokens();
+        string bearer = "Bearer " + tokens.Issue(_accounts.Find("Alice")!);
+
+        Assert.Null(tokens.Authenticate(bearer[7..]));
+        Assert.Null(new LauncherTokens(RandomNumberGenerator.GetBytes(32), "http://host.test/", _accounts, _clock).Authenticate(bearer));
+        _accounts.SetBanned("Alice", banned: true);
+        Assert.Null(tokens.Authenticate(bearer));
+        _accounts.SetBanned("Alice", banned: false);
+        Assert.NotNull(tokens.Authenticate(bearer));
+        _clock.Advance(LauncherTokens.Lifetime);
+        Assert.Null(tokens.Authenticate(bearer));
     }
 
     [Fact]
     public void Wrong_passwords_unknown_names_and_reused_handshakes_are_rejected()
     {
         _accounts.Create("Alice", "correct horse");
-        SignInService signIn = new(_accounts, new JsonEventLog(TextWriter.Null), _clock);
+        SignInService signIn = NewSignIn();
 
         Assert.Equal(401, SrpClient.SignIn(signIn, "Alice", "wrong horse").Reply.StatusCode);
         Assert.Equal(401, SrpClient.SignIn(signIn, "Nobody", "correct horse").Reply.StatusCode);
@@ -77,7 +117,7 @@ public sealed class AccountTests : IDisposable
     [Fact]
     public void Unknown_names_get_a_stable_stand_in_salt()
     {
-        SignInService signIn = new(_accounts, new JsonEventLog(TextWriter.Null), _clock);
+        SignInService signIn = NewSignIn();
         string a = Convert.ToBase64String(Srp.Pad(2));
 
         SignInStartResponse first = (SignInStartResponse)signIn.Start(new SignInStartRequest("Nobody", a)).Body;
@@ -91,8 +131,8 @@ public sealed class AccountTests : IDisposable
     public void Banned_accounts_cannot_sign_in_and_lose_their_launch_key()
     {
         _accounts.Create("Alice", "correct horse");
-        SignInService signIn = new(_accounts, new JsonEventLog(TextWriter.Null), _clock);
-        string key = ((SignInFinishResponse)SrpClient.SignIn(signIn, "Alice", "correct horse").Reply.Body).LaunchKey;
+        SignInService signIn = NewSignIn();
+        string key = ((SignInFinishResponse)SrpClient.SignIn(signIn, "Alice", "correct horse").Reply.Body).LaunchKey!;
 
         Assert.True(_accounts.SetBanned("alice", banned: true)!.Record.Banned);
 
@@ -106,8 +146,8 @@ public sealed class AccountTests : IDisposable
     public void A_new_password_replaces_the_verifier_and_revokes_the_launch_key()
     {
         _accounts.Create("Alice", "correct horse");
-        SignInService signIn = new(_accounts, new JsonEventLog(TextWriter.Null), _clock);
-        string key = ((SignInFinishResponse)SrpClient.SignIn(signIn, "Alice", "correct horse").Reply.Body).LaunchKey;
+        SignInService signIn = NewSignIn();
+        string key = ((SignInFinishResponse)SrpClient.SignIn(signIn, "Alice", "correct horse").Reply.Body).LaunchKey!;
 
         Assert.True(_accounts.SetPassword("Alice", "battery staple"));
 
@@ -145,7 +185,7 @@ public sealed class AccountTests : IDisposable
     {
         _accounts.Create("Alice", "correct horse");
         _accounts.Create("Bob", "battery staple");
-        SignInService signIn = new(_accounts, new JsonEventLog(TextWriter.Null), _clock);
+        SignInService signIn = NewSignIn();
 
         Assert.Equal(AccountRenameResult.NameTaken, _accounts.Rename("Alice", "BOB").Result);
         Assert.Equal(AccountRenameResult.InvalidName, _accounts.Rename("Alice", "a b").Result);
@@ -219,7 +259,7 @@ public sealed class AccountTests : IDisposable
 internal static class SrpClient
 {
     /// <summary>Runs both sign-in steps; returns the finish reply and the server proof the client expects.</summary>
-    internal static (ServiceReply Reply, byte[] ServerProof) SignIn(SignInService service, string name, string password)
+    internal static (ServiceReply Reply, byte[] ServerProof) SignIn(SignInService service, string name, string password, string? purpose = null)
     {
         BigInteger secret = Srp.Number(RandomNumberGenerator.GetBytes(32));
         byte[] clientPublic = Srp.Pad(BigInteger.ModPow(Srp.G, secret, Srp.N));
@@ -230,7 +270,7 @@ internal static class SrpClient
         }
 
         (byte[] proof, byte[] serverProof) = Prove(name, password, secret, clientPublic, challenge);
-        return (service.Finish(new SignInFinishRequest(challenge.Session, Convert.ToBase64String(proof))), serverProof);
+        return (service.Finish(new SignInFinishRequest(challenge.Session, Convert.ToBase64String(proof), purpose)), serverProof);
     }
 
     /// <summary>The client proof M1 and the expected server proof M2 for a challenge.</summary>

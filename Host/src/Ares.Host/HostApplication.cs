@@ -1,4 +1,5 @@
 using System.Net.WebSockets;
+using System.Security.Cryptography;
 using Ares.Common.Game.Content;
 using Ares.Common.GameData;
 using Ares.Common.Logging;
@@ -117,7 +118,8 @@ public static class HostApplication
 
         builder.Services.AddHostedService(_ => new InventoryReservationRecovery(players, time));
         IdentityService identity = new(settings, accounts, time);
-        BackendRoutes routes = new(settings, identity, players, social, new SignInService(accounts, log, time), log, time, voice);
+        LauncherTokens launcherTokens = new(settings.IdentityKey ?? RandomNumberGenerator.GetBytes(32), settings.Issuer, accounts, time);
+        BackendRoutes routes = new(settings, identity, players, social, new SignInService(accounts, launcherTokens, log, time), log, time, voice);
         RequestDispatcher dispatcher = new(settings, routes, identity, players, log, time);
 
         WebApplication app = builder.Build();
