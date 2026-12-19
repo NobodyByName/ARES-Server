@@ -11,6 +11,13 @@ public sealed record OwnedItem(string InstanceId, string Type, long Quantity, do
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Slot { get; init; }
+
+    /// <summary>
+    /// The mods installed in this weapon's mod slots, each with <see cref="Slot"/> naming its mod-slot index; null when
+    /// the item holds no mods. They travel with the weapon and are not counted against any container's capacity.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<OwnedItem>? Mods { get; init; }
 }
 
 /// <summary>
@@ -91,4 +98,4 @@ internal enum InventoryArea
     Wallet,
 }
 
-internal sealed record InventoryPosition(InventoryArea Area, int Index, long? FrameAssetId = null);
+internal sealed record InventoryPosition(InventoryArea Area, int Index, long? FrameAssetId = null, string? ParentItemId = null);

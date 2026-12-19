@@ -1,4 +1,5 @@
 using Ares.Common.Game.Inventory;
+using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Services.Inventory;
 
@@ -66,11 +67,18 @@ public sealed partial class InventoryStore
                     carried.Item.Durability, carried.Item.MaxDurability, etag, updatedAt)
                 {
                     Slot = InventoryAreas.UsesSlots(area) ? carried.Slot : null,
+                    Mods = ReportedMods(carried, etag, updatedAt),
                 };
-                if (brought.TryGetValue(item.InstanceId, out (InventoryArea Area, OwnedItem Item) previous) && previous.Area == area
-                    && previous.Item == item with { ETag = previous.Item.ETag, UpdatedAt = previous.Item.UpdatedAt })
+                if (brought.TryGetValue(item.InstanceId, out (InventoryArea Area, OwnedItem Item) previous))
                 {
-                    item = previous.Item;
+                    // A raid that reports no mod layout (an older raid server) leaves the one the weapon went in with;
+                    // a reported layout, an empty one included, replaces it.
+                    item = item with { Mods = item.Mods ?? previous.Item.Mods };
+                    if (previous.Area == area
+                        && previous.Item == item with { ETag = previous.Item.ETag, UpdatedAt = previous.Item.UpdatedAt })
+                    {
+                        item = previous.Item;
+                    }
                 }
 
                 if (!placed.TryGetValue(area, out List<OwnedItem>? items))
@@ -103,4 +111,37 @@ public sealed partial class InventoryStore
         CarriedPlaces.SafePockets => InventoryArea.SafePockets,
         _ => throw new InvalidDataException("Invalid carried item place"),
     };
+
+    /// <summary>
+    /// The mods a carried item reports, as owned items in their mod slots; null when the raid reports no layout.
+    /// Each mod must sit in a mod slot the carrying item has and that accepts it.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A reported mod does not fit the carrying item's mod slots.</exception>
+    private IReadOnlyList<OwnedItem>? ReportedMods(CarriedItem carried, string etag, long updatedAt)
+    {
+        if (carried.Mods is not { } reported)
+        {
+            return null;
+        }
+
+        ItemDescription definition = Catalog.ByAsset[carried.Item.GameAssetId];
+        List<OwnedItem> mods = [];
+        foreach (CarriedMod mod in reported)
+        {
+            if (definition.SlotConfig is not StructuralItemSlots slots || mod.Slot >= slots.SlotAssetIds.Count
+                || Catalog.ByAsset[slots.SlotAssetIds[mod.Slot]].SlotConfig is not SingleItemSlot single
+                || !single.AllowedSlotAssetIds.Contains(mod.Item.GameAssetId))
+            {
+                throw new InvalidDataException("A carried mod does not fit its weapon's mod slot");
+            }
+
+            mods.Add(new OwnedItem(mod.Item.InstanceId, Catalog.TechnicalName(mod.Item.GameAssetId), mod.Item.Amount,
+                mod.Item.Durability, mod.Item.MaxDurability, etag, updatedAt)
+            {
+                Slot = mod.Slot,
+            });
+        }
+
+        return mods;
+    }
 }

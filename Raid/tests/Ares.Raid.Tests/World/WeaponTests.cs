@@ -544,7 +544,7 @@ public sealed class WeaponTests
     }
 
     [Fact]
-    public void Ferro_mod_slots_must_be_present_in_order_and_empty()
+    public void Ferro_mod_slots_must_be_present_in_order_and_carry_their_installed_mod()
     {
         PlayerLoadout loadout = WithWeapons();
         InventoryItem gun = loadout.Items.Single(item => item.GameAssetId == TestGameData.Items.FerroI.AssetId);
@@ -559,7 +559,11 @@ public sealed class WeaponTests
         InventoryItem mod = new(Guid.NewGuid().ToString("D"), ((SingleItemSlot)TestGameData.Items.Definitions.ByAsset[TestGameData.Data.Names.MuzzleModSlotAssetId].SlotConfig!).AllowedSlotAssetIds[0],
             1, [], 1, 1, "", "weapon-test", 0);
         PlayerLoadout filled = loadout with { Items = [.. loadout.Items.Select(item => item.InstanceId == gun.Slots[0] ? item with { Slots = [mod.InstanceId] } : item), mod] };
-        Assert.Throws<WorldPreparationException>(() => new RaidInventory(TestGameData.Items, filled));
+        // An installed mod is carried into the raid in its weapon's mod container, in the slot it was installed in.
+        RaidInventory modded = new(TestGameData.Items, filled);
+        ContainerItem carried = modded.Containers[modded.Loadout].Items[InventoryBlackboard.Firearm1Slot]!;
+        ContainerItem installed = Assert.IsType<ContainerItem>(modded.Containers[carried.ModContainerId!.Value].Items[0]);
+        Assert.Equal(Guid.Parse(mod.InstanceId), installed.Id);
         return;
 
         static IReadOnlyList<long> StructuralSlots(long asset) => ((StructuralItemSlots)TestGameData.Items.Definitions.ByAsset[asset].SlotConfig!).SlotAssetIds;

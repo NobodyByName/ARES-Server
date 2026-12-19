@@ -36,7 +36,7 @@ public sealed partial class RaidInventory
         LoadoutContents parsed;
         try
         {
-            parsed = LoadoutTree.Parse(rules, loadout);
+            parsed = LoadoutTree.Parse(rules, loadout, allowInstalledMods: true);
         }
         catch (InvalidDataException error)
         {
@@ -85,6 +85,33 @@ public sealed partial class RaidInventory
         {
             ContainerItem?[] contents = [.. containers[container].Items.Select(item => item is null ? null : WithModContainer(item, containers, []))];
             containers[container] = containers[container] with { Items = Array.AsReadOnly(contents) };
+        }
+
+        // Installed mods ride in their weapon's mod container, in the slot the loadout names; Firearm reads them from
+        // there, and CarriedHome reports the container's layout back to Host.
+        foreach ((string weaponId, IReadOnlyList<InventoryItem?> mods) in parsed.Mods)
+        {
+            Guid weapon = Guid.Parse(weaponId);
+            for (int container = 0; container < containers.Count; container++)
+            {
+                ContainerItem? carried = containers[container].Items.FirstOrDefault(item => item is not null && item.Id == weapon);
+                if (carried is not { ModContainerId: { } modContainer })
+                {
+                    continue;
+                }
+
+                ContainerItem?[] filled = [.. containers[modContainer].Items];
+                for (int index = 0; index < mods.Count && index < filled.Length; index++)
+                {
+                    if (mods[index] is { } mod)
+                    {
+                        filled[index] = Carry(mod);
+                    }
+                }
+
+                containers[modContainer] = containers[modContainer] with { Items = Array.AsReadOnly(filled) };
+                break;
+            }
         }
 
         Containers = containers.AsReadOnly();
@@ -175,10 +202,16 @@ public sealed partial class RaidInventory
     /// <summary>The carrying-weight limit selected by the equipped augment.</summary>
     public double MaxWeight => Items.Definitions.MaximumWeight(AugmentAssetId);
 
-    /// <summary>Current carried weight, counting stack amounts and chambered rounds, and excluding the equipped augment.</summary>
-    public double Weight => Carried.SelectMany(container => container.Items).OfType<ContainerItem>()
+    /// <summary>
+    /// Current carried weight, counting stack amounts and chambered rounds, and excluding the equipped augment and the
+    /// mods installed in weapons: an installed mod travels with its weapon, not as a carried item of its own.
+    /// </summary>
+    public double Weight => Carried.Where(container => !ModContainers.Contains(container.Id)).SelectMany(container => container.Items).OfType<ContainerItem>()
         .Sum(item => (_unitWeights[item.AssetIndex] * item.Amount)
             + (item.AmmoInClip > 0 && Items.Traits.Of(item.AssetIndex).Ammunition is { } ammo ? item.AmmoInClip * Items.UnitWeights[checked((ushort)ammo)] : 0));
+
+    // The containers some carried item names as its mod container.
+    private HashSet<int> ModContainers => [.. Carried.SelectMany(container => container.Items).OfType<ContainerItem>().Select(item => item.ModContainerId).OfType<int>()];
 
     /// <summary>Heavy Ammo available in carried containers, excluding rounds already chambered.</summary>
     public int HeavyAmmo => Rounds(Items.HeavyAmmoIndex);
@@ -554,7 +587,7 @@ public sealed partial class RaidInventory
 
         void Carry(string place, int slot, ContainerItem item)
         {
-            carried.Add(new CarriedItem(place, slot, Record(item)));
+            carried.Add(new CarriedItem(place, slot, Record(item), ReportedMods(item)));
             if (!extracted || item.AmmoInClip <= 0 || Items.Traits.Of(item.AssetIndex).Ammunition is not { } ammo)
             {
                 return;
@@ -562,6 +595,23 @@ public sealed partial class RaidInventory
 
             ushort index = checked((ushort)ammo);
             unloaded[index] = unloaded.GetValueOrDefault(index) + item.AmmoInClip;
+        }
+
+        // The mods in an item's mod container, by mod-slot index; an item without a mod container reports no layout.
+        // An empty container reports an empty layout, so Host does not restore the mods the item went in with.
+        IReadOnlyList<CarriedMod>? ReportedMods(ContainerItem item)
+        {
+            if (item.ModContainerId is not { } container || container >= Containers.Count)
+            {
+                return null;
+            }
+
+            return
+            [
+                .. Containers[container].Items
+                    .Select((mod, index) => mod is null ? null : new CarriedMod(index, Record(mod)))
+                    .OfType<CarriedMod>(),
+            ];
         }
     }
 
@@ -766,8 +816,8 @@ public sealed partial class RaidInventory
 
     // The client indexes the container list with every weapon's and armor item's mod container and stops its whole
     // character tick when the index is invalid. An item entering the set with mod slots gets an empty mod container of
-    // its own, which no move can fill: a free one of its slot count (taken from the list), else a new one at the end of
-    // the set. Other items name none.
+    // its own, which no move can fill: a free empty one of its slot count (taken from the list), else a new one at the
+    // end of the set. A free container a dropped modded weapon left its mods in is never reused. Other items name none.
     private ContainerItem WithModContainer(ContainerItem item, List<ItemContainerState> containers, List<int> free)
     {
         if (Items.Traits.Of(item.AssetIndex).ModSlotCount is not { } modSlots)
@@ -775,7 +825,7 @@ public sealed partial class RaidInventory
             return item with { ModContainerId = null };
         }
 
-        int reused = free.FindIndex(id => containers[id].Items.Count == modSlots);
+        int reused = free.FindIndex(id => containers[id].Items.Count == modSlots && containers[id].Items.All(item => item is null));
         if (reused >= 0)
         {
             int id = free[reused];
