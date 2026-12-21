@@ -193,4 +193,4 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-14-1-0"></a>Regular doors | Working | One locked door has no key yet. |
-| <a id="content-root-14-1-1"></a>Placed ladders | Almost complete | Waiting on: [Movement validation](core-mechanics.md#content-root-0-8-0). |
+| <a id="content-root-14-1-1"></a>Placed ladders | Done |  |

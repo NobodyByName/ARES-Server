@@ -12,20 +12,24 @@ globalThis.AresContent = {
               "name": "Walking, sprinting, crouching, sliding, jumping",
               "id": "movement",
               "status": "working",
-              "note": "Raid simulates them; only walking and running on flat ground are checked."
+              "note": "Stamina isn't simulated: sprinting never runs out."
             },
             {
               "name": "Climbing ladders",
               "id": "ladders",
-              "status": "almost",
-              "waitingOn": [
-                "movement-validation"
-              ]
+              "status": "done"
             },
             {
               "name": "Dodge rolls and vaults",
               "id": "dodge-vault",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Stamina isn't simulated: exhausted and overweight rolls and vaults never happen."
+            },
+            {
+              "name": "Riding ziplines",
+              "id": "ziplines",
+              "status": "working",
+              "note": "Only the map's own ziplines; players can't place ziplines yet."
             },
             {
               "name": "Slowdown when over the weight limit",
@@ -35,7 +39,7 @@ globalThis.AresContent = {
             {
               "name": "Fall damage",
               "id": "fall-damage",
-              "status": "unassessed"
+              "status": "missing"
             }
           ]
         },
@@ -49,15 +53,10 @@ globalThis.AresContent = {
               "note": "Dam only."
             },
             {
-              "name": "Raid servers",
-              "id": "raid-hosting",
-              "status": "working",
-              "note": "Tested on one PC only."
-            },
-            {
               "name": "Spawning in",
               "id": "spawning",
-              "status": "working"
+              "status": "working",
+              "note": "Party spawns need more testing."
             },
             {
               "name": "Extraction",
@@ -66,9 +65,16 @@ globalThis.AresContent = {
               "note": "Elevators only; broken elevators and other extraction types are missing."
             },
             {
-              "name": "Surrender and disconnects",
+              "name": "Surrender",
               "id": "surrender",
-              "status": "done"
+              "status": "working",
+              "note": "The character doesn't die yet."
+            },
+            {
+              "name": "Disconnects",
+              "id": "disconnects",
+              "status": "working",
+              "note": "Other players still see the leaver's animations running."
             },
             {
               "name": "Rejoining a raid",
@@ -93,12 +99,12 @@ globalThis.AresContent = {
             {
               "name": "Raid timer",
               "id": "raid-timer",
-              "status": "unassessed"
+              "status": "missing"
             },
             {
               "name": "Map conditions and weather",
               "id": "map-conditions",
-              "status": "unassessed"
+              "status": "missing"
             }
           ]
         },
@@ -176,7 +182,8 @@ globalThis.AresContent = {
             {
               "name": "Durability and repair",
               "id": "durability",
-              "status": "missing"
+              "status": "missing",
+              "note": "Shields lose durability from hits, not yet shown in a live run; weapons never wear, and gear can't be repaired."
             },
             {
               "name": "Augment skills",
@@ -191,13 +198,12 @@ globalThis.AresContent = {
             {
               "name": "Loot containers",
               "id": "loot-containers",
-              "status": "working",
-              "note": "Dam only; drop rates are provisional."
+              "status": "done"
             },
             {
               "name": "Loose loot",
               "id": "loose-loot",
-              "status": "working"
+              "status": "done"
             },
             {
               "name": "Dropping and picking up items",
@@ -210,11 +216,6 @@ globalThis.AresContent = {
               "id": "inventory",
               "status": "working",
               "note": "Whole-stack moves, splitting and merging only."
-            },
-            {
-              "name": "Equipping weapons found in a raid",
-              "id": "raid-found-weapons",
-              "status": "missing"
             },
             {
               "name": "Locked rooms and keys",
@@ -263,7 +264,7 @@ globalThis.AresContent = {
             {
               "name": "Workshop upgrades",
               "id": "workshop-upgrades",
-              "status": "unassessed"
+              "status": "missing"
             },
             {
               "name": "Scrappy",
@@ -289,7 +290,7 @@ globalThis.AresContent = {
             {
               "name": "Skill tree",
               "id": "skill-tree",
-              "status": "unassessed"
+              "status": "missing"
             },
             {
               "name": "Quests",
@@ -299,44 +300,38 @@ globalThis.AresContent = {
             {
               "name": "Feats",
               "id": "feats",
-              "status": "unassessed"
+              "status": "missing"
             },
             {
               "name": "Amplified research",
               "id": "research",
-              "status": "unassessed"
+              "status": "missing"
             },
             {
               "name": "Expeditions",
               "id": "expeditions",
-              "status": "unassessed"
+              "status": "missing"
             },
             {
               "name": "Outpost",
               "id": "outpost",
-              "status": "unassessed"
+              "status": "missing"
             },
             {
               "name": "Projects",
               "id": "projects",
-              "status": "unassessed"
+              "status": "missing"
             },
             {
               "name": "Trials",
               "id": "trials",
-              "status": "unassessed"
+              "status": "missing"
             }
           ]
         },
         {
           "name": "Multiplayer",
           "children": [
-            {
-              "name": "Shared raids",
-              "id": "shared-raids",
-              "status": "working",
-              "note": "Players see each other's movement, held gun and aim only."
-            },
             {
               "name": "Parties and squads",
               "id": "parties",
@@ -391,12 +386,12 @@ globalThis.AresContent = {
             {
               "name": "Codex",
               "id": "codex",
-              "status": "unassessed"
+              "status": "missing"
             },
             {
               "name": "Mail",
               "id": "mail",
-              "status": "unassessed"
+              "status": "missing"
             }
           ]
         },
@@ -406,25 +401,17 @@ globalThis.AresContent = {
             {
               "name": "Movement validation",
               "id": "movement-validation",
-              "status": "present",
-              "note": "Raid simulates movement but follows the client."
+              "status": "unassessed"
             },
             {
               "name": "Shot validation",
               "id": "shot-validation",
-              "status": "missing",
-              "note": "Raid trusts the hits the client reports."
-            },
-            {
-              "name": "Inventory validation",
-              "id": "inventory-validation",
-              "status": "working"
+              "status": "unassessed"
             },
             {
               "name": "Connection security",
               "id": "connection-trust",
-              "status": "missing",
-              "note": "Plain HTTP; connection trust is not verified."
+              "status": "unassessed"
             }
           ]
         }
@@ -11765,10 +11752,7 @@ globalThis.AresContent = {
             {
               "name": "Placed ladders",
               "technical": "ClimbableLadder",
-              "status": "almost",
-              "waitingOn": [
-                "movement-validation"
-              ]
+              "status": "done"
             }
           ]
         }

@@ -12,11 +12,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-0-0"></a>Walking, sprinting, crouching, sliding, jumping | Working | Raid simulates them; only walking and running on flat ground are checked. |
-| <a id="content-root-0-0-1"></a>Climbing ladders | Almost complete | Waiting on: [Movement validation](core-mechanics.md#content-root-0-8-0). |
-| <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Not assessed |  |
-| <a id="content-root-0-0-3"></a>Slowdown when over the weight limit | Not implemented |  |
-| <a id="content-root-0-0-4"></a>Fall damage | Not assessed |  |
+| <a id="content-root-0-0-0"></a>Walking, sprinting, crouching, sliding, jumping | Working | Stamina isn't simulated: sprinting never runs out. |
+| <a id="content-root-0-0-1"></a>Climbing ladders | Done |  |
+| <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Stamina isn't simulated: exhausted and overweight rolls and vaults never happen. |
+| <a id="content-root-0-0-3"></a>Riding ziplines | Working | Only the map's own ziplines; players can't place ziplines yet. |
+| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Not implemented |  |
+| <a id="content-root-0-0-5"></a>Fall damage | Not implemented |  |
 
 <a id="content-root-0-1"></a>
 
@@ -25,16 +26,16 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-1-0"></a>Matchmaking | Working | Dam only. |
-| <a id="content-root-0-1-1"></a>Raid servers | Working | Tested on one PC only. |
-| <a id="content-root-0-1-2"></a>Spawning in | Working |  |
-| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators only; broken elevators and other extraction types are missing. |
-| <a id="content-root-0-1-4"></a>Surrender and disconnects | Done |  |
+| <a id="content-root-0-1-1"></a>Spawning in | Working | Party spawns need more testing. |
+| <a id="content-root-0-1-2"></a>Extraction | Working | Elevators only; broken elevators and other extraction types are missing. |
+| <a id="content-root-0-1-3"></a>Surrender | Working | The character doesn't die yet. |
+| <a id="content-root-0-1-4"></a>Disconnects | Working | Other players still see the leaver's animations running. |
 | <a id="content-root-0-1-5"></a>Rejoining a raid | Not implemented |  |
 | <a id="content-root-0-1-6"></a>Downed state and revives | Not implemented |  |
 | <a id="content-root-0-1-7"></a>Death | Not implemented |  |
 | <a id="content-root-0-1-8"></a>End-of-raid results | Not implemented |  |
-| <a id="content-root-0-1-9"></a>Raid timer | Not assessed |  |
-| <a id="content-root-0-1-10"></a>Map conditions and weather | Not assessed |  |
+| <a id="content-root-0-1-9"></a>Raid timer | Not implemented |  |
+| <a id="content-root-0-1-10"></a>Map conditions and weather | Not implemented |  |
 
 <a id="content-root-0-2"></a>
 
@@ -54,7 +55,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-9"></a>Gadgets | Working | Snap Hook only. |
 | <a id="content-root-0-2-10"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-6). |
 | <a id="content-root-0-2-11"></a>Fitting weapon mods | Not implemented |  |
-| <a id="content-root-0-2-12"></a>Durability and repair | Not implemented |  |
+| <a id="content-root-0-2-12"></a>Durability and repair | Not implemented | Shields lose durability from hits, not yet shown in a live run; weapons never wear, and gear can't be repaired. |
 | <a id="content-root-0-2-13"></a>Augment skills | Not implemented |  |
 
 <a id="content-root-0-3"></a>
@@ -63,12 +64,11 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-3-0"></a>Loot containers | Working | Dam only; drop rates are provisional. |
-| <a id="content-root-0-3-1"></a>Loose loot | Working |  |
+| <a id="content-root-0-3-0"></a>Loot containers | Done |  |
+| <a id="content-root-0-3-1"></a>Loose loot | Done |  |
 | <a id="content-root-0-3-2"></a>Dropping and picking up items | Working | No physics; the weapon in hand cannot be dropped. |
 | <a id="content-root-0-3-3"></a>Inventory management | Working | Whole-stack moves, splitting and merging only. |
-| <a id="content-root-0-3-4"></a>Equipping weapons found in a raid | Not implemented |  |
-| <a id="content-root-0-3-5"></a>Locked rooms and keys | Working | Anti-exploit jets do no damage. |
+| <a id="content-root-0-3-4"></a>Locked rooms and keys | Working | Anti-exploit jets do no damage. |
 
 <a id="content-root-0-4"></a>
 
@@ -81,7 +81,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-4-2"></a>Recycling | Working | A full stash refuses it instead of overflowing. |
 | <a id="content-root-0-4-3"></a>Recycling in raids | Not implemented |  |
 | <a id="content-root-0-4-4"></a>Crafting | Not implemented |  |
-| <a id="content-root-0-4-5"></a>Workshop upgrades | Not assessed |  |
+| <a id="content-root-0-4-5"></a>Workshop upgrades | Not implemented |  |
 | <a id="content-root-0-4-6"></a>Scrappy | Not implemented |  |
 | <a id="content-root-0-4-7"></a>Stash upgrades | Working | The expedition and secret stashes are missing. |
 
@@ -92,14 +92,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-5-0"></a>Experience and levels | Not implemented |  |
-| <a id="content-root-0-5-1"></a>Skill tree | Not assessed |  |
+| <a id="content-root-0-5-1"></a>Skill tree | Not implemented |  |
 | <a id="content-root-0-5-2"></a>Quests | Not implemented |  |
-| <a id="content-root-0-5-3"></a>Feats | Not assessed |  |
-| <a id="content-root-0-5-4"></a>Amplified research | Not assessed |  |
-| <a id="content-root-0-5-5"></a>Expeditions | Not assessed |  |
-| <a id="content-root-0-5-6"></a>Outpost | Not assessed |  |
-| <a id="content-root-0-5-7"></a>Projects | Not assessed |  |
-| <a id="content-root-0-5-8"></a>Trials | Not assessed |  |
+| <a id="content-root-0-5-3"></a>Feats | Not implemented |  |
+| <a id="content-root-0-5-4"></a>Amplified research | Not implemented |  |
+| <a id="content-root-0-5-5"></a>Expeditions | Not implemented |  |
+| <a id="content-root-0-5-6"></a>Outpost | Not implemented |  |
+| <a id="content-root-0-5-7"></a>Projects | Not implemented |  |
+| <a id="content-root-0-5-8"></a>Trials | Not implemented |  |
 
 <a id="content-root-0-6"></a>
 
@@ -107,11 +107,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-6-0"></a>Shared raids | Working | Players see each other's movement, held gun and aim only. |
-| <a id="content-root-0-6-1"></a>Parties and squads | Working | Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; restoring a party after a game restart is untested. |
-| <a id="content-root-0-6-2"></a>Friends, blocking and online status | Working | Friend requests, accepting, declining, cancelling, removing, blocking and online status work, also from ARES-Launcher's Friends tab (except blocking); reporting a player is missing. |
-| <a id="content-root-0-6-3"></a>Proximity voice | Working | Proximity voice in raids and party voice in the menu and in raids, through Host. |
-| <a id="content-root-0-6-4"></a>Emotes | Working | Players play emotes with their sound, and other players see and hear them. |
+| <a id="content-root-0-6-0"></a>Parties and squads | Working | Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; restoring a party after a game restart is untested. |
+| <a id="content-root-0-6-1"></a>Friends, blocking and online status | Working | Friend requests, accepting, declining, cancelling, removing, blocking and online status work, also from ARES-Launcher's Friends tab (except blocking); reporting a player is missing. |
+| <a id="content-root-0-6-2"></a>Proximity voice | Working | Proximity voice in raids and party voice in the menu and in raids, through Host. |
+| <a id="content-root-0-6-3"></a>Emotes | Working | Players play emotes with their sound, and other players see and hear them. |
 
 <a id="content-root-0-7"></a>
 
@@ -123,8 +122,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-7-1"></a>Customization | Working | No character creator. |
 | <a id="content-root-0-7-2"></a>Store | Not implemented |  |
 | <a id="content-root-0-7-3"></a>Reward Pass | Not implemented |  |
-| <a id="content-root-0-7-4"></a>Codex | Not assessed |  |
-| <a id="content-root-0-7-5"></a>Mail | Not assessed |  |
+| <a id="content-root-0-7-4"></a>Codex | Not implemented |  |
+| <a id="content-root-0-7-5"></a>Mail | Not implemented |  |
 
 <a id="content-root-0-8"></a>
 
@@ -132,7 +131,6 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-8-0"></a>Movement validation | Present | Raid simulates movement but follows the client. |
-| <a id="content-root-0-8-1"></a>Shot validation | Not implemented | Raid trusts the hits the client reports. |
-| <a id="content-root-0-8-2"></a>Inventory validation | Working |  |
-| <a id="content-root-0-8-3"></a>Connection security | Not implemented | Plain HTTP; connection trust is not verified. |
+| <a id="content-root-0-8-0"></a>Movement validation | Not assessed |  |
+| <a id="content-root-0-8-1"></a>Shot validation | Not assessed |  |
+| <a id="content-root-0-8-2"></a>Connection security | Not assessed |  |

@@ -316,18 +316,18 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-4-0"></a>Combat Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-3). |
+| <a id="content-root-3-4-0"></a>Combat Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-1"></a>Combat Mk. 2 | Present |  |
 | <a id="content-root-3-4-2"></a>Combat Mk. 3 (Aggressive) | Present |  |
 | <a id="content-root-3-4-3"></a>Combat Mk. 3 (Flanking) | Present |  |
 | <a id="content-root-3-4-4"></a>Free Loadout Augment | Present |  |
-| <a id="content-root-3-4-5"></a>Looting Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-3). |
+| <a id="content-root-3-4-5"></a>Looting Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-6"></a>Looting Mk. 2 | Present |  |
 | <a id="content-root-3-4-7"></a>Looting Mk. 3 (Cautious) | Present |  |
 | <a id="content-root-3-4-8"></a>Looting Mk. 3 (Survivor) | Present |  |
 | <a id="content-root-3-4-9"></a>Tactical Mk. 3 (Revival) | Present |  |
 | <a id="content-root-3-4-10"></a>Looting Mk. 3 (Safekeeper) | Present |  |
-| <a id="content-root-3-4-11"></a>Tactical Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-3). |
+| <a id="content-root-3-4-11"></a>Tactical Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-12"></a>Tactical Mk. 2 | Present |  |
 | <a id="content-root-3-4-13"></a>Tactical Mk. 3 (Defensive) | Present |  |
 | <a id="content-root-3-4-14"></a>Tactical Mk. 3 (Healing) | Present |  |

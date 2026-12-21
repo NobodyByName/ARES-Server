@@ -56,7 +56,7 @@ augment skills remain unsupported.
 
 Light and Medium Shields support persistent menu selection, atomic swaps and Raid backpack/armor-slot moves.
 In raids an equipped shield absorbs damage on the zones it covers, breaks when empty and is refilled by shield
-rechargers. Durability wear, equip charge-up, the Heavy Shield and movement penalties remain future work. Shield support
+rechargers, and loses durability from hits (untested). Repair, equip charge-up, the Heavy Shield and movement penalties remain future work. Shield support
 has automated coverage; menu equipment, Raid shield bars and inventory display work in game.
 
 Ferro I and Heavy Ammo have menu item definitions and persistent storage. Ferro I fits both
@@ -108,8 +108,8 @@ is also shown in the game's bottom-right corner. These are development tools.
 
 With [game data](../../README.md#game-data) configured, each raid loads the map's collision when it
 starts, and Raid simulates each player's movement on it: walking, crouching, sprinting, sliding, dodge
-rolls, jumps and landings, vaults and ladder climbs. Walking and running on flat ground work; the other moves are
-not checked yet.
+rolls, jumps and landings, vaults and ladder climbs. Players ride the map's ziplines. Stamina is not simulated yet:
+sprinting never runs out, and exhausted or overweight rolls and vaults never happen.
 
 In Raid the slot-1 gun starts drawn, and equipped guns start loaded from their own carried ammunition.
 Switching between guns, the Raider Tool and empty hands plays the put-away and draw
@@ -141,7 +141,7 @@ augments and the Zipline can also be kept in Storage, carried in a raid with the
 extraction and granted with `inventory add`; loot rules can put weapons and shields in containers. Drawing and
 firing them is described above; equipping augments other than the Mk. 1, placing the Zipline and fitting mods
 are not implemented. Workshop stations, the Outpost, experience, skills, research and currencies other than coins
-are progression systems rather than items, listed in their own content map categories; their support is not assessed yet.
+are progression systems rather than items, listed in their own content map categories; they are not implemented yet.
 
 Assorted Seeds, seven basic materials (Metal Parts, Plastic Parts, Rubber Parts, Chemicals, Fabric,
 Sheet Metal and Planks) and thirteen uncommon materials (Wires, Battery, Steel Spring, Duct Tape, Oil,
@@ -191,9 +191,10 @@ within 15 seconds without a restart while `client-feature-flags` in `ares-host.c
 
 Limitations:
 
-- Shared raids are a first version with known issues: players see each other's movement, held gun
-  and aim only. Shots, effects, health and interactions between players are not shared yet, and
-  every player is sent to everyone whatever the distance. Parties hold one player; Dam only.
+- Players see each other's movement, aim, held item, interactions, emotes and hit reactions; shields and
+  PvP damage are not shared yet, and every player is sent to everyone whatever the distance. Dam only.
+- A disconnected player's animations keep running for the other players, and surrendering does not kill
+  the character yet.
 - Accounts are made by the operator on the Host console; players sign in through ARES-Launcher.
   Experience and quests are not recorded yet.
 - Movement is still trusted from the client: where Raid's simulation and the client disagree, Raid
@@ -231,5 +232,4 @@ Limitations:
 - The Bonus stash grows two tiers only, and the expedition stash and the secret stash are not implemented.
 - Dropped items have no physics, never expire, and a dropped weapon carries no mods; dropping the weapon in hand is not handled.
 - Plain HTTP between the game and ARES-Host; connection trust is not verified.
-- Tested on one PC only (loopback or its own LAN address). Other machines and the internet have not
-  been tested yet.
+- Tested on one PC and over the internet with players on Linux and Windows.

@@ -71,7 +71,7 @@ flowchart LR
 | Linux | ✅ Host and Raid run; one player signs in, reaches the main menu and raids the Dam |
 | Windows | ✅ Built from source; Host and Raid run, one player reaches the main menu and raids the Dam |
 | Multiplayer | ✅ Three players shared a Dam raid: they see each other move and roll, pass items and extract together. Two players made friends, formed a party, queued into the same raid together, talked over party and proximity voice chat and saw each other's emotes. ⚠️ Not yet: PvP; vaulting, climbing and looting still look wrong to other players |
-| Over the internet | ✅ Host and Raid on a Linux VPS, players on Linux and Windows joining from different countries |
+| Over the internet | ✅ Host and Raid on a Linux server, players on Linux and Windows joining from different countries |
 | Maps | ⚠️ The Dam only so far |
 
 > [!TIP]
