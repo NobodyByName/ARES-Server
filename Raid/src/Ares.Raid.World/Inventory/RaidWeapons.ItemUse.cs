@@ -212,10 +212,14 @@ public sealed partial class RaidWeapons
     private double SecondsSinceLastUse(Guid item, uint frame) =>
         _lastCompletion.TryGetValue(item, out uint completed) ? (frame - completed) * PawnBlackboard.TickSeconds : double.PositiveInfinity;
 
-    /// <summary>The held item's movement members, with a healing item's own walk and sprint rules while it is in hand.</summary>
+    /// <summary>
+    /// The held item's movement members, with a healing item's own walk and sprint rules, or a gun's sprint rule, while it
+    /// is in hand.
+    /// </summary>
     private HeldItemMovementParameters ItemMovement(HeldItemMovementParameters parameters, HandState hand) =>
         HealingItemInHand(hand) is { } item
             ? parameters with { WalkOnPrimaryUse = item.WalkOnPrimaryUse, BlockSprintDuringPrimaryUse = item.BlockSprintDuringPrimaryUse }
+            : hand.Current.Node is null && Active(Equipped(), hand.Current.Item) is { } gun ? parameters with { BlockSprintDuringPrimaryUse = Stats(gun).BlocksSprint }
             : parameters;
 
     /// <summary>The healing item in hand, or null when the item in hand is not one.</summary>

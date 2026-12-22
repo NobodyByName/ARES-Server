@@ -1,0 +1,50 @@
+using Ares.Common.Game.Inventory;
+
+namespace Ares.Raid.World.Inventory;
+
+/// <summary>
+/// One shot of a player's gun: what its projectiles do when they land, which may be after the gun left the player's hands.
+/// </summary>
+/// <param name="Number">The gun's shot counter once the shot was fired.</param>
+/// <param name="Firearm">The gun's technical name.</param>
+/// <param name="Stats">The values the gun fired with.</param>
+/// <param name="Damage">What each projectile does, with the charge the shot was fired with.</param>
+public sealed record FiredShot(int Number, string Firearm, FirearmStats Stats, ShotDamage Damage)
+{
+    /// <summary>Bits of a projectile's number that count the projectiles of its shot, for a gun that fires several at once.</summary>
+    private const int ProjectileBits = 8;
+
+    /// <summary>
+    /// Whether a projectile belongs to this shot: its number is the shot's, followed by its position among the shot's
+    /// projectiles when the gun fires several at once.
+    /// </summary>
+    /// <param name="projectile">The projectile's number, as the client reports its hits.</param>
+    /// <returns>Whether it does.</returns>
+    public bool Fired(int projectile) => Number == (Stats.Firearm.ProjectilesPerShot > 1 ? projectile >> ProjectileBits : projectile);
+}
+
+/// <summary>The latest shots of one player's guns, by which the hits its client reports find the shot they come from.</summary>
+internal sealed class FiredShots
+{
+    /// <summary>Shots kept: more than any gun fires while a projectile is in flight.</summary>
+    private const int Kept = 128;
+
+    private readonly Queue<FiredShot> _shots = new(Kept);
+
+    /// <summary>Remembers a shot, forgetting the oldest beyond those kept.</summary>
+    /// <param name="shot">The shot.</param>
+    internal void Add(FiredShot shot)
+    {
+        if (_shots.Count == Kept)
+        {
+            _shots.Dequeue();
+        }
+
+        _shots.Enqueue(shot);
+    }
+
+    /// <summary>The shot a projectile comes from: the latest one with its number, as each gun counts its own shots.</summary>
+    /// <param name="projectile">The projectile's number.</param>
+    /// <returns>The shot, or null when none kept has it.</returns>
+    internal FiredShot? Of(int projectile) => _shots.LastOrDefault(shot => shot.Fired(projectile));
+}

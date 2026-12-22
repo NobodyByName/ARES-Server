@@ -1,77 +1,69 @@
-using Ares.Structs.Core.Assets;
-
 namespace Ares.Structs.Game.Inventory;
 
 /// <summary>
-/// The authored values of a firearm item class (a Blueprint deriving from <c>UFirearmItem</c>): its class default
-/// object's members, inherited from its parent Blueprint classes, or <see cref="WeaponItemDefaults"/> where none sets them.
+/// The authored values of a firearm item class (a Blueprint deriving from <c>UFirearmItem</c> or <c>ULauncherItem</c>): its
+/// class default object's members, inherited from its parent Blueprint classes, or <see cref="WeaponItemDefaults"/> where
+/// none sets them. What a gun in a raid fires with takes the modifiers of its quality, its upgrades and its mods on top.
 /// </summary>
 /// <param name="ItemClass">Class path of the firearm item, as <see cref="ItemDefinition.ItemClass"/> names it.</param>
 /// <param name="ClipSize">Rounds the magazine holds (<c>BaseClipSize</c>).</param>
 /// <param name="FireRate">Shots per minute (<c>BaseFireRate</c>); the time between shots is 60 / FireRate seconds.</param>
-/// <param name="BaseReloadSeconds">Full reload time before quality modifiers, in seconds (<c>BaseReloadTime</c>).</param>
-/// <param name="ReloadModifierSeconds">
-/// Seconds the firearm's fixed quality set adds to the reload time, by quality level from 0 (its
-/// <c>Reload Time Modifier Set</c>); empty when it has none. A quality's reload time is
-/// <paramref name="BaseReloadSeconds"/> plus its modifier.
-/// </param>
+/// <param name="BaseReloadSeconds">Full reload time, in seconds (<c>BaseReloadTime</c>).</param>
 /// <param name="ZoomSeconds">Zoom time, in seconds (<c>BaseCameraZoomTime</c>).</param>
 /// <param name="PartialReloadSeconds">Authored partial reload time, in seconds (<c>PartialReloadDuration</c>).</param>
 /// <param name="ReloadGraceSeconds">
 /// A reload interrupted with less than this left completes instead (<c>ReloadGraceTime</c>), in seconds.
 /// </param>
 /// <param name="AutoReloadDelaySeconds">Wait between a dry fire and the reload it starts (<c>AutoReloadDelay</c>), in seconds.</param>
+/// <param name="InputBufferSeconds">
+/// A press between two shots waits for the next one when it is due within this time (<c>InputBufferMaxWaitTime</c>), in
+/// seconds; an earlier press is lost.
+/// </param>
 /// <param name="PartialReload">
 /// Whether an interrupted reload keeps the last step it passed and resumes from it (<c>bPartialReload</c>).
 /// </param>
 /// <param name="PartialReloadSteps">The steps of a partial reload, in order (<c>PartialReloadSteps</c>).</param>
 /// <param name="PartialReloadAnimationScale">Speed of the partial reload timeline (<c>PartialReloadAnimationScale</c>).</param>
 /// <param name="ModSlots">Asset ids of the firearm's mod slots, in slot order.</param>
-/// <param name="BasePhysicalDamage">Physical damage of one bullet before modifiers (<c>BasePhysicalDamage</c>).</param>
-/// <param name="AiArmorDamageMultiplier">
-/// How much of an ARC armor part's resistance the bullet goes through (<c>AIArmorDamageMultiplier</c>): an armor part's
-/// resistance becomes <c>1 - AiArmorDamageMultiplier × (1 - resistance)</c>, clamped to 0..1.
-/// </param>
-/// <param name="AiArmorPropagationMultiplier">
-/// Share of the damage an ARC armor part passes on to the frame and its parent part (<c>AIArmorPropagationMultiplier</c>,
-/// at most 1 applies).
-/// </param>
-/// <param name="AiWeakSpotDamageMultiplier">Damage multiplier on an ARC's weak and critical parts (<c>AIWeakSpotDamageMultiplier</c>).</param>
-/// <param name="DamageFalloff">
-/// The damage multiplier by distance (<c>DamageFalloff</c>, a float curve over centimetres), keys in increasing distance;
-/// empty when the firearm has none (a multiplier of 1).
-/// </param>
+/// <param name="Damage">What one projectile does to what it hits.</param>
 /// <param name="AmmoType">
 /// Technical name of the ammunition item the firearm loads (<c>AmmoType</c>); null when its class chain names none.
 /// </param>
 /// <param name="ScriptClass">The script class the firearm's Blueprint chain derives from, with its prefix (for example <c>UFirearmItem</c>).</param>
 /// <param name="FiringMode">How the trigger fires (<c>FiringMode</c>).</param>
 /// <param name="BurstSize">Shots of one burst of a <see cref="FiringMode.Burst"/> firearm (<c>BurstSize</c>).</param>
-/// <param name="ProjectilesPerShot">Projectiles one shot fires, for example a shotgun's pellets (<c>ProjectilesPerShot</c>); one round each shot.</param>
+/// <param name="ProjectilesPerShot">
+/// Projectiles one shot fires, for example a shotgun's pellets (<c>ProjectilesPerShot</c>, or those of <c>MultiShot</c>
+/// together for a firearm with a spread of its own); one round each shot.
+/// </param>
 /// <param name="CooldownSeconds">
 /// Wait after a burst, or the bolt cycle of a <see cref="FiringMode.BoltAction"/> firearm, in seconds (<c>BaseCooldownTime</c>).
 /// </param>
 /// <param name="OneAmmoReloadsFullClip">Whether a reload takes one round from the reserve and fills the magazine (<c>bOneAmmoReloadsFullClip</c>).</param>
 /// <param name="LoopingReload">The round-by-round reload (<c>bLoopingReloads</c>); null for a magazine reload.</param>
+/// <param name="BurnRate">Durability a shot takes, 0 to 1 (<c>BaseBurnRate</c>, with the ratio of an upgraded variation).</param>
+/// <param name="BlocksSprint">Whether firing keeps the shooter from sprinting (<c>bBlockSprintDuringPrimaryUse</c>).</param>
+/// <param name="Mechanism">What the firearm does between the press of its trigger and its shot; null for one that just fires.</param>
+/// <param name="Projectile">What it fires (<c>ProjectileOverride</c>); null when its class chain names none.</param>
+/// <param name="AiLoudness">Gameplay tag of how loud its shots are for ARCs (<c>WeaponLoudnessAIPerception</c> of its actor).</param>
+/// <param name="BaseQuality">Quality level the item has when nothing gives it another (<c>BaseQualityLevel</c>), from 0.</param>
+/// <param name="Qualities">What each quality level changes, from 0 (<c>FixedWeaponQuailitySet</c>); empty when the firearm has no levels.</param>
+/// <param name="Upgrades">What each upgrade built into the item changes (<c>AppliedItemUpgrades</c>).</param>
 public sealed record FirearmDefinition(
     string ItemClass,
     double ClipSize,
     double FireRate,
     double BaseReloadSeconds,
-    IReadOnlyList<double> ReloadModifierSeconds,
     double ZoomSeconds,
     double PartialReloadSeconds,
     double ReloadGraceSeconds,
     double AutoReloadDelaySeconds,
+    double InputBufferSeconds,
     bool PartialReload,
     IReadOnlyList<PartialReloadStep> PartialReloadSteps,
     double PartialReloadAnimationScale,
     IReadOnlyList<long> ModSlots,
-    double BasePhysicalDamage,
-    double AiArmorDamageMultiplier,
-    double AiArmorPropagationMultiplier,
-    double AiWeakSpotDamageMultiplier,
-    IReadOnlyList<FloatCurveKey> DamageFalloff,
+    FirearmDamage Damage,
     string? AmmoType,
     string ScriptClass,
     FiringMode FiringMode,
@@ -79,7 +71,15 @@ public sealed record FirearmDefinition(
     int ProjectilesPerShot,
     double CooldownSeconds,
     bool OneAmmoReloadsFullClip,
-    LoopingReload? LoopingReload);
+    LoopingReload? LoopingReload,
+    double BurnRate,
+    bool BlocksSprint,
+    FirearmMechanism? Mechanism,
+    FirearmProjectile? Projectile,
+    string AiLoudness,
+    int BaseQuality,
+    IReadOnlyList<WeaponModifiers> Qualities,
+    IReadOnlyList<WeaponModifiers> Upgrades);
 
 /// <summary>How a firearm's trigger fires (<c>EFiringMode</c>).</summary>
 public enum FiringMode
@@ -198,6 +198,42 @@ public static class WeaponItemDefaults
 
     /// <summary><c>LoopingReloadBaseAmount</c>.</summary>
     public const int LoopingReloadBaseAmount = 1;
+
+    /// <summary><c>BaseBurnRate</c>, in durability a shot from 0 to 1.</summary>
+    public const double BurnRate = 0.001;
+
+    /// <summary>Ratio of the burn rate of an upgraded variation of quality 0 (<c>bIsUpgradedVariation</c>).</summary>
+    public const double UpgradedBurnRatio = 0.5;
+
+    /// <summary>Ratio of the burn rate of an upgraded variation of a higher quality.</summary>
+    public const double UpgradedQualityBurnRatio = 1.428571;
+
+    /// <summary><c>bBlockSprintDuringPrimaryUse</c> (<c>UItemBase</c>).</summary>
+    public const bool BlocksSprint = true;
+
+    /// <summary><c>CriticalDamageMultiplier</c> of a <c>UFirearmItem</c>.</summary>
+    public const double CriticalDamageMultiplier = 2;
+
+    /// <summary><c>bNoHealthDamageWhileArmored</c>.</summary>
+    public const bool SparesHealthWhileShielded = false;
+
+    /// <summary><c>BaseFirePower</c>, in cm/s.</summary>
+    public const double FirePower = 50;
+
+    /// <summary><c>BulletRadius</c> of a <c>ULauncherItem</c>, in cm.</summary>
+    public const double LaunchedRadius = 20;
+
+    /// <summary><c>BulletMaxRange</c> of a <c>ULauncherItem</c>, in cm.</summary>
+    public const double LaunchedMaxRange = 100000;
+
+    /// <summary><c>ProjectileGravityScale</c> of a projectile's movement component.</summary>
+    public const double ProjectileGravityScale = 1;
+
+    /// <summary><c>NonArcImpactDamage</c> of a <c>UAntiArcLauncher</c>.</summary>
+    public const double DudDamage = 10;
+
+    /// <summary><c>WeaponLoudnessAIPerception</c> of an <c>AWeaponActor</c>.</summary>
+    public const string AiLoudness = "AI.Audio.Gunshot.Medium";
 }
 
 /// <summary>

@@ -26,6 +26,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private readonly SnapHookPower _hookPower = new(data ?? throw new ArgumentNullException(nameof(data)));
     private readonly Dictionary<Guid, HeldFirearm> _guns = [];
     private readonly Dictionary<uint, byte> _changeByFrame = [];
+    private readonly FiredShots _shots = new();
     private Guid? _active;
     private Guid? _selected;
     private bool _switching;
@@ -56,7 +57,16 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     public bool Armed => _selected is { } chosen ? Hand(InventoryBlackboard.UnarmedSlot)?.Id != chosen : Active(Equipped(), null) is not null;
 
     /// <summary>Technical name of the gun in hand after the latest applied input, or null when no gun is.</summary>
-    public string? Firearm => Active(Equipped(), _selected) is { } gun && _items.Carried.TryGetValue(gun.AssetIndex, out ItemDefinition? item) ? item.TechnicalName : null;
+    public string? Firearm => Active(Equipped(), _selected) is { } gun ? Name(gun) : null;
+
+    /// <summary>
+    /// The shot a projectile the client reports a hit of was fired with: the one with its number, else, for a hit that
+    /// arrives before its shot is known, a shot of the gun in hand.
+    /// </summary>
+    /// <param name="projectile">The projectile's number.</param>
+    /// <returns>The shot, or null when none is known and no gun is in hand.</returns>
+    public FiredShot? Shot(int projectile) => _shots.Of(projectile)
+        ?? (Active(Equipped(), _selected) is { } gun ? new FiredShot(0, Name(gun), Stats(gun), Stats(gun).Damage) : null);
 
     /// <summary>Seconds to put away the item in hand after the latest applied input: its authored put-away time.</summary>
     public double PutAwaySeconds => State(_frame).Current is { Node: { } node } ? QuickUse(node.Asset).UnequipSeconds
@@ -218,7 +228,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         }
         else
         {
-            DropEarlyPress(gun, frame, WeaponItemDefaults.InputBufferSeconds);
+            DropEarlyPress(gun, frame, tick.Stats.Firearm.InputBufferSeconds);
         }
 
         gun.Firing.Update(tick);
@@ -232,7 +242,12 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private bool HookInHand(HandState hand) => hand.Current.Node?.Asset == _items.SnapHookIndex && hand.Phase != WeaponProtocol.EquipPhaseUnequipping;
 
     /// <summary>The item row of the gun an item choice resolves to (<see cref="Handle(Guid?)"/>).</summary>
-    private ItemDefinition GunItem(Guid item) => _items.Carried[Active(Equipped(), item)!.AssetIndex];
+    private ItemDefinition GunItem(Guid item) => _items.Carried[Gun(item).AssetIndex];
+
+    /// <summary>The gun an item choice resolves to.</summary>
+    private ContainerItem Gun(Guid item) => Active(Equipped(), item)!;
+
+    private string Name(ContainerItem gun) => _items.Carried[gun.AssetIndex].TechnicalName;
 
     /// <summary>Whether the item is a quick-use item in the belt.</summary>
     private bool IsQuick(Guid item) => Belt(item) is { } carried && _items.Traits.Of(carried.AssetIndex).QuickUse is not null;
@@ -262,13 +277,13 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
     private HeldFirearm Get(ContainerItem item)
     {
-        if (_guns.TryGetValue(item.Id, out HeldFirearm? existing))
+        if (!_guns.TryGetValue(item.Id, out HeldFirearm? gun))
         {
-            return existing;
+            gun = new HeldFirearm(item.Id, FirearmFiring.Of(Stats(item).Firearm));
+            _guns.Add(item.Id, gun);
         }
 
-        HeldFirearm gun = new(item.Id, FirearmFiring.Of(Stats(item).Firearm));
-        _guns.Add(item.Id, gun);
+        gun.SetMods(inventory.ModSlots(item));
         return gun;
     }
 }

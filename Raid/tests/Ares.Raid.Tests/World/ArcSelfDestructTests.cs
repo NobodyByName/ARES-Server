@@ -4,6 +4,7 @@ using Ares.Raid.World.Actors;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -34,7 +35,7 @@ public sealed class ArcSelfDestructTests
     /// <summary>A blast of 60 over 3 m, 0.1 s after it activates.</summary>
     internal static ArcExplosion Blast { get; } = new(2, "Explode", [1], 1, true, "/Game/CSM.CSM_C", 0.5, 3, "/Game/GA.GA_C", 0.1f, "/Game/GE.GE_C",
         [new ArcAttackDamage(ArcDamageType.Explosive, 60)],
-        new ArcBlastArea("/Game/GETT.GETT_C", 300,
+        new BlastArea("/Game/GETT.GETT_C", 300,
         [
             new FloatCurveKey(0, 1, CurveInterpolation.Linear, 0, 0),
             new FloatCurveKey(0.8f, 1, CurveInterpolation.Linear, 0, 0),

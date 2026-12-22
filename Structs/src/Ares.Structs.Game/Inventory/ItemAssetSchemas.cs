@@ -92,6 +92,25 @@ public static class ItemAssetSchemas
         new PropertyField("AttributeOwner", PropertyType.Object),
     ]);
 
+    /// <summary>Script path of <see cref="ProjectileMovement"/>.</summary>
+    public const string ProjectileMovementClass = "/Script/Engine.ProjectileMovementComponent";
+
+    /// <summary><c>ProjectileGravityScale</c>: the member of <see cref="ProjectileMovement"/> that scales the world's gravity.</summary>
+    public const string ProjectileGravityScale = "ProjectileGravityScale";
+
+    /// <summary>
+    /// <c>UProjectileMovementComponent</c>: a projectile's movement, up to its gravity scale. The members between the first
+    /// flag and the gravity scale are unknown.
+    /// </summary>
+    public static StructSchema ProjectileMovement { get; } = new("ProjectileMovementComponent",
+    [
+        new PropertyField("InitialSpeed", PropertyType.Float),
+        new PropertyField("MaxSpeed", PropertyType.Float),
+        new PropertyField("bRotationFollowsVelocity", PropertyType.Bool),
+        .. new PropertyField?[16],
+        new PropertyField(ProjectileGravityScale, PropertyType.Float),
+    ]);
+
     /// <summary>
     /// The native classes and structs the item data asset script classes chain to or hold, by name with prefix (the
     /// natives of <see cref="Scripts.ScriptTypeSchemas"/>).

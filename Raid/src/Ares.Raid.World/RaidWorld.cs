@@ -185,17 +185,17 @@ public sealed class RaidWorld
         }
     }
 
-    // What the bullet hits' reactions know of a shooter: the gun in hand, the character's id, where the character is and the
-    // component ARCs target.
-    private ArcShooter? Shooter(long id)
+    // What the bullet hits' reactions know of the shooter: the shot the bullet comes from, the character's id, where the
+    // character is and the component ARCs target.
+    private ArcShooter? Shooter(BulletHit hit)
     {
-        if (Player(id) is not { } player)
+        if (Player(hit.Shooter) is not { } player)
         {
             return null;
         }
 
-        WorldPlayer? world = State.FindPlayer(id);
-        return new ArcShooter(player.Weapons.Firearm, world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished);
+        WorldPlayer? world = State.FindPlayer(player.Id);
+        return new ArcShooter(player.Weapons.Shot(hit.BulletId), world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished);
     }
 
     // The user id of the player whose character has a network id; null when none has.
@@ -294,9 +294,9 @@ public sealed class RaidWorld
     }
 
     /// <summary>
-    /// Lands a player's bullet on another player's character (<see cref="BulletHitTarget.Player"/>): the shooter's firearm
-    /// damage over the distance from their character, on the zone and multiplier of the hit bone
-    /// (<see cref="PlayerHitZones.BoneHit"/>), through the victim's shield and the player damage rules
+    /// Lands a player's bullet on another player's character (<see cref="BulletHitTarget.Player"/>): the damage of the
+    /// shot over the distance from the shooter's character, on the zone and multiplier of the hit bone
+    /// (<see cref="PlayerHitZones.ShotHit"/>), through the victim's shield and the player damage rules
     /// (<see cref="PlayerDamage"/>). Squadmates hurt each other like anyone else. A victim who left the raid, left it with an
     /// elevator or vanished takes nothing, and neither does anyone from a shooter without a firearm or a gun that deals no
     /// damage.
@@ -306,18 +306,18 @@ public sealed class RaidWorld
     public PlayerDamageOutcome? ApplyPlayerBullet(BulletHit hit)
     {
         ArgumentNullException.ThrowIfNull(hit);
-        if (Player(hit.Victim) is not { Left: false, Departed: false, Vanished: false } victim || Shooter(hit.Shooter) is not { } who
-            || GameData.ArcDamage.Firearm(who.Firearm) is not { BasePhysicalDamage: > 0 } weapon)
+        if (Player(hit.Victim) is not { Left: false, Departed: false, Vanished: false } victim || Shooter(hit) is not { } who
+            || who.Shot is not { Damage: { Damage.Physical: > 0 } damage } shot)
         {
             return null;
         }
 
         Vector3D origin = who.Location ?? hit.TraceStart;
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
-        double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage.Rules, weapon, distance);
-        PlayerHit playerHit = GameData.PlayerHitZones.BoneHit(ArcDamageType.Blunt, weapon.BasePhysicalDamage, hit.Hit.BoneName.Text, falloff);
+        double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage.Rules, damage, distance);
+        PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
         PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
-        return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({who.Firearm})"), shown,
+        return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
 

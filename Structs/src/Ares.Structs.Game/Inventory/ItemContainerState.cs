@@ -12,6 +12,9 @@ namespace Ares.Structs.Game.Inventory;
 /// <param name="Durability">Durability as a fraction of maximum durability.</param>
 public sealed record ContainerItem(ushort AssetIndex, Guid Id, int Amount, double Durability)
 {
+    /// <summary>Quality level of the item, from 0: a weapon's tier I to IV.</summary>
+    public int Quality { get; init; }
+
     /// <summary>Rounds loaded into this item's magazine or chamber.</summary>
     public int AmmoInClip { get; init; }
 
@@ -93,6 +96,7 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
                     if (item.Amount <= 0 || (ulong)item.Amount >= amount.Maximum || item.AssetIndex == ushort.MaxValue
                         || !double.IsFinite(item.Durability) || item.Durability is < 0 or > 1 || item.Id == Guid.Empty
                         || item.AmmoInClip is < 0 or > ushort.MaxValue
+                        || item.Quality is < 0 or > sbyte.MaxValue
                         || item.Source is { } source && !Enum.IsDefined(source)
                         || item.ModContainerId is { } mods && !positions.ContainsKey(mods))
                     {
@@ -137,7 +141,7 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
         List<PendulumValue> values =
         [
             new PendulumIntegerValue(InventoryBlackboard.AmountField, (ulong)item.Amount),
-            new PendulumIntegerValue(InventoryBlackboard.QualityField, 128),
+            new PendulumIntegerValue(InventoryBlackboard.QualityField, (ulong)item.Quality + 128),
             new PendulumIntegerValue(InventoryBlackboard.DurabilityField, (ulong)Math.Round(item.Durability * InventoryBlackboard.DurabilityScale) + 128),
             new PendulumIntegerValue(InventoryBlackboard.AssetIndexField, item.AssetIndex),
             new PendulumIntegerValue(InventoryBlackboard.AmmoField, (ulong)item.AmmoInClip),

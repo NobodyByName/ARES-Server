@@ -1,6 +1,7 @@
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.Game.Enemies;
 
@@ -20,7 +21,7 @@ public static class ArcExplosionRules
     /// <param name="nearest">Distance from the blast to the nearest point of the body, in centimetres.</param>
     /// <param name="centre">Distance from the blast to the body's centre, in centimetres.</param>
     /// <returns>The share, 0 to 1.</returns>
-    public static double Share(ArcBlastArea area, double nearest, double centre)
+    public static double Share(BlastArea area, double nearest, double centre)
     {
         ArgumentNullException.ThrowIfNull(area);
         if (!(nearest <= area.Radius) || !(area.Radius > 0))

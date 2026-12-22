@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
 
@@ -70,7 +71,7 @@ public sealed class ArcExplosionSets
     /// <summary>Whether a blast's sphere has a radius and its falloff keys are finite and in order.</summary>
     /// <param name="area">The sphere.</param>
     /// <returns>True when it can be used.</returns>
-    internal static bool Valid(ArcBlastArea area) =>
+    internal static bool Valid(BlastArea area) =>
         NonNegative(area.Radius) && area.Radius > 0
         && area.Falloff.All(key => float.IsFinite(key.Time) && float.IsFinite(key.Value))
         && area.Falloff.Zip(area.Falloff.Skip(1)).All(pair => pair.First.Time <= pair.Second.Time);

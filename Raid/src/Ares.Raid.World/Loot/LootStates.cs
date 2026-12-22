@@ -60,8 +60,10 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
 
         for (int slot = 0; slot < stacks.Count && slot < slots.Length; slot++)
         {
-            slots[slot] = new ContainerItem(checked((ushort)stacks[slot].Item.UsableIndex), Guid.NewGuid(), stacks[slot].Amount, stacks[slot].Durability)
+            ushort asset = checked((ushort)stacks[slot].Item.UsableIndex);
+            slots[slot] = new ContainerItem(asset, Guid.NewGuid(), stacks[slot].Amount, stacks[slot].Durability)
             {
+                Quality = raidItems.LowestQuality(asset),
                 Source = ItemSource.PickupLootBox,
             };
         }

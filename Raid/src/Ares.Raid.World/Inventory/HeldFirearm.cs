@@ -15,6 +15,8 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
     /// <summary>The weapon's reload step while no interrupted reload is kept.</summary>
     internal const int NoReloadStep = -1;
 
+    private IReadOnlyList<ContainerItem?>? _mods;
+
     internal Guid Id { get; } = id;
 
     /// <summary>How the firearm fires, with what its kind keeps between frames.</summary>
@@ -44,6 +46,26 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
 
     /// <summary>Whether a shot or aim press asked the running looping reload to stop after its current load.</summary>
     internal bool WantExitReload { get; set; }
+
+    /// <summary>
+    /// How often its installed mods changed, over <see cref="FirearmProtocol.ModStatesVersions"/>: the client works the gun's
+    /// values out again when it changes.
+    /// </summary>
+    internal int ModStatesVersion { get; private set; }
+
+    /// <summary>
+    /// Notes the firearm's mod slots: other contents than last time count as a change of its mods.
+    /// </summary>
+    /// <param name="slots">The contents of its mod slots; a changed list is another object.</param>
+    internal void SetMods(IReadOnlyList<ContainerItem?> slots)
+    {
+        if (_mods is not null && !ReferenceEquals(_mods, slots))
+        {
+            ModStatesVersion = (ModStatesVersion + 1) % FirearmProtocol.ModStatesVersions;
+        }
+
+        _mods = slots;
+    }
 
     /// <summary>The partial reload step an interrupted reload kept, or <see cref="NoReloadStep"/>.</summary>
     internal int ReloadStep { get; set; } = NoReloadStep;

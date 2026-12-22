@@ -35,7 +35,9 @@ internal sealed class ItemSources
         Registry = registry;
         Layouts = layouts;
         Schemas = layouts.Schemas(ItemAssetSchemas.Natives);
-        Classes = new ClassSchemas(packages, path => StateMachineStructs.ByPath.GetValueOrDefault(path) ?? Schemas.ForPath(path));
+        Classes = new ClassSchemas(packages, path => path == ItemAssetSchemas.ProjectileMovementClass
+            ? ItemAssetSchemas.ProjectileMovement
+            : StateMachineStructs.ByPath.GetValueOrDefault(path) ?? Schemas.ForPath(path));
         Defaults = new ObjectDefaults(packages, Classes.ForObject);
         _persistenceIds = registry.Assets
             .Where(asset => asset.ClassPath == PersistenceDataAssetClass)

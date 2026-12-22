@@ -1,8 +1,8 @@
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Game.Inventory;
-using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using static Ares.Raid.Tests.World.FirearmRig;
 
 namespace Ares.Raid.Tests.World;
 
@@ -18,11 +18,15 @@ public sealed class FirearmTests
     private const string EnergyBurstRifle = "DA_Item_BattleRifle_EnergyBurst_01";
     private const string PumpShotgun = "DA_Item_Shotgun_PumpAction_01";
     private const string BoltSniper = "DA_Item_SniperRifle_BoltAction_Medium_01";
-    private const ulong Fire = (1UL << WeaponProtocol.FireDownBit) | (1UL << WeaponProtocol.AllowPrimaryBit);
-    private const ulong Pressed = 1UL << WeaponProtocol.FirePressedBit;
-    private const ulong Reload = 1UL << WeaponProtocol.ReloadDownBit;
-    private const ulong Aim = 1UL << WeaponProtocol.SecondaryDownBit;
-    private const long Tick = PawnBlackboard.TimePerTick;
+    private const string LowTierRifle = "DA_Item_AssaultRifle_LowTier_01";
+    private const string Compensator1 = "DA_Item_WeaponMod_Muzzle_Compensator_01";
+    private const string Compensator3 = "DA_Item_WeaponMod_Muzzle_Compensator_03";
+    private const string ExtendedBarrel1 = "DA_Item_WeaponMod_Muzzle_ExtendedBarrel_01";
+    private const string AngledGrip1 = "DA_Item_WeaponMod_UnderBarrel_AngledGrip_01";
+    private const string VerticalGrip1 = "DA_Item_WeaponMod_UnderBarrel_VerticalGrip_01";
+    private const string LightweightStock = "DA_Item_WeaponMod_Stock_Lightweight_01";
+    private const string StableStock = "DA_Item_WeaponMod_Stock_Stable_01";
+    private const string LightMagazine1 = "DA_Item_WeaponMod_MagazineLight_Extended_01";
 
     [Fact]
     public void The_ammunition_list_matches_the_reserve_array_and_puts_heavy_ammo_where_the_client_counts_it()
@@ -179,20 +183,20 @@ public sealed class FirearmTests
     {
         (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(BurstRifle, 60);
         FirearmStats stats = Stats(inventory, gun);
-        Assert.Equal(FiringMode.Burst, stats.Firearm.FiringMode);
+        Assert.Equal(FiringMode.Burst, stats.FiringMode);
         for (uint frame = 31; frame <= 40; frame++)
         {
             weapons.Apply(new WeaponInput(frame, Fire, 0, 0));
         }
 
-        Assert.Equal(stats.Firearm.BurstSize, weapons.ShotsFired);
-        Assert.Equal((ulong)stats.Firearm.BurstSize, Read(weapons, FirearmProtocol.ConsecutiveShotsField, 40));
-        Assert.Equal((ulong)stats.Firearm.BurstSize, Read(weapons, WeaponProtocol.WeaponBurstSizeField, 40));
+        Assert.Equal(stats.BurstSize, weapons.ShotsFired);
+        Assert.Equal((ulong)stats.BurstSize, Read(weapons, FirearmProtocol.ConsecutiveShotsField, 40));
+        Assert.Equal((ulong)stats.BurstSize, Read(weapons, WeaponProtocol.WeaponBurstSizeField, 40));
 
         // A press during the cooldown does nothing; one after it fires the next burst.
         weapons.Apply(new WeaponInput(41, 0, 0, 0));
         weapons.Apply(new WeaponInput(42, Fire, 0, 0));
-        Assert.Equal(stats.Firearm.BurstSize, weapons.ShotsFired);
+        Assert.Equal(stats.BurstSize, weapons.ShotsFired);
         for (uint frame = 43; frame <= 60; frame++)
         {
             weapons.Apply(new WeaponInput(frame, 0, 0, 0));
@@ -203,7 +207,7 @@ public sealed class FirearmTests
             weapons.Apply(new WeaponInput(frame, Fire, 0, 0));
         }
 
-        Assert.Equal(2 * stats.Firearm.BurstSize, weapons.ShotsFired);
+        Assert.Equal(2 * stats.BurstSize, weapons.ShotsFired);
     }
 
     [Fact]
@@ -222,7 +226,7 @@ public sealed class FirearmTests
         Assert.Equal((ulong)FirearmProtocol.BoltActionState, Read(weapons, WeaponProtocol.WeaponStateField, 71));
 
         // The cycle takes the cooldown time; a press before it ends does nothing.
-        uint cycled = 71 + (uint)Ceiling(Units(stats.Firearm.CooldownSeconds));
+        uint cycled = 71 + (uint)Ceiling(Units(stats.CooldownSeconds));
         weapons.Apply(new WeaponInput(80, Fire, 0, 0));
         weapons.Apply(new WeaponInput(81, 0, 0, 0));
         weapons.Apply(new WeaponInput(cycled, 0, 0, 0));
@@ -329,68 +333,70 @@ public sealed class FirearmTests
         Assert.Equal((stats.ClipSize, reserve - 1), (Loaded(inventory, gun).AmmoInClip, inventory.Reserve(gun)));
     }
 
-    /// <summary>
-    /// A loadout gun in hand after the first input, with <paramref name="rounds"/> of its own ammunition carried: one
-    /// stack in the loadout, which loads the gun at the raid's start, and the rest picked up.
-    /// </summary>
-    private static (RaidInventory Inventory, RaidWeapons Weapons, ContainerItem Gun) Armed(string name, int rounds)
+    [Theory]
+    [InlineData(Bettina, 3, new[] { Compensator3, VerticalGrip1, LightweightStock }, 32, 1800, 70, 22, new ulong[] { 5, 4, 1 })]
+    [InlineData(LowTierRifle, 0, new[] { Compensator1, AngledGrip1, StableStock }, 51, 1800, 360, 12, new ulong[] { 3, 0, 3 })]
+    [InlineData(LowTierRifle, 0, new string[0], 51, 1800, 360, 12, new ulong[] { 255, 255, 255 })]
+    [InlineData("DA_Item_HandCannon_SingleAction_01", 1, new[] { ExtendedBarrel1 }, 5, 1500, 240, 6, new ulong[] { 6 })]
+    [InlineData("DA_Item_Pistol_01", 1, new[] { LightMagazine1 }, 51, 1500, 120, 17, new ulong[] { 255, 0 })]
+    public void A_gun_tells_the_clients_its_tier_and_mods_and_the_values_they_give_it(string name, int quality, string[] mods, int fireRate, int reload, int zoom, int clip, ulong[] states)
     {
-        ItemDefinition gun = TestGameData.Data.Items.ByTechnicalName[name];
-        ushort ammo = checked((ushort)TestGameData.Items.Traits.Of(gun.UsableIndex).Ammunition!.Value);
-        int stack = Math.Min(rounds, TestGameData.Items.MaxAmount(ammo));
-        PlayerLoadout loadout = WeaponTests.WithWeapons(weapon: gun.AssetId);
-        loadout = loadout with
+        (_, RaidWeapons weapons, _) = Armed(name, 60, quality, mods);
+
+        Assert.Equal((ulong)(WeaponProtocol.QualityBias + quality), Read(weapons, WeaponProtocol.WeaponQualityField, Drawn));
+        Assert.Equal((ulong)fireRate, Read(weapons, WeaponProtocol.WeaponFireRateField, Drawn));
+        Assert.Equal((ulong)reload, Read(weapons, WeaponProtocol.WeaponReloadTimeField, Drawn));
+        Assert.Equal((ulong)zoom, Read(weapons, WeaponProtocol.WeaponZoomTimeField, Drawn));
+        Assert.Equal((ulong)clip, Read(weapons, WeaponProtocol.WeaponClipSizeField, Drawn));
+        Assert.Equal((ulong)states.Length, Read(weapons, WeaponProtocol.WeaponModSlotCountField, Drawn));
+        Assert.Equal(states, ModStates(weapons, Drawn));
+    }
+
+    [Fact]
+    public void A_gun_whose_mods_change_tells_the_client_to_work_its_values_out_again()
+    {
+        (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(Bettina, 60, 0, Compensator1);
+        Assert.Equal(0UL, Read(weapons, FirearmProtocol.ModStatesVersionField, Drawn));
+        Run(weapons, 31, 33, 0);
+        Assert.Equal(0UL, Read(weapons, FirearmProtocol.ModStatesVersionField, 33));
+
+        Assert.True(inventory.Apply(ShieldTests.Swap(gun.ModContainerId!.Value, 0, inventory.Backpack, 0)));
+        weapons.Apply(new WeaponInput(34, 0, 0, 0));
+
+        Assert.Equal(1UL, Read(weapons, FirearmProtocol.ModStatesVersionField, 34));
+        Assert.Equal([255UL, 255UL, 255UL], ModStates(weapons, 34));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    public void Each_shot_wears_the_gun_by_the_burn_rate_of_its_tier(int quality)
+    {
+        (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(LightRifle, 30, quality);
+        double wear = Stats(inventory, gun).BurnRate;
+        Assert.True(wear > 0);
+
+        weapons.Apply(new WeaponInput(31, Fire, 0, 0));
+
+        Assert.Equal(1, weapons.ShotsFired);
+        Assert.Equal(gun.Durability - wear, Loaded(inventory, gun).Durability, precision: 9);
+    }
+
+    [Fact]
+    public void A_shot_keeps_the_damage_of_the_gun_that_fired_it_after_another_is_drawn()
+    {
+        (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(LightRifle, 30);
+        ContainerItem unarmed = inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.UnarmedSlot]!;
+        Dictionary<Guid, ulong> objects = new() { [gun.Id] = 30, [unarmed.Id] = 34 };
+        weapons.Apply(new WeaponInput(31, Fire, 0, 0), objects);
+        for (uint frame = 32; frame <= 120; frame++)
         {
-            Items = [.. loadout.Items.Select(item => item.GameAssetId == TestGameData.Items.HeavyAmmo.AssetId ? item with { GameAssetId = TestGameData.Items.AssetIds[ammo], Amount = stack } : item)],
-        };
-        RaidInventory inventory = new(TestGameData.Items, loadout);
-        for (int left = rounds - stack; left > 0; left -= TestGameData.Items.MaxAmount(ammo))
-        {
-            int amount = Math.Min(left, TestGameData.Items.MaxAmount(ammo));
-            Assert.Equal(amount, inventory.PickUp(new ContainerItem(ammo, Guid.NewGuid(), amount, 1)));
+            weapons.Apply(new WeaponInput(frame, 0, 34, 1), objects);
         }
 
-        RaidWeapons weapons = new(inventory, TestGameData.Data);
-        weapons.Apply(new WeaponInput(30, 0, 0, 0));
-        return (inventory, weapons, inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!);
-    }
-
-    /// <summary>Applies one input per frame from <paramref name="from"/> to <paramref name="to"/>, as the client sends them.</summary>
-    private static void Run(RaidWeapons weapons, uint from, uint to, ulong flags)
-    {
-        for (uint frame = from; frame <= to; frame++)
-        {
-            weapons.Apply(new WeaponInput(frame, flags, 0, 0));
-        }
-    }
-
-    private static ushort Ammo(ContainerItem gun) => checked((ushort)TestGameData.Items.Traits.Of(gun.AssetIndex).Ammunition!.Value);
-
-    private static FirearmStats Stats(RaidInventory inventory, ContainerItem gun) => inventory.Firearm(gun)!;
-
-    private static ContainerItem Loaded(RaidInventory inventory, ContainerItem gun) =>
-        inventory.Containers[inventory.Loadout].Items.Single(item => item?.Id == gun.Id)!;
-
-    /// <summary>Seconds as the client's time units.</summary>
-    private static long Units(double seconds) => (long)Math.Round(seconds * Tick / PawnBlackboard.TickSeconds);
-
-    /// <summary>Ticks a time in units spans, rounded up.</summary>
-    private static long Ceiling(long units) => (units + Tick - 1) / Tick;
-
-    private static ulong Read(RaidWeapons weapons, int field, uint frame)
-    {
-        PendulumVariable node = weapons.Variables(frame).Single(item => item.Slot == WeaponProtocol.FirstWeaponSlot);
-        byte[] bytes = PendulumCodec.Default.Value(node.DescriptorId, node.Values);
-        return PendulumCodec.Integer(PendulumRegistry.Descriptors[node.DescriptorId].Fields[field], bytes);
-    }
-
-    /// <summary>The inventory state's reserve of one ammunition, after encoding the state (the array fits its field).</summary>
-    private static int Reserve(RaidWeapons weapons, uint frame, int index)
-    {
-        PendulumVariable node = weapons.Variables(frame).Single(item => item.Slot == WeaponProtocol.InventorySlot);
-        _ = PendulumCodec.Default.Value(node.DescriptorId, node.Values);
-        PendulumArrayValue reserve = node.Values.OfType<PendulumArrayValue>().Single(value => value.Field == WeaponProtocol.ReserveArrayField);
-        ulong value = ((PendulumIntegerValue)reserve.Elements.Single(element => element.Index == index).Values[0]).Value;
-        return unchecked((int)(uint)(value ^ 0x80000000UL));
+        Assert.Null(weapons.Firearm);
+        FiredShot shot = weapons.Shot(1)!;
+        Assert.Equal((LightRifle, 1), (shot.Firearm, shot.Number));
+        Assert.Equal(Stats(inventory, gun).Damage.Damage.Physical, shot.Damage.Damage.Physical);
     }
 }

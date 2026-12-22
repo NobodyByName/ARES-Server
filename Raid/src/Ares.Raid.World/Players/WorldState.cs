@@ -698,7 +698,7 @@ public sealed partial class WorldState
     {
         Dictionary<string, object?> values = new()
         {
-            [PropertyNames.QualityLevel] = 0,
+            [PropertyNames.QualityLevel] = item.Quality,
         };
         if (!item.Durability.Equals(FullDurability))
         {

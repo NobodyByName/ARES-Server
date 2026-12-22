@@ -1,24 +1,25 @@
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
 /// <summary>What the raid knows of a shooter when its bullet hits something.</summary>
-/// <param name="Firearm">The technical name of the gun in its hands; null when none.</param>
+/// <param name="Shot">The shot the bullet was fired with; null when it is unknown and the shooter holds no gun.</param>
 /// <param name="Pawn">Network id of its character, 0 when unknown.</param>
 /// <param name="Location">Where its character is, in world centimetres; null before its movement is known.</param>
 /// <param name="Target">Its character's component ARCs target (<see cref="ArcAiState.TargetComponentName"/>), 0 when unknown.</param>
 /// <param name="Vanished">The shooter vanished (an operator hid them): their hits still push ARCs and damage what they hit, but no ARC is provoked by or hears them.</param>
-public sealed record ArcShooter(string? Firearm, ulong Pawn, Vector3D? Location, ulong Target = 0, bool Vanished = false);
+public sealed record ArcShooter(FiredShot? Shot, ulong Pawn, Vector3D? Location, ulong Target = 0, bool Vanished = false);
 
 /// <summary>
 /// Turns the raid's accepted bullet hits on ARCs into their physical reactions (<see cref="WorldArcs.ApplyBulletHit"/>)
-/// and their damage (<see cref="WorldArcs.Shoot"/>). A hit's force class is that of the bullets of the shooter's gun in
-/// hand (<see cref="BulletImpacts"/>) and its direction the bullet's trace. Its impact point is moved by the way the ARC
-/// moved since the shooter's client saw it there, so the hit lands where it struck the ARC. Its damage is that of the
-/// shooter's gun on the hit bone's part over the distance from the shooter's character (the bullet's trace start while
+/// and their damage (<see cref="WorldArcs.Shoot"/>). A hit's force class is that of the bullets of the gun that
+/// fired it (<see cref="BulletImpacts"/>) and its direction the bullet's trace. Its impact point is moved by the way the ARC
+/// moved since the shooter's client saw it there, so the hit lands where it struck the ARC. Its damage is that of
+/// its shot on the hit bone's part over the distance from the shooter's character (the bullet's trace start while
 /// the character's position is unknown), credited to the shooter's character. The hit ARC identifies the shooter and goes
 /// into combat on them (<see cref="WorldArcs.Provoke"/>), and every hit, on an ARC or not, is a shot the ARCs around may
 /// hear (<see cref="WorldArcs.HearShot"/>). A hit on another player's character is handed on to the raid, which applies its
@@ -26,13 +27,13 @@ public sealed record ArcShooter(string? Firearm, ulong Pawn, Vector3D? Location,
 /// </summary>
 /// <param name="arcs">The raid's ARCs.</param>
 /// <param name="impacts">The force class of each firearm's bullets.</param>
-/// <param name="shooter">What the raid knows of a player, by user id; null when the player is unknown.</param>
+/// <param name="shooter">What the raid knows of the player who fired a bullet; null when the player is unknown.</param>
 /// <param name="playerHit">Applies the damage of a hit on another player's character.</param>
-public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<long, ArcShooter?> shooter, Action<BulletHit> playerHit) : IBulletHitSink
+public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<BulletHit, ArcShooter?> shooter, Action<BulletHit> playerHit) : IBulletHitSink
 {
     private readonly WorldArcs _arcs = arcs ?? throw new ArgumentNullException(nameof(arcs));
     private readonly BulletImpacts _impacts = impacts ?? throw new ArgumentNullException(nameof(impacts));
-    private readonly Func<long, ArcShooter?> _shooter = shooter ?? throw new ArgumentNullException(nameof(shooter));
+    private readonly Func<BulletHit, ArcShooter?> _shooter = shooter ?? throw new ArgumentNullException(nameof(shooter));
     private readonly Action<BulletHit> _playerHit = playerHit ?? throw new ArgumentNullException(nameof(playerHit));
 
     /// <summary>Hits that pushed an ARC.</summary>
@@ -42,7 +43,7 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
     public void Hit(BulletHit hit)
     {
         ArgumentNullException.ThrowIfNull(hit);
-        ArcShooter? who = _shooter(hit.Shooter);
+        ArcShooter? who = _shooter(hit);
         ulong target = who?.Target ?? 0;
         Vector3D from = who?.Location ?? hit.TraceStart;
         if (hit is { Target: BulletHitTarget.Arc, Arc: { } arc })
@@ -80,12 +81,12 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
             point += Double3.From(_arcs.Pose(arc).Location) - Double3.From(seen);
         }
 
-        if (_arcs.ApplyBulletHit(arc, point.ToVector3D(), direction.ToVector3D(), _impacts.Of(who?.Firearm)))
+        if (_arcs.ApplyBulletHit(arc, point.ToVector3D(), direction.ToVector3D(), _impacts.Of(who?.Shot?.Firearm)))
         {
             Applied++;
         }
 
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(who?.Location ?? hit.TraceStart)).Length();
-        _arcs.Shoot(arc, hit.Hit.BoneName.Text, who?.Firearm, distance, point.ToVector3D(), checked((uint)(who?.Pawn ?? 0)));
+        _arcs.Shoot(arc, hit.Hit.BoneName.Text, who?.Shot, distance, point.ToVector3D(), checked((uint)(who?.Pawn ?? 0)));
     }
 }

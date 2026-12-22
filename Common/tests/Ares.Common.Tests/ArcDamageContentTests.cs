@@ -1,9 +1,9 @@
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Testing;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
-using Ares.Structs.Game.Inventory;
 
 namespace Ares.Common.Tests;
 
@@ -87,9 +87,9 @@ public sealed class ArcDamageContentTests : IDisposable
     [RealDataFact]
     public void The_extracted_ferro_damage_matches_the_worked_numbers()
     {
-        FirearmDefinition ferro = RealGameData.Data.Names.FerroIFirearm;
-        Assert.Equal((40.0, 1.5, 1.0, 1.0), (ferro.BasePhysicalDamage, ferro.AiArmorDamageMultiplier, ferro.AiArmorPropagationMultiplier, ferro.AiWeakSpotDamageMultiplier));
-        Assert.Equal(ArcDamageCalculatorTests.FerroI.DamageFalloff, ferro.DamageFalloff);
+        ShotDamage ferro = FirearmStats.Of(RealGameData.Data.Names.FerroIFirearm, 0, []).Damage;
+        Assert.Equal((40.0, 1.5, 1.0, 1.0), (ferro.Damage.Physical, ferro.Damage.AiArmorMultiplier, ferro.Damage.AiArmorPropagation, ferro.Damage.AiWeakSpotMultiplier));
+        Assert.Equal(ArcDamageCalculatorTests.FerroI.Damage.Falloff, ferro.Damage.Falloff);
 
         ArcDamageModel wasp = RealGameData.Data.ArcDamage.ByClass[Arcs.Wasp.Class.Class];
         double[] health = ArcDamageCalculator.FullHealth(wasp);

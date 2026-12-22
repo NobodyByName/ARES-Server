@@ -22,7 +22,7 @@ internal class TriggerFiring : FirearmFiring
     internal override void Continue(in FiringTick tick)
     {
         HeldFirearm gun = tick.Gun;
-        FiringMode mode = tick.Stats.Firearm.FiringMode;
+        FiringMode mode = tick.Stats.FiringMode;
         bool more = !tick.Broken && tick.Loaded && mode switch
         {
             FiringMode.Burst => gun.ConsecutiveShots < gun.BurstSize,
@@ -36,7 +36,7 @@ internal class TriggerFiring : FirearmFiring
                 break;
             case FiringMode.Burst when !tick.Broken && tick.Loaded:
                 gun.State = WeaponProtocol.IdleState;
-                gun.SetTimer(tick.Frame, (long)Units(tick.Stats.Firearm.CooldownSeconds), beforeStep: false);
+                gun.SetTimer(tick.Frame, (long)Units(tick.Stats.CooldownSeconds), beforeStep: false);
                 break;
             case FiringMode.BoltAction when !tick.Broken:
                 gun.State = FirearmProtocol.WaitForBoltActionState;
@@ -63,9 +63,9 @@ internal class TriggerFiring : FirearmFiring
 
         gun.State = WeaponProtocol.FiringState;
         gun.ConsecutiveShots = 0;
-        gun.BurstSize = tick.Stats.Firearm.BurstSize;
+        gun.BurstSize = tick.Stats.BurstSize;
         Shoot(tick);
-        if (tick.Stats.Firearm.FiringMode == FiringMode.BoltAction)
+        if (tick.Stats.FiringMode == FiringMode.BoltAction)
         {
             gun.State = FirearmProtocol.WaitForBoltActionState;
             gun.SetTimer(tick.Frame, 0, beforeStep: false);
@@ -84,10 +84,13 @@ internal class TriggerFiring : FirearmFiring
         long left = gun.Carry(tick.Frame) + (long)Units(60 / tick.Stats.FireRate);
         gun.SetTimer(tick.Frame, left, beforeStep: false);
         gun.FireCooldownFrom = tick.Frame;
-        gun.FireCooldownUnits = tick.Stats.Firearm.FiringMode == FiringMode.BoltAction ? Units(tick.Stats.Firearm.CooldownSeconds) : (ulong)Math.Max(0, left);
+        gun.FireCooldownUnits = tick.Stats.FiringMode == FiringMode.BoltAction ? Units(tick.Stats.CooldownSeconds) : (ulong)Math.Max(0, left);
         gun.Shots++;
         gun.ConsecutiveShots = Math.Min(MaximumConsecutiveShots, gun.ConsecutiveShots + 1);
         gun.State = WeaponProtocol.FiringState;
-        tick.Magazine.Fired(gun, tick.Frame);
+        tick.Magazine.Fired(gun, tick.Stats, Charge, tick.Frame);
     }
+
+    /// <summary>The charge a shot is fired with, 0 to 1: a plain trigger has none.</summary>
+    private protected virtual double Charge => 0;
 }

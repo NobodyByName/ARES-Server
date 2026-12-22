@@ -2,6 +2,7 @@ using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.Tests;
 
@@ -12,7 +13,7 @@ public sealed class ArcExplosionSetsTests
 
     private static readonly ArcExplosion s_blast = new(0, "Explode", [0], 1, true, "/Game/CSM.CSM_C", 0.5, 3, "/Game/GA.GA_C", 0.1, "/Game/GE.GE_C",
         [new ArcAttackDamage(ArcDamageType.Explosive, 60)],
-        new ArcBlastArea("/Game/GETT.GETT_C", 300, [new FloatCurveKey(0, 1, CurveInterpolation.Linear, 0, 0), new FloatCurveKey(1, 0.8f, CurveInterpolation.Linear, 0, 0)], true),
+        new BlastArea("/Game/GETT.GETT_C", 300, [new FloatCurveKey(0, 1, CurveInterpolation.Linear, 0, 0), new FloatCurveKey(1, 0.8f, CurveInterpolation.Linear, 0, 0)], true),
         [0]);
 
     [Fact]

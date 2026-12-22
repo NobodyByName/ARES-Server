@@ -232,7 +232,7 @@ public sealed class RocketeerTests
         ArcHealth health = fight.Arcs.Health(fight.Rocketeer)!;
         double before = health.FrameHealth;
 
-        fight.Arcs.Shoot(fight.Rocketeer, "Thruster_L_01", Structs.Game.GameNames.Items.FerroI, 1000, s_rocketeer, 7);
+        fight.Arcs.Shoot(fight.Rocketeer, "Thruster_L_01", ArcDamageSamples.FerroI, 1000, s_rocketeer, 7);
 
         Assert.True(health.FrameHealth < before);
         Assert.Equal(0, health.Health[17]);

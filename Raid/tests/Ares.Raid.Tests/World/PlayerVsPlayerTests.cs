@@ -1,4 +1,5 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
@@ -27,16 +28,16 @@ public sealed class PlayerVsPlayerTests
     private const double Far = 20000;
 
     [Theory]
-    [InlineData(Body, Near)]
-    [InlineData("head", Near)]
-    [InlineData("thigh_l", Near)]
-    [InlineData(Body, Far)]
-    public void A_hit_takes_the_guns_damage_at_its_distance_times_the_hit_bones_multiplier(string bone, double distance)
+    [InlineData(Body, Near, false)]
+    [InlineData("head", Near, true)]
+    [InlineData("thigh_l", Near, false)]
+    [InlineData(Body, Far, false)]
+    public void A_hit_takes_the_guns_damage_at_its_distance_times_the_hit_bones_multiplier_or_its_own_critical_one(string bone, double distance, bool critical)
     {
         (_, ScriptedPlayer victim) = Pair();
         RaidWorld raid = victim.Raid;
         PlayerHitZones zones = raid.GameData.PlayerHitZones;
-        FirearmDefinition gun = raid.GameData.ArcDamage.Firearm(raid.Player(ShooterId)!.Weapons.Firearm)!;
+        ShotDamage gun = raid.Player(ShooterId)!.Weapons.Shot(0)!.Damage;
         ArcDamageRules rules = raid.GameData.ArcDamage.Rules;
         double falloff = ArcDamageCalculator.Falloff(rules, gun, distance);
         Assert.True(ArcDamageCalculator.Falloff(rules, gun, Far) < ArcDamageCalculator.Falloff(rules, gun, Near));
@@ -44,8 +45,8 @@ public sealed class PlayerVsPlayerTests
         PlayerDamageOutcome outcome = raid.ApplyPlayerBullet(Shot(victim, bone, distance))!;
 
         Assert.Equal(ArcDamageType.Blunt, outcome.DamageType);
-        Assert.Equal(gun.BasePhysicalDamage * falloff, outcome.RawDamage, 1e-6);
-        Assert.Equal(outcome.RawDamage * zones.BoneMultiplier(bone), outcome.HealthDamage, 1e-6);
+        Assert.Equal(gun.Damage.Physical * falloff, outcome.RawDamage, 1e-6);
+        Assert.Equal(outcome.RawDamage * (critical ? gun.Damage.CriticalMultiplier : zones.BoneMultiplier(bone)), outcome.HealthDamage, 1e-6);
         Assert.Equal(victim.Member.Vitals.MaxHealth - outcome.HealthDealt, victim.Member.Vitals.Health, 1e-6);
         Assert.Equal(zones.BoneZone(bone) == ArmorZone.Head, Assert.Single(victim.Member.Hits.Since(0)).Headshot);
     }

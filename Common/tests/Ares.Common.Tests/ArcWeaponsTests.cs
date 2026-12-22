@@ -3,6 +3,7 @@ using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.Tests;
 
@@ -59,7 +60,7 @@ public sealed class ArcWeaponsTests
     [Fact]
     public void Only_a_weapon_that_fires_missiles_stores_what_their_explosion_reaches()
     {
-        ArcMissile missile = new(new ArcBlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 350, [], true));
+        ArcMissile missile = new(new BlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 350, [], true));
         string json = JsonSerializer.Serialize(With(Gun with { Missile = missile }), GameDataJsonContext.Default.ArcWeaponSet);
 
         ArcMissile read = JsonSerializer.Deserialize(json, GameDataJsonContext.Default.ArcWeaponSet)!.Weapons[0].Missile!;
@@ -99,7 +100,7 @@ public sealed class ArcWeaponsTests
             "intactness" => With(weapon with { RequiredIntactness = 1.5 }),
             "pattern" => With(weapon with { Pattern = weapon.Pattern with { TimeBetweenActivations = 0 } }),
             "speed" => With(weapon with { Ability = weapon.Ability with { MuzzleSpeed = double.NaN } }),
-            "missile" => With(weapon with { Missile = new ArcMissile(new ArcBlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 0, [], true)) }),
+            "missile" => With(weapon with { Missile = new ArcMissile(new BlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 0, [], true)) }),
             _ => With(weapon with { Damage = new ArcAttackDamage(ArcDamageType.Blunt, -1) }),
         };
 

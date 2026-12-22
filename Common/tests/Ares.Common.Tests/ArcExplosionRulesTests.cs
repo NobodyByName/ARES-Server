@@ -5,6 +5,7 @@ using Ares.Common.Testing;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.Tests;
 
@@ -24,7 +25,7 @@ public sealed class ArcExplosionRulesTests
 
     private static readonly ArcExplosion s_blast = new(0, "Explode", [Frame], 1, true, "/Game/CSM.CSM_C", 0.5, 3, "/Game/GA.GA_C", 0.1, "/Game/GE.GE_C",
         [new ArcAttackDamage(ArcDamageType.Explosive, 60)],
-        new ArcBlastArea("/Game/GETT.GETT_C", 300,
+        new BlastArea("/Game/GETT.GETT_C", 300,
         [
             new FloatCurveKey(0, 1, CurveInterpolation.Linear, 0, 0),
             new FloatCurveKey(0.8f, 1, CurveInterpolation.Cubic, 0.072f, 0.072f),
@@ -68,7 +69,7 @@ public sealed class ArcExplosionRulesTests
     [Fact]
     public void Without_a_curve_the_share_drops_evenly()
     {
-        ArcBlastArea even = s_blast.Area with { Falloff = [] };
+        BlastArea even = s_blast.Area with { Falloff = [] };
 
         Assert.Equal(0.75, ArcExplosionRules.Share(even, 75, 75), Precision);
         Assert.Equal(0, ArcExplosionRules.Share(even, 300, 300), Precision);

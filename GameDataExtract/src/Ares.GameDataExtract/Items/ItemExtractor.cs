@@ -45,7 +45,7 @@ internal static class ItemExtractor
         ItemClasses classes = new(sources, sources.AssetsOf(InventoryStructures.ModSlotClass).Select(asset => asset.PackageName));
         ImmutableArray<ItemAsset> items = UsableItemReader.Read(sources, classes);
         InventoryStructures structures = new(sources, items);
-        ImmutableArray<FirearmDefinition> firearms = ItemDefinitionReaders.Firearms(sources, classes, structures, items);
+        WeaponModifierReader modifiers = new(sources);
         return new ItemTables(
             [.. items.Select(item => item.Row)],
             ItemValueReader.Read(sources),
@@ -54,9 +54,9 @@ internal static class ItemExtractor
             WorldItemListReader.Read(packages),
             ItemDefinitionReaders.Augments(sources, structures, items),
             ItemDefinitionReaders.LoadoutFrames(structures),
-            firearms,
+            new FirearmReader(sources, classes, structures, modifiers).Read(items),
             AmmoTypeReader.Read(sources),
-            ItemDefinitionReaders.WeaponMods(sources, classes, items),
+            ItemDefinitionReaders.WeaponMods(sources, structures, modifiers, items),
             ItemDefinitionReaders.Shields(sources, classes, items),
             HealingItemReader.Read(sources, classes, items),
             PickupBodyReader.Read(packages, items),

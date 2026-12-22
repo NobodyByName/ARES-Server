@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
 
@@ -61,7 +62,7 @@ public sealed record ArcWeapon(
 
 /// <summary>What a weapon's missile does besides flying like its bullet would (see <see cref="ArcProjectileAbility"/>).</summary>
 /// <param name="Area">Where its explosion reaches, and how the weapon's damage weakens there.</param>
-public sealed record ArcMissile(ArcBlastArea Area);
+public sealed record ArcMissile(BlastArea Area);
 
 /// <summary>The damage of an ARC part's attack (<c>FDamageTypeAndValue</c>).</summary>
 /// <param name="Type">The damage type.</param>

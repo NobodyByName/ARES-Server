@@ -93,6 +93,22 @@ internal sealed class ArcBlueprints
         return null;
     }
 
+    /// <summary>The function <paramref name="name"/> of the Blueprint class <paramref name="classExport"/> or of the nearest parent Blueprint class that has it.</summary>
+    /// <exception cref="InvalidDataException">The class chain cannot be followed.</exception>
+    public ExportRef? Function(ExportRef classExport, string name)
+    {
+        foreach (ExportRef type in ClassChain(classExport))
+        {
+            string path = $"{type.Path}:{name}";
+            if (type.Package.Exports.FirstOrDefault(export => type.Package.Header.ExportPath(export.Index) == path) is { } found)
+            {
+                return new ExportRef(type.Package, found);
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>The style class the class default's spawn size component names.</summary>
     /// <exception cref="InvalidDataException">The class has no spawn size component, or it names no style class.</exception>
     public ExportRef StyleClass(ExportRef classExport)

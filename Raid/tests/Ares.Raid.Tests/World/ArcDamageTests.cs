@@ -9,7 +9,6 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
-using Ares.Structs.Game;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
@@ -104,8 +103,8 @@ public sealed class ArcDamageTests
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 3000), default)!;
         arcs.Advance(0);
         // Two close frame hits leave 110 - 2 x 48 = 14; a collision of the medium class or above (15 or more) kills it.
-        arcs.Shoot(arc, "Frame_01", GameNames.Items.FerroI, 300, new Vector3D(0, 0, 3000), 7);
-        arcs.Shoot(arc, "Frame_01", GameNames.Items.FerroI, 300, new Vector3D(0, 0, 3000), 7);
+        arcs.Shoot(arc, "Frame_01", ArcDamageSamples.FerroI, 300, new Vector3D(0, 0, 3000), 7);
+        arcs.Shoot(arc, "Frame_01", ArcDamageSamples.FerroI, 300, new Vector3D(0, 0, 3000), 7);
         Assert.Equal(14, arcs.Health(arc)!.FrameHealth, 1e-3);
         foreach (string bone in (string[])[FrontLeft, FrontRight, RearLeft])
         {
@@ -151,7 +150,7 @@ public sealed class ArcDamageTests
         ArcDamageRules rules = ShippedContent.Value.ArcDamage;
         ArcDamageProfile profile = rules.Arcs[Arcs.Wasp] with { StuckSelfDestructSeconds = 1000, UpsideDownSelfDestructSeconds = 2 };
         ArcDamageData data = new(rules with { Arcs = new Dictionary<ArcClass, ArcDamageProfile> { [Arcs.Wasp] = profile }.ToFrozenDictionary() },
-            new Dictionary<ArcClass, ArcDamageModel> { [Arcs.Wasp] = TestGameData.Raid.ArcDamage.Model(Arcs.Wasp)! }, new Dictionary<string, Structs.Game.Inventory.FirearmDefinition>());
+            new Dictionary<ArcClass, ArcDamageModel> { [Arcs.Wasp] = TestGameData.Raid.ArcDamage.Model(Arcs.Wasp)! });
         WorldArcs arcs = OverFloor(new ScriptedPlayer(), data);
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 150), new Rotator(180, 0, 0))!;
         arcs.Advance(0);
@@ -282,7 +281,7 @@ public sealed class ArcDamageTests
         WorldArcs arcs = OverFloor(new ScriptedPlayer(), null);
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 300), default)!;
         arcs.Advance(0);
-        arcs.Shoot(arc, "Frame_01", GameNames.Items.FerroI, 300, new Vector3D(0, 0, 300), 7);
+        arcs.Shoot(arc, "Frame_01", ArcDamageSamples.FerroI, 300, new Vector3D(0, 0, 300), 7);
         ArcBlackboard blackboard = Arcs.Wasp.Blackboard;
         IReadOnlyDictionary<int, PendulumSlot> alive = arcs.State(arc);
         Assert.Equal(alive[blackboard.DamageSlot].Value, arcs.OpenState(arc)[blackboard.DamageSlot].Value);
@@ -301,8 +300,7 @@ public sealed class ArcDamageTests
     {
         ArcDamageModel wasp = TestGameData.Raid.ArcDamage.Model(Arcs.Wasp)!;
         ArcDamageModel immune = wasp with { Parts = [.. wasp.Parts.Select(part => part.PartId == wasp.FramePartId ? part with { Indestructible = true } : part)] };
-        ArcDamageData data = new(ShippedContent.Value.ArcDamage, new Dictionary<ArcClass, ArcDamageModel> { [Arcs.Wasp] = immune },
-            new Dictionary<string, Structs.Game.Inventory.FirearmDefinition>());
+        ArcDamageData data = new(ShippedContent.Value.ArcDamage, new Dictionary<ArcClass, ArcDamageModel> { [Arcs.Wasp] = immune });
         WorldArcs arcs = OverFloor(new ScriptedPlayer(), data);
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 120), default)!;
         arcs.Advance(0);

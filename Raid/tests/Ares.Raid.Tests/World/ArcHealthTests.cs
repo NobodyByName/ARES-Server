@@ -1,10 +1,11 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Testing;
 using Ares.Raid.World.Actors;
-using Ares.Structs.Core.Assets;
+using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
-using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.Tests.World;
@@ -19,14 +20,8 @@ internal static class ArcDamageSamples
     public const double Close = 300;
     public const double Mid = 3000;
 
-    /// <summary>A Ferro I: 40 damage, x1.2 up to 5 m, x1.001 from 15 m to 180 m.</summary>
-    private static FirearmDefinition FerroI { get; } = new("/Game/Items/BP_Item_Ferro.BP_Item_Ferro_C", 1, 50, 2.5, [], 1, 1.5, 0.2, 0, false, [], 1, [], 40, 1.5, 1, 1,
-    [
-        new FloatCurveKey(0, 1.2f, CurveInterpolation.Linear, 0, 0),
-        new FloatCurveKey(500, 1.2f, CurveInterpolation.Linear, 0, 0),
-        new FloatCurveKey(1500, 1.001f, CurveInterpolation.Linear, 0, 0),
-        new FloatCurveKey(18000, 1.001f, CurveInterpolation.Linear, 0, 0),
-    ], "DA_Item_HeavyAmmo", FirearmProtocol.WeaponNodeScriptClass, FiringMode.Single, 1, 1, 0, false, null);
+    /// <summary>A shot of a Ferro I: 40 damage, x1.2 up to 5 m, x1.001 from 15 m to 180 m.</summary>
+    public static FiredShot FerroI { get; } = Shot(FirearmStats.Of(SyntheticFirearms.Ferro, 0, []));
 
     /// <summary>Frame 110, armor 100, a core of 1300, a head, four thrusters of 30 and two weapons that cannot break, all on the frame.</summary>
     public static ArcDamageModel Wasp { get; } = new("/Game/Enemies/C_Wasp.C_Wasp_C", Frame,
@@ -62,7 +57,9 @@ internal static class ArcDamageSamples
 
     /// <summary>A shot's outcome on the sample Wasp with the sample Ferro.</summary>
     public static ArcDamageOutcome Shoot(ArcHealth health, int part, double distance) =>
-        ArcDamageCalculator.Shoot(Rules, health.Model, health.Health, part, FerroI, distance);
+        ArcDamageCalculator.Shoot(Rules, health.Model, health.Health, part, FerroI.Damage, distance);
+
+    private static FiredShot Shot(FirearmStats stats) => new(1, GameNames.Items.FerroI, stats, stats.Damage);
 
     private static ArcDamagePart Part(int id, string bone, ArcResistanceGroup group, int parent, double health, bool critical = false, bool thruster = false,
         bool indestructible = false) =>

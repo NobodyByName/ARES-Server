@@ -123,7 +123,8 @@ public sealed partial class RaidWeapons
     /// </summary>
     private void Interrupt(HeldFirearm gun, uint frame, ulong leftUnits)
     {
-        (FirearmDefinition firearm, _, _, double reloadSeconds) = Stats(gun);
+        FirearmStats stats = Stats(gun);
+        FirearmDefinition firearm = stats.Firearm;
         double left = ClientSeconds(leftUnits);
         if (left < firearm.ReloadGraceSeconds)
         {
@@ -135,7 +136,7 @@ public sealed partial class RaidWeapons
         gun.State = WeaponProtocol.IdleState;
         if (firearm.PartialReload)
         {
-            gun.ReloadStep = PartialReloads.Step(firearm, reloadSeconds, left);
+            gun.ReloadStep = PartialReloads.Step(firearm, stats.ReloadSeconds, left);
             gun.ReadyAt = frame;
             _reloadLog.Add($"interrupt@{frame} left={leftUnits} step={gun.ReloadStep}");
         }
@@ -171,7 +172,7 @@ public sealed partial class RaidWeapons
     private void LoadRounds(HeldFirearm gun, uint frame, LoopingReload looping)
     {
         int room = Stats(gun).ClipSize - Loaded(gun).AmmoInClip;
-        int loaded = Load(gun, room > 0 ? Math.Clamp(looping.BaseAmount, 1, room) : 0);
+        int loaded = Load(gun, room > 0 ? Math.Min(Stats(gun).LoadedRounds, room) : 0);
         gun.ReloadStep = NoReloadStep;
         if (Loaded(gun).AmmoInClip >= Stats(gun).ClipSize || loaded == 0 || gun.WantExitReload)
         {

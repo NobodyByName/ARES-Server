@@ -57,6 +57,10 @@ public sealed class RaidItems
             .ToDictionary(entry => entry.ammo!.Value, entry => entry.index);
         WeaponMods = Definitions.CarriedItems.Where(item => data.Items.WeaponModsByClass.ContainsKey(item.ItemClass))
             .ToDictionary(item => checked((ushort)item.UsableIndex), item => data.Items.WeaponModsByClass[item.ItemClass]);
+        ModPositions = data.Items.All.Where(item => data.Items.WeaponModsByClass.ContainsKey(item.ItemClass))
+            .GroupBy(item => data.Items.WeaponModsByClass[item.ItemClass].ModSlot)
+            .SelectMany(slot => slot.OrderBy(item => item.UsableIndex).Select((item, position) => (item.UsableIndex, Position: position)))
+            .ToDictionary(entry => checked((ushort)entry.UsableIndex), entry => checked((byte)entry.Position));
     }
 
     /// <summary>The shared item definitions.</summary>
@@ -110,8 +114,8 @@ public sealed class RaidItems
     /// <summary>Rounds the Ferro I's magazine holds.</summary>
     public int FerroClipSize => (int)FerroIFirearm.ClipSize;
 
-    /// <summary>The Ferro I's full reload time, in seconds: its base reload time with the modifier of quality 0.</summary>
-    public double FerroReloadSeconds => FerroIFirearm.BaseReloadSeconds + FerroIFirearm.ReloadModifierSeconds[0];
+    /// <summary>The Ferro I's full reload time, in seconds.</summary>
+    public double FerroReloadSeconds => FirearmStats.Of(FerroIFirearm, 0, []).ReloadSeconds;
 
     /// <summary>Number of mod slots on the Ferro I.</summary>
     public int FerroModSlotCount => FerroIFirearm.ModSlots.Count;
@@ -130,6 +134,12 @@ public sealed class RaidItems
 
     /// <summary>The weapon mod class of each carried weapon mod, by usable index.</summary>
     public IReadOnlyDictionary<ushort, WeaponModDefinition> WeaponMods { get; }
+
+    /// <summary>
+    /// The position of each weapon mod among the mods of its slot, in the order of their usable indexes, by usable index: a
+    /// weapon's state names its installed mods by it.
+    /// </summary>
+    public IReadOnlyDictionary<ushort, byte> ModPositions { get; }
 
     /// <summary>Gameplay classes of the items a character can hold, by usable index, in the order the raid exports them.</summary>
     public IReadOnlyDictionary<ushort, string> HeldItemClasses { get; }
@@ -162,4 +172,34 @@ public sealed class RaidItems
     /// <param name="assetIndex">Index of the item in the usable item table.</param>
     /// <returns>The maximum amount of one stack.</returns>
     public int MaxAmount(ushort assetIndex) => MaxAmounts.GetValueOrDefault(assetIndex);
+
+    /// <summary>
+    /// The quality level of the item an asset id stands for, from 0: a weapon's tiers I to IV have an asset id each. An item
+    /// without tiers has its firearm class's level, else 0.
+    /// </summary>
+    /// <param name="assetId">Asset id of a carried item.</param>
+    /// <returns>The level.</returns>
+    public int Quality(long assetId)
+    {
+        ushort index = checked((ushort)Definitions.UsableIndex(assetId));
+        IReadOnlyList<long> levels = Carried[index].QualityAssetIds;
+        return Enumerable.Range(0, levels.Count).FirstOrDefault(level => levels[level] == assetId, LowestQuality(index));
+    }
+
+    /// <summary>The quality level of an item new in the raid that nothing gives another: the lowest its item has.</summary>
+    /// <param name="assetIndex">Index of the item in the usable item table.</param>
+    /// <returns>The level.</returns>
+    public int LowestQuality(ushort assetIndex) =>
+        Carried.GetValueOrDefault(assetIndex)?.QualityAssetIds.Count > 0 ? 0 : Firearms.GetValueOrDefault(assetIndex)?.BaseQuality ?? 0;
+
+    /// <summary>The asset id of an item at its quality level.</summary>
+    /// <param name="item">The item.</param>
+    /// <returns>Its asset id, or null for an item players cannot carry.</returns>
+    public long? AssetId(ContainerItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return Carried.TryGetValue(item.AssetIndex, out ItemDefinition? definition) && item.Quality < definition.QualityAssetIds.Count
+            ? definition.QualityAssetIds[item.Quality]
+            : AssetIds.TryGetValue(item.AssetIndex, out long asset) ? asset : null;
+    }
 }

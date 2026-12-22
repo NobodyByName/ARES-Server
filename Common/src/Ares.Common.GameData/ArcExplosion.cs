@@ -1,6 +1,6 @@
-using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
 
@@ -40,18 +40,8 @@ public sealed record ArcExplosion(
     double TimerSeconds,
     string DamageEffect,
     IReadOnlyList<ArcAttackDamage> Damage,
-    ArcBlastArea Area,
+    BlastArea Area,
     IReadOnlyList<int> DestroyedPartIds);
-
-/// <summary>The sphere a blast reaches (a Blueprint deriving from <c>UPioneerSphereTargetType</c>).</summary>
-/// <param name="TargetClass">Class path of the target type.</param>
-/// <param name="Radius">The sphere's radius, in centimetres (<c>Radius</c>).</param>
-/// <param name="Falloff">
-/// Share of the damage by distance over <paramref name="Radius"/>, 0 to 1 (<c>DamageFalloffCurve</c>); empty when the share
-/// drops evenly from 1 at the centre to 0 at the radius.
-/// </param>
-/// <param name="Occluded">Whether what stands behind the world's collision is spared (<c>bAffectedByOcclusion</c>).</param>
-public sealed record ArcBlastArea(string TargetClass, double Radius, IReadOnlyList<FloatCurveKey> Falloff, bool Occluded);
 
 /// <summary>The class defaults of the explosion scripts, which an ARC's explosion takes where its cooked objects set none.</summary>
 public static class ArcExplosionDefaults

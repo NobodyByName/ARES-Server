@@ -54,6 +54,41 @@ public static class FirearmProtocol
 
     /// <summary>Weapon state (<c>EFireState</c>) of a bolt cycle.</summary>
     public const int BoltActionState = 7;
+
+    /// <summary>Weapon state (<c>EFireState</c>) of the wait before a charge starts.</summary>
+    public const int ChargeEnterState = 8;
+
+    /// <summary>Weapon state (<c>EFireState</c>) of a running charge.</summary>
+    public const int ChargeState = 9;
+
+    /// <summary>Weapon state field holding how far the weapon is charged, 0 to 1 (<c>ChargeProgress</c>, see <see cref="ChargeProgress"/>).</summary>
+    public const int ChargeProgressField = WeaponProtocol.WeaponFireRateField - 1;
+
+    /// <summary>Weapon state field holding the cooldown after a burst or bolt cycle (<c>CooldownTime</c>, see <see cref="CooldownTime"/>).</summary>
+    public const int CooldownTimeField = WeaponProtocol.WeaponFireRateField + 1;
+
+    /// <summary>
+    /// Weapon state field counting the changes of the installed mods, over <see cref="ModStatesVersions"/>
+    /// (<c>ModSlotStatesVersion</c>).
+    /// </summary>
+    public const int ModStatesVersionField = WeaponProtocol.WeaponReloadStepField - 1;
+
+    /// <summary>Values the count of mod changes runs through.</summary>
+    public const int ModStatesVersions = 4;
+
+    private const double MaximumCooldownSeconds = 10;
+    private const int CooldownSteps = 127;
+    private const int ChargeSteps = 255;
+
+    /// <summary>The value of <see cref="CooldownTimeField"/>.</summary>
+    /// <param name="seconds">The cooldown, in seconds.</param>
+    /// <returns>The field's value.</returns>
+    public static ulong CooldownTime(double seconds) => (ulong)Math.Round(Math.Clamp(seconds / MaximumCooldownSeconds, 0, 1) * CooldownSteps);
+
+    /// <summary>The value of <see cref="ChargeProgressField"/>.</summary>
+    /// <param name="progress">The charge, 0 to 1.</param>
+    /// <returns>The field's value.</returns>
+    public static ulong ChargeProgress(double progress) => (ulong)Math.Round(Math.Clamp(progress, 0, 1) * ChargeSteps);
 }
 
 /// <summary>

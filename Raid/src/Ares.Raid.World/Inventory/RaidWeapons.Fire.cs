@@ -1,3 +1,4 @@
+using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Inventory.Firing;
 using Ares.Structs.Game.Inventory;
 using static Ares.Raid.World.Inventory.SimulationUnits;
@@ -19,9 +20,11 @@ public sealed partial class RaidWeapons : IFirearmMagazine
     bool IFirearmMagazine.Broken(HeldFirearm gun) => Loaded(gun).Durability <= 0;
 
     /// <inheritdoc/>
-    void IFirearmMagazine.Fired(HeldFirearm gun, uint frame)
+    void IFirearmMagazine.Fired(HeldFirearm gun, FirearmStats stats, double charge, uint frame)
     {
-        inventory.SetChamber(gun.Id, Loaded(gun).AmmoInClip - 1);
+        ContainerItem item = Loaded(gun);
+        inventory.Fire(gun.Id, stats.BurnRate);
+        _shots.Add(new FiredShot(gun.Shots, Name(item), stats, stats.Damage.At(charge)));
         _firedFrame = frame;
         ShotsFired++;
     }
@@ -58,7 +61,7 @@ public sealed partial class RaidWeapons : IFirearmMagazine
                 if (!tick.Zoomed || pressed)
                 {
                     gun.State = FirearmProtocol.BoltActionState;
-                    gun.SetTimer(frame, (long)Units(tick.Stats.Firearm.CooldownSeconds), beforeStep: false);
+                    gun.SetTimer(frame, (long)Units(tick.Stats.CooldownSeconds), beforeStep: false);
                 }
 
                 break;

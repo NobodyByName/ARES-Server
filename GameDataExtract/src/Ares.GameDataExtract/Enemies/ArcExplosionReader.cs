@@ -160,7 +160,7 @@ internal sealed class ArcExplosionReader
 
     /// <summary>The sphere the target type <paramref name="targetClass"/> reaches.</summary>
     /// <exception cref="UnsupportedCapabilityException">It is no sphere, or it spares targets in a way this reader does not read.</exception>
-    internal ArcBlastArea Area(ExportRef targetClass)
+    internal BlastArea Area(ExportRef targetClass)
     {
         if (_sources.Layouts.NameOf(_blueprints.ScriptClass(targetClass), "U") is not { } script || !_sources.Derives(script, SphereTargetType))
         {
@@ -175,7 +175,7 @@ internal sealed class ArcExplosionReader
             throw new UnsupportedCapabilityException($"{targetClass.Path} spares targets by team, by the way they face or by a source of some size");
         }
 
-        return new ArcBlastArea(targetClass.Path, ArcDamageModelReader.Number(values, "Radius", ArcExplosionDefaults.Radius), Falloff(defaults),
+        return new BlastArea(targetClass.Path, ArcDamageModelReader.Number(values, "Radius", ArcExplosionDefaults.Radius), Falloff(defaults),
             values.Get("bAffectedByOcclusion", ArcExplosionDefaults.Occluded));
     }
 

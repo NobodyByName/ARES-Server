@@ -3,43 +3,106 @@ using Ares.Structs.Game.Inventory;
 namespace Ares.Common.Game.Inventory;
 
 /// <summary>
-/// The values a firearm fires and reloads with: its class's authored values at quality 0 with its installed mods'
-/// modifiers applied. Each stat adds the mods' additions to the authored value, then multiplies by their ratios; the
-/// client rounds the magazine size up.
+/// The values a firearm fires and reloads with: its class's authored values with the modifiers of its quality level, of
+/// the upgrades built into it and of its installed mods (see <see cref="WeaponModifierSum"/>).
 /// </summary>
-/// <param name="Firearm">The firearm class's authored values.</param>
-/// <param name="ClipSize">Rounds the magazine holds.</param>
-/// <param name="FireRate">Shots per minute.</param>
-/// <param name="ReloadSeconds">The full reload time, in seconds.</param>
-public sealed record FirearmStats(FirearmDefinition Firearm, int ClipSize, double FireRate, double ReloadSeconds)
+public sealed class FirearmStats
 {
-    /// <summary>The values of a firearm with the given mods installed.</summary>
+    private readonly WeaponModifierSum _modifiers;
+
+    private FirearmStats(FirearmDefinition firearm, int quality, WeaponModifierSum modifiers)
+    {
+        _modifiers = modifiers;
+        Firearm = firearm;
+        Quality = quality;
+        ClipSize = RoundUp(WeaponStat.ClipSize, firearm.ClipSize);
+        FireRate = modifiers.Apply(WeaponStat.FireRate, firearm.FireRate);
+        ReloadSeconds = modifiers.Apply(WeaponStat.ReloadTime, firearm.BaseReloadSeconds);
+        CooldownSeconds = modifiers.Apply(WeaponStat.CooldownTime, firearm.CooldownSeconds);
+        BurnRate = modifiers.Apply(WeaponStat.BurnRate, firearm.BurnRate);
+        BurstSize = RoundUp(WeaponStat.BurstSize, firearm.BurstSize);
+        FiringMode = modifiers.FiringMode ?? firearm.FiringMode;
+        BlocksSprint = modifiers.BlocksSprint ?? firearm.BlocksSprint;
+        LoadedRounds = firearm.LoopingReload is { } looping
+            ? Math.Max(1, checked((int)Math.Round(modifiers.Apply(WeaponStat.LoopingReloadAmount, looping.BaseAmount), MidpointRounding.AwayFromZero)))
+            : ClipSize;
+        ZoomSeconds = firearm.ZoomSeconds > 0 ? firearm.ZoomSeconds * firearm.ZoomSeconds / modifiers.Apply(WeaponStat.ZoomSpeed, firearm.ZoomSeconds) : 0;
+        TaggingSeconds = modifiers.Apply(WeaponStat.TaggingTime, firearm.Projectile?.TaggingSeconds ?? 0);
+        Damage = new ShotDamage(firearm.Damage with
+        {
+            Physical = modifiers.Apply(WeaponStat.PhysicalDamage, firearm.Damage.Physical),
+            CriticalMultiplier = modifiers.Apply(WeaponStat.CriticalDamageMultiplier, firearm.Damage.CriticalMultiplier),
+            AiWeakSpotMultiplier = modifiers.Apply(WeaponStat.AiWeakSpotDamageMultiplier, firearm.Damage.AiWeakSpotMultiplier),
+        }, modifiers);
+
+        int RoundUp(WeaponStat stat, double authored) => checked((int)Math.Ceiling(modifiers.Apply(stat, authored)));
+    }
+
+    /// <summary>The firearm class's authored values.</summary>
+    public FirearmDefinition Firearm { get; }
+
+    /// <summary>The gun's quality level, from 0.</summary>
+    public int Quality { get; }
+
+    /// <summary>Rounds the magazine holds.</summary>
+    public int ClipSize { get; }
+
+    /// <summary>Shots per minute.</summary>
+    public double FireRate { get; }
+
+    /// <summary>The full reload time, in seconds.</summary>
+    public double ReloadSeconds { get; }
+
+    /// <summary>The wait after a burst or bolt cycle, in seconds.</summary>
+    public double CooldownSeconds { get; }
+
+    /// <summary>Durability a shot takes, 0 to 1.</summary>
+    public double BurnRate { get; }
+
+    /// <summary>Shots of a burst.</summary>
+    public int BurstSize { get; }
+
+    /// <summary>How the trigger fires.</summary>
+    public FiringMode FiringMode { get; }
+
+    /// <summary>Whether firing keeps the shooter from sprinting.</summary>
+    public bool BlocksSprint { get; }
+
+    /// <summary>Rounds one load of the reload puts in the magazine: a few for a round-by-round reload, else the whole magazine.</summary>
+    public int LoadedRounds { get; }
+
+    /// <summary>Time to aim down the sights, in seconds.</summary>
+    public double ZoomSeconds { get; }
+
+    /// <summary>Time a hit marks its target, in seconds; 0 for a gun that marks none.</summary>
+    public double TaggingSeconds { get; }
+
+    /// <summary>What one projectile does to what it hits.</summary>
+    public ShotDamage Damage { get; }
+
+    /// <summary>What a shot is louder for ARCs than its firearm's own loudness, in decibels.</summary>
+    public double AiNoise => _modifiers.AiNoise;
+
+    /// <summary>The values of a firearm.</summary>
     /// <param name="firearm">The firearm class's authored values.</param>
+    /// <param name="quality">Its quality level, from 0; a level the class has no modifiers for changes nothing.</param>
     /// <param name="mods">The installed mods; none for a bare firearm.</param>
     /// <returns>The firearm's values.</returns>
-    public static FirearmStats Of(FirearmDefinition firearm, IReadOnlyCollection<WeaponModDefinition> mods)
+    public static FirearmStats Of(FirearmDefinition firearm, int quality, IReadOnlyCollection<WeaponModDefinition> mods)
     {
         ArgumentNullException.ThrowIfNull(firearm);
         ArgumentNullException.ThrowIfNull(mods);
-        double reload = firearm.BaseReloadSeconds + (firearm.ReloadModifierSeconds.Count > 0 ? firearm.ReloadModifierSeconds[0] : 0);
-        return new FirearmStats(firearm,
-            checked((int)Math.Ceiling(Apply(firearm.ClipSize, mods.Select(mod => mod.ClipSize)))),
-            Apply(firearm.FireRate, mods.Select(mod => mod.FireRate)),
-            Apply(reload, mods.Select(mod => mod.ReloadTime)));
+        IEnumerable<WeaponModifiers> level = quality >= 0 && quality < firearm.Qualities.Count ? [firearm.Qualities[quality]] : [];
+        return new FirearmStats(firearm, quality, new WeaponModifierSum([.. level, .. firearm.Upgrades, .. mods.Select(mod => mod.Modifiers)]));
     }
 
-    private static double Apply(double value, IEnumerable<WeaponStatModifier> modifiers)
-    {
-        double added = value, ratio = 1;
-        foreach (WeaponStatModifier modifier in modifiers)
-        {
-            added += modifier.Add;
-            ratio *= Ratio(modifier.AddMultiply) * Ratio(modifier.Multiply);
-        }
+    /// <summary>The time to draw the gun, in seconds.</summary>
+    /// <param name="authored">The item's own time.</param>
+    /// <returns>Its time with the gun's modifiers.</returns>
+    public double EquipSeconds(double authored) => _modifiers.Apply(WeaponStat.EquipTime, authored);
 
-        return added * ratio;
-
-        // A cooked modifier leaves an unset ratio at 0.
-        static double Ratio(double value) => value == 0 ? 1 : value;
-    }
+    /// <summary>The time to holster the gun, in seconds.</summary>
+    /// <param name="authored">The item's own time.</param>
+    /// <returns>Its time with the gun's modifiers.</returns>
+    public double UnequipSeconds(double authored) => _modifiers.Apply(WeaponStat.UnequipTime, authored);
 }

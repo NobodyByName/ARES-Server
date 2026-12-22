@@ -1,3 +1,4 @@
+using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
@@ -49,8 +50,8 @@ public sealed class PlayerHitZones
     private readonly double[] _multipliers;
     private readonly Dictionary<string, string?> _parents;
     private readonly Dictionary<string, ArmorZone> _boneZones;
-    private readonly Dictionary<string, double> _boneMultipliers;
-    private readonly double _defaultMultiplier;
+    private readonly Dictionary<string, (double Multiplier, bool Critical)> _boneModifiers;
+    private readonly (double Multiplier, bool Critical) _defaultModifier;
 
     /// <summary>Builds the zones.</summary>
     /// <param name="rules">The player damage rules.</param>
@@ -62,8 +63,8 @@ public sealed class PlayerHitZones
         _multipliers = [.. Enum.GetValues<ArmorZone>().Select(zone => Multiplier(health, zone))];
         _parents = health.Bones.ToDictionary(bone => bone.Name, bone => bone.Parent, StringComparer.OrdinalIgnoreCase);
         _boneZones = health.BoneArmorZones.ToDictionary(bone => bone.Bone, bone => bone.Zone, StringComparer.OrdinalIgnoreCase);
-        _boneMultipliers = health.BoneModifiers.ToDictionary(bone => bone.Bone, bone => bone.DamageMultiplier, StringComparer.OrdinalIgnoreCase);
-        _defaultMultiplier = health.DefaultDamageMultiplier;
+        _boneModifiers = health.BoneModifiers.ToDictionary(bone => bone.Bone, bone => (bone.DamageMultiplier, bone.Critical), StringComparer.OrdinalIgnoreCase);
+        _defaultModifier = (health.DefaultDamageMultiplier, health.DefaultCritical);
     }
 
     /// <summary>The player damage rules.</summary>
@@ -88,7 +89,29 @@ public sealed class PlayerHitZones
     /// </summary>
     /// <param name="bone">The hit bone's name (any case).</param>
     /// <returns>The multiplier.</returns>
-    public double BoneMultiplier(string bone) => Nearest(bone, _boneMultipliers) ?? _defaultMultiplier;
+    public double BoneMultiplier(string bone) => BoneModifier(bone).Multiplier;
+
+    /// <summary>
+    /// A hit of one projectile of a gun on <paramref name="bone"/>: its damage with the bone's zone and multiplier, or with
+    /// the gun's own critical multiplier on a bone whose hits are critical, and what a player's shield takes on top.
+    /// </summary>
+    /// <param name="shot">What the gun's projectiles do.</param>
+    /// <param name="bone">The hit bone's name (any case).</param>
+    /// <param name="falloff">The gun's distance falloff multiplier.</param>
+    /// <returns>The hit.</returns>
+    public PlayerHit ShotHit(ShotDamage shot, string bone, double falloff)
+    {
+        ArgumentNullException.ThrowIfNull(shot);
+        ArgumentNullException.ThrowIfNull(bone);
+        (double multiplier, bool critical) = BoneModifier(bone);
+        PlayerDamagePart physical = new(ArcDamageType.Blunt, shot.Damage.Physical);
+        return new PlayerHit(
+            shot.PlayerShieldBonus > 0 ? [physical, new PlayerDamagePart(ArcDamageType.ArmorOnly, shot.Damage.Physical * shot.PlayerShieldBonus)] : [physical],
+            BoneZone(bone),
+            critical ? shot.Damage.CriticalMultiplier : multiplier,
+            falloff,
+            shot.Damage.SparesHealthWhileShielded);
+    }
 
     /// <summary>A hit of <paramref name="damage"/> on <paramref name="bone"/>, with the bone's zone and multiplier.</summary>
     /// <param name="damageType">The kind of damage.</param>
@@ -122,6 +145,8 @@ public sealed class PlayerHitZones
         ArgumentNullException.ThrowIfNull(weapon);
         return weapon.Damage.Amount > 0 ? CapsuleHit(weapon.Damage.Type, weapon.Damage.Amount, heightFraction) : null;
     }
+
+    private (double Multiplier, bool Critical) BoneModifier(string bone) => Nearest(bone, _boneModifiers) ?? _defaultModifier;
 
     // The entry of the nearest of the bone and its ancestors that has one; the game data's bone tree has its parents first,
     // so the walk ends at the root.

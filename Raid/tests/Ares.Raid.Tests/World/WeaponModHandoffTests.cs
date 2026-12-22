@@ -28,10 +28,10 @@ public sealed class WeaponModHandoffTests
 
         // The gun fires with the mod's stats, not the bare firearm's.
         WeaponModDefinition definition = TestGameData.Items.WeaponMods[mod.AssetIndex];
-        FirearmStats plain = FirearmStats.Of(TestGameData.Items.Firearms[gun.AssetIndex], []);
-        FirearmStats expected = FirearmStats.Of(TestGameData.Items.Firearms[gun.AssetIndex], [definition]);
-        Assert.NotEqual(plain, expected);
-        Assert.Equal(expected, inventory.Firearm(gun));
+        FirearmStats plain = FirearmStats.Of(TestGameData.Items.Firearms[gun.AssetIndex], 0, []);
+        FirearmStats expected = FirearmStats.Of(TestGameData.Items.Firearms[gun.AssetIndex], 0, [definition]);
+        Assert.NotEqual(Values(plain), Values(expected));
+        Assert.Equal(Values(expected), Values(inventory.Firearm(gun)!));
 
         // An installed mod adds its own weight to the same loadout without it.
         double modWeight = TestGameData.Items.Definitions.ItemWeight(modAsset);
@@ -135,5 +135,7 @@ public sealed class WeaponModHandoffTests
     }
 
     private static bool ChangesStats(WeaponModDefinition mod) =>
-        mod.ClipSize != WeaponStatModifier.None || mod.FireRate != WeaponStatModifier.None || mod.ReloadTime != WeaponStatModifier.None;
+        mod.Modifiers.Stats.ContainsKey(WeaponStat.ClipSize) || mod.Modifiers.Stats.ContainsKey(WeaponStat.FireRate) || mod.Modifiers.Stats.ContainsKey(WeaponStat.ReloadTime);
+
+    private static (int Clip, double Rate, double Reload) Values(FirearmStats stats) => (stats.ClipSize, stats.FireRate, stats.ReloadSeconds);
 }

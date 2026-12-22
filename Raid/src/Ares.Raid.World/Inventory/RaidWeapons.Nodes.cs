@@ -161,14 +161,14 @@ public sealed partial class RaidWeapons
             new PendulumIntegerValue(WeaponProtocol.WeaponVisualIndexField, Signed(-1)),
             new PendulumIntegerValue(WeaponProtocol.WeaponItemCountField, Signed(1)),
             new PendulumIntegerValue(WeaponProtocol.WeaponDurabilityField, (ulong)(item.Durability * WeaponProtocol.DurabilityMaximum)),
-            new PendulumIntegerValue(WeaponProtocol.WeaponFlagsField, WeaponProtocol.ConsumeAmmoMask | WeaponProtocol.BlockSprintMask | WeaponProtocol.PlayFiringEffectsMask
-                | (gun.WantExitReload ? FirearmProtocol.WantExitReloadMask : 0)),
-            new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(row.EquipSeconds)),
-            new PendulumIntegerValue(WeaponProtocol.WeaponUnequipTimeField, Units(row.UnequipSeconds)),
-            new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(row.ReEquipFromItemSeconds)),
-            new PendulumIntegerValue(WeaponProtocol.WeaponOffhandUnequipTimeField, Units(row.UnequipToItemsSeconds)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponFlagsField, WeaponProtocol.ConsumeAmmoMask | WeaponProtocol.PlayFiringEffectsMask
+                | (stats.BlocksSprint ? (ulong)WeaponProtocol.BlockSprintMask : 0) | (gun.WantExitReload ? FirearmProtocol.WantExitReloadMask : 0)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(stats.EquipSeconds(row.EquipSeconds))),
+            new PendulumIntegerValue(WeaponProtocol.WeaponUnequipTimeField, Units(stats.UnequipSeconds(row.UnequipSeconds))),
+            new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(stats.EquipSeconds(row.ReEquipFromItemSeconds))),
+            new PendulumIntegerValue(WeaponProtocol.WeaponOffhandUnequipTimeField, Units(stats.UnequipSeconds(row.UnequipToItemsSeconds))),
             new PendulumIntegerValue(WeaponProtocol.WeaponReloadTimeField, Units(stats.ReloadSeconds)),
-            new PendulumIntegerValue(WeaponProtocol.WeaponZoomTimeField, Units(stats.Firearm.ZoomSeconds)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponZoomTimeField, Units(stats.ZoomSeconds)),
             new PendulumIntegerValue(WeaponProtocol.WeaponAmmoField, (ulong)item.AmmoInClip),
             new PendulumIntegerValue(WeaponProtocol.WeaponReadyTimeField, Signed(checked((int)gun.Remaining(frame)))),
             new PendulumIntegerValue(WeaponProtocol.WeaponFireCooldownField, gun.FireCooldown(frame)),
@@ -178,15 +178,16 @@ public sealed partial class RaidWeapons
             new PendulumIntegerValue(WeaponProtocol.WeaponBurstSizeField, checked((ulong)gun.BurstSize)),
             new PendulumIntegerValue(WeaponProtocol.WeaponClipSizeField, checked((ulong)stats.ClipSize)),
             new PendulumIntegerValue(WeaponProtocol.WeaponStateField, (ulong)gun.State),
-            new PendulumIntegerValue(WeaponProtocol.WeaponFiringModeField, (ulong)stats.Firearm.FiringMode),
+            new PendulumIntegerValue(WeaponProtocol.WeaponFiringModeField, (ulong)stats.FiringMode),
             new PendulumIntegerValue(WeaponProtocol.WeaponReloadStepField, checked((ulong)(gun.ReloadStep + WeaponProtocol.ReloadStepBias))),
             new PendulumIntegerValue(WeaponProtocol.WeaponFireRateField, (ulong)Math.Round(stats.FireRate * WeaponProtocol.FireRateSteps / WeaponProtocol.FireRateMaximum)),
-            new PendulumIntegerValue(WeaponProtocol.WeaponQualityField, WeaponProtocol.QualityBias),
-            // The client indexes one state per authored mod slot of the linked item.
+            new PendulumIntegerValue(FirearmProtocol.CooldownTimeField, FirearmProtocol.CooldownTime(stats.CooldownSeconds)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponQualityField, checked((ulong)(item.Quality + WeaponProtocol.QualityBias))),
+            // The client indexes one state per authored mod slot of the linked item, and works the weapon's values out of them.
             new PendulumIntegerValue(WeaponProtocol.WeaponModSlotCountField, checked((ulong)stats.Firearm.ModSlots.Count)),
+            new PendulumIntegerValue(FirearmProtocol.ModStatesVersionField, (ulong)gun.ModStatesVersion),
             new PendulumArrayValue(WeaponProtocol.WeaponModSlotStatesField,
-                [.. Enumerable.Range(0, stats.Firearm.ModSlots.Count).Select(entry => new PendulumArrayElement(entry,
-                    [new PendulumIntegerValue(0, WeaponProtocol.EmptyModSlot)]))]),
+                [.. inventory.ModStates(item).Select((state, entry) => new PendulumArrayElement(entry, [new PendulumIntegerValue(0, state)]))]),
         ]);
     }
 

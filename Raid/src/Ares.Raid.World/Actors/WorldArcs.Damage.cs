@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Common.Game.Enemies;
+using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
@@ -83,28 +84,28 @@ public sealed partial class WorldArcs
     }
 
     /// <summary>
-    /// A bullet of a firearm hits an ARC on a bone (<see cref="ArcDamageCalculator.Shoot"/>): the hit part and the parts
+    /// A projectile of a gun hits an ARC on a bone (<see cref="ArcDamageCalculator.Shoot"/>): the hit part and the parts
     /// it passes damage on to lose health, a broken thruster stops pushing (the ARC is then in its hit flight for good) and
-    /// a broken frame kills it. A hit on a part already broken lands on what that part sat on. A wreck, a bone of no part and a gun that is not a firearm take no damage.
+    /// a broken frame kills it. A hit on a part already broken lands on what that part sat on. A wreck, a bone of no part and an unknown shot take no damage.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="bone">The bone the hit names.</param>
-    /// <param name="firearm">The technical name of the shooter's gun, or null for none.</param>
+    /// <param name="shot">The shot the projectile comes from; null when it is unknown.</param>
     /// <param name="distance">Distance from the shooter to the impact, in centimetres.</param>
     /// <param name="impactPoint">Where the bullet hit it, in world centimetres.</param>
     /// <param name="instigator">Network id of the shooter's pawn, 0 when unknown.</param>
-    public void Shoot(WorldArc arc, string bone, string? firearm, double distance, Vector3D impactPoint, uint instigator)
+    public void Shoot(WorldArc arc, string bone, FiredShot? shot, double distance, Vector3D impactPoint, uint instigator)
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArgumentNullException.ThrowIfNull(bone);
         ArcMotion motion = _motions[arc.Index];
         if (_arcs[arc.Index].Destroyed || _damage is null || motion.Health is not { Life: not ArcLife.Dead } health
-            || _damage.Firearm(firearm) is not { } weapon || ArcDamageCalculator.PartOfBone(health.Model, bone) is not { } part)
+            || shot is null || ArcDamageCalculator.PartOfBone(health.Model, bone) is not { } part)
         {
             return;
         }
 
-        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage.Rules, health.Model, health.Health, StandingPart(health, part.PartId), weapon, distance);
+        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage.Rules, health.Model, health.Health, StandingPart(health, part.PartId), shot.Damage, distance);
         if (outcome.Changes.Count == 0)
         {
             return;
@@ -112,7 +113,7 @@ public sealed partial class WorldArcs
 
         DamageCounts = DamageCounts with { Hits = DamageCounts.Hits + 1 };
         Apply(arc, motion, health, outcome, impactPoint, instigator, _now ?? 0,
-            string.Create(CultureInfo.InvariantCulture, $"shot by 0x{instigator:x} ({firearm}) bone {bone} part {part.PartId} at {distance / 100:0.0} m: raw {outcome.RawDamage:0.0} taken {outcome.TakenDamage:0.0} {outcome.Severity}"),
+            string.Create(CultureInfo.InvariantCulture, $"shot by 0x{instigator:x} ({shot.Firearm}) bone {bone} part {part.PartId} at {distance / 100:0.0} m: raw {outcome.RawDamage:0.0} taken {outcome.TakenDamage:0.0} {outcome.Severity}"),
             ArcDeathCause.Shot);
     }
 

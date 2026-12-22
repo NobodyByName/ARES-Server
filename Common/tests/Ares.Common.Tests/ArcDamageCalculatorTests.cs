@@ -1,4 +1,5 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Testing;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Enemies;
@@ -25,14 +26,7 @@ public sealed class ArcDamageCalculatorTests
     private static readonly ArcDamageRules s_rules = ShippedContent.Value.ArcDamage;
 
     /// <summary>The Ferro I: 40 damage, x1.2 up to 5 m, x1.001 from 15 m to 180 m, x0.6 at 200 m.</summary>
-    internal static FirearmDefinition FerroI { get; } = new("/Game/Items/BP_Item_Ferro.BP_Item_Ferro_C", 1, 50, 2.5, [], 1, 1.5, 0.2, 0, false, [], 1, [], 40, 1.5, 1, 1,
-    [
-        new FloatCurveKey(0, 1.2f, CurveInterpolation.Linear, 0, 0),
-        new FloatCurveKey(500, 1.2f, CurveInterpolation.Linear, 0, 0),
-        new FloatCurveKey(1500, 1.001f, CurveInterpolation.Linear, 0, 0),
-        new FloatCurveKey(18000, 1.001f, CurveInterpolation.Linear, 0, 0),
-        new FloatCurveKey(20000, 0.6f, CurveInterpolation.Linear, 0, 0),
-    ], "DA_Item_HeavyAmmo", FirearmProtocol.WeaponNodeScriptClass, FiringMode.Single, 1, 1, 0, false, null);
+    internal static ShotDamage FerroI { get; } = Shot(SyntheticFirearms.Ferro.Damage);
 
     /// <summary>A model shaped like the Wasp's: every part hangs from the frame; a health group per thruster and one for both weapons.</summary>
     internal static ArcDamageModel Wasp { get; } = new("/Game/Enemies/C_Wasp.C_Wasp_C", Frame,
@@ -157,7 +151,7 @@ public sealed class ArcDamageCalculatorTests
         ArcDamageModel armored = Wasp with { Parts = [.. Wasp.Parts.Select(part => part.PartId == ArmorLeft ? part with { ResistanceGroup = ArcResistanceGroup.Armor } : part)] };
         double[] health = ArcDamageCalculator.FullHealth(armored);
         ArcDamageOutcome ferro = ArcDamageCalculator.Shoot(s_rules, armored, health, ArmorLeft, FerroI, Mid);
-        ArcDamageOutcome weak = ArcDamageCalculator.Shoot(s_rules, armored, health, ArmorLeft, FerroI with { AiArmorDamageMultiplier = 0.2, AiArmorPropagationMultiplier = 0.1 }, Mid);
+        ArcDamageOutcome weak = ArcDamageCalculator.Shoot(s_rules, armored, health, ArmorLeft, Shot(FerroI.Damage with { AiArmorMultiplier = 0.2, AiArmorPropagation = 0.1 }), Mid);
 
         // Ferro I: resistance 1 - 1.5 x 0.4 = 0.4, so 40.04 x 0.6 = 24.024; the armor's frame share becomes the weapon's armor propagation, 1.
         Assert.Equal(24.024, ferro.TakenDamage, Precision);
@@ -221,8 +215,8 @@ public sealed class ArcDamageCalculatorTests
         Assert.Equal(1.2, ArcDamageCalculator.Falloff(s_rules, FerroI, 0), 1e-6);
         Assert.Equal((1.2f + 1.001f) / 2, ArcDamageCalculator.Falloff(s_rules, FerroI, 1000), 1e-6);
         Assert.Equal(0.6, ArcDamageCalculator.Falloff(s_rules, FerroI, 1e6), 1e-6);
-        Assert.Equal(1, ArcDamageCalculator.Falloff(s_rules, FerroI with { DamageFalloff = [] }, 1000));
-        FirearmDefinition hot = FerroI with { DamageFalloff = [new FloatCurveKey(0, 5, CurveInterpolation.Constant, 0, 0)] };
+        Assert.Equal(1, ArcDamageCalculator.Falloff(s_rules, Shot(FerroI.Damage with { Falloff = [] }), 1000));
+        ShotDamage hot = Shot(FerroI.Damage with { Falloff = [new FloatCurveKey(0, 5, CurveInterpolation.Constant, 0, 0)] });
         Assert.Equal(s_rules.MaxFalloff, ArcDamageCalculator.Falloff(s_rules, hot, 10));
         FloatCurveKey[] cubic = [new(0, 0, CurveInterpolation.Cubic, 0, 0), new(10, 1, CurveInterpolation.Linear, 0, 0)];
         Assert.Equal(0.5, ArcDamageCalculator.Evaluate(cubic, 5, 0), Precision);
@@ -235,6 +229,8 @@ public sealed class ArcDamageCalculatorTests
         outcome.ApplyTo(copy);
         return copy;
     }
+
+    private static ShotDamage Shot(FirearmDamage damage) => new(damage, new WeaponModifierSum([]));
 
     private static ArcDamagePart Part(int id, string bone, ArcResistanceGroup group, int parent, double health, bool critical = false, bool thruster = false, bool indestructible = false) =>
         new(id, bone, [], group, parent, health, indestructible, thruster, critical, PreferParent: false);

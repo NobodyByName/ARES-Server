@@ -183,7 +183,7 @@ public sealed partial class RaidInventory
 
             ushort usableIndex = checked((ushort)rules.UsableIndex(item.GameAssetId));
             _unitWeights[usableIndex] = rules.ItemWeight(item.GameAssetId);
-            return new ContainerItem(usableIndex, guid, checked((int)item.Amount), DurabilityFraction(item));
+            return new ContainerItem(usableIndex, guid, checked((int)item.Amount), DurabilityFraction(item)) { Quality = items.Quality(item.GameAssetId) };
         }
     }
 
@@ -231,93 +231,6 @@ public sealed partial class RaidInventory
     /// <summary>Rounds of an ammunition item in carried containers, excluding rounds already chambered.</summary>
     /// <param name="ammunition">Usable index of the ammunition item.</param>
     public int Rounds(ushort ammunition) => Rounds((int)ammunition);
-
-    /// <summary>Rounds of a gun's ammunition in carried containers, excluding rounds already chambered; 0 for an item that loads none.</summary>
-    /// <param name="gun">The gun.</param>
-    public int Reserve(ContainerItem gun) => Items.Traits.Of((gun ?? throw new ArgumentNullException(nameof(gun))).AssetIndex).Ammunition is { } ammo ? Rounds(ammo) : 0;
-
-    /// <summary>
-    /// The values a carried gun fires and reloads with: its firearm class's, with the weapon mods in its mod container
-    /// applied; null for an item that is no firearm.
-    /// </summary>
-    /// <param name="gun">The gun.</param>
-    public FirearmStats? Firearm(ContainerItem gun)
-    {
-        ArgumentNullException.ThrowIfNull(gun);
-        return Items.Firearms.TryGetValue(gun.AssetIndex, out FirearmDefinition? firearm)
-            ? FirearmStats.Of(firearm, [.. InstalledMods(gun).Select(mod => Items.WeaponMods.GetValueOrDefault(mod.AssetIndex)).OfType<WeaponModDefinition>()])
-            : null;
-    }
-
-    // The mods in the mod slots of an item of the set; none for an item without a mod container.
-    private IEnumerable<ContainerItem> InstalledMods(ContainerItem item) => ModSlots(item).OfType<ContainerItem>();
-
-    private IReadOnlyList<ContainerItem?> ModSlots(ContainerItem item) =>
-        item.ModContainerId is { } container && container < Containers.Count ? Containers[container].Items : [];
-
-    /// <summary>Changes a gun's chamber, optionally loading the added rounds from carried ammunition of the gun atomically.</summary>
-    /// <remarks>Loading takes from the first carried stacks and fails when they hold too few rounds or more than the magazine holds.</remarks>
-    /// <param name="id">The gun.</param>
-    /// <param name="amount">Rounds in the magazine afterwards.</param>
-    /// <param name="consumeReserve">Whether the added rounds come from carried ammunition.</param>
-    /// <param name="reserveTaken">
-    /// Rounds the load takes from carried ammunition when it differs from the rounds added (a firearm whose one round fills
-    /// the magazine); null takes the rounds added.
-    /// </param>
-    public bool SetChamber(Guid id, int amount, bool consumeReserve = false, int? reserveTaken = null)
-    {
-        if (amount < 0)
-        {
-            return false;
-        }
-
-        // Only carried items load or are loaded: not those of an open world container.
-        (int Container, int Slot)[] carried = [.. Enumerable.Range(0, Containers.Count).Where(container => container != OpenLoot)
-            .SelectMany(container => Enumerable.Range(0, Containers[container].Items.Count), (container, slot) => (Container: container, Slot: slot))];
-        int found = Array.FindIndex(carried, position => Item(position)?.Id == id);
-        if (found < 0 || Item(carried[found]) is not { } gun || Items.Traits.Of(gun.AssetIndex).Ammunition is not { } ammunition
-            || gun.AmmoInClip == amount || amount > (Firearm(gun)?.ClipSize ?? 0))
-        {
-            return false;
-        }
-
-        (int Container, int Slot) target = carried[found];
-        (int Container, int Slot)[] ammo = [.. carried.Where(position => Item(position) is { Amount: > 0 } item && item.AssetIndex == ammunition)];
-        int needed = consumeReserve ? reserveTaken ?? (amount - gun.AmmoInClip) : 0;
-        if (consumeReserve && (needed <= 0 || needed > Rounds(ammunition)))
-        {
-            return false;
-        }
-
-        ItemContainerState[] updated = [.. Containers];
-        Replace(target, updated[target.Container].Items[target.Slot]! with { AmmoInClip = amount });
-        foreach ((int Container, int Slot) source in ammo)
-        {
-            if (needed == 0)
-            {
-                break;
-            }
-
-            ContainerItem item = updated[source.Container].Items[source.Slot]!;
-            int taken = Math.Min(needed, item.Amount);
-            Replace(source, item.Amount == taken ? null : item with { Amount = item.Amount - taken });
-            needed -= taken;
-        }
-
-        Containers = Array.AsReadOnly(updated);
-        Version++;
-        Blackboard = EncodeContainers(Version);
-        return true;
-
-        ContainerItem? Item((int Container, int Slot) position) => Containers[position.Container].Items[position.Slot];
-
-        void Replace((int Container, int Slot) position, ContainerItem? item)
-        {
-            ContainerItem?[] contents = [.. updated[position.Container].Items];
-            contents[position.Slot] = item;
-            updated[position.Container] = updated[position.Container] with { Items = Array.AsReadOnly(contents) };
-        }
-    }
 
     /// <summary>The equipped shield; a broken shield remains equipped with no available health.</summary>
     public ContainerItem? Shield => Containers[Loadout].Items[InventoryBlackboard.ArmorSlot];
@@ -754,10 +667,7 @@ public sealed partial class RaidInventory
     // maximum durability and stamps; new items get Host's initial maximum durability and are stamped by Host.
     private InventoryItem Record(ContainerItem item)
     {
-        if (!Items.AssetIds.TryGetValue(item.AssetIndex, out long asset))
-        {
-            throw new InvalidOperationException("Unsupported carried item");
-        }
+        long asset = Items.AssetId(item) ?? throw new InvalidOperationException("Unsupported carried item");
 
         if (!_brought.TryGetValue(item.Id, out InventoryItem? original))
         {

@@ -1,6 +1,8 @@
+using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 
@@ -11,6 +13,7 @@ public sealed class PlayerDamageCalculatorTests
 {
     private const double Precision = 1e-9;
     private const double WaspBullet = 2.5;
+    private const string NoBone = "no_such_bone";
 
     private static readonly PlayerDamageRules s_rules = ShippedContent.Value.PlayerDamage with { Lethal = false };
 
@@ -200,6 +203,36 @@ public sealed class PlayerDamageCalculatorTests
         // A zone whose bones have no modifier takes the default one.
         PlayerHitZones plain = new(s_rules, new SyntheticGameData().Build().PlayerHealth with { BoneModifiers = [], DefaultDamageMultiplier = 1.5 });
         Assert.Equal(1.5, plain.ZoneMultiplier(ArmorZone.Head));
+    }
+
+    [Fact]
+    public void A_shot_takes_the_guns_critical_multiplier_on_a_critical_bone_and_the_bones_own_elsewhere()
+    {
+        PlayerHealthDefinition health = new SyntheticGameData().Build().PlayerHealth;
+        string head = health.BoneModifiers.Single(bone => bone.Critical).Bone;
+        PlayerHitZones zones = new(s_rules, health);
+        FirearmDefinition gun = SyntheticFirearms.Ferro with { Damage = SyntheticFirearms.Ferro.Damage with { CriticalMultiplier = 2.5 } };
+        ShotDamage shot = FirearmStats.Of(gun, 0, []).Damage;
+
+        Assert.Equal(new PlayerHit(ArcDamageType.Blunt, 40, zones.BoneZone(head), 2.5, 0.5), zones.ShotHit(shot, head, 0.5));
+        Assert.Equal(new PlayerHit(ArcDamageType.Blunt, 40, zones.BoneZone(NoBone), health.DefaultDamageMultiplier), zones.ShotHit(shot, NoBone, 1));
+    }
+
+    [Fact]
+    public void An_anti_shield_shot_takes_more_from_the_shield_and_nothing_from_health_while_there_is_one()
+    {
+        PlayerHitZones zones = new(s_rules, new SyntheticGameData().Build().PlayerHealth);
+        WeaponModifiers bonus = WeaponModifiers.None with { Stats = new Dictionary<WeaponStat, WeaponStatModifier> { [WeaponStat.PlayerArmorDamageBonus] = new(1.5, 1, 1) } };
+        FirearmDefinition gun = SyntheticFirearms.Ferro with
+        {
+            Damage = SyntheticFirearms.Ferro.Damage with { SparesHealthWhileShielded = true },
+            Upgrades = [bonus],
+        };
+
+        PlayerHit hit = zones.ShotHit(FirearmStats.Of(gun, 0, []).Damage, NoBone, 1);
+
+        Assert.Equal([new PlayerDamagePart(ArcDamageType.Blunt, 40), new PlayerDamagePart(ArcDamageType.ArmorOnly, 60)], hit.Damage);
+        Assert.True(hit.NoHealthDamageWhileArmored);
     }
 
     [RealDataFact]

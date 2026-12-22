@@ -1,3 +1,4 @@
+using Ares.Common.Game.Inventory;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -38,14 +39,17 @@ public static class ArcDamageCalculator
     }
 
     /// <summary>
-    /// The damage multiplier of <paramref name="weapon"/>'s falloff curve at <paramref name="distance"/> centimetres
-    /// (read at 1 cm at least), clamped from 0 to <see cref="ArcDamageRules.MaxFalloff"/>; 1 without a curve.
+    /// The damage multiplier of <paramref name="shot"/> at <paramref name="distance"/> centimetres: its falloff curve's at
+    /// that distance with the gun's modifier (1 cm at least), clamped from 0 to <see cref="ArcDamageRules.MaxFalloff"/>; a
+    /// multiplier below 1 takes the gun's modifier of it, clamped from 0 to 1. It is 1 without a curve.
     /// </summary>
-    public static double Falloff(ArcDamageRules rules, FirearmDefinition weapon, double distance)
+    public static double Falloff(ArcDamageRules rules, ShotDamage shot, double distance)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        ArgumentNullException.ThrowIfNull(weapon);
-        return Math.Clamp(Evaluate(weapon.DamageFalloff, Math.Max(MinFalloffDistance, distance), 1), 0, rules.MaxFalloff);
+        ArgumentNullException.ThrowIfNull(shot);
+        double at = Math.Max(MinFalloffDistance, shot.Modifiers.Apply(WeaponStat.FalloffDistance, distance));
+        double falloff = Math.Clamp(Evaluate(shot.Damage.Falloff, at, 1), 0, rules.MaxFalloff);
+        return falloff < 1 ? Math.Clamp(shot.Modifiers.Apply(WeaponStat.FalloffDamageMultiplier, falloff), 0, 1) : falloff;
     }
 
     /// <summary>
@@ -98,18 +102,18 @@ public static class ArcDamageCalculator
         return model.Collisions.LastOrDefault(collision => impulsePerMass > collision.Threshold);
     }
 
-    /// <summary>What a bullet of <paramref name="weapon"/> fired from <paramref name="distance"/> centimetres does when it hits part <paramref name="partId"/>.</summary>
+    /// <summary>What a projectile that does <paramref name="shot"/>, fired from <paramref name="distance"/> centimetres, does when it hits part <paramref name="partId"/>.</summary>
     /// <param name="rules">The damage rules.</param>
     /// <param name="model">The ARC's damage model.</param>
     /// <param name="health">The current health of every part, by part id.</param>
     /// <param name="partId">The part the bullet hit.</param>
-    /// <param name="weapon">The firearm's damage values.</param>
+    /// <param name="shot">What the projectile does.</param>
     /// <param name="distance">Distance from the shooter, in centimetres.</param>
     /// <returns>The outcome; <see cref="ArcDamageOutcome.None"/> when the part or the frame is already broken.</returns>
-    public static ArcDamageOutcome Shoot(ArcDamageRules rules, ArcDamageModel model, IReadOnlyList<double> health, int partId, FirearmDefinition weapon, double distance)
+    public static ArcDamageOutcome Shoot(ArcDamageRules rules, ArcDamageModel model, IReadOnlyList<double> health, int partId, ShotDamage shot, double distance)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        ArgumentNullException.ThrowIfNull(weapon);
+        ArgumentNullException.ThrowIfNull(shot);
         Application application = new(model, health);
         ArgumentOutOfRangeException.ThrowIfNegative(partId);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(partId, model.Parts.Count);
@@ -124,14 +128,14 @@ public static class ArcDamageCalculator
         switch (part.ResistanceGroup)
         {
             case ArcResistanceGroup.Armor:
-                resistance = Math.Clamp(1 - (weapon.AiArmorDamageMultiplier * (1 - resistance)), 0, 1);
+                resistance = Math.Clamp(1 - (shot.Damage.AiArmorMultiplier * (1 - resistance)), 0, 1);
                 break;
             case ArcResistanceGroup.Weak or ArcResistanceGroup.Critical:
-                multiplier *= weapon.AiWeakSpotDamageMultiplier;
+                multiplier *= shot.Damage.AiWeakSpotMultiplier;
                 break;
         }
 
-        double baseDamage = weapon.BasePhysicalDamage * Falloff(rules, weapon, distance);
+        double baseDamage = shot.Damage.Physical * Falloff(rules, shot, distance);
         if (baseDamage <= 0)
         {
             return ArcDamageOutcome.None;
@@ -140,7 +144,7 @@ public static class ArcDamageCalculator
         double raw = baseDamage * multiplier;
         double taken = Math.Max(0, raw) * (1 - resistance);
         ArcDamageSeverity severity = Severity(rules, part, taken, raw);
-        (double frameShare, double parentShare, int parent) = HitPropagation(rules, model, part, weapon);
+        (double frameShare, double parentShare, int parent) = HitPropagation(rules, model, part, shot);
         application.Inflict(partId, taken, severity, propagated: false);
         application.Inflict(model.FramePartId, taken * frameShare, ArcDamageSeverity.Normal, propagated: true);
         if (parent >= 0)
@@ -227,7 +231,7 @@ public static class ArcDamageCalculator
     /// keeps them. An armor part hit by a firearm passes the firearm's armor propagation (at most 1) wherever its share is
     /// not zero.
     /// </summary>
-    private static (double Frame, double Parent, int ParentPartId) HitPropagation(ArcDamageRules rules, ArcDamageModel model, ArcDamagePart part, FirearmDefinition weapon)
+    private static (double Frame, double Parent, int ParentPartId) HitPropagation(ArcDamageRules rules, ArcDamageModel model, ArcDamagePart part, ShotDamage shot)
     {
         if (part.PartId == model.FramePartId)
         {
@@ -243,7 +247,7 @@ public static class ArcDamageCalculator
             return (frame, toParent, parentPartId);
         }
 
-        double armor = Math.Min(weapon.AiArmorPropagationMultiplier, 1);
+        double armor = Math.Min(shot.Damage.AiArmorPropagation, 1);
         return (frame <= 0 ? 0 : armor, toParent <= 0 ? 0 : armor, parentPartId);
     }
 

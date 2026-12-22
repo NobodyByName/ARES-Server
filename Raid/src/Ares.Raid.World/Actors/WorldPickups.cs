@@ -501,7 +501,7 @@ public sealed class WorldPickups
         return new PickupItem
         {
             DataAssetIndex = item.AssetIndex,
-            Quality = 0,
+            Quality = checked((sbyte)item.Quality),
             Amount = item.Amount,
             QuantizedDurability = durability < InventoryBlackboard.DurabilityScale ? (sbyte)durability : null,
             AmmoInClip = clip ? checked((ushort)item.AmmoInClip) : null,
