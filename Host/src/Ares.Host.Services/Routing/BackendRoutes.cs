@@ -164,7 +164,7 @@ public sealed class BackendRoutes
         Player(Post, MatchmakingPaths.GameServerStatus, (request, player, token) => player.Matchmaking.GameServerAsync(request.Read<GameServerStatusRequest>(), token));
         Player(Post, MatchmakingPaths.PlayerActivity, async (_, player, token) => ServiceReply.Ok(await player.Matchmaking.ActivityAsync(token).ConfigureAwait(false)));
 
-        // Progression: empty state for a fresh account.
+        // Progression: the player's inventory, offers and levels, and the empty state of a fresh account for the rest.
         Player(Get, ProgressionPaths.GameData, (_, player) => player.Inventory.GameData(time.GetUtcNow()));
         Player(Get, ProgressionPaths.Ftue, (_, player) => new FtueResponse(player.Settings.GetKeys().Any(key =>
             key.Key == PersistentPlayerKeyNames.FirstStartupExtracted && string.Equals(key.Value, "true", StringComparison.OrdinalIgnoreCase))));
@@ -189,12 +189,12 @@ public sealed class BackendRoutes
         Player(Get, ProgressionPaths.TimedOfferTransactions, (_, player) => player.Inventory.TimedOfferTransactions(time.GetUtcNow()));
         Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
-        Add(Get, ProgressionPaths.Levels, new LevelsResponse(BackendContent.Levels));
+        Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
         Add(Post, ProgressionPaths.ReconcileQuests, new ReconcileResponse(Changeset.Empty), TimeSpan.FromSeconds(20));
         Add(Post, ProgressionPaths.ReconcileStore, new StoreReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.ReconcileBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.AutoClaimBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
-        Add(Post, ProgressionPaths.AutoClaimLevels, new AutoClaimLevelsResponse(Changeset.Empty, BackendContent.Levels), TimeSpan.FromSeconds(2));
+        Player(Post, ProgressionPaths.AutoClaimLevels, (_, player) => new AutoClaimLevelsResponse(Changeset.Empty, player.Inventory.Levels), TimeSpan.FromSeconds(2));
 
         // Platform services.
         Add(Get, PlatformPaths.AnticheatConfig, BackendContent.AnticheatConfig);
@@ -331,13 +331,13 @@ public sealed class BackendRoutes
         Register(method, path, new BackendRoute((request, _) => Task.FromResult(ServiceReply.Ok(reply(request)))));
     }
 
-    private void Player(string method, string path, Func<BackendRequest, PlayerServices, object> reply)
+    private void Player(string method, string path, Func<BackendRequest, PlayerServices, object> reply, TimeSpan delay = default)
     {
-        Player(method, path, (request, player, _) => Task.FromResult(ServiceReply.Ok(reply(request, player))));
+        Player(method, path, (request, player, _) => Task.FromResult(ServiceReply.Ok(reply(request, player))), delay);
     }
 
-    private void Player(string method, string path, Func<BackendRequest, PlayerServices, CancellationToken, Task<ServiceReply>> handler)
+    private void Player(string method, string path, Func<BackendRequest, PlayerServices, CancellationToken, Task<ServiceReply>> handler, TimeSpan delay = default)
     {
-        Register(method, path, new BackendRoute((request, token) => handler(request, request.Player!, token)));
+        Register(method, path, new BackendRoute((request, token) => handler(request, request.Player!, token), Delay: delay));
     }
 }

@@ -105,7 +105,8 @@ public sealed class InventoryCatalog
             .. content.UnlockItems,
         ];
         UnlockItems = [.. content.UnlockItems.Select(item => item.GameAssetId)];
-        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], _servedItems).ItemDescriptions.ItemDescriptions;
+        Levels = new LevelTracks(content.Experience.Levels, data.Experience.ItemAssetId);
+        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], _servedItems, Levels).ItemDescriptions.ItemDescriptions;
         if (descriptions.Count(item => UnlockItems.Contains(item.GameAssetId)) != UnlockItems.Count)
         {
             throw new AresContentException($"{AresContent.UnlockItemsFile} defines an item the game data has too.");
@@ -151,10 +152,13 @@ public sealed class InventoryCatalog
     /// <summary>When the Nomadic Envoys' weekly offers change.</summary>
     public EnvoyRotation EnvoyRotation { get; }
 
+    /// <summary>The level groups, and a player's level from their experience.</summary>
+    public LevelTracks Levels { get; }
+
     /// <summary>
     /// The definition tables Host serves at <paramref name="now"/>: every supported item and stash tier with its upgrade
-    /// price, every cosmetic item, the unlock items, the trader offers and the Nomadic Envoys' offers of the current week
-    /// and the next (<see cref="EnvoyOffers"/>).
+    /// price, every cosmetic item, the unlock items, the trader offers, the Nomadic Envoys' offers of the current week
+    /// and the next (<see cref="EnvoyOffers"/>), and the level groups with their tracking items.
     /// </summary>
     public GameDataResponse GameData(DateTimeOffset now) => Served(now).Data;
 
@@ -345,7 +349,7 @@ public sealed class InventoryCatalog
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. _traderOffers, .. EnvoyOffers(now)], _servedItems);
+            GameDataResponse data = BackendContent.GameData([.. _traderOffers, .. EnvoyOffers(now)], _servedItems, Levels);
             ServedTables served = new(window, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;

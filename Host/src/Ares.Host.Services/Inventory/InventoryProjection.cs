@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Ares.Common.Game.Inventory;
+using Ares.Host.Services.Content;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Services.Inventory;
@@ -70,6 +71,14 @@ internal sealed class InventoryProjection
         // Unlock items sit at the top level, like the official inventory's, under an id derived from the player and the item.
         items.AddRange(inventory.Unlocks.Select(asset => new InventoryItem(UnlockInstanceId(userId, asset), asset, 1, [], OwnedItem.FullDurability,
             OwnedItem.FullDurability, "", UnlockETag, 0)));
+        // The experience item, whose amount the client compares with its level state to notice new experience. An inventory
+        // holds no item with amount 0; without the item the client keeps its level state, which starts at 0 too.
+        if (inventory.Experience > 0)
+        {
+            items.Add(new InventoryItem(StructuralId(userId, "experience"), catalog.Levels.ExperienceItemAssetId, inventory.Experience, [], OwnedItem.FullDurability,
+                OwnedItem.FullDurability, "", "ares-experience-" + inventory.Experience.ToString(CultureInfo.InvariantCulture), 0));
+        }
+
         Cosmetics = new CosmeticBranches(catalog.CosmeticRules, inventory.Cosmetics, Structure);
         items.AddRange(Cosmetics.Items);
         Snapshot = InventorySnapshots.Copy(new InventorySnapshot(userId, inventory.Revision, items.AsReadOnly(), tree.Roots));
@@ -236,6 +245,11 @@ internal sealed class InventoryProjection
         if (inventory.Unlocks.Distinct().Count() != inventory.Unlocks.Count || inventory.Unlocks.Any(asset => !catalog.UnlockItems.Contains(asset)))
         {
             throw new InvalidDataException("Invalid unlock items");
+        }
+
+        if (inventory.Experience is < 0 or > LevelTracks.MaximumAmount)
+        {
+            throw new InvalidDataException($"Experience must be 0 to {LevelTracks.MaximumAmount}");
         }
 
         if (inventory.OfferTransactions.DistinctBy(transaction => transaction.OfferId).Count() != inventory.OfferTransactions.Count

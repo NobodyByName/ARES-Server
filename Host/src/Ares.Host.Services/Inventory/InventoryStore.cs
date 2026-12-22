@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Host.Services.Content;
 using Ares.Host.Services.Persistence;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Cosmetics;
@@ -109,8 +110,8 @@ public sealed partial class InventoryStore
                 candidate = candidate with { Cosmetics = Catalog.CosmeticRules.Initial };
             }
 
-            // Every account owns every unlock item: a stand-in for the player level rewards that grant them officially,
-            // until ARES has XP and levels.
+            // Every account owns every unlock item: officially they are player level rewards, which ARES' levels do not
+            // grant.
             if (Catalog.UnlockItems.Except(candidate.Unlocks).ToList() is [_, ..] missing)
             {
                 candidate = candidate with { Unlocks = [.. candidate.Unlocks, .. missing] };
@@ -145,6 +146,23 @@ public sealed partial class InventoryStore
             {
                 Refresh();
                 return _projection.Snapshot;
+            }
+        }
+    }
+
+    /// <summary>The player's state in every level group (<c>GET /v1/pioneer/levels/list</c>).</summary>
+    public IReadOnlyList<LevelState> Levels => Catalog.Levels.States(Inventory.Experience);
+
+    /// <summary>Sets the player's total experience from the local operator console, also while a raid is reserved: the raid adds its own to it.</summary>
+    /// <exception cref="InvalidDataException">The total is negative or above <see cref="LevelTracks.MaximumAmount"/>.</exception>
+    public void SetExperience(long total)
+    {
+        lock (_lock)
+        {
+            Refresh();
+            if (total != _state.Experience)
+            {
+                Save(_state with { Revision = checked(_state.Revision + 1), Experience = total });
             }
         }
     }

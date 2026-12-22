@@ -411,7 +411,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             await fleet.SettleAsync(allocation, [userId], cancellationToken).ConfigureAwait(false);
             if (settlement == RaidSettlement.Saved)
             {
-                log.Write(new JsonObject { ["inventory_reservation"] = "settled_raid_result", ["outcome"] = result.Outcome });
+                log.Write(new JsonObject { ["inventory_reservation"] = "settled_raid_result", ["outcome"] = result.Outcome, ["experience"] = result.Experience });
             }
 
             if (_assignment?.TicketId == allocation.TicketId)

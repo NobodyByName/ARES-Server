@@ -29,27 +29,14 @@ public static class BackendContent
     private const int DamMapAssetId = -636184135;
 
     /// <summary>
-    /// Synthetic level groups. Their tracking items are the ones the client looks up during user-data
-    /// sync; without a group per item, level auto-claim times out.
-    /// </summary>
-    private static IReadOnlyList<LevelGroup> LevelGroups { get; } =
-    [
-        Group(1000004, "Local progression 1", SyncedLevelTrackingItems.UnknownTrackingItemA),
-        Group(1000005, "Local progression 2", SyncedLevelTrackingItems.UnknownTrackingItemB),
-    ];
-
-    /// <summary>Level 1 with no XP in every group.</summary>
-    public static IReadOnlyList<LevelState> Levels { get; } =
-        [.. LevelGroups.Select(group => new LevelState(group.GroupId, 1, 0, []))];
-
-    /// <summary>
-    /// The definition tables: a minimal quest table, the trader offers, the synthetic items followed by the served item
-    /// definitions, and the level groups. Startup needs at least one quest definition (else ARSQ0003) and one offer
-    /// definition (else ARSO0003).
+    /// The definition tables: a minimal quest table, the trader offers, the synthetic items and the tracking item of each
+    /// level group followed by the served item definitions, and the level groups. Startup needs at least one quest
+    /// definition (else ARSQ0003) and one offer definition (else ARSO0003).
     /// </summary>
     /// <param name="offers">The trader offers.</param>
-    /// <param name="items">The served item definitions.</param>
-    public static GameDataResponse GameData(IReadOnlyList<OfferDescription> offers, IEnumerable<ItemDescription> items) => new(
+    /// <param name="items">The served item definitions, without the tracking items.</param>
+    /// <param name="levels">The level groups.</param>
+    public static GameDataResponse GameData(IReadOnlyList<OfferDescription> offers, IEnumerable<ItemDescription> items, LevelTracks levels) => new(
         new QuestDescriptionTable(
         [
             new QuestDescription(1000001, "Local bootstrap", "Synthetic local quest definition", [], [], [], []),
@@ -58,10 +45,10 @@ public static class BackendContent
         new ItemDescriptionTable(
         [
             new ItemDescription(1000003, "local", 1, Stackable: false, Unique: false, [], []),
-            .. LevelGroups.Select(group => new ItemDescription(group.TrackingItemId, "local_xp", int.MaxValue, Stackable: true, Unique: false, [], [group.GroupId])),
+            .. levels.Groups.Select(group => new ItemDescription(group.TrackingItemId, "local_xp", LevelTracks.MaximumAmount, Stackable: true, Unique: false, [], [group.GroupId])),
             .. items,
         ]),
-        new LevelGroupTable(LevelGroups));
+        new LevelGroupTable(levels.Groups));
 
     /// <summary>Empty anti-cheat configuration: no data and no signature.</summary>
     public static AnticheatConfigResponse AnticheatConfig { get; } = new("", "");
@@ -98,11 +85,5 @@ public static class BackendContent
         public const string DefaultDeploymentId = "ares-host";
         public const string TokenKeyId = "ares-host-eos";
         public static IReadOnlyList<string> Features { get; } = ["Connect", "EpicConnect", "RTC", "Lobby", "Sessions", "Presence"];
-    }
-
-    private static LevelGroup Group(int id, string name, int trackingItem)
-    {
-        return new LevelGroup(id, name, trackingItem, trackingItem, new UnknownTrackingPlayerStat(),
-            [new LevelDefinition(1, id, 0, 0, new UnknownReward())]);
     }
 }

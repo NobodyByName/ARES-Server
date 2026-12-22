@@ -78,6 +78,9 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     /// <summary>Asset ids of the owned unlock items (<see cref="InventoryCatalog.UnlockItems"/>), in the order they were granted.</summary>
     public IReadOnlyList<long> Unlocks { get; init; } = [];
 
+    /// <summary>The player's total experience. The player level follows from it (<see cref="InventoryCatalog.Levels"/>) and is not stored.</summary>
+    public long Experience { get; init; }
+
     /// <summary>The purchases of each limited offer the player has bought, one transaction per offer.</summary>
     public IReadOnlyList<PlayerOfferTransaction> OfferTransactions { get; init; } = [];
 

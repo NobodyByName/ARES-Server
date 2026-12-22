@@ -90,6 +90,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
                 ? Services?.Players.Catalog.ItemDisplayName(name)
                 : null),
         Offers,
+        Experience,
         Friends,
         Voice,
     ];

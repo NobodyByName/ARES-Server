@@ -1,4 +1,5 @@
 using Ares.Common.Game.Inventory;
+using Ares.Host.Services.Content;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Services.Inventory;
@@ -16,8 +17,8 @@ public enum RaidSettlement
 public sealed partial class InventoryStore
 {
     /// <summary>
-    /// Replaces the reserved loadout with what the player carried home, keeps the stash and releases the
-    /// reservation in one save. Brought items that are unchanged and in the same place keep their version, and so do
+    /// Replaces the reserved loadout with what the player carried home, adds the raid's experience whatever its outcome (up
+    /// to <see cref="LevelTracks.MaximumAmount"/> in total), keeps the stash and releases the reservation in one save. Brought items that are unchanged and in the same place keep their version, and so do
     /// mods still in the same slot of the same weapon; changed, moved and new items are stamped with the new revision.
     /// Releasing the reservation in the same save makes a repeated result a no-op.
     /// </summary>
@@ -76,7 +77,13 @@ public sealed partial class InventoryStore
                 items.Add(item);
             }
 
-            PlayerInventory candidate = _state with { Revision = revision, Loadout = PlayerInventory.Empty.Loadout, RaidTicketId = null };
+            PlayerInventory candidate = _state with
+            {
+                Revision = revision,
+                Loadout = PlayerInventory.Empty.Loadout,
+                RaidTicketId = null,
+                Experience = _state.Experience + Math.Min(result.Experience, LevelTracks.MaximumAmount - _state.Experience),
+            };
             foreach ((InventoryArea area, List<OwnedItem> items) in placed)
             {
                 candidate = InventoryAreas.WithItems(candidate, area, items);

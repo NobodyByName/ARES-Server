@@ -5,10 +5,10 @@
 Some data ARES needs is not in the installed game: the stash and loadout structures, what recycling each
 item gives, the trader offers, the Nomadic Envoys' weekly offers, the unlock items, item quality levels, how loot spawns and what it holds, the cosmetics a new account owns
 and the look it starts with, and where ARCs spawn, how
-they move, how they take damage, how they perceive players, how much bushes and tree canopies hide, how players take damage, and how a downed player's flare flies. ARES ships it in
+they move, how they take damage, how they perceive players, how much bushes and tree canopies hide, how players take damage, how a downed player's flare flies, and what earns experience and how much each player level needs. ARES ships it in
 `content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`, `envoy-offers.json`, `unlock-items.json`, `item-quality-levels.json`,
 `loot-spawn.json`, `loot-contents.json`, `loot-rules.json`, `arc-spawners.json`, `arc-movement.json`, `bullet-impacts.json`,
-`arc-damage.json`, `arc-awareness.json`, `arc-shooting.json`, `player-damage.json`, `downed-flare.json`, `visibility-blockers.json`, `cosmetics-seed.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
+`arc-damage.json`, `arc-awareness.json`, `arc-shooting.json`, `player-damage.json`, `downed-flare.json`, `visibility-blockers.json`, `cosmetics-seed.json`, `experience.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
 the server's content: to change it, edit its files and restart Host. `content-dir` in `ares-host.conf` names
 the folder (default `content`). Host passes it to every Raid it starts (`--content-dir`), and each Raid loads
 it when it starts. Host and Raid refuse to start (exit code 2, with the reason on standard error) when the
@@ -39,7 +39,7 @@ stock again. Rewards that are cosmetic parts or skins become owned like the cust
 
 `unlock-items.json` defines the unlock items those requirements name (the trader tiers), in the same format as the
 backend's item definitions. Every account owns every unlock item: Host gives an account the ones it lacks each time it
-signs in. Officially the player levels grant them, which ARES does not have yet. Host refuses to start when an unlock
+signs in. Officially the player levels grant them; ARES has [player levels](#experience), but they grant no rewards. Host refuses to start when an unlock
 item is not unique, stackable, more than 1 or a game data item too, or an offer requires an item it does not serve.
 
 In the Host console, `offers <account>` lists the limited offers a player bought in their current period and when they
@@ -324,3 +324,38 @@ what each one holds, and edits these three files.
 Host gives an account the seed the first time it signs in; changing the file later does not change existing
 accounts. Host refuses to start when the file names an item or slot the game data does not have, or a slot would
 start with an item that is not owned.
+
+## Experience
+
+`experience.json` sets what earns experience in a raid and how much each player level needs. Host adds a raid's
+experience to the player's total when the raid ends for them, whether they extracted or not, and works out the level from
+the total. Levels grant no rewards: no skill points, and every account already owns the unlock items.
+Quests, selling, crafting and buying give no experience.
+
+- **`levels`**: the total experience each level needs, from level 1; each total must be above the one before. A player below
+  the first total is at level 0. Changing the totals changes the level of every account, as only the experience is saved.
+- **`survivalPerSecond`**: experience per second between a player's spawn and the end of their raid.
+- **`extractionBonus`**: the share of everything else earned in the raid that an extracted player gets on top (0.2 is 20 %).
+- **`raiders`**: fighting raiders outside the squad. `damagePerPoint` is the experience per point of damage, `knockdown` the
+  experience for downing one, and `knockdownAssist` what each squadmate of the player who downed them gets for having
+  damaged them. Downing the same raider again within `repeatKnockdownSeconds` gives the same player nothing.
+- **`arcs`**: fighting each ARC, by its name. `damagePerPoint` is the experience per point of damage to its frame, `kill` the
+  experience for destroying it, and `killAssist` what each squadmate of the player who destroyed it gets for having damaged
+  it. An ARC that is not listed gives nothing, and every ARC that ARES spawns must be listed.
+- **`interactions`**: interacting with objects, by the asset name of the interaction (`DA_InteractQuest_…`). `amount` is the
+  experience and `category` the line of the end-of-round screen it counts in (`explore` or `scavenge`). With `firstOnly`
+  (default `false`) only the first player to interact with an object earns it; with `repeats` (default `false`) a player
+  earns it again for the same object. An interaction that is not listed gives nothing, and an object that counts as several
+  interactions gives the sum. Breaching a door is `DA_InteractQuest_BreachDoor`, and searching a dead raider
+  `DA_InteractQuest_LootRaider`, which the shipped file does not list. Searching a container or a destroyed ARC counts as the
+  interactions of its class, listed in the game data's `loot-container-classes.json`.
+
+The shipped values are ARES' defaults. These are guesses, because the official value is not known: `damagePerPoint` of every
+ARC other than the wasp, hornet, surveyor, leaper, bastion, bombardier, rocketeer and matriarch; every `killAssist`;
+`knockdown` and `knockdownAssist`; and the amount for breaching a door.
+
+Host and Raid refuse to start when a value is negative, the level totals do not rise, an ARC that ARES spawns is missing or a
+category is unknown.
+
+In the Host console, `experience <account>` shows a player's total experience and level, and `experience <account> set <total>`
+replaces the total. The client shows the new total from its next sign-in or raid.

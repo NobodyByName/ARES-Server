@@ -214,14 +214,26 @@ public sealed record ItemScrapDescription([property: JsonPropertyName("rewardPac
 public sealed record LevelGroupTable([property: JsonPropertyName("groups")] IReadOnlyList<LevelGroup> Groups);
 
 /// <summary>A progression track (e.g. player level) and its levels.</summary>
+/// <param name="GroupId">Id the levels and the player's <see cref="LevelState"/> name the track by.</param>
+/// <param name="Name">Name of the track.</param>
+/// <param name="XpItemGameAssetId">Item whose owned amount is the player's progress in the track.</param>
+/// <param name="TrackingItemId">Item the client finds the track by.</param>
+/// <param name="TrackingPlayerStat">Player stat the track follows; not decoded yet.</param>
+/// <param name="Levels">The levels, from level 1.</param>
 public sealed record LevelGroup(
     [property: JsonPropertyName("groupId")] int GroupId,
     [property: JsonPropertyName("name")] string Name,
-    [property: JsonPropertyName("xpItemGameAssetId")] int XpItemGameAssetId,
-    [property: JsonPropertyName("trackingItemId")] int TrackingItemId,
+    [property: JsonPropertyName("xpItemGameAssetId")] long XpItemGameAssetId,
+    [property: JsonPropertyName("trackingItemId")] long TrackingItemId,
     [property: JsonPropertyName("trackingPlayerStat")] UnknownTrackingPlayerStat TrackingPlayerStat,
     [property: JsonPropertyName("levels")] IReadOnlyList<LevelDefinition> Levels);
 
+/// <summary>One level of a <see cref="LevelGroup"/>.</summary>
+/// <param name="Level">The level, from 1; a player below the first one is at level 0.</param>
+/// <param name="GroupId">The level's group.</param>
+/// <param name="AbsoluteAmountRequired">Total amount of the group's item the level needs.</param>
+/// <param name="RelativeAmountRequired">Amount it needs on top of the level before.</param>
+/// <param name="Reward">What reaching the level gives.</param>
 public sealed record LevelDefinition(
     [property: JsonPropertyName("level")] int Level,
     [property: JsonPropertyName("groupId")] int GroupId,
@@ -231,13 +243,13 @@ public sealed record LevelDefinition(
 
 /// <summary>
 /// Tracking item asset ids the client looks up level groups by during user-data sync
-/// (<c>TrySyncUserDataService</c> → <c>FindItemLevelGroupId</c>). Auto-claiming levels waits
-/// until a group exists for each. Which progression each id tracks is not known yet.
+/// (<c>TrySyncUserDataService</c> → <c>FindItemLevelGroupId</c>), besides the experience item, whose id is in the game
+/// data. The client auto-claims the levels of the groups it finds, and that sync step ends only when it finds one.
 /// </summary>
 public static class SyncedLevelTrackingItems
 {
-    public const int UnknownTrackingItemA = -1869396984;
-    public const int UnknownTrackingItemB = 1672550523;
+    /// <summary>The item that counts the raids a player has played.</summary>
+    public const long RoundsPlayed = -1869396984;
 }
 
 public sealed record UnknownQuestEdge;

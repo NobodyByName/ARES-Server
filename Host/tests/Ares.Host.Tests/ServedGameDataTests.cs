@@ -24,13 +24,24 @@ public sealed class ServedGameDataTests
         });
         GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.TraderOffers, .. catalog.EnvoyOffers(DateTimeOffset.UnixEpoch)], ShippedContent.Value.ItemDefinitions(TestCatalog.Data).All.Select(definition =>
             upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
-            .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)).Concat(ShippedContent.Value.UnlockItems));
+            .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)).Concat(ShippedContent.Value.UnlockItems),
+            new LevelTracks(ShippedContent.Value.Experience.Levels, TestCatalog.Data.Experience.ItemAssetId));
         ItemDefinition zipline = TestCatalog.Data.Names.Zipline;
 
         Assert.Equal(Json(expected), Json(catalog.GameData(DateTimeOffset.UnixEpoch)));
         Assert.Contains(catalog.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions, item => item.GameAssetId == zipline.AssetId);
         Assert.Contains(zipline.TechnicalName, catalog.ItemNames);
         Assert.True(catalog.Items.SupportsCarriedItem(zipline.AssetId));
+    }
+
+    [RealDataFact]
+    public void Every_level_group_has_exactly_one_definition_of_its_item()
+    {
+        GameDataResponse served = TestCatalog.Real.GameData(DateTimeOffset.UnixEpoch);
+
+        Assert.Contains(served.LevelGroups.Groups, group => group.TrackingItemId == TestCatalog.Data.Experience.ItemAssetId);
+        Assert.All(served.LevelGroups.Groups, group =>
+            Assert.Equal([group.GroupId], Assert.Single(served.ItemDescriptions.ItemDescriptions, item => item.GameAssetId == group.TrackingItemId).GroupIds));
     }
 
     private static string Json<T>(T value) => JsonSerializer.Serialize(value, BackendJson.Options);
