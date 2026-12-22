@@ -226,6 +226,7 @@ public sealed class SyntheticGameData
                 Cosmetic(7_000_005, "DA_OI_Synthetic_Part", CosmeticKind.Part, []),
                 Cosmetic(7_000_006, "DA_OI_Synthetic_CompanionPart", CosmeticKind.Part, []),
             ],
+            RaidMaps = [new RaidMap(GameNames.Maps.Dam, $"/Game/Synthetic/Maps/{GameNames.Maps.Dam}", "GameMode.Location.TheDam", "TheDam", -636184135)],
             Maps = [_map(DefaultMap())],
         };
         return _content(content);

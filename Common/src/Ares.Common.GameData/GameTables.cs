@@ -220,4 +220,9 @@ public static class GameTables
 
     /// <summary>The character skills and their effects (<see cref="Ares.Structs.Game.Skills.CharacterSkillDefinition"/>), ordered by name (ordinal).</summary>
     public const string CharacterSkills = "character-skills.json";
+
+    /// <summary>
+    /// The raid maps matchmaking knows (<see cref="Structs.Game.World.RaidMap"/>), in <see cref="Structs.Game.GameNames.Maps.All"/> order.
+    /// </summary>
+    public const string RaidMaps = "raid-maps.json";
 }

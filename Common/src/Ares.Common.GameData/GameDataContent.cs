@@ -94,6 +94,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.CharacterGraph"/>.</summary>
     public ImmutableArray<string> CharacterGraph { get; init; } = [];
 
+    /// <summary><see cref="GameTables.RaidMaps"/>.</summary>
+    public ImmutableArray<RaidMap> RaidMaps { get; init; } = [];
+
     /// <summary><see cref="GameTables.GameplayTags"/>.</summary>
     public ImmutableArray<string> GameplayTags { get; init; } = [];
 

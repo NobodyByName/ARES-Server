@@ -3,6 +3,7 @@ using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Experience;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
 
@@ -40,6 +41,9 @@ public sealed class GameDataSet
         Skills = new CharacterSkillCatalog(content);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         OtherMaps = content.OtherMaps;
+        RaidMaps = content.RaidMaps;
+        _ = GameDataIndex.Unique(RaidMaps.Select(map => (map.World, map)), "raid map", StringComparer.Ordinal);
+        _ = GameDataIndex.Unique(RaidMaps.Select(map => (map.Scenario, map)), "scenario", StringComparer.Ordinal);
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
     }
@@ -112,6 +116,9 @@ public sealed class GameDataSet
     /// content that no loaded map knows may belong to one of them.
     /// </summary>
     public ImmutableArray<string> OtherMaps { get; }
+
+    /// <summary>The raid maps matchmaking knows, loaded or not, in <see cref="GameNames.Maps.All"/> order.</summary>
+    public ImmutableArray<RaidMap> RaidMaps { get; }
 
     /// <summary>The game names a server treats specially, resolved.</summary>
     public ResolvedGameNames Names { get; }

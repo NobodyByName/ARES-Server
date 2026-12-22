@@ -1,6 +1,6 @@
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Matchmaking;
-using Ares.Structs.Game;
+using Ares.Structs.Game.World;
 
 namespace Ares.Host.Services.Matchmaking;
 
@@ -16,12 +16,6 @@ public sealed record RaidScenario(MatchmakingScenario Menu, string Map)
 /// <summary>The scenarios Host offers.</summary>
 public sealed class RaidScenarios
 {
-    /// <summary>
-    /// Asset id of the Dam's location (<c>DA_Persistence_Level_TheDam_02</c>, <c>Online.Location.TheDam.02</c>): the map
-    /// selection places a scenario on the map by it (0 leaves it without a location and the screen shows none).
-    /// </summary>
-    private const int DamLocation = -636184135;
-
     private readonly Dictionary<string, RaidScenario> _byName;
 
     /// <summary>Creates the list.</summary>
@@ -40,14 +34,13 @@ public sealed class RaidScenarios
     /// <summary>The list as the client gets it.</summary>
     public ScenariosResponse Response { get; }
 
-    /// <summary>The scenarios of the maps the game data has.</summary>
+    /// <summary>A regular raid on each raid map the game data has, in <see cref="GameDataSet.RaidMaps"/> order.</summary>
     /// <param name="gameData">The game data.</param>
     /// <returns>The scenarios.</returns>
     public static RaidScenarios Of(GameDataSet gameData)
     {
         ArgumentNullException.ThrowIfNull(gameData);
-        RaidScenario[] known = [Regular(ScenarioNames.TheDam, GameNames.Maps.Dam, DamLocation)];
-        return new RaidScenarios([.. known.Where(scenario => gameData.FindMap(scenario.Map) is not null)]);
+        return new RaidScenarios([.. gameData.RaidMaps.Where(map => gameData.FindMap(map.World) is not null).Select(Regular)]);
     }
 
     /// <summary>A scenario by its name.</summary>
@@ -55,11 +48,12 @@ public sealed class RaidScenarios
     /// <returns>The scenario, or null when Host does not offer it.</returns>
     public RaidScenario? Find(string? name) => name is null ? null : _byName.GetValueOrDefault(name);
 
-    private static RaidScenario Regular(string name, string map, int location) => new(
+    // The map selection places a scenario on the map by its location's asset id.
+    private static RaidScenario Regular(RaidMap map) => new(
         new MatchmakingScenario(
-            name,
-            new ScenarioParameters(ScenarioNames.RaidGameMode, name, 0, 0, 3, new UnknownFeatureFlags()),
+            map.Scenario,
+            new ScenarioParameters(ScenarioNames.RaidGameMode, map.Scenario, 0, 0, 3, new UnknownFeatureFlags()),
             new ScenarioUiSettings(Visible: true, Disabled: false, Active: true, [], []),
-            new ScenarioGameSettings(location, new MapConditions(IsOptIn: false, []))),
-        map);
+            new ScenarioGameSettings(map.LocationAssetId, new MapConditions(IsOptIn: false, []))),
+        map.World);
 }

@@ -181,6 +181,24 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Matchmaking_knows_every_raid_map_by_its_location()
+    {
+        Assert.Equal(
+            [
+                (GameNames.Maps.Dam, "TheDam", -636184135), (GameNames.Maps.BuriedCity, "BuriedCity", -1973721684),
+                (GameNames.Maps.Spaceport, "Spaceport", 594749606), (GameNames.Maps.BlueGate, "TheBlueGate", 1519485851),
+                (GameNames.Maps.StellaMontis, "MountainCompound", -2024805679), (GameNames.Maps.RivenTides, "RivenTides", -21263888),
+                (GameNames.Maps.PendolaPass, "FrozenTrail", 1538747736),
+            ],
+            Data.RaidMaps.Select(map => (map.World, map.Scenario, map.LocationAssetId)));
+        Assert.All(Data.Maps, map =>
+        {
+            RaidMap raidMap = Data.RaidMaps.Single(candidate => candidate.World == map.WorldName);
+            Assert.Equal((map.MapPackage, map.GameMode.LocationTag), (raidMap.MapPackage, raidMap.LocationTag));
+        });
+    }
+
+    [RealDataFact]
     public void Every_map_locks_doors_with_known_keys_and_areas()
     {
         HashSet<string> items = [.. Data.Items.All.Select(item => item.ItemClass)];

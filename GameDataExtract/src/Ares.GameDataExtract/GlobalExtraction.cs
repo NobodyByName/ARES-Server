@@ -45,11 +45,12 @@ internal sealed record GlobalExtraction
     /// <param name="layouts">The script layouts cooked blocks are read by.</param>
     /// <param name="gameplayTags">The network gameplay tag list.</param>
     /// <param name="maps">What the maps bring: their container classes and extraction animations.</param>
+    /// <param name="scenarios">The matchmaking scenario name of each location tag; not used without <paramref name="gameAssetTables"/>.</param>
     /// <param name="gameAssetTables">Whether to read the tables that need the game's whole item catalogue and its gameplay assets.</param>
     /// <returns>The tables.</returns>
     /// <exception cref="InvalidDataException">An asset is missing or does not decode.</exception>
     public static GlobalExtraction Read(GameArchive archive, AssetRegistry registry, ScriptLayouts layouts, IReadOnlyList<string> gameplayTags,
-        IReadOnlyList<MapContribution> maps, bool gameAssetTables)
+        IReadOnlyList<MapContribution> maps, IReadOnlyDictionary<string, string> scenarios, bool gameAssetTables)
     {
         long start = Stopwatch.GetTimestamp();
         PackageCache packages = PackageCache.FromArchive(archive);
@@ -59,7 +60,7 @@ internal sealed record GlobalExtraction
             GameplayTags = gameplayTags,
             Movement = MovementExtractor.Extract(packages),
             Loot = loot,
-            Assets = gameAssetTables ? ReadAssets(packages, registry, layouts, loot, maps.SelectMany(map => map.ExtractionAnimations)) : null,
+            Assets = gameAssetTables ? ReadAssets(packages, registry, layouts, loot, maps.SelectMany(map => map.ExtractionAnimations), scenarios) : null,
             ReadTime = Stopwatch.GetElapsedTime(start),
         };
     }
@@ -93,6 +94,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.PlayerDowned, [assets.PlayerDowned], json.PlayerDownedDefinition);
         writer.WriteTable(GameTables.ExperienceAssets, [assets.Experience], json.ExperienceAssets);
         writer.WriteTable(GameTables.CharacterSkills, assets.Skills, json.CharacterSkillDefinition);
+        writer.WriteTable(GameTables.RaidMaps, assets.RaidMaps, json.RaidMap);
         writer.WriteTable(GameTables.ZiplineDefaults, [assets.ZiplineDefaults], json.ZiplineLineDefaults);
         writer.WriteTable(GameTables.InteractionAnimationContainers, assets.Animations.Containers, json.InteractionAnimationContainer);
         writer.WriteTable(GameTables.TaggedInteractionAnimationContainers, assets.Animations.TagBased, json.TaggedInteractionAnimationContainer);
@@ -135,7 +137,7 @@ internal sealed record GlobalExtraction
     }
 
     private static GameAssetTables ReadAssets(PackageCache packages, AssetRegistry registry, ScriptLayouts layouts, LootDefinitionData loot,
-        IEnumerable<string> extractionAnimations)
+        IEnumerable<string> extractionAnimations, IReadOnlyDictionary<string, string> scenarios)
     {
         ItemSources sources = new(packages, registry, layouts);
         ItemTables items = ItemExtractor.Extract(packages, registry, layouts);
@@ -156,6 +158,7 @@ internal sealed record GlobalExtraction
             PlayerDownedReader.Read(sources, PlayerClasses.Pawn.Class, items.ItemsDestroyedWithOwner),
             ExperienceReader.Read(registry),
             new CharacterSkillReader(sources).Read(),
+            RaidMapReader.Read(sources, scenarios),
             ZiplineDefaultsReader.Read(new MapRuleSources(packages, layouts)),
             InteractionAnimationReader.Read(packages, layouts, loot.ContainerClasses.Select(row => row.SearchAnimation).OfType<string>(), extractionAnimations),
             DeathAnimationReader.Read(packages, layouts));
@@ -213,6 +216,7 @@ internal sealed record GlobalExtraction
         PlayerDownedDefinition PlayerDowned,
         ExperienceAssets Experience,
         ImmutableArray<CharacterSkillDefinition> Skills,
+        ImmutableArray<RaidMap> RaidMaps,
         ZiplineLineDefaults ZiplineDefaults,
         InteractionAnimationData Animations,
         DeathAnimationTable DeathAnimations);

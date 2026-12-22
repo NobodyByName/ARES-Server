@@ -156,13 +156,15 @@ internal sealed class ExtractCommand
             using GameArchive archive = GameArchive.Open(GameDirectory, keys, tocKey);
             CollisionProfiles profiles;
             IReadOnlyList<string> gameplayTags;
+            IReadOnlyDictionary<string, string> scenarios;
             AssetRegistry registry;
 
-            // The collision config pak is the main pak: it also holds the gameplay tags and the asset registry.
+            // The collision config pak is the main pak: it also holds the gameplay tags, the game settings and the asset registry.
             using (PakFile configPak = PakFile.Open(Path.Combine(GameDirectory, CollisionProfileConfig.ConfigPak), keys))
             {
                 profiles = CollisionProfiles.Load(configPak);
                 gameplayTags = GameplayTagReader.Read(configPak);
+                scenarios = gameAssetTables ? RaidMapReader.Scenarios(configPak) : new Dictionary<string, string>();
                 registry = AssetRegistry.Load(configPak);
             }
 
@@ -183,7 +185,7 @@ internal sealed class ExtractCommand
                 return ReadError;
             }
 
-            GlobalExtraction global = GlobalExtraction.Read(archive, registry, layouts, gameplayTags, maps, gameAssetTables);
+            GlobalExtraction global = GlobalExtraction.Read(archive, registry, layouts, gameplayTags, maps, scenarios, gameAssetTables);
             global.Write(writer);
             global.Describe(output);
             string manifest = writer.WriteManifest(GameBuild.GameDataBuildId, AresVersion.Current);
