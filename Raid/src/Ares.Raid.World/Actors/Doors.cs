@@ -88,7 +88,7 @@ public sealed record ExploitArea(int Index, Door Door, ulong Guid, ExploitPreven
 public sealed record DoorKey(IReadOnlySet<ushort> AssetIndexes, int Amount, bool Consume);
 
 /// <summary>
-/// The regular Dam doors. The client loads them with their World Partition cells; their buttons stay
+/// The map's regular doors. The client loads them with their World Partition cells; their buttons stay
 /// disabled until the server replicates their state, so the server references each door by its map path
 /// (cell package, world, persistent level, actor and its named buttons). Doors that start locked with unlock items
 /// also have their unlock button replicated.
@@ -135,7 +135,7 @@ public sealed class DoorCatalog
             areas.GetValueOrDefault((door.Cell, map.Doors[door.Index].ExploitPreventionArea!))
                 ?? throw new WorldPreparationException($"Door {map.Doors[door.Index].Actor} names the unknown exploit prevention area {map.Doors[door.Index].ExploitPreventionArea}"))
         {
-            Body = map.PlayerStartCapsule,
+            Body = PlayerStartCapsule.Group,
         })];
 
         return;

@@ -27,7 +27,7 @@ using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World;
 
-/// <summary>A prepared Dam raid: its seed, round, lighting, players, actors, doors, ladders, loot, loose items and elevators.</summary>
+/// <summary>A prepared raid on the server's map: its seed, round, lighting, players, actors, doors, ladders, loot, loose items and elevators.</summary>
 public sealed class RaidWorld
 {
     // The player services' group in the loop profile.
@@ -50,7 +50,7 @@ public sealed class RaidWorld
     private readonly List<ArcSpawnObserver> _observers = [];
     private bool _ticked;
 
-    internal RaidWorld(DamWorlds worlds, string matchId, int seed, string lighting)
+    internal RaidWorld(RaidWorlds worlds, string matchId, int seed, string lighting)
     {
         MatchId = matchId;
         Seed = seed;
@@ -111,7 +111,7 @@ public sealed class RaidWorld
             FlameLanded = ApplyArcFlame,
             RollingData = new ArcRollingData(GameData.ArcRolling, GameData.ArcSelfDestruct, GameData.Data.ArcExplosions.ByClass,
                 GameData.GroundMesh is { } ground ? new GroundNavigation(ground) : null),
-            Blast = new ArcBlast(Collision, GameData.Map.PlayerStartCapsule),
+            Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),
             Reinforcement = GameData.ArcReinforcement,
             WreckLoot = new ArcWreckLoot(GameData.ArcLoot, seed),
@@ -123,7 +123,7 @@ public sealed class RaidWorld
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports);
         FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
-        Rounds = new LaunchedRounds(Arcs, Collision, GameData.Map.PlayerStartCapsule, GameData.PlayerHitZones, SensedPlayers, ApplyRound);
+        Rounds = new LaunchedRounds(Arcs, Collision, PlayerStartCapsule.Group, GameData.PlayerHitZones, SensedPlayers, ApplyRound);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit));
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
             GameData.Items.PickupBodies);
@@ -132,7 +132,7 @@ public sealed class RaidWorld
             Hatches.Hatches.Count);
         StaticActors =
         [
-            new StaticWorldActor(ChannelLayout.LevelScript, Imports.LevelScriptGuid, map.World.LevelScriptClass, [replication.Encode(map.World.LevelScriptClass, new Dictionary<string, object?>
+            new StaticWorldActor(ChannelLayout.LevelScript, Imports.LevelScriptGuid, map.World.LevelScriptClass, [replication.Encode(ClassPaths.PioneerLevelScript, new Dictionary<string, object?>
             {
                 [PropertyNames.Role] = (ulong)NetRole.Authority,
                 [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
@@ -609,7 +609,7 @@ public sealed class RaidWorld
 
             long[] members = [.. players];
             RaidPlayer[] added = [.. players.Select((id, slot) => new RaidPlayer(GameData, id, LoadoutOf(loadouts, id)
-                ?? throw new WorldPreparationException("A player of the party has no loadout"), profiles, Spawns.Place(GameData.Map, start, slot), HealingLog,
+                ?? throw new WorldPreparationException("A player of the party has no loadout"), profiles, Spawns.Place(start, slot), HealingLog,
                 () => WorldSeconds(Clock()), Clock)
             {
                 Appearance = appearances?.FirstOrDefault(appearance => appearance.UserId == id),
@@ -647,7 +647,7 @@ public sealed class RaidWorld
             return null;
         }
 
-        return player.Motion?.Motion.Position is { } feet ? feet with { Z = feet.Z + GameData.Map.PlayerStartCapsule.HalfHeight } : player.Spawn.Location;
+        return player.Motion?.Motion.Position is { } feet ? feet with { Z = feet.Z + PlayerStartCapsule.Group.HalfHeight } : player.Spawn.Location;
     }
 
     /// <summary>Whether a party is already in this raid with the same loadouts and profiles; looks may change during a raid.</summary>
@@ -708,7 +708,7 @@ public sealed class RaidWorld
     {
         // The raid's own hatches and elevators are not in the map collision; a character in the air stands on neither.
         bool standing = Math.Abs(player.Motion?.Motion.Velocity.Z ?? 0) < AirborneSpeed;
-        PickupRelease release = new(feet, GameData.Map.PlayerStartCapsule.HalfHeight, yaw);
+        PickupRelease release = new(feet, PlayerStartCapsule.Group.HalfHeight, yaw);
         return release with
         {
             OnRaidActor = standing
@@ -837,24 +837,24 @@ public sealed class RaidWorld
     private static (string[] Active, string[] Loaded) DataLayerNames(MapData map, string lighting, RoundConfiguration round)
     {
         LightingScenario scenario = map.LightingScenarios.Single(row => row.Tag == lighting);
-        string[] lightingLayers = [.. DamDataLayers.All.Where(layer => Package(layer) == scenario.DataLayerPackage).Select(layer => layer.Name)];
+        string[] lightingLayers = [.. map.DataLayers.Where(layer => Package(layer) == scenario.DataLayerPackage).Select(layer => layer.Name)];
         if (lightingLayers.Length != 1)
         {
             throw new WorldPreparationException("The lighting has no unique data layer");
         }
 
         HashSet<string> roundPackages = [.. round.DataLayers.Select(layer => layer.Package)];
-        string[] selected = [.. lightingLayers, .. DamDataLayers.All.Where(layer => roundPackages.Contains(Package(layer))).Select(layer => layer.Name)];
-        string[] active = [.. selected.Concat(DamDataLayers.All.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Activated).Select(layer => layer.Name))
+        string[] selected = [.. lightingLayers, .. map.DataLayers.Where(layer => roundPackages.Contains(Package(layer))).Select(layer => layer.Name)];
+        string[] active = [.. selected.Concat(map.DataLayers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Activated).Select(layer => layer.Name))
             .Distinct().Order(StringComparer.Ordinal)];
-        string[] loaded = [.. DamDataLayers.All.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Loaded && !selected.Contains(layer.Name))
+        string[] loaded = [.. map.DataLayers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Loaded && !selected.Contains(layer.Name))
             .Select(layer => layer.Name).Order(StringComparer.Ordinal)];
         return (active, loaded);
 
         static string Package(DataLayer layer) => layer.Asset[..layer.Asset.LastIndexOf('.')];
     }
 
-    // Every Dam layer is a root layer, so the effective state is the target state.
+    // Every data layer is a root layer, so the effective state is the target state.
     private static StaticWorldActor DataLayers(ReplicationContext replication, ulong guid, IReadOnlyList<string> activeNames, IReadOnlyList<string> loadedNames)
     {
         object?[] active = [.. activeNames.Select(object? (name) => new NetworkName(name, 0))];

@@ -17,7 +17,7 @@ using Quaternion = System.Numerics.Quaternion;
 namespace Ares.GameDataExtract.Extraction;
 
 /// <summary>
-/// Builds the static collision of the Dam map from the installed game: every cell the map's persistent level lists
+/// Builds the static collision of a World Partition map from the installed game: every cell the map's persistent level lists
 /// (the level itself included) with its data layers, the landscape tiles of every cell, and one placement for each
 /// component or instance whose collision blocks any channel and whose body has geometry. Static mesh
 /// components and instances use their mesh's body, spline mesh and brush components the body setup they own, and box,
@@ -50,13 +50,15 @@ internal sealed class CollisionExtractor
 
     /// <summary>
     /// Extracts a map's collision from its package <paramref name="mapPackage"/> and its cells <paramref name="cellPackages"/>
-    /// of <paramref name="packages"/>; the map is named after the last segment of its package.
+    /// of <paramref name="packages"/>, which belong to the data layers <paramref name="dataLayers"/>; the map is named after
+    /// the last segment of its package.
     /// </summary>
     /// <exception cref="InvalidDataException">The map, its cell list or its landscape cannot be read.</exception>
-    public static (MapCollision Map, ExtractionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, string mapPackage, IReadOnlyList<string> cellPackages)
+    public static (MapCollision Map, ExtractionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, string mapPackage, IReadOnlyList<string> cellPackages,
+        IReadOnlyList<DataLayer> dataLayers)
     {
         CollisionExtractor extractor = new(packages, profiles, mapPackage);
-        extractor.Run([mapPackage, .. cellPackages]);
+        extractor.Run([mapPackage, .. cellPackages], dataLayers);
         MapCollision map = extractor._builder.Build();
         extractor._summary.ComplexMeshBodies = map.Bodies.Count(body => !body.ComplexMeshes.IsEmpty);
         extractor._summary.WithoutComplexCollision = map.Placements.Count(placement =>
@@ -64,11 +66,11 @@ internal sealed class CollisionExtractor
         return (map, extractor._summary);
     }
 
-    private void Run(IReadOnlyList<string> cellPackages)
+    private void Run(IReadOnlyList<string> cellPackages, IReadOnlyList<DataLayer> dataLayers)
     {
         CookedPackage level = _packages.Load(_mapPackage)
             ?? throw new InvalidDataException($"The map package {_mapPackage} is not in the game archives");
-        IReadOnlyList<MapCell> cells = MapCellReader.ReadCells(level, cellPackages, DamDataLayers.All);
+        IReadOnlyList<MapCell> cells = MapCellReader.ReadCells(level, cellPackages, dataLayers);
         LandscapeReader landscape = new(_components.Scenes, _surfaces);
         foreach (MapCell cell in cells)
         {

@@ -29,11 +29,11 @@ internal static class LootDefinitionExtractor
 {
     /// <summary>
     /// Extracts the tables. The container classes are every class the registered types name and every container Blueprint
-    /// class the map packages <paramref name="mapPackages"/> import (placed containers and spawner class lists). Blocks
-    /// are read with the chains of <paramref name="layouts"/>.
+    /// class the maps name, <paramref name="mapClasses"/> (placed containers and spawner class lists, see
+    /// <see cref="MapContainerClasses"/>). Blocks are read with the chains of <paramref name="layouts"/>.
     /// </summary>
     /// <exception cref="InvalidDataException">A data asset or table does not decode.</exception>
-    public static LootDefinitionData Extract(PackageCache packages, AssetRegistry registry, ScriptLayouts layouts, IEnumerable<string> mapPackages)
+    public static LootDefinitionData Extract(PackageCache packages, AssetRegistry registry, ScriptLayouts layouts, IEnumerable<string> mapClasses)
     {
         ScriptTypeSchemas schemas = layouts.Schemas(new Dictionary<string, StructSchema>(StringComparer.Ordinal)
         {
@@ -41,7 +41,7 @@ internal static class LootDefinitionExtractor
         });
         LootContainerTypeData types = LootContainerTypeReader.Read(packages, registry, layouts, schemas);
         SortedSet<string> classPaths = new(types.Classes, StringComparer.Ordinal);
-        classPaths.UnionWith(MapContainerClasses(packages, mapPackages));
+        classPaths.UnionWith(mapClasses);
         LootContainerClassReader reader = new(packages, layouts, schemas);
         List<LootContainerClass> classes = [];
         SortedDictionary<string, string> undecoded = new(StringComparer.Ordinal);
@@ -66,10 +66,12 @@ internal static class LootDefinitionExtractor
             [.. tables.SkillTables()]);
     }
 
-    /// <summary>The container Blueprint classes (<see cref="LootContainerBlueprintMembers.BlueprintPrefixes"/>) the packages import.</summary>
-    private static IEnumerable<string> MapContainerClasses(PackageCache packages, IEnumerable<string> mapPackages) => mapPackages
+    /// <summary>The container Blueprint classes (<see cref="LootContainerBlueprintMembers.BlueprintPrefixes"/>) a map's packages import.</summary>
+    /// <exception cref="InvalidDataException">A package is not in the game archives.</exception>
+    public static IReadOnlySet<string> MapContainerClasses(PackageCache packages, IEnumerable<string> mapPackages) => mapPackages
         .SelectMany(name => (packages.Load(name) ?? throw new InvalidDataException($"{name} is not in the game archives")).Header.ImportedPackageNames)
         .Select(imported => (Imported: imported, Leaf: imported[(imported.LastIndexOf('/') + 1)..]))
         .Where(entry => LootContainerBlueprintMembers.BlueprintPrefixes.Any(prefix => entry.Leaf.StartsWith(prefix, StringComparison.Ordinal)))
-        .Select(entry => $"{entry.Imported}.{entry.Leaf}_C");
+        .Select(entry => $"{entry.Imported}.{entry.Leaf}_C")
+        .ToImmutableSortedSet(StringComparer.Ordinal);
 }

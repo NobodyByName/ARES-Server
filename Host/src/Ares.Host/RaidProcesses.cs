@@ -41,11 +41,13 @@ public sealed record RaidLaunch(
     string ContentDirectory);
 
 /// <summary>Starts ARES-Raid as child processes and forwards their events to the Host log.</summary>
-internal sealed class RaidProcesses(RaidLaunch launch, JsonEventLog log) : IRaidStarter
+internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, JsonEventLog log) : IRaidStarter
 {
     /// <inheritdoc />
-    public IRaidServer Start(int slot)
+    public IRaidServer Start(int slot, string scenario)
     {
+        // A ticket saved before Host restarted can name a scenario it no longer offers.
+        string map = scenarios.Find(scenario)?.Map ?? throw new AllocationUnavailableException($"Host does not offer the scenario {scenario}");
         int gamePort = launch.GamePort + slot;
         int controlPort = launch.ControlPort + slot;
         ProcessStartInfo info = new(launch.Executable)
@@ -58,7 +60,7 @@ internal sealed class RaidProcesses(RaidLaunch launch, JsonEventLog log) : IRaid
         };
         string[] arguments =
         [
-            "--port", Text(gamePort), "--bind", launch.Bind.ToString(), "--advertise-host", launch.AdvertiseHost,
+            "--map", map, "--scenario", scenario, "--port", Text(gamePort), "--bind", launch.Bind.ToString(), "--advertise-host", launch.AdvertiseHost,
             "--control-port", Text(controlPort), "--control-token-file", launch.TokenFile, "--max-players", Text(launch.Players),
             "--fill-seconds", Text(launch.FillSeconds),
             "--loot-cull-distance", Text(launch.Settings.LootCullDistance), "--extraction-seconds", Text(launch.Settings.ExtractionSeconds),

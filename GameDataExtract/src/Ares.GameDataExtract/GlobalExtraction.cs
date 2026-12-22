@@ -1,0 +1,224 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Globalization;
+using Ares.Common.GameData;
+using Ares.GameDataExtract.Characters;
+using Ares.GameDataExtract.Cosmetics;
+using Ares.GameDataExtract.Enemies;
+using Ares.GameDataExtract.Items;
+using Ares.GameDataExtract.Loot;
+using Ares.GameDataExtract.Movement;
+using Ares.GameDataExtract.Output;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Registry;
+using Ares.GameDataExtract.Scripts;
+using Ares.GameDataExtract.World;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Cosmetics;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Experience;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Skills;
+using Ares.Structs.Game.World;
+
+namespace Ares.GameDataExtract;
+
+/// <summary>
+/// The global tables, which belong to no map (see <see cref="GameTables"/>): items, cosmetics, emotes, experience, ARCs,
+/// movement and loot definitions.
+/// </summary>
+internal sealed record GlobalExtraction
+{
+    public required IReadOnlyList<string> GameplayTags { get; init; }
+
+    public required MovementData Movement { get; init; }
+
+    public required LootDefinitionData Loot { get; init; }
+
+    private GameAssetTables? Assets { get; init; }
+
+    public required TimeSpan ReadTime { get; init; }
+
+    /// <summary>Reads the tables.</summary>
+    /// <param name="archive">The game's archives.</param>
+    /// <param name="registry">The asset registry.</param>
+    /// <param name="layouts">The script layouts cooked blocks are read by.</param>
+    /// <param name="gameplayTags">The network gameplay tag list.</param>
+    /// <param name="maps">What the maps bring: their container classes and extraction animations.</param>
+    /// <param name="gameAssetTables">Whether to read the tables that need the game's whole item catalogue and its gameplay assets.</param>
+    /// <returns>The tables.</returns>
+    /// <exception cref="InvalidDataException">An asset is missing or does not decode.</exception>
+    public static GlobalExtraction Read(GameArchive archive, AssetRegistry registry, ScriptLayouts layouts, IReadOnlyList<string> gameplayTags,
+        IReadOnlyList<MapContribution> maps, bool gameAssetTables)
+    {
+        long start = Stopwatch.GetTimestamp();
+        PackageCache packages = PackageCache.FromArchive(archive);
+        LootDefinitionData loot = LootDefinitionExtractor.Extract(packages, registry, layouts, maps.SelectMany(map => map.ContainerClasses));
+        return new GlobalExtraction
+        {
+            GameplayTags = gameplayTags,
+            Movement = MovementExtractor.Extract(packages),
+            Loot = loot,
+            Assets = gameAssetTables ? ReadAssets(packages, registry, layouts, loot, maps.SelectMany(map => map.ExtractionAnimations)) : null,
+            ReadTime = Stopwatch.GetElapsedTime(start),
+        };
+    }
+
+    /// <summary>Writes the tables.</summary>
+    /// <param name="writer">The game data writer.</param>
+    public void Write(GameDataWriter writer)
+    {
+        GameDataJsonContext json = GameDataJsonContext.Default;
+        writer.WriteTable(GameTables.GameplayTags, GameplayTags, json.String);
+        WriteMovement(writer);
+        writer.WriteTable(GameTables.LootContainerTypes, Loot.ContainerTypes, json.LootContainerType);
+        writer.WriteTable(GameTables.LootContainerClasses, Loot.ContainerClasses, json.LootContainerClass);
+        writer.WriteTable(GameTables.StaticValueLootTables, Loot.ValueTables, json.StaticValueLootTable);
+        writer.WriteTable(GameTables.SkillLootTables, Loot.SkillTables, json.SkillLootTable);
+        if (Assets is not { } assets)
+        {
+            return;
+        }
+
+        WriteItems(writer, assets.Items);
+        writer.WriteTable(GameTables.ArcDamageModels, assets.ArcDamage, json.ArcDamageModel);
+        writer.WriteTable(GameTables.ArcWeapons, assets.ArcWeapons.Sets, json.ArcWeaponSet);
+        writer.WriteTable(GameTables.ArcExplosions, assets.ArcExplosions.Sets, json.ArcExplosionSet);
+        writer.WriteTable(GameTables.ArcFlames, assets.ArcFlames.Sets, json.ArcFlameSet);
+        writer.WriteTable(GameTables.EnemyTables, assets.EnemyTables, json.EnemyTable);
+        writer.WriteTable(GameTables.ArcSpawnCosts, assets.ArcSpawnCosts, json.ArcSpawnCost);
+        writer.WriteTable(GameTables.Cosmetics, assets.Cosmetics, json.CosmeticItem);
+        writer.WriteTable(GameTables.Emotes, [assets.Emotes], json.EmoteTable);
+        writer.WriteTable(GameTables.PlayerHealth, [assets.PlayerHealth], json.PlayerHealthDefinition);
+        writer.WriteTable(GameTables.PlayerDowned, [assets.PlayerDowned], json.PlayerDownedDefinition);
+        writer.WriteTable(GameTables.ExperienceAssets, [assets.Experience], json.ExperienceAssets);
+        writer.WriteTable(GameTables.CharacterSkills, assets.Skills, json.CharacterSkillDefinition);
+        writer.WriteTable(GameTables.ZiplineDefaults, [assets.ZiplineDefaults], json.ZiplineLineDefaults);
+        writer.WriteTable(GameTables.InteractionAnimationContainers, assets.Animations.Containers, json.InteractionAnimationContainer);
+        writer.WriteTable(GameTables.TaggedInteractionAnimationContainers, assets.Animations.TagBased, json.TaggedInteractionAnimationContainer);
+        writer.WriteTable(GameTables.InteractNodeContainers, assets.Animations.NodeContainers, json.InteractNodeContainer);
+        writer.WriteTable(GameTables.DeathAnimations, [assets.DeathAnimations], json.DeathAnimationTable);
+    }
+
+    /// <summary>Prints what was read and what could not be decoded.</summary>
+    /// <param name="output">Standard output.</param>
+    public void Describe(TextWriter output)
+    {
+        output.WriteLine("Global tables:");
+        if (Assets is { } assets)
+        {
+            ItemTables items = assets.Items;
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {assets.Cosmetics.Length:N0} cosmetic items, {assets.Emotes.Emotes.Count:N0} emotes, {assets.Skills.Length:N0} character skills"));
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"ARC tables: {assets.ArcDamage.Length:N0} damage models, {assets.ArcWeapons.Sets.Length:N0} weapon sets, {assets.EnemyTables.Length:N0} enemy tables, {assets.ArcSpawnCosts.Length:N0} spawn costs"));
+            foreach (SkippedArcCapability skipped in assets.ArcWeapons.Skipped.Concat(assets.ArcExplosions.Skipped).Concat(assets.ArcFlames.Skipped))
+            {
+                output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"ARC capability not extracted: {skipped.ArcClass} capability {skipped.Id} ({skipped.Name}): {skipped.Reason}"));
+            }
+
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"Interaction animation tables: {assets.Animations.Containers.Length:N0} containers ({assets.Animations.Containers.Count(container => container.Alignment != InteractionAlignment.None):N0} aligned), {assets.Animations.TagBased.Length:N0} tag-based entries"));
+        }
+
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"Movement tables: {Movement.DodgeRolls.Count} dodge rolls, {Movement.VaultDefinitions.Count} vault definition sets, {Movement.HeavyLanding.Heavy.Count + Movement.HeavyLanding.Recovery.Count} landing levels, {Movement.GraphStateTags.Count} graph tags, {Movement.CharacterGraph.Count} graph nodes, {Movement.SprintBurstCurve.Count} sprint curve keys"));
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Gameplay tags: {GameplayTags.Count:N0} in the network tag list"));
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"Loot tables: {Loot.ContainerTypes.Length:N0} container types, {Loot.ContainerClasses.Length:N0} container classes, {Loot.ValueTables.Length:N0} value loot tables, {Loot.SkillTables.Length:N0} skill loot tables"));
+        foreach ((string classPath, string reason) in Loot.UndecodedClasses)
+        {
+            output.WriteLine($"Container class not decoded: {classPath}: {reason}");
+        }
+
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Phase times: read in {ReadTime.TotalSeconds:F1} s"));
+    }
+
+    private static GameAssetTables ReadAssets(PackageCache packages, AssetRegistry registry, ScriptLayouts layouts, LootDefinitionData loot,
+        IEnumerable<string> extractionAnimations)
+    {
+        ItemSources sources = new(packages, registry, layouts);
+        ItemTables items = ItemExtractor.Extract(packages, registry, layouts);
+        ArchetypeClass[] arcs = [.. Arcs.All.Select(arc => arc.Class)];
+        ImmutableArray<ArcDamageModel> arcDamage = new ArcDamageModelReader(sources).Read(arcs);
+        Dictionary<string, ArcDamageModel> damageByArc = arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal);
+        return new GameAssetTables(
+            items,
+            arcDamage,
+            new ArcWeaponReader(sources).Read(arcs, damageByArc),
+            new ArcExplosionReader(sources).Read(arcs, damageByArc),
+            new ArcFlameReader(sources).Read(arcs, damageByArc),
+            EnemyTableReader.Read(sources),
+            ArcSpawnCostReader.Read(new ArcBlueprints(sources), arcs),
+            CosmeticReader.Read(sources),
+            EmoteReader.Read(sources, PlayerClasses.Pawn.Class),
+            PlayerHealthReader.Read(sources, PlayerClasses.Pawn.Class),
+            PlayerDownedReader.Read(sources, PlayerClasses.Pawn.Class, items.ItemsDestroyedWithOwner),
+            ExperienceReader.Read(registry),
+            new CharacterSkillReader(sources).Read(),
+            ZiplineDefaultsReader.Read(new MapRuleSources(packages, layouts)),
+            InteractionAnimationReader.Read(packages, layouts, loot.ContainerClasses.Select(row => row.SearchAnimation).OfType<string>(), extractionAnimations),
+            DeathAnimationReader.Read(packages, layouts));
+    }
+
+    private void WriteMovement(GameDataWriter writer)
+    {
+        GameDataJsonContext json = GameDataJsonContext.Default;
+        writer.WriteTable(GameTables.DodgeRolls, Movement.DodgeRolls, json.DodgeRollSequence);
+        writer.WriteTable(GameTables.VaultDefinitions, Movement.VaultDefinitions, json.VaultDefinitionSet);
+        writer.WriteTable(GameTables.HeavyLandingLevels, Movement.HeavyLanding.Heavy, json.HeavyLandingLevel);
+        writer.WriteTable(GameTables.RecoveryLandingLevels, Movement.HeavyLanding.Recovery, json.HeavyLandingLevel);
+        writer.WriteTable(GameTables.GraphStateTags, Movement.GraphStateTags, json.String);
+        writer.WriteTable(GameTables.CharacterGraph, Movement.CharacterGraph, json.String);
+        writer.WriteTable(GameTables.SnapHookItem, [Movement.SnapHook], json.SnapHookItemDefaults);
+        writer.WriteTable(GameTables.SprintBurstCurve, Movement.SprintBurstCurve, json.WeightedCurveKey);
+    }
+
+    private static void WriteItems(GameDataWriter writer, ItemTables items)
+    {
+        GameDataJsonContext json = GameDataJsonContext.Default;
+        writer.WriteTable(GameTables.UsableItems, items.UsableItems, json.ItemDefinition);
+        writer.WriteTable(GameTables.ItemValues, items.ItemValues, json.ItemValue);
+        writer.WriteTable(GameTables.ItemDisplayTags, items.ItemDisplayTags, json.ItemDisplayTags);
+        writer.WriteTable(GameTables.ItemDisplayNames, items.ItemDisplayNames, json.ItemDisplayName);
+        writer.WriteTable(GameTables.WorldItemList, items.WorldItemList, json.String);
+        writer.WriteTable(GameTables.Augments, items.Augments, json.AugmentDefinition);
+        writer.WriteTable(GameTables.LoadoutFrames, items.LoadoutFrames, json.LoadoutFrameDefinition);
+        writer.WriteTable(GameTables.Firearms, items.Firearms, json.FirearmDefinition);
+        writer.WriteTable(GameTables.WeaponMods, items.WeaponMods, json.WeaponModDefinition);
+        writer.WriteTable(GameTables.AmmoTypes, items.AmmoTypes, json.String);
+        writer.WriteTable(GameTables.Shields, items.Shields, json.ShieldDefinition);
+        writer.WriteTable(GameTables.HealingItems, items.HealingItems, json.HealingItemDefinition);
+        writer.WriteTable(GameTables.PickupBodies, items.PickupBodies, json.PickupBody);
+        writer.WriteTable(GameTables.MenuAugments, items.Menu.Augments, json.MenuItem);
+        writer.WriteTable(GameTables.MenuCurrency, items.Menu.Currency, json.MenuItem);
+        writer.WriteTable(GameTables.MenuGadgets, items.Menu.Gadgets, json.MenuItem);
+        writer.WriteTable(GameTables.MenuSalvage, items.Menu.Salvage, json.MenuItem);
+        writer.WriteTable(GameTables.MenuShields, items.Menu.Shields, json.MenuItem);
+        writer.WriteTable(GameTables.MenuWeapons, items.Menu.Weapons, json.MenuItem);
+    }
+
+    /// <summary>The tables that need the game's whole item catalogue and its gameplay assets.</summary>
+    private sealed record GameAssetTables(
+        ItemTables Items,
+        ImmutableArray<ArcDamageModel> ArcDamage,
+        ArcWeaponData ArcWeapons,
+        ArcExplosionData ArcExplosions,
+        ArcFlameData ArcFlames,
+        ImmutableArray<EnemyTable> EnemyTables,
+        ImmutableArray<ArcSpawnCost> ArcSpawnCosts,
+        ImmutableArray<CosmeticItem> Cosmetics,
+        EmoteTable Emotes,
+        PlayerHealthDefinition PlayerHealth,
+        PlayerDownedDefinition PlayerDowned,
+        ExperienceAssets Experience,
+        ImmutableArray<CharacterSkillDefinition> Skills,
+        ZiplineLineDefaults ZiplineDefaults,
+        InteractionAnimationData Animations,
+        DeathAnimationTable DeathAnimations);
+}
+
+/// <summary>What a map brings to the global tables.</summary>
+/// <param name="ContainerClasses">The container Blueprint classes its packages name.</param>
+/// <param name="ExtractionAnimations">The animation containers of its extraction points.</param>
+internal sealed record MapContribution(IReadOnlyList<string> ContainerClasses, IReadOnlyList<string> ExtractionAnimations);

@@ -11,6 +11,7 @@ using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -312,7 +313,7 @@ public sealed class RocketeerTests
                 Players = () => _players,
                 Shooting = TestGameData.Raid.ArcShooting,
                 RollingData = new ArcRollingData(TestGameData.Raid.ArcRolling, TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass, null),
-                Blast = new ArcBlast(_world, TestGameData.Raid.Map.PlayerStartCapsule),
+                Blast = new ArcBlast(_world, PlayerStartCapsule.Group),
                 BlastLanded = Blasts.Add,
             };
             Rocketeer = Arcs.Spawn(Structs.Game.Enemies.Arcs.Rocketeer, at ?? s_rocketeer, default)!;

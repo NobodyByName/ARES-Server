@@ -1,10 +1,10 @@
 namespace Ares.Structs.Game.World;
 
 /// <summary>
-/// Protocol facts of a Dam raid that the installed game's files do not hold: the game mode identifier tag the server
-/// sends and matches player starts with, and the global actors it replicates.
+/// Protocol facts of a raid on any map that the installed game's files do not hold: the game mode identifier tag the
+/// server sends and matches player starts with, and the global actors it replicates.
 /// </summary>
-public static class DamProtocol
+public static class RaidProtocol
 {
     /// <summary>Identifier tag of the Salvage game mode; player starts carry it when Salvage may use them.</summary>
     public const string GameModeTag = "GameMode.Salvage";

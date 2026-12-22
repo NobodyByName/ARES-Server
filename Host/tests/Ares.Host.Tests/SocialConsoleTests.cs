@@ -1,5 +1,6 @@
 using Ares.Common.Logging;
 using Ares.Host.Services.Accounts;
+using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Players;
 using Ares.Host.Services.Social;
 
@@ -73,7 +74,7 @@ public sealed class SocialConsoleTests
     {
         JsonEventLog log = new(TextWriter.Null);
         AccountDirectory accounts = new(database.Store, TimeProvider.System);
-        PlayerRegistry players = new(database.Store, accounts, SyntheticHost.Catalog(Path.Combine(database.Directory, "content")), null, log, TimeProvider.System);
+        PlayerRegistry players = new(database.Store, accounts, SyntheticHost.Catalog(Path.Combine(database.Directory, "content")), new RaidScenarios([]), null, log, TimeProvider.System);
         console.Attach(new HostServices(accounts, players, null, Social: new SocialService(database.Store, accounts, players, log, TimeProvider.System)));
         return players;
     }

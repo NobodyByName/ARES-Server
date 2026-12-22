@@ -4,7 +4,6 @@ using Ares.Common.Control;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
-using Ares.Host.Services.Content;
 using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Social;
@@ -23,8 +22,8 @@ namespace Ares.Host.Services.Matchmaking;
 /// stay <c>MATCHING</c>. A party with several members shares one ticket (<see cref="PartyMatches"/>): this
 /// player's view of it is refreshed from the shared ticket on each request.
 /// </summary>
-public sealed partial class MatchmakingService(BackendGate gate, PartyService party, ProfileFactory profiles, RaidFleet? raids, JsonEventLog log,
-    InventoryStore inventory, long userId, TimeProvider time, PartyMatches matches)
+public sealed partial class MatchmakingService(BackendGate gate, PartyService party, ProfileFactory profiles, RaidScenarios scenarios, RaidFleet? raids,
+    JsonEventLog log, InventoryStore inventory, long userId, TimeProvider time, PartyMatches matches)
 {
     /// <summary>Seconds between client polls.</summary>
     internal const double PollingInterval = 2.0;
@@ -94,8 +93,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     /// <summary><c>POST /v1/shared/match/start</c>.</summary>
     public async Task<ServiceReply> StartAsync(MatchStartRequest request, CancellationToken cancellationToken)
     {
-        MatchmakingScenario? scenario = BackendContent.Scenarios.MatchmakingScenarios.FirstOrDefault(row => row.Name == request.MatchmakingScenario);
-        if (scenario is null)
+        if (scenarios.Find(request.MatchmakingScenario)?.Menu is not { } scenario)
         {
             return ServiceReply.Error(400, "unknown_local_scenario");
         }

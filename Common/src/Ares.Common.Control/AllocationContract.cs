@@ -8,7 +8,7 @@ namespace Ares.Common.Control;
 
 /// <summary>Host → Raid: reserve a raid for a matchmaking ticket.</summary>
 /// <param name="TicketId">The matchmaking ticket (canonical UUID).</param>
-/// <param name="ScenarioName">Matchmaking scenario, e.g. the Dam scenario.</param>
+/// <param name="ScenarioName">Matchmaking scenario; a Raid takes parties of the one it was started for.</param>
 /// <param name="PartyMemberIds">Tenancy user ids of the players in the party.</param>
 /// <param name="Loadouts">Optional inventory snapshot per player; omitted requests use empty loadouts.</param>
 /// <param name="Profiles">Optional public squad profiles, one per player.</param>

@@ -19,6 +19,7 @@ public sealed class MapData
             : throw Malformed($"its level script class '{levelScriptClass}' is not an object path");
         GameMode = content.GameMode;
         StreamingCells = content.StreamingCells;
+        DataLayers = content.DataLayers;
         LootSocketMeshes = content.LootSocketMeshes;
         LootSockets = content.LootSockets;
         if (LootSockets.FirstOrDefault(socket => (uint)socket.Mesh >= (uint)LootSocketMeshes.Length) is { } socketWithoutMesh)
@@ -29,7 +30,6 @@ public sealed class MapData
         LooseItemSockets = content.LooseItemSockets;
         PlacedLoot = content.PlacedLoot;
         PlayerStarts = content.PlayerStarts;
-        PlayerStartCapsule = content.PlayerStartCapsule;
         Ladders = content.Ladders;
         LadderLogic = content.LadderLogic;
         if (Ladders.Length > 0 && LadderLogic is null)
@@ -39,7 +39,6 @@ public sealed class MapData
 
         ZiplineLines = content.ZiplineLines;
         ZiplineLaunchers = content.ZiplineLaunchers;
-        ZiplineDefaults = content.ZiplineDefaults;
         PointsOfInterest = content.PointsOfInterest;
         LootLimiters = content.LootLimiters;
         DynamicLootSpawners = content.DynamicLootSpawners;
@@ -104,6 +103,9 @@ public sealed class MapData
     /// <summary>The generated World Partition cell packages, in ordinal order.</summary>
     public ImmutableArray<string> StreamingCells { get; }
 
+    /// <summary>The runtime data layers: the parts of the map a raid turns on, by its lighting and its round.</summary>
+    public ImmutableArray<DataLayer> DataLayers { get; }
+
     /// <summary>The static meshes that carry loot sockets; <see cref="LootSocket.Mesh"/> indexes them.</summary>
     public ImmutableArray<LootSocketMesh> LootSocketMeshes { get; }
 
@@ -119,9 +121,6 @@ public sealed class MapData
     /// <summary>The authored player starts of the persistent level.</summary>
     public ImmutableArray<PlayerStart> PlayerStarts { get; }
 
-    /// <summary>The capsule of generated group spawn points.</summary>
-    public PlayerStartCapsule PlayerStartCapsule { get; }
-
     /// <summary>The climbable ladders.</summary>
     public ImmutableArray<LadderPlacement> Ladders { get; }
 
@@ -133,11 +132,6 @@ public sealed class MapData
 
     /// <summary>The zipline launchers.</summary>
     public ImmutableArray<ActivatableZiplinePlacement> ZiplineLaunchers { get; }
-
-    /// <summary>
-    /// What every rideable zipline shares.
-    /// </summary>
-    public ZiplineLineDefaults ZiplineDefaults { get; }
 
     /// <summary>The points of interest.</summary>
     public ImmutableArray<PointOfInterest> PointsOfInterest { get; }

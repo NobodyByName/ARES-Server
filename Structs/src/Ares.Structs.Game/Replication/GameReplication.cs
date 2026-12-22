@@ -1852,7 +1852,6 @@ internal static class GameReplicationClassesPart0
         new("/Game/Pioneer/Core/Blueprints/Player/BP_PioneerPlayerState.BP_PioneerPlayerState_C", (ClassFlags)0xC40804U, "/Script/Angelscript.PioneerPlayerState", [], [], 0x9D3F8D96U),
         new("/Game/Pioneer/Core/GameModes/BP_ArcRaidersGameModeSalvage.BP_ArcRaidersGameModeSalvage_C", (ClassFlags)0xC4080CU, "/Game/Pioneer/Core/GameModes/BP_PioneerGameMode.BP_PioneerGameMode_C", [], [], 0x295E1466U),
         new("/Game/Pioneer/Core/GameModes/BP_PioneerGameMode.BP_PioneerGameMode_C", (ClassFlags)0xC4080DU, "/Script/Angelscript.PioneerGameModeSalvage", [], [], 0x295E1466U),
-        new("/Game/Pioneer/Maps/TheDam_02/TheDam_02_P.TheDam_02_P_C", (ClassFlags)0xC40804U, "/Script/Angelscript.PioneerLevelScript", [], [], 0xF07A15DAU),
         new("/Script/Angelscript.ActorAudioDataComponent", (ClassFlags)0xE40804U, "/Script/Engine.ActorComponent", ["/Script/Angelscript.ActorAudioDataComponent.Indooriness", "/Script/Angelscript.ActorAudioDataComponent.AvgDistanceNormalized"],
             [
                 new FunctionSchema("ServerSendEnvironmentValues", (FunctionFlags)0x80200050U, ["/Script/Angelscript.ActorAudioDataComponent.ServerSendEnvironmentValues.IndoorinessValue", "/Script/Angelscript.ActorAudioDataComponent.ServerSendEnvironmentValues.AvgDistanceNormalizedValue"]),
@@ -2146,15 +2145,15 @@ internal static class GameReplicationClassesPart0
         new("/Script/EmbarkGameplay.PreloadableEmbarkActor", (ClassFlags)0x30D008A4U, "/Script/EmbarkGameplay.EmbarkActor", [], [], 0x4BE6F5AU),
         new("/Script/EmbarkGlobalActorInterface.EmbarkGlobalActor", (ClassFlags)0x30D008A5U, "/Script/Engine.Actor", [], [], 0x295E1466U),
         new("/Script/EmbarkMovement.EmbarkCharacterMovementGlobalActorBase", (ClassFlags)0x30D008A5U, "/Script/EmbarkGlobalActorInterface.EmbarkGlobalActor", [], [], 0x295E1466U),
+        new("/Script/EmbarkMovement.EmbarkPawnMovementComponent", (ClassFlags)0x30F008A4U, "/Script/Engine.PawnMovementComponent", [], [], 0xCAAAEE3EU),
     ];
 }
 
-/// <summary>Entries 127 to 170 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 127 to 169 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart1
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
     [
-        new("/Script/EmbarkMovement.EmbarkPawnMovementComponent", (ClassFlags)0x30F008A4U, "/Script/Engine.PawnMovementComponent", [], [], 0xCAAAEE3EU),
         new("/Script/EmbarkReplicatedSubobjects.ActorComponentReplicatedSubobjects", (ClassFlags)0x30F008A4U, "/Script/Engine.ActorComponent", [], [], 0xCAAAEE3EU),
         new("/Script/EmbarkReplicatedSubobjects.ReplicatedSubobject", (ClassFlags)0x30D008A0U, "/Script/CoreUObject.Object", [], [], 0x0U),
         new("/Script/EmbarkReplicatedSubobjects.ReplicatedSubobjectWithPreSave", (ClassFlags)0x30D008A1U, "/Script/EmbarkReplicatedSubobjects.ReplicatedSubobject", [], [], 0x0U),

@@ -24,16 +24,17 @@ public sealed class RaidGameData
 {
     /// <summary>Builds the rules from loaded game data and ARES content.</summary>
     /// <param name="data">The game data.</param>
+    /// <param name="map">The map the raids run, one of <paramref name="data"/>.</param>
     /// <param name="content">The ARES content.</param>
     /// <param name="settings">The plain raid values; <see cref="RaidSettings.Default"/> by default.</param>
     /// <param name="appliedSkills">A tag of each character skill the raids act on; <see cref="AppliedSkills.Tags"/> by default.</param>
     /// <exception cref="AresContentException">The content does not fit the game data.</exception>
     /// <exception cref="GameDataException">The game data has no damage model for an ARC the servers spawn, lacks an experience category, or lacks a skill the raids act on.</exception>
-    public RaidGameData(GameDataSet data, AresContent content, RaidSettings? settings = null, IReadOnlyList<string>? appliedSkills = null)
+    public RaidGameData(GameDataSet data, MapData map, AresContent content, RaidSettings? settings = null, IReadOnlyList<string>? appliedSkills = null)
     {
         Data = data ?? throw new ArgumentNullException(nameof(data));
+        Map = map ?? throw new ArgumentNullException(nameof(map));
         ArgumentNullException.ThrowIfNull(content);
-        Map = data.Names.Dam;
         Items = new RaidItems(data, content);
         LootSpawn = content.LootSpawn(data);
         LootContentSettings contents = content.LootContents(data);
@@ -73,7 +74,7 @@ public sealed class RaidGameData
     /// <summary>The loaded game data.</summary>
     public GameDataSet Data { get; }
 
-    /// <summary>The map the raids run: the Dam.</summary>
+    /// <summary>The map the raids run.</summary>
     public MapData Map { get; }
 
     /// <summary>The item rules and facts.</summary>

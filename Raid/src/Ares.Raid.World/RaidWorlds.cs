@@ -19,11 +19,11 @@ using Ares.Structs.Net.Replication;
 namespace Ares.Raid.World;
 
 /// <summary>
-/// The Dam raid of this server: prepared by the first party's reservation, joined by later parties, released
-/// when its reservations end. Players of the raid are welcomed to the map and get their actors after they
+/// The raid of this server, on the map it runs: prepared by the first party's reservation, joined by later parties,
+/// released when its reservations end. Players of the raid are welcomed to the map and get their actors after they
 /// join it.
 /// </summary>
-public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
+public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 {
     private readonly Lock _lock = new();
     private readonly string? _lighting;
@@ -38,7 +38,7 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
     /// <param name="lootRules">How each raid picks the sockets that get a container; the map's rules with the content's spawn settings (<see cref="LootSpawnRules.Of"/>) by default.</param>
     /// <param name="collision">The map's static collision, or null when the operator has none; each raid indexes it.</param>
     /// <param name="profile">Where the game loop's section times go; a private one by default.</param>
-    public DamWorlds(RaidGameData gameData, Func<double> clock, string? lighting = null, Func<int>? random = null, LootSpawnRules? lootRules = null,
+    public RaidWorlds(RaidGameData gameData, Func<double> clock, string? lighting = null, Func<int>? random = null, LootSpawnRules? lootRules = null,
         MapCollision? collision = null, LoopProfile? profile = null)
     {
         Profile = profile ?? new LoopProfile();
@@ -54,7 +54,8 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
         _lighting = lighting;
         MapCollision = collision;
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn);
-        ReplicationCatalog catalog = WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData)));
+        ReplicationCatalog catalog = WorldImports.WithLevelScript(
+            WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData))), gameData.Map);
         Imports = new WorldImports(catalog, gameData);
         Replication = new ReplicationContext(
             catalog,

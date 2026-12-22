@@ -9,7 +9,6 @@ using Ares.Common.Logging;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
 using Ares.Structs.Net.Replication;
-using ScenarioNames = Ares.Structs.Backend.Matchmaking.ScenarioNames;
 
 namespace Ares.Raid;
 
@@ -35,6 +34,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
 
     private readonly Lock _lock = new();
     private readonly GameServerEndpoint _endpoint;
+    private readonly string _scenario;
     private readonly IWorldLifecycle _worlds;
     private readonly Func<double> _clock;
     private readonly double _timeout;
@@ -53,6 +53,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     /// Where players connect. Its name is the match id, which the
     /// client shows in its build-version corner; operators address the raid by it.
     /// </param>
+    /// <param name="scenario">The matchmaking scenario of the raid; parties of another one are refused.</param>
     /// <param name="worlds">Prepares the raid world.</param>
     /// <param name="clock">Monotonic clock in seconds.</param>
     /// <param name="maxPlayers">Most players in the raid, across every party.</param>
@@ -60,11 +61,13 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     /// <param name="fillWindow">Seconds after the first reservation during which other parties may join (0 to 600).</param>
     /// <param name="settleTimeout">Seconds a finished party waits for Host to settle its results (more than 0).</param>
     /// <param name="log">Where results dropped unsettled are reported, or null.</param>
-    public RaidAllocations(GameServerEndpoint endpoint, IWorldLifecycle worlds, Func<double>? clock = null, int maxPlayers = 1,
+    public RaidAllocations(GameServerEndpoint endpoint, string scenario, IWorldLifecycle worlds, Func<double>? clock = null, int maxPlayers = 1,
         double initializationTimeout = DefaultInitializationTimeout, double fillWindow = DefaultFillWindow,
         double settleTimeout = DefaultSettleTimeout, JsonEventLog? log = null)
     {
         _endpoint = endpoint ?? throw new ArgumentNullException(nameof(endpoint));
+        ArgumentException.ThrowIfNullOrEmpty(scenario);
+        _scenario = scenario;
         _worlds = worlds ?? throw new ArgumentNullException(nameof(worlds));
         if (initializationTimeout is <= 0 or > 600)
         {
@@ -106,7 +109,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     public AllocationResult Reserve(AllocationRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (!SessionAllocatorClient.IsCanonicalUuid(request.TicketId) || request.ScenarioName != ScenarioNames.TheDam
+        if (!SessionAllocatorClient.IsCanonicalUuid(request.TicketId) || request.ScenarioName != _scenario
             || request.PartyMemberIds.Count < 1 || request.PartyMemberIds.Count > _maxPlayers || request.PartyMemberIds.Any(player => player <= 0))
         {
             return AllocationResult.Failure(StatusCodes.Status400BadRequest, "unsupported_session_allocation");
@@ -434,7 +437,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
         return new Allocation(
             item.TicketId,
             matchId,
-            ScenarioNames.TheDam,
+            _scenario,
             item.Players,
             accepting ? AllocationStates.Available : AllocationStates.Waiting,
             accepting ? ServerInitializationStates.Ready : ServerInitializationStates.Initializing,

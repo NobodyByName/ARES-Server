@@ -509,9 +509,10 @@ internal static class LootSettingsContent
             }
         }
 
+        // A tag no loaded map uses may belong to a map this server did not load.
         public void LooseTag(string tag, string where)
         {
-            if (!_looseTags.Any(known => LootTags.IsTagOrBelow(known, tag)))
+            if (data.OtherMaps.IsEmpty && !_looseTags.Any(known => LootTags.IsTagOrBelow(known, tag)))
             {
                 throw invalid($"{where}: no loose item socket has the tag {tag} or a tag below it");
             }

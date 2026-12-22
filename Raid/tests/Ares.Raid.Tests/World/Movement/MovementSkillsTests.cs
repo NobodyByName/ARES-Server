@@ -257,7 +257,7 @@ public sealed class MovementSkillsTests
     {
         StaminaState stamina = StaminaState.Full(StaminaProfile.Default) with { Exhausted = exhausted };
         CharacterState state = new(0, position, false) { Stamina = exhausted ? stamina with { Stamina = 3 } : stamina };
-        return PlayerMovement.From(TestGameData.Data, Start, state, 0, world ?? s_floor, double.PositiveInfinity, skills);
+        return PlayerMovement.From(TestGameData.Data, TestGameData.Dam, Start, state, 0, world ?? s_floor, double.PositiveInfinity, skills);
     }
 
     private static Dictionary<uint, CharacterState> Run(PlayerMovement movement, uint last, Func<uint, ScriptedFrame> script) =>

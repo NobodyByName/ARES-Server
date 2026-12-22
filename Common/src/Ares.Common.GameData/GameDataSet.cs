@@ -39,6 +39,7 @@ public sealed class GameDataSet
         Experience = content.Experience;
         Skills = new CharacterSkillCatalog(content);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
+        OtherMaps = content.OtherMaps;
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
     }
@@ -103,26 +104,35 @@ public sealed class GameDataSet
     /// <summary>The character skills.</summary>
     public CharacterSkillCatalog Skills { get; }
 
-    /// <summary>Every map's data, ordered by world name.</summary>
+    /// <summary>The data of every loaded map, ordered by world name.</summary>
     public ImmutableArray<MapData> Maps { get; }
+
+    /// <summary>
+    /// World names of the maps the game data has but that were not loaded (<see cref="MapSelection"/>). A name in the
+    /// content that no loaded map knows may belong to one of them.
+    /// </summary>
+    public ImmutableArray<string> OtherMaps { get; }
 
     /// <summary>The game names a server treats specially, resolved.</summary>
     public ResolvedGameNames Names { get; }
 
-    /// <summary>Opens a game data directory, checks it and loads every table.</summary>
+    /// <summary>Opens a game data directory, checks it and loads its tables.</summary>
     /// <param name="directory">The configured game data directory.</param>
+    /// <param name="maps">The maps to load; every map by default.</param>
     /// <exception cref="GameDataException">
     /// The directory cannot be used (see <see cref="GameDataDirectory.Open"/>), a table is missing or malformed, the
     /// tables contradict each other, or a name of <see cref="GameNames"/> is missing; the message tells the operator why.
     /// </exception>
-    public static GameDataSet Load(string directory) => Load(GameDataDirectory.Open(directory));
+    public static GameDataSet Load(string directory, MapSelection? maps = null) => Load(GameDataDirectory.Open(directory), maps);
 
-    /// <summary>Loads every table of an opened game data directory.</summary>
-    /// <exception cref="GameDataException">See <see cref="Load(string)"/>.</exception>
-    public static GameDataSet Load(GameDataDirectory directory)
+    /// <summary>Loads the tables of an opened game data directory.</summary>
+    /// <param name="directory">The game data directory.</param>
+    /// <param name="maps">The maps to load; every map by default.</param>
+    /// <exception cref="GameDataException">See <see cref="Load(string, MapSelection)"/>.</exception>
+    public static GameDataSet Load(GameDataDirectory directory, MapSelection? maps = null)
     {
         ArgumentNullException.ThrowIfNull(directory);
-        return new GameDataSet(GameDataReader.Read(directory), directory.FullPath);
+        return new GameDataSet(GameDataReader.Read(directory, maps ?? MapSelection.All), directory.FullPath);
     }
 
     /// <summary>Checks and indexes tables made in memory, for example the tiny made-up data of a logic test.</summary>

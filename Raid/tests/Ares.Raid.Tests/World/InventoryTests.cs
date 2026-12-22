@@ -144,7 +144,7 @@ public sealed class InventoryTests
         InventoryItem[] items = [.. loadout.Items];
         int duck = Array.FindIndex(items, item => item.GameAssetId == TestGameData.RubberDuck.AssetId);
         items[duck] = items[duck] with { GameAssetId = 42 };
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 0);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 0);
         Assert.Throws<WorldPreparationException>(() => worlds.Prepare("inventory", [42], [loadout with { Items = items }]));
         Assert.Null(worlds.Current);
         items[duck] = loadout.Items[duck] with { Amount = 16 };

@@ -4,6 +4,7 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World.Movement;
 
@@ -55,7 +56,7 @@ public sealed class LongFallTests
         // where it drops freely onto the ground below: down to just above the ground, aside, or up into the air.
         CollisionWorld world = ScriptedClient.World((new Vector3D(0, 0, -10), new Vector3(200, 200, 10)), (new Vector3D(0, 0, -5010), new Vector3(8000, 8000, 10)));
         Vector3D there = new(x, 0, z);
-        PlayerMovement movement = new(TestGameData.Data, 0, default, 0, world);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, 0, default, 0, world);
         List<CharacterState> states = ScriptedClient.Deliver(movement, frame => new ScriptedFrame(Report(frame)), ScriptedClient.InOrder(3, 160));
         Assert.All(states, state => Assert.InRange(state.Velocity.Z, -PawnBlackboard.VelocityRange, PawnBlackboard.VelocityRange));
         HeavyLandingState[] landings = [.. states.Where(state => state.Landing is not null).Select(state => state.Landing!.Value).DistinctBy(landing => landing.StartFrame)];
@@ -94,7 +95,7 @@ public sealed class LongFallTests
         (sbyte forward, sbyte right) = ((sbyte)Math.Round(127 * Math.Cos(heading)), (sbyte)Math.Round(127 * Math.Sin(heading)));
 
         // The client's own path: the same simulation with nothing to follow.
-        PlayerMovement own = new(TestGameData.Data, 0, top, 0, world, double.PositiveInfinity);
+        PlayerMovement own = new(TestGameData.Data, TestGameData.Dam, 0, top, 0, world, double.PositiveInfinity);
         List<CharacterState> path = ScriptedClient.Deliver(own, frame => Script(frame, top), ScriptedClient.InOrder(3, 150));
 
         // The client reports its path exactly, drifting sideways from it (the body follows it with re-seeds in the air), or a
@@ -107,7 +108,7 @@ public sealed class LongFallTests
         ];
         foreach (Func<uint, Vector3D> client in clients)
         {
-            PlayerMovement movement = new(TestGameData.Data, 0, top, 0, world);
+            PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, 0, top, 0, world);
             List<CharacterState> states = ScriptedClient.Deliver(movement, frame => Script(frame, client(frame)), ScriptedClient.InOrder(3, 150));
             CharacterState landed = states.First(state => state.Landing is not null);
 
@@ -143,7 +144,7 @@ public sealed class LongFallTests
         (ZiplineLine line, int index) = TestGameData.Dam.ZiplineLines.Select((placement, at) => (Line: ZiplineLine.From(TestGameData.Data, placement), Index: at))
             .MaxBy(entry => Math.Abs(entry.Line.Rotation.Pitch));
         bool downwards = line.Rotation.Pitch < 0;
-        double halfHeight = TestGameData.Dam.PlayerStartCapsule.HalfHeight;
+        double halfHeight = PlayerStartCapsule.Group.HalfHeight;
         Vector3D hang = ZiplineMovement.HangOffset(TestGameData.Data);
         double end = downwards ? line.Length : 0;
         Vector3D bottom = Feet(end);
@@ -152,17 +153,17 @@ public sealed class LongFallTests
         double from = end - (step * 60);
 
         // Without the ride the descent reads as a fall; riding, touching down at the line's end is not one.
-        PlayerMovement unknown = new(TestGameData.Data, 0, Ride(0), 0, ground);
+        PlayerMovement unknown = new(TestGameData.Data, TestGameData.Dam, 0, Ride(0), 0, ground);
         Assert.Contains(ScriptedClient.Deliver(unknown, frame => new ScriptedFrame(Ride(frame)), ScriptedClient.InOrder(3, 100)),
             state => state.Landing is not null);
-        PlayerMovement riding = new(TestGameData.Data, 0, Ride(0), 0, ground);
+        PlayerMovement riding = new(TestGameData.Data, TestGameData.Dam, 0, Ride(0), 0, ground);
         riding.Ride(1, index);
         List<CharacterState> states = ScriptedClient.Deliver(riding, frame => new ScriptedFrame(Ride(frame)), ScriptedClient.InOrder(3, 100));
         Assert.DoesNotContain(states, state => state.Landing is not null);
         Assert.NotNull(states[^1].Zipline);
 
         // Dropping off the line ends the ride; the fall to the ground below then lands as any fall does.
-        PlayerMovement dropping = new(TestGameData.Data, 0, Ride(0), 0, ScriptedClient.World((bottom with { Z = bottom.Z - 1510 }, new Vector3(4000, 4000, 10))));
+        PlayerMovement dropping = new(TestGameData.Data, TestGameData.Dam, 0, Ride(0), 0, ScriptedClient.World((bottom with { Z = bottom.Z - 1510 }, new Vector3(4000, 4000, 10))));
         dropping.Ride(1, index);
         Vector3D detached = Ride(20);
         List<CharacterState> fell = ScriptedClient.Deliver(dropping, frame => new ScriptedFrame(Drop(frame)), ScriptedClient.InOrder(3, 120));

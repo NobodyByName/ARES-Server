@@ -5,6 +5,7 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World.Movement;
 
@@ -13,8 +14,7 @@ public sealed class VaultMovementTests
     private const double Tick = 1.0 / 30;
     private const PlacementFlags Solid = PlacementFlags.BlocksPawn | PlacementFlags.BlocksClimbable;
     private static readonly MovementInput s_press = new(10, 126, 0, MovementButtons.Jump);
-    private static readonly Lazy<VaultCapsule> s_capsule = new(() => new VaultCapsule(TestGameData.Dam.PlayerStartCapsule.Radius, TestGameData.Dam.PlayerStartCapsule.HalfHeight,
-        TestGameData.Dam.PlayerStartCapsule.HalfHeight, 40));
+    private static readonly VaultCapsule s_capsule = new(PlayerStartCapsule.Group.Radius, PlayerStartCapsule.Group.HalfHeight, PlayerStartCapsule.Group.HalfHeight, 40);
 
     [Fact]
     public void A_vault_is_looked_for_on_a_jump_press_with_input_or_on_request()
@@ -140,7 +140,7 @@ public sealed class VaultMovementTests
 
     // A character standing at the origin facing +X with a wall face at X = 100, 115 high, on a floor at height 0.
     private static VaultQuery Standing() =>
-        new(new Vector3D(0, 0, s_capsule.Value.HalfHeight), 0, 0, 0, InputDirection.Forward, default, Vector3.UnitZ, OnGround: true, Falling: false, s_capsule.Value);
+        new(new Vector3D(0, 0, s_capsule.HalfHeight), 0, 0, 0, InputDirection.Forward, default, Vector3.UnitZ, OnGround: true, Falling: false, s_capsule);
 
     private static CollisionWorld World(double depth, PlacementFlags blocks)
     {

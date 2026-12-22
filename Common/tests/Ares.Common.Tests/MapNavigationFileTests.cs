@@ -110,7 +110,7 @@ public sealed class MapNavigationFileTests
     [RealDataFact]
     public void The_dam_has_its_air_navigation_octrees_and_visibility_blockers()
     {
-        MapData dam = RealGameData.Data.Names.Dam;
+        MapData dam = RealGameData.Dam;
         Assert.NotEmpty(dam.AirNavigation.Octrees);
         AirNavigationOctree wasp = dam.AirNavigation.For(60)!;
         Assert.Equal(OctreeNavigationMembers.DefaultVoxelSize, wasp.VoxelSize);

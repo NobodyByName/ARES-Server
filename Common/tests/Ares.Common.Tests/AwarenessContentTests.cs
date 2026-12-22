@@ -67,7 +67,7 @@ public sealed class AwarenessContentTests : IDisposable
     public void Every_shipped_blocker_size_names_a_tag_of_the_dam_and_a_misspelt_one_is_refused()
     {
         VisibilityBlockerRadii shipped = ShippedContent.Value.VisibilityBlockers(RealGameData.Data);
-        Assert.All(shipped.Radii.Keys, key => Assert.Contains(RealGameData.Data.Names.Dam.VisibilityBlockers.Tags,
+        Assert.All(shipped.Radii.Keys, key => Assert.Contains(RealGameData.Dam.VisibilityBlockers.Tags,
             tag => VisibilityBlockerRadii.KeyOf(tag).Equals(key, StringComparison.OrdinalIgnoreCase)));
 
         ShippedContent.CopyTo(_directory);

@@ -22,8 +22,9 @@ public interface IRaidStarter
 {
     /// <summary>Starts the Raid server for <paramref name="slot"/>; each slot has its own ports.</summary>
     /// <param name="slot">0 up to the raid capacity minus one.</param>
+    /// <param name="scenario">Name of the matchmaking scenario the raid is for.</param>
     /// <exception cref="AllocationUnavailableException">The server could not be started.</exception>
-    IRaidServer Start(int slot);
+    IRaidServer Start(int slot, string scenario);
 }
 
 /// <summary>The raid of a ticket failed to start as many times in a row as the fleet allows; the fleet stopped trying for that ticket.</summary>
@@ -41,9 +42,10 @@ public sealed class RaidStartFailedException(int attempts, string? lastError)
 
 /// <summary>A raid running on the fleet.</summary>
 /// <param name="Slot">Its slot.</param>
+/// <param name="Scenario">Name of its matchmaking scenario.</param>
 /// <param name="MatchId">Its id, the match id; null while its server starts.</param>
 /// <param name="Players">User ids of the players reserved in it.</param>
-public sealed record RunningRaid(int Slot, string? MatchId, IReadOnlyList<long> Players);
+public sealed record RunningRaid(int Slot, string Scenario, string? MatchId, IReadOnlyList<long> Players);
 
 /// <summary>A ticket placed in a raid.</summary>
 /// <param name="MatchId">The raid.</param>
@@ -53,14 +55,14 @@ public sealed record RaidPlacement(string MatchId, IReadOnlyList<long> Joined, I
 
 /// <summary>
 /// The Raid servers Host starts during matchmaking: one per raid, at most <c>capacity</c> at once.
-/// A new ticket joins a running raid that still takes parties, else starts a new server. A slot is
+/// A new ticket joins a running raid of its scenario that still takes parties, else starts a new server. A slot is
 /// freed when its server exits, which it does once its raid is over. Every account shares one fleet,
 /// so calls take turns. A server that exits, fails to start or does not answer in time before its raid
 /// exists is a failed start of its ticket's raid; after <c>startAttempts</c> in a row the ticket gives up.
 /// </summary>
 /// <param name="starter">Starts the servers.</param>
 /// <param name="capacity">Most raids running at once.</param>
-/// <param name="players">Most players in one raid; above 1, a new ticket waits for a starting raid instead of starting another.</param>
+/// <param name="players">Most players in one raid; above 1, a new ticket waits for a starting raid of its scenario instead of starting another.</param>
 /// <param name="time">Clock for the startup timeout.</param>
 /// <param name="startAttempts">Failed starts in a row after which a ticket gives up.</param>
 public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, TimeProvider time, int startAttempts = HostSettings.DefaultRaidStartAttempts)
@@ -211,7 +213,7 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
         lock (_state)
         {
             return [.. _slots.Where(pair => !pair.Value.Server.HasExited).OrderBy(pair => pair.Key)
-                .Select(pair => new RunningRaid(pair.Key, pair.Value.MatchId, [.. pair.Value.Tickets.Values.SelectMany(ticketPlayers => ticketPlayers)]))];
+                .Select(pair => new RunningRaid(pair.Key, pair.Value.Scenario, pair.Value.MatchId, [.. pair.Value.Tickets.Values.SelectMany(ticketPlayers => ticketPlayers)]))];
         }
     }
 
@@ -286,7 +288,7 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
                 return joined;
             }
 
-            if (_slots.Count >= capacity || (players > 1 && _slots.Values.Any(item => item.MatchId is null)))
+            if (_slots.Count >= capacity || (players > 1 && _slots.Values.Any(item => item.MatchId is null && item.Scenario == request.ScenarioName)))
             {
                 return null;
             }
@@ -295,7 +297,7 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
             IRaidServer server;
             try
             {
-                server = starter.Start(index);
+                server = starter.Start(index, request.ScenarioName);
             }
             catch (AllocationUnavailableException error)
             {
@@ -304,7 +306,7 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
                 throw;
             }
 
-            slot = new Slot(server, time.GetTimestamp());
+            slot = new Slot(server, request.ScenarioName, time.GetTimestamp());
             lock (_state)
             {
                 slot.Tickets[request.TicketId] = request.PartyMemberIds;
@@ -352,10 +354,11 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
         return allocation;
     }
 
-    /// <summary>Offers the ticket to each running raid that still takes parties.</summary>
+    /// <summary>Offers the ticket to each running raid of its scenario that still takes parties.</summary>
     private async Task<Allocation?> JoinAsync(AllocationRequest request, CancellationToken cancellationToken)
     {
-        foreach (Slot slot in _slots.OrderBy(pair => pair.Key).Select(pair => pair.Value).Where(item => item.MatchId is not null && !item.Full))
+        foreach (Slot slot in _slots.OrderBy(pair => pair.Key).Select(pair => pair.Value)
+            .Where(item => item.MatchId is not null && !item.Full && item.Scenario == request.ScenarioName))
         {
             Allocation? allocation;
             try
@@ -493,8 +496,11 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
         slot?.Server.Dispose();
     }
 
-    private sealed class Slot(IRaidServer server, long started)
+    private sealed class Slot(IRaidServer server, string scenario, long started)
     {
+        /// <summary>The scenario of the raid; only its tickets join.</summary>
+        public string Scenario { get; } = scenario;
+
         /// <summary>Tickets reserved in this raid, with their players.</summary>
         public Dictionary<string, IReadOnlyList<long>> Tickets { get; } = [];
 

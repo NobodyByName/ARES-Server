@@ -19,8 +19,8 @@ public sealed class LootSocketClassesTests
 
         Assert.Empty(cabinet.OverrideMaterials);
         Assert.NotEmpty(type.Variants);
-        Assert.Equal(type.Classes, LootSocketClasses.Candidates(TestGameData.Data, cabinet));
-        Assert.Equal(type.Classes, LootSocketClasses.Supported(TestGameData.Data, cabinet));
+        Assert.Equal(type.Classes, TestGameData.Candidates(cabinet));
+        Assert.Equal(type.Classes, TestGameData.Supported(cabinet));
         Assert.EndsWith(ServerCabinetClass, Assert.Single(type.Classes).Class, StringComparison.Ordinal);
     }
 
@@ -33,11 +33,11 @@ public sealed class LootSocketClassesTests
 
         LootSocket painted = cabinet with { OverrideMaterials = [variant.Material] };
         Assert.Equal(variant.Material, LootSocketClasses.Material(painted, TestGameData.Dam.LootSocketMeshes));
-        Assert.Equal(variant.Classes, LootSocketClasses.Candidates(TestGameData.Data, painted));
+        Assert.Equal(variant.Classes, TestGameData.Candidates(painted));
         Assert.NotEqual(type.Classes, variant.Classes);
 
         LootSocket upperCase = cabinet with { OverrideMaterials = [variant.Material.ToUpperInvariant()] };
-        Assert.Equal(variant.Classes, LootSocketClasses.Candidates(TestGameData.Data, upperCase));
+        Assert.Equal(variant.Classes, TestGameData.Candidates(upperCase));
     }
 
     [Fact]
@@ -66,8 +66,8 @@ public sealed class LootSocketClassesTests
         LootSocket wreck = TestGameData.Dam.LootSockets.First(socket => socket.ContainerTag == UnmatchedTag);
 
         Assert.Null(TestGameData.Loot.FindContainerType(UnmatchedTag));
-        Assert.Empty(LootSocketClasses.Candidates(TestGameData.Data, wreck));
-        Assert.Empty(LootSocketClasses.Supported(TestGameData.Data, wreck));
+        Assert.Empty(TestGameData.Candidates(wreck));
+        Assert.Empty(TestGameData.Supported(wreck));
     }
 
     [Fact]
@@ -76,8 +76,8 @@ public sealed class LootSocketClassesTests
         int unsupported = 0;
         foreach (LootSocket socket in TestGameData.Dam.LootSockets)
         {
-            IReadOnlyList<ArchetypeClass> candidates = LootSocketClasses.Candidates(TestGameData.Data, socket);
-            IReadOnlyList<ArchetypeClass> supported = LootSocketClasses.Supported(TestGameData.Data, socket);
+            IReadOnlyList<ArchetypeClass> candidates = TestGameData.Candidates(socket);
+            IReadOnlyList<ArchetypeClass> supported = TestGameData.Supported(socket);
             Assert.Equal(candidates.Where(candidate => LootSocketClasses.Served(TestGameData.Loot, candidate.Class) is not null), supported);
             unsupported += candidates.Count - supported.Count;
         }

@@ -13,7 +13,10 @@ internal sealed record VisibilityBlockersDocument(
 /// <summary>Turns <c>visibility-blockers.json</c> into blocker radii.</summary>
 internal static class VisibilityBlockerContent
 {
-    /// <summary>Checks the radii: positive and finite, keys not empty or repeated, and naming tags the game data's blockers use when it has any.</summary>
+    /// <summary>
+    /// Checks the radii: positive and finite, keys not empty or repeated, and naming tags the game data's blockers use when it
+    /// has any and every map is loaded.
+    /// </summary>
     /// <param name="document">The file.</param>
     /// <param name="data">The game data: the maps' blocker tags.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
@@ -39,7 +42,7 @@ internal static class VisibilityBlockerContent
                 throw invalid($"the radius of {key} must be positive");
             }
 
-            if (known.Count > 0 && !known.Contains(key))
+            if (known.Count > 0 && data.OtherMaps.IsEmpty && !known.Contains(key))
             {
                 throw invalid($"no visibility blocker of the game data is tagged {key}; tags: {string.Join(", ", known.Order(StringComparer.Ordinal))}");
             }

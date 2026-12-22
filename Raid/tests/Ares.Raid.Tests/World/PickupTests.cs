@@ -64,7 +64,7 @@ public sealed class PickupTests
         Vector3D ahead = new(
             Math.Round(reported.X + (Pickups.DropDistance * Math.Cos(heading))),
             Math.Round(reported.Y + (Pickups.DropDistance * Math.Sin(heading))),
-            Math.Round(reported.Z + TestGameData.Dam.PlayerStartCapsule.HalfHeight));
+            Math.Round(reported.Z + PlayerStartCapsule.Group.HalfHeight));
         Assert.Equal(ahead, pickup.Location);
         Assert.Equal((session.Principal.UserId, 0, 0.0, 0.0), (pickup.DroppedBy, pickup.DroppingPlayerId, pickup.Rotation.Pitch, pickup.Rotation.Roll));
         Assert.Equal(session.Raid.WorldSeconds(time - 0.3), pickup.DroppedAt, 6);
@@ -542,7 +542,7 @@ public sealed class PickupTests
     }
 
     // A character standing at a place, facing along X.
-    private static PickupRelease At(Vector3D feet) => new(feet, TestGameData.Dam.PlayerStartCapsule.HalfHeight, 0);
+    private static PickupRelease At(Vector3D feet) => new(feet, PlayerStartCapsule.Group.HalfHeight, 0);
 
     private static ContainerItem Ducks(int amount) => new(s_duck.Value, Guid.NewGuid(), amount, 1);
 

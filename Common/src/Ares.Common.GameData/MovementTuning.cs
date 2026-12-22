@@ -1,9 +1,10 @@
 using System.Collections.Immutable;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
 
-/// <summary>Movement tuning read from the game: dodge rolls, vaults, landings, graph tags, the snap hook, sprint and interaction animations.</summary>
+/// <summary>Movement tuning read from the game: dodge rolls, vaults, landings, graph tags, the snap hook, ziplines, sprint and interaction animations.</summary>
 public sealed class MovementTuning
 {
     private readonly Dictionary<string, GraphTagBit> _graphTags;
@@ -19,6 +20,7 @@ public sealed class MovementTuning
         GraphStateTags = content.GraphStateTags;
         _graphTags = GameDataIndex.Unique(GraphStateTags.Select((tag, index) => (tag, new GraphTagBit(tag, index))), "graph state tag", StringComparer.Ordinal);
         SnapHookItem = content.SnapHookItem;
+        ZiplineDefaults = content.ZiplineDefaults;
         SprintBurstCurve = content.SprintBurstCurve;
         InteractionAnimationContainers = content.InteractionAnimationContainers;
         TaggedInteractionAnimationContainers = content.TaggedInteractionAnimationContainers;
@@ -74,6 +76,9 @@ public sealed class MovementTuning
 
     /// <summary>The snap hook item's class defaults.</summary>
     public SnapHookItemDefaults SnapHookItem { get; }
+
+    /// <summary>What every rideable zipline shares.</summary>
+    public ZiplineLineDefaults ZiplineDefaults { get; }
 
     /// <summary>The sprint burst alpha curve over elapsed seconds.</summary>
     public ImmutableArray<WeightedCurveKey> SprintBurstCurve { get; }

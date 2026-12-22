@@ -20,6 +20,9 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.StreamingCells"/>.</summary>
     public ImmutableArray<string> StreamingCells { get; init; } = [];
 
+    /// <summary><see cref="MapTables.DataLayers"/>.</summary>
+    public ImmutableArray<DataLayer> DataLayers { get; init; } = [];
+
     /// <summary><see cref="MapTables.LootSocketMeshes"/>.</summary>
     public ImmutableArray<LootSocketMesh> LootSocketMeshes { get; init; } = [];
 
@@ -35,9 +38,6 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.PlayerStarts"/>.</summary>
     public ImmutableArray<PlayerStart> PlayerStarts { get; init; } = [];
 
-    /// <summary>The one row of <see cref="MapTables.PlayerStartCapsule"/>.</summary>
-    public required PlayerStartCapsule PlayerStartCapsule { get; init; }
-
     /// <summary><see cref="MapTables.Ladders"/>.</summary>
     public ImmutableArray<LadderPlacement> Ladders { get; init; } = [];
 
@@ -49,9 +49,6 @@ public sealed record MapContent
 
     /// <summary><see cref="MapTables.ZiplineLaunchers"/>.</summary>
     public ImmutableArray<ActivatableZiplinePlacement> ZiplineLaunchers { get; init; } = [];
-
-    /// <summary>The one row of <see cref="MapTables.ZiplineDefaults"/>.</summary>
-    public required ZiplineLineDefaults ZiplineDefaults { get; init; }
 
     /// <summary><see cref="MapTables.PointsOfInterest"/>.</summary>
     public ImmutableArray<PointOfInterest> PointsOfInterest { get; init; } = [];

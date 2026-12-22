@@ -16,6 +16,7 @@ using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Physics;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -379,7 +380,7 @@ public sealed class PopTests
     [RealDataFact]
     public void On_a_hillside_of_the_dam_it_leaps_as_high_from_every_side()
     {
-        RaidGameData game = new(RealGameData.Data, ShippedContent.Value);
+        RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
         CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
         PlacementFlags ground = CollisionChannelMask.Of(GameCollisionChannels.Minion);
         Vector3D feet = Floor(0, 0);
@@ -425,7 +426,7 @@ public sealed class PopTests
     [RealDataFact]
     public void A_raid_on_the_dam_spawns_them_and_they_chase_players_down()
     {
-        RaidGameData game = new(RealGameData.Data, ShippedContent.Value);
+        RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
         CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
         ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
@@ -490,7 +491,7 @@ public sealed class PopTests
         {
             Players = () => players,
             RollingData = new ArcRollingData(game.ArcRolling, game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass, new GroundNavigation(game.GroundMesh!)),
-            Blast = new ArcBlast(world, game.Map.PlayerStartCapsule),
+            Blast = new ArcBlast(world, PlayerStartCapsule.Group),
             BlastLanded = blasts.Add,
         };
 
@@ -510,7 +511,7 @@ public sealed class PopTests
             {
                 Players = () => Players,
                 RollingData = new ArcRollingData(TestGameData.Raid.ArcRolling, TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass, null),
-                Blast = new ArcBlast(floor, TestGameData.Raid.Map.PlayerStartCapsule),
+                Blast = new ArcBlast(floor, PlayerStartCapsule.Group),
                 BlastLanded = Blasts.Add,
             };
             Pop = Arcs.Spawn(Structs.Game.Enemies.Arcs.Pop, s_pop, default)!;

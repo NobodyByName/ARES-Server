@@ -64,12 +64,12 @@ public sealed class FrameReadBackTests
     {
         Dictionary<uint, CharacterState> reference = ReferenceRun.Run(s_floor, s_start, Start + 2, Last,
             frame => ReferenceRun.Input(frame, Input(frame), Input(frame - 1)));
-        List<CharacterState> whole = ScriptedClient.Deliver(new PlayerMovement(TestGameData.Data, Start, s_start, 0, s_floor), Script, ScriptedClient.InOrder(Start + 3, Last));
+        List<CharacterState> whole = ScriptedClient.Deliver(new PlayerMovement(TestGameData.Data, TestGameData.Dam, Start, s_start, 0, s_floor), Script, ScriptedClient.InOrder(Start + 3, Last));
         const uint Seed = Slide + 10;
         CharacterState seed = whole[(int)(Seed - Start - 1)];
         Assert.NotNull(seed.Slide);
 
-        List<CharacterState> continued = ScriptedClient.Deliver(PlayerMovement.From(TestGameData.Data, Seed, seed, 0, s_floor), Script, ScriptedClient.InOrder(Seed + 1, Last));
+        List<CharacterState> continued = ScriptedClient.Deliver(PlayerMovement.From(TestGameData.Data, TestGameData.Dam, Seed, seed, 0, s_floor), Script, ScriptedClient.InOrder(Seed + 1, Last));
 
         Assert.Equal(whole[(int)(Seed - Start)..], continued);
         return;

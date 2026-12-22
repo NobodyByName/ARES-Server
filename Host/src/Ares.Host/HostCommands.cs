@@ -21,12 +21,12 @@ namespace Ares.Host;
 /// <param name="Players">Player registry.</param>
 /// <param name="Raids">Running raids; null when matchmaking starts none.</param>
 /// <param name="MenuInventorySync">Whether clients at the main menu fetch their inventory again every 15 seconds.</param>
-/// <param name="ArcSpawners">The map's ARC spawners, which the console completes.</param>
+/// <param name="ArcSpawners">The ARC spawners of each scenario's map, by scenario name, which the console completes.</param>
 /// <param name="ArcParts">The bone names of the ARCs' parts, which the console completes.</param>
 /// <param name="Social">Friends; null where the friend command is unavailable.</param>
 /// <param name="Voice">Host's voice server; null when voice chat is off.</param>
 internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Players, RaidFleet? Raids, bool MenuInventorySync = false,
-    IReadOnlyList<ArcSpawner>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null, SocialService? Social = null, VoiceServer? Voice = null);
+    IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null, SocialService? Social = null, VoiceServer? Voice = null);
 
 /// <summary>A raid's reply to an admin command Host forwarded to it.</summary>
 /// <param name="StatusCode">HTTP status code of the raid's answer.</param>
@@ -137,7 +137,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
             foreach (RunningRaid raid in running)
             {
                 string players = string.Join(", ", raid.Players.Select(PlayerName));
-                reply($"{raid.MatchId ?? "(starting)"}  slot {raid.Slot}  players: {(players.Length == 0 ? "-" : OperatorConsole.SafeText(players))}");
+                reply($"{raid.MatchId ?? "(starting)"}  slot {raid.Slot}  {raid.Scenario}  players: {(players.Length == 0 ? "-" : OperatorConsole.SafeText(players))}");
             }
 
             return;
@@ -242,13 +242,16 @@ internal sealed partial class HostCommands(JsonEventLog log)
 
         string command = preceding[2].ToLowerInvariant();
         int argument = preceding.Length - 3;
+        RunningRaid? chosen = running.Where(raid => raid.MatchId?.StartsWith(preceding[1], StringComparison.OrdinalIgnoreCase) == true).ToArray() is [{ } only]
+            ? only
+            : null;
         return command switch
         {
             AdminApi.SpawnArc or AdminApi.SpawnArcAt when argument == 0 => Arcs.All.Select(arc => arc.Name),
 
-            // The spawners whose enemy table holds the chosen ARC.
-            AdminApi.SpawnArcAt when argument == 1 => Arcs.Find(preceding[3]) is { } spawned
-                ? (Services?.ArcSpawners ?? []).Where(spawner => spawner.EnemyTypes.Contains(spawned.EnemyType, StringComparer.Ordinal)).Select(spawner => spawner.Id)
+            // The spawners of the raid's map whose enemy table holds the chosen ARC.
+            AdminApi.SpawnArcAt when argument == 1 => Arcs.Find(preceding[3]) is { } spawned && chosen is not null
+                ? (Services?.ArcSpawners?.GetValueOrDefault(chosen.Scenario) ?? []).Where(spawner => spawner.EnemyTypes.Contains(spawned.EnemyType, StringComparer.Ordinal)).Select(spawner => spawner.Id)
                 : [],
             AdminApi.SpawnItem when argument == 1 => Services?.Players.Catalog.Items is { } items
                 ? items.AssetIds.Where(item => items.SupportsCarriedItem(item.Value)).Select(item => item.Key)
@@ -257,8 +260,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
             AdminApi.ArcAlert when argument == 1 => ["idle", "alert", "combat", "release"],
             AdminApi.Vanish when argument == 1 => ["on", "off"],
             AdminApi.Damage when argument == 2 => AdminApi.DamageTypes,
-            _ => AdminApi.PlayerArgument.TryGetValue(command, out int player) && player == argument
-                && running.Where(raid => raid.MatchId?.StartsWith(preceding[1], StringComparison.OrdinalIgnoreCase) == true).ToArray() is [{ } chosen]
+            _ => AdminApi.PlayerArgument.TryGetValue(command, out int player) && player == argument && chosen is not null
                 ? chosen.Players.Select(PlayerName)
                 : [],
         };

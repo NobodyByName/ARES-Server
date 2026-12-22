@@ -13,8 +13,8 @@ namespace Ares.Host.Services.Players;
 /// <summary>One account's settings, inventory, party and matchmaking.</summary>
 public sealed class PlayerServices : IDisposable
 {
-    internal PlayerServices(Account account, HostDatabase database, InventoryCatalog catalog, RaidFleet? raids, JsonEventLog log, TimeProvider time,
-        PartyDirectory parties, PartyMatches matches, Action wentOffline)
+    internal PlayerServices(Account account, HostDatabase database, InventoryCatalog catalog, RaidScenarios scenarios, RaidFleet? raids, JsonEventLog log,
+        TimeProvider time, PartyDirectory parties, PartyMatches matches, Action wentOffline)
     {
         Account = account;
         Settings = new AccountStore(database, account.UserId);
@@ -24,7 +24,7 @@ public sealed class PlayerServices : IDisposable
         Gate = new BackendGate();
         Notifications = new NotificationStream(log, time, wentOffline);
         Party = new PartyService(Gate, Profiles, Notifications, parties);
-        Matchmaking = new MatchmakingService(Gate, Party, Profiles, raids, log, Inventory, account.UserId, time, matches);
+        Matchmaking = new MatchmakingService(Gate, Party, Profiles, scenarios, raids, log, Inventory, account.UserId, time, matches);
         matches.Register(new MatchMember(account.UserId, Inventory, Profiles, Notifications));
         Inventory.ReservedLookChanged += Matchmaking.PushLook;
     }
@@ -63,8 +63,8 @@ public sealed class PlayerServices : IDisposable
 /// most <paramref name="maxPartySize"/> players, and members have <paramref name="partyConfirmSeconds"/> to confirm a
 /// party ticket.
 /// </summary>
-public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accounts, InventoryCatalog catalog, RaidFleet? raids, JsonEventLog log,
-    TimeProvider time, int maxPartySize = HostSettings.DefaultPartyMaxSize, int partyConfirmSeconds = HostSettings.DefaultPartyConfirmSeconds) : IDisposable
+public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accounts, InventoryCatalog catalog, RaidScenarios scenarios, RaidFleet? raids,
+    JsonEventLog log, TimeProvider time, int maxPartySize = HostSettings.DefaultPartyMaxSize, int partyConfirmSeconds = HostSettings.DefaultPartyConfirmSeconds) : IDisposable
 {
     private readonly Dictionary<long, PlayerServices> _players = [];
     private readonly Lock _lock = new();
@@ -266,7 +266,7 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
                 return null;
             }
 
-            PlayerServices player = new(account, database, catalog, raids, log, time, _social.Parties, _social.Matches, () =>
+            PlayerServices player = new(account, database, catalog, scenarios, raids, log, time, _social.Parties, _social.Matches, () =>
             {
                 _social.Parties.Disconnect(userId);
                 WentOffline?.Invoke(userId);

@@ -71,7 +71,7 @@ public sealed class ArcSpawnTablesTests
     [RealDataFact]
     public void The_dam_has_one_activity_tree_that_picks_the_spawners_of_the_content()
     {
-        MapData dam = RealGameData.Data.Names.Dam;
+        MapData dam = RealGameData.Dam;
         IReadOnlyList<ArcSpawner> spawners = ShippedContent.Value.ArcSpawners(RealGameData.Data)[dam.WorldName];
         HashSet<int> subnodes = [.. dam.ArcSpawnNodes.SelectMany(node => node.Subnodes)];
         HashSet<string> picked = [.. dam.ArcSpawnNodes.SelectMany(node => node.Containers).SelectMany(container => container.Spawners)];
@@ -86,7 +86,7 @@ public sealed class ArcSpawnTablesTests
     {
         GameDataSet data = RealGameData.Data;
 
-        Assert.All(ShippedContent.Value.ArcSpawners(data)[data.Names.Dam.WorldName], spawner => Assert.NotEmpty(data.EnemyTables[spawner.EnemyTable].Groups));
+        Assert.All(ShippedContent.Value.ArcSpawners(data)[RealGameData.Dam.WorldName], spawner => Assert.NotEmpty(data.EnemyTables[spawner.EnemyTable].Groups));
         Assert.All(Arcs.All, arc => Assert.Contains(data.EnemyTables.Values, table => table.Groups.Any(group => group.Kinds.Any(kind => kind.EnemyType == arc.EnemyType))));
         Assert.Equal(data.ArcDamage.ByClass.Keys.Order(StringComparer.Ordinal), data.ArcSpawnCosts.Keys.Order(StringComparer.Ordinal));
         Assert.Equal((16, 16), (data.ArcSpawnCosts[Arcs.Wasp.Class.Class], data.ArcSpawnCosts[Arcs.Hornet.Class.Class]));

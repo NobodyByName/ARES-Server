@@ -23,7 +23,7 @@ public sealed class LootRulesContentTests : IDisposable
 
     private static GameDataSet Data => RealGameData.Data;
 
-    private static MapData Dam => Data.Names.Dam;
+    private static MapData Dam => RealGameData.Dam;
 
     private static LoadoutDefinitions Definitions => s_definitions.Value;
 

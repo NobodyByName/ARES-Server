@@ -219,7 +219,7 @@ public sealed partial class WorldState
                 [PropertyNames.Pawn] = pawn,
                 [PropertyNames.PlayerState] = playerState,
                 [PropertyNames.SpawnLocation] = spawn,
-                [$"{PropertyNames.GameModeInfo}.{PropertyNames.Identifier}"] = new GameplayTag(DamProtocol.GameModeTag),
+                [$"{PropertyNames.GameModeInfo}.{PropertyNames.Identifier}"] = new GameplayTag(RaidProtocol.GameModeTag),
                 [$"{PropertyNames.GameModeInfo}.{PropertyNames.Location}"] = new GameplayTag(_gameMode.LocationTag),
                 [PropertyNames.IsServerReady] = true,
             };

@@ -200,7 +200,7 @@ public sealed class ElevatorShutdownTests
             ShippedContent.CopyTo(directory);
             string file = Path.Combine(directory, AresContent.DistantLandingsFile);
             File.WriteAllText(file, File.ReadAllText(file).Replace("\"deathDelaySeconds\": 0", "\"deathDelaySeconds\": 4", StringComparison.Ordinal));
-            ScriptedPlayer session = Playing(gameData: new RaidGameData(TestGameData.Data, AresContent.Load(directory)));
+            ScriptedPlayer session = Playing(gameData: new RaidGameData(TestGameData.Data, TestGameData.Dam, AresContent.Load(directory)));
             session.Raid.Tick(DisplayedEnd);
             Assert.True(session.Raid.Shutdowns.Over);
             session.Raid.Tick(DisplayedEnd + 3.9);
@@ -219,7 +219,7 @@ public sealed class ElevatorShutdownTests
     {
         const int Elapsed = 1200;
         const double Full = RoundSessionDefaults.MaxSessionLength - RoundSessionDefaults.GracePeriod;
-        ScriptedPlayer session = new(gameData: new RaidGameData(TestGameData.Data, ShippedContent.Value, RaidSettings.Default with { StartElapsedSeconds = Elapsed }));
+        ScriptedPlayer session = new(gameData: new RaidGameData(TestGameData.Data, TestGameData.Dam, ShippedContent.Value, RaidSettings.Default with { StartElapsedSeconds = Elapsed }));
         Assert.Equal(Elapsed, session.Raid.WorldSeconds(Start));
         Assert.Equal(Full - Elapsed, session.Raid.Timer.DisplayedTimeLeft(Start));
         session.Raid.Tick(Start);
@@ -231,7 +231,7 @@ public sealed class ElevatorShutdownTests
 
         // The end comes at its time, and the raid's displayed time is the most that can be gone.
         Assert.False(session.Raid.Timer.Expired(Start + Full - Elapsed));
-        ScriptedPlayer last = new(gameData: new RaidGameData(TestGameData.Data, ShippedContent.Value,
+        ScriptedPlayer last = new(gameData: new RaidGameData(TestGameData.Data, TestGameData.Dam, ShippedContent.Value,
             RaidSettings.Default with { StartElapsedSeconds = RaidSettings.MaxStartElapsedSeconds }));
         Assert.InRange(last.Raid.Timer.DisplayedTimeLeft(Start), 0, Full);
     }

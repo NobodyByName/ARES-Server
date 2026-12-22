@@ -22,7 +22,7 @@ public sealed class LadderWiringTests
     {
         const uint Climb = Start + 3;
         Vector3D floor = s_line.Value.Origin;
-        PlayerMovement movement = new(TestGameData.Data, Start, floor, 0, s_world.Value, double.PositiveInfinity);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, floor, 0, s_world.Value, double.PositiveInfinity);
         movement.Climb(Climb, s_ladder.Value, topEntry: false);
         Dictionary<uint, CharacterState> states = Run(movement, Script, Climb + 160);
 
@@ -60,7 +60,7 @@ public sealed class LadderWiringTests
         const uint Climb = Start + 2;
         const uint Crouch = Climb + 10;
         Vector3D feet = Feet(150);
-        PlayerMovement movement = new(TestGameData.Data, Start, feet, 0, s_world.Value, double.PositiveInfinity);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, feet, 0, s_world.Value, double.PositiveInfinity);
         movement.Climb(Climb, s_ladder.Value, topEntry: false, attached: true);
         Dictionary<uint, CharacterState> states = Run(movement,
             frame => new ScriptedFrame(feet, Claims: frame == Crouch ? 1UL << LadderParameters.CrouchButtonDownBit : 0), Climb + 30);
@@ -77,7 +77,7 @@ public sealed class LadderWiringTests
     {
         const uint Climb = Start + 2;
         Vector3D top = Feet(s_line.Value.Height);
-        PlayerMovement movement = new(TestGameData.Data, Start, top, 0, s_world.Value, double.PositiveInfinity);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, top, 0, s_world.Value, double.PositiveInfinity);
         movement.Climb(Climb, s_ladder.Value, topEntry: true);
         Dictionary<uint, CharacterState> states = Run(movement, Script, Climb + 60);
 
@@ -101,7 +101,7 @@ public sealed class LadderWiringTests
     {
         const uint Climb = Start + 2;
         Vector3D near = Feet(LadderParameters.TopExitHeight(s_line.Value.Height) - 2);
-        PlayerMovement movement = new(TestGameData.Data, Start, near, 0, s_world.Value, double.PositiveInfinity);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, near, 0, s_world.Value, double.PositiveInfinity);
         movement.Climb(Climb, s_ladder.Value, topEntry: false, attached: true);
         Dictionary<uint, CharacterState> states = Run(movement, _ => new ScriptedFrame(near, Up, FireBlocked: true), Climb + 100);
 
@@ -119,7 +119,7 @@ public sealed class LadderWiringTests
         const uint Climb = Start + 2;
         const uint Jump = Climb + 5;
         Vector3D feet = Feet(200);
-        PlayerMovement movement = new(TestGameData.Data, Start, feet, 0, s_world.Value, double.PositiveInfinity);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, feet, 0, s_world.Value, double.PositiveInfinity);
         movement.Climb(Climb, s_ladder.Value, topEntry: false, attached: true);
         Dictionary<uint, CharacterState> states = Run(movement,
             frame => new ScriptedFrame(feet, Buttons: frame == Jump ? MovementButtons.Jump : MovementButtons.None, FireBlocked: frame is > Jump and <= Jump + 10),
@@ -140,7 +140,7 @@ public sealed class LadderWiringTests
         Vector3D feet = Feet(200);
         (double sin, double cos) = Math.SinCos(s_line.Value.Yaw);
         Vector3D away = feet with { X = feet.X - (70 * sin), Y = feet.Y + (70 * cos) };
-        PlayerMovement movement = new(TestGameData.Data, Start, feet, 0, s_world.Value);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, feet, 0, s_world.Value);
         movement.Climb(Climb, s_ladder.Value, topEntry: false, attached: true);
         Dictionary<uint, int> reseeds = [];
         Dictionary<uint, CharacterState> states = Run(movement, frame => new ScriptedFrame(frame > Push ? away : feet), Push + 3,
@@ -162,7 +162,7 @@ public sealed class LadderWiringTests
         const uint PressedAhead = Start + 300;
         const uint PressedUp = Start + 420;
         Vector3D floor = s_line.Value.Origin;
-        PlayerMovement movement = new(TestGameData.Data, Start, floor, 0, s_world.Value, double.PositiveInfinity);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, floor, 0, s_world.Value, double.PositiveInfinity);
         movement.SetVitals(Downed, new VitalInput(VitalStatus.Downed));
         movement.Climb(PressedDown, s_ladder.Value, topEntry: false);
         // A press while down for a frame past the coming revive, as when input runs ahead of the simulation.

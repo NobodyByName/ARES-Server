@@ -1,3 +1,4 @@
+using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 
@@ -9,21 +10,23 @@ public sealed class GameDataCompositionTests
     [Fact]
     public void The_world_host_and_the_raid_rules_require_game_data_and_content()
     {
-        Assert.Throws<ArgumentNullException>(() => new RaidGameData(null!, ShippedContent.Value));
-        Assert.Throws<ArgumentNullException>(() => new RaidGameData(SyntheticGameData.Create(), null!));
-        Assert.Throws<ArgumentNullException>(() => new DamWorlds(null!, () => 1));
+        GameDataSet data = SyntheticGameData.Create();
+        Assert.Throws<ArgumentNullException>(() => new RaidGameData(null!, data.Maps[0], ShippedContent.Value));
+        Assert.Throws<ArgumentNullException>(() => new RaidGameData(data, null!, ShippedContent.Value));
+        Assert.Throws<ArgumentNullException>(() => new RaidGameData(data, data.Maps[0], null!));
+        Assert.Throws<ArgumentNullException>(() => new RaidWorlds(null!, () => 1));
     }
 
     [Fact]
     public void The_world_host_and_its_raids_hold_the_loaded_game_data()
     {
         RaidGameData data = TestGameData.Raid;
-        DamWorlds worlds = new(data, () => 1, random: () => 7);
+        RaidWorlds worlds = new(data, () => 1, random: () => 7);
 
         worlds.Prepare("a", [1]);
 
         Assert.Same(data, worlds.GameData);
         Assert.Same(data, worlds.Current!.GameData);
-        Assert.Same(data.Data.Names.Dam, data.Map);
+        Assert.Same(TestGameData.Dam, data.Map);
     }
 }

@@ -25,6 +25,9 @@ public sealed class ExtractionTests : IDisposable
     private const string ScriptPackage = "/Script/Engine";
     private const string StaticMeshActorDefault = "/Script/Engine.Default__StaticMeshActor";
     private const string StaticMeshActorComponent = StaticMeshActorDefault + ":StaticMeshComponent0";
+    private const string DataLayerName = "DataLayer_0123456789ABCDEF0123456789ABCDEF";
+    private const string DataLayerAsset = "/Game/Maps/DataLayers/Evening";
+    private const ulong DataLayerAssetHash = 0xE5E;
 
     private static readonly PackageObjectIndex s_runtimeCell = PackageObjectIndex.FromScriptPath(RuntimeCellMembers.ClassPath);
     private static readonly PackageObjectIndex s_actor = PackageObjectIndex.FromScriptPath("/Script/Engine.Actor");
@@ -33,6 +36,8 @@ public sealed class ExtractionTests : IDisposable
     private static readonly PackageObjectIndex s_world = PackageObjectIndex.FromScriptPath(MapWorldClasses.World);
     private static readonly PackageObjectIndex s_level = PackageObjectIndex.FromScriptPath(MapWorldClasses.Level);
     private static readonly PackageObjectIndex s_worldDataLayers = PackageObjectIndex.FromScriptPath(MapWorldClasses.WorldDataLayers);
+    private static readonly PackageObjectIndex s_dataLayer = PackageObjectIndex.FromScriptPath(DataLayerInstanceMembers.ClassPath);
+    private static readonly PackageObjectIndex s_dataLayerAsset = PackageObjectIndex.FromScriptPath("/Script/Engine.DataLayerAsset");
     private static readonly PackageObjectIndex s_blueprintClass = PackageObjectIndex.FromScriptPath("/Script/Engine.BlueprintGeneratedClass");
     private static readonly PackageObjectIndex s_firstImport = new((ulong)PackageObjectKind.PackageImport << 62);
 
@@ -58,7 +63,8 @@ public sealed class ExtractionTests : IDisposable
         string collision = GameDataFiles.CollisionPath(GameNames.Maps.Dam);
         string[] tables =
         [
-            MapTables.World(GameNames.Maps.Dam), MapTables.StreamingCells(GameNames.Maps.Dam), MapTables.LootSocketMeshes(GameNames.Maps.Dam),
+            MapTables.World(GameNames.Maps.Dam), MapTables.StreamingCells(GameNames.Maps.Dam), MapTables.DataLayers(GameNames.Maps.Dam),
+            MapTables.LootSocketMeshes(GameNames.Maps.Dam),
             MapTables.LootSockets(GameNames.Maps.Dam), MapTables.LooseItemSockets(GameNames.Maps.Dam), MapTables.PlacedLoot(GameNames.Maps.Dam),
             MapTables.PlayerStarts(GameNames.Maps.Dam),
             MapTables.Ladders(GameNames.Maps.Dam), MapTables.LadderLogic(GameNames.Maps.Dam), MapTables.ZiplineLines(GameNames.Maps.Dam),
@@ -123,7 +129,9 @@ public sealed class ExtractionTests : IDisposable
         Assert.Equal([MapPackage, Cell(BaseCell), Cell(LayeredCell)], map.Cells.Select(cell => cell.PackageName));
         Assert.True(map.Cells[0].IsBaseMap);
         Assert.True(map.Cells[1].IsBaseMap);
-        Assert.Equal([DamDataLayers.All[0].Name], map.Cells[2].DataLayers);
+        Assert.Equal([DataLayerName], map.Cells[2].DataLayers);
+        Assert.Equal([new DataLayer(DataLayerName, $"{DataLayerAsset}.Evening", DataLayerRuntimeState.Activated)],
+            data.ReadTable(MapTables.DataLayers(GameNames.Maps.Dam), GameDataJsonContext.Default.DataLayer));
 
         HeightFieldTile tile = Assert.Single(map.HeightFields);
         Assert.Equal(1, tile.CellIndex);
@@ -191,15 +199,30 @@ public sealed class ExtractionTests : IDisposable
         Assert.False(Directory.Exists(Output));
     }
 
+    [Fact]
+    public void A_map_that_cannot_be_read_is_reported_and_left_out()
+    {
+        WriteGame();
+
+        (int code, string output, string error) = Run(Output, maps: $"{GameNames.Maps.BuriedCity},{GameNames.Maps.Dam}");
+
+        Assert.Equal(ExtractCommand.MapsMissing, code);
+        Assert.Contains($"map {GameNames.Maps.BuriedCity} is left out", error, StringComparison.Ordinal);
+        Assert.Contains("Wrote 1 of 2 maps", output, StringComparison.Ordinal);
+        GameDataManifest manifest = GameDataDirectory.Open(Output).Manifest;
+        Assert.Contains(manifest.Files, file => file.Name == MapTables.World(GameNames.Maps.Dam));
+        Assert.DoesNotContain(manifest.Files, file => file.Name.Contains(GameNames.Maps.BuriedCity, StringComparison.Ordinal));
+    }
+
     /// <summary>
     /// Runs the command without the item and gameplay tables, which need the game's whole item catalogue and its gameplay
     /// assets (see <c>ItemReaderTests</c> and the local data checks); the world, movement, loot and loot area tables are
     /// always extracted, from the synthetic game.
     /// </summary>
-    private (int Code, string Output, string Error) Run(string output, TocKey? tocKey = null)
+    private (int Code, string Output, string Error) Run(string output, TocKey? tocKey = null, string maps = GameNames.Maps.Dam)
     {
         ExtractCommand command = ExtractCommand.Parse(
-            ["--game", Game, "--keys", Path.Combine(_directory, "keys.txt"), "--toc-key", Path.Combine(_directory, "toc-key.txt"), "--out", output]);
+            ["--game", Game, "--keys", Path.Combine(_directory, "keys.txt"), "--toc-key", Path.Combine(_directory, "toc-key.txt"), "--maps", maps, "--out", output]);
         StringWriter standardOutput = new();
         StringWriter standardError = new();
         int code = command.Run(ArchiveTests.Keys(), tocKey ?? ArchiveTests.TableKey(), standardOutput, standardError, gameAssetTables: false, layouts: SyntheticLootScripts.Layouts());
@@ -241,6 +264,7 @@ public sealed class ExtractionTests : IDisposable
             PackageChunk(MapPackage, Level(), ".umap"),
             PackageChunk(Cell(BaseCell), BaseCellPackage(landscapeHeight), ".umap"),
             PackageChunk(Cell(LayeredCell), SyntheticArchives.Package(Cell(LayeredCell), [("Info", PackageObjectIndex.Null, s_actor, 0, [])]), ".umap"),
+            PackageChunk(DataLayerAsset, SyntheticArchives.Package(DataLayerAsset, [("Evening", PackageObjectIndex.Null, s_dataLayerAsset, DataLayerAssetHash, [])]), ".uasset"),
             PackageChunk(BodyLibraryTests.MeshPackage, BodyLibraryTests.MeshPackageBytes(), ".uasset"),
             .. SyntheticMovementGame.Packages().Select(package => PackageChunk(package.Path, package.Data, ".uasset")),
         ]);
@@ -253,11 +277,18 @@ public sealed class ExtractionTests : IDisposable
     }
 
     /// <summary>
-    /// The map package: a runtime cell without data layers and one in the first Dam data layer (name index 8), then the
-    /// world, its persistent level, the level script class and the level's level script and world data layers actors.
+    /// The map package: a runtime cell without data layers and one in the map's data layer (name index 8), then the
+    /// world, its persistent level, the level script class, the level's level script and world data layers actors and the
+    /// data layer, active from the start.
     /// </summary>
     private static byte[] Level()
     {
+        byte[] dataLayer =
+        [
+            .. PropertyBlocks.Header(DataLayerInstanceMembers.Asset, DataLayerInstanceMembers.InitialRuntimeState),
+            .. BitConverter.GetBytes(-1),
+            (byte)DataLayerRuntimeState.Activated,
+        ];
         byte[] layered =
         [
             .. PropertyBlocks.Header(RuntimeCellMembers.Unknown0, RuntimeCellMembers.Unknown2, RuntimeCellMembers.DataLayers, 4),
@@ -278,8 +309,11 @@ public sealed class ExtractionTests : IDisposable
             (GameNames.Maps.Dam + "_C", PackageObjectIndex.Null, s_blueprintClass, 0, []),
             ("LevelScript_1", PackageObjectIndex.FromExport(3), PackageObjectIndex.FromExport(4), 0, []),
             ("WorldDataLayers", PackageObjectIndex.FromExport(3), s_worldDataLayers, 0, []),
+            (DataLayerName, PackageObjectIndex.FromExport(6), s_dataLayer, 0, dataLayer),
         ],
-        extraNames: [DamDataLayers.All[0].Name]);
+        importedPackages: [DataLayerAsset],
+        importedHashes: [DataLayerAssetHash],
+        imports: [s_firstImport]);
     }
 
     /// <summary>

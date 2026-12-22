@@ -33,19 +33,17 @@ public static class Spawns
         return
         [
             .. map.PlayerStarts.Where(start => start.ClassName == PlayerStartClassNames.Group
-                && start.Tags.Contains(DamProtocol.GameModeTag)
+                && start.Tags.Contains(RaidProtocol.GameModeTag)
                 && (!round.FilterPlayerStarts || query.Matches(start.Tags))),
         ];
     }
 
     /// <summary>A spawn point of a group start: its offset rotated by the start's yaw, lifted by the capsule's half height.</summary>
-    /// <param name="map">The map's data.</param>
     /// <param name="start">A group start.</param>
     /// <param name="slot">Spawn point index.</param>
     /// <returns>The placement.</returns>
-    public static SpawnPlacement Place(MapData map, PlayerStart start, int slot)
+    public static SpawnPlacement Place(PlayerStart start, int slot)
     {
-        ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(start);
         if (start.ClassName != PlayerStartClassNames.Group || slot < 0 || slot >= start.SpawnPoints.Count)
         {
@@ -58,7 +56,7 @@ public static class Spawns
         Quaternion rotation = Normalize(Multiply(root, Normalize(point.Rotation)));
         Vector3D offset = Rotate(root, point.Translation);
         Vector3D up = Rotate(rotation, new Vector3D(0, 0, 1));
-        double lift = map.PlayerStartCapsule.HalfHeight;
+        double lift = PlayerStartCapsule.Group.HalfHeight;
         Vector3D location = new(
             start.RootLocation.X + offset.X + (lift * up.X),
             start.RootLocation.Y + offset.Y + (lift * up.Y),

@@ -37,7 +37,7 @@ public sealed record ZiplineLine(
         double horizontal = Math.Sqrt((direction.X * direction.X) + (direction.Y * direction.Y));
         Rotator rotation = new(Math.Atan2(direction.Z, horizontal) * 180 / Math.PI, Math.Atan2(direction.Y, direction.X) * 180 / Math.PI, 0);
         return new ZiplineLine(placement.Location, rotation, Vectors.Length(direction), placement.Location, placement.Rotation,
-            placement.ExitPoints, data.Names.Dam.ZiplineDefaults.ForcedTravelDirectionThresholdHome);
+            placement.ExitPoints, data.Movement.ZiplineDefaults.ForcedTravelDirectionThresholdHome);
     }
 
     /// <summary>A world point in the line frame.</summary>
@@ -165,7 +165,7 @@ public static class ZiplineMovement
     public static Vector3D HangOffset(GameDataSet data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        ZiplineLineDefaults defaults = data.Names.Dam.ZiplineDefaults;
+        ZiplineLineDefaults defaults = data.Movement.ZiplineDefaults;
         Vector3D mesh = new Rotator(0, -defaults.CharacterMeshYaw, 0).Rotate(defaults.CharacterMeshLocation);
         (Quaternion rotation, Vector3D translation, _) = defaults.AttachmentOffset;
         Vector3D pose = InverseRotate(rotation, translation);

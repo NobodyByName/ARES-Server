@@ -17,7 +17,6 @@ public static class ClassPaths
     public const string BpUnarmedItemC = "/Game/Pioneer/Items/Misc/Unarmed/BP_UnarmedItem.BP_UnarmedItem_C";
     public const string BpMobilityGadgetSnapHookC = "/Game/Pioneer/Items/MobilityGadgets/SnapHook/BP_MobilityGadget_SnapHook.BP_MobilityGadget_SnapHook_C";
     public const string BpItemBasicMeleeWeaponC = "/Game/Pioneer/Items/_GENERATED_/P2Prototype/BasicMeleeWeapon/BP_Item_BasicMeleeWeapon.BP_Item_BasicMeleeWeapon_C";
-    public const string TheDam02Pc = "/Game/Pioneer/Maps/TheDam_02/TheDam_02_P.TheDam_02_P_C";
     public const string ActorAudioDataComponent = "/Script/Angelscript.ActorAudioDataComponent";
     public const string AnnouncementHandlerComponent = "/Script/Angelscript.AnnouncementHandlerComponent";
     public const string AutobotModule = "/Script/Angelscript.AutobotModule";

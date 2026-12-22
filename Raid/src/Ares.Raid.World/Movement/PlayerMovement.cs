@@ -70,6 +70,7 @@ public sealed class PlayerMovement
     private FrameChanges<StaminaProfile> _stamina = new(StaminaProfile.Default);
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
+    private readonly MapData _map;
     private readonly CollisionWorld? _collision;
     private readonly double _tolerance;
     private readonly MovementSkills _skills;
@@ -82,6 +83,7 @@ public sealed class PlayerMovement
 
     /// <summary>Starts the simulation at rest.</summary>
     /// <param name="data">The game data the character moves by.</param>
+    /// <param name="map">The map it moves on: its ladders and ziplines.</param>
     /// <param name="frame">Input frame of the reset frame; simulation starts with the next one.</param>
     /// <param name="position">Spawn position.</param>
     /// <param name="yaw">Spawn facing in radians.</param>
@@ -90,16 +92,17 @@ public sealed class PlayerMovement
     /// <param name="stamina">The character's stamina profile, or null for that of a new character.</param>
     /// <param name="left">The stamina the character has left, or null for full stamina.</param>
     /// <param name="skills">The character's movement skills, or null for none.</param>
-    public PlayerMovement(GameDataSet data, uint frame, Vector3D position, double yaw, CollisionWorld? collision = null, double tolerance = PositionTolerance,
+    public PlayerMovement(GameDataSet data, MapData map, uint frame, Vector3D position, double yaw, CollisionWorld? collision = null, double tolerance = PositionTolerance,
         StaminaProfile? stamina = null, StaminaState? left = null, MovementSkills? skills = null)
-        : this(data, frame, new CharacterState(0, position, false) { Stamina = left ?? StaminaState.Full(stamina ?? StaminaProfile.Default) }, yaw, collision, tolerance, skills)
+        : this(data, map, frame, new CharacterState(0, position, false) { Stamina = left ?? StaminaState.Full(stamina ?? StaminaProfile.Default) }, yaw, collision, tolerance, skills)
     {
         _stamina = new FrameChanges<StaminaProfile>(stamina ?? StaminaProfile.Default);
     }
 
-    private PlayerMovement(GameDataSet data, uint frame, CharacterState state, double yaw, CollisionWorld? collision, double tolerance, MovementSkills? skills)
+    private PlayerMovement(GameDataSet data, MapData map, uint frame, CharacterState state, double yaw, CollisionWorld? collision, double tolerance, MovementSkills? skills)
     {
         _data = data ?? throw new ArgumentNullException(nameof(data));
+        _map = map ?? throw new ArgumentNullException(nameof(map));
         _collision = collision;
         _tolerance = tolerance;
         _skills = skills ?? MovementSkills.None;
@@ -147,6 +150,7 @@ public sealed class PlayerMovement
 
     /// <summary>Starts the simulation in a given character state.</summary>
     /// <param name="data">The game data the character moves by.</param>
+    /// <param name="map">The map it moves on: its ladders and ziplines.</param>
     /// <param name="frame">Input frame of the state; simulation starts with the next one.</param>
     /// <param name="state">The character's state at that frame.</param>
     /// <param name="yaw">Facing in radians.</param>
@@ -154,9 +158,9 @@ public sealed class PlayerMovement
     /// <param name="tolerance">See <see cref="PositionTolerance"/>; infinite never follows the reports.</param>
     /// <param name="skills">The character's movement skills, or null for none.</param>
     /// <returns>The simulation.</returns>
-    public static PlayerMovement From(GameDataSet data, uint frame, CharacterState state, double yaw, CollisionWorld? collision = null,
+    public static PlayerMovement From(GameDataSet data, MapData map, uint frame, CharacterState state, double yaw, CollisionWorld? collision = null,
         double tolerance = PositionTolerance, MovementSkills? skills = null) =>
-        new(data, frame, state, yaw, collision, tolerance, skills);
+        new(data, map, frame, state, yaw, collision, tolerance, skills);
 
     // Input frames a tick reads besides its own: the reported positions around it and the next frame's weapon controls.
     [Flags]
@@ -301,7 +305,7 @@ public sealed class PlayerMovement
     public void Climb(uint frame, int ladder, bool topEntry, bool attached = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(ladder);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(ladder, _data.Names.Dam.Ladders.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(ladder, _map.Ladders.Length);
         if (_ladderStarts.TryAdd(frame, new LadderStart(ladder, topEntry, attached)))
         {
             RunAgainFrom(frame);
@@ -317,7 +321,7 @@ public sealed class PlayerMovement
     public void Ride(uint frame, int line)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(line);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _data.Names.Dam.ZiplineLines.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _map.ZiplineLines.Length);
         if (_rideStarts.TryAdd(frame, line))
         {
             RunAgainFrom(frame);
@@ -463,7 +467,7 @@ public sealed class PlayerMovement
 
         if (_rideStarts.TryGetValue(frame, out int ridden))
         {
-            _simulation.AttachZipline(ZiplineLine.From(_data, _data.Names.Dam.ZiplineLines[ridden]));
+            _simulation.AttachZipline(ZiplineLine.From(_data, _map.ZiplineLines[ridden]));
         }
 
         // A ladder climb starts with the client's press on the ladder's interaction; after its animated phases and a
@@ -483,7 +487,7 @@ public sealed class PlayerMovement
         bool down = vitals.Status != VitalStatus.Alive || previous.Downed is { Exited: false };
         // A character that is down or standing up starts no climb.
         LadderState? start = !down && _ladderStarts.TryGetValue(frame, out LadderStart begun)
-            ? LadderMovement.Begin(LadderLine.From(_data.Names.Dam.Ladders[begun.Ladder]), begun.TopEntry) with { Ticks = begun.Attached ? s_attachedLadderTicks : 0 }
+            ? LadderMovement.Begin(LadderLine.From(_map.Ladders[begun.Ladder]), begun.TopEntry) with { Ticks = begun.Attached ? s_attachedLadderTicks : 0 }
             : null;
         bool followingLadder = start is null && previous.Ladder is null && previous.LadderFollowedTicks is > 0 and < MostFollowedTicks && locked;
         bool followingVault = start is null && previous.Ladder is null && !followingLadder && previous.VaultFollowedTicks is > 0 and < MostFollowedTicks

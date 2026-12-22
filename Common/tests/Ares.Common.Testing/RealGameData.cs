@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Structs.Game;
 
 namespace Ares.Common.Testing;
 
@@ -34,6 +35,9 @@ public static class RealGameData
     /// <exception cref="GameDataException">The configured directory cannot be used.</exception>
     public static GameDataSet Data => IsConfigured ? s_data.Value
         : throw new InvalidOperationException($"{DirectoryVariable} is not set; mark the test as a real-data test.");
+
+    /// <summary>The Dam's data, the map most real-data tests check values on; see <see cref="Data"/>.</summary>
+    public static MapData Dam => Data.Map(GameNames.Maps.Dam);
 
     /// <summary>The loaded data; skips the calling test when no directory is configured.</summary>
     public static GameDataSet Require()

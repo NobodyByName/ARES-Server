@@ -17,7 +17,7 @@ public sealed class WorldDataTests
         Assert.True(Catalog.IsA(PlayerClasses.PlayerController.Class, ClassPaths.PlayerController));
         Assert.True(Catalog.IsA(PlayerClasses.PlayerState.Class, ClassPaths.PlayerState));
         Assert.True(Catalog.IsA(MapWorldClasses.WorldDataLayers, ClassPaths.Actor));
-        Assert.All(DamProtocol.GlobalActors, actor => Assert.True(Catalog.IsA(actor.Class, ClassPaths.Actor), actor.Name));
+        Assert.All(RaidProtocol.GlobalActors, actor => Assert.True(Catalog.IsA(actor.Class, ClassPaths.Actor), actor.Name));
     }
 
     [Theory]

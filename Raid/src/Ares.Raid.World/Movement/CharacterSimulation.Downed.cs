@@ -122,7 +122,7 @@ public sealed partial class CharacterSimulation
         Vector3D moved = velocity;
         if (_world is not null && body is { } begun)
         {
-            body = BodyMotion.Move(_data, _world, begun, velocity, seconds);
+            body = BodyMotion.Move(_world, begun, velocity, seconds);
             (position, moved) = (body.Value.Position, body.Value.Velocity);
         }
 

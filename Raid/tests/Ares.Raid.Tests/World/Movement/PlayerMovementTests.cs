@@ -15,7 +15,7 @@ public sealed class PlayerMovementTests
     {
         InputHistory history = new();
         Send(history, 0, Start + 3, _ => (PendulumInput.MovementAxisMaximum, MovementButtons.None, 0));
-        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
         CharacterSimulation expected = new(TestGameData.Data, default);
 
         for (uint frame = Start + 1; frame <= Start + 3; frame++)
@@ -38,7 +38,7 @@ public sealed class PlayerMovementTests
         InputHistory history = new();
         Send(history, 0, Start + 1, _ => (0, MovementButtons.Crouch, FlashlightDown));
         Send(history, Start + 1, Start + 5, _ => (0, MovementButtons.Crouch | MovementButtons.PreviousCrouch, 0));
-        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
 
         Assert.True(movement.Advance(history, armed: true).Flashlight);
         CharacterState missing = movement.Advance(history, armed: true);
@@ -53,7 +53,7 @@ public sealed class PlayerMovementTests
     {
         InputHistory history = new();
         Send(history, 0, Start + 1, _ => (0, MovementButtons.None, 1UL << PendulumInput.ShoulderSwapRequestedBit));
-        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
 
         Assert.True(movement.Advance(history, armed: false).ShoulderSwapped);
         CharacterState missing = movement.Advance(history, armed: true);
@@ -69,8 +69,8 @@ public sealed class PlayerMovementTests
     public void Armed_characters_run_slower_than_unarmed_ones()
     {
         InputHistory history = new();
-        PlayerMovement armed = new(TestGameData.Data, Start, default, 0);
-        PlayerMovement unarmed = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement armed = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
+        PlayerMovement unarmed = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
         for (uint latest = Start + 3; latest <= Start + 60; latest += 3)
         {
             Send(history, latest == Start + 3 ? 0 : latest - 3, latest, _ => (PendulumInput.MovementAxisMaximum, MovementButtons.None, 0));
@@ -94,7 +94,7 @@ public sealed class PlayerMovementTests
         const uint Over = Struck + 30;
         InputHistory history = new();
         List<CharacterState> states = [];
-        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
         for (uint latest = Start + 3; latest <= Over + 30; latest += 3)
         {
             Send(history, latest == Start + 3 ? 0 : latest - 3, latest, frame => (PendulumInput.MovementAxisMaximum, MovementButtons.None, frame switch
@@ -129,7 +129,7 @@ public sealed class PlayerMovementTests
         {
             InputHistory history = new();
             Send(history, 0, Start + 1, _ => (PendulumInput.MovementAxisMaximum, MovementButtons.DodgeRoll, claims));
-            return new PlayerMovement(TestGameData.Data, Start, default, 0).Advance(history, armed: true);
+            return new PlayerMovement(TestGameData.Data, TestGameData.Dam, Start, default, 0).Advance(history, armed: true);
         }
     }
 
@@ -143,7 +143,7 @@ public sealed class PlayerMovementTests
             Start + 3 => MovementButtons.Jump | MovementButtons.PreviousJump,
             _ => MovementButtons.None,
         }, 0));
-        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
 
         Assert.False(movement.Advance(history, armed: true).Unsettled);
         Assert.True(movement.Advance(history, armed: true).Unsettled);
@@ -156,7 +156,7 @@ public sealed class PlayerMovementTests
     {
         InputHistory history = new();
         Send(history, 0, Start + 2, _ => (PendulumInput.MovementAxisMaximum, MovementButtons.None, 0));
-        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
         movement.Advance(history, armed: true);
 
         PlayerMovement copy = movement.Copy();

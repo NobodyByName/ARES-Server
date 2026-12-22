@@ -7,6 +7,7 @@ using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World.Movement;
 
@@ -217,7 +218,7 @@ public sealed class SnapHookUseTests
                         Assert.Equal(Tick(start[1]), tick);
                         pullFirst = tick;
                         open = (Vector(start, 2), Vector(start, 5));
-                        use = use with { Pull = SnapHookMovement.Begin(created, open.Value.Position with { Z = open.Value.Position.Z + TestGameData.Dam.PlayerStartCapsule.HalfHeight }) };
+                        use = use with { Pull = SnapHookMovement.Begin(created, open.Value.Position with { Z = open.Value.Position.Z + PlayerStartCapsule.Group.HalfHeight }) };
                     }
 
                     continue;
@@ -229,7 +230,7 @@ public sealed class SnapHookUseTests
                     cells[3] == "1" ? MovementButtons.Jump : MovementButtons.None);
                 Vector3D direction = FlatGroundMovement.Direction(movement, double.Parse(cells[4], CultureInfo.InvariantCulture));
                 SnapHookStep step = SnapHookMovement.Step(TestGameData.Data, running, new SnapHookInput(direction, cells[3] == "1", presses.Contains(tick)),
-                    position with { Z = position.Z + TestGameData.Dam.PlayerStartCapsule.HalfHeight }, velocity, new SnapHookGround(0, true), time, PawnBlackboard.TickSeconds);
+                    position with { Z = position.Z + PlayerStartCapsule.Group.HalfHeight }, velocity, new SnapHookGround(0, true), time, PawnBlackboard.TickSeconds);
                 Vector3D ground = FlatGroundMovement.StepVelocity(velocity, direction, new Vector3D(0, 0, 1), PawnBlackboard.TickSeconds, GroundMovementParameters.Armed,
                     true, true);
                 Vector3D next = step.Exit == SnapHookExit.None ? SnapHookMovement.BlendIn(ground, step.Velocity, step.State.Ticks) : step.Velocity;
@@ -391,7 +392,7 @@ public sealed class SnapHookUseTests
     private static readonly CollisionWorld s_world = ScriptedClient.World((new Vector3D(0, 0, -10), new Vector3(3000, 3000, 10)),
         (new Vector3D(WallFace + 10, 0, 300), new Vector3(10, 1000, 300)));
 
-    private static PlayerMovement Movement() => new(TestGameData.Data, Start, default, 0, s_world, double.PositiveInfinity);
+    private static PlayerMovement Movement() => new(TestGameData.Data, TestGameData.Dam, Start, default, 0, s_world, double.PositiveInfinity);
 
     // Throws at the wall, then reports the character pulled towards it from the pull's second tick on.
     private static (Dictionary<uint, CharacterState> States, uint PullFirst, uint End) PullAtWall(uint? cancelAt)

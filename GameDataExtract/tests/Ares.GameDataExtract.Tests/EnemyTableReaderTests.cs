@@ -50,8 +50,8 @@ public sealed class EnemyTableReaderTests
         ArcBlueprints blueprints = new(new ItemSources(new PackageCache(packages.GetValueOrDefault, scripts.GetValueOrDefault),
             AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current));
 
-        Assert.Equal([new ArcSpawnCost("/Game/Child.Child_C", 16), new ArcSpawnCost("/Game/Own.Own_C", 25)], ArcSpawnExtractor.Costs(blueprints, [Arc("Own"), Arc("Child")]));
-        Assert.Throws<InvalidDataException>(() => ArcSpawnExtractor.Costs(blueprints, [Arc("Unset")]));
+        Assert.Equal([new ArcSpawnCost("/Game/Child.Child_C", 16), new ArcSpawnCost("/Game/Own.Own_C", 25)], ArcSpawnCostReader.Read(blueprints, [Arc("Own"), Arc("Child")]));
+        Assert.Throws<InvalidDataException>(() => ArcSpawnCostReader.Read(blueprints, [Arc("Unset")]));
     }
 
     private static ArchetypeClass Arc(string name) => new($"/Game/{name}.{name}_C", $"/Game/{name}.Default__{name}_C");

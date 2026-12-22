@@ -35,7 +35,7 @@ public sealed class CommandLineTests
         {
             string tokenFile = Path.Combine(directory, "operator-token");
             File.WriteAllText(tokenFile, new string('a', 64));
-            string[] required = ["--advertise-host", "127.0.0.1", "--control-port", "17778", "--control-token-file", tokenFile];
+            string[] required = ["--map", "TheDam_02_P", "--scenario", "TheDam", "--advertise-host", "127.0.0.1", "--control-port", "17778", "--control-token-file", tokenFile];
             Assert.Null(RaidConfiguration.Parse(required).GameDataDirectory);
             Assert.Equal(Path.GetFullPath("gamedata"), RaidConfiguration.Parse([.. required, "--game-data-dir", "gamedata"]).GameDataDirectory);
             Assert.Null(RaidConfiguration.Parse(required).ContentDirectory);

@@ -408,7 +408,7 @@ public sealed class ExperienceTests
             JsonNode document = JsonNode.Parse(File.ReadAllText(path))!;
             document["interactions"]![GameNames.Interactions.LootRaider] = new JsonObject { ["amount"] = amount, ["category"] = "scavenge" };
             File.WriteAllText(path, document.ToJsonString());
-            return new RaidGameData(TestGameData.Data, AresContent.Load(directory));
+            return new RaidGameData(TestGameData.Data, TestGameData.Dam, AresContent.Load(directory));
         }
         finally
         {

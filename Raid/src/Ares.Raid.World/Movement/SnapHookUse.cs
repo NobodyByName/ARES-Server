@@ -6,6 +6,7 @@ using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Movement;
 
@@ -91,7 +92,7 @@ public readonly record struct SnapHookUse(
         };
         if (Hook.Thrown)
         {
-            Vector3D start = feet with { Z = feet.Z + data.Names.Dam.PlayerStartCapsule.HalfHeight + SnapHookParameters.ThrowHeight };
+            Vector3D start = feet with { Z = feet.Z + PlayerStartCapsule.Group.HalfHeight + SnapHookParameters.ThrowHeight };
             SnapHookHookStep step = controls.SecondaryPressed
                 ? SnapHookThrow.Cancel(data, Hook)
                 : SnapHookThrow.Tick(data, Hook, time, start, PawnBlackboard.TickSeconds, previousFlags, Target, SnapHookPullEnd.World);
@@ -233,7 +234,7 @@ public static class SnapHookAim
     public static SnapHookHook Throw(GameDataSet data, int time, Vector3D feet, double yaw, double pitch, Vector3D? camera, CollisionWorld? world)
     {
         ArgumentNullException.ThrowIfNull(data);
-        double halfHeight = data.Names.Dam.PlayerStartCapsule.HalfHeight;
+        double halfHeight = PlayerStartCapsule.Group.HalfHeight;
         (double sinYaw, double cosYaw) = Math.SinCos(yaw);
         (double sinPitch, double cosPitch) = Math.SinCos(pitch);
         Vector3D forward = new(cosPitch * cosYaw, cosPitch * sinYaw, sinPitch);

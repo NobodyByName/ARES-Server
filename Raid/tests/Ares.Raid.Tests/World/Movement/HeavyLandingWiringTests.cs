@@ -118,7 +118,7 @@ public sealed class HeavyLandingWiringTests
         Dictionary<uint, CharacterState> reference = ReferenceRun.Run(s_floor, top, Start + 2, Last, frame => Input(frame, MovementButtons.None));
         uint landed = reference.First(entry => entry.Value.Landing is not null).Key;
 
-        PlayerMovement movement = new(TestGameData.Data, Start, top, 0, s_floor);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, top, 0, s_floor);
         List<CharacterState> states = ScriptedClient.Deliver(movement, Script, ScriptedClient.InOrder(Start + 3, Last));
 
         Assert.Equal(1, movement.Reseeds);

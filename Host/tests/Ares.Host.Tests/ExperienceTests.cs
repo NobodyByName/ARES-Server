@@ -5,6 +5,7 @@ using Ares.Common.Logging;
 using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Content;
 using Ares.Host.Services.Inventory;
+using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Players;
 using Ares.Structs.Backend.Progression;
 
@@ -159,7 +160,7 @@ public sealed class ExperienceTests : IDisposable
         using StringWriter output = new();
         using HostConsole console = new("plain", output);
         AccountDirectory accounts = new(_database.Store, TimeProvider.System);
-        using PlayerRegistry players = new(_database.Store, accounts, _catalog, null, new JsonEventLog(TextWriter.Null), TimeProvider.System);
+        using PlayerRegistry players = new(_database.Store, accounts, _catalog, new RaidScenarios([]), null, new JsonEventLog(TextWriter.Null), TimeProvider.System);
         console.Attach(new HostServices(accounts, players, null));
         long first = ShippedLevels().Totals[0];
 

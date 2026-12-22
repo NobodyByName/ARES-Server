@@ -3,6 +3,7 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World.Movement;
 
@@ -241,7 +242,7 @@ public sealed class StaminaMovementTests
             .MaxBy(entry => entry.Line.Length);
         Vector3D hang = ZiplineMovement.HangOffset(TestGameData.Data);
         Vector3D hands = line.World(new Vector3D(line.Length / 2, 0, 0));
-        Vector3D feet = new(hands.X + hang.X, hands.Y + hang.Y, hands.Z + hang.Z - TestGameData.Dam.PlayerStartCapsule.HalfHeight);
+        Vector3D feet = new(hands.X + hang.X, hands.Y + hang.Y, hands.Z + hang.Z - PlayerStartCapsule.Group.HalfHeight);
         // Ground right under the feet, as at a line's end, is not walked on.
         CollisionWorld ground = ScriptedClient.World((feet with { Z = feet.Z - 11 }, new Vector3(4000, 4000, 10)));
         PlayerMovement movement = Character(StaminaProfile.Default, 50, world: ground, position: feet, tolerance: PlayerMovement.PositionTolerance);
@@ -362,7 +363,7 @@ public sealed class StaminaMovementTests
         movement.Restart(movement.Frame + 10, new Vector3D(500, 0, 0), 0);
         Assert.Equal(before, movement.Latest.Stamina);
 
-        PlayerMovement fresh = new(TestGameData.Data, Start, default, 0, stamina: StaminaProfile.Default with { Maximum = 125 });
+        PlayerMovement fresh = new(TestGameData.Data, TestGameData.Dam, Start, default, 0, stamina: StaminaProfile.Default with { Maximum = 125 });
         Assert.Equal((125f, false), (fresh.Latest.Stamina.Stamina, fresh.Latest.Exhausted));
         Assert.Equal(125f, fresh.StaminaAt(Start).Maximum);
     }
@@ -415,7 +416,7 @@ public sealed class StaminaMovementTests
         double tolerance = double.PositiveInfinity)
     {
         CharacterState state = new(0, position, false) { Stamina = StaminaState.Full(profile) with { Stamina = Math.Min(stamina, profile.Maximum), Exhausted = exhausted } };
-        PlayerMovement movement = PlayerMovement.From(TestGameData.Data, Start, state, 0, world ?? s_floor, tolerance);
+        PlayerMovement movement = PlayerMovement.From(TestGameData.Data, TestGameData.Dam, Start, state, 0, world ?? s_floor, tolerance);
         movement.SetStamina(Start + 1, profile);
         return movement;
     }

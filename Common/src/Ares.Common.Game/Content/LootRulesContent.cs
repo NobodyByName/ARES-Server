@@ -10,7 +10,8 @@ namespace Ares.Common.Game.Content;
 
 /// <summary>
 /// Turns <c>loot-rules.json</c> into <see cref="LootRules"/>, refusing anything the game data does not have: tags and ids
-/// must name a container or a loose item socket of a map.
+/// must name a container or a loose item socket of a map. A server that loaded only some of the maps cannot tell a tag or id
+/// of another one from a wrong name, so it leaves that check to the server that loaded all of them.
 /// </summary>
 internal static class LootRulesContent
 {
@@ -63,14 +64,18 @@ internal static class LootRulesContent
                 throw Problem("revealDelaySeconds must be 0 or more");
             }
 
-            if (tags.FirstOrDefault(tag => !Array.Exists(knownTags, known => LootTags.IsTagOrBelow(known, tag))) is { } unknownTag)
+            // A name no loaded map knows may belong to one that was left out.
+            if (data.OtherMaps.IsEmpty)
             {
-                throw Problem($"no container or loose item socket has the tag {unknownTag} or a tag below it");
-            }
+                if (tags.FirstOrDefault(tag => !Array.Exists(knownTags, known => LootTags.IsTagOrBelow(known, tag))) is { } unknownTag)
+                {
+                    throw Problem($"no container or loose item socket has the tag {unknownTag} or a tag below it");
+                }
 
-            if (containers.FirstOrDefault(id => !ids.Contains(id)) is { } unknownId)
-            {
-                throw Problem($"no map has the container or loose item socket {unknownId}");
+                if (containers.FirstOrDefault(id => !ids.Contains(id)) is { } unknownId)
+                {
+                    throw Problem($"no map has the container or loose item socket {unknownId}");
+                }
             }
 
             rules.Add(new LootRule(name, tags, containers.ToFrozenSet(StringComparer.Ordinal), rule.SpawnChance, rule.Loot is { } loot ? List(loot) : null,

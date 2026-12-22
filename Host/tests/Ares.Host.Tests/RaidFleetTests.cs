@@ -99,6 +99,26 @@ public sealed class RaidFleetTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_ticket_never_joins_or_waits_for_a_raid_of_another_scenario()
+    {
+        const string Other = "Other";
+        _starter.SetMaxPlayers(2);
+        _starter.SetReady(false);
+        using RaidFleet fleet = new(_starter, 2, 2, _time);
+        Assert.Null(await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+        Assert.Null(await fleet.ReserveAsync(Request(OtherTicket, 43) with { ScenarioName = Other }, TestContext.Current.CancellationToken));
+        Assert.Equal(["TheDam", Other], _starter.Scenarios);
+
+        _starter.SetReady(true);
+        Allocation first = (await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken))!;
+        Allocation second = (await fleet.ReserveAsync(Request(OtherTicket, 43) with { ScenarioName = Other }, TestContext.Current.CancellationToken))!;
+        Allocation third = (await fleet.ReserveAsync(Request(ThirdTicket, 44) with { ScenarioName = Other }, TestContext.Current.CancellationToken))!;
+        Assert.NotEqual(first.MatchId, second.MatchId);
+        Assert.Equal(second.MatchId, third.MatchId);
+        Assert.Equal(["TheDam", Other], fleet.Running().Select(raid => raid.Scenario));
+    }
+
+    [Fact]
     public async Task A_ticket_waits_for_a_starting_raid_instead_of_starting_another()
     {
         _starter.SetMaxPlayers(2);

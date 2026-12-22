@@ -29,7 +29,7 @@ public sealed class LootRuleTests : IDisposable
         {
             ShippedContent.CopyTo(directory);
             File.WriteAllText(Path.Combine(directory, AresContent.LootRulesFile), """{ "rules": [] }""");
-            return new RaidGameData(TestGameData.Data, AresContent.Load(directory));
+            return new RaidGameData(TestGameData.Data, TestGameData.Dam, AresContent.Load(directory));
         }
         finally
         {
@@ -400,7 +400,7 @@ public sealed class LootRuleTests : IDisposable
 
     // The servable sockets of a raid without data layers.
     private static IEnumerable<LootSocket> ServableSockets() =>
-        TestGameData.Dam.LootSockets.Where(socket => socket.DataLayer is null && LootSocketClasses.Supported(TestGameData.Data, socket).Count > 0);
+        TestGameData.Dam.LootSockets.Where(socket => socket.DataLayer is null && TestGameData.Supported(socket).Count > 0);
 
     // The three-segment tag (Socket.LootContainer.X) most of a raid's containers fall under.
     private static string CommonParentTag(LootCatalog catalog) => catalog.Containers
@@ -422,6 +422,6 @@ public sealed class LootRuleTests : IDisposable
         ShippedContent.CopyTo(directory);
         _directories.Add(directory);
         File.WriteAllText(Path.Combine(directory, AresContent.LootRulesFile), rules);
-        return new RaidGameData(TestGameData.Data, AresContent.Load(directory));
+        return new RaidGameData(TestGameData.Data, TestGameData.Dam, AresContent.Load(directory));
     }
 }

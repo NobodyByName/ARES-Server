@@ -8,11 +8,12 @@ public static class GameDataStartup
 {
     /// <summary>Loads the configured game data directory.</summary>
     /// <param name="directory">The <c>game-data-dir</c> setting, or null when it is not set.</param>
+    /// <param name="maps">The maps the server needs.</param>
     /// <param name="loaded">What was loaded, as fields of the server's startup event.</param>
     /// <exception cref="GameDataException">
     /// <c>game-data-dir</c> is not set, or the data cannot be used; the message tells the operator why and what to do.
     /// </exception>
-    public static GameDataSet Load(string? directory, out JsonObject loaded)
+    public static GameDataSet Load(string? directory, MapSelection maps, out JsonObject loaded)
     {
         if (directory is null)
         {
@@ -23,7 +24,7 @@ public static class GameDataStartup
 
         long started = Stopwatch.GetTimestamp();
         GameDataDirectory opened = GameDataDirectory.Open(directory);
-        GameDataSet data = GameDataSet.Load(opened);
+        GameDataSet data = GameDataSet.Load(opened, maps);
         loaded = new JsonObject
         {
             ["game_data"] = "loaded",

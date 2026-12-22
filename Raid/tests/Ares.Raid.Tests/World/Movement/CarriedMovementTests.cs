@@ -20,7 +20,7 @@ public sealed class CarriedMovementTests
     [Fact]
     public void A_heavy_load_slows_running_and_sprinting_without_the_sprint_burst_until_it_is_dropped()
     {
-        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
         InputHistory history = new();
         movement.SetLoad(Start + 1, new CarriedMovement(CarriedLoad.OverEncumbered, 0.8f));
         double fastest = Move(movement, history, 60, MovementButtons.Sprint).Max(Speed);
@@ -37,7 +37,7 @@ public sealed class CarriedMovementTests
     [Fact]
     public void A_super_heavy_load_only_walks_whatever_the_sprint_button_asks()
     {
-        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
         movement.SetLoad(Start + 1, new CarriedMovement(CarriedLoad.SuperHeavy, 0.75f));
         List<CharacterState> states = Move(movement, new InputHistory(), 60, MovementButtons.Sprint);
         Assert.Equal(GroundMovementParameters.Walking.MaximumSpeed * 0.75, states.Max(Speed), 2);
@@ -49,7 +49,7 @@ public sealed class CarriedMovementTests
     [Fact]
     public void A_load_given_for_a_past_frame_runs_its_ticks_again_and_a_copy_keeps_its_own()
     {
-        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
         InputHistory history = new();
         Move(movement, history, 60, MovementButtons.None);
         PlayerMovement copy = movement.Copy();

@@ -142,15 +142,14 @@ public sealed class GameDataRealTests
     {
         MapData dam = Data.Map(GameNames.Maps.Dam);
 
-        Assert.Same(dam, Names.Dam);
         Assert.Same(dam, Data.FindMap(GameNames.Maps.Dam));
         Assert.All(dam.DynamicLootGroups.SelectMany(group => group.Spawners), spawner => Assert.Contains(spawner, dam.DynamicLootSpawners));
-        Assert.Equal(dam.Rounds.Select(round => round.Package), RoundConfigurationAssets.Dam);
+        Assert.Equal(dam.Rounds.Select(round => round.Package), RoundConfigurationAssets.Regular);
         Assert.Equal(dam.ExtractionButtons.Select(button => (button.Component, button.Role)), ExtractionClasses.Buttons);
-        Assert.All(dam.LightingScenarios, scenario => Assert.Single(DamDataLayers.All, layer => layer.Asset.Split('.')[0] == scenario.DataLayerPackage));
+        Assert.All(dam.LightingScenarios, scenario => Assert.Single(dam.DataLayers, layer => layer.Asset.Split('.')[0] == scenario.DataLayerPackage));
         Assert.All(dam.RoundLightingGroups.Values.SelectMany(group => group), choice => Assert.Contains(dam.LightingScenarios, scenario => scenario.Tag == choice.Tag));
         Assert.All(dam.Doors, door => Assert.Contains(door.Cell, dam.StreamingCells));
-        Assert.Contains(dam.PlayerStarts, start => start.Tags.Contains(DamProtocol.GameModeTag));
+        Assert.Contains(dam.PlayerStarts, start => start.Tags.Contains(RaidProtocol.GameModeTag));
     }
 
     [RealDataFact]
@@ -218,9 +217,9 @@ public sealed class GameDataRealTests
 
         // Raid names the area to every client from the start, so the persistent level has to place it.
         Assert.Equal(dam.MapPackage, area.Level);
-        Assert.Equal([DamProtocol.GameModeTag], area.Tags);
+        Assert.Equal([RaidProtocol.GameModeTag], area.Tags);
         Assert.Equal(18, area.Points.Length);
-        PlayerStart[] starts = [.. dam.PlayerStarts.Where(start => start.Tags.Contains(DamProtocol.GameModeTag))];
+        PlayerStart[] starts = [.. dam.PlayerStarts.Where(start => start.Tags.Contains(RaidProtocol.GameModeTag))];
         Assert.NotEmpty(starts);
         Assert.All(starts, start => Assert.True(Surrounds(start.RootLocation.X, start.RootLocation.Y), start.Actor));
 

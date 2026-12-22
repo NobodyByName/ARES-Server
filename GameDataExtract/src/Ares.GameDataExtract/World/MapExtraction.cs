@@ -1,0 +1,189 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Globalization;
+using Ares.Common.GameData;
+using Ares.Common.Maps;
+using Ares.GameDataExtract.Components;
+using Ares.GameDataExtract.Extraction;
+using Ares.GameDataExtract.Loot;
+using Ares.GameDataExtract.Output;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Profiles;
+using Ares.GameDataExtract.Scripts;
+using Ares.Structs.Core;
+using Ares.Structs.Game.World;
+
+namespace Ares.GameDataExtract.World;
+
+/// <summary>
+/// Everything the extraction reads of one map: its collision, navigation and visibility blocker files and its world, loot
+/// area and gameplay tables (see <see cref="MapTables"/>). A map is read whole before any of its files is written, so one
+/// that cannot be read leaves nothing behind.
+/// </summary>
+internal sealed record MapExtraction
+{
+    /// <summary>The map's world name.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>What the map brings to the global tables.</summary>
+    public MapContribution Contribution => new(ContainerClasses, Rules is { } rules
+        ? [.. rules.Extraction.Buttons.Select(button => button.AnimationContainer)
+            .Concat([rules.Hatches.Hatch.Unlock.AnimationContainer, rules.Hatches.Hatch.Extract.AnimationContainer]).OfType<string>()]
+        : []);
+
+    public required ImmutableArray<string> ContainerClasses { get; init; }
+
+    // Null, like the ARC spawn nodes, when only the tables a synthetic game can give are extracted.
+    private MapRulesData? Rules { get; init; }
+
+    public required MapCollision Collision { get; init; }
+
+    public required ExtractionSummary Summary { get; init; }
+
+    public required MapWorldData World { get; init; }
+
+    public required MapAirNavigation AirNavigation { get; init; }
+
+    public required MapGroundNavigation GroundNavigation { get; init; }
+
+    public required VisibilityBlockerData Blockers { get; init; }
+
+    public required MapLootAreaData LootAreas { get; init; }
+
+    private ImmutableArray<ArcSpawnNode>? ArcSpawnNodes { get; init; }
+
+    public required TimeSpan CollisionTime { get; init; }
+
+    public required TimeSpan ReadTime { get; init; }
+
+    /// <summary>Reads a map.</summary>
+    /// <param name="archive">The game's archives.</param>
+    /// <param name="profiles">The collision profiles.</param>
+    /// <param name="layouts">The script layouts cooked blocks are read by.</param>
+    /// <param name="name">The map's world name.</param>
+    /// <param name="gameplay">Whether to read the ARC spawn nodes and the gameplay tables.</param>
+    /// <returns>The map.</returns>
+    /// <exception cref="InvalidDataException">The map is not in the archives, or something of it does not decode.</exception>
+    public static MapExtraction Read(GameArchive archive, CollisionProfiles profiles, ScriptLayouts layouts, string name, bool gameplay)
+    {
+        long start = Stopwatch.GetTimestamp();
+
+        // Each map has its own cache: together the maps' packages would not fit in memory.
+        PackageCache packages = PackageCache.FromArchive(archive);
+        string mapPackage = archive.MapPackage(name);
+        IReadOnlyList<string> cells = archive.PackagePathsUnder($"{mapPackage}/{RuntimeCellMembers.GeneratedFolder}");
+        CookedPackage persistent = packages.Load(mapPackage) ?? throw new InvalidDataException($"The map package {mapPackage} is not in the game archives");
+        ImmutableArray<DataLayer> dataLayers = DataLayerReader.Read(packages, persistent);
+        long collisionStart = Stopwatch.GetTimestamp();
+        (MapCollision collision, ExtractionSummary summary) = CollisionExtractor.Extract(packages, profiles, mapPackage, cells, dataLayers);
+        TimeSpan collisionTime = Stopwatch.GetElapsedTime(collisionStart);
+        MapWorldData world = MapWorldExtractor.Extract(packages, mapPackage, cells, dataLayers);
+        return new MapExtraction
+        {
+            Name = name,
+            ContainerClasses = [.. LootDefinitionExtractor.MapContainerClasses(packages, [mapPackage, .. cells])],
+            Collision = collision,
+            Summary = summary,
+            World = world,
+            AirNavigation = OctreeNavigationReader.Read(packages, new ComponentReader(packages).Scenes, GameBuild.GameDataBuildId, mapPackage, cells),
+            GroundNavigation = GroundNavigationReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, [MapGroundNavigation.SmallAgent]),
+            Blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, dataLayers),
+            LootAreas = MapWorldExtractor.ExtractLootAreas(packages, layouts, mapPackage, cells, dataLayers),
+            ArcSpawnNodes = gameplay ? new ArcSpawnNodeReader(layouts).Read(persistent) : null,
+            Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, RoundConfigurationAssets.Regular) : null,
+            CollisionTime = collisionTime,
+            ReadTime = Stopwatch.GetElapsedTime(start),
+        };
+    }
+
+    /// <summary>Writes the map's files and tables.</summary>
+    /// <param name="writer">The game data writer.</param>
+    public void Write(GameDataWriter writer)
+    {
+        writer.WriteFile(GameDataFiles.CollisionPath(Name), stream => MapCollisionFile.Write(stream, Collision));
+        writer.WriteFile(GameDataFiles.AirNavigationPath(Name), stream => MapAirNavigationFile.Write(stream, AirNavigation));
+        writer.WriteFile(GameDataFiles.GroundNavigationPath(Name), stream => MapGroundNavigationFile.Write(stream, GroundNavigation));
+        writer.WriteFile(GameDataFiles.VisibilityBlockersPath(Name), stream => MapVisibilityBlockersFile.Write(stream, Blockers.Blockers));
+        WriteWorld(writer);
+        WriteLootAreas(writer);
+        if (ArcSpawnNodes is { } nodes)
+        {
+            writer.WriteTable(MapTables.ArcSpawnNodes(Name), nodes, GameDataJsonContext.Default.ArcSpawnNode);
+        }
+
+        if (Rules is { } rules)
+        {
+            WriteRules(writer, rules);
+        }
+    }
+
+    /// <summary>Prints what was read and which components could not be decoded.</summary>
+    /// <param name="output">Standard output.</param>
+    public void Describe(TextWriter output)
+    {
+        output.WriteLine($"Map {Name}:");
+        Summary.Write(output);
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"World tables: {World.StreamingCells.Length:N0} streaming cells, {World.DataLayers.Length:N0} data layers, {World.LootSockets.Length:N0} loot sockets on {World.LootSocketMeshes.Length:N0} meshes, {World.LooseItemSockets.Length:N0} loose item sockets, {World.PlacedLoot.Length:N0} placed loot containers, {World.PlayerStarts.Length:N0} player starts, {World.Ladders.Length:N0} ladders, {World.ZiplineLines.Length:N0} ziplines, {World.ZiplineLaunchers.Length:N0} zipline launchers"));
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"Air navigation: {(AirNavigation.Octrees.IsEmpty ? "no octree" : string.Join(", ", AirNavigation.Octrees.Select(octree => $"{octree.Name} ({octree.VoxelSize} cm voxels, depth {octree.Depth}, {octree.FirstChildren.Length:N0} nodes, {octree.Bricks.Length:N0} bricks)")))}"));
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"Ground navigation: {(GroundNavigation.Meshes.IsEmpty ? "no mesh" : string.Join(", ", GroundNavigation.Meshes.Select(mesh => $"{mesh.Agent.Name} ({mesh.Polygons.Length:N0} polygons, {mesh.Links.Length:N0} links)")))}"));
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"Visibility blockers: {Blockers.Blockers.Blockers.Length:N0} with {Blockers.Blockers.Tags.Length:N0} tags, {Blockers.Failures:N0} components not decoded"));
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"Loot area tables: {LootAreas.PointsOfInterest.Length:N0} points of interest, {LootAreas.LootLimiters.Length:N0} loot limiters, {LootAreas.DynamicLootSpawners.Length:N0} dynamic loot spawners in {LootAreas.DynamicLootGroups.Length:N0} groups"));
+        if (Rules is { } rules)
+        {
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"Gameplay tables: {ArcSpawnNodes?.Length ?? 0:N0} ARC activity nodes, {rules.Doors.Length:N0} doors, {rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {rules.SplinePaths.Length:N0} spline paths, {rules.PlayableAreas.Length:N0} playable areas, {rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {rules.Rounds.Length:N0} round configurations, {rules.LightingScenarios.Length:N0} lighting scenarios, {rules.RoundLightingGroups.Length:N0} round lighting groups, {rules.Extraction.Points.Length:N0} extraction points, {rules.Hatches.Placements.Length:N0} raider hatches"));
+        }
+
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Phase times: read in {ReadTime.TotalSeconds:F1} s (collision {CollisionTime.TotalSeconds:F1} s)"));
+    }
+
+    private void WriteWorld(GameDataWriter writer)
+    {
+        GameDataJsonContext json = GameDataJsonContext.Default;
+        writer.WriteTable(MapTables.World(Name), [World.World], json.MapWorldObjects);
+        writer.WriteTable(MapTables.StreamingCells(Name), World.StreamingCells, json.String);
+        writer.WriteTable(MapTables.DataLayers(Name), World.DataLayers, json.DataLayer);
+        writer.WriteTable(MapTables.LootSocketMeshes(Name), World.LootSocketMeshes, json.LootSocketMesh);
+        writer.WriteTable(MapTables.LootSockets(Name), World.LootSockets, json.LootSocket);
+        writer.WriteTable(MapTables.LooseItemSockets(Name), World.LooseItemSockets, json.LooseItemSocket);
+        writer.WriteTable(MapTables.PlacedLoot(Name), World.PlacedLoot, json.PlacedLootContainer);
+        writer.WriteTable(MapTables.PlayerStarts(Name), World.PlayerStarts, json.PlayerStart);
+        writer.WriteTable(MapTables.Ladders(Name), World.Ladders, json.LadderPlacement);
+        writer.WriteTable(MapTables.LadderLogic(Name), World.LadderLogic is { } logic ? [logic] : [], json.ArchetypeClass);
+        writer.WriteTable(MapTables.ZiplineLines(Name), World.ZiplineLines, json.ZiplinePlacement);
+        writer.WriteTable(MapTables.ZiplineLaunchers(Name), World.ZiplineLaunchers, json.ActivatableZiplinePlacement);
+    }
+
+    private void WriteLootAreas(GameDataWriter writer)
+    {
+        GameDataJsonContext json = GameDataJsonContext.Default;
+        writer.WriteTable(MapTables.PointsOfInterest(Name), LootAreas.PointsOfInterest, json.PointOfInterest);
+        writer.WriteTable(MapTables.LootLimiters(Name), LootAreas.LootLimiters, json.LootLimiter);
+        writer.WriteTable(MapTables.DynamicLootSpawners(Name), LootAreas.DynamicLootSpawners, json.DynamicLootSpawner);
+        writer.WriteTable(MapTables.DynamicLootGroups(Name), LootAreas.DynamicLootGroups, json.DynamicLootGroupEntry);
+    }
+
+    private void WriteRules(GameDataWriter writer, MapRulesData rules)
+    {
+        GameDataJsonContext json = GameDataJsonContext.Default;
+        writer.WriteTable(MapTables.GameMode(Name), [rules.GameMode], json.MapGameMode);
+        writer.WriteTable(MapTables.Doors(Name), rules.Doors, json.DoorPlacement);
+        writer.WriteTable(MapTables.ExploitPreventionAreas(Name), rules.ExploitPreventionAreas, json.ExploitPreventionAreaPlacement);
+        writer.WriteTable(MapTables.SplinePaths(Name), rules.SplinePaths, json.SplinePathPlacement);
+        writer.WriteTable(MapTables.PlayableAreas(Name), rules.PlayableAreas, json.PlayableAreaPlacement);
+        writer.WriteTable(MapTables.DistantLandings(Name), rules.DistantLandings, json.DistantLandingsPlacement);
+        writer.WriteTable(MapTables.Rounds(Name), rules.Rounds, json.RoundConfiguration);
+        writer.WriteTable(MapTables.LightingScenarios(Name), rules.LightingScenarios, json.LightingScenario);
+        writer.WriteTable(MapTables.RoundLightingGroups(Name), rules.RoundLightingGroups, json.RoundLightingGroup);
+        writer.WriteTable(MapTables.ExtractionElevator(Name), [rules.Extraction.Elevator], json.ExtractionElevator);
+        writer.WriteTable(MapTables.ExtractionButtons(Name), rules.Extraction.Buttons, json.ExtractionButton);
+        writer.WriteTable(MapTables.ExtractionPoints(Name), rules.Extraction.Points, json.ExtractionPointPlacement);
+        writer.WriteTable(MapTables.ExtractionHatch(Name), [rules.Hatches.Hatch], json.ExtractionHatch);
+        writer.WriteTable(MapTables.Hatches(Name), rules.Hatches.Placements, json.HatchPlacement);
+    }
+}

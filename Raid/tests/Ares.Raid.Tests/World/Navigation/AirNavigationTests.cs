@@ -108,7 +108,7 @@ public sealed class AirNavigationTests
     [RealDataFact]
     public void On_the_dam_a_path_through_the_trees_is_found_quickly_and_open_air_high_up_is_free()
     {
-        Common.GameData.MapData dam = RealGameData.Data.Names.Dam;
+        Common.GameData.MapData dam = RealGameData.Dam;
         AirOctree octree = new AirNavigation(dam.AirNavigation).For(60)!;
         ArcSpawner[] wasps = [.. ShippedContent.Value.ArcSpawners(RealGameData.Data)[dam.WorldName].Where(spawner => spawner.EnemyTypes.Contains(Structs.Game.Enemies.Arcs.Wasp.EnemyType))];
         Assert.All(wasps, spawner => Assert.True(octree.IsFree(spawner.Location with { Z = spawner.Location.Z + 15000 })));

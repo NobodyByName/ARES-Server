@@ -48,7 +48,7 @@ internal sealed class ScriptedPlayer
         MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null, RaidGameData? gameData = null)
     {
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
-        Worlds = new DamWorlds(gameData ?? TestGameData.Raid, () => _now[0], Lighting, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision);
+        Worlds = new RaidWorlds(gameData ?? TestGameData.Raid, () => _now[0], Lighting, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision);
         Principal = new SessionPrincipal(42, MatchId);
         // The rest of the party brings nothing.
         IReadOnlyList<PlayerLoadout>? loadouts = loadout is null ? null
@@ -78,7 +78,7 @@ internal sealed class ScriptedPlayer
 
     private UniqueNetId UniqueId => new(5, Principal.UserId.ToString(CultureInfo.InvariantCulture), "", false, false);
 
-    public DamWorlds Worlds { get; }
+    public RaidWorlds Worlds { get; }
 
     public RaidWorld Raid => Worlds.Current!;
 

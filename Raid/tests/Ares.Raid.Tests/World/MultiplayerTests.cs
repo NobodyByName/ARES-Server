@@ -90,7 +90,7 @@ public sealed class MultiplayerTests
     [Fact]
     public void Each_party_gets_its_own_start_and_the_raid_refuses_parties_it_cannot_place()
     {
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, null, () => 7);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, null, () => 7);
         worlds.Prepare("a", [1, 2]);
         RaidWorld raid = worlds.Current!;
         IReadOnlyList<PlayerStart> starts = Spawns.Eligible(TestGameData.Dam, TestGameData.Dam.Rounds[raid.Seed % TestGameData.Dam.Rounds.Length]);

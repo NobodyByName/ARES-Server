@@ -1,6 +1,5 @@
 using Ares.Common.Game.Content;
 using Ares.Structs.Backend.Accounts;
-using Ares.Structs.Backend.Matchmaking;
 using Ares.Structs.Backend.Platform;
 using Ares.Structs.Backend.Progression;
 
@@ -8,26 +7,10 @@ namespace Ares.Host.Services.Content;
 
 /// <summary>
 /// Backend content Host serves besides its item content (<see cref="AresContent"/>): the synthetic minimum the client
-/// needs to reach the main menu and matchmaking.
+/// needs to reach the main menu.
 /// </summary>
 public static class BackendContent
 {
-    /// <summary>Selectable scenarios: Dam Battlegrounds only.</summary>
-    public static ScenariosResponse Scenarios { get; } = new(
-    [
-        new MatchmakingScenario(
-            ScenarioNames.TheDam,
-            new ScenarioParameters(ScenarioNames.RaidGameMode, ScenarioNames.TheDam, 0, 0, 3, new UnknownFeatureFlags()),
-            new ScenarioUiSettings(Visible: true, Disabled: false, Active: true, [], []),
-            new ScenarioGameSettings(DamMapAssetId, new MapConditions(IsOptIn: false, []))),
-    ]);
-
-    /// <summary>
-    /// Asset id of the Dam's location (<c>DA_Persistence_Level_TheDam_02</c>, <c>Online.Location.TheDam.02</c>): the map
-    /// selection places a scenario on the map by it (0 leaves it without a location and the screen shows none).
-    /// </summary>
-    private const int DamMapAssetId = -636184135;
-
     /// <summary>
     /// The definition tables: a minimal quest table, the trader offers, the synthetic items and the tracking item of each
     /// level group followed by the served item definitions, the level groups, and the skill tree. Startup needs at least one

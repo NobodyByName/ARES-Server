@@ -163,14 +163,18 @@ internal static class ArcContent
     /// <param name="document">The file.</param>
     /// <param name="data">The game data.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
-    /// <returns>The spawners of each map, by world name.</returns>
+    /// <returns>The spawners of each loaded map, by world name.</returns>
     public static FrozenDictionary<string, IReadOnlyList<ArcSpawner>> Spawners(ArcSpawnersDocument document, GameDataSet data, Func<string, AresContentException> invalid)
     {
         Dictionary<string, IReadOnlyList<ArcSpawner>> maps = new(StringComparer.Ordinal);
         foreach ((string world, IReadOnlyList<ArcSpawnerDocument> rows) in document.Maps)
         {
-            MapData map = data.Maps.FirstOrDefault(item => item.WorldName.Equals(world, StringComparison.Ordinal))
-                ?? throw invalid($"the game data has no map {world}");
+            if (data.OtherMaps.Contains(world))
+            {
+                continue;
+            }
+
+            MapData map = data.FindMap(world) ?? throw invalid($"the game data has no map {world}");
             HashSet<string> routes = [.. map.SplinePaths.Select(path => path.Name)];
             HashSet<string> ids = new(StringComparer.Ordinal);
             List<ArcSpawner> spawners = [];

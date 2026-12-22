@@ -10,6 +10,7 @@ namespace Ares.GameDataExtract.World;
 /// <summary>The world tables of one map (see <see cref="MapWorldExtractor"/>).</summary>
 /// <param name="World">The map's persistent world objects.</param>
 /// <param name="StreamingCells">The map's generated cell packages, in ordinal order.</param>
+/// <param name="DataLayers">The map's runtime data layers, ordered by name.</param>
 /// <param name="LootSocketMeshes">The meshes that carry loot container sockets, by path.</param>
 /// <param name="LootSockets">The loot container sockets.</param>
 /// <param name="LooseItemSockets">The loose item sockets.</param>
@@ -22,6 +23,7 @@ namespace Ares.GameDataExtract.World;
 internal sealed record MapWorldData(
     MapWorldObjects World,
     ImmutableArray<string> StreamingCells,
+    ImmutableArray<DataLayer> DataLayers,
     ImmutableArray<LootSocketMesh> LootSocketMeshes,
     ImmutableArray<LootSocket> LootSockets,
     ImmutableArray<LooseItemSocket> LooseItemSockets,
@@ -70,6 +72,7 @@ internal static partial class MapWorldExtractor
         return new MapWorldData(
             world,
             [.. cellPackages.Order(StringComparer.Ordinal)],
+            [.. dataLayers],
             meshes,
             socketRows,
             looseRows,

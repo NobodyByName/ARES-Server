@@ -16,9 +16,11 @@ public sealed record RaidConfiguration
     public static readonly string Usage = $"""
         Usage: ARES-Raid [options]
 
-        ARES raid server: hosts one Dam raid for the party the Host reserves it for, then exits.
+        ARES raid server: hosts one raid for the party the Host reserves it for, then exits.
         ARES-Host starts it during matchmaking.
 
+          --map <world>               World name of the raid's map, a folder of the game data's maps folder (required)
+          --scenario <name>           Matchmaking scenario the raid takes parties of (required)
           --port <n>                  UDP game port (default {DefaultPort})
           --bind <ip>                 Game listen address (default 127.0.0.1)
           --advertise-host <host>     Host name or IPv4 address players connect to (required)
@@ -51,6 +53,12 @@ public sealed record RaidConfiguration
           --help                      Show this help
           --version                   Show the ARES version and supported game build
         """;
+
+    /// <summary>World name of the raid's map; checked once the game data is loaded.</summary>
+    public required string Map { get; init; }
+
+    /// <summary>Matchmaking scenario the raid takes parties of.</summary>
+    public required string Scenario { get; init; }
 
     /// <summary>Game listen address.</summary>
     public required IPAddress Bind { get; init; }
@@ -111,6 +119,8 @@ public sealed record RaidConfiguration
             throw new VersionRequestedException();
         }
 
+        string? map = arguments.GetString("map");
+        string? scenario = arguments.GetString("scenario");
         int port = arguments.GetInt32("port", DefaultPort);
         string bindText = arguments.GetString("bind", "127.0.0.1")!;
         string? advertiseHost = arguments.GetString("advertise-host");
@@ -192,12 +202,19 @@ public sealed record RaidConfiguration
             throw new CommandLineException("--advertise-host and --control-token-file are required");
         }
 
+        if (string.IsNullOrWhiteSpace(map) || string.IsNullOrWhiteSpace(scenario))
+        {
+            throw new CommandLineException("--map and --scenario are required");
+        }
+
         try
         {
             return new RaidConfiguration
             {
                 ConsoleMode = consoleMode,
                 LogFile = logFile,
+                Map = map,
+                Scenario = scenario,
                 Bind = bind,
                 Port = port,
                 AdvertiseHost = ConnectionHost.Validate(advertiseHost),

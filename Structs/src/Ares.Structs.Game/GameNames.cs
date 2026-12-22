@@ -12,11 +12,32 @@ namespace Ares.Structs.Game;
 /// </remarks>
 public static partial class GameNames
 {
-    /// <summary>Maps, by world name (the persistent level's package name).</summary>
+    /// <summary>The raid maps, by world name (the persistent level's package name).</summary>
     public static class Maps
     {
-        /// <summary>The Dam.</summary>
+        /// <summary>Dam Battlegrounds.</summary>
         public const string Dam = "TheDam_02_P";
+
+        /// <summary>Buried City.</summary>
+        public const string BuriedCity = "BuriedCity_01_P";
+
+        /// <summary>Spaceport.</summary>
+        public const string Spaceport = "Spaceport_01_P";
+
+        /// <summary>Blue Gate.</summary>
+        public const string BlueGate = "TheBlueGate_01_P";
+
+        /// <summary>Stella Montis.</summary>
+        public const string StellaMontis = "MountainCompound_P";
+
+        /// <summary>Riven Tides.</summary>
+        public const string RivenTides = "RivenTides_01_P";
+
+        /// <summary>Pendola Pass.</summary>
+        public const string PendolaPass = "FrozenTrail_01_P";
+
+        /// <summary>Every raid map.</summary>
+        public static IReadOnlyList<string> All { get; } = [Dam, BuriedCity, Spaceport, BlueGate, StellaMontis, RivenTides, PendolaPass];
     }
 
     /// <summary>Items of the usable-item catalogue, by technical name (the item data asset's name).</summary>

@@ -29,7 +29,7 @@ public sealed class ArcTests
         WorldArc arc = Assert.IsType<WorldArc>(spawned);
         Vector3D feet = session.Channels.CharacterPosition!.Value;
         double yaw = session.Channels.CharacterYaw!.Value;
-        Assert.Equal(new Vector3D(Math.Round(feet.X + (350 * Math.Cos(yaw))), Math.Round(feet.Y + (350 * Math.Sin(yaw))), Math.Round(feet.Z + (2 * TestGameData.Dam.PlayerStartCapsule.HalfHeight))),
+        Assert.Equal(new Vector3D(Math.Round(feet.X + (350 * Math.Cos(yaw))), Math.Round(feet.Y + (350 * Math.Sin(yaw))), Math.Round(feet.Z + (2 * PlayerStartCapsule.Group.HalfHeight))),
             arc.Location);
         Assert.Equal(((yaw * 180 / Math.PI) + 180 + 360) % 360, arc.Rotation.Yaw, 1);
         // Held idle, so that it stays where it was spawned instead of engaging the character in front of it.

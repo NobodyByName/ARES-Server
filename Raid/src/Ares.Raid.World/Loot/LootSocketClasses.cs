@@ -56,26 +56,6 @@ public static class LootSocketClasses
         return variant?.Classes ?? type.Classes;
     }
 
-    /// <summary>The candidate classes of a Dam socket.</summary>
-    /// <param name="data">The game data: the loot definitions and the Dam's socket meshes.</param>
-    /// <param name="socket">The socket (<see cref="MapData.LootSockets"/> of the Dam).</param>
-    /// <returns>The candidate classes, or none when no container type has the socket's tag.</returns>
-    public static IReadOnlyList<ArchetypeClass> Candidates(GameDataSet data, LootSocket socket)
-    {
-        ArgumentNullException.ThrowIfNull(data);
-        return Candidates(data.Loot, socket, data.Names.Dam.LootSocketMeshes);
-    }
-
-    /// <summary>The candidate classes of a Dam socket that the server can serve.</summary>
-    /// <param name="data">The game data: the loot definitions and the Dam's socket meshes.</param>
-    /// <param name="socket">The socket (<see cref="MapData.LootSockets"/> of the Dam).</param>
-    /// <returns>The candidate classes the server serves (<see cref="Served"/>).</returns>
-    public static IReadOnlyList<ArchetypeClass> Supported(GameDataSet data, LootSocket socket)
-    {
-        ArgumentNullException.ThrowIfNull(data);
-        return [.. Candidates(data, socket).Where(candidate => Served(data.Loot, candidate.Class) is not null)];
-    }
-
     /// <summary>
     /// The container class with a class path that the server serves: one whose container facts decode and that ARES
     /// supports (<see cref="LootContainerSupport"/>).

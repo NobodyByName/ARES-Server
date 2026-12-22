@@ -126,6 +126,9 @@ public static class GameTables
     /// <summary>The snap hook item's class defaults (<see cref="SnapHookItemDefaults"/>), one row.</summary>
     public const string SnapHookItem = "snap-hook-item.json";
 
+    /// <summary>What every rideable zipline shares (<see cref="Structs.Game.World.ZiplineLineDefaults"/>), one row.</summary>
+    public const string ZiplineDefaults = "zipline-defaults.json";
+
     /// <summary>The sprint burst alpha curve over elapsed seconds (<see cref="WeightedCurveKey"/>), in key order.</summary>
     public const string SprintBurstCurve = "sprint-burst-curve.json";
 

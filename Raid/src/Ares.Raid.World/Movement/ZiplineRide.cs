@@ -1,6 +1,7 @@
 using Ares.Common.GameData;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Movement;
 
@@ -27,7 +28,7 @@ public readonly record struct ZiplineRide(ZiplineLine Line, int Ticks = 0)
     {
         ArgumentNullException.ThrowIfNull(data);
         Vector3D hang = ZiplineMovement.HangOffset(data);
-        Vector3D hands = new(feet.X - hang.X, feet.Y - hang.Y, feet.Z + data.Names.Dam.PlayerStartCapsule.HalfHeight - hang.Z);
+        Vector3D hands = new(feet.X - hang.X, feet.Y - hang.Y, feet.Z + PlayerStartCapsule.Group.HalfHeight - hang.Z);
         Vector3D local = Line.Local(hands);
         double along = local.X - Math.Clamp(local.X, 0, Line.Length);
         double off = (along * along) + (local.Y * local.Y) + (local.Z * local.Z);

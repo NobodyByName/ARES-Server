@@ -68,11 +68,12 @@ public static class HostApplication
         configureBuilder?.Invoke(builder);
 
         HostDatabase database = new(settings.MongoDbUri, settings.MongoDbDatabase);
-        raidStarter ??= configuration.Raids is { } launch ? new RaidProcesses(launch, log) : null;
+        RaidScenarios scenarios = RaidScenarios.Of(gameData);
+        raidStarter ??= configuration.Raids is { } launch ? new RaidProcesses(launch, scenarios, log) : null;
         RaidFleet? raids = raidStarter is null ? null : new RaidFleet(raidStarter, settings.RaidCapacity, configuration.Raids?.Players ?? 1, time,
             settings.RaidStartAttempts);
         AccountDirectory accounts = new(database, time);
-        PlayerRegistry players = new(database, accounts, catalog, raids, log, time, settings.PartyMaxSize, settings.PartyConfirmSeconds);
+        PlayerRegistry players = new(database, accounts, catalog, scenarios, raids, log, time, settings.PartyMaxSize, settings.PartyConfirmSeconds);
         SocialService social = new(database, accounts, players, log, time, settings.MaxBlockedPlayers);
         players.WentOffline += social.ReportOffline;
         raids?.Placed += social.RecordRaid;
@@ -106,6 +107,7 @@ public static class HostApplication
         builder.Services.AddSingleton(catalog.Items);
 
         builder.Services.AddSingleton(accounts);
+        builder.Services.AddSingleton(scenarios);
         builder.Services.AddSingleton(players);
         builder.Services.AddSingleton(social);
         if (raids is not null)
@@ -121,7 +123,7 @@ public static class HostApplication
         builder.Services.AddHostedService(_ => new InventoryReservationRecovery(players, time));
         IdentityService identity = new(settings, accounts, time);
         LauncherTokens launcherTokens = new(settings.IdentityKey ?? RandomNumberGenerator.GetBytes(32), settings.Issuer, accounts, time);
-        BackendRoutes routes = new(settings, identity, players, social, new SignInService(accounts, launcherTokens, log, time), launcherTokens, log, time, voice);
+        BackendRoutes routes = new(settings, identity, players, social, new SignInService(accounts, launcherTokens, log, time), launcherTokens, scenarios, log, time, voice);
         RequestDispatcher dispatcher = new(settings, routes, identity, players, log, time);
 
         WebApplication app = builder.Build();

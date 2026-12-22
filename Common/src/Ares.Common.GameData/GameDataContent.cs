@@ -8,6 +8,7 @@ using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Skills;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
 
@@ -99,6 +100,9 @@ public sealed record GameDataContent
     /// <summary>The one row of <see cref="GameTables.SnapHookItem"/>.</summary>
     public required SnapHookItemDefaults SnapHookItem { get; init; }
 
+    /// <summary>The one row of <see cref="GameTables.ZiplineDefaults"/>.</summary>
+    public required ZiplineLineDefaults ZiplineDefaults { get; init; }
+
     /// <summary><see cref="GameTables.SprintBurstCurve"/>.</summary>
     public ImmutableArray<WeightedCurveKey> SprintBurstCurve { get; init; } = [];
 
@@ -162,6 +166,9 @@ public sealed record GameDataContent
     /// <summary>The one row of <see cref="GameTables.DeathAnimations"/>, empty when the table is missing.</summary>
     public DeathAnimationTable DeathAnimations { get; init; } = DeathAnimationTable.Empty;
 
-    /// <summary>The tables of each map.</summary>
+    /// <summary>The tables of each loaded map.</summary>
     public ImmutableArray<MapContent> Maps { get; init; } = [];
+
+    /// <summary>World names of the maps the game data has but that were not loaded.</summary>
+    public ImmutableArray<string> OtherMaps { get; init; } = [];
 }

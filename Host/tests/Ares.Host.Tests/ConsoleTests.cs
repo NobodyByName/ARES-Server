@@ -6,6 +6,7 @@ using Ares.Common.GameData;
 using Ares.Common.Logging;
 using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
+using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Players;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Cosmetics;
@@ -659,7 +660,7 @@ public sealed class ConsoleTests
     private static PlayerRegistry Attach(HostConsole console, TestDatabase database, InventoryCatalog catalog)
     {
         AccountDirectory accounts = new(database.Store, TimeProvider.System);
-        PlayerRegistry players = new(database.Store, accounts, catalog, null, new JsonEventLog(TextWriter.Null), TimeProvider.System);
+        PlayerRegistry players = new(database.Store, accounts, catalog, new RaidScenarios([]), null, new JsonEventLog(TextWriter.Null), TimeProvider.System);
         console.Attach(new HostServices(accounts, players, null));
         return players;
     }

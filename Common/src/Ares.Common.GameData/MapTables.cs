@@ -16,6 +16,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string StreamingCells(string mapName) => GameDataFiles.MapFile(mapName, "streaming-cells.json");
 
+    /// <summary>The map's runtime data layers (<see cref="DataLayer"/>), ordered by name (ordinal).</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string DataLayers(string mapName) => GameDataFiles.MapFile(mapName, "data-layers.json");
+
     /// <summary>
     /// The static meshes that carry the map's loot container sockets (<see cref="LootSocketMesh"/>), ordered by path (ordinal);
     /// <see cref="LootSocket.Mesh"/> indexes this table.

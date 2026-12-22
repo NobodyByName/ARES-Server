@@ -120,7 +120,7 @@ public sealed class LateInputMechanicsTests
     private static List<CharacterState> Run(CollisionWorld world, Vector3D start, Func<uint, ScriptedFrame> script, IEnumerable<uint> packets,
         int? ladder = null, uint climb = 0)
     {
-        PlayerMovement movement = new(TestGameData.Data, Start, start, 0, world);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, start, 0, world);
         bool climbed = false;
         List<CharacterState> states = ScriptedClient.Deliver(movement, script, packets, packet =>
         {

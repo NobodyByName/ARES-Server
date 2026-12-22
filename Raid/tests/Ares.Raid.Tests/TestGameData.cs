@@ -4,7 +4,9 @@ using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Loot;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
@@ -18,7 +20,7 @@ namespace Ares.Raid.Tests;
 /// </summary>
 internal static class TestGameData
 {
-    private static readonly Lazy<RaidGameData> s_raid = new(() => new RaidGameData(RealGameData.Data, ShippedContent.Value), LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly Lazy<RaidGameData> s_raid = new(() => new RaidGameData(RealGameData.Data, RealGameData.Dam, ShippedContent.Value), LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The loaded game data.</summary>
     public static GameDataSet Data => RealGameData.Require();
@@ -40,13 +42,24 @@ internal static class TestGameData
     public static ItemDefinition RubberDuck => Data.Items.ByTechnicalName[ItemTechnicalNames.RubberDuck];
 
     /// <summary>The Dam's data.</summary>
-    public static MapData Dam => Data.Names.Dam;
+    public static MapData Dam => Data.Map(GameNames.Maps.Dam);
 
     /// <summary>The raid's item rules.</summary>
     public static RaidItems Items => Raid.Items;
 
     /// <summary>The loot definitions.</summary>
     public static LootData Loot => Data.Loot;
+
+    /// <summary>The candidate container classes of a Dam socket.</summary>
+    /// <param name="socket">The socket.</param>
+    /// <returns>The classes, or none when no container type has the socket's tag.</returns>
+    public static IReadOnlyList<ArchetypeClass> Candidates(LootSocket socket) => LootSocketClasses.Candidates(Loot, socket, Dam.LootSocketMeshes);
+
+    /// <summary>The candidate container classes of a Dam socket that the server can serve.</summary>
+    /// <param name="socket">The socket.</param>
+    /// <returns>The classes.</returns>
+    public static IReadOnlyList<ArchetypeClass> Supported(LootSocket socket) =>
+        [.. Candidates(socket).Where(candidate => LootSocketClasses.Served(Loot, candidate.Class) is not null)];
 
     /// <summary>The Dam's loot placement limiters with the shipped spawn settings' defaults for what they leave unset.</summary>
     public static IReadOnlyList<LootLimiter> DamLimiters => [.. Dam.LootLimiters.Select(Raid.LootSpawn.LimiterDefaults.Apply)];

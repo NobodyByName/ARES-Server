@@ -47,9 +47,9 @@ RaidGameData raidData;
 AresContent content;
 try
 {
-    gameData = GameDataStartup.Load(configuration.GameDataDirectory, out gameDataLoaded);
+    gameData = GameDataStartup.Load(configuration.GameDataDirectory, MapSelection.Only(configuration.Map), out gameDataLoaded);
     content = AresContent.Load(configuration.ContentDirectory);
-    raidData = new RaidGameData(gameData, content, configuration.Settings);
+    raidData = new RaidGameData(gameData, gameData.Map(configuration.Map), content, configuration.Settings);
 }
 catch (Exception error) when (error is GameDataException or AresContentException)
 {
@@ -58,10 +58,10 @@ catch (Exception error) when (error is GameDataException or AresContentException
 }
 
 // The lightings a raid can use come from the map's data, so the option is checked once the data is loaded.
-if (configuration.Lighting is { } lighting && !DamWorlds.LightingsOf(raidData.Map).Contains(lighting))
+if (configuration.Lighting is { } lighting && !RaidWorlds.LightingsOf(raidData.Map).Contains(lighting))
 {
     Console.Error.WriteLine(RaidConfiguration.Usage);
-    Console.Error.WriteLine($"ARES-Raid: error: --lighting must be one of: {string.Join(", ", DamWorlds.LightingsOf(raidData.Map))}");
+    Console.Error.WriteLine($"ARES-Raid: error: --lighting must be one of: {string.Join(", ", RaidWorlds.LightingsOf(raidData.Map))}");
     return 2;
 }
 
@@ -86,8 +86,8 @@ log.Write(collision is null
         ["load_ms"] = (long)Stopwatch.GetElapsedTime(collisionStarted).TotalMilliseconds,
     });
 LoopProfile profile = new();
-DamWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile);
-RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", false, "LOCAL"), worlds, Clock,
+RaidWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile);
+RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", false, "LOCAL"), configuration.Scenario, worlds, Clock,
     configuration.MaxPlayers, fillWindow: configuration.FillSeconds, log: log);
 HandshakeServer handshake = new(GameBuild.NetworkChecksum, 0, clock: Clock);
 RaidConnections connections = new(handshake, new RoutingAuthenticator(allocations), worlds, packet => UdpPadding.Remove(packet), Clock, profile: profile);
@@ -115,6 +115,8 @@ log.Write(new JsonObject
     ["advertised"] = $"{configuration.AdvertiseHost}:{port}",
     ["allocation_api"] = $"127.0.0.1:{configuration.ControlPort}",
     ["network_version"] = GameBuild.NetworkChecksum,
+    ["map"] = configuration.Map,
+    ["scenario"] = configuration.Scenario,
     ["lighting"] = configuration.Lighting ?? "weighted",
     ["max_players"] = configuration.MaxPlayers,
     ["fill_seconds"] = configuration.FillSeconds,

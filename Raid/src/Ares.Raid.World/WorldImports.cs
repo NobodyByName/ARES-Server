@@ -9,7 +9,7 @@ using Ares.Structs.Net.Replication;
 namespace Ares.Raid.World;
 
 /// <summary>
-/// Static object exports of the Dam world: the player actors' class defaults, the map's persistent
+/// Static object exports of the raid's world: the player actors' class defaults, the map's persistent
 /// level and its script actor, the game state and game mode, the data layers and global actors, the
 /// playable area, the HUD, the attribute set classes, the effects healing items play when a use completes and the animation sequences of the
 /// emotes, and the sounds of the elevators' shutdown warnings. Map objects
@@ -38,7 +38,7 @@ public sealed class WorldImports
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(gameData);
-        MapData dam = gameData.Map;
+        MapData map = gameData.Map;
         HeldItemClasses = gameData.Items.HeldItemClasses;
         ShieldItemClasses = gameData.Items.Shields.ToDictionary(shield => shield.Key, shield => shield.Value.ItemClass);
         uint package = catalog.Class(ClassPaths.Package).Checksum;
@@ -48,27 +48,29 @@ public sealed class WorldImports
             _archetypes[player.Class] = Add(Add(0, archetypePackage, package), name, catalog.Class(player.Class).Checksum);
         }
 
-        ulong map = Add(0, dam.MapPackage, package, noLoad: true);
-        ulong world = Add(map, dam.WorldName, catalog.Class(ClassPaths.World).Checksum, noLoad: true);
-        ulong level = Add(world, dam.World.PersistentLevelName, catalog.Class(ClassPaths.Level).Checksum, noLoad: true);
-        LevelScriptGuid = Add(level, dam.World.LevelScriptActorName, catalog.Class(dam.World.LevelScriptClass).Checksum, noLoad: true);
+        ulong mapPackage = Add(0, map.MapPackage, package, noLoad: true);
+        ulong world = Add(mapPackage, map.WorldName, catalog.Class(ClassPaths.World).Checksum, noLoad: true);
+        ulong level = Add(world, map.World.PersistentLevelName, catalog.Class(ClassPaths.Level).Checksum, noLoad: true);
+        uint levelScript = catalog.ReferenceClasses[map.World.LevelScriptClass].ExportChecksum
+            ?? throw new InvalidOperationException("The level script class has no export checksum");
+        LevelScriptGuid = Add(level, map.World.LevelScriptActorName, levelScript, noLoad: true);
 
-        ArchetypeClass gameState = dam.GameMode.GameState;
-        string gameMode = dam.GameMode.GameModeClass;
+        ArchetypeClass gameState = map.GameMode.GameState;
+        string gameMode = map.GameMode.GameModeClass;
         (string statePackage, string stateName) = Split(gameState.Archetype);
         _archetypes[gameState.Class] = Add(Add(0, statePackage, package), stateName, catalog.Class(gameState.Class).Checksum);
         (string modePackage, string modeName) = Split(gameMode);
         _classes[gameMode] = Add(Add(0, modePackage, package), modeName, catalog.Class(gameMode).Checksum);
 
-        DataLayersGuid = Add(level, dam.World.WorldDataLayersActorName, catalog.Class(MapWorldClasses.WorldDataLayers).Checksum, noLoad: true);
-        foreach (GlobalActor actor in DamProtocol.GlobalActors)
+        DataLayersGuid = Add(level, map.World.WorldDataLayersActorName, catalog.Class(MapWorldClasses.WorldDataLayers).Checksum, noLoad: true);
+        foreach (GlobalActor actor in RaidProtocol.GlobalActors)
         {
             _globalActors.Add((actor, Add(level, actor.Name, catalog.Class(actor.Class).Checksum, noLoad: true)));
         }
 
         // Only the persistent level's area is there for every client from the start, whatever cells it has loaded.
-        PlayableAreaPlacement area = dam.PlayableAreas.FirstOrDefault(area => area.Level == dam.MapPackage && area.Tags.Contains(DamProtocol.GameModeTag))
-            ?? throw new InvalidOperationException($"The persistent level of {dam.WorldName} has no playable area for {DamProtocol.GameModeTag}");
+        PlayableAreaPlacement area = map.PlayableAreas.FirstOrDefault(area => area.Level == map.MapPackage && area.Tags.Contains(RaidProtocol.GameModeTag))
+            ?? throw new InvalidOperationException($"The persistent level of {map.WorldName} has no playable area for {RaidProtocol.GameModeTag}");
         PlayableAreaGuid = Add(level, area.Actor, MapObjectChecksum, noLoad: true);
 
         (string hudPackage, string hudName) = Split(PlayerClasses.Hud);
@@ -110,7 +112,7 @@ public sealed class WorldImports
             _animations[animation] = Add(outer, animationName, AssetChecksum);
         }
 
-        foreach (string sound in dam.Rounds.Select(round => round.ExtractionShutdownSound).OfType<string>().Distinct(StringComparer.Ordinal))
+        foreach (string sound in map.Rounds.Select(round => round.ExtractionShutdownSound).OfType<string>().Distinct(StringComparer.Ordinal))
         {
             (string soundPackage, string soundName) = Split(sound);
             _sounds[sound] = Add(Add(0, soundPackage, package), soundName, AssetChecksum);
@@ -150,6 +152,21 @@ public sealed class WorldImports
 
         IEnumerable<string> Unknown(IEnumerable<string> paths) => paths.Distinct(StringComparer.Ordinal)
             .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path));
+    }
+
+    /// <summary>
+    /// The replication schemas with the map's level script class. A map's level script replicates nothing beyond
+    /// <see cref="ClassPaths.PioneerLevelScript"/>, so it is exported with that class's checksum and written with its layout.
+    /// </summary>
+    /// <param name="catalog">The replication schemas.</param>
+    /// <param name="map">The map.</param>
+    /// <returns>The schemas with the level script class.</returns>
+    public static ReplicationCatalog WithLevelScript(ReplicationCatalog catalog, MapData map)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(map);
+        return catalog.WithReferenceClasses(
+            [new ReferenceClass(map.World.LevelScriptClass, ClassPaths.PioneerLevelScript, catalog.Class(ClassPaths.PioneerLevelScript).Checksum)]);
     }
 
     /// <summary>

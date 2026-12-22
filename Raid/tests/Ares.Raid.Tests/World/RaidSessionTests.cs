@@ -456,32 +456,32 @@ public sealed class RaidSessionTests
     public void One_reservation_owns_the_world_until_it_is_released()
     {
         const double Now = 0;
-        DamWorlds worlds = new(TestGameData.Raid, () => Now, null, () => 7);
+        RaidWorlds worlds = new(TestGameData.Raid, () => Now, null, () => 7);
         Assert.Null(worlds.WelcomeFor(new SessionPrincipal(1, "a")));
         worlds.Prepare("a", [1]);
         worlds.Prepare("a", [1]);
         Assert.Throws<WorldPreparationException>(() => worlds.Prepare("b", [2]));
-        Assert.Throws<WorldPreparationException>(() => new DamWorlds(TestGameData.Raid, () => Now).Prepare("c", [1, 1]));
+        Assert.Throws<WorldPreparationException>(() => new RaidWorlds(TestGameData.Raid, () => Now).Prepare("c", [1, 1]));
         Assert.Equal(worlds.Current!.Welcome, worlds.WelcomeFor(new SessionPrincipal(1, "a")));
         Assert.Throws<InvalidPacketException>(() => worlds.WelcomeFor(new SessionPrincipal(2, "a")));
-        Assert.Contains(worlds.Current!.Lighting, DamWorlds.LightingsOf(TestGameData.Dam));
+        Assert.Contains(worlds.Current!.Lighting, RaidWorlds.LightingsOf(TestGameData.Dam));
         Assert.True(worlds.AcceptingPlayers("a"));
         worlds.Release("b");
         Assert.True(worlds.AcceptingPlayers("a"));
         worlds.Release("a");
         Assert.False(worlds.AcceptingPlayers("a"));
-        Assert.Throws<ArgumentException>(() => new DamWorlds(TestGameData.Raid, () => Now, "Lighting.Unknown"));
+        Assert.Throws<ArgumentException>(() => new RaidWorlds(TestGameData.Raid, () => Now, "Lighting.Unknown"));
     }
 
     [Fact]
     public void The_round_turns_on_its_map_layers()
     {
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, null, () => 7);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, null, () => 7);
         worlds.Prepare("a", [1]);
         RaidWorld world = worlds.Current!;
 
         // Keycard doors live in the locked-doors layer; without it their doorways are empty.
-        string[] packages = [.. DamDataLayers.All.Where(layer => world.ActiveDataLayers.Contains(layer.Name)).Select(layer => layer.Asset.Split('.')[0])];
+        string[] packages = [.. TestGameData.Dam.DataLayers.Where(layer => world.ActiveDataLayers.Contains(layer.Name)).Select(layer => layer.Asset.Split('.')[0])];
         Assert.Contains("/Game/Pioneer/Core/DataLayers/RoundConfiguration_LockedDoors_Standard", packages);
         Assert.Contains("/Game/Pioneer/Core/DataLayers/RoundConfiguration_ToxicSwamp_Standard", packages);
         Assert.DoesNotContain("/Game/Pioneer/Core/DataLayers/RoundConfiguration_LockedDoors_Open", packages);
@@ -493,10 +493,10 @@ public sealed class RaidSessionTests
         RoundConfiguration round = TestGameData.Dam.Rounds[0];
         IReadOnlyList<PlayerStart> starts = Spawns.Eligible(TestGameData.Dam, round);
         Assert.NotEmpty(starts);
-        Assert.All(starts, start => Assert.Contains(DamProtocol.GameModeTag, start.Tags));
+        Assert.All(starts, start => Assert.Contains(RaidProtocol.GameModeTag, start.Tags));
         PlayerStart first = starts[0];
-        SpawnPlacement placement = Spawns.Place(TestGameData.Dam, first, 0);
-        Assert.Equal(first.RootLocation.Z + first.SpawnPoints[0].Translation.Z + TestGameData.Dam.PlayerStartCapsule.HalfHeight, placement.Location.Z, 6);
-        Assert.Throws<ArgumentOutOfRangeException>(() => Spawns.Place(TestGameData.Dam, first, first.SpawnPoints.Count));
+        SpawnPlacement placement = Spawns.Place(first, 0);
+        Assert.Equal(first.RootLocation.Z + first.SpawnPoints[0].Translation.Z + PlayerStartCapsule.Group.HalfHeight, placement.Location.Z, 6);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Spawns.Place(first, first.SpawnPoints.Count));
     }
 }

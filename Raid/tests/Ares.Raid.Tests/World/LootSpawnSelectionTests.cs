@@ -15,7 +15,7 @@ public sealed class LootSpawnSelectionTests
     private const int Seeds = 200;
 
     private static readonly Lazy<LootSocket[]> s_damSockets = new(() => [
-        .. TestGameData.Dam.LootSockets.Where(socket => socket.DataLayer is null && LootSocketClasses.Supported(TestGameData.Data, socket).Count > 0),
+        .. TestGameData.Dam.LootSockets.Where(socket => socket.DataLayer is null && TestGameData.Supported(socket).Count > 0),
     ]);
 
     private static readonly Lazy<LootSpawnSelection[]> s_damSelections = new(() => [
@@ -258,7 +258,7 @@ public sealed class LootSpawnSelectionTests
     [Fact]
     public void A_raid_uses_the_dam_spawn_rolls_by_default()
     {
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, DamWorlds.LightingsOf(TestGameData.Dam)[0], () => 123456789);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, RaidWorlds.LightingsOf(TestGameData.Dam)[0], () => 123456789);
         worlds.Prepare("match", [1]);
         RaidWorld raid = worlds.Current!;
         LootSpawnCounts counts = raid.Loot.Counts;

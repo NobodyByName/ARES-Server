@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Ares.Common;
 using Ares.Common.CommandLine;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Common.Logging;
 using Ares.Host;
@@ -45,7 +46,7 @@ GameDataSet gameData;
 JsonObject gameDataLoaded;
 try
 {
-    gameData = GameDataStartup.Load(configuration.GameDataDirectory, out gameDataLoaded);
+    gameData = GameDataStartup.Load(configuration.GameDataDirectory, MapSelection.WithoutNavigation, out gameDataLoaded);
 }
 catch (GameDataException error)
 {
@@ -78,9 +79,10 @@ catch (Exception error) when (error is InvalidDataException or System.Text.Json.
 }
 
 await using WebApplication app = application;
+IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>> arcSpawners = configuration.Content.ArcSpawners(gameData);
 console.Attach(new HostServices(app.Services.GetRequiredService<AccountDirectory>(), app.Services.GetRequiredService<PlayerRegistry>(),
     app.Services.GetService<RaidFleet>(), configuration.Settings.ClientFeatureFlags.GetValueOrDefault(ClientFeatureFlagNames.PeriodicSyncOfInventory),
-    configuration.Content.ArcSpawners(gameData).GetValueOrDefault(gameData.Names.Dam.WorldName, []),
+    app.Services.GetRequiredService<RaidScenarios>().All.ToDictionary(scenario => scenario.Name, scenario => arcSpawners.GetValueOrDefault(scenario.Map, [])),
     [.. gameData.ArcDamage.All.SelectMany(model => model.Parts.Select(part => part.Bone)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
     app.Services.GetRequiredService<SocialService>(), app.Services.GetService<VoiceServer>()));
 await app.StartAsync().ConfigureAwait(false);

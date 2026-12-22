@@ -6,7 +6,7 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
 
-/// <summary>Reads every table of a game data directory: the global tables and the tables of each map its manifest lists.</summary>
+/// <summary>Reads the tables of a game data directory: the global tables and those of the selected maps its manifest lists.</summary>
 internal static class GameDataReader
 {
     private const string WorldFile = "world.json";
@@ -14,8 +14,10 @@ internal static class GameDataReader
     private static readonly GameDataJsonContext s_json = GameDataJsonContext.Default;
 
     /// <summary>Reads the tables.</summary>
+    /// <param name="directory">The game data directory.</param>
+    /// <param name="maps">The maps to read.</param>
     /// <exception cref="GameDataException">A table is missing, changed since extraction, malformed, or a one-row table does not have one row.</exception>
-    public static GameDataContent Read(GameDataDirectory directory) => new()
+    public static GameDataContent Read(GameDataDirectory directory, MapSelection maps) => new()
     {
         UsableItems = directory.ReadTable(GameTables.UsableItems, s_json.ItemDefinition),
         ItemValues = directory.ReadTable(GameTables.ItemValues, s_json.ItemValue),
@@ -44,6 +46,7 @@ internal static class GameDataReader
         CharacterGraph = directory.ReadTable(GameTables.CharacterGraph, s_json.String),
         GameplayTags = directory.ReadTable(GameTables.GameplayTags, s_json.String),
         SnapHookItem = Single(directory, GameTables.SnapHookItem, s_json.SnapHookItemDefaults),
+        ZiplineDefaults = Single(directory, GameTables.ZiplineDefaults, s_json.ZiplineLineDefaults),
         SprintBurstCurve = directory.ReadTable(GameTables.SprintBurstCurve, s_json.WeightedCurveKey),
         LootContainerTypes = directory.ReadTable(GameTables.LootContainerTypes, s_json.LootContainerType),
         LootContainerClasses = directory.ReadTable(GameTables.LootContainerClasses, s_json.LootContainerClass),
@@ -67,7 +70,8 @@ internal static class GameDataReader
         DeathAnimations = directory.Contains(GameTables.DeathAnimations)
             ? Single(directory, GameTables.DeathAnimations, s_json.DeathAnimationTable)
             : DeathAnimationTable.Empty,
-        Maps = [.. MapNames(directory.Manifest).Select(name => ReadMap(directory, name))],
+        Maps = [.. MapNames(directory.Manifest).Where(maps.Includes).Select(name => ReadMap(directory, name, maps.Navigation))],
+        OtherMaps = [.. MapNames(directory.Manifest).Where(name => !maps.Includes(name))],
     };
 
     /// <summary>World names of the maps the manifest has a world table for, ordered by name (ordinal).</summary>
@@ -77,7 +81,7 @@ internal static class GameDataReader
         .Select(segments => segments[1])
         .Order(StringComparer.Ordinal);
 
-    private static MapContent ReadMap(GameDataDirectory directory, string map)
+    private static MapContent ReadMap(GameDataDirectory directory, string map, bool navigation)
     {
         ImmutableArray<ArchetypeClass> ladderLogic = directory.ReadTable(MapTables.LadderLogic(map), s_json.ArchetypeClass);
         return new MapContent
@@ -85,12 +89,12 @@ internal static class GameDataReader
             World = Single(directory, MapTables.World(map), s_json.MapWorldObjects),
             GameMode = Single(directory, MapTables.GameMode(map), s_json.MapGameMode),
             StreamingCells = directory.ReadTable(MapTables.StreamingCells(map), s_json.String),
+            DataLayers = directory.ReadTable(MapTables.DataLayers(map), s_json.DataLayer),
             LootSocketMeshes = directory.ReadTable(MapTables.LootSocketMeshes(map), s_json.LootSocketMesh),
             LootSockets = directory.ReadTable(MapTables.LootSockets(map), s_json.LootSocket),
             LooseItemSockets = directory.ReadTable(MapTables.LooseItemSockets(map), s_json.LooseItemSocket),
             PlacedLoot = directory.ReadTable(MapTables.PlacedLoot(map), s_json.PlacedLootContainer),
             PlayerStarts = directory.ReadTable(MapTables.PlayerStarts(map), s_json.PlayerStart),
-            PlayerStartCapsule = Single(directory, MapTables.PlayerStartCapsule(map), s_json.PlayerStartCapsule),
             Ladders = directory.ReadTable(MapTables.Ladders(map), s_json.LadderPlacement),
             LadderLogic = ladderLogic.Length switch
             {
@@ -100,7 +104,6 @@ internal static class GameDataReader
             },
             ZiplineLines = directory.ReadTable(MapTables.ZiplineLines(map), s_json.ZiplinePlacement),
             ZiplineLaunchers = directory.ReadTable(MapTables.ZiplineLaunchers(map), s_json.ActivatableZiplinePlacement),
-            ZiplineDefaults = Single(directory, MapTables.ZiplineDefaults(map), s_json.ZiplineLineDefaults),
             PointsOfInterest = directory.ReadTable(MapTables.PointsOfInterest(map), s_json.PointOfInterest),
             LootLimiters = directory.ReadTable(MapTables.LootLimiters(map), s_json.LootLimiter),
             DynamicLootSpawners = directory.ReadTable(MapTables.DynamicLootSpawners(map), s_json.DynamicLootSpawner),
@@ -121,8 +124,8 @@ internal static class GameDataReader
             ExtractionPoints = directory.ReadTable(MapTables.ExtractionPoints(map), s_json.ExtractionPointPlacement),
             ExtractionHatch = Single(directory, MapTables.ExtractionHatch(map), s_json.ExtractionHatch),
             Hatches = directory.ReadTable(MapTables.Hatches(map), s_json.HatchPlacement),
-            AirNavigation = ReadFile(directory, GameDataFiles.AirNavigationPath(map), MapAirNavigationFile.Read),
-            GroundNavigation = ReadFile(directory, GameDataFiles.GroundNavigationPath(map), MapGroundNavigationFile.Read),
+            AirNavigation = navigation ? ReadFile(directory, GameDataFiles.AirNavigationPath(map), MapAirNavigationFile.Read) : null,
+            GroundNavigation = navigation ? ReadFile(directory, GameDataFiles.GroundNavigationPath(map), MapGroundNavigationFile.Read) : null,
             VisibilityBlockers = ReadFile(directory, GameDataFiles.VisibilityBlockersPath(map), MapVisibilityBlockersFile.Read),
         };
     }

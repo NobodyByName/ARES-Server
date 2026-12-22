@@ -41,6 +41,9 @@ internal sealed class FakeRaidStarter(params FakeRaidServer[] servers) : IRaidSt
     /// <summary>The slots started, in order.</summary>
     public List<int> Started { get; } = [];
 
+    /// <summary>The scenario of each start, in order.</summary>
+    public List<string> Scenarios { get; } = [];
+
     /// <summary>How many started servers were stopped.</summary>
     public int Stopped { get; private set; }
 
@@ -52,9 +55,10 @@ internal sealed class FakeRaidStarter(params FakeRaidServer[] servers) : IRaidSt
         }
     }
 
-    public IRaidServer Start(int slot)
+    public IRaidServer Start(int slot, string scenario)
     {
         Started.Add(slot);
+        Scenarios.Add(scenario);
         FakeRaidServer server = servers.Length == 1 ? servers[0] : servers[slot];
         if (servers.Length > 1)
         {

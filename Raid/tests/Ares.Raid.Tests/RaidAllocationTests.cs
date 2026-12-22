@@ -28,7 +28,7 @@ public sealed class RaidAllocationTests
     private readonly double[] _now = [0];
     private readonly FakeWorlds _worlds = new();
 
-    private RaidAllocations Allocations() => new(s_endpoint, _worlds, () => _now[0]);
+    private RaidAllocations Allocations() => new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0]);
 
     private static AllocationRequest Request(string ticket = Ticket, long player = 42) => new(ticket, ScenarioNames.TheDam, [player]);
 
@@ -58,7 +58,7 @@ public sealed class RaidAllocationTests
     [Fact]
     public void Other_parties_join_the_raid_while_it_has_room_and_its_fill_window_is_open()
     {
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 3, fillWindow: 30);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 3, fillWindow: 30);
         Allocation first = allocations.Reserve(Request()).Allocation!;
         _now[0] = 29;
         Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
@@ -78,11 +78,11 @@ public sealed class RaidAllocationTests
     [Fact]
     public void A_full_raid_or_a_world_that_refuses_the_party_sends_it_elsewhere()
     {
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 2);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
         Allocation first = allocations.Reserve(Request() with { PartyMemberIds = [42, 43] }).Allocation!;
         Assert.Equal("session_capacity_reached", allocations.Reserve(Request(OtherTicket, player: 44)).Error);
 
-        RaidAllocations refused = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 2);
+        RaidAllocations refused = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
         _worlds.RefuseJoin = true;
         Allocation kept = refused.Reserve(Request()).Allocation!;
         Assert.Equal((409, "session_capacity_reached"), (refused.Reserve(Request(OtherTicket, player: 43)).StatusCode,
@@ -95,7 +95,7 @@ public sealed class RaidAllocationTests
     [Fact]
     public void The_raid_closes_once_every_party_has_been_released()
     {
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 2);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
         Allocation first = allocations.Reserve(Request()).Allocation!;
         _now[0] = 50;
         Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
@@ -148,7 +148,7 @@ public sealed class RaidAllocationTests
     [Fact]
     public void A_party_that_left_ends_its_ticket_at_once_and_the_last_one_closes_the_raid()
     {
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 2);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
         Allocation first = allocations.Reserve(Request()).Allocation!;
         Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
         byte[] token = Convert.FromBase64String(first.Routes[0].RoutingToken);
@@ -173,7 +173,7 @@ public sealed class RaidAllocationTests
     [Fact]
     public void Each_party_member_routes_with_their_own_credential_and_expires_alone()
     {
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 3);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 3);
         Allocation duo = allocations.Reserve(Request() with { PartyMemberIds = [42, 43] }).Allocation!;
         Assert.Equal([42L, 43L], duo.Routes.Select(route => route.UserId));
         byte[] leader = Convert.FromBase64String(duo.RoutingTokenFor(42));
@@ -202,7 +202,7 @@ public sealed class RaidAllocationTests
     [Fact]
     public void A_late_party_member_keeps_their_seat_while_renewing()
     {
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 3);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 3);
         Allocation duo = allocations.Reserve(Request() with { PartyMemberIds = [42, 43] }).Allocation!;
         byte[] leader = Convert.FromBase64String(duo.RoutingTokenFor(42));
         byte[] member = Convert.FromBase64String(duo.RoutingTokenFor(43));
@@ -233,9 +233,9 @@ public sealed class RaidAllocationTests
         Assert.Equal((400, "unsupported_session_allocation"), (single.Reserve(Request() with { PartyMemberIds = [42, 43] }).StatusCode,
             single.Reserve(Request() with { PartyMemberIds = [42, 43] }).Error));
 
-        RaidAllocations squad = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 3);
+        RaidAllocations squad = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 3);
         Assert.Equal(200, squad.Reserve(Request() with { PartyMemberIds = [42, 43, 44] }).StatusCode);
-        Assert.Equal(400, new RaidAllocations(s_endpoint, _worlds, () => _now[0], maxPlayers: 3)
+        Assert.Equal(400, new RaidAllocations(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 3)
             .Reserve(Request() with { PartyMemberIds = [42, 43, 44, 45] }).StatusCode);
     }
 
@@ -285,8 +285,8 @@ public sealed class RaidAllocationTests
     [Fact]
     public void Two_tickets_share_the_real_dam_world_and_an_expired_one_leaves_it_alone()
     {
-        DamWorlds worlds = new(TestGameData.Raid, () => _now[0], "Lighting.GreyMorning", () => 123456789);
-        RaidAllocations allocations = new(s_endpoint, worlds, () => _now[0], maxPlayers: 2);
+        RaidWorlds worlds = new(TestGameData.Raid, () => _now[0], "Lighting.GreyMorning", () => 123456789);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, worlds, () => _now[0], maxPlayers: 2);
         Allocation first = allocations.Reserve(Request()).Allocation!;
         Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
         Assert.Equal(first.MatchId, second.MatchId);
@@ -312,8 +312,8 @@ public sealed class RaidAllocationTests
     [Fact]
     public void A_ferro_and_heavy_ammo_loadout_can_be_reserved_against_the_real_dam_world()
     {
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
-        RaidAllocations allocations = new(s_endpoint, worlds, () => 0);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, worlds, () => 0);
         AllocationRequest request = Request() with { Loadouts = [World.WeaponTests.WithWeapons()] };
         AllocationResult result = allocations.Reserve(request);
         Assert.Equal(200, result.StatusCode);
@@ -329,8 +329,8 @@ public sealed class RaidAllocationTests
         SkillRank rank = new(carryWeight.AssetId, 2);
         PlayerLoadout loadout = World.InventoryTests.StandardLoadout() with { Skills = [rank] };
         AllocationRequest request = Sent(Request() with { Loadouts = [loadout] });
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
-        RaidAllocations allocations = new(s_endpoint, worlds, () => 0);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, worlds, () => 0);
 
         Assert.Equal(200, allocations.Reserve(request).StatusCode);
 
@@ -346,8 +346,8 @@ public sealed class RaidAllocationTests
     public void A_skill_the_games_data_does_not_have_is_refused()
     {
         PlayerLoadout loadout = World.InventoryTests.StandardLoadout();
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
-        RaidAllocations allocations = new(s_endpoint, worlds, () => 0);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, worlds, () => 0);
 
         Assert.Equal("world_initialization_failed", allocations.Reserve(Request() with { Loadouts = [loadout with { Skills = [new SkillRank(1, 1)] }] }).Error);
         Assert.Equal("invalid_session_loadout", allocations.Reserve(Request() with { Loadouts = [loadout with { Skills = [new SkillRank(1, 0)] }] }).Error);
@@ -361,7 +361,7 @@ public sealed class RaidAllocationTests
     [Fact]
     public void Prepared_worlds_retain_the_loadout_without_sharing_operator_mutations()
     {
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
         PlayerLoadout loadout = World.InventoryTests.StandardLoadout();
         InventoryItem[] items = [.. loadout.Items];
         PlayerLoadout[] loadouts = [loadout with { Items = items }];
@@ -376,7 +376,7 @@ public sealed class RaidAllocationTests
     [Fact]
     public void Each_party_member_gets_their_own_loadout_whatever_the_party_order()
     {
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
         PlayerLoadout member = World.InventoryTests.StandardLoadout() with { UserId = 42, Revision = 7 };
         PlayerLoadout leader = World.InventoryTests.StandardLoadout() with { UserId = 43, Revision = 8 };
 
@@ -407,7 +407,7 @@ public sealed class RaidAllocationTests
         Assert.Equal("invalid_session_profiles", allocations.Reserve(request with { Profiles = [profile with { TenancyUserId = new TenancyUserId(43) }] }).Error);
         Assert.Equal("invalid_session_profiles", allocations.Reserve(request with { Profiles = [profile with { DisplayName = "bad\0name" }] }).Error);
 
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
         worlds.Prepare(Ticket, [42], profiles: [profile]);
         Assert.Equal(profile, Assert.Single(Assert.Single(worlds.Current!.Players).Profiles));
         Assert.Throws<WorldPreparationException>(() => worlds.Prepare(Ticket, [42], profiles: profiles));
@@ -437,7 +437,7 @@ public sealed class RaidAllocationTests
             allocations.Reserve(request with { Appearances = [look with { SkinIndices = new ushort[PlayerAppearance.MaximumSkinIndices + 1] }] }).Error);
         Assert.Equal("invalid_session_appearances", allocations.Reserve(request with { Appearances = [look with { UserId = 43 }] }).Error);
 
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
         worlds.Prepare(Ticket, [42], appearances: [look]);
         Assert.Equal(look, Assert.Single(worlds.Current!.Players).Appearance);
         worlds.Prepare(Ticket, [42], appearances: [look with { SkinIndices = [.. look.SkinIndices] }]);
@@ -491,7 +491,7 @@ public sealed class RaidAllocationTests
     {
         PlayerAppearance first = new(42, 57650, [1, 2, 3]);
         PlayerAppearance second = new(43, 57650, [4, 5]);
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 2);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
         AllocationRequest request = Request() with { PartyMemberIds = [43, 42], Appearances = [first, second] };
 
         Assert.Equal(200, allocations.Reserve(request).StatusCode);
@@ -535,7 +535,7 @@ public sealed class RaidAllocationTests
     [Fact]
     public void A_finished_player_result_is_reported_until_settled_and_settling_ends_the_raid()
     {
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 2);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
         Allocation allocation = allocations.Reserve(Request() with { Loadouts = [new PlayerLoadout(42, 7, [])] }).Allocation!;
         Assert.Null(allocation.Results);
         _worlds.Ends[42] = new PlayerRaidEnd(RaidOutcomes.Extracted, []) { Experience = 5200, Seconds = 610.5 };
@@ -563,7 +563,7 @@ public sealed class RaidAllocationTests
     [Fact]
     public void Settling_is_idempotent_and_a_party_ends_only_when_every_player_left_and_was_settled()
     {
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], maxPlayers: 2);
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
         Allocation allocation = allocations.Reserve(Request() with { PartyMemberIds = [42, 43] }).Allocation!;
         _worlds.Ends[42] = new PlayerRaidEnd(RaidOutcomes.Lost, []);
         _worlds.Ends[43] = new PlayerRaidEnd(RaidOutcomes.Extracted, []);
@@ -589,7 +589,7 @@ public sealed class RaidAllocationTests
     public void Unsettled_results_are_dropped_and_logged_after_the_settle_timeout()
     {
         using StringWriter output = new();
-        RaidAllocations allocations = new(s_endpoint, _worlds, () => _now[0], settleTimeout: 30, log: new JsonEventLog(output));
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], settleTimeout: 30, log: new JsonEventLog(output));
         Allocation allocation = allocations.Reserve(Request()).Allocation!;
         _worlds.Ends[42] = new PlayerRaidEnd(RaidOutcomes.Lost, []);
         _now[0] = 10;

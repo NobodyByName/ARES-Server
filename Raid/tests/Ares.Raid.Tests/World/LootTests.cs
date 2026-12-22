@@ -32,7 +32,7 @@ public sealed class LootTests
         Assert.Equal((0, 0, 0), (counts.SkippedByRoll, counts.SkippedByGroupCap, counts.SkippedByLimiter));
         Assert.Equal(TestGameData.Dam.LootSockets.Count(socket => socket.DataLayer is { } layer && !session.Raid.ActiveDataLayers.Contains(layer)), counts.InactiveLayer);
         Assert.Equal(counts.Spawned, catalog.Containers.Count);
-        Assert.All(catalog.Containers, container => Assert.Contains(container.Class.Container, LootSocketClasses.Supported(TestGameData.Data, container.Socket!)));
+        Assert.All(catalog.Containers, container => Assert.Contains(container.Class.Container, TestGameData.Supported(container.Socket!)));
         Assert.Equal(catalog.Containers.Count, catalog.Containers.Select(container => container.Guid).Distinct().Count());
         Assert.Equal(catalog.Containers.Count, catalog.Containers.Select(container => container.Interaction).Distinct().Count());
         Assert.All(catalog.Containers, container => Assert.Same(container, catalog.ByInteraction(container.Interaction)));
@@ -49,7 +49,7 @@ public sealed class LootTests
     public void Sockets_in_inactive_layers_without_a_type_or_without_a_servable_class_get_no_container()
     {
         LootSocket cabinet = TestGameData.Dam.LootSockets.Single(socket => socket is { Actor: CabinetActor, Socket: CabinetSocket });
-        LootSocket unsupported = TestGameData.Dam.LootSockets.First(socket => socket is { DataLayer: null } && LootSocketClasses.Candidates(TestGameData.Data, socket).Count > 0 && LootSocketClasses.Supported(TestGameData.Data, socket).Count == 0);
+        LootSocket unsupported = TestGameData.Dam.LootSockets.First(socket => socket is { DataLayer: null } && TestGameData.Candidates(socket).Count > 0 && TestGameData.Supported(socket).Count == 0);
         LootSocket[] sockets =
         [
             cabinet,

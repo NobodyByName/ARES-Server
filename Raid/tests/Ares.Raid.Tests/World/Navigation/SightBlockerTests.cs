@@ -52,7 +52,7 @@ public sealed class SightBlockerTests
     [RealDataFact]
     public void The_dam_s_blockers_answer_sight_lines_fast_enough_for_every_arc_and_player()
     {
-        Common.GameData.MapData dam = RealGameData.Data.Names.Dam;
+        Common.GameData.MapData dam = RealGameData.Dam;
         VisibilityBlockerIndex index = new(dam.VisibilityBlockers, ShippedContent.Value.VisibilityBlockers(RealGameData.Data));
         Assert.InRange(index.Count, 30_000, 60_000);
 

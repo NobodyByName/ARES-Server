@@ -50,6 +50,9 @@ internal sealed class GameDataWriter
         _fullPath = Path.GetFullPath(directory);
     }
 
+    /// <summary>Size of the files written so far, without the manifest.</summary>
+    public long TotalBytes { get; private set; }
+
     /// <summary>Writes a JSON table: an array of rows in the given order.</summary>
     /// <param name="name">The table's file name (see <see cref="GameDataFiles"/>).</param>
     /// <param name="rows">The rows, in a stable order.</param>
@@ -127,6 +130,7 @@ internal sealed class GameDataWriter
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string hash = WriteAtomically(path, write);
         _files[name] = new GameDataFileEntry(name, hash, rowCount());
+        TotalBytes += new FileInfo(path).Length;
         return path;
     }
 

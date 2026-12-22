@@ -22,7 +22,6 @@ public sealed class ResolvedGameNames
     {
         Resolver resolver = new();
         ItemCatalog items = data.Items;
-        Dam = resolver.One("map", GameNames.Maps.Dam, data.Maps.Where(map => map.WorldName == GameNames.Maps.Dam));
         Unarmed = resolver.Item(items, GameNames.Items.Unarmed);
         RaiderTool = resolver.Item(items, GameNames.Items.RaiderTool);
         FerroI = resolver.Item(items, GameNames.Items.FerroI);
@@ -71,9 +70,6 @@ public sealed class ResolvedGameNames
                 + $"tags as ARES expects: {exception.Message} If the game moved the tag, ARES needs an update.", exception);
         }
     }
-
-    /// <summary>The Dam (<see cref="GameNames.Maps.Dam"/>).</summary>
-    public MapData Dam { get; }
 
     /// <summary>The empty-handed item.</summary>
     public ItemDefinition Unarmed { get; }

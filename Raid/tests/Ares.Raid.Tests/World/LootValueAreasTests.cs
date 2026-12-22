@@ -81,7 +81,7 @@ public sealed class LootValueAreasTests
     [Fact]
     public void Dam_raids_fill_a_loot_value_area_more_than_the_open_map_without_breaking_a_cap()
     {
-        LootSocket[] sockets = [.. TestGameData.Dam.LootSockets.Where(socket => socket.DataLayer is null && LootSocketClasses.Supported(TestGameData.Data, socket).Count > 0)];
+        LootSocket[] sockets = [.. TestGameData.Dam.LootSockets.Where(socket => socket.DataLayer is null && TestGameData.Supported(socket).Count > 0)];
         LootSpawnSelection[] selections = [.. Enumerable.Range(1, 100).Select(seed => LootSpawnSelection.Select(TestGameData.Loot, sockets, LootSpawnRules.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn), [], new Random(seed)))];
         double untiered = Share(selections, PointOfInterestLootValue.Unknown, selections[0].Values.Count(entry => entry == PointOfInterestLootValue.Unknown));
         double medium = Share(selections, PointOfInterestLootValue.Medium, selections[0].Values.Count(entry => entry == PointOfInterestLootValue.Medium));

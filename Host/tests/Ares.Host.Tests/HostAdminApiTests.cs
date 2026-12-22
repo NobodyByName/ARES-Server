@@ -34,7 +34,7 @@ public sealed class HostAdminApiTests : IAsyncLifetime
         // JSON console output: the events the Host log file receives.
         _console = new HostConsole("json", _output);
         _accounts = new AccountDirectory(_database.Store, TimeProvider.System);
-        _players = new PlayerRegistry(_database.Store, _accounts, SyntheticHost.Catalog(Path.Combine(_database.Directory, "content")), null,
+        _players = new PlayerRegistry(_database.Store, _accounts, SyntheticHost.Catalog(Path.Combine(_database.Directory, "content")), new RaidScenarios([]), null,
             new JsonEventLog(TextWriter.Null), TimeProvider.System);
         _raids = new RaidFleet(_starter, 1, 1, TimeProvider.System);
         _console.Attach(new HostServices(_accounts, _players, _raids));

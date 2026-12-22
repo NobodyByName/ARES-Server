@@ -51,7 +51,7 @@ public sealed class InputJumpTests
     [Fact]
     public void Frames_left_out_change_nothing_but_the_frame()
     {
-        PlayerMovement movement = new(TestGameData.Data, 30, new Vector3D(10, 20, 30), 1);
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, 30, new Vector3D(10, 20, 30), 1);
         CharacterState before = movement.Advance(new InputHistory(), armed: true);
 
         movement.SkipTo(5000);

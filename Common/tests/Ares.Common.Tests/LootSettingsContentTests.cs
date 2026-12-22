@@ -73,7 +73,7 @@ public sealed class LootSettingsContentTests : IDisposable
     [RealDataFact]
     public void The_shipped_spawner_classes_are_classes_the_dam_spawners_draw()
     {
-        HashSet<string> drawn = [.. Data.Names.Dam.DynamicLootSpawners.SelectMany(spawner => spawner.Classes).Select(entry => entry.Class)];
+        HashSet<string> drawn = [.. RealGameData.Dam.DynamicLootSpawners.SelectMany(spawner => spawner.Classes).Select(entry => entry.Class)];
         IReadOnlySet<string> enabled = ShippedContent.Value.LootSpawn(Data).SpawnerClasses;
 
         Assert.NotEmpty(enabled);

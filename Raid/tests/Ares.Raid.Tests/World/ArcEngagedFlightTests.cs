@@ -212,7 +212,7 @@ public sealed class ArcEngagedFlightTests
     [RealDataFact]
     public void On_the_dam_a_fighting_wasp_keeps_to_free_air_around_a_walking_player_and_its_pathing_stays_cheap()
     {
-        MapData dam = RealGameData.Data.Names.Dam;
+        MapData dam = RealGameData.Dam;
         CollisionWorld world = new(SyntheticMaps.Builder().Build()) { Air = new AirNavigation(dam.AirNavigation) };
         AirOctree octree = world.Air!.For(Wasp.BodyRadius)!;
         ArcSpawner[] wasps = [.. ShippedContent.Value.ArcSpawners(RealGameData.Data)[dam.WorldName].Where(spawner => spawner.EnemyTypes.Contains(Arcs.Wasp.EnemyType))];

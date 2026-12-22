@@ -37,7 +37,7 @@ public sealed partial class CharacterSimulation
         _data = data ?? throw new ArgumentNullException(nameof(data));
         _world = world;
         _skills = skills;
-        PlayerStartCapsule capsule = data.Names.Dam.PlayerStartCapsule;
+        PlayerStartCapsule capsule = PlayerStartCapsule.Group;
         _vaultCapsule = new VaultCapsule(capsule.Radius, capsule.HalfHeight, capsule.HalfHeight, GroundContactParameters.CrouchedHalfHeight);
         State = world is null || state.Body is not null ? state : state with { Body = BodyMotion.Start(world, state.Position, state.Velocity) };
     }
@@ -397,7 +397,7 @@ public sealed partial class CharacterSimulation
         bool crouchLatched = actionStance == CharacterStance.Slide || (crouching && State.CrouchLatched);
         if (_world is not null && body is { } begun)
         {
-            BodyState moved = BodyMotion.Move(_data, _world, begun, velocity, seconds);
+            BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds);
             (body, position, velocity) = (moved, moved.Position, moved.Velocity);
             unsettled = unsettled || moved.Airborne || moved.Landing || moved.JumpRequestedAt is not null;
         }
@@ -511,7 +511,7 @@ public sealed partial class CharacterSimulation
 
         Vector3D feet = State.Body?.Position ?? State.Position;
         LadderStep step = LadderMovement.Step(_data, climbing, LadderInput.From(movement, input, yaw, State.Exhausted) with { ClimbSpeedMultiplier = _skills.ClimbSpeedMultiplier }, feet, State.Velocity,
-            _data.Names.Dam.PlayerStartCapsule.HalfHeight, seconds, _world);
+            PlayerStartCapsule.Group.HalfHeight, seconds, _world);
         bool animated = step.Exit is LadderExit.JumpOff or LadderExit.ClimbOffTop;
         (Vector3D position, Vector3D velocity) = (climbing.PlayingTopEntry || animated) && reported is { } client
             ? (client, before is { } previous ? new Vector3D((client.X - previous.X) / seconds, (client.Y - previous.Y) / seconds, (client.Z - previous.Z) / seconds) : default)
@@ -600,7 +600,7 @@ public sealed partial class CharacterSimulation
         Vector3D? before, bool unsettled = false, double runScale = 1)
     {
         Vector3D feet = State.Body?.Position ?? State.Position;
-        Vector3D location = feet with { Z = feet.Z + _data.Names.Dam.PlayerStartCapsule.HalfHeight };
+        Vector3D location = feet with { Z = feet.Z + PlayerStartCapsule.Group.HalfHeight };
         int time = SnapHookUse.Time(input.Frame);
         SnapHookUse use = State.SnapHook;
         Vector3D direction = FlatGroundMovement.Direction(movement, yaw);
@@ -916,7 +916,7 @@ public sealed partial class CharacterSimulation
         > HeavyLandingParameters.Height;
 
     // Whether the character, crouched where it is, has room to stand up.
-    private bool CanStand() => _world is null || State.Body is not { } body || BodyMotion.CanStand(_data, _world, body.Position);
+    private bool CanStand() => _world is null || State.Body is not { } body || BodyMotion.CanStand(_world, body.Position);
 
     // A sprint only counts above the walking speed, which whatever slows the character down lowers too.
     private LocoMode Locomotion(double expected, double current, bool sprinting, bool shuffling, double walkingSpeed)

@@ -151,7 +151,7 @@ public sealed class AppearanceTests
 
     private static (WorldState State, WorldPlayer Player) World(PlayerAppearance? look)
     {
-        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
         worlds.Prepare("match", [42], appearances: look is null ? null : [look]);
         WorldState state = worlds.Current!.State;
         return (state, state.PlayerFor(new SessionPrincipal(42, "match"), new UniqueNetId(5, "42", "", false, false), default));

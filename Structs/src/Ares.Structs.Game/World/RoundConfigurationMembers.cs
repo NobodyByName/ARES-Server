@@ -8,8 +8,8 @@ public static class RoundConfigurationAssets
     /// <summary>The Spearmint round configuration.</summary>
     public const string Spearmint = "/Game/Pioneer/GameMode/RoundConfiguration/DA_RoundConfiguration_Spearmint";
 
-    /// <summary>The round configurations of the Dam map, in table order.</summary>
-    public static IReadOnlyList<string> Dam { get; } = [Spearmint];
+    /// <summary>The round configurations of regular raids, in table order: the same on every map.</summary>
+    public static IReadOnlyList<string> Regular { get; } = [Spearmint];
 }
 
 /// <summary>

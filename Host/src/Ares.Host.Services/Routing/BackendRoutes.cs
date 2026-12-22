@@ -5,6 +5,7 @@ using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Content;
 using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
+using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Players;
 using Ares.Host.Services.Social;
 using Ares.Host.Services.Status;
@@ -56,7 +57,7 @@ public sealed class BackendRoutes
 
     /// <summary>Registers all routes against the services.</summary>
     public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SocialService social, SignInService signIn,
-        LauncherTokens launcherTokens, JsonEventLog log, TimeProvider time, VoiceServer? voice = null)
+        LauncherTokens launcherTokens, RaidScenarios scenarios, JsonEventLog log, TimeProvider time, VoiceServer? voice = null)
     {
         // ARES endpoints.
         Open(Get, PublicStatus.Path, (_, _) => Task.FromResult(ServiceReply.Ok(PublicStatus.Current(settings, players))));
@@ -155,7 +156,7 @@ public sealed class BackendRoutes
         }
 
         // Matchmaking.
-        Add(Post, MatchmakingPaths.Scenarios, _ => BackendContent.Scenarios);
+        Add(Post, MatchmakingPaths.Scenarios, _ => scenarios.Response);
         Player(Post, MatchmakingPaths.MatchStart, (request, player, token) => player.Matchmaking.StartAsync(request.Read<MatchStartRequest>(), token));
         Player(Post, MatchmakingPaths.MatchStatus, (request, player, token) => player.Matchmaking.StatusAsync(request.Read<TicketRequest>(), token));
         Player(Post, MatchmakingPaths.MatchCancel, (request, player, token) => player.Matchmaking.CancelAsync(request.Read<TicketRequest>(), token));

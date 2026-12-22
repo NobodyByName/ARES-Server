@@ -351,7 +351,7 @@ public sealed class PlayerStaminaTests
     // One step of the recharge at rest of a raider who carries this much, up to half as much more, over the limit without skills.
     private static float Recharged(double excess, int slowdown = RaidSettings.DefaultOverweightSlowdownPercent, params SkillRank[] skills)
     {
-        RaidGameData data = new(TestGameData.Data, ShippedContent.Value, RaidSettings.Default with { OverweightSlowdownPercent = slowdown });
+        RaidGameData data = new(TestGameData.Data, TestGameData.Dam, ShippedContent.Value, RaidSettings.Default with { OverweightSlowdownPercent = slowdown });
         PlayerStaminaTests test = new() { _session = new ScriptedPlayer(loadout: InventoryTests.StandardLoadout() with { Skills = skills }, gameData: data) };
         test.Ready(test._session.Member.Stamina);
         RaidInventory inventory = test._session.Member.Inventory;

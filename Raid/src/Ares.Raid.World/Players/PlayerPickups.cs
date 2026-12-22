@@ -6,6 +6,7 @@ using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Players;
 
@@ -210,7 +211,7 @@ internal sealed class PlayerPickups : IPlayerFamily
     {
         RaidPlayer member = player.Member;
         Vector3D feet = player.InputPosition
-            ?? member.Spawn.Location with { Z = member.Spawn.Location.Z - player.Raid.GameData.Map.PlayerStartCapsule.HalfHeight };
+            ?? member.Spawn.Location with { Z = member.Spawn.Location.Z - PlayerStartCapsule.Group.HalfHeight };
         return player.Raid.Release(member, feet, player.InputYaw is { } radians ? radians * 180 / Math.PI : member.Spawn.Yaw);
     }
 

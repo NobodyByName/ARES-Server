@@ -1,10 +1,10 @@
 using System.Numerics;
-using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Movement;
 
@@ -91,13 +91,15 @@ public static class BodyMotion
         (-1, 0), (-Math.Sqrt(0.5), -Math.Sqrt(0.5)), (0, -1), (Math.Sqrt(0.5), -Math.Sqrt(0.5)),
     ];
 
-    // The part of the character that walls block: a pill from knee height to the top of its capsule (the map's player
-    // start capsule, which the character uses).
+    // The part of the character that walls block: a pill from knee height to the top of its capsule (the player start
+    // capsule, which the character uses).
     private readonly record struct Pill(double HalfHeight, double Center)
     {
-        public static Pill Of(GameDataSet data)
+        public static Pill Standing { get; } = Of(PlayerStartCapsule.Group);
+
+        private static Pill Of(PlayerStartCapsule capsule)
         {
-            double halfHeight = ((data.Names.Dam.PlayerStartCapsule.HalfHeight * 2) - GroundContactParameters.KneeHeight) / 2;
+            double halfHeight = ((capsule.HalfHeight * 2) - GroundContactParameters.KneeHeight) / 2;
             return new Pill(halfHeight, GroundContactParameters.KneeHeight + halfHeight);
         }
     }
@@ -194,15 +196,13 @@ public static class BodyMotion
     /// Moves the body for a tick with a horizontal velocity. In the air it falls; on the ground its feet settle on the
     /// ground plane while it moves and keep their height while it stands. What blocks the way turns the motion along itself.
     /// </summary>
-    /// <param name="data">The game data: the character's capsule.</param>
     /// <param name="world">The level's collision.</param>
     /// <param name="body">The body from <see cref="Begin"/>.</param>
     /// <param name="horizontal">Horizontal velocity for the tick, in world units per second.</param>
     /// <param name="seconds">Duration of the tick.</param>
     /// <returns>The body after the tick.</returns>
-    public static BodyState Move(GameDataSet data, CollisionWorld world, BodyState body, Vector3D horizontal, double seconds)
+    public static BodyState Move(CollisionWorld world, BodyState body, Vector3D horizontal, double seconds)
     {
-        ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(world);
         if (!double.IsFinite(seconds) || seconds <= 0)
         {
@@ -211,7 +211,7 @@ public static class BodyMotion
 
         double vertical = body.Airborne ? body.Velocity.Z - (AirMovementParameters.FallAcceleration * seconds) : body.Velocity.Z;
         Vector3D motion = new(horizontal.X * seconds, horizontal.Y * seconds, body.Airborne ? vertical * seconds : 0);
-        (Vector3D position, Vector3D moved, bool blocked) = Slide(Pill.Of(data), world, body.Position, motion, body.Airborne);
+        (Vector3D position, Vector3D moved, bool blocked) = Slide(Pill.Standing, world, body.Position, motion, body.Airborne);
         Vector3D velocity = blocked
             ? new Vector3D(moved.X / seconds, moved.Y / seconds, body.Airborne ? moved.Z / seconds : vertical)
             : horizontal with { Z = vertical };
@@ -316,15 +316,13 @@ public static class BodyMotion
     }
 
     /// <summary>Whether a character has room to stand at a position: nothing blocks its standing capsule above knee height.</summary>
-    /// <param name="data">The game data: the character's capsule.</param>
     /// <param name="world">The level's collision.</param>
     /// <param name="feet">World position of the feet.</param>
     /// <returns>True when the character can stand up there.</returns>
-    public static bool CanStand(GameDataSet data, CollisionWorld world, Vector3D feet)
+    public static bool CanStand(CollisionWorld world, Vector3D feet)
     {
-        ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(world);
-        Pill pill = Pill.Of(data);
+        Pill pill = Pill.Standing;
         Vector3D center = feet with { Z = feet.Z + pill.Center };
         return !world.OverlapCapsule(center, System.Numerics.Quaternion.Identity, GroundContactParameters.PillRadius, pill.HalfHeight, Blocking);
     }
