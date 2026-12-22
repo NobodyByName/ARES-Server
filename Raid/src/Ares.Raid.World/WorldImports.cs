@@ -11,7 +11,7 @@ namespace Ares.Raid.World;
 /// <summary>
 /// Static object exports of the Dam world: the player actors' class defaults, the map's persistent
 /// level and its script actor, the game state and game mode, the data layers and global actors, the
-/// HUD, the attribute set classes, the effects healing items play when a use completes and the animation sequences of the
+/// playable area, the HUD, the attribute set classes, the effects healing items play when a use completes and the animation sequences of the
 /// emotes. Map objects
 /// are never loaded by the client from an export (it loads the map itself on Welcome).
 /// </summary>
@@ -19,6 +19,9 @@ public sealed class WorldImports
 {
     // A data asset is no class: its export carries no network checksum.
     private const uint AssetChecksum = 0;
+
+    // The client does not check a map object named without a checksum, as those of MapPaths.
+    private const uint MapObjectChecksum = 0;
 
     private readonly List<StaticObjectExport> _records = [];
     private readonly Dictionary<string, ulong> _archetypes = new(StringComparer.Ordinal);
@@ -61,6 +64,11 @@ public sealed class WorldImports
         {
             _globalActors.Add((actor, Add(level, actor.Name, catalog.Class(actor.Class).Checksum, noLoad: true)));
         }
+
+        // Only the persistent level's area is there for every client from the start, whatever cells it has loaded.
+        PlayableAreaPlacement area = dam.PlayableAreas.FirstOrDefault(area => area.Level == dam.MapPackage && area.Tags.Contains(DamProtocol.GameModeTag))
+            ?? throw new InvalidOperationException($"The persistent level of {dam.WorldName} has no playable area for {DamProtocol.GameModeTag}");
+        PlayableAreaGuid = Add(level, area.Actor, MapObjectChecksum, noLoad: true);
 
         (string hudPackage, string hudName) = Split(PlayerClasses.Hud);
         _classes[PlayerClasses.Hud] = Add(Add(0, hudPackage, package), hudName, PlayerClasses.HudExportChecksum);
@@ -176,6 +184,9 @@ public sealed class WorldImports
 
     /// <summary>The world data layers actor.</summary>
     public ulong DataLayersGuid { get; }
+
+    /// <summary>The playable area (<see cref="ClassPaths.PlayableAreaLimiter"/>) of the raid's game mode.</summary>
+    public ulong PlayableAreaGuid { get; }
 
     /// <summary>Class-default (archetype) exports by class path.</summary>
     public IReadOnlyDictionary<string, ulong> Archetypes => _archetypes;

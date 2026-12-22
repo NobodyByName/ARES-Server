@@ -28,6 +28,9 @@ public sealed class ChannelLayout
     /// <summary>Channel of the player's squad.</summary>
     public const int Squad = 48;
 
+    /// <summary>Channel of the raid's playable area.</summary>
+    public const int PlayableArea = 49;
+
     /// <summary>Channels the loot containers share; a container holds one only while it is delivered or changes.</summary>
     public const int LootChannels = 32;
 

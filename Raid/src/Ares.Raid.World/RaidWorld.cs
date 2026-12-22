@@ -97,6 +97,14 @@ public sealed class RaidWorld
             })]),
             DataLayers(replication, Imports.DataLayersGuid, ActiveDataLayers, loadedLayers),
 
+            // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
+            new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter, [replication.Encode(ClassPaths.PlayableAreaLimiter, new Dictionary<string, object?>
+            {
+                [PropertyNames.Role] = (ulong)NetRole.Authority,
+                [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
+                [PropertyNames.PlayableAreaActive] = true,
+            })]),
+
             // The game spawns these on both sides with stable names; replicating them gives the client its
             // usual simulated-proxy roles over them.
             .. Imports.GlobalActors.Select((actor, index) => new StaticWorldActor(
