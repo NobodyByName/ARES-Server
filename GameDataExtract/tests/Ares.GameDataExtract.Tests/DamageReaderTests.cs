@@ -1,6 +1,6 @@
 using Ares.Common.GameData;
 using Ares.GameDataExtract.Characters;
-using Ares.GameDataExtract.Enemies;
+using Ares.GameDataExtract.Enemies.Abilities;
 using Ares.GameDataExtract.Items;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -21,18 +21,18 @@ public sealed class DamageReaderTests
             (Query("Part.Decorator.Group.Explosive"), new ArcAttackDamage(ArcDamageType.Explosive, 30)),
         ];
 
-        Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 2.5), ArcWeaponReader.AttackDamage("rifle", [s_rifle, s_rifle], sections));
-        Assert.Equal(new ArcAttackDamage(ArcWeaponDefaults.DamageType, ArcWeaponDefaults.Damage), ArcWeaponReader.AttackDamage("frame", [["Part.Decorator.ID.Frame"]], sections));
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 2.5), TraceProjectileReader.AttackDamage([s_rifle, s_rifle], sections));
+        Assert.Equal(new ArcAttackDamage(ArcWeaponDefaults.DamageType, ArcWeaponDefaults.Damage), TraceProjectileReader.AttackDamage([["Part.Decorator.ID.Frame"]], sections));
     }
 
     [Fact]
-    public void Parts_that_get_different_damages_are_refused()
+    public void Parts_that_get_different_damages_are_unsupported()
     {
         (GameplayTagQuery, ArcAttackDamage)[] sections = [(Query("Part.Decorator.ID.Weapon"), new ArcAttackDamage(ArcDamageType.Blunt, 2.5))];
         (GameplayTagQuery, ArcAttackDamage)[] twice = [.. sections, (Query("Part.Decorator.ID.Weapon.Rifle"), new ArcAttackDamage(ArcDamageType.Blunt, 3))];
 
-        Assert.Throws<InvalidDataException>(() => ArcWeaponReader.AttackDamage("mixed", [s_rifle, ["Part.Decorator.ID.Frame"]], sections));
-        Assert.Throws<InvalidDataException>(() => ArcWeaponReader.AttackDamage("twice", [s_rifle], twice));
+        Assert.Throws<UnsupportedCapabilityException>(() => TraceProjectileReader.AttackDamage([s_rifle, ["Part.Decorator.ID.Frame"]], sections));
+        Assert.Throws<UnsupportedCapabilityException>(() => TraceProjectileReader.AttackDamage([s_rifle], twice));
     }
 
     [Fact]

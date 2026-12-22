@@ -176,7 +176,7 @@ internal sealed class ExtractCommand
             DeathAnimationTable? deathAnimations = null;
             ImmutableArray<ArcDamageModel> arcDamage = [];
             ImmutableArray<CosmeticItem> cosmetics = [];
-            ImmutableArray<ArcWeaponSet> arcWeapons = [];
+            ArcWeaponData arcWeapons = new([], []);
             PlayerHealthDefinition? playerHealth = null;
             PlayerDownedDefinition? playerDowned = null;
             EmoteTable? emotes = null;
@@ -260,7 +260,7 @@ internal sealed class ExtractCommand
                 WriteItems(writer, items);
                 writer.WriteTable(GameTables.ArcDamageModels, arcDamage, GameDataJsonContext.Default.ArcDamageModel);
                 writer.WriteTable(GameTables.Cosmetics, cosmetics, GameDataJsonContext.Default.CosmeticItem);
-                writer.WriteTable(GameTables.ArcWeapons, arcWeapons, GameDataJsonContext.Default.ArcWeaponSet);
+                writer.WriteTable(GameTables.ArcWeapons, arcWeapons.Sets, GameDataJsonContext.Default.ArcWeaponSet);
             }
 
             if (playerHealth is not null)
@@ -308,7 +308,11 @@ internal sealed class ExtractCommand
             if (items is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items, {emotes?.Emotes.Count ?? 0:N0} emotes (read in {itemTime.TotalSeconds:F1} s)"));
+                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Sets.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items, {emotes?.Emotes.Count ?? 0:N0} emotes (read in {itemTime.TotalSeconds:F1} s)"));
+                foreach (SkippedArcCapability skipped in arcWeapons.Skipped)
+                {
+                    output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"ARC capability not extracted: {skipped.ArcClass} capability {skipped.Id} ({skipped.Name}): {skipped.Reason}"));
+                }
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,

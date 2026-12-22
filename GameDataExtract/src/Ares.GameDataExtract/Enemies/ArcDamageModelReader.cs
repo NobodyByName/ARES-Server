@@ -107,7 +107,9 @@ internal sealed class ArcDamageModelReader
             ? group
             : throw new InvalidDataException($"{arc}: unknown resistance group {name}");
 
-    private static double Number(PropertyBag values, string member, double fallback) => values.Get<object?>(member, null) switch
+    /// <summary>A floating-point member's value from <paramref name="values"/>, or <paramref name="fallback"/> when they do not hold it.</summary>
+    /// <exception cref="InvalidDataException">The member holds no number.</exception>
+    internal static double Number(PropertyBag values, string member, double fallback) => values.Get<object?>(member, null) switch
     {
         null => fallback,
         double value => value,

@@ -13,10 +13,14 @@ public sealed record ArcWeaponSet(string ArcClass, IReadOnlyList<ArcWeapon> Weap
 /// A weapon capability of an ARC: its parts, the turret state machine that drives it and the projectile ability it fires.
 /// </summary>
 /// <param name="CapabilityId">
-/// The capability id, which is the definition's index in the capability service (every definition makes one capability).
+/// The capability id: its place among the capabilities the capability service's definitions make, where a definition makes
+/// one, one per matching part, or none when no part matches it.
 /// </param>
 /// <param name="Name">The capability's name (<c>OptionalName</c>), for example <c>Rifle</c>.</param>
-/// <param name="PartIds">The parts whose tags match the capability's required tags, by part id (see <see cref="ArcDamageModel"/>).</param>
+/// <param name="PartIds">
+/// The parts whose tags match the capability's required tags, or the one of them a capability made per matching part
+/// belongs to, by part id (see <see cref="ArcDamageModel"/>).
+/// </param>
 /// <param name="RequiredIntactness">
 /// Share of <paramref name="PartIds"/> that must be intact for the capability to work (<c>RequiredIntactnessUNorm</c>): it
 /// needs at least <c>max(floor(parts × share), 1)</c> intact parts.

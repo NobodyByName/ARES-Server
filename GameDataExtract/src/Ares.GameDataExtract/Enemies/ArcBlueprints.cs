@@ -14,8 +14,14 @@ internal sealed class ArcBlueprints
     /// <summary>The script class of a skeletal mesh.</summary>
     public const string SkeletalMeshClass = "/Script/Engine.SkeletalMesh";
 
+    private const string StaticMeshPartClass = "/Script/Angelscript.StaticMeshStyleComponent";
+    private const string PartTagsMember = "PartTags";
     private const string DefaultPrefix = "Default__";
     private const int MaxDepth = 32;
+
+    /// <summary>The native base class of a static mesh style component, whose first member holds its part's tags.</summary>
+    private static readonly StructSchema s_staticMeshPart = new("ConstructableStaticMeshStyleComponent",
+        [new PropertyField(PartTagsMember, PropertyType.StructOf(EngineStructs.GameplayTagContainer))]);
 
     private readonly ItemSources _sources;
 
@@ -136,6 +142,41 @@ internal sealed class ArcBlueprints
         return configs.Count == 1 && meshes.Count == 1
             ? (configs[0], meshes[0])
             : throw new InvalidDataException($"{styleClass.Path}: expected one tag config and one skeletal mesh, found {configs.Count} and {meshes.Count}");
+    }
+
+    /// <summary>
+    /// The tags of each static mesh part of a style: the static mesh style components of the style class and its parent
+    /// Blueprint classes, which are parts beside the skeletal mesh's bones. A component a class overrides counts once.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A component's tags do not decode.</exception>
+    public IReadOnlyList<IReadOnlyList<string>> StaticPartTags(ExportRef styleClass)
+    {
+        Dictionary<string, IReadOnlyList<string>> tags = new(StringComparer.Ordinal);
+        foreach (ExportRef type in ClassChain(styleClass))
+        {
+            foreach (ZenExport export in type.Package.Exports.Where(export => _sources.Packages.ScriptPath(export.Class) == StaticMeshPartClass && !tags.ContainsKey(export.Name)))
+            {
+                tags[export.Name] = PartTags(new ExportRef(type.Package, export));
+            }
+        }
+
+        return [.. tags.Values];
+    }
+
+    /// <summary>The tags the static mesh style component <paramref name="component"/> or its nearest archetype storing any gives its part.</summary>
+    private string[] PartTags(ExportRef component)
+    {
+        foreach (ExportRef archetype in _sources.Defaults.Archetypes(component))
+        {
+            StructSchema script = _sources.ChainOf(archetype);
+            PropertyBag own = PropertyReader.ReadPrefix(archetype.Package, CookedPackage.StartOf(archetype.Export), new StructSchema(script.Name, script.Members, s_staticMeshPart), out _);
+            if (own.Contains(PartTagsMember))
+            {
+                return own.Get<string[]>(PartTagsMember);
+            }
+        }
+
+        return [];
     }
 
     /// <summary>
