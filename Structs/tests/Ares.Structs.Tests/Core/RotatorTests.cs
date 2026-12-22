@@ -17,4 +17,18 @@ public sealed class RotatorTests
         Assert.Equal(ey, rotated.Y, 6);
         Assert.Equal(ez, rotated.Z, 6);
     }
+
+    [Fact]
+    public void Unrotate_undoes_Rotate()
+    {
+        Rotator rotator = new(1.448, -0.037, -1.446);
+        Vector3D vector = new(-55, 12, 600);
+
+        Vector3D back = rotator.Unrotate(rotator.Rotate(vector));
+
+        Assert.Equal(vector.X, back.X, 9);
+        Assert.Equal(vector.Y, back.Y, 9);
+        Assert.Equal(vector.Z, back.Z, 9);
+        Assert.Equal(new Vector3D(0, 1, 0).Y, new Rotator(0, 0, 90).Unrotate(new Vector3D(0, 0, -1)).Y, 9);
+    }
 }

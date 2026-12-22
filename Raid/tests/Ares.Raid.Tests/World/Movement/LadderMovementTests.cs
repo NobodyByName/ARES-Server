@@ -34,9 +34,37 @@ public sealed class LadderMovementTests
     }
 
     [Fact]
-    public void Every_Dam_ladder_has_a_line_long_enough_to_leave_over_the_top()
+    public void Every_ladder_has_a_line_long_enough_to_leave_over_the_top()
     {
-        Assert.All(TestGameData.Dam.Ladders, ladder => Assert.True(LadderParameters.TopExitHeight(LadderLine.From(ladder).Height) > 0));
+        Assert.All(TestGameData.Data.Maps.SelectMany(map => map.Ladders), ladder => Assert.True(LadderParameters.TopExitHeight(LadderLine.From(ladder).Height) > 0));
+    }
+
+    [Fact]
+    public void A_leaning_ladder_is_climbed_along_its_own_up_axis()
+    {
+        // The ladder faces +Y and leans 10 degrees back, so its line rises towards -Y; the capsule's centre is on it, 100 cm up.
+        LadderLine line = LadderLine.From(s_ladder with { Pitch = 10 });
+        Vector3D up = line.Direction(new Vector3D(0, 0, 1));
+        double along = LadderParameters.LineStartHeight + 100 + s_halfHeight;
+        Vector3D centre = new(line.Origin.X + (along * up.X), line.Origin.Y + (along * up.Y), line.Origin.Z + (along * up.Z));
+        Vector3D feet = centre with { Z = centre.Z - s_halfHeight };
+
+        LadderStep step = LadderMovement.Step(TestGameData.Data, LadderMovement.Begin(line, topEntry: false) with { Ticks = Climbing }, Input(InputDirection.Forward), feet,
+            new Vector3D(140 * up.X, 140 * up.Y, 140 * up.Z), s_halfHeight, Tick, null);
+
+        Assert.Equal(-Math.Sin(10 * Math.PI / 180), up.Y, 12);
+        Assert.Equal(Math.Cos(10 * Math.PI / 180), up.Z, 12);
+        Assert.Equal(100 + s_halfHeight, line.Local(centre).Z, 9);
+        Assert.Equal(140 * up.Y, step.Velocity.Y, 9);
+        Assert.Equal(140 * up.Z, step.Velocity.Z, 9);
+        Assert.Equal(Math.PI / 2, step.Yaw, 12);
+    }
+
+    [Fact]
+    public void A_yaw_beyond_a_full_turn_heads_the_same_way()
+    {
+        LadderLine turned = LadderLine.From(s_ladder with { Yaw = 90 - 720 });
+        Assert.Equal(s_line, turned);
     }
 
     [Fact]

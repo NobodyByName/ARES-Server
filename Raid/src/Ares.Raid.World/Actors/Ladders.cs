@@ -15,11 +15,12 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Guid">The climbable actor (dynamic id).</param>
 /// <param name="Interactions">Its climb interactions (dynamic ids), in <see cref="LadderLogic.InteractionComponents"/> order.</param>
 /// <param name="Height">Its replicated climb height.</param>
-public sealed record Ladder(int Index, string Cell, ulong Parent, ulong Guid, IReadOnlyList<ulong> Interactions, double Height);
+/// <param name="Archetype">The class default the climbable actor is spawned from (static id).</param>
+public sealed record Ladder(int Index, string Cell, ulong Parent, ulong Guid, IReadOnlyList<ulong> Interactions, double Height, ulong Archetype);
 
 /// <summary>
-/// The map's ladders. A placed ladder is only meshes; the game's server spawns a climbable actor for each one
-/// (<see cref="MapData.LadderLogic"/>), attached to it, with its climb height. A connection gets them in four
+/// The map's ladders. A placed ladder is only meshes; the game's server spawns a climbable actor for each one (of the
+/// class the ladder names, else <see cref="MapData.LadderLogic"/>), attached to it, with its climb height. A connection gets them in four
 /// steps: the class default and the placed ladder are exported by path; the actor is spawned attached to the
 /// placed ladder (it takes the ladder's location and rotation, so it is sent without one); its two climb
 /// interactions are named; and they are enabled. The class default is found by path like the map objects.
@@ -32,7 +33,6 @@ public sealed class LadderCatalog
     private readonly ReplicationContext _replication;
     private readonly ObjectExports _exports;
     private readonly ObjectExports _interactionExports;
-    private readonly ulong _archetype;
 
     /// <summary>Names the ladders.</summary>
     /// <param name="replication">Replication context (knows the interaction-state enum).</param>
@@ -43,15 +43,8 @@ public sealed class LadderCatalog
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
         ArgumentNullException.ThrowIfNull(paths);
         ArgumentNullException.ThrowIfNull(map);
-        // Found, never loaded: a load during play blocks the client's packet processing until it ends, and the
-        // client drops the packets that arrive meanwhile. The placed ladders keep the class loaded (their logic
-        // data refers to it), and a ladder is only sent once its cell is visible. A map without ladders has none.
-        if (map.LadderLogic is { Archetype: { } archetype })
-        {
-            int dot = archetype.LastIndexOf('.');
-            _archetype = paths.MapObject(paths.MapObject(0, archetype[..dot]), archetype[(dot + 1)..]);
-        }
-
+        // A map without ladders has none.
+        ulong shared = map.LadderLogic is { } logic ? Archetype(paths, logic) : 0;
         List<Ladder> ladders = [];
         List<ObjectExport> interactions = [];
         int stride = 1 + LadderLogic.InteractionComponents.Count;
@@ -60,7 +53,8 @@ public sealed class LadderCatalog
             ulong guid = FirstGuid + (2 * (ulong)(ladders.Count * stride));
             ulong[] components = [.. LadderLogic.InteractionComponents.Select((_, index) => guid + (2 * (ulong)(index + 1)))];
             double height = LadderLogic.LadderHeight(placement.SplineTop, LadderLogic.CycleHeight, LadderLogic.EndInteractionDistance);
-            ladders.Add(new Ladder(ladders.Count, placement.Cell, paths.MapObject(paths.Level(placement.Cell), placement.Actor), guid, components, height));
+            ladders.Add(new Ladder(ladders.Count, placement.Cell, paths.MapObject(paths.Level(placement.Cell), placement.Actor), guid, components, height,
+                placement.Logic is { } own ? Archetype(paths, own) : shared));
             interactions.Add(new DynamicActorExport(guid));
             interactions.AddRange(components.Select((component, index) => new StableSubobjectExport(component, guid, LadderLogic.InteractionComponents[index], 0)));
         }
@@ -79,7 +73,7 @@ public sealed class LadderCatalog
     public ChannelBunch ExportBunch(Ladder ladder)
     {
         ArgumentNullException.ThrowIfNull(ladder);
-        return Bunches.Exports(_exports, [_archetype, ladder.Parent]);
+        return Bunches.Exports(_exports, [ladder.Archetype, ladder.Parent]);
     }
 
     /// <summary>Opens the ladder's channel: spawns the climbable actor attached to the placed ladder.</summary>
@@ -101,7 +95,7 @@ public sealed class LadderCatalog
             [$"{Attachment}.{PropertyNames.RelativeScale3D}"] = Vector3D.One,
             [PropertyNames.LadderHeight] = ladder.Height,
         }, new Dictionary<ulong, string> { [ladder.Parent] = ClassPaths.Actor });
-        return new ActorInitialization(new ActorSpawn(ladder.Guid, _archetype, 0, default), null, [actor]).ToBunch(channel, sequence, [ladder.Parent]);
+        return new ActorInitialization(new ActorSpawn(ladder.Guid, ladder.Archetype, 0, default), null, [actor]).ToBunch(channel, sequence, [ladder.Parent]);
     }
 
     /// <summary>Names the climb interactions inside the spawned actor.</summary>
@@ -128,5 +122,16 @@ public sealed class LadderCatalog
                 new StableSubobjectContent(interaction, block).Write(writer);
             }
         });
+    }
+
+    /// <summary>
+    /// The class default a ladder's climbable actor is spawned from. It is found, never loaded: a load during play blocks
+    /// the client's packet processing until it ends, and the client drops the packets that arrive meanwhile. The placed
+    /// ladders keep their classes loaded (their logic data refers to them), and a ladder is only sent once its cell is visible.
+    /// </summary>
+    private static ulong Archetype(MapPaths paths, ArchetypeClass logic)
+    {
+        int dot = logic.Archetype.LastIndexOf('.');
+        return paths.MapObject(paths.MapObject(0, logic.Archetype[..dot]), logic.Archetype[(dot + 1)..]);
     }
 }

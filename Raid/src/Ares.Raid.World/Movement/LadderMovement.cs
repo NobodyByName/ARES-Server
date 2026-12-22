@@ -10,24 +10,26 @@ namespace Ares.Raid.World.Movement;
 
 /// <summary>
 /// The climbing line of a placed ladder: it starts <see cref="LadderParameters.LineStartHeight"/> above its origin and
-/// rises <see cref="Height"/> along the world's up axis.
+/// rises <see cref="Height"/> along the ladder's up axis, which is the world's for a ladder that does not lean.
 /// </summary>
 /// <param name="Origin">World point of the line at the ladder's origin height.</param>
-/// <param name="Yaw">Heading of the ladder's forward axis, in radians; a climbing character faces it.</param>
+/// <param name="Rotation">World rotation of the ladder, its yaw within half a turn.</param>
 /// <param name="Height">The ladder's replicated climb height, measured from the line start.</param>
 /// <param name="AutoClimbOffTop">Whether climbing up past the top exit height leaves over the top; otherwise the climb stops there.</param>
-public readonly record struct LadderLine(Vector3D Origin, double Yaw, double Height, bool AutoClimbOffTop = LadderParameters.AutoClimbOffTop)
+public readonly record struct LadderLine(Vector3D Origin, Rotator Rotation, double Height, bool AutoClimbOffTop = LadderParameters.AutoClimbOffTop)
 {
+    /// <summary>Heading of the ladder's forward axis, in radians; a climbing character faces it.</summary>
+    public double Yaw => Rotation.Yaw * Math.PI / 180;
+
     /// <summary>The climbing line of a placed ladder.</summary>
     /// <param name="placement">The ladder.</param>
     /// <returns>Its line.</returns>
     public static LadderLine From(LadderPlacement placement)
     {
-        double yaw = placement.Yaw * Math.PI / 180;
-        (double sin, double cos) = Math.SinCos(yaw);
-        Vector3D origin = new(placement.Location.X + (LadderParameters.LineForwardOffset * cos),
-            placement.Location.Y + (LadderParameters.LineForwardOffset * sin), placement.Location.Z);
-        return new LadderLine(origin, yaw, LadderLogic.LadderHeight(placement.SplineTop, LadderLogic.CycleHeight, LadderLogic.EndInteractionDistance));
+        Rotator rotation = placement.Rotation with { Yaw = Math.IEEERemainder(placement.Yaw, 360) };
+        Vector3D offset = rotation.Rotate(new Vector3D(LadderParameters.LineForwardOffset, 0, 0));
+        Vector3D origin = new(placement.Location.X + offset.X, placement.Location.Y + offset.Y, placement.Location.Z + offset.Z);
+        return new LadderLine(origin, rotation, LadderLogic.LadderHeight(placement.SplineTop, LadderLogic.CycleHeight, LadderLogic.EndInteractionDistance));
     }
 
     /// <summary>A world point in the line's frame: forward, right and up from the line start.</summary>
@@ -35,20 +37,14 @@ public readonly record struct LadderLine(Vector3D Origin, double Yaw, double Hei
     /// <returns>The point relative to the line start.</returns>
     public Vector3D Local(Vector3D world)
     {
-        (double sin, double cos) = Math.SinCos(Yaw);
-        double x = world.X - Origin.X;
-        double y = world.Y - Origin.Y;
-        return new Vector3D((x * cos) + (y * sin), (y * cos) - (x * sin), world.Z - Origin.Z - LadderParameters.LineStartHeight);
+        Vector3D local = Rotation.Unrotate(new Vector3D(world.X - Origin.X, world.Y - Origin.Y, world.Z - Origin.Z));
+        return local with { Z = local.Z - LadderParameters.LineStartHeight };
     }
 
     /// <summary>A direction of the line's frame in world axes.</summary>
     /// <param name="local">Direction relative to the line (forward, right, up).</param>
     /// <returns>The world direction.</returns>
-    public Vector3D Direction(Vector3D local)
-    {
-        (double sin, double cos) = Math.SinCos(Yaw);
-        return new Vector3D((local.X * cos) - (local.Y * sin), (local.X * sin) + (local.Y * cos), local.Z);
-    }
+    public Vector3D Direction(Vector3D local) => Rotation.Rotate(local);
 }
 
 /// <summary>How a climb ends.</summary>
@@ -202,10 +198,8 @@ public static class LadderMovement
         Vector3D centre = feet with { Z = feet.Z + halfHeight };
         if (input.JumpPressed && !state.Aligning)
         {
-            (double sin, double cos) = Math.SinCos(yaw);
-            Vector3D offset = LadderParameters.JumpOffStartOffset;
-            Vector3D start = new(centre.X + (offset.X * cos) - (offset.Y * sin), centre.Y + (offset.X * sin) + (offset.Y * cos),
-                centre.Z - LadderParameters.JumpOffHalfHeight + offset.Z);
+            Vector3D offset = state.Line.Direction(LadderParameters.JumpOffStartOffset);
+            Vector3D start = new(centre.X + offset.X, centre.Y + offset.Y, centre.Z - LadderParameters.JumpOffHalfHeight + offset.Z);
             return new LadderStep(next, default, feet, yaw, locomotion, flags, LadderExit.JumpOff, ExitStart: start,
                 JumpDirection: JumpDirection(input));
         }
@@ -304,7 +298,7 @@ public static class LadderMovement
         flags |= sliding ? graph.LadderSliding : 0;
         bool drain = moving.Z > 0 && sprinting;
         LadderExit exit = climbOffTop ? LadderExit.ClimbOffTop : LadderExit.None;
-        Vector3D? target = climbOffTop ? ClimbOffTopTarget(centre, yaw) : null;
+        Vector3D? target = climbOffTop ? ClimbOffTopTarget(centre, state.Line) : null;
         if (height + travel > 0)
         {
             return Result(next, moved, feet, seconds, yaw, locomotion, flags, exit) with { ExitTarget = target, StaminaDrain = drain };
@@ -317,12 +311,12 @@ public static class LadderMovement
 
     /// <summary>Where climbing off the top ends: in front of the capsule centre, before it is put on the floor.</summary>
     /// <param name="centre">World position of the capsule centre.</param>
-    /// <param name="yaw">Character heading in radians.</param>
+    /// <param name="line">The ladder's climbing line, which the character faces along.</param>
     /// <returns>The end point.</returns>
-    private static Vector3D ClimbOffTopTarget(Vector3D centre, double yaw)
+    private static Vector3D ClimbOffTopTarget(Vector3D centre, LadderLine line)
     {
-        (double sin, double cos) = Math.SinCos(yaw);
-        return new Vector3D(centre.X + (LadderParameters.ClimbOffTopReach * cos), centre.Y + (LadderParameters.ClimbOffTopReach * sin), centre.Z);
+        Vector3D reach = line.Direction(new Vector3D(LadderParameters.ClimbOffTopReach, 0, 0));
+        return new Vector3D(centre.X + reach.X, centre.Y + reach.Y, centre.Z + reach.Z);
     }
 
     /// <summary>

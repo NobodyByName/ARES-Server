@@ -48,13 +48,7 @@ public sealed record ZiplineLine(
     /// <summary>A world direction in the line frame.</summary>
     /// <param name="world">World direction.</param>
     /// <returns>The direction in line axes.</returns>
-    public Vector3D LocalDirection(Vector3D world)
-    {
-        Vector3D x = Rotation.Rotate(new Vector3D(1, 0, 0));
-        Vector3D y = Rotation.Rotate(new Vector3D(0, 1, 0));
-        Vector3D z = Rotation.Rotate(new Vector3D(0, 0, 1));
-        return new Vector3D(Vectors.Dot(world, x), Vectors.Dot(world, y), Vectors.Dot(world, z));
-    }
+    public Vector3D LocalDirection(Vector3D world) => Rotation.Unrotate(world);
 
     /// <summary>A point of the line frame in world space.</summary>
     /// <param name="local">Point in line axes.</param>

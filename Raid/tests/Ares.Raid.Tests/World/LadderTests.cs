@@ -1,4 +1,8 @@
+using Ares.Common.GameData;
+using Ares.Common.Testing;
+using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Replication;
@@ -50,6 +54,34 @@ public sealed class LadderTests
         StaticObjectExport[] records = [.. exports.Records.Values.OfType<StaticObjectExport>()];
         Assert.Contains(records, record => record.Path == TestGameData.Dam.LadderLogic!.Value.Archetype.Split('.')[1]);
         Assert.All(records, record => Assert.True(record.NoLoad, record.Path));
+    }
+
+    [Fact]
+    public void A_ladder_that_names_its_own_logic_class_spawns_that_class()
+    {
+        const string OwnDefault = "Default__BP_Other_Logic_C";
+        MapData map = new SyntheticGameData().WithMap(content => content with
+        {
+            Ladders =
+            [
+                .. content.Ladders,
+                content.Ladders[0] with { Actor = "Ladder_2", Logic = new ArchetypeClass("/Game/Synthetic/BP_Other_Logic.BP_Other_Logic_C", $"/Game/Synthetic/BP_Other_Logic.{OwnDefault}") },
+                content.Ladders[0] with { Actor = "Ladder_3" },
+            ],
+        }).Build().Maps[0];
+        LadderCatalog catalog = new(new ReplicationContext(GameReplication.Catalog, [KnownEnums.NetRole], new Dictionary<ulong, string>()), new MapPaths(map), map);
+
+        string[] spawned = [.. catalog.Ladders.Select(ladder => Exported(catalog, ladder))];
+
+        string shared = map.LadderLogic!.Value.Archetype.Split('.')[1];
+        Assert.Equal([shared, OwnDefault, shared], spawned);
+
+        static string Exported(LadderCatalog catalog, Ladder ladder)
+        {
+            ChannelBunch bunch = catalog.ExportBunch(ladder);
+            (ObjectExports exports, _) = ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits));
+            return exports.Records.Values.OfType<StaticObjectExport>().Single(record => record.Guid == ladder.Archetype).Path;
+        }
     }
 
     [Fact]
