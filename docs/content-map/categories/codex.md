@@ -40,12 +40,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-12-1-0-8"></a>Frigates | Not assessed |  |
 | <a id="content-root-12-1-0-9"></a>Harvester | Not assessed |  |
 | <a id="content-root-12-1-0-10"></a>Hornet | Not assessed |  |
-| <a id="content-root-12-1-0-11"></a>Kebab | Not assessed |  |
+| <a id="content-root-12-1-0-11"></a>Hydra | Not assessed |  |
 | <a id="content-root-12-1-0-12"></a>Laser Rocketeer | Not assessed |  |
 | <a id="content-root-12-1-0-13"></a>Leaper | Not assessed |  |
 | <a id="content-root-12-1-0-14"></a>Matriarch | Not assessed |  |
-| <a id="content-root-12-1-0-15"></a>Meerkat | Not assessed |  |
-| <a id="content-root-12-1-0-16"></a>Monolith | Not assessed |  |
+| <a id="content-root-12-1-0-15"></a>Skulker | Not assessed |  |
+| <a id="content-root-12-1-0-16"></a>ARC Turbine | Not assessed |  |
 | <a id="content-root-12-1-0-17"></a>Pop | Not assessed |  |
 | <a id="content-root-12-1-0-18"></a>Probe | Not assessed |  |
 | <a id="content-root-12-1-0-19"></a>Queen | Not assessed |  |
@@ -55,7 +55,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-12-1-0-23"></a>Snitch | Not assessed |  |
 | <a id="content-root-12-1-0-24"></a>Spotter | Not assessed |  |
 | <a id="content-root-12-1-0-25"></a>Surveyor | Not assessed |  |
-| <a id="content-root-12-1-0-26"></a>Tarragon | Not assessed |  |
+| <a id="content-root-12-1-0-26"></a>Bully | Not assessed |  |
 | <a id="content-root-12-1-0-27"></a>Ticks | Not assessed |  |
 | <a id="content-root-12-1-0-28"></a>Turret | Not assessed |  |
 | <a id="content-root-12-1-0-29"></a>Wasp | Not assessed |  |

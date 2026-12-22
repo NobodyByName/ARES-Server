@@ -6,32 +6,57 @@
 
 Each small cell is one content piece, coloured by [status](../README.md#statuses). Group sizes are balanced for readability.
 
+<a id="content-root-2-0"></a>
+
+## Flying
+
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-2-0"></a>Bull Crab | Not implemented |  |
-| <a id="content-root-2-1"></a>Chonk | Not implemented |  |
-| <a id="content-root-2-2"></a>Chonk Platform Mortar | Not implemented |  |
-| <a id="content-root-2-3"></a>Courier | Not implemented |  |
-| <a id="content-root-2-4"></a>Elite Drone Flamethrower | Not implemented |  |
-| <a id="content-root-2-5"></a>Hornet | Not implemented |  |
-| <a id="content-root-2-6"></a>Roll Bot Flamethrower | Not implemented |  |
-| <a id="content-root-2-7"></a>Heavy Drone Laser | Not implemented |  |
-| <a id="content-root-2-8"></a>Heavy Drone Missile | Not implemented |  |
-| <a id="content-root-2-9"></a>Kebab Gatling | Not implemented |  |
-| <a id="content-root-2-10"></a>Wasp | Working | Behaviour timings are close estimates. |
-| <a id="content-root-2-11"></a>Meerkat | Not implemented |  |
-| <a id="content-root-2-12"></a>Peppermint | Not implemented |  |
-| <a id="content-root-2-13"></a>Spearmint | Not implemented |  |
-| <a id="content-root-2-14"></a>Monolith | Not implemented |  |
-| <a id="content-root-2-15"></a>Pinger | Not implemented |  |
-| <a id="content-root-2-16"></a>Roll Bot Pop | Not implemented |  |
-| <a id="content-root-2-17"></a>Rollbot Boom | Not implemented |  |
-| <a id="content-root-2-18"></a>Roll Bot | Not implemented |  |
-| <a id="content-root-2-19"></a>Shredder | Not implemented |  |
-| <a id="content-root-2-20"></a>Sniper | Not implemented |  |
-| <a id="content-root-2-21"></a>Snitch Drone | Not implemented |  |
-| <a id="content-root-2-22"></a>Snitch Drone Onboarding | Not implemented |  |
-| <a id="content-root-2-23"></a>Tarragon 01 | Not implemented |  |
-| <a id="content-root-2-24"></a>Tick | Not implemented |  |
-| <a id="content-root-2-25"></a>Rose | Not implemented |  |
-| <a id="content-root-2-26"></a>Turret Enemy | Not implemented |  |
+| <a id="content-root-2-0-0"></a>Wasp | Working | Behaviour timings are close estimates. |
+| <a id="content-root-2-0-1"></a>Hornet | Not implemented |  |
+| <a id="content-root-2-0-2"></a>Firefly | Not implemented |  |
+| <a id="content-root-2-0-3"></a>Snitch | Not implemented |  |
+| <a id="content-root-2-0-4"></a>Snitch (Onboarding) | Not implemented |  |
+| <a id="content-root-2-0-5"></a>Spotter | Not implemented |  |
+| <a id="content-root-2-0-6"></a>Rocketeer | Not implemented |  |
+| <a id="content-root-2-0-7"></a>Vaporizer | Not implemented |  |
+| <a id="content-root-2-0-8"></a>ARC Reclaimer | Not implemented |  |
+| <a id="content-root-2-0-9"></a>ARC Turbine | Not implemented |  |
+
+<a id="content-root-2-1"></a>
+
+## Ground
+
+| Content | Status | Details |
+| --- | --- | --- |
+| <a id="content-root-2-1-0"></a>Tick | Not implemented |  |
+| <a id="content-root-2-1-1"></a>Leaper | Not implemented |  |
+| <a id="content-root-2-1-2"></a>Shredder | Not implemented |  |
+| <a id="content-root-2-1-3"></a>Skulker | Not implemented |  |
+| <a id="content-root-2-1-4"></a>Bully | Not implemented |  |
+| <a id="content-root-2-1-5"></a>Bastion | Not implemented |  |
+| <a id="content-root-2-1-6"></a>Bombardier | Not implemented |  |
+| <a id="content-root-2-1-7"></a>Queen | Not implemented |  |
+| <a id="content-root-2-1-8"></a>Matriarch | Not implemented |  |
+
+<a id="content-root-2-2"></a>
+
+## Rolling
+
+| Content | Status | Details |
+| --- | --- | --- |
+| <a id="content-root-2-2-0"></a>Pop | Not implemented |  |
+| <a id="content-root-2-2-1"></a>Fireball | Not implemented |  |
+| <a id="content-root-2-2-2"></a>Comet | Not implemented |  |
+| <a id="content-root-2-2-3"></a>ARC Surveyor | Not implemented |  |
+
+<a id="content-root-2-3"></a>
+
+## Stationary
+
+| Content | Status | Details |
+| --- | --- | --- |
+| <a id="content-root-2-3-0"></a>Turret | Not implemented |  |
+| <a id="content-root-2-3-1"></a>Sentinel | Not implemented |  |
+| <a id="content-root-2-3-2"></a>Hydra | Not implemented |  |
+| <a id="content-root-2-3-3"></a>Frigate Cannon | Not implemented |  |

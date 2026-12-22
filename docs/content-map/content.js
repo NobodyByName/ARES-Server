@@ -1140,140 +1140,160 @@ globalThis.AresContent = {
       "name": "ARC enemies",
       "children": [
         {
-          "name": "Bull Crab",
-          "technical": "DA_EnemyType_BullCrab",
-          "status": "missing"
+          "name": "Flying",
+          "children": [
+            {
+              "name": "Wasp",
+              "technical": "DA_EnemyType_LightDrone_02",
+              "status": "working",
+              "note": "Behaviour timings are close estimates."
+            },
+            {
+              "name": "Hornet",
+              "technical": "DA_EnemyType_LightDroneElite",
+              "status": "missing"
+            },
+            {
+              "name": "Firefly",
+              "technical": "DA_EnemyType_EliteDrone_Flamethrower",
+              "status": "missing"
+            },
+            {
+              "name": "Snitch",
+              "technical": "DA_EnemyType_SnitchDrone",
+              "status": "missing"
+            },
+            {
+              "name": "Snitch (Onboarding)",
+              "technical": "DA_EnemyType_SnitchDrone_Onboarding",
+              "status": "missing"
+            },
+            {
+              "name": "Spotter",
+              "technical": "DA_EnemyType_Pinger",
+              "status": "missing"
+            },
+            {
+              "name": "Rocketeer",
+              "technical": "DA_EnemyType_HeavyDroneMissile",
+              "status": "missing"
+            },
+            {
+              "name": "Vaporizer",
+              "technical": "DA_EnemyType_HeavyDrone_Laser",
+              "status": "missing"
+            },
+            {
+              "name": "ARC Reclaimer",
+              "technical": "DA_EnemyType_Courier",
+              "status": "missing"
+            },
+            {
+              "name": "ARC Turbine",
+              "technical": "DA_EnemyType_Monolith",
+              "status": "missing"
+            }
+          ]
         },
         {
-          "name": "Chonk",
-          "technical": "DA_EnemyType_Chonk",
-          "status": "missing"
+          "name": "Ground",
+          "children": [
+            {
+              "name": "Tick",
+              "technical": "DA_EnemyType_Tick",
+              "status": "missing"
+            },
+            {
+              "name": "Leaper",
+              "technical": "DA_EnemyType_BullCrab",
+              "status": "missing"
+            },
+            {
+              "name": "Shredder",
+              "technical": "DA_EnemyType_Runner",
+              "status": "missing"
+            },
+            {
+              "name": "Skulker",
+              "technical": "DA_EnemyType_Meerkat",
+              "status": "missing"
+            },
+            {
+              "name": "Bully",
+              "technical": "DA_EnemyType_Tarragon_01",
+              "status": "missing"
+            },
+            {
+              "name": "Bastion",
+              "technical": "DA_EnemyType_Chonk",
+              "status": "missing"
+            },
+            {
+              "name": "Bombardier",
+              "technical": "DA_EnemyType_ChonkPlatform_Mortar",
+              "status": "missing"
+            },
+            {
+              "name": "Queen",
+              "technical": "DA_EnemyType_Peppermint",
+              "status": "missing"
+            },
+            {
+              "name": "Matriarch",
+              "technical": "DA_EnemyType_Spearmint",
+              "status": "missing"
+            }
+          ]
         },
         {
-          "name": "Chonk Platform Mortar",
-          "technical": "DA_EnemyType_ChonkPlatform_Mortar",
-          "status": "missing"
+          "name": "Rolling",
+          "children": [
+            {
+              "name": "Pop",
+              "technical": "DA_EnemyType_RollBot_Pop",
+              "status": "missing"
+            },
+            {
+              "name": "Fireball",
+              "technical": "DA_EnemyType_RollBot_Flamethrower",
+              "status": "missing"
+            },
+            {
+              "name": "Comet",
+              "technical": "DA_EnemyType_Rollbot_Boom",
+              "status": "missing"
+            },
+            {
+              "name": "ARC Surveyor",
+              "technical": "DA_EnemyType_RollBot",
+              "status": "missing"
+            }
+          ]
         },
         {
-          "name": "Courier",
-          "technical": "DA_EnemyType_Courier",
-          "status": "missing"
-        },
-        {
-          "name": "Elite Drone Flamethrower",
-          "technical": "DA_EnemyType_EliteDrone_Flamethrower",
-          "status": "missing"
-        },
-        {
-          "name": "Hornet",
-          "technical": "DA_EnemyType_LightDroneElite",
-          "status": "missing"
-        },
-        {
-          "name": "Roll Bot Flamethrower",
-          "technical": "DA_EnemyType_RollBot_Flamethrower",
-          "status": "missing"
-        },
-        {
-          "name": "Heavy Drone Laser",
-          "technical": "DA_EnemyType_HeavyDrone_Laser",
-          "status": "missing"
-        },
-        {
-          "name": "Heavy Drone Missile",
-          "technical": "DA_EnemyType_HeavyDroneMissile",
-          "status": "missing"
-        },
-        {
-          "name": "Kebab Gatling",
-          "technical": "DA_EnemyType_Kebab_Gatling",
-          "status": "missing"
-        },
-        {
-          "name": "Wasp",
-          "technical": "DA_EnemyType_LightDrone_02",
-          "status": "working",
-          "note": "Behaviour timings are close estimates."
-        },
-        {
-          "name": "Meerkat",
-          "technical": "DA_EnemyType_Meerkat",
-          "status": "missing"
-        },
-        {
-          "name": "Peppermint",
-          "technical": "DA_EnemyType_Peppermint",
-          "status": "missing"
-        },
-        {
-          "name": "Spearmint",
-          "technical": "DA_EnemyType_Spearmint",
-          "status": "missing"
-        },
-        {
-          "name": "Monolith",
-          "technical": "DA_EnemyType_Monolith",
-          "status": "missing"
-        },
-        {
-          "name": "Pinger",
-          "technical": "DA_EnemyType_Pinger",
-          "status": "missing"
-        },
-        {
-          "name": "Roll Bot Pop",
-          "technical": "DA_EnemyType_RollBot_Pop",
-          "status": "missing"
-        },
-        {
-          "name": "Rollbot Boom",
-          "technical": "DA_EnemyType_Rollbot_Boom",
-          "status": "missing"
-        },
-        {
-          "name": "Roll Bot",
-          "technical": "DA_EnemyType_RollBot",
-          "status": "missing"
-        },
-        {
-          "name": "Shredder",
-          "technical": "DA_EnemyType_Runner",
-          "status": "missing"
-        },
-        {
-          "name": "Sniper",
-          "technical": "DA_EnemyType_Sniper",
-          "status": "missing"
-        },
-        {
-          "name": "Snitch Drone",
-          "technical": "DA_EnemyType_SnitchDrone",
-          "status": "missing"
-        },
-        {
-          "name": "Snitch Drone Onboarding",
-          "technical": "DA_EnemyType_SnitchDrone_Onboarding",
-          "status": "missing"
-        },
-        {
-          "name": "Tarragon 01",
-          "technical": "DA_EnemyType_Tarragon_01",
-          "status": "missing"
-        },
-        {
-          "name": "Tick",
-          "technical": "DA_EnemyType_Tick",
-          "status": "missing"
-        },
-        {
-          "name": "Rose",
-          "technical": "DA_EnemyType_Rose",
-          "status": "missing"
-        },
-        {
-          "name": "Turret Enemy",
-          "technical": "DA_EnemyType_TurretEnemy",
-          "status": "missing"
+          "name": "Stationary",
+          "children": [
+            {
+              "name": "Turret",
+              "technical": "DA_EnemyType_TurretEnemy",
+              "status": "missing"
+            },
+            {
+              "name": "Sentinel",
+              "technical": "DA_EnemyType_Sniper",
+              "status": "missing"
+            },
+            {
+              "name": "Hydra",
+              "technical": "DA_EnemyType_Kebab_Gatling",
+              "status": "missing"
+            },
+            {
+              "name": "Frigate Cannon",
+              "technical": "DA_EnemyType_Rose",
+              "status": "missing"
+            }
+          ]
         }
       ]
     },
@@ -10338,7 +10358,7 @@ globalThis.AresContent = {
                   "status": "unassessed"
                 },
                 {
-                  "name": "Kebab",
+                  "name": "Hydra",
                   "technical": "Codex_ARC_Kebab",
                   "status": "unassessed"
                 },
@@ -10358,12 +10378,12 @@ globalThis.AresContent = {
                   "status": "unassessed"
                 },
                 {
-                  "name": "Meerkat",
+                  "name": "Skulker",
                   "technical": "Codex_ARC_Meerkat",
                   "status": "unassessed"
                 },
                 {
-                  "name": "Monolith",
+                  "name": "ARC Turbine",
                   "technical": "Codex_ARC_Monolith",
                   "status": "unassessed"
                 },
@@ -10413,7 +10433,7 @@ globalThis.AresContent = {
                   "status": "unassessed"
                 },
                 {
-                  "name": "Tarragon",
+                  "name": "Bully",
                   "technical": "Codex_ARC_Tarragon",
                   "status": "unassessed"
                 },
