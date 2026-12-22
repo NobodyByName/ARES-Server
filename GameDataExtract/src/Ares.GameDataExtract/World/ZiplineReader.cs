@@ -8,43 +8,37 @@ using Ares.Structs.Game.World;
 namespace Ares.GameDataExtract.World;
 
 /// <summary>
-/// Reads the ziplines placed in a map's generated cells: rideable lines (<see cref="ZiplinePlacement"/>, actors with
-/// every <see cref="ZiplineClasses.LineComponents"/> component, named <see cref="ZiplineClasses.LineActorPrefix"/>…)
-/// and launchers (<see cref="ActivatableZiplinePlacement"/>, <see cref="ZiplineClasses.LauncherComponents"/>,
-/// <see cref="ZiplineClasses.LauncherActorPrefix"/>…). Each is placed at the relative transform of its
-/// <see cref="ZiplineClasses.DefaultSceneRoot"/> (which has no attach parent), and its own settings are read from the
-/// members it stores (members it does not store are zero or empty). Read every cell with <see cref="ReadCell"/>, then
-/// <see cref="Build"/>.
+/// Reads the ziplines placed in a map's persistent level and generated cells: rideable lines
+/// (<see cref="ZiplinePlacement"/>, actors of <see cref="ZiplineClasses.LineBlueprint"/>, which have every
+/// <see cref="ZiplineClasses.LineComponents"/> component) and launchers (<see cref="ActivatableZiplinePlacement"/>,
+/// <see cref="ZiplineClasses.LauncherBlueprint"/>, <see cref="ZiplineClasses.LauncherComponents"/>). Each is placed at the
+/// relative transform of its <see cref="ZiplineClasses.DefaultSceneRoot"/> (which has no attach parent), and its own
+/// settings are read from the members it stores (members it does not store are zero or empty). Read every cell with
+/// <see cref="ReadCell"/>, then <see cref="Build"/>.
 /// </summary>
 internal sealed class ZiplineReader
 {
     private const int MaxReferences = 256;
     private const string LabelPrefix = "BP_";
     private const double MaxCoordinate = 1e7;
-    private const double MaxAngle = 720;
 
-    private readonly string _mapPackage;
+    private readonly PackageCache _packages;
     private readonly List<ZiplinePlacement> _lines = [];
     private readonly List<ActivatableZiplinePlacement> _launchers = [];
 
-    /// <summary>A reader for the cells of map package <paramref name="mapPackage"/>.</summary>
-    public ZiplineReader(string mapPackage)
+    /// <summary>A reader that finds the actors' classes in <paramref name="packages"/>.</summary>
+    public ZiplineReader(PackageCache packages)
     {
-        _mapPackage = mapPackage;
+        _packages = packages;
     }
 
-    /// <summary>Reads the ziplines placed in <paramref name="cell"/>; the persistent level is not read.</summary>
+    /// <summary>Reads the ziplines placed in <paramref name="cell"/>.</summary>
     /// <exception cref="InvalidDataException">
-    /// An actor's components and name disagree on whether it is a zipline, or a zipline stores a member this reader does
+    /// An actor's class and components disagree on whether it is a zipline, or a zipline stores a member this reader does
     /// not know or does not decode.
     /// </exception>
     public void ReadCell(MapCell cell, CookedPackage package)
     {
-        if (cell.PackageName == _mapPackage)
-        {
-            return;
-        }
-
         HashSet<int> levels = PlacedActors.Levels(package);
         Dictionary<int, Dictionary<string, ZenExport>> parts = [];
         foreach (ZenExport export in package.Exports)
@@ -66,13 +60,12 @@ internal sealed class ZiplineReader
         foreach (ZenExport actor in PlacedActors.Actors(package))
         {
             Dictionary<string, ZenExport> components = parts.GetValueOrDefault(actor.Index) ?? new Dictionary<string, ZenExport>(StringComparer.Ordinal);
-            bool line = ZiplineClasses.LineComponents.All(components.ContainsKey);
-            bool launcher = ZiplineClasses.LauncherComponents.All(components.ContainsKey);
+            bool line = IsA(package, actor, ZiplineClasses.LineBlueprintPackage, ZiplineClasses.LineBlueprint);
+            bool launcher = IsA(package, actor, ZiplineClasses.LauncherBlueprintPackage, ZiplineClasses.LauncherBlueprint);
             string path = package.Header.ExportPath(actor.Index);
-            if (line != actor.Name.StartsWith(ZiplineClasses.LineActorPrefix, StringComparison.Ordinal)
-                || launcher != actor.Name.StartsWith(ZiplineClasses.LauncherActorPrefix, StringComparison.Ordinal))
+            if (line != ZiplineClasses.LineComponents.All(components.ContainsKey) || launcher != ZiplineClasses.LauncherComponents.All(components.ContainsKey))
             {
-                throw new InvalidDataException($"{path}: zipline components and name disagree");
+                throw new InvalidDataException($"{path}: the class and components disagree on whether this is a zipline");
             }
 
             if (!line && !launcher)
@@ -96,6 +89,15 @@ internal sealed class ZiplineReader
     {
         return ([.. _lines.OrderBy(row => row.Cell, StringComparer.Ordinal).ThenBy(row => row.Actor, StringComparer.Ordinal)],
             [.. _launchers.OrderBy(row => row.Cell, StringComparer.Ordinal).ThenBy(row => row.Actor, StringComparer.Ordinal)]);
+    }
+
+    /// <summary>Whether the class of <paramref name="actor"/> is <paramref name="blueprint"/>, of <paramref name="blueprintPackage"/>.</summary>
+    private bool IsA(CookedPackage package, ZenExport actor, string blueprintPackage, string blueprint)
+    {
+        return actor.Class.Kind == PackageObjectKind.PackageImport
+            && actor.Class.ImportedPackageIndex < package.Header.ImportedPackageNames.Count
+            && package.Header.ImportedPackageNames[actor.Class.ImportedPackageIndex] == blueprintPackage
+            && _packages.Resolve(package, actor.Class) is { } type && type.Path == blueprint;
     }
 
     private void ReadZipline(string cell, CookedPackage package, ZenExport actor, Dictionary<string, ZenExport> components, bool line)
@@ -177,7 +179,7 @@ internal sealed class ZiplineReader
         Vector3D location = package.ReadVector(at);
         Rotator rotation = rotated ? package.ReadRotator(at + SceneComponentMembers.VectorSize) : default;
         if (!(Math.Abs(location.X) < MaxCoordinate && Math.Abs(location.Y) < MaxCoordinate && Math.Abs(location.Z) < MaxCoordinate)
-            || !(Math.Abs(rotation.Pitch) <= MaxAngle && Math.Abs(rotation.Yaw) <= MaxAngle && Math.Abs(rotation.Roll) <= MaxAngle))
+            || !double.IsFinite(rotation.Pitch + rotation.Yaw + rotation.Roll))
         {
             throw new InvalidDataException($"implausible root transform {location} {rotation}");
         }
@@ -345,7 +347,7 @@ internal sealed class ZiplineReader
             ActivatableZiplineMembers.ZiplineClass or ActivatableZiplineMembers.ScatterBlocking or ActivatableZiplineMembers.ActivationInteraction
                 or ActivatableZiplineMembers.DefaultSceneRoot or ActivatableZiplineMembers.Unknown39 or ActivatableZiplineMembers.RootComponent => Kind.Reference,
             ActivatableZiplineMembers.StartDeployed or ActivatableZiplineMembers.TwoSideActivation or ActivatableZiplineMembers.HasBeenDeployed
-                or ActivatableZiplineMembers.Unknown95 => Kind.Byte,
+                or ActivatableZiplineMembers.LockAnchorLocation or ActivatableZiplineMembers.Unknown95 => Kind.Byte,
             ActivatableZiplineMembers.AnchorLocation => Kind.Vector,
             ActivatableZiplineMembers.BlueprintCreatedComponents => Kind.References,
             _ => Kind.Unknown,

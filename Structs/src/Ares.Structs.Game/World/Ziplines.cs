@@ -43,10 +43,10 @@ public readonly record struct ZiplineExitPoint(
     bool ResetAndLaunch);
 
 /// <summary>
-/// A rideable zipline placed in a World Partition cell's persistent level (<c>AZippableLine</c>): the line runs from
-/// the actor's location to <see cref="EndAttachPosition"/> in the actor's space.
+/// A rideable zipline placed in a map's persistent level or in the level of a World Partition cell
+/// (<c>AZippableLine</c>): the line runs from the actor's location to <see cref="EndAttachPosition"/> in the actor's space.
 /// </summary>
-/// <param name="Cell">Generated cell package.</param>
+/// <param name="Cell">Generated cell package, or the map package for a line of the persistent level.</param>
 /// <param name="Actor">Line actor name in the cell.</param>
 /// <param name="Location">World location of the actor (the line start), in centimetres.</param>
 /// <param name="Rotation">World rotation of the actor.</param>
@@ -72,11 +72,11 @@ public readonly record struct ZiplinePlacement(
 }
 
 /// <summary>
-/// An activatable zipline placed in a World Partition cell's persistent level (<c>AActivatableStaticZipline</c>): a
-/// launcher whose activation interaction makes the server deploy an anchor at <see cref="AnchorLocation"/> and spawn
-/// its line.
+/// An activatable zipline placed in a map's persistent level or in the level of a World Partition cell
+/// (<c>AActivatableStaticZipline</c>): a launcher whose activation interaction makes the server deploy an anchor at
+/// <see cref="AnchorLocation"/> and spawn its line.
 /// </summary>
-/// <param name="Cell">Generated cell package.</param>
+/// <param name="Cell">Generated cell package, or the map package for a launcher of the persistent level.</param>
 /// <param name="Actor">Launcher actor name in the cell.</param>
 /// <param name="Location">World location of the launcher, in centimetres.</param>
 /// <param name="Rotation">World rotation of the launcher.</param>

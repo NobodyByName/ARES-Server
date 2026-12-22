@@ -39,12 +39,6 @@ public static class ZiplineClasses
     /// </summary>
     public const string LineReplicationClass = Replication.ClassPaths.TraversableLine;
 
-    /// <summary>Name prefix of placed line actors.</summary>
-    public const string LineActorPrefix = "BP_PlaceableZipline";
-
-    /// <summary>Name prefix of placed launcher actors.</summary>
-    public const string LauncherActorPrefix = "BP_ActivatableZipline";
-
     /// <summary>Components every placed line actor has.</summary>
     public static IReadOnlyList<string> LineComponents { get; } = [AttachInteraction, "AttachmentInformationContainerComponent", "CableMesh", DefaultSceneRoot];
 
@@ -154,6 +148,9 @@ public static class ActivatableZiplineMembers
 
     /// <summary><c>AnchorLocation</c>: vector of three doubles, in the launcher's space.</summary>
     public const int AnchorLocation = 31;
+
+    /// <summary><c>bLockAnchorLocation</c>: one byte; by its name an editor setting for <see cref="AnchorLocation"/>.</summary>
+    public const int LockAnchorLocation = 32;
 
     /// <summary><c>DefaultSceneRoot</c>: object reference.</summary>
     public const int DefaultSceneRoot = 34;

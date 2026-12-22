@@ -18,8 +18,8 @@ namespace Ares.GameDataExtract.World;
 /// <param name="PlayerStarts">The authored player starts of the persistent level.</param>
 /// <param name="Ladders">The climbable ladders placed in the cells.</param>
 /// <param name="LadderLogic">The class the server spawns for each ladder, with its class default; none without ladders.</param>
-/// <param name="ZiplineLines">The rideable ziplines placed in the cells.</param>
-/// <param name="ZiplineLaunchers">The zipline launchers placed in the cells.</param>
+/// <param name="ZiplineLines">The rideable ziplines placed in the persistent level and the cells.</param>
+/// <param name="ZiplineLaunchers">The zipline launchers placed in the persistent level and the cells.</param>
 internal sealed record MapWorldData(
     MapWorldObjects World,
     ImmutableArray<string> StreamingCells,
@@ -56,7 +56,7 @@ internal static partial class MapWorldExtractor
         LootSocketReader sockets = new(components, packages, mapPackage);
         PlacedLootReader placed = new(components.Scenes, mapPackage);
         LadderReader ladders = new(components.Scenes, packages, mapPackage);
-        ZiplineReader ziplines = new(mapPackage);
+        ZiplineReader ziplines = new(packages);
         foreach (MapCell cell in cells)
         {
             CookedPackage package = packages.Load(cell.PackageName) ?? throw new InvalidDataException($"{cell.PackageName} is not in the game archives");
