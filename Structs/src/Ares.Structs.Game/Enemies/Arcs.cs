@@ -10,19 +10,21 @@ namespace Ares.Structs.Game.Enemies;
 /// <param name="Class">The Blueprint class and its class default, the archetype of the spawned actor.</param>
 /// <param name="EnemyType">Name of its enemy type, which enemy tables list.</param>
 /// <param name="Blackboard">The blackboard its actor replicates its state with.</param>
-public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyType, ArcBlackboard Blackboard);
+/// <param name="AttributeSets">The attribute sets its ability system spawns, in the order they are created.</param>
+/// <param name="NetCullDistance">Distance within which it is relevant to a player, in centimetres.</param>
+/// <param name="TurretStates">The states of its weapons' turret state machines, by the state machine's class path.</param>
+public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyType, ArcBlackboard Blackboard, IReadOnlyList<string> AttributeSets, double NetCullDistance,
+    IReadOnlyDictionary<string, ProceduralTurretStates> TurretStates);
 
 /// <summary>
-/// ARC enemies: Constructable pawns (<c>AConstructableBase</c>). A spawned ARC is the actor, then four attribute sets
-/// created at runtime inside it (<see cref="AttributeSets"/>, in that order) and its ability system component, which
-/// lists them. The client builds the ARC's parts and look from its class.
+/// ARC enemies: Constructable pawns (<c>AConstructableBase</c>). A spawned ARC is the actor, then its attribute sets
+/// created at runtime inside it (<see cref="ArcClass.AttributeSets"/>, in that order) and its ability system component,
+/// which lists them. The client builds the ARC's parts and look from its class.
 /// </summary>
 public static class Arcs
 {
     /// <summary>The Wasp, a light flying drone.</summary>
-    public static ArcClass Wasp { get; } = new("wasp", new ArchetypeClass(
-        "/Game/Pioneer/Enemies/LightDrone/Wasp/C_LightDrone_02.C_LightDrone_02_C",
-        "/Game/Pioneer/Enemies/LightDrone/Wasp/C_LightDrone_02.Default__C_LightDrone_02_C"), "DA_EnemyType_LightDrone_02", ArcBlackboard.Wasp);
+    public static ArcClass Wasp => WaspArc.Class;
 
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } = [Wasp];
@@ -32,18 +34,6 @@ public static class Arcs
     /// properties first, so the actor and pawn properties keep their handles in every ARC class.
     /// </summary>
     public const string ActorClass = ClassPaths.Pawn;
-
-    /// <summary>Damage model attribute set of the ARC's first part set (a native class without replicated properties).</summary>
-    public const string PartSetAttributeSet = "/Script/EmbarkConstructable.ConstructableDamageModelAttributeSet_PartSet0";
-
-    /// <summary>The attribute sets an ARC's ability system spawns, in the order they are created.</summary>
-    public static IReadOnlyList<string> AttributeSets { get; } =
-    [
-        PartSetAttributeSet,
-        ClassPaths.PioneerConstructableAttributeSet,
-        ClassPaths.PioneerAttackerAttributeSet,
-        ClassPaths.PioneerCharacterAttributeSet,
-    ];
 
     /// <summary>Name of the ability system component.</summary>
     public const string AbilitySystemComponent = "AbilitySystem";
@@ -74,9 +64,6 @@ public static class Arcs
 
     /// <summary>The class of a part's search interaction component.</summary>
     public const string PartInteractionClass = ClassPaths.LootInteractionComponent;
-
-    /// <summary>Distance within which an ARC is relevant to a player, in centimetres (the class default's net cull distance).</summary>
-    public const double NetCullDistance = 30000;
 
     /// <summary>The ARC a name picks: its <see cref="ArcClass.Name"/>, ignoring case.</summary>
     /// <param name="name">The name.</param>

@@ -75,8 +75,8 @@ public sealed class ArcDamageTests
     [Fact]
     public void The_typed_fields_fit_their_descriptors()
     {
-        Assert.Equal(ArcDamageTable.DescriptorId, ArcBlackboard.Wasp.InitialState[ArcBlackboard.Wasp.DamageSlot].DescriptorId);
-        Assert.Equal(ArcDebrisList.DescriptorId, ArcBlackboard.Wasp.InitialState[ArcBlackboard.Wasp.DebrisSlot].DescriptorId);
+        Assert.Equal(ArcDamageTable.DescriptorId, Arcs.Wasp.Blackboard.InitialState[Arcs.Wasp.Blackboard.DamageSlot].DescriptorId);
+        Assert.Equal(ArcDebrisList.DescriptorId, Arcs.Wasp.Blackboard.InitialState[Arcs.Wasp.Blackboard.DebrisSlot].DescriptorId);
         IReadOnlyList<PendulumField> damage = PendulumRegistry.Descriptors[ArcDamageTable.DescriptorId].Fields;
         PendulumArrayField entries = (PendulumArrayField)damage[2];
         Assert.Equal(ArcDamageTable.Capacity, entries.Capacity);
@@ -183,7 +183,7 @@ public sealed class ArcDamageTests
     [Fact]
     public void A_frame_with_damage_and_debris_reads_back_from_the_wire()
     {
-        ArcBlackboard wasp = ArcBlackboard.Wasp;
+        ArcBlackboard wasp = Arcs.Wasp.Blackboard;
         PendulumCodec codec = PendulumCodec.Others;
         Dictionary<int, PendulumSlot> before = wasp.InitialState.ToDictionary(variable => variable.Slot,
             variable => new PendulumSlot(variable.Slot, variable.Position, variable.Size, variable.DescriptorId, codec.Value(variable.DescriptorId, variable.Values)));

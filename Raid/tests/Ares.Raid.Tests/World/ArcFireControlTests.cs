@@ -79,7 +79,7 @@ public sealed class ArcFireControlTests
         int stopAt = Array.FindIndex(messages, message => message is ArcCapabilityEventMessage { Event.Type: CapabilityEventType.Stop });
         CapabilityStateChange[] stopping = [.. ((ArcCapabilityStatesMessage)messages[stopAt - 1]).States];
         CapabilityEvent stopped = ((ArcCapabilityEventMessage)messages[stopAt]).Event;
-        Assert.Equal((WaspRifleStates.Cooldown, WaspRifleStates.Idle), (stopping[0].State, stopping[1].State));
+        Assert.Equal((WaspRifle.States.Cooldown, WaspRifle.States.Idle), (stopping[0].State, stopping[1].State));
         Assert.Equal((stopping[0].Sequence + 1, stopping[0].Sequence + 2), (stopped.Sequence, stopping[1].Sequence));
         Assert.Equal((0UL, start.Location), (stopped.Target, stopped.Location));
 
@@ -248,7 +248,7 @@ public sealed class ArcFireControlTests
         arcs.Advance(clock.Time);
         ArcFireMessage[] last = [.. arcs.FireLog(arc).Since(end)];
         Assert.Equal(3, last.Length);
-        Assert.Equal([WaspRifleStates.Interrupted, WaspRifleStates.Idle], ((ArcCapabilityStatesMessage)last[0]).States.Select(state => state.State));
+        Assert.Equal([WaspRifle.States.Interrupted, WaspRifle.States.Idle], ((ArcCapabilityStatesMessage)last[0]).States.Select(state => state.State));
         Assert.Equal([CapabilityEventType.Reset, CapabilityEventType.Stop], last.Skip(1).Select(message => ((ArcCapabilityEventMessage)message).Event.Type));
         Assert.Equal(ArcTurretAim.None, arcs.TurretAim(arc));
         clock.Run(10);
@@ -370,6 +370,18 @@ public sealed class ArcFireControlTests
         Assert.Equal((0, 3.0, 3.0, true, 0.5), (Rifle.CapabilityId, Rifle.WindUpSeconds, Rifle.WindDownSeconds, Rifle.LockBeforeActivation, Rifle.RequiredIntactness));
     }
 
+    [Fact]
+    public void A_weapon_whose_state_machine_is_not_known_is_reported_and_not_fired()
+    {
+        Assert.Empty(TestGameData.Raid.ArcShooting.Unsupported);
+
+        ArcWeapon other = Rifle with { StateMachineClass = "/Game/Test/CSM_Other.CSM_Other_C" };
+        Dictionary<string, ArcWeaponSet> sets = new() { [Arcs.Wasp.Class.Class] = new ArcWeaponSet(Arcs.Wasp.Class.Class, [other]) };
+        ArcShootingData shooting = ArcShootingData.From(sets, new Dictionary<ArcClass, ArcShootingProfile> { [Arcs.Wasp] = Profile });
+        Assert.Equal([(Arcs.Wasp, other)], shooting.Unsupported);
+        Assert.Null(shooting.Weapon(Arcs.Wasp));
+    }
+
     // The raid's ARCs perceiving the listed players, with a wasp placed by hand facing along X.
     private static (WorldArcs Arcs, WorldArc Arc, List<ArcSensedPlayer> Players) Raid(ArcShootingProfile? profile = null)
     {
@@ -433,18 +445,19 @@ public sealed class ArcFireControlTests
         _ => (IEnumerable<Entry>)[new Entry(message.Time, "Bullet", null)],
     })];
 
-    private static string Name(ushort state) => state switch
+    private static readonly Dictionary<CapabilityStatePath, string> s_stateNames = new()
     {
-        WaspRifleStates.Windup => "Windup",
-        WaspRifleStates.Ready => "Ready",
-        WaspRifleStates.Shot => "Shot",
-        WaspRifleStates.Wait => "Wait",
-        WaspRifleStates.PatternEnd => "PatternEnd",
-        WaspRifleStates.Cooldown => "Cooldown",
-        WaspRifleStates.Idle => "Idle",
-        WaspRifleStates.Interrupted => "Interrupted",
-        _ => state.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        [WaspRifle.States.Windup] = "Windup",
+        [WaspRifle.States.Ready] = "Ready",
+        [WaspRifle.States.Shot] = "Shot",
+        [WaspRifle.States.Wait] = "Wait",
+        [WaspRifle.States.PatternEnd] = "PatternEnd",
+        [WaspRifle.States.Cooldown] = "Cooldown",
+        [WaspRifle.States.Idle] = "Idle",
+        [WaspRifle.States.Interrupted] = "Interrupted",
     };
+
+    private static string Name(CapabilityStatePath state) => s_stateNames.GetValueOrDefault(state) ?? state.ToString();
 
     private sealed record Entry(double Time, string Label, ProceduralActivationCall? Activation);
 

@@ -189,7 +189,7 @@ public sealed class ArcFlightTests
         ArcPose flying = new(new Vector3D(1100, 2000, 300), new Vector3D(320, 0, -15.6), Math.PI / 2, -17 * Math.PI / 180, true);
         IReadOnlyDictionary<int, PendulumSlot> state = ArcFrames.State(wasp, flying, ArcAiStates.Idle);
         Assert.Equal([297UL, 256UL, 254UL], Enumerable.Range(ArcTransform.VelocityXField, 3).Select(field => Field(state, 6, field)));
-        Assert.Equal(ArcTransform.IdleThrusterForces, Field(state, 6, ArcTransform.ThrusterForcesField));
+        Assert.Equal(ArcTransform.IdleThrusterForces(4), Field(state, 6, ArcTransform.ThrusterForcesField));
         PendulumQuaternionField rotation = (PendulumQuaternionField)PendulumRegistry.Descriptors[ArcTransform.DescriptorId].Fields[ArcTransform.RotationField];
         PendulumQuaternion quaternion = PendulumCodec.Quaternion(rotation, state[6].Value);
         Assert.Equal(90, PendulumRotations.Yaw(quaternion, rotation) * 180 / Math.PI, 0.5);

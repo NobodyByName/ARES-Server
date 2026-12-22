@@ -244,45 +244,6 @@ public sealed record CapabilityEvent(CapabilityEventType Type, ulong Target, Vec
 }
 
 /// <summary>
-/// A capability state machine entering a state. The state is a 13-bit code, constant per state of a capability's state
-/// machine (<see cref="WaspRifleStates"/> for the Wasp's rifle), sent after a byte whose meaning is unknown.
-/// </summary>
-/// <param name="CapabilityId">The capability.</param>
-/// <param name="UnknownKind">Byte sent before the state; 2 for the Wasp's capabilities.</param>
-/// <param name="State">The state code (13 bits, the first bit sent lowest).</param>
-/// <param name="Sequence">The service's sequence number for this element (shared with <see cref="CapabilityEvent"/>).</param>
-public sealed record CapabilityStateChange(byte CapabilityId, byte UnknownKind, ushort State, byte Sequence)
-{
-    /// <summary>Bits of a state code.</summary>
-    public const int StateBits = 13;
-
-    /// <summary>Writes the state change.</summary>
-    /// <param name="writer">Destination.</param>
-    public void Write(BitWriter writer)
-    {
-        ArgumentNullException.ThrowIfNull(writer);
-        if (State >= 1 << StateBits)
-        {
-            throw new InvalidPacketException("Capability state outside its field");
-        }
-
-        writer.WriteByte(CapabilityId);
-        writer.WriteByte(UnknownKind);
-        writer.WriteBits(State, StateBits);
-        writer.WriteByte(Sequence);
-    }
-
-    /// <summary>Reads a state change.</summary>
-    /// <param name="reader">Source.</param>
-    /// <returns>The state change.</returns>
-    public static CapabilityStateChange Read(BitReader reader)
-    {
-        ArgumentNullException.ThrowIfNull(reader);
-        return new CapabilityStateChange(reader.ReadByte(), reader.ReadByte(), (ushort)reader.ReadBits(StateBits), reader.ReadByte());
-    }
-}
-
-/// <summary>
 /// <c>Multicast_ProceduralActivation</c>: the client builds the capability's activation pattern (its shot timings) from
 /// the calculation data and seed. Each parameter has a presence bit and is left out when zero.
 /// </summary>
@@ -322,43 +283,4 @@ public sealed record ProceduralActivationCall(byte CapabilityId, byte Calculatio
     }
 
     private static ulong ReadOptional(BitReader reader, int bits) => reader.ReadBit() ? reader.ReadBits(bits) : 0;
-}
-
-/// <summary>
-/// The Wasp's rifle capability and the codes of its state machine's states (<see cref="CapabilityStateChange.State"/>).
-/// A pattern runs Start, <see cref="Windup"/>, <see cref="Ready"/>, the procedural activation, then
-/// <see cref="Shot"/> and <see cref="Wait"/> per shot, <see cref="PatternEnd"/>, <see cref="Cooldown"/>, and Stop with
-/// <see cref="Idle"/>; an interrupted pattern enters <see cref="Interrupted"/>.
-/// </summary>
-public static class WaspRifleStates
-{
-    /// <summary>The rifle's capability id.</summary>
-    public const byte CapabilityId = 0;
-
-    /// <summary><see cref="CapabilityStateChange.UnknownKind"/> of the rifle's state changes.</summary>
-    public const byte UnknownKind = 2;
-
-    /// <summary>Winding up after Start: the telegraph and laser run while the guns track the target.</summary>
-    public const ushort Windup = 0x605;
-
-    /// <summary>Wound up: the aim locks on the target's location.</summary>
-    public const ushort Ready = 0x4A5;
-
-    /// <summary>One shot fired.</summary>
-    public const ushort Shot = 0x2C5;
-
-    /// <summary>Waiting for the next shot.</summary>
-    public const ushort Wait = 0xA5;
-
-    /// <summary>The activation pattern ended.</summary>
-    public const ushort PatternEnd = 0x1C5;
-
-    /// <summary>Winding down after the pattern.</summary>
-    public const ushort Cooldown = 0x225;
-
-    /// <summary>Not running (sent with Stop).</summary>
-    public const ushort Idle = 0x5A5;
-
-    /// <summary>The pattern was cut short.</summary>
-    public const ushort Interrupted = 0x265;
 }

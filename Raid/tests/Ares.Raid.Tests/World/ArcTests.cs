@@ -48,25 +48,26 @@ public sealed class ArcTests
         // The class default and the attribute set classes: those the world already exports keep their ids.
         WorldArcs arcs = session.Raid.Arcs;
         ulong archetype = arcs.Archetype(Arcs.Wasp);
+        IReadOnlyList<ulong> setClasses = arcs.AttributeSetClasses(Arcs.Wasp);
         ChannelBunch exports = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(archetype));
         (ObjectExports records, IReadOnlyList<ulong> roots) = Exports(exports);
-        Assert.Equal([archetype, .. arcs.AttributeSetClasses], roots);
+        Assert.Equal([archetype, .. setClasses], roots);
         StaticObjectExport classDefault = Assert.IsType<StaticObjectExport>(records.Records[archetype]);
         Assert.Equal(("Default__C_LightDrone_02_C", 0U), (classDefault.Path, classDefault.Checksum));
         Assert.Equal("/Game/Pioneer/Enemies/LightDrone/Wasp/C_LightDrone_02", Assert.IsType<StaticObjectExport>(records.Records[classDefault.OuterGuid]).Path);
-        StaticObjectExport partSet = Assert.IsType<StaticObjectExport>(records.Records[arcs.AttributeSetClasses[0]]);
+        StaticObjectExport partSet = Assert.IsType<StaticObjectExport>(records.Records[setClasses[0]]);
         Assert.Equal(("ConstructableDamageModelAttributeSet_PartSet0", 0U), (partSet.Path, partSet.Checksum));
         Assert.Equal("/Script/EmbarkConstructable", Assert.IsType<StaticObjectExport>(records.Records[partSet.OuterGuid]).Path);
-        StaticObjectExport constructable = Assert.IsType<StaticObjectExport>(records.Records[arcs.AttributeSetClasses[1]]);
+        StaticObjectExport constructable = Assert.IsType<StaticObjectExport>(records.Records[setClasses[1]]);
         Assert.Equal(("PioneerConstructableAttributeSet", 0x7ED6FA3DU), (constructable.Path, constructable.Checksum));
-        Assert.Equal(session.Raid.Imports.Classes[ClassPaths.PioneerAttackerAttributeSet], arcs.AttributeSetClasses[2]);
-        Assert.Equal(session.Raid.Imports.Classes[ClassPaths.PioneerCharacterAttributeSet], arcs.AttributeSetClasses[3]);
+        Assert.Equal(session.Raid.Imports.Classes[ClassPaths.PioneerAttackerAttributeSet], setClasses[2]);
+        Assert.Equal(session.Raid.Imports.Classes[ClassPaths.PioneerCharacterAttributeSet], setClasses[3]);
 
         // The opening: archetype at the spawn transform, simulated proxy of an authority, its own instigator, no owner or
         // controller, its blackboard's first frame, then the four attribute sets created empty inside it.
         ChannelBunch open = Assert.Single(session.Sent, bunch => Spawns(bunch, arc));
         BitReader reader = new(open.Payload, open.PayloadBits);
-        Assert.Equal([archetype, .. arcs.AttributeSetClasses], MustMapGuids.Read(reader).Guids);
+        Assert.Equal([archetype, .. setClasses], MustMapGuids.Read(reader).Guids);
         BitWriter spawn = new();
         new ActorSpawn(arc.Guid, archetype, 0, arc.Location, arc.Rotation).Write(spawn);
         Assert.Equal(spawn.ToArray(), Bits(reader, spawn.Length));
@@ -81,10 +82,10 @@ public sealed class ArcTests
         ActorContentBlock expected = WorldState.Merge(properties, first);
         Assert.Equal((expected.PayloadBits, true), (actor.PayloadBits, actor.HasRepLayout));
         Assert.Equal(expected.Payload, actor.Payload);
-        for (int index = 0; index < Arcs.AttributeSets.Count; index++)
+        for (int index = 0; index < Arcs.Wasp.AttributeSets.Count; index++)
         {
             DynamicSubobjectContent set = DynamicSubobjectContent.Read(reader);
-            Assert.Equal((arc.AttributeSets[index], arcs.AttributeSetClasses[index], (ulong?)null), (set.Guid, set.ClassGuid, set.OuterGuid));
+            Assert.Equal((arc.AttributeSets[index], setClasses[index], (ulong?)null), (set.Guid, set.ClassGuid, set.OuterGuid));
             Assert.Equal((false, 0L), (set.Content.HasRepLayout, set.Content.PayloadBits));
         }
 
@@ -172,7 +173,7 @@ public sealed class ArcTests
         Vector3D at = session.Member.Spawn.Location;
         (uint frame, double time) = Ready(session, at);
         WorldArc near = session.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + 500 }, default)!;
-        WorldArc far = session.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + Arcs.NetCullDistance + 1 }, default)!;
+        WorldArc far = session.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + Arcs.Wasp.NetCullDistance + 1 }, default)!;
         (frame, time) = Stand(session, frame, time, at, 3);
         Assert.True(session.Channels.HasArc(near.Index));
         Assert.False(session.Channels.HasArc(far.Index));

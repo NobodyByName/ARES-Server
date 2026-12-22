@@ -102,6 +102,7 @@ internal sealed class ArcFireControl
     private readonly ProceduralPatternSettings _settings;
     private readonly double _worldStart;
     private readonly byte _capability;
+    private readonly ProceduralTurretStates _states;
     private double _lastUpdate = double.NegativeInfinity;
     private byte _sequence;
     private double _phaseAt;
@@ -119,14 +120,16 @@ internal sealed class ArcFireControl
 
     /// <summary>A fire control for an ARC's weapon.</summary>
     /// <param name="weapon">The weapon (game data).</param>
+    /// <param name="states">The states of the weapon's state machine.</param>
     /// <param name="profile">The ARC's shooting profile.</param>
     /// <param name="log">The ARC's fire log, which it appends to.</param>
     /// <param name="fullHealth">Each part's full health by part id, null for an ARC that takes no damage.</param>
     /// <param name="worldStart">Raid clock at the start of the raid's world time, which the aim stamp counts from.</param>
     /// <param name="seed">Seed of its delays, patterns and spread.</param>
-    public ArcFireControl(ArcWeapon weapon, ArcShootingProfile profile, ArcFireLog log, IReadOnlyList<double>? fullHealth, double worldStart, int seed)
+    public ArcFireControl(ArcWeapon weapon, ProceduralTurretStates states, ArcShootingProfile profile, ArcFireLog log, IReadOnlyList<double>? fullHealth, double worldStart, int seed)
     {
         Weapon = weapon;
+        _states = states;
         Profile = profile;
         _log = log;
         FullHealth = fullHealth;
@@ -213,7 +216,7 @@ internal sealed class ArcFireControl
                     return Interrupt(now, early);
                 }
 
-                States(now, State(WaspRifleStates.Windup));
+                States(now, State(_states.Windup));
                 Phase = ArcFirePhase.WindingUp;
                 return null;
             case ArcFirePhase.WindingUp:
@@ -221,13 +224,13 @@ internal sealed class ArcFireControl
             case ArcFirePhase.Firing:
                 return Fire(now, situation, gunner);
             case ArcFirePhase.PatternEnded:
-                States(now, State(WaspRifleStates.Cooldown));
+                States(now, State(_states.Cooldown));
                 (Phase, _phaseAt) = (ArcFirePhase.CoolingDown, now);
                 return null;
             default:
                 if (now - _phaseAt >= Weapon.WindDownSeconds + Profile.WindDownExtraSeconds)
                 {
-                    Stop(now, Phase == ArcFirePhase.CoolingDown ? WaspRifleStates.Cooldown : WaspRifleStates.Interrupted);
+                    Stop(now, Phase == ArcFirePhase.CoolingDown ? _states.Cooldown : _states.Interrupted);
                 }
 
                 return null;
@@ -308,7 +311,7 @@ internal sealed class ArcFireControl
         }
 
         Restamp(now);
-        States(now, State(WaspRifleStates.Ready));
+        States(now, State(_states.Ready));
         ProceduralActivation activation = ProceduralActivation.Pick(Random);
         _pattern = ProceduralPattern.Generate(_settings, activation);
         _activation = new ProceduralActivationCall(_capability, activation.CalculationData, activation.Seed);
@@ -329,12 +332,12 @@ internal sealed class ArcFireControl
         List<CapabilityStateChange> states = [];
         if (_waitDue)
         {
-            states.Add(State(WaspRifleStates.Wait));
+            states.Add(State(_states.Wait));
             _waitDue = false;
         }
         else if (_shot >= pattern.Delays.Count)
         {
-            States(now, State(WaspRifleStates.PatternEnd));
+            States(now, State(_states.PatternEnd));
             Phase = ArcFirePhase.PatternEnded;
             return Summary(now, null);
         }
@@ -359,7 +362,7 @@ internal sealed class ArcFireControl
             AimPoint = gunner.AimAt(Target) ?? AimPoint;
         }
 
-        states.Add(State(WaspRifleStates.Shot));
+        states.Add(State(_states.Shot));
         States(now, [.. states]);
         (ArcShotMessage shot, bool reaches) = gunner.Fire(now, AimPoint, Target);
         _log.Add(shot);
@@ -390,7 +393,7 @@ internal sealed class ArcFireControl
     private ArcPatternSummary Interrupt(double now, string interruption)
     {
         CapabilityEvent reset = Event(CapabilityEventType.Reset, 0, StartLocation);
-        States(now, State(WaspRifleStates.Interrupted));
+        States(now, State(_states.Interrupted));
         Events(now, reset);
         (Phase, _phaseAt) = (ArcFirePhase.WindingDown, now);
         return Summary(now, interruption);
@@ -402,24 +405,24 @@ internal sealed class ArcFireControl
         if (Phase is ArcFirePhase.Starting or ArcFirePhase.WindingUp or ArcFirePhase.Firing)
         {
             CapabilityEvent reset = Event(CapabilityEventType.Reset, 0, StartLocation);
-            CapabilityStateChange interrupted = State(WaspRifleStates.Interrupted);
+            CapabilityStateChange interrupted = State(_states.Interrupted);
             CapabilityEvent stop = Event(CapabilityEventType.Stop, 0, StartLocation);
-            States(now, interrupted, State(WaspRifleStates.Idle));
+            States(now, interrupted, State(_states.Idle));
             Events(now, reset, stop);
             Idle(now);
             return Summary(now, "death");
         }
 
-        Stop(now, Phase == ArcFirePhase.WindingDown ? WaspRifleStates.Interrupted : WaspRifleStates.Cooldown);
+        Stop(now, Phase == ArcFirePhase.WindingDown ? _states.Interrupted : _states.Cooldown);
         return null;
     }
 
     // Wound down: the current state again with idle as one call, the stop event between them in sequence.
-    private void Stop(double now, ushort current)
+    private void Stop(double now, CapabilityStatePath current)
     {
         CapabilityStateChange state = State(current);
         CapabilityEvent stop = Event(CapabilityEventType.Stop, 0, StartLocation);
-        States(now, state, State(WaspRifleStates.Idle));
+        States(now, state, State(_states.Idle));
         Events(now, stop);
         Idle(now);
     }
@@ -435,7 +438,7 @@ internal sealed class ArcFireControl
 
     private void Restamp(double now) => Stamp = (int)Math.Clamp(Math.Round(Profile.AimStampPerSecond * (now - _worldStart)), 0, int.MaxValue);
 
-    private CapabilityStateChange State(ushort state) => new(_capability, WaspRifleStates.UnknownKind, state, _sequence++);
+    private CapabilityStateChange State(CapabilityStatePath state) => new(_capability, state, _sequence++);
 
     private CapabilityEvent Event(CapabilityEventType type, ulong target, Vector3D location) => new(type, target, location, _capability, _sequence++);
 

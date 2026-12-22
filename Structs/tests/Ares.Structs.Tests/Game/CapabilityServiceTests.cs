@@ -12,7 +12,7 @@ public sealed class CapabilityServiceTests
     [Fact]
     public void A_rifle_start_codes_as_official_sends_it()
     {
-        CapabilityEvent start = new(CapabilityEventType.Start, 15870, s_targetLocation, WaspRifleStates.CapabilityId, 12);
+        CapabilityEvent start = new(CapabilityEventType.Start, 15870, s_targetLocation, WaspRifle.CapabilityId, 12);
 
         ActorFieldPayload payload = CapabilityService.Events([start]);
 
@@ -23,7 +23,7 @@ public sealed class CapabilityServiceTests
     [Fact]
     public void A_stop_keeps_the_start_location_and_sends_no_target()
     {
-        CapabilityEvent stop = new(CapabilityEventType.Stop, 0, s_targetLocation, WaspRifleStates.CapabilityId, 68);
+        CapabilityEvent stop = new(CapabilityEventType.Stop, 0, s_targetLocation, WaspRifle.CapabilityId, 68);
 
         ActorFieldPayload payload = CapabilityService.Events([stop]);
 
@@ -34,38 +34,59 @@ public sealed class CapabilityServiceTests
     [Fact]
     public void Rifle_state_changes_code_as_official_sends_them()
     {
-        ActorFieldPayload windup = CapabilityService.States([new CapabilityStateChange(WaspRifleStates.CapabilityId, WaspRifleStates.UnknownKind, WaspRifleStates.Windup, 13)]);
+        ActorFieldPayload windup = CapabilityService.States([new CapabilityStateChange(WaspRifle.CapabilityId, WaspRifle.States.Windup, 13)]);
         Assert.Equal((CapabilityService.StatesField, "030000040a4c03", 54L), Hex(windup));
 
         CapabilityStateChange[] stop =
         [
-            new(WaspRifleStates.CapabilityId, WaspRifleStates.UnknownKind, WaspRifleStates.Cooldown, 67),
-            new(WaspRifleStates.CapabilityId, WaspRifleStates.UnknownKind, WaspRifleStates.Idle, 69),
+            new(WaspRifle.CapabilityId, WaspRifle.States.Cooldown, 67),
+            new(WaspRifle.CapabilityId, WaspRifle.States.Idle, 69),
         ];
         ActorFieldPayload payload = CapabilityService.States(stop);
         Assert.Equal((CapabilityService.StatesField, "050000044ac4108040692902", 91L), Hex(payload));
         Assert.Equal(stop, CapabilityService.ReadStates(payload));
     }
 
-    [Theory]
-    [InlineData(WaspRifleStates.Windup, "030000040a4c03")]
-    [InlineData(WaspRifleStates.Ready, "030000044a8903")]
-    [InlineData(WaspRifleStates.Shot, "030000048ac503")]
-    [InlineData(WaspRifleStates.Wait, "030000044a0104")]
-    [InlineData(WaspRifleStates.PatternEnd, "030000048a4310")]
-    [InlineData(WaspRifleStates.Cooldown, "030000044a8410")]
-    [InlineData(WaspRifleStates.Interrupted, "03000004cac436")]
-    public void Each_rifle_state_code_reads_from_its_official_record(ushort state, string hex)
+    [Fact]
+    public void Each_rifle_state_reads_from_its_official_record()
     {
-        CapabilityStateChange change = Assert.Single(CapabilityService.ReadStates(new ActorFieldPayload(CapabilityService.StatesField, Convert.FromHexString(hex), 54)));
+        (CapabilityStatePath State, string Hex)[] records =
+        [
+            (WaspRifle.States.Windup, "030000040a4c03"),
+            (WaspRifle.States.Ready, "030000044a8903"),
+            (WaspRifle.States.Shot, "030000048ac503"),
+            (WaspRifle.States.Wait, "030000044a0104"),
+            (WaspRifle.States.PatternEnd, "030000048a4310"),
+            (WaspRifle.States.Cooldown, "030000044a8410"),
+            (WaspRifle.States.Interrupted, "03000004cac436"),
+        ];
+        Assert.All(records, record =>
+        {
+            CapabilityStateChange change = Assert.Single(CapabilityService.ReadStates(new ActorFieldPayload(CapabilityService.StatesField, Convert.FromHexString(record.Hex), 54)));
+            Assert.Equal((WaspRifle.CapabilityId, record.State), (change.CapabilityId, change.State));
+        });
+    }
 
-        Assert.Equal((WaspRifleStates.CapabilityId, WaspRifleStates.UnknownKind, state), (change.CapabilityId, change.UnknownKind, change.State));
+    [Fact]
+    public void State_paths_of_any_depth_read_back_as_written()
+    {
+        CapabilityStateChange[] changes =
+        [
+            new(0, new CapabilityStatePath([]), 1),
+            new(1, new CapabilityStatePath([7]), 2),
+            new(2, new CapabilityStatePath([8, 3, 255]), 3),
+            new(3, new CapabilityStatePath([.. Enumerable.Repeat((byte)9, CapabilityStatePath.MaxLevels)]), 4),
+        ];
+
+        Assert.Equal(changes, CapabilityService.ReadStates(CapabilityService.States(changes)));
+        Assert.NotEqual(new CapabilityStatePath([8, 3]), new CapabilityStatePath([8, 6]));
+        Assert.Equal("8/3", new CapabilityStatePath([8, 3]).ToString());
     }
 
     [Fact]
     public void A_procedural_activation_leaves_out_capability_zero()
     {
-        ProceduralActivationCall activation = new(WaspRifleStates.CapabilityId, 122, 1621);
+        ProceduralActivationCall activation = new(WaspRifle.CapabilityId, 122, 1621);
 
         ActorFieldPayload payload = CapabilityService.Activation(activation);
 
@@ -83,7 +104,7 @@ public sealed class CapabilityServiceTests
         Assert.Equal(("922e30008011c8e4da298026551e4112b107c08ec12141f69560a40913e4c00100", 264L, false),
             (Convert.ToHexStringLower(events.Payload), events.PayloadBits, events.HasRepLayout));
 
-        ActorContentBlock states = CapabilityService.Block(CapabilityService.States([new CapabilityStateChange(1, 2, 0x61, 1)]));
+        ActorContentBlock states = CapabilityService.Block(CapabilityService.States([new CapabilityStateChange(1, new CapabilityStatePath([8, 3]), 1)]));
         Assert.Equal(("c336002040200c0400", 66L), (Convert.ToHexStringLower(states.Payload), states.PayloadBits));
 
         ActorFieldPayload read = Assert.Single(CapabilityService.ReadBlock(events));
@@ -94,7 +115,7 @@ public sealed class CapabilityServiceTests
     public void Malformed_calls_are_refused()
     {
         Assert.Throws<ArgumentException>(() => CapabilityService.Events([]));
-        Assert.Throws<InvalidPacketException>(() => CapabilityService.States([new CapabilityStateChange(0, 2, 1 << CapabilityStateChange.StateBits, 0)]));
+        Assert.Throws<InvalidPacketException>(() => CapabilityService.States([new CapabilityStateChange(0, new CapabilityStatePath(new byte[CapabilityStatePath.MaxLevels + 1]), 0)]));
         Assert.Throws<InvalidPacketException>(() => CapabilityService.Events([new CapabilityEvent((CapabilityEventType)4, 0, default, 0, 0)]));
         Assert.Throws<InvalidPacketException>(() => CapabilityService.ReadStates(CapabilityService.Activation(new ProceduralActivationCall(0, 1, 1))));
 

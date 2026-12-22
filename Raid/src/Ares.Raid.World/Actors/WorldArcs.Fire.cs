@@ -151,7 +151,7 @@ public sealed partial class WorldArcs
     // The fire control of a new ARC: none without a weapon or a shooting profile.
     private ArcFireControl? FireControlOf(ArcClass arc, ArcFireLog log, ArcHealth? health, int seed) =>
         Shooting?.Weapon(arc) is { } weapon && Shooting.Profile(arc) is { } profile
-            ? new ArcFireControl(weapon, profile, log, health is null ? null : ArcDamageCalculator.FullHealth(health.Model), _worldStart, seed)
+            ? new ArcFireControl(weapon, arc.TurretStates[weapon.StateMachineClass], profile, log, health is null ? null : ArcDamageCalculator.FullHealth(health.Model), _worldStart, seed)
             : null;
 
     // Each ARC's fire control moves on; a despawned ARC's forgets its pattern, and a forced pattern that stopped gives the

@@ -26,11 +26,11 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
     /// <summary>The spawner it came from, or null for an ARC the operator placed by hand.</summary>
     public ArcSpawner? Spawner { get; init; }
 
-    /// <summary>The attribute sets, in <see cref="Arcs.AttributeSets"/> order.</summary>
-    public IReadOnlyList<ulong> AttributeSets => [.. Arcs.AttributeSets.Select((_, index) => Guid + WorldArcs.FirstAttributeSetOffset + (2 * (ulong)index))];
+    /// <summary>The attribute sets, in the order of its class's <see cref="ArcClass.AttributeSets"/>.</summary>
+    public IReadOnlyList<ulong> AttributeSets => [.. Class.AttributeSets.Select((_, index) => Guid + WorldArcs.FirstAttributeSetOffset + (2 * (ulong)index))];
 
     /// <summary>The ability system component.</summary>
-    public ulong AbilitySystem => Guid + WorldArcs.FirstAttributeSetOffset + (2 * (ulong)Arcs.AttributeSets.Count);
+    public ulong AbilitySystem => Guid + WorldArcs.FirstAttributeSetOffset + (2 * (ulong)Class.AttributeSets.Count);
 
     /// <summary>The search interaction of its frame, which its wreck gets (<see cref="Arcs.PartInteractionName"/> of its frame).</summary>
     public ulong FrameInteraction => AbilitySystem + 2;
@@ -75,7 +75,7 @@ public sealed partial class WorldArcs
     private readonly ReplicationContext _replication;
     private readonly ObjectExports _exports;
     private readonly Dictionary<ArcClass, ulong> _archetypes = [];
-    private readonly ulong[] _attributeSetClasses;
+    private readonly Dictionary<string, ulong> _attributeSetClasses = new(StringComparer.Ordinal);
     private readonly List<WorldArc> _arcs = [];
     private readonly List<ArcMotion> _motions = [];
     private readonly IReadOnlyDictionary<ArcClass, ArcMovementProfile>? _profiles;
@@ -119,7 +119,15 @@ public sealed partial class WorldArcs
         }
 
         uint packageChecksum = catalog.Class(ClassPaths.Package).Checksum;
-        _attributeSetClasses = [.. Arcs.AttributeSets.Select(path =>
+        foreach (string path in Arcs.All.SelectMany(arc => arc.AttributeSets).Distinct(StringComparer.Ordinal))
+        {
+            _attributeSetClasses[path] = AttributeSetClass(path);
+        }
+
+        _exports = new ObjectExports(records.Values);
+        return;
+
+        ulong AttributeSetClass(string path)
         {
             if (imports.Classes.TryGetValue(path, out ulong exported))
             {
@@ -132,9 +140,7 @@ public sealed partial class WorldArcs
             (string package, string name) = Split(path);
             uint checksum = catalog.Classes.TryGetValue(path, out ClassSchema? schema) ? schema.Checksum : 0;
             return Add(Package(package, packageChecksum).Guid, name, checksum);
-        })];
-        _exports = new ObjectExports(records.Values);
-        return;
+        }
 
         StaticObjectExport Package(string path, uint checksum)
         {
@@ -166,8 +172,14 @@ public sealed partial class WorldArcs
     /// <returns>The id.</returns>
     public ulong Archetype(ArcClass arc) => _archetypes[arc];
 
-    /// <summary>Static ids of the attribute set classes, in <see cref="Arcs.AttributeSets"/> order.</summary>
-    public IReadOnlyList<ulong> AttributeSetClasses => _attributeSetClasses;
+    /// <summary>Static ids of an ARC's attribute set classes, in <see cref="ArcClass.AttributeSets"/> order.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The ids.</returns>
+    public IReadOnlyList<ulong> AttributeSetClasses(ArcClass arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return [.. arc.AttributeSets.Select(path => _attributeSetClasses[path])];
+    }
 
     /// <summary>Spawns an ARC.</summary>
     /// <param name="arc">The ARC.</param>
@@ -442,7 +454,7 @@ public sealed partial class WorldArcs
     public bool Relevant(WorldArc arc, Vector3D location)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return !arc.Destroyed && ArcRoutes.Distance(Pose(arc).Location, location) <= Arcs.NetCullDistance;
+        return !arc.Destroyed && ArcRoutes.Distance(Pose(arc).Location, location) <= arc.Class.NetCullDistance;
     }
 
     /// <summary>The static objects an ARC's channel needs: its class default and the attribute set classes.</summary>
@@ -451,7 +463,7 @@ public sealed partial class WorldArcs
     public IReadOnlyList<ulong> Roots(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return [Archetype(arc.Class), .. _attributeSetClasses];
+        return [Archetype(arc.Class), .. AttributeSetClasses(arc.Class)];
     }
 
     /// <summary>Exports ARC class defaults and attribute set classes by name; the client loads them.</summary>
@@ -480,10 +492,11 @@ public sealed partial class WorldArcs
         actor = WorldState.Merge(actor, Frame(arc, 0, ArcFrames.First, state, new Dictionary<int, PendulumSlot>()));
         ArcPose pose = Pose(arc);
         ActorSpawn spawn = new(arc.Guid, Archetype(arc.Class), 0, pose.Location, arc.Rotation);
+        IReadOnlyList<ulong> setClasses = AttributeSetClasses(arc.Class);
         return new ActorInitialization(spawn, null, [actor])
         {
-            Subobjects = [.. arc.AttributeSets.Select((guid, index) => new DynamicSubobjectContent(guid, _attributeSetClasses[index], new ActorContentBlock([], 0, false), null))],
-        }.ToBunch(channel, sequence, _attributeSetClasses);
+            Subobjects = [.. arc.AttributeSets.Select((guid, index) => new DynamicSubobjectContent(guid, setClasses[index], new ActorContentBlock([], 0, false), null))],
+        }.ToBunch(channel, sequence, setClasses);
     }
 
     /// <summary>Names the ARC's ability system component.</summary>
@@ -511,7 +524,7 @@ public sealed partial class WorldArcs
         for (int index = 0; index < sets.Count; index++)
         {
             // A set class without a replication schema is known here by its base class.
-            string path = Arcs.AttributeSets[index];
+            string path = arc.Class.AttributeSets[index];
             objects[sets[index]] = _replication.Catalog.Classes.ContainsKey(path) ? path : ClassPaths.AttributeSet;
         }
 

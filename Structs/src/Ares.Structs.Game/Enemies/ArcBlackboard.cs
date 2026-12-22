@@ -14,24 +14,10 @@ namespace Ares.Structs.Game.Enemies;
 /// <param name="DamageSlot">Slot of the ARC's damage table (<see cref="ArcDamageTable"/>).</param>
 /// <param name="DebrisSlot">Slot of the ARC's debris list (<see cref="ArcDebrisList"/>).</param>
 /// <param name="TurretAimSlot">Slot of the ARC's turret aim (<see cref="ArcTurretAim"/>).</param>
+/// <param name="Thrusters">Number of thrusters whose force levels its transform carries (<see cref="ArcTransform.ThrusterForcesField"/>).</param>
 /// <param name="InitialState">The variables of a freshly spawned ARC, by slot; fields not listed keep their defaults.</param>
 public sealed record ArcBlackboard(int Field, int FieldCount, int TransformSlot, int AiStateSlot, int CombatRecordSlot, int DamageSlot, int DebrisSlot,
-    int TurretAimSlot, IReadOnlyList<PendulumVariable> InitialState)
-{
-    /// <summary>The Wasp's blackboard.</summary>
-    public static ArcBlackboard Wasp { get; } = new(14, 20, 6, 4, 7, 0, 2, 1,
-    [
-        new PendulumVariable(0, 0, 8, ArcDamageTable.DescriptorId, []),
-        new PendulumVariable(1, 8, 5, ArcTurretAim.DescriptorId, []),
-        new PendulumVariable(2, 13, 4, ArcDebrisList.DescriptorId, []),
-        new PendulumVariable(3, 17, 1, 29, []),
-        new PendulumVariable(4, 18, 1, ArcAiState.DescriptorId, []),
-        new PendulumVariable(5, 19, 1, 25, []),
-        new PendulumVariable(6, 20, 1, ArcTransform.DescriptorId, []),
-        new PendulumVariable(7, 21, 1, ArcCombatRecord.DescriptorId, []),
-        new PendulumVariable(8, 22, 1, 33, []),
-    ]);
-}
+    int TurretAimSlot, int Thrusters, IReadOnlyList<PendulumVariable> InitialState);
 
 /// <summary>
 /// Fields of an ARC's transform variable: its rotation, linear and angular velocity and position. A freshly spawned
@@ -70,8 +56,8 @@ public static class ArcTransform
     /// <summary>Highest thruster force level: the thruster pushes as hard as the strongest recent thruster.</summary>
     public const int MaxThrusterForceLevel = 3;
 
-    /// <summary><see cref="ThrusterForcesField"/> of a Wasp in its idle flight: each of its four thrusters at level 2.</summary>
-    public const ulong IdleThrusterForces = 170;
+    /// <summary>Force level of each thruster of an ARC in its idle flight.</summary>
+    public const int IdleThrusterForceLevel = 2;
 
     /// <summary>
     /// World units per second mapped onto a velocity field's range around its default (at rest):
@@ -90,6 +76,21 @@ public static class ArcTransform
     /// quantized = round((world + PositionRange) * (2^24 - 1) / (2 * PositionRange)).
     /// </summary>
     public const double PositionRange = 800000.0;
+
+    /// <summary><see cref="ThrusterForcesField"/> of an ARC in its idle flight: each thruster at <see cref="IdleThrusterForceLevel"/>.</summary>
+    /// <param name="thrusters">Number of thrusters; those past what the field holds are left out.</param>
+    /// <returns>The field's value.</returns>
+    public static ulong IdleThrusterForces(int thrusters)
+    {
+        int count = Math.Min(thrusters, ThrusterForcesBits / ThrusterForceLevelBits);
+        ulong packed = 0;
+        for (int i = 0; i < count; i++)
+        {
+            packed |= (ulong)IdleThrusterForceLevel << (i * ThrusterForceLevelBits);
+        }
+
+        return packed;
+    }
 
     /// <summary>
     /// <see cref="ThrusterForcesField"/> for the thrusters' force shares: each share (0 to 1) as the nearest level of

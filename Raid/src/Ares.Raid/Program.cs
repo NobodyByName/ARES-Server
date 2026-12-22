@@ -16,6 +16,7 @@ using Ares.Raid.World;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Net.Session;
 
 RaidConfiguration configuration;
@@ -119,6 +120,15 @@ log.Write(new JsonObject
     ["fill_seconds"] = configuration.FillSeconds,
     ["content"] = content.Directory,
 });
+foreach ((ArcClass arc, ArcWeapon weapon) in raidData.ArcShooting.Unsupported)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "ARC does not fire: the states of its weapon's state machine are not known",
+        ["arc"] = arc.Name,
+        ["state_machine"] = weapon.StateMachineClass,
+    });
+}
 
 RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);
 CancellationToken stopping = app.Lifetime.ApplicationStopping;

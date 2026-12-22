@@ -320,7 +320,7 @@ public sealed class ArcHitTests
         PendulumField forcesField = PendulumRegistry.Descriptors[ArcTransform.DescriptorId].Fields[ArcTransform.ThrusterForcesField];
         Assert.Equal(hit.Pose.ThrusterForces, PendulumCodec.Integer(forcesField, state[wasp.TransformSlot].Value));
         IReadOnlyDictionary<int, PendulumSlot> idle = ArcFrames.State(wasp, new ArcPose(at, default, 0, 0, true), ArcAiStates.Idle);
-        Assert.Equal(ArcTransform.IdleThrusterForces, PendulumCodec.Integer(forcesField, idle[wasp.TransformSlot].Value));
+        Assert.Equal(ArcTransform.IdleThrusterForces(4), PendulumCodec.Integer(forcesField, idle[wasp.TransformSlot].Value));
     }
 
     [Fact]

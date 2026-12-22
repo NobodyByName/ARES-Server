@@ -71,7 +71,7 @@ public static class ArcFrames
         Dictionary<int, PendulumSlot> slots = [];
         foreach (PendulumVariable variable in blackboard.InitialState)
         {
-            IReadOnlyList<PendulumValue> values = variable.Slot == blackboard.TransformSlot ? [.. variable.Values, .. Transform(pose)]
+            IReadOnlyList<PendulumValue> values = variable.Slot == blackboard.TransformSlot ? [.. variable.Values, .. Transform(pose, blackboard.Thrusters)]
                 : variable.Slot == blackboard.AiStateSlot ? ai.Values()
                 : variable.Slot == blackboard.CombatRecordSlot ? ArcCombatRecord.Values(combatRecord)
                 : variable.Slot == blackboard.DamageSlot && damage is { Entries.Count: > 0 } ? damage.Values()
@@ -103,7 +103,7 @@ public static class ArcFrames
         BlackboardUpdate.Write(writer, baseline, frame, baseline == 0, codec.Fields, body.ToArray(), body.Length, preferShortHeader: true);
     }
 
-    private static List<PendulumValue> Transform(ArcPose pose)
+    private static List<PendulumValue> Transform(ArcPose pose, int thrusters)
     {
         List<PendulumValue> values =
         [
@@ -129,7 +129,7 @@ public static class ArcFrames
 
         if (pose.Flying)
         {
-            values.Add(new PendulumIntegerValue(ArcTransform.ThrusterForcesField, pose.ThrusterForces ?? ArcTransform.IdleThrusterForces));
+            values.Add(new PendulumIntegerValue(ArcTransform.ThrusterForcesField, pose.ThrusterForces ?? ArcTransform.IdleThrusterForces(thrusters)));
         }
 
         return values;

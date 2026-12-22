@@ -57,7 +57,7 @@ public sealed class ArcTurretAimTests
     [Fact]
     public void The_wasp_blackboard_holds_the_turret_aim_in_slot_one()
     {
-        ArcBlackboard wasp = ArcBlackboard.Wasp;
+        ArcBlackboard wasp = Arcs.Wasp.Blackboard;
         PendulumVariable slot = Assert.Single(wasp.InitialState, variable => variable.Slot == wasp.TurretAimSlot);
         Assert.Equal((1, ArcTurretAim.DescriptorId), (wasp.TurretAimSlot, slot.DescriptorId));
     }

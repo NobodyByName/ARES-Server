@@ -36,8 +36,8 @@ public sealed class ArcShotDeliveryTests
         // The first call: the service is named first, and the call waits for the client to have the name.
         session.Sent.Clear();
         session.HoldAcknowledgements = true;
-        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifleStates.CapabilityId, 1)));
-        log.Add(new ArcCapabilityStatesMessage(time + 0.03, [State(WaspRifleStates.Windup, 2)]));
+        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifle.CapabilityId, 1)));
+        log.Add(new ArcCapabilityStatesMessage(time + 0.03, [State(WaspRifle.States.Windup, 2)]));
         session.Input(frame, frame + 3, position: at);
         session.Service(time);
         ChannelBunch naming = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(service));
@@ -52,9 +52,9 @@ public sealed class ArcShotDeliveryTests
         session.HoldAcknowledgements = false;
         session.AcknowledgeSent();
         double shotAt = time + 0.3;
-        log.Add(new ArcActivationMessage(shotAt, new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1234)));
+        log.Add(new ArcActivationMessage(shotAt, new ProceduralActivationCall(WaspRifle.CapabilityId, 5, 1234)));
         log.Add(new ArcShotMessage(shotAt, at, new Vector3(Speed, 0, 0), 80000, 1, null));
-        log.Add(new ArcCapabilityStatesMessage(shotAt, [State(WaspRifleStates.Shot, 3), State(WaspRifleStates.Wait, 4)]));
+        log.Add(new ArcCapabilityStatesMessage(shotAt, [State(WaspRifle.States.Shot, 3), State(WaspRifle.States.Wait, 4)]));
         (frame, time) = Stand(session, frame + 3, time + 0.3, at, 0.6);
         Assert.Equal(
         [
@@ -64,11 +64,11 @@ public sealed class ArcShotDeliveryTests
         ], Calls(session, channel, arc).Select(bunch => bunch.Calls.Select(call => call.Index).ToArray()));
         Assert.All(Calls(session, channel, arc), bunch => Assert.NotNull(bunch.Bunch.Sequence));
         IReadOnlyList<ActorFieldPayload> moment = Calls(session, channel, arc)[^1].Calls;
-        Assert.Equal(new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1234), CapabilityService.ReadActivation(moment[0]));
-        Assert.Equal([State(WaspRifleStates.Shot, 3), State(WaspRifleStates.Wait, 4)], CapabilityService.ReadStates(moment[1]));
+        Assert.Equal(new ProceduralActivationCall(WaspRifle.CapabilityId, 5, 1234), CapabilityService.ReadActivation(moment[0]));
+        Assert.Equal([State(WaspRifle.States.Shot, 3), State(WaspRifle.States.Wait, 4)], CapabilityService.ReadStates(moment[1]));
 
         // The name goes once.
-        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifleStates.PatternEnd, 5)]));
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.PatternEnd, 5)]));
         Stand(session, frame, time, at, 0.6);
         Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(service));
         Assert.Equal(4, Calls(session, channel, arc).Count);
@@ -87,7 +87,7 @@ public sealed class ArcShotDeliveryTests
 
         session.Sent.Clear();
         session.HoldAcknowledgements = true;
-        session.Raid.Arcs.FireLog(arc).Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, target, at, WaspRifleStates.CapabilityId, 1)));
+        session.Raid.Arcs.FireLog(arc).Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, target, at, WaspRifle.CapabilityId, 1)));
         (frame, time) = Stand(session, frame, time, at, 0.6);
         // The service's name and the target's names go together; the start waits for both.
         Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(ArcCapabilityService.Guid(arc)));
@@ -109,16 +109,16 @@ public sealed class ArcShotDeliveryTests
         (uint frame, double time) = Ready(session, at);
         WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
         ArcFireLog log = session.Raid.Arcs.FireLog(arc);
-        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifleStates.CapabilityId, 1)));
-        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifleStates.Windup, 2)]));
+        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifle.CapabilityId, 1)));
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.Windup, 2)]));
         (frame, time) = Stand(session, frame, time, at, 3);
         int channel = ArcChannel(session, arc);
         Assert.Empty(Calls(session, channel, arc));
         Assert.DoesNotContain(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(ArcCapabilityService.Guid(arc)));
 
-        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifleStates.Ready, 3)]));
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.Ready, 3)]));
         Stand(session, frame, time, at, 0.6);
-        Assert.Equal([State(WaspRifleStates.Ready, 3)], CapabilityService.ReadStates(Assert.Single(Assert.Single(Calls(session, channel, arc)).Calls)));
+        Assert.Equal([State(WaspRifle.States.Ready, 3)], CapabilityService.ReadStates(Assert.Single(Assert.Single(Calls(session, channel, arc)).Calls)));
     }
 
     [Fact]
@@ -128,14 +128,14 @@ public sealed class ArcShotDeliveryTests
         Vector3D at = session.Member.Spawn.Location;
         (uint frame, double time) = Ready(session, at);
         WorldArc near = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
-        WorldArc far = session.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + Arcs.NetCullDistance + 5000 }, default)!;
+        WorldArc far = session.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + Arcs.Wasp.NetCullDistance + 5000 }, default)!;
         (frame, time) = Stand(session, frame, time, at, 3);
         Assert.True(session.Channels.HasArc(near.Index));
         Assert.False(session.Channels.HasArc(far.Index));
         (double bulletRange, _) = session.Raid.Arcs.ShotAudience(near);
 
         // The proxy and the projectile classes are named while the ARC gets ready, ahead of its bullets.
-        session.Raid.Arcs.FireLog(near).Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1)));
+        session.Raid.Arcs.FireLog(near).Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifle.CapabilityId, 5, 1)));
         (frame, time) = Stand(session, frame, time, at, 0.6);
         Vector3D inRange = at with { X = at.X - bulletRange + 500 };
         Vector3D outOfRange = at with { X = at.X - bulletRange - 500 };
@@ -183,7 +183,7 @@ public sealed class ArcShotDeliveryTests
         (frame, time) = Stand(session, frame, time, at, 3);
         (_, double impactRange) = session.Raid.Arcs.ShotAudience(arc);
         ArcFireLog log = session.Raid.Arcs.FireLog(arc);
-        log.Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1)));
+        log.Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifle.CapabilityId, 5, 1)));
         (frame, time) = Stand(session, frame, time, at, 0.6);
 
         // A bullet from 300 m away that hits the ground 10 m from the client, and one that hits farther than the impact range.
@@ -219,7 +219,7 @@ public sealed class ArcShotDeliveryTests
         (uint frame, double time) = Ready(session, at);
         WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
         (frame, time) = Stand(session, frame, time, at, 3);
-        session.Raid.Arcs.FireLog(arc).Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifleStates.CapabilityId, 5, 1)));
+        session.Raid.Arcs.FireLog(arc).Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifle.CapabilityId, 5, 1)));
         Stand(session, frame, time, at, 0.6);
 
         BulletHitReport report = new(FunctionNames.ServerHandleClientHit, 1, 5f, [new HitResult { BlockingHit = true, Location = at, ImpactPoint = at, HitObject = ActorInstanceHandle.Of(0) }], []);
@@ -233,7 +233,7 @@ public sealed class ArcShotDeliveryTests
         Assert.DoesNotContain($"subobject:{session.Player.BulletProxy}", session.Channels.IgnoredCalls.Keys);
     }
 
-    private static CapabilityStateChange State(ushort state, byte sequence) => new(WaspRifleStates.CapabilityId, WaspRifleStates.UnknownKind, state, sequence);
+    private static CapabilityStateChange State(CapabilityStatePath state, byte sequence) => new(WaspRifle.CapabilityId, state, sequence);
 
     // An ARC held idle, so that it stays where it was spawned.
     private static WorldArc Idle(ScriptedPlayer session, Vector3D at)
