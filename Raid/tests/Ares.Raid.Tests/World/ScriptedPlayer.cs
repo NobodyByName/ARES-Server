@@ -113,8 +113,8 @@ internal sealed class ScriptedPlayer
 
     public bool HoldAcknowledgements { get; set; }
 
-    public void AcknowledgeSent() =>
-        Channels.Acknowledge(Io, new NotificationHeader(1, (_packet - 1) & PacketSequence.Mask, [uint.MaxValue]));
+    public void AcknowledgeSent(bool received = true) =>
+        Channels.Acknowledge(Io, new NotificationHeader(1, (_packet - 1) & PacketSequence.Mask, [received ? uint.MaxValue : 0]));
 
     public void Flush(string label)
     {

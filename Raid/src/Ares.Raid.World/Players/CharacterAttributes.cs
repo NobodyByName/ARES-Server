@@ -1,4 +1,5 @@
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Movement;
 
 namespace Ares.Raid.World.Players;
 
@@ -15,6 +16,21 @@ public readonly record struct WeightAttributes(float Weight, float MaxWeight)
         ArgumentNullException.ThrowIfNull(inventory);
         return new WeightAttributes((float)inventory.Weight, (float)inventory.MaxWeight);
     }
+}
+
+/// <summary>The character's stamina as the character attribute set holds it.</summary>
+/// <param name="Stamina">Stamina.</param>
+/// <param name="MaxStamina">Maximum stamina.</param>
+/// <param name="RechargeRate">Stamina the character's stance and locomotion recharge per second, before its load slows it.</param>
+public readonly record struct StaminaAttributes(float Stamina, float MaxStamina, float RechargeRate)
+{
+    /// <summary>The values an attribute set is created with, which a creation leaves out.</summary>
+    public static StaminaAttributes Default { get; } = Of(StaminaState.Full(StaminaProfile.Default));
+
+    /// <summary>The simulated stamina's values.</summary>
+    /// <param name="state">The character's stamina.</param>
+    /// <returns>The attributes.</returns>
+    public static StaminaAttributes Of(StaminaState state) => new(state.Stamina, state.Maximum, state.RechargeRate);
 }
 
 /// <summary>The character's health as the character attribute set holds it.</summary>

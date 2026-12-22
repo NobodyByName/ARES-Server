@@ -90,6 +90,15 @@ public sealed class RaidPlayer
     /// <summary>How the player's character searches containers; the defaults until character skills apply.</summary>
     public LootRevealModifiers LootReveal { get; set; } = new();
 
+    /// <summary>
+    /// The stamina attributes and skill values of the player's character; the defaults until character skills apply. A
+    /// change takes effect on the character's next frame. The load it carries is not part of it: the raid adds that.
+    /// </summary>
+    public StaminaProfile Stamina { get; set; } = StaminaProfile.Default;
+
+    /// <summary>The stamina the player's character has left, which a new connection of the player goes on with; null until it has moved.</summary>
+    public StaminaState? StaminaLeft { get; set; }
+
     /// <summary>The player has left the raid (surrendered, or their reservation ended); they cannot rejoin it.</summary>
     public bool Left => Volatile.Read(ref _left);
 

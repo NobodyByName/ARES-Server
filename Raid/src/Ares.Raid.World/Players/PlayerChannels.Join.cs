@@ -264,7 +264,8 @@ public sealed partial class PlayerChannels
                 Phase = DeliveryPhase.AbilityComponentPending;
                 return true;
             case DeliveryPhase.AbilityComponentPending when delivered:
-                IReadOnlyList<DynamicSubobjectContent> sets = _raid.State.AttributeSetCreation(_player, _member.Inventory, _member.Vitals);
+                _staminaShown = new ShownStamina(SpawnStamina());
+                IReadOnlyList<DynamicSubobjectContent> sets = _raid.State.AttributeSetCreation(_player, _member.Inventory, _member.Vitals, _staminaShown.Attributes);
                 _frames.AttributesSent(_member.Inventory, _member.Vitals);
                 _keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, writer =>
                 {

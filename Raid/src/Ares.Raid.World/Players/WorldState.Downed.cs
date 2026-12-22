@@ -188,16 +188,18 @@ public sealed partial class WorldState
 
     /// <summary>
     /// Creates the character attribute set on another client's copy of the character when it shows up, with the health
-    /// values (which every client gets).
+    /// and stamina values (which every client gets).
     /// </summary>
     /// <param name="player">The observed player.</param>
     /// <param name="health">The health values.</param>
+    /// <param name="stamina">The stamina values.</param>
     /// <returns>The construction block.</returns>
-    public DynamicSubobjectContent ObservedAttributeSetCreation(WorldPlayer player, HealthAttributes health)
+    public DynamicSubobjectContent ObservedAttributeSetCreation(WorldPlayer player, HealthAttributes health, StaminaAttributes stamina)
     {
         ArgumentNullException.ThrowIfNull(player);
         Dictionary<string, object?> values = [];
         SetHealth(values, health);
+        SetCreatedStamina(values, stamina);
         return new DynamicSubobjectContent(player.AttributeSets[CharacterAttributeSetIndex], _imports.Classes[ClassPaths.PioneerCharacterAttributeSet],
             Replication.Encode(ClassPaths.PioneerCharacterAttributeSet, values, Objects([])), null);
     }

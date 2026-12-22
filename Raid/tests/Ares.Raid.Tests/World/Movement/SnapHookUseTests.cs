@@ -337,6 +337,9 @@ public sealed class SnapHookUseTests
             Assert.Equal(TestGameData.Flags.SnapHookPulling, states[frame].GraphFlags(TestGameData.Data) & TestGameData.Flags.SnapHookPulling);
             // The reports' coarser grid.
             Assert.Equal(Report(frame + 1).X, states[frame].Position.X, 0);
+            // Being pulled costs no stamina; along the ground, as here, it even recharges as running does.
+            Assert.Null(states[frame].Stamina.Drain);
+            Assert.Equal(states[frame].Stance == CharacterStance.InAir ? 0f : 5.5f, states[frame].Stamina.RechargeRate);
         }
 
         Assert.All(Enumerable.Range((int)Throw, (int)(end - Throw + 1)).Select(frame => states[(uint)frame]), state => Assert.True(state.SnapHook.Busy));

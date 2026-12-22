@@ -83,6 +83,9 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     /// <summary>The ladder tags of this tick's ladder step.</summary>
     public ulong LadderFlags { get; init; }
 
+    /// <summary>Whether the latest ladder step sprinted up the ladder, which drains stamina.</summary>
+    public bool LadderSprinting { get; init; }
+
     /// <summary>
     /// Ticks of a ladder phase played by an animation the simulation does not model (top entry, climbing off the top,
     /// jumping off), the position then the one the client reports; 0 when none runs.
@@ -181,11 +184,14 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
         return (GroundNode.SprintBoosted ? tags.UiSkillStateActiveSprintBoost.Mask : 0) | (Exhausted ? tags.StatusExhausted.Mask : 0);
     }
 
+    /// <summary>The character's stamina after the tick (<see cref="CharacterSimulation.StepStamina"/>).</summary>
+    public StaminaState Stamina { get; init; } = StaminaState.Full(StaminaProfile.Default);
+
     /// <summary>
-    /// Whether the persistent action layer marks the character exhausted; its tag copies it every tick. Stamina, which the
-    /// server owns, decides it; the movement simulation only reads it.
+    /// Whether the persistent action layer marks the character exhausted; its tag copies it every tick, and the next tick's
+    /// movement reads it.
     /// </summary>
-    public bool Exhausted { get; init; }
+    public bool Exhausted => Stamina.Exhausted;
 
     /// <summary>
     /// What the held item leaves for the movement (aim, forced walk, sprint blocks), or null while the held item is not

@@ -260,6 +260,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceHealingEffects(io.Sender);
         ServiceElectrified(io.Sender, now);
         ServiceCarriedLoad(io.Sender, now);
+        ServiceStamina(io.Sender, now);
         ServiceBurning(io.Sender);
         ServiceDowned(io.Sender, now);
         ServiceEmote(io.Sender);
@@ -376,6 +377,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             // before it blocks equipping, and a reload stops while that frame blocks reloading. A stun blocks both, and firing.
             bool stunned = Stunned(now);
             FeedVitals();
+            FeedStamina();
             _frames.Movement?.Revise(_input);
             Queue<WeaponInput> weapons = new(_weaponRequests.Where(input => input.Frame < latest).OrderBy(input => input.Frame));
             while (_frames.Movement is { } movement && movement.Frame + 1 < latest)

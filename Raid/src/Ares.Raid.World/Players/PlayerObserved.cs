@@ -19,6 +19,9 @@ internal sealed class PlayerObserved : IPlayerFamily
 {
     // Other players' movement is sent at most this often.
     private const double ObservedFrameInterval = 0.05;
+
+    // Other players' stamina is sent at most this often.
+    private const double ObservedStaminaInterval = 0.5;
     private const int MaxObservedFramesInFlight = 32;
 
     // Most hit reactions in one bunch, which keeps them well inside a packet.
@@ -144,6 +147,7 @@ internal sealed class PlayerObserved : IPlayerFamily
                 observed = ShowEmote(raid, sender, other, member.Emote, pawnChannel, observed);
                 observed = observed with { Life = ObservedLife.Show(raid, sender, other, member, pawnChannel, observed.Life, raid.WorldSeconds(now)) };
                 observed = ShowCrouched(raid, sender, motion, pawnChannel, observed);
+                observed = observed with { Stamina = observed.Stamina.Send(raid.State, sender, other, pawnChannel, StaminaOf(motion), now, ObservedStaminaInterval) };
             }
 
             _observed[member.Id] = observed.Stage switch
@@ -151,7 +155,7 @@ internal sealed class PlayerObserved : IPlayerFamily
                 ObservedStage.Hidden => OpenObservedState(raid, sender, other, stateChannel, squadmate),
                 ObservedStage.StateOpening or ObservedStage.Vanished => OpenObservedPawn(player, sender, other, pawnChannel, motion, attacker, now),
                 ObservedStage.PawnOpening => LinkObservedPawn(player, sender, other, stateChannel, observed),
-                ObservedStage.Linking => ShowObservedPawn(raid, sender, other, member, pawnChannel, observed, look),
+                ObservedStage.Linking => ShowObservedPawn(raid, sender, other, member, pawnChannel, observed, motion, look),
                 ObservedStage.Visible when look != observed.Look => SendLook(raid, sender, other, pawnChannel, observed, look),
                 _ when motion.Tick > observed.SentTick && now - observed.SentAt >= ObservedFrameInterval =>
                     SendObservedFrame(player, sender, pawnChannel, observed, motion, attacker, now),
@@ -211,25 +215,31 @@ internal sealed class PlayerObserved : IPlayerFamily
         };
     }
 
-    // The linked character gets its appearance and its attribute set, created with its health values as every client has
-    // them.
+    // The linked character gets its appearance and its attribute set, created with its health and stamina values as every
+    // client has them.
     private static ObservedPlayer ShowObservedPawn(RaidWorld raid, ReliableSender sender, WorldPlayer other, RaidPlayer member, int channel, ObservedPlayer observed,
-        PlayerAppearance? look)
+        PlayerMotion motion, PlayerAppearance? look)
     {
         HealthAttributes health = HealthAttributes.Of(member.Vitals);
+        StaminaAttributes stamina = StaminaOf(motion);
         return observed with
         {
             Stage = ObservedStage.Visible,
             Look = look,
             HitCursor = member.Hits.End,
             Life = ObservedLife.Opened(health),
+            Stamina = new ShownStamina(stamina),
             Keys =
             [
                 sender.Queue(Bunches.Actor(channel, raid.State.AppearanceContent(other, look).Write)),
-                sender.Queue(Bunches.Actor(channel, raid.State.ObservedAttributeSetCreation(other, health).Write)),
+                sender.Queue(Bunches.Actor(channel, raid.State.ObservedAttributeSetCreation(other, health, stamina).Write)),
             ],
         };
     }
+
+    // The stamina of the character as it moved last.
+    private static StaminaAttributes StaminaOf(PlayerMotion motion) =>
+        motion.Motion.Character is { } character ? StaminaAttributes.Of(character.Stamina) : StaminaAttributes.Default;
 
     // A downed character lies on its crouched capsule (bIsCrouched) once its downed node holds it, until it stands up.
     private static ObservedPlayer ShowCrouched(RaidWorld raid, ReliableSender sender, PlayerMotion motion, int channel, ObservedPlayer observed)
@@ -392,13 +402,16 @@ internal sealed class PlayerObserved : IPlayerFamily
     // for, the newest movement frame it confirmed (tick, state, aim pitch), when and which tick was last sent, the
     // unreliable frames whose delivery is not known yet, the look its character was last sent, the position in the
     // player's hit log up to which it was shown their hits, the bunch naming their character's health component and the
-    // emote it was last shown, the life state it was shown and whether it was shown lying on the crouched capsule.
+    // emote it was last shown, the life state and the stamina it was shown and whether it was shown lying on the crouched
+    // capsule.
     private readonly record struct ObservedPlayer(ObservedStage Stage, uint Tick = 0,
         IReadOnlyDictionary<int, PendulumSlot>? State = null, double SentAt = 0, ushort Pitch = 0, uint SentTick = 0)
     {
         public ReliableKey[] Keys { get; init; } = [];
 
         public ObservedLife Life { get; init; }
+
+        public ShownStamina Stamina { get; init; }
 
         public bool Crouched { get; init; }
 

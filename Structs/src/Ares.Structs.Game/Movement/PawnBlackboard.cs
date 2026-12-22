@@ -145,6 +145,12 @@ public static class PawnBlackboard
     public const int ActionFlagsField = 25;
 
     /// <summary>
+    /// Action flag (<see cref="ActionFlagsField"/>) <c>bIsExhausted</c>: the character ran out of stamina and has not
+    /// recovered enough of it yet. The server decides it; the graph tag <c>Status.Exhausted</c> copies it every tick.
+    /// </summary>
+    public const ulong ExhaustedActionFlag = 1UL << 1;
+
+    /// <summary>
     /// Action flag (<see cref="ActionFlagsField"/>) set while the inventory had an equip target on the previous tick: from
     /// the tick after an equip request to the tick the item in hand changes.
     /// Likely <c>FPendulumMoodState.bLastEquipped</c>.

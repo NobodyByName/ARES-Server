@@ -40,8 +40,9 @@ public sealed record RaidSettings(int LootCullDistance, int ExtractionSeconds, i
 
     /// <summary>
     /// Speed a raider has lost once they carry 30 above their carrying limit, in percent; between the limit and there the
-    /// loss grows evenly with the weight. From there on they can only walk and not jump. 0 turns all effects of carrying
-    /// too much off.
+    /// loss grows evenly with the weight. From there on they can only walk and not jump. Stamina also
+    /// recharges more slowly above the limit, by the same amount for every value from 1 to 90. 0 turns all effects of
+    /// carrying too much off, the slower recharge included.
     /// </summary>
     public int OverweightSlowdownPercent { get; init; } = DefaultOverweightSlowdownPercent;
 

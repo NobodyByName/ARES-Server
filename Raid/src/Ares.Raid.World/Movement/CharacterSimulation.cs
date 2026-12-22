@@ -224,7 +224,8 @@ public sealed partial class CharacterSimulation
             : null;
         bool itemAllowsSprint = held is not { } heldState
             || HeldItemMovement.AllowsSprint(heldState, State.SprintStartedAt, sprintHeld && State.HeldItem is not { SprintHeld: true });
-        bool sprinting = sprint is not null && (leavingSprint
+        // An exhausted character does not sprint, whatever its sprint button does.
+        bool sprinting = sprint is not null && !State.Exhausted && (leavingSprint
             || (sprintHeld && strength > 0 && !crouching && !input.WalkRequested && itemAllowsSprint));
         // A super-heavy load walks, whatever the sprint button and the held item ask for; crouching is not affected.
         double? forcedWalk = loaded is { WalkForced: true } walking && load is { } limits && !crouching
@@ -351,7 +352,7 @@ public sealed partial class CharacterSimulation
                 break;
             case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified):
                 // The tick of the press keeps its ground or slide movement; the roll steps from the next tick and ends a slide.
-                roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting, heavy: loaded is { HeavyRoll: true }), movement, yaw, velocity, yaw);
+                roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting, State.Exhausted, loaded is { HeavyRoll: true }), movement, yaw, velocity, yaw);
                 rollNode = RollNodeStep.Start;
                 (slideStarted, exitTicks) = (null, 0);
                 break;
@@ -483,7 +484,7 @@ public sealed partial class CharacterSimulation
         }
 
         Vector3D feet = State.Body?.Position ?? State.Position;
-        LadderStep step = LadderMovement.Step(_data, climbing, LadderInput.From(movement, input, yaw, exhausted: false), feet, State.Velocity,
+        LadderStep step = LadderMovement.Step(_data, climbing, LadderInput.From(movement, input, yaw, State.Exhausted), feet, State.Velocity,
             _data.Names.Dam.PlayerStartCapsule.HalfHeight, seconds, _world);
         bool animated = step.Exit is LadderExit.JumpOff or LadderExit.ClimbOffTop;
         (Vector3D position, Vector3D velocity) = (climbing.PlayingTopEntry || animated) && reported is { } client
@@ -525,6 +526,7 @@ public sealed partial class CharacterSimulation
             CrouchLatched = false,
             Ladder = next,
             LadderFlags = step.Flags,
+            LadderSprinting = step.StaminaDrain,
             LadderFollowedTicks = animated ? 1 : 0,
             LadderDiverged = start is null && State.LadderDiverged,
             CrouchBlockTicks = (step.Flags & _data.Names.GraphFlags.LadderCrouchInputBlocked) != 0 ? LadderMovement.CrouchBlockTicks : Math.Max(0, State.CrouchBlockTicks - 1),

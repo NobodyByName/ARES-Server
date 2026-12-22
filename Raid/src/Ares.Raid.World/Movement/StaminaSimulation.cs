@@ -1,4 +1,3 @@
-using Ares.Common.GameData;
 using Ares.Structs.Game.Movement;
 
 namespace Ares.Raid.World.Movement;
@@ -15,20 +14,14 @@ public enum StaminaDrainSource : byte
 
 /// <summary>The active stamina drain effect.</summary>
 /// <param name="Source">Node that applied it.</param>
-/// <param name="Ticks">Ticks since it was applied; it executes on ticks that are a multiple of its period.</param>
-public readonly record struct StaminaDrain(StaminaDrainSource Source, int Ticks);
-
-/// <summary>Carried load the recharge effect reads.</summary>
-/// <param name="Weight">Carried weight attribute.</param>
-/// <param name="MaximumWeight">Maximum carried weight attribute.</param>
-/// <param name="Buffer">Recharge weight buffer attribute.</param>
-public readonly record struct StaminaLoad(double Weight, double MaximumWeight, double Buffer)
+/// <param name="Ticks">Ticks since it was applied.</param>
+public readonly record struct StaminaDrain(StaminaDrainSource Source, int Ticks)
 {
-    /// <summary>The load of a new character carrying nothing.</summary>
-    public static StaminaLoad Empty { get; } = new(
-        StaminaParameters.StartingWeight,
-        StaminaParameters.StartingMaximumWeight,
-        StaminaParameters.StartingRechargeWeightBuffer);
+    /// <summary>
+    /// Whether the effect executes on this tick: on the one that applied it, then every period. The first period is
+    /// counted from the tick after.
+    /// </summary>
+    public bool Executes => Ticks == 0 || (Ticks > 1 && (Ticks - 1) % StaminaSimulation.DrainPeriodTicks == 0);
 }
 
 /// <summary>Stamina state of one character, owned by the server.</summary>
@@ -37,48 +30,58 @@ public readonly record struct StaminaLoad(double Weight, double MaximumWeight, d
 /// <param name="RechargeRate">Recharge-rate attribute, stamina per second before the load reduces it.</param>
 /// <param name="RechargeTicks">Ticks since the recharge effect was applied (when the character spawned).</param>
 /// <param name="Drain">The active drain effect, if any.</param>
-public readonly record struct StaminaState(float Stamina, float Maximum, float RechargeRate, int RechargeTicks, StaminaDrain? Drain)
+/// <param name="Exhausted">
+/// Whether the persistent action layer marks the character exhausted (<see cref="PawnBlackboard.ExhaustedActionFlag"/>).
+/// It follows the stamina of the tick before, and the movement reads it on the tick after.
+/// </param>
+public readonly record struct StaminaState(float Stamina, float Maximum, float RechargeRate, int RechargeTicks, StaminaDrain? Drain = null, bool Exhausted = false)
 {
-    /// <summary>State of a newly spawned character, on the tick its recharge effect is applied.</summary>
-    public static StaminaState Initial { get; } = new(
-        (float)StaminaParameters.StartingStamina,
-        (float)StaminaParameters.MaximumStamina,
-        (float)StaminaParameters.StartingRechargeRate,
-        0,
-        null);
+    /// <summary>A newly spawned character with full stamina, on the tick its recharge effect is applied.</summary>
+    /// <param name="profile">The character's stamina profile.</param>
+    /// <returns>The state.</returns>
+    public static StaminaState Full(StaminaProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        return new StaminaState(profile.Maximum, profile.Maximum, (float)StaminaParameters.StartingRechargeRate, 0);
+    }
+}
+
+/// <summary>What the moves a character started on a tick cost, before its attributes scale them.</summary>
+/// <param name="Traversal">Cost of a jump and a vault.</param>
+/// <param name="DodgeRoll">Cost of a dodge roll.</param>
+/// <param name="Slide">Cost of a slide, which nothing scales.</param>
+public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRoll = 0, double Slide = 0)
+{
+    /// <summary>What the moves cost a character.</summary>
+    /// <param name="profile">The character's stamina profile.</param>
+    /// <returns>The stamina.</returns>
+    public double For(StaminaProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        return (Traversal * profile.TraversalCostMultiplier) + (DodgeRoll * profile.DodgeRollCostMultiplier) + Slide;
+    }
 }
 
 /// <summary>What the movement did to stamina during one tick.</summary>
 /// <param name="Stance">Character stance the traversal component reports.</param>
 /// <param name="Locomotion">Locomotion the traversal component reports.</param>
 /// <param name="Drain">Node that wants its drain effect active after this tick, or null for none.</param>
-/// <param name="Cost">Sum of the stamina costs started this tick (roll, jump, vault, slide).</param>
-/// <param name="AimMoving">Whether the equipped item aims while moving (lower walking recharge).</param>
-/// <param name="OnLadder">Whether the character is still on a ladder.</param>
-/// <param name="HangingOnRope">Whether the character hangs on a rope.</param>
+/// <param name="Costs">The costs of the moves started this tick (roll, jump, vault, slide).</param>
+/// <param name="AimMoving">Whether the held item makes the character walk or aim (lower walking recharge).</param>
+/// <param name="Hanging">Whether the character holds still on a ladder or hangs on a rope.</param>
 /// <param name="RechargeBlocked">Whether a tag below <c>Attribute.Stamina.BlockRecharge</c> is present for another reason than the drain (for example the slide's).</param>
-/// <param name="DrainBlocked">Whether <c>Attribute.Stamina.BlockDrain</c> is present: costs do not apply and the drain does not execute.</param>
-/// <param name="Load">Carried load, or null for <see cref="StaminaLoad.Empty"/>.</param>
 public readonly record struct StaminaInput(
     CharacterStance Stance,
     LocoMode Locomotion,
     StaminaDrainSource? Drain = null,
-    double Cost = 0,
+    StaminaCosts Costs = default,
     bool AimMoving = false,
-    bool OnLadder = false,
-    bool HangingOnRope = false,
-    bool RechargeBlocked = false,
-    bool DrainBlocked = false,
-    StaminaLoad? Load = null);
-
-/// <summary>Result of one stamina tick.</summary>
-/// <param name="State">State after the tick.</param>
-/// <param name="SprintStartingStamina">Stamina read when a ground sprint applied its drain this tick (the ground node keeps it), else null.</param>
-public readonly record struct StaminaStep(StaminaState State, float? SprintStartingStamina);
+    bool Hanging = false,
+    bool RechargeBlocked = false);
 
 /// <summary>
 /// Stamina as the server's gameplay effects change it: instant costs, the periodic drain while sprinting and the
-/// periodic recharge whose rate follows the stance. Ticks are pawn simulation ticks.
+/// periodic recharge whose rate follows the stance, and the exhausted state it decides. Ticks are pawn simulation ticks.
 /// </summary>
 public static class StaminaSimulation
 {
@@ -88,134 +91,84 @@ public static class StaminaSimulation
     /// <summary>Ticks between two executions of the recharge effect.</summary>
     public static int RechargePeriodTicks { get; } = (int)Math.Round(StaminaParameters.RechargePeriodSeconds / PawnBlackboard.TickSeconds);
 
-    /// <summary>Stamina a dodge roll of this kind costs when it starts.</summary>
-    /// <param name="data">The game data: the dodge-roll sequences.</param>
-    /// <param name="kind">Roll variant.</param>
-    /// <returns>The cost.</returns>
-    public static double DodgeRollCost(GameDataSet data, DodgeRollKind kind)
-    {
-        ArgumentNullException.ThrowIfNull(data);
-        return data.Movement.DodgeRoll(kind).StaminaCost;
-    }
-
     /// <summary>Stamina a vault costs when it starts.</summary>
-    /// <param name="verticalDistance">Vertical vault distance of the vault query.</param>
-    /// <param name="staminaFree">Whether <c>GameplayEffect.StaminaFreeVault</c> is present.</param>
+    /// <param name="height">Height of the vaulted edge above the feet.</param>
     /// <returns>The cost.</returns>
-    public static double VaultCost(double verticalDistance, bool staminaFree = false) =>
-        staminaFree ? 0 : Math.Clamp(verticalDistance / StaminaParameters.VaultFullCostHeight, 0, 1) * StaminaParameters.VaultCost;
-
-    /// <summary>Whether the ground node keeps its sprint drain active this tick.</summary>
-    /// <param name="onGround">Whether the ground node moves on the ground (not in the air).</param>
-    /// <param name="locomotion">Locomotion the ground node derives from its speed.</param>
-    /// <param name="carryingSlowed">Whether <c>GameplayEffect.CarryableSlowedMovement</c> is present.</param>
-    /// <param name="sprintHeld">Whether the sprint input is held.</param>
-    /// <param name="freeSprint">Whether <c>Ability.StaminaFreeSprintAfterSprintDodgeRoll</c> is present.</param>
-    /// <returns>True while sprinting on the ground costs stamina.</returns>
-    public static bool GroundSprintDrains(bool onGround, LocoMode locomotion, bool carryingSlowed = false, bool sprintHeld = false, bool freeSprint = false) =>
-        onGround && !freeSprint && (locomotion == LocoMode.Sprinting || (carryingSlowed && sprintHeld));
+    public static double VaultCost(double height) =>
+        Math.Clamp(height / StaminaParameters.VaultFullCostHeight, 0, 1) * StaminaParameters.VaultCost;
 
     /// <summary>Recharge-rate attribute the traversal component sets for a stance and locomotion.</summary>
-    /// <param name="stance">Character stance.</param>
-    /// <param name="locomotion">Locomotion.</param>
-    /// <param name="aimMoving">Whether the equipped item aims while moving.</param>
-    /// <param name="onLadder">Whether the character is still on a ladder.</param>
-    /// <param name="hangingOnRope">Whether the character hangs on a rope.</param>
+    /// <param name="input">What the movement did this tick.</param>
+    /// <param name="profile">The character's stamina profile.</param>
     /// <returns>Stamina per second.</returns>
-    public static double RechargeRate(CharacterStance stance, LocoMode locomotion, bool aimMoving = false, bool onLadder = false, bool hangingOnRope = false) =>
-        stance switch
+    public static double RechargeRate(StaminaInput input, StaminaProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        double rate = input.Stance switch
         {
-            CharacterStance.Stand => locomotion switch
+            CharacterStance.Stand => input.Locomotion switch
             {
                 LocoMode.Still => StaminaParameters.StillRechargeRate,
-                LocoMode.Walking => aimMoving ? StaminaParameters.AimWalkingRechargeRate : StaminaParameters.WalkingRechargeRate,
+                LocoMode.Walking when input.AimMoving && !profile.WalkingRechargesMore => StaminaParameters.AimWalkingRechargeRate,
+                LocoMode.Walking when input.AimMoving || !profile.WalkingRechargesMore => StaminaParameters.WalkingRechargeRate,
+                LocoMode.Walking => StaminaParameters.StillRechargeRate,
                 LocoMode.Running => StaminaParameters.RunningRechargeRate,
                 _ => 0,
             },
-            CharacterStance.Crouch => locomotion == LocoMode.Still
-                ? StaminaParameters.CrouchedStillRechargeRate
-                : StaminaParameters.CrouchedMovingRechargeRate,
+            CharacterStance.Crouch => profile.CrouchedRechargeMultiplier
+                * (input.Locomotion == LocoMode.Still ? StaminaParameters.CrouchedStillRechargeRate : StaminaParameters.CrouchedMovingRechargeRate),
             CharacterStance.Dbno => StaminaParameters.StillRechargeRate,
             CharacterStance.Slide => StaminaParameters.SlideRechargeRate,
-            CharacterStance.Ladder => onLadder ? StaminaParameters.HangingRechargeRate : 0,
-            CharacterStance.Uncontrolled => hangingOnRope ? StaminaParameters.HangingRechargeRate : 0,
+            CharacterStance.Ladder or CharacterStance.Uncontrolled => input.Hanging ? StaminaParameters.HangingRechargeRate : 0,
             _ => 0,
         };
-
-    /// <summary>Stamina one execution of the recharge effect adds.</summary>
-    /// <param name="rate">Recharge-rate attribute.</param>
-    /// <param name="load">Carried load.</param>
-    /// <returns>The change, before clamping.</returns>
-    public static float RechargeMagnitude(float rate, StaminaLoad load)
-    {
-        float limit = (float)load.MaximumWeight + (float)load.Buffer;
-        float over = Math.Clamp((float)load.Weight - (float)load.MaximumWeight, 0f, limit);
-        float magnitude = rate * (1f - (over / limit));
-        return (float)StaminaParameters.RechargeCoefficient * magnitude;
+        return rate * profile.RechargeMultiplier;
     }
 
-    /// <summary>Graph upper tags a stamina state sets in the pawn frame.</summary>
-    /// <param name="data">The game data: the graph state tag bits.</param>
-    /// <param name="exhausted">Whether the character is exhausted.</param>
-    /// <returns><see cref="GraphTagBits.StatusExhausted"/> while exhausted, else zero.</returns>
-    public static ulong UpperGraphTags(GameDataSet data, bool exhausted)
+    /// <summary>Whether a character is exhausted: from the tick after its stamina ran out until the one after it recovered enough.</summary>
+    /// <param name="before">The state of the tick before.</param>
+    /// <param name="profile">The character's stamina profile.</param>
+    /// <returns>True while exhausted.</returns>
+    public static bool IsExhausted(StaminaState before, StaminaProfile profile)
     {
-        ArgumentNullException.ThrowIfNull(data);
-        return exhausted ? data.Names.GraphTags.StatusExhausted.Mask : 0;
+        ArgumentNullException.ThrowIfNull(profile);
+        // A character whose maximum lies below the threshold recovers with full stamina.
+        double recovered = Math.Max(Math.Min(profile.ExhaustedExitThreshold, profile.Maximum), StaminaParameters.ExhaustedStateEnterThreshold);
+        return before.Stamina < (before.Exhausted ? recovered : StaminaParameters.ExhaustedStateEnterThreshold);
     }
 
-    /// <summary>Advances stamina by one tick: costs, then the drain, then the recharge rate and the recharge.</summary>
+    /// <summary>
+    /// Advances stamina by one tick: the exhausted state from the tick before, then the costs, the drain, the recharge
+    /// rate and the recharge.
+    /// </summary>
     /// <param name="state">State before the tick.</param>
     /// <param name="input">What the movement did this tick.</param>
+    /// <param name="profile">The character's stamina profile.</param>
     /// <returns>The state after the tick.</returns>
-    public static StaminaStep Step(StaminaState state, StaminaInput input)
+    public static StaminaState Step(StaminaState state, StaminaInput input, StaminaProfile profile)
     {
-        float stamina = state.Stamina;
-        if (input.Cost != 0 && !input.DrainBlocked)
+        ArgumentNullException.ThrowIfNull(profile);
+        StaminaDrain? drain = input.Drain is not { } source ? null
+            : state.Drain is { } active && active.Source == source ? active with { Ticks = active.Ticks + 1 }
+            : new StaminaDrain(source, 0);
+        float stamina = Math.Min(state.Stamina, profile.Maximum);
+        if (!profile.CostsBlocked)
         {
-            stamina = Clamp(stamina + (float)-input.Cost, state.Maximum);
+            stamina = Math.Max(0, stamina - (float)input.Costs.For(profile));
+            stamina = drain is { Executes: true } running ? Math.Max(0, stamina - (float)(DrainCost(running.Source) * profile.TraversalCostMultiplier)) : stamina;
         }
 
-        float? starting = null;
-        StaminaDrain? drain = state.Drain;
-        if (input.Drain is not { } source)
-        {
-            drain = null;
-        }
-        else if (drain is { } active && active.Source == source)
-        {
-            drain = active with { Ticks = active.Ticks + 1 };
-        }
-        else
-        {
-            if (source == StaminaDrainSource.GroundSprint)
-            {
-                starting = stamina;
-            }
-
-            drain = new StaminaDrain(source, 0);
-        }
-
-        if (drain is { } running && !input.DrainBlocked && running.Ticks % DrainPeriodTicks == 0)
-        {
-            stamina = Clamp(stamina + DrainMagnitude(running.Source), state.Maximum);
-        }
-
-        float rate = (float)RechargeRate(input.Stance, input.Locomotion, input.AimMoving, input.OnLadder, input.HangingOnRope);
+        float rate = (float)RechargeRate(input, profile);
         int rechargeTicks = state.RechargeTicks + 1;
         if (drain is null && !input.RechargeBlocked && rechargeTicks % RechargePeriodTicks == 0)
         {
-            stamina = Clamp(stamina + RechargeMagnitude(rate, input.Load ?? StaminaLoad.Empty), state.Maximum);
+            stamina = Math.Min(profile.Maximum, stamina + ((float)StaminaParameters.RechargeCoefficient * (rate * profile.RechargeShare)));
         }
 
-        return new StaminaStep(new StaminaState(stamina, state.Maximum, rate, rechargeTicks, drain), starting);
+        return new StaminaState(stamina, profile.Maximum, rate, rechargeTicks, drain, IsExhausted(state, profile));
     }
 
-    private static float DrainMagnitude(StaminaDrainSource source) => source switch
-    {
-        StaminaDrainSource.LadderSprint => (float)LadderParameters.SprintStaminaMagnitude,
-        _ => (float)StaminaParameters.SprintDrainMagnitude,
-    };
-
-    private static float Clamp(float stamina, float maximum) => Math.Clamp(stamina, 0f, maximum);
+    // What one execution of a drain removes.
+    private static double DrainCost(StaminaDrainSource source) =>
+        source == StaminaDrainSource.LadderSprint ? -LadderParameters.SprintStaminaMagnitude : -StaminaParameters.SprintDrainMagnitude;
 }

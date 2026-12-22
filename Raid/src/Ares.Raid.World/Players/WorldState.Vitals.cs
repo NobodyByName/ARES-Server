@@ -112,12 +112,13 @@ public sealed partial class WorldState
         }, objects));
     }
 
-    /// <summary>Creates the character's attribute sets with its health and the selected loadout's carrying limit and weight.</summary>
+    /// <summary>Creates the character's attribute sets with its health, its stamina and the selected loadout's carrying limit and weight.</summary>
     /// <param name="player">The player.</param>
     /// <param name="inventory">The selected loadout.</param>
     /// <param name="vitals">The character's vitals.</param>
+    /// <param name="stamina">The character's stamina.</param>
     /// <returns>The construction blocks.</returns>
-    public IReadOnlyList<DynamicSubobjectContent> AttributeSetCreation(WorldPlayer player, RaidInventory inventory, PlayerVitals vitals)
+    public IReadOnlyList<DynamicSubobjectContent> AttributeSetCreation(WorldPlayer player, RaidInventory inventory, PlayerVitals vitals, StaminaAttributes stamina)
     {
         ArgumentNullException.ThrowIfNull(player);
         ArgumentNullException.ThrowIfNull(inventory);
@@ -142,6 +143,7 @@ public sealed partial class WorldState
                 }
 
                 SetHealth(values, HealthAttributes.Of(vitals));
+                SetCreatedStamina(values, stamina);
                 ActorContentBlock content = Replication.Encode(classPath, values, Objects([]));
                 return new DynamicSubobjectContent(guid, _imports.Classes[classPath], content, null);
             }),

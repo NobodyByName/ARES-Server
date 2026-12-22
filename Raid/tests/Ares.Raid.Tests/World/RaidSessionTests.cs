@@ -24,8 +24,8 @@ public sealed class RaidSessionTests
     // component with the emotes' animation sequences and emote list, the class defaults of the downed, dead,
     // electrified, carried load and burning effects among the ability exports, the character opening with its
     // properties and controller, the active playable area with the character's registration to it, the raider hatches,
-    // and the raid timer in the game state with the times the elevators shut down.
-    private const string ReferenceTrace = "6769d8a727dc2eec106983af61697f4bd094434cb41ab11cfac260d20c4e88ec";
+    // the raid timer in the game state with the times the elevators shut down, and the character's stamina at rest.
+    private const string ReferenceTrace = "e19fd94e258ff1db9aaba3ceba103c2b5e0d9e723aaead2f05079baaf19c15b3";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

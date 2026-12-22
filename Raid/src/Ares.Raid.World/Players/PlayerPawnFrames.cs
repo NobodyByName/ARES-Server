@@ -32,6 +32,9 @@ internal sealed partial class PlayerPawnFrames
 
     // The first tick of the fatal heavy landing the client was last sent a frame of.
     private uint _fatalLandingShown;
+
+    // Whether the newest frame showed the character exhausted.
+    private bool _exhaustedShown;
     private double _framesHeldUntil;
     private uint _weaponVersion;
     private bool _populatedInventorySent;
@@ -218,7 +221,8 @@ internal sealed partial class PlayerPawnFrames
     /// full character state, so later frames carry the movement the client itself predicted (accepted as is): input
     /// frame N reports the position before tick N, so a frame describes the tick before the latest input. They are
     /// sent when the usable focused button changes: the client's interaction (and its animation) only starts once the
-    /// server says it may use the button. Between frames, changed health and shield vitals go out on their own.
+    /// server says it may use the button. They are also sent when the character becomes exhausted or recovers, which the
+    /// server decides and the client's movement obeys. Between frames, changed health and shield vitals go out on their own.
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="input">The client's input frames.</param>
@@ -262,7 +266,7 @@ internal sealed partial class PlayerPawnFrames
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, new PawnMotion(pawn.Location, Yaw: yaw), focus,
                 member.Inventory.InitialBlackboard, member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
                 emptySlots: member.Weapons.EmptyItemSlots(frame));
-            Movement = new PlayerMovement(raid.GameData.Data, frame, pawn.Location, yaw, raid.Collision);
+            Movement = new PlayerMovement(raid.GameData.Data, frame, pawn.Location, yaw, raid.Collision, stamina: member.Stamina, left: member.StaminaLeft);
         }
         else
         {
@@ -284,7 +288,9 @@ internal sealed partial class PlayerPawnFrames
             // The client predicts its landing with the health it had: a fatal one reaches it only in a frame, which must
             // come before the client learns the character is down, or its downed state cuts the landing short.
             bool fatalLanding = Movement?.State(frame) is { Landing: { Fatal: true } fatal } && fatal.StartFrame != _fatalLandingShown;
-            if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding) || frame <= Frame
+            // A frame lacks the client's ladder and zipline nodes too, so the exhausted state waits until the character is off them.
+            bool exhaustedChanged = Movement?.State(frame) is { OnLadder: false, Zipline: null } tired && tired.Exhausted != _exhaustedShown;
+            if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !exhaustedChanged) || frame <= Frame
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
                 || character.Roll is not null || character.Vaulting || character is { Unsettled: true, Landing: not { Fatal: true } } || character.SnapHook.Busy)
@@ -296,6 +302,7 @@ internal sealed partial class PlayerPawnFrames
             }
 
             _fatalLandingShown = character.Landing is { Fatal: true } shown ? shown.StartFrame : _fatalLandingShown;
+            _exhaustedShown = character.Exhausted;
 
             // The character's interactor shows the server-run interaction (an open container is still its search).
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(character, position, before, yaw, input.ActionRotation(frame)), focus, member.Inventory.Blackboard,
@@ -543,6 +550,7 @@ internal sealed partial class PlayerPawnFrames
         {
             Yaw = yaw,
             ShoulderSwapped = Movement?.Latest.ShoulderSwapped ?? false,
+            Stamina = Movement?.Latest.Stamina ?? StaminaState.Full(member.Stamina),
         };
         IReadOnlyDictionary<int, PendulumSlot> state = WithEndedSlots(PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest), 0,
             member.Inventory.Blackboard, member.Weapons.Variables(latest, ItemObjects), TimeOffsetAt(raid, latest, now),
@@ -553,7 +561,7 @@ internal sealed partial class PlayerPawnFrames
         QueueItemUse(raid, player.Player, member.Weapons, sender, keys);
 
         _blackboardKeys = [.. keys];
-        (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout) = (latest, state, 0, 0);
+        (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout, _exhaustedShown) = (latest, state, 0, 0, rest.Exhausted);
         _inventoryVersion = member.Inventory.Version;
         _weaponVersion = member.Weapons.Version;
         _populatedInventorySent = true;

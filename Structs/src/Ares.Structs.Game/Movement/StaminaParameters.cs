@@ -13,9 +13,10 @@ namespace Ares.Structs.Game.Movement;
 public static class StaminaParameters
 {
     /// <summary>
-    /// Seconds between two executions of the drain effect. The effect lasts until removed, executes once when
-    /// applied and then once per period; while active it grants <c>Attribute.Stamina.BlockRecharge</c> and it is
-    /// inhibited while the character has <c>Attribute.Stamina.BlockDrain</c>.
+    /// Seconds between two executions of the drain effect. The effect lasts until removed and executes once when applied,
+    /// so every sprint costs one execution at once, then once per period, the first counted from the tick after. While
+    /// active it grants <c>Attribute.Stamina.BlockRecharge</c> and it is inhibited while the character has
+    /// <c>Attribute.Stamina.BlockDrain</c>.
     /// </summary>
     public const double DrainPeriodSeconds = 0.2;
 
@@ -47,6 +48,9 @@ public static class StaminaParameters
     /// <summary>Vertical vault distance at and above which a vault costs <see cref="VaultCost"/>.</summary>
     public const double VaultFullCostHeight = 350;
 
+    /// <summary>Stamina below which a character becomes exhausted.</summary>
+    public const double ExhaustedStateEnterThreshold = 1;
+
     /// <summary>Stamina at which the exhausted state ends (skill value <c>ExhaustedStateExitThreshold</c>).</summary>
     public const double ExhaustedStateExitThreshold = 20;
 
@@ -71,11 +75,8 @@ public static class StaminaParameters
     /// <summary>Recharge rate while sliding.</summary>
     public const double SlideRechargeRate = 4;
 
-    /// <summary>Recharge rate on a ladder, and in the uncontrolled stance while hanging on a rope.</summary>
+    /// <summary>Recharge rate holding still on a ladder (no input up or down it), and hanging on a rope.</summary>
     public const double HangingRechargeRate = 5.5;
-
-    /// <summary>Stamina a new character starts with.</summary>
-    public static double StartingStamina => Attribute(PropertyNames.Stamina);
 
     /// <summary>Maximum stamina of a new character.</summary>
     public static double MaximumStamina => Attribute(PropertyNames.MaxStamina);
@@ -88,9 +89,6 @@ public static class StaminaParameters
     /// 1 − excess / (maximum weight + buffer), the excess clamped to [0, maximum weight + buffer].
     /// </summary>
     public static double StartingRechargeWeightBuffer => Attribute(PropertyNames.StaminaRechargeWeightBuffer);
-
-    /// <summary>Carried weight of a new character.</summary>
-    public static double StartingWeight => Attribute(PropertyNames.Weight);
 
     /// <summary>Maximum carried weight of a new character.</summary>
     public static double StartingMaximumWeight => Attribute(PropertyNames.MaxWeight);

@@ -67,6 +67,7 @@ public sealed class PlayerMovement
     private Dictionary<uint, int> _rideStarts = [];
     private FrameChanges<VitalInput> _vitals = new(VitalInput.Alive);
     private FrameChanges<CarriedMovement> _loads = new(CarriedMovement.None);
+    private FrameChanges<StaminaProfile> _stamina = new(StaminaProfile.Default);
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
     private readonly CollisionWorld? _collision;
@@ -85,9 +86,13 @@ public sealed class PlayerMovement
     /// <param name="yaw">Spawn facing in radians.</param>
     /// <param name="collision">The level's collision, or null to keep the reported positions.</param>
     /// <param name="tolerance">See <see cref="PositionTolerance"/>; infinite never follows the reports.</param>
-    public PlayerMovement(GameDataSet data, uint frame, Vector3D position, double yaw, CollisionWorld? collision = null, double tolerance = PositionTolerance)
-        : this(data, frame, new CharacterState(0, position, false), yaw, collision, tolerance)
+    /// <param name="stamina">The character's stamina profile, or null for that of a new character.</param>
+    /// <param name="left">The stamina the character has left, or null for full stamina.</param>
+    public PlayerMovement(GameDataSet data, uint frame, Vector3D position, double yaw, CollisionWorld? collision = null, double tolerance = PositionTolerance,
+        StaminaProfile? stamina = null, StaminaState? left = null)
+        : this(data, frame, new CharacterState(0, position, false) { Stamina = left ?? StaminaState.Full(stamina ?? StaminaProfile.Default) }, yaw, collision, tolerance)
     {
+        _stamina = new FrameChanges<StaminaProfile>(stamina ?? StaminaProfile.Default);
     }
 
     private PlayerMovement(GameDataSet data, uint frame, CharacterState state, double yaw, CollisionWorld? collision, double tolerance)
@@ -102,8 +107,8 @@ public sealed class PlayerMovement
 
     /// <summary>
     /// Starts the simulation again at rest at a position, as the character's frames put it there (a teleport): the next
-    /// frame places the body where the client then reports it, without counting it as a re-seed. The counters keep
-    /// their totals apart from the ticks after the frame, which run again.
+    /// frame places the body where the client then reports it, without counting it as a re-seed. The character keeps its
+    /// stamina of that frame, and the counters their totals apart from the ticks after the frame, which run again.
     /// </summary>
     /// <param name="frame">Input frame the character is placed at; simulation goes on with the next one.</param>
     /// <param name="position">Where the character is placed.</param>
@@ -122,6 +127,7 @@ public sealed class PlayerMovement
         {
             Yaw = yaw,
             ShoulderSwapped = _simulation.State.ShoulderSwapped,
+            Stamina = (State(frame) ?? _simulation.State).Stamina,
         }, _collision);
         (_start, Frame, _yaw, _air, _revisedFrom) = (frame, frame, yaw, default, null);
         _ladderStarts.Clear();
@@ -207,6 +213,7 @@ public sealed class PlayerMovement
         copy._rideStarts = new Dictionary<uint, int>(_rideStarts);
         copy._vitals = _vitals.Copy();
         copy._loads = _loads.Copy();
+        copy._stamina = _stamina.Copy();
         return copy;
     }
 
@@ -251,6 +258,24 @@ public sealed class PlayerMovement
     /// <param name="frame">Input frame.</param>
     /// <returns>What the load does to the movement; <see cref="CarriedMovement.None"/> before the first change.</returns>
     public CarriedMovement LoadAt(uint frame) => _loads.At(frame);
+
+    /// <summary>
+    /// The character's stamina profile from a frame on. It holds until the next change; ticks from that frame that have run
+    /// already run again on the next revision.
+    /// </summary>
+    /// <param name="frame">Input frame.</param>
+    /// <param name="profile">The profile.</param>
+    public void SetStamina(uint frame, StaminaProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        _stamina.Set(frame, profile);
+        RunAgainFrom(frame);
+    }
+
+    /// <summary>The character's stamina profile on a frame.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>The profile; the one the simulation started with before the first change.</returns>
+    public StaminaProfile StaminaAt(uint frame) => _stamina.At(frame);
 
     /// <summary>
     /// The client pressed a ladder's climb interaction with the input frame: from that tick the character climbs the
@@ -441,7 +466,10 @@ public sealed class PlayerMovement
         // The client says on which ticks its character is electrified: it moves at the slow's speeds on those.
         bool electrified = _claims.Electrified;
         CarriedMovement carried = LoadAt(frame);
-        MovementModifierInput? load = electrified || carried.Load != CarriedLoad.Normal ? carried.Input(electrified) : null;
+        StaminaProfile stamina = StaminaAt(frame);
+        MovementModifierInput? load = electrified || previous.Exhausted || carried.Load != CarriedLoad.Normal
+            ? carried.Input(electrified) with { Exhausted = previous.Exhausted, DisableExhaustedVault = stamina.ExhaustedVaultsDisabled }
+            : null;
         MovementModifiers? slowed = load is { } limits ? MovementModifiers.From(limits) : null;
         _simulation.Carry(slowed?.GraphTags(_data.Names.GraphTags) ?? 0);
         CharacterState state = landingFatally switch
@@ -466,6 +494,7 @@ public sealed class PlayerMovement
                 load: load),
         };
 
+        VaultState? vaulted = state.Vault;
         bool reseeded = false;
         if (_collision is not null && state.Body is { } body && input.Position(frame + 1) is { } reported)
         {
@@ -548,9 +577,10 @@ public sealed class PlayerMovement
         if (state.Zipline is not null && input.Position(frame + 1) is { } riding)
         {
             _simulation.FollowZipline(riding);
-            state = _simulation.State;
         }
 
+        // A dead character's stamina is assumed to stay as it was.
+        state = vitals.Status == VitalStatus.Dead ? _simulation.State : _simulation.StepStamina(previous, _movement, vaulted, stamina);
         Frame = frame;
         Inputs missing = (input.Received(frame - 1) ? Inputs.None : Inputs.Previous)
             | (input.Received(frame) ? Inputs.None : Inputs.Own)
@@ -567,6 +597,7 @@ public sealed class PlayerMovement
         uint oldest = frame > KeptTicks ? frame - KeptTicks : 0;
         _vitals.ForgetBefore(oldest);
         _loads.ForgetBefore(oldest);
+        _stamina.ForgetBefore(oldest);
         return state;
     }
 

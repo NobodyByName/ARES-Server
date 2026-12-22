@@ -163,6 +163,11 @@ public static class PawnBlackboardFrames
                     // client-kept state such as the camera's shoulder side.
                     ulong actionFlags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.ActionFlagsField)?.Value ?? 0;
                     actionFlags = equipPending ? actionFlags | PawnBlackboard.EquipPendingActionFlag : actionFlags & ~PawnBlackboard.EquipPendingActionFlag;
+                    if (motion.Character is { } tired)
+                    {
+                        actionFlags = tired.Exhausted ? actionFlags | PawnBlackboard.ExhaustedActionFlag : actionFlags & ~PawnBlackboard.ExhaustedActionFlag;
+                    }
+
                     if (mood is { } feeling)
                     {
                         // The client simulates its mood each tick; a frame without it would differ from every combat tick.

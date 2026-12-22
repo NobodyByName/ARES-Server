@@ -21,7 +21,11 @@ public readonly record struct VaultState(
     double Rate,
     double StartTime,
     Vector3D Offset,
-    int Ticks = 0);
+    int Ticks = 0)
+{
+    /// <summary>Height of the vaulted edge above the feet at the start.</summary>
+    public double Height { get; init; }
+}
 
 /// <summary>Result of one vault step.</summary>
 /// <param name="State">Persistent vault state after the step.</param>
@@ -76,7 +80,7 @@ public static class VaultMovement
         double heading = clip.KeepDirection
             ? Math.Atan2(trace.Edge.Y - trace.SearchStart.Y, trace.Edge.X - trace.SearchStart.X)
             : Math.Atan2(-trace.WallNormal.Y, -trace.WallNormal.X);
-        VaultState state = new(clip, trace.Kind, trace.Edge, heading, clip.PlayRate * definitions.GlobalPlayRate, 0, default);
+        VaultState state = new(clip, trace.Kind, trace.Edge, heading, clip.PlayRate * definitions.GlobalPlayRate, 0, default) { Height = trace.Height };
         double start = 0;
         if (clip.DistanceMatching)
         {

@@ -4,6 +4,8 @@ using Ares.Raid.Transport;
 using Ares.Raid.World;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
+using Ares.Raid.World.Players;
+using Ares.Raid.World.Replication;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
@@ -275,13 +277,19 @@ public sealed class InventoryTests
         Assert.Single(AttributeDeliveries(session));
     }
 
-    internal static List<Dictionary<string, object?>> AttributeDeliveries(ScriptedPlayer session)
+    // The updates of its character's attributes a client was sent, apart from the stamina's, which go on their own.
+    internal static List<Dictionary<string, object?>> AttributeDeliveries(ScriptedPlayer session) =>
+        [.. AttributeUpdates(session.Sent.Where(bunch => bunch.Channel == ChannelLayout.Pawn), session.Player)
+            .Where(update => !update.ContainsKey($"{PropertyNames.Stamina}.{PropertyNames.CurrentValue}"))];
+
+    // The updates of a character's attribute set among the bunches of the character's channel.
+    internal static List<Dictionary<string, object?>> AttributeUpdates(IEnumerable<ChannelBunch> bunches, WorldPlayer character)
     {
         int index = CharacterDefaults.AttributeSets.Select(set => set.Class).ToList().IndexOf(ClassPaths.PioneerCharacterAttributeSet);
-        ulong guid = session.Player.AttributeSets[index];
+        ulong guid = character.AttributeSets[index];
         PropertyCodec codec = new(new ValueCodec(GameReplication.Catalog, []));
         List<Dictionary<string, object?>> updates = [];
-        foreach (ChannelBunch bunch in session.Sent.Where(bunch => bunch is { Channel: 6, PackageExports: false, Opened: false }))
+        foreach (ChannelBunch bunch in bunches.Where(bunch => bunch is { PackageExports: false, Opened: false }))
         {
             try
             {

@@ -244,7 +244,8 @@ public sealed class PlayerDownedTests
 
         // The character's attribute set was created on the other client when the character showed up.
         HealthAttributes up = HealthAttributes.Of(vitals);
-        Assert.Equal(1, Count(second, Bunches.Actor(0, state.ObservedAttributeSetCreation(downed, up).Write)));
+        StaminaAttributes resting = StaminaAttributes.Default with { RechargeRate = (float)StaminaParameters.StillRechargeRate };
+        Assert.Equal(1, Count(second, Bunches.Actor(0, state.ObservedAttributeSetCreation(downed, up, resting).Write)));
 
         // Going down is one bunch, in the game's order: life state, health, tag counts, knockout and revive interactions.
         Assert.True(vitals.Down());
