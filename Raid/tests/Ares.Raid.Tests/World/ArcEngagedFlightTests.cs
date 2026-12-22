@@ -112,6 +112,23 @@ public sealed class ArcEngagedFlightTests
     }
 
     [Fact]
+    public void In_air_its_pathing_takes_for_blocked_it_does_not_back_out_while_nothing_is_in_its_way()
+    {
+        AirNavigationOctree octree = SyntheticOctree.Build(100, 7, new Vector3D(-6400, -6400, -3000), [(new Vector3D(-150, -150, 450), new Vector3D(40, 150, 750))]);
+        CollisionWorld world = new(SyntheticMaps.Builder().Build()) { Air = new AirNavigation(new MapAirNavigation(GameBuild.GameDataBuildId, "Test_P", [octree])) };
+        Vector3D home = new(0, 0, 600);
+        ArcEngagedFlight flight = Engage(new ArcPose(home, default, 0, 0, true), home, world, 6);
+        ArcPerception alert = new(ArcAiState.Alert, 0, null, false, null, 0, null, false);
+        for (double time = Tick; time <= 20; time += Tick)
+        {
+            flight.Advance(time, alert);
+            Assert.Null(flight.BackingOut);
+        }
+
+        Assert.InRange(Distance(flight.Body.Pose.Location, home), 0, 150);
+    }
+
+    [Fact]
     public void Idle_again_it_flies_back_to_the_point_of_its_route_it_left_at_cruise_speed()
     {
         Vector3D home = new(0, 0, 600);

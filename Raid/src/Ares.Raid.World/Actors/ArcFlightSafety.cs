@@ -94,8 +94,18 @@ internal sealed class ArcFlightSafety
             return false;
         }
 
-        return Sweep(from, to, _radius + _clearance) is not { } hit || (hit.StartPenetrating && Sweep(from, to, _radius) is not { StartPenetrating: false });
+        return Unobstructed(from, to);
     }
+
+    /// <summary>
+    /// Whether its body with its clearance flies straight from one point to the other touching nothing (setting off as
+    /// <see cref="Clear"/> does), whatever its pathing makes of the air there: its cells are coarse, so a point beside a
+    /// railing can lie in a blocked one with nothing in its way.
+    /// </summary>
+    /// <param name="from">Where it sets off, in world centimetres.</param>
+    /// <param name="to">Where it flies to.</param>
+    public bool Unobstructed(Double3 from, Double3 to) =>
+        Sweep(from, to, _radius + _clearance) is not { } hit || (hit.StartPenetrating && Sweep(from, to, _radius) is not { StartPenetrating: false });
 
     /// <summary>
     /// Whether its body alone, without its clearance, gets straight from one point to the other touching nothing, once it is

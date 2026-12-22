@@ -17,7 +17,7 @@ internal sealed class ArcWayOut
     private const double CheckSeconds = 0.25;
     private const double TrySeconds = 3;
 
-    // It has reached a spot this close to it (cm).
+    // It has reached a spot this close to it (cm), or half the way there for a spot nearer than twice that.
     private const double ReachedDistance = 60;
 
     // How far away it looks for spots, in shares of its body radius.
@@ -32,6 +32,7 @@ internal sealed class ArcWayOut
     private readonly double _radius;
     private Double3? _spot;
     private Double3? _givenUp;
+    private double _reached;
     private double _until;
     private double _checkAt = double.NegativeInfinity;
 
@@ -49,7 +50,7 @@ internal sealed class ArcWayOut
     {
         if (_spot is { } spot)
         {
-            if ((spot - location).Length() > ReachedDistance && clock < _until)
+            if ((spot - location).Length() > _reached && clock < _until)
             {
                 return spot;
             }
@@ -65,12 +66,13 @@ internal sealed class ArcWayOut
 
         _checkAt = clock + CheckSeconds;
         bool pressed = stuckSeconds >= PressedSeconds;
-        if (!pressed && (_safety.Octree?.Locate(location).IsFree != false || _safety.Clear(location, goal)))
+        if (!pressed && (_safety.Octree?.Locate(location).IsFree != false || _safety.Unobstructed(location, goal)))
         {
             return null;
         }
 
         _spot = Nearest(location, goal);
+        _reached = _spot is { } open ? Math.Min(ReachedDistance, (open - location).Length() / 2) : 0;
         _until = clock + TrySeconds;
         return _spot;
     }
