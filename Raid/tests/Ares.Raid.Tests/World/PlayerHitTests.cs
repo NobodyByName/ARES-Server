@@ -55,10 +55,9 @@ public sealed class PlayerHitTests
             (ArcBulletHit hit, double at) = pattern[index];
             ArcShotMessage shot = shots[index];
             Assert.Equal((arc.Index, arc.Class, arc.Guid, Target, shot.Start), (hit.Arc, hit.Class, hit.ArcGuid, hit.Target, hit.Muzzle));
-            Assert.Null(shot.Impact);
 
             // It lands at the first advance once it has flown from the muzzle to the capsule.
-            Assert.Equal(shot.Time + (Distance(hit.Muzzle, hit.Impact) / Rifle.Ability.MuzzleSpeed), hit.ArrivesAt, 1e-9);
+            Assert.Equal(shot.Time + (Distance(hit.Muzzle, hit.Impact) / Rifle.Ability.MuzzleSpeed), hit.ArrivesAt, 1e-5);
             Assert.InRange(at, hit.ArrivesAt, hit.ArrivesAt + Step + 1e-9);
             Assert.True(at > shot.Time);
 
@@ -69,6 +68,28 @@ public sealed class PlayerHitTests
             Assert.Equal((hit.Impact.Z - (centre.Z - Profile.TargetHalfHeight)) / (2 * Profile.TargetHalfHeight), hit.HeightFraction, 1e-9);
             Assert.Equal(ArmorZone.Body, TestGameData.Raid.PlayerDamage.ZoneAt(hit.HeightFraction));
         }
+
+        Assert.DoesNotContain(arcs.FireLog(arc).Since(0), message => message is ArcImpactMessage);
+    }
+
+    [Fact]
+    public void A_bullet_hits_whoever_steps_into_its_way()
+    {
+        const ulong Other = 0x5252;
+        (WorldArcs arcs, WorldArc arc, List<ArcSensedPlayer> players, List<(ArcBulletHit Hit, double At)> landed, Action<double> run) = Raid();
+        players.Add(new ArcSensedPlayer(Target, s_near, default, CharacterStance.Stand, false, LocoMode.Still, null));
+        Assert.True(arcs.ForceAlertness(arc, new ArcForcedAlertness(ArcAiState.Combat, Target)));
+        while (!arcs.FireLog(arc).Since(0).OfType<ArcShotMessage>().Any())
+        {
+            run(Step);
+        }
+
+        // Another player halfway, while the first bullet has just left the muzzle.
+        players.Add(new ArcSensedPlayer(Other, s_near with { X = s_near.X - 200 }, default, CharacterStance.Stand, false, LocoMode.Still, null));
+        run(1);
+
+        Assert.NotEmpty(landed);
+        Assert.All(landed, bullet => Assert.Equal(Other, bullet.Hit.Target));
     }
 
     [Fact]

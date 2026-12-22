@@ -95,8 +95,8 @@ public sealed record ArcActivationPattern(
 /// <param name="PredictionWeight">Share of the target's velocity a lead uses (<c>PredictionWeight</c>).</param>
 /// <param name="OnlyPredictMovementWithSight">Whether a shot leads only a target the ARC sees (<c>bOnlyPredictMovementWithSight</c>).</param>
 /// <param name="MaxMuzzleDeviationDegrees">
-/// Most a lead may turn a shot from the muzzle's aim, in degrees (<c>MaxMuzzleDeviationAngleDeg</c>); a larger lead turns
-/// it by this much towards the lead.
+/// Most a shot may turn away from the direction its gun points in, in degrees (<c>MaxMuzzleDeviationAngleDeg</c>). It does not
+/// limit how far a gun leads its target, since the gun itself turns to the lead.
 /// </param>
 /// <param name="SpawnLocationOutOffset">How far along the shot direction a bullet starts in front of the muzzle (<c>SpawnLocationOutOffset</c>).</param>
 /// <param name="MuzzleSocketName">The name of the muzzle socket the ability fires from (<c>MuzzleSocketName</c>).</param>

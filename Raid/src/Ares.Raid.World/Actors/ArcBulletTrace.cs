@@ -15,6 +15,14 @@ public static class ArcBulletTrace
     /// <summary>Largest distance between a chord and the curved path it stands for, in centimetres.</summary>
     private const double ChordSag = 1;
 
+    /// <summary>
+    /// The longest flight time one chord may span: a parabola's chord over time t sags g·t²/8 at its middle. Infinite
+    /// without gravity.
+    /// </summary>
+    /// <param name="gravityZ">Acceleration along Z, in centimetres per second squared.</param>
+    /// <returns>The time, in seconds.</returns>
+    internal static double StepSeconds(double gravityZ) => Math.Sqrt(8 * ChordSag / Math.Abs(gravityZ));
+
     /// <summary>Where a bullet first hits the world (gravity-curved path), within its range.</summary>
     /// <param name="collision">The raid's collision.</param>
     /// <param name="start">Muzzle position, world centimetres.</param>
@@ -29,14 +37,15 @@ public static class ArcBulletTrace
         Double3 current = Double3.From(velocity);
         double speed = current.Length();
 
-        // A parabola's chord over time t sags g·t²/8 at its middle; without gravity one chord covers the whole range.
-        double step = gravityZ != 0 ? Math.Sqrt(8 * ChordSag / Math.Abs(gravityZ)) : range / speed;
+        // Without gravity one chord covers the whole range.
+        double step = gravityZ != 0 ? StepSeconds(gravityZ) : range / speed;
         if (!double.IsFinite(step) || step <= 0)
         {
             return null;
         }
 
         Double3 position = Double3.From(start);
+        double seconds = 0;
         double left = range;
         while (left > 0)
         {
@@ -50,10 +59,12 @@ public static class ArcBulletTrace
             double reach = Math.Min(length, left);
             if (collision.Raycast(position.ToVector3D(), chord.ToVector3(), reach, ArcWeaponDefaults.BulletTraceChannel, CollisionComplexity.Complex) is { } hit)
             {
-                Double3 direction = current + new Double3(0, 0, gravityZ * step * hit.Distance / length);
-                return new ArcBulletImpact(hit.Point, hit.Normal, direction.Normalized().ToVector3());
+                double flown = step * hit.Distance / length;
+                Double3 direction = current + new Double3(0, 0, gravityZ * flown);
+                return new ArcBulletImpact(hit.Point, hit.Normal, direction.Normalized().ToVector3(), seconds + flown);
             }
 
+            seconds += step;
             left -= reach;
             position += chord;
             current += new Double3(0, 0, gravityZ * step);

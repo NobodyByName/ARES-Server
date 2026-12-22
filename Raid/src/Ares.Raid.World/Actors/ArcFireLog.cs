@@ -29,15 +29,22 @@ public sealed record ArcActivationMessage(double Time, ProceduralActivationCall 
 /// <param name="Velocity">Initial velocity, centimetres per second.</param>
 /// <param name="Range">Bullet range, centimetres.</param>
 /// <param name="GravityScale">Gravity scale of the projectile.</param>
-/// <param name="Impact">Where the bullet hits the world, if it does within its range and does not hit its target first.</param>
-public sealed record ArcShotMessage(double Time, Vector3D Start, Vector3 Velocity, float Range, float GravityScale, ArcBulletImpact? Impact)
+/// <param name="ProjectileClass">Class path of the projectile.</param>
+public sealed record ArcShotMessage(double Time, Vector3D Start, Vector3 Velocity, float Range, float GravityScale, string ProjectileClass)
     : ArcFireMessage(Time);
+
+/// <summary>A bullet of the ARC arriving where it hits the world, having met no player on its way.</summary>
+/// <param name="Time">Raid clock when it arrives, in seconds.</param>
+/// <param name="Impact">The impact.</param>
+/// <param name="ProjectileClass">Class path of the projectile.</param>
+public sealed record ArcImpactMessage(double Time, ArcBulletImpact Impact, string ProjectileClass) : ArcFireMessage(Time);
 
 /// <summary>Where a bullet hits the world.</summary>
 /// <param name="Point">Impact point, world centimetres.</param>
 /// <param name="Normal">Surface normal at the impact.</param>
 /// <param name="Direction">Bullet direction at the impact (unit).</param>
-public readonly record struct ArcBulletImpact(Vector3D Point, Vector3 Normal, Vector3 Direction);
+/// <param name="Seconds">Flight time from the muzzle to the impact.</param>
+public readonly record struct ArcBulletImpact(Vector3D Point, Vector3 Normal, Vector3 Direction, double Seconds);
 
 /// <summary>
 /// An ARC's fire messages in order. Each client keeps a cursor (<see cref="End"/> when its channel opens) and takes what

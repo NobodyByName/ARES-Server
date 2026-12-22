@@ -6,10 +6,10 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Point">The entry point, in world centimetres.</param>
 /// <param name="Normal">The capsule's surface normal there (unit).</param>
 /// <param name="HeightFraction">Height of the entry on the capsule, from 0 at its bottom to 1 at its top.</param>
-internal readonly record struct ArcCapsuleEntry(Vector3D Point, Vector3D Normal, double HeightFraction);
+public readonly record struct ArcCapsuleEntry(Vector3D Point, Vector3D Normal, double HeightFraction);
 
 /// <summary>The geometry of an ARC's shots: muzzle positions, lead, spread and where a bullet's path enters a capsule.</summary>
-internal static class ArcGunnery
+public static class ArcGunnery
 {
     private const double ToRadians = Math.PI / 180;
 
@@ -29,55 +29,57 @@ internal static class ArcGunnery
 
     /// <summary>
     /// Where to aim to meet a moving target: its centre moved along its velocity for the bullet's flight time (refined once
-    /// for the longer flight), the move scaled by the prediction weight, and turned back toward the centre so that the aim
-    /// bends no more than the deviation limit from it.
+    /// for the longer flight), the move scaled by the prediction weight. The gun turns to this point, so the deviation its
+    /// bullets are allowed from the gun's direction does not limit the lead.
     /// </summary>
     /// <param name="muzzle">The muzzle, in world centimetres.</param>
     /// <param name="centre">The target's centre, in world centimetres.</param>
     /// <param name="velocity">The target's velocity, in centimetres per second.</param>
     /// <param name="muzzleSpeed">The bullet's speed, in centimetres per second.</param>
     /// <param name="weight">Share of the predicted move to aim with.</param>
-    /// <param name="maxDeviationDegrees">Most the aim may bend from the centre, in degrees.</param>
     /// <returns>The aim point, in world centimetres.</returns>
-    public static Vector3D Lead(Vector3D muzzle, Vector3D centre, Vector3D velocity, double muzzleSpeed, double weight, double maxDeviationDegrees)
+    public static Vector3D Lead(Vector3D muzzle, Vector3D centre, Vector3D velocity, double muzzleSpeed, double weight)
     {
         double flight = Distance(muzzle, centre) / muzzleSpeed;
         Vector3D predicted = Add(centre, velocity, flight * weight);
         flight = Distance(muzzle, predicted) / muzzleSpeed;
         predicted = Add(centre, velocity, flight * weight);
-        Vector3D toCentre = Sub(centre, muzzle);
-        Vector3D toPredicted = Sub(predicted, muzzle);
-        double length = Length(toPredicted);
-        if (!(Length(toCentre) > 0) || !(length > 0))
-        {
-            return predicted;
-        }
-
-        Vector3D from = Scale(toCentre, 1 / Length(toCentre));
-        Vector3D to = Scale(toPredicted, 1 / length);
-        double angle = Math.Acos(Math.Clamp(Dot(from, to), -1, 1));
-        double limit = maxDeviationDegrees * ToRadians;
-        if (angle <= limit)
-        {
-            return predicted;
-        }
-
-        // The direction the limit away from the centre, on the arc toward the predicted point.
-        double sine = Math.Sin(angle);
-        Vector3D bent = Add(Scale(from, Math.Sin(angle - limit) / sine), to, Math.Sin(limit) / sine);
-        return Add(muzzle, bent, length);
+        return predicted;
     }
 
-    /// <summary>The unit direction from a muzzle to an aim point; the ARC's heading when they coincide.</summary>
+    /// <summary>
+    /// The unit direction to fire in from a muzzle so that the bullet, dropping on its way, passes through an aim point
+    /// (the flatter of the two such paths; as far as it carries when the point is out of its reach); the ARC's heading when
+    /// they coincide.
+    /// </summary>
     /// <param name="muzzle">The muzzle.</param>
     /// <param name="aimPoint">The aim point.</param>
     /// <param name="pose">The ARC's pose.</param>
+    /// <param name="muzzleSpeed">The bullet's speed, in centimetres per second.</param>
+    /// <param name="gravityScale">Gravity scale of the bullet (1 = world gravity).</param>
     /// <returns>The direction.</returns>
-    public static Vector3D Direction(Vector3D muzzle, Vector3D aimPoint, ArcPose pose)
+    public static Vector3D Direction(Vector3D muzzle, Vector3D aimPoint, ArcPose pose, double muzzleSpeed, double gravityScale)
     {
         Vector3D toward = Sub(aimPoint, muzzle);
         double length = Length(toward);
-        return length * length > NoLength ? Scale(toward, 1 / length) : new Vector3D(Math.Cos(pose.Yaw), Math.Sin(pose.Yaw), 0);
+        if (length * length <= NoLength)
+        {
+            return new Vector3D(Math.Cos(pose.Yaw), Math.Sin(pose.Yaw), 0);
+        }
+
+        double flat = Math.Sqrt((toward.X * toward.X) + (toward.Y * toward.Y));
+        if (flat * flat <= NoLength)
+        {
+            return Scale(toward, 1 / length);
+        }
+
+        // The slope s of a throw through (d, h) at speed v solves g·d²·s² - 2·v²·d·s + g·d² + 2·v²·h = 0.
+        double gravity = -ArcHoverTuning.GravityZ * gravityScale;
+        double square = muzzleSpeed * muzzleSpeed;
+        double drop = (gravity * flat * flat) + (2 * square * toward.Z);
+        double reach = (square * square) - (gravity * drop);
+        double slope = reach >= 0 ? drop / (flat * (square + Math.Sqrt(reach))) : square / (gravity * flat);
+        return Normalize(toward with { Z = flat * slope });
     }
 
     /// <summary>A direction drawn uniformly within a cone around a unit direction.</summary>

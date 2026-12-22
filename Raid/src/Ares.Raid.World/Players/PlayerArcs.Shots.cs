@@ -14,30 +14,17 @@ namespace Ares.Raid.World.Players;
 // bullet or impact is not sent again.
 internal sealed partial class PlayerArcs
 {
-    // Most impacts waiting for their bullet to arrive; the oldest are dropped.
-    private const int MaxPendingImpacts = 64;
-
     // Position in each ARC's fire log up to which this client has its bullets, by ARC index; none before its first service.
     private List<long>? _shotCursors;
 
     // The bunch naming the controller's bullet proxy and the projectile classes; none before the first bullet near the client.
     private ReliableKey? _proxyKey;
 
-    // The capability each ARC last started a pattern of, by ARC index: its bullets are that weapon's.
-    private Dictionary<int, byte> _firing = [];
-
-    private List<PendingImpact> _impacts = [];
-
-    private void CopyShots(PlayerArcs copy)
-    {
-        copy._shotCursors = _shotCursors is null ? null : [.. _shotCursors];
-        copy._firing = new Dictionary<int, byte>(_firing);
-        copy._impacts = [.. _impacts];
-    }
+    private void CopyShots(PlayerArcs copy) => copy._shotCursors = _shotCursors is null ? null : [.. _shotCursors];
 
     // The bullets and impacts the ARCs fired since the last service. ARCs there at the client's first service start after
     // what they fired before; an ARC spawned later from its first message.
-    private void ServiceShots(IPlayerChannelsContext player, ReliableSender sender, double now)
+    private void ServiceShots(IPlayerChannelsContext player, ReliableSender sender)
     {
         WorldArcs arcs = player.Raid.Arcs;
         IReadOnlyList<WorldArc> all = arcs.All;
@@ -65,11 +52,11 @@ internal sealed partial class PlayerArcs
                 switch (message)
                 {
                     case ArcShotMessage shot:
-                        Shoot(player, sender, arc, shot, bulletRange, impactRange);
+                        Shoot(player, sender, arc, shot, bulletRange);
                         continue;
-                    case ArcActivationMessage activation:
-                        _firing[index] = activation.Activation.CapabilityId;
-                        break;
+                    case ArcImpactMessage impact:
+                        Hit(player, sender, impact, impactRange);
+                        continue;
                 }
 
                 if (near)
@@ -80,62 +67,36 @@ internal sealed partial class PlayerArcs
 
             _shotCursors[index] = log.End;
         }
-
-        SendImpacts(player, sender, now);
     }
 
-    // One bullet: its effect when its muzzle is near enough, and its impact, if any, kept until the bullet arrives. The
-    // effect names the ARC as the shooter only when the client has the ARC, and no shooter otherwise.
-    private void Shoot(IPlayerChannelsContext player, ReliableSender sender, WorldArc arc, ArcShotMessage shot, double bulletRange, double impactRange)
+    // One bullet's effect, when its muzzle is near enough. It names the ARC as the shooter only when the client has the ARC,
+    // and no shooter otherwise.
+    private void Shoot(IPlayerChannelsContext player, ReliableSender sender, WorldArc arc, ArcShotMessage shot, double range)
     {
-        if (Projectile(player.Raid, arc) is not { } projectile)
+        if (ArcRoutes.Distance(shot.Start, player.RelevancePosition) > range || !ProxyNamed(player, sender))
         {
             return;
         }
 
-        if (ArcRoutes.Distance(shot.Start, player.RelevancePosition) <= bulletRange && ProxyNamed(player, sender))
-        {
-            NetObjectReference firedBy = Has(arc.Index) ? new NetObjectReference(arc.Guid) : NetObjectReference.None;
-            Vector3 start = new((float)shot.Start.X, (float)shot.Start.Y, (float)shot.Start.Z);
-            BulletSpawnEffect effect = new(projectile, start, shot.Velocity, shot.Range, shot.GravityScale, ArcWeaponDefaults.BulletTraceChannel, firedBy);
-            sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, effect.ToBlock()).Write));
-        }
+        NetObjectReference firedBy = Has(arc.Index) ? new NetObjectReference(arc.Guid) : NetObjectReference.None;
+        Vector3 start = new((float)shot.Start.X, (float)shot.Start.Y, (float)shot.Start.Z);
+        BulletSpawnEffect effect = new(Projectile(player, shot.ProjectileClass), start, shot.Velocity, shot.Range, shot.GravityScale,
+            ArcWeaponDefaults.BulletTraceChannel, firedBy);
+        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, effect.ToBlock()).Write));
+    }
 
-        if (shot.Impact is not { } impact)
+    // One bullet's impact on the world, when the client is near enough to it.
+    private void Hit(IPlayerChannelsContext player, ReliableSender sender, ArcImpactMessage message, double range)
+    {
+        ArcBulletImpact impact = message.Impact;
+        if (ArcRoutes.Distance(impact.Point, player.RelevancePosition) > range || !ProxyNamed(player, sender))
         {
             return;
         }
 
-        float speed = shot.Velocity.Length();
-        double arrival = shot.Time + (speed > 0 ? ArcRoutes.Distance(shot.Start, impact.Point) / speed : 0);
-        if (_impacts.Count >= MaxPendingImpacts)
-        {
-            _impacts.RemoveAt(0);
-        }
-
-        BulletHitData data = new(projectile, impact.Point, QuantizedDirection.Compress(impact.Normal), QuantizedDirection.Compress(impact.Direction),
-            NetObjectReference.None, true);
-        _impacts.Add(new PendingImpact(arrival, impactRange, data));
-    }
-
-    // The impacts whose bullets have arrived, to the client when it is near enough to them then.
-    private void SendImpacts(IPlayerChannelsContext player, ReliableSender sender, double now)
-    {
-        List<PendingImpact> waiting = [];
-        foreach (PendingImpact impact in _impacts)
-        {
-            if (impact.At > now)
-            {
-                waiting.Add(impact);
-            }
-            else if (ArcRoutes.Distance(impact.Data.ImpactPoint, player.RelevancePosition) <= impact.Range && ProxyNamed(player, sender))
-            {
-                ActorContentBlock call = new BulletHitEffect(impact.Data).ToBlock();
-                sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, call).Write));
-            }
-        }
-
-        _impacts = waiting;
+        BulletHitData data = new(Projectile(player, message.ProjectileClass), impact.Point, QuantizedDirection.Compress(impact.Normal),
+            QuantizedDirection.Compress(impact.Direction), NetObjectReference.None, true);
+        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, new BulletHitEffect(data).ToBlock()).Write));
     }
 
     /// <summary>
@@ -172,21 +133,5 @@ internal sealed partial class PlayerArcs
         return false;
     }
 
-    // The projectile class of the ARC's bullets: that of the weapon it last started a pattern of, else of its first weapon;
-    // none for an ARC without weapons.
-    private NetObjectReference? Projectile(RaidWorld raid, WorldArc arc)
-    {
-        if (!raid.GameData.Data.ArcWeapons.ByClass.TryGetValue(arc.Class.Class.Class, out ArcWeaponSet? set) || set.Weapons.Count == 0)
-        {
-            return null;
-        }
-
-        ArcWeapon weapon = _firing.TryGetValue(arc.Index, out byte capability)
-            ? set.Weapons.FirstOrDefault(candidate => candidate.CapabilityId == capability) ?? set.Weapons[0]
-            : set.Weapons[0];
-        return new NetObjectReference(raid.ArcProjectiles.Class(weapon.Ability.ProjectileClass));
-    }
-
-    // A world impact waiting for its bullet: when it arrives, the range within which clients see it, and its effect.
-    private readonly record struct PendingImpact(double At, double Range, BulletHitData Data);
+    private static NetObjectReference Projectile(IPlayerChannelsContext player, string projectileClass) => new(player.Raid.ArcProjectiles.Class(projectileClass));
 }

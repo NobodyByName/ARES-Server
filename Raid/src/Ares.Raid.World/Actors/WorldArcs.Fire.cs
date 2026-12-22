@@ -36,7 +36,7 @@ public readonly record struct ArcShotLogEntry(int Arc, ArcClass Class, ArcPatter
     };
 }
 
-/// <summary>A bullet of an ARC that passed through the player it was fired at, landing when it arrives.</summary>
+/// <summary>A bullet of an ARC that flew into a player, whether it was fired at them or not.</summary>
 /// <param name="Arc">The ARC's index in <see cref="WorldArcs.All"/>.</param>
 /// <param name="Class">The ARC.</param>
 /// <param name="ArcGuid">The ARC's actor.</param>
@@ -46,30 +46,30 @@ public readonly record struct ArcShotLogEntry(int Arc, ArcClass Class, ArcPatter
 /// <param name="Impact">Where it entered the player's capsule, in world centimetres.</param>
 /// <param name="Normal">The capsule's surface normal there (unit).</param>
 /// <param name="HeightFraction">Height of the entry on the capsule, from 0 at its bottom to 1 at its top.</param>
-/// <param name="ArrivesAt">Raid clock when it arrives: its flight from the muzzle at the weapon's muzzle speed.</param>
+/// <param name="ArrivesAt">Raid clock when it entered it.</param>
 public sealed record ArcBulletHit(int Arc, ArcClass Class, ulong ArcGuid, ulong Target, ArcWeapon Weapon, Vector3D Muzzle, Vector3D Impact, Vector3D Normal,
     double HeightFraction, double ArrivesAt);
 
 /// <summary>
 /// ARC weapon fire (<see cref="ArcFireControl"/>): each ARC with a weapon (<see cref="ArcShootingData"/>) fires patterns at
 /// its target while in combat, after its other passes each advance. Clients learn of it from its fire log
-/// (<see cref="FireLog"/>) and its turret aim in its blackboard. Bullets hit the world (impacts traced on the collision)
-/// or, when their path passes through the target's capsule before any world hit, the target: such a bullet lands
-/// (<see cref="BulletLanded"/>) at the first advance once it arrives, judged by where the target stood when it was fired,
-/// and has no world impact. Each pattern is logged (<see cref="ShotEvents"/>).
+/// (<see cref="FireLog"/>) and its turret aim in its blackboard. Each bullet flies on every advance
+/// (<see cref="ArcBulletFlight"/>) until it enters a player, whoever stands in its way then (<see cref="BulletLanded"/>),
+/// or arrives where it hits the world, traced on the collision (<see cref="ArcImpactMessage"/>). Each pattern is logged
+/// (<see cref="ShotEvents"/>).
 /// </summary>
 public sealed partial class WorldArcs
 {
     /// <summary>Name of the log line of each fire pattern of an ARC.</summary>
     public const string ShotEventName = "raid_arc_shot";
 
-    // Most bullets in flight toward players; the oldest are dropped.
-    private const int MaxFlyingBullets = 256;
+    // Most bullets in flight; the oldest are dropped.
+    private const int MaxFlyingBullets = 1024;
 
     private readonly List<ArcShotLogEntry> _shotEvents = [];
-    private readonly List<ArcBulletHit> _flying = [];
+    private readonly List<FlyingBullet> _flying = [];
 
-    /// <summary>Where the bullets that reach a player land, once they arrive; without, they land nowhere.</summary>
+    /// <summary>Where the bullets that fly into a player land; without, they land nowhere.</summary>
     public Action<ArcBulletHit>? BulletLanded { get; init; }
 
     /// <summary>How ARCs fire at players; without, none fires.</summary>
@@ -193,7 +193,8 @@ public sealed partial class WorldArcs
         }
     }
 
-    // The bullets in flight toward players that have arrived land, in the order they were fired.
+    // The bullets in flight fly on, in the order they were fired; those that flew into a player land, and those that reached
+    // their world impact tell clients.
     private void Land(double now)
     {
         if (_flying.Count == 0)
@@ -201,15 +202,29 @@ public sealed partial class WorldArcs
             return;
         }
 
-        ArcBulletHit[] arrived = [.. _flying.Where(bullet => bullet.ArrivesAt <= now)];
-        _flying.RemoveAll(bullet => bullet.ArrivesAt <= now);
-        foreach (ArcBulletHit bullet in arrived)
+        IReadOnlyList<ArcSensedPlayer> players = Players?.Invoke() ?? [];
+        List<ArcBulletHit> landed = [];
+        foreach ((WorldArc arc, ArcWeapon weapon, Vector3D muzzle, double firedAt, ArcBulletFlight flight) in _flying)
         {
-            BulletLanded?.Invoke(bullet);
+            if (flight.Advance(now - firedAt, players) is { } met)
+            {
+                landed.Add(new ArcBulletHit(arc.Index, arc.Class, arc.Guid, met.Target, weapon, muzzle, met.Entry.Point, met.Entry.Normal,
+                    met.Entry.HeightFraction, firedAt + met.Seconds));
+            }
+            else if (flight is { Ended: true, Impact: { } impact })
+            {
+                _motions[arc.Index].FireLog.Add(new ArcImpactMessage(firedAt + impact.Seconds, impact, weapon.Ability.ProjectileClass));
+            }
+        }
+
+        _flying.RemoveAll(bullet => bullet.Flight.Ended);
+        foreach (ArcBulletHit hit in landed)
+        {
+            BulletLanded?.Invoke(hit);
         }
     }
 
-    private void Launch(ArcBulletHit bullet)
+    private void Launch(FlyingBullet bullet)
     {
         if (_flying.Count >= MaxFlyingBullets)
         {
@@ -234,11 +249,15 @@ public sealed partial class WorldArcs
         return null;
     }
 
-    // Aims and fires for one ARC at one update: the muzzle of its first intact gun part, the target where the ARC knows it
-    // to be (where the player really is for a forced pattern), lead on the target's movement while seen.
+    // A bullet in flight: the ARC and weapon that fired it, from where and when.
+    private readonly record struct FlyingBullet(WorldArc Arc, ArcWeapon Weapon, Vector3D Muzzle, double FiredAt, ArcBulletFlight Flight);
+
     // Nearest a blind shot is aimed ahead of the muzzle, in centimetres, so the guns never fold onto the muzzle.
     private const double MinBlindAimDistance = 1000;
 
+    // Aims and fires for one ARC at one update: the muzzle of its first intact gun part, the target where the ARC knows it
+    // to be (where the player really is for a forced pattern), lead on the target's movement while seen.
+    // It always aims at the target itself; the shot is raised for the bullet's drop.
     private sealed class Gunner(WorldArcs arcs, WorldArc arc, ArcMotion motion, ArcFireControl control, Func<IReadOnlyList<ArcSensedPlayer>> players) : IArcGunner
     {
         private ArcPerception _perception;
@@ -273,7 +292,7 @@ public sealed partial class WorldArcs
 
             Vector3D centre = at with { Z = at.Z + control.Profile.AimHeight };
             return ability.PredictTargetMovement && velocity is { } moving
-                ? ArcGunnery.Lead(Muzzle(), centre, moving, ability.MuzzleSpeed, ability.PredictionWeight, ability.MaxMuzzleDeviationDegrees)
+                ? ArcGunnery.Lead(Muzzle(), centre, moving, ability.MuzzleSpeed, ability.PredictionWeight)
                 : centre;
         }
 
@@ -300,21 +319,17 @@ public sealed partial class WorldArcs
         {
             ArcProjectileAbility ability = control.Weapon.Ability;
             Vector3D start = Muzzle();
-            Vector3D direction = ArcGunnery.Spread(ArcGunnery.Direction(start, aimPoint, arcs.Pose(arc)), control.Profile.SpreadDegrees, control.Random);
+            Vector3D direction = ArcGunnery.Spread(ArcGunnery.Direction(start, aimPoint, arcs.Pose(arc), ability.MuzzleSpeed, ability.GravityScale),
+                control.Profile.SpreadDegrees, control.Random);
             Vector3 velocity = new((float)(direction.X * ability.MuzzleSpeed), (float)(direction.Y * ability.MuzzleSpeed), (float)(direction.Z * ability.MuzzleSpeed));
             float range = (float)ability.Range;
             float gravity = (float)ability.GravityScale;
             ArcBulletImpact? impact = arcs._collision is { } collision ? ArcBulletTrace.Trace(collision, start, velocity, range, gravity) : null;
-            Vector3D end = impact?.Point ?? new Vector3D(start.X + (direction.X * range), start.Y + (direction.Y * range), start.Z + (direction.Z * range));
-            if (Live(target) is not { } player || ArcGunnery.CapsuleEntry(start, end, player.Location with { Z = player.Location.Z + control.Profile.AimHeight },
-                    control.Profile.TargetRadius, control.Profile.TargetHalfHeight) is not { } entry)
-            {
-                return (new ArcShotMessage(now, start, velocity, range, gravity, impact), false);
-            }
+            arcs.Launch(new FlyingBullet(arc, control.Weapon, start, now, Flight()));
+            bool reaches = Live(target) is { } player && Flight().Advance(double.PositiveInfinity, [player]) is not null;
+            return (new ArcShotMessage(now, start, velocity, range, gravity, ability.ProjectileClass), reaches);
 
-            double flight = ability.MuzzleSpeed > 0 ? ArcRoutes.Distance(start, entry.Point) / ability.MuzzleSpeed : 0;
-            arcs.Launch(new ArcBulletHit(arc.Index, arc.Class, arc.Guid, target, control.Weapon, start, entry.Point, entry.Normal, entry.HeightFraction, now + flight));
-            return (new ArcShotMessage(now, start, velocity, range, gravity, null), true);
+            ArcBulletFlight Flight() => new(start, velocity, range, gravity, impact, control.Profile);
         }
 
         public double DistanceTo(Vector3D location) => ArcRoutes.Distance(arcs.Pose(arc).Location, location);

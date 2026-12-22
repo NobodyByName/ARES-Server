@@ -322,7 +322,7 @@ public sealed class ArcFireControlTests
         Vector3D muzzle = Rifle.Muzzles[0].Transform.Translation;
         Assert.Equal(new Vector3D(s_wasp.X + muzzle.X, s_wasp.Y + muzzle.Y, s_wasp.Z + muzzle.Z), bullet.Start);
         Assert.Equal(Rifle.Ability.MuzzleSpeed, bullet.Velocity.Length(), 0.5);
-        Assert.Equal(((float)Rifle.Ability.Range, (float)Rifle.Ability.GravityScale, (ArcBulletImpact?)null), (bullet.Range, bullet.GravityScale, bullet.Impact));
+        Assert.Equal(((float)Rifle.Ability.Range, (float)Rifle.Ability.GravityScale, Rifle.Ability.ProjectileClass), (bullet.Range, bullet.GravityScale, bullet.ProjectileClass));
         Vector3D toward = new(aim.X - bullet.Start.X, aim.Y - bullet.Start.Y, aim.Z - bullet.Start.Z);
         double cosine = ((toward.X * bullet.Velocity.X) + (toward.Y * bullet.Velocity.Y) + (toward.Z * bullet.Velocity.Z))
             / (Math.Sqrt((toward.X * toward.X) + (toward.Y * toward.Y) + (toward.Z * toward.Z)) * bullet.Velocity.Length());
@@ -335,7 +335,7 @@ public sealed class ArcFireControlTests
     }
 
     [Fact]
-    public void The_lock_leads_a_moving_target_it_sees_bending_no_more_than_the_rifle_allows()
+    public void The_lock_leads_a_moving_target_it_sees()
     {
         // Twelve metres ahead, moving sideways: the aim leads by the bullet's flight time.
         Vector3D feet = s_wasp with { X = s_wasp.X + 1200, Z = s_wasp.Z - 150 };
@@ -347,13 +347,6 @@ public sealed class ArcFireControlTests
             + Math.Pow(centre.Z - muzzle.Z, 2)) / Rifle.Ability.MuzzleSpeed;
         Assert.Equal(centre.Y + (400 * flight * Rifle.Ability.PredictionWeight), led.Y, 0.3);
         Assert.Equal(centre.X, led.X, 0.3);
-
-        // Far too fast to lead: the aim bends the rifle's limit off the target.
-        Vector3D bent = LockedAim(feet, new Vector3D(0, 200000, 0));
-        Vector3D toCentre = new(centre.X - muzzle.X, centre.Y - muzzle.Y, centre.Z - muzzle.Z);
-        Vector3D toAim = new(bent.X - muzzle.X, bent.Y - muzzle.Y, bent.Z - muzzle.Z);
-        double angle = Math.Acos(((toCentre.X * toAim.X) + (toCentre.Y * toAim.Y) + (toCentre.Z * toAim.Z)) / (Distance(default, toCentre) * Distance(default, toAim)));
-        Assert.Equal(Rifle.Ability.MaxMuzzleDeviationDegrees, angle * 180 / Math.PI, 1);
     }
 
     [Fact]

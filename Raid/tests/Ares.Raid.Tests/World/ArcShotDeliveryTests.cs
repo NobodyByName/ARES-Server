@@ -21,6 +21,8 @@ public sealed class ArcShotDeliveryTests
 
     private static readonly NetFieldTable s_proxy = new(GameReplication.Catalog, BulletProxyCall.ComponentClass);
 
+    private static string Projectile => TestGameData.Raid.ArcShooting.Weapon(Arcs.Wasp)!.Ability.ProjectileClass;
+
     [Fact]
     public void An_arc_s_capability_service_is_named_before_its_first_call_and_each_moment_of_fire_goes_as_one_reliable_bunch_in_order()
     {
@@ -53,7 +55,7 @@ public sealed class ArcShotDeliveryTests
         session.AcknowledgeSent();
         double shotAt = time + 0.3;
         log.Add(new ArcActivationMessage(shotAt, new ProceduralActivationCall(WaspRifle.CapabilityId, 5, 1234)));
-        log.Add(new ArcShotMessage(shotAt, at, new Vector3(Speed, 0, 0), 80000, 1, null));
+        log.Add(new ArcShotMessage(shotAt, at, new Vector3(Speed, 0, 0), 80000, 1, Projectile));
         log.Add(new ArcCapabilityStatesMessage(shotAt, [State(WaspRifle.States.Shot, 3), State(WaspRifle.States.Wait, 4)]));
         (frame, time) = Stand(session, frame + 3, time + 0.3, at, 0.6);
         Assert.Equal(
@@ -139,10 +141,10 @@ public sealed class ArcShotDeliveryTests
         (frame, time) = Stand(session, frame, time, at, 0.6);
         Vector3D inRange = at with { X = at.X - bulletRange + 500 };
         Vector3D outOfRange = at with { X = at.X - bulletRange - 500 };
-        session.Raid.Arcs.FireLog(near).Add(new ArcShotMessage(time, inRange, new Vector3(Speed, 0, 0), 80000, 1, null));
-        session.Raid.Arcs.FireLog(near).Add(new ArcShotMessage(time, outOfRange, new Vector3(Speed, 0, 0), 80000, 1, null));
+        session.Raid.Arcs.FireLog(near).Add(new ArcShotMessage(time, inRange, new Vector3(Speed, 0, 0), 80000, 1, Projectile));
+        session.Raid.Arcs.FireLog(near).Add(new ArcShotMessage(time, outOfRange, new Vector3(Speed, 0, 0), 80000, 1, Projectile));
         // An ARC the client does not have still shows its bullets, fired by nobody the client knows.
-        session.Raid.Arcs.FireLog(far).Add(new ArcShotMessage(time, inRange, new Vector3(0, Speed, 0), 80000, 1, null));
+        session.Raid.Arcs.FireLog(far).Add(new ArcShotMessage(time, inRange, new Vector3(0, Speed, 0), 80000, 1, Projectile));
         (frame, time) = Stand(session, frame, time, at, 0.6);
 
         WorldPlayer player = session.Player;
@@ -167,14 +169,14 @@ public sealed class ArcShotDeliveryTests
         Assert.Equal((projectile, 0UL, new Vector3(0, Speed, 0)), (bullets[1].ProjectileClass.Guid, bullets[1].FiredBy.Guid, bullets[1].Velocity));
 
         // Later bullets do not name the proxy again.
-        session.Raid.Arcs.FireLog(near).Add(new ArcShotMessage(time, inRange, new Vector3(Speed, 0, 0), 80000, 1, null));
+        session.Raid.Arcs.FireLog(near).Add(new ArcShotMessage(time, inRange, new Vector3(Speed, 0, 0), 80000, 1, Projectile));
         Stand(session, frame, time, at, 0.6);
         Assert.Equal(3, Bullets(session).Count);
         Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(player.BulletProxy));
     }
 
     [Fact]
-    public void Impacts_reach_the_clients_near_them_when_the_bullet_arrives()
+    public void Impacts_reach_the_clients_near_them()
     {
         ScriptedPlayer session = new();
         Vector3D at = session.Member.Spawn.Location;
@@ -186,22 +188,15 @@ public sealed class ArcShotDeliveryTests
         log.Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifle.CapabilityId, 5, 1)));
         (frame, time) = Stand(session, frame, time, at, 0.6);
 
-        // A bullet from 300 m away that hits the ground 10 m from the client, and one that hits farther than the impact range.
-        Vector3D start = at with { X = at.X + 30000 };
+        // A bullet that hits the ground 10 m from the client, and one that hits farther than the impact range.
         Vector3D near = new(Math.Round(at.X + 1000), Math.Round(at.Y), Math.Round(at.Z));
         Vector3D far = near with { Y = near.Y + impactRange + 1000 };
         Vector3 down = new(0, 0, -1);
         Vector3 west = new(-1, 0, 0);
-        log.Add(new ArcShotMessage(time, start, new Vector3(-Speed, 0, 0), 80000, 1, new ArcBulletImpact(near, new Vector3(0, 0, 1), west)));
-        log.Add(new ArcShotMessage(time, start, new Vector3(-Speed, 0, 0), 80000, 1, new ArcBulletImpact(far, new Vector3(0, 0, 1), west)));
-        double arrival = time + (ArcRoutes.Distance(start, near) / Speed);
-        session.Input(frame, frame + 3, position: at);
-        session.Service(arrival - 0.05);
         Assert.Empty(Hits(session));
-        session.Input(frame + 3, frame + 6, position: at);
-        session.Service(arrival + 0.3);
-        session.Input(frame + 6, frame + 9, position: at);
-        session.Service(arrival + 1.5);
+        log.Add(new ArcImpactMessage(time, new ArcBulletImpact(near, new Vector3(0, 0, 1), west, 0.75), Projectile));
+        log.Add(new ArcImpactMessage(time, new ArcBulletImpact(far, new Vector3(0, 0, 1), west, 0.75), Projectile));
+        Stand(session, frame, time, at, 0.6);
 
         BulletHitData hit = Assert.Single(Hits(session));
         ulong projectile = session.Raid.ArcProjectiles.Class(TestGameData.Data.ArcWeapons.ByClass[Arcs.Wasp.Class.Class].Weapons[0].Ability.ProjectileClass);

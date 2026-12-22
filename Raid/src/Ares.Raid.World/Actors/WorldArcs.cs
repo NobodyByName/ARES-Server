@@ -278,8 +278,8 @@ public sealed partial class WorldArcs
     /// self-destruct (see <see cref="ArcDamageProfile"/>), and a wreck's debris piece follows it. On their way they give way to
     /// each other, and those that met push each other apart (<see cref="ArcContactProfile"/>). Then each ARC whose look
     /// is due looks at and listens to the players (<see cref="ArcAwareness"/>). Then each ARC's weapon moves on
-    /// (<see cref="ArcFireControl"/>); advancing again to the same time adds no fire. Last, the bullets that reach a player
-    /// and have arrived land (<see cref="BulletLanded"/>).
+    /// (<see cref="ArcFireControl"/>); advancing again to the same time adds no fire. Last, the bullets in flight fly on
+    /// and land on the players they enter (<see cref="BulletLanded"/>).
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Advance(double now)

@@ -36,6 +36,7 @@ public sealed class ArcBulletTraceTests
         Assert.Equal(-1, impact.Normal.X, 1e-4);
         Assert.Equal(1, impact.Direction.Length(), 1e-5);
         Assert.Equal(-Gravity * Seconds / Speed, impact.Direction.Z, 1e-4);
+        Assert.Equal(Seconds, impact.Seconds, 1e-5);
     }
 
     [Fact]
