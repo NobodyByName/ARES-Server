@@ -166,6 +166,7 @@ public sealed class ArcContentTests : IDisposable
         // A medium hit: 160000 x 3.2 as an impulse.
         Assert.Equal(512000, physics.HitImpulse(ForceMagnitude.Medium), 1e-6);
         Assert.Equal(0, physics.HitImpulse(ForceMagnitude.None));
+        Assert.Equal([4, 2, 2, 1, 1], ForceMagnitudes.Fixed.Select(magnitude => physics.HitsPerSecond[magnitude]));
 
         Assert.Contains(AresContent.BulletImpactsFile, AresContent.FileNames);
         BulletImpacts impacts = ShippedContent.Value.BulletImpacts;

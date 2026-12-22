@@ -144,6 +144,32 @@ public sealed class ArcHitTests
     }
 
     [Fact]
+    public void Only_so_many_hits_of_a_class_push_it_within_a_second()
+    {
+        ScriptedPlayer session = new();
+        WorldArcs arcs = session.Raid.Arcs;
+        Vector3D at = session.Member.Spawn.Location with { Z = session.Member.Spawn.Location.Z + 300 };
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, at, default)!;
+        arcs.Advance(1000);
+
+        Assert.Equal([true, true, false, false], Enumerable.Range(0, 4).Select(_ => Push(ForceMagnitude.Small)));
+        Assert.Equal(2, arcs.HitFlight(arc)!.Hits);
+        // Each class counts on its own.
+        Assert.Equal([true, true, true, true, false], Enumerable.Range(0, 5).Select(_ => Push(ForceMagnitude.VerySmall)));
+        arcs.Advance(1000.9);
+        Assert.False(Push(ForceMagnitude.Small));
+        arcs.Advance(1001);
+        Assert.Equal([true, true, false], Enumerable.Range(0, 3).Select(_ => Push(ForceMagnitude.Small)));
+
+        // A wreck is knocked by every hit.
+        Assert.True(arcs.Kill(arc));
+        Assert.True(Push(ForceMagnitude.Small));
+        return;
+
+        bool Push(ForceMagnitude magnitude) => arcs.ApplyBulletHit(arc, arcs.Pose(arc).Location, new Vector3D(1, 0, 0), magnitude);
+    }
+
+    [Fact]
     public void A_hit_wasp_placed_by_hand_keeps_hovering_where_it_was_placed()
     {
         ScriptedPlayer session = new();

@@ -70,6 +70,12 @@ public sealed record ArcPhysicsProfile(
     /// <returns>The impulse, in kg·cm/s; 0 for a class without a fixed force.</returns>
     public double HitImpulse(ForceMagnitude magnitude) => ForceMagnitudes.Force(magnitude) * HitMultipliers.GetValueOrDefault(magnitude);
 
+    /// <summary>
+    /// How many hits of each force class push it within a second, by class; further ones do not push it. A class without a
+    /// limit always does.
+    /// </summary>
+    public IReadOnlyDictionary<ForceMagnitude, int> HitsPerSecond { get; init; } = new Dictionary<ForceMagnitude, int>();
+
     /// <summary>The bone of each thruster's part, in the order of <see cref="Thrusters"/>; empty when they are not named.</summary>
     public IReadOnlyList<string> ThrusterBones { get; init; } = [];
 

@@ -402,14 +402,18 @@ public sealed partial class WorldArcs
     /// <summary>
     /// A bullet hit on an ARC. Unless it is reacting to hits already, it leaves its idle movement for its hit reaction
     /// (<see cref="ArcHitFlight"/>), which holds it where it was hit. The hit is an impulse of the force class's force (<see cref="ArcPhysicsProfile.HitImpulse"/>)
-    /// at the impact point, along the shot; a wreck is knocked the same way. Its damage is <see cref="Shoot"/>. Call it from
+    /// at the impact point, along the shot; a wreck is knocked the same way. Only so many hits of a class push a flying ARC
+    /// within a second (<see cref="ArcPhysicsProfile.HitsPerSecond"/>). Its damage is <see cref="Shoot"/>. Call it from
     /// the thread that advances the ARCs; it acts on the ARC's state as of the last <see cref="Advance"/>.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="impactPoint">Where the bullet hit it, in world centimetres.</param>
     /// <param name="shotDirection">The way the bullet flew (any length).</param>
     /// <param name="magnitude">The bullet's force class.</param>
-    /// <returns>True when the hit pushed it; false for a despawned ARC, one without a movement profile, or a hit without force or direction.</returns>
+    /// <returns>
+    /// True when the hit pushed it; false for a despawned ARC, one without a movement profile, a hit without force or
+    /// direction, or one past its limit.
+    /// </returns>
     public bool ApplyBulletHit(WorldArc arc, Vector3D impactPoint, Vector3D shotDirection, ForceMagnitude magnitude)
     {
         ArgumentNullException.ThrowIfNull(arc);
@@ -423,6 +427,11 @@ public sealed partial class WorldArcs
         double impulse = motion.Profile?.Physics.HitImpulse(magnitude) ?? 0;
         double length = Math.Sqrt((shotDirection.X * shotDirection.X) + (shotDirection.Y * shotDirection.Y) + (shotDirection.Z * shotDirection.Z));
         if (_arcs[arc.Index].Destroyed || motion.Profile is not { } profile || !(impulse > 0) || !(length > 1e-6))
+        {
+            return false;
+        }
+
+        if (!IsWreck(arc) && !motion.Pushes.Take(magnitude, profile.Physics.HitsPerSecond, _now ?? 0))
         {
             return false;
         }
@@ -645,6 +654,9 @@ public sealed partial class WorldArcs
         public int Seed { get; } = seed;
 
         public ArcHitFlight? Hit { get; set; }
+
+        // The hits that pushed it lately.
+        public ArcHitLimiter Pushes { get; } = new();
 
         // While it is engaged, its engaged flight, which pilots Hit.
         public ArcEngagedFlight? Engaged { get; set; }

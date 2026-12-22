@@ -182,6 +182,7 @@ depend on each other, so change one at a time.
 | Field | Meaning |
 | --- | --- |
 | `hitMultipliers` | How hard it's pushed by each [bullet force](arc-combat.md#bullet-force). |
+| `hitsPerSecond` | How many hits of each bullet force push it within a second. More hits only do damage. |
 | `recoverySpeed` | Which of the `speeds` it recovers with. |
 | `recoveryPush` | `true`: pushes itself back to where it was hit. |
 | `calmSeconds` | Time without a hit before it goes back to idle flight. |

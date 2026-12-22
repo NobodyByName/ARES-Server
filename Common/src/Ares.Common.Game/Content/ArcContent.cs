@@ -88,6 +88,7 @@ internal sealed record ArcPhysicsDocument(
     [property: JsonPropertyName("recoverySpeed")] string RecoverySpeed,
     [property: JsonPropertyName("recoveryPush")] bool RecoveryPush,
     [property: JsonPropertyName("hitMultipliers")] ForceClassesDocument HitMultipliers,
+    [property: JsonPropertyName("hitsPerSecond")] ForceClassCountsDocument HitsPerSecond,
     [property: JsonPropertyName("calmSeconds")] double CalmSeconds,
     [property: JsonPropertyName("settledSpin")] double SettledSpin,
     [property: JsonPropertyName("settledTilt")] double SettledTilt,
@@ -126,6 +127,14 @@ internal sealed record ForceClassesDocument(
     [property: JsonPropertyName("medium")] double Medium,
     [property: JsonPropertyName("heavy")] double Heavy,
     [property: JsonPropertyName("veryHeavy")] double VeryHeavy);
+
+/// <summary>A count per force class.</summary>
+internal sealed record ForceClassCountsDocument(
+    [property: JsonPropertyName("verySmall")] int VerySmall,
+    [property: JsonPropertyName("small")] int Small,
+    [property: JsonPropertyName("medium")] int Medium,
+    [property: JsonPropertyName("heavy")] int Heavy,
+    [property: JsonPropertyName("veryHeavy")] int VeryHeavy);
 
 /// <summary><c>bullet-impacts.json</c> (see <see cref="BulletImpacts"/>): force class names by firearm technical name.</summary>
 internal sealed record BulletImpactsDocument(
@@ -310,20 +319,23 @@ internal static class ArcContent
 
         ForceClassesDocument multipliers = row.HitMultipliers;
         double[] perClass = [multipliers.VerySmall, multipliers.Small, multipliers.Medium, multipliers.Heavy, multipliers.VeryHeavy];
+        ForceClassCountsDocument limits = row.HitsPerSecond;
+        int[] perSecond = [limits.VerySmall, limits.Small, limits.Medium, limits.Heavy, limits.VeryHeavy];
         double[] positive = [row.Mass, row.TiltResponse, row.TiltRateResponse, row.YawRateResponse, row.ThrusterResponse, row.SettledSpin, row.SettledTilt,
             row.MinLookAhead];
         double[] zeroOrMore = [row.LinearDamping, row.AngularDamping, row.CalmSeconds, .. perClass];
         if (positive.Any(value => value <= 0 || !double.IsFinite(value)) || zeroOrMore.Any(value => value < 0 || !double.IsFinite(value))
-            || row.MinLiftShare is not (> 0 and <= 1) || row.SettledTilt >= 90)
+            || perSecond.Any(value => value < 0) || row.MinLiftShare is not (> 0 and <= 1) || row.SettledTilt >= 90)
         {
-            throw invalid($"{where}: mass, settledSpin, settledTilt (below 90), minLookAhead and the responses must be positive, the dampings, calmSeconds and "
-                + "hitMultipliers zero or more, minLiftShare above 0 and at most 1");
+            throw invalid($"{where}: mass, settledSpin, settledTilt (below 90), minLookAhead and the responses must be positive, the dampings, calmSeconds, "
+                + "hitMultipliers and hitsPerSecond zero or more, minLiftShare above 0 and at most 1");
         }
 
         ArcPhysicsProfile physics = new(row.Mass, centerOfMass, inertia, row.LinearDamping, row.AngularDamping, [.. thrusters.Select(thruster => thruster!.Value)], speeds,
             speeds[recovery], row.RecoveryPush, ForceMagnitudes.Fixed.Zip(perClass).ToFrozenDictionary(pair => pair.First, pair => pair.Second), row.CalmSeconds,
             row.SettledSpin, row.SettledTilt, row.TiltResponse, row.TiltRateResponse, row.YawRateResponse, row.MinLiftShare, row.ThrusterResponse, row.MinLookAhead)
         {
+            HitsPerSecond = ForceMagnitudes.Fixed.Zip(perSecond).ToFrozenDictionary(pair => pair.First, pair => pair.Second),
             ThrusterBones = row.ThrusterBones ?? [],
             MaxThrusterForce = row.MaxThrusterForce,
             DownforceFactorAllow = row.DownforceFactorAllow,

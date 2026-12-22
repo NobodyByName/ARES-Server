@@ -42,6 +42,7 @@
       "recoverySpeed": "normal",
       "recoveryPush": true,
       "hitMultipliers": { "verySmall": 2, "small": 1.4, "medium": 1, "heavy": 0.7, "veryHeavy": 0.5 },
+      "hitsPerSecond": { "verySmall": 4, "small": 2, "medium": 2, "heavy": 1, "veryHeavy": 1 },
       "calmSeconds": 8,
       "settledSpin": 20,
       "settledTilt": 5,
