@@ -22,14 +22,17 @@ public sealed record InventoryCapacities(int Stash, int Backpack, int QuickUse, 
 public sealed class InventoryCatalog
 {
     private readonly Dictionary<long, string> _technicalNames;
-    private readonly IReadOnlyDictionary<string, long> _currencies;
+    private readonly HashSet<string> _currencies;
+    private readonly Dictionary<string, long> _stations;
     private readonly Dictionary<long, InventoryPosition?> _branches;
-    private readonly Dictionary<long, ItemUpgradeDescription> _upgrades;
+    private readonly Dictionary<long, IReadOnlyList<ItemUpgradeDescription>> _upgrades;
+    private readonly Dictionary<long, ItemRepairDescription> _repairs;
     private readonly Dictionary<long, OfferDescription> _offers;
     private readonly Dictionary<long, CosmeticItem> _cosmeticRewards;
     private readonly IReadOnlyDictionary<long, IReadOnlyList<string>> _displayTags;
     private readonly Dictionary<string, string> _itemDisplayNames;
-    private readonly IReadOnlyList<OfferDescription> _traderOffers;
+    private readonly IReadOnlyList<OfferDescription> _permanentOffers;
+    private readonly HashSet<long> _permanentOfferIds;
     private readonly IReadOnlyList<EnvoyWeek> _envoyWeeks;
     private readonly IReadOnlyList<ItemDescription> _servedItems;
     private readonly LoadoutBranches _carried;
@@ -43,8 +46,9 @@ public sealed class InventoryCatalog
     /// <param name="stashUpgrades">The stash upgrade prices, for the tiers of <paramref name="content"/>.</param>
     /// <param name="envoyRotation">When the Nomadic Envoys' weekly offers change; null for <see cref="EnvoyRotation.Default"/>.</param>
     /// <exception cref="AresContentException">
-    /// The content does not fit the game data or the prices, an unlock item is also a game data item, or an offer requires an item
-    /// that is not served, costs or gives an item players cannot hold, or accepts an item players cannot hold as payment.
+    /// The content does not fit the game data or the prices, an unlock item or workshop definition is also a game data item, an
+    /// offer requires an item that is not served, costs or gives an item players cannot hold, or accepts an item players cannot
+    /// hold as payment, or an upgrade or repair is of, into or paid with such an item.
     /// </exception>
     public InventoryCatalog(GameDataSet data, AresContent content, StashUpgradePrices stashUpgrades, EnvoyRotation? envoyRotation = null)
     {
@@ -61,8 +65,10 @@ public sealed class InventoryCatalog
 
         Items = content.ItemDefinitions(data);
         _technicalNames = Items.AssetIds.ToDictionary(pair => pair.Value, pair => pair.Key);
-        _currencies = data.Menu.Currency.AssetIds;
-        _walletCapacity = data.Menu.Currency.Definitions.Length;
+        Workshop = content.Workshop;
+        _stations = data.Items.All.Where(item => Workshop.IsStation(item.AssetId)).ToDictionary(item => item.TechnicalName, item => item.AssetId, StringComparer.Ordinal);
+        _currencies = [.. data.Menu.Currency.AssetIds.Keys, .. Workshop.Currencies];
+        _walletCapacity = _currencies.Count;
         _carried = content.Loadout.Branches;
         // Branches of the standard frame without a carried place stay empty: the melee branch.
         _branches = content.Loadout.FrameBranches.ToDictionary(branch => branch, InventoryPosition? (_) => null);
@@ -78,43 +84,102 @@ public sealed class InventoryCatalog
         FirstBonusContainerAssetId = content.Stash.FirstBonusContainerAssetId;
         AugmentContentSlotAssetId = data.Names.AugmentContentSlotAssetId;
         long coins = data.Names.Coins.AssetId;
-        _upgrades = content.Stash.Tiers.Zip(stashUpgrades.Coins).ToDictionary(pair => pair.First.GameAssetId, pair => pair.First.Upgrade! with
-        {
-            CostPackage = new OfferCostPackage([new OfferCostItem(coins, pair.Second, OwnedItem.FullDurability)]),
-            Cost = new ItemAmountsOfferCost([new ItemAssetAmount(coins, pair.Second)]),
-        });
+        _upgrades = content.Stash.Tiers.Zip(stashUpgrades.Coins).ToDictionary(pair => pair.First.GameAssetId, IReadOnlyList<ItemUpgradeDescription> (pair) =>
+        [
+            pair.First.Upgrade! with
+            {
+                CostPackage = new OfferCostPackage([new OfferCostItem(coins, pair.Second, OwnedItem.FullDurability)]),
+                Cost = new ItemAmountsOfferCost([new ItemAssetAmount(coins, pair.Second)]),
+            },
+        ]);
         foreach ((ItemDescription tier, long value) in content.Stash.BonusTiers.Zip(stashUpgrades.BonusValues))
         {
-            _upgrades.Add(tier.GameAssetId, tier.Upgrade! with
+            _upgrades.Add(tier.GameAssetId,
+            [
+                tier.Upgrade! with
+                {
+                    CostPackage = new OfferCostPackage([]),
+                    Cost = (ItemScrapValueOfferCost)tier.Upgrade.Cost with { Value = value },
+                },
+            ]);
+        }
+
+        foreach (ItemDescription definition in Workshop.Definitions.Where(definition => definition.Upgrade is not null))
+        {
+            _upgrades.Add(definition.GameAssetId, [definition.Upgrade!]);
+        }
+
+        foreach (ItemUpgradeRow row in content.ItemUpgrades.Values)
+        {
+            if (!Holds(row.GameAssetId) || row.Upgrades.Any(upgrade => !Holds(upgrade.NextItemGameAssetId) || upgrade.Cost.Any(price => !Holds(price.GameAssetId)))
+                || !_upgrades.TryAdd(row.GameAssetId,
+                [
+                    .. row.Upgrades.Select(upgrade => new ItemUpgradeDescription(upgrade.NextItemGameAssetId, CostPackage(upgrade.Cost), new ItemAmountsOfferCost(upgrade.Cost),
+                        new ItemUpgradeRequirements(upgrade.Requirements ?? [], []))),
+                ]))
             {
-                CostPackage = new OfferCostPackage([]),
-                Cost = (ItemScrapValueOfferCost)tier.Upgrade.Cost with { Value = value },
-            });
+                throw new AresContentException($"The upgrade of item {row.GameAssetId} of {AresContent.ItemUpgradesFile} is of, into or paid with an item players cannot hold.");
+            }
+        }
+
+        _repairs = content.ItemRepairs.Values.ToDictionary(row => row.GameAssetId, row => new ItemRepairDescription(CostPackage(row.Cost), row.Durability));
+        if (content.ItemRepairs.Values.FirstOrDefault(row => !Holds(row.GameAssetId) || row.Cost.Any(price => !Holds(price.GameAssetId))) is { } unrepairable)
+        {
+            throw new AresContentException($"The repair of item {unrepairable.GameAssetId} of {AresContent.ItemRepairsFile} is of or paid with an item players cannot hold.");
         }
 
         CosmeticRules = new CosmeticRules(data, content);
         _cosmeticRewards = CosmeticRules.Grantable.ToDictionary(item => item.AssetId);
         _displayTags = data.Items.DisplayTags;
-        _traderOffers = content.TraderOffers;
+        _permanentOffers = [.. content.TraderOffers, .. content.WorkshopOffers];
+        _permanentOfferIds = [.. _permanentOffers.Select(offer => offer.OfferId)];
         _envoyWeeks = content.EnvoyWeeks;
         _servedItems =
         [
-            .. Items.All.Select(definition =>
-                _upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition),
+            .. Items.All.Select(definition => definition with
+            {
+                Upgrade = Upgrades(definition.GameAssetId) is [{ } next, ..] ? next : definition.Upgrade,
+                Upgrades = content.ItemUpgrades.ContainsKey(definition.GameAssetId) ? Upgrades(definition.GameAssetId) : null,
+                Repair = Repair(definition.GameAssetId),
+            }),
             .. CosmeticDescriptions.Of(data.Cosmetics),
             .. content.UnlockItems,
+            .. content.RecipeUnlocks,
+            .. Workshop.Definitions.Select(definition => definition.Upgrade is { } upgrade ? definition with { Upgrades = [upgrade] } : definition),
         ];
         UnlockItems = [.. content.UnlockItems.Select(item => item.GameAssetId)];
+        RecipeUnlocks = [.. content.RecipeUnlocks.Select(item => item.GameAssetId)];
         Levels = new LevelTracks(content.Experience.Levels, data.Experience.ItemAssetId);
         IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], _servedItems, Levels).ItemDescriptions.ItemDescriptions;
-        if (descriptions.Count(item => UnlockItems.Contains(item.GameAssetId)) != UnlockItems.Count)
+        ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
+        foreach ((IEnumerable<long> assets, string file) in new[]
+                 {
+                     (UnlockItems, AresContent.UnlockItemsFile), (RecipeUnlocks, AresContent.RecipeUnlocksFile),
+                     (Workshop.Definitions.Select(definition => definition.GameAssetId), AresContent.WorkshopFile),
+                 })
         {
-            throw new AresContentException($"{AresContent.UnlockItemsFile} defines an item the game data has too.");
+            if (assets.Any(asset => byAsset[asset].Count() != 1))
+            {
+                throw new AresContentException($"{file} defines an item the game data or another content file has too.");
+            }
         }
 
         HashSet<long> served = [.. descriptions.Select(item => item.GameAssetId)];
+        if (_upgrades.Values.SelectMany(upgrades => upgrades).SelectMany(upgrade => upgrade.Requirements.ItemRequirements)
+                .FirstOrDefault(required => !served.Contains(required.GameAssetId)) is { } unserved)
+        {
+            throw new AresContentException($"An upgrade requires item {unserved.GameAssetId}, which is not served.");
+        }
+
+        if (Workshop.Definitions.Where(definition => definition.Upgrade is not null)
+                .FirstOrDefault(definition => ((ItemAmountsOfferCost)definition.Upgrade!.Cost).ItemAmounts.Any(price => !Holds(price.GameAssetId))) is { } station)
+        {
+            throw new AresContentException($"The upgrade of {station.GameAssetId} of {AresContent.WorkshopFile} costs an item players cannot hold.");
+        }
+
         _offers = [];
         foreach ((OfferDescription offer, string file) in content.TraderOffers.Select(offer => (offer, AresContent.TraderOffersFile))
+                     .Concat(content.WorkshopOffers.Select(offer => (offer, AresContent.WorkshopOffersFile)))
                      .Concat(content.EnvoyWeeks.SelectMany(week => week.Offers).Select(offer => (offer, AresContent.EnvoyOffersFile))))
         {
             if (offer.RequiredItems.Any(required => !served.Contains(required.ItemGameAssetId)))
@@ -123,7 +188,8 @@ public sealed class InventoryCatalog
             }
 
             if (offer.Cost is ItemAmountsOfferCost cost && cost.ItemAmounts.Any(price => !Holds(price.GameAssetId))
-                || offer.RewardPackage.RewardedItems.Any(reward => !Holds(reward.GameAssetId) && !_cosmeticRewards.ContainsKey(reward.GameAssetId)))
+                || offer.RewardPackage.RewardedItems.Any(reward => !Holds(reward.GameAssetId) && !_cosmeticRewards.ContainsKey(reward.GameAssetId)
+                    && !Workshop.IsStation(reward.GameAssetId) && !IsUnlock(reward.GameAssetId)))
             {
                 throw new AresContentException($"Offer {offer.OfferId} ({offer.Title}) of {file} costs or gives an item players cannot hold.");
             }
@@ -156,9 +222,10 @@ public sealed class InventoryCatalog
     public LevelTracks Levels { get; }
 
     /// <summary>
-    /// The definition tables Host serves at <paramref name="now"/>: every supported item and stash tier with its upgrade
-    /// price, every cosmetic item, the unlock items, the trader offers, the Nomadic Envoys' offers of the current week
-    /// and the next (<see cref="EnvoyOffers"/>), and the level groups with their tracking items.
+    /// The definition tables Host serves at <paramref name="now"/>: every supported item and stash tier with its upgrades and
+    /// repair, every cosmetic item, the unlock items and recipe unlocks, the workshop structure, the trader and workshop
+    /// offers, the Nomadic Envoys' offers of the current week and the next (<see cref="EnvoyOffers"/>), and the level groups
+    /// with their tracking items.
     /// </summary>
     public GameDataResponse GameData(DateTimeOffset now) => Served(now).Data;
 
@@ -167,6 +234,12 @@ public sealed class InventoryCatalog
 
     /// <summary>Technical names of the supported items.</summary>
     public IReadOnlyList<string> ItemNames { get; }
+
+    /// <summary>Technical names of the workshop station levels an operator can give.</summary>
+    public IReadOnlyList<string> StationNames => [.. _stations.Keys];
+
+    /// <summary>Asset id of the workshop station level <paramref name="technicalName"/>; null when it is not one.</summary>
+    internal long? StationAssetId(string technicalName) => _stations.TryGetValue(technicalName, out long station) ? station : null;
 
     /// <summary>The display name of supported item <paramref name="technicalName"/>; null when it is not one or has no display name.</summary>
     public string? ItemDisplayName(string technicalName) => _itemDisplayNames.GetValueOrDefault(technicalName);
@@ -215,6 +288,15 @@ public sealed class InventoryCatalog
     /// inventory.
     /// </summary>
     internal IReadOnlyList<long> UnlockItems { get; }
+
+    /// <summary>
+    /// Asset ids of the recipe unlocks, in serving order. An owned one sits in the inventory like an unlock item, but a player
+    /// owns it only after an offer gave it.
+    /// </summary>
+    internal IReadOnlyList<long> RecipeUnlocks { get; }
+
+    /// <summary>The workshop structure and its stations.</summary>
+    internal WorkshopContent Workshop { get; }
 
     /// <summary>The stash slot, the root holding the owned container tier.</summary>
     internal long StashSlotAssetId { get; }
@@ -271,7 +353,10 @@ public sealed class InventoryCatalog
     internal int MainStashCapacity(PlayerStash stash) => ContainerSlots(StashSlotAssetId, stash.ContainerAssetId);
 
     /// <summary>Whether the item is a currency, owned in the wallet rather than in a container.</summary>
-    internal bool IsCurrency(string name) => _currencies.ContainsKey(name);
+    internal bool IsCurrency(string name) => _currencies.Contains(name);
+
+    /// <summary>Whether <paramref name="assetId"/> is an unlock item or a recipe unlock, owned once and in no container.</summary>
+    internal bool IsUnlock(long assetId) => UnlockItems.Contains(assetId) || RecipeUnlocks.Contains(assetId);
 
     internal long FrameAssetId(PlayerLoadoutState loadout) => Items.FrameAssetId(loadout.Augment is { } augment ? AssetId(augment.Type) : null);
 
@@ -294,8 +379,11 @@ public sealed class InventoryCatalog
     internal InventoryPosition? Branch(long assetId) => _branches.TryGetValue(Items.StandardBranch(assetId), out InventoryPosition? position) ? position
         : throw new InvalidDataException("Unsupported equipment branch");
 
-    /// <summary>The upgrade out of a stash or Bonus stash tier, or null for the last tier or an item that is not one.</summary>
-    internal ItemUpgradeDescription? Upgrade(long assetId) => _upgrades.GetValueOrDefault(assetId);
+    /// <summary>The upgrades of an item, a stash tier, a workshop room or a station level, the default one first; empty for none.</summary>
+    internal IReadOnlyList<ItemUpgradeDescription> Upgrades(long assetId) => _upgrades.GetValueOrDefault(assetId) ?? [];
+
+    /// <summary>What repairing an item costs and restores, or null when it cannot be repaired.</summary>
+    internal ItemRepairDescription? Repair(long assetId) => _repairs.GetValueOrDefault(assetId);
 
     /// <summary>
     /// The offer of an offer id as the content defines it (an Envoy offer without its dates), or null when no offer has it.
@@ -304,11 +392,11 @@ public sealed class InventoryCatalog
 
     /// <summary>
     /// The offer of an offer id as served at <paramref name="now"/> (Unix seconds), or null when it is not on sale then: a
-    /// trader offer, or an Envoy offer of the current week with its window's dates.
+    /// trader or workshop offer, or an Envoy offer of the current week with its window's dates.
     /// </summary>
     internal OfferDescription? OfferOnSale(long offerId, long now) =>
         Offer(offerId) is not { } offer ? null
-        : _traderOffers.Contains(offer) ? offer
+        : _permanentOfferIds.Contains(offerId) ? offer
         : EnvoyOffers(DateTimeOffset.FromUnixTimeSeconds(now)).FirstOrDefault(dated => dated.OfferId == offerId && OnSale(dated, now));
 
     /// <summary>The cosmetic part or skin an offer reward of <paramref name="assetId"/> grants, or null when the reward is an item.</summary>
@@ -334,6 +422,10 @@ public sealed class InventoryCatalog
     /// <summary>Whether players can hold item <paramref name="assetId"/>: a supported item with a served definition.</summary>
     private bool Holds(long assetId) => _technicalNames.ContainsKey(assetId) && Items.ByAsset.ContainsKey(assetId);
 
+    // Item amounts as the menus' upgrade and repair confirmations read them.
+    private static OfferCostPackage CostPackage(IReadOnlyList<ItemAssetAmount> cost) =>
+        new([.. cost.Select(price => new OfferCostItem(price.GameAssetId, price.Amount, OwnedItem.FullDurability))]);
+
     // Whether an offer is on sale at now (Unix seconds): from its start date, if any, until its end date, if any.
     private static bool OnSale(OfferDescription offer, long now) => (offer.StartDate == OfferDescription.NoDate || now >= offer.StartDate)
         && (offer.EndDate == OfferDescription.NoDate || now < offer.EndDate);
@@ -349,7 +441,7 @@ public sealed class InventoryCatalog
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. _traderOffers, .. EnvoyOffers(now)], _servedItems, Levels);
+            GameDataResponse data = BackendContent.GameData([.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels);
             ServedTables served = new(window, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;

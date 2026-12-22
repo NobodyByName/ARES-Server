@@ -40,6 +40,21 @@ public sealed class AresContent
     /// <summary>The unlock items: account-wide unlocks such as trader tiers.</summary>
     public const string UnlockItemsFile = "unlock-items.json";
 
+    /// <summary>The workshop structure, its stations and their upgrades.</summary>
+    public const string WorkshopFile = "workshop.json";
+
+    /// <summary>The workshop's offers: station installations, recipes and the blueprints that unlock recipes.</summary>
+    public const string WorkshopOffersFile = "workshop-offers.json";
+
+    /// <summary>The recipe unlocks: account-wide unlocks a player earns, such as a learned blueprint.</summary>
+    public const string RecipeUnlocksFile = "recipe-unlocks.json";
+
+    /// <summary>What upgrading an item into its next level costs.</summary>
+    public const string ItemUpgradesFile = "item-upgrades.json";
+
+    /// <summary>What repairing an item costs.</summary>
+    public const string ItemRepairsFile = "item-repairs.json";
+
     /// <summary>The quality level of item menu descriptions, by technical name.</summary>
     public const string QualityLevelsFile = "item-quality-levels.json";
 
@@ -98,6 +113,11 @@ public sealed class AresContent
         TraderOffers = Read<IReadOnlyList<OfferDescription>>(TraderOffersFile);
         EnvoyWeeks = Read<EnvoyOffersDocument>(EnvoyOffersFile).Weeks;
         UnlockItems = Read<IReadOnlyList<ItemDescription>>(UnlockItemsFile);
+        WorkshopDocument workshop = Read<WorkshopDocument>(WorkshopFile);
+        WorkshopOffers = Read<IReadOnlyList<OfferDescription>>(WorkshopOffersFile);
+        RecipeUnlocks = Read<IReadOnlyList<ItemDescription>>(RecipeUnlocksFile);
+        IReadOnlyList<ItemUpgradeRow> itemUpgrades = Read<IReadOnlyList<ItemUpgradeRow>>(ItemUpgradesFile);
+        IReadOnlyList<ItemRepairRow> itemRepairs = Read<IReadOnlyList<ItemRepairRow>>(ItemRepairsFile);
         QualityLevels = Read<IReadOnlyDictionary<string, long>>(QualityLevelsFile);
         _lootSpawn = Read<LootSpawnDocument>(LootSpawnFile);
         _lootContents = Read<LootContentsDocument>(LootContentsFile);
@@ -175,6 +195,37 @@ public sealed class AresContent
             throw Invalid(UnlockItemsFile, $"item {owned.GameAssetId} must be unique, not stackable, at most 1 and without slots");
         }
 
+        Workshop = new WorkshopContent(workshop, problem => Invalid(WorkshopFile, problem));
+        CheckOffers(WorkshopOffers, WorkshopOffersFile, free: true);
+        if (WorkshopOffers.FirstOrDefault(offer => TraderOffers.Concat(EnvoyWeeks.SelectMany(week => week.Offers)).Any(other => other.OfferId == offer.OfferId)) is { } sold)
+        {
+            throw Invalid(WorkshopOffersFile, $"lists offer {sold.OfferId}, which {TraderOffersFile} or {EnvoyOffersFile} lists too");
+        }
+
+        _ = Unique(RecipeUnlocks.Select(item => (item.GameAssetId, item)), RecipeUnlocksFile, "defines item");
+        if (RecipeUnlocks.FirstOrDefault(item => item is not { Stackable: false, MaxAmount: 1, SlotConfig: null }) is { } unlock)
+        {
+            throw Invalid(RecipeUnlocksFile, $"item {unlock.GameAssetId} must be not stackable, at most 1 and without slots");
+        }
+
+        if (RecipeUnlocks.FirstOrDefault(item => UnlockItems.Any(other => other.GameAssetId == item.GameAssetId)) is { } granted)
+        {
+            throw Invalid(RecipeUnlocksFile, $"defines item {granted.GameAssetId}, which {UnlockItemsFile} defines too");
+        }
+
+        ItemUpgrades = Unique(itemUpgrades.Select(row => (row.GameAssetId, row)), ItemUpgradesFile, "upgrades item");
+        if (itemUpgrades.FirstOrDefault(row => row.Upgrades.Count == 0 || row.Upgrades.DistinctBy(upgrade => upgrade.NextItemGameAssetId).Count() != row.Upgrades.Count
+                || row.Upgrades.Any(upgrade => upgrade.Cost.Any(price => price.Amount <= 0) || upgrade.Requirements?.Any(required => required.Amount <= 0) == true)) is { } upgraded)
+        {
+            throw Invalid(ItemUpgradesFile, $"item {upgraded.GameAssetId} must have at least one upgrade, each into another item, with positive item amounts");
+        }
+
+        ItemRepairs = Unique(itemRepairs.Select(row => (row.GameAssetId, row)), ItemRepairsFile, "repairs item");
+        if (itemRepairs.FirstOrDefault(row => row.Durability is not (> 0 and <= 1) || row.Cost.Count == 0 || row.Cost.Any(price => price.Amount <= 0)) is { } repaired)
+        {
+            throw Invalid(ItemRepairsFile, $"the repair of item {repaired.GameAssetId} must cost positive item amounts and restore a durability above 0, up to 1");
+        }
+
         if (QualityLevels.FirstOrDefault(pair => pair.Value < 0) is { Key: { } negative })
         {
             throw Invalid(QualityLevelsFile, $"quality level of {negative} must be zero or more");
@@ -185,8 +236,8 @@ public sealed class AresContent
         T Read<T>(string file) => AresContentReader.Read<T>(directory, file);
 
         // Offer ids unique, stocks valid (zero for unlimited; a positive stock per refreshInterval seconds, or for good with
-        // none), positive requirements and well-formed costs.
-        void CheckOffers(IReadOnlyList<OfferDescription> offers, string file)
+        // none), positive requirements and well-formed costs; only where free offers are allowed may a cost be empty.
+        void CheckOffers(IReadOnlyList<OfferDescription> offers, string file, bool free = false)
         {
             _ = Unique(offers.Select(offer => (offer.OfferId, offer)), file, "lists offer");
             if (offers.FirstOrDefault(offer => offer.Limited is not { MaxAmount: >= 0, RefreshInterval: >= 0 }) is { } limited)
@@ -202,7 +253,7 @@ public sealed class AresContent
 
             if (offers.FirstOrDefault(offer => offer.Cost switch
                 {
-                    ItemAmountsOfferCost amounts => amounts.ItemAmounts.Count == 0 || amounts.ItemAmounts.Any(price => price.Amount <= 0),
+                    ItemAmountsOfferCost amounts => amounts.ItemAmounts.Count == 0 && !free || amounts.ItemAmounts.Any(price => price.Amount <= 0),
                     ItemScrapValueOfferCost scrap => scrap.Value <= 0 || scrap.ItemIds.Count + scrap.ItemTags.Count == 0 || scrap.ItemTags.Any(string.IsNullOrWhiteSpace),
                     _ => true,
                 }) is { } priced)
@@ -229,7 +280,8 @@ public sealed class AresContent
     }
 
     /// <summary>Every content file, by its path in the content folder.</summary>
-    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, QualityLevelsFile, LootSpawnFile, LootContentsFile,
+    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ItemUpgradesFile, ItemRepairsFile,
+        QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
@@ -264,6 +316,28 @@ public sealed class AresContent
     /// <see cref="OfferDescription.RequiredItems"/>) and sit in no container.
     /// </summary>
     public IReadOnlyList<ItemDescription> UnlockItems { get; }
+
+    /// <summary>The workshop structure.</summary>
+    public WorkshopContent Workshop { get; }
+
+    /// <summary>
+    /// The workshop's offers, in serving order: station installations, the recipes of every station level (owned by the
+    /// level that brings them) and the offers that turn a blueprint into a recipe unlock. Offer ids are unique across every
+    /// offer file.
+    /// </summary>
+    public IReadOnlyList<OfferDescription> WorkshopOffers { get; }
+
+    /// <summary>
+    /// The recipe unlocks, in serving order: like <see cref="UnlockItems"/>, but a player owns one only after earning it, for
+    /// example by learning a blueprint.
+    /// </summary>
+    public IReadOnlyList<ItemDescription> RecipeUnlocks { get; }
+
+    /// <summary>The upgrades of each item that has any, by item asset id.</summary>
+    public IReadOnlyDictionary<long, ItemUpgradeRow> ItemUpgrades { get; }
+
+    /// <summary>The repair of each item that has one, by item asset id.</summary>
+    public IReadOnlyDictionary<long, ItemRepairRow> ItemRepairs { get; }
 
     /// <summary>Items one recycled item gives, in package order, by item asset id; items absent here cannot be recycled.</summary>
     public IReadOnlyDictionary<long, IReadOnlyList<ItemAssetAmount>> RecycleOutputs { get; }
@@ -355,7 +429,10 @@ public sealed class AresContent
         }
 
         return new BackendItemContent(Stash.Definitions, Loadout.Definitions, Loadout.FrameSlotAssetId, Loadout.StandardFrameAssetId, RecycleOutputs,
-            qualityLevels.AsReadOnly());
+            qualityLevels.AsReadOnly())
+        {
+            Currencies = Workshop.Currencies,
+        };
     }
 
     /// <summary>How loot containers spawn, checked against the game data.</summary>

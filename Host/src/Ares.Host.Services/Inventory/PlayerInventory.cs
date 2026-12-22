@@ -60,6 +60,16 @@ public sealed record PlayerCosmetics(IReadOnlyList<long> Owned, IReadOnlyDiction
 /// <param name="Amount">Purchases in that period.</param>
 public sealed record PlayerOfferTransaction(long OfferId, long StartTime, long Amount);
 
+/// <summary>A workshop station the player owns. Its identity follows from the station, so it survives upgrades and moves.</summary>
+/// <param name="AssetId">The station level.</param>
+/// <param name="Slot">Index of the room slot holding it.</param>
+public sealed record PlayerStation(long AssetId, int Slot);
+
+/// <summary>The player's workshop.</summary>
+/// <param name="RoomAssetId">The room the player owns.</param>
+/// <param name="Stations">The owned stations, at most one of each and one per slot.</param>
+public sealed record PlayerWorkshop(long RoomAssetId, IReadOnlyList<PlayerStation> Stations);
+
 /// <summary>Persistent stash, equipped items and carried contents.</summary>
 public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoadoutState Loadout)
 {
@@ -75,7 +85,14 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlayerCosmetics? Cosmetics { get; init; }
 
-    /// <summary>Asset ids of the owned unlock items (<see cref="InventoryCatalog.UnlockItems"/>), in the order they were granted.</summary>
+    /// <summary>The workshop; null until the inventory is first initialized.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlayerWorkshop? Workshop { get; init; }
+
+    /// <summary>
+    /// Asset ids of the owned unlock items (<see cref="InventoryCatalog.UnlockItems"/>) and recipe unlocks
+    /// (<see cref="InventoryCatalog.RecipeUnlocks"/>), in the order they were granted.
+    /// </summary>
     public IReadOnlyList<long> Unlocks { get; init; } = [];
 
     /// <summary>The player's total experience. The player level follows from it (<see cref="InventoryCatalog.Levels"/>) and is not stored.</summary>

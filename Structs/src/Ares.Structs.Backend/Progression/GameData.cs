@@ -181,7 +181,25 @@ public sealed record ItemDescription(
     /// </summary>
     [JsonPropertyName("upgrade"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ItemUpgradeDescription? Upgrade { get; init; }
+
+    /// <summary>
+    /// Every upgrade the player can choose for the item, the first being <see cref="Upgrade"/>; null when the item has no
+    /// choice of upgrades.
+    /// </summary>
+    [JsonPropertyName("upgrades"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ItemUpgradeDescription>? Upgrades { get; init; }
+
+    /// <summary>What repairing the item costs and restores, or null when the item cannot be repaired.</summary>
+    [JsonPropertyName("repair"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ItemRepairDescription? Repair { get; init; }
 }
+
+/// <summary>One repair of an item.</summary>
+/// <param name="CostPackage">What the repair costs.</param>
+/// <param name="DurabilityReward">The durability it restores, as a share of a new item's.</param>
+public sealed record ItemRepairDescription(
+    [property: JsonPropertyName("costPackage")] OfferCostPackage CostPackage,
+    [property: JsonPropertyName("durabilityReward")] double DurabilityReward);
 
 /// <summary>An item's upgrade into the next item of its chain.</summary>
 /// <param name="NextItemGameAssetId">Item asset the upgraded item becomes.</param>

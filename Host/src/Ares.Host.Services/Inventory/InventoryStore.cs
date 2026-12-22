@@ -82,8 +82,8 @@ public sealed partial class InventoryStore
 
     /// <summary>
     /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
-    /// cosmetics the seed's owned items and look, and every unlock item the player lacks. The tiers survive emptying the
-    /// inventory.
+    /// cosmetics the seed's owned items and look, a missing workshop its first room and starting stations, and every unlock
+    /// item the player lacks. The tiers survive emptying the inventory.
     /// </summary>
     public void InitializeLayout(DateTimeOffset now)
     {
@@ -110,8 +110,14 @@ public sealed partial class InventoryStore
                 candidate = candidate with { Cosmetics = Catalog.CosmeticRules.Initial };
             }
 
-            // Every account owns every unlock item: officially they are player level rewards, which ARES' levels do not
-            // grant.
+            candidate = candidate with
+            {
+                Workshop = candidate.Workshop ?? new PlayerWorkshop(Catalog.Workshop.FirstRoomAssetId,
+                    [.. Catalog.Workshop.StartingStations.Select((station, slot) => new PlayerStation(station, slot))]),
+            };
+
+            // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, which
+            // ARES does not grant.
             if (Catalog.UnlockItems.Except(candidate.Unlocks).ToList() is [_, ..] missing)
             {
                 candidate = candidate with { Unlocks = [.. candidate.Unlocks, .. missing] };
@@ -213,7 +219,8 @@ public sealed partial class InventoryStore
     /// <summary>
     /// Adds one supported item stack to the idle player's stash from the local operator console. A currency joins its
     /// wallet stack instead; a cosmetic part or skin becomes owned once (<see cref="CosmeticRules.Grant"/>), also while
-    /// a raid is reserved.
+    /// a raid is reserved; a workshop station level takes a free slot of the workshop, or replaces the owned level of the
+    /// station.
     /// </summary>
     public void AddItem(string technicalName, DateTimeOffset now, long quantity = 1)
     {
@@ -225,6 +232,12 @@ public sealed partial class InventoryStore
             }
 
             _ = GrantCosmetics([cosmetic]);
+            return;
+        }
+
+        if (Catalog.StationAssetId(technicalName) is { } station)
+        {
+            GiveStation(station, quantity);
             return;
         }
 
@@ -267,6 +280,31 @@ public sealed partial class InventoryStore
                 Revision = checked(_state.Revision + 1),
                 Stash = _state.Stash with { Items = [.. _state.Stash.Items, item] },
             });
+        }
+    }
+
+    // Sets the level of an owned station, or puts a new station in a free slot.
+    private void GiveStation(long assetId, long quantity)
+    {
+        lock (_lock)
+        {
+            Refresh();
+            if (quantity != 1 || _state.Workshop is not { } workshop)
+            {
+                throw new InvalidDataException("Invalid workshop station");
+            }
+
+            if (_state.RaidTicketId is not null)
+            {
+                throw new InvalidOperationException("The inventory is reserved for a raid");
+            }
+
+            long firstLevel = Catalog.Workshop.FirstLevel(assetId);
+            PlayerStation[] leveled = [.. workshop.Stations.Select(station => Catalog.Workshop.FirstLevel(station.AssetId) == firstLevel ? station with { AssetId = assetId } : station)];
+            PlayerInventory candidate = leveled.Any(station => station.AssetId == assetId) ? _state with { Workshop = workshop with { Stations = leveled } }
+                : _rules.GiveOnce(_state, new OfferRewardedItem(assetId, 1, OwnedItem.FullDurability, [], "", 0, false), 1, out _)
+                    ?? throw new InvalidDataException("The workshop has no free slot");
+            Save(candidate with { Revision = checked(_state.Revision + 1) });
         }
     }
 

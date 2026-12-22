@@ -50,7 +50,7 @@ public sealed class PlainItemTests : IDisposable
         InventoryStore store = Create();
         string saved = _database.InventoryJson;
         Assert.Throws<InvalidDataException>(() => store.AddItem("DA_Item_XP_Points", DateTimeOffset.UnixEpoch));
-        Assert.Throws<InvalidDataException>(() => store.AddItem("DA_Item_WeaponBench_01", DateTimeOffset.UnixEpoch));
+        Assert.Throws<InvalidDataException>(() => store.AddItem("DA_Item_WeaponBench_01", DateTimeOffset.UnixEpoch, 2));
         Assert.Equal(saved, _database.InventoryJson);
     }
 

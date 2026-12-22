@@ -21,4 +21,8 @@ public sealed record BackendItemContent(
     long FrameSlotAssetId,
     long StandardFrameAssetId,
     IReadOnlyDictionary<long, IReadOnlyList<ItemAssetAmount>> RecycleOutputs,
-    IReadOnlyDictionary<long, long> QualityLevels);
+    IReadOnlyDictionary<long, long> QualityLevels)
+{
+    /// <summary>Technical names of the currencies served besides the game data's menu currencies.</summary>
+    public IReadOnlyList<string> Currencies { get; init; } = [];
+}

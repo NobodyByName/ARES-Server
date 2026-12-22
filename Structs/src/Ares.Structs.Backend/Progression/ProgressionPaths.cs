@@ -27,6 +27,9 @@ public static class ProgressionPaths
     /// <summary><c>POST</c> <see cref="UpgradeInventoryItemRequest"/>; reply <see cref="UpgradeInventoryItemResponse"/>.</summary>
     public const string UpgradeInventoryItem = "/v1/pioneer/inventory/upgrade";
 
+    /// <summary><c>POST</c> <see cref="AcceptOfferRequest"/>; reply <see cref="InventoryOperationsResponse"/>.</summary>
+    public const string AcceptOffer = "/v1/pioneer/offers/accept";
+
     /// <summary><c>GET</c>; reply <see cref="QuestsResponse"/>.</summary>
     public const string Quests = "/v1/pioneer/quests";
 

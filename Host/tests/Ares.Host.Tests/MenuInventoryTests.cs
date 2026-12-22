@@ -23,9 +23,11 @@ public sealed class MenuInventoryTests : IAsyncLifetime
         Assert.Equal(TestCatalog.Content.TraderOffers.Select(offer => offer.OfferId), offers.EnumerateArray().Take(traders).Select(offer => offer.GetProperty("offerId").GetInt64()));
         Assert.Equal(TestCatalog.Content.TraderOffers.Select(offer => offer.OwnerGameAssetId),
             offers.EnumerateArray().Take(traders).Select(offer => offer.GetProperty("ownerGameAssetId").GetInt64()));
-        // The Nomadic Envoys' offers of this week and the next follow.
+        // The workshop's offers follow, then the Nomadic Envoys' offers of this week and the next.
+        int workshop = TestCatalog.Content.WorkshopOffers.Count;
+        Assert.Equal(TestCatalog.Content.WorkshopOffers.Select(offer => offer.OfferId), offers.EnumerateArray().Skip(traders).Take(workshop).Select(offer => offer.GetProperty("offerId").GetInt64()));
         long[] envoy = [.. TestCatalog.Content.EnvoyWeeks.SelectMany(week => week.Offers).Select(offer => offer.OfferId)];
-        Assert.All(offers.EnumerateArray().Skip(traders), offer => Assert.Contains(offer.GetProperty("offerId").GetInt64(), envoy));
+        Assert.All(offers.EnumerateArray().Skip(traders + workshop), offer => Assert.Contains(offer.GetProperty("offerId").GetInt64(), envoy));
 
         OfferDescription bought = TestCatalog.Content.TraderOffers[0];
         long seeds = Assert.Single(Assert.IsType<ItemAmountsOfferCost>(bought.Cost).ItemAmounts).Amount;

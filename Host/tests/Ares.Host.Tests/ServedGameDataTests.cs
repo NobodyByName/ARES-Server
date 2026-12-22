@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Ares.Common.Game.Content;
 using Ares.Common.Testing;
 using Ares.Host.Services.Content;
 using Ares.Host.Services.Inventory;
@@ -22,16 +23,52 @@ public sealed class ServedGameDataTests
             CostPackage = new OfferCostPackage([new OfferCostItem(TestCatalog.Data.Names.Coins.AssetId, pair.Second, 1.0)]),
             Cost = new ItemAmountsOfferCost([new ItemAssetAmount(TestCatalog.Data.Names.Coins.AssetId, pair.Second)]),
         });
-        GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.TraderOffers, .. catalog.EnvoyOffers(DateTimeOffset.UnixEpoch)], ShippedContent.Value.ItemDefinitions(TestCatalog.Data).All.Select(definition =>
-            upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
-            .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)).Concat(ShippedContent.Value.UnlockItems),
+        GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.TraderOffers, .. ShippedContent.Value.WorkshopOffers, .. catalog.EnvoyOffers(DateTimeOffset.UnixEpoch)],
+            ShippedContent.Value.ItemDefinitions(TestCatalog.Data).All.Select(definition =>
+                upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
+            .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)).Concat(ShippedContent.Value.UnlockItems).Concat(ShippedContent.Value.RecipeUnlocks)
+            .Concat(ShippedContent.Value.Workshop.Definitions),
             new LevelTracks(ShippedContent.Value.Experience.Levels, TestCatalog.Data.Experience.ItemAssetId));
         ItemDefinition zipline = TestCatalog.Data.Names.Zipline;
+        GameDataResponse served = catalog.GameData(DateTimeOffset.UnixEpoch);
 
-        Assert.Equal(Json(expected), Json(catalog.GameData(DateTimeOffset.UnixEpoch)));
+        // Every_upgrade_and_repair_is_served_with_its_price covers the workshop's part of each item.
+        Assert.Equal(Json(expected), Json(served with
+        {
+            ItemDescriptions = new ItemDescriptionTable([
+                .. served.ItemDescriptions.ItemDescriptions.Select(item => item with
+                {
+                    Upgrade = ShippedContent.Value.ItemUpgrades.ContainsKey(item.GameAssetId) ? null : item.Upgrade,
+                    Upgrades = null,
+                    Repair = null,
+                }),
+            ]),
+        }));
         Assert.Contains(catalog.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions, item => item.GameAssetId == zipline.AssetId);
         Assert.Contains(zipline.TechnicalName, catalog.ItemNames);
         Assert.True(catalog.Items.SupportsCarriedItem(zipline.AssetId));
+    }
+
+    [RealDataFact]
+    public void Every_upgrade_and_repair_is_served_with_its_price()
+    {
+        AresContent content = ShippedContent.Value;
+        ItemDescription[] served = [.. TestCatalog.Real.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions];
+
+        Assert.Equal(content.ItemUpgrades.Keys.Concat(content.Workshop.Definitions.Where(station => station.Upgrade is not null).Select(station => station.GameAssetId)).Order(),
+            served.Where(item => item.Upgrades is not null).Select(item => item.GameAssetId).Order());
+        Assert.All(served.Where(item => item.Upgrades is not null), item => Assert.Equal(Json(item.Upgrades![0]), Json(item.Upgrade)));
+        Assert.All(content.ItemUpgrades.Values, row => Assert.Equal(Json(row.Upgrades), Json(served.Single(item => item.GameAssetId == row.GameAssetId).Upgrades!.Select(upgrade =>
+            new ItemUpgradeOption(upgrade.NextItemGameAssetId, Assert.IsType<ItemAmountsOfferCost>(upgrade.Cost).ItemAmounts,
+                upgrade.Requirements.ItemRequirements.Count == 0 ? null : upgrade.Requirements.ItemRequirements)))));
+        Assert.All(served.SelectMany(item => item.Upgrades ?? []), upgrade => Assert.Equal(Assert.IsType<ItemAmountsOfferCost>(upgrade.Cost).ItemAmounts, Prices(upgrade.CostPackage)));
+        Assert.Equal(content.ItemRepairs.Keys.Order(), served.Where(item => item.Repair is not null).Select(item => item.GameAssetId).Order());
+        Assert.All(content.ItemRepairs.Values, row =>
+        {
+            ItemRepairDescription repair = served.Single(item => item.GameAssetId == row.GameAssetId).Repair!;
+            Assert.Equal(row.Durability, repair.DurabilityReward);
+            Assert.Equal(row.Cost, Prices(repair.CostPackage));
+        });
     }
 
     [RealDataFact]
@@ -43,6 +80,8 @@ public sealed class ServedGameDataTests
         Assert.All(served.LevelGroups.Groups, group =>
             Assert.Equal([group.GroupId], Assert.Single(served.ItemDescriptions.ItemDescriptions, item => item.GameAssetId == group.TrackingItemId).GroupIds));
     }
+
+    private static IEnumerable<ItemAssetAmount> Prices(OfferCostPackage cost) => cost.CostItems.Select(price => new ItemAssetAmount(price.GameAssetId, price.Amount));
 
     private static string Json<T>(T value) => JsonSerializer.Serialize(value, BackendJson.Options);
 }

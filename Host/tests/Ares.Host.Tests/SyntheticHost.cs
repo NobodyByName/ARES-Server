@@ -15,8 +15,8 @@ namespace Ares.Host.Tests;
 /// Tiny made-up game data and content that Host runs on, for tests that need no real items: the synthetic game data
 /// (<see cref="SyntheticGameData"/>) with every item <see cref="ItemTechnicalNames"/> names (stacks of up to 1000), loadout frames of seven
 /// branches and the augment structures, and content files written to a folder (so they load as operator overrides) with
-/// a two-tier stash, the standard frame, one recycling yield, one offer, one quality level, loot settings that spawn and
-/// fill nothing, and a cosmetic seed owning the synthetic cosmetic parts. Values are invented.
+/// a two-tier stash, the standard frame, one recycling yield, one trader offer, a workshop with one station and an offer for
+/// another, one quality level, loot settings that spawn and fill nothing, and a cosmetic seed owning the synthetic cosmetic parts. Values are invented.
 /// </summary>
 internal static class SyntheticHost
 {
@@ -43,6 +43,18 @@ internal static class SyntheticHost
 
     /// <summary>Asset id of the synthetic offer.</summary>
     internal const long OfferId = 5_000_001;
+
+    /// <summary>Asset id of the synthetic offer that installs <see cref="OfferedStation"/>, for ten coins.</summary>
+    internal const long StationOfferId = 5_000_002;
+
+    /// <summary>Asset id of the synthetic workshop's root; its room slot, two-slot room and station slot follow.</summary>
+    private const long WorkshopRoot = 4_000_020;
+
+    /// <summary>The station the synthetic workshop starts with.</summary>
+    private const long StartingStation = 4_000_024;
+
+    /// <summary>The station the synthetic workshop offers.</summary>
+    internal const long OfferedStation = 4_000_025;
 
     private const int BranchCount = 7;
 
@@ -118,6 +130,33 @@ internal static class SyntheticHost
                 1, OfferDescription.NoDate, OfferDescription.NoDate, new OfferLimit(0, 0)),
         });
         Write(directory, AresContent.EnvoyOffersFile, new { weeks = Array.Empty<EnvoyWeek>() });
+        Write(directory, AresContent.WorkshopFile, new
+        {
+            root = WorkshopRoot,
+            roomSlot = WorkshopRoot + 1,
+            firstRoom = WorkshopRoot + 2,
+            startingStations = new[] { StartingStation },
+            currencies = Array.Empty<string>(),
+            definitions = new[]
+            {
+                Structure(WorkshopRoot, new StructuralItemSlots([WorkshopRoot + 1])),
+                Structure(WorkshopRoot + 1, new SingleItemSlot([WorkshopRoot + 2], true, WorkshopRoot + 2)),
+                Structure(WorkshopRoot + 2, new ItemSlotArray(WorkshopRoot + 3, 2)),
+                Structure(WorkshopRoot + 3, new SingleItemSlot([StartingStation, OfferedStation], false, 0)),
+                Structure(StartingStation, new NoItemSlots()),
+                Structure(OfferedStation, new NoItemSlots()),
+            },
+        });
+        Write(directory, AresContent.WorkshopOffersFile, new[]
+        {
+            new OfferDescription(StationOfferId, "Chamber", "Station", "", 6_000_002, 0, true, [],
+                new OfferCostPackage([new OfferCostItem(coins, 10, 1.0)]), new ItemAmountsOfferCost([new ItemAssetAmount(coins, 10)]),
+                new OfferRewardPackage([new OfferRewardedItem(OfferedStation, 1, 1.0, [], "", 0, false)]),
+                1, OfferDescription.NoDate, OfferDescription.NoDate, new OfferLimit(0, 0)),
+        });
+        Write(directory, AresContent.RecipeUnlocksFile, Array.Empty<ItemDescription>());
+        Write(directory, AresContent.ItemUpgradesFile, Array.Empty<ItemUpgradeRow>());
+        Write(directory, AresContent.ItemRepairsFile, Array.Empty<ItemRepairRow>());
         Write(directory, AresContent.QualityLevelsFile, new Dictionary<string, long> { [ItemTechnicalNames.RubberDuck] = 1 });
         Write(directory, AresContent.LootSpawnFile, new
         {

@@ -66,14 +66,14 @@ internal sealed partial class HostCommands(JsonEventLog log)
         [
             "inventory <account>  Show stored items and the loadout reservation",
             "inventory <account> import <path>  Replace an idle inventory from a JSON file",
-            "inventory <account> add <technical-name> [quantity]  Add one supported stack to the stash (currencies: to the wallet; cosmetics: owned once)",
+            "inventory <account> add <technical-name> [quantity]  Add one supported stack to the stash (currencies: to the wallet; cosmetics: owned once; workshop stations: to the workshop)",
             "inventory <account> add <in-game name> [quantity]  The same for the one item, cosmetic part or skin the game shows with that name (ignoring case)",
             "inventory <account> cosmetics starter|all  Own every cosmetic a new account starts with, or every cosmetic part and skin (the look stays)",
         ], (words, line, reply) => RunGuarded("Inventory command", reply, services => Inventory(services, words, line, reply)), MinimumWords: 2,
             Complete: preceding => preceding switch
             {
                 [_, _] => s_inventoryCommands,
-                [_, _, var subcommand] when subcommand.Equals("add", StringComparison.OrdinalIgnoreCase) => Services is { } services ? [.. services.Players.Catalog.ItemNames, .. services.Players.Catalog.CosmeticNames] : [],
+                [_, _, var subcommand] when subcommand.Equals("add", StringComparison.OrdinalIgnoreCase) => Services is { } services ? [.. services.Players.Catalog.ItemNames, .. services.Players.Catalog.StationNames, .. services.Players.Catalog.CosmeticNames] : [],
                 [_, _, var subcommand] when subcommand.Equals("cosmetics", StringComparison.OrdinalIgnoreCase) => s_cosmeticSets,
                 _ => [],
             },

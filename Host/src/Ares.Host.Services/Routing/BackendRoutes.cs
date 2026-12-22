@@ -40,7 +40,7 @@ public sealed record BackendRoute(RouteHandler Handler, bool RequiresIdentity = 
 
 /// <summary>
 /// Every route Host serves, matched exactly on method and path: the game's backend API and ARES's own
-/// endpoints. Anything else is HTTP 501.
+/// endpoints. One call whose path is not known is matched on its body (<see cref="FindByBody"/>). Anything else is HTTP 501.
 /// </summary>
 public sealed class BackendRoutes
 {
@@ -53,6 +53,7 @@ public sealed class BackendRoutes
     private const string AnyMethod = "*";
 
     private readonly Dictionary<string, BackendRoute> _routes = new(StringComparer.Ordinal);
+    private readonly BackendRoute _buildOffer;
 
     /// <summary>Registers all routes against the services.</summary>
     public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SocialService social, SignInService signIn,
@@ -186,6 +187,22 @@ public sealed class BackendRoutes
                 .ConfigureAwait(false);
             return InventoryStore.UpgradeReply(reply, upgrade.InstanceId ?? "");
         });
+        Player(Post, ProgressionPaths.AcceptOffer, async (request, player, token) =>
+        {
+            AcceptOfferRequest offer = request.Read<AcceptOfferRequest>();
+            ServiceReply reply = await player.Matchmaking.CommitInventoryAsync(player.Inventory.OfferOperations(offer), time.GetUtcNow(), token).ConfigureAwait(false);
+            LogRefusedOffer(offer.OfferId, reply, log);
+            return reply;
+        });
+        _buildOffer = new BackendRoute(async (request, token) =>
+        {
+            PlayerServices player = request.Player!;
+            AcceptBuildOfferRequest build = request.Read<AcceptBuildOfferRequest>();
+            log.Write(new JsonObject { ["station_offer_path"] = request.Path, ["offer"] = build.OfferId });
+            ServiceReply reply = await player.Matchmaking.CommitInventoryAsync(player.Inventory.BuildOperations(build), time.GetUtcNow(), token).ConfigureAwait(false);
+            LogRefusedOffer(build.OfferId, reply, log);
+            return player.Inventory.BuildReply(reply, build.OfferId);
+        });
         Player(Get, ProgressionPaths.TimedOfferTransactions, (_, player) => player.Inventory.TimedOfferTransactions(time.GetUtcNow()));
         Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
@@ -219,6 +236,17 @@ public sealed class BackendRoutes
     public BackendRoute? Find(string method, string path)
     {
         return _routes.GetValueOrDefault(Key(method, path)) ?? _routes.GetValueOrDefault(Key(AnyMethod, path));
+    }
+
+    /// <summary>
+    /// The route for a request whose path Host does not know but whose body only one call has, or null: the workshop station
+    /// call (<see cref="AcceptBuildOfferRequest"/>), which names an offer and a slot. Its path is logged when it arrives.
+    /// </summary>
+    public BackendRoute? FindByBody(BackendRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return request.Method == Post && request.Path.StartsWith("/v1/pioneer/", StringComparison.Ordinal) && request.Json is { } body
+            && body.TryGetProperty("offerId", out _) && body.TryGetProperty("slotInstanceId", out _) ? _buildOffer : null;
     }
 
     private static readonly (string Method, string Path)[] s_emptyReplies =
@@ -294,6 +322,15 @@ public sealed class BackendRoutes
         if (reply is { StatusCode: 400, Body: ErrorResponse error } && request.Json is { } body && body.TryGetProperty("operations", out JsonElement operations))
         {
             log.Write(new JsonObject { ["refused_batch_operations"] = JsonNode.Parse(operations.GetRawText()), ["error"] = error.Error });
+        }
+    }
+
+    /// <summary>Logs an offer a direct offer call could not buy, with the reason.</summary>
+    private static void LogRefusedOffer(long offerId, ServiceReply reply, JsonEventLog log)
+    {
+        if (reply.Body is ErrorResponse error)
+        {
+            log.Write(new JsonObject { ["refused_offer"] = offerId, ["error"] = error.Error });
         }
     }
 

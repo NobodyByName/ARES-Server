@@ -74,6 +74,31 @@ internal sealed record RecyclingRow(
     [property: JsonPropertyName("gameAssetId")] long GameAssetId,
     [property: JsonPropertyName("outputs")] IReadOnlyList<ItemAssetAmount> Outputs);
 
+/// <summary>One row of <c>item-upgrades.json</c>.</summary>
+/// <param name="GameAssetId">The upgraded item.</param>
+/// <param name="Upgrades">What it can be upgraded into; the first is the next level of its chain.</param>
+public sealed record ItemUpgradeRow(
+    [property: JsonPropertyName("gameAssetId")] long GameAssetId,
+    [property: JsonPropertyName("upgrades")] IReadOnlyList<ItemUpgradeOption> Upgrades);
+
+/// <summary>One upgrade of an item.</summary>
+/// <param name="NextItemGameAssetId">The item it becomes.</param>
+/// <param name="Cost">What the upgrade costs.</param>
+/// <param name="Requirements">Item amounts the player must own, such as a station level; null for none.</param>
+public sealed record ItemUpgradeOption(
+    [property: JsonPropertyName("nextItemGameAssetId")] long NextItemGameAssetId,
+    [property: JsonPropertyName("cost")] IReadOnlyList<ItemAssetAmount> Cost,
+    [property: JsonPropertyName("requirements"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ItemAssetAmount>? Requirements = null);
+
+/// <summary>One row of <c>item-repairs.json</c>.</summary>
+/// <param name="GameAssetId">The repaired item.</param>
+/// <param name="Cost">What one repair costs.</param>
+/// <param name="Durability">The durability one repair restores, as a share of a new item's.</param>
+public sealed record ItemRepairRow(
+    [property: JsonPropertyName("gameAssetId")] long GameAssetId,
+    [property: JsonPropertyName("cost")] IReadOnlyList<ItemAssetAmount> Cost,
+    [property: JsonPropertyName("durability")] double Durability);
+
 /// <summary><c>loot-rules.json</c>: the operator's loot rules, in order.</summary>
 /// <param name="Rules">The rules; a later rule wins over an earlier one for each setting it sets.</param>
 internal sealed record LootRulesDocument(

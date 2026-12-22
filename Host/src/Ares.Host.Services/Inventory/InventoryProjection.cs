@@ -81,6 +81,8 @@ internal sealed class InventoryProjection
 
         Cosmetics = new CosmeticBranches(catalog.CosmeticRules, inventory.Cosmetics, Structure);
         items.AddRange(Cosmetics.Items);
+        Workshop = new WorkshopBranch(catalog.Workshop, userId, inventory.Workshop, Structure);
+        items.AddRange(Workshop.Items);
         Snapshot = InventorySnapshots.Copy(new InventorySnapshot(userId, inventory.Revision, items.AsReadOnly(), tree.Roots));
         return;
 
@@ -204,6 +206,9 @@ internal sealed class InventoryProjection
     /// <summary>The customization branches, which hold no owned item stacks.</summary>
     internal CosmeticBranches Cosmetics { get; }
 
+    /// <summary>The workshop branch, which holds no owned item stacks.</summary>
+    internal WorkshopBranch Workshop { get; }
+
     internal InventorySnapshot Snapshot { get; }
     internal static InventoryProjection Create(InventoryCatalog catalog, long userId, PlayerInventory inventory) => new(catalog, userId, inventory);
     // A batch may temporarily remove an augment before moving items out of its larger containers.
@@ -242,9 +247,17 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid player inventory");
         }
 
-        if (inventory.Unlocks.Distinct().Count() != inventory.Unlocks.Count || inventory.Unlocks.Any(asset => !catalog.UnlockItems.Contains(asset)))
+        if (inventory.Unlocks.Distinct().Count() != inventory.Unlocks.Count || inventory.Unlocks.Any(asset => !catalog.IsUnlock(asset)))
         {
             throw new InvalidDataException("Invalid unlock items");
+        }
+
+        if (inventory.Workshop is { } workshop && (!catalog.Workshop.RoomSlots.TryGetValue(workshop.RoomAssetId, out int stationSlots)
+            || workshop.Stations.Any(station => !catalog.Workshop.IsStation(station.AssetId) || station.Slot < 0 || station.Slot >= stationSlots)
+            || workshop.Stations.DistinctBy(station => station.Slot).Count() != workshop.Stations.Count
+            || workshop.Stations.DistinctBy(station => catalog.Workshop.FirstLevel(station.AssetId)).Count() != workshop.Stations.Count))
+        {
+            throw new InvalidDataException("Invalid workshop");
         }
 
         if (inventory.Experience is < 0 or > LevelTracks.MaximumAmount)

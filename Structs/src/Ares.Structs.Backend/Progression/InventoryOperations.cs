@@ -15,6 +15,7 @@ public sealed record InventoryOperationsRequest(
 [JsonDerivedType(typeof(ScrapItem), "scrap")]
 [JsonDerivedType(typeof(RecycleItem), "recycle")]
 [JsonDerivedType(typeof(UpgradeItem), "upgrade")]
+[JsonDerivedType(typeof(RepairItem), "repair")]
 public abstract record InventoryOperation;
 
 /// <summary>Changes the slots containing an existing item.</summary>
@@ -77,8 +78,47 @@ public sealed record UpgradeItem(
     [property: JsonPropertyName("payment")] UpgradePayment? Payment,
     [property: JsonPropertyName("targetItemGameAssetId")] long TargetItemGameAssetId) : InventoryOperation;
 
-/// <summary>Stacks chosen to pay an <see cref="UpgradeItem"/>.</summary>
+/// <summary>
+/// Repairs an item <paramref name="Times"/> times, each at the cost and for the durability of its
+/// <see cref="ItemDescription.Repair"/>. <paramref name="Payment"/> names the stacks that pay for it; when empty, the server
+/// chooses them.
+/// </summary>
+/// <param name="ItemInstanceId">The item repaired.</param>
+/// <param name="Times">How many repairs.</param>
+/// <param name="Payment">Stacks that pay the repair cost.</param>
+public sealed record RepairItem(
+    [property: JsonPropertyName("itemInstanceId")] string ItemInstanceId,
+    [property: JsonPropertyName("times")] long Times,
+    [property: JsonPropertyName("payment")] UpgradePayment? Payment) : InventoryOperation;
+
+/// <summary>Stacks chosen to pay an <see cref="UpgradeItem"/> or a <see cref="RepairItem"/>.</summary>
 public sealed record UpgradePayment([property: JsonPropertyName("items")] IReadOnlyList<ItemAmountToConsume>? Items);
+
+/// <summary>
+/// Request of the direct offer call, outside operation batches, which the workshop's craft and recipe screens use. Its reply
+/// is an <see cref="InventoryOperationsResponse"/>.
+/// </summary>
+/// <param name="OfferId">The offer bought.</param>
+/// <param name="ItemsToConsume">Owned stacks to pay with, as the client holds them; when empty, the server chooses them.</param>
+/// <param name="Amount">How many times the offer is bought.</param>
+public sealed record AcceptOfferRequest(
+    [property: JsonPropertyName("offerId")] long OfferId,
+    [property: JsonPropertyName("itemsToConsume")] IReadOnlyList<InventoryItem>? ItemsToConsume,
+    [property: JsonPropertyName("amount")] long Amount);
+
+/// <summary>Request of the call that buys a workshop station into the slot the player clicked.</summary>
+/// <param name="OfferId">The station's offer.</param>
+/// <param name="ItemsToConsume">Owned stacks to pay with; when empty, the server chooses them.</param>
+/// <param name="SlotInstanceId">The room slot the station goes to.</param>
+public sealed record AcceptBuildOfferRequest(
+    [property: JsonPropertyName("offerId")] long OfferId,
+    [property: JsonPropertyName("itemsToConsume")] IReadOnlyList<InventoryItem>? ItemsToConsume,
+    [property: JsonPropertyName("slotInstanceId")] string? SlotInstanceId);
+
+/// <summary>Reply of the station call: every change it made, and the instance id of the station.</summary>
+public sealed record AcceptBuildOfferResponse(
+    [property: JsonPropertyName("changeset")] Changeset Changeset,
+    [property: JsonPropertyName("builtItem")] string BuiltItem);
 
 /// <summary>
 /// Request of the direct item upgrade call, outside operation batches. <paramref name="ItemsToConsume"/> names the

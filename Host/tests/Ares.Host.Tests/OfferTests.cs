@@ -21,7 +21,7 @@ public sealed class OfferTests : IDisposable
         Assert.All(TestCatalog.Content.TraderOffers.SelectMany(offer => Assert.IsType<ItemAmountsOfferCost>(offer.Cost).ItemAmounts.Select(price => price.GameAssetId)
                 .Concat(offer.RewardPackage.RewardedItems.Select(reward => reward.GameAssetId))),
             asset => Assert.Contains(asset, supported.Values));
-        Assert.Equal([.. TestCatalog.Content.TraderOffers, .. TestCatalog.Real.EnvoyOffers(DateTimeOffset.UnixEpoch)],
+        Assert.Equal([.. TestCatalog.Content.TraderOffers, .. TestCatalog.Content.WorkshopOffers, .. TestCatalog.Real.EnvoyOffers(DateTimeOffset.UnixEpoch)],
             new InventoryStore(_database.Store, TestDatabase.UserId, TestCatalog.Real).GameData(DateTimeOffset.UnixEpoch).OfferDescriptions.OfferDescriptions);
     }
 

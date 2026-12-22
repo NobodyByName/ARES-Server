@@ -66,9 +66,10 @@ time, in order, and starts over after the last one.
 
 ## Unlock items
 
-`unlock-items.json` defines the invisible items that `requiredItems` can ask for, such as trader tiers.
+`unlock-items.json` defines the invisible items that `requiredItems` can ask for, such as trader tiers and some workshop
+recipes.
 
-Officially, player levels grant them. In ARES every account owns them all, and gets any missing ones at sign-in. Each must
+Officially, player levels, quests and other progress grant them. In ARES every account owns them all, and gets any missing ones at sign-in. Each must
 be unique, not stackable, have a `maxAmount` of 1, and not be an item the game data already has.
 
 ## Other item files

@@ -24,7 +24,8 @@ public sealed class HostContentTests : IDisposable
         IReadOnlyDictionary<long, ItemDescription> served = catalog.Items.ByAsset;
         long duck = SyntheticHost.Asset(ItemTechnicalNames.RubberDuck);
 
-        Assert.Equal(SyntheticHost.OfferId, Assert.Single(catalog.GameData(DateTimeOffset.UnixEpoch).OfferDescriptions.OfferDescriptions).OfferId);
+        Assert.Equal([SyntheticHost.OfferId, SyntheticHost.StationOfferId],
+            catalog.GameData(DateTimeOffset.UnixEpoch).OfferDescriptions.OfferDescriptions.Select(offer => offer.OfferId));
         Assert.Equal(1, served[duck].QualityLevel);
         Assert.Equal(0, served[SyntheticHost.Asset(ItemTechnicalNames.Wires)].QualityLevel);
         OfferRewardedItem recycled = Assert.Single(served[duck].Recycle!.RewardedItems);

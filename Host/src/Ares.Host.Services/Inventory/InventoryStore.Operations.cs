@@ -51,9 +51,12 @@ public sealed partial class InventoryStore
             SetItemParents[] parentMoves = [.. operations.OfType<SetItemParents>()];
             HashSet<string> movedIds = [.. parentMoves.Select(operation => operation.ItemInstanceId)];
             HashSet<string> predictedParents = [.. parentMoves.SelectMany(operation => operation.ParentInstanceIds)];
-            // Moves into or out of the customization branches equip cosmetics; the others place owned item stacks.
+            // Moves into or out of the workshop place stations, those of the customization branches equip cosmetics; the others
+            // place owned item stacks.
             CosmeticBranches cosmetics = _projection.Cosmetics;
-            ILookup<bool, SetItemParents> cosmeticMoves = parentMoves.ToLookup(move => cosmetics.Contains(move.ItemInstanceId) || cosmetics.Contains(move.ParentInstanceIds[0]));
+            WorkshopBranch workshop = _projection.Workshop;
+            ILookup<bool, SetItemParents> stationMoves = parentMoves.ToLookup(move => workshop.Contains(move.ItemInstanceId) || workshop.Contains(move.ParentInstanceIds[0]));
+            ILookup<bool, SetItemParents> cosmeticMoves = stationMoves[false].ToLookup(move => cosmetics.Contains(move.ItemInstanceId) || cosmetics.Contains(move.ParentInstanceIds[0]));
             SetItemParents[] equips = [.. cosmeticMoves[true]];
             // A raid reservation freezes the carried loadout; the look is not part of it, so a batch of equips alone stays allowed.
             if (_state.RaidTicketId is not null && equips.Length != operations.Count)
@@ -82,6 +85,17 @@ public sealed partial class InventoryStore
                     applied = applied with { Inventory = applied.Inventory with { Cosmetics = looks } };
                 }
 
+                bool arranged = false;
+                if (stationMoves[true].Any())
+                {
+                    if (applied.Inventory.Workshop is not { } room || workshop.Move(room, stationMoves[true], out arranged) is not { } arrangement)
+                    {
+                        return ServiceReply.Error(400, "invalid_inventory_move");
+                    }
+
+                    applied = applied with { Inventory = applied.Inventory with { Workshop = arrangement } };
+                }
+
                 string augmentSlot = _projection.Snapshot.Items.Single(item => item.GameAssetId == Catalog.AugmentContentSlotAssetId).InstanceId;
                 if (ParentMoveLayout.Apply(Catalog, _userId, applied, cosmeticMoves[false], augmentSlot, etag, updatedAt, out bool moved) is not { } placed)
                 {
@@ -89,7 +103,7 @@ public sealed partial class InventoryStore
                 }
 
                 candidate = placed;
-                changed = applied.Changed || moved || equipped;
+                changed = applied.Changed || moved || equipped || arranged;
             }
             catch (Exception error) when (error is InvalidDataException or InvalidOperationException or OverflowException)
             {
@@ -145,6 +159,60 @@ public sealed partial class InventoryStore
         && changes.Items.Updated.FirstOrDefault(item => item.InstanceId == instanceId) is { } upgraded
             ? ServiceReply.Ok(new UpgradeInventoryItemResponse(upgraded, changes))
             : reply;
+
+    /// <summary>The operation batch that performs a direct offer call.</summary>
+    public InventoryOperationsRequest OfferOperations(AcceptOfferRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return new InventoryOperationsRequest([new AcceptOffer(request.OfferId, request.Amount, Payment(request.OfferId, request.Amount, request.ItemsToConsume), [])], null);
+    }
+
+    /// <summary>The operation batch that buys a workshop station and places it in the slot the player clicked.</summary>
+    public InventoryOperationsRequest BuildOperations(AcceptBuildOfferRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        AcceptOffer purchase = new(request.OfferId, 1, Payment(request.OfferId, 1, request.ItemsToConsume), []);
+        return new InventoryOperationsRequest(BuiltStation(request.OfferId) is { } station && request.SlotInstanceId is { Length: > 0 } slot
+            ? [purchase, new SetItemParents(station, [slot])] : [purchase], null);
+    }
+
+    /// <summary>Turns the reply to <see cref="BuildOperations"/> into the station call's reply.</summary>
+    public ServiceReply BuildReply(ServiceReply reply, long offerId)
+    {
+        ArgumentNullException.ThrowIfNull(reply);
+        return reply.Body is InventoryOperationsResponse { Changeset: var changes } ? ServiceReply.Ok(new AcceptBuildOfferResponse(changes, BuiltStation(offerId) ?? "")) : reply;
+    }
+
+    // The instance id of the station an offer gives, or null when it gives none.
+    private string? BuiltStation(long offerId) =>
+        Catalog.Offer(offerId)?.RewardPackage.RewardedItems.FirstOrDefault(reward => Catalog.Workshop.IsStation(reward.GameAssetId)) is { } station
+            ? WorkshopBranch.StationInstanceId(Catalog.Workshop, _userId, station.GameAssetId) : null;
+
+    // The direct offer calls name whole stacks to pay with; takes from each only what the offer still needs. Null when they
+    // do not cover the cost, so the server chooses the stacks.
+    private List<ItemAmountToConsume>? Payment(long offerId, long times, IReadOnlyList<InventoryItem>? stacks)
+    {
+        if (stacks is not [_, ..] || times <= 0 || Catalog.Offer(offerId)?.Cost is not ItemAmountsOfferCost cost)
+        {
+            return null;
+        }
+
+        Dictionary<long, decimal> due = cost.ItemAmounts.GroupBy(price => price.GameAssetId).ToDictionary(group => group.Key, group => group.Sum(price => (decimal)price.Amount) * times);
+        List<ItemAmountToConsume> payment = [];
+        foreach (InventoryItem stack in stacks.DistinctBy(stack => stack.InstanceId))
+        {
+            long taken = (long)Math.Min(stack.Amount, due.GetValueOrDefault(stack.GameAssetId));
+            if (taken <= 0)
+            {
+                continue;
+            }
+
+            payment.Add(new ItemAmountToConsume(stack.InstanceId, taken));
+            due[stack.GameAssetId] -= taken;
+        }
+
+        return due.Values.All(amount => amount == 0) ? payment : null;
+    }
 
     /// <summary>Version stamped on items an inventory change creates or modifies.</summary>
     private static string ItemETag(long revision) => "ares-host-inventory-" + revision.ToString(CultureInfo.InvariantCulture);

@@ -48,10 +48,18 @@ public sealed class LoadoutDefinitions
         [
             .. sources.Catalogue.Where(item => item is { HasChildSlots: false, Category: ItemCategory.Augment } && !sources.AugmentFrames.ContainsKey(item.AssetId)),
         ];
+
+        // Currencies the content adds to the menu tables' own: owned in the wallet, never carried.
+        ItemDefinition[] currencies = [.. sources.Content.Currencies.Select(name => sources.CatalogueByTechnicalName[name])];
+        if (currencies.FirstOrDefault(item => item.Category != ItemCategory.Currency) is { } other)
+        {
+            throw new InvalidDataException($"{other.TechnicalName} is not a currency");
+        }
+
         ItemDescription[] definitions =
         [
             .. sources.MenuDefinitions,
-            .. described.Concat(heldAugments).ExceptBy(sources.MenuDefinitions.Select(definition => definition.GameAssetId), item => item.AssetId)
+            .. described.Concat(heldAugments).Concat(currencies).ExceptBy(sources.MenuDefinitions.Select(definition => definition.GameAssetId), item => item.AssetId)
                 .Select(item => Description(item, qualityLevels.GetValueOrDefault(item.AssetId))),
         ];
         _carried =
@@ -72,7 +80,7 @@ public sealed class LoadoutDefinitions
         ];
         ByAsset = All.ToDictionary(item => item.GameAssetId);
         AssetIds = ItemTechnicalNames.All.Select(name => KeyValuePair.Create(name, sources.CatalogueByTechnicalName[name].AssetId))
-            .Concat(described.Concat(heldAugments).Select(item => KeyValuePair.Create(item.TechnicalName, item.AssetId)))
+            .Concat(described.Concat(heldAugments).Concat(currencies).Select(item => KeyValuePair.Create(item.TechnicalName, item.AssetId)))
             .Concat(sources.Equipment.Select(row => KeyValuePair.Create(row.TechnicalName, row.Description.GameAssetId)))
             .DistinctBy(pair => pair.Key, StringComparer.Ordinal)
             .ToDictionary(StringComparer.Ordinal);
