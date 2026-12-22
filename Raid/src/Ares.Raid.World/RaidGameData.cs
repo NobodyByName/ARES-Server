@@ -40,6 +40,7 @@ public sealed class RaidGameData
         LootRules = content.LootRules(data, Items.Definitions);
         ArcSpawners = content.ArcSpawners(data).GetValueOrDefault(Map.WorldName, []);
         ArcMovement = content.ArcMovement;
+        ArcPopulation = new ArcPopulationData(content.ArcPopulation, ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement);
         ArcAwareness = content.ArcAwareness;
         ArcShooting = ArcShootingData.From(data, content.ArcShooting);
         BulletImpacts = content.BulletImpacts;
@@ -82,6 +83,9 @@ public sealed class RaidGameData
 
     /// <summary>How each ARC moves while idle, and its body and hover controller while it reacts to hits.</summary>
     public IReadOnlyDictionary<ArcClass, ArcMovementProfile> ArcMovement { get; }
+
+    /// <summary>What fills a raid with ARCs, and brings killed ones back.</summary>
+    public ArcPopulationData ArcPopulation { get; }
 
     /// <summary>How each ARC perceives players.</summary>
     public IReadOnlyDictionary<ArcClass, ArcAwarenessProfile> ArcAwareness { get; }

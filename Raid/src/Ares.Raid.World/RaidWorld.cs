@@ -30,9 +30,13 @@ public sealed class RaidWorld
     // The player services' group in the loop profile.
     private const string PlayerProfileGroup = "player";
 
+    // Height of a character's eyes above its location, in centimetres.
+    private const double EyeHeight = 60;
+
     private readonly Lock _lock = new();
     private readonly IReadOnlyList<PlayerStart> _starts;
     private readonly List<RaidPlayer> _players = [];
+    private readonly List<ArcSpawnObserver> _observers = [];
     private bool _ticked;
 
     internal RaidWorld(DamWorlds worlds, string matchId, int seed, string lighting)
@@ -91,6 +95,9 @@ public sealed class RaidWorld
             BulletLanded = hit => ApplyArcBullet(hit),
             Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
         };
+        SightLines sight = new(Collision, SightBlockers);
+        Population = new ArcPopulation(GameData.ArcPopulation, round.ContentQuery, seed, Arcs, Collision,
+            (place, player) => sight.Clearness(player with { Z = player.Z + EyeHeight }, place, 0) > 0);
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ArcProjectiles(GameData.Data.ArcWeapons, Imports);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit));
@@ -345,6 +352,9 @@ public sealed class RaidWorld
     /// <summary>The ARCs in the raid.</summary>
     public WorldArcs Arcs { get; }
 
+    /// <summary>What spawns the raid's ARCs on its own and brings killed ones back; only server ticks advance it.</summary>
+    public ArcPopulation Population { get; }
+
     /// <summary>The flares the raid's downed raiders fired.</summary>
     public WorldFlares Flares { get; }
 
@@ -484,7 +494,8 @@ public sealed class RaidWorld
 
     /// <summary>
     /// Advances what the whole raid shares once per server tick, before the tick's player services: the ARCs, then the
-    /// downed players' bleed and the raid's end. From the first tick on, player services no longer advance them.
+    /// downed players' bleed and the raid's end. From the first tick on, player services no longer advance them. Then the
+    /// ARCs that are due spawn.
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Tick(double now)
@@ -493,6 +504,23 @@ public sealed class RaidWorld
         Arcs.Advance(now);
         AdvancePlayers(now);
         Flares.Advance(now);
+        Populate(now);
+    }
+
+    // Spawns ARCs around the living players in the raid. Its waves follow the time left as players see it, so nothing spawns
+    // in the grace period.
+    private void Populate(double now)
+    {
+        _observers.Clear();
+        foreach (RaidPlayer player in Players)
+        {
+            if (player is { Left: false, Departed: false, Vitals.IsDead: false, Motion: { } motion })
+            {
+                _observers.Add(new ArcSpawnObserver(motion.Motion.Position, motion.Motion.Velocity));
+            }
+        }
+
+        Population.Advance(now, Timer.Started ? Timer.Elapsed(now) : null, Timer.Started ? Timer.DisplayedTimeLeft(now) : null, _observers);
     }
 
     /// <summary>

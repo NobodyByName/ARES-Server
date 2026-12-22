@@ -55,6 +55,9 @@ public sealed class AresContent
     /// <summary>The ARC spawners of each map.</summary>
     public const string ArcSpawnersFile = "arc-spawners.json";
 
+    /// <summary>How raids fill their map with ARCs, and how killed ARCs come back.</summary>
+    public const string ArcPopulationFile = "arc-population.json";
+
     /// <summary>The force class of each firearm's bullets.</summary>
     public const string BulletImpactsFile = "bullet-impacts.json";
 
@@ -102,6 +105,7 @@ public sealed class AresContent
         _arcSpawners = Read<ArcSpawnersDocument>(ArcSpawnersFile);
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
+        ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         Dictionary<ArcClass, ArcMovementProfile> movement = [];
         Dictionary<ArcClass, ArcAwarenessProfile> awareness = [];
@@ -211,7 +215,7 @@ public sealed class AresContent
 
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcSpawnersFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
+        LootRulesFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
     /// <param name="arc">The ARC.</param>
@@ -254,6 +258,9 @@ public sealed class AresContent
 
     /// <summary>How each ARC the servers spawn moves while idle.</summary>
     public IReadOnlyDictionary<ArcClass, ArcMovementProfile> ArcMovement { get; }
+
+    /// <summary>How raids fill their map with ARCs on their own, and how killed ARCs come back.</summary>
+    public ArcPopulationSettings ArcPopulation { get; }
 
     /// <summary>The force class of each firearm's bullets.</summary>
     public BulletImpacts BulletImpacts { get; }

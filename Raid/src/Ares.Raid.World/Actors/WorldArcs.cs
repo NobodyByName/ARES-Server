@@ -226,7 +226,7 @@ public sealed partial class WorldArcs
     /// <param name="collision">The map's collision, or null.</param>
     /// <param name="seed">Seed of its route and its movement.</param>
     /// <returns>The spawned ARC, or null when the raid spawned <see cref="MaxArcs"/> already.</returns>
-    public WorldArc? Spawn(ArcClass arc, ArcSpawner spawner, IReadOnlyList<SplinePathPlacement> paths, ArcMovementProfile profile, CollisionWorld? collision, int seed)
+    public WorldArc? Spawn(ArcClass arc, ArcSpawner spawner, IReadOnlyList<SplinePathPlacement> paths, IArcMovement profile, CollisionWorld? collision, int seed)
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArgumentNullException.ThrowIfNull(spawner);
@@ -240,20 +240,7 @@ public sealed partial class WorldArcs
         Random random = new(seed);
         SplinePathPlacement[] routes = [.. spawner.Routes.Select(name => paths.FirstOrDefault(path => path.Name.Equals(name, StringComparison.Ordinal))).OfType<SplinePathPlacement>()];
         SplinePathPlacement? route = routes.Length == 0 ? null : routes[random.Next(routes.Length)];
-        double spacing = Math.Max(profile.HomePointSpacing * spawner.GroupSearchRadius, profile.MinHomePointSpacing);
-        ArcHomePoints homes = ArcRoutes.HomePoints(spawner, route, spacing);
-        int home = homes.Nearest(spawner.Location);
-        WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), homes.Points[home], default) { Spawner = spawner };
-        ArcFlight flight = new(profile, homes, home, spawner.GroupSearchRadius, collision, random.Next());
-        Vector3D start = flight.Pose.Location;
-        if (Beside(profile, start, collision) is var place && place != start)
-        {
-            flight.StartAt(place);
-        }
-
-        _arcs.Add(spawned);
-        _motions.Add(Motion(spawned, flight, profile, collision, random.Next()));
-        return spawned;
+        return Launch(arc, spawner, route, null, profile, collision, random);
     }
 
     // A new ARC's motion: its health, its senses and its fire control (seeded apart from its movement).

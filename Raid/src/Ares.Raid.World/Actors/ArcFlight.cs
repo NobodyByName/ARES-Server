@@ -178,6 +178,12 @@ public sealed partial class ArcFlight
     /// <param name="collision">The map's collision (and its air navigation, <see cref="CollisionWorld.Air"/>), or null to fly through everything.</param>
     /// <param name="seed">Seed of its choices.</param>
     public ArcFlight(ArcMovementProfile profile, ArcHomePoints route, int home, double radius, CollisionWorld? collision, int seed)
+        : this(profile, route, home, radius, collision, seed, RouteLift(profile, route, collision))
+    {
+    }
+
+    /// <summary>Places a flying ARC at a home point of a route whose raised heights are known (<see cref="RouteLift"/>).</summary>
+    internal ArcFlight(ArcMovementProfile profile, ArcHomePoints route, int home, double radius, CollisionWorld? collision, int seed, double[]? lift)
     {
         _profile = profile ?? throw new ArgumentNullException(nameof(profile));
         _route = route ?? throw new ArgumentNullException(nameof(route));
@@ -190,7 +196,7 @@ public sealed partial class ArcFlight
         _radius = radius;
         _collision = collision;
         _solid = collision?.WithoutFoliage;
-        _lift = _solid is null || route.Line.Count < 2 || route.Length <= 0 ? null : Lift(_solid, route, profile.BodyRadius);
+        _lift = lift;
         _pathing = ArcFlightPathing.For(profile, route, collision);
         _random = new Random(seed);
         _bobPhase = _random.NextDouble() * MaxBobPhase;

@@ -43,8 +43,12 @@ public sealed record ArcSpawner(string Id, string Label, string Class, Vector3D 
 /// <param name="Physics">Its body and hover controller, which take over while it reacts to hits.</param>
 public sealed record ArcMovementProfile(double CruiseSpeed, double Acceleration, double Deceleration, double VelocityBlend, double TurnRate, double PitchPerSpeed,
     double BankPerTurnRate, double MaxBank, double HoverHeight, double BodyRadius, double HomePointSpacing, double MinHomePointSpacing, double ReplanSeconds, double ProbeDistance,
-    IReadOnlyList<double> ProbeAngles, double WanderShare, double MinDwellSeconds, double MaxDwellSeconds, double TurnBackChance, double ArriveDistance, ArcPhysicsProfile Physics)
+    IReadOnlyList<double> ProbeAngles, double WanderShare, double MinDwellSeconds, double MaxDwellSeconds, double TurnBackChance, double ArriveDistance, ArcPhysicsProfile Physics) : IArcMovement
 {
+    double IArcMovement.Mass => Physics.Mass;
+
+    double IArcMovement.IdleSpeed => CruiseSpeed;
+
     /// <summary>How it paths through the map's air navigation, where the map has it.</summary>
     public ArcPathingProfile Pathing { get; init; } = ArcPathingProfile.Default;
 

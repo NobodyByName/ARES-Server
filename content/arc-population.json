@@ -1,0 +1,169 @@
+{
+  "enabled": true,
+  "keepEscorts": true,
+  "budget": {
+    "max": 1020,
+    "afterLateJoins": 60,
+    "tightShare": 0.9,
+    "spawnsPerSecond": 10,
+    "retrySeconds": 20
+  },
+  "phases": {
+    "lateJoinsCloseSeconds": 720,
+    "delayedWaveSeconds": 90,
+    "climaxSecondsBeforeEnd": 480
+  },
+  "activation": {
+    "spawnersPerTick": 2,
+    "tooCloseRetrySeconds": 10,
+    "fastPlayerSpeed": 400,
+    "fastPlayerStretch": 0.5,
+    "routeSpeed": 500
+  },
+  "profiles": {
+    "BP_SplineStaticSpawner_AirSmall": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": { "seconds": 150, "distance": 5000, "memberMinSeconds": 0.1, "memberMaxSeconds": 1 },
+      "sneak": { "seconds": 240, "minDistanceToPlayer": 8000, "sightDistance": 60000, "retrySeconds": 10 },
+      "restockSeconds": null
+    },
+    "BP_SplineStaticSpawner_AirLarge": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": { "seconds": 420, "distance": 5000, "memberMinSeconds": 0.1, "memberMaxSeconds": 1 },
+      "sneak": { "seconds": 480, "minDistanceToPlayer": 8000, "sightDistance": 60000, "retrySeconds": 10 },
+      "restockSeconds": null
+    },
+    "BP_SplineStaticSpawner_Snitch": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": { "seconds": 240, "distance": 8000, "memberMinSeconds": 0.1, "memberMaxSeconds": 1 },
+      "sneak": null,
+      "restockSeconds": null
+    },
+    "BP_SplineStaticSpawner_GroundLarge": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": { "seconds": 420, "distance": 5000, "memberMinSeconds": 0.1, "memberMaxSeconds": 1 },
+      "sneak": { "seconds": 480, "minDistanceToPlayer": 8000, "sightDistance": 60000, "retrySeconds": 10 },
+      "restockSeconds": null
+    },
+    "BP_SplineStaticSpawner_Monolith": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 2000,
+      "despawnDistance": 160000,
+      "firstSpawn": "airStrike",
+      "airStrike": { "seconds": 9999, "distance": 3000, "memberMinSeconds": 0, "memberMaxSeconds": 0 },
+      "sneak": null,
+      "restockSeconds": null
+    },
+    "BP_DelayedSplineStaticSpawner_AirSmall": {
+      "spawnDistance": 20000,
+      "minDistanceToPlayer": 2000,
+      "despawnDistance": 160000,
+      "firstSpawn": "airStrike",
+      "airStrike": { "seconds": 150, "distance": 5000, "memberMinSeconds": 0.1, "memberMaxSeconds": 1 },
+      "sneak": { "seconds": 240, "minDistanceToPlayer": 8000, "sightDistance": 60000, "retrySeconds": 10 },
+      "restockSeconds": null
+    },
+    "BP_DelayedSplineStaticSpawner_AirLarge": {
+      "spawnDistance": 30000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "airStrike",
+      "airStrike": { "seconds": 420, "distance": 5000, "memberMinSeconds": 0.1, "memberMaxSeconds": 1 },
+      "sneak": { "seconds": 480, "minDistanceToPlayer": 8000, "sightDistance": 60000, "retrySeconds": 10 },
+      "restockSeconds": null
+    },
+    "BP_DelayedSplineStaticSpawner_GroundLarge": {
+      "spawnDistance": 30000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "airStrike",
+      "airStrike": { "seconds": 420, "distance": 5000, "memberMinSeconds": 0.1, "memberMaxSeconds": 1 },
+      "sneak": { "seconds": 480, "minDistanceToPlayer": 8000, "sightDistance": 60000, "retrySeconds": 10 },
+      "restockSeconds": null
+    },
+    "BP_DelayedStaticSpawner_GroundLarge_Exterior": {
+      "spawnDistance": 10000,
+      "minDistanceToPlayer": 1000,
+      "despawnDistance": 160000,
+      "firstSpawn": "airStrike",
+      "airStrike": { "seconds": 240, "distance": -5000, "memberMinSeconds": 1, "memberMaxSeconds": 5 },
+      "sneak": null,
+      "restockSeconds": null
+    },
+    "BP_StaticSpawner_GroundLarge_Exterior": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": { "seconds": 240, "distance": 5000, "memberMinSeconds": 0.1, "memberMaxSeconds": 1 },
+      "sneak": null,
+      "restockSeconds": null
+    },
+    "BP_StaticSpawner_GroundLarge_Interior": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": null,
+      "restockSeconds": null
+    },
+    "BP_StaticSpawner_GroundSmall": {
+      "spawnDistance": 10000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 21000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": null,
+      "restockSeconds": null
+    },
+    "BP_StaticSpawner_GroundBoss": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": null,
+      "restockSeconds": null
+    },
+    "BP_StaticSpawner_Surveyor": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": { "seconds": 900, "minDistanceToPlayer": 5000, "sightDistance": 40000, "retrySeconds": 10 },
+      "restockSeconds": null
+    },
+    "BP_SnapStaticSpawner_Turret": {
+      "spawnDistance": 15000,
+      "minDistanceToPlayer": 10000,
+      "despawnDistance": 21000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": null,
+      "restockSeconds": 900
+    },
+    "BP_SnapStaticSpawner_Sniper": {
+      "spawnDistance": 15000,
+      "minDistanceToPlayer": 10000,
+      "despawnDistance": 21000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": null,
+      "restockSeconds": null
+    }
+  }
+}

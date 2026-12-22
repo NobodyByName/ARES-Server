@@ -310,7 +310,7 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
-    /// Spawns an ARC at one of the map's spawners (see <see cref="WorldArcs.Spawn(ArcClass, ArcSpawner, IReadOnlyList{SplinePathPlacement}, ArcMovementProfile, Collision.CollisionWorld?, int)"/>):
+    /// Spawns an ARC at one of the map's spawners (see <see cref="WorldArcs.Spawn(ArcClass, ArcSpawner, IReadOnlyList{SplinePathPlacement}, IArcMovement, Collision.CollisionWorld?, int)"/>):
     /// it flies the spawner's route. It acts on the raid, not on the player.
     /// </summary>
     /// <param name="type">The ARC.</param>
@@ -333,7 +333,7 @@ public sealed partial class PlayerChannels
             return AdminRefusal.SpawnerLacksArc;
         }
 
-        arc = _raid.Arcs.Spawn(type, found, data.Map.SplinePaths, data.ArcMovement[type], _raid.Collision, unchecked((_raid.Seed * 31) + _raid.Arcs.All.Count));
+        arc = _raid.Arcs.Spawn(type, found, data.Map.SplinePaths, data.ArcPopulation.MovementOf(type)!, _raid.Collision, unchecked((_raid.Seed * 31) + _raid.Arcs.All.Count));
         return arc is null ? AdminRefusal.NoArcIds : AdminRefusal.None;
     }
 

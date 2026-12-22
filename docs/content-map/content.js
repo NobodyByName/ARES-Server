@@ -141,8 +141,8 @@ globalThis.AresContent = {
             {
               "name": "ARC spawning",
               "id": "arc-spawning",
-              "status": "missing",
-              "note": "Operators place ARCs by command."
+              "status": "present",
+              "note": "Raids fill the map with Wasps and Hornets, which come back after they are killed; not yet shown in a live run. Without the drop effect of returning groups. Operators can still place ARCs by command."
             },
             {
               "name": "Looting ARC wrecks",

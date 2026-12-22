@@ -7,7 +7,8 @@
 
 ## Spawners
 
-`arc-spawners.json` lists the ARC spawners of each map, by the map's world name (such as `TheDam_02_P`).
+`arc-spawners.json` lists the ARC spawners of each map, by the map's world name (such as `TheDam_02_P`). Which of them a
+raid uses, and when their ARCs come back, is in [ARC population](arc-population.md).
 
 | Field | Meaning |
 | --- | --- |
