@@ -45,6 +45,37 @@ each component's `ArchitectureTests` check the compiled assemblies' references.
 Tests with the game start from a fresh launch at the normal main menu and use normal Dam
 matchmaking. Direct-start URLs, scripted travel, map previews and client listen hosts do not count.
 
+## Commit messages
+
+Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), with the
+[type's emoji](https://gist.github.com/parmentf/359667bf23e08a1bd8241fbf47ecdef0) before the description:
+
+```text
+feat(raid): ✨ Add the down, kill and revive operator commands
+```
+
+| Type | Emoji | For |
+| --- | --- | --- |
+| `feat` | ✨ | A new feature |
+| `fix` | 🐛 | A bug fix |
+| `docs` | 📚 | Documentation only |
+| `style` | 💎 | Formatting, no change in behavior |
+| `refactor` | 🔨 | Restructured code, neither a feature nor a fix |
+| `perf` | 🚀 | Better performance |
+| `test` | 🚨 | Tests only |
+| `build` | 📦 | Build system or dependencies |
+| `ci` | 👷 | CI workflows |
+| `chore` | 🔧 | Anything else |
+
+The scope is optional: the component or area, such as `host` or `raid`. Mark a breaking change with `!`
+before the colon, a `BREAKING CHANGE:` footer, or both.
+
+Turn on the hook that checks each message as you commit, once per clone (CI checks them too):
+
+```sh
+git config core.hooksPath .githooks
+```
+
 ## Checks
 
 ```sh
