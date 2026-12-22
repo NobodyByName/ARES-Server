@@ -353,7 +353,7 @@ public sealed class PopTests
     [Fact]
     public void The_shipped_pop_moves_as_its_default_profile_says()
     {
-        ArcRollingProfile shipped = TestGameData.Raid.ArcRolling[Arcs.Pop];
+        ArcRollingProfile shipped = (ArcRollingProfile)TestGameData.Raid.ArcGround[Arcs.Pop];
         ArcRollingProfile expected = ArcRollingProfile.Default;
         Assert.Equal(expected.HitMultipliers.OrderBy(pair => pair.Key), shipped.HitMultipliers.OrderBy(pair => pair.Key));
         Assert.Equal(expected.SlopeFactors, shipped.SlopeFactors);
@@ -490,7 +490,8 @@ public sealed class PopTests
         new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
         {
             Players = () => players,
-            RollingData = new ArcRollingData(game.ArcRolling, game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass, new GroundNavigation(game.GroundMesh!)),
+            GroundData = new ArcGroundData(game.ArcGround, new GroundNavigation(game.GroundMesh!)),
+            SelfDestructs = new ArcSelfDestructData(game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass),
             Blast = new ArcBlast(world, PlayerStartCapsule.Group),
             BlastLanded = blasts.Add,
         };
@@ -510,7 +511,8 @@ public sealed class PopTests
                 TestGameData.Raid.ArcAwareness)
             {
                 Players = () => Players,
-                RollingData = new ArcRollingData(TestGameData.Raid.ArcRolling, TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass, null),
+                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
+                SelfDestructs = new ArcSelfDestructData(TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass),
                 Blast = new ArcBlast(floor, PlayerStartCapsule.Group),
                 BlastLanded = Blasts.Add,
             };

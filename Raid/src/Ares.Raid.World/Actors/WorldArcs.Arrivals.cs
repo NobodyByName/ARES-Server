@@ -58,7 +58,7 @@ public sealed partial class WorldArcs
     /// <param name="arrival">The arrival.</param>
     internal void Withdraw(WorldArrival arrival) => _arrivals.Remove(arrival);
 
-    /// <summary>Where an ARC lands below a point: a flying one some way above the ground, a rolling one on it.</summary>
+    /// <summary>Where an ARC lands below a point: a flying one some way above the ground, any other on it.</summary>
     /// <param name="movement">How it moves.</param>
     /// <param name="point">The point, in world centimetres; without collision or ground below it, a flying ARC arrives there.</param>
     /// <param name="height">How far above the ground a flying ARC arrives, in centimetres.</param>
@@ -66,7 +66,7 @@ public sealed partial class WorldArcs
     /// <returns>The place.</returns>
     public static Vector3D LandingPlace(IArcMovement movement, Vector3D point, double height, CollisionWorld? collision) => StartPlace(movement,
         collision?.GroundHeight(point.X, point.Y, point.Z, GroundReach, CollisionChannelMask.Of(GameCollisionChannels.Minion)) is { } ground
-            ? point with { Z = movement is ArcRollingProfile ? ground : ground + height }
+            ? point with { Z = movement.GroundHeight is null ? ground + height : ground }
             : point, collision);
 
     // Forgets the trails that are over.

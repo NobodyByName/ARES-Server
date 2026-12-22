@@ -285,7 +285,7 @@ public sealed partial class WorldArcs
     private void Die(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDeathCause cause, uint instigator)
     {
         Disengage(motion);
-        motion.Rolling?.Die(motion.Rolling.Exploded);
+        motion.Ground?.Die();
         HitFlight(arc, motion)?.PowerOff();
         PlaceWreck(arc, health);
         DamageCounts = DamageCounts with { Deaths = DamageCounts.Deaths + 1 };
@@ -308,7 +308,7 @@ public sealed partial class WorldArcs
     private void PlaceWreck(WorldArc arc, ArcHealth health)
     {
         ArcPose pose = Pose(arc);
-        health.PlaceWreck(_motions[arc.Index].Rolling?.Rotation(ArcDebrisEntry.RotationField)
+        health.PlaceWreck(_motions[arc.Index].Ground?.Rotation(ArcDebrisEntry.RotationField)
             ?? PendulumRotations.FromRotation(pose.Yaw, pose.Pitch, pose.Roll, ArcDebrisEntry.RotationField), pose.Location, arc.Class.WreckPartId);
     }
 

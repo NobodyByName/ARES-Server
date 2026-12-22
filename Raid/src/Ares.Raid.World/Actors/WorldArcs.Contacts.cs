@@ -64,9 +64,9 @@ public sealed partial class WorldArcs
                 continue;
             }
 
-            IArcPushable? mover = (IArcPushable?)motion.Rolling?.Body ?? (IArcPushable?)motion.Hit ?? motion.Flight;
+            IArcPushable? mover = motion.Ground is { } ground ? ground.Body : (IArcPushable?)motion.Hit ?? motion.Flight;
             bool idle = motion.Hit is null && motion.Flight is not null;
-            body.Read(mover, Double3.From(_arcs[index].Location), idle || motion.Engaged is not null || (motion.Rolling is not null && !IsWreck(_arcs[index])), idle);
+            body.Read(mover, Double3.From(_arcs[index].Location), idle || motion.Engaged is not null || (motion.Ground is { Body: not null } && !IsWreck(_arcs[index])), idle);
             _bodies.Add(body);
         }
     }
@@ -119,7 +119,7 @@ public sealed partial class WorldArcs
         }
 
         double spacing = 2 * profile.Contact.Clearance;
-        for (int level = 0; level < (profile is ArcRollingProfile ? 1 : Levels); level++)
+        for (int level = 0; level < (profile.GroundHeight is null ? Levels : 1); level++)
         {
             for (int ring = level == 0 ? 1 : 0; ring <= Rings; ring++)
             {

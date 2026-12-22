@@ -312,7 +312,8 @@ public sealed class RocketeerTests
             {
                 Players = () => _players,
                 Shooting = TestGameData.Raid.ArcShooting,
-                RollingData = new ArcRollingData(TestGameData.Raid.ArcRolling, TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass, null),
+                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
+                SelfDestructs = new ArcSelfDestructData(TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass),
                 Blast = new ArcBlast(_world, PlayerStartCapsule.Group),
                 BlastLanded = Blasts.Add,
             };

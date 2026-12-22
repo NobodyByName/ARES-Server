@@ -14,4 +14,7 @@ public interface IArcMovement
 
     /// <summary>How it meets other ARCs.</summary>
     ArcContactProfile Contact { get; }
+
+    /// <summary>How high it is placed above the ground it moves on, in centimetres; null for an ARC that flies.</summary>
+    double? GroundHeight { get; }
 }

@@ -219,21 +219,20 @@ public sealed partial class WorldArcs
             return null;
         }
 
-        if (RollingData?.Profiles.GetValueOrDefault(arc) is { } rolling)
+        IArcMovement? movement = MovementOf(arc);
+        if (movement is ArcMovementProfile flying && Reinforcement?.GetValueOrDefault(arc) is { } reinforcement)
         {
-            WorldArc ball = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(rolling, location, _collision), rotation);
-            return Roll(ball, rolling, rotation.Yaw * Math.PI / 180, _collision, ball.Index);
+            return Hover(arc, reinforcement, flying, location, rotation);
         }
 
-        ArcMovementProfile? profile = _profiles?.GetValueOrDefault(arc);
-        if (profile is not null && Reinforcement?.GetValueOrDefault(arc) is { } reinforcement)
+        WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(movement, location, _collision), rotation);
+        if (movement is { GroundHeight: not null })
         {
-            return Hover(arc, reinforcement, profile, location, rotation);
+            return Settle(spawned, movement, rotation.Yaw * Math.PI / 180, _collision, spawned.Index);
         }
 
-        WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(profile, location, _collision), rotation);
         _arcs.Add(spawned);
-        _motions.Add(Motion(spawned, null, profile, _collision, spawned.Index));
+        _motions.Add(Motion(spawned, null, movement, _collision, spawned.Index));
         return spawned;
     }
 
@@ -266,22 +265,26 @@ public sealed partial class WorldArcs
         return Launch(arc, spawner, route, null, profile, collision, random);
     }
 
-    // A new ARC's motion: its health, its senses and its fire control (seeded apart from its movement).
-    private ArcMotion Motion(WorldArc arc, ArcFlight? flight, ArcMovementProfile? profile, CollisionWorld? collision, int seed)
+    // A new ARC's motion: its health, its senses and its weapons (seeded apart from its movement).
+    private ArcMotion Motion(WorldArc arc, ArcFlight? flight, IArcMovement? movement, CollisionWorld? collision, int seed, ArcGround? ground = null)
     {
         ArcHealth? health = HealthOf(arc.Class);
         ArcFireLog log = new();
-        ArcContactBody? contact = profile is null ? null : new ArcContactBody(arc.Index, profile);
+        ArcContactBody? contact = movement is null ? null : new ArcContactBody(arc.Index, movement);
         flight?.Avoidance = contact?.Avoidance;
+        ArcMovementProfile? profile = movement as ArcMovementProfile;
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
-            Movement = profile,
+            Movement = movement,
+            Ground = ground,
             Contact = contact,
             FireLog = log,
             Fire = FireControlOf(arc.Class, log, health, ~seed),
             Flame = FlamerOf(arc.Class, log, health, ~seed),
+            SelfDestruct = SelfDestructOf(arc.Class, log),
             Caller = CallerOf(arc.Class, log, ~seed),
             Scanner = ScannerOf(arc.Class, profile),
+            Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
             Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision),
         };
     }
@@ -354,9 +357,9 @@ public sealed partial class WorldArcs
         WorldArc arc = _arcs[index];
         AdvancePieces(motion, now);
         ArcPerception perception = motion.Forced is { Alertness: ArcAiState.Idle } ? ArcPerception.None : Perception(arc);
-        if (motion.Rolling is { } rolling)
+        if (motion.Ground is { } ground)
         {
-            MoveRolling(arc, motion, rolling, perception, now);
+            MoveGround(arc, motion, ground, perception, now);
             return;
         }
 
@@ -368,8 +371,7 @@ public sealed partial class WorldArcs
 
         if (Engage(arc, motion, perception) is { } engaged)
         {
-            engaged.Shooting = motion.Fire is { Phase: not ArcFirePhase.Idle } || motion.Flame is { Control.Phase: not ArcFirePhase.Idle }
-                || motion.Caller is { HoldsStill: true };
+            engaged.Shooting = HoldsStill(motion);
             engaged.Advance(now, perception);
             Advanced(arc, motion, engaged.Body);
             if (!engaged.Returned || motion.Flight is not { } route || !engaged.Body.Calm)
@@ -419,10 +421,9 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArcMotion motion = _motions[arc.Index];
-        if (motion.Rolling is { } rolling)
+        if (motion.Ground is { } ground)
         {
-            double push = motion.Movement is ArcRollingProfile ball ? ball.HitImpulse(magnitude) : 0;
-            return !_arcs[arc.Index].Destroyed && push > 0 && rolling.Body.Hit(shotDirection, push);
+            return !_arcs[arc.Index].Destroyed && ground.Hit(shotDirection, magnitude);
         }
 
         double impulse = motion.Profile?.Physics.HitImpulse(magnitude) ?? 0;
@@ -505,7 +506,7 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArcMotion motion = _motions[arc.Index];
-        return motion.Rolling?.Body.Pose ?? motion.Hit?.Pose ?? motion.Flight?.Pose
+        return motion.Ground?.Pose ?? motion.Hit?.Pose ?? motion.Flight?.Pose
             ?? new ArcPose(arc.Location, default, arc.Rotation.Yaw * Math.PI / 180, arc.Rotation.Pitch * Math.PI / 180, false);
     }
 
@@ -644,11 +645,11 @@ public sealed partial class WorldArcs
 
         public ArcMovementProfile? Profile { get; } = profile;
 
-        // How it moves, flying or rolling; null for an ARC that cannot.
+        // How it moves, flying or not; null for an ARC that cannot.
         public IArcMovement? Movement { get; init; }
 
-        // A rolling ARC's ball and self-destruct, which stand in for Flight, Hit and Engaged.
-        public ArcRolling? Rolling { get; init; }
+        // What moves an ARC that does not fly, which stands in for Flight, Hit and Engaged.
+        public ArcGround? Ground { get; init; }
 
         public CollisionWorld? Collision { get; } = collision;
 
@@ -688,6 +689,17 @@ public sealed partial class WorldArcs
 
         // Its flamethrower; none for an ARC without one.
         public ArcFlamer? Flame { get; init; }
+
+        // Its self-destruct, the leap it is on or wants to take for it, and whether it blew itself up; none for an ARC that
+        // does not.
+        public ArcSelfDestruct? SelfDestruct { get; init; }
+
+        public ArcLeap? Leap { get; set; }
+
+        public bool Exploded { get; set; }
+
+        // The animations clients are told to play; none for an ARC without any.
+        public ArcAnimator? Animator { get; init; }
 
         // Its alert and call, and where its scanner points; none for an ARC that calls no others in. Once it leaves the
         // raid, where and when it set off.

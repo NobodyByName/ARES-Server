@@ -267,9 +267,6 @@ public sealed partial class WorldArcs
     private void LogCall(WorldArc arc, double now, string what) =>
         DamageEvents.Add(new ArcDamageLogEntry(CallEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {what} (clock {now:0.00})")));
 
-    private IArcMovement? MovementOf(ArcClass arc) =>
-        _profiles?.GetValueOrDefault(arc) as IArcMovement ?? RollingData?.Profiles.GetValueOrDefault(arc);
-
     // An ARC a call brings: its arrival, how it moves, and whom it is alert to.
     private sealed record CalledArc(WorldArrival Arrival, ArcSpawner Spawner, IArcMovement Movement, ulong Target, Vector3D TargetPlace, double Awareness, WorldArc Caller);
 }

@@ -44,12 +44,12 @@ public sealed class RaidGameData
         ArcLoot = content.ArcLoot(data, Items.Definitions);
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
         ArcMovement = content.ArcMovement;
-        ArcRolling = content.ArcRolling;
+        ArcGround = content.ArcGround;
         ArcSelfDestruct = content.ArcSelfDestruct;
         ArcReinforcement = content.ArcReinforcement;
         ArcPopulation = new ArcPopulationData(content.ArcPopulation, ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement)
         {
-            Rolling = ArcRolling,
+            Ground = ArcGround,
         };
         ArcAwareness = content.ArcAwareness;
         ArcShooting = ArcShootingData.From(data, content.ArcShooting);
@@ -123,8 +123,8 @@ public sealed class RaidGameData
     /// <summary>The map's air navigation octrees, which flying ARCs path through.</summary>
     public AirNavigation AirNavigation { get; }
 
-    /// <summary>How each rolling ARC moves.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcRollingProfile> ArcRolling { get; }
+    /// <summary>How each ARC that does not fly moves.</summary>
+    public IReadOnlyDictionary<ArcClass, IArcMovement> ArcGround { get; }
 
     /// <summary>When each ARC that blows itself up does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcSelfDestructProfile> ArcSelfDestruct { get; }

@@ -36,6 +36,15 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
 
     /// <summary>The parts besides its frame that its debris list names once they came off, in the list's order; none for an ARC that stays whole.</summary>
     public IReadOnlyList<ArcPiece> Pieces { get; init; } = [];
+
+    /// <summary>The animations clients are told to play, or null for an ARC without any that the server drives this way.</summary>
+    public ArcAnimationSet? Animations { get; init; }
+
+    /// <summary>Slot of its explosions (<see cref="ArcExplosions"/>), or null for an ARC that does not show one there.</summary>
+    public int? ExplosionsSlot { get; init; }
+
+    /// <summary>The part whose <see cref="ArcPartFacing"/> tells where a rolling ARC faces, or null for an ARC whose body does.</summary>
+    public int? FacingPartId { get; init; }
 }
 
 /// <summary>

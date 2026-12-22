@@ -35,7 +35,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Snitch], content.ArcReinforcement.Keys);
-        Assert.Equal([Arcs.Pop], content.ArcRolling.Keys);
+        Assert.Equal([Arcs.Pop], content.ArcGround.Keys);
         Assert.Equal([Arcs.Pop], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
         Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), content.ArcDamage.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
@@ -80,6 +80,45 @@ public sealed class ArcContentTests : IDisposable
         Assert.Contains(shipped, text, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
         Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, selfDestruct or reinforcement")]
+    [InlineData("pop", "rolling", null, null, "needs exactly one of movement and rolling")]
+    [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement and rolling")]
+    [InlineData("wasp", null, "firefly", "flame", "both shooting and flame")]
+    [InlineData("wasp", null, "snitch", "reinforcement", "goes with no weapon")]
+    [InlineData("wasp", null, "pop", "selfDestruct", "a leap, which needs rolling")]
+    public void Sections_that_do_not_go_together_are_refused(string arc, string? without, string? from, string? section, string problem)
+    {
+        ShippedContent.CopyTo(_directory);
+        JsonObject document = Read(arc);
+        if (without is not null)
+        {
+            Assert.True(document.Remove(without));
+        }
+
+        if (from is not null && section is not null)
+        {
+            document[section] = Read(from)[section]!.DeepClone();
+        }
+
+        File.WriteAllText(Path.Combine(_directory, AresContent.ArcsFolder, $"{arc}.json"), document.ToJsonString());
+        Assert.Contains($"{arc} ", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        Assert.Contains(problem, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+
+        JsonObject Read(string name) => JsonNode.Parse(File.ReadAllText(Path.Combine(_directory, AresContent.ArcsFolder, $"{name}.json")))!.AsObject();
+    }
+
+    [Fact]
+    public void A_rolling_arc_can_carry_a_flamethrower()
+    {
+        ShippedContent.CopyTo(_directory);
+        string pop = Path.Combine(_directory, AresContent.ArcFile(Arcs.Pop));
+        JsonObject document = JsonNode.Parse(File.ReadAllText(pop))!.AsObject();
+        document["flame"] = JsonNode.Parse(File.ReadAllText(Path.Combine(_directory, AresContent.ArcFile(Arcs.Firefly))))!["flame"]!.DeepClone();
+        File.WriteAllText(pop, document.ToJsonString());
+        Assert.Contains(Arcs.Pop, AresContent.Load(_directory).ArcFlame.Keys);
     }
 
     [Fact]

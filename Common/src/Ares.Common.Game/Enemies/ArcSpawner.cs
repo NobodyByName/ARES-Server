@@ -49,6 +49,8 @@ public sealed record ArcMovementProfile(double CruiseSpeed, double Acceleration,
 
     double IArcMovement.IdleSpeed => CruiseSpeed;
 
+    double? IArcMovement.GroundHeight => null;
+
     /// <summary>How it paths through the map's air navigation, where the map has it.</summary>
     public ArcPathingProfile Pathing { get; init; } = ArcPathingProfile.Default;
 

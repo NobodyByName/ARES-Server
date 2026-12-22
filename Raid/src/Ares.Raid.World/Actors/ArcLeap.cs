@@ -10,9 +10,9 @@ namespace Ares.Raid.World.Actors;
 /// it is back on the ground. A ball that bumps along may be too high off the ground just then, so it tries again at every
 /// update for as long as it is given. Once it is over it tells how it went, for the raid's log.
 /// </summary>
-/// <param name="body">The ARC's body.</param>
+/// <param name="ball">The ARC's ball.</param>
 /// <param name="profile">How it leaps.</param>
-public sealed class ArcLeap(ArcRoller body, ArcLeapProfile profile)
+public sealed class ArcLeap(ArcRoller ball, ArcLeapProfile profile)
 {
     private const double ToDegrees = 180 / Math.PI;
 
@@ -23,6 +23,9 @@ public sealed class ArcLeap(ArcRoller body, ArcLeapProfile profile)
     private Double3 _from;
     private Double3 _floor;
     private bool _bumped;
+
+    /// <summary>The ball that leaps.</summary>
+    public ArcRoller Ball { get; } = ball;
 
     /// <summary>It ran into someone.</summary>
     public void Bump() => _bumped = true;
@@ -43,8 +46,8 @@ public sealed class ArcLeap(ArcRoller body, ArcLeapProfile profile)
                 return Text($"did not take off: too high off the ground for {now - _wantedAt:0.00} s");
             }
 
-            (_from, _floor, _distance) = (body.Center, body.Floor, ArcRoutes.Distance(body.Location, target));
-            if (body.Leap(target, profile.ForwardSpeed, profile.UpSpeed))
+            (_from, _floor, _distance) = (Ball.Center, Ball.Floor, ArcRoutes.Distance(Ball.Location, target));
+            if (Ball.Leap(target, profile.ForwardSpeed, profile.UpSpeed))
             {
                 _tookOffAt = now;
             }
@@ -52,9 +55,9 @@ public sealed class ArcLeap(ArcRoller body, ArcLeapProfile profile)
             return null;
         }
 
-        Double3 moved = body.Center - _from;
+        Double3 moved = Ball.Center - _from;
         _rise = Math.Max(_rise, Double3.Dot(moved, _floor));
-        if (body.Leaping && !dead)
+        if (Ball.Leaping && !dead)
         {
             return null;
         }

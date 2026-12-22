@@ -71,6 +71,9 @@ public static class PopArc
         TurretAimKind = 0,
         WreckPartId = RootPartId,
         SearchedPart = (HullPartKind, HullPartId),
+        Animations = new ArcAnimationSet(AnimationsSlot, AnimationCount, [new ArcAlertnessAnimation(AlertedAnimation, ArcAiState.Alert, ArcAiState.Idle)]) { Fold = FoldAnimation },
+        ExplosionsSlot = ExplosionsSlot,
+        FacingPartId = CenterAxisPartId,
     };
 }
 

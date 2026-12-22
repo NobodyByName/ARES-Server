@@ -146,6 +146,8 @@ public sealed record ArcRollingProfile(
 {
     double IArcMovement.IdleSpeed => Idle.Speed;
 
+    double? IArcMovement.GroundHeight => BodyRadius + 1;
+
     /// <summary>The shipped Pop values, for profiles made in code.</summary>
     public static ArcRollingProfile Default { get; } = new(
         BodyRadius: 28.5,

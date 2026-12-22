@@ -151,6 +151,11 @@ public sealed partial class WorldArcs
             return ScannerAim(arc, scanner);
         }
 
+        if (_motions[arc.Index].SelfDestruct is { Started: true } selfDestruct)
+        {
+            return SelfDestructAim(arc, selfDestruct);
+        }
+
         if (_motions[arc.Index].Fire is not { Phase: not ArcFirePhase.Idle } control)
         {
             return ArcTurretAim.None;
