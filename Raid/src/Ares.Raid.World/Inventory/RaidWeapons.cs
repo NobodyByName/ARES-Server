@@ -1,5 +1,6 @@
 using Ares.Common.Game.Healing;
 using Ares.Common.GameData;
+using Ares.Raid.World.Inventory.Firing;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -146,7 +147,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         UseItem(input, frame, hand);
         TakeBufferedFireForHandItem(input, frame, hand);
-        UpdateFirearm(input, frame, hand, reloadBlocked);
+        UpdateFirearm(input, frame, hand, reloadBlocked, mood.Zoom || input.SecondaryDown);
 
         // Each change of the switch fields (a phase, an item in hand, a node) gets a frame.
         (int, int, int, int, int, int, int) signature = Signature(frame, hand);
@@ -164,7 +165,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     }
 
     /// <summary>Puts away the guns that left the hand, then runs the reload and trigger of the one in it.</summary>
-    private void UpdateFirearm(WeaponInput input, uint frame, HandState hand, bool reloadBlocked)
+    private void UpdateFirearm(WeaponInput input, uint frame, HandState hand, bool reloadBlocked, bool zoomed)
     {
         foreach (HeldFirearm putAway in _guns.Values.Where(gun => gun.PutAwayAt <= frame))
         {
@@ -184,7 +185,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             {
                 // The draw itself keeps the gun from firing (no weapon update while switching); its time until ready stays
                 // zero through the draw, as the official server sends it.
-                HeldFirearm next = Get(equipped.Id);
+                HeldFirearm next = Get(equipped);
                 next.ReadyAt = 0;
                 next.SlackUnits = 0;
                 next.State = next.State == FirearmProtocol.WaitForBoltActionState ? next.State : WeaponProtocol.IdleState;
@@ -202,12 +203,20 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             return;
         }
 
-        HeldFirearm gun = Get(equipped.Id);
+        HeldFirearm gun = Get(equipped);
         Reload(gun, input, frame, reloadBlocked || interacting);
+        (int, uint, int, int, int) shown = gun.Shown;
+        FiringTick tick = new(frame, gun, Stats(equipped), input, zoomed, _mood.Combat, this);
         if (frame >= gun.ReadyAt)
         {
             TakeBufferedFireForGun(gun, input, frame, hand);
-            Dispatch(gun, input, frame);
+            Dispatch(gun, tick);
+        }
+
+        gun.Firing.Update(tick);
+        if (gun.Shown != shown)
+        {
+            Version++;
         }
     }
 
@@ -243,15 +252,15 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private ContainerItem?[] Equipped() => [.. inventory.Containers[inventory.Loadout].Items.Take(2)
         .Select(item => item is not null && _items.Firearms.ContainsKey(item.AssetIndex) && _items.HeldItemClasses.ContainsKey(item.AssetIndex) ? item : null)];
 
-    private HeldFirearm Get(Guid id)
+    private HeldFirearm Get(ContainerItem item)
     {
-        if (_guns.TryGetValue(id, out HeldFirearm? existing))
+        if (_guns.TryGetValue(item.Id, out HeldFirearm? existing))
         {
             return existing;
         }
 
-        HeldFirearm gun = new(id);
-        _guns.Add(id, gun);
+        HeldFirearm gun = new(item.Id, FirearmFiring.Of(Stats(item).Firearm));
+        _guns.Add(item.Id, gun);
         return gun;
     }
 }

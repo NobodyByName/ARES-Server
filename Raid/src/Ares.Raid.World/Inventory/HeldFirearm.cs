@@ -1,3 +1,4 @@
+using Ares.Raid.World.Inventory.Firing;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 
@@ -8,12 +9,19 @@ namespace Ares.Raid.World.Inventory;
 /// waits for.
 /// </summary>
 /// <param name="id">Inventory identity of the firearm.</param>
-internal sealed class HeldFirearm(Guid id)
+/// <param name="firing">How the firearm fires.</param>
+internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
 {
     /// <summary>The weapon's reload step while no interrupted reload is kept.</summary>
     internal const int NoReloadStep = -1;
 
     internal Guid Id { get; } = id;
+
+    /// <summary>How the firearm fires, with what its kind keeps between frames.</summary>
+    internal FirearmFiring Firing { get; } = firing;
+
+    /// <summary>The state a frame shows: a change of it gets a frame.</summary>
+    internal (int State, uint ReadyAt, int Shots, int ConsecutiveShots, int BurstSize) Shown => (State, ReadyAt, Shots, ConsecutiveShots, BurstSize);
 
     /// <summary>The tick the timer runs out on.</summary>
     internal uint ReadyAt { get; set; }

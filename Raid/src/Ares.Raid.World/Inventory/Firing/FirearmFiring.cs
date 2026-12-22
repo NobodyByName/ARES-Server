@@ -1,0 +1,64 @@
+using Ares.Common.Game.Inventory;
+using Ares.Structs.Game.Inventory;
+
+namespace Ares.Raid.World.Inventory.Firing;
+
+/// <summary>What a firearm's firing reads on one input frame.</summary>
+/// <param name="Frame">The input frame.</param>
+/// <param name="Gun">The firearm's state, which its firing changes.</param>
+/// <param name="Stats">The values it fires with.</param>
+/// <param name="Input">The client's weapon controls.</param>
+/// <param name="Zoomed">Whether the character aims.</param>
+/// <param name="InCombat">Whether the character's mood is combat.</param>
+/// <param name="Magazine">The rounds and durability a shot spends.</param>
+internal readonly record struct FiringTick(uint Frame, HeldFirearm Gun, FirearmStats Stats, WeaponInput Input, bool Zoomed, bool InCombat, IFirearmMagazine Magazine)
+{
+    /// <summary>Whether the trigger is held and allowed to fire.</summary>
+    internal bool TriggerHeld => Input is { FireDown: true, FireBlocked: false };
+
+    /// <summary>Whether the magazine holds a round.</summary>
+    internal bool Loaded => Magazine.Rounds(Gun) > 0;
+
+    /// <summary>Whether the firearm's durability is used up.</summary>
+    internal bool Broken => Magazine.Broken(Gun);
+}
+
+/// <summary>The rounds and durability a firearm's shots spend.</summary>
+internal interface IFirearmMagazine
+{
+    /// <summary>Rounds in the firearm's magazine.</summary>
+    int Rounds(HeldFirearm gun);
+
+    /// <summary>Whether the firearm's durability is used up.</summary>
+    bool Broken(HeldFirearm gun);
+
+    /// <summary>The firearm fired one shot on a frame: it spends a round and wears the firearm.</summary>
+    void Fired(HeldFirearm gun, uint frame);
+}
+
+/// <summary>
+/// How one kind of firearm fires: what a trigger press starts, what follows each shot, and what runs on every frame the
+/// firearm is in hand. One instance belongs to one firearm and holds what its kind keeps between frames.
+/// </summary>
+internal abstract class FirearmFiring
+{
+    /// <summary>The firing of a firearm class.</summary>
+    /// <param name="firearm">The firearm class's authored values.</param>
+    /// <returns>A new firing state for one firearm of the class.</returns>
+    internal static FirearmFiring Of(FirearmDefinition firearm)
+    {
+        ArgumentNullException.ThrowIfNull(firearm);
+        return new TriggerFiring();
+    }
+
+    /// <summary>The trigger is pressed on an idle, loaded firearm whose timer has run out.</summary>
+    internal abstract void Press(in FiringTick tick);
+
+    /// <summary>The time between shots has passed since the last shot.</summary>
+    internal abstract void Continue(in FiringTick tick);
+
+    /// <summary>Runs on every frame the firearm is in hand, after its timer and trigger.</summary>
+    internal virtual void Update(in FiringTick tick)
+    {
+    }
+}

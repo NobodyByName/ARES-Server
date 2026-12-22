@@ -149,7 +149,7 @@ public sealed partial class RaidWeapons
     /// <summary>The node of the firearm in weapon slot <paramref name="index"/>.</summary>
     private PendulumVariable FirearmNode(int index, ContainerItem item, uint frame, ulong itemObject)
     {
-        HeldFirearm gun = Get(item.Id);
+        HeldFirearm gun = Get(item);
         ItemDefinition row = _items.Carried[item.AssetIndex];
         FirearmStats stats = Stats(item);
         return new PendulumVariable(WeaponProtocol.FirstWeaponSlot + index, WeaponProtocol.FirstWeaponPosition + index, 1, WeaponProtocol.WeaponDescriptor,

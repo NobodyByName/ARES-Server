@@ -54,9 +54,9 @@ public sealed partial class RaidWeapons
         bool fired = mood.LastFired;
         bool reloaded = mood.LastReloaded;
         Guid current = hand.Current.Item ?? DefaultItem();
-        if (Equipped().Any(item => item?.Id == current))
+        if (Equipped().FirstOrDefault(item => item?.Id == current) is { } held)
         {
-            HeldFirearm gun = Get(current);
+            HeldFirearm gun = Get(held);
             bool reloading = gun.Reloading || gun.State == WeaponProtocol.DryFireState;
             bool firing = gun.State == WeaponProtocol.FiringState;
             if (!firing && fired)
