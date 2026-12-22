@@ -6,7 +6,17 @@ namespace Ares.Common.Game.Inventory;
 /// <param name="Place">See <see cref="CarriedPlaces"/>.</param>
 /// <param name="Slot">Zero-based position in the backpack, quick-use or safe pocket places; 0 for single equipment places.</param>
 /// <param name="Item">The item, without nested slot references.</param>
-public sealed record CarriedItem(string Place, int Slot, InventoryItem Item);
+/// <param name="Mods">
+/// The mods installed in the item's mod slots, each with its mod-slot index; an empty list means the item has no mods
+/// installed. Null when the raid does not report the item's mod layout (an older raid server), leaving the layout the
+/// item went in with unchanged.
+/// </param>
+public sealed record CarriedItem(string Place, int Slot, InventoryItem Item, IReadOnlyList<CarriedMod>? Mods = null);
+
+/// <summary>One mod installed in a carried item's mod slot.</summary>
+/// <param name="Slot">Zero-based mod-slot index in the carrying item.</param>
+/// <param name="Item">The mod, without nested slot references.</param>
+public sealed record CarriedMod(int Slot, InventoryItem Item);
 
 /// <summary>Places a carried item can sit in.</summary>
 public static class CarriedPlaces
@@ -119,6 +129,22 @@ public static class RaidResults
                 || item.Durability < 0 || item.Durability > item.MaxDurability)
             {
                 throw new InvalidDataException("Invalid or duplicate carried item");
+            }
+
+            if (carried.Mods is { } mods)
+            {
+                HashSet<int> modSlots = [];
+                foreach (CarriedMod? mod in mods)
+                {
+                    if (mod?.Item is not { } modItem || mod.Slot < 0 || !modSlots.Add(mod.Slot)
+                        || !InventorySnapshots.ValidId(modItem.InstanceId) || !ids.Add(modItem.InstanceId)
+                        || modItem.GameAssetId == 0 || HasSlots(modItem.Slots) || modItem.Amount != 1
+                        || !double.IsFinite(modItem.Durability) || !double.IsFinite(modItem.MaxDurability)
+                        || modItem.Durability < 0 || modItem.Durability > modItem.MaxDurability)
+                    {
+                        throw new InvalidDataException("Invalid or duplicate carried mod");
+                    }
+                }
             }
         }
     }
