@@ -144,7 +144,7 @@ internal sealed partial class ComponentReader
             }
 
             UnversionedHeader header = UnversionedHeader.Read(package.Data, CookedPackage.StartOf(export));
-            if (chainStart == 0 && header.Members.Any(member => member.Index < meshIndex && member.Index != StaticMeshComponentMembers.Unknown0))
+            if (chainStart == 0 && header.Members.Any(member => member.Index < meshIndex && StaticMeshComponentMembers.FixedValueSize(member.Index) is null))
             {
                 throw new InvalidDataException("A member before StaticMesh has an unknown size");
             }

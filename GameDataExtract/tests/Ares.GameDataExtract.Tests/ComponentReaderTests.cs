@@ -38,6 +38,22 @@ public sealed class ComponentReaderTests
         Assert.Equal(new Vector3D(1, 2, 3), reader.Scenes.WorldTransform(cell, cell.Exports[1]).Translation);
     }
 
+    [Fact]
+    public void A_wireframe_color_before_the_mesh_is_stepped_over()
+    {
+        byte[] colored = [.. Header(StaticMeshComponentMembers.WireframeColorOverride, StaticMeshComponentMembers.StaticMesh), 0, 0, 0, 0xFF, .. BitConverter.GetBytes(-1), .. EmptyStaticMeshNativeData()];
+        byte[] unknown = [.. Header(StaticMeshComponentMembers.WireframeColorOverride - 1, StaticMeshComponentMembers.StaticMesh), 0, .. BitConverter.GetBytes(-1), .. EmptyStaticMeshNativeData()];
+        (ComponentReader reader, CookedPackage cell) = Read(
+        [
+            ("Actor", PackageObjectIndex.Null, s_actor, 0, []),
+            ("Colored", PackageObjectIndex.FromExport(0), s_staticMeshComponent, 0, colored),
+            ("Unknown", PackageObjectIndex.FromExport(0), s_staticMeshComponent, 0, unknown),
+        ]);
+
+        Assert.Equal(BodyLibraryTests.MeshPath, reader.StaticMesh(cell, cell.Exports[1])?.Path);
+        Assert.Throws<InvalidDataException>(() => reader.StaticMesh(cell, cell.Exports[2]));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

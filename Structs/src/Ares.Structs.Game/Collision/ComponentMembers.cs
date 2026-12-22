@@ -124,6 +124,9 @@ public static class StaticMeshComponentMembers
     /// <summary>Unknown member, 4 bytes.</summary>
     public const int Unknown0 = 0;
 
+    /// <summary><c>WireframeColorOverride</c>: a colour, 4 bytes.</summary>
+    public const int WireframeColorOverride = 3;
+
     /// <summary><c>StaticMesh</c>: object reference (4 bytes).</summary>
     public const int StaticMesh = 4;
 
@@ -169,7 +172,7 @@ public static class StaticMeshComponentMembers
     /// <summary>Bytes of the value of a fixed-size member before <see cref="BodyInstance"/>; <see langword="null"/> when unknown.</summary>
     public static int? FixedValueSize(int member) => member switch
     {
-        Unknown0 or StaticMesh => 4,
+        Unknown0 or WireframeColorOverride or StaticMesh => 4,
         Unknown11 or UseDefaultCollision or Unknown48 or Unknown63 or Unknown66 or Unknown101 => 1,
         Unknown49 => 4,
         _ => null,
