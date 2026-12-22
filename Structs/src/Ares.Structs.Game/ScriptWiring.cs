@@ -14,4 +14,7 @@ public static class ScriptWiring
 
     /// <summary>Extraction type tag of the elevator extraction points (<c>ASalvageExtractionPoint_Elevator</c>).</summary>
     public const string ElevatorExtractionType = "GameMode.Salvage.ExtractionPoint.Elevator";
+
+    /// <summary>Extraction type tag of the raider hatches (<c>ASalvageExtractionPoint_Hatch</c>).</summary>
+    public const string HatchExtractionType = "GameMode.Salvage.ExtractionPoint.Hatch";
 }

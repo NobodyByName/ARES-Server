@@ -154,6 +154,20 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_dam_has_four_raider_hatches_unlocked_with_a_catalogue_key()
+    {
+        MapData dam = Data.Map(GameNames.Maps.Dam);
+
+        Assert.Equal(["OldBaron", "PumpHouse", "Spillway", "Sunroof"], dam.Hatches.Select(hatch => hatch.DataAsset.Split('_')[^1]).Order());
+        Assert.All(dam.Hatches, hatch => Assert.InRange(hatch.Location.Z, -50000, -35000));
+        DoorUnlockItem key = Assert.Single(dam.ExtractionHatch.UnlockItems);
+        Assert.Equal((1, true), (key.Amount, key.Consume));
+        Assert.Contains(Data.Items.All, item => item.ItemClass == key.ItemClass);
+        string animation = dam.ExtractionHatch.Extract.AnimationContainer!;
+        Assert.Contains(Data.Movement.InteractionAnimationContainers, container => container.Path == $"{animation}.{animation.Split('/')[^1]}");
+    }
+
+    [RealDataFact]
     public void The_dam_exploit_prevention_areas_hold_the_locked_rooms_triggers()
     {
         MapData dam = Data.Map(GameNames.Maps.Dam);

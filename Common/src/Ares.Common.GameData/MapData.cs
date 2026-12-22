@@ -60,6 +60,8 @@ public sealed class MapData
         ExtractionElevator = content.ExtractionElevator;
         ExtractionButtons = content.ExtractionButtons;
         ExtractionPoints = content.ExtractionPoints;
+        ExtractionHatch = content.ExtractionHatch;
+        Hatches = content.Hatches;
         if (content.AirNavigation is { } air && air.MapName != WorldName)
         {
             throw Malformed($"its air navigation is for map {air.MapName}");
@@ -172,6 +174,12 @@ public sealed class MapData
 
     /// <summary>The elevators the persistent level places.</summary>
     public ImmutableArray<ExtractionPointPlacement> ExtractionPoints { get; }
+
+    /// <summary>What the raider hatches share.</summary>
+    public ExtractionHatch ExtractionHatch { get; }
+
+    /// <summary>The places the server spawns a raider hatch at.</summary>
+    public ImmutableArray<HatchPlacement> Hatches { get; }
 
     /// <summary>The air navigation octrees flying AI paths through; none for a map the game gives none.</summary>
     public MapAirNavigation AirNavigation { get; }

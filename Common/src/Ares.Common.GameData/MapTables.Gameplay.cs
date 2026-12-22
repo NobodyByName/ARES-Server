@@ -58,6 +58,14 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string ExtractionPoints(string mapName) => GameDataFiles.MapFile(mapName, "extraction-points.json");
 
+    /// <summary>What the map's raider hatches share (<see cref="ExtractionHatch"/>), one row.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string ExtractionHatch(string mapName) => GameDataFiles.MapFile(mapName, "extraction-hatch.json");
+
+    /// <summary>The places of the map's raider hatches (<see cref="HatchPlacement"/>), ordered by marker name (ordinal).</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string Hatches(string mapName) => GameDataFiles.MapFile(mapName, "hatches.json");
+
     /// <summary>What every rideable zipline shares (<see cref="ZiplineLineDefaults"/>), one row.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string ZiplineDefaults(string mapName) => GameDataFiles.MapFile(mapName, "zipline-defaults.json");

@@ -95,6 +95,12 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.ExtractionPoints"/>.</summary>
     public ImmutableArray<ExtractionPointPlacement> ExtractionPoints { get; init; } = [];
 
+    /// <summary>The one row of <see cref="MapTables.ExtractionHatch"/>.</summary>
+    public required ExtractionHatch ExtractionHatch { get; init; }
+
+    /// <summary><see cref="MapTables.Hatches"/>.</summary>
+    public ImmutableArray<HatchPlacement> Hatches { get; init; } = [];
+
     /// <summary>The map's air navigation octrees (<see cref="GameDataFiles.AirNavigationPath"/>), or null when none are given.</summary>
     public MapAirNavigation? AirNavigation { get; init; }
 

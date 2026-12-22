@@ -16,6 +16,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="LightingScenarios">The scenarios of the map's lighting lookup.</param>
 /// <param name="RoundLightingGroups">The round lighting groups.</param>
 /// <param name="Extraction">The elevator extraction points.</param>
+/// <param name="Hatches">The raider hatches.</param>
 /// <param name="ZiplineDefaults">What every rideable zipline shares.</param>
 /// <param name="PlayerStartCapsule">Capsule of generated group spawn points.</param>
 internal sealed record MapRulesData(
@@ -28,12 +29,13 @@ internal sealed record MapRulesData(
     ImmutableArray<LightingScenario> LightingScenarios,
     ImmutableArray<RoundLightingGroup> RoundLightingGroups,
     ExtractionData Extraction,
+    HatchData Hatches,
     ZiplineLineDefaults ZiplineDefaults,
     PlayerStartCapsule PlayerStartCapsule);
 
 /// <summary>
 /// Extracts a map's gameplay tables: the game mode, the regular doors, the exploit prevention areas, the AI spline paths, the playable areas, the round
-/// configurations, the lighting, the extraction points, the zipline defaults and the group spawn point
+/// configurations, the lighting, the extraction points, the raider hatches, the zipline defaults and the group spawn point
 /// capsule (<see cref="PlayerStartCapsule.Group"/>).
 /// </summary>
 internal static class MapRulesExtractor
@@ -84,6 +86,7 @@ internal static class MapRulesExtractor
             LightingReader.Scenarios(sources, lighting),
             LightingReader.Groups(sources, roundLighting),
             ExtractionReader.Read(sources, scenes, mapPackage, world),
+            HatchReader.Read(sources, scenes, mapPackage, world),
             ZiplineDefaultsReader.Read(sources),
             PlayerStartCapsule.Group);
     }

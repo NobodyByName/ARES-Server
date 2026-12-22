@@ -246,7 +246,8 @@ internal sealed class ExtractCommand
                     rulesTime = Stopwatch.GetElapsedTime(rulesStart);
                     animations = InteractionAnimationReader.Read(packages, layouts,
                         loot.ContainerClasses.Select(row => row.SearchAnimation).OfType<string>(),
-                        rules.Extraction.Buttons.Select(button => button.AnimationContainer).OfType<string>());
+                        rules.Extraction.Buttons.Select(button => button.AnimationContainer)
+                            .Concat([rules.Hatches.Hatch.Unlock.AnimationContainer, rules.Hatches.Hatch.Extract.AnimationContainer]).OfType<string>());
                     deathAnimations = DeathAnimationReader.Read(packages, layouts);
                 }
             }
@@ -336,7 +337,7 @@ internal sealed class ExtractCommand
             if (rules is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"Gameplay tables: {rules.Doors.Length:N0} doors, {rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {rules.SplinePaths.Length:N0} spline paths, {rules.PlayableAreas.Length:N0} playable areas, {rules.Rounds.Length:N0} round configurations, {rules.LightingScenarios.Length:N0} lighting scenarios, {rules.RoundLightingGroups.Length:N0} round lighting groups, {rules.Extraction.Points.Length:N0} extraction points (read in {rulesTime.TotalSeconds:F1} s)"));
+                    $"Gameplay tables: {rules.Doors.Length:N0} doors, {rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {rules.SplinePaths.Length:N0} spline paths, {rules.PlayableAreas.Length:N0} playable areas, {rules.Rounds.Length:N0} round configurations, {rules.LightingScenarios.Length:N0} lighting scenarios, {rules.RoundLightingGroups.Length:N0} round lighting groups, {rules.Extraction.Points.Length:N0} extraction points, {rules.Hatches.Placements.Length:N0} raider hatches (read in {rulesTime.TotalSeconds:F1} s)"));
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -460,6 +461,8 @@ internal sealed class ExtractCommand
         writer.WriteTable(MapTables.ExtractionElevator(mapName), [rules.Extraction.Elevator], json.ExtractionElevator);
         writer.WriteTable(MapTables.ExtractionButtons(mapName), rules.Extraction.Buttons, json.ExtractionButton);
         writer.WriteTable(MapTables.ExtractionPoints(mapName), rules.Extraction.Points, json.ExtractionPointPlacement);
+        writer.WriteTable(MapTables.ExtractionHatch(mapName), [rules.Hatches.Hatch], json.ExtractionHatch);
+        writer.WriteTable(MapTables.Hatches(mapName), rules.Hatches.Placements, json.HatchPlacement);
         writer.WriteTable(MapTables.ZiplineDefaults(mapName), [rules.ZiplineDefaults], json.ZiplineLineDefaults);
         writer.WriteTable(MapTables.PlayerStartCapsule(mapName), [rules.PlayerStartCapsule], json.PlayerStartCapsule);
     }

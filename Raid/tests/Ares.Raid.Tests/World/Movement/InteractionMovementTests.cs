@@ -198,7 +198,9 @@ public sealed class InteractionMovementTests
         Assert.Equal(75, Container("DA_InteractionAnimation_ScavengeHold").CrouchHeight);
         // The table also holds the searches of container classes ARES does not serve (a full-body kick); the server plays none.
         InteractionAnimationContainer[] unservedOnly = [.. Searches(false).Except(Searches(true))];
-        Assert.All(TestGameData.Data.Movement.InteractionAnimationContainers.Except(unservedOnly), container => Assert.False(container.FullBody));
+        // Of those it plays, only leaving through a raider hatch uses the whole body.
+        Assert.Equal([Container("DA_InteractionAnimation_ExtractionRaiderHatch")],
+            TestGameData.Data.Movement.InteractionAnimationContainers.Except(unservedOnly).Where(container => container.FullBody));
 
         Assert.Equal(Container("DA_InteractionAnimation_Loot_OpenCupboard"), InteractionMovement.FallbackContainer(TestGameData.Data, [InteractionMovementParameters.LootSearchSemanticTag]));
         Assert.Equal(Container("DA_InteractionAnimation_Loot_OpenLid"), InteractionMovement.FallbackContainer(TestGameData.Data, ["Animation.Interaction.Container.OpenLid"]));

@@ -76,6 +76,8 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ExtractionElevator))]
 [JsonSerializable(typeof(ExtractionButton))]
 [JsonSerializable(typeof(ExtractionPointPlacement))]
+[JsonSerializable(typeof(ExtractionHatch))]
+[JsonSerializable(typeof(HatchPlacement))]
 [JsonSerializable(typeof(ZiplineLineDefaults))]
 [JsonSerializable(typeof(PlayerStartCapsule))]
 [JsonSerializable(typeof(ArcDamageModel))]

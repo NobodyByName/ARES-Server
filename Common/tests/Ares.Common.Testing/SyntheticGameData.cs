@@ -287,6 +287,8 @@ public sealed class SyntheticGameData
             Doors = [new DoorPlacement(Cell, "Door_1")],
             ExtractionElevator = new ExtractionElevator("GameMode.Salvage.ExtractionPoint.Elevator", "/Game/Synthetic/DA_ExtractionPointSettings",
                 new ExtractionSettings(2, 5), new Vector3D(500, 400, 160), new Vector3D(0, 0, 60), new Rotator(0, 0, 0), -1, -1, 5),
+            ExtractionHatch = new ExtractionHatch("GameMode.Salvage.ExtractionPoint.Hatch", new HatchInteraction(0, 0.5, null),
+                [new DoorUnlockItem("/Game/Synthetic/BP_Item_HatchKey.BP_Item_HatchKey_C", 1, true)], new HatchInteraction(0, 2, null)),
         };
     }
 }

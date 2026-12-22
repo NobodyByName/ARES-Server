@@ -109,6 +109,8 @@ internal static class GameDataReader
             ExtractionElevator = Single(directory, MapTables.ExtractionElevator(map), s_json.ExtractionElevator),
             ExtractionButtons = directory.ReadTable(MapTables.ExtractionButtons(map), s_json.ExtractionButton),
             ExtractionPoints = directory.ReadTable(MapTables.ExtractionPoints(map), s_json.ExtractionPointPlacement),
+            ExtractionHatch = Single(directory, MapTables.ExtractionHatch(map), s_json.ExtractionHatch),
+            Hatches = directory.ReadTable(MapTables.Hatches(map), s_json.HatchPlacement),
             AirNavigation = ReadFile(directory, GameDataFiles.AirNavigationPath(map), MapAirNavigationFile.Read),
             VisibilityBlockers = ReadFile(directory, GameDataFiles.VisibilityBlockersPath(map), MapVisibilityBlockersFile.Read),
         };
