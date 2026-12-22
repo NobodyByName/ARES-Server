@@ -13,12 +13,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-2-0-0"></a>Wasp | Working | Behaviour timings are close estimates. |
-| <a id="content-root-2-0-1"></a>Hornet | Present | Flies, fights and stuns with its taser; not yet shown in a live run. Placed by operator command. |
-| <a id="content-root-2-0-2"></a>Firefly | Present | Flies, closes in and burns with its flamethrower; not yet shown in a live run. Its lasting burn damage on shields and health is an estimate. |
-| <a id="content-root-2-0-3"></a>Snitch | Present | Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps; not yet shown in a live run. Without the drop effect of the ARCs it calls. How a finished call looks is an estimate. |
+| <a id="content-root-2-0-1"></a>Hornet | Working | Flies, fights and stuns with its taser. Bullets still push it too much. |
+| <a id="content-root-2-0-2"></a>Firefly | Working | Flies, closes in and burns with its flamethrower. Its lasting burn damage on shields and health is an estimate. |
+| <a id="content-root-2-0-3"></a>Snitch | Working | Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps, which drop in from the sky. How a finished call looks is an estimate. |
 | <a id="content-root-2-0-4"></a>Snitch (Onboarding) | Not implemented |  |
 | <a id="content-root-2-0-5"></a>Spotter | Not implemented |  |
-| <a id="content-root-2-0-6"></a>Rocketeer | Present | Flies, fights and fires exploding missiles; not yet shown in a live run. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack. |
+| <a id="content-root-2-0-6"></a>Rocketeer | Working | Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack. |
 | <a id="content-root-2-0-7"></a>Vaporizer | Not implemented |  |
 | <a id="content-root-2-0-8"></a>ARC Reclaimer | Not implemented |  |
 | <a id="content-root-2-0-9"></a>ARC Turbine | Not implemented |  |
@@ -45,7 +45,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-2-2-0"></a>Pop | Not implemented |  |
+| <a id="content-root-2-2-0"></a>Pop | Working | Rolls after players, leaps and explodes. Its leap and how sharply it turns still need tuning. |
 | <a id="content-root-2-2-1"></a>Fireball | Not implemented |  |
 | <a id="content-root-2-2-2"></a>Comet | Not implemented |  |
 | <a id="content-root-2-2-3"></a>ARC Surveyor | Not implemented |  |

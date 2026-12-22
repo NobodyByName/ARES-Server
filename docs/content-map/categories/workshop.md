@@ -12,8 +12,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-0-0"></a>Gunsmith I | Not assessed |  |
-| <a id="content-root-6-0-1"></a>Gunsmith II | Not assessed |  |
+| <a id="content-root-6-0-0"></a>Gunsmith I | Working | Can be built, and stands in the 3D workshop. |
+| <a id="content-root-6-0-1"></a>Gunsmith II | Working | Stands in the 3D workshop. |
 | <a id="content-root-6-0-2"></a>Gunsmith III | Not assessed |  |
 | <a id="content-root-6-0-3"></a>Gunsmith IV | Not assessed |  |
 
@@ -23,7 +23,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-1-0"></a>Gear Bench I | Not assessed |  |
+| <a id="content-root-6-1-0"></a>Gear Bench I | Working | Can be built, and stands in the 3D workshop. |
 | <a id="content-root-6-1-1"></a>Gear Bench II | Not assessed |  |
 | <a id="content-root-6-1-2"></a>Gear Bench III | Not assessed |  |
 
@@ -33,7 +33,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-2-0"></a>Medical Lab I | Not assessed |  |
+| <a id="content-root-6-2-0"></a>Medical Lab I | Working | Can be built, and stands in the 3D workshop. |
 | <a id="content-root-6-2-1"></a>Medical Lab II | Not assessed |  |
 | <a id="content-root-6-2-2"></a>Medical Lab III | Not assessed |  |
 
@@ -43,7 +43,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-3-0"></a>Explosives Station I | Not assessed |  |
+| <a id="content-root-6-3-0"></a>Explosives Station I | Working | Can be built, and stands in the 3D workshop. |
 | <a id="content-root-6-3-1"></a>Explosives Station II | Not assessed |  |
 | <a id="content-root-6-3-2"></a>Explosives Station III | Not assessed |  |
 
@@ -53,7 +53,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-4-0"></a>Utility Station I | Not assessed |  |
+| <a id="content-root-6-4-0"></a>Utility Station I | Working | Can be built, and stands in the 3D workshop. |
 | <a id="content-root-6-4-1"></a>Utility Station II | Not assessed |  |
 | <a id="content-root-6-4-2"></a>Utility Station III | Not assessed |  |
 
@@ -63,7 +63,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-5-0"></a>Refiner I | Not assessed |  |
+| <a id="content-root-6-5-0"></a>Refiner I | Working | Can be built, and stands in the 3D workshop. |
 | <a id="content-root-6-5-1"></a>Refiner II | Not assessed |  |
 | <a id="content-root-6-5-2"></a>Refiner III | Not assessed |  |
 
@@ -83,7 +83,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-7-0"></a>Smelter I | Not assessed |  |
+| <a id="content-root-6-7-0"></a>Smelter I | Working | Stands in the 3D workshop and opens. |
 
 <a id="content-root-6-8"></a>
 

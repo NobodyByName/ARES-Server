@@ -16,7 +16,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-0-1"></a>Climbing ladders | Done |  |
 | <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Stamina isn't simulated: exhausted and overweight rolls and vaults never happen. |
 | <a id="content-root-0-0-3"></a>Riding ziplines | Working | Only the map's own ziplines; players can't place ziplines yet. |
-| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Present | How much it slows is a setting, not the game's own value; weight skills are not applied. |
+| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Working | How much it slows is a setting, not the game's own value; weight skills are not applied. |
 | <a id="content-root-0-0-5"></a>Fall damage | Working | Crash pads, the fall-damage armor modifier and fall skills are not applied. |
 
 <a id="content-root-0-1"></a>
@@ -28,15 +28,16 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-1-0"></a>Matchmaking | Working | Dam only. |
 | <a id="content-root-0-1-1"></a>Spawning in | Working | Party spawns need more testing. |
 | <a id="content-root-0-1-2"></a>Map bounds | Working | The snap hook and ziplines at the edge are untested, and nothing happens to a player who gets past the walls. |
-| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators; Raider Hatches are in but not yet shown in a live run. Broken elevators and other extraction types are missing. |
+| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators and Raider Hatches. Broken elevators and other extraction types are missing. |
 | <a id="content-root-0-1-4"></a>Surrender | Working | The character is killed where it stands and leaves a body. |
 | <a id="content-root-0-1-5"></a>Disconnects | Working | Other players still see the leaver's animations running. |
 | <a id="content-root-0-1-6"></a>Rejoining a raid | Not implemented |  |
 | <a id="content-root-0-1-7"></a>Downed state and revives | Working | Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Only operators revive; revives by squadmates and defibrillators are missing. |
 | <a id="content-root-0-1-8"></a>Death | Working | The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet. |
 | <a id="content-root-0-1-9"></a>End-of-raid results | Not implemented |  |
-| <a id="content-root-0-1-10"></a>Raid timer | Not implemented |  |
-| <a id="content-root-0-1-11"></a>Map conditions and weather | Not implemented |  |
+| <a id="content-root-0-1-10"></a>Raid timer | Working | Counts the raid down with its voice lines, shuts the elevators down one by one and ends the raid. How long a called elevator holds off the end is a setting, not the game's own value. |
+| <a id="content-root-0-1-11"></a>Distant landings | Working | The three big ARC landings of the last minutes and the smoke column on the horizon. The lights that cross the sky at the start and a few minutes later are in but not yet seen in a live run. |
+| <a id="content-root-0-1-12"></a>Map conditions and weather | Present | Raids draw one of the Dam's weathers; not yet checked in a live run. Map conditions are missing. |
 
 <a id="content-root-0-2"></a>
 
@@ -45,10 +46,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-2-0"></a>Shooting | Working | Tested with the Ferro. Other plain firearms draw, fire and reload with their own ammunition, untested; beam, railgun, charged-burst, energy shotgun, double-action and launcher weapons cannot be drawn yet. |
-| <a id="content-root-0-2-1"></a>Damaging ARCs | Working | Wasp; the Hornet too, not yet shown in a live run. |
-| <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp; the Hornet's stunning bolt too, not yet shown in a live run. After downing its target an ARC stops instead of searching for others. |
-| <a id="content-root-0-2-3"></a>ARC spawning | Present | Raids fill the map with Wasps, Hornets and Fireflies, which come back after they are killed; not yet shown in a live run. Without the drop effect of returning groups. Operators can still place ARCs by command. |
-| <a id="content-root-0-2-4"></a>Looting ARC wrecks | Present | Every ARC, one container per wreck; not yet shown in a live run. What they hold is a guess operators can edit. Without experience for searching. |
+| <a id="content-root-0-2-1"></a>Damaging ARCs | Working | Wasp, Hornet, Firefly, Snitch, Rocketeer and Pop. How far bullets push the flying ones still needs tuning. |
+| <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp, Hornet, Firefly, Rocketeer and Pop. After downing its target an ARC stops instead of searching for others. |
+| <a id="content-root-0-2-3"></a>ARC spawning | Working | Raids fill the map with the ARCs that ARES has. Killed groups come back and drop in from the sky. Operators can also place ARCs by command. |
+| <a id="content-root-0-2-4"></a>Looting ARC wrecks | Working | Every ARC, one container per wreck. What they hold is a guess operators can edit. Without experience for searching. |
 | <a id="content-root-0-2-5"></a>PvP damage | Present | Bullets hurt, down and kill other players, squadmates included; not yet shown in a live run. |
 | <a id="content-root-0-2-6"></a>Melee | Not implemented |  |
 | <a id="content-root-0-2-7"></a>Throwables | Not implemented |  |
@@ -56,7 +57,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-9"></a>Gadgets | Working | Snap Hook only. |
 | <a id="content-root-0-2-10"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
 | <a id="content-root-0-2-11"></a>Fitting weapon mods | Present | Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid, and a dropped weapon loses its mods. |
-| <a id="content-root-0-2-12"></a>Durability and repair | Not implemented | Shields lose durability from hits, not yet shown in a live run; weapons never wear, and gear can't be repaired. |
+| <a id="content-root-0-2-12"></a>Durability and repair | Present | Shields lose durability from hits, and the Workshop repairs gear; neither is shown in a live run yet. Weapons never wear. |
 | <a id="content-root-0-2-13"></a>Augment skills | Not implemented |  |
 
 <a id="content-root-0-3"></a>
@@ -67,9 +68,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-0-3-0"></a>Loot containers | Done |  |
 | <a id="content-root-0-3-1"></a>Loose loot | Done |  |
-| <a id="content-root-0-3-2"></a>Dropping and picking up items | Working | No physics; the weapon in hand cannot be dropped. |
+| <a id="content-root-0-3-2"></a>Dropping and picking up items | Working | Dropped items fall, bounce and come to rest on the ground. They do not collide with each other, and the weapon in hand cannot be dropped. |
 | <a id="content-root-0-3-3"></a>Inventory management | Working | Whole-stack moves, splitting and merging only. |
-| <a id="content-root-0-3-4"></a>Locked rooms and keys | Working | Damage from the anti-exploit jets is not tested in game yet. |
+| <a id="content-root-0-3-4"></a>Locked rooms and keys | Working | The anti-exploit jets burn raiders caught inside a room that is still locked. |
 
 <a id="content-root-0-4"></a>
 
@@ -81,8 +82,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-4-1"></a>Selling | Almost complete | Waiting on: [Experience and levels](core-mechanics.md#content-root-0-5-0), [Quests](core-mechanics.md#content-root-0-5-2). |
 | <a id="content-root-0-4-2"></a>Recycling | Working | A full stash refuses it instead of overflowing. |
 | <a id="content-root-0-4-3"></a>Recycling in raids | Not implemented |  |
-| <a id="content-root-0-4-4"></a>Crafting | Not implemented |  |
-| <a id="content-root-0-4-5"></a>Workshop upgrades | Not implemented |  |
+| <a id="content-root-0-4-4"></a>Crafting | Working | Players craft at their Workshop stations and learn blueprints. Recipes of the Research Station can't be used without an Outpost. |
+| <a id="content-root-0-4-5"></a>Workshop upgrades | Working | Seven stations can be built and show up in the 3D workshop. Only the Gunsmith has been upgraded in a live run, to level II. |
 | <a id="content-root-0-4-6"></a>Scrappy | Not implemented |  |
 | <a id="content-root-0-4-7"></a>Stash upgrades | Working | The expedition and secret stashes are missing. |
 

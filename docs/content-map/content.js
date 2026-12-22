@@ -34,7 +34,7 @@ globalThis.AresContent = {
             {
               "name": "Slowdown when over the weight limit",
               "id": "encumbrance",
-              "status": "present",
+              "status": "working",
               "note": "How much it slows is a setting, not the game's own value; weight skills are not applied."
             },
             {
@@ -70,7 +70,7 @@ globalThis.AresContent = {
               "name": "Extraction",
               "id": "extraction",
               "status": "working",
-              "note": "Elevators; Raider Hatches are in but not yet shown in a live run. Broken elevators and other extraction types are missing."
+              "note": "Elevators and Raider Hatches. Broken elevators and other extraction types are missing."
             },
             {
               "name": "Surrender",
@@ -109,12 +109,20 @@ globalThis.AresContent = {
             {
               "name": "Raid timer",
               "id": "raid-timer",
-              "status": "missing"
+              "status": "working",
+              "note": "Counts the raid down with its voice lines, shuts the elevators down one by one and ends the raid. How long a called elevator holds off the end is a setting, not the game's own value."
+            },
+            {
+              "name": "Distant landings",
+              "id": "distant-landings",
+              "status": "working",
+              "note": "The three big ARC landings of the last minutes and the smoke column on the horizon. The lights that cross the sky at the start and a few minutes later are in but not yet seen in a live run."
             },
             {
               "name": "Map conditions and weather",
               "id": "map-conditions",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids draw one of the Dam's weathers; not yet checked in a live run. Map conditions are missing."
             }
           ]
         },
@@ -131,25 +139,25 @@ globalThis.AresContent = {
               "name": "Damaging ARCs",
               "id": "arc-damage",
               "status": "working",
-              "note": "Wasp; the Hornet too, not yet shown in a live run."
+              "note": "Wasp, Hornet, Firefly, Snitch, Rocketeer and Pop. How far bullets push the flying ones still needs tuning."
             },
             {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp; the Hornet's stunning bolt too, not yet shown in a live run. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. After downing its target an ARC stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
               "id": "arc-spawning",
-              "status": "present",
-              "note": "Raids fill the map with Wasps, Hornets and Fireflies, which come back after they are killed; not yet shown in a live run. Without the drop effect of returning groups. Operators can still place ARCs by command."
+              "status": "working",
+              "note": "Raids fill the map with the ARCs that ARES has. Killed groups come back and drop in from the sky. Operators can also place ARCs by command."
             },
             {
               "name": "Looting ARC wrecks",
               "id": "arc-wrecks",
-              "status": "present",
-              "note": "Every ARC, one container per wreck; not yet shown in a live run. What they hold is a guess operators can edit. Without experience for searching."
+              "status": "working",
+              "note": "Every ARC, one container per wreck. What they hold is a guess operators can edit. Without experience for searching."
             },
             {
               "name": "PvP damage",
@@ -195,8 +203,8 @@ globalThis.AresContent = {
             {
               "name": "Durability and repair",
               "id": "durability",
-              "status": "missing",
-              "note": "Shields lose durability from hits, not yet shown in a live run; weapons never wear, and gear can't be repaired."
+              "status": "present",
+              "note": "Shields lose durability from hits, and the Workshop repairs gear; neither is shown in a live run yet. Weapons never wear."
             },
             {
               "name": "Augment skills",
@@ -222,7 +230,7 @@ globalThis.AresContent = {
               "name": "Dropping and picking up items",
               "id": "dropping",
               "status": "working",
-              "note": "No physics; the weapon in hand cannot be dropped."
+              "note": "Dropped items fall, bounce and come to rest on the ground. They do not collide with each other, and the weapon in hand cannot be dropped."
             },
             {
               "name": "Inventory management",
@@ -234,7 +242,7 @@ globalThis.AresContent = {
               "name": "Locked rooms and keys",
               "id": "locked-rooms",
               "status": "working",
-              "note": "Damage from the anti-exploit jets is not tested in game yet."
+              "note": "The anti-exploit jets burn raiders caught inside a room that is still locked."
             }
           ]
         },
@@ -272,12 +280,14 @@ globalThis.AresContent = {
             {
               "name": "Crafting",
               "id": "crafting",
-              "status": "missing"
+              "status": "working",
+              "note": "Players craft at their Workshop stations and learn blueprints. Recipes of the Research Station can't be used without an Outpost."
             },
             {
               "name": "Workshop upgrades",
               "id": "workshop-upgrades",
-              "status": "missing"
+              "status": "working",
+              "note": "Seven stations can be built and show up in the 3D workshop. Only the Gunsmith has been upgraded in a live run, to level II."
             },
             {
               "name": "Scrappy",
@@ -521,8 +531,7 @@ globalThis.AresContent = {
                 {
                   "name": "Pump House",
                   "technical": "DA_ExtractionPoint_PumpHouse",
-                  "status": "present",
-                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                  "status": "done"
                 },
                 {
                   "name": "Red Lake Balcony",
@@ -1158,20 +1167,20 @@ globalThis.AresContent = {
             {
               "name": "Hornet",
               "technical": "DA_EnemyType_LightDroneElite",
-              "status": "present",
-              "note": "Flies, fights and stuns with its taser; not yet shown in a live run. Placed by operator command."
+              "status": "working",
+              "note": "Flies, fights and stuns with its taser. Bullets still push it too much."
             },
             {
               "name": "Firefly",
               "technical": "DA_EnemyType_EliteDrone_Flamethrower",
-              "status": "present",
-              "note": "Flies, closes in and burns with its flamethrower; not yet shown in a live run. Its lasting burn damage on shields and health is an estimate."
+              "status": "working",
+              "note": "Flies, closes in and burns with its flamethrower. Its lasting burn damage on shields and health is an estimate."
             },
             {
               "name": "Snitch",
               "technical": "DA_EnemyType_SnitchDrone",
-              "status": "present",
-              "note": "Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps; not yet shown in a live run. Without the drop effect of the ARCs it calls. How a finished call looks is an estimate."
+              "status": "working",
+              "note": "Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps, which drop in from the sky. How a finished call looks is an estimate."
             },
             {
               "name": "Snitch (Onboarding)",
@@ -1186,8 +1195,8 @@ globalThis.AresContent = {
             {
               "name": "Rocketeer",
               "technical": "DA_EnemyType_HeavyDroneMissile",
-              "status": "present",
-              "note": "Flies, fights and fires exploding missiles; not yet shown in a live run. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack."
+              "status": "working",
+              "note": "Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack."
             },
             {
               "name": "Vaporizer",
@@ -1262,7 +1271,8 @@ globalThis.AresContent = {
             {
               "name": "Pop",
               "technical": "DA_EnemyType_RollBot_Pop",
-              "status": "missing"
+              "status": "working",
+              "note": "Rolls after players, leaps and explodes. Its leap and how sharply it turns still need tuning."
             },
             {
               "name": "Fireball",
@@ -6598,12 +6608,14 @@ globalThis.AresContent = {
             {
               "name": "Gunsmith I",
               "technical": "DA_Item_WeaponBench_01",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Can be built, and stands in the 3D workshop."
             },
             {
               "name": "Gunsmith II",
               "technical": "DA_Item_WeaponBench_02",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Stands in the 3D workshop."
             },
             {
               "name": "Gunsmith III",
@@ -6623,7 +6635,8 @@ globalThis.AresContent = {
             {
               "name": "Gear Bench I",
               "technical": "DA_Item_ArmorBench_01",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Can be built, and stands in the 3D workshop."
             },
             {
               "name": "Gear Bench II",
@@ -6643,7 +6656,8 @@ globalThis.AresContent = {
             {
               "name": "Medical Lab I",
               "technical": "DA_Item_PotionStation_01",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Can be built, and stands in the 3D workshop."
             },
             {
               "name": "Medical Lab II",
@@ -6663,7 +6677,8 @@ globalThis.AresContent = {
             {
               "name": "Explosives Station I",
               "technical": "DA_Item_ExplosiveBench_01",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Can be built, and stands in the 3D workshop."
             },
             {
               "name": "Explosives Station II",
@@ -6683,7 +6698,8 @@ globalThis.AresContent = {
             {
               "name": "Utility Station I",
               "technical": "DA_Item_ItemBench_01",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Can be built, and stands in the 3D workshop."
             },
             {
               "name": "Utility Station II",
@@ -6703,7 +6719,8 @@ globalThis.AresContent = {
             {
               "name": "Refiner I",
               "technical": "DA_Item_AssemblyStation_01",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Can be built, and stands in the 3D workshop."
             },
             {
               "name": "Refiner II",
@@ -6743,7 +6760,8 @@ globalThis.AresContent = {
             {
               "name": "Smelter I",
               "technical": "DA_Item_Smelter_01",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Stands in the 3D workshop and opens."
             }
           ]
         },
@@ -6788,22 +6806,26 @@ globalThis.AresContent = {
             {
               "name": "Research Station I",
               "technical": "DA_Item_ChamberStation_ResearchStation_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet. The workshop can't show it."
             },
             {
               "name": "Research Station II",
               "technical": "DA_Item_ChamberStation_ResearchStation_02",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet. The workshop can't show it."
             },
             {
               "name": "Research Station III",
               "technical": "DA_Item_ChamberStation_ResearchStation_03",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet. The workshop can't show it."
             },
             {
               "name": "Research Station IV",
               "technical": "DA_Item_ChamberStation_ResearchStation_04",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet. The workshop can't show it."
             }
           ]
         },

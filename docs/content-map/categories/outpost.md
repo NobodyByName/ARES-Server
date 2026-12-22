@@ -12,10 +12,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-7-0-0"></a>Research Station I | Not assessed |  |
-| <a id="content-root-7-0-1"></a>Research Station II | Not assessed |  |
-| <a id="content-root-7-0-2"></a>Research Station III | Not assessed |  |
-| <a id="content-root-7-0-3"></a>Research Station IV | Not assessed |  |
+| <a id="content-root-7-0-0"></a>Research Station I | Not implemented | Its place is the Outpost, which doesn't exist yet. The workshop can't show it. |
+| <a id="content-root-7-0-1"></a>Research Station II | Not implemented | Its place is the Outpost, which doesn't exist yet. The workshop can't show it. |
+| <a id="content-root-7-0-2"></a>Research Station III | Not implemented | Its place is the Outpost, which doesn't exist yet. The workshop can't show it. |
+| <a id="content-root-7-0-3"></a>Research Station IV | Not implemented | Its place is the Outpost, which doesn't exist yet. The workshop can't show it. |
 
 <a id="content-root-7-1"></a>
 

@@ -40,7 +40,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-1-0-2-0"></a>North Complex | Done |  |
 | <a id="content-root-1-0-2-1"></a>Old Baron | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
-| <a id="content-root-1-0-2-2"></a>Pump House | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-0-2-2"></a>Pump House | Done |  |
 | <a id="content-root-1-0-2-3"></a>Red Lake Balcony | Done |  |
 | <a id="content-root-1-0-2-4"></a>Spillway | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
 | <a id="content-root-1-0-2-5"></a>Sunroof | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
