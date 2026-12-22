@@ -171,6 +171,36 @@ public sealed class ArcHitTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    [InlineData(9)]
+    public void Once_it_settled_after_a_hit_it_stays_calm_where_it_was_hit(int seed)
+    {
+        Vector3D at = new(0, 0, 5000);
+        ArcHitFlight hit = new(Wasp, new ArcPose(at, default, 0, 0, true), at, null, 0, seed);
+        hit.Hit(at, new Vector3D(1, 1, 0), Wasp.Physics.HitImpulse(ForceMagnitude.VerySmall));
+        double mostTilt = 0;
+        double farthest = 0;
+        int restless = 0;
+        for (int index = 1; index <= 900; index++)
+        {
+            hit.Advance(index * Step);
+            if (index <= 300)
+            {
+                continue;
+            }
+
+            mostTilt = Math.Max(mostTilt, hit.Tilt);
+            farthest = Math.Max(farthest, Distance(hit.Pose.Location, at));
+            restless += hit.Calm ? 0 : 1;
+        }
+
+        TestContext.Current.TestOutputHelper?.WriteLine(FormattableString.Invariant($"10-30 s on: {restless} steps not calm, tilt up to {mostTilt:F1} deg, up to {farthest:F0} cm off"));
+        Assert.Equal(0, restless);
+        Assert.InRange(farthest, 0, 50);
+    }
+
+    [Theory]
     [InlineData(20, 0)]
     [InlineData(0, 20)]
     [InlineData(15, 15)]

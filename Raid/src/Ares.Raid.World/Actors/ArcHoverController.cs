@@ -33,8 +33,7 @@ public readonly record struct ArcHoverInput(Vector3D MoveDestination, double? Fa
 /// A broken thruster (<see cref="BreakThruster"/>) pushes no more and the rest share the work; the attitude it wants is
 /// drawn toward a noisy direction, down and toward its broken thrusters, by the broken share of its thrusters times
 /// <see cref="ArcHoverTuning.DestroyedThrusterUnstableFactor"/>, and when the rest cannot give the whole torque it gives
-/// up thrust down to
-/// <see cref="ArcHoverTuning.KeptThrustShare"/>, then rights itself more slowly, and once it cannot even offset its
+/// up thrust down to <see cref="ArcHoverTuning.KeptThrustShare"/>, then rights itself more slowly, and once it cannot even offset its
 /// sideways forces they give way. With too few thrusters left it cannot hold itself up and tumbles. Without power
 /// (<see cref="PowerOff"/>) it is a plain body under gravity. It is deterministic for its seed.
 /// </summary>

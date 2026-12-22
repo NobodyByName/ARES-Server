@@ -10,7 +10,7 @@ namespace Ares.Raid.World.Actors;
 /// An ARC reacting to hits (see <see cref="ArcPhysicsProfile"/>): its rigid body under its hover controller
 /// (<see cref="ArcHoverController"/>), run in the controller's fixed steps. It starts from the pose of the movement it takes
 /// over from and heads for its destination at its recovery speed; each hit is an impulse at its impact point, after which
-/// its controller rights it and holds it where it was hit (with its speed's extra push when
+/// its controller rights it and holds it where it was hit (with its speed's extra push until it is back there when
 /// <see cref="ArcPhysicsProfile.RecoveryPush"/>), turning back to the heading it had when it took over. Its collision sphere stops at what it flies into and slides along it; it moves freely while it
 /// starts inside something, as its idle movement flies through foliage. Its pose lags one step behind, so that poses read
 /// at any times follow it evenly; it carries its body's velocities, its thrusters' force levels (each thruster's force
@@ -43,6 +43,11 @@ public sealed class ArcHitFlight
     // Sweeps of one step's move: to a surface, then sliding along up to two more; the gap kept from surfaces (centimetres).
     private const int SlidePasses = 3;
     private const double ContactGap = 1;
+
+    // Back within its arrive distance of where it was hit and slower than this (cm/s), it holds there by its lean alone: the
+    // extra push would keep it in place while its lean controller's accumulated error winds up a lean the other way, and it
+    // would swing back and forth.
+    private const double HoldingBelow = 50;
 
     private const CollisionChannel Channel = GameCollisionChannels.Minion;
 
@@ -378,7 +383,11 @@ public sealed class ArcHitFlight
 
         if (_hold is { } hold)
         {
-            return new ArcHoverInput(hold.ToVector3D(), _facing, _speed, _physics.RecoveryPush);
+            Double3 toHold = hold - before;
+            Double3 velocity = body.VelocityVector;
+            bool returning = Math.Sqrt((toHold.X * toHold.X) + (toHold.Y * toHold.Y)) > _arriveDistance
+                || Math.Sqrt((velocity.X * velocity.X) + (velocity.Y * velocity.Y)) > HoldingBelow;
+            return new ArcHoverInput(hold.ToVector3D(), _facing, _speed, _physics.RecoveryPush && returning);
         }
 
         Double3 destination = _destination + centerOffset;
