@@ -36,7 +36,7 @@ internal sealed record ActivityNode(
     ImmutableArray<int> Subnodes,
     ImmutableArray<int> Activities);
 
-/// <summary>Reads the activity tree nodes of a map's persistent level.</summary>
+/// <summary>Reads the activity tree nodes of a map's levels (its persistent level or a generated cell).</summary>
 internal sealed class ActivityNodeReader
 {
     private const string NodeClass = "UActivityNode";
@@ -45,6 +45,9 @@ internal sealed class ActivityNodeReader
 
     /// <summary>A node's weight when its block stores none (the script class default).</summary>
     private const double DefaultWeight = 1;
+
+    /// <summary>A node's content tags when its block stores none (the script class default).</summary>
+    private static readonly string[] s_defaultContentTags = ["RoundConfiguration.Standard"];
 
     private readonly StructSchema _schema;
     private readonly Lazy<ScriptEnumDefinition> _events;
@@ -72,7 +75,7 @@ internal sealed class ActivityNodeReader
         return new ActivityNode(
             export.Name,
             title is "" or CookedPackage.NoneName ? null : title,
-            values.Get<string[]>("ContentTags", []),
+            values.Get("ContentTags", s_defaultContentTags),
             values.Get("bForceNoDelayedActivation", false),
             Event(export, values.Get<byte>("DelayedActivationEvent", 0)),
             values.Get("SubnodesMin", 0),

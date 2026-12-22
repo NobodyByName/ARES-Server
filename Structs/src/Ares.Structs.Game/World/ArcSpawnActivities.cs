@@ -5,7 +5,7 @@ namespace Ares.Structs.Game.World;
 /// node lists): of a node's subnodes whose tags fit the raid's round, it activates a random number, and every activated
 /// node picks spawners from each of its containers.
 /// </summary>
-/// <param name="Name">The node's object name, unique in the table.</param>
+/// <param name="Name">The node's object path in its activity area (the names of the nodes it is an object of, then its own, by dots), unique in the table.</param>
 /// <param name="Title">Its title, or its name when it has none.</param>
 /// <param name="ContentTags">The round configurations it applies to, as gameplay tags; a round's content query tests them.</param>
 /// <param name="ActivationEvent">

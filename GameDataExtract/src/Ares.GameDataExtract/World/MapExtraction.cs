@@ -33,7 +33,7 @@ internal sealed record MapExtraction
 
     public required ImmutableArray<string> ContainerClasses { get; init; }
 
-    // Null, like the ARC spawn nodes, when only the tables a synthetic game can give are extracted.
+    // Null when only the tables a synthetic game can give are extracted.
     private MapRulesData? Rules { get; init; }
 
     public required MapCollision Collision { get; init; }
@@ -50,8 +50,6 @@ internal sealed record MapExtraction
 
     public required MapLootAreaData LootAreas { get; init; }
 
-    private ImmutableArray<ArcSpawnNode>? ArcSpawnNodes { get; init; }
-
     public required TimeSpan CollisionTime { get; init; }
 
     public required TimeSpan ReadTime { get; init; }
@@ -61,7 +59,7 @@ internal sealed record MapExtraction
     /// <param name="profiles">The collision profiles.</param>
     /// <param name="layouts">The script layouts cooked blocks are read by.</param>
     /// <param name="name">The map's world name.</param>
-    /// <param name="gameplay">Whether to read the ARC spawn nodes and the gameplay tables.</param>
+    /// <param name="gameplay">Whether to read the gameplay tables.</param>
     /// <returns>The map.</returns>
     /// <exception cref="InvalidDataException">The map is not in the archives, or something of it does not decode.</exception>
     public static MapExtraction Read(GameArchive archive, CollisionProfiles profiles, ScriptLayouts layouts, string name, bool gameplay)
@@ -89,7 +87,6 @@ internal sealed record MapExtraction
             GroundNavigation = GroundNavigationReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, [MapGroundNavigation.SmallAgent]),
             Blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, dataLayers),
             LootAreas = MapWorldExtractor.ExtractLootAreas(packages, layouts, mapPackage, cells, dataLayers),
-            ArcSpawnNodes = gameplay ? new ArcSpawnNodeReader(layouts).Read(persistent) : null,
             Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, RoundConfigurationAssets.Regular) : null,
             CollisionTime = collisionTime,
             ReadTime = Stopwatch.GetElapsedTime(start),
@@ -106,11 +103,6 @@ internal sealed record MapExtraction
         writer.WriteFile(GameDataFiles.VisibilityBlockersPath(Name), stream => MapVisibilityBlockersFile.Write(stream, Blockers.Blockers));
         WriteWorld(writer);
         WriteLootAreas(writer);
-        if (ArcSpawnNodes is { } nodes)
-        {
-            writer.WriteTable(MapTables.ArcSpawnNodes(Name), nodes, GameDataJsonContext.Default.ArcSpawnNode);
-        }
-
         if (Rules is { } rules)
         {
             WriteRules(writer, rules);
@@ -136,7 +128,7 @@ internal sealed record MapExtraction
         if (Rules is { } rules)
         {
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"Gameplay tables: {ArcSpawnNodes?.Length ?? 0:N0} ARC activity nodes, {rules.Doors.Length:N0} doors, {rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {rules.SplinePaths.Length:N0} spline paths, {rules.PlayableAreas.Length:N0} playable areas, {rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {rules.Rounds.Length:N0} round configurations, {rules.LightingScenarios.Length:N0} lighting scenarios, {rules.RoundLightingGroups.Length:N0} round lighting groups, {rules.Extraction.Points.Length:N0} extraction points, {rules.Hatches.Placements.Length:N0} raider hatches"));
+                $"Gameplay tables: {rules.ArcSpawnNodes.Length:N0} ARC activity nodes, {rules.Doors.Length:N0} doors, {rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {rules.SplinePaths.Length:N0} spline paths, {rules.PlayableAreas.Length:N0} playable areas, {rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {rules.Rounds.Length:N0} round configurations, {rules.LightingScenarios.Length:N0} lighting scenarios, {rules.RoundLightingGroups.Length:N0} round lighting groups, {rules.Extraction.Points.Length:N0} extraction points, {rules.Hatches.Placements.Length:N0} raider hatches"));
         }
 
         output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Phase times: read in {ReadTime.TotalSeconds:F1} s (collision {CollisionTime.TotalSeconds:F1} s)"));
@@ -171,6 +163,7 @@ internal sealed record MapExtraction
     private void WriteRules(GameDataWriter writer, MapRulesData rules)
     {
         GameDataJsonContext json = GameDataJsonContext.Default;
+        writer.WriteTable(MapTables.ArcSpawnNodes(Name), rules.ArcSpawnNodes, json.ArcSpawnNode);
         writer.WriteTable(MapTables.GameMode(Name), [rules.GameMode], json.MapGameMode);
         writer.WriteTable(MapTables.Doors(Name), rules.Doors, json.DoorPlacement);
         writer.WriteTable(MapTables.ExploitPreventionAreas(Name), rules.ExploitPreventionAreas, json.ExploitPreventionAreaPlacement);

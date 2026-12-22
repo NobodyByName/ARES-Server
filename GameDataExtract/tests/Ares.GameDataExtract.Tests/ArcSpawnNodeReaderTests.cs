@@ -6,7 +6,7 @@ using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Tests;
 
-/// <summary>The activity nodes that pick ARC spawners, read from a made-up persistent level.</summary>
+/// <summary>The activity nodes that pick ARC spawners, read from made-up levels of a map.</summary>
 public sealed class ArcSpawnNodeReaderTests
 {
     private const string Map = "/Game/Map";
@@ -57,7 +57,68 @@ public sealed class ArcSpawnNodeReaderTests
     }
 
     [Fact]
-    public void A_level_without_activity_nodes_has_none() => Assert.Empty(Read([.. Exports().Take(2)]));
+    public void A_tree_in_a_generated_cell_reads_as_one_in_the_persistent_level()
+    {
+        ArcSpawnNodeReader reader = new(ScriptLayouts.Current);
+
+        ImmutableArray<ArcSpawnNode> nodes = reader.Read(Empty(Map), [Empty(Cell), Level(Exports(), Cell)]);
+
+        Assert.Equal(["Root", "Guards", "Late", "Loot"], nodes.Select(node => node.Name));
+        Assert.Equal([3, 1, 2], nodes[0].Subnodes);
+        Assert.Equal(["Spawner_1", "Spawner_2"], Assert.Single(nodes[1].Containers).Spawners);
+    }
+
+    [Fact]
+    public void Trees_of_several_levels_follow_each_other()
+    {
+        (string Name, byte[] Payload)[] cell = Exports();
+        cell[3].Name = "OtherRoot";
+        cell[4].Name = "OtherGuards";
+        cell[5].Name = "OtherLate";
+        cell[6].Name = "OtherLoot";
+
+        ImmutableArray<ArcSpawnNode> nodes = new ArcSpawnNodeReader(ScriptLayouts.Current).Read(Level(Exports()), [Level(cell, Cell)]);
+
+        Assert.Equal(["Root", "Guards", "Late", "Loot", "OtherRoot", "OtherGuards", "OtherLate", "OtherLoot"], nodes.Select(node => node.Name));
+        Assert.Equal([3, 1, 2], nodes[0].Subnodes);
+        Assert.Equal([7, 5, 6], nodes[4].Subnodes);
+    }
+
+    [Fact]
+    public void Nodes_that_are_objects_of_other_nodes_are_named_by_their_path()
+    {
+        (string Name, byte[] Payload)[] exports = Exports();
+        exports[6].Name = "Guards";
+
+        ImmutableArray<ArcSpawnNode> nodes = new ArcSpawnNodeReader(ScriptLayouts.Current).Read(Level(exports, outers: new Dictionary<int, int> { [6] = 5 }), []);
+
+        Assert.Equal(["Root", "Guards", "Late", "Late.Guards"], nodes.Select(node => node.Name));
+    }
+
+    [Fact]
+    public void Nodes_of_the_same_path_do_not_read() =>
+        Assert.Contains("are named Root",
+            Assert.Throws<InvalidDataException>(() => new ArcSpawnNodeReader(ScriptLayouts.Current).Read(Level(Exports()), [Level(Exports(), Cell)])).Message, StringComparison.Ordinal);
+
+    [Fact]
+    public void A_node_that_stores_no_content_tags_applies_to_standard_rounds()
+    {
+        ImmutableArray<ArcSpawnNode> nodes = Read(Exports(late: [.. PropertyBlocks.Fragment(2, 1, zeroes: true), .. PropertyBlocks.Fragment(10, 1, last: true), 1,
+            .. References("LatePick"), 0, 0, 0, 0]));
+
+        Assert.Equal([Tag], nodes[1].ContentTags);
+
+        // Stored empty, which fits every round.
+        Assert.Empty(nodes[2].ContentTags);
+    }
+
+    [Fact]
+    public void A_map_without_a_node_that_leads_to_a_spawner_does_not_read()
+    {
+        ArcSpawnNodeReader reader = new(ScriptLayouts.Current);
+
+        Assert.Contains("no activity node", Assert.Throws<InvalidDataException>(() => reader.Read(Empty(Map), [Empty(Cell)])).Message, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void Nodes_that_are_no_tree_do_not_read()
@@ -107,15 +168,21 @@ public sealed class ArcSpawnNodeReaderTests
         ("Empty", Container(1, 1)),
     ];
 
-    private static ImmutableArray<ArcSpawnNode> Read((string Name, byte[] Payload)[] exports, IReadOnlyDictionary<int, PackageObjectIndex>? templates = null)
-    {
-        CookedPackage level = CookedPackage.Parse(SyntheticArchives.Package(Map,
-            [.. exports.Select((export, index) => (export.Name, Outer(index), PackageObjectIndex.FromScriptPath(Class(index)), 0UL, export.Payload))],
-            extraNames: s_names[(exports.Length + 1)..], templates: templates));
-        return new ArcSpawnNodeReader(ScriptLayouts.Current).Read(level);
-    }
+    private static ImmutableArray<ArcSpawnNode> Read((string Name, byte[] Payload)[] exports, IReadOnlyDictionary<int, PackageObjectIndex>? templates = null) =>
+        new ArcSpawnNodeReader(ScriptLayouts.Current).Read(Level(exports, templates: templates), []);
 
-    private static PackageObjectIndex Outer(int index) => index == 0 ? PackageObjectIndex.Null : PackageObjectIndex.FromExport(Math.Min(index - 1, 2));
+    /// <summary>The level package <paramref name="package"/> holding <paramref name="exports"/>, under the area unless <paramref name="outers"/> says otherwise.</summary>
+    private static CookedPackage Level((string Name, byte[] Payload)[] exports, string package = Map, IReadOnlyDictionary<int, int>? outers = null,
+        IReadOnlyDictionary<int, PackageObjectIndex>? templates = null) =>
+        CookedPackage.Parse(SyntheticArchives.Package(package,
+            [.. exports.Select((export, index) => (export.Name, Outer(index, outers), PackageObjectIndex.FromScriptPath(Class(index)), 0UL, export.Payload))],
+            extraNames: s_names[(exports.Length + 1)..], templates: templates));
+
+    /// <summary>A level package without activity objects.</summary>
+    private static CookedPackage Empty(string package) => Level([.. Exports().Take(2)], package);
+
+    private static PackageObjectIndex Outer(int index, IReadOnlyDictionary<int, int>? outers) =>
+        index == 0 ? PackageObjectIndex.Null : PackageObjectIndex.FromExport(outers is not null && outers.TryGetValue(index, out int outer) ? outer : Math.Min(index - 1, 2));
 
     private static string Class(int index) => index switch
     {

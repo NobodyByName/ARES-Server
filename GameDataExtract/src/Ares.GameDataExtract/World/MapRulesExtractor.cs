@@ -8,6 +8,7 @@ namespace Ares.GameDataExtract.World;
 
 /// <summary>The gameplay tables of one map (see <see cref="MapRulesExtractor"/>).</summary>
 /// <param name="GameMode">The map's game mode, game state and location tag.</param>
+/// <param name="ArcSpawnNodes">The activity nodes that pick the map's ARC spawners.</param>
 /// <param name="Doors">The regular doors placed in the cells.</param>
 /// <param name="ExploitPreventionAreas">The exploit prevention areas placed in the cells.</param>
 /// <param name="SplinePaths">The AI spline paths placed in the persistent level and the cells.</param>
@@ -20,6 +21,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="Hatches">The raider hatches.</param>
 internal sealed record MapRulesData(
     MapGameMode GameMode,
+    ImmutableArray<ArcSpawnNode> ArcSpawnNodes,
     ImmutableArray<DoorPlacement> Doors,
     ImmutableArray<ExploitPreventionAreaPlacement> ExploitPreventionAreas,
     ImmutableArray<SplinePathPlacement> SplinePaths,
@@ -32,7 +34,7 @@ internal sealed record MapRulesData(
     HatchData Hatches);
 
 /// <summary>
-/// Extracts a map's gameplay tables: the game mode, the regular doors, the exploit prevention areas, the AI spline paths,
+/// Extracts a map's gameplay tables: the game mode, the ARC spawn nodes, the regular doors, the exploit prevention areas, the AI spline paths,
 /// the playable areas, the distant ARC activity, the round configurations, the lighting, the extraction points and the
 /// raider hatches.
 /// </summary>
@@ -84,6 +86,7 @@ internal static class MapRulesExtractor
 
         return new MapRulesData(
             gameMode,
+            new ArcSpawnNodeReader(layouts).Read(persistent, cellPackages.Select(sources.Load)),
             doors.Build(),
             areas.Build(),
             paths.Build(),

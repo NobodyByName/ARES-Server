@@ -20,6 +20,9 @@ internal sealed class ArcSpawnNodeReader
     private const string AreaClass = "AActivityArea";
     private const string RootMember = "Activities";
 
+    // Names of an export's chain down to its activity area: the world, its level and the area.
+    private const int AreaDepth = 3;
+
     private static readonly PackageObjectIndex s_container = PackageObjectIndex.FromScriptPath("/Script/Angelscript.StaticSpawnActivityContainer");
     private static readonly PackageObjectIndex s_area = PackageObjectIndex.FromScriptPath("/Script/Angelscript.ActivityArea");
 
@@ -39,9 +42,37 @@ internal sealed class ArcSpawnNodeReader
         _area = schemas.Of(AreaClass);
     }
 
-    /// <summary>The nodes of the persistent level <paramref name="level"/>; none for a map without activity nodes.</summary>
-    /// <exception cref="InvalidDataException">An area, node or container does not decode, or the nodes are not a tree with unique names.</exception>
-    public ImmutableArray<ArcSpawnNode> Read(CookedPackage level)
+    /// <summary>
+    /// The nodes of the map whose persistent level is <paramref name="map"/>, level by level in the given order. An activity
+    /// area's whole tree is in the area's own level, which can be the persistent level or a generated cell.
+    /// </summary>
+    /// <param name="map">The map package.</param>
+    /// <param name="cells">The map's generated cell packages.</param>
+    /// <exception cref="InvalidDataException">
+    /// An area, node or container does not decode, the nodes are not trees with unique names, or none leads to an ARC spawner.
+    /// </exception>
+    public ImmutableArray<ArcSpawnNode> Read(CookedPackage map, IEnumerable<CookedPackage> cells)
+    {
+        List<ArcSpawnNode> nodes = [];
+        foreach (CookedPackage level in cells.Prepend(map))
+        {
+            // Subnodes are rows of the level's own nodes, which follow those of the levels before it.
+            int first = nodes.Count;
+            nodes.AddRange(ReadLevel(level, map.Name).Select(node => node with { Subnodes = [.. node.Subnodes.Select(subnode => first + subnode)] }));
+        }
+
+        if (nodes.Count == 0)
+        {
+            throw new InvalidDataException($"{map.Name} has no activity node that leads to an ARC spawner, in its persistent level or a cell");
+        }
+
+        return nodes.GroupBy(node => node.Name, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } repeated
+            ? throw new InvalidDataException($"Several activity nodes that lead to ARC spawners are named {repeated.Key}")
+            : [.. nodes];
+    }
+
+    /// <summary>The nodes of one level of the map <paramref name="map"/>; none for a level without activity nodes.</summary>
+    private ImmutableArray<ArcSpawnNode> ReadLevel(CookedPackage level, string map)
     {
         Dictionary<int, ActivityNode> nodes = [];
         Dictionary<int, ArcSpawnContainer> containers = [];
@@ -50,9 +81,9 @@ internal sealed class ArcSpawnNodeReader
         {
             if (export.Class == ActivityNodeReader.ScriptClass)
             {
-                nodes[export.Index] = _nodes.Read(level, export);
+                nodes[export.Index] = _nodes.Read(level, export) with { Name = NameInArea(level, export) };
             }
-            else if (export.Class == s_container && Container(level, export) is { Spawners.Count: > 0 } container)
+            else if (export.Class == s_container && Container(level, export, map) is { Spawners.Count: > 0 } container)
             {
                 containers[export.Index] = container;
             }
@@ -84,11 +115,6 @@ internal sealed class ArcSpawnNodeReader
         }
 
         int[] kept = [.. leading.Concat(leading.SelectMany(index => nodes[index].Subnodes)).Distinct().Order()];
-        if (kept.GroupBy(index => nodes[index].Name, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } repeated)
-        {
-            throw new InvalidDataException($"Several activity nodes that lead to ARC spawners are named {repeated.Key}");
-        }
-
         Dictionary<int, int> rows = kept.Index().ToDictionary(entry => entry.Item, entry => entry.Index);
         return [.. kept.Select(index => Row(nodes[index], leading.Contains(index)))];
 
@@ -134,8 +160,11 @@ internal sealed class ArcSpawnNodeReader
         return reached;
     }
 
+    /// <summary>A node's object path below its area (world, level, area, then nodes): nodes can be the objects of other nodes, whose names repeat.</summary>
+    private static string NameInArea(CookedPackage level, ZenExport export) => string.Join('.', ExportChains.Chain(level, export).Skip(AreaDepth));
+
     /// <summary>The spawner range and the spawner actor names of a container; entries that name no spawner are left out.</summary>
-    private ArcSpawnContainer Container(CookedPackage level, ZenExport export)
+    private ArcSpawnContainer Container(CookedPackage level, ZenExport export, string map)
     {
         const string LevelPrefix = ExportChains.PersistentLevel + ".";
         PropertyBag values = ActivityNodeReader.Properties(level, export, _container);
@@ -145,7 +174,7 @@ internal sealed class ArcSpawnNodeReader
             : new ArcSpawnContainer(values.Get("StaticSpawnersMin", 0), values.Get("StaticSpawnersMax", 0), [.. spawners.Select(path => path.SubPath[LevelPrefix.Length..])]);
 
         // A spawner is in the map package or in one of the cells generated under it.
-        bool IsOfMap(string package) => package == level.Name || package.StartsWith(level.Name + "/", StringComparison.Ordinal);
+        bool IsOfMap(string package) => package == map || package.StartsWith(map + "/", StringComparison.Ordinal);
     }
 
     /// <summary>The export index of an activity area's root node, or null when it has none.</summary>
