@@ -255,13 +255,13 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
     }
 
     /// <summary>
-    /// How many of item <paramref name="assetId"/> the player owns: its stacks in every area, and the unlock item, station level
-    /// or workshop room itself.
+    /// How many of item <paramref name="assetId"/> the player owns: its stacks in every area, and the unlock item or station
+    /// level itself.
     /// </summary>
     private long Owned(PlayerInventory inventory, long assetId) =>
         Enum.GetValues<InventoryArea>().SelectMany(area => InventoryAreas.Items(inventory, area)).Where(item => catalog.AssetId(item.Type) == assetId)
             .Sum(item => item.Quantity) + (inventory.Unlocks.Contains(assetId) ? 1 : 0)
-        + (inventory.Workshop is { } workshop && (workshop.RoomAssetId == assetId || workshop.Stations.Any(station => station.AssetId == assetId)) ? 1 : 0);
+        + (inventory.Workshop is { } workshop && workshop.Stations.Any(station => station.AssetId == assetId) ? 1 : 0);
 
     /// <summary>
     /// Takes <paramref name="cost"/> <paramref name="times"/> over: item amounts with <see cref="Pay"/>, a scrap value with

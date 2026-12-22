@@ -26,14 +26,21 @@ internal sealed partial class InventoryRules
             return null;
         }
 
+        // With a fixed order the saved slot only has to be free: the order decides where the station stands, if it does.
         rejection = "workshop_full";
-        int slot = Enumerable.Range(0, catalog.Workshop.RoomSlots[workshop.RoomAssetId]).FirstOrDefault(index => workshop.Stations.All(station => station.Slot != index), -1);
+        bool ordered = catalog.Workshop.StationOrder.Count > 0;
+        if (ordered && catalog.Workshop.ShownSlot(reward.GameAssetId, 0) < 0)
+        {
+            return null;
+        }
+
+        int slot = Enumerable.Range(0, ordered ? workshop.Stations.Count + 1 : catalog.Workshop.StationSlots).FirstOrDefault(index => workshop.Stations.All(station => station.Slot != index), -1);
         return slot < 0 ? null
-            : inventory with { Workshop = workshop with { Stations = [.. workshop.Stations, new PlayerStation(reward.GameAssetId, slot)] } };
+            : inventory with { Workshop = new PlayerWorkshop([.. workshop.Stations, new PlayerStation(reward.GameAssetId, slot)]) };
     }
 
     /// <summary>
-    /// Upgrades an item, the stash container, the Bonus stash container, the workshop room or a station into the requested
+    /// Upgrades an item, the stash container, the Bonus stash container or a workshop station into the requested
     /// upgrade, or its default one, paid like an offer. The upgraded item keeps its identity, place, contents and condition.
     /// Returns null with the reason when the item has no such upgrade, the player lacks what it requires or cannot pay.
     /// </summary>
@@ -69,14 +76,9 @@ internal sealed partial class InventoryRules
             return null;
         }
 
-        if (node.GameAssetId == workshop.RoomAssetId)
-        {
-            return PayUpgrade(node.GameAssetId, out rejection) is var (paid, next) ? paid with { Workshop = workshop with { RoomAssetId = next } } : null;
-        }
-
         return catalog.Workshop.IsStation(node.GameAssetId) && Station(workshop, node.GameAssetId) is { } station
             && PayUpgrade(station.AssetId, out rejection) is var (bought, level)
-            ? bought with { Workshop = workshop with { Stations = [.. workshop.Stations.Select(other => other == station ? station with { AssetId = level } : other)] } }
+            ? bought with { Workshop = new PlayerWorkshop([.. workshop.Stations.Select(other => other == station ? station with { AssetId = level } : other)]) }
             : null;
 
         // The inventory after paying the chosen upgrade of an asset, and what the asset becomes.

@@ -5,7 +5,7 @@ using Ares.Structs.Backend.Progression;
 namespace Ares.Host.Services.Inventory;
 
 /// <summary>
-/// The workshop branch of a projected inventory: the root item, its room slot, the owned room, the room's station slots and
+/// The workshop branch of a projected inventory: the root item, its room slot, the room, the room's station slots and
 /// the station each one holds. A station's instance id derives from the player and the station's first level, so it stays the
 /// same when the station is upgraded or moved.
 /// </summary>
@@ -19,7 +19,7 @@ internal sealed class WorkshopBranch
     /// <summary>Builds the branch of <paramref name="workshop"/>; none when it is null.</summary>
     /// <param name="content">The workshop structure.</param>
     /// <param name="userId">The player.</param>
-    /// <param name="workshop">The owned room and stations.</param>
+    /// <param name="workshop">The owned stations.</param>
     /// <param name="structure">Makes the node of an asset at a structural path with its ordered children.</param>
     internal WorkshopBranch(WorkshopContent content, long userId, PlayerWorkshop? workshop, Func<long, string, IReadOnlyList<string>, InventoryItem> structure)
     {
@@ -33,10 +33,10 @@ internal sealed class WorkshopBranch
         }
 
         List<string> slots = [];
-        for (int index = 0; index < content.RoomSlots[workshop.RoomAssetId]; index++)
+        for (int index = 0; index < content.StationSlots; index++)
         {
             List<string> held = [];
-            if (workshop.Stations.FirstOrDefault(built => built.Slot == index) is { } station)
+            if (workshop.Stations.FirstOrDefault(built => content.ShownSlot(built.AssetId, built.Slot) == index) is { } station)
             {
                 // The version names the level, because an upgrade changes nothing else of the item.
                 InventoryItem item = structure(station.AssetId, StationPath(content, station.AssetId), []) with
@@ -53,7 +53,7 @@ internal sealed class WorkshopBranch
             _slots.Add(slot.InstanceId, index);
         }
 
-        InventoryItem room = structure(workshop.RoomAssetId, "workshop/room", slots.AsReadOnly());
+        InventoryItem room = structure(content.RoomAssetId, "workshop/room", slots.AsReadOnly());
         InventoryItem roomSlot = structure(content.RoomSlotAssetId, "workshop/room-slot", [room.InstanceId]);
         items.AddRange([room, roomSlot, structure(content.RootAssetId, "workshop", [roomSlot.InstanceId])]);
     }
@@ -71,7 +71,7 @@ internal sealed class WorkshopBranch
     /// <summary>
     /// Moves stations of <paramref name="workshop"/> between the slots of the room. Every moving station is lifted out first,
     /// so two can swap; the last move of a station wins. Returns null when a move names something other than an owned station
-    /// and a slot, or two stations end in one slot.
+    /// and a slot, or two stations end in one slot. A room with a fixed station order keeps every station where it is.
     /// </summary>
     internal PlayerWorkshop? Move(PlayerWorkshop workshop, IEnumerable<SetItemParents> moves, out bool changed)
     {
@@ -88,6 +88,11 @@ internal sealed class WorkshopBranch
             targets[station] = slot;
         }
 
+        if (_content.StationOrder.Count > 0)
+        {
+            return workshop;
+        }
+
         PlayerStation[] placed =
         [
             .. workshop.Stations.Select(station => targets.TryGetValue(_content.FirstLevel(station.AssetId), out int slot) ? station with { Slot = slot } : station),
@@ -98,7 +103,7 @@ internal sealed class WorkshopBranch
         }
 
         changed = !placed.SequenceEqual(workshop.Stations);
-        return changed ? workshop with { Stations = placed } : workshop;
+        return changed ? new PlayerWorkshop(placed) : workshop;
     }
 
     private static string StationPath(WorkshopContent content, long assetId) =>

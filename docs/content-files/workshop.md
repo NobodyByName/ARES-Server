@@ -10,12 +10,26 @@ These files use the game backend's own format, so items appear as numeric asset 
 
 | Field | Meaning |
 | --- | --- |
-| `firstRoom` | The room every account has. Its `slotConfig.numberOfSlots` is how many stations fit. |
+| `room` | The room every account has. Its `slotConfig.numberOfSlots` is how many stations fit. |
 | `startingStations` | The stations every account has from the start. |
+| `stationOrder` | Optional. The stations the room shows, in slot order, by their first level. The others can't be built, and are kept but not shown if already built. Without it, each station stands where the player built it. |
 | `currencies` | Items kept in the wallet instead of the stash, by technical name. |
 | `definitions` | The room's parts and the station levels. A station's `upgrade` holds the price of its next level. |
 
 A player builds the other stations with the offers in `workshop-offers.json`. Each station can be built once.
+
+The default `stationOrder` is the game's own: Workbench, Gunsmith, Gear Bench, Utility Station, Medical Lab, Refiner,
+Explosives Station.
+
+**Don't put the Research Station (`117037428`) in this room.** The game's workshop doesn't have it: its place is the Outpost,
+which ARES doesn't have yet. With it in the room, clicking Workshop breaks the main menu. Removing `stationOrder` can bring it
+back, because each station then stands where it was built. An account that already has one keeps it, but doesn't see it.
+
+Host can't warn about this: nothing in the game data says which stations a room can show. Try any other change to the room or
+its stations in the game first.
+
+**Keep the room (`-725542566`).** The game has no 3D scene for the room with 8 slots (`-159098122`): its menus work, but no
+station stands in the workshop.
 
 In an `upgrade`, `cost` is the price Host charges and `costPackage` is the same price for the game client. **Change them
 together.** An empty price can't be bought in the game's menus.

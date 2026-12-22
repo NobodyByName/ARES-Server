@@ -94,7 +94,7 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
 
     private async Task<(int Status, object Reply)> DispatchAsync(BackendRequest request, CancellationToken cancellationToken)
     {
-        BackendRoute? route = routes.Find(request.Method, request.Path) ?? routes.FindByBody(request);
+        BackendRoute? route = routes.Find(request.Method, request.Path);
         if (route is null)
         {
             return (501, new ErrorResponse(UnimplementedRoute));

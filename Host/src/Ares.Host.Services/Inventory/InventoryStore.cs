@@ -82,7 +82,7 @@ public sealed partial class InventoryStore
 
     /// <summary>
     /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
-    /// cosmetics the seed's owned items and look, a missing workshop its first room and starting stations, and every unlock
+    /// cosmetics the seed's owned items and look, a missing workshop its starting stations, and every unlock
     /// item the player lacks. The tiers survive emptying the inventory.
     /// </summary>
     public void InitializeLayout(DateTimeOffset now)
@@ -112,8 +112,7 @@ public sealed partial class InventoryStore
 
             candidate = candidate with
             {
-                Workshop = candidate.Workshop ?? new PlayerWorkshop(Catalog.Workshop.FirstRoomAssetId,
-                    [.. Catalog.Workshop.StartingStations.Select((station, slot) => new PlayerStation(station, slot))]),
+                Workshop = candidate.Workshop ?? new PlayerWorkshop([.. Catalog.Workshop.StartingStations.Select((station, slot) => new PlayerStation(station, slot))]),
             };
 
             // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, which
@@ -301,7 +300,7 @@ public sealed partial class InventoryStore
 
             long firstLevel = Catalog.Workshop.FirstLevel(assetId);
             PlayerStation[] leveled = [.. workshop.Stations.Select(station => Catalog.Workshop.FirstLevel(station.AssetId) == firstLevel ? station with { AssetId = assetId } : station)];
-            PlayerInventory candidate = leveled.Any(station => station.AssetId == assetId) ? _state with { Workshop = workshop with { Stations = leveled } }
+            PlayerInventory candidate = leveled.Any(station => station.AssetId == assetId) ? _state with { Workshop = new PlayerWorkshop(leveled) }
                 : _rules.GiveOnce(_state, new OfferRewardedItem(assetId, 1, OwnedItem.FullDurability, [], "", 0, false), 1, out _)
                     ?? throw new InvalidDataException("The workshop has no free slot");
             Save(candidate with { Revision = checked(_state.Revision + 1) });

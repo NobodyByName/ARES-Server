@@ -29,19 +29,17 @@ public sealed class WorkshopRouteTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_station_call_is_recognized_on_any_path_and_logs_it()
+    public async Task The_station_call_builds_the_station_in_the_named_slot()
     {
         Inventory.AddItem(ItemTechnicalNames.Coins, DateTimeOffset.UnixEpoch, 10);
-        InventoryItem slot = Inventory.Snapshot.Items.Single(item => item.Slots.Count == 2 && item.GameAssetId == _host.Catalog.Workshop.FirstRoomAssetId) is { } room
-            ? Inventory.Snapshot.Items.Single(item => item.InstanceId == room.Slots[1]) : throw new InvalidOperationException();
+        string slot = Inventory.Snapshot.Items.Single(item => item.GameAssetId == _host.Catalog.Workshop.RoomAssetId).Slots[1];
 
-        JsonElement reply = await Post("/v1/pioneer/some/station/call",
-            new { offerId = SyntheticHost.StationOfferId, itemsToConsume = Array.Empty<object>(), slotInstanceId = slot.InstanceId }, HttpStatusCode.OK);
+        JsonElement reply = await Post(ProgressionPaths.AcceptBuildOffer,
+            new { offerId = SyntheticHost.StationOfferId, itemsToConsume = Array.Empty<object>(), slotInstanceId = slot }, HttpStatusCode.OK);
 
         string built = reply.GetProperty("builtItem").GetString()!;
         Assert.Equal(SyntheticHost.OfferedStation, Inventory.Snapshot.Items.Single(item => item.InstanceId == built).GameAssetId);
-        Assert.Contains("/v1/pioneer/some/station/call", _host.Log, StringComparison.Ordinal);
-        await Post("/v1/pioneer/some/other/call", new { offerId = SyntheticHost.StationOfferId }, HttpStatusCode.NotImplemented);
+        Assert.Equal([built], Inventory.Snapshot.Items.Single(item => item.InstanceId == slot).Slots);
     }
 
     private InventoryStore Inventory => _host.Players.Find(TestDatabase.UserId)!.Inventory;

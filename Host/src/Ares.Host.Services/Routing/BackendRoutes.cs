@@ -40,7 +40,7 @@ public sealed record BackendRoute(RouteHandler Handler, bool RequiresIdentity = 
 
 /// <summary>
 /// Every route Host serves, matched exactly on method and path: the game's backend API and ARES's own
-/// endpoints. One call whose path is not known is matched on its body (<see cref="FindByBody"/>). Anything else is HTTP 501.
+/// endpoints. Anything else is HTTP 501.
 /// </summary>
 public sealed class BackendRoutes
 {
@@ -53,7 +53,6 @@ public sealed class BackendRoutes
     private const string AnyMethod = "*";
 
     private readonly Dictionary<string, BackendRoute> _routes = new(StringComparer.Ordinal);
-    private readonly BackendRoute _buildOffer;
 
     /// <summary>Registers all routes against the services.</summary>
     public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SocialService social, SignInService signIn,
@@ -194,11 +193,9 @@ public sealed class BackendRoutes
             LogRefusedOffer(offer.OfferId, reply, log);
             return reply;
         });
-        _buildOffer = new BackendRoute(async (request, token) =>
+        Player(Post, ProgressionPaths.AcceptBuildOffer, async (request, player, token) =>
         {
-            PlayerServices player = request.Player!;
             AcceptBuildOfferRequest build = request.Read<AcceptBuildOfferRequest>();
-            log.Write(new JsonObject { ["station_offer_path"] = request.Path, ["offer"] = build.OfferId });
             ServiceReply reply = await player.Matchmaking.CommitInventoryAsync(player.Inventory.BuildOperations(build), time.GetUtcNow(), token).ConfigureAwait(false);
             LogRefusedOffer(build.OfferId, reply, log);
             return player.Inventory.BuildReply(reply, build.OfferId);
@@ -236,17 +233,6 @@ public sealed class BackendRoutes
     public BackendRoute? Find(string method, string path)
     {
         return _routes.GetValueOrDefault(Key(method, path)) ?? _routes.GetValueOrDefault(Key(AnyMethod, path));
-    }
-
-    /// <summary>
-    /// The route for a request whose path Host does not know but whose body only one call has, or null: the workshop station
-    /// call (<see cref="AcceptBuildOfferRequest"/>), which names an offer and a slot. Its path is logged when it arrives.
-    /// </summary>
-    public BackendRoute? FindByBody(BackendRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return request.Method == Post && request.Path.StartsWith("/v1/pioneer/", StringComparison.Ordinal) && request.Json is { } body
-            && body.TryGetProperty("offerId", out _) && body.TryGetProperty("slotInstanceId", out _) ? _buildOffer : null;
     }
 
     private static readonly (string Method, string Path)[] s_emptyReplies =

@@ -4,9 +4,9 @@ using Ares.Structs.Backend.Progression;
 namespace Ares.Common.Game.Content;
 
 /// <summary>
-/// The workshop structure of <see cref="AresContent.WorkshopFile"/>: the root item, the room slot it lists, the rooms the
-/// slot can hold, the station slots of a room and the stations, each level of a station an item of its own that upgrades
-/// into the next.
+/// The workshop structure of <see cref="AresContent.WorkshopFile"/>: the root item, the room slot it lists, the room in that
+/// slot, the station slots of the room and the stations, each level of a station an item of its own that upgrades into the
+/// next. The game only shows the stations of a room its workshop scene has, with as many station slots as the scene.
 /// </summary>
 public sealed class WorkshopContent
 {
@@ -16,7 +16,7 @@ public sealed class WorkshopContent
     {
         RootAssetId = file.RootAssetId;
         RoomSlotAssetId = file.RoomSlotAssetId;
-        FirstRoomAssetId = file.FirstRoomAssetId;
+        RoomAssetId = file.RoomAssetId;
         Definitions = file.Definitions;
         Dictionary<long, ItemDescription> byAsset = StashContent.Index(file.Definitions, invalid);
         if (!byAsset.TryGetValue(RootAssetId, out ItemDescription? root) || root.SlotConfig is not StructuralItemSlots { SlotAssetIds: [var listed] } || listed != RoomSlotAssetId)
@@ -25,46 +25,24 @@ public sealed class WorkshopContent
         }
 
         if (!byAsset.TryGetValue(RoomSlotAssetId, out ItemDescription? slot) || slot.SlotConfig is not SingleItemSlot { IsRequired: true } rooms
-            || !rooms.AllowedSlotAssetIds.Contains(FirstRoomAssetId))
+            || !rooms.AllowedSlotAssetIds.Contains(RoomAssetId))
         {
-            throw invalid($"roomSlot {RoomSlotAssetId} must be defined as a required single slot that allows firstRoom {FirstRoomAssetId}");
+            throw invalid($"roomSlot {RoomSlotAssetId} must be defined as a required single slot that allows room {RoomAssetId}");
         }
 
-        if (!byAsset.TryGetValue(FirstRoomAssetId, out ItemDescription? first) || first.SlotConfig is not ItemSlotArray { NumberOfSlots: > 0 } layout)
+        if (!byAsset.TryGetValue(RoomAssetId, out ItemDescription? room) || room.SlotConfig is not ItemSlotArray { NumberOfSlots: > 0 and <= int.MaxValue } layout)
         {
-            throw invalid($"firstRoom {FirstRoomAssetId} must be defined with an array of station slots");
+            throw invalid($"room {RoomAssetId} must be defined with an array of station slots");
         }
 
+        StationSlots = (int)layout.NumberOfSlots;
         StationSlotAssetId = layout.SlotAssetId;
         if (!byAsset.TryGetValue(StationSlotAssetId, out ItemDescription? stationSlot) || stationSlot.SlotConfig is not SingleItemSlot { IsRequired: false } stations)
         {
             throw invalid($"station slot {StationSlotAssetId} must be defined as an optional single slot");
         }
 
-        // A room upgrades into a room at least as large, so its stations keep their slots.
-        Dictionary<long, int> roomSlots = [];
-        ItemDescription room = first;
-        long smallest = 0;
-        while (true)
-        {
-            if (room.SlotConfig is not ItemSlotArray slots || slots.SlotAssetId != StationSlotAssetId || !rooms.AllowedSlotAssetIds.Contains(room.GameAssetId)
-                || slots.NumberOfSlots < smallest || !roomSlots.TryAdd(room.GameAssetId, checked((int)slots.NumberOfSlots)))
-            {
-                throw invalid($"room {room.GameAssetId} must be defined once in the chain, allowed by roomSlot, with at least as many station slots as the room before");
-            }
-
-            smallest = slots.NumberOfSlots;
-            if (room.Upgrade is not { NextItemGameAssetId: not 0 } upgrade)
-            {
-                break;
-            }
-
-            CheckUpgrade(room.GameAssetId, upgrade);
-            room = byAsset.GetValueOrDefault(upgrade.NextItemGameAssetId) ?? throw invalid($"room {room.GameAssetId} upgrades into {upgrade.NextItemGameAssetId}, which is not defined");
-        }
-
-        RoomSlots = roomSlots.AsReadOnly();
-        HashSet<long> structure = [RootAssetId, RoomSlotAssetId, StationSlotAssetId, .. roomSlots.Keys];
+        HashSet<long> structure = [RootAssetId, RoomSlotAssetId, RoomAssetId, StationSlotAssetId];
         ItemDescription[] levels = [.. file.Definitions.Where(definition => !structure.Contains(definition.GameAssetId))];
         if (levels.FirstOrDefault(level => !stations.AllowedSlotAssetIds.Contains(level.GameAssetId) || level.SlotConfig is not (null or NoItemSlots)) is { } misplaced)
         {
@@ -105,9 +83,16 @@ public sealed class WorkshopContent
             throw invalid($"startingStations names {unknown}, which is not a defined station");
         }
 
-        if (StartingStations.Select(FirstLevel).Distinct().Count() != StartingStations.Count || StartingStations.Count > roomSlots[FirstRoomAssetId])
+        if (StartingStations.Select(FirstLevel).Distinct().Count() != StartingStations.Count || StartingStations.Count > StationSlots)
         {
-            throw invalid("startingStations must be different stations that fit the first room");
+            throw invalid("startingStations must be different stations that fit the room");
+        }
+
+        StationOrder = file.StationOrder ?? [];
+        if (StationOrder.Any(station => !IsStation(station) || FirstLevel(station) != station) || StationOrder.Distinct().Count() != StationOrder.Count
+            || StationOrder.Count > StationSlots || StationOrder.Count > 0 && StartingStations.Any(station => !StationOrder.Contains(FirstLevel(station))))
+        {
+            throw invalid("stationOrder must name the first level of different stations that fit the room, the startingStations included");
         }
 
         return;
@@ -124,20 +109,26 @@ public sealed class WorkshopContent
     /// <summary>The top-level item holding the workshop.</summary>
     public long RootAssetId { get; }
 
-    /// <summary>The slot holding the owned room.</summary>
+    /// <summary>The slot holding the room.</summary>
     public long RoomSlotAssetId { get; }
 
-    /// <summary>The room a new workshop starts with.</summary>
-    public long FirstRoomAssetId { get; }
+    /// <summary>The room of every workshop.</summary>
+    public long RoomAssetId { get; }
 
-    /// <summary>The slot of a room that holds a station.</summary>
+    /// <summary>The slot of the room that holds a station.</summary>
     public long StationSlotAssetId { get; }
 
-    /// <summary>The station slots of each room, by room asset id, from the first room on.</summary>
-    public IReadOnlyDictionary<long, int> RoomSlots { get; }
+    /// <summary>How many stations the room holds.</summary>
+    public int StationSlots { get; }
 
     /// <summary>The stations a new workshop has, in slot order.</summary>
     public IReadOnlyList<long> StartingStations { get; }
+
+    /// <summary>
+    /// The first level of each station the room shows, in slot order. Empty when every station stands in the slot the player
+    /// built it in.
+    /// </summary>
+    public IReadOnlyList<long> StationOrder { get; }
 
     /// <summary>Technical names of the currencies only the workshop uses, such as research points.</summary>
     public IReadOnlyList<string> Currencies { get; }
@@ -153,19 +144,25 @@ public sealed class WorkshopContent
 
     /// <summary>The first level of the station <paramref name="assetId"/> is a level of; it names the station whatever its level.</summary>
     public long FirstLevel(long assetId) => _firstLevels[assetId];
+
+    /// <summary>The slot of the room that shows the station <paramref name="assetId"/> built in <paramref name="slot"/>; -1 when the room does not show it.</summary>
+    public int ShownSlot(long assetId, int slot) =>
+        StationOrder.Count > 0 ? StationOrder.ToList().IndexOf(FirstLevel(assetId)) : slot < StationSlots ? slot : -1;
 }
 
 /// <summary><c>workshop.json</c>: the workshop structure.</summary>
 /// <param name="RootAssetId">The top-level item holding the workshop.</param>
-/// <param name="RoomSlotAssetId">The slot holding the owned room.</param>
-/// <param name="FirstRoomAssetId">The room a new workshop starts with; a room's upgrade names the next one.</param>
+/// <param name="RoomSlotAssetId">The slot holding the room.</param>
+/// <param name="RoomAssetId">The room of every workshop.</param>
 /// <param name="StartingStations">The stations a new workshop has.</param>
 /// <param name="Currencies">Technical names of the currencies only the workshop uses.</param>
-/// <param name="Definitions">The root, the room slot, the rooms, the station slot and every station level, in serving order.</param>
+/// <param name="Definitions">The root, the room slot, the room, the station slot and every station level, in serving order.</param>
+/// <param name="StationOrder">The stations the room shows, in slot order; without it, each stands where it was built.</param>
 internal sealed record WorkshopDocument(
     [property: JsonPropertyName("root")] long RootAssetId,
     [property: JsonPropertyName("roomSlot")] long RoomSlotAssetId,
-    [property: JsonPropertyName("firstRoom")] long FirstRoomAssetId,
+    [property: JsonPropertyName("room")] long RoomAssetId,
     [property: JsonPropertyName("startingStations")] IReadOnlyList<long> StartingStations,
     [property: JsonPropertyName("currencies")] IReadOnlyList<string> Currencies,
-    [property: JsonPropertyName("definitions")] IReadOnlyList<ItemDescription> Definitions);
+    [property: JsonPropertyName("definitions")] IReadOnlyList<ItemDescription> Definitions,
+    [property: JsonPropertyName("stationOrder")] IReadOnlyList<long>? StationOrder = null);

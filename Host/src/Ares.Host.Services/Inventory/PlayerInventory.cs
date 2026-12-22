@@ -62,13 +62,13 @@ public sealed record PlayerOfferTransaction(long OfferId, long StartTime, long A
 
 /// <summary>A workshop station the player owns. Its identity follows from the station, so it survives upgrades and moves.</summary>
 /// <param name="AssetId">The station level.</param>
-/// <param name="Slot">Index of the room slot holding it.</param>
+/// <param name="Slot">Index of the room slot holding it. A station past the room's last slot is kept but not shown.</param>
 public sealed record PlayerStation(long AssetId, int Slot);
 
-/// <summary>The player's workshop.</summary>
-/// <param name="RoomAssetId">The room the player owns.</param>
+/// <summary>The player's workshop. A saved room is ignored: every workshop has the room of the content.</summary>
 /// <param name="Stations">The owned stations, at most one of each and one per slot.</param>
-public sealed record PlayerWorkshop(long RoomAssetId, IReadOnlyList<PlayerStation> Stations);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Skip)]
+public sealed record PlayerWorkshop(IReadOnlyList<PlayerStation> Stations);
 
 /// <summary>Persistent stash, equipped items and carried contents.</summary>
 public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoadoutState Loadout)

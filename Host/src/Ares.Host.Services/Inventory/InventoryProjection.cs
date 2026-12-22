@@ -252,8 +252,7 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid unlock items");
         }
 
-        if (inventory.Workshop is { } workshop && (!catalog.Workshop.RoomSlots.TryGetValue(workshop.RoomAssetId, out int stationSlots)
-            || workshop.Stations.Any(station => !catalog.Workshop.IsStation(station.AssetId) || station.Slot < 0 || station.Slot >= stationSlots)
+        if (inventory.Workshop is { } workshop && (workshop.Stations.Any(station => !catalog.Workshop.IsStation(station.AssetId) || station.Slot < 0)
             || workshop.Stations.DistinctBy(station => station.Slot).Count() != workshop.Stations.Count
             || workshop.Stations.DistinctBy(station => catalog.Workshop.FirstLevel(station.AssetId)).Count() != workshop.Stations.Count))
         {

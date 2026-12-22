@@ -134,7 +134,7 @@ internal static class SyntheticHost
         {
             root = WorkshopRoot,
             roomSlot = WorkshopRoot + 1,
-            firstRoom = WorkshopRoot + 2,
+            room = WorkshopRoot + 2,
             startingStations = new[] { StartingStation },
             currencies = Array.Empty<string>(),
             definitions = new[]
