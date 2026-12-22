@@ -34,6 +34,12 @@ internal abstract class ArcGround
     /// <summary>Where it faces, when its body's rotation does not tell (<see cref="ArcClass.FacingPartId"/>); null when it does.</summary>
     public virtual Rotator? Facing => null;
 
+    /// <summary>Where it sees from and a point on the line it looks along, when its body does not tell; null when it does.</summary>
+    public virtual (Vector3D Eye, Vector3D Gaze)? Sight => null;
+
+    /// <summary>The pose its guns and the parts around them have: its body's, unless they turn on it.</summary>
+    public virtual ArcPose GunPose => Pose;
+
     /// <summary>Whether it is a wreck.</summary>
     protected bool Dead { get; private set; }
 
@@ -50,7 +56,7 @@ internal abstract class ArcGround
     public abstract bool Hit(Vector3D direction, ForceMagnitude magnitude);
 
     /// <summary>Makes it a wreck: it no longer moves by itself.</summary>
-    public void Die() => Dead = true;
+    public virtual void Die() => Dead = true;
 
     /// <summary>How its body is turned, for a rotation field.</summary>
     /// <param name="field">The field.</param>
@@ -60,6 +66,18 @@ internal abstract class ArcGround
         ArcPose pose = Pose;
         return PendulumRotations.FromRotation(pose.Yaw, pose.Pitch, pose.Roll, field);
     }
+
+    /// <summary>Whether its guns point at a point, or near enough to it.</summary>
+    /// <param name="point">The point, in world centimetres.</param>
+    /// <param name="within">How far off they may point, in degrees.</param>
+    /// <returns>True for an ARC that turns its guns as fast as it likes.</returns>
+    public virtual bool PointsAt(Vector3D point, double within) => true;
+
+    /// <summary>Where a shot meant for a point goes: there, or straight ahead of its guns when they do not point near enough to it.</summary>
+    /// <param name="point">The point, in world centimetres.</param>
+    /// <param name="within">How far off its guns a shot may go, in degrees.</param>
+    /// <returns>The aim point, in world centimetres.</returns>
+    public virtual Vector3D Reach(Vector3D point, double within) => point;
 
     /// <summary>The values of its blackboard's transform variable.</summary>
     /// <param name="index">Its number in the raid.</param>

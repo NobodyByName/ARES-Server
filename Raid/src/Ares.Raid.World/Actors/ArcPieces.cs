@@ -55,7 +55,7 @@ internal sealed class ArcPieces
     public void FallApart(ArcPose pose, double now)
     {
         Quaternion frame = ArcFallingPiece.Orientation(pose);
-        foreach (ArcPiece piece in _pieces.Where(piece => piece.WithWreck && !Off(piece.PartId)))
+        foreach (ArcPiece piece in _pieces.Where(piece => piece.WithWreck && !Off(piece.PartId) && !(piece.Carries is { } carried && Off(carried))))
         {
             if (piece.Body is not { } body)
             {
@@ -148,6 +148,12 @@ internal sealed class ArcFallingPiece
     /// <summary>Whether it lies still.</summary>
     public bool AtRest => _resting >= RestSeconds || _fallen >= MostSeconds;
 
+    /// <summary>Where the part is, by its own origin, in world centimetres.</summary>
+    public Vector3D Location => (Double3.From(_body.Position) - ArcHoverMath.Rotate(_body.Orientation, _center)).ToVector3D();
+
+    /// <summary>How the part is turned.</summary>
+    public Quaternion Turned => _body.Orientation;
+
     /// <summary>An ARC's orientation in a pose.</summary>
     /// <param name="pose">The pose.</param>
     public static Quaternion Orientation(ArcPose pose) =>
@@ -157,9 +163,8 @@ internal sealed class ArcFallingPiece
     /// <param name="partId">The part.</param>
     public ArcDebrisEntry Entry(int partId)
     {
-        Quaternion turn = _body.Orientation;
-        Double3 location = Double3.From(_body.Position) - ArcHoverMath.Rotate(turn, _center);
-        return new ArcDebrisEntry(PendulumRotations.FromComponents(turn.X, turn.Y, turn.Z, turn.W, ArcDebrisEntry.RotationField), location.ToVector3D(),
+        Quaternion turn = Turned;
+        return new ArcDebrisEntry(PendulumRotations.FromComponents(turn.X, turn.Y, turn.Z, turn.W, ArcDebrisEntry.RotationField), Location,
             ArcDebrisEntry.OfPart(partId), ArcDebrisEntry.WreckState);
     }
 

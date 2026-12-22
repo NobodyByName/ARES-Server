@@ -25,7 +25,7 @@ public sealed partial class WorldArcs
             return;
         }
 
-        pieces.Break(partId, Pose(arc), now);
+        pieces.Break(partId, motion.Ground?.GunPose ?? Pose(arc), now);
         ShowPieces(motion);
     }
 
@@ -37,7 +37,7 @@ public sealed partial class WorldArcs
             return;
         }
 
-        pieces.FallApart(Pose(arc), now);
+        pieces.FallApart(motion.Ground?.GunPose ?? Pose(arc), now);
         ShowPieces(motion);
     }
 

@@ -177,6 +177,11 @@ public sealed class AresContent
                 ground[arc] = ArcRollingContent.Rolling(arc.Name, ball, problem => Invalid(file, problem));
             }
 
+            if (document.Standing is { } mount)
+            {
+                ground[arc] = ArcStandingContent.Profile(arc.Name, mount, problem => Invalid(file, problem));
+            }
+
             if (document.Shooting is { } gun)
             {
                 shooting[arc] = ArcShootingContent.Profile(arc.Name, gun, problem => Invalid(file, problem));
@@ -413,7 +418,7 @@ public sealed class AresContent
     /// <summary>How each flying ARC the servers spawn moves.</summary>
     public IReadOnlyDictionary<ArcClass, ArcMovementProfile> ArcMovement { get; }
 
-    /// <summary>How each ARC that does not fly moves (<see cref="ArcRollingProfile"/>).</summary>
+    /// <summary>How each ARC that does not fly moves (<see cref="ArcRollingProfile"/>, <see cref="ArcStandingProfile"/>).</summary>
     public IReadOnlyDictionary<ArcClass, IArcMovement> ArcGround { get; }
 
     /// <summary>When each ARC that blows itself up does so.</summary>

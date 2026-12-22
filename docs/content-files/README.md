@@ -39,6 +39,7 @@ change your server.
 | How an ARC sees and hears players | `arcs/<name>.json`, `awareness` | [ARC awareness](arc-awareness.md) |
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
 | How a Pop rolls | `arcs/pop.json`, `rolling` | [ARC movement](arc-movement.md#rolling) |
+| How a Turret or a Sentinel looks around | `arcs/<name>.json`, `standing` | [ARC movement](arc-movement.md#standing) |
 | When and how an ARC shoots | `arcs/<name>.json`, `shooting` | [ARC combat](arc-combat.md#shooting) |
 | When and how a Firefly burns | `arcs/firefly.json`, `flame` | [ARC combat](arc-combat.md#flamethrower) |
 | When a Pop blows itself up | `arcs/pop.json`, `selfDestruct` | [ARC combat](arc-combat.md#self-destruct) |

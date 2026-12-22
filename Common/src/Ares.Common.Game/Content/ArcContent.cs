@@ -19,7 +19,15 @@ internal sealed record ArcSpawnerDocument(
     [property: JsonPropertyName("enemyTable")] string EnemyTable,
     [property: JsonPropertyName("routes")] IReadOnlyList<string?> Routes,
     [property: JsonPropertyName("groupSearchRadius")] double GroupSearchRadius,
-    [property: JsonPropertyName("spawnAreaRadius")] double SpawnAreaRadius);
+    [property: JsonPropertyName("spawnAreaRadius")] double SpawnAreaRadius,
+    [property: JsonPropertyName("posts")] IReadOnlyList<ArcPostDocument>? Posts = null);
+
+/// <summary>One place a spawner stands its ARCs at (see <see cref="ArcPost"/>).</summary>
+internal sealed record ArcPostDocument(
+    [property: JsonPropertyName("location")] IReadOnlyList<double> Location,
+    [property: JsonPropertyName("rotation")] IReadOnlyList<double> Rotation,
+    [property: JsonPropertyName("guardPoints")] IReadOnlyList<IReadOnlyList<double>> GuardPoints,
+    [property: JsonPropertyName("loops")] bool Loops);
 
 /// <summary>The <c>movement</c> of an ARC's file (see <see cref="ArcMovementProfile"/>).</summary>
 internal sealed record ArcMovementDocument(
@@ -211,11 +219,39 @@ internal static class ArcContent
 
             string[] types = [.. table.Groups.SelectMany(group => group.Kinds).Select(kind => kind.EnemyType).Distinct(StringComparer.Ordinal)];
             spawners.Add(new ArcSpawner(row.Id, row.Label, row.Class, new Vector3D(x, y, z), row.Yaw, row.EnemyTable, types, named,
-                row.GroupSearchRadius, row.SpawnAreaRadius));
+                row.GroupSearchRadius, row.SpawnAreaRadius)
+            {
+                Posts = [.. (row.Posts ?? []).Select(post => Post(post) ?? throw invalid($"{where} needs each of its posts to have a location, a rotation and guardPoints of three finite numbers each"))],
+            });
         }
 
         return spawners;
     }
+
+    // A post of a spawner, or null when one of its places or its rotation is not three finite numbers.
+    private static ArcPost? Post(ArcPostDocument? post)
+    {
+        if (Triple(post?.Location) is not { } location || Triple(post!.Rotation) is not { } rotation || post.GuardPoints is null)
+        {
+            return null;
+        }
+
+        List<Vector3D> guards = [];
+        foreach (IReadOnlyList<double>? point in post.GuardPoints)
+        {
+            if (Triple(point) is not { } guard)
+            {
+                return null;
+            }
+
+            guards.Add(guard);
+        }
+
+        return new ArcPost(location, new Rotator(rotation.X, rotation.Y, rotation.Z), guards, post.Loops);
+    }
+
+    private static Vector3D? Triple(IReadOnlyList<double>? values) =>
+        values is [var x, var y, var z] && double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z) ? new Vector3D(x, y, z) : null;
 
     /// <summary>Checks an ARC's movement: every value in its range.</summary>
     /// <param name="name">The ARC's name.</param>

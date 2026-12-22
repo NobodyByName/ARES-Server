@@ -11,7 +11,11 @@ namespace Ares.Raid.World.Actors;
 /// <summary>Where along its route an ARC starts.</summary>
 /// <param name="Location">The place, in world centimetres.</param>
 /// <param name="Along">How far along the route's line (<see cref="ArcHomePoints.Line"/>) it lies, in centimetres; 0 without a route.</param>
-public readonly record struct ArcRouteStart(Vector3D Location, double Along);
+public readonly record struct ArcRouteStart(Vector3D Location, double Along)
+{
+    /// <summary>The post it stands at, for an ARC of a spawner that has some.</summary>
+    public ArcPost? Post { get; init; }
+}
 
 /// <summary>
 /// ARCs that spawn as a group: each on the route its group shares, at a place of its own. The ARCs of one spawner share
@@ -51,9 +55,10 @@ public sealed partial class WorldArcs
     {
         if (movement.GroundHeight is not null)
         {
-            Vector3D floor = Beside(movement, start?.Location ?? StartPlace(movement, spawner.Location, collision), collision);
+            ArcPost? post = start?.Post ?? (spawner.Posts.Count == 0 ? null : spawner.Posts[random.Next(spawner.Posts.Count)]);
+            Vector3D floor = post is not null ? post.Location : Beside(movement, start?.Location ?? StartPlace(movement, spawner.Location, collision), collision);
             WorldArc settled = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), floor, default) { Spawner = spawner };
-            return Settle(settled, movement, spawner.Yaw * Math.PI / 180, collision, random.Next());
+            return Settle(settled, movement, spawner.Yaw * Math.PI / 180, collision, random.Next(), post);
         }
 
         ArcMovementProfile profile = Flying(movement);

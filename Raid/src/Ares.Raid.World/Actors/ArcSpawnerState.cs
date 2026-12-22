@@ -59,6 +59,8 @@ internal sealed class ArcSpawnerState
     private readonly bool _keepEscorts;
     private readonly ArcHomePoints _line;
     private readonly double _offset;
+    private readonly ArcPost[] _posts;
+    private int _post = -1;
 
     /// <summary>Draws a spawner's group, route and the place its spawn point starts at.</summary>
     /// <param name="spawner">The spawner.</param>
@@ -77,6 +79,12 @@ internal sealed class ArcSpawnerState
         Route = routes.Length == 0 ? null : routes[Random.Next(routes.Length)];
         _line = ArcRoutes.HomePoints(spawner, Route, ArcRoutes.SampleSpacing);
         _offset = Random.NextDouble() * _line.Length;
+        _posts = [.. spawner.Posts];
+        if (_posts.Length > 1)
+        {
+            Random.Shuffle(_posts);
+        }
+
         Draw();
     }
 
@@ -88,6 +96,9 @@ internal sealed class ArcSpawnerState
 
     /// <summary>The route its group shares, or null when it has none.</summary>
     public SplinePathPlacement? Route { get; }
+
+    /// <summary>The post its group stands at, or null for a spawner without any: another one for each group it draws.</summary>
+    public ArcPost? Post => _post < 0 ? null : _posts[_post];
 
     /// <summary>Where its later draws come from.</summary>
     public Random Random { get; }
@@ -131,6 +142,7 @@ internal sealed class ArcSpawnerState
     public void Draw()
     {
         Members = [];
+        _post = _posts.Length == 0 ? -1 : (_post + 1) % _posts.Length;
         if (ArcSpawnSelection.Draw(Random, [.. _table.Groups.Select(static group => group.Weight)]) is not { } drawn)
         {
             return;
@@ -169,10 +181,10 @@ internal sealed class ArcSpawnerState
     /// <returns>The distance, in centimetres.</returns>
     public double AnyPoint() => Random.NextDouble() * _line.Length;
 
-    /// <summary>The point of its route at a distance along it; the spawner itself without a route.</summary>
+    /// <summary>The point of its route at a distance along it; its post, or the spawner itself, without a route.</summary>
     /// <param name="along">The distance, in centimetres; it wraps around a loop and stops at the ends of an open route.</param>
     /// <returns>The point.</returns>
-    public Vector3D PointAt(double along) => _line.PointAt(along);
+    public Vector3D PointAt(double along) => Post?.Location ?? _line.PointAt(along);
 
     /// <summary>A distance along its route kept on it: wrapped around a loop, stopped at the ends of an open route.</summary>
     /// <param name="along">The distance, in centimetres.</param>

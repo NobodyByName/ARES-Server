@@ -236,6 +236,7 @@ public sealed partial class WorldArcs
         ArcDamageModel model = health.Model;
         DamageEvents.Add(new ArcDamageLogEntry(DamageEventName, string.Create(CultureInfo.InvariantCulture,
             $"{Describe(arc)} {what}; event 0x{damageEvent.EventId:x8}: {Changes(model, outcome)}; part hp {(outcome.Changes.FirstOrDefault(change => !change.Propagated) is { } changed ? changed.Health : 0):0.0}, frame hp {health.FrameHealth:0.0}/{model.Parts[model.FramePartId].MaxHealth:0}")));
+        bool killed = outcome.FrameDestroyed;
         foreach (ArcPartChange change in outcome.Changes.Where(change => change.Reason == ArcDamageReason.Destroyed && change.PartId != model.FramePartId))
         {
             Broke(arc, motion, model.Parts[change.PartId], instigator);
@@ -254,13 +255,21 @@ public sealed partial class WorldArcs
 
                 _eventCounter++;
                 ArcPartChange gone = new(chained, 0, 0, 0, ArcDamageReason.ChainDestroyed, ArcDamageSeverity.Normal, Propagated: false);
-                health.Apply(new ArcDamageOutcome(0, 0, ArcDamageSeverity.Normal, [gone], false),
+                bool frame = chained == model.FramePartId;
+                health.Apply(new ArcDamageOutcome(0, 0, ArcDamageSeverity.Normal, [gone], frame),
                     damageEvent with { EventId = ArcDamageEntry.EventIdFlag | _eventCounter, Instigator = OwnInstigator(arc) });
+                if (frame)
+                {
+                    // It cannot live without that part: whoever broke it killed the ARC.
+                    killed = true;
+                    continue;
+                }
+
                 Broke(arc, motion, model.Parts[chained], OwnInstigator(arc));
             }
         }
 
-        if (outcome.FrameDestroyed)
+        if (killed)
         {
             Die(arc, motion, health, cause, instigator);
             FallApart(arc, motion, now);
@@ -268,7 +277,7 @@ public sealed partial class WorldArcs
         }
 
         double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);
-        Damaged?.Invoke(new ArcDamageTaken(arc, cause, instigator, frameDamage, outcome.FrameDestroyed, now));
+        Damaged?.Invoke(new ArcDamageTaken(arc, cause, instigator, frameDamage, killed, now));
     }
 
     // Counts and logs a broken part; a broken thruster stops pushing.

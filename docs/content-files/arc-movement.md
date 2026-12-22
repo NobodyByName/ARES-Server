@@ -5,6 +5,7 @@
 - [Spawners](#spawners): where ARCs appear
 - [Movement](#movement): how they fly
 - [Rolling](#rolling): how a Pop rolls
+- [Standing](#standing): how Turrets and Sentinels look around
 
 ## Spawners
 
@@ -21,6 +22,16 @@
 | `routes` | The map paths its ARCs follow while idle. They must exist on the map. |
 | `groupSearchRadius` | How far they wander from each home point along their route. |
 | `spawnAreaRadius` | Radius of the area they spawn in. ARES doesn't use it yet. |
+| `posts` | Optional: the places a [standing](#standing) ARC can spawn at instead of around the spawner. |
+
+Each time a spawner with `posts` brings an ARC, it takes the next one, in an order drawn for the raid:
+
+| Field | Meaning |
+| --- | --- |
+| `location` | A point just off the floor, wall or ceiling it stands on (`[x, y, z]`). The ARC stands on what is behind that point, at most 5 m away. |
+| `rotation` | `[pitch, yaw, roll]` in degrees. Its up points away from the surface, so a roll of 180 hangs it from a ceiling. |
+| `guardPoints` | The points it looks at by turns while idle. Empty: one ahead to either side. |
+| `loops` | `true` to go from the last guard point to the first, `false` to go back the way it came. |
 
 The positions on every map but the Dam come from an older build of the game, so some ARCs can appear a little off from
 where they do in the supported one. Fifteen spawners the game names are left out because their position isn't known: nine
@@ -36,7 +47,8 @@ there.
 
 ## Movement
 
-`movement` in a flying ARC's file, such as `arcs/wasp.json`. A Pop has [`rolling`](#rolling) instead.
+`movement` in a flying ARC's file, such as `arcs/wasp.json`. A Pop has [`rolling`](#rolling) instead, a Turret and a
+Sentinel have [`standing`](#standing).
 
 | Section | Covers |
 | --- | --- |
@@ -310,3 +322,20 @@ sight of its target, it goes on at its chase speed to where it last knew it to b
 | `linearDamping`, `angularDamping` | Share of its speed it loses per second, and of its spin while it is off the ground. |
 | `bounciness` | Share of its speed it bounces back with, 0 to 1. A guess. |
 | `contact` | [Bumping into other ARCs](#contact-with-other-arcs), as for flying ones. Its `radius` is that of the ring, wider than the ball. A bump of `knockSpeed` or more leaves it rolling freely for `knockSeconds`. Rolling ARCs also spin each other where they touch, by `wheel.friction`. `bounciness` and `knockSpeed` are guesses. |
+
+## Standing
+
+`standing` in `arcs/turret.json` and `arcs/sentinel.json`: how an ARC that never leaves its place turns its gun. It sees along
+its gun, so it only notices players the gun points near to. Idle, it looks at its post's guard points by turns. Alert, it
+turns to where it last noticed something, and in combat to its target. It shoots at most as far off its gun's direction as
+its weapon allows, so a player who runs around it fast enough stays ahead of its gun.
+
+**The useful ones for difficulty** are `turnRates.combat` and `turnRates.idle`.
+
+| Field | Meaning |
+| --- | --- |
+| `turnRates` | Fastest turn of its gun while `idle`, `alert` and in `combat`, in degrees per second. The ones for combat are guesses. |
+| `guard.angle` | It has reached a guard point once its gun is this many degrees from it. |
+| `guard.seconds` | How long it looks at a guard point before it goes on to the next. |
+| `gunHeight` | Height of its gun and eye over the surface it stands on. |
+| `bodyRadius`, `mass` | Size of the ball other ARCs bump into, and its mass in kg. Nothing moves it. |

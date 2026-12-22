@@ -12,6 +12,12 @@ public sealed record ArcPiece(int PartId, ArcPieceBody? Body)
 {
     /// <summary>Whether it comes off with the wreck when the ARC dies; else it does only when it is broken off before.</summary>
     public bool WithWreck { get; init; } = true;
+
+    /// <summary>
+    /// The part it carries, listed after it: its wreck names it only when that part was still on it. Null for a part named
+    /// whatever else came off.
+    /// </summary>
+    public int? Carries { get; init; }
 }
 
 /// <summary>The body of a part that falls by itself.</summary>

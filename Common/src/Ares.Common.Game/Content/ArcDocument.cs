@@ -11,6 +11,7 @@ namespace Ares.Common.Game.Content;
 /// <param name="Movement">How it flies, for a flying ARC.</param>
 /// <param name="Shooting">When and how it fires its weapon, for an ARC with a gun.</param>
 /// <param name="Rolling">How it rolls, for a rolling ARC.</param>
+/// <param name="Standing">How it turns its gun, for an ARC that stands where it spawned.</param>
 /// <param name="SelfDestruct">When it blows itself up, for an ARC that does.</param>
 /// <param name="Flame">When and how it uses its flamethrower, for an ARC that has one instead of a gun.</param>
 /// <param name="Reinforcement">How it scans, alerts and calls others in, for a flying ARC without a weapon.</param>
@@ -20,6 +21,7 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("movement")] ArcMovementDocument? Movement = null,
     [property: JsonPropertyName("shooting")] ArcShootingDocument? Shooting = null,
     [property: JsonPropertyName("rolling")] ArcRollingDocument? Rolling = null,
+    [property: JsonPropertyName("standing")] ArcStandingDocument? Standing = null,
     [property: JsonPropertyName("selfDestruct")] ArcSelfDestructDocument? SelfDestruct = null,
     [property: JsonPropertyName("flame")] ArcFlameDocument? Flame = null,
     [property: JsonPropertyName("reinforcement")] ArcReinforcementDocument? Reinforcement = null)
@@ -28,12 +30,16 @@ internal sealed record ArcDocument(
     [JsonIgnore]
     public string? Problem => this switch
     {
-        { Movement: null, Rolling: null } or { Movement: not null, Rolling: not null } => "needs exactly one of movement and rolling",
+        _ when Ways != 1 => "needs exactly one of movement, rolling and standing",
         { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null } => "needs shooting, flame, selfDestruct or reinforcement",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
         { Reinforcement: not null, Movement: null } => "has reinforcement, which needs movement",
         { Reinforcement: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null }) => "has reinforcement, which goes with no weapon",
         { SelfDestruct.Leap: not null, Rolling: null } => "has a selfDestruct with a leap, which needs rolling",
+        { Standing: not null, Shooting: null } => "has standing, which needs shooting",
         _ => null,
     };
+
+    // How many ways to move it names.
+    private int Ways => (Movement is null ? 0 : 1) + (Rolling is null ? 0 : 1) + (Standing is null ? 0 : 1);
 }

@@ -14,7 +14,18 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="GroupSearchRadius">How far, in centimetres, its ARCs wander around each home point.</param>
 /// <param name="SpawnAreaRadius">Radius of the area it spawns in, in centimetres.</param>
 public sealed record ArcSpawner(string Id, string Label, string Class, Vector3D Location, double Yaw, string EnemyTable, IReadOnlyList<string> EnemyTypes,
-    IReadOnlyList<string> Routes, double GroupSearchRadius, double SpawnAreaRadius);
+    IReadOnlyList<string> Routes, double GroupSearchRadius, double SpawnAreaRadius)
+{
+    /// <summary>The places it stands its ARCs at, one at a time by turns; empty when they spawn around the spawner itself.</summary>
+    public IReadOnlyList<ArcPost> Posts { get; init; } = [];
+}
+
+/// <summary>A place on a floor, wall or ceiling where a spawner stands an ARC that stays there.</summary>
+/// <param name="Location">A point just off the surface, in world centimetres.</param>
+/// <param name="Rotation">How the ARC is turned there: its up points away from the surface.</param>
+/// <param name="GuardPoints">The points it looks at by turns while idle, in world centimetres; empty when it picks its own.</param>
+/// <param name="Loops">Whether it looks at the first guard point after the last, rather than going back the way it came.</param>
+public sealed record ArcPost(Vector3D Location, Rotator Rotation, IReadOnlyList<Vector3D> GuardPoints, bool Loops);
 
 /// <summary>
 /// How an ARC moves while idle. It wanders from home point to home point along its spawner's route: it heads for a

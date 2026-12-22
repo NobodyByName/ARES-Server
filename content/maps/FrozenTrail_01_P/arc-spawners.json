@@ -8,7 +8,17 @@
     "enemyTable": "EGT_StaticWorld_Kebab",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-42073.6, 2202.5, -3530.8],
+        "rotation": [0.0, -80.0, 0.0],
+        "guardPoints": [
+          [-41777.1, 606.6, -3466.4]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Kebab_C_UAID_ECE7A707B181180103_1461609668",
@@ -19,7 +29,17 @@
     "enemyTable": "EGT_StaticWorld_Kebab",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-43653.1, 1924.0, -3529.9],
+        "rotation": [0.0, -80.0, 0.0],
+        "guardPoints": [
+          [-43356.6, 328.1, -3466.4]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Kebab_C_UAID_ECE7A707B181180103_1539672669",
@@ -30,7 +50,17 @@
     "enemyTable": "EGT_StaticWorld_Kebab",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-44726.7, 732.3, -3520.1],
+        "rotation": [0.0, 10.0, 0.0],
+        "guardPoints": [
+          [-42913.4, 458.4, -3402.5]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Kebab_C_UAID_ECE7A707B181180103_1572741670",
@@ -41,7 +71,17 @@
     "enemyTable": "EGT_StaticWorld_Kebab",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-44488.7, -617.6, -3531.8],
+        "rotation": [0.0, 10.0, 0.0],
+        "guardPoints": [
+          [-42473.2, 194.2, -3402.5]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Kebab_C_UAID_ECE7A707B181180103_1618901671",
@@ -52,7 +92,17 @@
     "enemyTable": "EGT_StaticWorld_Kebab",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-43460.5, -1424.0, -3524.1],
+        "rotation": [0.0, 100.0, 0.0],
+        "guardPoints": [
+          [-43687.0, -42.1, -3431.9]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Kebab_C_UAID_ECE7A707B181180103_1656091672",
@@ -63,7 +113,17 @@
     "enemyTable": "EGT_StaticWorld_Kebab",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-41485.2, -1075.7, -3511.7],
+        "rotation": [0.0, 100.0, 0.0],
+        "guardPoints": [
+          [-41711.7, 306.2, -3431.9]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Kebab_C_UAID_ECE7A707B181A90103_1943792237",
@@ -74,7 +134,17 @@
     "enemyTable": "EGT_StaticWorld_Kebab",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-39120.5, -658.7, -3527.1],
+        "rotation": [0.0, 100.0, 0.0],
+        "guardPoints": [
+          [-39347.0, 723.2, -3431.9]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Kebab_C_UAID_ECE7A707B181AC0003_1295683087",
@@ -85,7 +155,17 @@
     "enemyTable": "EGT_StaticWorld_Kebab",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-33431.9, 2033.3, -11379.8],
+        "rotation": [0.0, 10.0, 0.0],
+        "guardPoints": [
+          [-31330.5, 2348.0, -10835.8]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_NoRespawn_C_UAID_ECE7A707B1815DF402_1187218006",
@@ -96,7 +176,36 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-36337.6, 1995.9, -9379.2],
+        "rotation": [-90.0, 180.0, 130.0],
+        "guardPoints": [
+          [-36315.3, 1227.6, -9522.5],
+          [-35565.7, 1626.0, -9522.5]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-35566.6, 1662.6, -9378.9],
+        "rotation": [-90.0, -125.0, -45.0],
+        "guardPoints": [
+          [-36190.6, 1920.3, -9522.5],
+          [-36088.1, 1194.0, -9522.5]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-36176.3, 1079.9, -9378.7],
+        "rotation": [-90.0, 115.0, -45.0],
+        "guardPoints": [
+          [-36279.9, 1895.3, -9522.5],
+          [-35580.2, 1580.7, -9522.5]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_NoRespawn_C_UAID_ECE7A707B181890103_1431418541",
@@ -107,7 +216,37 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-39590.5, -3433.6, 100.0],
+        "rotation": [0.0, -55.0, -180.0],
+        "guardPoints": [
+          [-38919.7, -4919.5, -778.3],
+          [-39463.1, -2011.0, -778.3]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-39052.5, -1462.9, -322.0],
+        "rotation": [-70.06, -77.54, -97.57],
+        "guardPoints": [
+          [-39457.2, -2730.9, -706.5],
+          [-39637.5, -983.9, -706.5]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-34576.9, -2108.7, -50.8],
+        "rotation": [-65.0, 10.0, 90.0],
+        "guardPoints": [
+          [-35765.9, -2452.3, -736.5],
+          [-35598.6, -1357.8, -736.5],
+          [-33723.0, -1366.3, -736.5]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_NoRespawn_C_UAID_ECE7A707B181900103_2074062417",
@@ -118,7 +257,36 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-36500.5, -1862.2, -3050.6],
+        "rotation": [0.0, 10.0, -180.0],
+        "guardPoints": [
+          [-36263.3, -1788.9, -4370.2],
+          [-34448.1, -1453.6, -4370.2]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-35494.8, -1114.4, -3196.7],
+        "rotation": [-90.0, 22.42, -102.42],
+        "guardPoints": [
+          [-36250.7, -2027.5, -4370.2],
+          [-33161.3, -1486.6, -4314.5]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-35032.7, -2164.7, -3556.3],
+        "rotation": [-90.0, 38.16, 61.84],
+        "guardPoints": [
+          [-36250.7, -2027.5, -4370.2],
+          [-33161.3, -1486.6, -4314.5]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_NoRespawn_C_UAID_ECE7A707B181A10103_1686647765",
@@ -129,7 +297,28 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-33816.8, -1546.0, -2756.0],
+        "rotation": [-90.0, 0.0, 10.0],
+        "guardPoints": [
+          [-33539.0, -1345.8, -4818.8],
+          [-32362.1, -1345.8, -3339.8],
+          [-33346.2, -1345.8, -1018.1]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-32065.9, -1411.2, -3062.1],
+        "rotation": [0.0, -170.0, -180.0],
+        "guardPoints": [
+          [-34364.3, -1536.9, -4021.6],
+          [-32278.4, -1227.3, -4021.6]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_NoRespawn_C_UAID_ECE7A707B181D7F702_1280350567",
@@ -140,7 +329,18 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-41591.8, 38.8, -2216.1],
+        "rotation": [-90.0, 99.99, 0.01],
+        "guardPoints": [
+          [-42408.9, 1157.8, -1952.8],
+          [-41452.4, 1336.3, -1952.8]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_NoRespawn_C_UAID_ECE7A707B181D7F702_1395750571",
@@ -151,7 +351,28 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-41875.6, 1108.8, -2917.5],
+        "rotation": [-90.0, -104.41, 24.41],
+        "guardPoints": [
+          [-43158.8, -580.2, -4135.6],
+          [-39144.3, 170.9, -4145.4],
+          [-43373.6, 1551.5, -4237.4]
+        ],
+        "loops": true
+      },
+      {
+        "location": [-39422.4, -33.0, -2215.5],
+        "rotation": [-90.0, 124.36, 65.64],
+        "guardPoints": [
+          [-40129.4, -431.3, -4051.5],
+          [-41723.8, 1436.7, -4051.5]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_NoRespawn_C_UAID_ECE7A707B181D7F702_1512972573",
@@ -162,7 +383,36 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-36337.2, 1995.5, -7777.7],
+        "rotation": [-89.91, 0.0, 0.0],
+        "guardPoints": [
+          [-36303.9, 1313.3, -7910.6],
+          [-35609.0, 1733.3, -7910.6]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-35464.7, 1680.5, -7777.4],
+        "rotation": [-90.0, 0.0, -170.0],
+        "guardPoints": [
+          [-36104.0, 1196.6, -7910.6],
+          [-36186.0, 1960.2, -7910.6]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-36173.6, 1084.0, -7777.3],
+        "rotation": [-90.0, 180.0, -110.0],
+        "guardPoints": [
+          [-36306.1, 1841.0, -7910.6],
+          [-35602.4, 1499.9, -7910.6]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_NoRespawn_C_UAID_ECE7A707B181D7F702_1538607574",
@@ -173,7 +423,36 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-36338.7, 1999.1, -6176.0],
+        "rotation": [-89.91, 0.0, 0.0],
+        "guardPoints": [
+          [-36251.2, 1185.9, -6313.7],
+          [-35515.8, 1732.6, -6313.7]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-35648.9, 1177.2, -6175.7],
+        "rotation": [-90.0, 0.0, 130.0],
+        "guardPoints": [
+          [-36548.7, 1455.2, -6313.7],
+          [-35741.4, 1961.5, -6313.7]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-36173.7, 1081.3, -6175.6],
+        "rotation": [-90.0, 180.0, -110.0],
+        "guardPoints": [
+          [-35567.2, 1489.1, -6313.7],
+          [-36338.3, 1830.6, -6313.7]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Sniper_C_UAID_ECE7A707B181EDFE02_1408354023",
@@ -184,7 +463,40 @@
     "enemyTable": "EGT_StaticWorld_Sniper",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [23946.6, 7867.6, -12238.3],
+        "rotation": [0.0, 180.0, -180.0],
+        "guardPoints": [
+          [20106.5, 5334.2, -13159.8],
+          [21823.8, 12086.1, -13159.8],
+          [17436.2, 8860.7, -12359.1]
+        ],
+        "loops": true
+      },
+      {
+        "location": [25664.3, 16790.1, -12437.1],
+        "rotation": [0.0, 180.0, -180.0],
+        "guardPoints": [
+          [20458.0, 11516.9, -13159.8],
+          [24727.6, 17679.1, -13159.8],
+          [22503.6, 24482.4, -12359.1],
+          [18994.6, 14859.1, -12680.2]
+        ],
+        "loops": true
+      },
+      {
+        "location": [23006.3, 19132.0, -12656.8],
+        "rotation": [0.0, -105.0, 0.0],
+        "guardPoints": [
+          [25843.4, 17853.8, -12563.4],
+          [21593.5, 11913.8, -13647.1],
+          [20743.2, 18833.3, -13054.1]
+        ],
+        "loops": true
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Sniper_C_UAID_ECE7A707B181EEFE02_1080988201",
@@ -195,7 +507,42 @@
     "enemyTable": "EGT_StaticWorld_Sniper",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [794.5, -9638.8, -9080.0],
+        "rotation": [0.0, 160.0, -180.0],
+        "guardPoints": [
+          [-9594.0, -10684.0, -13357.7],
+          [3207.4, -18349.7, -13123.5],
+          [14298.0, -1722.6, -13556.2],
+          [-653.2, 1315.9, -10558.9]
+        ],
+        "loops": true
+      },
+      {
+        "location": [-7095.0, 9287.6, -11743.5],
+        "rotation": [0.0, 0.0, 0.0],
+        "guardPoints": [
+          [-9699.8, -747.2, -13967.6],
+          [-13496.4, 5911.8, -12343.3],
+          [-11191.4, 15812.9, -12343.3],
+          [-2974.2, 18124.6, -12090.0],
+          [-2652.2, 8449.4, -12138.3]
+        ],
+        "loops": true
+      },
+      {
+        "location": [15335.4, -11768.0, -13013.9],
+        "rotation": [0.0, 180.0, -180.0],
+        "guardPoints": [
+          [11733.9, -17688.7, -13930.3],
+          [9538.0, -9854.2, -13930.3],
+          [15824.1, -5889.3, -13793.9]
+        ],
+        "loops": true
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Sniper_C_UAID_ECE7A707B181EEFE02_1856980202",
@@ -206,7 +553,29 @@
     "enemyTable": "EGT_StaticWorld_Sniper",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-27386.5, 3104.2, -9080.0],
+        "rotation": [0.0, 10.0, 0.0],
+        "guardPoints": [
+          [-23978.1, -10132.4, -12512.1],
+          [-14966.9, 5394.1, -12871.4],
+          [-31307.3, 17553.0, -11110.1]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-1721.2, -25545.2, -13244.9],
+        "rotation": [0.0, 55.0, -180.0],
+        "guardPoints": [
+          [5069.4, -31164.0, -14014.1],
+          [11575.8, -12689.0, -14014.1],
+          [-9459.9, -19548.0, -14014.1]
+        ],
+        "loops": true
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Turret_C_UAID_ECE7A707B1817AFF02_1953068791",
@@ -217,7 +586,30 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [702.2, 3293.7, -11468.5],
+        "rotation": [-6.19, 18.68, 178.7],
+        "guardPoints": [
+          [109.9, 4448.8, -12120.6],
+          [-898.6, 2911.7, -12120.6],
+          [112.3, 1871.1, -12120.6]
+        ],
+        "loops": true
+      },
+      {
+        "location": [2189.9, 7691.7, -12380.0],
+        "rotation": [-32.8, 49.88, 147.27],
+        "guardPoints": [
+          [2311.5, 9105.2, -13224.5],
+          [2232.6, 7385.7, -12530.5],
+          [1111.2, 7206.0, -12530.5],
+          [1202.0, 8226.3, -12530.5]
+        ],
+        "loops": true
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Turret_C_UAID_ECE7A707B1817BFF02_1615783968",
@@ -228,7 +620,30 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [634.5, 6015.4, -12033.6],
+        "rotation": [0.0, -180.0, 150.0],
+        "guardPoints": [
+          [-106.5, 3830.1, -12120.6],
+          [-51.9, 6673.9, -12676.6],
+          [1071.8, 6102.5, -12471.6]
+        ],
+        "loops": true
+      },
+      {
+        "location": [509.4, 9360.4, -12194.3],
+        "rotation": [-14.08, -20.65, -174.76],
+        "guardPoints": [
+          [507.7, 10412.7, -12803.4],
+          [-918.1, 9328.0, -12803.4],
+          [241.6, 6859.3, -12803.4],
+          [1686.6, 8992.6, -12803.4]
+        ],
+        "loops": true
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Turret_C_UAID_ECE7A707B181B2FF02_1685766059",
@@ -239,7 +654,28 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [27616.5, 16460.3, -11654.6],
+        "rotation": [-90.0, -128.11, -66.89],
+        "guardPoints": [
+          [27262.0, 15868.3, -12720.0],
+          [27716.4, 16728.7, -12317.1],
+          [27260.4, 16892.4, -12093.3]
+        ],
+        "loops": true
+      },
+      {
+        "location": [27204.0, 16170.5, -12267.4],
+        "rotation": [-80.0, 75.0, -90.0],
+        "guardPoints": [
+          [27494.7, 16790.1, -12151.3],
+          [27230.2, 15869.1, -12664.9]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Turret_C_UAID_ECE7A707B181B3FF02_1417002236",
@@ -250,7 +686,29 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [17432.2, 18815.6, -13077.6],
+        "rotation": [-60.0, -105.0, -90.0],
+        "guardPoints": [
+          [17708.3, 19801.0, -13247.1],
+          [16860.7, 18688.3, -13247.1],
+          [17437.6, 18607.8, -13471.4]
+        ],
+        "loops": true
+      },
+      {
+        "location": [18430.9, 21401.6, -12381.2],
+        "rotation": [-40.0, -105.0, -90.0],
+        "guardPoints": [
+          [17747.6, 19962.2, -13333.5],
+          [18948.7, 22115.5, -12577.8],
+          [18053.1, 23420.2, -12577.8]
+        ],
+        "loops": true
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Turret_C_UAID_ECE7A707B181B3FF02_1862419237",
@@ -261,7 +719,28 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [25882.4, 28429.2, -13780.0],
+        "rotation": [-80.0, 165.0, 90.0],
+        "guardPoints": [
+          [26011.3, 27787.8, -13926.4],
+          [24407.8, 28403.3, -13926.4]
+        ],
+        "loops": false
+      },
+      {
+        "location": [25824.9, 27354.1, -13654.7],
+        "rotation": [-45.0, 75.0, 90.0],
+        "guardPoints": [
+          [25463.4, 26658.7, -13920.0],
+          [23723.3, 27490.0, -13920.0],
+          [25600.6, 27961.5, -13920.0]
+        ],
+        "loops": true
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Turret_C_UAID_ECE7A707B181C3FF02_1818528086",
@@ -272,7 +751,28 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-11361.3, -7321.7, -13631.6],
+        "rotation": [0.0, 150.0, 180.0],
+        "guardPoints": [
+          [-12245.6, -7495.2, -14166.1],
+          [-11399.3, -7328.9, -14167.4],
+          [-11529.3, -6135.0, -14167.4]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-10437.6, -8521.7, -13433.9],
+        "rotation": [-80.0, -75.0, 90.0],
+        "guardPoints": [
+          [-10293.2, -8027.7, -14131.2],
+          [-9862.9, -9627.9, -14131.2]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Turret_C_UAID_ECE7A707B181C4FF02_1842320263",
@@ -283,7 +783,29 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [-11083.5, -12258.3, -13485.7],
+        "rotation": [-70.0, 105.0, -90.0],
+        "guardPoints": [
+          [-10677.9, -12341.4, -14157.5],
+          [-11411.2, -9776.2, -14157.5]
+        ],
+        "loops": false
+      },
+      {
+        "location": [-9302.4, -14303.1, -13776.8],
+        "rotation": [-30.0, -165.0, -90.0],
+        "guardPoints": [
+          [-10389.4, -13139.8, -14186.3],
+          [-10290.9, -13928.2, -14186.3],
+          [-8573.3, -14276.8, -14186.3],
+          [-8998.9, -13171.6, -14186.3]
+        ],
+        "loops": true
+      }
+    ]
   },
   {
     "id": "BP_SnapStaticSpawner_Turret_C_UAID_ECE7A707B181C7FF02_1252297794",
@@ -294,7 +816,38 @@
     "enemyTable": "EGT_StaticWorld_Turret",
     "routes": [],
     "groupSearchRadius": 4500.0,
-    "spawnAreaRadius": 2000.0
+    "spawnAreaRadius": 2000.0,
+    "posts": [
+      {
+        "location": [32062.5, -19477.5, -6208.9],
+        "rotation": [-45.0, 0.0, -90.0],
+        "guardPoints": [
+          [33122.0, -19724.6, -6418.7],
+          [30933.8, -19656.1, -6418.7]
+        ],
+        "loops": false
+      },
+      {
+        "location": [34523.1, -18633.3, -6255.2],
+        "rotation": [-50.0, 90.0, 90.0],
+        "guardPoints": [
+          [34254.7, -19439.0, -6418.7],
+          [34374.0, -17941.1, -6418.7],
+          [33566.3, -18493.9, -6418.7]
+        ],
+        "loops": true
+      },
+      {
+        "location": [35985.0, -22097.1, -6215.8],
+        "rotation": [-40.0, 0.0, -90.0],
+        "guardPoints": [
+          [37483.2, -22235.0, -6418.7],
+          [36229.1, -22186.7, -6418.7],
+          [36100.9, -23378.4, -6515.0]
+        ],
+        "loops": false
+      }
+    ]
   },
   {
     "id": "BP_SplineStaticSpawner_GroundLarge_C_UAID_ECE7A707B18114FF02_1928017905",

@@ -84,8 +84,8 @@ public sealed class ArcContentTests : IDisposable
 
     [Theory]
     [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, selfDestruct or reinforcement")]
-    [InlineData("pop", "rolling", null, null, "needs exactly one of movement and rolling")]
-    [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement and rolling")]
+    [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling and standing")]
+    [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling and standing")]
     [InlineData("wasp", null, "firefly", "flame", "both shooting and flame")]
     [InlineData("wasp", null, "snitch", "reinforcement", "goes with no weapon")]
     [InlineData("wasp", null, "pop", "selfDestruct", "a leap, which needs rolling")]

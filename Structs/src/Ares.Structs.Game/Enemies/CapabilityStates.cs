@@ -119,4 +119,21 @@ public sealed record TurretStates(
     CapabilityStatePath PatternEnd,
     CapabilityStatePath Cooldown,
     CapabilityStatePath Idle,
-    CapabilityStatePath Interrupted);
+    CapabilityStatePath Interrupted)
+{
+    /// <summary>
+    /// The states of a weapon that starts its next pattern right after the last, for as long as it may fire. It has no states
+    /// for what comes after a pattern: it stops with the Stop event alone.
+    /// </summary>
+    /// <param name="windup">Its <see cref="Windup"/>.</param>
+    /// <param name="ready">Its <see cref="Ready"/>.</param>
+    /// <param name="shot">Its <see cref="Shot"/>.</param>
+    /// <param name="wait">Its <see cref="Wait"/>.</param>
+    /// <param name="patternEnd">Its <see cref="PatternEnd"/>.</param>
+    /// <returns>The states.</returns>
+    public static TurretStates Looping(CapabilityStatePath windup, CapabilityStatePath ready, CapabilityStatePath shot, CapabilityStatePath wait, CapabilityStatePath patternEnd) =>
+        new(windup, ready, shot, wait, patternEnd, patternEnd, patternEnd, patternEnd) { Loops = true };
+
+    /// <summary>Whether the weapon starts its next pattern right after the last (<see cref="Looping"/>).</summary>
+    public bool Loops { get; private init; }
+}

@@ -248,6 +248,11 @@ public sealed partial class ArcPopulation
 
     private ArcRouteStart Place(ArcSpawnerState spawner, ArcGroupMember member, double along)
     {
+        if (spawner.Post is { } post)
+        {
+            return new ArcRouteStart(post.Location, 0) { Post = post };
+        }
+
         along = spawner.OnRoute(along);
         return new ArcRouteStart(WorldArcs.StartPlace(member.Kind.Movement, spawner.PointAt(along), _collision), along);
     }

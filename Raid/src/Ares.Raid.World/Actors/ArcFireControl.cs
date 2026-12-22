@@ -91,7 +91,8 @@ public readonly record struct ArcPatternSummary(ulong Target, double Distance, b
 /// followed by a wait state on the next update, and each shot once more than its delay has passed since the
 /// previous one. After the last wait the pattern ends, and it cools down on the next update; wound down, it stops and
 /// turns idle. Losing the target, its weapon or (by its profile) sight of the target cuts the pattern short: the
-/// interrupted state with a reset event, then the same wind-down. Its death stops it at once. Everything clients are told
+/// interrupted state with a reset event, then the same wind-down. A looping weapon (<see cref="TurretStates.Loops"/>) neither
+/// cools nor winds down: it fires one pattern after the other until something cuts it short, which stops it at once. Its death stops it at once. Everything clients are told
 /// goes to its <see cref="ArcFireLog"/> in send order: per update, the activation, then the state changes as one call,
 /// then the events as one call, then the bullet. State changes and events share one sequence, assigned in the order the
 /// state machine makes them.
@@ -224,6 +225,18 @@ internal sealed class ArcFireControl
                 return WindUp(now, situation, gunner);
             case ArcFirePhase.Firing:
                 return Fire(now, situation, gunner);
+            case ArcFirePhase.PatternEnded when _states.Loops:
+                if (Interruption(now, situation, Profile.InterruptOnSightLossInBurst) is null)
+                {
+                    (_startedAt, _reached) = (now, 0);
+                    LoadPattern(now);
+                }
+                else
+                {
+                    Stop(now, _states.PatternEnd);
+                }
+
+                return null;
             case ArcFirePhase.PatternEnded:
                 States(now, State(_states.Cooldown));
                 (Phase, _phaseAt) = (ArcFirePhase.CoolingDown, now);
@@ -314,6 +327,13 @@ internal sealed class ArcFireControl
 
         Restamp(now);
         States(now, State(_states.Ready));
+        LoadPattern(now);
+        return null;
+    }
+
+    // Draws the pattern it fires next (a single shot comes at once) and starts on it.
+    private void LoadPattern(double now)
+    {
         if (_settings is not null)
         {
             ProceduralActivation activation = ProceduralActivation.Pick(Random);
@@ -325,8 +345,7 @@ internal sealed class ArcFireControl
             _delays = [0];
         }
 
-        (Phase, _lastShotAt) = (ArcFirePhase.Firing, now);
-        return null;
+        (Phase, _shot, _waitDue, _lastShotAt) = (ArcFirePhase.Firing, 0, false, now);
     }
 
     // Each update: the wait after the previous shot, then the next shot once its delay has passed; after the last shot's
@@ -403,9 +422,17 @@ internal sealed class ArcFireControl
         return onSightLoss && !Forced && _sightLostAt is { } lost && now - lost >= Profile.SightLossGraceSeconds ? "sight" : null;
     }
 
-    // Cut short: the reset event and the interrupted state, then the wind-down.
+    // Cut short: the reset event and the interrupted state, then the wind-down. A looping weapon stops at once.
     private ArcPatternSummary Interrupt(double now, string interruption)
     {
+        if (_states.Loops)
+        {
+            ArcPatternSummary cut = Summary(now, interruption);
+            Events(now, Event(CapabilityEventType.Reset, 0, StartLocation), Event(CapabilityEventType.Stop, 0, StartLocation));
+            Idle(now);
+            return cut;
+        }
+
         CapabilityEvent reset = Event(CapabilityEventType.Reset, 0, StartLocation);
         States(now, State(_states.Interrupted));
         Events(now, reset);
@@ -418,6 +445,11 @@ internal sealed class ArcFireControl
     {
         if (Phase is ArcFirePhase.Starting or ArcFirePhase.WindingUp or ArcFirePhase.Firing)
         {
+            if (_states.Loops)
+            {
+                return Interrupt(now, "death");
+            }
+
             CapabilityEvent reset = Event(CapabilityEventType.Reset, 0, StartLocation);
             CapabilityStateChange interrupted = State(_states.Interrupted);
             CapabilityEvent stop = Event(CapabilityEventType.Stop, 0, StartLocation);
@@ -432,8 +464,16 @@ internal sealed class ArcFireControl
     }
 
     // Wound down: the current state again with idle as one call, the stop event between them in sequence.
+    // A looping weapon has no such states: it only says that it stopped.
     private void Stop(double now, CapabilityStatePath current)
     {
+        if (_states.Loops)
+        {
+            Events(now, Event(CapabilityEventType.Stop, 0, StartLocation));
+            Idle(now);
+            return;
+        }
+
         CapabilityStateChange state = State(current);
         CapabilityEvent stop = Event(CapabilityEventType.Stop, 0, StartLocation);
         States(now, state, State(_states.Idle));

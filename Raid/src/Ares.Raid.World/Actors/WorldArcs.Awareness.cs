@@ -302,7 +302,14 @@ public sealed partial class WorldArcs
             }
 
             players ??= PlayersNow();
-            senses.Look(Pose(arc), players, Lines, now);
+            ArcPose pose = Pose(arc);
+            if (_motions[index].Ground?.Sight is { } sight)
+            {
+                senses.Gaze = sight.Gaze;
+                pose = pose with { Location = sight.Eye };
+            }
+
+            senses.Look(pose, players, Lines, now);
         }
 
         if (players is null)

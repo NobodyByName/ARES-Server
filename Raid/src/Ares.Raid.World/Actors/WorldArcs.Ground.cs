@@ -1,5 +1,6 @@
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
 
@@ -17,12 +18,21 @@ public sealed partial class WorldArcs
     // How an ARC moves, flying or not; null for one without a profile.
     private IArcMovement? MovementOf(ArcClass arc) => _profiles?.GetValueOrDefault(arc) as IArcMovement ?? GroundData?.Profiles.GetValueOrDefault(arc);
 
-    // Adds an ARC that does not fly at its place.
-    private WorldArc Settle(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed)
+    // Adds an ARC that does not fly at its place; one that stands takes its place at its post, or on the surface below it.
+    private WorldArc Settle(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed, ArcPost? post = null)
     {
+        if (movement is ArcStandingProfile)
+        {
+            (Vector3D place, Rotator turn) = post is null
+                ? ArcStanding.Mount(new ArcPost(arc.Location, new Rotator(0, yaw * 180 / Math.PI, 0), [], false), StartRise, collision)
+                : ArcStanding.Mount(post, 0, collision);
+            arc = arc with { Location = place, Rotation = turn };
+        }
+
         ArcGround ground = movement switch
         {
             ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, GroundData?.Paths, seed, _now),
+            ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);
