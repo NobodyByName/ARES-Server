@@ -521,6 +521,9 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             ["elevator_requests"] = string.Join(", ", channels.ElevatorRequests),
             ["unknown_interaction_requests"] = string.Join(", ", channels.UnknownInteractionRequests),
             ["refused_interaction_requests"] = string.Join(", ", channels.RefusedInteractionRequests),
+            ["knockouts"] = channels.Knockouts,
+            ["interrupted_knockouts"] = channels.InterruptedKnockouts,
+            ["refused_downed_interactions"] = channels.RefusedDownedInteractions,
             ["unhandled_calls"] = calls,
         };
     }

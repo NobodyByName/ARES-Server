@@ -26,6 +26,10 @@ internal sealed partial class PlayerPawnFrames
     private ReliableKey[] _blackboardKeys = [];
     private IReadOnlyDictionary<int, PendulumSlot> _blackboardState = new Dictionary<int, PendulumSlot>();
     private ulong _blackboardFocus;
+
+    // The character of the player knocking this downed character out, as the newest frame named it (0 for none).
+    private ulong _blackboardKnockout;
+
     // The first tick of the fatal heavy landing the client was last sent a frame of.
     private uint _fatalLandingShown;
     private double _framesHeldUntil;
@@ -247,6 +251,7 @@ internal sealed partial class PlayerPawnFrames
         IReadOnlyDictionary<int, PendulumSlot> state;
         uint frame = latest;
         ulong focus = 0;
+        ulong knockout = 0;
         bool initializingContainers = Frame == 0;
         if (Frame == 0)
         {
@@ -270,6 +275,7 @@ internal sealed partial class PlayerPawnFrames
             }
 
             focus = player.FocusUsable(input.Focus) ? input.Focus : 0;
+            knockout = KnockoutNodeValues.Attacker(raid, member);
             frame = latest - 1;
             bool inventoryChanged = _inventoryVersion != member.Inventory.Version;
             bool weaponsChanged = _weaponVersion != member.Weapons.Version;
@@ -294,6 +300,7 @@ internal sealed partial class PlayerPawnFrames
                 member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
                 _interaction is { } interaction ? OnCharacterClock(interaction) : null, member.Weapons.EmptyItemSlots(frame),
                 member.Weapons.EquipTargetSet(frame - 1), member.Weapons.Mood(frame));
+            state = KnockoutNodeValues.With(state, knockout);
         }
 
         state = WithEndedSlots(state);
@@ -305,7 +312,7 @@ internal sealed partial class PlayerPawnFrames
         QueueItemUse(raid, actors, member.Weapons, sender, keys);
 
         _blackboardKeys = [.. keys];
-        (Frame, _blackboardState, _blackboardFocus) = (frame, state, focus);
+        (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout) = (frame, state, focus, knockout);
         _inventoryVersion = initializingContainers ? 1 : member.Inventory.Version;
         _weaponVersion = member.Weapons.Version;
         _populatedInventorySent = !initializingContainers;
@@ -544,7 +551,7 @@ internal sealed partial class PlayerPawnFrames
         QueueItemUse(raid, player.Player, member.Weapons, sender, keys);
 
         _blackboardKeys = [.. keys];
-        (Frame, _blackboardState, _blackboardFocus) = (latest, state, 0);
+        (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout) = (latest, state, 0, 0);
         _inventoryVersion = member.Inventory.Version;
         _weaponVersion = member.Weapons.Version;
         _populatedInventorySent = true;

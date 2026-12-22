@@ -1,0 +1,198 @@
+using Ares.Common.Game.Inventory;
+using Ares.Raid.World.Players;
+using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
+using Ares.Structs.Net.Session;
+
+namespace Ares.Raid.Tests.World;
+
+public sealed class KnockoutTests
+{
+    [Fact]
+    public void A_held_knockout_kills_the_downed_player_with_the_attacker_as_killer_and_the_body_can_be_looted()
+    {
+        (ScriptedPlayer victim, ScriptedPlayer attacker, double at) = Downed();
+        Assert.NotEqual(victim.Player.Squad, attacker.Player.Squad);
+        WorldState state = victim.Raid.State;
+        DownedInteractions interactions = state.DownedInteractionsOf(victim.Player);
+        Vector3D there = victim.Member.Motion!.Motion.Position;
+        uint frame = attacker.Channels.InputFrame!.Value;
+
+        attacker.Input(frame, frame + 1, interactions.Knockout, interactions.Knockout, there);
+        frame++;
+        victim.Sent.Clear();
+        attacker.Sent.Clear();
+        at = Hold(victim, attacker, ref frame, at, 2);
+        PlayerKnockout knockout = Assert.IsType<PlayerKnockout>(victim.Member.Vitals.Knockout);
+        Assert.Equal(43L, knockout.Attacker);
+
+        // The downed player's own client and the attacker's see the knockout ongoing; the revive stays as it was.
+        Assert.Contains(victim.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.DownedInteractionContent(interactions.Knockout, false, CurrentInteractionState.Ongoing).Write)));
+        Assert.Contains(attacker.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(victim), state.DownedInteractionContent(interactions.Knockout, false, CurrentInteractionState.Ongoing).Write)));
+        Assert.True(victim.Member.Vitals.IsDbno);
+
+        at = Hold(victim, attacker, ref frame, at, 40);
+        PlayerDeath death = Assert.IsType<PlayerDeath>(victim.Member.Vitals.Death);
+        Assert.Equal((PlayerDeathCause.Knockout, (long?)43), (death.Cause, death.Killer));
+        Assert.True(death.At >= knockout.CompletesAt);
+        Assert.Equal(RaidOutcomes.Lost, victim.Member.End?.Outcome);
+        Assert.Equal((1, 0), (attacker.Channels.Knockouts, attacker.Channels.InterruptedKnockouts));
+        Assert.Contains(attacker.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.InteractorCall(attacker.Player,
+            FunctionNames.ClientEndInteractionSuccessfullyImplementation, interactions.Knockout, DownedProtocol.InteractionClass).Write)));
+        Assert.Contains(attacker.Sent, bunch => BunchBits.EndsWith(bunch, Bunches.Actor(PawnChannel(victim), state.DownedInteractionContent(interactions.Loot, true, CurrentInteractionState.Idle).Write)));
+
+        // The attacker loots the body right after.
+        attacker.Input(frame, frame + 3, interactions.Loot, interactions.Loot, there);
+        attacker.Service(at += 0.1);
+        attacker.Service(at + 0.1);
+        Assert.NotNull(attacker.Member.Inventory.OpenLoot);
+        Assert.Equal(1, attacker.Channels.BodyOpens);
+    }
+
+    [Fact]
+    public void Moving_away_stops_the_knockout_and_the_downed_player_stays_downed()
+    {
+        (ScriptedPlayer victim, ScriptedPlayer attacker, double at) = Downed();
+        WorldState state = victim.Raid.State;
+        ulong knockout = state.DownedInteractionsOf(victim.Player).Knockout;
+        Vector3D there = victim.Member.Motion!.Motion.Position;
+        uint frame = attacker.Channels.InputFrame!.Value;
+        attacker.Input(frame, frame + 1, knockout, knockout, there);
+        frame++;
+        at = Hold(victim, attacker, ref frame, at, 2);
+        Assert.NotNull(victim.Member.Vitals.Knockout);
+
+        victim.Sent.Clear();
+        attacker.Sent.Clear();
+        attacker.Input(frame, frame + 1, position: there, forward: 100);
+        frame++;
+        Hold(victim, attacker, ref frame, at, 40);
+
+        Assert.Null(victim.Member.Vitals.Knockout);
+        Assert.True(victim.Member.Vitals.IsDbno);
+        Assert.Equal((0, 1), (attacker.Channels.Knockouts, attacker.Channels.InterruptedKnockouts));
+        Assert.Contains(victim.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.DownedInteractionContent(knockout, false, CurrentInteractionState.Idle).Write)));
+        Assert.Contains(attacker.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(victim), state.DownedInteractionContent(knockout, false, CurrentInteractionState.Idle).Write)));
+    }
+
+    [Fact]
+    public void Damage_to_the_attacker_stops_the_knockout_and_their_interaction_ends_unsuccessfully()
+    {
+        (ScriptedPlayer victim, ScriptedPlayer attacker, double at) = Downed();
+        WorldState state = victim.Raid.State;
+        ulong knockout = state.DownedInteractionsOf(victim.Player).Knockout;
+        Vector3D there = victim.Member.Motion!.Motion.Position;
+        uint frame = attacker.Channels.InputFrame!.Value;
+        attacker.Input(frame, frame + 1, knockout, knockout, there);
+        frame++;
+        at = Hold(victim, attacker, ref frame, at, 2);
+        Assert.NotNull(victim.Member.Vitals.Knockout);
+
+        attacker.Sent.Clear();
+        Assert.Equal(AdminRefusal.None, attacker.Channels.Damage(10, ArcDamageType.Blunt, out _));
+        Hold(victim, attacker, ref frame, at, 40);
+
+        Assert.Null(victim.Member.Vitals.Knockout);
+        Assert.True(victim.Member.Vitals.IsDbno);
+        Assert.Equal((0, 1), (attacker.Channels.Knockouts, attacker.Channels.InterruptedKnockouts));
+        Assert.Contains(attacker.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.InteractorCall(attacker.Player,
+            FunctionNames.ClientEndInteractionUnsuccessfullyImplementation, knockout, DownedProtocol.InteractionClass).Write)));
+    }
+
+    [Fact]
+    public void A_squadmate_cannot_knock_out_and_a_revive_press_is_refused()
+    {
+        ScriptedPlayer leader = new(party: [42, 43]);
+        leader.Possess();
+        ScriptedPlayer mate = new(leader, 43, reserved: true);
+        mate.Possess();
+        (_, double at) = leader.Settle(30, 101);
+        (_, at) = mate.Settle(30, at);
+        at = Run(leader, mate, at + SpawnInEffect.Seconds);
+        Assert.Equal(leader.Player.Squad, mate.Player.Squad);
+        Assert.True(leader.Member.Vitals.Down());
+        at = Run(leader, mate, at);
+
+        DownedInteractions interactions = leader.Raid.State.DownedInteractionsOf(leader.Player);
+        Vector3D there = leader.Member.Motion!.Motion.Position;
+        uint frame = mate.Channels.InputFrame!.Value;
+        mate.Input(frame, frame + 1, interactions.Knockout, interactions.Knockout, there);
+        frame++;
+        Hold(leader, mate, ref frame, at, 3);
+        Assert.Null(leader.Member.Vitals.Knockout);
+
+        mate.Input(frame, frame + 1, interactions.Revive, interactions.Revive, there);
+        frame++;
+        Hold(leader, mate, ref frame, at + 1, 3);
+
+        Assert.True(leader.Member.Vitals.IsDbno);
+        Assert.Equal((0, 2), (mate.Channels.Knockouts, mate.Channels.RefusedDownedInteractions));
+        Assert.DoesNotContain(mate.Channels.UnknownInteractionRequests, entry => entry.StartsWith($"0x{interactions.Revive:x} ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_downed_node_names_the_attacker_while_the_character_is_knocked_out()
+    {
+        PendulumSlot downed = new(14, 0, 1, PawnDownedNodeState.DescriptorId, PendulumCodec.Default.DefaultValue(PawnDownedNodeState.DescriptorId));
+        Dictionary<int, PendulumSlot> state = new() { [downed.Slot] = downed };
+        IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[PawnDownedNodeState.DescriptorId].Fields;
+
+        Assert.Same(state, KnockoutNodeValues.With(state, 0));
+        byte[] value = KnockoutNodeValues.With(state, 0x1234)[downed.Slot].Value;
+        Assert.Equal(PawnDownedNodeState.BeingKnockedOutFlag, PendulumCodec.Integer(fields[PawnDownedNodeState.FlagsField], value));
+        Assert.Equal(0x1234UL, PendulumCodec.Integer(fields[PawnDownedNodeState.KnockoutAttackerField], value));
+    }
+
+    // Two settled players outside each other's squad, each seeing the other; the first is downed and both clients were shown it.
+    private static (ScriptedPlayer Victim, ScriptedPlayer Attacker, double At) Downed()
+    {
+        ScriptedPlayer victim = new(loadout: InventoryTests.StandardLoadout());
+        ScriptedPlayer attacker = new(victim, 43);
+        victim.Possess();
+        attacker.Possess();
+        (_, double at) = victim.Settle(30, 101);
+        (_, at) = attacker.Settle(30, at);
+        at = Run(victim, attacker, at + SpawnInEffect.Seconds);
+        Assert.True(victim.Member.Vitals.Down());
+        return (victim, attacker, Run(victim, attacker, at));
+    }
+
+    private static double Run(ScriptedPlayer first, ScriptedPlayer second, double at)
+    {
+        for (int step = 0; step < 10; step++)
+        {
+            first.Service(at += 0.1);
+            second.Service(at += 0.1);
+        }
+
+        return at;
+    }
+
+    // The attacker stays put for some steps of 0.2 s, both players served.
+    private static double Hold(ScriptedPlayer victim, ScriptedPlayer attacker, ref uint frame, double at, int steps)
+    {
+        Vector3D there = attacker.Channels.InputPosition ?? victim.Member.Motion!.Motion.Position;
+        for (int step = 0; step < steps; step++)
+        {
+            attacker.Service(at += 0.1);
+            victim.Service(at += 0.1);
+            attacker.Input(frame, frame + 1, position: there);
+            frame++;
+        }
+
+        return at;
+    }
+
+    // The channel of the first raid player's character on the other players' connections.
+    private static int PawnChannel(ScriptedPlayer session) => session.Raid.Channels.ObservedState(0) + 1;
+
+    private static bool Same(ChannelBunch bunch, ChannelBunch expected) =>
+        !bunch.PackageExports && bunch.Channel == expected.Channel && bunch.PayloadBits == expected.PayloadBits
+        && bunch.Payload.AsSpan(0, expected.Payload.Length).SequenceEqual(expected.Payload);
+}

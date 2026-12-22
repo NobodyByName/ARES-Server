@@ -93,6 +93,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerBullets _bullets = new();
     private PlayerDeparture _departure = new();
     private PlayerBodyLoot _bodyLoot = new();
+    private PlayerKnockouts _knockouts = new();
 
     /// <summary>Creates the channels of a joined player.</summary>
     /// <param name="raid">The raid.</param>
@@ -120,11 +121,12 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <summary>Latest client input frame received.</summary>
     public uint? InputFrame { get; private set; }
 
-    // The families of world actors on this connection, in the order they are serviced.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _elevators, _observed, _squad];
+    // The families of world actors on this connection, in the order they are serviced. The flares come after the other
+    // players, whose characters their launchers attach to.
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _elevators, _observed, _bodyLoot, _knockouts, _squad, _flares];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder => [_loot, _pickups, _ladders, _ziplines, _elevators, _doors];
+    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _ladders, _ziplines, _elevators, _doors];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -175,6 +177,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._frames = _frames.Copy();
         copy._departure = _departure.Copy();
         copy._bodyLoot = _bodyLoot.Copy();
+        copy._knockouts = _knockouts.Copy();
         copy._emotes = _emotes.Copy();
         copy._healingEffects = new Dictionary<int, int>(_healingEffects);
         return copy;
@@ -396,7 +399,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         // Whatever the player searched or had open is free for the others again.
         _loot.Release(this);
-        if (_surrendered || _departure.Departed)
+        _bodyLoot.Release(this);
+        _knockouts.Interrupt(this);
+        if (_departure.Departed || _member.Vitals.IsDead)
         {
             // Keep the reservation valid while the end of round drains. Only a departure with an elevator or the
             // character's death (a surrender kills it), followed by connection removal, takes the player out of the raid;
@@ -714,7 +719,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     void IPlayerChannelsContext.ShownInteractionEvent(LastInteractionEvent @event) => _frames.ShownInteractionEvent(@event);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.HasInteraction(ulong interaction) => _loot.Usable(this, interaction) || _doors.Has(this, interaction);
+    bool IPlayerChannelsContext.HasInteraction(ulong interaction) =>
+        _loot.Usable(this, interaction) || _doors.Has(this, interaction) || _bodyLoot.Usable(this, interaction) || PlayerKnockouts.Has(this, interaction);
 
     /// <inheritdoc />
     void IPlayerChannelsContext.ExtendFrameHold(double until) => _frames.ExtendFrameHold(until);
@@ -728,7 +734,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target));
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _elevators.Descending;
+    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _elevators.Descending || _knockouts.Holding;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.LogUnhandled(InteractionRequest request)

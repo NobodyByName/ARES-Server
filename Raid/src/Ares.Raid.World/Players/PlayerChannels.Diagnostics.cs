@@ -173,6 +173,15 @@ public sealed partial class PlayerChannels
     /// <summary>Other players' bodies opened by this player.</summary>
     public int BodyOpens => _bodyLoot.Opens;
 
+    /// <summary>Downed characters this player knocked out.</summary>
+    public int Knockouts => _knockouts.Completed;
+
+    /// <summary>Knockouts this player started that stopped before completing.</summary>
+    public int InterruptedKnockouts => _knockouts.Interrupted;
+
+    /// <summary>Presses on downed characters' knockout or revive interactions this player was refused.</summary>
+    public int RefusedDownedInteractions => _knockouts.Refused;
+
     /// <summary>Requests received on loot search interactions, oldest first, as request@input frame.</summary>
     public IReadOnlyList<string> LootRequests => _loot.Requests;
 

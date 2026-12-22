@@ -46,6 +46,8 @@ public sealed class ResolvedGameNames
             items.LoadoutFrames.Where(frame => frame.TechnicalName == GameNames.ItemStructures.StandardLoadoutFrame));
         DoorBreachAnimation = resolver.One("interaction animation container", GameNames.InteractionAnimations.DoorBreach,
             data.Movement.InteractionAnimationContainers.Where(container => container.Path == GameNames.InteractionAnimations.DoorBreach));
+        KnockoutAnimation = resolver.One("interaction animation container", GameNames.InteractionAnimations.Knockout,
+            data.Movement.InteractionAnimationContainers.Where(container => container.Path == GameNames.InteractionAnimations.Knockout));
         CharacterCosmetics = resolver.One("cosmetic archetype", GameNames.CosmeticRoots.Character, Archetype(data.Cosmetics, GameNames.CosmeticRoots.Character));
         CompanionCosmetics = resolver.One("cosmetic archetype", GameNames.CosmeticRoots.Companion, Archetype(data.Cosmetics, GameNames.CosmeticRoots.Companion));
         AbilityEmoteTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.AbilityEmote);
@@ -132,6 +134,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The door breach animation.</summary>
     public InteractionAnimationContainer DoorBreachAnimation { get; }
+
+    /// <summary>The default knockout animation of a downed raider.</summary>
+    public InteractionAnimationContainer KnockoutAnimation { get; }
 
     /// <summary>The root of the raider's customization tree.</summary>
     public CosmeticItem CharacterCosmetics { get; }

@@ -181,6 +181,7 @@ public sealed class SyntheticGameData
             InteractionAnimationContainers =
             [
                 new InteractionAnimationContainer(GameNames.InteractionAnimations.DoorBreach, InteractionAlignment.LookAtMatrixComponentUp, true, false, false, 50, false, false),
+                new InteractionAnimationContainer(GameNames.InteractionAnimations.Knockout, InteractionAlignment.LookAtAlignment, false, false, false, 50, false, false),
             ],
             TaggedInteractionAnimationContainers = [new TaggedInteractionAnimationContainer([], GameNames.InteractionAnimations.DoorBreach)],
             Cosmetics =

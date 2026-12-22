@@ -86,6 +86,9 @@ public static partial class GameNames
     {
         /// <summary>The door breach animation.</summary>
         public const string DoorBreach = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_DoorBreach.DA_InteractionAnimation_DoorBreach";
+
+        /// <summary>The knockout of a downed raider, the default of the knockout animations.</summary>
+        public const string Knockout = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_KnockOut.DA_InteractionAnimation_KnockOut";
     }
 
     /// <summary>Roots of the customization trees (cosmetic archetypes), by technical name (the item data asset's name).</summary>
