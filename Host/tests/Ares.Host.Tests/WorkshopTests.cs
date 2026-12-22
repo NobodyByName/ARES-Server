@@ -6,6 +6,7 @@ using Ares.Host.Services;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Progression;
+using static Ares.Host.Tests.WorkshopScenarios;
 
 namespace Ares.Host.Tests;
 
@@ -348,47 +349,8 @@ public sealed class WorkshopTests : IDisposable
         return store;
     }
 
-    private static void Prepare(InventoryStore store, IEnumerable<ItemAssetAmount> amounts, PlayerWorkshop workshop, IEnumerable<long> unlocks) =>
-        store.Import(Holding(store.Inventory, amounts, workshop, unlocks), store.Inventory.Revision);
-
-    // The inventory after one accepted operation, checked like a saved one.
-    private static PlayerInventory Apply(PlayerInventory inventory, InventoryOperation operation, string what, InventoryCatalog? catalog = null)
-    {
-        catalog ??= TestCatalog.Real;
-        Dictionary<string, InventoryItem> before = InventoryProjection.Create(catalog, TestDatabase.UserId, inventory).Snapshot.Items.ToDictionary(item => item.InstanceId);
-        AppliedOperations? applied = new InventoryRules(catalog).Apply(inventory, [operation], before, "after", 1, 0, out string rejection);
-        Assert.True(applied is not null, $"{what}: {rejection}");
-        return InventoryProjection.Create(catalog, TestDatabase.UserId, applied.Inventory).Inventory;
-    }
-
     private static PlayerInventory With(PlayerInventory inventory, OwnedItem item) =>
         inventory with { Stash = inventory.Stash with { Items = [.. inventory.Stash.Items, item] } };
-
-    // The inventory with exactly the given amounts of items, in the largest stash, and the given workshop and recipe unlocks.
-    private static PlayerInventory Holding(PlayerInventory inventory, IEnumerable<ItemAssetAmount> amounts, PlayerWorkshop workshop, IEnumerable<long> unlocks)
-    {
-        List<OwnedItem> stash = [];
-        List<OwnedItem> wallet = [];
-        foreach (IGrouping<long, ItemAssetAmount> amount in amounts.GroupBy(price => price.GameAssetId))
-        {
-            ItemDescription definition = TestCatalog.Definitions.ByAsset[amount.Key];
-            for (long remaining = amount.Sum(price => price.Amount); remaining > 0; remaining -= definition.MaxAmount)
-            {
-                (TestCatalog.Real.IsCurrency(TestCatalog.Real.TechnicalName(amount.Key)) ? wallet : stash).Add(Owned(amount.Key, Math.Min(remaining, definition.MaxAmount)));
-            }
-        }
-
-        return inventory with
-        {
-            Stash = inventory.Stash with { ContainerAssetId = TestCatalog.Content.Stash.Tiers[^1].GameAssetId, Items = stash },
-            Wallet = wallet,
-            Workshop = workshop,
-            Unlocks = [.. TestCatalog.Real.UnlockItems.Union(unlocks)],
-        };
-    }
-
-    private static OwnedItem Owned(long asset, long quantity) =>
-        new(Guid.NewGuid().ToString("D"), TestCatalog.Real.TechnicalName(asset), quantity, 1.0, 1.0, "test", 0);
 
     // A mod for the first mod slot of an item that accepts one the player can hold; null when it has no such slot.
     private static OwnedItem? FirstMod(long asset) => TestCatalog.Definitions.ByAsset[asset].SlotConfig is not StructuralItemSlots slots ? null
@@ -438,12 +400,4 @@ public sealed class WorkshopTests : IDisposable
     }
 
     private static InventoryItem Child(IReadOnlyList<InventoryItem> items, string id) => items.Single(item => item.InstanceId == id);
-
-    private static IReadOnlyList<ItemUpgradeDescription> Upgrades(long asset) => TestCatalog.Real.Upgrades(asset);
-
-    private static IReadOnlyList<ItemAssetAmount> Cost(OfferDescription offer) => ((ItemAmountsOfferCost)offer.Cost).ItemAmounts;
-
-    private static IReadOnlyList<ItemAssetAmount> Cost(ItemUpgradeDescription upgrade) => ((ItemAmountsOfferCost)upgrade.Cost).ItemAmounts;
-
-    private static string? Error(ServiceReply reply) => (reply.Body as ErrorResponse)?.Error;
 }
