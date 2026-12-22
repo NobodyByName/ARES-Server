@@ -2,7 +2,7 @@
 
 [All content files](README.md) · [ARC movement](arc-movement.md) · [ARC combat](arc-combat.md)
 
-`awareness` in an ARC's file (`arcs/wasp.json`) sets how it notices players.
+`awareness` in an ARC's file (`arcs/wasp.json`, `arcs/hornet.json`) sets how it notices players.
 
 ## How it works
 

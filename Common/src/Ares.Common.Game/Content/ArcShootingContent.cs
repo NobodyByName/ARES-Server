@@ -17,6 +17,7 @@ internal sealed record ArcShootingStartDocument(
     [property: JsonPropertyName("firstDelaySeconds")] ArcShootingRangeDocument FirstDelaySeconds,
     [property: JsonPropertyName("reengageSeconds")] double ReengageSeconds,
     [property: JsonPropertyName("sightRequired")] bool SightRequired,
+    [property: JsonPropertyName("maxDistance")] double MaxDistance,
     [property: JsonPropertyName("maxTiltDegrees")] double MaxTiltDegrees);
 
 /// <summary>A range of values.</summary>
@@ -74,7 +75,7 @@ internal static class ArcShootingContent
         ArcShootingAimDocument aim = row.Aim ?? throw invalid($"{name} needs aim");
         ArcShootingTargetDocument target = row.Target ?? throw invalid($"{name} needs target");
         ArcShootingAudienceDocument audience = row.Audience ?? throw invalid($"{name} needs audience");
-        if (!ZeroOrMore(first.Min, first.Max, start.ReengageSeconds, timing.WindUpExtraSeconds, timing.WindDownExtraSeconds, interrupt.SightLossGraceSeconds, aim.Height,
+        if (!ZeroOrMore(first.Min, first.Max, start.ReengageSeconds, start.MaxDistance, timing.WindUpExtraSeconds, timing.WindDownExtraSeconds, interrupt.SightLossGraceSeconds, aim.Height,
                 aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange)
             || first.Min > first.Max)
         {
@@ -86,7 +87,7 @@ internal static class ArcShootingContent
             throw invalid($"{name}: start.maxTiltDegrees and aim.spreadDegrees must be from 0 to {MaxAngle}");
         }
 
-        return new ArcShootingProfile(first.Min, first.Max, start.ReengageSeconds, start.SightRequired, start.MaxTiltDegrees, timing.WindUpExtraSeconds,
+        return new ArcShootingProfile(first.Min, first.Max, start.ReengageSeconds, start.SightRequired, start.MaxDistance, start.MaxTiltDegrees, timing.WindUpExtraSeconds,
             timing.WindDownExtraSeconds, interrupt.OnSightLossInWindUp, interrupt.OnSightLossInBurst, interrupt.SightLossGraceSeconds, aim.Height, aim.SpreadDegrees,
             aim.TrackInBurst, aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange);
     }

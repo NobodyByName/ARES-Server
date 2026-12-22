@@ -145,7 +145,7 @@ public sealed partial class WorldArcs
         ulong target = control.Target == AiState(arc).Target ? control.Target : 0;
         int mode = control.Locked ? ArcTurretAim.Locked : ArcTurretAim.Tracking;
         return new ArcTurretAim([.. control.Weapon.PartIds.Select(part => new ArcGunAim(part, mode, control.AimPoint,
-            (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), control.Stamp, target))]);
+            (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), control.Stamp, target, arc.Class.TurretAimKind))]);
     }
 
     // The fire control of a new ARC: none without a weapon or a shooting profile.

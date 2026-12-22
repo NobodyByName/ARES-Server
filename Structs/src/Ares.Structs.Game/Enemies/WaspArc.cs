@@ -27,7 +27,7 @@ public static class WaspArc
         ]),
         ArcAttributeSets.OnePartSet,
         30000,
-        new Dictionary<string, ProceduralTurretStates>(StringComparer.Ordinal) { [WaspRifle.StateMachineClass] = WaspRifle.States });
+        new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [WaspRifle.StateMachineClass] = WaspRifle.States });
 }
 
 /// <summary>The Wasp's rifle: its capability and its state machine.</summary>
@@ -40,7 +40,7 @@ public static class WaspRifle
     public const string StateMachineClass = "/Game/Pioneer/Enemies/LightDrone/Wasp/CSM_LightDrone_02_Rifle.CSM_LightDrone_02_Rifle_C";
 
     /// <summary>The states of its state machine.</summary>
-    public static ProceduralTurretStates States { get; } = new(
+    public static TurretStates States { get; } = new(
         Windup: new CapabilityStatePath([40, 48]),
         Ready: new CapabilityStatePath([40, 37]),
         Shot: new CapabilityStatePath([40, 22]),

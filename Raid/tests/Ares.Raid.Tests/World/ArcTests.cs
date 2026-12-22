@@ -233,7 +233,8 @@ public sealed class ArcTests
 
         Assert.Null(session.Raid.Arcs.Spawn(Arcs.Wasp, session.Member.Spawn.Location, default));
         Assert.Same(Arcs.Wasp, Arcs.Find("WASP"));
-        Assert.Null(Arcs.Find("hornet"));
+        Assert.Same(Arcs.Hornet, Arcs.Find("hornet"));
+        Assert.Null(Arcs.Find("toaster"));
     }
 
     private static (ObjectExports Exports, IReadOnlyList<ulong> Roots) Exports(ChannelBunch bunch) => ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits));

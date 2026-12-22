@@ -56,6 +56,8 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="LeashDistance">Greatest horizontal distance from its home area of the points it flies to while engaged; farther points are drawn back to it.</param>
 /// <param name="ReturnDistance">Distance from the point of its route it left at which it hands back to its idle movement.</param>
 /// <param name="SightClearness">Least clearness (0 to 1) of the sight line from a stand-off or vantage point to what it looks at: 1 less the share of bush that hides a player the line crosses.</param>
+/// <param name="StopToShoot">Whether it brakes and hovers in place in combat from the start of a shot until its weapon has cooled down.</param>
+/// <param name="ShotMoveAngle">How far around its target, either way at most, the new stand-off point lies that an ARC that stops to shoot flies to after each shot.</param>
 public sealed record ArcEngagementProfile(
     double NoticeSeconds,
     double Acceleration,
@@ -101,7 +103,9 @@ public sealed record ArcEngagementProfile(
     double PursuitLeadSeconds,
     double LeashDistance,
     double ReturnDistance,
-    double SightClearness)
+    double SightClearness,
+    bool StopToShoot,
+    double ShotMoveAngle)
 {
     /// <summary>The shipped Wasp values, for profiles made in code.</summary>
     public static ArcEngagementProfile Default { get; } = new(
@@ -149,5 +153,7 @@ public sealed record ArcEngagementProfile(
         PursuitLeadSeconds: 1.5,
         LeashDistance: 12000,
         ReturnDistance: 300,
-        SightClearness: 0.8);
+        SightClearness: 0.8,
+        StopToShoot: false,
+        ShotMoveAngle: 0);
 }

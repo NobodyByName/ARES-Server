@@ -5,8 +5,8 @@ using Ares.Structs.Game.Enemies;
 namespace Ares.Raid.World.Actors;
 
 /// <summary>
-/// How ARCs fire at players: each ARC's weapon from the game data (the first of its weapons with a procedural activation
-/// pattern and a muzzle, the kind an ARC fires at its target) and its shooting profile from the content. A weapon whose
+/// How ARCs fire at players: each ARC's weapon from the game data (the first of its weapons with a muzzle that fires single
+/// shots or a procedural activation pattern) and its shooting profile from the content. A weapon whose
 /// state machine's states are not known (<see cref="ArcClass.TurretStates"/>) is not fired (<see cref="Unsupported"/>).
 /// </summary>
 public sealed class ArcShootingData
@@ -51,7 +51,11 @@ public sealed class ArcShootingData
         foreach (ArcClass arc in Arcs.All)
         {
             if (sets.GetValueOrDefault(arc.Class.Class)?.Weapons
-                    .FirstOrDefault(candidate => candidate is { Pattern.Kind: ArcActivationPatternKind.Procedural, Muzzles.Count: > 0 }) is not { } weapon)
+                    .FirstOrDefault(candidate => candidate is
+                    {
+                        Pattern.Kind: ArcActivationPatternKind.Single or ArcActivationPatternKind.Procedural,
+                        Muzzles.Count: > 0,
+                    }) is not { } weapon)
             {
                 continue;
             }

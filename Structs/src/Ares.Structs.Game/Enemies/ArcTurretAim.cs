@@ -14,14 +14,15 @@ namespace Ares.Structs.Game.Enemies;
 /// <param name="UnknownOffsets">Three quantized values around <see cref="ArcTurretAim.NeutralOffset"/> that drift while the ARC aims.</param>
 /// <param name="UnknownStamp">A value that rises with time while the ARC aims (about 32 per second); 0 by default.</param>
 /// <param name="Target">The target's <see cref="ArcAiState.TargetComponentName"/> component; 0 for none.</param>
-public sealed record ArcGunAim(int PartId, int Mode, Vector3D AimPoint, (int X, int Y, int Z) UnknownOffsets, int UnknownStamp, ulong Target)
+/// <param name="UnknownKind">A value each ARC class has its own of (<see cref="ArcClass.TurretAimKind"/>).</param>
+public sealed record ArcGunAim(int PartId, int Mode, Vector3D AimPoint, (int X, int Y, int Z) UnknownOffsets, int UnknownStamp, ulong Target, int UnknownKind = 1)
 {
     private const int AimPointXField = 0;
     private const int UnknownOffsetXField = 12;
     private const int UnknownStampField = 17;
     private const int PartIdField = 19;
     private const int ModeField = 21;
-    private const int UnknownOneField = 22;
+    private const int UnknownKindField = 22;
     private const int TargetField = 23;
 
     internal static IReadOnlyList<PendulumField> Fields =>
@@ -37,7 +38,7 @@ public sealed record ArcGunAim(int PartId, int Mode, Vector3D AimPoint, (int X, 
         int[] offsets = [UnknownOffsets.X, UnknownOffsets.Y, UnknownOffsets.Z];
         PendulumScalarField offset = (PendulumScalarField)fields[UnknownOffsetXField];
         if (PartId is < 0 or >= byte.MaxValue || Mode is not (ArcTurretAim.Tracking or ArcTurretAim.Locked) || Target > uint.MaxValue
-            || stampValue < 0 || stampValue >= stamp.Maximum || offsets.Any(value => value < 0 || value >= offset.Maximum))
+            || UnknownKind is < 0 or > byte.MaxValue || stampValue < 0 || stampValue >= stamp.Maximum || offsets.Any(value => value < 0 || value >= offset.Maximum))
         {
             throw new ArgumentException("Turret aim value outside its field");
         }
@@ -54,7 +55,7 @@ public sealed record ArcGunAim(int PartId, int Mode, Vector3D AimPoint, (int X, 
         Add(values, fields, UnknownStampField, (ulong)stampValue);
         Add(values, fields, PartIdField, (ulong)PartId);
         Add(values, fields, ModeField, (ulong)Mode);
-        Add(values, fields, UnknownOneField, 1);
+        Add(values, fields, UnknownKindField, (ulong)UnknownKind);
         Add(values, fields, TargetField, Target);
         return values;
     }
@@ -74,7 +75,8 @@ public sealed record ArcGunAim(int PartId, int Mode, Vector3D AimPoint, (int X, 
                 ArcTurretAim.AimPointRange.Value(Get(AimPointXField + 2))),
             ((int)Get(UnknownOffsetXField), (int)Get(UnknownOffsetXField + 1), (int)Get(UnknownOffsetXField + 2)),
             (int)((long)Get(UnknownStampField) - stamp.Default),
-            Get(TargetField));
+            Get(TargetField),
+            (int)Get(UnknownKindField));
 
         ulong Get(int field) => PendulumCodec.Integer(fields[field], element);
     }

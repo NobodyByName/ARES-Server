@@ -86,7 +86,7 @@ public readonly record struct ArcPatternSummary(ulong Target, double Distance, b
 /// An ARC's weapon state machine, timed by the raid clock and updated once per distinct time. In combat with a target it
 /// sees, a random delay after entering combat, it starts: the start event (target and its location), then winding up on
 /// its next update while the guns track the target. Once wound up it locks its aim on the target (with lead) and turns
-/// ready; then it sends the activation pattern with its first shot and fires the pattern, each shot a shot state and a
+/// ready; then it fires its single shot, or sends the procedural activation with its first shot and fires that pattern, each shot a shot state and a
 /// bullet (aimed anew at each shot when its profile tracks in bursts: at the target while seen, else ahead where it looks),
 /// followed by a wait state on the next update, and each shot once more than its delay has passed since the
 /// previous one. After the last wait the pattern ends, and it cools down on the next update; wound down, it stops and
@@ -99,17 +99,17 @@ public readonly record struct ArcPatternSummary(ulong Target, double Distance, b
 internal sealed class ArcFireControl
 {
     private readonly ArcFireLog _log;
-    private readonly ProceduralPatternSettings _settings;
+    private readonly ProceduralPatternSettings? _settings;
     private readonly double _worldStart;
     private readonly byte _capability;
-    private readonly ProceduralTurretStates _states;
+    private readonly TurretStates _states;
     private double _lastUpdate = double.NegativeInfinity;
     private byte _sequence;
     private double _phaseAt;
     private double? _combatSince;
     private double _nextStartAt;
     private double? _sightLostAt;
-    private ProceduralPattern? _pattern;
+    private IReadOnlyList<double>? _delays;
     private ProceduralActivationCall? _activation;
     private double _startedAt;
     private int _shot;
@@ -126,7 +126,7 @@ internal sealed class ArcFireControl
     /// <param name="fullHealth">Each part's full health by part id, null for an ARC that takes no damage.</param>
     /// <param name="worldStart">Raid clock at the start of the raid's world time, which the aim stamp counts from.</param>
     /// <param name="seed">Seed of its delays, patterns and spread.</param>
-    public ArcFireControl(ArcWeapon weapon, ProceduralTurretStates states, ArcShootingProfile profile, ArcFireLog log, IReadOnlyList<double>? fullHealth, double worldStart, int seed)
+    public ArcFireControl(ArcWeapon weapon, TurretStates states, ArcShootingProfile profile, ArcFireLog log, IReadOnlyList<double>? fullHealth, double worldStart, int seed)
     {
         Weapon = weapon;
         _states = states;
@@ -136,13 +136,14 @@ internal sealed class ArcFireControl
         _worldStart = worldStart;
         _capability = checked((byte)weapon.CapabilityId);
         ArcActivationPattern pattern = weapon.Pattern;
-        _settings = new ProceduralPatternSettings(pattern.TimeBetweenActivations, pattern.TimeBetweenActivationsRandomness, pattern.DesiredPatternDuration,
-            pattern.AddImmediateInitialBurst, pattern.BurstType switch
-            {
-                ArcProceduralBurstType.Short => ProceduralBurstType.Short,
-                ArcProceduralBurstType.Long => ProceduralBurstType.Long,
-                _ => ProceduralBurstType.Mixed,
-            });
+        _settings = pattern.Kind != ArcActivationPatternKind.Procedural ? null
+            : new ProceduralPatternSettings(pattern.TimeBetweenActivations, pattern.TimeBetweenActivationsRandomness, pattern.DesiredPatternDuration,
+                pattern.AddImmediateInitialBurst, pattern.BurstType switch
+                {
+                    ArcProceduralBurstType.Short => ProceduralBurstType.Short,
+                    ArcProceduralBurstType.Long => ProceduralBurstType.Long,
+                    _ => ProceduralBurstType.Mixed,
+                });
         Random = new Random(seed);
     }
 
@@ -274,20 +275,21 @@ internal sealed class ArcFireControl
             return;
         }
 
-        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || !situation.Steady))
+        double distance = gunner.DistanceTo(feet);
+        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || !situation.Steady || distance > Profile.MaxDistance))
         {
             return;
         }
 
         (Target, Forced, Locked, Phase, _phaseAt, _startedAt) = (situation.Target, forced, false, ArcFirePhase.Starting, now, now);
-        (_pattern, _activation, _shot, _reached, _waitDue, _sightLostAt) = (null, null, 0, 0, false, null);
-        _distance = gunner.DistanceTo(feet);
+        (_delays, _activation, _shot, _reached, _waitDue, _sightLostAt) = (null, null, 0, 0, false, null);
+        _distance = distance;
         StartLocation = feet with { Z = feet.Z + Profile.AimHeight };
         Restamp(now);
         Events(now, Event(CapabilityEventType.Start, Target, StartLocation));
     }
 
-    // Wound up: the aim locks on the target with lead and it turns ready, drawing its pattern.
+    // Wound up: the aim locks on the target with lead and it turns ready, drawing its pattern (a single shot comes at once).
     private ArcPatternSummary? WindUp(double now, ArcFireSituation situation, IArcGunner gunner)
     {
         if (Interruption(now, situation, Profile.InterruptOnSightLossInWindUp) is { } interruption)
@@ -312,9 +314,17 @@ internal sealed class ArcFireControl
 
         Restamp(now);
         States(now, State(_states.Ready));
-        ProceduralActivation activation = ProceduralActivation.Pick(Random);
-        _pattern = ProceduralPattern.Generate(_settings, activation);
-        _activation = new ProceduralActivationCall(_capability, activation.CalculationData, activation.Seed);
+        if (_settings is not null)
+        {
+            ProceduralActivation activation = ProceduralActivation.Pick(Random);
+            _delays = ProceduralPattern.Generate(_settings, activation).Delays;
+            _activation = new ProceduralActivationCall(_capability, activation.CalculationData, activation.Seed);
+        }
+        else
+        {
+            _delays = [0];
+        }
+
         (Phase, _lastShotAt) = (ArcFirePhase.Firing, now);
         return null;
     }
@@ -328,21 +338,21 @@ internal sealed class ArcFireControl
             return Interrupt(now, interruption);
         }
 
-        ProceduralPattern pattern = _pattern!;
+        IReadOnlyList<double> delays = _delays!;
         List<CapabilityStateChange> states = [];
         if (_waitDue)
         {
             states.Add(State(_states.Wait));
             _waitDue = false;
         }
-        else if (_shot >= pattern.Delays.Count)
+        else if (_shot >= delays.Count)
         {
             States(now, State(_states.PatternEnd));
             Phase = ArcFirePhase.PatternEnded;
             return Summary(now, null);
         }
 
-        if (_shot >= pattern.Delays.Count || !(now - _lastShotAt > pattern.Delays[_shot]))
+        if (_shot >= delays.Count || !(now - _lastShotAt > delays[_shot]))
         {
             States(now, [.. states]);
             return null;
@@ -434,7 +444,7 @@ internal sealed class ArcFireControl
     }
 
     private ArcPatternSummary Summary(double now, string? interruption) =>
-        new(Target, _distance, Forced, _startedAt, now, _pattern?.Delays.Count, _shot, _reached, interruption);
+        new(Target, _distance, Forced, _startedAt, now, _delays?.Count, _shot, _reached, interruption);
 
     private void Restamp(double now) => Stamp = (int)Math.Clamp(Math.Round(Profile.AimStampPerSecond * (now - _worldStart)), 0, int.MaxValue);
 

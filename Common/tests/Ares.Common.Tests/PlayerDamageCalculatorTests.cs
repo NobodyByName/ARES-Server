@@ -207,7 +207,7 @@ public sealed class PlayerDamageCalculatorTests
     {
         GameDataSet data = RealGameData.Data;
         PlayerHitZones zones = new(s_rules, data.PlayerHealth);
-        ArcWeapon rifle = Assert.Single(data.ArcWeapons.All.SelectMany(set => set.Weapons));
+        ArcWeapon rifle = Assert.Single(data.ArcWeapons.ByClass[Arcs.Wasp.Class.Class].Weapons);
         ShieldDefinition light = data.Items.Shields.Single(shield => shield.MaxArmorHealth.Equals(40));
         PlayerShield shield = new(40, 40, light.DamageMitigationPerPlate, PlayerShield.CoverageOf(light.ArmorZones), light.DurabilityLossFromArmorDamage);
 

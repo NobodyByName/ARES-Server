@@ -14,7 +14,11 @@ namespace Ares.Structs.Game.Enemies;
 /// <param name="NetCullDistance">Distance within which it is relevant to a player, in centimetres.</param>
 /// <param name="TurretStates">The states of its weapons' turret state machines, by the state machine's class path.</param>
 public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyType, ArcBlackboard Blackboard, IReadOnlyList<string> AttributeSets, double NetCullDistance,
-    IReadOnlyDictionary<string, ProceduralTurretStates> TurretStates);
+    IReadOnlyDictionary<string, TurretStates> TurretStates)
+{
+    /// <summary>What its guns' <see cref="ArcGunAim.UnknownKind"/> is.</summary>
+    public int TurretAimKind { get; init; } = 1;
+}
 
 /// <summary>
 /// ARC enemies: Constructable pawns (<c>AConstructableBase</c>). A spawned ARC is the actor, then its attribute sets
@@ -26,8 +30,11 @@ public static class Arcs
     /// <summary>The Wasp, a light flying drone.</summary>
     public static ArcClass Wasp => WaspArc.Class;
 
+    /// <summary>The Hornet, an armored flying drone that stuns.</summary>
+    public static ArcClass Hornet => HornetArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
-    public static IReadOnlyList<ArcClass> All { get; } = [Wasp];
+    public static IReadOnlyList<ArcClass> All { get; } = [Wasp, Hornet];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

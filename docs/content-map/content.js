@@ -130,13 +130,13 @@ globalThis.AresContent = {
               "name": "Damaging ARCs",
               "id": "arc-damage",
               "status": "working",
-              "note": "Wasp only."
+              "note": "Wasp; the Hornet too, not yet shown in a live run."
             },
             {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp only. After downing its target a Wasp stops instead of searching for others."
+              "note": "Wasp; the Hornet's stunning bolt too, not yet shown in a live run. After downing its target an ARC stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
@@ -1151,7 +1151,8 @@ globalThis.AresContent = {
             {
               "name": "Hornet",
               "technical": "DA_EnemyType_LightDroneElite",
-              "status": "missing"
+              "status": "present",
+              "note": "Flies, fights and stuns with its taser; not yet shown in a live run. Placed by operator command."
             },
             {
               "name": "Firefly",

@@ -22,7 +22,7 @@
 
 ## Movement
 
-`movement` in an ARC's file: `arcs/wasp.json`.
+`movement` in an ARC's file: `arcs/wasp.json` or `arcs/hornet.json`.
 
 | Section | Covers |
 | --- | --- |
@@ -102,6 +102,8 @@ What a flying ARC does once it notices something (`engagement`):
 | `repositionSpeed` | Top speed for small moves. |
 | `dashDistance` | It dashes when its position is farther than this. |
 | `minDashSpeed`, `maxDashSpeed` | Top speed of a dash, drawn each time. |
+| `stopToShoot` | `true`: hovers in place from its wind-up until its weapon has cooled down, then moves on. |
+| `shotMoveAngle` | How far around its target it may move after such a shot, 0 to 180. |
 | `repositionSeconds` | How often it checks that it can still see its target from its position. |
 | `probeAngles` | If it can't, the angles around the target it tries next. |
 

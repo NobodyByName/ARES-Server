@@ -64,6 +64,17 @@ public sealed class ArcContentTests : IDisposable
         Assert.Contains("wasp", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void The_shipped_hornet_loads_with_its_own_flight()
+    {
+        ArcMovementProfile hornet = ShippedContent.Value.ArcMovement[Arcs.Hornet];
+        Assert.Equal((156.3, 15.0, 65.0), (hornet.Physics.Mass, hornet.MaxBank, hornet.BodyRadius));
+        Assert.Equal((1200, 540, 1080), (hornet.Engagement.StandOffDistance, hornet.Engagement.MinDashSpeed, hornet.Engagement.MaxDashSpeed));
+        Assert.Equal((true, 45.0), (hornet.Engagement.StopToShoot, hornet.Engagement.ShotMoveAngle));
+        Assert.Equal((2000.0, 3.1, false), (ShippedContent.Value.ArcShooting[Arcs.Hornet].MaxDistance, ShippedContent.Value.ArcShooting[Arcs.Hornet].ReengageSeconds,
+            ShippedContent.Value.ArcShooting[Arcs.Hornet].TrackInBurst));
+    }
+
     [RealDataFact]
     public void A_spawner_on_a_route_the_map_lacks_is_refused()
     {
@@ -188,6 +199,8 @@ public sealed class ArcContentTests : IDisposable
         ShippedContent.CopyTo(_directory);
         string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         string text = File.ReadAllText(path);
+        File.WriteAllText(path, text.Replace("\"shotMoveAngle\": 0", "\"shotMoveAngle\": 181", StringComparison.Ordinal));
+        Assert.Contains("shotMoveAngle", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace("\"maxHeight\": 1000", "\"maxHeight\": 100", StringComparison.Ordinal));
         Assert.Contains("engagement", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace("\"hoverSpeed\": \"normal\"", "\"hoverSpeed\": \"ludicrous\"", StringComparison.Ordinal));

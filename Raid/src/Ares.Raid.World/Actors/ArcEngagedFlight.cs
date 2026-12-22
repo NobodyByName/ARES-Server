@@ -116,6 +116,9 @@ public sealed class ArcEngagedFlight : IArcPilot
     private bool _dashing;
     private double _dashSpeed;
 
+    // Combat: whether it stopped to shoot and has yet to pick its next stand-off point.
+    private bool _stopped;
+
     // Combat: whether it pursues a target it lost sight of (its search carries on once it is no longer in combat).
     private bool _pursuing;
 
@@ -164,6 +167,12 @@ public sealed class ArcEngagedFlight : IArcPilot
 
     /// <summary>The point it flies to or holds, or null while it brakes.</summary>
     public Vector3D? Goal => _goal?.ToVector3D();
+
+    /// <summary>
+    /// Whether its weapon is running, from the start of a pattern to the end of its cool-down: an ARC that stops to shoot
+    /// (<see cref="ArcEngagementProfile.StopToShoot"/>) hovers in place meanwhile, and flies to a new stand-off point after.
+    /// </summary>
+    public bool Shooting { get; set; }
 
     /// <summary>Whether it is back at its home, idle, to hand back to its idle movement (<see cref="ArcFlight"/>).</summary>
     public bool Returned { get; private set; }
@@ -413,9 +422,16 @@ public sealed class ArcEngagedFlight : IArcPilot
     // then; it dashes to a point far off and always faces its target. When no stand-off point sees its target, it flies to a
     // vantage point that sees it. When it does not see it, it pursues it at once, as it searches: from vantage point to
     // vantage point around where its target was headed, never waiting where its target is not; once it sees it again it
-    // takes up its stand-off anew.
+    // takes up its stand-off anew. One that stops to shoot brakes and hovers, facing its target, while its weapon runs, then
+    // flies to a new bearing around its target.
     private ArcEngagedLeg Fighting(Double3 location, double yaw, double clock)
     {
+        if (Shooting && _settings.StopToShoot)
+        {
+            _stopped = true;
+            return new ArcEngagedLeg(null, FacingFocus(location), 0);
+        }
+
         ArcPerception perception = _perception;
         Vector3D? visible = perception.TargetLocation;
         if (visible is null && (perception.LastKnownLocation ?? perception.Stimulus) is not null)
@@ -443,6 +459,13 @@ public sealed class ArcEngagedFlight : IArcPilot
             _height = _settings.MinHeight + (_random.NextDouble() * (_settings.MaxHeight - _settings.MinHeight));
             _bearing = Bearing(target, location);
             (_evaluateAt, _strafeUntil, _blind) = (clock, clock, false);
+        }
+
+        if (_stopped)
+        {
+            _stopped = false;
+            _bearing = Bearing(target, location) + (((_random.NextDouble() * 2) - 1) * _settings.ShotMoveAngle * ToRadians);
+            _evaluateAt = clock;
         }
 
         if (clock >= _strafeUntil)
@@ -484,11 +507,12 @@ public sealed class ArcEngagedFlight : IArcPilot
     }
 
     // Keeps to the side of its target it is on, and finds a stand-off point there with a line of sight: its own, else the
-    // first probed bearing that has one; with none it is blind (and seeks a vantage point).
+    // first probed bearing that has one; with none it is blind (and seeks a vantage point). Its slack leaves it the way to
+    // the bearing it flies to after a shot.
     private void Position(Double3 target, Double3 location)
     {
         double side = Bearing(target, location);
-        if (Math.Abs(Math.IEEERemainder(side - _bearing, 2 * Math.PI)) > BearingSlack * ToRadians)
+        if (Math.Abs(Math.IEEERemainder(side - _bearing, 2 * Math.PI)) > (BearingSlack + _settings.ShotMoveAngle) * ToRadians)
         {
             _bearing = side;
         }

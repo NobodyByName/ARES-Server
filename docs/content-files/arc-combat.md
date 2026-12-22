@@ -6,7 +6,7 @@
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
-Each ARC ARES can spawn has its own file. It only spawns the Wasp today: `arcs/wasp.json`.
+Each ARC ARES can spawn has its own file: `arcs/wasp.json` and `arcs/hornet.json`.
 
 ## Shooting
 
@@ -22,6 +22,7 @@ speed and range) comes from the game data. To change how much damage players tak
 | `start.reengageSeconds` | Wait between bursts. |
 | `start.sightRequired` | `true`: only starts a burst while it sees its target. |
 | `start.maxTiltDegrees` | Doesn't start a burst while tilted more than this. |
+| `start.maxDistance` | Doesn't start a burst on a target farther than this. |
 | `timing.windUpExtraSeconds` | Added to the weapon's wind-up. |
 | `timing.windDownExtraSeconds` | Added to the weapon's wind-down. |
 | `aim.height` | Height above the target's feet it aims at. |
@@ -41,7 +42,11 @@ of sight:
 | `onSightLossInBurst` | Stop while firing. |
 | `sightLossGraceSeconds` | How long the target must be out of sight first. |
 
-Raid logs each burst as a `raid_arc_shot` event, with the shots that reached the target.
+Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
+only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,
+then 3 seconds during which another bolt can't stun.
+
+Raid logs each burst as a `raid_arc_shot` event, with the shots aimed right at where the target stood.
 
 ## Damage to ARCs
 

@@ -332,6 +332,7 @@ public sealed partial class WorldArcs
         ArcPerception perception = motion.Forced is { Alertness: ArcAiState.Idle } ? ArcPerception.None : Perception(arc);
         if (Engage(arc, motion, perception) is { } engaged)
         {
+            engaged.Shooting = motion.Fire is { Phase: not ArcFirePhase.Idle };
             engaged.Advance(now, perception);
             Advanced(arc, motion, engaged.Body);
             if (!engaged.Returned || motion.Flight is not { } route || !engaged.Body.Calm)

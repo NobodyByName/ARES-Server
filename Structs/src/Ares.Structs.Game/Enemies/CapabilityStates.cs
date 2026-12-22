@@ -98,10 +98,10 @@ public sealed record CapabilityStateChange(byte CapabilityId, CapabilityStatePat
 }
 
 /// <summary>
-/// The states of a turret state machine that fires a procedural activation pattern. A pattern runs Start,
-/// <paramref name="Windup"/>, <paramref name="Ready"/>, the procedural activation, then <paramref name="Shot"/> and
-/// <paramref name="Wait"/> per shot, <paramref name="PatternEnd"/>, <paramref name="Cooldown"/>, and Stop with
-/// <paramref name="Idle"/>; an interrupted pattern enters <paramref name="Interrupted"/>.
+/// The states of a turret state machine. A pattern runs Start, <paramref name="Windup"/>, <paramref name="Ready"/>, the
+/// procedural activation (a procedural pattern only), then <paramref name="Shot"/> and <paramref name="Wait"/> per shot,
+/// <paramref name="PatternEnd"/>, <paramref name="Cooldown"/>, and Stop with <paramref name="Idle"/>; an interrupted
+/// pattern enters <paramref name="Interrupted"/>.
 /// </summary>
 /// <param name="Windup">Winding up after Start: the telegraph and laser run while the guns track the target.</param>
 /// <param name="Ready">Wound up: the aim locks on the target's location.</param>
@@ -111,7 +111,7 @@ public sealed record CapabilityStateChange(byte CapabilityId, CapabilityStatePat
 /// <param name="Cooldown">Winding down after the pattern.</param>
 /// <param name="Idle">Not running (sent with Stop).</param>
 /// <param name="Interrupted">The pattern was cut short.</param>
-public sealed record ProceduralTurretStates(
+public sealed record TurretStates(
     CapabilityStatePath Windup,
     CapabilityStatePath Ready,
     CapabilityStatePath Shot,

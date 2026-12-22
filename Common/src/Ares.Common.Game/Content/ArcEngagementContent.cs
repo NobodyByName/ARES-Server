@@ -49,7 +49,9 @@ internal sealed record ArcEngagementDocument(
     [property: JsonPropertyName("pursuitLeadSeconds")] double PursuitLeadSeconds,
     [property: JsonPropertyName("leashDistance")] double LeashDistance,
     [property: JsonPropertyName("returnDistance")] double ReturnDistance,
-    [property: JsonPropertyName("sightClearness")] double SightClearness);
+    [property: JsonPropertyName("sightClearness")] double SightClearness,
+    [property: JsonPropertyName("stopToShoot")] bool StopToShoot,
+    [property: JsonPropertyName("shotMoveAngle")] double ShotMoveAngle);
 
 /// <summary>Checks an ARC's engaged movement.</summary>
 internal static class ArcEngagementContent
@@ -89,6 +91,11 @@ internal static class ArcEngagementContent
                 + "min, transitSpeed at least repositionSpeed, standOffSpread below standOffDistance, lookAroundAngle at most 180 and sightClearness from 0 to 1");
         }
 
+        if (row.ShotMoveAngle is not (>= 0 and <= 180))
+        {
+            throw invalid($"{where}: shotMoveAngle must be from 0 to 180");
+        }
+
         if (row.ProbeAngles.Count == 0 || row.ProbeAngles.Any(angle => !double.IsFinite(angle)))
         {
             throw invalid($"{where} needs at least one finite probe angle");
@@ -108,6 +115,6 @@ internal static class ArcEngagementContent
             row.YawRateResponse, row.Clearance, row.ReactionSeconds, row.LookAroundSeconds, row.LookAroundAngle, [.. row.VantageRadii], [.. row.VantageHeights],
             row.VantageBearings, row.VantageChecksPerStep, row.VantageTravelWeight, row.VantageHeightWeight, row.VantageTurnWeight, row.StimulusLookSeconds,
             row.SearchRadius, row.SearchProbes, row.SearchSightRange, row.SearchDwellSeconds, row.PursuitLeadSeconds, row.LeashDistance, row.ReturnDistance,
-            row.SightClearness);
+            row.SightClearness, row.StopToShoot, row.ShotMoveAngle);
     }
 }

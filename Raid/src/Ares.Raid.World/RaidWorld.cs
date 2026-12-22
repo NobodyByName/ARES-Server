@@ -191,8 +191,9 @@ public sealed class RaidWorld
 
     /// <summary>
     /// Lands an ARC's bullet on the player it reached (<see cref="WorldArcs.BulletLanded"/>): the weapon's damage on the zone
-    /// at the bullet's height on the capsule, through <see cref="PlayerDamage"/>. A player who left the raid, left it with an
-    /// elevator or vanished meanwhile takes nothing.
+    /// at the bullet's height on the capsule, through <see cref="PlayerDamage"/>, and the stun of a weapon whose bullets carry
+    /// it (<see cref="PlayerElectrification"/>), which only a player still up takes. A player who left the raid, left it with
+    /// an elevator or vanished meanwhile takes nothing.
     /// </summary>
     /// <param name="hit">The bullet.</param>
     /// <returns>What the hit did; null when it landed on no one or its weapon deals no damage.</returns>
@@ -206,7 +207,13 @@ public sealed class RaidWorld
         }
 
         PlayerHitSource shown = new(hit.ArcGuid, hit.Arc, hit.Weapon.Ability.ProjectileClass, hit.Muzzle, hit.Impact, hit.Normal, GameData.Data.Names.BulletDamageTag);
-        return PlayerDamage.Apply(player, damage, string.Create(CultureInfo.InvariantCulture, $"{hit.Class.Name} {hit.Arc}"), shown);
+        PlayerDamageOutcome outcome = PlayerDamage.Apply(player, damage, string.Create(CultureInfo.InvariantCulture, $"{hit.Class.Name} {hit.Arc}"), shown);
+        if (hit.Weapon.Ability.DamageEffects.Contains(ElectrifiedEffects.Stun.EffectClass, StringComparer.Ordinal))
+        {
+            player.Electrification.Electrify(WorldSeconds(Clock()));
+        }
+
+        return outcome;
     }
 
     /// <summary>

@@ -129,7 +129,9 @@
       "pursuitLeadSeconds": 1.5,
       "leashDistance": 12000,
       "returnDistance": 300,
-      "sightClearness": 0.8
+      "sightClearness": 0.8,
+      "stopToShoot": false,
+      "shotMoveAngle": 0
     }
   },
   "awareness": {
@@ -217,6 +219,7 @@
       "firstDelaySeconds": { "min": 1.5, "max": 2.2 },
       "reengageSeconds": 1.87,
       "sightRequired": true,
+      "maxDistance": 80000,
       "maxTiltDegrees": 45
     },
     "timing": {

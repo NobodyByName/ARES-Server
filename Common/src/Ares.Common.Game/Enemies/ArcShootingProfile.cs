@@ -9,6 +9,7 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="FirstDelayMaxSeconds">Longest delay from entering combat to its first pattern, in seconds.</param>
 /// <param name="ReengageSeconds">Delay from a pattern's stop to the next pattern's start, in seconds.</param>
 /// <param name="SightRequired">Whether it starts a pattern only while it sees its target.</param>
+/// <param name="MaxDistance">Farthest target it starts a pattern on, in centimetres.</param>
 /// <param name="MaxTiltDegrees">Most it may tilt from level (a hit knocking it about) to start a pattern, in degrees.</param>
 /// <param name="WindUpExtraSeconds">Seconds added to the weapon's wind-up before it is ready (counted from the start).</param>
 /// <param name="WindDownExtraSeconds">Seconds added to the weapon's wind-down before it stops.</param>
@@ -31,6 +32,7 @@ public sealed record ArcShootingProfile(
     double FirstDelayMaxSeconds,
     double ReengageSeconds,
     bool SightRequired,
+    double MaxDistance,
     double MaxTiltDegrees,
     double WindUpExtraSeconds,
     double WindDownExtraSeconds,
