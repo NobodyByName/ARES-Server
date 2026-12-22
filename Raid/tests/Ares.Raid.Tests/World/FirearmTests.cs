@@ -320,6 +320,21 @@ public sealed class FirearmTests
     }
 
     [Fact]
+    public void A_gun_whose_one_round_fills_the_magazine_starts_full_and_keeps_its_rounds()
+    {
+        (RaidInventory inventory, _, ContainerItem gun) = Armed(EnergyBurstRifle, 15);
+        double loaded = inventory.Weight;
+
+        Assert.Equal((Stats(inventory, gun).ClipSize, 15), (gun.AmmoInClip, inventory.Reserve(gun)));
+        Assert.True(inventory.SetChamber(gun.Id, 1));
+        Assert.Equal(loaded, inventory.Weight, precision: 6);
+
+        // Its magazine cannot be unloaded, so an extraction brings home the rounds outside it alone.
+        IReadOnlyList<CarriedItem> home = inventory.CarriedHome(RaidOutcomes.Extracted, out int lost);
+        Assert.Equal((15L, 0), (home.Where(item => item.Item.GameAssetId == TestGameData.Items.AssetIds[Ammo(gun)]).Sum(item => item.Item.Amount), lost));
+    }
+
+    [Fact]
     public void A_gun_whose_one_round_fills_the_magazine_takes_one_round_from_the_reserve()
     {
         (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(EnergyBurstRifle, 15);

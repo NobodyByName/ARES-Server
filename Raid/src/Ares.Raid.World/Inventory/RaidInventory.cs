@@ -96,7 +96,13 @@ public sealed partial class RaidInventory
         Containers = containers.AsReadOnly();
         try
         {
-            // Loadout guns are stored unloaded; a raid starts with each equipped gun loaded from carried ammo.
+            // Loadout guns are stored unloaded; a raid starts with each equipped gun loaded from carried ammo. A gun whose
+            // magazine one round fills starts with a full one instead, wherever it is carried.
+            foreach (ContainerItem gun in Containers.SelectMany(container => container.Items).OfType<ContainerItem>().Where(FilledByOneRound).ToArray())
+            {
+                SetChamber(gun.Id, Firearm(gun)!.ClipSize);
+            }
+
             foreach (int slot in (int[])[InventoryBlackboard.Firearm1Slot, InventoryBlackboard.Firearm2Slot])
             {
                 // With fewer rounds than the magazine holds, the gun takes them all.
@@ -201,8 +207,9 @@ public sealed partial class RaidInventory
 
     /// <summary>
     /// Current carried weight, counting stack amounts, chambered rounds and the mods installed in carried weapons, and
-    /// excluding the equipped augment. The mods of a weapon that left the inventory do not count, although its mod
-    /// container keeps them. The weapons in the two weapon slots count half for a player with the skill for it.
+    /// excluding the equipped augment and the magazines one round fills. The mods of a weapon that left the inventory do not
+    /// count, although its mod container keeps them. The weapons in the two weapon slots count half for a player with the
+    /// skill for it.
     /// </summary>
     public double Weight
     {
@@ -223,7 +230,7 @@ public sealed partial class RaidInventory
     // What a carried item weighs with its installed mods and chambered rounds.
     private double WeightOf(ContainerItem carried) => InstalledMods(carried).Prepend(carried)
         .Sum(item => (_unitWeights[item.AssetIndex] * item.Amount)
-            + (item.AmmoInClip > 0 && Items.Traits.Of(item.AssetIndex).Ammunition is { } ammo ? item.AmmoInClip * Items.UnitWeights[checked((ushort)ammo)] : 0));
+            + (item.AmmoInClip > 0 && !FilledByOneRound(item) && Items.Traits.Of(item.AssetIndex).Ammunition is { } ammo ? item.AmmoInClip * Items.UnitWeights[checked((ushort)ammo)] : 0));
 
     /// <summary>Heavy Ammo available in carried containers, excluding rounds already chambered.</summary>
     public int HeavyAmmo => Rounds(Items.HeavyAmmoIndex);
@@ -453,7 +460,7 @@ public sealed partial class RaidInventory
     /// Only the player's own containers count: items in an open world container or dropped into the world stay behind,
     /// and the raid's hand items are not kept. An extraction unloads the rounds in carried weapons onto carried stacks
     /// of that ammunition (backpack, quick-use, then safe pocket slots), then into new stacks in empty backpack and
-    /// quick-use slots. The live inventory does not change.
+    /// quick-use slots. A magazine that one round fills cannot be unloaded. The live inventory does not change.
     /// </remarks>
     /// <param name="outcome">See <see cref="RaidOutcomes"/>: an extraction keeps the whole loadout, a lost raid only the safe pocket items.</param>
     /// <param name="lostRounds">Unloaded rounds that found no room and stay behind.</param>
@@ -524,7 +531,7 @@ public sealed partial class RaidInventory
             {
                 Mods = [.. ModSlots(item).Select((mod, index) => mod is null ? null : new CarriedMod(index, Record(mod))).OfType<CarriedMod>()],
             });
-            if (!extracted || item.AmmoInClip <= 0 || Items.Traits.Of(item.AssetIndex).Ammunition is not { } ammo)
+            if (!extracted || item.AmmoInClip <= 0 || FilledByOneRound(item) || Items.Traits.Of(item.AssetIndex).Ammunition is not { } ammo)
             {
                 return;
             }

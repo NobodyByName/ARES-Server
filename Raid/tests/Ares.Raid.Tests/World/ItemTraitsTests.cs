@@ -112,7 +112,7 @@ public sealed class ItemTraitsTests
     }
 
     [Fact]
-    public void Every_firearm_unloads_its_rounds_as_its_own_ammunition_on_extraction()
+    public void Every_firearm_loaded_round_by_round_unloads_them_as_its_own_ammunition_on_extraction()
     {
         List<(int Item, long Ammo, long Rounds)> unloaded = [];
         foreach (ItemDefinition usable in TestGameData.Items.Definitions.CarriedItems)
@@ -134,8 +134,8 @@ public sealed class ItemTraitsTests
         }
 
         IReadOnlyDictionary<string, FirearmDefinition> firearms = TestGameData.Data.Items.FirearmsByClass;
-        Assert.Equal([.. TestGameData.Items.Definitions.CarriedItems.Where(item => firearms.ContainsKey(item.ItemClass))
-            .Select(item => (item.UsableIndex, TestGameData.Data.Items.ByTechnicalName[firearms[item.ItemClass].AmmoType!].AssetId, 1L))], unloaded);
+        Assert.Equal([.. TestGameData.Items.Definitions.CarriedItems.Where(item => firearms.TryGetValue(item.ItemClass, out FirearmDefinition? firearm) && !firearm.OneAmmoReloadsFullClip)
+            .Select(item => (item.UsableIndex,TestGameData.Data.Items.ByTechnicalName[firearms[item.ItemClass].AmmoType!].AssetId, 1L))], unloaded);
         Assert.Contains((TestGameData.Items.FerroIIndex, TestGameData.Items.HeavyAmmo.AssetId, 1L), unloaded);
     }
 

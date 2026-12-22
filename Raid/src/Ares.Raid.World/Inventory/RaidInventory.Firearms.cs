@@ -41,6 +41,12 @@ public sealed partial class RaidInventory
     }
 
     /// <summary>
+    /// Whether one round fills the item's magazine: such a gun starts a raid with a full magazine, which cannot be unloaded
+    /// (<c>CanEverUnload_CDO</c>) and weighs nothing.
+    /// </summary>
+    private bool FilledByOneRound(ContainerItem item) => Items.Firearms.TryGetValue(item.AssetIndex, out FirearmDefinition? firearm) && firearm.OneAmmoReloadsFullClip;
+
+    /// <summary>
     /// The state of each of a gun's mod slots as its simulation node holds it: the position of the installed mod among the
     /// slot's mods (<see cref="RaidItems.ModPositions"/>), or <see cref="WeaponProtocol.EmptyModSlot"/>.
     /// </summary>
