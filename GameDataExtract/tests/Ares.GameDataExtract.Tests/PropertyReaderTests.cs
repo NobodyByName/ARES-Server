@@ -119,12 +119,22 @@ public sealed class PropertyReaderTests
     }
 
     [Fact]
-    public void A_map_that_removes_archetype_keys_is_rejected()
+    public void A_map_that_removes_archetype_keys_reads_as_a_change()
     {
         StructSchema schema = new("Map", [new PropertyField("Lookup", PropertyType.MapOf(PropertyType.Int32, PropertyType.Int32))]);
-        byte[] block = [.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(0)];
+        byte[] block =
+        [
+            .. PropertyBlocks.Header(0), .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(7),
+            .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(8), .. BitConverter.GetBytes(9),
+        ];
 
-        Assert.Throws<InvalidDataException>(() => Read(block, schema, out _));
+        PropertyBag bag = Read(block, schema, out _);
+
+        MapChange change = bag.Get<MapChange>("Lookup");
+        Assert.Equal([7], change.Removed);
+        Assert.Equal([new KeyValuePair<object, object>(8, 9)], change.Added);
+        // Who does not know about removals is not told a map without them.
+        Assert.Throws<InvalidDataException>(() => bag.Get<KeyValuePair<object, object>[]>("Lookup"));
     }
 
     [Fact]

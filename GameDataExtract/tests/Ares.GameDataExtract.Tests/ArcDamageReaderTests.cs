@@ -1,8 +1,10 @@
 using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Enemies;
 using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
 
 namespace Ares.GameDataExtract.Tests;
 
@@ -30,6 +32,18 @@ public sealed class ArcDamageReaderTests
         // Member 1 is not read.
         CookedPackage unknown = Package([0x01, 0x03, .. Map([.. Name(Frame), .. Int(0)]), 0, 0, 0, 0]);
         Assert.Throws<InvalidDataException>(() => StyleTagConfigReader.Read(unknown, unknown.Exports[0]));
+    }
+
+    [Fact]
+    public void Collision_thresholds_can_be_left_at_their_defaults_replaced_or_removed()
+    {
+        KeyValuePair<object, object> heavy = new("EConstructableCollisionType::Heavy", 250f);
+
+        Assert.Equal(5, ArcDamageModelReader.Thresholds(null).Length);
+        Assert.Equal([(ArcCollisionType.Heavy, 250.0)], ArcDamageModelReader.Thresholds(new[] { heavy }));
+        Assert.Equal([ArcCollisionType.Medium, ArcCollisionType.VeryHeavy, ArcCollisionType.Heavy],
+            ArcDamageModelReader.Thresholds(new MapChange(["EConstructableCollisionType::VerySmall", "EConstructableCollisionType::Small"], [heavy])).Select(entry => entry.Type));
+        Assert.Throws<InvalidDataException>(() => ArcDamageModelReader.Thresholds(1));
     }
 
     [Fact]

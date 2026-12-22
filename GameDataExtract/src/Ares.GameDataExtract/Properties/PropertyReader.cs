@@ -156,7 +156,7 @@ internal static class PropertyReader
                 ReadNoRemovals(ref reader);
                 return ReadElements(package, ref reader, Inner(type), reader.ReadCount(MaxElements), depth);
             case PropertyKind.Map:
-                ReadNoRemovals(ref reader);
+                object[] removed = ReadElements(package, ref reader, Inner(type), reader.ReadCount(MaxElements), depth);
                 KeyValuePair<object, object>[] pairs = new KeyValuePair<object, object>[reader.ReadCount(MaxElements)];
                 for (int i = 0; i < pairs.Length; i++)
                 {
@@ -164,7 +164,7 @@ internal static class PropertyReader
                     pairs[i] = new KeyValuePair<object, object>(key, ReadValue(package, ref reader, type.Value ?? throw MissingPart(type), depth + 1));
                 }
 
-                return pairs;
+                return removed.Length > 0 ? new MapChange(removed, pairs) : pairs;
             case PropertyKind.Struct:
                 StructSchema schema = type.Struct ?? throw MissingPart(type);
                 return schema.Native == NativeLayout.None

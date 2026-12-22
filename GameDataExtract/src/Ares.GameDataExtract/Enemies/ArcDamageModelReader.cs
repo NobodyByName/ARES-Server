@@ -175,14 +175,21 @@ internal sealed class ArcDamageModelReader
     {
         ExportRef? service = _blueprints.Component(classExport, "CollisionService");
         PropertyBag values = service is { } found ? _sources.Defaults.Resolve(found) : EmptyBag();
-        (ArcCollisionType Type, double Threshold)[] thresholds = values.Get<KeyValuePair<object, object>[]?>("CollisionTypeThresholds", null) is { } stored
-            ? [.. stored.Select(pair => (CollisionType(pair.Key), NumberValue(pair.Value)))]
-            : s_defaultThresholds;
+        (ArcCollisionType Type, double Threshold)[] thresholds = Thresholds(values.Get<object?>("CollisionTypeThresholds", null));
         Dictionary<ArcCollisionType, (string? Effect, bool SelfDamage)> effects = CollisionEffects(service);
         return [.. thresholds.OrderBy(entry => entry.Threshold).Select(entry => effects.TryGetValue(entry.Type, out (string? Effect, bool SelfDamage) effect)
             ? new ArcCollisionClass(entry.Type, entry.Threshold, effect.Effect, effect.SelfDamage)
             : new ArcCollisionClass(entry.Type, entry.Threshold, null, true))];
     }
+
+    /// <summary>The thresholds a collision service stores, else its class default's, without those it removes.</summary>
+    internal static (ArcCollisionType Type, double Threshold)[] Thresholds(object? stored) => stored switch
+    {
+        null => s_defaultThresholds,
+        IReadOnlyList<KeyValuePair<object, object>> pairs => [.. pairs.Select(pair => (CollisionType(pair.Key), NumberValue(pair.Value)))],
+        MapChange change => [.. s_defaultThresholds.ExceptBy(change.Removed.Concat(change.Added.Select(pair => pair.Key)).Select(CollisionType), entry => entry.Type), .. Thresholds(change.Added)],
+        _ => throw new InvalidDataException($"The collision thresholds hold a {stored.GetType().Name}"),
+    };
 
     /// <summary>The effect and self-damage flag the collision service stores for each collision class (none without a service).</summary>
     private Dictionary<ArcCollisionType, (string? Effect, bool SelfDamage)> CollisionEffects(ExportRef? service)
