@@ -1,5 +1,6 @@
 using Ares.Common.Game.Inventory;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.World.Inventory.Firing;
 
@@ -58,9 +59,16 @@ internal abstract class FirearmFiring
         return firearm.Mechanism switch
         {
             DoubleActionMechanism doubleAction => new DoubleActionFiring(doubleAction),
+            ChargedBurstMechanism chargedBurst => new ChargedBurstFiring(chargedBurst),
             _ => new TriggerFiring(),
         };
     }
+
+    /// <summary>How far the firearm is charged, 0 to 1; 0 for a kind that does not charge.</summary>
+    internal double ChargeProgress { get; private protected set; }
+
+    /// <summary>What the kind's node holds that the plain weapon node does not (<see cref="FirearmNodeLayout.OwnFields"/>).</summary>
+    internal virtual IEnumerable<PendulumValue> NodeValues() => [];
 
     /// <summary>The trigger is pressed on an idle, loaded firearm whose timer has run out.</summary>
     internal abstract void Press(in FiringTick tick);

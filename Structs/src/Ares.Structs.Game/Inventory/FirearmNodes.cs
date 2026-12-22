@@ -40,8 +40,20 @@ public static class FirearmNodes
     /// <summary>The script class of the double action revolvers.</summary>
     public const string DoubleActionScriptClass = "UDoubleActionFirearm";
 
+    /// <summary>The script class of the firearms whose burst grows while the trigger is held.</summary>
+    public const string ChargedBurstScriptClass = "UChargedBurstWeapon";
+
+    /// <summary>
+    /// Charged burst node field holding the simulation time the charge started (<c>ChargeStartTick</c>, biased like the
+    /// other times).
+    /// </summary>
+    public const int ChargedBurstStartField = 16;
+
     /// <summary>The plain weapon node (<c>UPendulumWeaponNode</c>).</summary>
     public static FirearmNodeLayout Plain { get; } = new(WeaponProtocol.WeaponDescriptor, 1, []);
+
+    /// <summary>The node of a firearm with a charged burst (<c>UPendulumChargedBurstNode</c>).</summary>
+    public static FirearmNodeLayout ChargedBurst { get; } = new(49, 1, [ChargedBurstStartField]);
 
     /// <summary>
     /// The node of each kind of firearm a character can draw. Between such a firearm's Blueprint and <c>UItemBase</c> no
@@ -51,5 +63,6 @@ public static class FirearmNodes
     {
         [FirearmScriptClass] = Plain,
         [DoubleActionScriptClass] = Plain,
+        [ChargedBurstScriptClass] = ChargedBurst,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 }

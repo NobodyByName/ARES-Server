@@ -59,12 +59,7 @@ public sealed partial class RaidWeapons
     /// Slots an earlier quick-use item node laid out that hold no node at this tick: the client keeps their place in the
     /// layout (a later node reuses the lowest free one).
     /// </summary>
-    public IReadOnlyList<PendulumSlot> EmptyItemSlots(uint frame)
-    {
-        HashSet<int> taken = [.. FixedLayout().Select(entry => entry.Slot), .. _nodes.Where(node => node.Live(frame)).Select(node => node.Slot)];
-        return [.. _itemSlots.Where(entry => entry.Value.From <= frame && !taken.Contains(entry.Key)).OrderBy(entry => entry.Key)
-            .Select(entry => new PendulumSlot(entry.Key, entry.Value.Position, entry.Value.Pages, null, []))];
-    }
+    public IReadOnlyList<PendulumSlot> EmptyItemSlots(uint frame) => Slots().Empty(frame, slot => _nodes.Any(node => node.Slot == slot && node.Live(frame)));
 
     private List<PendulumVariable> Nodes(uint frame, IReadOnlyDictionary<Guid, ulong>? itemObjects, SnapHookUse? hook)
     {
@@ -83,16 +78,17 @@ public sealed partial class RaidWeapons
             result.Add(node with { Values = [.. node.Values.Where(value => value.Field != field), new PendulumIntegerValue(field, link)] });
         }
 
+        InventorySlots slots = Slots();
         for (int index = 0; index < equipped.Length; index++)
         {
             if (equipped[index] is { } item)
             {
-                result.Add(FirearmNode(index, item, frame, itemObjects?.GetValueOrDefault(item.Id) ?? 0));
+                result.Add(FirearmNode(index, slots.GunPosition(index), item, frame, itemObjects?.GetValueOrDefault(item.Id) ?? 0));
             }
         }
 
         // A quick-use item in hand, or being drawn or put away, has its own node.
-        result.AddRange(_nodes.Where(node => node.Live(frame)).Select(node => new PendulumVariable(node.Slot, node.Position,
+        result.AddRange(_nodes.Where(node => node.Live(frame)).Select(node => new PendulumVariable(node.Slot, slots.ItemPosition(node.Slot),
             node.Layout.Pages, node.Layout.Descriptor,
             [
                 new PendulumIntegerValue(node.Layout.NodeDataField, Signed(QuickItemProtocol.ItemNodeDataId)),
@@ -146,13 +142,24 @@ public sealed partial class RaidWeapons
         }
     }
 
-    /// <summary>The node of the firearm in weapon slot <paramref name="index"/>.</summary>
-    private PendulumVariable FirearmNode(int index, ContainerItem item, uint frame, ulong itemObject)
+    /// <summary>
+    /// The node of the firearm in weapon slot <paramref name="index"/>: what every firearm has, at the fields its kind has
+    /// it, and the values of its kind.
+    /// </summary>
+    private PendulumVariable FirearmNode(int index, int position, ContainerItem item, uint frame, ulong itemObject)
     {
         HeldFirearm gun = Get(item);
+        FirearmNodeLayout layout = NodeLayout(item);
+        return new PendulumVariable(WeaponProtocol.FirstWeaponSlot + index, position, layout.Pages, layout.Descriptor,
+            [.. FirearmValues(gun, item, frame, itemObject).Select(value => value with { Field = layout.Field(value.Field) }), .. gun.Firing.NodeValues()]);
+    }
+
+    /// <summary>What a firearm's node holds, by the fields of the plain weapon node.</summary>
+    private PendulumValue[] FirearmValues(HeldFirearm gun, ContainerItem item, uint frame, ulong itemObject)
+    {
         ItemDefinition row = _items.Carried[item.AssetIndex];
         FirearmStats stats = Stats(item);
-        return new PendulumVariable(WeaponProtocol.FirstWeaponSlot + index, WeaponProtocol.FirstWeaponPosition + index, 1, WeaponProtocol.WeaponDescriptor,
+        return
         [
             new PendulumIntegerValue(WeaponProtocol.WeaponNodeDataField, Signed(WeaponProtocol.WeaponNodeDataId)),
             new PendulumIntegerValue(WeaponProtocol.WeaponAssetField, item.AssetIndex),
@@ -180,6 +187,7 @@ public sealed partial class RaidWeapons
             new PendulumIntegerValue(WeaponProtocol.WeaponStateField, (ulong)gun.State),
             new PendulumIntegerValue(WeaponProtocol.WeaponFiringModeField, (ulong)stats.FiringMode),
             new PendulumIntegerValue(WeaponProtocol.WeaponReloadStepField, checked((ulong)(gun.ReloadStep + WeaponProtocol.ReloadStepBias))),
+            new PendulumIntegerValue(FirearmProtocol.ChargeProgressField, FirearmProtocol.ChargeProgress(gun.Firing.ChargeProgress)),
             new PendulumIntegerValue(WeaponProtocol.WeaponFireRateField, (ulong)Math.Round(stats.FireRate * WeaponProtocol.FireRateSteps / WeaponProtocol.FireRateMaximum)),
             new PendulumIntegerValue(FirearmProtocol.CooldownTimeField, FirearmProtocol.CooldownTime(stats.CooldownSeconds)),
             new PendulumIntegerValue(WeaponProtocol.WeaponQualityField, checked((ulong)(item.Quality + WeaponProtocol.QualityBias))),
@@ -188,17 +196,17 @@ public sealed partial class RaidWeapons
             new PendulumIntegerValue(FirearmProtocol.ModStatesVersionField, (ulong)gun.ModStatesVersion),
             new PendulumArrayValue(WeaponProtocol.WeaponModSlotStatesField,
                 [.. inventory.ModStates(item).Select((state, entry) => new PendulumArrayElement(entry, [new PendulumIntegerValue(0, state)]))]),
-        ]);
+        ];
     }
 
     /// <summary>Whether every quick-use item the frame's inventory node names has its node at that frame.</summary>
     private bool Named(uint frame, HandState hand)
     {
-        HashSet<int> fixedSlots = [.. FixedLayout().Select(entry => entry.Slot)];
+        InventorySlots slots = Slots();
         return new[] { hand.Current, hand.Target ?? default, hand.PutAway }.All(held => held.Node is { } node
-            ? node.Live(frame) && !fixedSlots.Contains(node.Slot)
+            ? node.Live(frame) && !slots.HoldsGun(node.Slot)
             : held.Item is not { } item || !IsQuick(item))
-            && _nodes.Where(node => node.Live(frame)).All(node => !fixedSlots.Contains(node.Slot));
+            && _nodes.Where(node => node.Live(frame)).All(node => !slots.HoldsGun(node.Slot));
     }
 
     private (int, int, int, int, int, int, int) Signature(uint frame, HandState hand) =>
@@ -206,21 +214,19 @@ public sealed partial class RaidWeapons
             hand.Offhand is { } offhand ? Handle(offhand) : WeaponProtocol.NoItemHandle, hand.Phase, Handle(hand.LastWanted),
             _nodes.Where(node => node.Live(frame)).Aggregate(0, (mask, node) => mask | (1 << (node.Slot & 31))));
 
-    /// <summary>The other variables' slots and pages: the initial state and the equipped guns.</summary>
-    private List<(int Slot, int Position, int Size)> FixedLayout()
+    /// <summary>The slots of the guns and quick-use items, with the guns the loadout holds now.</summary>
+    private InventorySlots Slots()
     {
-        List<(int Slot, int Position, int Size)> layout = [.. PawnBlackboard.InitialState.Select(variable => (variable.Slot, variable.Position, variable.Size))];
         ContainerItem?[] equipped = Equipped();
         for (int index = 0; index < equipped.Length; index++)
         {
-            if (equipped[index] is not null)
-            {
-                layout.Add((WeaponProtocol.FirstWeaponSlot + index, WeaponProtocol.FirstWeaponPosition + index, 1));
-            }
+            _slots.SetGun(index, equipped[index] is { } gun ? NodeLayout(gun) : null);
         }
 
-        return layout;
+        return _slots;
     }
+
+    private FirearmNodeLayout NodeLayout(ContainerItem gun) => FirearmNodes.ByScriptClass[Stats(gun).Firearm.ScriptClass];
 
     private int Handle(Held held) => held.Node?.Slot ?? Handle(held.Item);
 

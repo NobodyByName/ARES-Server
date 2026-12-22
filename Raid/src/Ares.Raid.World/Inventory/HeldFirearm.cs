@@ -23,7 +23,8 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
     internal FirearmFiring Firing { get; } = firing;
 
     /// <summary>The state a frame shows: a change of it gets a frame.</summary>
-    internal (int State, uint ReadyAt, int Shots, int ConsecutiveShots, int BurstSize) Shown => (State, ReadyAt, Shots, ConsecutiveShots, BurstSize);
+    internal (int State, uint ReadyAt, int Shots, int ConsecutiveShots, int BurstSize, double ChargeProgress) Shown =>
+        (State, ReadyAt, Shots, ConsecutiveShots, BurstSize, Firing.ChargeProgress);
 
     /// <summary>The tick the timer runs out on.</summary>
     internal uint ReadyAt { get; set; }
@@ -106,7 +107,13 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
     internal void Settle(uint frame)
     {
         State = WeaponProtocol.IdleState;
-        ReadyAt = Math.Min(ReadyAt, frame);
+        ClearTimer(frame);
+    }
+
+    /// <summary>Ends the timer on <paramref name="frame"/>, with nothing for a shot to add to.</summary>
+    internal void ClearTimer(uint frame)
+    {
+        ReadyAt = frame;
         SlackUnits = 0;
     }
 

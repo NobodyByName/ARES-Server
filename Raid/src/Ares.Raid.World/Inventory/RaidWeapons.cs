@@ -220,7 +220,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         HeldFirearm gun = Get(equipped);
         Reload(gun, input, frame, reloadBlocked || interacting);
-        (int, uint, int, int, int) shown = gun.Shown;
+        (int, uint, int, int, int, double) shown = gun.Shown;
         FiringTick tick = new(frame, gun, Stats(equipped), input, zoomed, _mood.Combat, this);
         if (frame >= gun.ReadyAt)
         {

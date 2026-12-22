@@ -91,6 +91,6 @@ internal class TriggerFiring : FirearmFiring
         tick.Magazine.Fired(gun, tick.Stats, Charge, tick.Frame);
     }
 
-    /// <summary>The charge a shot is fired with, 0 to 1: a plain trigger has none.</summary>
-    private protected virtual double Charge => 0;
+    /// <summary>The charge a shot is fired with, 0 to 1 (<see cref="Common.Game.Inventory.ShotDamage.At"/>).</summary>
+    private protected virtual double Charge => ChargeProgress;
 }

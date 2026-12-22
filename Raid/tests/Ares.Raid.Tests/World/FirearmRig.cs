@@ -84,20 +84,31 @@ internal static class FirearmRig
     /// <summary>Ticks a time in units spans, rounded up.</summary>
     internal static long Ceiling(long units) => (units + Tick - 1) / Tick;
 
-    /// <summary>A field of the gun's node after a frame.</summary>
-    internal static ulong Read(RaidWeapons weapons, int field, uint frame)
+    /// <summary>What the gun's node holds after a frame at the place of a field of the plain weapon node.</summary>
+    internal static ulong Read(RaidWeapons weapons, int field, uint frame) => ReadOwn(weapons, Layout(weapons, frame).Field(field), frame);
+
+    /// <summary>A field of the gun's node after a frame, as its own kind of node numbers it.</summary>
+    internal static ulong ReadOwn(RaidWeapons weapons, int field, uint frame)
     {
         PendulumVariable node = Node(weapons, WeaponProtocol.FirstWeaponSlot, frame);
         byte[] bytes = PendulumCodec.Default.Value(node.DescriptorId, node.Values);
         return PendulumCodec.Integer(PendulumRegistry.Descriptors[node.DescriptorId].Fields[field], bytes);
     }
 
+    /// <summary>The layout of the gun's node.</summary>
+    internal static FirearmNodeLayout Layout(RaidWeapons weapons, uint frame) =>
+        FirearmNodes.ByScriptClass.Values.First(layout => layout.Descriptor == Node(weapons, WeaponProtocol.FirstWeaponSlot, frame).DescriptorId);
+
     /// <summary>The states of the gun's mod slots in its node after a frame.</summary>
-    internal static IReadOnlyList<ulong> ModStates(RaidWeapons weapons, uint frame) =>
-    [
-        .. Node(weapons, WeaponProtocol.FirstWeaponSlot, frame).Values.OfType<PendulumArrayValue>().Single(value => value.Field == WeaponProtocol.WeaponModSlotStatesField)
-            .Elements.OrderBy(element => element.Index).Select(element => ((PendulumIntegerValue)element.Values[0]).Value),
-    ];
+    internal static IReadOnlyList<ulong> ModStates(RaidWeapons weapons, uint frame)
+    {
+        int field = Layout(weapons, frame).Field(WeaponProtocol.WeaponModSlotStatesField);
+        return
+        [
+            .. Node(weapons, WeaponProtocol.FirstWeaponSlot, frame).Values.OfType<PendulumArrayValue>().Single(value => value.Field == field)
+                .Elements.OrderBy(element => element.Index).Select(element => ((PendulumIntegerValue)element.Values[0]).Value),
+        ];
+    }
 
     /// <summary>The inventory state's reserve of one ammunition, after encoding the state (the array fits its field).</summary>
     internal static int Reserve(RaidWeapons weapons, uint frame, int index)

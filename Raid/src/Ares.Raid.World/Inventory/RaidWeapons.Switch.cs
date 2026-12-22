@@ -14,21 +14,20 @@ public sealed partial class RaidWeapons
 {
     private readonly List<Era> _eras = [new(0, new HandState(new Held(null), null, new Held(null), null, null, WeaponProtocol.EquipPhaseIdle, 0), [])];
     private readonly List<ItemNode> _nodes = [];
-    private readonly Dictionary<int, (int Position, int Pages, uint From)> _itemSlots = [];
+    private readonly InventorySlots _slots = new();
     private Guid? _queued;
 
     /// <summary>
-    /// A quick-use item's node in the character state: its layout, slot (the item's handle), page, lifetime in frames and
-    /// the item's uses while it lives.
+    /// A quick-use item's node in the character state: its layout, slot (the item's handle), lifetime in frames and the
+    /// item's uses while it lives.
     /// </summary>
-    private sealed class ItemNode(Guid item, int asset, QuickItemNodeLayout layout, int slot, int position, uint from)
+    private sealed class ItemNode(Guid item, int asset, QuickItemNodeLayout layout, int slot, uint from)
     {
         internal Guid Item { get; } = item;
         internal int Asset { get; } = asset;
         internal QuickItemNodeLayout Layout { get; } = layout;
         internal List<NodeUse> Uses { get; } = [];
         internal int Slot { get; } = slot;
-        internal int Position { get; } = position;
         internal uint From { get; } = from;
         internal uint? To { get; set; }
 
@@ -261,32 +260,13 @@ public sealed partial class RaidWeapons
         return new Leg(start, new Held(from), drawn, drawn, Units(UnequipToItemsSeconds(from)), Units(times.EquipSeconds), from, from, from);
     }
 
-    /// <summary>
-    /// A new node for a quick-use item: the lowest slot after the other variables that no node holds and that an earlier
-    /// node of the same size laid out, if any (an emptied slot keeps its pages), else a new slot on the pages after every
-    /// other variable.
-    /// </summary>
+    /// <summary>A new node for a quick-use item, in a slot no other node holds (<see cref="InventorySlots.Allocate"/>).</summary>
     private ItemNode Allocate(Guid item, int asset, uint frame)
     {
         QuickItemNodeLayout layout = asset == _items.SnapHookIndex ? QuickItemNodes.SnapHookNode : QuickItemNodes.PlainItemNode;
-        List<(int Slot, int Position, int Size)> fixedLayout = FixedLayout();
-        int slot = fixedLayout.Max(entry => entry.Slot) + 1;
-        while (_nodes.Any(node => node.Slot == slot && (node.To is null || node.Live(frame))) || fixedLayout.Any(entry => entry.Slot == slot)
-            || (_itemSlots.TryGetValue(slot, out (int Position, int Pages, uint From) other) && other.Pages != layout.Pages))
-        {
-            slot++;
-        }
-
-        if (!_itemSlots.TryGetValue(slot, out (int Position, int Pages, uint From) laidOut))
-        {
-            int position = Math.Max(fixedLayout.Max(entry => entry.Position + entry.Size),
-                _itemSlots.Count == 0 ? 0 : _itemSlots.Values.Max(entry => entry.Position + entry.Pages));
-            laidOut = (position, layout.Pages, frame);
-            _itemSlots[slot] = laidOut;
-        }
-
+        int slot = Slots().Allocate(layout.Pages, frame, slot => _nodes.Any(node => node.Slot == slot && (node.To is null || node.Live(frame))));
         _nodes.RemoveAll(node => node.To is { } end && end + 64 < frame);
-        ItemNode created = new(item, asset, layout, slot, laidOut.Position, frame);
+        ItemNode created = new(item, asset, layout, slot, frame);
         _nodes.Add(created);
         return created;
     }
