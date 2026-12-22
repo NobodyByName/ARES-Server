@@ -170,6 +170,9 @@ public sealed partial class PlayerChannels
     /// <summary>Loot containers opened by this player.</summary>
     public int LootOpens => _loot.Opens;
 
+    /// <summary>Other players' bodies opened by this player.</summary>
+    public int BodyOpens => _bodyLoot.Opens;
+
     /// <summary>Requests received on loot search interactions, oldest first, as request@input frame.</summary>
     public IReadOnlyList<string> LootRequests => _loot.Requests;
 

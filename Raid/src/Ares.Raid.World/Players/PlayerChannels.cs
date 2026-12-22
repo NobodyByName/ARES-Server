@@ -91,6 +91,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerSquad _squad = new();
     private PlayerBullets _bullets = new();
     private PlayerDeparture _departure = new();
+    private PlayerBodyLoot _bodyLoot = new();
 
     /// <summary>Creates the channels of a joined player.</summary>
     /// <param name="raid">The raid.</param>
@@ -170,6 +171,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._bullets = _bullets.Copy();
         copy._frames = _frames.Copy();
         copy._departure = _departure.Copy();
+        copy._bodyLoot = _bodyLoot.Copy();
         copy._emotes = _emotes.Copy();
         copy._healingEffects = new Dictionary<int, int>(_healingEffects);
         return copy;
@@ -414,7 +416,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private void HandleRequest(InteractionRequest request, double now)
     {
         // The loot sees every request first: a looting-menu close ends there, before its repeat is counted.
-        if (_loot.ClosesMenu(this, request))
+        if (_loot.ClosesMenu(this, request) || _bodyLoot.ClosesMenu(request))
         {
             return;
         }

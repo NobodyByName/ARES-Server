@@ -4,16 +4,16 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// One player's reveal of the hidden items of the container they have open, and the items they have seen in each
-/// container this raid. Opening a container hides the occupied slots whose items the player has not seen there, lowest
+/// container this raid (a loot container or another player's body, each with its own reveal). Opening a container hides the occupied slots whose items the player has not seen there, lowest
 /// slot first; after the container's delay one slot at a time is revealed (two when the double reveal rolls), each
 /// taking the reveal time. Both times scale with the player's reveal speed. Closing the container stops the reveal:
 /// the items still in plain view count as seen, so a reopen reveals only the rest.
 /// </summary>
 internal sealed class LootReveal
 {
-    private Dictionary<int, HashSet<Guid>> _seen = [];
+    private Dictionary<long, HashSet<Guid>> _seen = [];
     private List<int> _queue = [];
-    private int _container;
+    private long _container;
     private double _searchingAt;
     private double _nextAt;
     private double _interval;
@@ -29,13 +29,13 @@ internal sealed class LootReveal
     }
 
     /// <summary>Starts the reveal of a container the player opens.</summary>
-    /// <param name="container">Container index.</param>
+    /// <param name="container">The container's key: a loot container's index, or a body owner's user id.</param>
     /// <param name="items">Its slots.</param>
     /// <param name="now">Raid clock.</param>
     /// <param name="delaySeconds">Wait from the opening until the first slot starts to reveal.</param>
     /// <param name="durationMultiplier">The player's reveal speed: it multiplies the delay and each reveal.</param>
     /// <returns>The search status of each slot, or null when the player has seen every item in it.</returns>
-    public IReadOnlyList<ItemSearchStatus>? Start(int container, IReadOnlyList<ContainerItem?> items, double now, double delaySeconds, double durationMultiplier)
+    public IReadOnlyList<ItemSearchStatus>? Start(long container, IReadOnlyList<ContainerItem?> items, double now, double delaySeconds, double durationMultiplier)
     {
         HashSet<Guid> seen = Seen(container);
         _container = container;
@@ -108,7 +108,7 @@ internal sealed class LootReveal
         _queue.Clear();
     }
 
-    private HashSet<Guid> Seen(int container)
+    private HashSet<Guid> Seen(long container)
     {
         if (!_seen.TryGetValue(container, out HashSet<Guid>? seen))
         {

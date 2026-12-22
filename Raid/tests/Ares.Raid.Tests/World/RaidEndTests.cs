@@ -91,7 +91,7 @@ public sealed class RaidEndTests
     }
 
     // Moves a whole stack, or splits off an amount, from one slot to another.
-    private static InventoryCommand Move(int fromContainer, ushort fromSlot, int toContainer, ushort toSlot, int amount = 0) =>
+    internal static InventoryCommand Move(int fromContainer, ushort fromSlot, int toContainer, ushort toSlot, int amount = 0) =>
         new(amount == 0 ? InventoryCommandType.SwapItems : InventoryCommandType.SplitItems,
             new ItemContainerSlot(new ItemContainerHandle(fromContainer, 0), fromSlot),
             new ItemContainerSlot(new ItemContainerHandle(toContainer, 0), toSlot), amount, new ItemContainerHandle(-1, ushort.MaxValue));
