@@ -102,11 +102,22 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
         SlackUnits = checked((ulong)((ticks * Tick) - left));
     }
 
+    /// <summary>Ends what the firearm was doing on <paramref name="frame"/>: it is idle, with no time until ready.</summary>
+    internal void Settle(uint frame)
+    {
+        State = WeaponProtocol.IdleState;
+        ReadyAt = Math.Min(ReadyAt, frame);
+        SlackUnits = 0;
+    }
+
     /// <summary>
     /// The time until ready after the timer step of <paramref name="frame"/>, which a shot adds to: below zero by the
-    /// slack on the tick the timer ran out, one tick below zero on a later tick.
+    /// slack on the tick the timer ran out, one tick below zero on a later tick; zero on a tick that set a timer of no
+    /// time.
     /// </summary>
-    internal long Carry(uint frame) => frame == ReadyAt ? -(long)SlackUnits : -PawnBlackboard.TimePerTick;
+    internal long Carry(uint frame) => frame < ReadyAt ? (long)Remaining(frame)
+        : frame == ReadyAt ? -(long)SlackUnits
+        : -PawnBlackboard.TimePerTick;
 
     /// <summary>The time until ready at a tick, in time units: frozen while the gun is put away mid-reload.</summary>
     internal ulong Remaining(uint frame)

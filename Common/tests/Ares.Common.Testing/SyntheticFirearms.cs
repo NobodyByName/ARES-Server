@@ -33,7 +33,7 @@ public static class SyntheticFirearms
             new FloatCurveKey(20000, 0.6f, CurveInterpolation.Linear, 0, 0),
         ], []),
         AmmoType: "DA_Item_HeavyAmmo",
-        ScriptClass: FirearmProtocol.WeaponNodeScriptClass,
+        ScriptClass: FirearmNodes.FirearmScriptClass,
         FiringMode: FiringMode.Single,
         BurstSize: 1,
         ProjectilesPerShot: 1,

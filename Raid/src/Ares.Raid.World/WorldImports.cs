@@ -122,8 +122,8 @@ public sealed class WorldImports
     /// <summary>
     /// The replication schemas with the healing, firearm and shield item classes the schemas do not know, each known by its
     /// game data. A healing item class has the replicated members of <see cref="ItemUseProtocol.HealingItemReplicatedClass"/>
-    /// and is exported with its checksum. A held firearm class (<see cref="FirearmProtocol.WeaponNodeScriptClass"/>) is known
-    /// by its script class and, as no class between it and <see cref="ClassPaths.ItemBase"/> declares replicated members,
+    /// and is exported with its checksum. A held firearm class (<see cref="FirearmNodes.ByScriptClass"/>) is known by its
+    /// script class and, as no class between it and <see cref="ClassPaths.ItemBase"/> declares replicated members,
     /// exported with <see cref="ClassPaths.ItemBase"/>'s checksum. A shield item class is known as an item base (its armor value is written apart,
     /// <see cref="ArmorItemProperties"/>) and is exported with <see cref="ArmorItemProperties.ExportChecksum"/>. The class
     /// of the effects healing items play on completion is known by its native ancestor.

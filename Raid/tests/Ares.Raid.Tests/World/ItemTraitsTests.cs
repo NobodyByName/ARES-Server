@@ -13,15 +13,13 @@ public sealed class ItemTraitsTests
     private static readonly long[] s_branches = [TestGameData.Loadout.Branches.Backpack, TestGameData.Loadout.Branches.MainWeapon, TestGameData.Loadout.Branches.Shield];
 
     [Fact]
-    public void Held_item_classes_are_the_plain_firearms_hand_items_snap_hook_and_healing_items()
+    public void Held_item_classes_are_the_firearms_hand_items_snap_hook_and_healing_items()
     {
-        // Firearms on the plain weapon state are held; beam, railgun, charged burst, energy shotgun and double-action ones
-        // are not.
+        // The firearms of the kinds the raid fires are held.
         Dictionary<ushort, string> expected = TestGameData.Items.Firearms
-            .Where(firearm => firearm.Value.ScriptClass == FirearmProtocol.WeaponNodeScriptClass)
+            .Where(firearm => FirearmNodes.ByScriptClass.ContainsKey(firearm.Value.ScriptClass))
             .ToDictionary(firearm => firearm.Key, firearm => TestGameData.Items.Carried[firearm.Key].ItemClass);
         Assert.Contains(TestGameData.Items.FerroIIndex, expected.Keys);
-        Assert.Contains(TestGameData.Items.Firearms.Values, firearm => firearm.ScriptClass != FirearmProtocol.WeaponNodeScriptClass);
         foreach ((ushort index, string itemClass) in new Dictionary<ushort, string>
         {
             [TestGameData.Items.RaiderToolIndex] = TestGameData.Items.RaiderTool.ItemClass,

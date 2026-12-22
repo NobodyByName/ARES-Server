@@ -55,7 +55,11 @@ internal abstract class FirearmFiring
     internal static FirearmFiring Of(FirearmDefinition firearm)
     {
         ArgumentNullException.ThrowIfNull(firearm);
-        return new TriggerFiring();
+        return firearm.Mechanism switch
+        {
+            DoubleActionMechanism doubleAction => new DoubleActionFiring(doubleAction),
+            _ => new TriggerFiring(),
+        };
     }
 
     /// <summary>The trigger is pressed on an idle, loaded firearm whose timer has run out.</summary>

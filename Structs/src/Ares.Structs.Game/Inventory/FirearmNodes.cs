@@ -1,0 +1,55 @@
+using System.Collections.Frozen;
+using System.Collections.Immutable;
+
+namespace Ares.Structs.Game.Inventory;
+
+/// <summary>
+/// The node a firearm has in the character state. Every kind of firearm has the fields of the plain weapon node
+/// (<see cref="WeaponProtocol"/>, <see cref="FirearmProtocol"/>) in the same order; a kind with values of its own has them
+/// in between.
+/// </summary>
+/// <param name="Descriptor">Descriptor of the node.</param>
+/// <param name="Pages">Pages the node takes in the character state.</param>
+/// <param name="OwnFields">The fields the plain weapon node does not have, in order.</param>
+public sealed record FirearmNodeLayout(int Descriptor, int Pages, ImmutableArray<int> OwnFields)
+{
+    /// <summary>The field that holds what a field of the plain weapon node holds.</summary>
+    /// <param name="plain">A field of the plain weapon node.</param>
+    /// <returns>The same field of this node.</returns>
+    public int Field(int plain)
+    {
+        int field = plain;
+        foreach (int own in OwnFields)
+        {
+            if (own <= field)
+            {
+                field++;
+            }
+        }
+
+        return field;
+    }
+}
+
+/// <summary>The node layout of each kind of firearm, by the script class its Blueprint derives from.</summary>
+public static class FirearmNodes
+{
+    /// <summary>The script class of the plain firearms, which every other kind of firearm derives from.</summary>
+    public const string FirearmScriptClass = "UFirearmItem";
+
+    /// <summary>The script class of the double action revolvers.</summary>
+    public const string DoubleActionScriptClass = "UDoubleActionFirearm";
+
+    /// <summary>The plain weapon node (<c>UPendulumWeaponNode</c>).</summary>
+    public static FirearmNodeLayout Plain { get; } = new(WeaponProtocol.WeaponDescriptor, 1, []);
+
+    /// <summary>
+    /// The node of each kind of firearm a character can draw. Between such a firearm's Blueprint and <c>UItemBase</c> no
+    /// class declares replicated members, so its item class exports with <c>UItemBase</c>'s checksum.
+    /// </summary>
+    public static FrozenDictionary<string, FirearmNodeLayout> ByScriptClass { get; } = new Dictionary<string, FirearmNodeLayout>(StringComparer.Ordinal)
+    {
+        [FirearmScriptClass] = Plain,
+        [DoubleActionScriptClass] = Plain,
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+}

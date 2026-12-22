@@ -71,8 +71,8 @@ public sealed class ItemTraitsTable
             quickUse[index] = new QuickUseTimes(definition.UnequipSeconds, definition.EquipSeconds);
         }
 
-        // Every firearm loads the ammunition item its class names. A firearm on the plain weapon state whose ammunition
-        // the inventory state counts is held: it can be drawn and fired.
+        // Every firearm loads the ammunition item its class names. A firearm of a known kind whose ammunition the inventory
+        // state counts is held: it can be drawn and fired.
         Dictionary<int, int> ammunition = [];
         foreach (ItemDefinition item in sources.Catalogue)
         {
@@ -82,7 +82,7 @@ public sealed class ItemTraitsTable
             }
 
             ammunition[item.UsableIndex] = sources.CatalogueByTechnicalName[ammo].UsableIndex;
-            if (firearm.ScriptClass == FirearmProtocol.WeaponNodeScriptClass && sources.AmmoTypes.Contains(ammo))
+            if (FirearmNodes.ByScriptClass.ContainsKey(firearm.ScriptClass) && sources.AmmoTypes.Contains(ammo))
             {
                 heldClasses[item.UsableIndex] = item.ItemClass;
             }

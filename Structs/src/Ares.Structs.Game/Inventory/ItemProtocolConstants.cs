@@ -29,14 +29,6 @@ public static class HandItemFields
 /// </summary>
 public static class FirearmProtocol
 {
-    /// <summary>
-    /// The script class of the firearms whose state is the plain weapon node (<see cref="WeaponProtocol.WeaponDescriptor"/>,
-    /// <c>UPendulumWeaponNode</c>) and whose fire and reload are <c>UWeaponItem</c>'s. Its subclasses (beam, railgun, charged
-    /// burst, energy shotgun, double action) have their own node or fire states. Between such a firearm's Blueprint and
-    /// <c>UItemBase</c> no class declares replicated members, so its item class exports with <c>UItemBase</c>'s checksum.
-    /// </summary>
-    public const string WeaponNodeScriptClass = "UFirearmItem";
-
     /// <summary>Weapon state field holding the shots of the running burst (<c>ConsecutiveShots</c>).</summary>
     public const int ConsecutiveShotsField = WeaponProtocol.WeaponAmmoIndexField + 1;
 
