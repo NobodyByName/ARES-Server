@@ -75,7 +75,7 @@ public enum ArcResistanceGroup
     Sturdy = 3,
 
     /// <summary>Weak part.</summary>
-    Weak = 4,
+    WeakPoint = 4,
 
     /// <summary>Critical part (a core).</summary>
     Critical = 5,

@@ -30,7 +30,7 @@ internal sealed record ResistanceGroupsDocument<T>(
         (ArcResistanceGroup.Normal, Normal),
         (ArcResistanceGroup.Armor, Armor),
         (ArcResistanceGroup.Sturdy, Sturdy),
-        (ArcResistanceGroup.Weak, Weak),
+        (ArcResistanceGroup.WeakPoint, Weak),
         (ArcResistanceGroup.Critical, Critical),
         (ArcResistanceGroup.Fragile, Fragile),
     ];
@@ -152,7 +152,7 @@ internal static class ArcDamageContent
         ArcResistanceGroup.Normal => "normal",
         ArcResistanceGroup.Armor => "armor",
         ArcResistanceGroup.Sturdy => "sturdy",
-        ArcResistanceGroup.Weak => "weak",
+        ArcResistanceGroup.WeakPoint => "weak",
         ArcResistanceGroup.Critical => "critical",
         _ => "fragile",
     };

@@ -5,6 +5,7 @@ using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.GameDataExtract.Enemies.Abilities;
@@ -14,9 +15,11 @@ namespace Ares.GameDataExtract.Enemies.Abilities;
 /// activation pattern come from its state machine (see <see cref="TurretStateMachineReader"/>). The ability's members come
 /// from its class default along its archetype chain, else <see cref="ArcWeaponDefaults"/>. A part's muzzle is the socket
 /// of the style's skeletal mesh (or of the mesh's skeleton) on the part's bone whose name holds the ability's muzzle
-/// socket name, placed with every bone in its reference pose. A weapon's damage is the damage the <c>DamageData</c> sections of the ARC's balancing entry give its parts: each part
-/// takes every section whose query matches its tags (none gives the script's fallback, <see cref="ArcWeaponDefaults.Damage"/>
-/// of type <see cref="ArcWeaponDefaults.DamageType"/>), and every part must end up with the same one damage.
+/// socket name, else its child part tagged as a muzzle, else the part itself, placed with every bone in its reference
+/// pose. A weapon's damage is the damage the <c>DamageData</c> sections of the ARC's balancing entry give its parts: each
+/// part takes every section whose query matches its tags (none gives the script's fallback,
+/// <see cref="ArcWeaponDefaults.Damage"/> of type <see cref="ArcWeaponDefaults.DamageType"/>), and every part must end up
+/// with the same one damage.
 /// </summary>
 internal sealed class TraceProjectileReader : IArcAbilityReader
 {
@@ -64,7 +67,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             Pattern(turret.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null)),
             projectile,
             AttackDamage([.. capability.PartIds.Select(part => model.Parts[part].Tags)], DamageSections(_balancing.Entry(capability.ArcClass))),
-            [.. capability.PartIds.Select(part => Muzzle(model.Parts[part], projectile.MuzzleSocketName, style))]);
+            [.. capability.PartIds.Select(part => Muzzle(model, part, projectile.MuzzleSocketName, style))]);
     }
 
     /// <summary>An activation pattern from a turret's <c>ActivationPatternData</c>, else <see cref="ArcWeaponDefaults"/>.</summary>
@@ -150,7 +153,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
     /// <summary>The style's skeletal mesh and the sockets of the mesh, then of its skeleton.</summary>
     internal (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) Style(ExportRef classExport)
     {
-        ExportRef mesh = _blueprints.StyleAssets(_blueprints.StyleClass(classExport)).Mesh;
+        ExportRef mesh = _blueprints.StyleAssets(_blueprints.StyleClass(classExport))?.Mesh ?? throw new UnsupportedCapabilityException($"the style of {classExport.Path} has no skeleton");
         ExportRef[] skeletons =
         [
             .. mesh.Package.Header.ImportedPackageNames
@@ -163,9 +166,13 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             : throw new InvalidDataException($"{mesh.Path} imports {skeletons.Length} skeletons, expected one");
     }
 
-    /// <summary>The socket named after <paramref name="socketName"/> on a part's bone, with every bone in its reference pose.</summary>
-    internal static ArcMuzzle Muzzle(ArcDamagePart part, string socketName, (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style)
+    /// <summary>
+    /// Where a part fires from, with every bone in its reference pose: the socket named after <paramref name="socketName"/>
+    /// on its bone, else its one child part tagged as a muzzle, else its bone.
+    /// </summary>
+    internal static ArcMuzzle Muzzle(ArcDamageModel model, int partId, string socketName, (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style)
     {
+        ArcDamagePart part = model.Parts[partId];
         IReadOnlyList<SkeletonBone> bones = ReferenceSkeletonReader.Read(style.Mesh.Package, style.Mesh.Export);
         if (part.PartId >= bones.Count || bones[part.PartId].Name != part.Bone)
         {
@@ -173,18 +180,24 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
         }
 
         SkeletalSocket[] sockets = [.. style.Sockets.Where(socket => socket.Bone == part.Bone && socket.Name.Contains(socketName, StringComparison.OrdinalIgnoreCase))];
-        if (sockets.Length != 1)
+        ArcDamagePart[] muzzles = [.. model.Parts.Where(child => child.ParentPartId == partId && child.Tags.Contains(GameNames.ArcPartTags.Muzzle, StringComparer.Ordinal))];
+        return sockets.Length > 1 || (sockets.Length == 0 && muzzles.Length > 1)
+            ? throw new UnsupportedCapabilityException($"bone {part.Bone} has {sockets.Length} sockets named after {socketName} and {muzzles.Length} muzzle parts, expected one")
+            : sockets.Length == 1 ? new ArcMuzzle(partId, sockets[0].Name, TransformMath.Compose(sockets[0].Transform, Pose(bones, partId)))
+            : muzzles.Length == 1 ? new ArcMuzzle(partId, muzzles[0].Bone, Pose(bones, muzzles[0].PartId))
+            : new ArcMuzzle(partId, part.Bone, Pose(bones, partId));
+    }
+
+    /// <summary>A bone in the mesh's space with every bone in its reference pose.</summary>
+    private static Transform Pose(IReadOnlyList<SkeletonBone> bones, int bone)
+    {
+        Transform pose = bones[bone].Pose;
+        for (int parent = bones[bone].Parent; parent >= 0; parent = bones[parent].Parent)
         {
-            throw new UnsupportedCapabilityException($"bone {part.Bone} has {sockets.Length} sockets named after {socketName}, expected one");
+            pose = TransformMath.Compose(pose, bones[parent].Pose);
         }
 
-        Transform bone = bones[part.PartId].Pose;
-        for (int parent = bones[part.PartId].Parent; parent >= 0; parent = bones[parent].Parent)
-        {
-            bone = TransformMath.Compose(bone, bones[parent].Pose);
-        }
-
-        return new ArcMuzzle(part.PartId, sockets[0].Name, TransformMath.Compose(sockets[0].Transform, bone));
+        return pose;
     }
 
     private ExportRef Resolve(CookedPackage package, ObjectReference reference, string what) =>

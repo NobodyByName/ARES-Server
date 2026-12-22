@@ -17,6 +17,7 @@ internal sealed class ArcBlueprints
     private const string StaticMeshPartClass = "/Script/Angelscript.StaticMeshStyleComponent";
     private const string PartTagsMember = "PartTags";
     private const string DefaultPrefix = "Default__";
+    private const string TemplateSuffix = "_GEN_VARIABLE";
     private const int MaxDepth = 32;
 
     /// <summary>The native base class of a static mesh style component, whose first member holds its part's tags.</summary>
@@ -120,9 +121,12 @@ internal sealed class ArcBlueprints
             : throw new InvalidDataException($"{classExport.Path}: the spawn size component names no style class");
     }
 
-    /// <summary>The tag config and the skeletal mesh the style class (or the nearest parent Blueprint class importing either) imports.</summary>
-    /// <exception cref="InvalidDataException">The style does not import exactly one of each.</exception>
-    public (ExportRef TagConfig, ExportRef Mesh) StyleAssets(ExportRef styleClass)
+    /// <summary>
+    /// The tag config and the skeletal mesh the style class (or the nearest parent Blueprint class importing either) imports;
+    /// null for a style of static mesh parts alone (<see cref="StaticParts"/>), which has no tag config.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The style does not import exactly one of each, or has no parts at all.</exception>
+    public (ExportRef TagConfig, ExportRef Mesh)? StyleAssets(ExportRef styleClass)
     {
         List<ExportRef> configs = [];
         List<ExportRef> meshes = [];
@@ -157,15 +161,16 @@ internal sealed class ArcBlueprints
 
         return configs.Count == 1 && meshes.Count == 1
             ? (configs[0], meshes[0])
+            : configs.Count == 0 && StaticParts(styleClass).Count > 0 ? null
             : throw new InvalidDataException($"{styleClass.Path}: expected one tag config and one skeletal mesh, found {configs.Count} and {meshes.Count}");
     }
 
     /// <summary>
-    /// The tags of each static mesh part of a style: the static mesh style components of the style class and its parent
+    /// The static mesh parts of a style with their tags: the static mesh style components of the style class and its parent
     /// Blueprint classes, which are parts beside the skeletal mesh's bones. A component a class overrides counts once.
     /// </summary>
     /// <exception cref="InvalidDataException">A component's tags do not decode.</exception>
-    public IReadOnlyList<IReadOnlyList<string>> StaticPartTags(ExportRef styleClass)
+    public IReadOnlyList<(string Name, IReadOnlyList<string> Tags)> StaticParts(ExportRef styleClass)
     {
         Dictionary<string, IReadOnlyList<string>> tags = new(StringComparer.Ordinal);
         foreach (ExportRef type in ClassChain(styleClass))
@@ -176,7 +181,7 @@ internal sealed class ArcBlueprints
             }
         }
 
-        return [.. tags.Values];
+        return [.. tags.Select(part => (part.Key.EndsWith(TemplateSuffix, StringComparison.Ordinal) ? part.Key[..^TemplateSuffix.Length] : part.Key, part.Value))];
     }
 
     /// <summary>The tags the static mesh style component <paramref name="component"/> or its nearest archetype storing any gives its part.</summary>

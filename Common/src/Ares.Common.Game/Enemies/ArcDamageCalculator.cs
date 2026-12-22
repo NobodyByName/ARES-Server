@@ -96,7 +96,7 @@ public static class ArcDamageCalculator
             case ArcResistanceGroup.Armor:
                 resistance = Math.Clamp(1 - (shot.Damage.AiArmorMultiplier * (1 - resistance)), 0, 1);
                 break;
-            case ArcResistanceGroup.Weak or ArcResistanceGroup.Critical:
+            case ArcResistanceGroup.WeakPoint or ArcResistanceGroup.Critical:
                 multiplier *= shot.Damage.AiWeakSpotMultiplier;
                 break;
         }

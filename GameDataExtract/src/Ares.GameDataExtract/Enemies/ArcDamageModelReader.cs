@@ -12,8 +12,8 @@ namespace Ares.GameDataExtract.Enemies;
 /// <summary>
 /// Reads the damage model of ARC classes. The parts are the bones of the skeletal mesh of the class's style (the class
 /// default's spawn size component names the style class, whose package imports the mesh and its tag config): a part's
-/// id is its bone's index, its parent is its bone's parent, its tags and resistance group come from the tag config. A
-/// part's health is the health of the last attribute section of the class's balancing entry (the balancing asset whose
+/// id is its bone's index, its parent is its bone's parent, its tags and resistance group come from the tag config. An
+/// ARC whose style has no such mesh has its static mesh parts instead, with their own tags and no parent. A part's health is the health of the last attribute section of the class's balancing entry (the balancing asset whose
 /// entry name is the class name) whose query matches the part's tags, else the attribute's class default. The health
 /// groups and collision classes come from the class default's health group and collision services, resolved over their
 /// archetypes, else the services' class defaults.
@@ -61,33 +61,17 @@ internal sealed class ArcDamageModelReader
     private ArcDamageModel Read(ArchetypeClass arc)
     {
         ExportRef classExport = _blueprints.Export(arc.Class);
-        (ExportRef configExport, ExportRef mesh) = _blueprints.StyleAssets(_blueprints.StyleClass(classExport));
-        StyleTagConfig tags = StyleTagConfigReader.Read(configExport.Package, configExport.Export);
-        IReadOnlyList<SkeletonBone> bones = ReferenceSkeletonReader.Read(mesh.Package, mesh.Export);
-        Dictionary<string, IReadOnlyList<string>> partTags = new(StringComparer.Ordinal);
-        foreach ((string name, IReadOnlyList<string> own) in tags.PartTags)
-        {
-            partTags[name] = own;
-        }
-
-        Dictionary<string, string> groups = new(StringComparer.Ordinal);
-        foreach ((string name, string group) in tags.ResistanceGroups)
-        {
-            groups[name] = group;
-        }
-
+        StylePart[] style = [.. StyleParts(arc.Class, _blueprints.StyleClass(classExport))];
         PropertyBag balancing = _balancing.Entry(arc.Class);
         (GameplayTagQuery Query, double Health)[] sections = [.. balancing.Get<object[]>("AttributeData", []).Cast<PropertyBag>()
             .Select(section => (GameplayTagQuery.Of(section.Get<PropertyBag>("IdentifierQuery")), Number(section, "Health", 0)))];
 
-        ArcDamagePart[] parts = new ArcDamagePart[bones.Count];
-        for (int id = 0; id < bones.Count; id++)
+        ArcDamagePart[] parts = new ArcDamagePart[style.Length];
+        for (int id = 0; id < style.Length; id++)
         {
-            SkeletonBone bone = bones[id];
-            IReadOnlyList<string> own = partTags.GetValueOrDefault(bone.Name) ?? [];
-            string group = groups.GetValueOrDefault(bone.Name) ?? throw new InvalidDataException($"{arc.Class}: bone {bone.Name} has no resistance group");
+            (string name, IReadOnlyList<string> own, ArcResistanceGroup group, int parent) = style[id];
             double health = sections.LastOrDefault(section => section.Query.Matches(own), (null!, DefaultMaxHealth)).Health;
-            parts[id] = new ArcDamagePart(id, bone.Name, own, ResistanceGroup(arc.Class, group), bone.Parent, health,
+            parts[id] = new ArcDamagePart(id, name, own, group, parent, health,
                 Holds(own, GameNames.ArcPartTags.DestructionImmunity) || Holds(own, GameNames.ArcPartTags.Indestructible),
                 Holds(own, GameNames.ArcPartTags.Thruster),
                 Holds(own, GameNames.ArcPartTags.Core) || Holds(own, GameNames.ArcPartTags.Weakpoint),
@@ -98,6 +82,34 @@ internal sealed class ArcDamageModelReader
         int frame = frames.Length == 1 ? frames[0] : throw new InvalidDataException($"{arc.Class}: {frames.Length} parts are tagged {GameNames.ArcPartTags.Frame}");
         return new ArcDamageModel(arc.Class, frame, parts, HealthGroups(classExport, parts, frame), Collisions(classExport));
     }
+
+    /// <summary>The parts of a style: the bones of its skeletal mesh, else its static mesh parts, which name no resistance group.</summary>
+    private IEnumerable<StylePart> StyleParts(string arc, ExportRef styleClass)
+    {
+        if (_blueprints.StyleAssets(styleClass) is not { } assets)
+        {
+            return _blueprints.StaticParts(styleClass).Select(part => new StylePart(part.Name, part.Tags, ArcResistanceGroup.Normal, -1));
+        }
+
+        StyleTagConfig config = StyleTagConfigReader.Read(assets.TagConfig.Package, assets.TagConfig.Export);
+        Dictionary<string, IReadOnlyList<string>> tags = new(StringComparer.Ordinal);
+        foreach ((string name, IReadOnlyList<string> own) in config.PartTags)
+        {
+            tags[name] = own;
+        }
+
+        Dictionary<string, string> groups = new(StringComparer.Ordinal);
+        foreach ((string name, string group) in config.ResistanceGroups)
+        {
+            groups[name] = group;
+        }
+
+        return ReferenceSkeletonReader.Read(assets.Mesh.Package, assets.Mesh.Export).Select(bone => new StylePart(bone.Name, tags.GetValueOrDefault(bone.Name) ?? [],
+            ResistanceGroup(arc, groups.GetValueOrDefault(bone.Name) ?? throw new InvalidDataException($"{arc}: bone {bone.Name} has no resistance group")), bone.Parent));
+    }
+
+    /// <summary>A part of a style: its bone or component name, its tags, its resistance group and its parent part (-1 for none).</summary>
+    private readonly record struct StylePart(string Name, IReadOnlyList<string> Tags, ArcResistanceGroup Group, int Parent);
 
     private static bool Holds(IReadOnlyList<string> tags, string tag) => tags.Any(own => own == tag || own.StartsWith(tag + ".", StringComparison.Ordinal));
 

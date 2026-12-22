@@ -35,7 +35,9 @@ internal sealed class ArcCapabilityReader
             return [];
         }
 
-        IReadOnlyList<IReadOnlyList<string>> staticParts = _blueprints.StaticPartTags(_blueprints.StyleClass(classExport));
+        ExportRef style = _blueprints.StyleClass(classExport);
+        // Without a skeleton they are the parts of the damage model.
+        IReadOnlyList<IReadOnlyList<string>> staticParts = _blueprints.StyleAssets(style) is null ? [] : [.. _blueprints.StaticParts(style).Select(part => part.Tags)];
         return
         [
             .. Made(holder.Get<object[]>("CapabilityDefinitions").Cast<PropertyBag>(), model.Parts, staticParts)

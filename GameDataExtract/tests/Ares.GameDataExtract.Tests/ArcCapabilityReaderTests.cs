@@ -88,7 +88,7 @@ public sealed class ArcCapabilityReaderTests
         PackageCache packages = new(path => path == "/Game/Parent" ? parent : null, scripts.GetValueOrDefault);
         ArcBlueprints blueprints = new(new ItemSources(packages, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current));
 
-        Assert.Equal([[Sensor], ["Plain"], []], blueprints.StaticPartTags(new ExportRef(child, child.Exports[0])));
+        Assert.Equal([[Sensor], ["Plain"], []], blueprints.StaticParts(new ExportRef(child, child.Exports[0])).Select(part => part.Tags));
     }
 
     [Fact]

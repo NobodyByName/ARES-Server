@@ -130,7 +130,7 @@ internal sealed class ArcFlameReader
             Number("EffectAverageTravelSpeed"),
             Required<int>("MaxNumTracesPerActivation"),
             Number("LineTraceStartOffset"),
-            [.. capability.PartIds.Select(part => TraceProjectileReader.Muzzle(model.Parts[part], socket, style))]);
+            [.. capability.PartIds.Select(part => TraceProjectileReader.Muzzle(model, part, socket, style))]);
 
         // The members' script defaults are not known, so each must be stored.
         T Required<T>(string member) => ability.Contains(member) ? ability.Get<T>(member) : throw new UnsupportedCapabilityException($"{abilityClass.Path} stores no {member}");

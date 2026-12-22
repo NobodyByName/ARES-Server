@@ -148,6 +148,9 @@ public static partial class GameNames
 
         /// <summary>A part that passes damage mainly to its parent part rather than the frame.</summary>
         public const string PreferParent = "Part.Decorator.Propagation.PreferParent";
+
+        /// <summary>Where the weapon it hangs on fires from.</summary>
+        public const string Muzzle = "Part.Decorator.Muzzle";
     }
 
     /// <summary>Gameplay tags of static mesh sockets that a server reads, by tag name; a socket holds a tag below the one named.</summary>

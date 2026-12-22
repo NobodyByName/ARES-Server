@@ -134,9 +134,9 @@ public sealed record ArcProjectileAbility(
     public double Range => MuzzleSpeed * BulletRangeMultiplier;
 }
 
-/// <summary>The muzzle of a weapon part: a socket of the ARC's skeletal mesh on the part's bone.</summary>
+/// <summary>The muzzle of a weapon part: a socket of the ARC's skeletal mesh on the part's bone, or a bone.</summary>
 /// <param name="PartId">The part.</param>
-/// <param name="Socket">The socket name.</param>
+/// <param name="Socket">The name of the socket or bone.</param>
 /// <param name="Transform">The socket in the mesh's space with every bone in its reference pose.</param>
 public sealed record ArcMuzzle(int PartId, string Socket, Transform Transform);
 

@@ -204,7 +204,7 @@ public sealed class ArcDamageCalculatorTests
     public void Armor_bypass_damage_meets_no_resistance_and_armor_only_damage_does_not_reach_an_arc()
     {
         Assert.Equal(0, s_rules.Resistance(ArcResistanceGroup.Sturdy, ArcDamageType.ArmorBypass));
-        Assert.Equal(0, s_rules.Resistance(ArcResistanceGroup.Weak, ArcDamageType.ArmorBypass));
+        Assert.Equal(0, s_rules.Resistance(ArcResistanceGroup.WeakPoint, ArcDamageType.ArmorBypass));
         Assert.Equal(1, s_rules.Resistance(ArcResistanceGroup.Fragile, ArcDamageType.ArmorOnly));
         Assert.Throws<ArgumentOutOfRangeException>(() => s_rules.Resistance(ArcResistanceGroup.Normal, (ArcDamageType)99));
     }
