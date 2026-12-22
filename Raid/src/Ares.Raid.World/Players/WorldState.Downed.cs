@@ -19,7 +19,11 @@ public readonly record struct DownedInteractions(ulong Knockout, ulong Revive, u
 /// <param name="Definition">The effect's exported class default.</param>
 /// <param name="Duration">Seconds it lasts; <see cref="ActiveGameplayEffects.InfiniteDuration"/> until removed.</param>
 /// <param name="Period">Seconds between its executions; 0 for none.</param>
-public readonly record struct SelfEffect(ulong Definition, float Duration, float Period);
+public readonly record struct SelfEffect(ulong Definition, float Duration, float Period)
+{
+    /// <summary>The magnitudes of the effect's modifiers the client is told (<see cref="ActiveEffect.ModifierMagnitudes"/>); none by default.</summary>
+    public IReadOnlyList<float> ModifierMagnitudes { get; init; } = [];
+}
 
 /// <summary>
 /// A character going down, being revived and dying as clients see it: its life state on the character and the player
@@ -148,6 +152,7 @@ public sealed partial class WorldState
             Instigator = player.Pawn,
             EffectCauser = player.Pawn,
             Level = ActiveGameplayEffects.DefaultLevel,
+            ModifierMagnitudes = effect.ModifierMagnitudes,
             SendsEmptyArrays = false,
         })];
         return (new StableSubobjectContent(player.AbilitySystem, Field(CharacterDefaults.AbilitySystem.Class, PropertyNames.ActiveGameplayEffects,
@@ -197,15 +202,17 @@ public sealed partial class WorldState
     }
 
     /// <summary>
-    /// The character attribute set's change on another client's copy of the character: the health values that changed and,
-    /// once the character is dead, no carried weight.
+    /// The character attribute set's change on another client's copy of the character: the health values that changed, no
+    /// carried weight once the character is dead, and an electric shock's slow as it starts or ends.
     /// </summary>
     /// <param name="player">The observed player.</param>
     /// <param name="health">The health values.</param>
     /// <param name="before">The health values the client has.</param>
     /// <param name="noWeight">Whether the carried weight goes to zero.</param>
+    /// <param name="slowed">Whether an electric shock slows the character; null leaves its speed attribute unsent.</param>
     /// <returns>The attribute set's content.</returns>
-    public StableSubobjectContent ObservedAttributesContent(WorldPlayer player, HealthAttributes health, HealthAttributes before, bool noWeight)
+    public StableSubobjectContent ObservedAttributesContent(WorldPlayer player, HealthAttributes health, HealthAttributes before, bool noWeight,
+        bool? slowed = null)
     {
         ArgumentNullException.ThrowIfNull(player);
         Dictionary<string, object?> values = [];
@@ -213,6 +220,11 @@ public sealed partial class WorldState
         if (noWeight)
         {
             SetAttribute(values, PropertyNames.Weight, 0);
+        }
+
+        if (slowed is { } slow)
+        {
+            SetMaxSpeed(values, slow);
         }
 
         return new StableSubobjectContent(player.AttributeSets[CharacterAttributeSetIndex], Replication.Encode(ClassPaths.PioneerCharacterAttributeSet, values, Objects([])));

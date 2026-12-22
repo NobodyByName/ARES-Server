@@ -125,7 +125,7 @@ public sealed partial class CharacterSimulation
     /// <param name="steerAboveMaximum">Whether input steering is enabled above maximum speed.</param>
     /// <param name="fixBrakingOvershoot">Whether braking overshoot is corrected.</param>
     /// <param name="position">Reported position, used when the body is not simulated.</param>
-    /// <param name="electrified">Whether electrification disables the flashlight.</param>
+    /// <param name="electrified">Whether the character is electrified, which disables the flashlight and blocks a dodge roll.</param>
     /// <param name="sprint">Sprint parameters when sprinting is allowed by the character's abilities.</param>
     /// <param name="slide">Slide parameters for the ground surface when sliding is allowed; requires sprint.</param>
     /// <param name="crouched">Crouch movement parameters; defaults to <see cref="GroundMovementParameters.Crouched"/>.</param>
@@ -134,12 +134,14 @@ public sealed partial class CharacterSimulation
     /// <param name="pitch">Control pitch in radians (positive looks up), which the vault search reads.</param>
     /// <param name="heldItem">The held item and weapon controls of this tick, or null to leave the held item out.</param>
     /// <param name="fatalFall">Whether the heavy landing running or starting on this tick downed the character.</param>
+    /// <param name="aimingSpeed">Speed while the held item forces a walk; defaults to that of <see cref="GroundMovementParameters.Aiming"/>.</param>
     /// <returns>The next character state.</returns>
     public CharacterState StepOnGround(CharacterInput input, MovementInput movement, double yaw, double seconds,
         GroundMovementParameters parameters, bool steerAboveMaximum, bool fixBrakingOvershoot,
         Vector3D? position = null, bool electrified = false, SprintMovementParameters? sprint = null,
         SlideMovementParameters? slide = null, GroundMovementParameters? crouched = null, bool unsettled = false,
-        VaultDefinitionSet? vaults = null, double pitch = 0, HeldItemInput? heldItem = null, bool fatalFall = false)
+        VaultDefinitionSet? vaults = null, double pitch = 0, HeldItemInput? heldItem = null, bool fatalFall = false,
+        double? aimingSpeed = null)
     {
         if (input.Frame != movement.Frame)
         {
@@ -231,7 +233,7 @@ public sealed partial class CharacterSimulation
         else if (held is { ForceWalk: true } && !shuffling)
         {
             // An item that forces a walk (aiming with some weapons) sets the aiming speed, standing or crouched.
-            actual = actual with { MaximumSpeed = GroundMovementParameters.Aiming.MaximumSpeed };
+            actual = actual with { MaximumSpeed = aimingSpeed ?? GroundMovementParameters.Aiming.MaximumSpeed };
         }
 
         if (held is { } heldNow)
@@ -332,7 +334,7 @@ public sealed partial class CharacterSimulation
                 rollExit = State.RollExitTicks + 1 < DodgeRollParameters.ExitBlendTicks ? State.RollExitTicks + 1 : 0;
                 roll = rollExit > 0 ? ending : null;
                 break;
-            case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne):
+            case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified):
                 // The tick of the press keeps its ground or slide movement; the roll steps from the next tick and ends a slide.
                 roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting), movement, yaw, velocity, yaw);
                 rollNode = RollNodeStep.Start;

@@ -85,6 +85,54 @@ public sealed class PlayerMovementTests
         Assert.Equal(GroundMovementParameters.Unarmed.MaximumSpeed, Speed(unarmed.Latest), 3);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_electrified_character_moves_at_a_fifth_of_its_speed_with_its_flashlight_off_until_it_ends(bool armed)
+    {
+        const uint Struck = Start + 30;
+        const uint Over = Struck + 30;
+        InputHistory history = new();
+        List<CharacterState> states = [];
+        PlayerMovement movement = new(TestGameData.Data, Start, default, 0);
+        for (uint latest = Start + 3; latest <= Over + 30; latest += 3)
+        {
+            Send(history, latest == Start + 3 ? 0 : latest - 3, latest, frame => (PendulumInput.MovementAxisMaximum, MovementButtons.None, frame switch
+            {
+                Start + 1 => FlashlightDown,
+                > Struck and <= Over => 1UL << ZiplineParameters.ElectrifiedBit,
+                _ => 0,
+            }));
+            for (int frame = 0; frame < 3; frame++)
+            {
+                states.Add(movement.Advance(history, armed));
+            }
+        }
+
+        double run = (armed ? GroundMovementParameters.Armed : GroundMovementParameters.Unarmed).MaximumSpeed;
+        CharacterState before = states[(int)(Struck - Start) - 1];
+        CharacterState slowed = states[(int)(Over - Start) - 1];
+        Assert.Equal((run, true), (Math.Round(Speed(before), 3), before.Flashlight));
+        Assert.Equal((run / 5, false), (Math.Round(Speed(slowed), 3), slowed.Flashlight));
+        Assert.Equal(run, Speed(movement.Latest), 3);
+        Assert.False(movement.Latest.Flashlight);
+    }
+
+    [Fact]
+    public void An_electrified_character_does_not_roll()
+    {
+        Assert.NotNull(Roll(0).Roll);
+        Assert.Null(Roll(1UL << ZiplineParameters.ElectrifiedBit).Roll);
+        return;
+
+        static CharacterState Roll(ulong claims)
+        {
+            InputHistory history = new();
+            Send(history, 0, Start + 1, _ => (PendulumInput.MovementAxisMaximum, MovementButtons.DodgeRoll, claims));
+            return new PlayerMovement(TestGameData.Data, Start, default, 0).Advance(history, armed: true);
+        }
+    }
+
     [Fact]
     public void A_jump_press_takes_the_character_off_the_ground()
     {

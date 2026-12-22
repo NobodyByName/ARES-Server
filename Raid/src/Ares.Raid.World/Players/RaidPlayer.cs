@@ -30,6 +30,7 @@ public sealed class RaidPlayer
         Spawn = spawn;
         Inventory = new RaidInventory(gameData.Items, loadout);
         Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime);
+        Electrification = new PlayerElectrification(Vitals);
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals);
         Experience = new PlayerExperience(gameData.Experience);
@@ -72,6 +73,9 @@ public sealed class RaidPlayer
 
     /// <summary>The hits with damage the character took, for the clients to show.</summary>
     public PlayerHitLog Hits { get; } = new();
+
+    /// <summary>The electric shock running on the character: its stun and slow, then its immunity.</summary>
+    public PlayerElectrification Electrification { get; }
 
     /// <summary>The healing items' effects running on the character.</summary>
     public PlayerHealing Healing { get; }
@@ -140,6 +144,7 @@ public sealed class RaidPlayer
             Freeze(RaidOutcomes.Lost);
         }
 
+        Electrification.Close();
         Volatile.Write(ref _left, true);
     }
 
@@ -147,6 +152,7 @@ public sealed class RaidPlayer
     internal void Depart()
     {
         Freeze(RaidOutcomes.Extracted);
+        Electrification.Close();
         Volatile.Write(ref _departed, true);
     }
 

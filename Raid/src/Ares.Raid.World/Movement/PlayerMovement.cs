@@ -433,6 +433,9 @@ public sealed class PlayerMovement
         // down; the downed node takes over once it is over. Without a landing the character goes down as from any hit.
         bool landingFatally = down && vitals.KilledByFall && previous is { Downed: null, LandingFinished: false, LandingBlend.Total: 0 };
         CharacterSimulation? unlanded = landingFatally ? _simulation.Copy() : null;
+        // The client says on which ticks its character is electrified: it moves at the slow's speeds on those.
+        bool electrified = _claims.Electrified;
+        MovementModifiers? slowed = electrified ? MovementModifiers.Electrified : null;
         CharacterState state = landingFatally switch
         {
             // A character that is down, or stands up, is held by the death and downed nodes.
@@ -442,15 +445,16 @@ public sealed class PlayerMovement
                 _yaw, PawnBlackboard.TickSeconds, input.Weapon(frame)?.SecondaryPressed ?? false, input.Position(frame + 1), input.Position(frame),
                 _air.Unsettled),
             false when start is not null || previous.Ladder is not null || (followingLadder && input.Position(frame + 1) is not null) => _simulation.StepOnLadder(
-                _claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start, _air.Unsettled),
+                _claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start, _air.Unsettled, electrified),
             false when followingVault && input.Position(frame + 1) is { } vaulting => _simulation.StepFollowingVault(_claims, PawnBlackboard.TickSeconds,
-                vaulting, input.Position(frame), _yaw, _air.Unsettled),
+                vaulting, input.Position(frame), _yaw, _air.Unsettled, electrified),
             _ => _simulation.StepOnGround(_claims, _movement, _yaw, PawnBlackboard.TickSeconds,
-                armed ? GroundMovementParameters.Armed : GroundMovementParameters.Unarmed, SteerAboveMaximum, FixBrakingOvershoot,
-                input.Position(frame), sprint: armed ? SprintMovementParameters.Armed : SprintMovementParameters.Unarmed,
-                slide: SlideMovementParameters.ForSurface(_simulation.State.Body?.Ground.Surface ?? default), unsettled: _air.Unsettled,
+                slowed?.Run(armed) ?? (armed ? GroundMovementParameters.Armed : GroundMovementParameters.Unarmed), SteerAboveMaximum, FixBrakingOvershoot,
+                input.Position(frame), electrified, slowed?.Sprint(armed) ?? (armed ? SprintMovementParameters.Armed : SprintMovementParameters.Unarmed),
+                slide: SlideMovementParameters.ForSurface(_simulation.State.Body?.Ground.Surface ?? default),
+                crouched: slowed is { } slow ? GroundMovementParameters.Crouched with { MaximumSpeed = slow.CrouchSpeed } : null, unsettled: _air.Unsettled,
                 vaults: _data.Movement.Vaults(armed, exhausted: false), pitch: input.Pitch(frame) ?? 0,
-                heldItem: HeldControls(heldItem, input.Weapon(frame)), fatalFall: landingFatally),
+                heldItem: HeldControls(heldItem, input.Weapon(frame)), fatalFall: landingFatally, aimingSpeed: slowed?.AimingSpeed),
         };
 
         bool reseeded = false;

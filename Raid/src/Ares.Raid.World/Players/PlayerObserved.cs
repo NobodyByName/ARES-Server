@@ -142,7 +142,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             {
                 observed = ShowHits(player, sender, other, member.Hits, pawnChannel, observed);
                 observed = ShowEmote(raid, sender, other, member.Emote, pawnChannel, observed);
-                observed = observed with { Life = ObservedLife.Show(raid, sender, other, member.Vitals, pawnChannel, observed.Life) };
+                observed = observed with { Life = ObservedLife.Show(raid, sender, other, member, pawnChannel, observed.Life, raid.WorldSeconds(now)) };
                 observed = ShowCrouched(raid, sender, motion, pawnChannel, observed);
             }
 

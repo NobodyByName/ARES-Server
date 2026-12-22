@@ -67,6 +67,37 @@ public sealed class CharacterDataTests
     }
 
     [Fact]
+    public void An_effect_with_modifiers_sends_each_magnitude_as_an_array_element()
+    {
+        ActiveEffect slow = new(2, 4403, 3, 10) { SendsEmptyArrays = false };
+        BitWriter plain = new();
+        ActiveGameplayEffects.WriteAdded(plain, 2, 1, [slow]);
+        BitWriter writer = new();
+        ActiveGameplayEffects.WriteAdded(writer, 2, 1, [slow with { ModifierMagnitudes = [0.2f] }]);
+
+        // Up to the stack count both are the same: the list's header, the id, the class, four numbers and two empty tag lists.
+        const int Header = 1 + (4 * 32) + 1;
+        const int Before = Header + 32 + 1 + (8 + 16) + (3 * 40) + (2 * 9);
+        BitReader expected = new(plain.ToArray(), plain.Length);
+        BitReader actual = new(writer.ToArray(), writer.Length);
+        Assert.Equal(expected.ReadBitArray(Before), actual.ReadBitArray(Before));
+        Assert.Equal((8u, 1UL, 1u), (actual.ReadPacked(), actual.ReadBits(16), actual.ReadPacked()));
+        Assert.Equal((0.2f, 0u), (BitConverter.UInt32BitsToSingle((uint)actual.ReadBits(32)), actual.ReadPacked()));
+        Assert.Equal(expected.ReadBitArray(expected.Remaining), actual.ReadBitArray(actual.Remaining));
+    }
+
+    [Fact]
+    public void An_electric_shock_stuns_slows_and_leaves_an_immunity()
+    {
+        Assert.Equal((1, 3, 3), (ElectrifiedEffects.Stun.Duration, ElectrifiedEffects.Slow.Duration, ElectrifiedEffects.Immunity.Duration));
+        GameplayEffectModifier slow = Assert.Single(ElectrifiedEffects.Slow.Modifiers);
+        Assert.Equal((PropertyNames.MaxSpeedModifier, GameplayModifierOperation.Override, 0.2f), (slow.Attribute, slow.Operation, (float)slow.Magnitude(1)));
+        Assert.Empty(ElectrifiedEffects.Slow.GrantedTags);
+        Assert.Contains("Status.Electrified", ElectrifiedEffects.Stun.GrantedTags);
+        Assert.Equal(["Status.Immunity.Electrified"], ElectrifiedEffects.Immunity.GrantedTags);
+    }
+
+    [Fact]
     public void Removed_effect_is_written_by_replication_id()
     {
         BitWriter writer = new();

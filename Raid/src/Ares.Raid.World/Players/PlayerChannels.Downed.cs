@@ -45,8 +45,8 @@ public sealed partial class PlayerChannels
     private ReliableKey? _downedNaming;
     private bool _downedNamed;
 
-    // The downed effects' class defaults by class path, exported with the abilities.
-    private IReadOnlyDictionary<string, ulong> _downedEffectDefaults = new Dictionary<string, ulong>();
+    // The class defaults of the downed effects and of an electric shock's, by class path, exported with the abilities.
+    private IReadOnlyDictionary<string, ulong> _statusEffectDefaults = new Dictionary<string, ulong>();
 
     /// <summary>The character's life state as its client was last shown it.</summary>
     public PlayerStateStatus LifeShown { get; private set; }
@@ -157,15 +157,7 @@ public sealed partial class PlayerChannels
             return;
         }
 
-        bool searched = _loot.Interrupt(this, sender);
-        bool looted = _bodyLoot.Interrupt(this, sender);
-        bool breached = _doors.Interrupt(this);
-        bool knockedOut = _knockouts.Interrupt(this);
-        if (searched || looted || breached || knockedOut)
-        {
-            _frames.FailInteraction();
-        }
-
+        InterruptInteractions(sender);
         if (status == PlayerStateStatus.Dead)
         {
             _elevators.Interrupt(this);
@@ -180,6 +172,19 @@ public sealed partial class PlayerChannels
         {
             sender.Queue(Bunches.Actor(ChannelLayout.Pawn,
                 _raid.State.InteractorCall(_player, FunctionNames.ClientEndInteractionUnsuccessfullyImplementation).Write));
+        }
+    }
+
+    // Ends the search, open container or body, breach and knockout the character runs, unsuccessfully.
+    private void InterruptInteractions(ReliableSender sender)
+    {
+        bool searched = _loot.Interrupt(this, sender);
+        bool looted = _bodyLoot.Interrupt(this, sender);
+        bool breached = _doors.Interrupt(this);
+        bool knockedOut = _knockouts.Interrupt(this);
+        if (searched || looted || breached || knockedOut)
+        {
+            _frames.FailInteraction();
         }
     }
 
@@ -201,7 +206,7 @@ public sealed partial class PlayerChannels
             case PlayerStateStatus.Dead:
                 removed.AddRange(((int?[])[_downedEffects.MovementBleed]).OfType<int>());
                 _downedEffects = _downedEffects with { MovementBleed = null };
-                added.Add((new SelfEffect(_downedEffectDefaults[GameNames.DownedEffects.Dead], ActiveGameplayEffects.InfiniteDuration, 0),
+                added.Add((new SelfEffect(_statusEffectDefaults[GameNames.DownedEffects.Dead], ActiveGameplayEffects.InfiniteDuration, 0),
                     id => _downedEffects = _downedEffects with { Dead = id }));
                 break;
             case PlayerStateStatus.Alive:
@@ -347,7 +352,7 @@ public sealed partial class PlayerChannels
 
     // An effect the character applies to itself as the game data defines it.
     private SelfEffect Effect(GameplayEffectDefinition effect) =>
-        new(_downedEffectDefaults[effect.EffectClass], effect is { DurationPolicy: GameplayEffectDurationPolicy.HasDuration, Duration: { } duration }
+        new(_statusEffectDefaults[effect.EffectClass], effect is { DurationPolicy: GameplayEffectDurationPolicy.HasDuration, Duration: { } duration }
             ? (float)duration
             : ActiveGameplayEffects.InfiniteDuration, (float)effect.Period);
 }

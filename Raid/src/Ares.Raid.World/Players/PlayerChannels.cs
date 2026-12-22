@@ -228,6 +228,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_departure.Departed)
         {
+            // The departure ended the character's shock, which its client still has to be shown.
+            ServiceElectrified(io.Sender, now);
             _departure.Service(this, _elevators, io.Sender, now);
             return;
         }
@@ -243,6 +245,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceSpawnInEffect(io.Sender, now);
         ServiceAbilities(io.Sender);
         ServiceHealingEffects(io.Sender);
+        ServiceElectrified(io.Sender, now);
         ServiceDowned(io.Sender, now);
         ServiceEmote(io.Sender);
         ServicePlayableArea(io.Sender);
@@ -353,7 +356,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         {
             // Late input frames revise the ticks they reach, even when no newer frame arrived. Each newly simulated frame
             // moves with the weapon its own input left in the character's hands, an equip request waits while the frame
-            // before it blocks equipping, and a reload stops while that frame blocks reloading.
+            // before it blocks equipping, and a reload stops while that frame blocks reloading. A stun blocks both, and firing.
+            bool stunned = Stunned(now);
             FeedVitals();
             _frames.Movement?.Revise(_input);
             Queue<WeaponInput> weapons = new(_weaponRequests.Where(input => input.Frame < latest).OrderBy(input => input.Frame));
@@ -361,8 +365,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             {
                 while (weapons.TryPeek(out WeaponInput input) && input.Frame <= movement.Frame + 1)
                 {
-                    _member.Weapons.Apply(weapons.Dequeue(), _frames.ItemObjects, movement.EquipBlocked, movement.ReloadBlocked,
-                        movement.MoodInput);
+                    ApplyWeapons(weapons.Dequeue(), movement, stunned);
                 }
 
                 movement.Advance(_input, _member.Weapons.Armed, _member.Weapons.HeldItem);
@@ -373,8 +376,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
             foreach (WeaponInput input in weapons)
             {
-                _member.Weapons.Apply(input, _frames.ItemObjects, _frames.Movement?.EquipBlocked ?? false,
-                    _frames.Movement?.ReloadBlocked ?? false, _frames.Movement?.MoodInput ?? default);
+                ApplyWeapons(input, _frames.Movement, stunned);
             }
 
             // Completed healing item uses take effect, then the healing running on the character catches up with the newest
@@ -445,13 +447,14 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             return;
         }
 
-        if (!LifeAllows(request.Target))
+        bool stunned = Stunned(now);
+        if (stunned || !LifeAllows(request.Target))
         {
-            // Nothing starts: no family takes the request, and the character's frames keep no focus on the interaction,
-            // which ends the client's own attempt.
+            // Nothing starts: no family takes the request. Without the life state for it the character's frames keep no focus
+            // on the interaction, which ends the client's own attempt; a stunned client ends it by itself.
             if (!repeated)
             {
-                _refusedRequests.Add($"{_member.Vitals.Status} 0x{request.Target:x} {request.Request}@{request.Frame}");
+                _refusedRequests.Add($"{(stunned ? nameof(ElectrifiedPhase.Stunned) : _member.Vitals.Status.ToString())} 0x{request.Target:x} {request.Request}@{request.Frame}");
             }
 
             return;
@@ -555,13 +558,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_abilityDefaults is null)
         {
-            (ObjectExports exports, ulong[] defaults, _, IReadOnlyDictionary<string, ulong> healingEffects, IReadOnlyDictionary<string, ulong> downedEffects) =
+            (ObjectExports exports, ulong[] defaults, _, IReadOnlyDictionary<string, ulong> healingEffects, IReadOnlyDictionary<string, ulong> statusEffects) =
                 ClassDefaultExports();
-            _abilityKeys = [.. defaults.Concat(healingEffects.Values).Concat(downedEffects.Values).Chunk(AbilityExportsPerBunch)
+            _abilityKeys = [.. defaults.Concat(healingEffects.Values).Concat(statusEffects.Values).Chunk(AbilityExportsPerBunch)
                 .Select(group => sender.Queue(Bunches.Exports(exports, group)))];
             _abilityDefaults = defaults;
             _healingEffectDefaults = healingEffects;
-            _downedEffectDefaults = downedEffects;
+            _statusEffectDefaults = statusEffects;
             return;
         }
 
@@ -602,9 +605,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     }
 
     // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' heal over time effects
-    // and of the downed and dead effects (both by class path), with the packages they are in.
+    // and of the downed, dead and electrified effects (both by class path), with the packages they are in.
     private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect, IReadOnlyDictionary<string, ulong> HealingEffects,
-        IReadOnlyDictionary<string, ulong> DownedEffects) ClassDefaultExports()
+        IReadOnlyDictionary<string, ulong> StatusEffects) ClassDefaultExports()
     {
         IReadOnlyCollection<ObjectExport> existing = _raid.Imports.Exports.Records.Values as IReadOnlyCollection<ObjectExport> ?? [.. _raid.Imports.Exports.Records.Values];
         Dictionary<string, StaticObjectExport> packages = existing.OfType<StaticObjectExport>().Where(record => record.OuterGuid == 0)
@@ -616,9 +619,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
             .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
         int abilities = DefaultAbilities.Raider.Count;
-        string[] downed = DownedEffectClasses;
+        string[] statuses = [.. DownedEffectClasses, .. ElectrifiedEffectClasses];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
-            .Concat(downed.Select(WorldState.EffectClass)))
+            .Concat(statuses.Select(WorldState.EffectClass)))
         {
             if (!packages.TryGetValue(grant.Package, out StaticObjectExport? package))
             {
@@ -634,10 +637,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             defaults.Add(classDefault.Guid);
         }
 
-        int downedFirst = abilities + 1 + healing.Length;
+        int statusFirst = abilities + 1 + healing.Length;
         return (new ObjectExports(records), [.. defaults[..abilities]], defaults[abilities],
             healing.Select((item, index) => (item.EffectClass!, defaults[abilities + 1 + index])).ToDictionary(StringComparer.Ordinal),
-            downed.Select((path, index) => (path, defaults[downedFirst + index])).ToDictionary(StringComparer.Ordinal));
+            statuses.Select((path, index) => (path, defaults[statusFirst + index])).ToDictionary(StringComparer.Ordinal));
     }
 
     /// <inheritdoc />

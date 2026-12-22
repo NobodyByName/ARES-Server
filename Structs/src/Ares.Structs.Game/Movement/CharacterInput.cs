@@ -18,6 +18,9 @@ public readonly record struct CharacterInput(uint Frame, ulong Flags)
     /// <summary>Whether this input asks to swap the camera to the other shoulder.</summary>
     public bool ShoulderSwapRequested => (Flags & (1UL << PendulumInput.ShoulderSwapRequestedBit)) != 0;
 
+    /// <summary>Whether the client's character is electrified on this tick.</summary>
+    public bool Electrified => (Flags & (1UL << ZiplineParameters.ElectrifiedBit)) != 0;
+
     /// <summary>Reads the character button claims from a decoded input slot.</summary>
     /// <param name="frame">Input frame number.</param>
     /// <param name="slot">Decoded claims slot.</param>

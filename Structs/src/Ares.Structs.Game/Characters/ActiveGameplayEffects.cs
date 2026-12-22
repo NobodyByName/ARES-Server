@@ -26,6 +26,12 @@ public readonly record struct ActiveEffect(int ReplicationId, ulong Definition, 
     public float Level { get; init; }
 
     /// <summary>
+    /// The magnitude of each modifier of the effect's class, in the class's order. A client drops the modifiers of an effect
+    /// that does not name as many as its class has.
+    /// </summary>
+    public IReadOnlyList<float> ModifierMagnitudes { get; init; } = [];
+
+    /// <summary>
     /// Whether the element sends its empty arrays (modified attributes, modifiers, granted ability specs and handles); an
     /// effect a character applies to itself leaves them out.
     /// </summary>
@@ -103,7 +109,8 @@ public static class ActiveGameplayEffects
         ArgumentNullException.ThrowIfNull(effects);
         if (effects.Count is < 1 or > MaxEffects
             || effects.Any(effect => effect.Definition < 3 || !NetGuid.IsStatic(effect.Definition) || !float.IsFinite(effect.Duration)
-                || !float.IsFinite(effect.StartServerWorldTime) || !float.IsFinite(effect.Period) || effect.Period < 0 || !float.IsFinite(effect.Level)))
+                || !float.IsFinite(effect.StartServerWorldTime) || !float.IsFinite(effect.Period) || effect.Period < 0 || !float.IsFinite(effect.Level)
+                || !effect.ModifierMagnitudes.All(float.IsFinite)))
         {
             throw new InvalidPacketException("Invalid effect list");
         }
@@ -123,7 +130,7 @@ public static class ActiveGameplayEffects
             writer.WriteBit(true); // No tags.
             WriteMember(writer, Member.DynamicAssetTags);
             writer.WriteBit(true); // No tags.
-            WriteEmptyArray(writer, Member.Modifiers, effect.SendsEmptyArrays);
+            WriteModifiers(writer, effect);
             WriteMember(writer, Member.StackCount);
             WriteInt(writer, 1);
             WriteEmptyArray(writer, Member.GrantedAbilitySpecs, effect.SendsEmptyArrays);
@@ -184,6 +191,27 @@ public static class ActiveGameplayEffects
         {
             NetGuid.Write(writer, effect.EffectCauser);
         }
+    }
+
+    // Each modifier has one replicated member, its magnitude: the array numbers them from 1.
+    private static void WriteModifiers(BitWriter writer, ActiveEffect effect)
+    {
+        IReadOnlyList<float> magnitudes = effect.ModifierMagnitudes;
+        if (magnitudes.Count == 0)
+        {
+            WriteEmptyArray(writer, Member.Modifiers, effect.SendsEmptyArrays);
+            return;
+        }
+
+        WriteMember(writer, Member.Modifiers);
+        writer.WriteBits((uint)magnitudes.Count, 16);
+        for (int index = 0; index < magnitudes.Count; index++)
+        {
+            writer.WritePacked((uint)index + 1);
+            writer.WriteBits(BitConverter.SingleToUInt32Bits(magnitudes[index]), 32);
+        }
+
+        WriteMember(writer, Member.End);
     }
 
     private static void WriteEmptyArray(BitWriter writer, Member member, bool sent)
