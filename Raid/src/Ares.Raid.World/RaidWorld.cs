@@ -460,7 +460,7 @@ public sealed class RaidWorld
     /// <summary>Lighting tag.</summary>
     public string Lighting { get; }
 
-    /// <summary>Names of the active data layers: lighting, round content and those active from the start.</summary>
+    /// <summary>Names of the active data layers: lighting, game mode, round content and those active from the start.</summary>
     public IReadOnlyList<string> ActiveDataLayers { get; }
 
     /// <summary>The world's static exports.</summary>
@@ -856,8 +856,8 @@ public sealed class RaidWorld
     /// <summary>The Welcome that sends a client to this world.</summary>
     public ControlWelcome Welcome { get; }
 
-    // The selected lighting layer, the round's layers present on this map (locked doors, toxic swamp…) and
-    // the layers active from the start are active; the other layers that start loaded stay loaded.
+    // The selected lighting layer, the game mode's and the round's layers present on this map (gameplay, locked doors, toxic
+    // swamp…) and the layers active from the start are active; the other layers that start loaded stay loaded.
     private static (string[] Active, string[] Loaded) DataLayerNames(MapData map, string lighting, RoundConfiguration round)
     {
         LightingScenario scenario = map.LightingScenarios.Single(row => row.Tag == lighting);
@@ -867,8 +867,8 @@ public sealed class RaidWorld
             throw new WorldPreparationException("The lighting has no unique data layer");
         }
 
-        HashSet<string> roundPackages = [.. round.DataLayers.Select(layer => layer.Package)];
-        string[] selected = [.. lightingLayers, .. map.DataLayers.Where(layer => roundPackages.Contains(Package(layer))).Select(layer => layer.Name)];
+        HashSet<string> packages = [.. map.GameMode.DataLayers, .. round.DataLayers.Select(layer => layer.Package)];
+        string[] selected = [.. lightingLayers, .. map.DataLayers.Where(layer => packages.Contains(Package(layer))).Select(layer => layer.Name)];
         string[] active = [.. selected.Concat(map.DataLayers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Activated).Select(layer => layer.Name))
             .Distinct().Order(StringComparer.Ordinal)];
         string[] loaded = [.. map.DataLayers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Loaded && !selected.Contains(layer.Name))

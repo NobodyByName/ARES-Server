@@ -25,7 +25,7 @@ public sealed class RaidSessionTests
     // electrified, carried load and burning effects among the ability exports, the character opening with its
     // properties and controller, the active playable area with the character's registration to it, the raider hatches,
     // the raid timer in the game state with the times the elevators shut down, and the character's stamina at rest.
-    private const string ReferenceTrace = "682014ea2676dbbecb00f873f664704dfcbdbac805add87ae77cfb64b098a915";
+    private const string ReferenceTrace = "63f9aded13b8628683abe2c85b3362d634c9a340ab90a66b2b53eda9308d19bc";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
@@ -476,7 +476,7 @@ public sealed class RaidSessionTests
     }
 
     [Fact]
-    public void The_round_turns_on_its_map_layers()
+    public void The_game_mode_and_the_round_turn_on_their_map_layers()
     {
         RaidWorlds worlds = new(TestGameData.Raid, () => 0, null, () => 7);
         worlds.Prepare("a", [1]);
@@ -487,6 +487,10 @@ public sealed class RaidSessionTests
         Assert.Contains("/Game/Pioneer/Core/DataLayers/RoundConfiguration_LockedDoors_Standard", packages);
         Assert.Contains("/Game/Pioneer/Core/DataLayers/RoundConfiguration_ToxicSwamp_Standard", packages);
         Assert.DoesNotContain("/Game/Pioneer/Core/DataLayers/RoundConfiguration_LockedDoors_Open", packages);
+
+        // The game mode's own layers start unloaded on the Dam.
+        Assert.NotEmpty(TestGameData.Dam.GameMode.DataLayers);
+        Assert.All(TestGameData.Dam.GameMode.DataLayers, layer => Assert.Contains(layer, packages));
     }
 
     [Fact]

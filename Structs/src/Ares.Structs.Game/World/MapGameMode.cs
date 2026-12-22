@@ -6,7 +6,21 @@ namespace Ares.Structs.Game.World;
 /// <param name="GameModeClass">Game mode class the map's world settings name (sent in Welcome).</param>
 /// <param name="GameState">Game state class the game mode creates, and its class default object.</param>
 /// <param name="LocationTag">Location tag of the map (its level script's <c>LocationTag</c>).</param>
-public sealed record MapGameMode(string GameModeClass, ArchetypeClass GameState, string LocationTag);
+public sealed record MapGameMode(string GameModeClass, ArchetypeClass GameState, string LocationTag)
+{
+    /// <summary>
+    /// Packages of the data layers the game mode activates whatever the round is (<c>APioneerGameModeBase.DependentDataLayers</c>).
+    /// A map need not have each of them.
+    /// </summary>
+    public IReadOnlyList<string> DataLayers { get; init; } = [];
+}
+
+/// <summary>Members of the game mode's script base class (<c>APioneerGameModeBase</c>).</summary>
+public static class GameModeMembers
+{
+    /// <summary><c>DependentDataLayers</c>: the data layer assets the game mode activates.</summary>
+    public const string DependentDataLayers = "DependentDataLayers";
+}
 
 /// <summary>
 /// The native property chain of a map's world settings actor (<c>AEmbarkWorldSettings</c>, which declares no script

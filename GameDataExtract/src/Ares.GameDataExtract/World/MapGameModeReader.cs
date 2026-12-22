@@ -8,8 +8,8 @@ namespace Ares.GameDataExtract.World;
 
 /// <summary>
 /// Reads a map's game mode (<see cref="MapGameMode"/>) and its level script's lighting assets: the game mode class its
-/// world settings name, the game state class that game mode creates (<see cref="ScriptWiring"/>), and the location tag
-/// and lighting asset references of its level script class default.
+/// world settings name, the game state class that game mode creates (<see cref="ScriptWiring"/>), the data layers it
+/// activates, and the location tag and lighting asset references of its level script class default.
 /// </summary>
 internal static class MapGameModeReader
 {
@@ -28,7 +28,7 @@ internal static class MapGameModeReader
         ExportRef lighting = Referenced(sources, map, level, LevelScriptMembers.LevelLightingScenariosDataAsset);
         ExportRef roundLighting = Referenced(sources, map, level, LevelScriptMembers.RoundConfigurationLightingScenarios);
         string location = MapRuleSources.Tag(level.Get<PropertyBag>(LevelScriptMembers.LocationTag));
-        return (new MapGameMode(gameMode, GameState(sources, gameMode), location), lighting, roundLighting);
+        return (new MapGameMode(gameMode, GameState(sources, gameMode), location) { DataLayers = DataLayers(sources, gameMode) }, lighting, roundLighting);
     }
 
     /// <summary>The game mode class the persistent level's world settings actor names.</summary>
@@ -77,6 +77,16 @@ internal static class MapGameModeReader
 
         string name = ScriptWiring.SalvageGameState[1..];
         return new ArchetypeClass(ScriptLayouts.ScriptPackage + name, ScriptLayouts.ScriptPackage + ClassDefaultPrefix + name);
+    }
+
+    /// <summary>The packages of the data layers the class default of <paramref name="gameModeClass"/> names.</summary>
+    private static string[] DataLayers(MapRuleSources sources, string gameModeClass)
+    {
+        int split = gameModeClass.LastIndexOf('.');
+        ExportRef defaults = sources.Export(gameModeClass[..split], "." + ClassDefaultPrefix + gameModeClass[(split + 1)..]);
+        return sources.Nearest(defaults, GameModeMembers.DependentDataLayers) is { } found
+            ? [.. found.Values.Get<object[]>(GameModeMembers.DependentDataLayers).Cast<ObjectReference>().Select(layer => sources.PublicExport(found.Package, layer).Package)]
+            : [];
     }
 
     private static ExportRef Referenced(MapRuleSources sources, CookedPackage map, PropertyBag bag, string member)

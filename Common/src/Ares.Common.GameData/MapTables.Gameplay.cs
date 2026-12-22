@@ -5,7 +5,7 @@ namespace Ares.Common.GameData;
 /// <summary>The per-map gameplay tables: game mode, doors, exploit prevention areas, spline paths, playable areas, rounds, lighting, extraction and shared defaults.</summary>
 public static partial class MapTables
 {
-    /// <summary>The map's game mode, game state and location tag (<see cref="MapGameMode"/>), one row.</summary>
+    /// <summary>The map's game mode with its data layers, game state and location tag (<see cref="MapGameMode"/>), one row.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string GameMode(string mapName) => GameDataFiles.MapFile(mapName, "game-mode.json");
 
