@@ -39,6 +39,12 @@ public static class ProgressionPaths
     /// </summary>
     public const string ClaimRoundCraftingOffers = "/v1/pioneer/round-crafting-offers/claim-all";
 
+    /// <summary><c>POST</c> <see cref="UpgradeSkillRequest"/>; reply <see cref="InventoryOperationsResponse"/>.</summary>
+    public const string UpgradeSkill = "/v1/pioneer/skill-tree/upgrade-skill";
+
+    /// <summary><c>POST</c> without a body: takes back every point the player spent; reply <see cref="InventoryOperationsResponse"/>.</summary>
+    public const string RefundSkills = "/v1/pioneer/skill-tree/refund-skills";
+
     /// <summary><c>GET</c>; reply <see cref="QuestsResponse"/>.</summary>
     public const string Quests = "/v1/pioneer/quests";
 

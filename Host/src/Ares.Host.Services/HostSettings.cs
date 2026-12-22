@@ -26,6 +26,9 @@ public sealed record HostSettings
     /// <summary>Default <see cref="MaxBlockedPlayers"/>.</summary>
     public const int DefaultMaxBlockedPlayers = 100;
 
+    /// <summary>Default <see cref="SkillResetCoins"/>: the price the client assumes when no other is sent.</summary>
+    public const long DefaultSkillResetCoins = 2000;
+
     /// <summary>Name shown in launcher server lists.</summary>
     public string ServerName { get; init; } = DefaultServerName;
 
@@ -65,7 +68,10 @@ public sealed record HostSettings
     /// <summary>When the Nomadic Envoys' weekly offers change.</summary>
     public EnvoyRotation EnvoyRotation { get; init; } = EnvoyRotation.Default;
 
-    /// <summary>Client feature flags the manifest overrides: flag name to enabled.</summary>
+    /// <summary>Coins a skill tree reset costs per point spent.</summary>
+    public long SkillResetCoins { get; init; } = DefaultSkillResetCoins;
+
+    /// <summary>Client feature flags the operator overrides: flag name to enabled. The manifest adds the ones Host's skill tree needs.</summary>
     public IReadOnlyDictionary<string, bool> ClientFeatureFlags { get; init; } = new Dictionary<string, bool>();
 
     /// <summary>Default <see cref="VoicePort"/>.</summary>

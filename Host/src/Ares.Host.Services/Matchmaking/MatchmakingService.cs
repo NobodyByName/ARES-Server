@@ -166,6 +166,15 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     public Task<ServiceReply> CollectScrappyAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
         ChangeInventoryAsync(() => inventory.CollectScrappy(now), cancellationToken);
 
+    /// <summary>Spends a skill point (<see cref="InventoryStore.UpgradeSkill"/>) before the next allocation freezes the skills.</summary>
+    public Task<ServiceReply> UpgradeSkillAsync(UpgradeSkillRequest request, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => inventory.UpgradeSkill(request.NodeId), cancellationToken);
+
+    /// <summary>Takes back the player's skill points (<see cref="InventoryStore.RefundSkills"/>) before the next allocation freezes the skills.</summary>
+    public Task<ServiceReply> RefundSkillsAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => inventory.RefundSkills(now), cancellationToken);
+
+    // Makes one inventory change under the gate, once a raid result still held is settled and a lost raid's reservation released.
     private async Task<ServiceReply> ChangeInventoryAsync(Func<ServiceReply> change, CancellationToken cancellationToken)
     {
         using BackendGate.Releaser held = await gate.EnterAsync(cancellationToken).ConfigureAwait(false);

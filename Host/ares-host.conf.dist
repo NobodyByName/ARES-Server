@@ -110,6 +110,8 @@ bonus-stash-upgrade-value =
 # UTC start of the window that sells the first week, and the days each week is on sale.
 envoy-rotation-start = 2026-05-19T13:00Z
 envoy-rotation-days = 7
+# Coins a skill tree reset costs per point spent: 0 (free) to 1000000. The skill tree itself is in skill-tree.json.
+skill-reset-coins = 2000
 
 # CLIENT
 # Game client feature flags Host turns on for every player, comma-separated; !name turns one off.

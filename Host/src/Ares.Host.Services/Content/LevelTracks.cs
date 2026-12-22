@@ -5,7 +5,8 @@ namespace Ares.Host.Services.Content;
 
 /// <summary>
 /// The level groups Host serves and where a player stands in them: the player level, which follows from the player's total
-/// experience, and rounds played, which ARES does not count. Levels grant no rewards.
+/// experience, and rounds played, which ARES does not count and serves without rewards. A player level gives skill points. The
+/// client only lists them as the level's reward: there is nothing to claim, since a player's points follow from the experience.
 /// </summary>
 public sealed class LevelTracks
 {
@@ -20,18 +21,20 @@ public sealed class LevelTracks
     /// <summary>Builds the level groups.</summary>
     /// <param name="levels">The player level curve.</param>
     /// <param name="experienceItemAssetId">Asset id of the experience item, by which the client finds the player level group.</param>
-    public LevelTracks(ExperienceLevels levels, long experienceItemAssetId)
+    /// <param name="playerLevelReward">What each player level gives.</param>
+    public LevelTracks(ExperienceLevels levels, long experienceItemAssetId, OfferRewardPackage playerLevelReward)
     {
         ArgumentNullException.ThrowIfNull(levels);
+        ArgumentNullException.ThrowIfNull(playerLevelReward);
         _levels = levels;
         ExperienceItemAssetId = experienceItemAssetId;
         Groups =
         [
-            Group(RoundsPlayedGroupId, "Local progression 1", SyncedLevelTrackingItems.RoundsPlayed, [new LevelDefinition(1, RoundsPlayedGroupId, 0, 0, new UnknownReward())]),
+            Group(RoundsPlayedGroupId, "Local progression 1", SyncedLevelTrackingItems.RoundsPlayed, [new LevelDefinition(1, RoundsPlayedGroupId, 0, 0, new OfferRewardPackage([]))]),
             Group(PlayerLevelGroupId, "Player level", experienceItemAssetId,
             [
                 .. levels.Totals.Select((total, index) =>
-                    new LevelDefinition(index + 1, PlayerLevelGroupId, total, index == 0 ? total : total - levels.Totals[index - 1], new UnknownReward())),
+                    new LevelDefinition(index + 1, PlayerLevelGroupId, total, index == 0 ? total : total - levels.Totals[index - 1], playerLevelReward)),
             ]),
         ];
     }

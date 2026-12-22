@@ -7,7 +7,8 @@ public sealed record GameDataResponse(
     [property: JsonPropertyName("quest-descriptions")] QuestDescriptionTable QuestDescriptions,
     [property: JsonPropertyName("offer-descriptions")] OfferDescriptionTable OfferDescriptions,
     [property: JsonPropertyName("items-description")] ItemDescriptionTable ItemDescriptions,
-    [property: JsonPropertyName("level-groups")] LevelGroupTable LevelGroups);
+    [property: JsonPropertyName("level-groups")] LevelGroupTable LevelGroups,
+    [property: JsonPropertyName("skill-trees")] SkillTreeTable SkillTrees);
 
 public sealed record QuestDescriptionTable(
     [property: JsonPropertyName("questDescriptions")] IReadOnlyList<QuestDescription> QuestDescriptions);
@@ -109,7 +110,7 @@ public sealed record ItemAssetAmount(
     [property: JsonPropertyName("gameAssetId")] long GameAssetId,
     [property: JsonPropertyName("amount")] long Amount);
 
-/// <summary>The items one purchase of an offer gives.</summary>
+/// <summary>The items one purchase of an offer, or reaching a level, gives.</summary>
 public sealed record OfferRewardPackage([property: JsonPropertyName("rewardedItems")] IReadOnlyList<OfferRewardedItem> RewardedItems);
 
 /// <summary>
@@ -257,7 +258,7 @@ public sealed record LevelDefinition(
     [property: JsonPropertyName("groupId")] int GroupId,
     [property: JsonPropertyName("absoluteAmountRequired")] long AbsoluteAmountRequired,
     [property: JsonPropertyName("relativeAmountRequired")] long RelativeAmountRequired,
-    [property: JsonPropertyName("reward")] UnknownReward Reward);
+    [property: JsonPropertyName("reward")] OfferRewardPackage Reward);
 
 /// <summary>
 /// Tracking item asset ids the client looks up level groups by during user-data sync

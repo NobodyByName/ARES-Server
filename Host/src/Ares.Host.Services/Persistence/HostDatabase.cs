@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Skills;
 using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
 using MongoDB.Bson;
@@ -14,6 +15,9 @@ public sealed class PersistenceConflictException() : InvalidOperationException("
 
 /// <summary>A database failure: MongoDB unreachable, or an operation it rejected.</summary>
 public sealed class PersistenceException(string message, Exception cause) : InvalidOperationException(message, cause);
+
+/// <summary>The skills a raid reservation holds, as its record stores them.</summary>
+internal sealed record ReservedSkills(IReadOnlyList<SkillRank> Ranks);
 
 /// <summary>
 /// One operator-owned MongoDB database per Host. Each account is one document: its sign-in fields
@@ -211,7 +215,9 @@ public sealed partial class HostDatabase : IDisposable
 
         PlayerLoadoutState loadout = Decode<PlayerLoadoutState>(record["loadout"], InventoryStore.SerializationOptions);
         PlayerInventory inventory = new(record["inventoryRevision"].AsInt64, new PlayerStash(0, []), loadout);
-        return InventorySnapshots.Loadout(InventoryProjection.Create(catalog, userId, inventory).Snapshot);
+        // A player without skills has none in the record either.
+        IReadOnlyList<SkillRank> skills = record.TryGetValue("skills", out BsonValue? ranks) ? Decode<ReservedSkills>(ranks, InventoryStore.SerializationOptions).Ranks : [];
+        return InventorySnapshots.Loadout(InventoryProjection.Create(catalog, userId, inventory).Snapshot, skills);
     }
 
     internal void SaveInventory(InventoryCatalog catalog, long userId, PlayerInventory inventory, long version, InventoryReservation? reservation, string? previousTicket)
@@ -276,6 +282,10 @@ public sealed partial class HostDatabase : IDisposable
             ["inventoryRevision"] = inventory.Revision,
             ["loadout"] = Encode(inventory.Loadout, InventoryStore.SerializationOptions),
         };
+        if (reservation.Loadout.Skills is [_, ..] skills)
+        {
+            document["skills"] = Encode(new ReservedSkills(skills), InventoryStore.SerializationOptions);
+        }
 
         _reservations.InsertOne(session, document, cancellationToken: cancellationToken);
     }

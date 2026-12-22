@@ -203,6 +203,19 @@ public sealed class BackendRoutes
         Player(Get, ProgressionPaths.TimedOfferTransactions, async (_, player, token) =>
             ServiceReply.Ok(await player.Matchmaking.TimedOfferTransactionsAsync(time.GetUtcNow(), token).ConfigureAwait(false)));
         Player(Post, ProgressionPaths.ClaimRoundCraftingOffers, (_, player, token) => player.Matchmaking.CollectScrappyAsync(time.GetUtcNow(), token));
+        Player(Post, ProgressionPaths.UpgradeSkill, async (request, player, token) =>
+        {
+            UpgradeSkillRequest upgrade = request.Read<UpgradeSkillRequest>();
+            ServiceReply reply = await player.Matchmaking.UpgradeSkillAsync(upgrade, token).ConfigureAwait(false);
+            LogRefusedSkillChange("upgrade", upgrade.NodeId, reply, log);
+            return reply;
+        });
+        Player(Post, ProgressionPaths.RefundSkills, async (_, player, token) =>
+        {
+            ServiceReply reply = await player.Matchmaking.RefundSkillsAsync(time.GetUtcNow(), token).ConfigureAwait(false);
+            LogRefusedSkillChange("refund", null, reply, log);
+            return reply;
+        });
         Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
@@ -319,6 +332,15 @@ public sealed class BackendRoutes
         if (reply.Body is ErrorResponse error)
         {
             log.Write(new JsonObject { ["refused_offer"] = offerId, ["error"] = error.Error });
+        }
+    }
+
+    /// <summary>Logs a skill tree change a player could not make, with the node it names, if any, and the reason.</summary>
+    private static void LogRefusedSkillChange(string change, long? nodeId, ServiceReply reply, JsonEventLog log)
+    {
+        if (reply.Body is ErrorResponse error)
+        {
+            log.Write(new JsonObject { ["refused_skill_change"] = change, ["node"] = nodeId, ["error"] = error.Error });
         }
     }
 

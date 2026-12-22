@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Ares.Common.Game.Skills;
 
 namespace Ares.Host.Services.Inventory;
 
@@ -101,6 +102,12 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
 
     /// <summary>The player's total experience. The player level follows from it (<see cref="InventoryCatalog.Levels"/>) and is not stored.</summary>
     public long Experience { get; init; }
+
+    /// <summary>
+    /// The unlocked skills, in the order they were unlocked. The points left to spend follow from them and the
+    /// experience (<see cref="SkillTree.PointsEarned"/>) and are not stored.
+    /// </summary>
+    public IReadOnlyList<SkillRank> Skills { get; init; } = [];
 
     /// <summary>The purchases of each limited offer the player has bought, one transaction per offer.</summary>
     public IReadOnlyList<PlayerOfferTransaction> OfferTransactions { get; init; } = [];

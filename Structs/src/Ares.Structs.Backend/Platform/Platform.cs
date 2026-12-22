@@ -36,6 +36,9 @@ public static class GameSettingKeys
 
     /// <summary>How much food can wait for Scrappy.</summary>
     public const string ScrappyFoodQueue = "max_queued_optional_round_crafting_offers";
+
+    /// <summary>Coins a skill tree reset costs per point spent, a whole number; the client's default is 2000.</summary>
+    public const string SkillRefundCoinCost = "skill_refund_coin_cost";
 }
 
 /// <summary>Response of <c>POST /v1/shared/localizations</c>.</summary>

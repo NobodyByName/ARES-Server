@@ -147,6 +147,12 @@ public sealed record HostConfiguration
         string? bonusStashUpgradeValue = EmptyToNull(file.GetString(HostOptions.BonusStashUpgradeValue));
         string envoyRotationStart = EmptyToNull(file.GetString(HostOptions.EnvoyRotationStart)) ?? HostOptions.EnvoyRotationStart.Default!;
         int envoyRotationDays = file.GetInt32(HostOptions.EnvoyRotationDays);
+        int skillResetCoins = file.GetInt32(HostOptions.SkillResetCoins);
+        if (skillResetCoins is < 0 or > 1_000_000)
+        {
+            throw new CommandLineException("--skill-reset-coins must be 0-1000000");
+        }
+
         IReadOnlyDictionary<string, bool> clientFeatureFlags = ReadClientFeatureFlags(file.GetString(HostOptions.ClientFeatureFlags) ?? "");
         int voicePort = file.GetInt32(HostOptions.VoicePort);
         if (voicePort is < 0 or > 65535)
@@ -263,6 +269,7 @@ public sealed record HostConfiguration
                 MongoDbDatabase = mongoDatabase,
                 StashUpgrades = stashUpgrades,
                 EnvoyRotation = envoyRotation,
+                SkillResetCoins = skillResetCoins,
                 ClientFeatureFlags = clientFeatureFlags,
                 VoicePort = voicePort,
                 VoiceAddress = voicePort == 0 ? null : ReadVoiceAddress(voiceAddressText ?? originUri.Host),

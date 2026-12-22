@@ -4,6 +4,7 @@
 
 - [Damage and death](#damage-and-death)
 - [Experience](#experience)
+- [Skill tree](#skill-tree)
 - [Starting cosmetics](#starting-cosmetics)
 - [Downed flare](#downed-flare)
 
@@ -36,7 +37,7 @@ The `downed` section only matters when `lethal` is `true`:
 `experience.json` sets what earns experience in a raid. Host adds it to the player's total when their raid ends,
 extracted or not.
 
-Levels grant no rewards or skill points yet. Quests, selling, crafting and buying give no experience.
+Each level gives skill points, set in the [skill tree](#skill-tree). Quests, selling, crafting and buying give no experience.
 
 | Field | Meaning |
 | --- | --- |
@@ -91,6 +92,55 @@ The official value isn't known for:
 | --- | --- |
 | `experience <account>` | Shows the player's total and level. |
 | `experience <account> set <total>` | Replaces the total. The player sees it from their next sign-in or raid. |
+
+## Skill tree
+
+`skill-tree.json` sets the skill points a player earns and what the menu's skill tree offers. What a skill does in a raid
+comes from the game data.
+
+| Field | Meaning |
+| --- | --- |
+| `pointsPerLevel` | Skill points each player level gives. |
+| `firstRoundPoints` | Skill points a player gets once they have any experience. In the game this is a reward for the first round played. ARES doesn't count rounds. |
+| `tree.nodes` | The skills of the three branches. |
+| `tree.groups` | Skills of which a player can take only some. |
+| `tree.rootNodeIds` | The first skill of each branch. |
+
+Each node:
+
+| Field | Meaning |
+| --- | --- |
+| `nodeId` | The node's id. The other lists name nodes by it. |
+| `category` | The branch: `Conditioning`, `Mobility` or `Survival`. |
+| `characterSkillId` | The skill, by asset id (`character-skills.json` in the game data). |
+| `maxLevel` | The most points a player can spend on it. At most what the game's skill has. |
+| `minTotalInvestment` | Points the player must have spent in the branch first. |
+| `parentNodeIds`, `childNodeIds` | What leads to it, and what it leads to. Both sides must name each other. |
+| `requireAllParents` | `true`: every parent needs a point, not just one of them. The menu doesn't show this. |
+
+Each group:
+
+| Field | Meaning |
+| --- | --- |
+| `nodeIds` | The skills in the group. |
+| `maxSelectable` | How many of them a player can take. |
+| `minTotalInvestmentOverridePerUnlock` | Points spent in the branch to take the first one, the second one and so on. |
+
+- Keep the shape of the tree. The game's menu has a fixed layout and fits the nodes to it in order.
+- Only the skills are saved. The points left are the points earned minus the points spent, never below 0, so an existing
+  account gets what its experience is worth.
+- A skill you remove, or a rank above a lower `maxLevel`, gives its points back when the player's inventory is next loaded.
+  Every other skill already taken is kept, also when the player could no longer take it: after a change of groups, branch
+  points or parents, or when the points of a level are lowered. A reset clears it.
+- A reset costs coins for each point spent: `skill-reset-coins` in `ares-host.conf`. To hide the reset button, add
+  `!enable_skilltree_reset_ui` to `client-feature-flags`.
+
+### Console commands
+
+| Command | What it does |
+| --- | --- |
+| `skills <account>` | Shows the player's skills and the points left. |
+| `skills <account> reset` | Takes back every point, for free. Not during a raid. The player sees it from their next sign-in or raid. |
 
 ## Starting cosmetics
 

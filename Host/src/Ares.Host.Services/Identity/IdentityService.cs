@@ -90,8 +90,16 @@ public sealed class IdentityService(HostSettings settings, AccountDirectory acco
         long now = time.GetUtcNow().ToUnixTimeSeconds();
         long id = request.ManifestId is { } manifestId and not 0 ? manifestId : BackendContent.Manifest.DefaultId;
         string buildId = request.BuildId ?? GameBuild.BuildIdentifier;
-        Dictionary<string, string> body = settings.ClientFeatureFlags.ToDictionary(
-            flag => ManifestKeys.GameFlagPrefix + flag.Key, flag => flag.Value ? "true" : "false", StringComparer.Ordinal);
+        // Host serves skill resets, so their button shows unless the operator turns it off. The raids number the skills as the
+        // revamped tree does, so that flag is not the operator's to change.
+        Dictionary<string, bool> flags = new(StringComparer.Ordinal) { [ClientFeatureFlagNames.SkillTreeResets] = true };
+        foreach ((string flag, bool enabled) in settings.ClientFeatureFlags)
+        {
+            flags[flag] = enabled;
+        }
+
+        flags[ClientFeatureFlagNames.SkillTreeRevamp] = true;
+        Dictionary<string, string> body = flags.ToDictionary(flag => ManifestKeys.GameFlagPrefix + flag.Key, flag => flag.Value ? "true" : "false", StringComparer.Ordinal);
         return new ManifestResponse(id, buildId, request.PlaytestId ?? 0, contentHash, contentHash, body, body, now, now - 3600, now + 86400);
     }
 

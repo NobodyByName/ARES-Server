@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Skills;
 using Ares.Host.Services.Content;
 using Ares.Structs.Backend.Progression;
 
@@ -79,6 +80,7 @@ internal sealed class InventoryProjection
                 OwnedItem.FullDurability, "", "ares-experience-" + inventory.Experience.ToString(CultureInfo.InvariantCulture), 0));
         }
 
+        items.AddRange(catalog.Skills.Items(userId, catalog.SkillPointsEarned(inventory.Experience), inventory.Skills));
         Cosmetics = new CosmeticBranches(catalog.CosmeticRules, inventory.Cosmetics, Structure);
         items.AddRange(Cosmetics.Items);
         Workshop = new WorkshopBranch(catalog.Workshop, userId, inventory.Workshop, Structure);
@@ -291,6 +293,9 @@ internal sealed class InventoryProjection
         {
             throw new InvalidDataException($"Experience must be 0 to {LevelTracks.MaximumAmount}");
         }
+
+        // Ranks the tree no longer has are dropped when the inventory is opened for the player, not refused here.
+        _ = SkillRanks.Copy(inventory.Skills);
 
         if (inventory.OfferTransactions.DistinctBy(transaction => transaction.OfferId).Count() != inventory.OfferTransactions.Count
             || inventory.OfferTransactions.Any(transaction => transaction is not { StartTime: >= 0, Amount: > 0 }))

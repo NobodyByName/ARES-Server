@@ -42,6 +42,15 @@ public static class ClientFeatureFlagNames
 
     /// <summary>The HUD's own warning for a load far above the carrying limit.</summary>
     public const string SuperOverEncumbered = "super_over_encumbered";
+
+    /// <summary>
+    /// The revamped skill tree. With it on, the client leaves the skills of the first tree out of its skill numbering, which
+    /// the raid server must do the same way.
+    /// </summary>
+    public const string SkillTreeRevamp = "enable_skilltree_revamp";
+
+    /// <summary>The skill tree's reset button.</summary>
+    public const string SkillTreeResets = "enable_skilltree_reset_ui";
 }
 
 /// <summary>Request of <c>POST /v1/shared/build/v2/latest</c>.</summary>

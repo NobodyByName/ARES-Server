@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Skills;
 using Ares.Common.Logging;
 using Ares.Host.Services.Content;
 using Ares.Host.Services.Persistence;
@@ -95,7 +96,8 @@ public sealed partial class InventoryStore
     /// <summary>
     /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
     /// cosmetics the seed's owned items and look, a missing workshop its starting stations, a missing Scrappy his first level,
-    /// and every unlock item the player lacks. The tiers survive emptying the inventory.
+    /// and every unlock item the player lacks, and takes back the points of skills the tree no longer has. The tiers survive
+    /// emptying the inventory.
     /// </summary>
     public void InitializeLayout(DateTimeOffset now)
     {
@@ -126,6 +128,7 @@ public sealed partial class InventoryStore
             {
                 Workshop = candidate.Workshop ?? new PlayerWorkshop([.. Catalog.Workshop.StartingStations.Select((station, slot) => new PlayerStation(station, slot))]),
                 Scrappy = candidate.Scrappy ?? new PlayerScrappy(Catalog.Scrappy.Levels[0], [], []),
+                Skills = Catalog.Skills.Tree.Fit(candidate.Skills),
             };
 
             // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, which
@@ -397,7 +400,7 @@ public sealed partial class InventoryStore
                 throw new InvalidDataException("Inventory import cannot create a raid reservation");
             }
 
-            Save(inventory with { Revision = checked(expectedRevision + 1) });
+            Save(inventory with { Revision = checked(expectedRevision + 1), Skills = Catalog.Skills.Tree.Fit(SkillRanks.Copy(inventory.Skills)) });
         }
     }
 
@@ -417,7 +420,7 @@ public sealed partial class InventoryStore
                     : throw new InvalidOperationException("The inventory is reserved for another ticket");
             }
 
-            PlayerLoadout loadout = InventorySnapshots.Loadout(_projection.Snapshot);
+            PlayerLoadout loadout = InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills);
             Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, loadout));
             return loadout;
         }

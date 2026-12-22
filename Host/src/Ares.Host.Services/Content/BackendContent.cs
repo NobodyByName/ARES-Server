@@ -30,13 +30,14 @@ public static class BackendContent
 
     /// <summary>
     /// The definition tables: a minimal quest table, the trader offers, the synthetic items and the tracking item of each
-    /// level group followed by the served item definitions, and the level groups. Startup needs at least one quest
-    /// definition (else ARSQ0003) and one offer definition (else ARSO0003).
+    /// level group followed by the served item definitions, the level groups, and the skill tree. Startup needs at least one
+    /// quest definition (else ARSQ0003) and one offer definition (else ARSO0003).
     /// </summary>
     /// <param name="offers">The trader offers.</param>
     /// <param name="items">The served item definitions, without the tracking items.</param>
     /// <param name="levels">The level groups.</param>
-    public static GameDataResponse GameData(IReadOnlyList<OfferDescription> offers, IEnumerable<ItemDescription> items, LevelTracks levels) => new(
+    /// <param name="skillTree">The skill tree.</param>
+    public static GameDataResponse GameData(IReadOnlyList<OfferDescription> offers, IEnumerable<ItemDescription> items, LevelTracks levels, SkillTreeTable skillTree) => new(
         new QuestDescriptionTable(
         [
             new QuestDescription(1000001, "Local bootstrap", "Synthetic local quest definition", [], [], [], []),
@@ -48,7 +49,8 @@ public static class BackendContent
             .. levels.Groups.Select(group => new ItemDescription(group.TrackingItemId, "local_xp", LevelTracks.MaximumAmount, Stackable: true, Unique: false, [], [group.GroupId])),
             .. items,
         ]),
-        new LevelGroupTable(levels.Groups));
+        new LevelGroupTable(levels.Groups),
+        skillTree);
 
     /// <summary>Empty anti-cheat configuration: no data and no signature.</summary>
     public static AnticheatConfigResponse AnticheatConfig { get; } = new("", "");

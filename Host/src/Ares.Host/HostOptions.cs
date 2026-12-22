@@ -83,6 +83,8 @@ internal static class HostOptions
         "UTC start of the Nomadic Envoys window that sells the first week of envoy-offers.json", EnvoyRotation.DefaultStart.ToString("yyyy-MM-ddTHH:mmZ", CultureInfo.InvariantCulture));
     internal static HostOption EnvoyRotationDays { get; } = new("envoy-rotation-days", "<n>", "Days each Nomadic Envoys week is on sale",
         Text((int)EnvoyRotation.DefaultPeriod.TotalDays));
+    internal static HostOption SkillResetCoins { get; } = new("skill-reset-coins", "<n>", "Coins a skill tree reset costs per point spent, 0 for free",
+        HostSettings.DefaultSkillResetCoins.ToString(CultureInfo.InvariantCulture));
     internal static HostOption ClientFeatureFlags { get; } = new("client-feature-flags", "<list>",
         "Client feature flags turned on, comma-separated; !name turns one off", $"{ClientFeatureFlagNames.PeriodicSyncOfInventory}, {ClientFeatureFlagNames.SuperOverEncumbered}");
     internal static HostOption VoicePort { get; } = new("voice-port", "<n>", "UDP port of Host's voice server (voice audio); 0 turns voice chat off",
@@ -115,7 +117,7 @@ internal static class HostOptions
     internal static IReadOnlyList<HostOption> Settings { get; } =
     [
         Port, Bind, PublicOrigin, AllowNetworkClients, MongoDbUri, MongoDbUriFile, MongoDbDatabase, RaidExecutable, SessionControlTokenFile,
-        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, RaidStartElapsedSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
+        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, RaidStartElapsedSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, SkillResetCoins, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
         ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, LogFile, Console,
     ];
 

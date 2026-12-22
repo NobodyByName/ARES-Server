@@ -41,6 +41,9 @@ internal static class SyntheticHost
     /// <summary>Coin price of the synthetic stash upgrade.</summary>
     internal const long UpgradeCoins = 100;
 
+    /// <summary>Coins a skill tree reset costs per point spent.</summary>
+    internal const long SkillResetCoins = 50;
+
     /// <summary>Asset id of the synthetic offer.</summary>
     internal const long OfferId = 5_000_001;
 
@@ -264,8 +267,12 @@ internal static class SyntheticHost
     /// <summary>A catalogue of the synthetic game data and content, with the content's stash upgrade prices.</summary>
     internal static InventoryCatalog Catalog(string directory) => CatalogOf(Content(directory));
 
-    /// <summary>A catalogue of the synthetic game data and <paramref name="content"/>, with the content's stash upgrade prices.</summary>
-    internal static InventoryCatalog CatalogOf(AresContent content) => new(Data, content, StashUpgradePrices.Of(content.Stash));
+    /// <summary>
+    /// A catalogue of the synthetic game data and <paramref name="content"/>, with the content's stash upgrade prices and
+    /// <paramref name="skillResetCoins"/> per point of a skill tree reset.
+    /// </summary>
+    internal static InventoryCatalog CatalogOf(AresContent content, long skillResetCoins = SkillResetCoins) =>
+        new(Data, content, StashUpgradePrices.Of(content.Stash), skillResetCoins: skillResetCoins);
 
     internal static long Asset(string technicalName) => Data.Items.ByTechnicalName[technicalName].AssetId;
 

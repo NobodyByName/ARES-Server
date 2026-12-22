@@ -123,6 +123,7 @@ public sealed class ConfigurationFileTests : IDisposable
             bonus-stash-upgrade-value = 300000, 600000
             envoy-rotation-start = 2026-12-01T13:00Z
             envoy-rotation-days = 14
+            skill-reset-coins = 0
             console = json
             log-file = logs/host.log
             """);
@@ -142,6 +143,7 @@ public sealed class ConfigurationFileTests : IDisposable
         Assert.Equal([1L, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0], configuration.Settings.StashUpgrades.Coins);
         Assert.Equal([300000L, 600000], configuration.Settings.StashUpgrades.BonusValues);
         Assert.Equal(new EnvoyRotation(new DateTimeOffset(2026, 12, 1, 13, 0, 0, TimeSpan.Zero), TimeSpan.FromDays(14)), configuration.Settings.EnvoyRotation);
+        Assert.Equal(0, configuration.Settings.SkillResetCoins);
         Assert.Equal("json", configuration.ConsoleMode);
         Assert.Equal(Path.Combine(_directory, "logs/host.log"), configuration.LogFile);
     }
@@ -218,6 +220,8 @@ public sealed class ConfigurationFileTests : IDisposable
     [InlineData("bonus-stash-upgrade-value = 1, 0", "--bonus-stash-upgrade-value expects 2")]
     [InlineData("envoy-rotation-start = Tuesday", "--envoy-rotation-start expects a UTC time")]
     [InlineData("envoy-rotation-days = 0", "--envoy-rotation-days must be 1 to 365")]
+    [InlineData("skill-reset-coins = -1", "--skill-reset-coins must be 0-1000000")]
+    [InlineData("skill-reset-coins = 1000001", "--skill-reset-coins must be 0-1000000")]
     [InlineData("client-feature-flags = Periodic", "--client-feature-flags expects flag names")]
     [InlineData("client-feature-flags = !", "--client-feature-flags expects flag names")]
     [InlineData("config = another.conf", "unknown setting")]

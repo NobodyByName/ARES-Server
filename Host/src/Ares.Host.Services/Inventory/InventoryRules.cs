@@ -282,6 +282,10 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
             _ => null,
         };
 
+    /// <summary>Takes <paramref name="coins"/> coins from the wallet. Returns null when the player has fewer.</summary>
+    internal PlayerInventory? PayCoins(PlayerInventory inventory, long coins, string etag, long updatedAt) =>
+        coins == 0 ? inventory : Pay(inventory, [new ItemAssetAmount(catalog.CoinsAssetId, coins)], 1, null, [], etag, updatedAt);
+
     /// <summary>
     /// Takes the stacks named by <paramref name="chosen"/> as a scrap value payment of <paramref name="cost"/>
     /// <paramref name="times"/> over. Each named stack must be a different owned stack outside the wallet, accepted by the

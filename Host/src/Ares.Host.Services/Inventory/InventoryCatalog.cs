@@ -48,12 +48,14 @@ public sealed class InventoryCatalog
     /// <param name="content">Host's content.</param>
     /// <param name="stashUpgrades">The stash upgrade prices, for the tiers of <paramref name="content"/>.</param>
     /// <param name="envoyRotation">When the Nomadic Envoys' weekly offers change; null for <see cref="EnvoyRotation.Default"/>.</param>
+    /// <param name="skillResetCoins">Coins a skill tree reset costs per point spent.</param>
     /// <exception cref="AresContentException">
     /// The content does not fit the game data or the prices, an unlock item or workshop definition is also a game data item, an
     /// offer requires an item that is not served, costs or gives an item players cannot hold, or accepts an item players cannot
     /// hold as payment, or an upgrade or repair is of, into or paid with such an item.
     /// </exception>
-    public InventoryCatalog(GameDataSet data, AresContent content, StashUpgradePrices stashUpgrades, EnvoyRotation? envoyRotation = null)
+    public InventoryCatalog(GameDataSet data, AresContent content, StashUpgradePrices stashUpgrades, EnvoyRotation? envoyRotation = null,
+        long skillResetCoins = HostSettings.DefaultSkillResetCoins)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(content);
@@ -89,7 +91,7 @@ public sealed class InventoryCatalog
         BonusStashSlotAssetId = content.Stash.BonusSlotAssetId;
         FirstBonusContainerAssetId = content.Stash.FirstBonusContainerAssetId;
         AugmentContentSlotAssetId = data.Names.AugmentContentSlotAssetId;
-        long coins = data.Names.Coins.AssetId;
+        long coins = CoinsAssetId = data.Names.Coins.AssetId;
         _upgrades = content.Stash.Tiers.Zip(stashUpgrades.Coins).ToDictionary(pair => pair.First.GameAssetId, IReadOnlyList<ItemUpgradeDescription> (pair) =>
         [
             pair.First.Upgrade! with
@@ -144,6 +146,7 @@ public sealed class InventoryCatalog
         // What Scrappy finds is served as an offer but never sold.
         _permanentOfferIds = [.. _permanentOffers.Select(offer => offer.OfferId).Where(offer => !Scrappy.IsFind(offer))];
         _envoyWeeks = content.EnvoyWeeks;
+        Skills = new SkillCatalog(content.SkillTree(data), data, skillResetCoins);
         _servedItems =
         [
             .. Items.All.Select(definition => definition with
@@ -156,11 +159,12 @@ public sealed class InventoryCatalog
             .. content.UnlockItems,
             .. content.RecipeUnlocks,
             .. structures.Select(definition => definition.Upgrade is { } upgrade ? definition with { Upgrades = [upgrade] } : definition),
+            .. Skills.Descriptions,
         ];
         UnlockItems = [.. content.UnlockItems.Select(item => item.GameAssetId)];
         RecipeUnlocks = [.. content.RecipeUnlocks.Select(item => item.GameAssetId)];
-        Levels = new LevelTracks(content.Experience.Levels, data.Experience.ItemAssetId);
-        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], _servedItems, Levels).ItemDescriptions.ItemDescriptions;
+        Levels = new LevelTracks(content.Experience.Levels, data.Experience.ItemAssetId, Skills.LevelReward);
+        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], _servedItems, Levels, Skills.Tree.Table).ItemDescriptions.ItemDescriptions;
         ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
         foreach ((IEnumerable<long> assets, string file) in new[]
                  {
@@ -174,7 +178,8 @@ public sealed class InventoryCatalog
             }
         }
 
-        HashSet<long> served = [.. descriptions.Select(item => item.GameAssetId)];
+        // Skills and skill points are shown as items, but a player owns none: nothing can require them.
+        HashSet<long> served = [.. descriptions.Select(item => item.GameAssetId).Except(Skills.Descriptions.Select(item => item.GameAssetId))];
         if (_upgrades.Values.SelectMany(upgrades => upgrades).SelectMany(upgrade => upgrade.Requirements.ItemRequirements)
                 .FirstOrDefault(required => !served.Contains(required.GameAssetId)) is { } unserved)
         {
@@ -238,11 +243,17 @@ public sealed class InventoryCatalog
     /// <summary>The level groups, and a player's level from their experience.</summary>
     public LevelTracks Levels { get; }
 
+    /// <summary>The skill tree and what it takes to show a player theirs.</summary>
+    public SkillCatalog Skills { get; }
+
+    /// <summary>The skill points a player with <paramref name="experience"/> in total has earned, spent or not.</summary>
+    internal int SkillPointsEarned(long experience) => Skills.Tree.PointsEarned(Levels.PlayerLevel(experience).Level, experience);
+
     /// <summary>
     /// The definition tables Host serves at <paramref name="now"/>: every supported item and stash tier with its upgrades and
     /// repair, every cosmetic item, the unlock items and recipe unlocks, the workshop structure, the trader and workshop
-    /// offers, the Nomadic Envoys' offers of the current week and the next (<see cref="EnvoyOffers"/>), and the level groups
-    /// with their tracking items.
+    /// offers, the Nomadic Envoys' offers of the current week and the next (<see cref="EnvoyOffers"/>), the level groups
+    /// with their tracking items, and the skill tree with its skills.
     /// </summary>
     public GameDataResponse GameData(DateTimeOffset now) => Served(now).Data;
 
@@ -264,11 +275,15 @@ public sealed class InventoryCatalog
     /// <summary>Asset id of Scrappy's level <paramref name="technicalName"/>; null when it is not one.</summary>
     internal long? ScrappyLevel(string technicalName) => _scrappyLevels.TryGetValue(technicalName, out long level) ? level : null;
 
-    /// <summary>The settings Host gives the menus: how much Scrappy stores and how much food can wait for him.</summary>
+    /// <summary>
+    /// The settings Host gives the menus: how much Scrappy stores, how much food can wait for him, and what a skill tree reset
+    /// costs per point.
+    /// </summary>
     public GameSettingsResponse GameSettings => new(
     [
         new GameSetting(GameSettingKeys.ScrappyStoredRounds, Scrappy.StoredRounds.ToString(CultureInfo.InvariantCulture)),
         new GameSetting(GameSettingKeys.ScrappyFoodQueue, Scrappy.FoodQueue.ToString(CultureInfo.InvariantCulture)),
+        new GameSetting(GameSettingKeys.SkillRefundCoinCost, Skills.ResetCoins.ToString(CultureInfo.InvariantCulture)),
     ]);
 
     /// <summary>The display name of supported item <paramref name="technicalName"/>; null when it is not one or has no display name.</summary>
@@ -342,6 +357,9 @@ public sealed class InventoryCatalog
 
     /// <summary>The Bonus container tier every stash starts with.</summary>
     internal long FirstBonusContainerAssetId { get; }
+
+    /// <summary>The coins item.</summary>
+    internal long CoinsAssetId { get; }
 
     /// <summary>The augment container's content slot.</summary>
     internal long AugmentContentSlotAssetId { get; }
@@ -474,7 +492,7 @@ public sealed class InventoryCatalog
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels);
+            GameDataResponse data = BackendContent.GameData([.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table);
             ServedTables served = new(window, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;

@@ -114,7 +114,7 @@ internal sealed class HostHarness : IAsyncLifetime
             configuration = configuration with
             {
                 Content = content,
-                Settings = configuration.Settings with { StashUpgrades = StashUpgradePrices.Of(content.Stash) },
+                Settings = configuration.Settings with { StashUpgrades = StashUpgradePrices.Of(content.Stash), SkillResetCoins = SyntheticHost.SkillResetCoins },
             };
         }
 

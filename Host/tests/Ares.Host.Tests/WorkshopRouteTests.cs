@@ -55,7 +55,8 @@ public sealed class WorkshopRouteTests : IAsyncLifetime
 
         Assert.Equal((SyntheticHost.ScrappyFindId, 1L), (Assert.Single(listed.TimedOfferTransactions).OfferId, listed.TimedOfferTransactions[0].Amount));
         Assert.Equal(5, collected.GetProperty("changeset").GetProperty("items").GetProperty("created")[0].GetProperty("amount").GetInt64());
-        Assert.Equal([new GameSetting(GameSettingKeys.ScrappyStoredRounds, "2"), new GameSetting(GameSettingKeys.ScrappyFoodQueue, "3")], settings.Entries);
+        Assert.Contains(new GameSetting(GameSettingKeys.ScrappyStoredRounds, "2"), settings.Entries);
+        Assert.Contains(new GameSetting(GameSettingKeys.ScrappyFoodQueue, "3"), settings.Entries);
     }
 
     private InventoryStore Inventory => _host.Players.Find(TestDatabase.UserId)!.Inventory;
