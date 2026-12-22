@@ -12,11 +12,11 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-0-0"></a>Walking, sprinting, crouching, sliding, jumping | Working | Stamina isn't simulated: sprinting never runs out. |
-| <a id="content-root-0-0-1"></a>Climbing ladders | Done |  |
-| <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Stamina isn't simulated: exhausted and overweight rolls and vaults never happen. |
+| <a id="content-root-0-0-0"></a>Walking, sprinting, crouching, sliding, jumping | Working | Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. Stamina is untested in a live raid, and no skills change it yet. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still. |
+| <a id="content-root-0-0-1"></a>Climbing ladders | Done | Sprinting up a ladder now uses up stamina, which is untested in a live raid. |
+| <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid. A vault the server does not find itself costs no stamina, which is an assumption. |
 | <a id="content-root-0-0-3"></a>Riding ziplines | Working | Only the map's own ziplines; players can't place ziplines yet. |
-| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Working | How much it slows is a setting, not the game's own value; weight skills are not applied. |
+| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Working | How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. Weight skills are not applied. |
 | <a id="content-root-0-0-5"></a>Fall damage | Working | Crash pads, the fall-damage armor modifier and fall skills are not applied. |
 
 <a id="content-root-0-1"></a>

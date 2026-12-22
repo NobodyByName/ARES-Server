@@ -12,18 +12,19 @@ globalThis.AresContent = {
               "name": "Walking, sprinting, crouching, sliding, jumping",
               "id": "movement",
               "status": "working",
-              "note": "Stamina isn't simulated: sprinting never runs out."
+              "note": "Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. Stamina is untested in a live raid, and no skills change it yet. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still."
             },
             {
               "name": "Climbing ladders",
               "id": "ladders",
-              "status": "done"
+              "status": "done",
+              "note": "Sprinting up a ladder now uses up stamina, which is untested in a live raid."
             },
             {
               "name": "Dodge rolls and vaults",
               "id": "dodge-vault",
               "status": "working",
-              "note": "Stamina isn't simulated: exhausted and overweight rolls and vaults never happen."
+              "note": "Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid. A vault the server does not find itself costs no stamina, which is an assumption."
             },
             {
               "name": "Riding ziplines",
@@ -35,7 +36,7 @@ globalThis.AresContent = {
               "name": "Slowdown when over the weight limit",
               "id": "encumbrance",
               "status": "working",
-              "note": "How much it slows is a setting, not the game's own value; weight skills are not applied."
+              "note": "How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. Weight skills are not applied."
             },
             {
               "name": "Fall damage",
