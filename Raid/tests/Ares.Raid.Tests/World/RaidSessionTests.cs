@@ -25,7 +25,7 @@ public sealed class RaidSessionTests
     // electrified, carried load and burning effects among the ability exports, the character opening with its
     // properties and controller, the active playable area with the character's registration to it, the raider hatches,
     // the raid timer in the game state with the times the elevators shut down, and the character's stamina at rest.
-    private const string ReferenceTrace = "ba5a386c8e0a35e30661b6de05840b9a6e73daaadf7aca00168d878b3e74006c";
+    private const string ReferenceTrace = "682014ea2676dbbecb00f873f664704dfcbdbac805add87ae77cfb64b098a915";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
@@ -320,10 +320,12 @@ public sealed class RaidSessionTests
         Assert.Equal(frames + 1, session.Channels.BlackboardFrames);
     }
 
-    [Fact]
-    public void A_breach_is_started_once_and_a_door_breaches_open_when_its_map_flag_says_so()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_breach_is_started_once_and_a_door_breaches_open_when_its_map_flag_says_so(bool powered)
     {
-        DoorStates states = new([new DoorPlacement("cell", "door") { StartAsSealed = true, BreachOpensDoor = true }]);
+        DoorStates states = new([new DoorPlacement("cell", "door") { StartAsSealed = true, BreachOpensDoor = true, StartAsPowered = powered }]);
         Assert.True(states.StartBreach(0, 10.0));
         Assert.False(states.StartBreach(0, 10.5));
         Assert.False(states.Press(0, 10.5));

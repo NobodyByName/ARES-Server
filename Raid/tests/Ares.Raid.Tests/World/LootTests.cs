@@ -277,7 +277,7 @@ public sealed class LootTests
         Assert.Null(container.Socket);
 
         // It is in a locked room, whose jets would burn the player.
-        Assert.True(session.Raid.DoorStates.Unlock(session.Raid.Doors.Areas.First(area => area.Contains(container.Prompt)).Door.Index));
+        Assert.True(session.Raid.DoorStates.Unlock(session.Raid.Doors.Areas.First(area => area.Contains(container.Prompt)).Doors[0].Index));
         (uint frame, double at) = Reach(session, container);
 
         const int PressWithTool = PendulumInput.PressRequest | PendulumInput.EquipToolRequestFlag;

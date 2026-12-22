@@ -19,12 +19,12 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Area">Its locked room's exploit prevention area actor, or null.</param>
 public sealed record Door(int Index, string Cell, ulong Guid, IReadOnlyList<ulong> Buttons, ulong Breach, ulong? Unlock, IReadOnlyList<DoorKey> Keys, ulong? Area);
 
-/// <summary>A locked room's exploit prevention area, replicated with its door's cell.</summary>
+/// <summary>A locked room's exploit prevention area, replicated with its own cell, which need not be its doors'.</summary>
 /// <param name="Index">Index in <see cref="DoorCatalog.Areas"/>.</param>
-/// <param name="Door">The door of the room.</param>
+/// <param name="Doors">The doors that name it: a room may have several.</param>
 /// <param name="Guid">The area actor.</param>
 /// <param name="Placement">Where the map places it, with its trigger boxes.</param>
-public sealed record ExploitArea(int Index, Door Door, ulong Guid, ExploitPreventionAreaPlacement Placement)
+public sealed record ExploitArea(int Index, IReadOnlyList<Door> Doors, ulong Guid, ExploitPreventionAreaPlacement Placement)
 {
     // Halvings of the search for a body's point nearest to a box: well under a millimetre.
     private const int SearchSteps = 24;
@@ -131,14 +131,16 @@ public sealed class DoorCatalog
         Exports = paths.Exports();
         Doors = doors;
         Dictionary<(string Cell, string Actor), ExploitPreventionAreaPlacement> areas = map.ExploitPreventionAreas.ToDictionary(area => (area.Cell, area.Actor));
-        Areas = [.. doors.Where(door => door.Area is not null).Select((door, index) => new ExploitArea(index, door, door.Area!.Value,
-            areas.GetValueOrDefault((door.Cell, map.Doors[door.Index].ExploitPreventionArea!))
-                ?? throw new WorldPreparationException($"Door {map.Doors[door.Index].Actor} names the unknown exploit prevention area {map.Doors[door.Index].ExploitPreventionArea}"))
+        Areas = [.. doors.Where(door => door.Area is not null).GroupBy(door => door.Area!.Value).Select((room, index) => new ExploitArea(index, [.. room], room.Key, Placement(map.Doors[room.First().Index]))
         {
             Body = PlayerStartCapsule.Group,
         })];
 
         return;
+
+        ExploitPreventionAreaPlacement Placement(DoorPlacement door) =>
+            areas.GetValueOrDefault((door.ExploitPreventionAreaCell ?? door.Cell, door.ExploitPreventionArea!))
+                ?? throw new WorldPreparationException($"Door {door.Actor} names the unknown exploit prevention area {door.ExploitPreventionArea}");
 
         Door Create(int index, DoorPlacement placement)
         {
@@ -147,7 +149,7 @@ public sealed class DoorCatalog
             return new Door(index, placement.Cell, actor, [.. DoorClasses.InteractionComponents.Select(name => paths.MapObject(actor, name))],
                 paths.MapObject(actor, DoorClasses.BreachInteractionComponent),
                 lockedWithKeys ? paths.MapObject(actor, DoorClasses.UnlockInteractionComponent) : null, keys.Of(placement.UnlockItems, $"Door {placement.Actor}"),
-                placement.ExploitPreventionArea is { } area ? paths.MapObject(paths.Level(placement.Cell), area) : null);
+                placement.ExploitPreventionArea is { } area ? paths.MapObject(paths.Level(placement.ExploitPreventionAreaCell ?? placement.Cell), area) : null);
         }
     }
 
@@ -157,7 +159,7 @@ public sealed class DoorCatalog
     /// <summary>All doors.</summary>
     public IReadOnlyList<Door> Doors { get; }
 
-    /// <summary>The exploit prevention areas of the locked rooms, in door order.</summary>
+    /// <summary>The exploit prevention areas of the locked rooms, each once, in the order of their first doors.</summary>
     public IReadOnlyList<ExploitArea> Areas { get; }
 
     /// <summary>The door a button belongs to.</summary>
@@ -380,14 +382,12 @@ public sealed class DoorStates
     /// <returns>Whether the press was applied.</returns>
     public bool Press(int index, double now)
     {
-        (DoorState state, int revision, double? until) = Get(index);
-        if (until is not null || !Usable(index))
+        if (Get(index).Until is not null || !Usable(index))
         {
             return false;
         }
 
-        DoorOpenState next = state.Open == DoorOpenState.Closed ? DoorOpenState.Opening : DoorOpenState.Closing;
-        _states[index] = (state with { Open = next }, revision + 1, now + AnimationSeconds);
+        Move(index, now);
         return true;
     }
 
@@ -462,7 +462,7 @@ public sealed class DoorStates
             _states[index] = (state, revision + 1, until);
             if (_placements[index].BreachOpensDoor && state.Open == DoorOpenState.Closed)
             {
-                Press(index, now);
+                Move(index, now);
             }
         }
 
@@ -479,6 +479,14 @@ public sealed class DoorStates
     }
 
     private bool HasUnlock(int index) => _placements[index].UnlockItems.Length > 0;
+
+    // Starts a door's opening or closing animation. A breach opens a door this way even without power.
+    private void Move(int index, double now)
+    {
+        (DoorState state, int revision, _) = Get(index);
+        DoorOpenState next = state.Open == DoorOpenState.Closed ? DoorOpenState.Opening : DoorOpenState.Closing;
+        _states[index] = (state with { Open = next }, revision + 1, now + AnimationSeconds);
+    }
 
     // What the door script applies at BeginPlay from the placed door's start flags.
     private static DoorState StartState(DoorPlacement placement) => new(

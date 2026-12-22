@@ -1,8 +1,13 @@
 using Ares.Common.Game.Inventory;
+using Ares.Common.GameData;
+using Ares.Common.Testing;
+using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
@@ -75,7 +80,7 @@ public sealed class DoorUnlockTests
         ItemDefinition item = TestGameData.Data.Items.All.First(candidate => key.AssetIndexes.Contains((ushort)candidate.UsableIndex));
         ScriptedPlayer session = new(loadout: WithBackpackItem(InventoryTests.StandardLoadout(), item.AssetId));
         Door locked = OpenKeyedDoor(session);
-        ExploitArea area = session.Raid.Doors.Areas.Single(candidate => candidate.Door == locked);
+        ExploitArea area = session.Raid.Doors.Areas.Single(candidate => candidate.Doors.Contains(locked));
         Vector3D inside = area.Placement.Triggers[0].Center;
         Vector3D away = inside with { X = inside.X + 100000 };
 
@@ -106,14 +111,53 @@ public sealed class DoorUnlockTests
         Assert.DoesNotContain(areas, area => area.Contains(new Vector3D(498086, 589171, -41200)));
     }
 
-    // One locked door whose area has a 4 m by 2 m box turned 90 degrees, centred 10 m along X.
-    private static (ExploitAreaStates Areas, DoorStates Doors) Trap(double resetSeconds)
+    [Fact]
+    public void Every_door_of_a_firing_room_stays_locked_and_unlocking_one_turns_the_trap_off()
+    {
+        (ExploitAreaStates areas, DoorStates doors) = Trap(resetSeconds: 10, doors: 2);
+        areas.Advance(1.0, [new Vector3D(1050, 0, 100)]);
+        Assert.False(doors.Unlock(0));
+        Assert.False(doors.Unlock(1));
+
+        areas.Advance(12.0, []);
+        Assert.True(doors.Unlock(1));
+        Assert.Equal(ExploitPreventionAreaState.Disabled, areas.Get(0));
+        Assert.Equal((DoorLockState.Locked, CurrentInteractionState.Idle), (doors.Get(0).State.Lock, doors.Buttons(0).Unlock));
+        areas.Advance(13.0, [new Vector3D(1050, 0, 100)]);
+        Assert.Equal(ExploitPreventionAreaState.Disabled, areas.Get(0));
+        Assert.True(doors.Unlock(0));
+    }
+
+    [Fact]
+    public void Doors_of_one_room_share_the_area_another_cell_places()
+    {
+        GameDataSet data = new SyntheticGameData().WithMap(map => map with
+        {
+            Doors =
+            [
+                new DoorPlacement("cell", "front") { StartAsLocked = true, ExploitPreventionArea = "area", ExploitPreventionAreaCell = "other" },
+                new DoorPlacement("cell", "side"),
+                new DoorPlacement("other", "back") { StartAsLocked = true, ExploitPreventionArea = "area" },
+            ],
+            ExploitPreventionAreas = [new ExploitPreventionAreaPlacement("other", "area")],
+        }).Build();
+        MapPaths paths = new(data.Maps[0]);
+        ReplicationContext replication = new(GameReplication.Catalog, [DoorClasses.InteractionState, DoorClasses.ExploitPreventionAreaState], new Dictionary<ulong, string>());
+        DoorCatalog doors = new(replication, paths, data.Maps[0], new UnlockKeys(data.Items));
+
+        ExploitArea area = Assert.Single(doors.Areas);
+        Assert.Equal([doors.Doors[0], doors.Doors[2]], area.Doors);
+        Assert.Equal(("other", paths.MapObject(paths.Level("other"), "area")), (area.Placement.Cell, area.Guid));
+    }
+
+    // Locked doors whose area has a 4 m by 2 m box turned 90 degrees, centred 10 m along X.
+    private static (ExploitAreaStates Areas, DoorStates Doors) Trap(double resetSeconds, int doors = 1)
     {
         DoorPlacement placement = new("cell", "keyed") { StartAsLocked = true, UnlockItems = [new DoorUnlockItem("/Game/Key.Key_C", 1, true)], ExploitPreventionArea = "area" };
-        DoorStates doors = new([placement]);
-        Door door = new(0, "cell", 1, [2, 3], 4, 5, [], 6);
+        DoorStates states = new([.. Enumerable.Repeat(placement, doors)]);
+        Door[] room = [.. Enumerable.Range(0, doors).Select(index => new Door(index, "cell", 1, [2, 3], 4, 5, [], 6))];
         ExploitPreventionAreaPlacement area = new("cell", "area") { Triggers = [new ExploitTriggerBox(new Vector3D(1000, 0, 100), new Rotator(0, 90, 0), new Vector3D(200, 100, 200))] };
-        return (new ExploitAreaStates([new ExploitArea(0, door, 6, area)], doors, resetSeconds), doors);
+        return (new ExploitAreaStates([new ExploitArea(0, room, 6, area)], states, resetSeconds), states);
     }
 
     [Fact]
@@ -170,7 +214,7 @@ public sealed class DoorUnlockTests
     }
 
     private static int AreaChannel(ScriptedPlayer session, Door door) =>
-        session.Raid.Channels.ExploitAreas.Channel(session.Raid.Doors.Areas.Single(area => area.Door == door).Index);
+        session.Raid.Channels.ExploitAreas.Channel(session.Raid.Doors.Areas.Single(area => area.Doors.Contains(door)).Index);
 
     // Places one item of asset assetId in the standard backpack's sixth slot.
     internal static PlayerLoadout WithBackpackItem(PlayerLoadout loadout, long assetId)
