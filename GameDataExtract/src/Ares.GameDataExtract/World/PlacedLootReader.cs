@@ -40,7 +40,6 @@ internal sealed class PlacedLootReader
     public void ReadCell(MapCell cell, CookedPackage package)
     {
         string cellName = MapCells.Name(cell, _mapPackage);
-        string? dataLayer = MapCells.DataLayer(cell);
         foreach (ZenExport actor in PlacedActors.Actors(package))
         {
             if (actor.Class.Kind != PackageObjectKind.PackageImport)
@@ -74,7 +73,7 @@ internal sealed class PlacedLootReader
                 DecimalRounding.Round(world.Translation, LocationDigits),
                 DecimalRounding.WrappedAngles(TransformMath.ToRotator(world.Rotation), RotationDigits),
                 DecimalRounding.Round(world.Scale3D, ScaleDigits),
-                dataLayer));
+                MapCells.DataLayer(cell)));
         }
     }
 

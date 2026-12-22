@@ -48,8 +48,6 @@ internal sealed class LootSocketReader
     /// <exception cref="InvalidDataException">A component's mesh, a mesh's sockets or materials, or a container component's transform does not decode.</exception>
     public void ReadCell(MapCell cell, CookedPackage package)
     {
-        string cellName = MapCells.Name(cell, _mapPackage);
-        string? dataLayer = MapCells.DataLayer(cell);
         HashSet<int> levels = PlacedActors.Levels(package);
         foreach (ZenExport export in package.Exports)
         {
@@ -60,7 +58,7 @@ internal sealed class LootSocketReader
 
             try
             {
-                ReadComponent(package, export, actor, cellName, dataLayer);
+                ReadComponent(cell, package, export, actor);
             }
             catch (InvalidDataException error)
             {
@@ -112,7 +110,7 @@ internal sealed class LootSocketReader
 
     private static (string, string, string, string) Key(LooseItemSocket socket) => (socket.Cell, socket.Actor, socket.Component, socket.Socket);
 
-    private void ReadComponent(CookedPackage package, ZenExport export, ZenExport actor, string cellName, string? dataLayer)
+    private void ReadComponent(MapCell cell, CookedPackage package, ZenExport export, ZenExport actor)
     {
         if (_components.StaticMesh(package, export) is not { } mesh)
         {
@@ -130,6 +128,8 @@ internal sealed class LootSocketReader
             return;
         }
 
+        string cellName = MapCells.Name(cell, _mapPackage);
+        string? dataLayer = MapCells.DataLayer(cell);
         Transform world = _components.Scenes.WorldTransform(package, export);
         foreach ((MeshSocket socket, string tag, LooseItemOptions options) in entry.Loose)
         {

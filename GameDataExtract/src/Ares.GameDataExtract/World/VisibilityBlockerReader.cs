@@ -21,8 +21,8 @@ internal sealed record VisibilityBlockerData(MapVisibilityBlockers Blockers, int
 /// <see cref="GameNames.SocketTags.AiVisibilityBlocker"/> of the static mesh of every placed static mesh component and
 /// every instance of an instanced static mesh component, in every cell the persistent level lists. A blocker's world
 /// transform is its socket's relative transform composed over the component's or instance's world transform; it
-/// carries its cell's data layer. Tags and data layers are listed in ordinal order; blockers follow the cells, their
-/// components and instances, and the mesh's sockets in order.
+/// carries its cell's data layer (a cell of several layers gives one blocker for each). Tags and data layers are listed
+/// in ordinal order; blockers follow the cells, their components and instances, and the mesh's sockets in order.
 /// </summary>
 internal sealed class VisibilityBlockerReader
 {
@@ -54,34 +54,43 @@ internal sealed class VisibilityBlockerReader
         int failures = 0;
         foreach (MapCell cell in cells)
         {
-            string? layer = MapCells.DataLayer(cell);
             CellComponents read = components.ReadCell(cell.PackageName);
             failures += read.Failures.Count;
-            foreach (PlacedComponent component in read.Placed)
-            {
-                if (component is { Kind: CollisionComponentKind.StaticMesh, Mesh: { } mesh })
-                {
-                    reader.Add(mesh, layer, component.World);
-                }
-            }
-
-            foreach (InstancedComponent component in read.Instanced)
-            {
-                foreach (TransformMatrix instance in component.Instances)
-                {
-                    reader.Add(component.Mesh, layer, TransformMath.FromMatrix(instance));
-                }
-            }
+            reader.Add(cell, read);
         }
 
         return new VisibilityBlockerData(reader.Build(gameBuildId, mapPackage[(mapPackage.LastIndexOf('/') + 1)..]), failures);
     }
 
-    private void Add(string mesh, string? layer, Transform world)
+    /// <summary>
+    /// Adds the blockers of a cell's components, once for each of the cell's data layers: any active one loads the cell, and
+    /// a blocker that several active layers give stands for the same place.
+    /// </summary>
+    private void Add(MapCell cell, CellComponents read)
+    {
+        IReadOnlyList<string?> layers = cell.IsBaseMap ? [null] : [.. cell.DataLayers];
+        foreach (PlacedComponent component in read.Placed)
+        {
+            if (component is { Kind: CollisionComponentKind.StaticMesh, Mesh: { } mesh })
+            {
+                Add(mesh, layers, component.World);
+            }
+        }
+
+        foreach (InstancedComponent component in read.Instanced)
+        {
+            foreach (TransformMatrix instance in component.Instances)
+            {
+                Add(component.Mesh, layers, TransformMath.FromMatrix(instance));
+            }
+        }
+    }
+
+    private void Add(string mesh, IReadOnlyList<string?> layers, Transform world)
     {
         foreach ((Transform socket, string tag) in Sockets(mesh))
         {
-            _found.Add((tag, layer, TransformMath.Compose(socket, world)));
+            _found.AddRange(layers.Select(layer => (tag, layer, TransformMath.Compose(socket, world))));
         }
     }
 

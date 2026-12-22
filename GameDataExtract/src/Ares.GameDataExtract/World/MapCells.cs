@@ -22,7 +22,10 @@ internal static class MapCells
             : throw new InvalidDataException($"{cell.PackageName} is not a cell of {mapPackage}");
     }
 
-    /// <summary>The cell's data layer, or <see langword="null"/> for a base-map cell.</summary>
+    /// <summary>
+    /// The cell's data layer, or <see langword="null"/> for a base-map cell. A cell of several layers is loaded when any of
+    /// them is active, which a single name cannot express: ask only when the cell places something a table lists.
+    /// </summary>
     /// <exception cref="InvalidDataException">The cell belongs to more than one data layer.</exception>
     public static string? DataLayer(MapCell cell)
     {
