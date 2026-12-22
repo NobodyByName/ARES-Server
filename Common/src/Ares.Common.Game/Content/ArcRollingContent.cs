@@ -18,6 +18,8 @@ internal sealed record ArcRollingDocument(
     [property: JsonPropertyName("turnRate")] double TurnRate,
     [property: JsonPropertyName("grip")] double Grip,
     [property: JsonPropertyName("minTurnFactor")] double MinTurnFactor,
+    [property: JsonPropertyName("wheel")] ArcWheelDocument Wheel,
+    [property: JsonPropertyName("head")] ArcRollingHeadDocument Head,
     [property: JsonPropertyName("slopeFactors")] IReadOnlyList<ArcSlopeFactorDocument> SlopeFactors,
     [property: JsonPropertyName("idle")] ArcRollingGaitDocument Idle,
     [property: JsonPropertyName("alert")] ArcRollingGaitDocument Alert,
@@ -30,6 +32,35 @@ internal sealed record ArcRollingDocument(
     [property: JsonPropertyName("stuckSeconds")] double StuckSeconds,
     [property: JsonPropertyName("replanSeconds")] double ReplanSeconds,
     [property: JsonPropertyName("contact")] ArcContactDocument Contact);
+
+/// <summary>What makes a rolling ARC move like a wheel (see <see cref="ArcWheelProfile"/>).</summary>
+internal sealed record ArcWheelDocument(
+    [property: JsonPropertyName("friction")] double Friction,
+    [property: JsonPropertyName("driveGain")] double DriveGain,
+    [property: JsonPropertyName("effortGain")] double EffortGain,
+    [property: JsonPropertyName("slopeAssist")] double SlopeAssist,
+    [property: JsonPropertyName("slowAngle")] double SlowAngle,
+    [property: JsonPropertyName("spotTurnAngle")] double SpotTurnAngle,
+    [property: JsonPropertyName("pushHeight")] double PushHeight,
+    [property: JsonPropertyName("balanceSeconds")] double BalanceSeconds,
+    [property: JsonPropertyName("balanceRate")] double BalanceRate,
+    [property: JsonPropertyName("balanceLag")] double BalanceLag,
+    [property: JsonPropertyName("looseLean")] double LooseLean,
+    [property: JsonPropertyName("looseSeconds")] double LooseSeconds,
+    [property: JsonPropertyName("stopSpring")] double StopSpring,
+    [property: JsonPropertyName("stopDamping")] double StopDamping);
+
+/// <summary>How a rolling ARC's head turns (see <see cref="ArcRollingHeadProfile"/>).</summary>
+internal sealed record ArcRollingHeadDocument(
+    [property: JsonPropertyName("turnRate")] double TurnRate,
+    [property: JsonPropertyName("flipAngle")] double FlipAngle,
+    [property: JsonPropertyName("flipSpeed")] double FlipSpeed,
+    [property: JsonPropertyName("easeSeconds")] double EaseSeconds,
+    [property: JsonPropertyName("forwardTip")] double ForwardTip,
+    [property: JsonPropertyName("swaySeconds")] double SwaySeconds,
+    [property: JsonPropertyName("swayDamping")] double SwayDamping,
+    [property: JsonPropertyName("tip")] double Tip,
+    [property: JsonPropertyName("tipSeconds")] double TipSeconds);
 
 /// <summary>A speed of a rolling ARC (see <see cref="ArcRollingGait"/>).</summary>
 internal sealed record ArcRollingGaitDocument(
@@ -61,7 +92,14 @@ internal sealed record ArcSelfDestructDocument(
     [property: JsonPropertyName("triggerDistance")] double TriggerDistance,
     [property: JsonPropertyName("sensedSeconds")] double SensedSeconds,
     [property: JsonPropertyName("windUpExtraSeconds")] double WindUpExtraSeconds,
-    [property: JsonPropertyName("carryOnWithoutTarget")] bool CarryOnWithoutTarget);
+    [property: JsonPropertyName("carryOnWithoutTarget")] bool CarryOnWithoutTarget,
+    [property: JsonPropertyName("leap")] ArcLeapDocument? Leap = null);
+
+/// <summary>How an ARC leaps at its target before it blows itself up (see <see cref="ArcLeapProfile"/>).</summary>
+internal sealed record ArcLeapDocument(
+    [property: JsonPropertyName("forwardSpeed")] double ForwardSpeed,
+    [property: JsonPropertyName("upSpeed")] double UpSpeed,
+    [property: JsonPropertyName("startSeconds")] double StartSeconds);
 
 /// <summary>Turns the <c>rolling</c> and <c>selfDestruct</c> of an ARC's file into profiles.</summary>
 internal static class ArcRollingContent
@@ -77,19 +115,35 @@ internal static class ArcRollingContent
         double[] positive =
         [
             row.BodyRadius, row.Mass, row.TurnRate, row.Grip, row.StopBraking, row.StuckSeconds, row.ReplanSeconds, row.Roam.Radius, row.Roam.MaxSeconds,
-            row.Search.Radius, row.Search.TurnSeconds, .. gaits.SelectMany(gait => new[] { gait.Speed, gait.Acceleration, gait.Braking }),
+            row.Search.Radius, row.Search.TurnSeconds, row.Head.TurnRate, row.Head.FlipSpeed, row.Head.EaseSeconds, row.Head.TipSeconds, .. gaits.SelectMany(gait => new[] { gait.Speed, gait.Acceleration, gait.Braking }),
         ];
         double[] zeroOrMore =
         [
             row.KnockSeconds, row.LinearDamping, row.AngularDamping, row.StepHeight, row.MaxIdleDrop, row.MaxChaseDrop, row.Roam.MinDistance, row.Roam.MinPauseSeconds,
-            row.Search.LookSeconds, row.HitMultipliers.VerySmall, row.HitMultipliers.Small, row.HitMultipliers.Medium, row.HitMultipliers.Heavy,
+            row.Search.LookSeconds, row.Head.ForwardTip, row.Head.Tip, row.HitMultipliers.VerySmall, row.HitMultipliers.Small, row.HitMultipliers.Medium, row.HitMultipliers.Heavy,
             row.HitMultipliers.VeryHeavy, .. row.SlopeFactors.Select(factor => factor.Factor),
         ];
         if (positive.Any(value => value <= 0 || !double.IsFinite(value)) || zeroOrMore.Any(value => value < 0 || !double.IsFinite(value))
-            || row.Bounciness is not (>= 0 and <= 1) || row.MinTurnFactor is not (> 0 and <= 1) || row.MaxSlope is not (> 0 and < 90))
+            || row.Bounciness is not (>= 0 and <= 1) || row.MinTurnFactor is not (> 0 and <= 1) || row.MaxSlope is not (> 0 and < 90) || row.Head.FlipAngle is not (>= 90 and <= 180))
         {
-            throw invalid($"{name} rolling: speeds, accelerations, radii, mass, turnRate, grip and times must be positive, multipliers, damping, drops, pauses and "
-                + "stepHeight zero or more, bounciness from 0 to 1, minTurnFactor above 0 and at most 1, maxSlope between 0 and 90");
+            throw invalid($"{name} rolling: speeds, accelerations, radii, mass, turnRate, grip and times must be positive, multipliers, damping, drops, pauses, tips and "
+                + "stepHeight zero or more, bounciness from 0 to 1, minTurnFactor above 0 and at most 1, maxSlope between 0 and 90, "
+                + "flipAngle from 90 to 180");
+        }
+
+        if (row.Head.SwaySeconds is not (>= 0.3 and <= 10) || row.Head.SwayDamping is not (>= 0 and <= 1))
+        {
+            throw invalid($"{name} head: swaySeconds must be from 0.3 to 10 and swayDamping from 0 to 1");
+        }
+
+        ArcWheelDocument wheel = row.Wheel;
+        if (new[] { wheel.DriveGain, wheel.BalanceSeconds, wheel.BalanceRate, wheel.BalanceLag, wheel.LooseSeconds, wheel.StopDamping }.Any(value => value <= 0 || !double.IsFinite(value))
+            || new[] { wheel.Friction, wheel.EffortGain, wheel.PushHeight, wheel.StopSpring }.Any(value => value < 0 || !double.IsFinite(value))
+            || wheel.SlopeAssist is not (>= 0 and <= 1) || wheel.LooseLean is not (>= 0 and <= 30)
+            || !(wheel.SlowAngle >= 0 && wheel.SlowAngle < row.Head.FlipAngle) || !(wheel.SpotTurnAngle >= 0 && wheel.SpotTurnAngle <= row.Head.FlipAngle))
+        {
+            throw invalid($"{name} wheel: driveGain, balanceSeconds, balanceRate, balanceLag, looseSeconds and stopDamping must be positive, friction, effortGain, "
+                + "pushHeight and stopSpring zero or more, slopeAssist from 0 to 1, looseLean from 0 to 30, slowAngle below flipAngle and spotTurnAngle at most that");
         }
 
         if (row.Roam.MinDistance >= row.Roam.Radius || !(row.Roam.MaxPauseSeconds >= row.Roam.MinPauseSeconds) || !double.IsFinite(row.Roam.MaxPauseSeconds))
@@ -112,6 +166,10 @@ internal static class ArcRollingContent
                 [ForceMagnitude.VeryHeavy] = row.HitMultipliers.VeryHeavy,
             },
             row.KnockSeconds, row.LinearDamping, row.AngularDamping, row.Bounciness, row.MaxSlope, row.StepHeight, row.TurnRate, row.Grip, row.MinTurnFactor,
+            new ArcWheelProfile(wheel.Friction, wheel.DriveGain, wheel.EffortGain, wheel.SlopeAssist, wheel.SlowAngle, wheel.SpotTurnAngle, wheel.PushHeight, wheel.BalanceSeconds, wheel.BalanceRate, wheel.BalanceLag,
+                wheel.LooseLean, wheel.LooseSeconds, wheel.StopSpring, wheel.StopDamping),
+            new ArcRollingHeadProfile(row.Head.TurnRate, row.Head.FlipAngle, row.Head.FlipSpeed, row.Head.EaseSeconds, row.Head.ForwardTip, row.Head.SwaySeconds,
+                row.Head.SwayDamping, row.Head.Tip, row.Head.TipSeconds),
             [.. row.SlopeFactors.Select(factor => new ArcSlopeFactor(factor.Degrees, factor.Factor))], Gait(row.Idle), Gait(row.Alert), Gait(row.Chase), row.StopBraking,
             new ArcRoamProfile(row.Roam.Radius, row.Roam.MinDistance, row.Roam.MaxSeconds, row.Roam.MinPauseSeconds, row.Roam.MaxPauseSeconds),
             new ArcRollingSearchProfile(row.Search.Radius, row.Search.LookSeconds, row.Search.TurnSeconds), row.MaxIdleDrop, row.MaxChaseDrop, row.StuckSeconds,
@@ -126,8 +184,11 @@ internal static class ArcRollingContent
     public static ArcSelfDestructProfile SelfDestruct(string name, ArcSelfDestructDocument row, Func<string, AresContentException> invalid) =>
         row.TriggerDistance > 0 && double.IsFinite(row.TriggerDistance) && row.SensedSeconds >= 0 && double.IsFinite(row.SensedSeconds)
             && row.WindUpExtraSeconds >= 0 && double.IsFinite(row.WindUpExtraSeconds)
-            ? new ArcSelfDestructProfile(row.TriggerDistance, row.SensedSeconds, row.WindUpExtraSeconds, row.CarryOnWithoutTarget)
-            : throw invalid($"{name} selfDestruct: triggerDistance must be positive, sensedSeconds and windUpExtraSeconds zero or more");
+            && row.Leap is null or { ForwardSpeed: >= 0 and < double.PositiveInfinity, UpSpeed: > 0 and < double.PositiveInfinity, StartSeconds: >= 0 and < double.PositiveInfinity }
+            ? new ArcSelfDestructProfile(row.TriggerDistance, row.SensedSeconds, row.WindUpExtraSeconds, row.CarryOnWithoutTarget,
+                row.Leap is { } leap ? new ArcLeapProfile(leap.ForwardSpeed, leap.UpSpeed, leap.StartSeconds) : null)
+            : throw invalid($"{name} selfDestruct: triggerDistance must be positive, sensedSeconds and windUpExtraSeconds zero or more, the leap's "
+                + "upSpeed positive, its forwardSpeed and startSeconds zero or more");
 
     private static ArcRollingGait Gait(ArcRollingGaitDocument row) => new(row.Speed, row.Acceleration, row.Braking);
 }

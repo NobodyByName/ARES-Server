@@ -35,6 +35,18 @@ public readonly record struct ArcPerception(
     /// </summary>
     public Vector3D? LastSeenVelocity { get; init; }
 
+    /// <summary>
+    /// Raid clock at which the ARC last saw the target; null when it has not seen the target since it last lost track of
+    /// them.
+    /// </summary>
+    public double? LastSeenTime { get; init; }
+
+    /// <summary>
+    /// Raid clock from which <see cref="LastKnownLocation"/> dates. Older than <see cref="LastStimulusTime"/> when the ARC
+    /// has only heard the target since it last saw them: a noise does not move where it last saw them.
+    /// </summary>
+    public double LastKnownTime => LastSeenTime ?? LastStimulusTime;
+
     /// <summary>An idle ARC that knows of no one.</summary>
     public static ArcPerception None { get; } = new(ArcAiState.Idle, 0, null, false, null, double.NegativeInfinity, null, false);
 }

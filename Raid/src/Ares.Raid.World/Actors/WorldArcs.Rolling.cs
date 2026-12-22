@@ -16,11 +16,15 @@ public sealed record ArcBlastLanding(WorldArc Arc, Vector3D Origin, ArcBlastPlay
 
 /// <summary>
 /// The raid's rolling ARCs (<see cref="ArcRolling"/>). They roll instead of flying: no idle flight, hit reaction or engaged
-/// flight. One whose self-destruct runs out explodes: players in reach are reported (<see cref="BlastLanded"/>), other ARCs
-/// in reach take its damage, and it breaks itself. One destroyed any other way does not explode.
+/// flight. One leaps at its target before it blows itself up (<see cref="ArcLeap"/>), and one whose self-destruct runs out
+/// explodes: players in reach are reported (<see cref="BlastLanded"/>), other ARCs in reach take its damage, and it breaks
+/// itself. One destroyed any other way does not explode.
 /// </summary>
 public sealed partial class WorldArcs
 {
+    /// <summary>Name of the log line of each leap of an ARC, once it is over.</summary>
+    public const string LeapEventName = "raid_arc_leap";
+
     private readonly List<WorldArc> _exploding = [];
 
     /// <summary>What the raid's rolling ARCs run on; without, none can spawn.</summary>
@@ -55,6 +59,12 @@ public sealed partial class WorldArcs
     private void MoveRolling(WorldArc arc, ArcMotion motion, ArcRolling rolling, ArcPerception perception, double now)
     {
         rolling.Advance(now, perception);
+        if (rolling.Body.Leaping && Players is not null && Blast?.Touched(rolling.Body.Location, rolling.Body.Radius, Players()) is { } touch)
+        {
+            rolling.Body.Strike(touch.Way, touch.Depth);
+            rolling.Leap?.Bump();
+        }
+
         if (rolling.Body.Lost)
         {
             // It fell out of the map.
@@ -78,7 +88,7 @@ public sealed partial class WorldArcs
         foreach (WorldArc arc in _arcs)
         {
             ArcMotion motion = _motions[arc.Index];
-            if (arc.Destroyed || motion.Rolling?.SelfDestruct is not { } selfDestruct || motion.Health is not { } health)
+            if (arc.Destroyed || motion.Rolling is not { SelfDestruct: { } selfDestruct } rolling || motion.Health is not { } health)
             {
                 continue;
             }
@@ -87,11 +97,26 @@ public sealed partial class WorldArcs
             Vector3D at = Pose(arc).Location;
             Vector3D? target = perception.Alertness == ArcAiState.Combat ? perception.TargetLocation ?? perception.LastKnownLocation : null;
             ArcSelfDestructSituation situation = new(health.Life == ArcLife.Dead, ArcExplosionRules.Works(selfDestruct.Explosion, health.Health),
-                target is null ? 0 : perception.Target, perception.LastStimulusTime, target is { } place ? ArcRoutes.Distance(at, place) : double.PositiveInfinity, target ?? at);
+                target is null ? 0 : perception.Target, perception.LastKnownTime, target is { } place ? ArcRoutes.Distance(at, place) : double.PositiveInfinity, target ?? at);
+            bool waited = selfDestruct.Phase == ArcSelfDestructPhase.Idle;
             if (selfDestruct.Update(now, situation))
             {
                 _exploding.Add(arc);
             }
+
+            bool leaping = selfDestruct.Phase == ArcSelfDestructPhase.Leaping;
+            if (waited && leaping && selfDestruct.Profile.Leap is { } leap)
+            {
+                rolling.Leap = new ArcLeap(rolling.Body, leap);
+            }
+
+            if (rolling.Leap?.Update(now, situation.TargetLocation, leaping, situation.Dead) is not { } went)
+            {
+                continue;
+            }
+
+            rolling.Leap = null;
+            _damageEvents.Add(new ArcDamageLogEntry(LeapEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {went} (clock {now:0.00})")));
         }
 
         foreach (WorldArc arc in _exploding)
@@ -154,7 +179,7 @@ public sealed partial class WorldArcs
             return null;
         }
 
-        IReadOnlyList<ArcGunAim> aim = rolling.SelfDestruct is { HoldsStill: true } selfDestruct
+        IReadOnlyList<ArcGunAim> aim = rolling.SelfDestruct is { Started: true } selfDestruct
             ? [.. selfDestruct.Explosion.PartIds.Select(part => new ArcGunAim(part, ArcTurretAim.Tracking, default,
                 (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), 0, selfDestruct.Target == Target(arc) ? selfDestruct.Target : 0,
                 arc.Class.TurretAimKind))]

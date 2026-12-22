@@ -22,12 +22,13 @@ public readonly record struct ArcRollerDrive(Vector3D Way, double Speed, double 
 }
 
 /// <summary>
-/// The body of an ARC that is a ball (<see cref="ArcRollingProfile"/>), run in fixed steps. On the ground its velocity
-/// follows its heading: it turns toward where it wants to go, speeds up and brakes within its limits, keeps to the ground
-/// up and down slopes, rolls up low steps and slides along walls. It rolls without slipping, so its spin is square to its
-/// travel and its rotation is that spin added up. Off a ledge it falls and bounces; perched on an edge or on ground too
-/// steep for it, gravity takes it down. A hit or a shove changes its velocity at once, and a hard one leaves it rolling
-/// freely for a moment (<see cref="ArcRollingProfile.KnockSeconds"/>). Once it lies still and wants nothing it sleeps
+/// The body of an ARC that is a ball (<see cref="ArcRollingProfile"/>), run in fixed steps: a rigid body
+/// (<see cref="ArcWheel"/>) that is driven like a wheel. It rolls about one axle, which is turned toward where it wants to
+/// go, pushed along its heading, and kept level with the ground it is on (<see cref="ArcWheelProfile"/>); curves, leaning,
+/// skidding and hops follow from that. To set off the other way it brakes straight ahead first and then rolls the other way
+/// about the same axle, its head going over the top (<see cref="ArcRollingHeadProfile"/>). It can leap
+/// (<see cref="Leap"/>). A hit or a shove changes its velocity at once, and a hard one leaves it tumbling freely for a
+/// moment (<see cref="ArcRollingProfile.KnockSeconds"/>). Once it lies still and wants nothing it sleeps
 /// (<see cref="Asleep"/>), which asks nothing of the map until something moves it. Its pose lags one step behind, so that
 /// poses read at any times follow it evenly.
 /// </summary>
@@ -38,69 +39,101 @@ public sealed class ArcRoller : IArcPushable
 
     private const double ToDegrees = 180 / Math.PI;
 
-    // Downward acceleration (cm/s²).
-    private const double Gravity = 980;
+    // The body moves in this many smaller steps per step.
+    private const int Substeps = 4;
+    private const double SubstepSeconds = StepSeconds / Substeps;
 
     // Most steps one advance runs, so a stalled server does not spend the next tick catching up.
     private const int MaxStepsPerAdvance = 90;
 
-    // Sweeps of one step's move, the gap kept from surfaces, and how far below it the ground still holds it (centimetres).
-    private const int SlidePasses = 5;
-    private const double Gap = 0.1;
-    private const double GroundReach = 4;
-    private const int WallNudges = 2;
+    // It aims to be turned to its way within this long, and its turning answers this slowly (seconds).
+    private const double TurnSeconds = 0.12;
+    private const double TurnLag = 0.02;
 
-    // It has rolled onto a step once its centre is this far past the edge (centimetres). Ground that turns up by more than
-    // this (sine of the angle) may be the edge of a low step, unless it goes on as the same slope (cosine between the two);
-    // it leaves a step it no longer rolls toward (cosine).
-    private const double StepInset = 5;
-    private const double StepTurn = 0.17;
-    private const double SameSlope = 0.98;
-    private const double StepToward = 0.5;
+    // It makes up for sliding sideways, or for going too fast, within this long (seconds).
+    private const double SlipSeconds = 0.1;
+    private const double BrakeSeconds = 0.05;
+
+    // What its drive adds up fades by this share per second, faster once it is too fast, and adds up slower the farther its
+    // speed is above this (cm/s).
+    private const double EffortLoss = 0.2;
+    private const double EffortLetGo = 5;
+    private const double EffortSpeed = 100;
+
+    // Stopping, it swings about its place as if it braked no harder than this (cm/s²). It begins to at the speed where its
+    // damping alone takes this share of that, and has settled within this distance (centimetres).
+    private const double SwingBraking = 700;
+    private const double SwingShare = 0.65;
+    private const double SwingSettled = 0.5;
+
+    // The ground it balances on is evened out over this long (seconds).
+    private const double FloorSeconds = 0.08;
+
+    // Off the ground its drive still works this close above it (centimetres).
+    private const double DriveReach = 100;
 
     // It leans on a wall for this long (seconds) after it ran into it, and then this share of its push into it goes.
     private const double WallSeconds = 0.17;
     private const double WallShare = 0.95;
 
-    // It bounces off what it meets faster than this, and leaves the ground when it is pushed up faster than this (cm/s).
-    private const double BounceSpeed = 150;
+    // It leaves the ground when it is pushed up faster than this (cm/s).
     private const double LiftSpeed = 50;
 
-    // A ground normal whose upward part is less than this is tilted: it is on a slope or an edge.
-    private const double Level = 0.9999;
+    // Share of its spin it keeps per step of a leap, and the most of the speed it takes off with that jolts its ring (cm/s).
+    private const double LeapSpinKept = 0.6;
+    private const double LeapJolt = 120;
 
-    // Without wanting to move, it also comes to rest once it has stayed this close (centimetres) to a place for this long
-    // (seconds): wedged between things that hold it up. It stops for good after falling for this long, out of the map.
+    // A ground normal whose upward part is less than this is tilted: it is on a slope or an edge. An edge holds it no
+    // longer when nothing it can roll on is this far (centimetres) below it.
+    private const double Level = 0.9999;
+    private const double EdgeReach = 4;
+
+    // Without wanting to move, it comes to rest once it is this slow (cm/s) and this upright (radians), or once it has stayed
+    // this close (centimetres) to a place for this long (seconds): wedged between things that hold it up. It stops for good
+    // after falling for this long, out of the map.
+    private const double RestSpeed = 3;
+    private const double RestLean = 0.03;
     private const double RestDistance = 1;
     private const double RestSeconds = 0.5;
     private const double MaxFallSeconds = 10;
 
+    private static readonly double s_leapSpinKept = Math.Pow(LeapSpinKept, 1.0 / Substeps);
+
     private readonly ArcRollingProfile _profile;
-    private readonly double _radius;
+    private readonly ArcWheelProfile _handling;
+    private readonly double _flipAngle;
+    private readonly double _looseLean;
+    private readonly ArcRollerHead _head;
+    private readonly ArcWheel _body;
 
     private double? _clock;
     private double _now;
     private double _time;
     private double _knockedUntil = double.NegativeInfinity;
-
     private State _previous;
-    private Double3 _at;
-    private Double3 _velocity;
-    private Double3 _rolled;
-    private Quaternion _rotation;
-    private Double3 _spin;
 
+    // Which end of its axle is on the side of its Y axis when it goes along its heading: 1 or -1.
+    private double _end = 1;
 
-    // The ground it is on: its normal, and whether that is only an edge with nothing below its centre.
-    private Double3 _normal = ArcHoverMath.Up;
+    // Whether it leapt and has not set off again since.
+    private bool _leapt;
+
+    // Whether it is braking to turn right around.
+    private bool _turningBack;
+
+    // The push its drive has added up while it was short of its speed, in cm/s².
+    private double _effort;
+
+    // Whether it drove since it last lay still, so that it swings when it stops, and how far along its heading it is past
+    // where it means to stop, in centimetres.
+    private bool _drove;
+    private double _swing;
+
+    // The way up it balances to: the normal of the ground, evened out.
+    private Double3 _up = ArcHoverMath.Up;
+
+    // Whether it is on an edge with nothing below its centre.
     private bool _edge;
-
-    // Where its centre will be on top of the step it is rolling up, and whether it has looked for one this step.
-    private Double3? _step;
-    private bool _stepSought;
-
-    // Whether it touched something in its last step through the air.
-    private bool _touching;
 
     // The wall it last ran into (its level normal), and when.
     private Double3 _wall;
@@ -120,13 +153,13 @@ public sealed class ArcRoller : IArcPushable
     public ArcRoller(ArcRollingProfile profile, Vector3D location, double yaw, CollisionWorld? collision, double? clock = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        (_profile, _radius) = (profile, profile.BodyRadius);
+        (_profile, _handling, Radius) = (profile, profile.Wheel, profile.BodyRadius);
+        (_flipAngle, _looseLean) = (profile.Head.FlipAngle / ToDegrees, profile.Wheel.LooseLean / ToDegrees);
+        _head = new ArcRollerHead(profile.Head, yaw, StepSeconds);
         Ground = new ArcRollerGround(profile, collision);
-        _at = Double3.From(location);
-        (Heading, _stillAt) = (yaw, _at);
-        _rotation = ArcHoverMath.FromRotator(new Rotator(0, yaw * ToDegrees, 0));
+        _body = new ArcWheel(profile, Ground, Double3.From(location), ArcHoverMath.FromRotator(new Rotator(0, yaw * ToDegrees, 0)));
+        (Heading, _stillAt) = (yaw, _body.At);
         (_clock, _now, _time) = (clock, clock ?? 0, clock ?? 0);
-        OnGround = collision is null;
         _previous = Now;
     }
 
@@ -140,9 +173,9 @@ public sealed class ArcRoller : IArcPushable
         get
         {
             double share = Share;
-            Double3 at = _previous.At + ((_at - _previous.At) * share);
-            Double3 velocity = _previous.Velocity + ((_rolled - _previous.Velocity) * share);
-            Double3 spin = _previous.Spin + ((_spin - _previous.Spin) * share);
+            Double3 at = _previous.At + ((_body.At - _previous.At) * share);
+            Double3 velocity = _previous.Velocity + ((_body.Velocity - _previous.Velocity) * share);
+            Double3 spin = _previous.Spin + ((_body.Spin - _previous.Spin) * share);
             double turn = Math.IEEERemainder(Heading - _previous.Facing, 2 * Math.PI);
             return new ArcPose(at.ToVector3D(), velocity.ToVector3D(), Math.IEEERemainder(_previous.Facing + (turn * share), 2 * Math.PI), 0, false,
                 AngularVelocity: spin.ToVector3D());
@@ -150,16 +183,25 @@ public sealed class ArcRoller : IArcPushable
     }
 
     /// <summary>How the ball is turned at the time of its last advance: its whole rolling rotation, a unit quaternion.</summary>
-    public Quaternion Rotation => Turned(_previous.Rotation, _spin, StepSeconds * Share);
+    public Quaternion Rotation => Between(_previous.Rotation, _body.Rotation, _body.Spin, Share);
+
+    /// <summary>How its head is turned at the time of its last advance: a world rotation, in degrees.</summary>
+    public Rotator Head => _head.Rotation(Share);
 
     /// <summary>How it spins at the time of its last advance, in world space, in radians per second.</summary>
     public Vector3D AngularVelocity => Pose.AngularVelocity;
 
+    /// <summary>The ball's radius, in centimetres.</summary>
+    public double Radius { get; }
+
     /// <summary>Whether it is on ground that carries it.</summary>
-    public bool OnGround { get; private set; }
+    public bool OnGround => _body.OnGround;
+
+    /// <summary>Whether it is in the air after a <see cref="Leap"/>.</summary>
+    public bool Leaping { get; private set; }
 
     /// <summary>Whether it has come to a stop on the ground.</summary>
-    public bool Stopped => Asleep || (OnGround && _velocity.LengthSquared() < 1);
+    public bool Stopped => Asleep || (OnGround && _body.Velocity.LengthSquared() < 1 && Math.Abs(_swing) < SwingSettled);
 
     /// <summary>Whether it lies still, asking nothing of the map, until it wants to move or something pushes it.</summary>
     public bool Asleep { get; private set; }
@@ -171,13 +213,16 @@ public sealed class ArcRoller : IArcPushable
     public int Hits { get; private set; }
 
     /// <summary>The ball's centre after its last step (a step ahead of its pose), in world centimetres.</summary>
-    public Vector3D Location => _at.ToVector3D();
+    public Vector3D Location => _body.At.ToVector3D();
 
     /// <summary>Its velocity after its last step, in cm/s.</summary>
-    public Vector3D Velocity => _velocity.ToVector3D();
+    public Vector3D Velocity => _body.Velocity.ToVector3D();
 
     /// <summary>Its heading after its last step, in radians.</summary>
     public double Heading { get; private set; }
+
+    /// <summary>How far its axle is tilted from level after its last step, in radians: positive turns it about its heading from the world's Y toward its Z.</summary>
+    public double Lean => Math.Asin(Math.Clamp(Axle.Z, -1, 1));
 
     /// <summary>How many times it and what drives it have asked the map anything: what it costs.</summary>
     public long MapQueries => Ground.Queries;
@@ -186,21 +231,27 @@ public sealed class ArcRoller : IArcPushable
     internal ArcRollerGround Ground { get; }
 
     /// <summary>The ball's centre after its last step, in world centimetres.</summary>
-    internal Double3 Center => _at;
+    internal Double3 Center => _body.At;
+
+    /// <summary>The normal of the ground it is on, or was on last.</summary>
+    internal Double3 Floor => _body.Floor;
 
     /// <summary>Its speed after its last step, in cm/s.</summary>
-    internal double Speed => _velocity.Length();
+    internal double Speed => _body.Velocity.Length();
 
-    Double3 IArcPushable.Center => _at;
+    Double3 IArcPushable.Center => _body.At;
 
-    Double3 IArcPushable.Motion => _velocity;
+    Double3 IArcPushable.Motion => _body.Velocity;
 
     private double Share => _clock is { } clock ? Math.Clamp((_now - clock) / StepSeconds, 0, 1) : 1;
 
-    private State Now => new(_at, _rolled, _rotation, _spin, Heading);
+    private State Now => new(_body.At, _body.Velocity, _body.Rotation, _body.Spin, Heading);
+
+    // The axle it rolls about, in world space: a quarter turn from its heading.
+    private Double3 Axle => _body.Axle * _end;
 
     /// <summary>
-    /// A hit: an impulse at once, after which it rolls freely for a moment and then steers on. It wakes a ball that lies still.
+    /// A hit: an impulse at once, after which it tumbles freely for a moment and then steers on. It wakes a ball that lies still.
     /// </summary>
     /// <param name="direction">The way the hit pushes (any length).</param>
     /// <param name="impulse">The impulse, in kg·cm/s (<see cref="ArcRollingProfile.HitImpulse"/>).</param>
@@ -218,12 +269,76 @@ public sealed class ArcRoller : IArcPushable
         return true;
     }
 
+    /// <summary>
+    /// Leaps off the ground toward a place, whatever its speed was. It leaps along the slope it is on, so it clears that the
+    /// same uphill. Just off the ground after a bump it leaps too, only as much higher as it would get from the ground.
+    /// </summary>
+    /// <param name="toward">The place, in world centimetres; how far it gets depends on the speeds alone.</param>
+    /// <param name="forwardSpeed">Speed along the ground it leaps with, in cm/s.</param>
+    /// <param name="upSpeed">Upward speed it leaps with, in cm/s.</param>
+    /// <returns>False when it is higher off the ground than it leaps, or leaping already, and so stays as it is.</returns>
+    public bool Leap(Vector3D toward, double forwardSpeed, double upSpeed)
+    {
+        if (Leaping || !Ground.Exists || Lost)
+        {
+            return false;
+        }
+
+        (double height, Double3 floor) = (0, _body.Floor);
+        if (!OnGround)
+        {
+            double most = upSpeed * upSpeed / (2 * ArcWheel.Gravity);
+            if (Ground.Sweep(_body.At, ArcHoverMath.Up * -most) is not { } below || below.Normal.Z < Ground.LeastFloorNormal)
+            {
+                return false;
+            }
+
+            (height, floor) = (Math.Min(below.Distance, most), Double3.From(below.Normal));
+        }
+
+        double up = Math.Sqrt((upSpeed * upSpeed) - (2 * ArcWheel.Gravity * height));
+        Double3 before = _body.Velocity;
+        _body.Velocity = (Along(ArcHoverMath.SafeNormal2D(Double3.From(toward) - _body.At), floor) * forwardSpeed) + (ArcHoverMath.Up * up);
+        _body.TakeOff();
+        (Asleep, Leaping, _leapt, _edge) = (false, true, true, false);
+        Double3 change = (_body.Velocity - before) with { Z = 0 };
+        _head.Jolt(change * Math.Min(1, LeapJolt / Math.Max(change.Length(), 1)));
+        return true;
+    }
+
+    /// <summary>Runs into someone who does not budge: it is moved out of them and loses its speed into them, so it drops at their feet.</summary>
+    /// <param name="way">The way out of them (unit).</param>
+    /// <param name="depth">How far it is inside them, in centimetres.</param>
+    public void Strike(Vector3D way, double depth)
+    {
+        Double3 normal = Double3.From(way);
+        _ = Aside(normal * depth);
+        double into = -Double3.Dot(_body.Velocity, normal);
+        if (into <= 0)
+        {
+            return;
+        }
+
+        _body.Velocity += normal * into;
+        _head.Jolt(normal * into);
+    }
+
     /// <summary>Changes its velocity at once.</summary>
     /// <param name="change">The change, in cm/s.</param>
-    /// <param name="knocked">Whether it then rolls freely for a moment, as after a hit.</param>
+    /// <param name="knocked">Whether it then tumbles freely for a moment, as after a hit.</param>
     public void Push(Vector3D change, bool knocked) => Shove(Double3.From(change), knocked);
 
     void IArcPushable.Push(Double3 change, bool knocked) => Shove(change, knocked);
+
+    double IArcPushable.Friction => _handling.Friction;
+
+    Double3 IArcPushable.Surface(Double3 side) => _body.Surface(side);
+
+    void IArcPushable.Rub(Double3 side, Double3 change)
+    {
+        Shove(change, false);
+        _body.Rub(side, change);
+    }
 
     /// <summary>Moves it aside, as far as the map lets it.</summary>
     /// <param name="by">Which way and how far, in centimetres.</param>
@@ -234,8 +349,7 @@ public sealed class ArcRoller : IArcPushable
 
     private Double3 Aside(Double3 by)
     {
-        Double3 move = by.LengthSquared() > 0 ? Swept(by) : default;
-        _at += move;
+        Double3 move = by.LengthSquared() > 0 ? _body.Shift(by) : default;
         // Of several steps in one advance none but the last is clear of the other ARCs, so the one before moves too.
         if (_stepsAdvanced != 1)
         {
@@ -278,61 +392,79 @@ public sealed class ArcRoller : IArcPushable
         }
 
         Asleep = false;
-        _velocity += change;
-        if (OnGround)
+        _body.Velocity += change;
+        if (OnGround && Ground.Exists && Double3.Dot(_body.Velocity, _body.Floor) > LiftSpeed)
         {
-            double off = Double3.Dot(_velocity, _normal);
-            if (off > LiftSpeed && Ground.Exists)
-            {
-                (OnGround, _step) = (false, null);
-            }
-            else
-            {
-                _velocity -= _normal * off;
-            }
+            _body.TakeOff();
         }
 
-        if (knocked)
+        if (!knocked)
         {
-            _knockedUntil = _time + _profile.KnockSeconds;
+            return;
         }
+
+        _knockedUntil = _time + _profile.KnockSeconds;
+        _head.Jolt(change);
     }
 
     private void Step(ArcRollerDrive drive)
     {
         _previous = Now;
+        drive = AlongWall(drive);
+        bool knocked = _time < _knockedUntil;
+        if (!knocked)
+        {
+            TurnBack(drive);
+        }
+
+        // After a leap the ring stays as it was tipped until the ball sets off again.
+        _leapt &= Leaping || !drive.Moves;
+        bool loose = knocked || _leapt;
         if (Lost || (Asleep && !drive.Moves))
         {
-            Face(drive);
+            TurnAtRest(drive);
+            _head.Step(Heading, Lean, 0, 0, loose);
             return;
         }
 
+        Double3 before = _body.Velocity;
         Asleep = false;
-        _stepSought = false;
-        Double3 before = _at;
-        Double3 pushedOut;
-        if (OnGround)
+        _edge = OnEdge(drive);
+        bool drives = !knocked && !Leaping && (OnGround || (drive.Moves && Ground.FloorBelow(_body.At, Radius + DriveReach) is not null));
+        (_body.Steered, _body.Driven) = (!knocked, drives && drive.Moves);
+        _body.SeekStep();
+        bool touching = false;
+        for (int substep = 0; substep < Substeps; substep++)
         {
-            pushedOut = Roll(drive);
-            _fallSeconds = 0;
-        }
-        else
-        {
-            pushedOut = Fall(drive);
-            _fallSeconds = _touching ? 0 : _fallSeconds + StepSeconds;
+            if (!knocked)
+            {
+                Steer(drive, drives);
+            }
+
+            if (Leaping)
+            {
+                _body.Spin *= s_leapSpinKept;
+            }
+
+            _body.Step(SubstepSeconds);
+            touching |= _body.Touching;
+            if (_body.Wall != default)
+            {
+                (_wall, _wallAt) = (_body.Wall, _time);
+            }
+
+            Leaping &= !OnGround;
+            double even = Math.Min(1, SubstepSeconds / FloorSeconds);
+            _up = ArcHoverMath.SafeNormal(_up + (((OnGround ? _body.Floor : ArcHoverMath.Up) - _up) * even));
         }
 
-        Double3 moved = (_at - before - pushedOut) * (1 / StepSeconds);
-        if (OnGround)
+        _fallSeconds = OnGround || touching ? 0 : _fallSeconds + StepSeconds;
+        if (loose)
         {
-            (_rolled, _spin) = (moved, Double3.Cross(_normal, moved) * (1 / _radius));
-        }
-        else
-        {
-            (_rolled, _spin) = (_velocity, _spin * (1 - (_profile.AngularDamping * StepSeconds)));
+            _head.Jolt((_body.Velocity - before) with { Z = 0 });
         }
 
-        _rotation = Turned(_rotation, _spin, StepSeconds);
+        _head.Step(Heading, Lean, (_body.Velocity.X * Math.Cos(Heading)) + (_body.Velocity.Y * Math.Sin(Heading)), _body.Velocity.Z, loose);
         Settle(drive);
     }
 
@@ -340,316 +472,215 @@ public sealed class ArcRoller : IArcPushable
     private void Settle(ArcRollerDrive drive)
     {
         Lost = _fallSeconds >= MaxFallSeconds;
-        if (drive.Moves || (_at - _stillAt).LengthSquared() > RestDistance * RestDistance)
+        if (drive.Moves || (_body.At - _stillAt).LengthSquared() > RestDistance * RestDistance)
         {
-            (_stillAt, _stillSeconds) = (_at, 0);
+            (_stillAt, _stillSeconds) = (_body.At, 0);
         }
         else
         {
             _stillSeconds += StepSeconds;
         }
 
-        bool stands = OnGround && !_edge && _step is null && _velocity == default;
+        Double3 along = _body.Velocity - (_body.Floor * Double3.Dot(_body.Velocity, _body.Floor));
+        bool stands = OnGround && along.Length() < RestSpeed && Math.Abs(_swing) < SwingSettled && Math.Abs(Double3.Dot(Axle, _up)) < RestLean && !OnEdge(drive);
         if (!Lost && (drive.Moves || (!stands && _stillSeconds < RestSeconds)))
         {
             return;
         }
 
-        (_velocity, _rolled, _spin, _step, _stillSeconds, _fallSeconds) = (default, default, default, null, 0, 0);
-        Asleep = true;
+        _body.Halt();
+        (_stillSeconds, _fallSeconds, _swing, _drove, Asleep) = (0, 0, 0, false, true);
     }
 
-    // One step on the ground; returns how far it was pushed out of something it was inside.
-    private Double3 Roll(ArcRollerDrive drive)
+    // Which heading it wants, or null to keep the one it has.
+    private static double? Wanted(ArcRollerDrive drive) => drive.Moves ? Math.Atan2(drive.Way.Y, drive.Way.X) : drive.Facing;
+
+    // To go or look too far around it keeps its heading while it brakes, and then goes the other way about the same axle.
+    private void TurnBack(ArcRollerDrive drive)
     {
-        Double3 tilt = ArcHoverMath.SafeNormal2D(_normal);
-        bool perched = _edge && _step is null && !(drive.Moves && Double3.Dot(Double3.From(drive.Way), tilt) < 0);
-        Double3 level = Flat(_velocity);
-        if (_time < _knockedUntil)
-        {
-            level *= 1 - (_profile.LinearDamping * StepSeconds);
-        }
-        else
-        {
-            Face(drive);
-            level = drive.Moves ? Steer(level, drive) : perched ? level : Slowed(level, drive.Braking * StepSeconds);
-        }
-
-        if (perched)
-        {
-            level += tilt * (Gravity * Math.Sqrt(Math.Max(0, 1 - (_normal.Z * _normal.Z))) * StepSeconds);
-        }
-
-        _velocity = Along(level, _normal);
-        Double3 pushedOut = Slide(_velocity * StepSeconds, true, out _);
-        Support();
-        return pushedOut;
-    }
-
-    // One step through the air; returns how far it was pushed out of something it was inside.
-    private Double3 Fall(ArcRollerDrive drive)
-    {
-        _velocity = (_velocity - (ArcHoverMath.Up * (Gravity * StepSeconds))) * (1 - (_profile.LinearDamping * StepSeconds));
-        if (_touching && drive.Moves && _time >= _knockedUntil)
-        {
-            // Held up by things too steep to roll on: it pushes itself along them.
-            _velocity += Double3.From(drive.Way) * (drive.Acceleration * StepSeconds);
-        }
-
-        _touching = false;
-        Double3 pushedOut = Slide(_velocity * StepSeconds, false, out bool landed);
-        if (!landed)
-        {
-            return pushedOut;
-        }
-
-        OnGround = true;
-        Support();
-        return pushedOut;
-    }
-
-    // Turns its heading toward where it wants to go or look, no faster than its grip allows at its speed.
-    private void Face(ArcRollerDrive drive)
-    {
-        if ((drive.Moves ? Math.Atan2(drive.Way.Y, drive.Way.X) : drive.Facing) is not { } wanted)
+        _turningBack = Wanted(drive) is { } wanted && Math.Abs(Math.IEEERemainder(wanted - Heading, 2 * Math.PI)) > _flipAngle;
+        if (!_turningBack || Speed > _profile.Head.FlipSpeed)
         {
             return;
         }
 
-        double speed = _velocity.Length();
-        double rate = speed > 0 ? Math.Min(_profile.TurnRate, _profile.Grip / speed) : _profile.TurnRate;
-        double most = rate * StepSeconds;
-        Heading = Math.IEEERemainder(Heading + Math.Clamp(Math.IEEERemainder(wanted - Heading, 2 * Math.PI), -most, most), 2 * Math.PI);
+        (Heading, _end, _turningBack) = (Math.IEEERemainder(Heading + Math.PI, 2 * Math.PI), -_end, false);
+        _head.TurnOver();
     }
 
-    // Its velocity along the ground after a step of steering: along its heading toward the speed it wants, less in a sharp
-    // turn and on a slope, while its grip takes the rest away.
-    private Double3 Steer(Double3 level, ArcRollerDrive drive)
+    // How fast it turns: toward the heading it wants, no faster than its grip allows at its speed. Holding, it turns only a
+    // little on the spot.
+    private double TurnRate(ArcRollerDrive drive)
     {
-        (double sin, double cos) = Math.SinCos(Heading);
-        Double3 heading = new(cos, sin, 0);
-        double wanted = drive.Speed * Math.Clamp(Double3.Dot(heading, Double3.From(drive.Way)), _profile.MinTurnFactor, 1);
-        if (_time - _wallAt <= WallSeconds && Double3.Dot(heading, _wall) is < 0 and var into)
+        if (_turningBack || Wanted(drive) is not { } wanted)
         {
-            // It pushes along the wall it leans on, keeping just a little of its push into it.
-            heading -= _wall * (into * WallShare);
-            wanted *= heading.Length();
-            heading = ArcHoverMath.SafeNormal2D(heading);
+            return 0;
         }
 
-        wanted *= _profile.SlopeFactor(Math.Asin(Math.Clamp(Along(heading, _normal).Z, -1, 1)) * ToDegrees);
-        double along = Double3.Dot(level, heading);
-        Double3 side = level - (heading * along);
-        along += Math.Clamp(wanted - along, -drive.Braking * StepSeconds, drive.Acceleration * StepSeconds);
-        return (heading * along) + Slowed(side, _profile.Grip * StepSeconds);
+        double off = Math.IEEERemainder(wanted - Heading, 2 * Math.PI);
+        if (!drive.Moves && Math.Abs(off) * ToDegrees > _handling.SpotTurnAngle)
+        {
+            return 0;
+        }
+
+        double most = Math.Min(_profile.TurnRate, _profile.Grip / Math.Max(1, Speed));
+        return Math.Clamp(off / TurnSeconds, -most, most);
     }
 
-    private static Double3 Slowed(Double3 velocity, double by)
+    // Turns on the spot while it asks nothing of the map.
+    private void TurnAtRest(ArcRollerDrive drive)
     {
-        double speed = velocity.Length();
-        return speed > by ? velocity * (1 - (by / speed)) : default;
+        double rate = Lost ? 0 : TurnRate(drive);
+        _body.Spin = ArcHoverMath.Up * rate;
+        _body.Turn(_body.Spin, StepSeconds);
+        Heading = Math.IEEERemainder(Heading + (rate * StepSeconds), 2 * Math.PI);
     }
 
-    // Moves it as far as the map lets it, along what it meets; returns how far it was pushed out of what it was inside.
-    private Double3 Slide(Double3 rest, bool rolling, out bool landed)
+    // What turns, balances and drives it in a small step.
+    private void Steer(ArcRollerDrive drive, bool drives)
     {
-        landed = false;
-        Double3 pushedOut = default;
-        for (int pass = 0; pass < SlidePasses && rest.LengthSquared() > 1e-8; pass++)
+        Double3 axle = Axle;
+        Double3 ahead = ArcHoverMath.SafeNormal(Double3.Cross(axle, _up));
+        if (ahead == default)
         {
-            if (Ground.Sweep(_at, rest) is not { } hit)
-            {
-                _at += rest;
-                break;
-            }
-
-            Double3 normal = Double3.From(hit.Normal);
-            if (hit.StartPenetrating)
-            {
-                Double3 way = normal * (hit.PenetrationDepth + Gap);
-                (_at, pushedOut) = (_at + way, pushedOut + way);
-                continue;
-            }
-
-            Double3 travel = rest * (Math.Max(0, hit.Distance - Gap) / rest.Length());
-            (_at, rest) = (_at + travel, rest - travel);
-            if (!rolling)
-            {
-                rest -= normal * Math.Min(0, Double3.Dot(rest, normal));
-                _touching = true;
-                if (!Bounced(normal) && normal.Z >= Ground.LeastFloorNormal)
-                {
-                    (landed, _normal) = (true, normal);
-                }
-            }
-            else if (Climb(hit, rest) is { } rise)
-            {
-                double length = rest.Length();
-                rise = Math.Min(rise, length);
-                _at += Swept(ArcHoverMath.Up * rise);
-                rest *= 1 - (rise / length);
-            }
-            else if (normal.Z >= Ground.LeastFloorNormal)
-            {
-                rest = Along(Flat(rest), normal);
-                Follow(normal);
-            }
-            else
-            {
-                Double3 wall = ArcHoverMath.SafeNormal2D(normal);
-                if (wall == default)
-                {
-                    break;
-                }
-
-                rest -= wall * Math.Min(0, Double3.Dot(rest, wall));
-                _ = Bounced(wall);
-                (_wall, _wallAt) = (wall, _time);
-            }
+            // Its axle stands upright: it comes down the way it faced.
+            (double sin, double cos) = Math.SinCos(Heading);
+            ahead = Along(new Double3(cos, sin, 0), _up);
         }
 
-        return pushedOut;
-    }
+        Heading = Math.Atan2(ahead.Y, ahead.X);
+        Double3 side = Double3.Cross(_up, ahead);
 
-    // Takes the speed into a surface away, or turns part of it back when it is fast and nothing steers it.
-    private bool Bounced(Double3 normal)
-    {
-        double into = -Double3.Dot(_velocity, normal);
-        if (into <= 0)
+        // Its spin is its rolling about the axle, its turning, and its tipping over sideways.
+        Double3 raised = Double3.Cross(ahead, axle);
+        double rolling = Double3.Dot(_body.Spin, axle);
+        double turn = Double3.Dot(_body.Spin, raised);
+        double tipping = Double3.Dot(_body.Spin, ahead);
+        if (drives)
         {
-            return false;
+            turn += (TurnRate(drive) - turn) * Math.Min(1, SubstepSeconds / TurnLag);
         }
 
-        bool bounces = into > BounceSpeed && _profile.Bounciness > 0 && (!OnGround || _time < _knockedUntil);
-        _velocity += normal * (into * (bounces ? 1 + _profile.Bounciness : 1));
-        return bounces;
-    }
+        double lean = Math.Asin(Math.Clamp(Double3.Dot(axle, _up), -1, 1));
+        double loose = drive.Moves ? Math.Clamp(lean, -_looseLean, _looseLean) : 0;
+        double upright = Math.Clamp((loose - lean) / _handling.BalanceSeconds, -_handling.BalanceRate, _handling.BalanceRate) - (loose / _handling.LooseSeconds);
+        tipping += (upright - tipping) * Math.Min(1, SubstepSeconds / _handling.BalanceLag);
 
-    // How far it still has to rise to roll onto the step it ran into, or null when it cannot or it is no step but a slope:
-    // the ball, lifted by the highest step it can take, must have room above the edge and ground to stand on there.
-    private double? Climb(CollisionHit hit, Double3 rest)
-    {
-        Double3 normal = Double3.From(hit.Normal);
-        Double3 toward = -ArcHoverMath.SafeNormal2D(normal);
-        if (toward == default || Double3.Dot(rest, toward) <= 0)
+        _body.Spin = (raised * turn) + (ahead * tipping) + (axle * rolling);
+        if (!drives || !drive.Moves || _turningBack)
         {
-            return null;
+            _effort = 0;
         }
 
-        if (_step is { } known && Double3.Dot(known - _at, toward) > 0 && known.Z > _at.Z)
+        if (!drives || drive.Moves)
         {
-            return known.Z - _at.Z;
+            _swing = 0;
+            _drove |= drive.Moves;
         }
 
-        bool floorlike = normal.Z >= Ground.LeastFloorNormal;
-        if (_stepSought || (floorlike && Double3.Dot(rest, normal) > -StepTurn * rest.Length()))
-        {
-            return null;
-        }
-
-        _stepSought = true;
-        Double3 top = _at + Swept(ArcHoverMath.Up * _profile.StepHeight);
-        Double3 over = toward * (Double3.Dot(Double3.From(hit.Point) - _at, toward) + StepInset);
-        if (Ground.Sweep(top, over) is not null)
-        {
-            return null;
-        }
-
-        top += over;
-        if (Ground.Sweep(top, ArcHoverMath.Up * -(top.Z - _at.Z)) is not { StartPenetrating: false } floor)
-        {
-            return null;
-        }
-
-        Double3 onto = top with { Z = top.Z - Math.Max(0, floor.Distance - Gap) };
-        bool slope = floorlike && Double3.Dot(Double3.From(floor.Normal), normal) > SameSlope;
-        if (slope || (floor.Normal.Z < Ground.LeastFloorNormal && Ground.FloorBelow(onto, _radius + _profile.StepHeight) is null))
-        {
-            return null;
-        }
-
-        double rise = onto.Z - _at.Z;
-        _step = rise > Gap ? onto : null;
-        return rise > Gap ? rise : null;
-    }
-
-    // Keeps it on the ground just below it, or lets it fall when there is none.
-    private void Support()
-    {
-        if (!Ground.Exists)
+        if (!drives || (_edge && !drive.Moves))
         {
             return;
         }
 
-        Double3 travel = ArcHoverMath.SafeNormal2D(_velocity);
-        if (_step is { } step && Double3.Dot(ArcHoverMath.SafeNormal2D(step - _at), travel) > StepToward)
+        double speed = Double3.Dot(_body.Velocity, ahead);
+        double slope = -ArcWheel.Gravity * ahead.Z;
+        double push = drive.Moves ? Driven(drive, speed, ahead) - (_handling.SlopeAssist * slope) : Held(drive, speed) - (OnGround ? slope : 0);
+        _body.Drive(ahead * push, axle * push, SubstepSeconds);
+        double aside = (speed * turn) - (Double3.Dot(_body.Velocity, side) / SlipSeconds);
+        _body.Push(side * Math.Clamp(aside, -_profile.Grip, _profile.Grip), _up, _handling.PushHeight, SubstepSeconds);
+        if (OnGround)
         {
-            // Held up on its way onto the step.
-            return;
+            // A wheel does not roll sideways down a slope.
+            _body.Push(side * Math.Clamp(ArcWheel.Gravity * side.Z, -_profile.Grip, _profile.Grip), _up, 0, SubstepSeconds);
         }
-
-        (_step, _edge) = (null, false);
-        CollisionHit? below = Ground.Sweep(_at, ArcHoverMath.Up * -GroundReach);
-        for (int nudge = 0; nudge < WallNudges && below is { StartPenetrating: false } steep && steep.Normal.Z < Ground.LeastFloorNormal; nudge++)
-        {
-            // It leans on something steep that is in the way of the look down: look again a hair away from it.
-            _at += Swept(ArcHoverMath.SafeNormal2D(Double3.From(steep.Normal)) * (2 * Gap));
-            below = Ground.Sweep(_at, ArcHoverMath.Up * -GroundReach);
-        }
-
-        if (below is not { StartPenetrating: false } hit || hit.Normal.Z < Ground.LeastFloorNormal)
-        {
-            OnGround = false;
-            return;
-        }
-
-        Double3 normal = Double3.From(hit.Normal);
-        Double3 onto = _at with { Z = _at.Z - hit.Distance + Gap };
-        _edge = normal.Z < Level && Ground.FloorBelow(onto, (_radius / normal.Z) + GroundReach) is null;
-        if (_edge && Double3.Dot(travel, normal) > 0 && _velocity.LengthSquared() > Gravity * _radius * normal.Z)
-        {
-            // Too fast to roll around the edge: it flies off it.
-            (OnGround, _edge) = (false, false);
-            return;
-        }
-
-        _at = onto;
-        Follow(normal);
     }
 
-    // Goes on along ground with another slope at the same speed.
-    private void Follow(Double3 normal)
+    // How hard it brakes. Its last bit of speed carries it a little past where it means to stop, and it rolls back there.
+    private double Held(ArcRollerDrive drive, double speed)
     {
-        _velocity = Along(Flat(_velocity), normal);
-        _normal = normal;
-    }
-
-    // How much of a move the map lets it make.
-    private Double3 Swept(Double3 move) =>
-        Ground.Sweep(_at, move) is { StartPenetrating: false } hit ? move * (Math.Max(0, hit.Distance - Gap) / move.Length()) : move;
-
-    // A velocity along the ground as its level direction and its whole speed.
-    private static Double3 Flat(Double3 velocity) => ArcHoverMath.SafeNormal2D(velocity) * velocity.Length();
-
-    // The velocity along ground with a normal of one given as its level direction and its whole speed.
-    private static Double3 Along(Double3 level, Double3 normal)
-    {
-        double speed = level.Length();
-        return speed > 0 ? (level with { Z = -((level.X * normal.X) + (level.Y * normal.Y)) / normal.Z }).Normalized() * speed : default;
-    }
-
-    // A rotation after spinning for a while.
-    private static Quaternion Turned(Quaternion rotation, Double3 spin, double seconds)
-    {
-        double rate = spin.Length();
-        if (rate * seconds < 1e-12)
+        double spring = _handling.StopSpring;
+        if (spring <= 0 || !_drove)
         {
-            return rotation;
+            return -Math.Clamp(speed / SubstepSeconds, -drive.Braking, drive.Braking);
         }
 
-        (double sin, double cos) = Math.SinCos(rate * seconds / 2);
-        Double3 axis = spin * (sin / rate);
-        return ArcHoverMath.Normalize(ArcHoverMath.Multiply(new Quaternion(axis.X, axis.Y, axis.Z, cos), rotation));
+        double braking = Math.Min(drive.Braking, SwingBraking);
+        double slow = SwingShare * braking / _handling.StopDamping;
+        if (Math.Abs(speed) > slow)
+        {
+            _swing = Math.Sign(speed) * (1 - SwingShare) * braking / spring;
+            return -Math.Clamp((Math.Abs(speed) - slow) / SubstepSeconds, braking, drive.Braking) * Math.Sign(speed);
+        }
+
+        double push = (-_handling.StopDamping * speed) - (spring * _swing);
+        _swing += speed * SubstepSeconds;
+        return Math.Clamp(push, -drive.Braking, drive.Braking);
+    }
+
+    // How hard it is driven along its heading: harder the farther it is from the speed it wants, which is less while it does
+    // not face its way yet and on a slope.
+    private double Driven(ArcRollerDrive drive, double speed, Double3 ahead)
+    {
+        Double3 way = Double3.From(drive.Way);
+        double off = Math.Acos(Math.Clamp(Double3.Dot(ArcHoverMath.SafeNormal2D(ahead), way), -1, 1)) * ToDegrees;
+        double wanted = _turningBack ? 0 : drive.Speed;
+        wanted *= 1 - Math.Clamp((off - _handling.SlowAngle) / (_profile.Head.FlipAngle - _handling.SlowAngle), 0, 1);
+        wanted *= _profile.SlopeFactor(Math.Asin(Math.Clamp(ahead.Z, -1, 1)) * ToDegrees);
+        double missing = wanted - speed;
+        double push = (missing >= 0 ? missing * _handling.DriveGain : missing / BrakeSeconds) + _effort;
+        if (push > -drive.Braking && push < drive.Acceleration)
+        {
+            AddEffort(missing, speed);
+        }
+
+        return Math.Clamp(push, -drive.Braking, drive.Acceleration);
+    }
+
+    // What it is still short of adds up, which carries it up slopes; once it is fast enough it lets go.
+    private void AddEffort(double missing, double speed)
+    {
+        double gain = _handling.EffortGain / Math.Max(1, Math.Abs(speed) / EffortSpeed);
+        double loss = missing < 0 && _effort > 0 ? EffortLetGo : EffortLoss;
+        _effort += ((missing * gain) - (_effort * loss)) * SubstepSeconds;
+    }
+
+    // Along the wall it leans on, keeping just a little of its push into it.
+    private ArcRollerDrive AlongWall(ArcRollerDrive drive)
+    {
+        Double3 way = Double3.From(drive.Way);
+        double away = Double3.Dot(way, _wall);
+        if (!drive.Moves || _time - _wallAt > WallSeconds || away >= 0)
+        {
+            return drive;
+        }
+
+        way -= _wall * (away * WallShare);
+        return drive with { Way = way.Normalized().ToVector3D(), Speed = drive.Speed * way.Length() };
+    }
+
+    // Whether it holds on an edge with nothing below its centre, where nothing keeps it from rolling off.
+    private bool OnEdge(ArcRollerDrive drive) =>
+        !drive.Moves && Ground.Exists && OnGround && _body.Floor.Z < Level && Ground.FloorBelow(_body.At, (Radius / _body.Floor.Z) + EdgeReach) is null;
+
+    // The way along ground with a normal that is a level way seen from above (unit).
+    private static Double3 Along(Double3 level, Double3 normal) =>
+        (level with { Z = -((level.X * normal.X) + (level.Y * normal.Y)) / normal.Z }).Normalized();
+
+    // How it is turned a share of the way from one rotation to the next, the way around that its spin takes.
+    private static Quaternion Between(Quaternion from, Quaternion to, Double3 spin, double share)
+    {
+        Quaternion turn = ArcHoverMath.Multiply(to, new Quaternion(-from.X, -from.Y, -from.Z, from.W));
+        Double3 axis = ArcHoverMath.SafeNormal(new Double3(turn.X, turn.Y, turn.Z));
+        if (axis == default)
+        {
+            return to;
+        }
+
+        double angle = 2 * Math.Atan2(Double3.Dot(new Double3(turn.X, turn.Y, turn.Z), axis), turn.W);
+        double turned = Double3.Dot(spin, axis) * StepSeconds;
+        angle += 2 * Math.PI * Math.Round((turned - angle) / (2 * Math.PI));
+        return ArcWheel.Turned(from, axis * angle, share);
     }
 
     private readonly record struct State(Double3 At, Double3 Velocity, Quaternion Rotation, Double3 Spin, double Facing);

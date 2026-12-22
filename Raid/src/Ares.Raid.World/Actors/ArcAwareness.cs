@@ -130,6 +130,7 @@ public sealed class ArcAwareness
             known?.LastStimulus ?? double.NegativeInfinity, _stimulus, _stimulus is not null && _investigate)
         {
             LastSeenVelocity = known is { Seen: true } ? known.Velocity : null,
+            LastSeenTime = known is { Seen: true } ? known.SeenAt : null,
         };
     }
 
@@ -506,6 +507,7 @@ public sealed class ArcAwareness
         known.Location = location;
         known.Velocity = velocity;
         known.LastKnown = location;
+        known.SeenAt = now;
         known.LastStimulus = now;
     }
 
@@ -712,6 +714,9 @@ public sealed class ArcAwareness
 
         // Seen since it last lost track of the player (its awareness drained to nothing).
         public bool Seen { get; set; }
+
+        // When it last saw the player.
+        public double SeenAt { get; set; } = double.NegativeInfinity;
 
         // Where the player's feet were when it last saw them, and how they moved.
         public Vector3D? Location { get; set; }

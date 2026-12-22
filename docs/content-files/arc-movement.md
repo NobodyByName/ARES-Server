@@ -224,9 +224,11 @@ Thrusters can be shot off. With too few left, the ARC falls.
 
 ## Rolling
 
-`rolling` in `arcs/pop.json`: how a ball rolls over the ground. Idle, it rolls from place to place around where it spawned.
-In combat it chases its target, and once beside it, [blows itself up](arc-combat.md#self-destruct). When it loses its
-target, it searches around where it last knew it to be. It finds its way with the game's own ground navigation data.
+`rolling` in `arcs/pop.json`: how a ball rolls over the ground. It looks like a ball but moves like a wheel: it rolls about
+one axle, has to turn that axle to change direction, and leans into turns. ARES simulates it as a solid ball with friction,
+so bumps, slopes, steps and hits act on it by themselves. Idle, it rolls from place to place around where it spawned.
+In combat it chases its target, and close to it, leaps and [blows itself up](arc-combat.md#self-destruct). When it loses
+sight of its target, it goes on at its chase speed to where it last knew it to be, and searches around there. It finds its way with the game's own ground navigation data.
 
 **The useful ones for difficulty** are `chase.speed`, `turnRate` and `grip`.
 
@@ -234,12 +236,42 @@ target, it searches around where it last knew it to be. It finds its way with th
 
 | Field | Meaning |
 | --- | --- |
-| `idle`, `alert`, `chase` | `speed`, `acceleration` and `braking` (cm/s²) while it roams, searches and chases. |
-| `stopBraking` | How hard it brakes to stop beside its target (cm/s²). |
+| `idle`, `alert`, `chase` | `speed`, and the most `acceleration` and `braking` (cm/s²), while it roams, searches and chases. It speeds up less the closer it gets to its speed (`wheel.driveGain`). |
+| `stopBraking` | How hard it brakes to a stop, such as after it lands from its leap (cm/s²). |
 | `turnRate` | Turn speed, in **radians** per second. |
 | `grip` | Most sideways acceleration (cm/s²). Lower makes it turn wider at speed. |
-| `minTurnFactor` | Least share of its speed it keeps in a sharp turn, 0 to 1. |
+| `minTurnFactor` | Least share of its speed it slows down to for a corner on its way, 0 to 1. |
+| `head.flipAngle` | To set off more than this many degrees to the side, it brakes and its head turns over the top. Less, and it turns while it rolls. 90 to 180; 180 turns this off. |
+| `head.flipSpeed` | How slow it must roll to turn over (cm/s). |
+| `head.turnRate` | How fast its head turns, in degrees per second. |
+| `head.easeSeconds` | How gently it ends turning over: longer slows down sooner. |
 | `slopeFactors` | What its speed is multiplied by on a slope, by `degrees` (negative is downhill). |
+
+### Rolling like a wheel
+
+`wheel`. These shape how it feels more than how hard it is. `friction` and `balanceLag` are guesses.
+
+| Field | Meaning |
+| --- | --- |
+| `friction` | How well it grips the ground: the most friction pushes, as a share of what presses it down. |
+| `driveGain` | How hard it speeds up for each cm/s it is short of its speed. Higher reaches its speed sooner. |
+| `effortGain` | How fast it tries harder while it stays too slow, such as up a slope. |
+| `slopeAssist` | Share of a slope's pull its drive makes up for right away, 0 to 1. |
+| `slowAngle` | Facing more than this many degrees off its way, it goes slower, down to nothing at `head.flipAngle`. |
+| `spotTurnAngle` | Standing, it turns on the spot by at most this many degrees. To look farther around it rolls in a tight curve. |
+| `pushHeight` | How far above its centre the push acts that takes it around a turn (cm). Higher leans it more into turns. |
+| `balanceSeconds`, `balanceRate` | How long it aims to take to come upright, and the fastest it does (**radians** per second). |
+| `balanceLag` | How slowly it answers to being tipped, in seconds. Longer leans it more. |
+| `looseLean`, `looseSeconds` | After a turn it keeps leaning by up to this many degrees, 0 to 30, and how long it aims to take to come upright from there. |
+| `stopSpring`, `stopDamping` | Stopping, it rolls a little too far and back: how hard it is pulled back (per second squared), and how fast that dies down (per second). A `stopSpring` of 0 stops it dead. |
+
+`head`. How the ring around the ball tips and sways. Only for looks, and all estimates.
+
+| Field | Meaning |
+| --- | --- |
+| `head.forwardTip` | How far it tips forward while it speeds up, and back while it brakes, in degrees for each 1000 cm/s². Set several times stronger than measured in the original game (about 1.5), so that it shows. |
+| `head.swaySeconds`, `head.swayDamping` | How long the ring takes to sway forward and back once (0.3 to 10), and how soon that dies down: 0 never, 1 without swaying past level. |
+| `head.tip`, `head.tipSeconds` | How far a knock, a leap or running into someone throws it off level, in degrees for each 100 cm/s its speed changes, and how long that takes. It levels again once the ball steers on. |
 
 ### Where it goes
 
@@ -259,9 +291,9 @@ target, it searches around where it last knew it to be. It finds its way with th
 
 | Field | Meaning |
 | --- | --- |
-| `bodyRadius`, `mass` | Size of the ball, and its mass in kg. |
+| `bodyRadius`, `mass` | Size of the ball, and its mass in kg. The mass is a guess; it only changes how far hits and other ARCs push it. |
 | `hitMultipliers` | How hard it's pushed by each [bullet force](arc-combat.md#bullet-force). |
 | `knockSeconds` | How long a hit leaves it rolling freely before it steers again. |
-| `linearDamping`, `angularDamping` | Share of its speed and spin it loses per second while it rolls freely or falls. |
-| `bounciness` | Share of its speed it bounces back with, 0 to 1. |
-| `contact` | [Bumping into other ARCs](#contact-with-other-arcs), as for flying ones. |
+| `linearDamping`, `angularDamping` | Share of its speed it loses per second, and of its spin while it is off the ground. |
+| `bounciness` | Share of its speed it bounces back with, 0 to 1. A guess. |
+| `contact` | [Bumping into other ARCs](#contact-with-other-arcs), as for flying ones. Its `radius` is that of the ring, wider than the ball. A bump of `knockSpeed` or more leaves it rolling freely for `knockSeconds`. Rolling ARCs also spin each other where they touch, by `wheel.friction`. `bounciness` and `knockSpeed` are guesses. |

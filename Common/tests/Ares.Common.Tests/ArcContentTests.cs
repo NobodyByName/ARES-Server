@@ -59,6 +59,14 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("\"triggerDistance\": 200", "\"triggerDistance\": -1", "triggerDistance")]
     [InlineData("\"bodyRadius\": 28.5", "\"bodyRadius\": 0", "pop rolling")]
     [InlineData("\"rolling\": {", "\"tumbling\": {", "tumbling")]
+    [InlineData("\"flipAngle\": 100", "\"flipAngle\": 30", "flipAngle")]
+    [InlineData("\"tipSeconds\": 0.12", "\"tipSeconds\": 0", "pop rolling")]
+    [InlineData("\"swaySeconds\": 0.9", "\"swaySeconds\": 0.1", "swaySeconds")]
+    [InlineData("\"looseLean\": 12", "\"looseLean\": 60", "looseLean")]
+    [InlineData("\"stopDamping\": 7.6", "\"stopDamping\": 0", "stopDamping")]
+    [InlineData("\"friction\": 0.9", "\"friction\": -1", "friction")]
+    [InlineData("\"spotTurnAngle\": 45", "\"spotTurnAngle\": 150", "spotTurnAngle")]
+    [InlineData("\"upSpeed\": 350", "\"upSpeed\": 0", "upSpeed")]
     public void A_rolling_arc_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
     {
         ShippedContent.CopyTo(_directory);

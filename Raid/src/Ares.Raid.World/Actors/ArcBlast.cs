@@ -36,7 +36,7 @@ public sealed record ArcBlastArcHit(int Index, double Share, Vector3D Direction)
 public sealed record ArcBlastHits(IReadOnlyList<ArcBlastPlayerHit> Players, IReadOnlyList<ArcBlastArcHit> Arcs);
 
 /// <summary>
-/// Works out whom an explosion reaches in one raid's world, and changes nothing. The blast is a sphere: it reaches a player
+/// Works out whom an explosion reaches in one raid's world, and whom a ball runs into, and changes nothing. The blast is a sphere: it reaches a player
 /// or an ARC whose body the sphere touches, unless the world's collision stands between it and every point of the body it
 /// looks at. A player takes the share for the distance to the middle of the body, an ARC the one for the distance to its
 /// surface.
@@ -91,6 +91,31 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
             && (!explosion.Area.Occluded || Reaches(from, centre, arc.Radius, arc.Radius, ArcExplosionDefaults.PartOcclusionTraceChannel, CollisionComplexity.Simple))
                 ? new ArcBlastArcHit(arc.Index, share, Direction(from, centre))
                 : null;
+    }
+
+    /// <summary>The player a ball is inside of, if any; it passes through the dead.</summary>
+    /// <param name="centre">The ball's middle, in world centimetres.</param>
+    /// <param name="radius">Its radius, in centimetres.</param>
+    /// <param name="players">The players in the raid.</param>
+    /// <returns>The shortest way out of the first such player (unit) and how far that is, in centimetres; null for none.</returns>
+    public (Vector3D Way, double Depth)? Touched(Vector3D centre, double radius, IEnumerable<ArcSensedPlayer> players)
+    {
+        ArgumentNullException.ThrowIfNull(players);
+        Double3 ball = Double3.From(centre);
+        foreach (ArcSensedPlayer player in players.Where(player => player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
+        {
+            double halfHeight = HalfHeight(player);
+            double half = Math.Max(halfHeight - standing.Radius, 0);
+            Double3 middle = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
+            Double3 off = ball - (middle with { Z = Math.Clamp(ball.Z, middle.Z - half, middle.Z + half) });
+            double depth = radius + standing.Radius - off.Length();
+            if (depth > 0 && off != default)
+            {
+                return (off.Normalized().ToVector3D(), depth);
+            }
+        }
+
+        return null;
     }
 
     private double HalfHeight(ArcSensedPlayer player)

@@ -82,15 +82,21 @@ after they get out of it. Walls stop flames.
 
 ## Self-destruct
 
-`selfDestruct` in `arcs/pop.json` sets when a Pop stops beside its target and blows up. The explosion itself (damage, reach
-and wind-up) comes from the game data. It hurts players and other ARCs. A Pop shot dead first doesn't explode.
+`selfDestruct` in `arcs/pop.json` sets when a Pop leaps at its target and blows up. The leap goes to where the target is when
+it takes off, and it can't steer in the air: step aside and it lands past you, but it still explodes there. The explosion
+itself (damage, reach and wind-up) comes from the game data. It hurts players and other ARCs. A Pop shot dead first doesn't
+explode.
 
 | Field | Meaning |
 | --- | --- |
 | `triggerDistance` | It starts when its target is this close. |
-| `sensedSeconds` | Only on a target it saw or heard at most this long ago. |
+| `sensedSeconds` | Only on a target it saw at most this long ago, or heard if it has not seen it yet. |
 | `windUpExtraSeconds` | Added to the explosion's wind-up. Raise it to leave players more time. |
+| `leap.forwardSpeed`, `leap.upSpeed` | How far and how high it leaps (cm/s). It leaps about twice as high as in the original game. Leave `leap` out and it stops beside its target instead. |
+| `leap.startSeconds` | Time from the leap to the start of the wind-up. |
 | `carryOnWithoutTarget` | `true`: once started, it explodes even if its target gets away. `false`: it stops, and may start again. |
+
+Raid logs each leap as a `raid_arc_leap` event: whether it took off, how fast, how high and how far.
 
 ## Calling others in
 

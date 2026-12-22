@@ -19,7 +19,7 @@ public sealed class ArcRollerTests
     private static readonly CollisionWorld s_floor = NewWorld();
 
     [Fact]
-    public void It_speeds_up_and_brakes_within_its_limits_and_stops_dead()
+    public void It_speeds_up_and_brakes_within_its_limits_and_rolls_back_a_little_before_it_stops()
     {
         ArcRoller ball = Settled(s_floor, default);
         double time = 1;
@@ -29,21 +29,30 @@ public sealed class ArcRollerTests
         {
             ball.Advance(time += Step, _ => Go(0, s_pop.Chase));
             double speed = SpeedOf(ball);
-            Assert.InRange(speed - last, -1e-6, (s_pop.Chase.Acceleration * Step) + 1e-6);
+            Assert.InRange(speed - last, -2, (s_pop.Chase.Acceleration * Step) + 1e-6);
             (last, fastest) = (speed, Math.Max(fastest, speed));
         }
 
-        Assert.Equal(s_pop.Chase.Speed, fastest, 1e-6);
+        Assert.InRange(fastest, s_pop.Chase.Speed * 0.99, s_pop.Chase.Speed * 1.02);
         double from = ball.Location.X;
+        double farthest = from;
+        double back = 0;
+        last = ball.Velocity.X;
         while (!ball.Stopped)
         {
             ball.Advance(time += Step, _ => ArcRollerDrive.Hold(s_pop.StopBraking));
-            Assert.InRange(last - SpeedOf(ball), 0, (s_pop.StopBraking * Step) + 1e-6);
-            last = SpeedOf(ball);
+            Assert.InRange(Math.Abs(last - ball.Velocity.X), 0, (s_pop.StopBraking * Step) + 3);
+            (last, back) = (ball.Velocity.X, Math.Min(back, ball.Velocity.X));
+            farthest = Math.Max(farthest, ball.Location.X);
+            Assert.True(time < 8);
         }
 
-        Assert.InRange(ball.Location.X - from, 440, 500);
+        double needed = fastest * fastest / (2 * s_pop.StopBraking);
+        Assert.InRange(ball.Location.X - from, needed * 0.92, needed * 1.05);
+        Assert.InRange(back, -40, -15);
+        Assert.InRange(farthest - ball.Location.X, 3, 15);
         Assert.InRange(ball.Location.Z, s_pop.BodyRadius, s_pop.BodyRadius + 0.2);
+        ball.Advance(time + Step, _ => ArcRollerDrive.Hold(s_pop.StopBraking));
         Assert.Equal(0, SpeedOf(ball));
     }
 
@@ -57,39 +66,247 @@ public sealed class ArcRollerTests
         {
             double speed = SpeedOf(ball);
             double before = Math.Atan2(ball.Velocity.Y, ball.Velocity.X);
-            ball.Advance(time += Step, _ => Go(Math.PI, s_pop.Chase));
-            double most = Math.Min(s_pop.TurnRate, s_pop.Grip / speed) * Step;
-            Assert.InRange(Math.Abs(Math.IEEERemainder(ball.Heading - facing, 2 * Math.PI)), 0, most + 1e-9);
-            Assert.InRange(Math.Abs(Math.IEEERemainder(Math.Atan2(ball.Velocity.Y, ball.Velocity.X) - before, 2 * Math.PI)), 0, (2 * most) + 1e-9);
+            ball.Advance(time += Step, _ => Go(Math.PI / 2, s_pop.Chase));
+            // Slowing down as it turns, it may turn faster by the end of the step.
+            double most = Math.Min(s_pop.TurnRate, s_pop.Grip / Math.Min(speed, SpeedOf(ball))) * Step * 1.1;
+            Assert.InRange(Math.Abs(Math.IEEERemainder(ball.Heading - facing, 2 * Math.PI)), 0, most);
+            Assert.InRange(Math.Abs(Math.IEEERemainder(Math.Atan2(ball.Velocity.Y, ball.Velocity.X) - before, 2 * Math.PI)), 0, 2 * most);
             facing = ball.Heading;
         }
 
-        Assert.Equal(Math.PI, Math.Abs(facing), 1e-6);
-        Assert.True(ball.Velocity.X < -s_pop.Chase.Speed / 2);
+        Assert.Equal(Math.PI / 2, facing, 0.02);
+        Assert.True(ball.Velocity.Y > s_pop.Chase.Speed / 2);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void In_a_curve_it_goes_where_its_axle_points_it_and_leans_into_it_with_its_ring(int side)
+    {
+        ArcRoller ball = Settled(s_floor, default);
+        double time = Drive(ball, 1, 3, 0, s_pop.Idle);
+        Assert.Equal(0, ball.Lean, 0.01);
+        double farthest = 0;
+        for (int step = 0; step < 300; step++)
+        {
+            // Always a little to the side of its heading: a circle.
+            double way = ball.Heading + (side * 0.6);
+            ball.Advance(time += Step, _ => Go(way, s_pop.Idle));
+            if (step < 30)
+            {
+                continue;
+            }
+
+            // The ball's own Y axis is its axle.
+            Quaternion q = ball.Rotation;
+            Vector3D axle = new(2 * ((q.X * q.Y) - (q.W * q.Z)), 1 - (2 * ((q.X * q.X) + (q.Z * q.Z))), 2 * ((q.Y * q.Z) + (q.W * q.X)));
+            Vector3D velocity = ball.Pose.Velocity;
+            Assert.InRange(Math.Abs((axle.X * velocity.X) + (axle.Y * velocity.Y) + (axle.Z * velocity.Z)) / Speed(ball.Pose), 0, 0.08);
+            Assert.InRange(ball.Lean * side * 180 / Math.PI, -30, -3);
+            Assert.InRange(Math.Abs(ball.Head.Roll), 3, 30);
+            Assert.Equal(0, ball.Head.Pitch, 0.5);
+            farthest = Math.Max(farthest, Math.Abs(ball.Lean));
+        }
+
+        Assert.InRange(farthest * 180 / Math.PI, 5, 25);
+    }
+
+    [Fact]
+    public void Held_it_turns_only_a_little_on_the_spot()
+    {
+        ArcRoller ball = Settled(s_floor, default);
+        ball.Advance(2, _ => ArcRollerDrive.Hold(s_pop.StopBraking, 0.7));
+        Assert.Equal(0.7, ball.Heading, 1e-3);
+        ball.Advance(3, _ => ArcRollerDrive.Hold(s_pop.StopBraking, 2));
+        Assert.Equal(0.7, ball.Heading, 1e-3);
+        Assert.Equal((0, 0), (Math.Round(ball.Location.X, 3), Math.Round(ball.Location.Y, 3)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(400)]
+    public void To_go_back_it_brakes_straight_ahead_and_its_head_turns_over_the_top(double speed)
+    {
+        ArcRoller ball = Settled(s_floor, default);
+        double time = speed > 0 ? Drive(ball, 1, 4, 0, s_pop.Alert) : 1;
+        Assert.Equal(speed, ball.Velocity.X, 3.0);
+        double turned = 0;
+        double level = 0;
+        double lowest = 0;
+        while (level == 0 && time < 8)
+        {
+            double before = ball.Velocity.X;
+            Rotator head = ball.Head;
+            ball.Advance(time += Step, _ => Go(Math.PI, s_pop.Alert));
+            Assert.Equal(0, ball.Velocity.Y, 1e-6);
+            lowest = Math.Min(lowest, ball.Head.Pitch);
+            if (turned == 0 && ball.Heading != 0)
+            {
+                Assert.InRange(before, 0, s_pop.Head.FlipSpeed);
+                turned = time;
+            }
+
+            if (turned == 0)
+            {
+                // Only as far as braking tips it.
+                Assert.InRange(ball.Head.Pitch, -0.01, s_pop.Head.ForwardTip * s_pop.Alert.Braking / 1000 * 1.6);
+                Assert.Equal(0, ball.Head.Roll, 0.01);
+            }
+            else if (Math.Abs(ball.Head.Pitch) < 2 && Math.Abs(head.Pitch) > 2 && time > turned + 0.3)
+            {
+                level = time;
+            }
+        }
+
+        // Half a turn at its turn rate, face down first and slower toward the end; then it rides upside down, facing the way
+        // it goes.
+        Assert.InRange(level - turned, 0.6, 1.2);
+        Assert.InRange(lowest, -90, -80);
+        Assert.Equal(180, Math.Abs(ball.Head.Roll), 0.1);
+        Assert.Equal(180, Math.Abs(ball.Head.Yaw), 0.1);
+        Assert.True(ball.Velocity.X < -200);
+
+        time = Drive(ball, time, 1, Math.PI, s_pop.Alert);
+        _ = Drive(ball, time, 6, 0, s_pop.Alert);
+        Assert.Equal((0, 0, 0), (Math.Round(ball.Head.Pitch, 1), Math.Round(ball.Head.Yaw, 1), Math.Round(ball.Head.Roll, 1)));
+    }
+
+    [Fact]
+    public void It_leaps_once_and_lands_while_its_spin_dies()
+    {
+        ArcRoller ball = Settled(s_floor, default);
+        double time = Drive(ball, 1, 1.5, 0, s_pop.Chase);
+        Vector3D takeOff = ball.Location;
+        Assert.True(ball.Leap(takeOff with { X = takeOff.X + 200 }, 460, 250));
+        Assert.False(ball.Leap(takeOff, 460, 250));
+        double highest = 0;
+        double start = time;
+        while (ball.Leaping)
+        {
+            ball.Advance(time += Step, _ => ArcRollerDrive.Hold(s_pop.StopBraking));
+            highest = Math.Max(highest, ball.Location.Z - takeOff.Z);
+            if (time - start is > 0.2 and < 0.4)
+            {
+                Assert.InRange(Distance(ball.AngularVelocity, default), 0, 5);
+            }
+        }
+
+        // v^2 / 2g = 32 cm up, and 2 v / g = 0.51 s in the air, 235 cm along; then it bounces a little.
+        Assert.InRange(highest, 26, 33);
+        Assert.InRange(time - start, 0.5, 0.8);
+        Assert.InRange(ball.Location.X - takeOff.X, 220, 330);
+        ball.Advance(time + 2, null);
+        Assert.True(ball.Asleep);
+    }
+
+    [Theory]
+    [InlineData(20)]
+    [InlineData(40)]
+    public void Uphill_and_downhill_it_clears_the_slope_as_far_as_level_ground(double degrees)
+    {
+        CollisionWorld hill = NewGround(Ramp(0, 3000, degrees));
+        (double sin, double cos) = Math.SinCos(degrees * Math.PI / 180);
+        foreach (int way in new[] { 1, -1 })
+        {
+            ArcRoller ball = new(s_pop, new Vector3D(1000 * cos, 0, (1000 * sin) + (s_pop.BodyRadius / cos)), 0, hill, 0);
+            ball.Advance(Step * 3, null);
+            Assert.True(ball.OnGround);
+            Vector3D takeOff = ball.Location;
+            Assert.True(ball.Leap(takeOff with { X = takeOff.X + (way * 200) }, 460, 250));
+            double highest = 0;
+            for (double time = Step * 4; ball.Leaping && time < 3; time += Step)
+            {
+                ball.Advance(time, null);
+                highest = Math.Max(highest, ((ball.Location.Z - takeOff.Z) * cos) - ((ball.Location.X - takeOff.X) * sin));
+            }
+
+            // Off the slope it goes at 250 cos up against g cos: 32 cos cm.
+            Assert.InRange(highest, 26 * cos, 33 * cos);
+        }
+    }
+
+    [Fact]
+    public void Just_off_the_ground_it_leaps_as_high_as_from_it_and_higher_up_once_it_is_down()
+    {
+        ArcRoller ball = Settled(s_floor, default);
+        Vector3D target = new(180, 0, 0);
+        double ground = ball.Location.Z;
+        double time = 1;
+        ball.Push(new Vector3D(0, 0, 150), false);
+        ball.Advance(time += 0.15, null);
+        Assert.InRange(ball.Location.Z - ground, 8, 12);
+        ArcLeap bumped = new(ball, new ArcLeapProfile(460, 250, 0.27));
+        Assert.Null(bumped.Update(time, target, true, false));
+        Assert.True(ball.Leaping);
+        double highest = 0;
+        string? went = null;
+        while (went is null && time < 4)
+        {
+            ball.Advance(time += Step, null);
+            highest = Math.Max(highest, ball.Location.Z - ground);
+            went = bumped.Update(time, target, true, false);
+        }
+
+        Assert.InRange(highest, 28, 34);
+        Assert.Contains("met no one", went, StringComparison.Ordinal);
+
+        ball.Push(new Vector3D(0, 0, 400), false);
+        ball.Advance(time += 0.2, null);
+        ArcLeap leap = new(ball, new ArcLeapProfile(460, 250, 0.27));
+        Assert.Null(leap.Update(time, target, true, false));
+        Assert.False(ball.Leaping);
+        double wanted = time;
+        while (!ball.Leaping && time < 8)
+        {
+            ball.Advance(time += Step, null);
+            Assert.Null(leap.Update(time, target, true, false));
+        }
+
+        Assert.InRange(time - wanted, 0.2, 0.6);
+        ball.Advance(time += 3, null);
+
+        ball.Push(new Vector3D(0, 0, 400), false);
+        ball.Advance(time += 0.2, null);
+        ArcLeap never = new(ball, new ArcLeapProfile(460, 250, 0.27));
+        Assert.Null(never.Update(time, target, true, false));
+        Assert.StartsWith("did not take off", never.Update(time + 0.27, target, false, false), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Running_into_someone_stops_it()
+    {
+        ArcRoller ball = Settled(s_floor, default);
+        ball.Leap(new Vector3D(200, 0, 0), 460, 250);
+        double before = ball.Location.X;
+        ball.Strike(new Vector3D(-1, 0, 0), 5);
+        Assert.Equal(before - 5, ball.Location.X, 1e-6);
+        Assert.Equal((0, 250), (ball.Velocity.X, ball.Velocity.Z));
     }
 
     [Fact]
     public void It_rolls_without_slipping_while_its_heading_does_not_spin()
     {
+        // Long enough that it no longer leans from setting off to the side.
         ArcRoller ball = Settled(s_floor, default);
-        double time = Drive(ball, 1, 2, Math.PI / 6, s_pop.Idle);
+        double time = Drive(ball, 1, 30, Math.PI / 6, s_pop.Idle);
         Vector3D velocity = ball.Pose.Velocity;
         Vector3D spin = ball.AngularVelocity;
-        Assert.Equal(s_pop.Idle.Speed, Speed(ball.Pose), 1e-3);
-        Assert.Equal(s_pop.BodyRadius, Speed(ball.Pose) / Distance(spin, default), 1e-3);
+        Assert.Equal(s_pop.Idle.Speed, Speed(ball.Pose), 2.0);
+        Assert.Equal(s_pop.BodyRadius, Speed(ball.Pose) / Distance(spin, default), 0.1);
         // Square to its travel and level: up x velocity / radius.
-        Assert.Equal(-velocity.Y / s_pop.BodyRadius, spin.X, 1e-6);
-        Assert.Equal(velocity.X / s_pop.BodyRadius, spin.Y, 1e-6);
-        Assert.Equal(0, spin.Z, 1e-6);
-        Assert.Equal((Math.PI / 6, 0.0, 0.0), (ball.Pose.Yaw, ball.Pose.Pitch, ball.Pose.Roll));
+        Assert.Equal(-velocity.Y / s_pop.BodyRadius, spin.X, 0.05);
+        Assert.Equal(velocity.X / s_pop.BodyRadius, spin.Y, 0.05);
+        Assert.Equal(0, spin.Z, 0.05);
+        Assert.Equal(Math.PI / 6, ball.Pose.Yaw, 1e-3);
+        Assert.Equal((0, 0), (ball.Pose.Pitch, ball.Pose.Roll));
 
         // One full turn takes one circumference, and brings it back to how it was turned.
         Quaternion turned = ball.Rotation;
         double half = Math.PI * s_pop.BodyRadius / s_pop.Idle.Speed;
         ball.Advance(time += half, _ => Go(Math.PI / 6, s_pop.Idle));
-        Assert.InRange(Same(turned, ball.Rotation), 0, 0.02);
+        Assert.InRange(Same(turned, ball.Rotation), 0, 0.05);
         ball.Advance(time + half, _ => Go(Math.PI / 6, s_pop.Idle));
-        Assert.InRange(Same(turned, ball.Rotation), 0.999, 1.0001);
+        Assert.InRange(Same(turned, ball.Rotation), 0.995, 1.0001);
     }
 
     [Fact]
@@ -114,14 +331,30 @@ public sealed class ArcRollerTests
             sinking = Math.Max(sinking, SpeedOf(ball));
         }
 
-        Assert.Equal(s_pop.Idle.Speed * s_pop.SlopeFactor(20), climbing, 1);
-        Assert.Equal(s_pop.Idle.Speed * s_pop.SlopeFactor(-20), sinking, 1);
-        Assert.True(ball.Location.X > 3800);
+        Assert.InRange(climbing, s_pop.Idle.Speed * s_pop.SlopeFactor(20) * 0.9, s_pop.Idle.Speed * s_pop.SlopeFactor(20) * 1.02);
+        Assert.InRange(sinking, s_pop.Idle.Speed * s_pop.SlopeFactor(-20) * 0.98, s_pop.Idle.Speed * 1.05);
+        Assert.True(ball.Location.X > 3500);
 
-        ArcRoller holding = Settled(hill, new Vector3D(900, 0, 400));
-        Assert.True(holding.Asleep);
-        // It bounced a little way down the slope as it dropped on it.
-        Assert.InRange(holding.Location.X, 800, 950);
+        // It holds facing up the slope, and side on.
+        foreach (double yaw in new[] { 0, Math.PI / 2 })
+        {
+            ArcRoller holding = new(s_pop, new Vector3D(900, 0, 370), yaw, hill, 0);
+            holding.Advance(3, null);
+            Assert.True(holding.Asleep);
+            // It bounced a little way down the slope as it dropped on it.
+            Assert.InRange(holding.Location.X, 800, 950);
+        }
+    }
+
+    [Theory]
+    [InlineData(30)]
+    [InlineData(40)]
+    [InlineData(48)]
+    public void It_climbs_steep_ground_it_can_roll_on(double degrees)
+    {
+        ArcRoller ball = Settled(NewGround(Ramp(0, 3000, degrees)), new Vector3D(-300, 0, 0));
+        Drive(ball, 1, 6, 0, s_pop.Chase);
+        Assert.True(ball.Location.X > 800);
     }
 
     [Fact]
@@ -180,7 +413,7 @@ public sealed class ArcRollerTests
         double time = Drive(ball, 1, 4, 0, s_pop.Chase);
         Assert.InRange(ball.Location.X, 300 - s_pop.BodyRadius - 1, 300 - s_pop.BodyRadius);
         Assert.InRange(ball.Location.Z, s_pop.BodyRadius, s_pop.BodyRadius + 0.5);
-        Assert.InRange(Speed(ball.Pose), 0, 1);
+        Assert.InRange(Speed(ball.Pose), 0, 10);
         ball.Advance(time + 1, null);
         Assert.True(ball.Asleep);
     }
@@ -199,14 +432,15 @@ public sealed class ArcRollerTests
         double? landed = null;
         while (landed is null && time < 10)
         {
+            double falling = ball.Velocity.Z;
             ball.Advance(time += Step, _ => Go(0, s_pop.Idle));
             left ??= ball.OnGround ? null : time;
-            landed = left is not null && ball.Location.Z < s_pop.BodyRadius + 1 ? time : null;
+            landed = left is not null && ball.Velocity.Z > falling ? time : null;
         }
 
-        // 300 cm take sqrt(2 h / g) = 0.78 s.
+        // 300 cm take sqrt(2 h / g) = 0.78 s, and it is called off the ground a moment after it left it.
         Assert.NotNull(landed);
-        Assert.InRange(landed.Value - left!.Value, 0.7, 0.85);
+        Assert.InRange(landed.Value - left!.Value, 0.65, 0.85);
         ball.Advance(time + 4, null);
         Assert.True(ball.Asleep);
         Assert.InRange(ball.Location.Z, s_pop.BodyRadius, s_pop.BodyRadius + 0.2);
@@ -270,18 +504,93 @@ public sealed class ArcRollerTests
         for (int step = 0; step < 300; step++)
         {
             // Turning on the spot costs nothing either.
-            ball.Advance(time += Step, _ => ArcRollerDrive.Hold(s_pop.StopBraking, 2));
+            ball.Advance(time += Step, _ => ArcRollerDrive.Hold(s_pop.StopBraking, 0.5));
         }
 
         Assert.Equal(queries, ball.MapQueries);
         Assert.Equal((rest.Location, default), (ball.Pose.Location, ball.Pose.Velocity));
-        Assert.Equal(2, ball.Pose.Yaw, 1e-9);
+        Assert.Equal(0.5, ball.Pose.Yaw, 1e-9);
         ball.Push(new Vector3D(100, 0, 0), false);
         Assert.False(ball.Asleep);
-        ball.Advance(time + 1, null);
+        double until = time + 5;
+        while (!ball.Asleep && time < until)
+        {
+            ball.Advance(time += Step, null);
+        }
+
+        Assert.InRange(until - time, 3, 5);
         Assert.True(ball.MapQueries > queries);
         Assert.True(ball.Location.X > 1);
         Assert.True(ball.Asleep);
+    }
+
+    [Fact]
+    public void Its_ring_tips_forward_while_it_speeds_up_back_while_it_brakes_and_sways_until_it_hangs_level()
+    {
+        ArcRoller ball = Settled(s_floor, default);
+        double time = 1;
+        (double forward, _) = Swung(3, _ => Go(0, s_pop.Chase));
+        Assert.InRange(forward, 10, 25);
+        time = Drive(ball, time, 5, 0, s_pop.Chase);
+        Assert.Equal(0, ball.Head.Pitch, 0.5);
+
+        // Braking tips it back; once the ball has stopped it swings forward past level, and then hangs still.
+        (forward, double back) = Swung(4, _ => ArcRollerDrive.Hold(s_pop.StopBraking));
+        Assert.InRange(back, 7, 15);
+        Assert.InRange(forward, 1.5, 10);
+        Swung(5, _ => ArcRollerDrive.Hold(s_pop.StopBraking));
+        Assert.True(ball.Stopped);
+        Assert.Equal(0, ball.Head.Pitch, 0.2);
+        return;
+
+        // How far it swings either way, and never by a jerk.
+        (double Forward, double Back) Swung(double seconds, Func<double, ArcRollerDrive> driver)
+        {
+            (double farthest, double least) = (0, 0);
+            for (int step = 0; step < seconds / Step; step++)
+            {
+                double before = ball.Head.Pitch;
+                ball.Advance(time += Step, driver);
+                Assert.InRange(Math.Abs(ball.Head.Pitch - before), 0, 5);
+                (farthest, least) = (Math.Max(farthest, -ball.Head.Pitch), Math.Max(least, ball.Head.Pitch));
+            }
+
+            return (farthest, least);
+        }
+    }
+
+    [Fact]
+    public void In_a_leap_its_ring_tips_up_and_hitting_someone_throws_it_askew_until_it_sets_off_again()
+    {
+        ArcRoller ball = Settled(s_floor, default);
+        double time = Drive(ball, 1, 3, 0, s_pop.Chase);
+        Assert.True(ball.Leap(new Vector3D(ball.Location.X + 1000, 0, 0), 460, 250));
+        ball.Advance(time += 0.2, _ => ArcRollerDrive.Hold(s_pop.StopBraking));
+        Assert.InRange(ball.Head.Pitch, 5, 20);
+        ball.Strike(new Vector3D(-1, 0, 0), 0);
+        ball.Advance(time += 0.5, _ => ArcRollerDrive.Hold(s_pop.StopBraking));
+        double askew = ball.Head.Pitch;
+        Assert.InRange(askew, 35, 75);
+        ball.Advance(time += 0.5, _ => ArcRollerDrive.Hold(s_pop.StopBraking));
+        Assert.Equal(askew, ball.Head.Pitch, 5.0);
+        _ = Drive(ball, time, 6, 0, s_pop.Idle);
+        Assert.Equal(0, ball.Head.Pitch, 0.5);
+    }
+
+    [Fact]
+    public void Straight_on_after_a_turn_it_keeps_leaning_and_only_slowly_comes_upright()
+    {
+        ArcRoller ball = Settled(s_floor, default);
+        double time = Drive(ball, 1, 2, 1, s_pop.Idle);
+        double soon = -ball.Lean * 180 / Math.PI;
+        double drift = Math.Atan2(ball.Velocity.Y, ball.Velocity.X);
+        time = Drive(ball, time, 3, 1, s_pop.Idle);
+        double later = -ball.Lean * 180 / Math.PI;
+        Assert.Equal(1, drift, 0.03);
+        Assert.InRange(soon, 3, 15);
+        Assert.InRange(later, soon * 0.3, soon * 0.8);
+        Drive(ball, time, 30, 1, s_pop.Idle);
+        Assert.Equal(0, ball.Lean, 0.01);
     }
 
     [Fact]
@@ -295,12 +604,14 @@ public sealed class ArcRollerTests
         double knock = impulse / s_pop.Mass;
         Assert.InRange(ball.Velocity.Y, knock * 0.9, knock);
         ball.Advance(time += s_pop.KnockSeconds * 0.8, _ => Go(0, s_pop.Idle));
-        Assert.InRange(ball.Velocity.Y, knock * 0.9, knock);
+        // The ground makes it roll that way, which takes two sevenths of the push.
+        Assert.InRange(ball.Velocity.Y, knock * 0.65, knock * 0.75);
         Assert.InRange(ball.Location.Y, 50, 150);
-        Assert.Equal(s_pop.BodyRadius, Speed(ball.Pose) / Distance(ball.AngularVelocity, default), 0.1);
-        ball.Advance(time + 1.5, _ => Go(0, s_pop.Idle));
-        Assert.Equal(0, ball.Velocity.Y, 1e-6);
-        Assert.Equal(s_pop.Idle.Speed, ball.Velocity.X, 1e-3);
+        Assert.Equal(s_pop.BodyRadius, Speed(ball.Pose) / Distance(ball.AngularVelocity, default), 0.5);
+        ball.Advance(time + 4, _ => Go(0, s_pop.Idle));
+        Assert.Equal(0, ball.Velocity.Y, 1.0);
+        Assert.Equal(s_pop.Idle.Speed, ball.Velocity.X, 5.0);
+        Assert.Equal(0, ball.Lean, 0.1);
         Assert.Equal(1, ball.Hits);
     }
 

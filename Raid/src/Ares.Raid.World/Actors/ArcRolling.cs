@@ -19,7 +19,7 @@ public sealed record ArcRollingData(IReadOnlyDictionary<ArcClass, ArcRollingProf
 /// <summary>
 /// One rolling ARC: what drives its ball (<see cref="ArcRollerPilot"/>) by what it perceives, its self-destruct, and what its
 /// blackboard shows of them. Idle it roams; alert it searches where it last knew its target; in combat it goes after the
-/// target; while its self-destruct runs it stays where it is. Dead, its ball rolls out.
+/// target; while its self-destruct runs it no longer steers. Dead, its ball rolls out.
 /// </summary>
 internal sealed class ArcRolling
 {
@@ -57,6 +57,9 @@ internal sealed class ArcRolling
     /// <summary>Its body.</summary>
     public ArcRoller Body => Pilot.Body;
 
+    /// <summary>The leap it is on or wants to take, or null.</summary>
+    public ArcLeap? Leap { get; set; }
+
     /// <summary>Whether it blew itself up.</summary>
     public bool Exploded { get; private set; }
 
@@ -88,7 +91,8 @@ internal sealed class ArcRolling
                 Pilot.Advance(now, ArcRollerMode.Roam);
                 break;
             default:
-                Pilot.Advance(now, ArcRollerMode.Search, target ?? (perception.Investigate ? Centre(perception.Stimulus) : null));
+                Pilot.Advance(now, ArcRollerMode.Search, target ?? (perception.Investigate ? Centre(perception.Stimulus) : null),
+                    perception.Alertness == ArcAiState.Combat);
                 break;
         }
     }
@@ -116,7 +120,7 @@ internal sealed class ArcRolling
     {
         ArcPose pose = Body.Pose;
         ArcGroundTransform transform = new(Rotation(ArcGroundTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, index % ArcGroundTransform.MaxSurfaceTrackMoverId);
-        ArcPartFacing facing = new(PopArc.CenterAxisPartId, new Rotator(0, pose.Yaw * 180 / Math.PI, 0), (int)(Math.Max(0, worldSeconds) * ArcPartFacing.StampsPerSecond));
+        ArcPartFacing facing = new(PopArc.CenterAxisPartId, Body.Head, (int)(Math.Max(0, worldSeconds) * ArcPartFacing.StampsPerSecond));
         return new Dictionary<int, IReadOnlyList<PendulumValue>>
         {
             [arc.Blackboard.TransformSlot] = transform.Values(),

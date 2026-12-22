@@ -43,6 +43,9 @@ public sealed class ArcRollerPilot
     // Room it leaves between the places it draws and the edge of its area, to turn in (centimetres).
     private const double TurnRoom = 100;
 
+    // How fast it rolls to look around, in cm/s.
+    private const double LookSpeed = 150;
+
     // Times in a row it fails to get home before it makes its home where it is.
     private const int MaxFailures = 3;
 
@@ -71,6 +74,10 @@ public sealed class ArcRollerPilot
     private Double3? _searched;
     private double _turnAt;
     private double? _look;
+
+    // Whether it is to go to the next last known place at its chase speed, and whether it is on its way to one so.
+    private bool _hurried;
+    private bool _rushing;
 
     /// <summary>Places a rolling ARC; its home is where it starts, and it drops to the ground below.</summary>
     /// <param name="profile">How it rolls.</param>
@@ -109,11 +116,13 @@ public sealed class ArcRollerPilot
     /// Where its target is (<see cref="ArcRollerMode.Chase"/>, <see cref="ArcRollerMode.Stop"/>) or was last known to be
     /// (<see cref="ArcRollerMode.Search"/>), in world centimetres, or null without one.
     /// </param>
-    public void Advance(double now, ArcRollerMode mode, Vector3D? target = null)
+    /// <param name="hurried">Whether it goes to where its target was last known to be as fast as it chases.</param>
+    public void Advance(double now, ArcRollerMode mode, Vector3D? target = null, bool hurried = false)
     {
+        _hurried = hurried;
         if (mode != Mode || !_started)
         {
-            (Mode, _started, _going, _waitUntil, _failures, _searched, _look) = (mode, true, false, now, 0, null, null);
+            (Mode, _started, _going, _waitUntil, _failures, _searched, _look, _rushing) = (mode, true, false, now, 0, null, null, false);
             if (mode == ArcRollerMode.Roam)
             {
                 _waitUntil = now + (_random.NextDouble() * _profile.Roam.MinPauseSeconds);
@@ -207,20 +216,20 @@ public sealed class ArcRollerPilot
     {
         if (_target is { } target && (_searched is not { } last || !Within(target, last, NewPlaceDistance)))
         {
-            (_searched, _look) = (target, null);
-            Head(clock, target, _profile.Alert);
+            (_searched, _look, _rushing) = (target, null, _hurried);
+            Head(clock, target, _rushing ? _profile.Chase : _profile.Alert);
         }
 
         Double3 center = _searched ??= Body.Center;
         if (_going)
         {
-            ArcRollerDrive drive = _route.Steer(clock, _profile.Alert, _profile.MaxIdleDrop);
+            ArcRollerDrive drive = _rushing ? _route.Steer(clock, _profile.Chase, _profile.MaxChaseDrop) : _route.Steer(clock, _profile.Alert, _profile.MaxIdleDrop);
             if (_route is { Arrived: false, Failed: false } && clock < _giveUpAt)
             {
                 return drive;
             }
 
-            (_going, _look) = (false, null);
+            (_going, _look, _rushing) = (false, null, false);
         }
 
         if (_look is null)
@@ -241,7 +250,22 @@ public sealed class ArcRollerPilot
             Leave(clock, center, _profile.Search.Radius, 2 * _profile.Search.Radius, _profile.Alert);
         }
 
-        return ArcRollerDrive.Hold(_profile.Alert.Braking, _look);
+        return _look is { } look && Around(look) is { } around ? around : ArcRollerDrive.Hold(_profile.Alert.Braking, _look);
+    }
+
+    // To look farther around than it turns on the spot it rolls slowly in a tight curve, where there is room.
+    private ArcRollerDrive? Around(double look)
+    {
+        double off = Math.Abs(Math.IEEERemainder(look - Body.Heading, 2 * Math.PI)) * 180 / Math.PI;
+        if (off <= _profile.Wheel.SpotTurnAngle || off > _profile.Head.FlipAngle)
+        {
+            return null;
+        }
+
+        Double3 way = new(Math.Cos(look), Math.Sin(look), 0);
+        return Body.Ground.Clear(Body.Center, way, TurnRoom, _profile.MaxIdleDrop) >= TurnRoom
+            ? new ArcRollerDrive(way.ToVector3D(), LookSpeed, _profile.Alert.Acceleration, _profile.Alert.Braking)
+            : null;
     }
 
     // Sets off for a place, however far, with time enough for the way there and back.

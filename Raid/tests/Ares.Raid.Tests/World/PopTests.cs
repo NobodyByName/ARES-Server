@@ -70,20 +70,41 @@ public sealed class PopTests
     }
 
     [Fact]
-    public void It_chases_its_target_stops_beside_it_and_explodes_once()
+    public void It_chases_its_target_leaps_at_it_and_explodes_once()
     {
         Yard yard = new();
         yard.Player(s_feet);
         yard.Fight(yard.Pop);
         double fastest = 0;
+        double highest = 0;
+        double nearest = double.PositiveInfinity;
+        double? leapt = null;
         yard.Until(() =>
         {
-            fastest = Math.Max(fastest, Speed(yard.Pose(yard.Pop).Velocity));
+            ArcPose pose = yard.Pose(yard.Pop);
+            if (pose.Location.X > s_pop.X + 1000)
+            {
+                // As high as clients are told.
+                Vector3D shown = ArcGroundTransform.Read(yard.Arcs.State(yard.Pop)[Arcs.Pop.Blackboard.TransformSlot].Value).Location;
+                highest = Math.Max(highest, shown.Z - FloorHeight - 28.5);
+                leapt ??= pose.Velocity.Z > 50 ? yard.Now : null;
+            }
+
+            fastest = Math.Max(fastest, Speed(pose.Velocity));
+            nearest = Math.Min(nearest, ArcRoutes.Distance(pose.Location with { Z = 0 }, s_feet with { Z = 0 }));
             return yard.Arcs.IsWreck(yard.Pop);
         }, 15);
 
         TurretStates states = PopSelfDestruct.States;
         Assert.InRange(fastest, 700, 1250);
+
+        // It takes off within 2 m, bumps into the player and goes off a second after the leap.
+        Assert.InRange(highest, 45, 65);
+        Assert.InRange(nearest, 45, 75);
+        Assert.InRange(yard.Now - leapt!.Value, 0.95, 1.1);
+        string told = Assert.Single(yard.Arcs.DamageEvents, entry => entry.Name == WorldArcs.LeapEventName).Entry;
+        Assert.Contains("leapt at its target", told, StringComparison.Ordinal);
+        Assert.Contains("ran into a player", told, StringComparison.Ordinal);
         Assert.Equal([states.Windup, states.Ready, states.Shot, states.Wait, states.PatternEnd], yard.States().Select(state => state.State));
         Assert.InRange(yard.Now - yard.States().First().Time, 0.65, 0.8);
         ArcBlastLanding blast = Assert.Single(yard.Blasts);
@@ -94,6 +115,77 @@ public sealed class PopTests
         Assert.Equal(PopArc.FramePartId, Assert.Single(exploded.Explosions).AffectedPartId);
         yard.Run(10);
         Assert.Single(yard.Blasts);
+    }
+
+    [Fact]
+    public void A_player_who_steps_aside_in_time_is_missed_by_the_leap_and_it_explodes_where_it_lands()
+    {
+        Yard yard = new();
+        yard.Player(s_feet);
+        yard.Fight(yard.Pop);
+        yard.Until(() => yard.Pose(yard.Pop) is { Velocity.Z: > 50 } pose && pose.Location.X > s_pop.X + 1000, 15);
+        Vector3D from = yard.Pose(yard.Pop).Location;
+        yard.Players.Clear();
+        yard.Player(s_feet with { Y = s_feet.Y + 600 });
+        yard.Until(() => yard.Arcs.IsWreck(yard.Pop), 3);
+
+        Vector3D at = yard.Pose(yard.Pop).Location;
+        Assert.InRange(at.X - from.X, 330, 460);
+        Assert.InRange(at.Y - from.Y, -20, 20);
+        Assert.InRange(at.Z, FloorHeight + 27.5, FloorHeight + 35);
+        Assert.Empty(yard.Blasts);
+    }
+
+    [Fact]
+    public void Its_leap_carries_it_on_after_a_player_who_runs_away()
+    {
+        // Leaping at the runner's own speed it lands as close behind as it took off, then rolls out rather than stopping dead.
+        Yard yard = new();
+        Vector3D running = new(450, 0, 0);
+        yard.Player(s_feet, running, LocoMode.Sprinting);
+        yard.Fight(yard.Pop);
+        Vector3D? leapt = null;
+        yard.Until(() =>
+        {
+            yard.Players.Clear();
+            yard.Player(s_feet with { X = s_feet.X + (450 * yard.Now) }, running, LocoMode.Sprinting);
+            ArcPose pose = yard.Pose(yard.Pop);
+            leapt ??= pose.Location.X > s_pop.X + 1000 && pose.Velocity.Z > 50 ? pose.Location : null;
+            return yard.Arcs.IsWreck(yard.Pop);
+        }, 15);
+
+        Assert.InRange(yard.Pose(yard.Pop).Location.X - leapt!.Value.X, 295, 400);
+    }
+
+    [Fact]
+    public void Out_of_sight_it_hurries_to_where_it_last_saw_the_player_and_their_steps_do_not_set_it_off_there()
+    {
+        // The player gets behind a wall and keeps sprinting there, within its hearing.
+        Yard yard = new((new Vector3D(s_feet.X + 1000, s_pop.Y, FloorHeight), new Vector3(20, 10000, 1000)));
+        yard.Player(s_feet);
+        yard.Fight(yard.Pop);
+        yard.Run(1.5);
+        double before = yard.Pose(yard.Pop).Location.X;
+        yard.Players.Clear();
+        yard.Player(s_feet with { X = s_feet.X + 1300 }, new Vector3D(0, 600, 0), LocoMode.Sprinting);
+        double fastest = 0;
+        double nearest = double.PositiveInfinity;
+        yard.Until(() =>
+        {
+            ArcPose pose = yard.Pose(yard.Pop);
+            fastest = Math.Max(fastest, Speed(pose.Velocity));
+            nearest = Math.Min(nearest, ArcRoutes.Distance(pose.Location with { Z = 0 }, s_feet with { Z = 0 }));
+            return yard.Arcs.IsWreck(yard.Pop);
+        }, 20, required: false);
+
+        ArcPerception perception = yard.Arcs.Perception(yard.Pop);
+        Assert.True(before < s_feet.X - 700);
+        Assert.False(perception.TargetVisible);
+        Assert.True(perception.LastStimulusTime > perception.LastKnownTime + 3);
+        Assert.InRange(fastest, 600, 1250);
+        Assert.InRange(nearest, 0, 150);
+        Assert.False(yard.Arcs.IsWreck(yard.Pop));
+        Assert.Empty(yard.States());
     }
 
     [Fact]
@@ -111,6 +203,101 @@ public sealed class PopTests
         Assert.Empty(yard.Blasts);
         Assert.Empty(ArcExplosions.Read(yard.Arcs.State(yard.Pop)[PopArc.ExplosionsSlot].Value).Explosions);
         Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Entry.Contains("cause Operator", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_player_who_gets_out_of_its_sight_and_hearing_is_lost_and_it_does_not_explode()
+    {
+        // The player gets behind a wall while it is still on its way, and keeps quiet there.
+        Yard yard = new((new Vector3D(s_feet.X + 1500, s_pop.Y, FloorHeight), new Vector3(20, 10000, 1000)));
+        Vector3D seen = s_feet with { X = s_feet.X + 1000 };
+        yard.Player(seen);
+        yard.Until(() => yard.Arcs.Perception(yard.Pop).Alertness == ArcAiState.Combat, 20);
+        Assert.InRange(seen.X - yard.Pose(yard.Pop).Location.X, 700, 3000);
+        yard.Players.Clear();
+        yard.Player(s_feet with { X = s_feet.X + 1800 });
+        yard.Until(() => yard.Arcs.Perception(yard.Pop) is { Alertness: ArcAiState.Idle, Target: 0 }, 90);
+
+        Assert.False(yard.Arcs.IsWreck(yard.Pop));
+        Assert.Empty(yard.States());
+        Assert.Empty(yard.Blasts);
+    }
+
+    [Fact]
+    public void One_that_rolls_into_another_knocks_it_away_and_neither_goes_off()
+    {
+        Yard yard = new();
+        WorldArc other = yard.Arcs.Spawn(Arcs.Pop, s_pop with { X = s_pop.X + 150 }, default)!;
+        yard.Run(1);
+        double before = yard.Pose(other).Location.X;
+        Assert.True(yard.Arcs.ApplyBulletHit(yard.Pop, yard.Pose(yard.Pop).Location, new Vector3D(1, 0, 0), ForceMagnitude.Medium));
+        double closest = double.MaxValue;
+        double fastest = 0;
+        yard.Until(() =>
+        {
+            closest = Math.Min(closest, yard.Apart(yard.Pop, other));
+            fastest = Math.Max(fastest, yard.Pose(other).Velocity.X);
+            return false;
+        }, 2, required: false);
+
+        Assert.InRange(closest, (2 * ArcRollingProfile.Default.Contact.Radius) - 1, 200);
+        Assert.True(fastest > 100);
+        Assert.True(yard.Pose(other).Location.X > before + 40);
+        Assert.Empty(yard.States());
+        Assert.False(yard.Arcs.IsWreck(yard.Pop) || yard.Arcs.IsWreck(other));
+    }
+
+    [Fact]
+    public void Several_after_one_player_stay_apart_and_still_get_there()
+    {
+        // Through a gap in a wall that is too narrow for two of them.
+        const double Gap = 60;
+        const double Wide = 2000;
+        Yard yard = new((new Vector3D(s_feet.X - 600, s_pop.Y - Gap - Wide, FloorHeight), new Vector3(20, (float)Wide, 100)),
+            (new Vector3D(s_feet.X - 600, s_pop.Y + Gap + Wide, FloorHeight), new Vector3(20, (float)Wide, 100)));
+        WorldArc other = yard.Arcs.Spawn(Arcs.Pop, s_pop with { Y = s_pop.Y + 90 }, default)!;
+        yard.Player(s_feet);
+        yard.Fight(yard.Pop);
+        yard.Fight(other);
+        double closest = double.MaxValue;
+        yard.Until(() =>
+        {
+            closest = Math.Min(closest, yard.Apart(yard.Pop, other));
+            return yard.Blasts.Count > 0;
+        }, 15);
+
+        Assert.InRange(closest, (2 * ArcRollingProfile.Default.Contact.Radius) - 1, 200);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void It_pushes_a_flying_arc_in_its_way_and_a_wreck_too(bool wreck)
+    {
+        Yard yard = new();
+        ArcMovementProfile wasp = TestGameData.Raid.ArcMovement[Arcs.Wasp];
+        yard.Run(1);
+        // Low enough to touch, and close enough that it has no time to give way.
+        Vector3D at = yard.Pose(yard.Pop).Location;
+        double reach = ArcRollingProfile.Default.Contact.Radius + wasp.Contact.Radius;
+        WorldArc other = yard.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + reach + 40, Z = FloorHeight + wasp.BodyRadius + 20 }, default)!;
+        if (wreck)
+        {
+            ArcMeetings.Kill(yard.Arcs, other);
+            yard.Run(3);
+        }
+
+        double before = yard.Pose(other).Location.X;
+        double closest = double.MaxValue;
+        Assert.True(yard.Arcs.ApplyBulletHit(yard.Pop, yard.Pose(yard.Pop).Location, new Vector3D(1, 0, 0), ForceMagnitude.Heavy));
+        yard.Until(() =>
+        {
+            closest = Math.Min(closest, yard.Apart(yard.Pop, other));
+            return false;
+        }, 1, required: false);
+
+        Assert.InRange(closest, reach - 1, reach + 20);
+        Assert.True(yard.Pose(other).Location.X > before + 5);
     }
 
     [Fact]
@@ -190,6 +377,52 @@ public sealed class PopTests
     }
 
     [RealDataFact]
+    public void On_a_hillside_of_the_dam_it_leaps_as_high_from_every_side()
+    {
+        RaidGameData game = new(RealGameData.Data, ShippedContent.Value);
+        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        PlacementFlags ground = CollisionChannelMask.Of(GameCollisionChannels.Minion);
+        Vector3D feet = Floor(0, 0);
+        for (int degrees = 0; degrees < 360; degrees += 30)
+        {
+            (double sin, double cos) = Math.SinCos(degrees * Math.PI / 180);
+            Vector3D start = Floor(700 * cos, 700 * sin);
+            List<ArcBlastLanding> blasts = [];
+            ArcSensedPlayer player = new(Target, feet, default, CharacterStance.Stand, false, LocoMode.Still, null) { Status = PlayerStateStatus.Alive };
+            WorldArcs arcs = ArcsOf(new ScriptedPlayer(), game, world, [player], blasts);
+            WorldArc pop = arcs.Spawn(Arcs.Pop, start with { Z = start.Z + 40 }, default)!;
+            Assert.True(arcs.ForceAlertness(pop, new ArcForcedAlertness(ArcAiState.Combat, Target)));
+            double highest = 0;
+            for (int frame = 0; frame < 20 / Step && !arcs.IsWreck(pop); frame++)
+            {
+                arcs.Advance(frame * Step);
+                Vector3D at = arcs.Pose(pop).Location;
+                if (ArcRoutes.Distance(at, feet) >= 200)
+                {
+                    continue;
+                }
+
+                CollisionHit? below = world.SweepSphere(at, at with { Z = at.Z - 300 }, 28, GameCollisionChannels.Minion, CollisionComplexity.Simple);
+                highest = Math.Max(highest, below?.Distance ?? 0);
+            }
+
+            string told = Assert.Single(arcs.DamageEvents, entry => entry.Name == WorldArcs.LeapEventName).Entry;
+            TestContext.Current.TestOutputHelper?.WriteLine($"{degrees}: {highest:0} cm, {told}");
+            Assert.Contains("ran into a player", told, StringComparison.Ordinal);
+            Assert.InRange(highest, 40, 85);
+            Assert.Single(blasts);
+        }
+
+        return;
+
+        Vector3D Floor(double x, double y)
+        {
+            Vector3D above = new(486707 + x, 603994 + y, -36700);
+            return above with { Z = world.Raycast(above, -Vector3.UnitZ, 900, ground)!.Value.Point.Z };
+        }
+    }
+
+    [RealDataFact]
     public void A_raid_on_the_dam_spawns_them_and_they_chase_players_down()
     {
         RaidGameData game = new(RealGameData.Data, ShippedContent.Value);
@@ -197,13 +430,7 @@ public sealed class PopTests
         ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
         List<ArcBlastLanding> blasts = [];
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
-        {
-            Players = () => players,
-            RollingData = new ArcRollingData(game.ArcRolling, game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass, new GroundNavigation(game.GroundMesh!)),
-            Blast = new ArcBlast(world, game.Map.PlayerStartCapsule),
-            BlastLanded = blasts.Add,
-        };
+        WorldArcs arcs = ArcsOf(session, game, world, players, blasts);
         ArcPopulation population = new(game.ArcPopulation, ArcPopulationRaid.Standard, 1, arcs, world, (_, _) => false);
         ArcSpawner[] spawners = [.. game.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Pop.EnemyType))];
         (int frame, int chased) = (0, 0);
@@ -258,22 +485,30 @@ public sealed class PopTests
         Assert.Equal(chased, blasts.Select(blast => blast.Arc.Index).Distinct().Count());
     }
 
+    private static WorldArcs ArcsOf(ScriptedPlayer session, RaidGameData game, CollisionWorld world, IReadOnlyList<ArcSensedPlayer> players, List<ArcBlastLanding> blasts) =>
+        new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
+        {
+            Players = () => players,
+            RollingData = new ArcRollingData(game.ArcRolling, game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass, new GroundNavigation(game.GroundMesh!)),
+            Blast = new ArcBlast(world, game.Map.PlayerStartCapsule),
+            BlastLanded = blasts.Add,
+        };
+
     private static double Speed(Vector3D velocity) => ArcRoutes.Distance(default, velocity);
 
     // A large floor with a Pop above it, the raid clock advanced a frame at a time.
     private sealed class Yard
     {
-        private readonly List<ArcSensedPlayer> _players = [];
         private int _frame;
 
-        public Yard()
+        public Yard(params (Vector3D At, Vector3 Half)[] walls)
         {
             ScriptedPlayer session = new();
-            CollisionWorld floor = Floor();
+            CollisionWorld floor = Floor(walls);
             Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, floor, TestGameData.Raid.ArcDamage, 0,
                 TestGameData.Raid.ArcAwareness)
             {
-                Players = () => _players,
+                Players = () => Players,
                 RollingData = new ArcRollingData(TestGameData.Raid.ArcRolling, TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass, null),
                 Blast = new ArcBlast(floor, TestGameData.Raid.Map.PlayerStartCapsule),
                 BlastLanded = Blasts.Add,
@@ -285,16 +520,20 @@ public sealed class PopTests
 
         public WorldArc Pop { get; }
 
+        public List<ArcSensedPlayer> Players { get; } = [];
+
         public List<ArcBlastLanding> Blasts { get; } = [];
 
         public double Now => _frame * Step;
 
         public ArcPose Pose(WorldArc arc) => Arcs.Pose(arc);
 
+        public double Apart(WorldArc one, WorldArc other) => ArcRoutes.Distance(Pose(one).Location, Pose(other).Location);
+
         public void Fight(WorldArc arc) => Assert.True(Arcs.ForceAlertness(arc, new ArcForcedAlertness(ArcAiState.Combat, Target)));
 
-        public void Player(Vector3D feet) =>
-            _players.Add(new ArcSensedPlayer(Target, feet, default, CharacterStance.Stand, false, LocoMode.Still, null) { Status = PlayerStateStatus.Alive });
+        public void Player(Vector3D feet, Vector3D velocity = default, LocoMode locomotion = LocoMode.Still) =>
+            Players.Add(new ArcSensedPlayer(Target, feet, velocity, CharacterStance.Stand, false, locomotion, null) { Status = PlayerStateStatus.Alive });
 
         public IEnumerable<(double Time, CapabilityStatePath State)> States() => Arcs.FireLog(Pop).Since(0).OfType<ArcCapabilityStatesMessage>()
             .SelectMany(message => message.States.Select(state => (message.Time, state.State)));
@@ -316,12 +555,21 @@ public sealed class PopTests
             Assert.False(required, $"not reached within {seconds} s");
         }
 
-        private static CollisionWorld Floor()
+        // A floor, and on it walls that block sight.
+        private static CollisionWorld Floor((Vector3D At, Vector3 Half)[] walls)
         {
             MapCollisionBuilder builder = SyntheticMaps.Builder();
             int cell = builder.AddCell("/Game/Cell", []);
             builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))])), cell,
                 SyntheticMaps.At((float)s_pop.X, (float)s_pop.Y, (float)FloorHeight - 10), CollisionChannelMask.Of(GameCollisionChannels.Minion));
+            for (int index = 0; index < walls.Length; index++)
+            {
+                (Vector3D at, Vector3 half) = walls[index];
+                builder.AddPlacement(builder.AddBody(SyntheticMaps.Body($"/Game/Test/SM_Wall{index}.SM_Wall{index}", boxes: [SyntheticMaps.Box(half)])), cell,
+                    SyntheticMaps.At((float)at.X, (float)at.Y, (float)at.Z),
+                    CollisionChannelMask.Of(GameCollisionChannels.Minion) | CollisionChannelMask.Of(GameCollisionChannels.AiVisibility));
+            }
+
             return new CollisionWorld(builder.Build());
         }
     }

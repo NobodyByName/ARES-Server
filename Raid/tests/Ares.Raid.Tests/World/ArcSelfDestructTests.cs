@@ -18,6 +18,9 @@ public sealed class ArcSelfDestructTests
 
     private static readonly Vector3D s_target = new(50, 0, 100);
 
+    // Without a leap it starts at once.
+    private static readonly ArcSelfDestructProfile s_standing = ArcSelfDestructProfile.Default with { Leap = null };
+
     private static readonly TurretStates s_states = new(
         Windup: new CapabilityStatePath([9, 1]),
         Ready: new CapabilityStatePath([9, 2]),
@@ -89,9 +92,32 @@ public sealed class ArcSelfDestructTests
     [Fact]
     public void The_trigger_distance_is_the_operators()
     {
-        Run run = new(ArcSelfDestructProfile.Default with { TriggerDistance = 500 }) { Distance = 450 };
+        Run run = new(s_standing with { TriggerDistance = 500 }) { Distance = 450 };
         run.Tick();
         Assert.Equal((ArcSelfDestructPhase.Starting, Player), (run.Self.Phase, run.Self.Target));
+    }
+
+    [Fact]
+    public void With_a_leap_it_starts_a_moment_after_it_and_explodes_even_when_that_misses()
+    {
+        Run run = new(ArcSelfDestructProfile.Default);
+        run.Tick();
+        Assert.Equal((ArcSelfDestructPhase.Leaping, true, false, 0L), (run.Self.Phase, run.Self.HoldsStill, run.Self.Started, run.Log.End));
+        run.Distance = 3000;
+        double exploded = run.Until(self => self.Phase == ArcSelfDestructPhase.Exploded, 3);
+
+        Assert.Equal(["Start 8", "1 9", "2 27", "3 28", "4 29", "5 30"], run.Told());
+        Assert.Equal(31, (int)Math.Round(exploded / Step));
+    }
+
+    [Fact]
+    public void Killed_on_its_leap_it_ends_without_a_word()
+    {
+        Run run = new(ArcSelfDestructProfile.Default);
+        run.Tick();
+        run.Dead = true;
+        run.For(3);
+        Assert.Equal((ArcSelfDestructPhase.Idle, 0UL, 0L, 0), (run.Self.Phase, run.Self.Target, run.Log.End, run.Explosions));
     }
 
     [Theory]
@@ -129,7 +155,7 @@ public sealed class ArcSelfDestructTests
     [Fact]
     public void Set_to_stop_without_a_target_it_winds_down_and_may_start_again()
     {
-        Run run = new(ArcSelfDestructProfile.Default with { CarryOnWithoutTarget = false });
+        Run run = new(s_standing with { CarryOnWithoutTarget = false });
         run.For(5 * Step);
         run.Distance = 3000;
         run.Tick();
@@ -148,7 +174,7 @@ public sealed class ArcSelfDestructTests
     public void A_time_it_has_already_been_updated_to_changes_nothing()
     {
         ArcFireLog log = new();
-        ArcSelfDestruct self = new(Blast, s_states, ArcSelfDestructProfile.Default, log);
+        ArcSelfDestruct self = new(Blast, s_states, s_standing, log);
         ArcSelfDestructSituation situation = new(false, true, Player, Begin, 50, s_target);
         Assert.False(self.Update(Begin, situation));
         Assert.False(self.Update(Begin, situation));
@@ -163,7 +189,7 @@ public sealed class ArcSelfDestructTests
 
         public ArcFireLog Log { get; } = new();
 
-        public ArcSelfDestruct Self => field ??= new ArcSelfDestruct(Blast, s_states, profile ?? ArcSelfDestructProfile.Default, Log);
+        public ArcSelfDestruct Self => field ??= new ArcSelfDestruct(Blast, s_states, profile ?? s_standing, Log);
 
         public double Distance { get; set; } = 50;
 

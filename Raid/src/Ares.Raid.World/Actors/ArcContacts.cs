@@ -24,6 +24,19 @@ internal interface IArcPushable
     /// <param name="change">The change, in cm/s.</param>
     /// <param name="knocked">Whether the push counts as a hit, after which it needs time to calm down.</param>
     void Push(Double3 change, bool knocked);
+
+    /// <summary>How well its surface grips another ARC's, as a share of what presses them together; 0 when it does not spin.</summary>
+    double Friction => 0;
+
+    /// <summary>How its surface moves on one side because it spins, in cm/s.</summary>
+    /// <param name="side">The side, seen from its centre (unit length).</param>
+    /// <returns>The speed.</returns>
+    Double3 Surface(Double3 side) => default;
+
+    /// <summary>A push on its surface, square to that side: it changes its velocity and its spin at once.</summary>
+    /// <param name="side">The side, seen from its centre (unit length).</param>
+    /// <param name="change">The change of its velocity, in cm/s.</param>
+    void Rub(Double3 side, Double3 change) => Push(change, false);
 }
 
 /// <summary>An ARC's body among the other ARCs (<see cref="ArcContacts"/>), kept from tick to tick.</summary>
@@ -140,12 +153,22 @@ internal sealed class ArcContactBody(int index, IArcMovement profile)
         Mover?.Push(change, knocked);
         (Velocity, Asleep) = (Velocity + change, Mover is { Asleep: true });
     }
+
+    /// <summary>Pushes its surface on one side, which also spins it if it can.</summary>
+    /// <param name="side">The side, seen from its centre (unit length).</param>
+    /// <param name="change">The change of its velocity, in cm/s.</param>
+    public void Rub(Double3 side, Double3 change)
+    {
+        Mover?.Rub(side, change);
+        (Velocity, Asleep) = (Velocity + change, Mover is { Asleep: true });
+    }
 }
 
 /// <summary>
 /// The contacts between ARCs. Each ARC's body is a sphere (<see cref="ArcContactProfile.Radius"/>). Once all have moved,
 /// each two whose ways since the last time crossed, however fast, are put their radii apart on the side they came from,
-/// the lighter one moving more and neither into the map, and part with an impulse along the line between them. The pairs
+/// the lighter one moving more and neither into the map, and part with an impulse along the line between them; those whose
+/// surface grips also drag and spin each other where they touch. The pairs
 /// are resolved in the order of their ARCs, a few times over, so the outcome depends on nothing but where they are. It
 /// finds the pairs by sorting the bodies along one axis, so ARCs far apart cost next to nothing.
 /// </summary>
@@ -275,6 +298,10 @@ internal sealed class ArcContacts
         double impulse = Math.Max(0, approach) * (1 + bounce) / (massA + massB);
         Bump(a, b, normal, impulse * massA, knock);
         Bump(b, a, -normal, impulse * massB, knock);
+        if (approach > RestingSpeed)
+        {
+            Rub(a, b, normal, impulse);
+        }
 
         // What one cannot give because of the map, the other makes up for.
         double shareA = massA / (massA + massB);
@@ -299,6 +326,30 @@ internal sealed class ArcContacts
         {
             body.Push(normal * change, knocked);
         }
+    }
+
+    // Two that bump into each other rub where they touch: each drags the other's surface along, as far as they grip.
+    private static void Rub(ArcContactBody a, ArcContactBody b, Double3 normal, double impulse)
+    {
+        (double gripA, double gripB) = (a.Mover?.Friction ?? 0, b.Mover?.Friction ?? 0);
+        if (gripA + gripB <= 0)
+        {
+            return;
+        }
+
+        Double3 slip = a.Velocity + (a.Mover?.Surface(-normal) ?? default) - b.Velocity - (b.Mover?.Surface(normal) ?? default);
+        slip -= normal * Double3.Dot(slip, normal);
+        double speed = slip.Length();
+        if (speed < 1)
+        {
+            return;
+        }
+
+        // A solid ball's surface gives way more easily than its centre: by one and five halves of what the push does.
+        double give = (a.InverseMass * (gripA > 0 ? 3.5 : 1)) + (b.InverseMass * (gripB > 0 ? 3.5 : 1));
+        Double3 push = slip * (Math.Min(impulse * (gripA + gripB) / 2, speed / give) / speed);
+        a.Rub(-normal, -push * a.InverseMass);
+        b.Rub(normal, push * b.InverseMass);
     }
 
     // Where two bodies touch: the direction from the second to the first and how far they still have to part along it, or

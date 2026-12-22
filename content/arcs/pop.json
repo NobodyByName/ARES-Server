@@ -12,12 +12,39 @@
     "knockSeconds": 0.4,
     "linearDamping": 0.02,
     "angularDamping": 0.2,
-    "bounciness": 0.3,
+    "bounciness": 0.15,
     "maxSlope": 50,
     "stepHeight": 40,
     "turnRate": 3.2,
-    "grip": 2000,
+    "grip": 1000,
     "minTurnFactor": 0.1,
+    "wheel": {
+      "friction": 0.9,
+      "driveGain": 1.75,
+      "effortGain": 3,
+      "slopeAssist": 0.25,
+      "slowAngle": 20,
+      "spotTurnAngle": 45,
+      "pushHeight": 40,
+      "balanceSeconds": 0.12,
+      "balanceRate": 2.4,
+      "balanceLag": 0.015,
+      "looseLean": 12,
+      "looseSeconds": 4,
+      "stopSpring": 35,
+      "stopDamping": 7.6
+    },
+    "head": {
+      "turnRate": 360,
+      "flipAngle": 100,
+      "flipSpeed": 75,
+      "easeSeconds": 0.1,
+      "forwardTip": 8,
+      "swaySeconds": 0.9,
+      "swayDamping": 0.2,
+      "tip": 12,
+      "tipSeconds": 0.12
+    },
     "slopeFactors": [
       {
         "degrees": -45,
@@ -50,20 +77,20 @@
     ],
     "idle": {
       "speed": 400,
-      "acceleration": 300,
-      "braking": 300
+      "acceleration": 700,
+      "braking": 600
     },
     "alert": {
       "speed": 400,
-      "acceleration": 600,
+      "acceleration": 700,
       "braking": 600
     },
     "chase": {
       "speed": 1200,
-      "acceleration": 1400,
+      "acceleration": 2000,
       "braking": 600
     },
-    "stopBraking": 1500,
+    "stopBraking": 700,
     "roam": {
       "radius": 2000,
       "minDistance": 300,
@@ -81,13 +108,13 @@
     "stuckSeconds": 3,
     "replanSeconds": 0.5,
     "contact": {
-      "radius": 28.5,
+      "radius": 40,
       "avoidRadius": 0,
       "avoidLookAhead": 400,
       "avoidSeconds": 1.5,
       "upBias": 0.42,
-      "bounciness": 0.2,
-      "knockSpeed": 200
+      "bounciness": 0.4,
+      "knockSpeed": 100
     }
   },
   "awareness": {
@@ -181,6 +208,11 @@
     "triggerDistance": 200,
     "sensedSeconds": 0.5,
     "windUpExtraSeconds": 0.1,
-    "carryOnWithoutTarget": true
+    "carryOnWithoutTarget": true,
+    "leap": {
+      "forwardSpeed": 460,
+      "upSpeed": 350,
+      "startSeconds": 0.27
+    }
   }
 }
