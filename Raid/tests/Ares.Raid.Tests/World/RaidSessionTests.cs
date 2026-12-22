@@ -22,10 +22,10 @@ public sealed class RaidSessionTests
     // SHA-256 of the expected bunch trace, including inventory and shield-health initialization, the elevators, the
     // game state's world item classes, the first loot containers around the start and the character's emote
     // component with the emotes' animation sequences and emote list, the class defaults of the downed, dead,
-    // electrified and carried load effects among the ability exports, the character opening with its properties and
-    // controller, the active playable area with the character's registration to it, the raider hatches, and the raid
-    // timer in the game state with the times the elevators shut down.
-    private const string ReferenceTrace = "b3cb05bd9470ca36b35352178777360832157e001566ea4e409f89a3db7f46cc";
+    // electrified, carried load and burning effects among the ability exports, the character opening with its
+    // properties and controller, the active playable area with the character's registration to it, the raider hatches,
+    // and the raid timer in the game state with the times the elevators shut down.
+    private const string ReferenceTrace = "6769d8a727dc2eec106983af61697f4bd094434cb41ab11cfac260d20c4e88ec";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

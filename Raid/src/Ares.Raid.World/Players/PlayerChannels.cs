@@ -184,6 +184,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._knockouts = _knockouts.Copy();
         copy._emotes = _emotes.Copy();
         copy._healingEffects = new Dictionary<int, int>(_healingEffects);
+        copy._burnsShown = new Dictionary<string, (double StartedAt, int Id)>(_burnsShown, StringComparer.Ordinal);
         return copy;
     }
 
@@ -231,8 +232,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_departure.Departed)
         {
-            // The departure ended the character's shock, which its client still has to be shown.
+            // The departure ended the character's shock and burns, which its client still has to be shown.
             ServiceElectrified(io.Sender, now);
+            ServiceBurning(io.Sender);
             _departure.Service(this, _elevators, _hatches, io.Sender, now);
             return;
         }
@@ -250,6 +252,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceHealingEffects(io.Sender);
         ServiceElectrified(io.Sender, now);
         ServiceCarriedLoad(io.Sender, now);
+        ServiceBurning(io.Sender);
         ServiceDowned(io.Sender, now);
         ServiceEmote(io.Sender);
         ServicePlayableArea(io.Sender);
@@ -612,7 +615,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     }
 
     // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' heal over time effects
-    // and of the downed, dead, electrified and carried load effects (both by class path), with the packages they are in.
+    // and of the downed, dead, electrified, carried load and burning effects (both by class path), with the packages they are in.
     private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect, IReadOnlyDictionary<string, ulong> HealingEffects,
         IReadOnlyDictionary<string, ulong> StatusEffects) ClassDefaultExports()
     {
@@ -626,7 +629,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
             .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
         int abilities = DefaultAbilities.Raider.Count;
-        string[] statuses = [.. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses];
+        string[] statuses = [.. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. BurningEffectClasses];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
             .Concat(statuses.Select(WorldState.EffectClass)))
         {

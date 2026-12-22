@@ -8,8 +8,8 @@ using Ares.Structs.Net.GameplayTags;
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// Another player's life state as one client was shown it: the character's life state, the tags its downed, dead and
-/// electrified effects grant in its tag counts, its health attributes and whether it is slowed (its attribute set is
+/// Another player's life state as one client was shown it: the character's life state, the tags its downed, dead,
+/// electrified and burning effects grant in its tag counts, its health attributes and whether it is slowed (its attribute set is
 /// created on the client when the character shows up) and its knockout, revive and loot interactions' states (named to
 /// the client with the character's links).
 /// </summary>
@@ -61,6 +61,10 @@ internal readonly record struct ObservedLife(
         ElectrifiedPhase shock = member.Electrification.PhaseAt(now);
         bool slowed = shock == ElectrifiedPhase.Stunned;
         string[] tags = TagsOf(raid, vitals, shock);
+        if (member.Burning.IsBurning)
+        {
+            tags = [.. tags, GameNames.BurningTags.Burning];
+        }
         string[] removed = [.. life.Tags.Except(tags, StringComparer.Ordinal)];
         string[] added = [.. tags.Except(life.Tags, StringComparer.Ordinal)];
         HealthAttributes health = HealthAttributes.Of(vitals);

@@ -55,6 +55,7 @@ public sealed class ResolvedGameNames
         ExplosiveDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageExplosive);
         FallDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageFall);
         PoisonDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamagePoison);
+        ThermalDamageTag = resolver.Tag(data.GameplayTags, GameNames.BurningTags.ThermalDamage);
         MovementTuning movement = data.Movement;
         GraphTags = new GraphTagBits(tag => resolver.One("graph state tag", tag, movement.FindGraphTag(tag) is { } bit ? [bit] : Array.Empty<GraphTagBit>(),
             s_graphTagMembers[tag]));
@@ -159,6 +160,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The damage cue of a healing item's heal over time (<see cref="GameNames.NetworkTags.GameplayCueDamagePoison"/>).</summary>
     public NetGameplayTag PoisonDamageTag { get; }
+
+    /// <summary>The damage cue of a burn's execution (<see cref="GameNames.BurningTags.ThermalDamage"/>).</summary>
+    public NetGameplayTag ThermalDamageTag { get; }
 
     /// <summary>
     /// The bits of the graph state tags a server reads or sets.

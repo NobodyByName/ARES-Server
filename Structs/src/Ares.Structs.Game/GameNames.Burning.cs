@@ -1,0 +1,29 @@
+namespace Ares.Structs.Game;
+
+/// <summary>The game names of a burning raider.</summary>
+public static partial class GameNames
+{
+    /// <summary>Gameplay effect classes that burn a raider, by class path.</summary>
+    public static class BurningEffects
+    {
+        /// <summary>The burn of a Firefly's flame.</summary>
+        public const string FireflyFlame =
+            "/Game/Pioneer/Enemies/EliteDrone/Flamethrower/Capabilities/GE_EliteDrone_Flamethrower_Burning.GE_EliteDrone_Flamethrower_Burning_C";
+
+        /// <summary>The common burn: fire on the ground.</summary>
+        public const string Fire = "/Game/Pioneer/Core/Gameplay/StatusEffects/GE_Burning.GE_Burning_C";
+
+        /// <summary>The burn of a room closed to a raider who glitched into it.</summary>
+        public const string ExploitArea = "/Game/Pioneer/Core/Gameplay/StatusEffects/GE_ExploitingPlayerKiller.GE_ExploitingPlayerKiller_C";
+    }
+
+    /// <summary>Gameplay tags of a burning raider, by tag name.</summary>
+    public static class BurningTags
+    {
+        /// <summary>A burning raider has it: the client shows the fire on the character and on the HUD.</summary>
+        public const string Burning = "Status.Burning";
+
+        /// <summary>The damage cue of a burn's execution.</summary>
+        public const string ThermalDamage = "GameplayCue.Damage.Thermal";
+    }
+}

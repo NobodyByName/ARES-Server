@@ -228,9 +228,9 @@ public sealed class SyntheticGameData
         new($"/Game/Synthetic/{name}.{name}_C", GameplayEffectDurationPolicy.Infinite, null, period, false, GameplayPeriodInhibitionPolicy.NeverReset, modifiers, [], [],
             [], [], []);
 
-    // The network tag list: every name of GameNames.NetworkTags and its parents, in network order.
+    // The network tag list: every name of GameNames.NetworkTags and GameNames.BurningTags and their parents, in network order.
     private static ImmutableArray<string> NetworkTags() =>
-        [.. GameplayTagNetwork.Order(typeof(GameNames.NetworkTags).GetFields().Select(field => (string)field.GetRawConstantValue()!), [])];
+        [.. GameplayTagNetwork.Order(new[] { typeof(GameNames.NetworkTags), typeof(GameNames.BurningTags) }.SelectMany(names => names.GetFields()).Select(field => (string)field.GetRawConstantValue()!), [])];
 
     // The graph's tag list: every name of GameNames.GraphTags, those the upper tag word holds after made-up tags that fill
     // the graph tag word (GraphStateFlags groups each tag in its word).

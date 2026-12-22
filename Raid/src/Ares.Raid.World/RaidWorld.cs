@@ -582,6 +582,7 @@ public sealed class RaidWorld
                     break;
                 case { Left: false, Departed: false }:
                     player.Vitals.Advance(world);
+                    player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));
                     break;
                 case { Left: true, LeavesBody: true, Vitals.IsDead: false }:
                     player.Vitals.Kill(PlayerDeathCause.Abandoned);
@@ -589,6 +590,10 @@ public sealed class RaidWorld
             }
         }
     }
+
+    // One execution of a burn: it lands where the character is.
+    private void Burn(RaidPlayer player, PlayerHit hit, BurnSource source) => PlayerDamage.Apply(player, hit, source.Name,
+        source.Shown with { ImpactLocation = player.Motion?.Motion.Position ?? source.Shown.ImpactLocation });
 
     // Whether a player is on their way out of the raid: inside an elevator that left, or through a hatch.
     private bool Leaving(long player) => HatchStates.Departure(player) is not null
