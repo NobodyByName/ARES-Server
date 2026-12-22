@@ -176,6 +176,15 @@ public static class GameTables
     /// <summary>The raider character's health settings (<see cref="PlayerHealthDefinition"/>), one row.</summary>
     public const string PlayerHealth = "player-health.json";
 
+    /// <summary>
+    /// The raider character's downed and death settings (<see cref="PlayerDownedDefinition"/>): revive time, the downed
+    /// effects and what becomes of a dead raider's items; one row.
+    /// </summary>
+    public const string PlayerDowned = "player-downed.json";
+
     /// <summary>The emotes and the default emote lists (<see cref="EmoteTable"/>), one row.</summary>
     public const string Emotes = "emotes.json";
+
+    /// <summary>The death animation database (<see cref="DeathAnimationTable"/>), one row.</summary>
+    public const string DeathAnimations = "death-animations.json";
 }

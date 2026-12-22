@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization.Metadata;
 using Ares.Common.Maps;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
@@ -54,7 +55,11 @@ internal static class GameDataReader
         Cosmetics = directory.ReadTable(GameTables.Cosmetics, s_json.CosmeticItem),
         ArcWeapons = directory.ReadTable(GameTables.ArcWeapons, s_json.ArcWeaponSet),
         PlayerHealth = Single(directory, GameTables.PlayerHealth, s_json.PlayerHealthDefinition),
+        PlayerDowned = Single(directory, GameTables.PlayerDowned, s_json.PlayerDownedDefinition),
         Emotes = Single(directory, GameTables.Emotes, s_json.EmoteTable),
+        DeathAnimations = directory.Contains(GameTables.DeathAnimations)
+            ? Single(directory, GameTables.DeathAnimations, s_json.DeathAnimationTable)
+            : DeathAnimationTable.Empty,
         Maps = [.. MapNames(directory.Manifest).Select(name => ReadMap(directory, name))],
     };
 

@@ -8,9 +8,9 @@ namespace Ares.Structs.Game;
 /// </summary>
 /// <remarks>
 /// A game update that renames or removes one of these needs a code change here; everything else follows from the
-/// extracted data.
+/// extracted data. The downed and death names are in <c>GameNames.Downed.cs</c>.
 /// </remarks>
-public static class GameNames
+public static partial class GameNames
 {
     /// <summary>Maps, by world name (the persistent level's package name).</summary>
     public static class Maps

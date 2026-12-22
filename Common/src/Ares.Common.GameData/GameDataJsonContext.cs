@@ -80,5 +80,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(CosmeticItem))]
 [JsonSerializable(typeof(ArcWeaponSet))]
 [JsonSerializable(typeof(PlayerHealthDefinition))]
+[JsonSerializable(typeof(PlayerDownedDefinition))]
 [JsonSerializable(typeof(EmoteTable))]
+[JsonSerializable(typeof(DeathAnimationTable))]
 public sealed partial class GameDataJsonContext : JsonSerializerContext;

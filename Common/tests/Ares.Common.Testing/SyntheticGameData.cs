@@ -161,6 +161,14 @@ public sealed class SyntheticGameData
             PlayerHealth = new PlayerHealthDefinition("/Game/Synthetic/BP_Raider.BP_Raider_C", 100, 175, 1, false,
                 [new PlayerBoneModifier("head", 2, true), new PlayerBoneModifier("thigh_l", 0.75, false), new PlayerBoneModifier("thigh_r", 0.75, false)], PlayerHealthDefaults.BoneArmorZones,
                 RaiderBones),
+            PlayerDowned = new PlayerDownedDefinition("/Game/Synthetic/BP_Raider.BP_Raider_C", 6, false,
+                Effect("GE_DBNOBleed", 1, new GameplayEffectModifier("DBNOHealth", GameplayModifierOperation.AddBase, GameplayMagnitudeKind.AttributeBased, -1.75, 0, 0,
+                    "DBNOBleedRateHealthPerSecond", GameplayAttributeSource.Source, false)),
+                Effect("GE_DBNOBleed_Movement", 1, new GameplayEffectModifier("DBNOHealth", GameplayModifierOperation.AddBase, GameplayMagnitudeKind.AttributeBased, -0.35, 0,
+                    0, "DBNOBleedRateHealthPerSecond", GameplayAttributeSource.Source, false)),
+                Effect("GE_DBNOStatus", 0),
+                Effect("GE_DBNOBleedBlock", 0),
+                [], [], [GameNames.Items.Unarmed]),
             Emotes = new EmoteTable("/Game/Synthetic/BP_Raider.BP_Raider_C", [Emote(8_000_001, "DA_Emote_Synthetic_Bow"), Emote(8_000_002, "DA_Emote_Synthetic_Wave")],
                 [8_000_002, 8_000_001], [], [8_000_001, null, 8_000_002]),
             SprintBurstCurve = [new WeightedCurveKey(0f, 0f, 0f, 0f, 0f, 0f), new WeightedCurveKey(0.5f, 1f, 0f, 0f, 0f, 0f)],
@@ -195,6 +203,11 @@ public sealed class SyntheticGameData
     public GameDataSet Build() => GameDataSet.Create(BuildContent());
 
     private static Func<T, T> Same<T>() => value => value;
+
+    // An infinite effect with a period (0 for none) and the given modifiers, without tags.
+    private static GameplayEffectDefinition Effect(string name, double period, params GameplayEffectModifier[] modifiers) =>
+        new($"/Game/Synthetic/{name}.{name}_C", GameplayEffectDurationPolicy.Infinite, null, period, false, GameplayPeriodInhibitionPolicy.NeverReset, modifiers, [], [],
+            [], [], []);
 
     // The network tag list: every name of GameNames.NetworkTags and its parents, in network order.
     private static ImmutableArray<string> NetworkTags() =>

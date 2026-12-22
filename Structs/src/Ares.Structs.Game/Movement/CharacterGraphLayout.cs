@@ -93,6 +93,42 @@ public enum CharacterGraphTransitionKind
 
     /// <summary>The interact node back to ground movement out of a failed interaction.</summary>
     InteractFailedExit,
+
+    /// <summary>Ground movement into the death node.</summary>
+    GroundToDeath,
+
+    /// <summary>The slide into the death node.</summary>
+    SlideToDeath,
+
+    /// <summary>The dodge roll into the death node.</summary>
+    DodgeRollToDeath,
+
+    /// <summary>A heavy landing into the death node.</summary>
+    HeavyLandingToDeath,
+
+    /// <summary>The vault into the death node.</summary>
+    VaultToDeath,
+
+    /// <summary>The ladder into the death node.</summary>
+    LadderToDeath,
+
+    /// <summary>The zipline ride into the death node.</summary>
+    ZiplineToDeath,
+
+    /// <summary>The interact node into the death node.</summary>
+    InteractToDeath,
+
+    /// <summary>The death node into the downed node once its animation is over.</summary>
+    DeathToDowned,
+
+    /// <summary>The downed node back to ground movement once the character stood up.</summary>
+    DownedToGround,
+
+    /// <summary>The downed node back into the death node when the character goes down again while it stands up.</summary>
+    DownedToDeath,
+
+    /// <summary>A heavy landing straight into the downed node.</summary>
+    HeavyLandingToDowned,
 }
 
 /// <summary>One transition of the graph's transition list.</summary>
@@ -114,6 +150,12 @@ public static class CharacterGraphLayout
 
     /// <summary>Class of a plain transition, also the one a subtree makes between its own clips.</summary>
     public const string TransitionClass = "PendulumTransitionNodeData";
+
+    /// <summary>Class of the clip nodes the death node makes, one per death animation.</summary>
+    public const string DeathClipClass = "PendulumClipNodeData";
+
+    /// <summary>Class of the synced-animation node's clips, which the death node's clips follow.</summary>
+    public const string SyncedAnimationClipClass = "PendulumSyncedAnimClipNodeData";
 
     private static readonly string[] s_nodeClasses =
     [
@@ -270,6 +312,18 @@ public static class CharacterGraphLayout
             CharacterGraphTransitionKind.SlideToDodgeRoll => (CharacterGraphNode.Slide, CharacterGraphNode.DodgeRoll, "PendulumToDodgeRollTransitionNodeData", 0),
             CharacterGraphTransitionKind.InteractExit => (CharacterGraphNode.Interact, CharacterGraphNode.Ground, TransitionClass, 0),
             CharacterGraphTransitionKind.InteractFailedExit => (CharacterGraphNode.Interact, CharacterGraphNode.Ground, TransitionClass, 1),
+            CharacterGraphTransitionKind.GroundToDeath => (CharacterGraphNode.Ground, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.SlideToDeath => (CharacterGraphNode.Slide, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.DodgeRollToDeath => (CharacterGraphNode.DodgeRoll, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.HeavyLandingToDeath => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.VaultToDeath => (CharacterGraphNode.Vault, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.LadderToDeath => (CharacterGraphNode.Ladder, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.ZiplineToDeath => (CharacterGraphNode.Zipline, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.InteractToDeath => (CharacterGraphNode.Interact, CharacterGraphNode.Death, "PendulumDeathTransitionNodeData", 0),
+            CharacterGraphTransitionKind.DeathToDowned => (CharacterGraphNode.Death, CharacterGraphNode.Downed, "PendulumDeathToDBNOTransitionData", 0),
+            CharacterGraphTransitionKind.DownedToGround => (CharacterGraphNode.Downed, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.DownedToDeath => (CharacterGraphNode.Downed, CharacterGraphNode.Death, "PendulumDBNOToDeathTransitionNodeData", 0),
+            CharacterGraphTransitionKind.HeavyLandingToDowned => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Downed, "PendulumDBNOTransitionNodeData", 0),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
         return Transitions.Select((transition, index) => (transition, index))
@@ -327,6 +381,33 @@ public static class CharacterGraphLayout
 
         int interact = IndexOf(nodes, ClipClass(CharacterGraphClips.Interact));
         return nodes[interact - 1] == TransitionClass ? null : $"node {interact - 1} before the interaction clips is {nodes[interact - 1]}, expected {TransitionClass}";
+    }
+
+    /// <summary>
+    /// The index of the death node's first clip in a node list: the death node makes one plain clip node
+    /// (<see cref="DeathClipClass"/>) per animation of its death animation database, right after the synced-animation
+    /// clips (<see cref="SyncedAnimationClipClass"/>), which the downed node's subtree (it makes no nodes) separates
+    /// from them.
+    /// </summary>
+    /// <param name="nodes">The node classes.</param>
+    /// <param name="clips">The number of death animations.</param>
+    /// <returns>The index, or -1 when the list has no such run of <paramref name="clips"/> clips.</returns>
+    public static int DeathClipStart(IReadOnlyList<string> nodes, int clips)
+    {
+        ArgumentNullException.ThrowIfNull(nodes);
+        int synced = IndexOf(nodes, SyncedAnimationClipClass);
+        if (synced < 0 || clips <= 0)
+        {
+            return -1;
+        }
+
+        int start = synced;
+        while (start < nodes.Count && nodes[start] == SyncedAnimationClipClass)
+        {
+            start++;
+        }
+
+        return start + clips <= nodes.Count && Enumerable.Range(start, clips).All(index => nodes[index] == DeathClipClass) ? start : -1;
     }
 
     /// <summary>The first index of a class in a node list, or -1.</summary>

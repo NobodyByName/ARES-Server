@@ -173,10 +173,12 @@ internal sealed class ExtractCommand
             MapRulesData? rules = null;
             TimeSpan rulesTime = TimeSpan.Zero;
             InteractionAnimationData? animations = null;
+            DeathAnimationTable? deathAnimations = null;
             ImmutableArray<ArcDamageModel> arcDamage = [];
             ImmutableArray<CosmeticItem> cosmetics = [];
             ImmutableArray<ArcWeaponSet> arcWeapons = [];
             PlayerHealthDefinition? playerHealth = null;
+            PlayerDownedDefinition? playerDowned = null;
             EmoteTable? emotes = null;
             TimeSpan sharedTime;
             IReadOnlyList<string> gameplayTags;
@@ -220,6 +222,7 @@ internal sealed class ExtractCommand
                     cosmetics = CosmeticReader.Read(sources);
                     arcWeapons = new ArcWeaponReader(sources).Read(Arcs.All.Select(arc => arc.Class), arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal));
                     playerHealth = PlayerHealthReader.Read(sources, PlayerClasses.Pawn.Class);
+                    playerDowned = PlayerDownedReader.Read(sources, PlayerClasses.Pawn.Class, items.ItemsDestroyedWithOwner);
                     emotes = EmoteReader.Read(sources, PlayerClasses.Pawn.Class);
                     itemTime = Stopwatch.GetElapsedTime(itemStart);
                 }
@@ -241,6 +244,7 @@ internal sealed class ExtractCommand
                     animations = InteractionAnimationReader.Read(packages, layouts,
                         loot.ContainerClasses.Select(row => row.SearchAnimation).OfType<string>(),
                         rules.Extraction.Buttons.Select(button => button.AnimationContainer).OfType<string>());
+                    deathAnimations = DeathAnimationReader.Read(packages, layouts);
                 }
             }
 
@@ -264,6 +268,11 @@ internal sealed class ExtractCommand
                 writer.WriteTable(GameTables.PlayerHealth, [playerHealth], GameDataJsonContext.Default.PlayerHealthDefinition);
             }
 
+            if (playerDowned is not null)
+            {
+                writer.WriteTable(GameTables.PlayerDowned, [playerDowned], GameDataJsonContext.Default.PlayerDownedDefinition);
+            }
+
             if (emotes is not null)
             {
                 writer.WriteTable(GameTables.Emotes, [emotes], GameDataJsonContext.Default.EmoteTable);
@@ -282,6 +291,11 @@ internal sealed class ExtractCommand
                 writer.WriteTable(GameTables.InteractionAnimationContainers, animations.Containers, GameDataJsonContext.Default.InteractionAnimationContainer);
                 writer.WriteTable(GameTables.TaggedInteractionAnimationContainers, animations.TagBased, GameDataJsonContext.Default.TaggedInteractionAnimationContainer);
                 writer.WriteTable(GameTables.InteractNodeContainers, animations.NodeContainers, GameDataJsonContext.Default.InteractNodeContainer);
+            }
+
+            if (deathAnimations is not null)
+            {
+                writer.WriteTable(GameTables.DeathAnimations, [deathAnimations], GameDataJsonContext.Default.DeathAnimationTable);
             }
 
             string manifest = writer.WriteManifest(GameBuild.GameDataBuildId, AresVersion.Current);

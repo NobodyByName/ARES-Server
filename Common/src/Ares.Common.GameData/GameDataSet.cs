@@ -28,6 +28,7 @@ public sealed class GameDataSet
         Cosmetics = new CosmeticCatalog(content);
         ArcWeapons = new ArcWeapons(content, ArcDamage);
         PlayerHealth = Checked(content.PlayerHealth);
+        PlayerDowned = PlayerDownedData.Checked(content.PlayerDowned, Items);
         Emotes = new EmoteCatalog(content);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
@@ -66,6 +67,12 @@ public sealed class GameDataSet
 
     /// <summary>The raider character's health settings: health, downed health, bone damage modifiers and armor zones.</summary>
     public PlayerHealthDefinition PlayerHealth { get; }
+
+    /// <summary>
+    /// The raider character's downed and death settings: revive time, the bleed, movement bleed, downed status and bleed
+    /// block effects, death item transforms and the items destroyed with their owner.
+    /// </summary>
+    public PlayerDownedDefinition PlayerDowned { get; }
 
     /// <summary>The emotes and the character's default emote lists.</summary>
     public EmoteCatalog Emotes { get; }

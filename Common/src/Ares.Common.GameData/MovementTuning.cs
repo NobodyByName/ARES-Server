@@ -7,6 +7,7 @@ namespace Ares.Common.GameData;
 public sealed class MovementTuning
 {
     private readonly Dictionary<string, GraphTagBit> _graphTags;
+    private readonly int _deathClipStart;
 
     internal MovementTuning(GameDataContent content)
     {
@@ -22,11 +23,18 @@ public sealed class MovementTuning
         InteractionAnimationContainers = content.InteractionAnimationContainers;
         TaggedInteractionAnimationContainers = content.TaggedInteractionAnimationContainers;
         InteractNodeContainers = content.InteractNodeContainers;
+        DeathAnimations = content.DeathAnimations;
         Graph = new CharacterGraph(content.CharacterGraph);
         AtLeast(CharacterGraphClips.Interact, InteractNodeContainers.Sum(container => container.Animations.Count));
         AtLeast(CharacterGraphClips.Vault, vaults.Sum(set => set.SequenceCount));
         AtLeast(CharacterGraphClips.HeavyLanding, HeavyLandingLevels.Concat(RecoveryLandingLevels).Sum(level => new[] { level.Backward, level.Forward, level.Left, level.Right }.Count(clip => clip is not null) + 1));
         AtLeast(CharacterGraphClips.DodgeRoll, DodgeRolls.Length);
+        _deathClipStart = DeathAnimations.Clips.Count == 0 ? -1 : CharacterGraphLayout.DeathClipStart(Graph.Nodes, DeathAnimations.Clips.Count);
+        if (DeathAnimations.Clips.Count > 0 && _deathClipStart < 0)
+        {
+            throw new GameDataException($"{GameTables.CharacterGraph}: no run of {DeathAnimations.Clips.Count} death clips after the synced-animation clips");
+        }
+
         return;
 
         void AtLeast(CharacterGraphClips clips, int count)
@@ -84,6 +92,15 @@ public sealed class MovementTuning
 
     /// <summary>The interaction animation containers the interact node supports, in its list order.</summary>
     public ImmutableArray<InteractNodeContainer> InteractNodeContainers { get; }
+
+    /// <summary>The death animation database the character graph's death node picks its clip from; empty when not extracted.</summary>
+    public DeathAnimationTable DeathAnimations { get; }
+
+    /// <summary>The stored id of a death animation's clip node, or null without the death animation database.</summary>
+    /// <param name="animation">The animation's index in <see cref="DeathAnimationTable.Clips"/>.</param>
+    /// <returns>The id.</returns>
+    public ulong? DeathClipId(int animation) =>
+        _deathClipStart >= 0 && animation >= 0 && animation < DeathAnimations.Clips.Count ? CharacterGraphLayout.IdBias + (ulong)(_deathClipStart + animation) : null;
 
     /// <summary>The vault definition set for the character's equipment and condition.</summary>
     /// <param name="armed">Whether an item other than empty hands is held.</param>

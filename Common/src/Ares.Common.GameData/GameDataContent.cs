@@ -130,8 +130,14 @@ public sealed record GameDataContent
     /// <summary>The one row of <see cref="GameTables.PlayerHealth"/>.</summary>
     public required PlayerHealthDefinition PlayerHealth { get; init; }
 
+    /// <summary>The one row of <see cref="GameTables.PlayerDowned"/>.</summary>
+    public required PlayerDownedDefinition PlayerDowned { get; init; }
+
     /// <summary>The one row of <see cref="GameTables.Emotes"/>.</summary>
     public required EmoteTable Emotes { get; init; }
+
+    /// <summary>The one row of <see cref="GameTables.DeathAnimations"/>, empty when the table is missing.</summary>
+    public DeathAnimationTable DeathAnimations { get; init; } = DeathAnimationTable.Empty;
 
     /// <summary>The tables of each map.</summary>
     public ImmutableArray<MapContent> Maps { get; init; } = [];

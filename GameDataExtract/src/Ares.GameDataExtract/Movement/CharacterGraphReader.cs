@@ -111,9 +111,13 @@ internal static class CharacterGraphReader
             checkedTransitions.Add(transition);
         }
 
+        // A transition whose class appears once in the list is identified by its class alone; the others must name the
+        // node they enter.
         foreach (CharacterGraphTransitionKind kind in Enum.GetValues<CharacterGraphTransitionKind>())
         {
-            if (!checkedTransitions.Contains(CharacterGraphLayout.TransitionIndex(kind)))
+            int index = CharacterGraphLayout.TransitionIndex(kind);
+            string className = CharacterGraphLayout.Transitions[index].ClassName;
+            if (!checkedTransitions.Contains(index) && CharacterGraphLayout.Transitions.Count(transition => transition.ClassName == className) > 1)
             {
                 throw new InvalidDataException($"{package.Name}: the {kind} transition does not name the node it enters");
             }
