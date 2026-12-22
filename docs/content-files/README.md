@@ -66,6 +66,12 @@ problem. The usual causes:
 - A field is misspelled, unknown or missing.
 - A value is out of range, or names an item, tag, map or class the game data doesn't have.
 
+## If one player gets errors after a change
+
+Don't remove an item, station level, unlock item or limited offer that a player has or bought. Host still starts, but it can't
+load that player: the game gets errors, and their console commands fail. Host's log has a line with
+`"player_data":"unreadable"`, the player's id and what is unknown. Put it back and restart Host. The player's data is unchanged.
+
 ## Units
 
 Unless a guide says otherwise:

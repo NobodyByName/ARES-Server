@@ -7,6 +7,9 @@ namespace Ares.Host;
 /// <summary>Recovers inventory locks even when no game client is connected.</summary>
 internal sealed class InventoryReservationRecovery(PlayerRegistry players, TimeProvider time) : BackgroundService
 {
+    // Why each player's data could not be read, so that every reason is logged once and not at every check.
+    private readonly Dictionary<long, string> _unreadable = [];
+
     public override async Task StartAsync(CancellationToken cancellationToken)
     {
         // Complete the first check before Host starts accepting requests and console commands.
@@ -30,8 +33,17 @@ internal sealed class InventoryReservationRecovery(PlayerRegistry players, TimeP
             try
             {
                 await player.Matchmaking.ReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
+                _unreadable.Remove(player.Account.UserId);
             }
-            catch (Exception error) when (error is AllocationUnavailableException or PersistenceException or InvalidDataException)
+            catch (InvalidDataException error)
+            {
+                if (_unreadable.GetValueOrDefault(player.Account.UserId) != error.Message)
+                {
+                    _unreadable[player.Account.UserId] = error.Message;
+                    players.ReportUnreadable(player.Account.UserId, error);
+                }
+            }
+            catch (Exception error) when (error is AllocationUnavailableException or PersistenceException)
             {
                 // Host can start before Raid. Keep the lock until Raid confirms the old ticket is
                 // gone, and retry after Raid and storage become usable; a Host restart alone proves nothing.

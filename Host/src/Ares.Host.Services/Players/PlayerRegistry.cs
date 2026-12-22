@@ -1,4 +1,4 @@
-using System.Globalization;
+using System.Text.Json.Nodes;
 using Ares.Common.Logging;
 using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Identity;
@@ -131,7 +131,10 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
         player?.Notifications.StartGame();
     }
 
-    /// <summary>Loads every player that holds a raid reservation, so their locks are reconciled.</summary>
+    /// <summary>
+    /// Loads every player that holds a raid reservation, so their locks are reconciled. A player whose data cannot be read is
+    /// reported and skipped: their reservation stays until a later request can load them.
+    /// </summary>
     public void LoadReservationOwners()
     {
         foreach (long userId in database.ReservationOwners())
@@ -142,9 +145,16 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
             }
             catch (InvalidDataException error)
             {
-                throw new InvalidDataException($"player {userId.ToString(CultureInfo.InvariantCulture)} (holds a raid reservation): {error.Message}", error);
+                ReportUnreadable(userId, error);
             }
         }
+    }
+
+    /// <summary>Logs why saved data could not be used, and for which player; null when the request had no signed-in player.</summary>
+    public void ReportUnreadable(long? userId, InvalidDataException error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        log.Write(new JsonObject { ["player_data"] = "unreadable", ["player"] = userId, ["reason"] = error.Message });
     }
 
     /// <summary>Applies an account change made on this Host to a loaded player.</summary>

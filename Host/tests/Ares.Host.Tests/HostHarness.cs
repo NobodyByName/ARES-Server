@@ -79,11 +79,14 @@ internal sealed class HostHarness : IAsyncLifetime
         await StartHost();
     }
 
-    /// <summary>Stops the Host and starts a new one on the same database and Raid server.</summary>
-    public async Task RestartAsync()
+    /// <summary>
+    /// Stops the Host and starts a new one on the same database and Raid server, running <paramref name="whileStopped"/> in between.
+    /// </summary>
+    public async Task RestartAsync(Action? whileStopped = null)
     {
         _client!.Dispose();
         await _app!.DisposeAsync();
+        whileStopped?.Invoke();
         await StartHost();
     }
 

@@ -100,11 +100,13 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
             return (501, new ErrorResponse(UnimplementedRoute));
         }
 
+        long? userId = null;
         try
         {
             if (route.RequiresIdentity)
             {
-                request.Player = identity.Authenticate(request.Authorization) is { } userId ? players.SignedIn(userId) : null;
+                userId = identity.Authenticate(request.Authorization);
+                request.Player = userId is { } signedIn ? players.SignedIn(signedIn) : null;
                 if (request.Player is null)
                 {
                     return (401, new ErrorResponse("backend_identity_required"));
@@ -128,9 +130,9 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
             log.Write("database_error", error.Message);
             return (503, new ErrorResponse("database_unavailable"));
         }
-        catch (InvalidDataException)
+        catch (InvalidDataException error)
         {
-            log.Write("database_error", "Invalid persisted player data");
+            players.ReportUnreadable(userId, error);
             return (503, new ErrorResponse("invalid_player_data"));
         }
     }

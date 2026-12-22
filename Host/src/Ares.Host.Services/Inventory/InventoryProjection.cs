@@ -222,6 +222,14 @@ internal sealed class InventoryProjection
     internal bool Allows(string slotId, string itemType) => _allowed.TryGetValue(slotId, out IReadOnlyList<long>? assets)
         && assets.Contains(_catalog.AssetId(itemType));
 
+    private static void ThrowIfUnknown(string what, IEnumerable<long> unknown)
+    {
+        if (string.Join(", ", unknown) is { Length: > 0 } ids)
+        {
+            throw new InvalidDataException($"Unknown {what}: {ids}");
+        }
+    }
+
     private static PlayerInventory Validate(InventoryCatalog catalog, PlayerInventory inventory, bool allowOverflow)
     {
         if (inventory is not
@@ -247,12 +255,16 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid player inventory");
         }
 
-        if (inventory.Unlocks.Distinct().Count() != inventory.Unlocks.Count || inventory.Unlocks.Any(asset => !catalog.IsUnlock(asset)))
+        // Content can lose what a player still has, so these name it for the log.
+        ThrowIfUnknown("unlock items", inventory.Unlocks.Where(asset => !catalog.IsUnlock(asset)));
+        ThrowIfUnknown("workshop stations", inventory.Workshop?.Stations.Select(station => station.AssetId).Where(asset => !catalog.Workshop.IsStation(asset)) ?? []);
+        ThrowIfUnknown("limited offers", inventory.OfferTransactions.Select(transaction => transaction.OfferId).Where(offerId => catalog.Offer(offerId) is not { Limited.MaxAmount: > 0 }));
+        if (inventory.Unlocks.Distinct().Count() != inventory.Unlocks.Count)
         {
             throw new InvalidDataException("Invalid unlock items");
         }
 
-        if (inventory.Workshop is { } workshop && (workshop.Stations.Any(station => !catalog.Workshop.IsStation(station.AssetId) || station.Slot < 0)
+        if (inventory.Workshop is { } workshop && (workshop.Stations.Any(station => station.Slot < 0)
             || workshop.Stations.DistinctBy(station => station.Slot).Count() != workshop.Stations.Count
             || workshop.Stations.DistinctBy(station => catalog.Workshop.FirstLevel(station.AssetId)).Count() != workshop.Stations.Count))
         {
@@ -265,8 +277,7 @@ internal sealed class InventoryProjection
         }
 
         if (inventory.OfferTransactions.DistinctBy(transaction => transaction.OfferId).Count() != inventory.OfferTransactions.Count
-            || inventory.OfferTransactions.Any(transaction => transaction is not { StartTime: >= 0, Amount: > 0 }
-                || catalog.Offer(transaction.OfferId) is not { Limited.MaxAmount: > 0 }))
+            || inventory.OfferTransactions.Any(transaction => transaction is not { StartTime: >= 0, Amount: > 0 }))
         {
             throw new InvalidDataException("Invalid offer transactions");
         }

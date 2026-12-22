@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Net;
 using Ares.Common.Game.Inventory;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
+using Ares.Host.Services.Matchmaking;
 using Ares.Structs.Backend.Progression;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -10,6 +12,12 @@ namespace Ares.Host.Tests;
 
 public sealed class RaidReservationTests : IAsyncLifetime
 {
+    // An unlock item as the content of an earlier Host could have had it.
+    private const long UnknownUnlock = 1;
+
+    private static readonly string s_unreadableTester =
+        $"{{\"player_data\":\"unreadable\",\"player\":{TestDatabase.UserId},\"reason\":\"Unknown unlock items: {UnknownUnlock}\"}}";
+
     private readonly HostHarness _host = new();
 
     public ValueTask InitializeAsync() => _host.InitializeAsync();
@@ -109,14 +117,61 @@ public sealed class RaidReservationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_reserved_player_with_unreadable_data_names_the_player_when_the_host_starts()
+    public async Task Startup_skips_a_reserved_player_it_cannot_read_and_keeps_their_reservation()
     {
-        _ = await _host.ReserveLootingAugment();
-        await _host.Database.Accounts.UpdateOneAsync(FilterDefinition<BsonDocument>.Empty, Builders<BsonDocument>.Update.Set("inventoryVersion", -1L),
-            cancellationToken: TestContext.Current.CancellationToken);
+        (Account friend, _) = await _host.CreateAccount("friend");
+        string ticket = Guid.NewGuid().ToString("D");
+        await _host.RestartAsync(() =>
+        {
+            foreach (long userId in (long[])[TestDatabase.UserId, friend.UserId])
+            {
+                InventoryStore store = new(_host.Database.Store, userId, TestCatalog.Real);
+                store.InitializeLayout(DateTimeOffset.UnixEpoch);
+                store.Reserve(ticket);
+            }
 
-        InvalidDataException error = await Assert.ThrowsAsync<InvalidDataException>(_host.RestartAsync);
+            ChangeTester(Builders<BsonDocument>.Update.Push("inventory.unlocks", UnknownUnlock));
+        });
 
-        Assert.StartsWith("player " + TestDatabase.UserId.ToString(CultureInfo.InvariantCulture), error.Message, StringComparison.Ordinal);
+        Assert.Null(_host.Players.Find(friend.UserId)!.Inventory.ReservedTicketId);
+        Assert.Contains(s_unreadableTester, _host.Log, StringComparison.Ordinal);
+        BsonDocument reservation = Assert.Single(await _host.Database.Native.GetCollection<BsonDocument>("raidReservations")
+            .Find(FilterDefinition<BsonDocument>.Empty).ToListAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(TestDatabase.UserId.ToString(CultureInfo.InvariantCulture), reservation["playerId"].AsString);
+
+        HttpResponseMessage refused = await _host.Client.GetAsync("/v1/pioneer/inventory", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, refused.StatusCode);
+        Assert.Equal(2, _host.Log.Split(s_unreadableTester).Length - 1);
+
+        ChangeTester(Builders<BsonDocument>.Update.Pull("inventory.unlocks", UnknownUnlock));
+        HttpResponseMessage served = await _host.Client.GetAsync("/v1/pioneer/inventory", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, served.StatusCode);
+        Assert.Null(_host.HostInventory().ReservedTicketId);
     }
+
+    [Fact]
+    public async Task A_raid_result_waits_on_Raid_while_the_player_cannot_be_read()
+    {
+        (_, InventoryStore store, string ticket, _) = await _host.ReserveLootingAugment();
+        MatchmakingService matchmaking = _host.Players.Find(TestDatabase.UserId)!.Matchmaking;
+        ChangeTester(Builders<BsonDocument>.Update.Push("inventory.unlocks", UnknownUnlock));
+        _host.Raid.Results = [new RaidResult(ticket, TestDatabase.UserId, Assert.Single(_host.Raid.LastRequest!.Loadouts!).Revision, RaidOutcomes.Lost, []) { Experience = 50 }];
+
+        await matchmaking.ReconcileInventoryAsync(TestContext.Current.CancellationToken);
+
+        Assert.Empty(_host.Raid.Settled);
+        Assert.Contains($"\"rejected_raid_result\",\"player\":{TestDatabase.UserId},\"outcome\":\"{RaidOutcomes.Lost}\",\"reason\":\"Unknown unlock items: {UnknownUnlock}\"",
+            _host.Log, StringComparison.Ordinal);
+
+        ChangeTester(Builders<BsonDocument>.Update.Pull("inventory.unlocks", UnknownUnlock));
+        await matchmaking.ReconcileInventoryAsync(TestContext.Current.CancellationToken);
+
+        Assert.Single(_host.Raid.Settled);
+        Assert.Equal((null, 50L), (store.ReservedTicketId, store.Inventory.Experience));
+    }
+
+    private void ChangeTester(UpdateDefinition<BsonDocument> change) =>
+        _host.Database.Accounts.UpdateOne(new BsonDocument("_id", TestDatabase.UserId.ToString(CultureInfo.InvariantCulture)), change);
 }

@@ -370,10 +370,10 @@ public sealed class InventoryCatalog
     };
 
     internal long AssetId(string name) => Items.AssetIds.TryGetValue(name, out long assetId) ? assetId
-        : throw new InvalidDataException("Unknown inventory item technical name");
+        : throw new InvalidDataException($"Unknown inventory item technical name: {name}");
 
     internal string TechnicalName(long assetId) => _technicalNames.TryGetValue(assetId, out string? name) ? name
-        : throw new InvalidDataException("Unsupported inventory item asset");
+        : throw new InvalidDataException($"Unsupported inventory item asset: {assetId}");
 
     /// <summary>The place an equipment branch holds; null for a branch that stays empty (the melee branch).</summary>
     internal InventoryPosition? Branch(long assetId) => _branches.TryGetValue(Items.StandardBranch(assetId), out InventoryPosition? position) ? position

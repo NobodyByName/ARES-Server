@@ -374,7 +374,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         {
             inventory.Release(ticket);
             _assignmentExpired = _assignment is not null;
-            log.Write("inventory_reservation", "released_lost_raid");
+            log.Write(new JsonObject { ["inventory_reservation"] = "released_lost_raid", ["player"] = userId });
         }
     }
 
@@ -397,12 +397,12 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             {
                 settlement = inventory.Settle(result, time.GetUtcNow());
             }
-            catch (InvalidDataException)
+            catch (InvalidDataException error)
             {
                 if (_rejectedTicketId != result.TicketId)
                 {
                     _rejectedTicketId = result.TicketId;
-                    log.Write(new JsonObject { ["inventory_reservation"] = "rejected_raid_result", ["outcome"] = result.Outcome });
+                    log.Write(new JsonObject { ["inventory_reservation"] = "rejected_raid_result", ["player"] = userId, ["outcome"] = result.Outcome, ["reason"] = error.Message });
                 }
 
                 continue;
