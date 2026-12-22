@@ -157,7 +157,7 @@ public sealed class MultiplayerTests
     }
 
     [Fact]
-    public void Each_player_sees_the_other_as_a_simulated_character_that_moves_holds_its_gun_and_goes_when_they_leave()
+    public void Each_player_sees_the_other_as_a_simulated_character_that_moves_holds_its_gun_and_stays_as_a_body_when_they_leave()
     {
         ScriptedPlayer first = new();
         ScriptedPlayer second = new(first, 43, WeaponTests.WithWeapons() with { UserId = 43 });
@@ -279,15 +279,14 @@ public sealed class MultiplayerTests
 
         Assert.Contains(second.Sent, bunch => OpenedActor(bunch) == first.Player.Pawn);
 
-        // Leaving removes the character and player state from the others.
+        // Leaving without extracting kills the character where it stands: it stays with the others as the player's body.
         Surrender(second);
+        first.Raid.Tick(at += 0.1);
+        Assert.True(second.Member.Vitals.IsDead);
         first.Sent.Clear();
         first.Service(at += 0.1);
-        Assert.Equal([(pawn.Channel, Bunches.Destroyed), (state.Channel, Bunches.Destroyed)],
-            first.Sent.Where(bunch => bunch.CloseReason is not null).Select(bunch => (bunch.Channel, bunch.CloseReason!.Value)));
-        first.Sent.Clear();
         first.Service(at + 1);
-        Assert.DoesNotContain(first.Sent, bunch => bunch.Channel == pawn.Channel || bunch.Channel == state.Channel);
+        Assert.DoesNotContain(first.Sent, bunch => bunch.CloseReason is not null && (bunch.Channel == pawn.Channel || bunch.Channel == state.Channel));
     }
 
     [Fact]
@@ -774,7 +773,7 @@ public sealed class MultiplayerTests
 
     // The watcher gets the other player's character while that player stands at a place, then one movement frame of it;
     // returns the character's channel on the watcher's connection and the decoded state.
-    private static (int Channel, Dictionary<int, PendulumSlot> State) Watch(ScriptedPlayer watcher, ScriptedPlayer other, ref uint frame, ref double at, Vector3D position)
+    internal static (int Channel, Dictionary<int, PendulumSlot> State) Watch(ScriptedPlayer watcher, ScriptedPlayer other, ref uint frame, ref double at, Vector3D position)
     {
         for (int step = 0; step < 5; step++)
         {
@@ -799,7 +798,7 @@ public sealed class MultiplayerTests
     }
 
     // The watcher's next movement frame of another character, decoded on top of the state it had; null when none went out.
-    private static Dictionary<int, PendulumSlot>? WatchedFrame(ScriptedPlayer watcher, int channel, double at, Dictionary<int, PendulumSlot> seen)
+    internal static Dictionary<int, PendulumSlot>? WatchedFrame(ScriptedPlayer watcher, int channel, double at, Dictionary<int, PendulumSlot> seen)
     {
         watcher.Sent.Clear();
         watcher.Service(at);

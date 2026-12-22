@@ -282,11 +282,15 @@ public sealed class PlayerHitTests
         }
 
         ChannelBunch naming = Assert.Single(first.Sent, bunch => bunch.PackageExports && ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits)).Roots.Contains(second.Player.Health));
-        ChannelBunch reaction = Assert.Single(first.Sent, bunch => bunch.Channel == pawnChannel && !bunch.Opened && (bunch.Payload[0] & 2) == 0);
+        // Besides the hit reaction, the character's health goes to every client in its attribute set.
+        ChannelBunch reaction = Assert.Single(first.Sent, bunch => bunch.Channel == pawnChannel && !bunch.Opened && (bunch.Payload[0] & 2) == 0
+            && StableSubobjectContent.Read(new BitReader(bunch.Payload, bunch.PayloadBits)).Guid == second.Player.Health);
         Assert.True(first.Sent.IndexOf(naming) < first.Sent.IndexOf(reaction));
         Assert.NotNull(reaction.Sequence);
         StableSubobjectContent content = StableSubobjectContent.Read(new BitReader(reaction.Payload, reaction.PayloadBits));
-        Assert.Equal(second.Player.Health, content.Guid);
+        Assert.Contains(first.Sent, bunch => bunch.Channel == pawnChannel
+            && bunch.Payload.AsSpan().SequenceEqual(Bunches.Actor(pawnChannel, second.Raid.State.ObservedAttributesContent(second.Player, HealthAttributes.Of(second.Member.Vitals),
+                HealthAttributes.Of(second.Member.Vitals) with { Health = (float)second.Member.Vitals.MaxHealth }, false).Write).Payload));
         HitReactCall react = HitReactCall.Read(Assert.Single(HealthComponentCalls.ReadBlock(content.Content)), TestGameData.Raid.Data.GameplayTags.NetIndexBits);
         Assert.Equal((10.0, 0UL, true, (NetGameplayTag?)TestGameData.Raid.Data.Names.BulletDamageTag), (react.Damage, react.CausedBy.Guid, react.SkipLocalCauser, react.DamageTypeTag));
     }
