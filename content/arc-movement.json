@@ -62,6 +62,15 @@
         { "maxLean": 1, "rotationSpeed": 1, "additionalForce": 0 }
       ]
     },
+    "contact": {
+      "radius": 80,
+      "avoidRadius": 100,
+      "avoidLookAhead": 400,
+      "avoidSeconds": 1.5,
+      "upBias": 0.42,
+      "bounciness": 0.2,
+      "knockSpeed": 200
+    },
     "pathing": {
       "heuristicWeight": 1.2,
       "clearanceCost": 1.5,

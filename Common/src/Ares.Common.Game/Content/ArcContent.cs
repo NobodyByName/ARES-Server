@@ -50,7 +50,18 @@ internal sealed record ArcMovementDocument(
     [property: JsonPropertyName("arriveDistance")] double ArriveDistance,
     [property: JsonPropertyName("physics")] ArcPhysicsDocument Physics,
     [property: JsonPropertyName("pathing")] ArcPathingDocument Pathing,
-    [property: JsonPropertyName("engagement")] ArcEngagementDocument Engagement);
+    [property: JsonPropertyName("engagement")] ArcEngagementDocument Engagement,
+    [property: JsonPropertyName("contact")] ArcContactDocument? Contact = null);
+
+/// <summary>How one ARC meets other ARCs in <c>arc-movement.json</c> (see <see cref="ArcContactProfile"/>).</summary>
+internal sealed record ArcContactDocument(
+    [property: JsonPropertyName("radius")] double Radius,
+    [property: JsonPropertyName("avoidRadius")] double AvoidRadius,
+    [property: JsonPropertyName("avoidLookAhead")] double AvoidLookAhead,
+    [property: JsonPropertyName("avoidSeconds")] double AvoidSeconds,
+    [property: JsonPropertyName("upBias")] double UpBias,
+    [property: JsonPropertyName("bounciness")] double Bounciness,
+    [property: JsonPropertyName("knockSpeed")] double KnockSpeed);
 
 /// <summary>How one ARC paths through the air navigation in <c>arc-movement.json</c> (see <see cref="ArcPathingProfile"/>).</summary>
 internal sealed record ArcPathingDocument(
@@ -238,6 +249,7 @@ internal static class ArcContent
             {
                 Pathing = Pathing(name, row.Pathing, invalid),
                 Engagement = ArcEngagementContent.Profile(name, row.Engagement, invalid),
+                Contact = row.Contact is { } contact ? Contact(name, contact, invalid) : ArcContactProfile.For(row.BodyRadius),
             };
         }
 
@@ -352,6 +364,20 @@ internal static class ArcContent
 
         return new ArcPathingProfile(row.HeuristicWeight, row.ClearanceCost, row.Clearance, row.MaxExpansions, row.ExpansionsPerStep, row.CornerSeconds, row.DetourMargin, row.LookAhead,
             row.AvoidBlockers, row.BlockerMargin, row.BlockerCost);
+    }
+
+    private static ArcContactProfile Contact(string name, ArcContactDocument row, Func<string, AresContentException> invalid)
+    {
+        double[] positive = [row.Radius, row.KnockSpeed];
+        double[] zeroOrMore = [row.AvoidRadius, row.AvoidLookAhead];
+        if (positive.Any(value => value <= 0 || !double.IsFinite(value)) || zeroOrMore.Any(value => value < 0 || !double.IsFinite(value))
+            || row.AvoidSeconds is not (>= 0 and <= 10) || row.UpBias is not (>= 0 and <= 1) || row.Bounciness is not (>= 0 and <= 1))
+        {
+            throw invalid($"{name} contact: radius and knockSpeed positive, avoidRadius and avoidLookAhead zero or more, avoidSeconds from 0 to 10, "
+                + "upBias and bounciness from 0 to 1");
+        }
+
+        return new ArcContactProfile(row.Radius, row.AvoidRadius, row.AvoidLookAhead, row.AvoidSeconds, row.UpBias, row.Bounciness, row.KnockSpeed);
     }
 
     private static Vector3D? Vector(IReadOnlyList<double>? values) =>

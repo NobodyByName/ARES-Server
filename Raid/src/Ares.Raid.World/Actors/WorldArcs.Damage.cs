@@ -157,16 +157,7 @@ public sealed partial class WorldArcs
 
         foreach (ArcImpact impact in hit.Impacts)
         {
-            if (ArcDamageCalculator.CollisionClass(health.Model, impact.Speed) is not { } collision
-                || !profile.CollisionDamage.TryGetValue(collision.Type, out double damage) || !(damage > 0))
-            {
-                continue;
-            }
-
-            ArcDamageOutcome outcome = ArcDamageCalculator.DamageFrame(health.Model, health.Health, damage);
-            DamageCounts = DamageCounts with { Collisions = DamageCounts.Collisions + 1 };
-            Apply(arc, motion, health, outcome, impact.Point, health.LastInstigator, impact.Time,
-                string.Create(CultureInfo.InvariantCulture, $"{collision.Type} collision with {impact.Struck} at {impact.Speed:0} cm/s: {damage:0.0}"), ArcDeathCause.Collision);
+            TakeCollision(arc, motion, health, profile, impact);
             if (health.Life == ArcLife.Dead)
             {
                 return;
@@ -182,6 +173,21 @@ public sealed partial class WorldArcs
         ArcDamageOutcome destroyed = ArcDamageCalculator.DestroyPart(health.Model, health.Health, health.Model.FramePartId);
         Apply(arc, motion, health, destroyed, Pose(arc).Location, health.LastInstigator, _now ?? 0,
             stuck ? "self-destruct, stuck" : "self-destruct, upside down", stuck ? ArcDeathCause.Stuck : ArcDeathCause.UpsideDown);
+    }
+
+    // A live ARC takes the damage of a collision by its class; one too gentle for a class does nothing.
+    private void TakeCollision(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDamageProfile profile, ArcImpact impact)
+    {
+        if (ArcDamageCalculator.CollisionClass(health.Model, impact.Speed) is not { } collision
+            || !profile.CollisionDamage.TryGetValue(collision.Type, out double damage) || !(damage > 0))
+        {
+            return;
+        }
+
+        ArcDamageOutcome outcome = ArcDamageCalculator.DamageFrame(health.Model, health.Health, damage);
+        DamageCounts = DamageCounts with { Collisions = DamageCounts.Collisions + 1 };
+        Apply(arc, motion, health, outcome, impact.Point, health.LastInstigator, impact.Time,
+            string.Create(CultureInfo.InvariantCulture, $"{collision.Type} collision with {impact.Struck} at {impact.Speed:0} cm/s: {damage:0.0}"), ArcDeathCause.Collision);
     }
 
     // Applies one damage event to an ARC and logs it: its table entries, a broken thruster stops pushing, and a broken frame

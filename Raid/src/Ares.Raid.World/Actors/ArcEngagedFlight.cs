@@ -145,12 +145,19 @@ public sealed class ArcEngagedFlight : IArcPilot
         _stepSeconds = ArcHoverTuning.From(profile.Physics).StepSeconds;
         ArcPose pose = body.Pose;
         _holdPoint = Double3.From(pose.Location);
-        _pilot = new ArcEngagedPilot(profile, _safety, _holdPoint, Double3.From(pose.Velocity), pose.Yaw * ToDegrees);
+        _pilot = new ArcEngagedPilot(profile, _safety, _holdPoint, Double3.From(pose.Velocity), pose.Yaw * ToDegrees) { Map = collision };
         body.Pilot = this;
     }
 
     /// <summary>The body it flies; hits go to it (<see cref="ArcHitFlight.Hit"/>), and its pose is the ARC's.</summary>
     public ArcHitFlight Body { get; }
+
+    /// <summary>How it gives way to other ARCs, or null to fly as if it were alone.</summary>
+    internal ArcAvoidance? Avoidance
+    {
+        get => _pilot.Avoidance;
+        init => _pilot.Avoidance = value;
+    }
 
     /// <summary>What it is doing.</summary>
     public ArcEngagedMode Mode { get; private set; } = ArcEngagedMode.Notice;
@@ -330,6 +337,12 @@ public sealed class ArcEngagedFlight : IArcPilot
             return _pilot.Steer(location, state.Velocity, state.Yaw, null, 0, default, facing, cap);
         }
 
+        if (Avoidance?.Held(point) > 0 && At(point, location))
+        {
+            // Another ARC holds its point: it waits beside that one instead of circling it.
+            return _pilot.Steer(location, state.Velocity, state.Yaw, location, 0, _goalVelocity, facing, cap);
+        }
+
         Double3 aim = point;
         double remaining = (point - location).Length();
         double ahead = Math.Max(MinPathAhead, _pilot.Planned.Length() * PathAheadSeconds);
@@ -365,7 +378,7 @@ public sealed class ArcEngagedFlight : IArcPilot
 
         double yaw = Yaw(stimulus - location);
         Double3? point = _lookingSince is null ? Vantage(location, clock) : _vantage;
-        if (_lookingSince is null && (point is { } there ? (there - location).Length() <= HoldDistance : !_vantages.Searching))
+        if (_lookingSince is null && (point is { } there ? At(there, location) : !_vantages.Searching))
         {
             _lookingSince = clock;
         }
@@ -526,7 +539,7 @@ public sealed class ArcEngagedFlight : IArcPilot
     private Double3? Vantage(Double3 location, double clock)
     {
         const double PointSeconds = 15;
-        if (_vantage is { } point && (_pathing?.Failed(point) == true || (clock - _vantageSince > PointSeconds && (point - location).Length() > HoldDistance)))
+        if (_vantage is { } point && (_pathing?.Failed(point) == true || (clock - _vantageSince > PointSeconds && !At(point, location))))
         {
             _vantages.Reject(point);
             _vantage = null;
@@ -546,6 +559,9 @@ public sealed class ArcEngagedFlight : IArcPilot
         Returned |= (_home - location).Length() <= _settings.ReturnDistance;
         return new ArcEngagedLeg(_home, null, _profile.CruiseSpeed);
     }
+
+    // Whether it is at a point, or beside another ARC that holds it.
+    private bool At(Double3 point, Double3 location) => (point - location).Length() <= HoldDistance + (Avoidance?.Held(point) ?? 0);
 
     // The heading toward what it attends to: its target while sensed, else what it heard, else where it last knew its target.
     private double? FacingFocus(Double3 location)

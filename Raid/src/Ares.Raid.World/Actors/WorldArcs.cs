@@ -196,7 +196,7 @@ public sealed partial class WorldArcs
 
     /// <summary>Spawns an ARC.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <param name="location">Where it stands.</param>
+    /// <param name="location">Where it stands; when another ARC is there, it stands beside or above that one.</param>
     /// <param name="rotation">Its rotation.</param>
     /// <returns>The spawned ARC, or null when the raid spawned <see cref="MaxArcs"/> already.</returns>
     public WorldArc? Spawn(ArcClass arc, Vector3D location, Rotator rotation)
@@ -207,15 +207,17 @@ public sealed partial class WorldArcs
             return null;
         }
 
-        WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), location, rotation);
+        ArcMovementProfile? profile = _profiles?.GetValueOrDefault(arc);
+        WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(profile, location, _collision), rotation);
         _arcs.Add(spawned);
-        _motions.Add(Motion(spawned, null, _profiles?.GetValueOrDefault(arc), _collision, spawned.Index));
+        _motions.Add(Motion(spawned, null, profile, _collision, spawned.Index));
         return spawned;
     }
 
     /// <summary>
     /// Spawns an ARC at a spawner: at the home point nearest the spawner (on its route, see <see cref="ArcRoutes"/>), with
-    /// no rotation, flying its idle movement. A spawner with several routes uses one of them, drawn with the seed.
+    /// no rotation, flying its idle movement; when another ARC is there, it starts beside or above that one. A spawner with
+    /// several routes uses one of them, drawn with the seed.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="spawner">The spawner.</param>
@@ -242,8 +244,14 @@ public sealed partial class WorldArcs
         ArcHomePoints homes = ArcRoutes.HomePoints(spawner, route, spacing);
         int home = homes.Nearest(spawner.Location);
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), homes.Points[home], default) { Spawner = spawner };
-        _arcs.Add(spawned);
         ArcFlight flight = new(profile, homes, home, spawner.GroupSearchRadius, collision, random.Next());
+        Vector3D start = flight.Pose.Location;
+        if (Beside(profile, start, collision) is var place && place != start)
+        {
+            flight.StartAt(place);
+        }
+
+        _arcs.Add(spawned);
         _motions.Add(Motion(spawned, flight, profile, collision, random.Next()));
         return spawned;
     }
@@ -253,8 +261,11 @@ public sealed partial class WorldArcs
     {
         ArcHealth? health = HealthOf(arc.Class);
         ArcFireLog log = new();
+        ArcContactBody? contact = profile is null ? null : new ArcContactBody(arc.Index, profile);
+        flight?.Avoidance = contact?.Avoidance;
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
+            Contact = contact,
             FireLog = log,
             Fire = FireControlOf(arc.Class, log, health, ~seed),
         };
@@ -264,7 +275,8 @@ public sealed partial class WorldArcs
     /// Moves every flying or hit ARC on to a time on the raid clock. An ARC that perceives a player at its latest look
     /// flies its engaged flight; a hit ARC spawned at a spawner that has become calm goes back to its idle movement from
     /// where it is. A hit ARC takes the damage of its collisions and of its
-    /// self-destruct (see <see cref="ArcDamageProfile"/>), and a wreck's debris piece follows it. Then each ARC whose look
+    /// self-destruct (see <see cref="ArcDamageProfile"/>), and a wreck's debris piece follows it. On their way they give way to
+    /// each other, and those that met push each other apart (<see cref="ArcContactProfile"/>). Then each ARC whose look
     /// is due looks at and listens to the players (<see cref="ArcAwareness"/>). Then each ARC's weapon moves on
     /// (<see cref="ArcFireControl"/>); advancing again to the same time adds no fire. Last, the bullets that reach a player
     /// and have arrived land (<see cref="BulletLanded"/>).
@@ -276,6 +288,7 @@ public sealed partial class WorldArcs
         _now = now;
         using (_sections.Move.Time())
         {
+            LookOut();
             for (int index = 0; index < _arcs.Count; index++)
             {
                 if (_arcs[index].Destroyed)
@@ -285,6 +298,8 @@ public sealed partial class WorldArcs
 
                 Move(index, _motions[index], now);
             }
+
+            Collide(now);
         }
 
         using (_sections.Sense.Time())
@@ -389,7 +404,7 @@ public sealed partial class WorldArcs
 
         motion.Hit ??= HitReaction(arc, motion, profile);
         ArcEngagedSight? sight = motion.Awareness is { } awareness ? new ArcEngagedSight(Lines, awareness.Sight.StandingHeight, awareness.Sight.ConcealmentLength, awareness.Sight.CrouchedHeight) : null;
-        motion.Engaged = new ArcEngagedFlight(profile, motion.Hit, motion.Flight?.Aim ?? arc.Location, motion.Collision, motion.Seed, sight);
+        motion.Engaged = new ArcEngagedFlight(profile, motion.Hit, motion.Flight?.Aim ?? arc.Location, motion.Collision, motion.Seed, sight) { Avoidance = motion.Contact?.Avoidance };
         return motion.Engaged;
     }
 
@@ -587,6 +602,12 @@ public sealed partial class WorldArcs
 
         // What clients are told of its weapon fire.
         public ArcFireLog FireLog { get; init; } = new();
+
+        // Its body among the other ARCs; none without a movement profile.
+        public ArcContactBody? Contact { get; init; }
+
+        // When a collision with another ARC last counted for damage, and how hard it was.
+        public (double Time, double Speed) LastCollision { get; set; } = (double.NegativeInfinity, 0);
 
         // Its weapon's state machine; none for an ARC that does not fire.
         public ArcFireControl? Fire { get; init; }

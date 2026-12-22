@@ -44,7 +44,7 @@ public readonly record struct ArcPose(
 /// canopies, which have no collision: it detours around them as around blocked space and pauses only outside them. It is
 /// deterministic for its seed.
 /// </summary>
-public sealed class ArcFlight
+public sealed partial class ArcFlight
 {
     /// <summary>Length of one movement step, in seconds.</summary>
     private const double StepSeconds = 1.0 / 30;
@@ -274,6 +274,7 @@ public sealed class ArcFlight
             steps++;
         }
 
+        _stepsAdvanced = steps;
         _clock = steps == MaxStepsPerAdvance ? now : clock;
     }
 
@@ -320,12 +321,17 @@ public sealed class ArcFlight
             (aim, remaining) = way;
         }
 
+        // Where another ARC holds the point, it pauses beside that one.
+        Double3? beside = _dwellUntil is null && _legEnd is null ? Avoidance?.Beside(_target, _position, _collision) : null;
+        (aim, remaining) = beside is { } place ? (place, null) : (aim, remaining);
         _aim = aim;
         Double3 toTarget = aim - _position;
         double distance = remaining ?? toTarget.Length();
         if (_dwellUntil is null && _legEnd is null && (distance <= _profile.ArriveDistance
             || (remaining is null && Horizontal(toTarget) <= _profile.ArriveDistance && Math.Abs(toTarget.Z) <= 2 * _profile.HoverHeight)))
         {
+            _target = beside ?? _target;
+            _pausesBeside = beside is not null;
             double dwell = _profile.MinDwellSeconds + (_random.NextDouble() * (_profile.MaxDwellSeconds - _profile.MinDwellSeconds));
             _dwellUntil = _time + dwell;
             _lookAt = _time + (_random.NextDouble() * dwell);
@@ -348,8 +354,11 @@ public sealed class ArcFlight
         }
 
         double steer = toTarget.Length();
-        Double3 desired = steer > 1e-6 ? toTarget * (_speed / steer) : default;
-        _velocity += (desired - _velocity) * _profile.VelocityBlend;
+        bool besideOther = beside is not null || (_pausesBeside && _dwellUntil is not null);
+        double pace = besideOther ? Math.Min(_speed, steer * BesideResponse) : _speed;
+        Double3 desired = GiveWay(steer > 1e-6 ? toTarget * (pace / steer) : default);
+        Double3 change = (desired - _velocity) * _profile.VelocityBlend;
+        _velocity += besideOther || Avoidance is { Dodging: true } ? Gently(change) : change;
         double bob = (BobAmplitude1 * Math.Sin((BobFrequency1 * _time) + _bobPhase)) + (BobAmplitude2 * Math.Sin((BobFrequency2 * _time) + _bobPhase));
         Double3 wanted = (_velocity + new Double3(0, 0, bob)) * StepSeconds;
         // Its route is laid out to fly along through foliage, so along it only the rest of the world collides.

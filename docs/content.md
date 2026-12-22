@@ -108,6 +108,17 @@ official game as known:
   tree canopies of `visibility-blockers.json`, which have no collision: its route's stretches through them get detours,
   its paths weigh each centimetre inside them by `blockerCost` and go through only where there is no other way, and the
   points it pauses at lie outside them.
+  Its `contact` sets how it meets other ARCs (left out, it uses `bodyRadius` and the Wasp's other values). To them it is
+  a sphere of `radius` cm: two ARCs never come closer than their radii, whatever each is doing (idle, hit, engaged,
+  placed by hand or falling as a wreck), and when they touch the lighter one (by its `physics` `mass`) is pushed more.
+  While it flies its route or is engaged it steers around the ARCs in its way before it meets them, keeping `avoidRadius`
+  cm around itself (two ARCs keep the sum of theirs; 0 turns this off). It looks `avoidLookAhead` cm ahead, or the speed
+  the two approach each other at times `avoidSeconds` when that is farther, passes the nearest one on the side it already
+  is on (its left when they meet head-on) and by `upBias` (0 to 1) over it, does not dodge into the map, and pauses beside
+  an ARC that hangs at the point it heads for. Two that do collide part with `bounciness` (0 to 1) of the speed they met
+  at. A collision that changes an idle ARC's velocity by `knockSpeed` cm/s or more knocks it off its route as a bullet
+  does; a gentler one only pushes it aside. An ARC in combat or already hit takes the damage of its own change of velocity
+  by the collision classes of `arc-damage.json`; an idle ARC takes none.
   Its `engagement` sets how it moves while it is aware of a player, on the same body and
   controller (so hits push it the same way). Its velocity changes by at most `acceleration` cm/s² and its acceleration by
   at most `jerk` cm/s³; it brakes to stop where it flies to, slowing to `arrivalResponse` times the distance left (per

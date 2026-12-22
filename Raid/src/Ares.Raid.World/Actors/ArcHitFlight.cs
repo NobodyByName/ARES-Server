@@ -23,7 +23,7 @@ namespace Ares.Raid.World.Actors;
 /// instead of its hold, so that an engaged ARC flies on the same body and hits push it the same way. It is deterministic
 /// for its seed.
 /// </summary>
-public sealed class ArcHitFlight
+public sealed partial class ArcHitFlight
 {
     private const double ToRadians = Math.PI / 180;
     private const double ToDegrees = 180 / Math.PI;
@@ -338,6 +338,7 @@ public sealed class ArcHitFlight
             steps++;
         }
 
+        _stepsAdvanced = steps;
         _clock = steps == MaxStepsPerAdvance ? now : clock;
     }
 
@@ -357,6 +358,7 @@ public sealed class ArcHitFlight
         _previousVelocity = body.VelocityVector;
         _previousSpin = body.AngularVelocityVector;
         Double3 before = body.PositionVector;
+        Stepping(before);
         _controller.Step(Steering(before, clock));
         Touching = false;
         Collide(before, startVelocity, clock);
@@ -422,7 +424,7 @@ public sealed class ArcHitFlight
             StuckSeconds += _stepSeconds;
         }
         UpsideDownSeconds = UpsideDown ? UpsideDownSeconds + _stepSeconds : 0;
-        bool resting = Touching && speed < RestSpeed && body.AngularVelocityVector.Length() * ToDegrees < RestSpin;
+        bool resting = (Touching || Leaning) && RestingSpeed(speed) < RestSpeed && body.AngularVelocityVector.Length() * ToDegrees < RestSpin;
         _restingSeconds = resting ? _restingSeconds + _stepSeconds : 0;
     }
 

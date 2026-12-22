@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
@@ -107,6 +108,39 @@ public sealed class ArcContentTests : IDisposable
         string impacts = Path.Combine(_directory, AresContent.BulletImpactsFile);
         File.WriteAllText(impacts, File.ReadAllText(impacts).Replace("\"default\": \"verySmall\"", "\"default\": \"enormous\"", StringComparison.Ordinal));
         Assert.Contains("enormous", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_shipped_wasp_contact_loads_and_one_left_out_takes_the_body_radius()
+    {
+        ArcMovementProfile wasp = ShippedContent.Value.ArcMovement[Arcs.Wasp];
+        Assert.Equal(new ArcContactProfile(80, 100, 400, 1.5, 0.42, 0.2, 200), wasp.Contact);
+
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcMovementFile);
+        JsonNode document = JsonNode.Parse(File.ReadAllText(path))!;
+        Assert.True(document["wasp"]!.AsObject().Remove("contact"));
+        File.WriteAllText(path, document.ToJsonString());
+        // The values it then takes are the shipped ones but for its size.
+        Assert.Equal(wasp.Contact with { Radius = wasp.BodyRadius }, AresContent.Load(_directory).ArcMovement[Arcs.Wasp].Contact);
+    }
+
+    [Theory]
+    [InlineData("\"radius\": 80", "\"radius\": 0")]
+    [InlineData("\"avoidRadius\": 100", "\"avoidRadius\": -1")]
+    [InlineData("\"avoidLookAhead\": 400", "\"avoidLookAhead\": -1")]
+    [InlineData("\"upBias\": 0.42", "\"upBias\": 1.1")]
+    [InlineData("\"avoidSeconds\": 1.5", "\"avoidSeconds\": 11")]
+    [InlineData("\"bounciness\": 0.2", "\"bounciness\": 1.1")]
+    [InlineData("\"knockSpeed\": 200", "\"knockSpeed\": 0")]
+    public void A_contact_out_of_range_is_refused(string shipped, string wrong)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcMovementFile);
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, wrong, StringComparison.Ordinal));
+        Assert.Contains("wasp contact", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
     [Fact]

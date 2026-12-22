@@ -50,4 +50,7 @@ public sealed record ArcMovementProfile(double CruiseSpeed, double Acceleration,
 
     /// <summary>How it moves while it is aware of a player.</summary>
     public ArcEngagementProfile Engagement { get; init; } = ArcEngagementProfile.Default;
+
+    /// <summary>How it meets other ARCs.</summary>
+    public ArcContactProfile Contact { get; init; } = ArcContactProfile.For(BodyRadius);
 }

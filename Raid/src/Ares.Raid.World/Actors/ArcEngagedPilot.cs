@@ -90,6 +90,12 @@ internal sealed class ArcEngagedPilot
         (_planned, _reference, _heading) = (velocity, location, yaw);
     }
 
+    /// <summary>How it gives way to other ARCs, or null to fly as if it were alone.</summary>
+    public ArcAvoidance? Avoidance { get; set; }
+
+    /// <summary>The map's collision, which it does not give way into, or null.</summary>
+    public CollisionWorld? Map { get; init; }
+
     /// <summary>The velocity it plans to fly at, in cm/s.</summary>
     public Double3 Planned => _planned;
 
@@ -122,6 +128,7 @@ internal sealed class ArcEngagedPilot
             wanted = wanted with { Z = Math.Clamp(wanted.Z, -climb, climb) };
         }
 
+        wanted = Avoidance?.Steer(location, wanted, cap, _stepSeconds, Map) ?? wanted;
         _wanted = wanted;
         Plan(location, velocity, wanted);
         // It follows a point its planned velocity carries along, so it keeps up with that velocity against its drag, kept
