@@ -103,6 +103,7 @@ public static class ClassPaths
     public const string PioneerStepMovementAudioComponent = "/Script/Angelscript.PioneerStepMovementAudioComponent";
     public const string PioneerTraversalAttributeSet = "/Script/Angelscript.PioneerTraversalAttributeSet";
     public const string PlayableAreaAgentComponent = "/Script/Angelscript.PlayableAreaAgentComponent";
+    public const string PlayableAreaLimiter = "/Script/Angelscript.PlayableAreaLimiter";
     public const string RemoteEffectPlayerProxy = "/Script/Angelscript.RemoteEffectPlayerProxy";
     public const string RepairInteractionComponent = "/Script/Angelscript.RepairInteractionComponent";
     public const string SalvageExtractionPoint = "/Script/Angelscript.SalvageExtractionPoint";

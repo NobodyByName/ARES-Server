@@ -74,6 +74,9 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.SplinePaths"/>.</summary>
     public ImmutableArray<SplinePathPlacement> SplinePaths { get; init; } = [];
 
+    /// <summary><see cref="MapTables.PlayableAreas"/>.</summary>
+    public ImmutableArray<PlayableAreaPlacement> PlayableAreas { get; init; } = [];
+
     /// <summary><see cref="MapTables.Rounds"/>.</summary>
     public ImmutableArray<RoundConfiguration> Rounds { get; init; } = [];
 

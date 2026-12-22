@@ -1141,6 +1141,7 @@ public static class PropertyNames
     public const string PersistHoldProgress = "bPersistHoldProgress";
     public const string PlayDialogue = "bPlayDialogue";
     public const string PlayWhilePaused = "bPlayWhilePaused";
+    public const string PlayableAreaActive = "bPlayableAreaActive";
     public const string PlayerWon = "bPlayerWon";
     public const string PredictivelyRemoved = "bPredictivelyRemoved";
     public const string PresentOffscreenIcon = "bPresentOffscreenIcon";

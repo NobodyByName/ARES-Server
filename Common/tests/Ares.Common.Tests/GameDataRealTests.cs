@@ -3,6 +3,7 @@ using System.Text;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -175,6 +176,37 @@ public sealed class GameDataRealTests
         Assert.Equal(dam.SplinePaths.Length, dam.SplinePaths.Select(path => path.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(dam.SplinePaths, path => Assert.True(path.Points.Length >= 2, path.Name));
         Assert.All(dam.SplinePaths.SelectMany(path => path.Points), point => Assert.True(point is { X: > 100_000, Y: > 100_000 }, point.ToString()));
+    }
+
+    [RealDataFact]
+    public void The_dam_playable_area_surrounds_its_player_starts()
+    {
+        MapData dam = Data.Map(GameNames.Maps.Dam);
+
+        PlayableAreaPlacement area = Assert.Single(dam.PlayableAreas);
+
+        // Raid names the area to every client from the start, so the persistent level has to place it.
+        Assert.Equal(dam.MapPackage, area.Level);
+        Assert.Equal([DamProtocol.GameModeTag], area.Tags);
+        Assert.Equal(18, area.Points.Length);
+        PlayerStart[] starts = [.. dam.PlayerStarts.Where(start => start.Tags.Contains(DamProtocol.GameModeTag))];
+        Assert.NotEmpty(starts);
+        Assert.All(starts, start => Assert.True(Surrounds(start.RootLocation.X, start.RootLocation.Y), start.Actor));
+
+        return;
+
+        // Whether a ray from the place along X crosses the outline an odd number of times.
+        bool Surrounds(double x, double y)
+        {
+            bool inside = false;
+            for (int index = 0; index < area.Points.Length; index++)
+            {
+                (Vector3D from, Vector3D to) = (area.Points[index], area.Points[(index + 1) % area.Points.Length]);
+                inside ^= from.Y > y != to.Y > y && x < from.X + ((y - from.Y) / (to.Y - from.Y) * (to.X - from.X));
+            }
+
+            return inside;
+        }
     }
 
     [RealDataFact]

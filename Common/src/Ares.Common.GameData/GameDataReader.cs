@@ -101,6 +101,7 @@ internal static class GameDataReader
             Doors = directory.ReadTable(MapTables.Doors(map), s_json.DoorPlacement),
             ExploitPreventionAreas = directory.ReadTable(MapTables.ExploitPreventionAreas(map), s_json.ExploitPreventionAreaPlacement),
             SplinePaths = directory.ReadTable(MapTables.SplinePaths(map), s_json.SplinePathPlacement),
+            PlayableAreas = directory.ReadTable(MapTables.PlayableAreas(map), s_json.PlayableAreaPlacement),
             Rounds = directory.ReadTable(MapTables.Rounds(map), s_json.RoundConfiguration),
             LightingScenarios = directory.ReadTable(MapTables.LightingScenarios(map), s_json.LightingScenario),
             RoundLightingGroups = directory.ReadTable(MapTables.RoundLightingGroups(map), s_json.RoundLightingGroup),
