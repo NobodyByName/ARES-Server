@@ -203,6 +203,8 @@ public sealed class RaidAdmin : IAdminService
                 return (new AdminRequest(AdminApi.Heal, words[0]), []);
             case (AdminApi.Heal, 2) when Positive(words[1]) is { } healing:
                 return (new AdminRequest(AdminApi.Heal, words[0], Amount: healing), []);
+            case (AdminApi.Down or AdminApi.Kill or AdminApi.Revive, 1):
+                return (new AdminRequest(command.Name.ToLowerInvariant(), words[0]), []);
             default:
                 return (null, Usage());
         }
@@ -302,6 +304,9 @@ public sealed class RaidAdmin : IAdminService
                 AdminApi.Vanish => Vanish(target, request.Vanished),
                 AdminApi.Damage => Damage(target, request.Amount!.Value, request.DamageType!.Value),
                 AdminApi.Heal => Heal(target, request.Amount),
+                AdminApi.Down => Down(target),
+                AdminApi.Kill => Kill(target),
+                AdminApi.Revive => Revive(target),
                 _ => SpawnLoot(target, request.Class!),
             };
         }
@@ -456,6 +461,29 @@ public sealed class RaidAdmin : IAdminService
             : Refused(refusal);
     }
 
+    private static AdminResult Down(PlayerChannels player)
+    {
+        AdminRefusal refusal = player.Down(out double dbnoHealth);
+        return refusal == AdminRefusal.None
+            ? AdminResult.Success([string.Create(CultureInfo.InvariantCulture,
+                $"{player.UserId} is down with {dbnoHealth:0.###} downed health: they bleed out unless revived.")])
+            : Refused(refusal);
+    }
+
+    private static AdminResult Kill(PlayerChannels player)
+    {
+        AdminRefusal refusal = player.Kill();
+        return refusal == AdminRefusal.None ? AdminResult.Success([$"{player.UserId} is dead."]) : Refused(refusal);
+    }
+
+    private static AdminResult Revive(PlayerChannels player)
+    {
+        AdminRefusal refusal = player.Revive(out double health);
+        return refusal == AdminRefusal.None
+            ? AdminResult.Success([string.Create(CultureInfo.InvariantCulture, $"{player.UserId} is revived with {health:0.###} health.")])
+            : Refused(refusal);
+    }
+
     private static AdminResult Extract(PlayerChannels player)
     {
         AdminRefusal refusal = player.Extract();
@@ -481,6 +509,9 @@ public sealed class RaidAdmin : IAdminService
             ["The ARC is dead, takes no damage, has no such part, or the part is broken already."]),
         AdminRefusal.ArcCannotFire => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_cannot_fire",
             ["The ARC cannot fire: it is dead or a wreck, has no weapon, or is firing already."]),
+        AdminRefusal.NotAlive => AdminResult.Failure(StatusCodes.Status409Conflict, "player_not_alive", ["The player is downed or dead already."]),
+        AdminRefusal.Dead => AdminResult.Failure(StatusCodes.Status409Conflict, "player_dead", ["The player is dead already."]),
+        AdminRefusal.NotDowned => AdminResult.Failure(StatusCodes.Status409Conflict, "player_not_downed", ["The player is not downed."]),
         _ => AdminResult.Failure(StatusCodes.Status409Conflict, "no_container_ids", ["The raid has no ids left for another container."]),
     };
 

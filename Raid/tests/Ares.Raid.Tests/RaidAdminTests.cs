@@ -39,6 +39,9 @@ public sealed class RaidAdminTests
     [InlineData("damage", "Alice", "2.5", "thermal")]
     [InlineData("heal", "42")]
     [InlineData("heal", "Alice", "30")]
+    [InlineData("down", "42")]
+    [InlineData("KILL", "Alice")]
+    [InlineData("revive", "42")]
     public void Valid_commands_are_read(string name, params string[] arguments)
     {
         (AdminRequest? request, IReadOnlyList<string> problem) = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand(name, arguments));
@@ -82,7 +85,12 @@ public sealed class RaidAdminTests
     [InlineData("heal")]
     [InlineData("heal", "42", "-5")]
     [InlineData("heal", "42", "NaN")]
-    [InlineData("kill", "42")]
+    [InlineData("explode", "42")]
+    [InlineData("down")]
+    [InlineData("down", "42", "now")]
+    [InlineData("kill")]
+    [InlineData("kill", "42", "slowly")]
+    [InlineData("revive", "42", "20")]
     public void Invalid_commands_explain_themselves(string name, params string[] arguments)
     {
         (AdminRequest? request, IReadOnlyList<string> problem) = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand(name, arguments));
@@ -197,6 +205,32 @@ public sealed class RaidAdminTests
         Assert.Equal((200, "42 healed by 20: health 21."), (partial.StatusCode, Assert.Single(partial.Reply.Lines)));
         Assert.Equal((200, "42 healed by 79: health 100."), (full.StatusCode, Assert.Single(full.Reply.Lines)));
         Assert.Equal(2, session.Raid.PlayerDamage.Events.Count);
+    }
+
+    [Fact]
+    public async Task Down_revive_and_kill_change_the_player_s_life_state()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        double maxDbno = session.Member.Vitals.DbnoMaxHealth;
+
+        AdminResult revivedUp = await Run(admin, "revive", "42");
+        AdminResult down = await Run(admin, "down", "42");
+        AdminResult again = await Run(admin, "down", "42");
+        AdminResult revive = await Run(admin, "revive", "42");
+        AdminResult kill = await Run(admin, "kill", "42");
+        AdminResult killAgain = await Run(admin, "kill", "42");
+        AdminResult reviveDead = await Run(admin, "revive", "42");
+
+        Assert.Equal((409, "player_not_downed"), (revivedUp.StatusCode, revivedUp.Reply.Error));
+        Assert.Equal((200, $"42 is down with {maxDbno:0.###} downed health: they bleed out unless revived."), (down.StatusCode, Assert.Single(down.Reply.Lines)));
+        Assert.Equal((409, "player_not_alive"), (again.StatusCode, again.Reply.Error));
+        Assert.Equal((200, "42 is revived with 20 health."), (revive.StatusCode, Assert.Single(revive.Reply.Lines)));
+        Assert.Equal((200, "42 is dead."), (kill.StatusCode, Assert.Single(kill.Reply.Lines)));
+        Assert.Equal((409, "player_dead"), (killAgain.StatusCode, killAgain.Reply.Error));
+        Assert.Equal((409, "player_not_downed"), (reviveDead.StatusCode, reviveDead.Reply.Error));
+        Assert.True(session.Member.Vitals.IsDead);
     }
 
     [Fact]

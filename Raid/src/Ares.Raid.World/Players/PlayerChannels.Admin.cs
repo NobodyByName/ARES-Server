@@ -77,6 +77,15 @@ public enum AdminRefusal
 
     /// <summary>Every pickup channel of the player's client is in use right now.</summary>
     NoPickupChannels,
+
+    /// <summary>The character is not up: it is downed or dead already.</summary>
+    NotAlive,
+
+    /// <summary>The character is dead already.</summary>
+    Dead,
+
+    /// <summary>The character is not downed.</summary>
+    NotDowned,
 }
 
 /// <summary>An item stack an operator spawned in front of a player.</summary>
@@ -340,6 +349,11 @@ public sealed partial class PlayerChannels
             return AdminRefusal.NotPossessed;
         }
 
+        if (_member.Vitals.IsDead)
+        {
+            return AdminRefusal.Dead;
+        }
+
         return _departure.Request() ? AdminRefusal.None : AdminRefusal.Departed;
     }
 
@@ -438,8 +452,9 @@ public sealed partial class PlayerChannels
 
     /// <summary>
     /// Deals damage to the character's body as any hit does (through <see cref="RaidWorld.PlayerDamage"/>, which logs it):
-    /// the shield mitigates it and takes its share, and health stops at the rules' health floor. The client is shown it as
-    /// a hit from no one, coming from and landing where the character is.
+    /// the shield mitigates it and takes its share, and the last health downs the character (or, when damage is not lethal,
+    /// health stops at the rules' health floor). The client is shown it as a hit from no one, coming from and landing where
+    /// the character is.
     /// </summary>
     /// <param name="amount">The damage before the shield and the player damage multiplier.</param>
     /// <param name="type">The damage type.</param>
@@ -471,6 +486,52 @@ public sealed partial class PlayerChannels
         AdminRefusal refusal = VitalsRefusal();
         healed = refusal == AdminRefusal.None ? vitals.Heal(amount ?? vitals.MaxHealth) : 0;
         health = vitals.Health;
+        return refusal;
+    }
+
+    /// <summary>
+    /// Downs the character with its full downed health (<see cref="PlayerVitals.Down"/>), whether or not damage is lethal:
+    /// it bleeds out unless revived.
+    /// </summary>
+    /// <param name="dbnoHealth">The character's downed health afterwards.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal Down(out double dbnoHealth)
+    {
+        AdminRefusal refusal = VitalsRefusal();
+        if (refusal == AdminRefusal.None && !_member.Vitals.Down())
+        {
+            refusal = AdminRefusal.NotAlive;
+        }
+
+        dbnoHealth = _member.Vitals.DbnoHealth;
+        return refusal;
+    }
+
+    /// <summary>Kills the character (<see cref="PlayerVitals.Kill"/>), whether or not damage is lethal: one who is up goes down and dies at once.</summary>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal Kill()
+    {
+        AdminRefusal refusal = VitalsRefusal();
+        if (refusal != AdminRefusal.None)
+        {
+            return refusal;
+        }
+
+        return _member.Vitals.Kill() ? AdminRefusal.None : AdminRefusal.Dead;
+    }
+
+    /// <summary>Revives the downed character (<see cref="PlayerVitals.Revive"/>): it gets up with the revive health.</summary>
+    /// <param name="health">The character's health afterwards.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal Revive(out double health)
+    {
+        AdminRefusal refusal = VitalsRefusal();
+        if (refusal == AdminRefusal.None && !_member.Vitals.Revive())
+        {
+            refusal = AdminRefusal.NotDowned;
+        }
+
+        health = _member.Vitals.Health;
         return refusal;
     }
 

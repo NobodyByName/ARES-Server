@@ -72,6 +72,15 @@ public static class AdminApi
     /// <summary>Heals a player by an amount, or to full health.</summary>
     public const string Heal = "heal";
 
+    /// <summary>Downs a player with full downed health, whether or not damage is lethal: they bleed out unless revived.</summary>
+    public const string Down = "down";
+
+    /// <summary>Kills a player on the spot, whether or not damage is lethal.</summary>
+    public const string Kill = "kill";
+
+    /// <summary>Revives a downed player.</summary>
+    public const string Revive = "revive";
+
     /// <summary>The call carried no valid operator token.</summary>
     public const string AuthenticationRequired = "operator_authentication_required";
 
@@ -94,7 +103,8 @@ public static class AdminApi
     public const string Busy = "raid_busy";
 
     /// <summary>Command names.</summary>
-    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnItem, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, Extract, Vanish, Damage, Heal];
+    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnItem, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, Extract, Vanish, Damage, Heal, Down, Kill,
+        Revive];
 
     /// <summary>Commands that act on one player, and where the player is among their arguments.</summary>
     public static IReadOnlyDictionary<string, int> PlayerArgument { get; } = new Dictionary<string, int>(StringComparer.Ordinal)
@@ -110,6 +120,9 @@ public static class AdminApi
         [Vanish] = 0,
         [Damage] = 0,
         [Heal] = 0,
+        [Down] = 0,
+        [Kill] = 0,
+        [Revive] = 0,
     };
 
     /// <summary>The damage type names <see cref="Damage"/> takes.</summary>
@@ -134,5 +147,8 @@ public static class AdminApi
         "vanish <player> [on|off]  Hide a player from ARCs and other players, or show them again (toggles without on/off)",
         $"damage <player> <amount> [type]  Deal damage to a player's body, through their shield (type {string.Join(", ", DamageTypes)}; Blunt by default)",
         "heal <player> [amount]  Heal a player by an amount, or to full health",
+        "down <player>  Down a player with full downed health, even when damage is not lethal: they bleed out unless revived",
+        "kill <player>  Kill a player on the spot, even when damage is not lethal",
+        "revive <player>  Revive a downed player",
     ];
 }
