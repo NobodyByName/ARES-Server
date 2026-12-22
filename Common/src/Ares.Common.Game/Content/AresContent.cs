@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Experience;
@@ -8,6 +9,7 @@ using Ares.Common.Game.Raids;
 using Ares.Common.Game.Skills;
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 
@@ -20,7 +22,8 @@ namespace Ares.Common.Game.Content;
 /// and tree canopies that hide players from them. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
 /// ARES ships it as <c>content/</c>, as close to the official game as known, and an operator edits it in place. Every
 /// file must be there. Every file is JSON (the backend's wire format where the backend serves it). Host and Raid load it once at startup; it is independent of the game data, against
-/// which <see cref="ItemContent"/> and <see cref="ItemDefinitions"/> resolve it.
+/// which <see cref="ItemContent"/> and <see cref="ItemDefinitions"/> resolve it. Files that belong to one map are in a folder of that map and are
+/// read with its game data (<see cref="ArcSpawners"/>).
 /// </summary>
 public sealed class AresContent
 {
@@ -75,9 +78,6 @@ public sealed class AresContent
     /// <summary>What destroyed ARCs hold, and how players search them.</summary>
     public const string ArcLootFile = "arc-loot.json";
 
-    /// <summary>The ARC spawners of each map.</summary>
-    public const string ArcSpawnersFile = "arc-spawners.json";
-
     /// <summary>How raids fill their map with ARCs, and how killed ARCs come back.</summary>
     public const string ArcPopulationFile = "arc-population.json";
 
@@ -89,6 +89,9 @@ public sealed class AresContent
 
     /// <summary>The folder of the ARCs' own files (<see cref="ArcFile"/>).</summary>
     public const string ArcsFolder = "arcs";
+
+    /// <summary>The folder that holds a folder for each raid map, named by its world name, with the map's own files (<see cref="ArcSpawnersFile"/>).</summary>
+    public const string MapsFolder = "maps";
 
     /// <summary>How players take damage beyond what the game data holds.</summary>
     public const string PlayerDamageFile = "player-damage.json";
@@ -115,7 +118,6 @@ public sealed class AresContent
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
     private readonly ArcLootDocument _arcLoot;
-    private readonly ArcSpawnersDocument _arcSpawners;
     private readonly VisibilityBlockersDocument _visibilityBlockers;
     private readonly CosmeticSeedDocument _cosmeticSeed;
     private readonly SkillTreeDocument _skillTree;
@@ -140,7 +142,6 @@ public sealed class AresContent
         _lootContents = Read<LootContentsDocument>(LootContentsFile);
         _lootRules = Read<LootRulesDocument>(LootRulesFile);
         _arcLoot = Read<ArcLootDocument>(ArcLootFile);
-        _arcSpawners = Read<ArcSpawnersDocument>(ArcSpawnersFile);
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
         _skillTree = Read<SkillTreeDocument>(SkillTreeFile);
@@ -319,8 +320,9 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
-        SkillTreeFile, .. Arcs.All.Select(ArcFile)];
+        LootRulesFile, ArcLootFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        SkillTreeFile, .. Arcs.All.Select(ArcFile),
+        .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
     /// <param name="arc">The ARC.</param>
@@ -330,6 +332,11 @@ public sealed class AresContent
         ArgumentNullException.ThrowIfNull(arc);
         return $"{ArcsFolder}/{arc.Name}.json";
     }
+
+    /// <summary>The file with the ARC spawners of a map.</summary>
+    /// <param name="world">The map's world name.</param>
+    /// <returns>Its path in the content folder.</returns>
+    public static string ArcSpawnersFile(string world) => $"{MapsFolder}/{world}/arc-spawners.json";
 
     /// <summary>Full path of the content folder it was loaded from.</summary>
     public string Directory { get; }
@@ -457,6 +464,13 @@ public sealed class AresContent
             held = held.Concat(System.IO.Directory.EnumerateFiles(arcs, "*.json").Select(path => $"{ArcsFolder}/{Path.GetFileName(path)}"));
         }
 
+        string maps = Path.Combine(full, MapsFolder);
+        if (System.IO.Directory.Exists(maps))
+        {
+            held = held.Concat(System.IO.Directory.EnumerateFiles(maps, "*.json", SearchOption.AllDirectories)
+                .Select(path => Path.GetRelativePath(full, path).Replace(Path.DirectorySeparatorChar, '/')));
+        }
+
         if (held.FirstOrDefault(name => !FileNames.Contains(name, StringComparer.Ordinal)) is { } unknown)
         {
             throw new AresContentException($"The content folder {full} holds {unknown}, which is not a content file. Content files: {string.Join(", ", FileNames)}.");
@@ -511,14 +525,20 @@ public sealed class AresContent
     public ArcLootSettings ArcLoot(GameDataSet data, LoadoutDefinitions items) =>
         ArcLootContent.Resolve(_arcLoot, data, items, problem => AresContentReader.Invalid(Directory, ArcLootFile, problem));
 
-    /// <summary>The ARC spawners of each map, checked against the game data.</summary>
+    /// <summary>Reads the ARC spawners of each loaded map, checked against the game data. The files of the other maps are left alone.</summary>
     /// <param name="data">The game data: the maps and their spline paths.</param>
-    /// <returns>The spawners of each map, by world name; a map absent here has none.</returns>
-    /// <exception cref="AresContentException">A spawner is malformed or names a map or route the game data does not have.</exception>
+    /// <returns>The spawners of each loaded map, by world name.</returns>
+    /// <exception cref="AresContentException">A map's file is missing or malformed, or a spawner names a route its map does not have.</exception>
     public IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>> ArcSpawners(GameDataSet data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return ArcContent.Spawners(_arcSpawners, data, problem => AresContentReader.Invalid(Directory, ArcSpawnersFile, problem));
+        return data.Maps.ToFrozenDictionary(map => map.WorldName, Spawners, StringComparer.Ordinal);
+
+        IReadOnlyList<ArcSpawner> Spawners(MapData map)
+        {
+            string file = ArcSpawnersFile(map.WorldName);
+            return ArcContent.Spawners(AresContentReader.Read<IReadOnlyList<ArcSpawnerDocument?>>(Directory, file), map, problem => AresContentReader.Invalid(Directory, file, problem));
+        }
     }
 
     /// <summary>The size of the map's visibility blockers, checked against the game data.</summary>

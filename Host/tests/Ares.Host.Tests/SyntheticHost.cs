@@ -235,7 +235,8 @@ internal static class SyntheticHost
             @default = new { guaranteed = new[] { new { item = ItemTechnicalNames.MetalParts } }, extraStacks = new { min = 0, max = 0 }, extra = Array.Empty<object>() },
             arcs = new Dictionary<string, object>(),
         });
-        Write(directory, AresContent.ArcSpawnersFile, new { maps = new Dictionary<string, object[]>() });
+        Directory.CreateDirectory(Path.Combine(directory, AresContent.MapsFolder, GameNames.Maps.Dam));
+        Write(directory, AresContent.ArcSpawnersFile(GameNames.Maps.Dam), Array.Empty<object>());
         Write(directory, AresContent.BulletImpactsFile, new
         {
             @default = "verySmall",

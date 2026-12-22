@@ -42,7 +42,7 @@ public sealed class RaidGameData
         LooseRolls = new LooseItemRolls(Items.Definitions.LootItems.Where(item => Items.Carried.ContainsKey(checked((ushort)item.UsableIndex))), data.Loot, contents);
         LootRules = content.LootRules(data, Items.Definitions);
         ArcLoot = content.ArcLoot(data, Items.Definitions);
-        ArcSpawners = content.ArcSpawners(data).GetValueOrDefault(Map.WorldName, []);
+        ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
         ArcMovement = content.ArcMovement;
         ArcRolling = content.ArcRolling;
         ArcSelfDestruct = content.ArcSelfDestruct;

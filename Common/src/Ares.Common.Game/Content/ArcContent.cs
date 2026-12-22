@@ -8,11 +8,7 @@ using Ares.Structs.Game.Physics;
 
 namespace Ares.Common.Game.Content;
 
-/// <summary><c>arc-spawners.json</c>: the ARC spawners of each map, by world name.</summary>
-internal sealed record ArcSpawnersDocument(
-    [property: JsonPropertyName("maps")] IReadOnlyDictionary<string, IReadOnlyList<ArcSpawnerDocument>> Maps);
-
-/// <summary>One ARC spawner of <c>arc-spawners.json</c> (see <see cref="ArcSpawner"/>).</summary>
+/// <summary>One of the ARC spawners a map's <c>arc-spawners.json</c> lists (see <see cref="ArcSpawner"/>).</summary>
 internal sealed record ArcSpawnerDocument(
     [property: JsonPropertyName("id")] string Id,
     [property: JsonPropertyName("label")] string Label,
@@ -142,8 +138,8 @@ internal sealed record BulletImpactsDocument(
     [property: JsonPropertyName("firearms")] IReadOnlyDictionary<string, string?> Firearms);
 
 /// <summary>
-/// Turns <c>arc-spawners.json</c>, the <c>movement</c> of an ARC's file and <c>bullet-impacts.json</c> into spawners,
-/// movement profiles and bullet impacts, refusing maps and routes the game data does not have.
+/// Turns a map's <c>arc-spawners.json</c>, the <c>movement</c> of an ARC's file and <c>bullet-impacts.json</c> into
+/// spawners, movement profiles and bullet impacts, refusing routes the map does not have.
 /// </summary>
 internal static class ArcContent
 {
@@ -159,69 +155,57 @@ internal static class ArcContent
     /// <param name="name">The name.</param>
     public static int SpeedIndex(string? name) => Array.IndexOf(s_speedNames, name);
 
-    /// <summary>Checks the spawners against the game data's maps and their spline paths.</summary>
-    /// <param name="document">The file.</param>
-    /// <param name="data">The game data.</param>
+    /// <summary>Checks a map's spawners against its spline paths.</summary>
+    /// <param name="rows">The map's file.</param>
+    /// <param name="map">The map.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
-    /// <returns>The spawners of each loaded map, by world name.</returns>
-    public static FrozenDictionary<string, IReadOnlyList<ArcSpawner>> Spawners(ArcSpawnersDocument document, GameDataSet data, Func<string, AresContentException> invalid)
+    /// <returns>The spawners, in the file's order.</returns>
+    public static IReadOnlyList<ArcSpawner> Spawners(IReadOnlyList<ArcSpawnerDocument?> rows, MapData map, Func<string, AresContentException> invalid)
     {
-        Dictionary<string, IReadOnlyList<ArcSpawner>> maps = new(StringComparer.Ordinal);
-        foreach ((string world, IReadOnlyList<ArcSpawnerDocument> rows) in document.Maps)
+        HashSet<string> routes = [.. map.SplinePaths.Select(path => path.Name)];
+        HashSet<string> ids = new(StringComparer.Ordinal);
+        List<ArcSpawner> spawners = [];
+        foreach ((ArcSpawnerDocument? entry, int position) in rows.Select((row, index) => (row, index + 1)))
         {
-            if (data.OtherMaps.Contains(world))
+            // The reader keeps null list entries, so each list is checked for them.
+            ArcSpawnerDocument row = entry ?? throw invalid(string.Create(CultureInfo.InvariantCulture, $"spawner #{position} is null"));
+            string where = $"spawner {row.Id}";
+            if (string.IsNullOrWhiteSpace(row.Id) || !ids.Add(row.Id))
             {
-                continue;
+                throw invalid(string.Create(CultureInfo.InvariantCulture, $"spawner #{position} needs an id of its own"));
             }
 
-            MapData map = data.FindMap(world) ?? throw invalid($"the game data has no map {world}");
-            HashSet<string> routes = [.. map.SplinePaths.Select(path => path.Name)];
-            HashSet<string> ids = new(StringComparer.Ordinal);
-            List<ArcSpawner> spawners = [];
-            foreach ((ArcSpawnerDocument? entry, int position) in rows.Select((row, index) => ((ArcSpawnerDocument?)row, index + 1)))
+            if (row.Location is not [var x, var y, var z] || !double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(z) || !double.IsFinite(row.Yaw))
             {
-                // The reader keeps null list entries, so each list is checked for them.
-                ArcSpawnerDocument row = entry ?? throw invalid(string.Create(CultureInfo.InvariantCulture, $"{world} spawner #{position} is null"));
-                string where = $"{world} spawner {row.Id}";
-                if (string.IsNullOrWhiteSpace(row.Id) || !ids.Add(row.Id))
-                {
-                    throw invalid(string.Create(CultureInfo.InvariantCulture, $"{world} spawner #{position} needs an id of its own"));
-                }
-
-                if (row.Location is not [var x, var y, var z] || !double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(z) || !double.IsFinite(row.Yaw))
-                {
-                    throw invalid($"{where} needs a location of three finite numbers and a finite yaw");
-                }
-
-                if (row.EnemyTypes.Count == 0 || row.EnemyTypes.Any(string.IsNullOrWhiteSpace))
-                {
-                    throw invalid($"{where} needs at least one enemy type, none empty");
-                }
-
-                string[] named = [.. row.Routes.OfType<string>()];
-                if (named.Length != row.Routes.Count)
-                {
-                    throw invalid($"{where} has a null route");
-                }
-
-                if (named.FirstOrDefault(route => !routes.Contains(route)) is { } missing)
-                {
-                    throw invalid($"{where} keeps to route {missing}, which {world} does not have");
-                }
-
-                if (row.GroupSearchRadius <= 0 || !double.IsFinite(row.GroupSearchRadius) || row.SpawnAreaRadius < 0 || !double.IsFinite(row.SpawnAreaRadius))
-                {
-                    throw invalid($"{where} needs a positive groupSearchRadius and a spawnAreaRadius of zero or more");
-                }
-
-                spawners.Add(new ArcSpawner(row.Id, row.Label, row.Class, new Vector3D(x, y, z), row.Yaw, row.EnemyTable, [.. row.EnemyTypes], named,
-                    row.GroupSearchRadius, row.SpawnAreaRadius));
+                throw invalid($"{where} needs a location of three finite numbers and a finite yaw");
             }
 
-            maps[world] = spawners;
+            if (row.EnemyTypes.Count == 0 || row.EnemyTypes.Any(string.IsNullOrWhiteSpace))
+            {
+                throw invalid($"{where} needs at least one enemy type, none empty");
+            }
+
+            string[] named = [.. row.Routes.OfType<string>()];
+            if (named.Length != row.Routes.Count)
+            {
+                throw invalid($"{where} has a null route");
+            }
+
+            if (named.FirstOrDefault(route => !routes.Contains(route)) is { } missing)
+            {
+                throw invalid($"{where} keeps to route {missing}, which {map.WorldName} does not have");
+            }
+
+            if (row.GroupSearchRadius <= 0 || !double.IsFinite(row.GroupSearchRadius) || row.SpawnAreaRadius < 0 || !double.IsFinite(row.SpawnAreaRadius))
+            {
+                throw invalid($"{where} needs a positive groupSearchRadius and a spawnAreaRadius of zero or more");
+            }
+
+            spawners.Add(new ArcSpawner(row.Id, row.Label, row.Class, new Vector3D(x, y, z), row.Yaw, row.EnemyTable, [.. row.EnemyTypes], named,
+                row.GroupSearchRadius, row.SpawnAreaRadius));
         }
 
-        return maps.ToFrozenDictionary(StringComparer.Ordinal);
+        return spawners;
     }
 
     /// <summary>Checks an ARC's movement: every value in its range.</summary>
