@@ -124,6 +124,7 @@ public sealed partial class PlayerChannels
             throw new InvalidPacketException("Player delivery already started");
         }
 
+        _raid.Timer.Start(_raid.Clock());
         IEnumerable<ulong> roots = _raid.StaticActors.Select(actor => actor.Guid)
             .Concat(_raid.SpawnedActors.Select(actor => actor.Archetype))
             .Concat(_raid.SpawnedActors.SelectMany(actor => actor.RequiredGuids))

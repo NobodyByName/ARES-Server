@@ -33,10 +33,11 @@ namespace Ares.Raid;
 /// <param name="DamageType">The damage type of <c>damage</c>.</param>
 /// <param name="Item">Technical name of the item <c>spawn-item</c> spawns.</param>
 /// <param name="Quantity">The amount of the stack <c>spawn-item</c> spawns.</param>
+/// <param name="Seconds">The time left <c>time-left</c> sets.</param>
 public sealed record AdminRequest(string Name, string? Player = null, Vector3D? Position = null, double? YawDegrees = null,
     int? Container = null, int? FreeStanding = null, LootContainerClass? Class = null, ArcClass? Arc = null, string? Spawner = null,
     int? ArcIndex = null, string? Part = null, ArcAlertWord? Alertness = null, bool? Vanished = null, double? Amount = null,
-    ArcDamageType? DamageType = null, string? Item = null, int? Quantity = null);
+    ArcDamageType? DamageType = null, string? Item = null, int? Quantity = null, double? Seconds = null);
 
 /// <summary>What <c>arc-alert</c> holds an ARC at: an alertness, or released to its own.</summary>
 public enum ArcAlertWord
@@ -205,6 +206,8 @@ public sealed class RaidAdmin : IAdminService
                 return (new AdminRequest(AdminApi.Heal, words[0], Amount: healing), []);
             case (AdminApi.Down or AdminApi.Kill or AdminApi.Revive, 1):
                 return (new AdminRequest(command.Name.ToLowerInvariant(), words[0]), []);
+            case (AdminApi.TimeLeft, 1) when Number(words[0]) is >= 0 and var seconds:
+                return (new AdminRequest(AdminApi.TimeLeft, Seconds: seconds), []);
             default:
                 return (null, Usage());
         }
@@ -272,6 +275,8 @@ public sealed class RaidAdmin : IAdminService
                     return AdminResult.Success(players.Length == 0 ? ["No players connected."] : [.. players.Select(Describe)]);
                 case AdminApi.DespawnArcs:
                     return AdminResult.Success(players.Length == 0 ? ["No players connected."] : [$"Despawned {players[0].DespawnArcs()} ARCs."]);
+                case AdminApi.TimeLeft:
+                    return players.Length == 0 ? AdminResult.Success(["No players connected."]) : SetTimeLeft(players[0], request.Seconds!.Value);
                 case AdminApi.SpawnArcAt:
                     return players.Length == 0 ? AdminResult.Success(["No players connected."]) : SpawnArcAt(players[0], request.Arc!, request.Spawner!);
                 case AdminApi.ArcBreak or AdminApi.ArcKill:
@@ -315,6 +320,11 @@ public sealed class RaidAdmin : IAdminService
             return AdminResult.Failure(StatusCodes.Status500InternalServerError, "admin_command_failed", [error.Message]);
         }
     }
+
+    private static AdminResult SetTimeLeft(PlayerChannels player, double seconds) => player.SetTimeLeft(seconds)
+        ? AdminResult.Success([string.Create(CultureInfo.InvariantCulture, $"The raid has {seconds:0.#} s left.")])
+        : AdminResult.Failure(StatusCodes.Status400BadRequest, "invalid_time_left",
+            [string.Create(CultureInfo.InvariantCulture, $"The time left must be 0 to {player.LongestTimeLeft:0.#} seconds.")]);
 
     private static AdminResult Teleport(PlayerChannels player, Vector3D position, double? yawDegrees)
     {

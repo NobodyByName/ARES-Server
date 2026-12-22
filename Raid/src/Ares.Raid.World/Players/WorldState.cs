@@ -79,6 +79,9 @@ public sealed record WorldPlayer(
     /// <summary>The character's component that keeps to playable areas (<see cref="PlayableAreaClasses.AgentComponentName"/>).</summary>
     public ulong PlayableAreaAgent { get; init; }
 
+    /// <summary>The controller's announcement component (<see cref="StageTimeAnnouncements.ComponentName"/>).</summary>
+    public ulong Announcements { get; init; }
+
     /// <summary>
     /// Network ids of the objects of the items the character can hold when it joins, keyed by their inventory identities.
     /// </summary>
@@ -116,15 +119,17 @@ public sealed partial class WorldState
     /// <param name="gameData">The game data: the map's game mode and the shield's health.</param>
     /// <param name="matchId">Match id of the reservation.</param>
     /// <param name="sessionSeed">Session seed (0 to 2^31 - 1).</param>
-    public WorldState(ReplicationContext replication, WorldImports imports, RaidGameData gameData, string matchId, int sessionSeed)
+    /// <param name="timer">The raid's session timer.</param>
+    public WorldState(ReplicationContext replication, WorldImports imports, RaidGameData gameData, string matchId, int sessionSeed, RaidTimer timer)
     {
+        ArgumentNullException.ThrowIfNull(timer);
         Replication = replication ?? throw new ArgumentNullException(nameof(replication));
         _imports = imports ?? throw new ArgumentNullException(nameof(imports));
         ArgumentNullException.ThrowIfNull(gameData);
         _gameMode = gameData.Map.GameMode;
         MatchId = matchId ?? throw new ArgumentNullException(nameof(matchId));
         ArgumentOutOfRangeException.ThrowIfNegative(sessionSeed);
-        WorldActor state = Add(_gameMode.GameState.Class, default, new Dictionary<string, object?>
+        WorldActor state = Add(_gameMode.GameState.Class, default, new Dictionary<string, object?>(StageTimes(timer))
         {
             [PropertyNames.Role] = (ulong)NetRole.Authority,
             [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
@@ -137,6 +142,7 @@ public sealed partial class WorldState
         });
         Replication.Encode(state.ClassPath, state.Properties, Objects([]));
         GameState = state;
+        ShutdownInfo = Next();
     }
 
     /// <summary>Replication context of the world.</summary>
@@ -167,12 +173,6 @@ public sealed partial class WorldState
                 .Select(item => item.Value)],
             [Replication.Encode(GameState.ClassPath, properties, Objects([GameState.Guid]))]);
     }
-
-    /// <summary>The game state's world time: clients derive the server's clock from it.</summary>
-    /// <param name="seconds">The raid's world time in seconds.</param>
-    /// <returns>The game state content.</returns>
-    public ActorContentBlock WorldTime(double seconds) =>
-        Replication.Encode(GameState.ClassPath, new Dictionary<string, object?> { [PropertyNames.ReplicatedWorldTimeSecondsDouble] = seconds }, Objects([]));
 
     /// <summary>A player's actors, created at <paramref name="spawn"/> on first use.</summary>
     /// <param name="principal">The player.</param>
@@ -272,7 +272,7 @@ public sealed partial class WorldState
                     .OfType<ContainerItem>().Where(item => _imports.HeldItemClasses.ContainsKey(item.AssetIndex))
                     .ToDictionary(item => item.Id, _ => Next()) ?? [],
             };
-            player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next(), Emote = Next(), PlayableAreaAgent = Next() };
+            player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next(), Emote = Next(), PlayableAreaAgent = Next(), Announcements = Next() };
             _players[principal.UserId] = player;
             return player;
         }

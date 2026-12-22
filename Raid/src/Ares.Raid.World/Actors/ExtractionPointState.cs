@@ -54,11 +54,34 @@ public readonly record struct ExtractionPointState(ExtractionState State, double
     /// <summary>Server world time its doors last started closing, once they did; null from its next arrival on.</summary>
     public double? ClosingAt { get; init; }
 
+    /// <summary>
+    /// Server world time the elevator was shut down for the rest of the raid, or null. One that was called before still
+    /// comes and leaves, and is disabled from then on; any other is disabled at once.
+    /// </summary>
+    public double? ShutAt { get; init; }
+
     /// <summary>Whether players can leave with the elevator: its doors are open, or closing with them inside.</summary>
     public bool CanExtract => State is ExtractionState.Ready or ExtractionState.Closing;
 
     /// <summary>
-    /// The extraction timer: it starts when the elevator is ready and lasts the raid settings' extraction time plus the
+    /// Seconds a ready elevator stays open when nobody descends: the raid settings' extraction time, or less when it is shut
+    /// down (at most the settings' shutdown time after that, or after it got ready if that is later).
+    /// </summary>
+    /// <param name="readyAt">Server world time it got ready.</param>
+    /// <param name="map">The map's data: what its elevators share.</param>
+    /// <param name="raid">The raid settings: the extraction time.</param>
+    /// <returns>The seconds.</returns>
+    public double OpenSeconds(double readyAt, MapData map, RaidSettings raid)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(raid);
+        return ShutAt is { } shutAt
+            ? Math.Min(raid.ExtractionSeconds, Math.Max(shutAt - readyAt, 0) + map.ExtractionElevator.Settings.ShutdownMaxExtractionSeconds)
+            : raid.ExtractionSeconds;
+    }
+
+    /// <summary>
+    /// The extraction timer: it starts when the elevator is ready and lasts until it closes by itself, plus the
     /// doors' closing; once the doors start closing it ends when they are closed, and after that it keeps its length
     /// with no start.
     /// </summary>
@@ -72,9 +95,9 @@ public readonly record struct ExtractionPointState(ExtractionState State, double
         ExtractionElevator elevator = map.ExtractionElevator;
         return (State, ChangedAt, ReadyAt, ClosingAt) switch
         {
-            (ExtractionState.Ready, { } readyAt, _, _) => new ExtractionTimer(readyAt, raid.ExtractionSeconds + elevator.DoorsSeconds),
+            (ExtractionState.Ready, { } readyAt, _, _) => new ExtractionTimer(readyAt, OpenSeconds(readyAt, map, raid) + elevator.DoorsSeconds),
             (ExtractionState.Closing, _, { } readyAt, { } closingAt) => new ExtractionTimer(readyAt, closingAt - readyAt + elevator.DoorsSeconds),
-            (ExtractionState.Closed, _, { } readyAt, { } closingAt) => new ExtractionTimer(elevator.NoExtractionStartedTime, closingAt - readyAt + elevator.DoorsSeconds),
+            (ExtractionState.Closed or ExtractionState.Disabled, _, { } readyAt, { } closingAt) => new ExtractionTimer(elevator.NoExtractionStartedTime, closingAt - readyAt + elevator.DoorsSeconds),
             _ => null,
         };
     }
@@ -84,7 +107,7 @@ public readonly record struct ExtractionPointState(ExtractionState State, double
     /// The call button is usable while the elevator is closed, runs while it is pressed, and has succeeded (unusable)
     /// from the elevator's arrival until it closes. The descend switches are usable once it is ready; the held one runs,
     /// and the one that sent the elevator off has succeeded (unusable) until it is ready again. Repair buttons stay
-    /// disabled.
+    /// disabled, and so are the other buttons of an elevator that is shut down.
     /// </remarks>
     /// <param name="map">The map's data: its elevator buttons.</param>
     /// <returns>The button states.</returns>

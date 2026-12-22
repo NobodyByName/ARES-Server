@@ -63,7 +63,10 @@ public sealed class RaidWorld
         FramesSection = worlds.Profile.Section(PlayerProfileGroup, "frames");
         FamilySections = worlds.Profile.Sections(PlayerProfileGroup);
         StartedAt = Clock();
-        State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed);
+        Timer = new RaidTimer(round);
+        Shutdowns = new ElevatorShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed);
+        ShutdownSound = round.ExtractionShutdownSound is { } sound ? Imports.Sounds[sound] : 0;
+        State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer);
         ReplicationContext replication = worlds.Replication;
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         Loot = new LootCatalog(GameData, replication, round.Name, ActiveDataLayers, seed, worlds.LootRules);
@@ -291,6 +294,12 @@ public sealed class RaidWorld
     /// <summary>Extraction elevator state of this raid.</summary>
     public ExtractionStates ExtractionStates { get; }
 
+    /// <summary>When the raid's elevators shut down.</summary>
+    public ElevatorShutdowns Shutdowns { get; }
+
+    /// <summary>The sound of the warnings of an elevator's shutdown (<see cref="WorldImports.Sounds"/>), or 0 for none.</summary>
+    public ulong ShutdownSound { get; }
+
     /// <summary>
     /// The players still in the raid (not left, not departed with an elevator, not dead; a downed one counts) whose last
     /// reported location is inside an elevator's extraction zone.
@@ -461,9 +470,12 @@ public sealed class RaidWorld
     /// <summary>Monotonic clock in seconds.</summary>
     public Func<double> Clock { get; }
 
+    /// <summary>The raid's session timer: the time left before it ends. Used on the game loop only.</summary>
+    public RaidTimer Timer { get; }
+
     /// <summary>
     /// Advances what the whole raid shares once per server tick, before the tick's player services: the ARCs, then the
-    /// downed players' bleed. From the first tick on, player services no longer advance them.
+    /// downed players' bleed and the raid's end. From the first tick on, player services no longer advance them.
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Tick(double now)
@@ -492,14 +504,20 @@ public sealed class RaidWorld
     }
 
     // Runs the bleed of the players still in the raid up to the time. The character of a player who left the raid without
-    // extracting is killed where it stands: it stays as their body.
+    // extracting is killed where it stands: it stays as their body. So is every character still in the raid once it is
+    // over: when its elevators are all shut down and gone, or at the end of its grace period.
     private void AdvancePlayers(double now)
     {
         double world = WorldSeconds(now);
+        Shutdowns.Advance(Timer.DisplayedTimeLeft(now), world);
+        bool over = Shutdowns.Over || Timer.Expired(now);
         foreach (RaidPlayer player in Players)
         {
             switch (player)
             {
+                case { Left: false, Departed: false, SpawnedAt: not null, Vitals.IsDead: false } when over && !Leaving(player.Id):
+                    player.Vitals.Kill(PlayerDeathCause.TimeExpired);
+                    break;
                 case { Left: false, Departed: false }:
                     player.Vitals.Advance(world);
                     break;
@@ -509,6 +527,9 @@ public sealed class RaidWorld
             }
         }
     }
+
+    // Whether a player is on their way out of the raid, inside an elevator that left.
+    private bool Leaving(long player) => Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true);
 
     /// <summary>The players' input frame service in the loop profile.</summary>
     internal LoopProfile.Timed FramesSection { get; }

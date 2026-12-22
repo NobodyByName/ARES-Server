@@ -54,14 +54,14 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
         _lighting = lighting;
         MapCollision = collision;
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn);
-        ReplicationCatalog catalog = WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData));
+        ReplicationCatalog catalog = WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData)));
         Imports = new WorldImports(catalog, gameData);
         Replication = new ReplicationContext(
             catalog,
             [KnownEnums.NetRole, KnownEnums.GamePhase, KnownEnums.ViewTargetBlendFunction, DoorClasses.InteractionState,
                 DoorClasses.ExploitPreventionAreaState, ExtractionClasses.StateEnum, KnownEnums.ItemContainerSoundState, KnownEnums.ItemEndUseReason,
                 KnownEnums.ItemUseEffectPositionSource, KnownEnums.EmoteLocoMode, KnownEnums.EmoteQuickReplyState, KnownEnums.PingBroadcastType,
-                KnownEnums.ExperienceRewardSource, DownedProtocol.PlayerStateStatusEnum],
+                KnownEnums.ExperienceRewardSource, KnownEnums.AnnouncementPriority, DownedProtocol.PlayerStateStatusEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         Doors = new DoorCatalog(Replication, paths, gameData.Map, gameData.Data.Items);

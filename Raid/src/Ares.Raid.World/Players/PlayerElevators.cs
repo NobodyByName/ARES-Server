@@ -77,6 +77,15 @@ internal sealed class PlayerElevators : IPlayerFamily
     /// <summary>Whether this player holds a descend switch now.</summary>
     public bool Descending => _descent is not null;
 
+    /// <summary>Whether the client has every elevator it can have, so that it knows them by their ids.</summary>
+    /// <param name="raid">The raid.</param>
+    /// <returns>True once their channels are open, but for those that failed.</returns>
+    public bool Delivered(RaidWorld raid)
+    {
+        ArgumentNullException.ThrowIfNull(raid);
+        return raid.Extraction.Points.All(point => _failed.Contains(point.Index) || _elevators.GetValueOrDefault(point.Index).State == ElevatorChannel.Open);
+    }
+
     /// <summary>A copy for speculative packet processing.</summary>
     /// <returns>The copy.</returns>
     public PlayerElevators Copy()

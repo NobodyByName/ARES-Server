@@ -42,6 +42,8 @@ public sealed class RaidAdminTests
     [InlineData("down", "42")]
     [InlineData("KILL", "Alice")]
     [InlineData("revive", "42")]
+    [InlineData("time-left", "0")]
+    [InlineData("time-left", "605.5")]
     public void Valid_commands_are_read(string name, params string[] arguments)
     {
         (AdminRequest? request, IReadOnlyList<string> problem) = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand(name, arguments));
@@ -85,6 +87,9 @@ public sealed class RaidAdminTests
     [InlineData("heal")]
     [InlineData("heal", "42", "-5")]
     [InlineData("heal", "42", "NaN")]
+    [InlineData("time-left")]
+    [InlineData("time-left", "-1")]
+    [InlineData("time-left", "soon")]
     [InlineData("explode", "42")]
     [InlineData("down")]
     [InlineData("down", "42", "now")]

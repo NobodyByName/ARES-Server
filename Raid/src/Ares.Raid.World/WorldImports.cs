@@ -12,7 +12,7 @@ namespace Ares.Raid.World;
 /// Static object exports of the Dam world: the player actors' class defaults, the map's persistent
 /// level and its script actor, the game state and game mode, the data layers and global actors, the
 /// playable area, the HUD, the attribute set classes, the effects healing items play when a use completes and the animation sequences of the
-/// emotes. Map objects
+/// emotes, and the sounds of the elevators' shutdown warnings. Map objects
 /// are never loaded by the client from an export (it loads the map itself on Welcome).
 /// </summary>
 public sealed class WorldImports
@@ -28,6 +28,7 @@ public sealed class WorldImports
     private readonly Dictionary<string, ulong> _classes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ulong> _itemEffects = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ulong> _animations = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ulong> _sounds = new(StringComparer.Ordinal);
     private readonly List<(GlobalActor Actor, ulong Guid)> _globalActors = [];
 
     /// <summary>Builds the exports.</summary>
@@ -109,6 +110,12 @@ public sealed class WorldImports
             _animations[animation] = Add(outer, animationName, AssetChecksum);
         }
 
+        foreach (string sound in dam.Rounds.Select(round => round.ExtractionShutdownSound).OfType<string>().Distinct(StringComparer.Ordinal))
+        {
+            (string soundPackage, string soundName) = Split(sound);
+            _sounds[sound] = Add(Add(0, soundPackage, package), soundName, AssetChecksum);
+        }
+
         Exports = new ObjectExports(_records);
     }
 
@@ -160,6 +167,30 @@ public sealed class WorldImports
             : catalog.WithReferenceClasses([new ReferenceClass(sequence, ClassPaths.Object)]);
     }
 
+    /// <summary>
+    /// The replication schemas with the class of the sounds of the elevators' shutdown warnings, which the schemas know only
+    /// as the type of the member that names one.
+    /// </summary>
+    /// <param name="catalog">The replication schemas.</param>
+    /// <returns>The schemas with the sound class.</returns>
+    public static ReplicationCatalog WithExtractionClasses(ReplicationCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        string sound = SoundClass(catalog);
+        return catalog.Classes.ContainsKey(sound) || catalog.ReferenceClasses.ContainsKey(sound) ? catalog
+            : catalog.WithReferenceClasses([new ReferenceClass(sound, ClassPaths.Object)]);
+    }
+
+    /// <summary>The class of the sounds an announcement names.</summary>
+    /// <param name="catalog">The replication schemas.</param>
+    /// <returns>The class path.</returns>
+    public static string SoundClass(ReplicationCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return catalog.Property($"{StructPaths.WorldActivityAnnouncement}.{PropertyNames.Audio}").TypePath
+            ?? throw new InvalidOperationException("The announcement names no sound class");
+    }
+
     /// <summary>The class of the animation sequences an emote's animation data names.</summary>
     /// <param name="catalog">The replication schemas.</param>
     /// <returns>The class path.</returns>
@@ -199,6 +230,9 @@ public sealed class WorldImports
 
     /// <summary>Exports of the animation sequences of the raid's emotes (<see cref="RaidEmotes.Animations"/>), by object path.</summary>
     public IReadOnlyDictionary<string, ulong> Animations => _animations;
+
+    /// <summary>Exports of the sounds of the rounds' elevator shutdown warnings, by object path.</summary>
+    public IReadOnlyDictionary<string, ulong> Sounds => _sounds;
 
     /// <summary>Global actors of the persistent level with their ids.</summary>
     public IReadOnlyList<(GlobalActor Actor, ulong Guid)> GlobalActors => _globalActors;

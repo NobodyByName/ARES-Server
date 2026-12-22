@@ -81,6 +81,9 @@ public static class AdminApi
     /// <summary>Revives a downed player.</summary>
     public const string Revive = "revive";
 
+    /// <summary>Sets the time left in the raid, as players see it.</summary>
+    public const string TimeLeft = "time-left";
+
     /// <summary>The call carried no valid operator token.</summary>
     public const string AuthenticationRequired = "operator_authentication_required";
 
@@ -104,7 +107,7 @@ public static class AdminApi
 
     /// <summary>Command names.</summary>
     public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnItem, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, Extract, Vanish, Damage, Heal, Down, Kill,
-        Revive];
+        Revive, TimeLeft];
 
     /// <summary>Commands that act on one player, and where the player is among their arguments.</summary>
     public static IReadOnlyDictionary<string, int> PlayerArgument { get; } = new Dictionary<string, int>(StringComparer.Ordinal)
@@ -150,5 +153,6 @@ public static class AdminApi
         "down <player>  Down a player with full downed health, even when damage is not lethal: they bleed out unless revived",
         "kill <player>  Kill a player on the spot, even when damage is not lethal",
         "revive <player>  Revive a downed player",
+        "time-left <seconds>  Set the time left in the raid, as players see it on their map (0 starts the grace period)",
     ];
 }

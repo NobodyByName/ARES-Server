@@ -30,6 +30,9 @@ public enum PlayerDeathCause : byte
 
     /// <summary>A fall's damage took the last health or downed health.</summary>
     Fall = 7,
+
+    /// <summary>The raid's time ran out with the character still in it.</summary>
+    TimeExpired = 8,
 }
 
 /// <summary>A character's death.</summary>

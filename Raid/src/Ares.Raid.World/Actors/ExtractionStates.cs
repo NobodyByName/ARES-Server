@@ -15,7 +15,8 @@ public sealed record ExtractionDeparture(double At, IReadOnlyList<long> Players)
 /// and the settings' summon hold) the elevator arrives, and it is ready (doors open, descend switches usable) the raid
 /// settings' extraction ready time later. A held descend switch (its alignment, then the settings' extraction hold)
 /// closes the doors; so does the end of the raid settings' extraction time with nobody descending. The elevator has left
-/// (closed, callable again) once the doors have closed.
+/// (closed, callable again) once the doors have closed. During the raid the elevators shut down for good, one after the
+/// other (<see cref="ElevatorShutdowns"/>).
 /// </summary>
 public sealed class ExtractionStates
 {
@@ -114,6 +115,26 @@ public sealed class ExtractionStates
     }
 
     /// <summary>
+    /// Shuts an elevator down for the rest of the raid; does nothing once it is. One that is closed and not called is
+    /// disabled at once. One that was called still comes, or stays ready for at most the settings' shutdown time, and is
+    /// disabled once it has left.
+    /// </summary>
+    /// <param name="index">Elevator index.</param>
+    /// <param name="at">Server world time, in seconds.</param>
+    public void ShutDown(int index, double at)
+    {
+        ExtractionPointState state = _states[index];
+        if (state.ShutAt is not null)
+        {
+            return;
+        }
+
+        _states[index] = state is { State: ExtractionState.Closed, CalledAt: null }
+            ? state with { State = ExtractionState.Disabled, ChangedAt = at, ShutAt = at }
+            : state with { ShutAt = at };
+    }
+
+    /// <summary>
     /// Moves elevators on to where the time puts them, each change at its exact time: called ones arrive once the call
     /// press has run and are ready after the arrival time; a ready one starts closing when a descend hold succeeds or
     /// its extraction time is over, whichever comes first, and has left once its doors have closed.
@@ -138,7 +159,7 @@ public sealed class ExtractionStates
 
             if (state is { State: ExtractionState.Ready, ChangedAt: { } ready })
             {
-                double timeout = ready + _raid.ExtractionSeconds;
+                double timeout = ready + state.OpenSeconds(ready, _map, _raid);
                 ExtractionDescent? descent = state.Descent;
                 double closing = descent is { } held && held.EndsAt(_map) < timeout ? held.EndsAt(_map) : timeout;
                 if (at >= closing)
@@ -161,7 +182,12 @@ public sealed class ExtractionStates
 
             if (state is { State: ExtractionState.Closing, ChangedAt: { } closingAt } && at >= closingAt + _map.ExtractionElevator.DoorsSeconds)
             {
-                state = state with { State = ExtractionState.Closed, ChangedAt = closingAt + _map.ExtractionElevator.DoorsSeconds, CalledBy = null };
+                state = state with
+                {
+                    State = state.ShutAt is null ? ExtractionState.Closed : ExtractionState.Disabled,
+                    ChangedAt = closingAt + _map.ExtractionElevator.DoorsSeconds,
+                    CalledBy = null,
+                };
                 _departures[index] = new ExtractionDeparture(closingAt, inside?.Invoke(index) ?? []);
             }
 

@@ -249,6 +249,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceDowned(io.Sender, now);
         ServiceEmote(io.Sender);
         ServicePlayableArea(io.Sender);
+        ServiceTimeAnnouncements(io.Sender, now);
+        ServiceShutdownTimes(io.Sender);
         foreach (IPlayerFamily family in Families)
         {
             using LoopProfile.Timer timer = _raid.FamilySections.For(family.GetType()).Time();
@@ -504,8 +506,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _inputAckSent = frame;
     }
 
-    // The game state's world time, once its channel is open and then every second: the client's server clock
-    // (raid timers, cooldowns) follows it.
+    // The game state's world time and the time left in the raid, once its channel is open and then every second: the
+    // client's server clock (cooldowns) and its raid timer follow them.
     private void ServiceWorldTime(ReliableSender sender, double now)
     {
         if (Phase < DeliveryPhase.PlayerOpensReady || (_worldTimeKey is { } key && sender.Pending(key))
@@ -514,7 +516,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             return;
         }
 
-        _worldTimeKey = sender.Queue(Bunches.Actor(ChannelLayout.GameState, _raid.State.WorldTime(_raid.WorldSeconds(now))));
+        _worldTimeKey = sender.Queue(Bunches.Actor(ChannelLayout.GameState, _raid.State.WorldTime(_raid.WorldSeconds(now), _raid.Timer.TimeLeft(now))));
         _worldTimeSentAt = now;
     }
 
