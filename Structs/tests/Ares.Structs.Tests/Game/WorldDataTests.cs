@@ -1,4 +1,5 @@
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
@@ -68,5 +69,17 @@ public sealed class WorldDataTests
         Assert.Equal(Enum.GetNames<CurrentInteractionState>(), DoorClasses.InteractionState.Names);
         Assert.Equal(DoorClasses.InteractionState.Names.Count, DoorClasses.InteractionState.MaxValue);
         Assert.Equal(EnumPaths.ECurrentInteractionState, DoorClasses.InteractionState.Path);
+    }
+
+    [Fact]
+    public void A_downed_character_may_use_door_buttons_and_elevator_calls_and_descents_only()
+    {
+        Assert.All(DoorClasses.InteractionComponents, component => Assert.True(DownedInteractable.Allows(DoorClasses.ActorClass, component)));
+        Assert.True(DownedInteractable.Allows(DoorClasses.ActorClass, DoorClasses.UnlockInteractionComponent));
+        Assert.False(DownedInteractable.Allows(DoorClasses.ActorClass, DoorClasses.BreachInteractionComponent));
+        Assert.All(ExtractionClasses.Buttons, button =>
+            Assert.Equal(button.Role != ExtractionButtonRole.Repair, DownedInteractable.Allows(ExtractionClasses.ActorClass, button.Component)));
+        Assert.False(DownedInteractable.Allows(ExtractionClasses.ActorClass, DoorClasses.UnlockInteractionComponent));
+        Assert.False(DownedInteractable.Allows(LadderLogic.ActorClass, LadderParameters.TopEntryInteraction));
     }
 }

@@ -266,6 +266,12 @@ public sealed partial class PlayerChannels
     public IReadOnlyList<string> UnknownInteractionRequests => _unknownRequests;
 
     /// <summary>
+    /// Presses refused because the character was downed (on an interaction a downed character may not use) or dead,
+    /// oldest first, as life state target request@input frame.
+    /// </summary>
+    public IReadOnlyList<string> RefusedInteractionRequests => _refusedRequests;
+
+    /// <summary>
     /// Bullet hits this player's client reported, by what they landed on (an ARC, anything else known, a spawned actor
     /// the client was never given), and bullet proxy calls that did not decode.
     /// </summary>

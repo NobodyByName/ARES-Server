@@ -520,6 +520,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             ["departure"] = channels.Departure,
             ["elevator_requests"] = string.Join(", ", channels.ElevatorRequests),
             ["unknown_interaction_requests"] = string.Join(", ", channels.UnknownInteractionRequests),
+            ["refused_interaction_requests"] = string.Join(", ", channels.RefusedInteractionRequests),
             ["unhandled_calls"] = calls,
         };
     }

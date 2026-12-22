@@ -151,6 +151,20 @@ internal sealed class PlayerDoors : IPlayerFamily
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         UsableDoor(player, target) is not null || BreachableDoor(player, target) is not null || UnlockableDoor(player, target) is not null;
 
+    /// <summary>Whether an interaction is a door button a downed character may use (<see cref="DownedInteractable"/>).</summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="button">The button's interaction.</param>
+    /// <returns>True for a door's open/close or unlock button.</returns>
+    public static bool UsableWhileDowned(RaidWorld raid, ulong button)
+    {
+        ArgumentNullException.ThrowIfNull(raid);
+        string? component = raid.Doors.ByButton(button) is { } door ? DoorClasses.InteractionComponents[door.Buttons.ToList().IndexOf(button)]
+            : raid.Doors.ByUnlock(button) is not null ? DoorClasses.UnlockInteractionComponent
+            : raid.Doors.ByBreach(button) is not null ? DoorClasses.BreachInteractionComponent
+            : null;
+        return component is not null && DownedInteractable.Allows(DoorClasses.ActorClass, component);
+    }
+
     /// <summary>Whether the client has a door button (open/close, breach or unlock): its door is replicated on this connection.</summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="button">The button's interaction.</param>

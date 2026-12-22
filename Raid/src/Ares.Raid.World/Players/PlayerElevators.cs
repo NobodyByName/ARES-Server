@@ -141,6 +141,16 @@ internal sealed class PlayerElevators : IPlayerFamily
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => Callable(player, target) is not null || Descendable(player, target) is not null;
 
+    /// <summary>Whether an interaction is an elevator button a downed character may use (<see cref="DownedInteractable"/>).</summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="button">The button's interaction.</param>
+    /// <returns>True for an elevator's call button or descend switch.</returns>
+    public static bool UsableWhileDowned(RaidWorld raid, ulong button)
+    {
+        ArgumentNullException.ThrowIfNull(raid);
+        return raid.Extraction.ByButton(button) is { } elevator && DownedInteractable.Allows(ExtractionClasses.ActorClass, elevator.Button.Component);
+    }
+
     /// <summary>
     /// A descend hold is a hold that movement input cancels, like a breach (the client stops it on its side and sends
     /// no request): the server watches the player's movement axes after the press frame.

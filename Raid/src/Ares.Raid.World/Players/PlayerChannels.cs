@@ -77,6 +77,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerPawnFrames _frames = new();
     private BoundedLog _unknownRequests = new(InteractionRequestLog);
     private BoundedLog _rejectedInventory = new(InteractionRequestLog);
+    private BoundedLog _refusedRequests = new(InteractionRequestLog);
     private InteractionRequest? _lastLoggedRequest;
     private PlayerDoors _doors;
     private PlayerExploitAreas _areas;
@@ -155,6 +156,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._weaponRequests = [.. _weaponRequests];
         copy._unknownRequests = _unknownRequests.Copy();
         copy._rejectedInventory = _rejectedInventory.Copy();
+        copy._refusedRequests = _refusedRequests.Copy();
         copy._doors = _doors.Copy();
         copy._areas = _areas.Copy();
         copy._ladders = _ladders.Copy();
@@ -429,6 +431,18 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             return;
         }
 
+        if (!LifeAllows(request.Target))
+        {
+            // Nothing starts: no family takes the request, and the character's frames keep no focus on the interaction,
+            // which ends the client's own attempt.
+            if (!repeated)
+            {
+                _refusedRequests.Add($"{_member.Vitals.Status} 0x{request.Target:x} {request.Request}@{request.Frame}");
+            }
+
+            return;
+        }
+
         // The families take the request in turn until one ends it.
         foreach (IPlayerFamily family in RequestOrder)
         {
@@ -438,6 +452,15 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             }
         }
     }
+
+    // Whether the character's life state lets it use an interaction: up, any; downed, only the ones the game lets a
+    // downed character use (DownedInteractable); dead, none.
+    private bool LifeAllows(ulong target) => _member.Vitals.Status switch
+    {
+        PlayerStateStatus.Alive => true,
+        PlayerStateStatus.Dbno => PlayerDoors.UsableWhileDowned(_raid, target) || PlayerElevators.UsableWhileDowned(_raid, target),
+        _ => false,
+    };
 
     private void ServiceInputAcknowledgement(ReliableSender sender)
     {
@@ -694,7 +717,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     void IPlayerChannelsContext.Climb(uint frame, int ladder, bool topEntry) => _frames.Movement?.Climb(frame, ladder, topEntry);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.FocusUsable(ulong target) => Array.Exists(Families, family => family.Usable(this, target));
+    bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target));
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _elevators.Descending;
