@@ -38,7 +38,7 @@ When a raid ends, Host saves what the player carries. Extracting by the elevator
 loadout home as it was at departure (augment, shield, both weapons, backpack, quick-use items and
 Safe Pockets) with picked-up loot, split stacks, current amounts and durability. Rounds loaded in
 guns are unloaded back into ammo stacks, or new stacks in free backpack slots; rounds with no room
-are lost. Items left in the world, even in the elevator, are gone. Surrendering, or disconnecting
+are lost. Items left in the world, even in the elevator, are gone. Dying, surrendering, or disconnecting
 and not returning (final after the reservation times out, about two minutes), brings home only the
 Safe Pocket items; everything else, the augment included, is lost. A player who never got into the
 raid keeps their original inventory. The menu shows the result at once. This works with one player.
@@ -103,7 +103,8 @@ loot home by extraction work with one player.
 
 Operators can steer running raids from the Host console: `raid list` shows the running raids, and
 `raid <raid-id> <command>` sends `players`, `teleport`, `teleport-to-loot`, `spawn-loot`, `spawn-item`, `spawn-arc`,
-`spawn-arc-at`, `despawn-arcs`, `arc-break`, `arc-kill`, `arc-alert`, `arc-shoot`, `vanish` or `extract` to one of them (see `help`); each raid's answer appears in the Host log. The raid id
+`spawn-arc-at`, `despawn-arcs`, `arc-break`, `arc-kill`, `arc-alert`, `arc-shoot`, `vanish`, `extract`, `damage`, `heal`,
+`down`, `kill` or `revive` to one of them (see `help`); each raid's answer appears in the Host log. The raid id
 is also shown in the game's bottom-right corner. These are development tools.
 
 With [game data](../../README.md#game-data) configured, each raid loads the map's collision when it
@@ -122,8 +123,13 @@ on a gun apply; burst-size, cooldown and firing-mode mods do not. Raid registers
 knocks it around and damages it (see below). Fitting mods and upgrades remain future work.
 
 Wasp bullets damage players: the shield first, then health, per hit zone, with the game's hit reactions and
-HUD updates. Health stops at 1 by default (`player-damage.json`); there is no death yet. Healing items and shield
-rechargers work in raids, with their use times, effects over time and slowed movement.
+HUD updates. Heavy landings deal the game's fall damage, which the shield does not stop. Losing the last health downs
+the player: they crawl and bleed out (faster while crawling) unless revived, and a fall that takes the last health
+leaves them downed where they land. A downed player fires their flare, can use elevators and can give up; players
+outside their squad can knock them out. A dead player's round ends as lost and their character stays where it died, as
+a body other players can loot. ARCs leave downed and dead players alone. `lethal` in `player-damage.json` turns going
+down and dying off (health then stops at 1). Healing items and shield rechargers work in raids, with their use times,
+effects over time and slowed movement.
 
 The Snap Hook fits the quick-use slots and returns with the loadout. In Raid, drawing it puts the
 held item away; its throw aims at the crosshair against the map's complex collision, pulls the player
@@ -193,16 +199,17 @@ Limitations:
 
 - Players see each other's movement, aim, held item, interactions, emotes and hit reactions; shields and
   PvP damage are not shared yet, and every player is sent to everyone whatever the distance. Dam only.
-- A disconnected player's animations keep running for the other players, and surrendering does not kill
-  the character yet.
+- A disconnected player's animations keep running for the other players. A player who does not return is killed where
+  they stand and leaves a body, as one who surrenders (untested in a live raid for a disconnect).
 - Accounts are made by the operator on the Host console; players sign in through ARES-Launcher.
   Experience and quests are not recorded yet.
 - Movement is still trusted from the client: where Raid's simulation and the client disagree, Raid
   follows the client's position, and it does not reject any movement yet.
 - A locked room's anti-exploit jets fire but do no damage, and the one Dam locked door without a key
   cannot be unlocked yet. A cancelled breach starts over instead of keeping its progress.
-- No player death or end-of-round results screen yet, and no rejoin after leaving a raid. Only ARC bullets
-  damage players.
+- No end-of-round results screen yet, and no rejoin after leaving a raid. Downed players are revived only by the
+  operator's `revive`: revives by squadmates and defibrillators are not implemented. Letting go of the key does not
+  cancel a knockout yet. Only ARC bullets and falls damage players.
 - ARCs do not spawn by themselves. Operators can place a stationary Wasp (`spawn-arc`), or one at a
   map spawner (`spawn-arc-at`) that flies its idle movement along the spawner's route, around trees, bushes and buildings
   on the map's air navigation. Bullets knock a
@@ -218,7 +225,8 @@ Limitations:
   (where the noise came from first, then behind cover around where they were headed) and returns to its route, keeping
   clear of trees and buildings as it flies; the timings are close estimates, not the game's own values. In combat it
   shoots bursts at its target with the game's warning sound, laser, gun tracking, muzzle flashes, tracers and impacts
-  (`arc-shooting.json`); its bullets damage the player they target.
+  (`arc-shooting.json`); its bullets damage the player they target. It forgets a player who goes down or dies at once
+  and stops shooting at them.
 - Loot drop rates are provisional, and a weapon found in a raid cannot be equipped in that raid. Plants and other nature
   containers, ARC wrecks, weapon racks (they need the Security Breach skill) and keycard rooms are not
   supported, and containers are only in Dam.

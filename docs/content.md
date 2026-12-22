@@ -5,10 +5,10 @@
 Some data ARES needs is not in the installed game: the stash and loadout structures, what recycling each
 item gives, the trader offers, the Nomadic Envoys' weekly offers, the unlock items, item quality levels, how loot spawns and what it holds, the cosmetics a new account owns
 and the look it starts with, and where ARCs spawn, how
-they move, how they take damage, how they perceive players, how much bushes and tree canopies hide, and how players take damage. ARES ships it in
+they move, how they take damage, how they perceive players, how much bushes and tree canopies hide, how players take damage, and how a downed player's flare flies. ARES ships it in
 `content/` (`stash.json`, `loadout.json`, `item-recycling.json`, `trader-offers.json`, `envoy-offers.json`, `unlock-items.json`, `item-quality-levels.json`,
 `loot-spawn.json`, `loot-contents.json`, `loot-rules.json`, `arc-spawners.json`, `arc-movement.json`, `bullet-impacts.json`,
-`arc-damage.json`, `arc-awareness.json`, `arc-shooting.json`, `player-damage.json`, `visibility-blockers.json`, `cosmetics-seed.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
+`arc-damage.json`, `arc-awareness.json`, `arc-shooting.json`, `player-damage.json`, `downed-flare.json`, `visibility-blockers.json`, `cosmetics-seed.json`), as close to the official game as known, and copies it next to ARES-Host. That folder is
 the server's content: to change it, edit its files and restart Host. `content-dir` in `ares-host.conf` names
 the folder (default `content`). Host passes it to every Raid it starts (`--content-dir`), and each Raid loads
 it when it starts. Host and Raid refuse to start (exit code 2, with the reason on standard error) when the
@@ -157,11 +157,11 @@ official game as known:
   degrees of its heading (measured level) and times `peripheralFactor` out to the sight cone's half angle, times the
   player's visibility, times how little bush hides them. `sight.visibility` runs from `still` (at or below `stillSpeed`
   cm/s) to `moving` (at `speedRange` cm/s above it, along the square of the share); crouching or sliding multiplies it
-  by `crouchedStill` or `crouchedMoving`, a downed player keeping still is unseen, and a player fades in over
-  `spawnRampSeconds` after spawning (by the square of the share). Anything that blocks AI sight in the map's collision
+  by `crouchedStill` or `crouchedMoving`, and a player fades in over `spawnRampSeconds` after spawning (by the square
+  of the share). A downed or dead player is out of the fight, as in the game: ARCs neither see nor hear them, forget
+  them at once and stop firing at them. Anything that blocks AI sight in the map's collision
   hides a player; `concealmentLength` cm of bushes and tree canopies along the sight line hides them, less in
-  proportion. It looks at `targetHeights` above the feet (`standing`, or `crouched` for crouched, sliding or downed
-  players). A player it sees in its sight cone within `instantIdentifyRadius` cm is identified at once (0 turns it off).
+  proportion. It looks at `targetHeights` above the feet (`standing`, or `crouched` for crouched or sliding players). A player it sees in its sight cone within `instantIdentifyRadius` cm is identified at once (0 turns it off).
   Past the last band it gains nothing, but while alert or in combat it keeps seeing its target (in its cone, with a clear
   sight line) out to `trackRange` cm, which keeps the target located and its awareness from draining.
   `hearing.ranges` (cm) say how far steps carry while a player moves (`crouchWalk`, `walk`, `run`, `sprint`, one every
@@ -209,12 +209,28 @@ official game as known:
   other players see the hit reaction. A pattern is logged as a `raid_arc_shot` event with the shots whose path passed
   through the capsule. Clients within `audience.bulletEffectRange` cm
   of the muzzle see the bullets, and those within `impactEffectRange` cm of an impact see it.
-- `player-damage.json`: how players take damage where the game data does not say. A player's health never drops below
-  `healthFloor` unless `lethal` is set (then it can reach 0). `damageMultiplier` scales all damage to players. A hit on a
+- `player-damage.json`: how players take damage where the game data does not say. With `lethal` set (the default, as
+  in the game) damage can take a player's last health, which downs them; without it health never drops below
+  `healthFloor`. `damageMultiplier` scales all damage to players. A hit on a
   player's capsule lands on the head in its top `hitZones.headTop` share of the height, on the legs in its bottom
   `legsBottom` share and on the body between (estimates: the server tests the capsule, not the character's bones). The
   game data gives the rest: each zone's damage multiplier (the head bone's for the head, the thighs' for the legs, the
-  default for the body), the zones each shield covers, and the damage of each ARC weapon's bullets.
+  default for the body), the zones each shield covers, and the damage of each ARC weapon's bullets. The `downed` section
+  holds what the game data does not say about going down and dying (players go down only when `lethal` is set):
+  `carryExcessDamage` takes the downing hit's damage beyond the health it took off the downed health (otherwise a player
+  goes down with full downed health), `immunitySeconds` is how long after going down damage does not reach the downed
+  health, `bodyLifetimeSeconds` how long a dead player's body stays (0: until the raid ends), and `keepSafePocketOnDeath`
+  whether a dead player keeps their safe pocket's items.
+- `downed-flare.json`: how the flare a downed player fires flies (the server runs the flight, so the game files do not
+  hold it). Going down spawns a launcher above the character and, half a second later, the flare (at most one per
+  character every 15 seconds, as in the game). The flare climbs at `verticalSpeeds` (cm/s, positive up, one sample
+  every `sampleSeconds`, linear in between) and drifts sideways in a random direction at `sideSpeedShares` of a peak
+  sideways speed drawn between `peakSideSpeed.min` and `max` (cm/s); after the last sample it falls at `fallSpeed` cm/s
+  until `lifetimeSeconds` after its launch, when it is destroyed. Clients get its movement `updatesPerSecond` times a
+  second. A flare whose climb hits a ceiling straight above stops under it and fizzles out. `cullDistance` set to `null`
+  (the default, as players see the official flare from across the map) sends the launcher and flare to every player of
+  the raid; a distance in cm sends them only to players within it (the flare classes' own net cull distance is 173205). The shipped values follow
+  the official flare as closely as known: a climb of about 349 m in 9.5 seconds, 39 to 65 m of drift, a fall at about 10 m/s.
 - `visibility-blockers.json`: the size of the bushes and tree canopies that block ARC sight and that flying ARCs keep clear
   of (see `pathing` above). The game data places each one (a tagged socket of its mesh) but not its shape: each is a
   sphere of the radius in cm of its tag in `radii` (the tag below `Socket.AIVisibilityBlocker`, for example `Sphere.Small`

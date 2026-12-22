@@ -17,7 +17,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Stamina isn't simulated: exhausted and overweight rolls and vaults never happen. |
 | <a id="content-root-0-0-3"></a>Riding ziplines | Working | Only the map's own ziplines; players can't place ziplines yet. |
 | <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Not implemented |  |
-| <a id="content-root-0-0-5"></a>Fall damage | Not implemented |  |
+| <a id="content-root-0-0-5"></a>Fall damage | Working | Crash pads, the fall-damage armor modifier and fall skills are not applied. |
 
 <a id="content-root-0-1"></a>
 
@@ -28,11 +28,11 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-1-0"></a>Matchmaking | Working | Dam only. |
 | <a id="content-root-0-1-1"></a>Spawning in | Working | Party spawns need more testing. |
 | <a id="content-root-0-1-2"></a>Extraction | Working | Elevators only; broken elevators and other extraction types are missing. |
-| <a id="content-root-0-1-3"></a>Surrender | Working | The character doesn't die yet. |
+| <a id="content-root-0-1-3"></a>Surrender | Working | The character is killed where it stands and leaves a body. |
 | <a id="content-root-0-1-4"></a>Disconnects | Working | Other players still see the leaver's animations running. |
 | <a id="content-root-0-1-5"></a>Rejoining a raid | Not implemented |  |
-| <a id="content-root-0-1-6"></a>Downed state and revives | Not implemented |  |
-| <a id="content-root-0-1-7"></a>Death | Not implemented |  |
+| <a id="content-root-0-1-6"></a>Downed state and revives | Working | Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Only operators revive; revives by squadmates and defibrillators are missing. |
+| <a id="content-root-0-1-7"></a>Death | Working | The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet. |
 | <a id="content-root-0-1-8"></a>End-of-raid results | Not implemented |  |
 | <a id="content-root-0-1-9"></a>Raid timer | Not implemented |  |
 | <a id="content-root-0-1-10"></a>Map conditions and weather | Not implemented |  |
@@ -45,7 +45,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-0-2-0"></a>Shooting | Working | Tested with the Ferro. Other plain firearms draw, fire and reload with their own ammunition, untested; beam, railgun, charged-burst, energy shotgun, double-action and launcher weapons cannot be drawn yet. |
 | <a id="content-root-0-2-1"></a>Damaging ARCs | Working | Wasp only. |
-| <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp only. |
+| <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp only. After downing its target a Wasp stops instead of searching for others. |
 | <a id="content-root-0-2-3"></a>ARC spawning | Not implemented | Operators place ARCs by command. |
 | <a id="content-root-0-2-4"></a>Looting ARC wrecks | Not implemented |  |
 | <a id="content-root-0-2-5"></a>PvP damage | Not implemented |  |

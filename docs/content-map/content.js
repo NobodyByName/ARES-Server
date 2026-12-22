@@ -39,7 +39,8 @@ globalThis.AresContent = {
             {
               "name": "Fall damage",
               "id": "fall-damage",
-              "status": "missing"
+              "status": "working",
+              "note": "Crash pads, the fall-damage armor modifier and fall skills are not applied."
             }
           ]
         },
@@ -68,7 +69,7 @@ globalThis.AresContent = {
               "name": "Surrender",
               "id": "surrender",
               "status": "working",
-              "note": "The character doesn't die yet."
+              "note": "The character is killed where it stands and leaves a body."
             },
             {
               "name": "Disconnects",
@@ -84,12 +85,14 @@ globalThis.AresContent = {
             {
               "name": "Downed state and revives",
               "id": "downed-revive",
-              "status": "missing"
+              "status": "working",
+              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Only operators revive; revives by squadmates and defibrillators are missing."
             },
             {
               "name": "Death",
               "id": "death",
-              "status": "missing"
+              "status": "working",
+              "note": "The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet."
             },
             {
               "name": "End-of-raid results",
@@ -127,7 +130,7 @@ globalThis.AresContent = {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp only."
+              "note": "Wasp only. After downing its target a Wasp stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
