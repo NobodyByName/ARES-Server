@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Backend.Progression;
@@ -92,6 +93,37 @@ public sealed class GameDataRealTests
         Assert.Equal(
             [GameNames.NetworkTags.AbilityEmote, GameNames.NetworkTags.GameplayCueDamageBullet, GameNames.NetworkTags.GameplayCueDamagePoison],
             [.. new[] { Names.AbilityEmoteTag, Names.BulletDamageTag, Names.PoisonDamageTag }.Select(tag => tags.Tags[tag.Index])]);
+    }
+
+    /// <summary>
+    /// One missing, extra or misplaced tag shifts the indices after it, so the whole list is compared: by its length and by
+    /// the checksum the engine keeps of its own list, which clients and servers must agree on.
+    /// </summary>
+    [RealDataFact]
+    public void The_network_tag_list_is_the_games_own()
+    {
+        GameplayTagTable tags = Data.GameplayTags;
+
+        Assert.All(NativeGameplayTags.Declared, tag => Assert.NotNull(tags.Find(tag)));
+        Assert.Equal((19476, 0xb986cbddu), (tags.Tags.Length, EngineChecksum(tags.Tags)));
+        Assert.Equal((ushort)5339, tags.Find(GameNames.DownedTags.DbnoStatus)!.Value.Index);
+        Assert.Equal((ushort)5340, tags.Find(GameNames.DownedTags.DeadStatus)!.Value.Index);
+    }
+
+    /// <summary>The engine's checksum of a tag list: a CRC-32 over the lowercase names, four bytes per character.</summary>
+    private static uint EngineChecksum(IEnumerable<string> tags)
+    {
+        uint crc = uint.MaxValue;
+        foreach (byte value in tags.SelectMany(tag => Encoding.UTF32.GetBytes(tag.ToLowerInvariant())))
+        {
+            crc ^= value;
+            for (int bit = 0; bit < 8; bit++)
+            {
+                crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xedb88320 : crc >> 1;
+            }
+        }
+
+        return ~crc;
     }
 
     [RealDataFact]

@@ -5,14 +5,14 @@ using Ares.Structs.Net.GameplayTags;
 namespace Ares.GameDataExtract.Profiles;
 
 /// <summary>
-/// Reads the game's network tag list from its config files (<see cref="GameplayTagConfig"/>): the tags the settings file
-/// declares and those of every tag list file in the config pak, in the order the engine numbers them
-/// (<see cref="GameplayTagNetwork"/>).
+/// Reads the game's network tag list: the tags its native code declares (<see cref="NativeGameplayTags"/>), those its
+/// settings file declares and those of every tag list file in the config pak (<see cref="GameplayTagConfig"/>), in the
+/// order the engine numbers them (<see cref="GameplayTagNetwork"/>).
 /// </summary>
 /// <remarks>
-/// The engine also takes tags from tag tables and restricted tag files, which the game's settings must not name, and
-/// from native code, which no config file lists. Array lines apply in order: an add appends, a remove drops each equal
-/// element, a clear empties the array. Settings files come first, then the tag list files, ordered by path (ordinal).
+/// The engine also takes tags from tag tables and restricted tag files, which the game's settings must not name. Array
+/// lines apply in order: an add appends, a remove drops each equal element, a clear empties the array. Native tags come
+/// first, then the settings file, then the tag list files, ordered by path (ordinal).
 /// </remarks>
 internal static class GameplayTagReader
 {
@@ -26,19 +26,21 @@ internal static class GameplayTagReader
             throw new InvalidDataException($"The config pak has no {GameplayTagConfig.SettingsFile}");
         }
 
-        return Parse(Text(pak, GameplayTagConfig.SettingsFile),
+        return Parse(NativeGameplayTags.Declared, Text(pak, GameplayTagConfig.SettingsFile),
             pak.Paths.Where(IsTagFile).Order(StringComparer.Ordinal).Select(path => (path, Text(pak, path))));
     }
 
-    /// <summary>The network tag list of a settings file and tag list files.</summary>
+    /// <summary>The network tag list of native tags, a settings file and tag list files.</summary>
+    /// <param name="native">The tags native code declares.</param>
     /// <param name="settings">Text of <see cref="GameplayTagConfig.SettingsFile"/>.</param>
     /// <param name="tagFiles">Each tag list file's path and text, in the order the engine reads them.</param>
     /// <exception cref="InvalidDataException">
     /// The settings turn off importing tags from config files or sending tags by network index, name tag tables or
-    /// restricted tag files, a declared tag is malformed, or no tag is declared.
+    /// restricted tag files, a declared tag is malformed, or the config declares no tag.
     /// </exception>
-    public static IReadOnlyList<string> Parse(string settings, IEnumerable<(string Path, string Text)> tagFiles)
+    public static IReadOnlyList<string> Parse(IEnumerable<string> native, string settings, IEnumerable<(string Path, string Text)> tagFiles)
     {
+        ArgumentNullException.ThrowIfNull(native);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(tagFiles);
         IReadOnlyList<ConfigLine> lines = ConfigSection.Read(settings, GameplayTagConfig.SettingsSection);
@@ -69,7 +71,7 @@ internal static class GameplayTagReader
 
         return declared.Count == 0
             ? throw new InvalidDataException("The tag config declares no gameplay tag")
-            : GameplayTagNetwork.Order(declared, Values(lines, GameplayTagConfig.CommonlyReplicatedTagsKey).Select(name => name.Trim('"')));
+            : GameplayTagNetwork.Order(native.Concat(declared), Values(lines, GameplayTagConfig.CommonlyReplicatedTagsKey).Select(name => name.Trim('"')));
     }
 
     /// <summary>Whether a pak path is a tag list file: an <c>.ini</c> file directly in a <c>Config/Tags</c> folder.</summary>

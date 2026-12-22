@@ -5,6 +5,7 @@ using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Archives;
 using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Profiles;
 using Ares.GameDataExtract.Registry;
 using Ares.Structs.Core;
 using Ares.Structs.Game;
@@ -93,7 +94,8 @@ public sealed class ExtractionTests : IDisposable
             (roll.Distance, roll.Speed, roll.StaminaCost, roll.ContactAnimationSeconds)));
         Assert.Equal(new SnapHookItemDefaults(MovementAssets.SnapHookDataAsset, 1800, 60), Assert.Single(data.ReadTable(GameTables.SnapHookItem, GameDataJsonContext.Default.SnapHookItemDefaults)));
         Assert.Equal(SyntheticMovementGame.TagCount, data.ReadTable(GameTables.GraphStateTags, GameDataJsonContext.Default.String).Length);
-        Assert.Equal(10, data.ReadTable(GameTables.GameplayTags, GameDataJsonContext.Default.String).Length);
+        Assert.Equal(GameplayTagReader.Parse(NativeGameplayTags.Declared, GameplayTagReaderTests.Settings, [("AnimationTags.ini", GameplayTagReaderTests.TagFile)]),
+            data.ReadTable(GameTables.GameplayTags, GameDataJsonContext.Default.String));
         Assert.Empty(data.ReadTable(GameTables.LootContainerClasses, GameDataJsonContext.Default.LootContainerClass));
         Assert.Empty(data.ReadTable(MapTables.PointsOfInterest(GameNames.Maps.Dam), GameDataJsonContext.Default.PointOfInterest));
         Assert.Empty(data.ReadTable(MapTables.LootLimiters(GameNames.Maps.Dam), GameDataJsonContext.Default.LootLimiter));
