@@ -1,0 +1,240 @@
+using Ares.Common.Maps;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
+
+namespace Ares.Raid.World.Navigation;
+
+/// <summary>
+/// Finds ways over a <see cref="GroundMesh"/>: an A* search over its polygons, whose way is then pulled tight, so that it
+/// runs straight between corners of the mesh. Those corners are already the agent's radius away from walls and ledges.
+/// It keeps its working memory between searches: ARCs that move on one thread can share it, other threads need their own.
+/// </summary>
+/// <remarks>
+/// A search steps from polygon to polygon and enters each where the straight line to the goal, or the nearest point to
+/// it, crosses the opening. A way is therefore short, but not always the shortest. Two places in different regions of the
+/// mesh are known to have no way between them without searching.
+/// </remarks>
+public sealed class GroundNavigation : IGroundPaths
+{
+    /// <summary>How many polygons a search looks at before it gives up, unless told otherwise.</summary>
+    private const int DefaultMaxExpansions = 8192;
+
+    /// <summary>How far from the ground the ends of a way may be, unless told otherwise, in centimetres.</summary>
+    private const double DefaultEndReach = 300;
+
+    // Corners nearer to each other than this are one, in centimetres.
+    private const double SamePlace = 1;
+
+    private readonly GroundMesh _mesh;
+    private readonly int _maxExpansions;
+    private readonly double _endReach;
+    private readonly List<Node> _nodes = [];
+    private readonly Dictionary<int, int> _nodeOfPolygon = [];
+    private readonly PriorityQueue<int, double> _open = new();
+    private readonly List<GroundCrossing> _way = [];
+    private readonly List<Vector3D> _corners = [];
+
+    /// <summary>A path finder over a mesh.</summary>
+    /// <param name="mesh">The mesh for the ARC's size.</param>
+    /// <param name="maxExpansions">How many polygons a search looks at before it gives up and finds no way.</param>
+    /// <param name="endReach">How far from the ground the ends of a way may be, in centimetres.</param>
+    public GroundNavigation(GroundMesh mesh, int maxExpansions = DefaultMaxExpansions, double endReach = DefaultEndReach)
+    {
+        ArgumentNullException.ThrowIfNull(mesh);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxExpansions);
+        ArgumentOutOfRangeException.ThrowIfNegative(endReach);
+        _mesh = mesh;
+        _maxExpansions = maxExpansions;
+        _endReach = endReach;
+    }
+
+    /// <summary>How many polygons the last search looked at.</summary>
+    public int Expansions { get; private set; }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The way ends at the place nearest to <paramref name="to"/> that can be reached: beside a rock its top cannot be
+    /// reached from, or before a door it cannot pass, when that is within reach. It begins with the nearest place on the
+    /// mesh only when <paramref name="from"/> is further off it than the mesh keeps from walls.
+    /// </remarks>
+    public IReadOnlyList<Vector3D> Find(Vector3D from, Vector3D to)
+    {
+        Expansions = 0;
+        if (_mesh.Locate(Double3.From(from), _endReach) is not { } start
+            || _mesh.Locate(Double3.From(to), _endReach, _mesh.RegionOf(start.Polygon)) is not { } goal
+            || !Search(start, goal))
+        {
+            return [];
+        }
+
+        _corners.Clear();
+        if (Distance(Double3.From(from), start.Position) > _mesh.AgentRadius)
+        {
+            _corners.Add(start.Position.ToVector3D());
+        }
+
+        Double3 at = start.Position;
+        int first = 0;
+        for (int index = 0; index < _way.Count; index++)
+        {
+            if (_way[index] is not { IsLink: true } link)
+            {
+                continue;
+            }
+
+            Pull(at, link.Left, first, index);
+            _corners.Add(link.Right.ToVector3D());
+            (at, first) = (link.Right, index + 1);
+        }
+
+        Pull(at, goal.Position, first, _way.Count);
+        return [.. _corners];
+    }
+
+    /// <inheritdoc/>
+    public Vector3D? Nearest(Vector3D point, double maxDistance) => _mesh.Nearest(point, maxDistance);
+
+    // Distance seen from above.
+    private static double Distance(Double3 from, Double3 to) => Math.Sqrt(((to.X - from.X) * (to.X - from.X)) + ((to.Y - from.Y) * (to.Y - from.Y)));
+
+    // Positive when the point is to the left of the line from one place to another, negative to its right.
+    private static double Turn(Double3 from, Double3 to, Double3 point) => ((to.X - from.X) * (point.Y - from.Y)) - ((to.Y - from.Y) * (point.X - from.X));
+
+    // Where the straight line from a place to the goal crosses an opening, or the end of the opening nearest to that.
+    private static Double3 Enter(GroundCrossing opening, Double3 from, Double3 goal)
+    {
+        double left = Turn(from, goal, opening.Left);
+        double right = Turn(from, goal, opening.Right);
+        double share = left > 0 && right < 0 ? left / (left - right) : left <= 0 && right < 0 ? 0 : left > 0 ? 1 : 0.5;
+        return opening.Left + ((opening.Right - opening.Left) * share);
+    }
+
+    // Finds the crossings from one place to another.
+    private bool Search(GroundPlace start, GroundPlace goal)
+    {
+        _nodes.Clear();
+        _nodeOfPolygon.Clear();
+        _open.Clear();
+        _way.Clear();
+        Visit(start.Polygon, new Node(start.Position, 0, -1, default, false), goal.Position);
+        while (_open.TryDequeue(out int index, out _))
+        {
+            Node node = _nodes[index];
+            if (node.Closed)
+            {
+                continue;
+            }
+
+            int polygon = index == 0 ? start.Polygon : node.Crossing.Polygon;
+            if (polygon == goal.Polygon)
+            {
+                for (; index != 0; index = _nodes[index].Parent)
+                {
+                    _way.Add(_nodes[index].Crossing);
+                }
+
+                _way.Reverse();
+                return true;
+            }
+
+            if (++Expansions >= _maxExpansions)
+            {
+                return false;
+            }
+
+            _nodes[index] = node with { Closed = true };
+            for (int side = 0; _mesh.TryCrossing(polygon, side, out int number); side++)
+            {
+                GroundCrossing crossing = _mesh.Crossing(polygon, number);
+                if (crossing.Polygon == GroundNavigationMesh.NoNeighbour)
+                {
+                    continue;
+                }
+
+                Double3 leaves = crossing.IsLink ? crossing.Left : Enter(crossing, node.Position, goal.Position);
+                Double3 enters = crossing.IsLink ? crossing.Right : leaves;
+                double cost = node.Cost + (leaves - node.Position).Length() + (enters - leaves).Length();
+                Visit(crossing.Polygon, new Node(enters, cost, index, crossing, false), goal.Position);
+            }
+        }
+
+        return false;
+    }
+
+    // Keeps a way to a polygon when it is the first or a shorter one.
+    private void Visit(int polygon, Node node, Double3 goal)
+    {
+        if (!_nodeOfPolygon.TryGetValue(polygon, out int index))
+        {
+            index = _nodes.Count;
+            _nodeOfPolygon[polygon] = index;
+            _nodes.Add(node);
+        }
+        else if (!_nodes[index].Closed && node.Cost < _nodes[index].Cost)
+        {
+            _nodes[index] = node;
+        }
+        else
+        {
+            return;
+        }
+
+        _open.Enqueue(index, node.Cost + (goal - node.Position).Length());
+    }
+
+    // Pulls the way through some of the openings tight and adds its corners and its end. Seen from the last corner, the
+    // openings so far leave a wedge between a left and a right side; an opening beyond one side makes that side a corner.
+    private void Pull(Double3 from, Double3 to, int first, int end)
+    {
+        (Double3 corner, Double3 left, Double3 right) = (from, from, from);
+        (int leftAt, int rightAt) = (first - 1, first - 1);
+        int before = _corners.Count;
+        for (int index = first; index <= end; index++)
+        {
+            (Double3 nextLeft, Double3 nextRight) = index < end ? (_way[index].Left, _way[index].Right) : (to, to);
+            if (Turn(corner, right, nextRight) >= 0)
+            {
+                if (Distance(corner, right) > SamePlace && Turn(corner, left, nextRight) >= 0)
+                {
+                    AddCorner(left, corner);
+                    (corner, right, index, rightAt) = (left, left, leftAt, leftAt);
+                    continue;
+                }
+
+                (right, rightAt) = (nextRight, index);
+            }
+
+            if (Turn(corner, left, nextLeft) > 0)
+            {
+                continue;
+            }
+
+            if (Distance(corner, left) > SamePlace && Turn(corner, right, nextLeft) <= 0)
+            {
+                AddCorner(right, corner);
+                (corner, left, index, leftAt) = (right, right, rightAt, rightAt);
+                continue;
+            }
+
+            (left, leftAt) = (nextLeft, index);
+        }
+
+        // The end can already be the last corner: it is one when it closes the wedge.
+        if (_corners.Count == before || Distance(corner, to) > SamePlace)
+        {
+            _corners.Add(to.ToVector3D());
+        }
+    }
+
+    // Adds a corner unless it is where the way already is.
+    private void AddCorner(Double3 corner, Double3 before)
+    {
+        if (Distance(before, corner) > SamePlace)
+        {
+            _corners.Add(corner.ToVector3D());
+        }
+    }
+
+    /// <summary>A polygon the search has reached: where it is entered, the length of the way there, the node and the crossing it is entered from, and whether it has been looked at.</summary>
+    private readonly record struct Node(Double3 Position, double Cost, int Parent, GroundCrossing Crossing, bool Closed);
+}
