@@ -36,7 +36,7 @@ globalThis.AresContent = {
               "name": "Slowdown when over the weight limit",
               "id": "encumbrance",
               "status": "working",
-              "note": "How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. Weight skills are not applied."
+              "note": "How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. Of the weight skills only the one that raises the limit is applied."
             },
             {
               "name": "Fall damage",
@@ -316,12 +316,13 @@ globalThis.AresContent = {
               "name": "Experience and levels",
               "id": "xp-levels",
               "status": "working",
-              "note": "Levels give no rewards or skill points. Quests, selling, crafting and searching destroyed ARCs give no experience."
+              "note": "Levels give skill points but no other rewards. Quests, selling, crafting and searching destroyed ARCs give no experience."
             },
             {
               "name": "Skill tree",
               "id": "skill-tree",
-              "status": "missing"
+              "status": "present",
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids; not yet shown in a live run. In raids only the higher carrying limit has an effect."
             },
             {
               "name": "Quests",
@@ -7486,7 +7487,8 @@ globalThis.AresContent = {
             {
               "name": "Skill points",
               "technical": "DA_Item_Currency_SkillPoints",
-              "status": "unassessed"
+              "status": "present",
+              "note": "One per level and one for the first experience, as ARES does not count rounds. Spent in the skill tree; not yet shown in a live run."
             },
             {
               "name": "Armor Speed Compensation",
@@ -7606,7 +7608,8 @@ globalThis.AresContent = {
             {
               "name": "Carry Weight Increase Oct Tree",
               "technical": "DA_CharacterSkill_CarryWeightIncrease_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Raises the carrying limit in raids; not yet shown in a live run."
             },
             {
               "name": "Climb Speed Oct Tree",
@@ -7961,7 +7964,8 @@ globalThis.AresContent = {
             {
               "name": "Recovery Roll Window",
               "technical": "DA_CharacterSkill_RecoveryRollWindow",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The tree still sells it, but the game no longer applies this skill."
             },
             {
               "name": "Reduced AIAccuracy",

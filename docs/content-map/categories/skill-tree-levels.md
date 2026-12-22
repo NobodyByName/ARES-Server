@@ -20,7 +20,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-8-1-0"></a>Skill points | Not assessed |  |
+| <a id="content-root-8-1-0"></a>Skill points | Present | One per level and one for the first experience, as ARES does not count rounds. Spent in the skill tree; not yet shown in a live run. |
 | <a id="content-root-8-1-1"></a>Armor Speed Compensation | Not assessed |  |
 | <a id="content-root-8-1-2"></a>Breach Speed | Not assessed |  |
 | <a id="content-root-8-1-3"></a>Climb Speed | Not assessed |  |
@@ -44,7 +44,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-21"></a>Breach Speed Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-22"></a>Breach Volume Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-23"></a>Carryable Vaulting | Not assessed |  |
-| <a id="content-root-8-1-24"></a>Carry Weight Increase Oct Tree | Not assessed |  |
+| <a id="content-root-8-1-24"></a>Carry Weight Increase Oct Tree | Present | Raises the carrying limit in raids; not yet shown in a live run. |
 | <a id="content-root-8-1-25"></a>Climb Speed Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-26"></a>Crouched Stamina Regen Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-27"></a>Crouch Speed Oct Tree | Not assessed |  |
@@ -115,7 +115,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-92"></a>Melee One Hit Kill | Not assessed |  |
 | <a id="content-root-8-1-93"></a>Mine Disarm | Not assessed |  |
 | <a id="content-root-8-1-94"></a>Overencumbered Stamina Regen | Not assessed |  |
-| <a id="content-root-8-1-95"></a>Recovery Roll Window | Not assessed |  |
+| <a id="content-root-8-1-95"></a>Recovery Roll Window | Present | The tree still sells it, but the game no longer applies this skill. |
 | <a id="content-root-8-1-96"></a>Reduced AIAccuracy | Not assessed |  |
 | <a id="content-root-8-1-97"></a>Reduced DBNODamage | Not assessed |  |
 | <a id="content-root-8-1-98"></a>Reduced Weapon Encumbrance | Not assessed |  |
