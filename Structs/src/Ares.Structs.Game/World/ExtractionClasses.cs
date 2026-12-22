@@ -124,6 +124,12 @@ public static class ExtractionDefaults
     /// <summary><c>ExtractionHoldDuration</c> of <see cref="SettingsClass"/>: a descend switch's hold time, in seconds.</summary>
     public const double ExtractionHoldSeconds = 5;
 
+    /// <summary>
+    /// <c>ShutdownMaxExtractionTime</c> of <see cref="SettingsClass"/>: the longest time an elevator that is shut down while
+    /// called stays ready, in seconds.
+    /// </summary>
+    public const double ShutdownMaxExtractionSeconds = 30;
+
     /// <summary><c>FExtractionInfo.ExtractionStartedTS</c>: the start time of an extraction timer that does not run.</summary>
     public const double NoExtractionStartedTime = -1;
 

@@ -19,6 +19,8 @@ internal static class RoundReader
         RoundConfigurationMembers.FilterPlayerStarts,
         RoundConfigurationMembers.DataLayers,
         RoundConfigurationMembers.Tags,
+        RoundConfigurationMembers.SessionTimeConfig,
+        RoundConfigurationMembers.ExtractionPointShutdownSettings,
         RoundConfigurationMembers.Identifier,
         RoundConfigurationMembers.AssetId,
     ];
@@ -43,6 +45,9 @@ internal static class RoundReader
                 return new RoundDataLayer(layer, hash);
             }),
         ];
+        PropertyBag? session = bag.Get<PropertyBag?>(RoundConfigurationMembers.SessionTimeConfig, null);
+        PropertyBag? shutdown = bag.Get<PropertyBag?>(RoundConfigurationMembers.ExtractionPointShutdownSettings, null);
+        ObjectReference sound = shutdown?.Get(RoundConfigurationMembers.ShutdownAnnouncementAudio, default(ObjectReference)) ?? default;
         return new RoundConfiguration(
             bag.Get<string>(RoundConfigurationMembers.ConfigurationName),
             package,
@@ -52,7 +57,11 @@ internal static class RoundReader
             Query(bag.Get<PropertyBag>(RoundConfigurationMembers.ContentFilterQuery)),
             Query(bag.Get<PropertyBag>(RoundConfigurationMembers.ContentFilterQueryPvE)),
             layers,
-            bag.Get(RoundConfigurationMembers.Tags, Array.Empty<string>()));
+            bag.Get(RoundConfigurationMembers.Tags, Array.Empty<string>()),
+            session?.Get(RoundConfigurationMembers.MaxSessionLength, RoundSessionDefaults.MaxSessionLength) ?? RoundSessionDefaults.MaxSessionLength,
+            session?.Get(RoundConfigurationMembers.GracePeriod, RoundSessionDefaults.GracePeriod) ?? RoundSessionDefaults.GracePeriod,
+            shutdown?.Get(RoundConfigurationMembers.FirstExtractionPointShutdownTime, RoundSessionDefaults.FirstExtractionShutdown) ?? RoundSessionDefaults.FirstExtractionShutdown,
+            sound.IsNull ? null : (sources.Packages.Reference(asset.Package, sound.Value) ?? throw new InvalidDataException($"{asset.Path}: unknown shutdown warning sound")).Path);
     }
 
     private static GameplayTagQuery Query(PropertyBag query)

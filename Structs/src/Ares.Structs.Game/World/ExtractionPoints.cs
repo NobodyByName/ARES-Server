@@ -62,9 +62,11 @@ public readonly record struct ExtractionPointPlacement(
     Vector3D Location,
     Rotator Rotation);
 
-/// <summary>Hold times of an extraction point settings asset, in seconds.</summary>
+/// <summary>Times of an extraction point settings asset, in seconds.</summary>
 /// <param name="SummonHoldSeconds">Hold time of the call button.</param>
 /// <param name="ExtractionHoldSeconds">Hold time of a descend switch.</param>
-public readonly record struct ExtractionSettings(
+/// <param name="ShutdownMaxExtractionSeconds">Longest time an elevator that is shut down while called stays ready.</param>
+public sealed record ExtractionSettings(
     double SummonHoldSeconds,
-    double ExtractionHoldSeconds);
+    double ExtractionHoldSeconds,
+    double ShutdownMaxExtractionSeconds = ExtractionDefaults.ShutdownMaxExtractionSeconds);

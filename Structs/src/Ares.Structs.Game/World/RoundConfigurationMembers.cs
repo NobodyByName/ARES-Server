@@ -36,6 +36,24 @@ public static class RoundConfigurationMembers
     /// <summary><c>Tags</c>: additional round tags.</summary>
     public const string Tags = "Tags";
 
+    /// <summary><c>SessionTimeConfig</c>: the raid's length and grace period (<c>FRoundConfigurationSessionTimeConfig</c>).</summary>
+    public const string SessionTimeConfig = "SessionTimeConfig";
+
+    /// <summary><c>FRoundConfigurationSessionTimeConfig.MaxSessionLength</c>: seconds the raid lasts, grace period included.</summary>
+    public const string MaxSessionLength = "MaxSessionLength";
+
+    /// <summary><c>FRoundConfigurationSessionTimeConfig.GracePeriod</c>: seconds the raid goes on after the time players see reached zero.</summary>
+    public const string GracePeriod = "GracePeriod";
+
+    /// <summary><c>ExtractionPointShutdownSettings</c>: when extraction points shut down and how that is announced (<c>FExtractionPointShutdownSettings</c>).</summary>
+    public const string ExtractionPointShutdownSettings = "ExtractionPointShutdownSettings";
+
+    /// <summary><c>FExtractionPointShutdownSettings.FirstExtractionPointShutdownTime</c>: seconds into the raid the first extraction point shuts down.</summary>
+    public const string FirstExtractionPointShutdownTime = "FirstExtractionPointShutdownTime";
+
+    /// <summary><c>FExtractionPointShutdownSettings.ShutdownAnnouncementAudio</c>: the sound of the shutdown warnings.</summary>
+    public const string ShutdownAnnouncementAudio = "ShutdownAnnouncementAudio";
+
     /// <summary>Script name of the round configuration's native super class.</summary>
     public const string NativeBase = "UOptionalPersistenceDataAsset";
 
