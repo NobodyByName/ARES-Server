@@ -38,6 +38,7 @@ internal sealed class PlayerHatches : IPlayerFamily
         NamingComponents,
         SettingInteractions,
         Open,
+        Closing,
     }
 
     /// <summary>Hatches whose state and interactions this client has.</summary>
@@ -146,7 +147,8 @@ internal sealed class PlayerHatches : IPlayerFamily
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
     {
         // Gives the client each hatch: exports what it names, spawns the actor, names its components, then sends its
-        // interactions. The channel stays open and gets every later change.
+        // interactions. A hatch a level places comes with that level, interactions included, and goes with it. An open
+        // channel gets every later change.
         RaidWorld raid = player.Raid;
         raid.HatchStates.Advance(raid.WorldSeconds(now));
         ServiceExit(player, sender, now);
@@ -161,13 +163,14 @@ internal sealed class PlayerHatches : IPlayerFamily
 
             int channel = _channels.Channel(hatch.Index);
             HatchState value = raid.HatchStates.Get(hatch.Index);
+            bool present = hatch.Cell is not { } cell || player.LevelVisible(cell);
             switch (state)
             {
-                case HatchChannel.Closed when !_failed.Contains(hatch.Index):
+                case HatchChannel.Closed when present && !_failed.Contains(hatch.Index):
                     (state, keys) = (HatchChannel.Exporting, [.. raid.Hatches.ExportBunches(hatch).Select(sender.Queue)]);
                     break;
                 case HatchChannel.Exporting:
-                    (state, keys) = (HatchChannel.Spawning, [sender.Queue(raid.Hatches.OpenBunch(hatch, channel, sender.NextSequence(channel), value))]);
+                    (state, keys) = (hatch.Cell is null ? HatchChannel.Spawning : HatchChannel.SettingInteractions, [sender.Queue(raid.Hatches.OpenBunch(hatch, channel, sender.NextSequence(channel), value))]);
                     _states[hatch.Index] = value;
                     break;
                 case HatchChannel.Spawning:
@@ -179,6 +182,13 @@ internal sealed class PlayerHatches : IPlayerFamily
                     break;
                 case HatchChannel.SettingInteractions:
                     (state, keys) = (HatchChannel.Open, []);
+                    break;
+                case HatchChannel.Open when !present:
+                    (state, keys) = (HatchChannel.Closing, [sender.Queue(Bunches.Close(channel, Bunches.LevelUnloaded))]);
+                    _states.Remove(hatch.Index);
+                    break;
+                case HatchChannel.Closing:
+                    (state, keys) = (HatchChannel.Closed, []);
                     break;
                 case HatchChannel.Open when value != _states[hatch.Index] && !_failed.Contains(hatch.Index):
                     keys = raid.Hatches.UpdateBunch(hatch, channel, _states[hatch.Index], value) is { } update ? [sender.Queue(update)] : [];

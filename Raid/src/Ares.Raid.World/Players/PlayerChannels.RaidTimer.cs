@@ -6,8 +6,8 @@ using Ares.Structs.Game.World;
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// The announcements of the time left in the raid and of the elevators about to shut down, each made as the time players
-/// see passes it, and the list of the times the elevators shut down.
+/// The announcements of the time left in the raid and of the extraction points about to shut down, each made as the time
+/// players see passes it, and the list of the times they shut down.
 /// </summary>
 public sealed partial class PlayerChannels
 {
@@ -18,12 +18,12 @@ public sealed partial class PlayerChannels
     // told of the times already passed.
     private double? _timeLeftSeen;
     private StageTimeAnnouncement? _announcement;
-    private ElevatorShutdown? _shutdownWarning;
+    private ExtractionPointShutdown? _shutdownWarning;
 
     private ReliableKey? _shutdownTimesKey;
     private bool _shutdownTimesSent;
 
-    // Announces the time left and warns of an elevator's shutdown once the time left passes them, the latest one if it
+    // Announces the time left and warns of a shutdown once the time left passes them, the latest one if it
     // passed several at once. Dead players are told nothing.
     private void ServiceTimeAnnouncements(ReliableSender sender, double now)
     {
@@ -68,10 +68,10 @@ public sealed partial class PlayerChannels
         (_announcement, _shutdownWarning) = (null, null);
     }
 
-    // Gives the client the times the elevators shut down, once it knows the elevators.
+    // Gives the client the times the extraction points shut down, once it knows them.
     private void ServiceShutdownTimes(ReliableSender sender)
     {
-        if (_shutdownTimesSent || _raid.Shutdowns.All.Count == 0 || !_elevators.Delivered(_raid))
+        if (_shutdownTimesSent || _raid.Shutdowns.All.Count == 0 || !_extraction.Delivered())
         {
             return;
         }

@@ -53,15 +53,11 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string RoundLightingGroups(string mapName) => GameDataFiles.MapFile(mapName, "round-lighting-groups.json");
 
-    /// <summary>What the map's elevator extraction points share (<see cref="ExtractionElevator"/>), one row.</summary>
+    /// <summary>What the map's extraction points of each kind share (<see cref="ExtractionPointModel"/>), one row per kind the map places.</summary>
     /// <param name="mapName">The map's world name.</param>
-    public static string ExtractionElevator(string mapName) => GameDataFiles.MapFile(mapName, "extraction-elevator.json");
+    public static string ExtractionModels(string mapName) => GameDataFiles.MapFile(mapName, "extraction-models.json");
 
-    /// <summary>The buttons of each elevator (<see cref="ExtractionButton"/>), in <see cref="ExtractionClasses.Buttons"/> order.</summary>
-    /// <param name="mapName">The map's world name.</param>
-    public static string ExtractionButtons(string mapName) => GameDataFiles.MapFile(mapName, "extraction-buttons.json");
-
-    /// <summary>The elevators the map's persistent level places (<see cref="ExtractionPointPlacement"/>), ordered by actor name (ordinal).</summary>
+    /// <summary>The extraction points the map places (<see cref="ExtractionPointPlacement"/>), ordered by cell and actor name (ordinal).</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string ExtractionPoints(string mapName) => GameDataFiles.MapFile(mapName, "extraction-points.json");
 
@@ -69,7 +65,7 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string ExtractionHatch(string mapName) => GameDataFiles.MapFile(mapName, "extraction-hatch.json");
 
-    /// <summary>The places of the map's raider hatches (<see cref="HatchPlacement"/>), ordered by marker name (ordinal).</summary>
+    /// <summary>The map's raider hatches (<see cref="HatchPlacement"/>), ordered by actor name (ordinal).</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string Hatches(string mapName) => GameDataFiles.MapFile(mapName, "hatches.json");
 }

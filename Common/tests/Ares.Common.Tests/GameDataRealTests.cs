@@ -145,7 +145,8 @@ public sealed class GameDataRealTests
         Assert.Same(dam, Data.FindMap(GameNames.Maps.Dam));
         Assert.All(dam.DynamicLootGroups.SelectMany(group => group.Spawners), spawner => Assert.Contains(spawner, dam.DynamicLootSpawners));
         Assert.Equal(dam.Rounds.Select(round => round.Package), RoundConfigurationAssets.Regular);
-        Assert.Equal(dam.ExtractionButtons.Select(button => (button.Component, button.Role)), ExtractionClasses.Buttons);
+        Assert.All(dam.ExtractionModels.Values, model => Assert.Equal(
+            ExtractionClasses.Of(model.Kind).Buttons.Select(button => (button.Component, button.Role)), model.Buttons.Select(button => (button.Component, button.Role))));
         Assert.All(dam.LightingScenarios, scenario => Assert.Single(dam.DataLayers, layer => layer.Asset.Split('.')[0] == scenario.DataLayerPackage));
         Assert.All(dam.RoundLightingGroups.Values.SelectMany(group => group), choice => Assert.Contains(dam.LightingScenarios, scenario => scenario.Tag == choice.Tag));
         Assert.All(dam.Doors, door => Assert.Contains(door.Cell, dam.StreamingCells));

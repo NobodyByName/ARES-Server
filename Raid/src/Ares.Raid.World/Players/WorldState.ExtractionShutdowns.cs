@@ -6,13 +6,13 @@ using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
-/// <summary>When the raid's elevators shut down, as the game state lists it, and the warnings of it.</summary>
+/// <summary>When the raid's extraction points shut down, as the game state lists it, and the warnings of it.</summary>
 public sealed partial class WorldState
 {
-    /// <summary>The game state's component that lists when elevators shut down.</summary>
+    /// <summary>The game state's component that lists when extraction points shut down.</summary>
     public ulong ShutdownInfo { get; }
 
-    /// <summary>Names the game state's component that lists when elevators shut down.</summary>
+    /// <summary>Names the game state's component that lists when extraction points shut down.</summary>
     /// <returns>The exports; the component is their root.</returns>
     public ObjectExports ShutdownTimesExports() => new([
         new DynamicActorExport(GameState.Guid),
@@ -20,10 +20,10 @@ public sealed partial class WorldState
             Replication.Catalog.Class(ClassPaths.ExtractionPointInfoComponent).Checksum),
     ]);
 
-    /// <summary>Lists when each elevator shuts down: clients show the time left until then on their map.</summary>
-    /// <param name="shutdowns">The shutdowns, whose elevators the client must know.</param>
+    /// <summary>Lists when each extraction point shuts down: clients show the time left until then on their map.</summary>
+    /// <param name="shutdowns">The shutdowns, whose extraction points the client must know.</param>
     /// <returns>The content.</returns>
-    public StableSubobjectContent ShutdownTimes(IReadOnlyList<ElevatorShutdown> shutdowns)
+    public StableSubobjectContent ShutdownTimes(IReadOnlyList<ExtractionPointShutdown> shutdowns)
     {
         ArgumentNullException.ThrowIfNull(shutdowns);
         object?[] list = [.. shutdowns.Select(shutdown => new Dictionary<string, object?>
@@ -33,15 +33,15 @@ public sealed partial class WorldState
         })];
         return new StableSubobjectContent(ShutdownInfo, Replication.Encode(ClassPaths.ExtractionPointInfoComponent,
             new Dictionary<string, object?> { [PropertyNames.ExtractionPointInfoList] = list },
-            shutdowns.ToDictionary(shutdown => shutdown.Point.Guid, _ => ExtractionClasses.ActorClass)));
+            shutdowns.ToDictionary(shutdown => shutdown.Point.Guid, shutdown => shutdown.Point.ActorClass)));
     }
 
-    /// <summary>Warns a player that an elevator is about to shut down: their client shows it and plays its sound and voice line.</summary>
+    /// <summary>Warns a player that an extraction point is about to shut down: their client shows it and plays its sound and voice line.</summary>
     /// <param name="player">The player.</param>
     /// <param name="shutdown">The shutdown.</param>
     /// <param name="sound">The warning's sound, which the client must know, or 0 for none.</param>
     /// <returns>The content.</returns>
-    public StableSubobjectContent ShutdownWarned(WorldPlayer player, ElevatorShutdown shutdown, ulong sound)
+    public StableSubobjectContent ShutdownWarned(WorldPlayer player, ExtractionPointShutdown shutdown, ulong sound)
     {
         ArgumentNullException.ThrowIfNull(player);
         ArgumentNullException.ThrowIfNull(shutdown);
@@ -57,7 +57,7 @@ public sealed partial class WorldState
                     [PropertyNames.Audio] = sound,
                     [PropertyNames.Tag] = new GameplayTag(ExtractionShutdowns.WarningTag),
 
-                    // The elevators' data assets name no tag for this.
+                    // The extraction points' data assets name no tag for this.
                     [PropertyNames.AdditionalTag] = new GameplayTag(""),
                     [PropertyNames.PlayDialogue] = true,
                     [PropertyNames.Eta] = ExtractionShutdowns.WarningSeconds,

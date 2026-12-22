@@ -330,6 +330,7 @@ public static class PropertyNames
     public const string FadeAlpha = "FadeAlpha";
     public const string FadeColor = "FadeColor";
     public const string FadeTime = "FadeTime";
+    public const string FanAnimationSyncTimestamp = "FanAnimationSyncTimestamp";
     public const string Filename = "Filename";
     public const string FireDamage = "FireDamage";
     public const string FireResistance = "FireResistance";

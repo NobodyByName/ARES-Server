@@ -16,7 +16,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="Rounds">The map's round configurations.</param>
 /// <param name="LightingScenarios">The scenarios of the map's lighting lookup.</param>
 /// <param name="RoundLightingGroups">The round lighting groups.</param>
-/// <param name="Extraction">The elevator extraction points.</param>
+/// <param name="Extraction">The extraction points placed in the persistent level and the cells.</param>
 /// <param name="Hatches">The raider hatches.</param>
 internal sealed record MapRulesData(
     MapGameMode GameMode,
@@ -63,9 +63,13 @@ internal static class MapRulesExtractor
         SplinePathReader paths = new(sources, scenes);
         PlayableAreaReader playable = new(sources);
         DistantLandingsReader landings = new(sources, scenes);
+        ExtractionReader extraction = new(sources, scenes);
+        HatchReader hatches = new(sources, scenes);
         CookedPackage persistent = sources.Load(mapPackage);
         paths.ReadLevel(persistent);
         playable.ReadLevel(mapPackage, persistent);
+        extraction.ReadLevel(mapPackage, persistent);
+        hatches.ReadLevel(mapPackage, persistent);
         foreach (string cell in cellPackages)
         {
             CookedPackage package = sources.Load(cell);
@@ -74,6 +78,8 @@ internal static class MapRulesExtractor
             paths.ReadLevel(package);
             playable.ReadLevel(cell, package);
             landings.ReadCell(cell, package);
+            extraction.ReadLevel(cell, package);
+            hatches.ReadLevel(cell, package);
         }
 
         return new MapRulesData(
@@ -86,7 +92,7 @@ internal static class MapRulesExtractor
             [.. rounds.Select(round => RoundReader.Read(sources, round))],
             LightingReader.Scenarios(sources, lighting),
             LightingReader.Groups(sources, roundLighting),
-            ExtractionReader.Read(sources, scenes, mapPackage, world),
-            HatchReader.Read(sources, scenes, mapPackage, world));
+            extraction.Build(),
+            hatches.Build());
     }
 }

@@ -72,16 +72,27 @@ public sealed class WorldDataTests
     }
 
     [Fact]
-    public void A_downed_character_may_use_door_buttons_elevator_calls_and_descents_and_hatches_only()
+    public void Extraction_point_classes_are_listed_by_kind()
+    {
+        Assert.Equal(Enum.GetValues<ExtractionPointKind>(), ExtractionClasses.All.Select(type => type.Kind));
+        Assert.All(ExtractionClasses.All, type => Assert.Same(type, ExtractionClasses.Of(type.Kind)));
+        ExtractionPointClass metro = ExtractionClasses.Of(ExtractionPointKind.Metro);
+        Assert.Equal(new ArchetypeClass($"{metro.Package}.BP_SalvageExtractionPoint_Metro_C", $"{metro.Package}.Default__BP_SalvageExtractionPoint_Metro_C"), metro.Blueprint);
+        Assert.All(ExtractionClasses.All, type => Assert.Contains(type.Buttons, button => button.Role == ExtractionButtonRole.Summon));
+        Assert.All(ExtractionClasses.All, type => Assert.True(GameReplication.Catalog.Classes.ContainsKey(type.ActorClass)));
+    }
+
+    [Fact]
+    public void A_downed_character_may_use_door_buttons_extraction_calls_and_descents_and_hatches_only()
     {
         Assert.True(DownedInteractable.Allows(HatchClasses.ActorClass, HatchClasses.UnlockComponent));
         Assert.True(DownedInteractable.Allows(HatchClasses.ActorClass, HatchClasses.ExtractionComponent));
         Assert.All(DoorClasses.InteractionComponents, component => Assert.True(DownedInteractable.Allows(DoorClasses.ActorClass, component)));
         Assert.True(DownedInteractable.Allows(DoorClasses.ActorClass, DoorClasses.UnlockInteractionComponent));
         Assert.False(DownedInteractable.Allows(DoorClasses.ActorClass, DoorClasses.BreachInteractionComponent));
-        Assert.All(ExtractionClasses.Buttons, button =>
-            Assert.Equal(button.Role != ExtractionButtonRole.Repair, DownedInteractable.Allows(ExtractionClasses.ActorClass, button.Component)));
-        Assert.False(DownedInteractable.Allows(ExtractionClasses.ActorClass, DoorClasses.UnlockInteractionComponent));
+        Assert.All(ExtractionClasses.All, type => Assert.All(type.Buttons, button =>
+            Assert.Equal(button.Role != ExtractionButtonRole.Repair, DownedInteractable.Allows(type.ActorClass, button.Component))));
+        Assert.All(ExtractionClasses.All, type => Assert.False(DownedInteractable.Allows(type.ActorClass, DoorClasses.UnlockInteractionComponent)));
         Assert.False(DownedInteractable.Allows(LadderLogic.ActorClass, LadderParameters.TopEntryInteraction));
     }
 }

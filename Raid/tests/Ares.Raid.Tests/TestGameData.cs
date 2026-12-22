@@ -75,8 +75,26 @@ internal static class TestGameData
     /// <summary>The graph state flag groups.</summary>
     public static GraphStateFlags Flags => Data.Names.GraphFlags;
 
-    /// <summary>Seconds from a press on an elevator's call button to its arrival (<see cref="ExtractionStates.CallSeconds"/>).</summary>
-    public static double CallSeconds => new ExtractionStates(Dam, Raid.Settings, 0).CallSeconds;
+    /// <summary>What the Dam's elevators share.</summary>
+    public static ExtractionPointModel Elevator => Dam.ExtractionModels[ExtractionPointKind.Elevator];
+
+    /// <summary>Seconds from a press on an elevator's call button to its arrival (<see cref="ExtractionCall.EndsAt"/>).</summary>
+    public static double CallSeconds => new ExtractionCall(CallButton, 0, 0).EndsAt(Elevator);
+
+    /// <summary>An elevator's call button, as an index in its buttons.</summary>
+    public static int CallButton { get; } = ExtractionClasses.Of(ExtractionPointKind.Elevator).Buttons.ToList().FindIndex(button => button.Role == ExtractionButtonRole.Summon);
+
+    /// <summary>Extraction points of one kind with made-up places, named by the kind and their index.</summary>
+    /// <param name="model">What they share.</param>
+    /// <param name="count">How many.</param>
+    /// <returns>The extraction points.</returns>
+    public static IReadOnlyList<ExtractionPoint> ExtractionPoints(ExtractionPointModel model, int count)
+    {
+        ulong stride = (ulong)model.Buttons.Length + 1;
+        return [.. Enumerable.Range(0, count).Select(index => new ExtractionPoint(index, 1 + (2 * stride * (ulong)index),
+            [.. model.Buttons.Select((_, button) => 3 + (2 * ((stride * (ulong)index) + (ulong)button)))], [.. model.Buttons.Select(_ => 0UL)],
+            new ExtractionPointPlacement(model.Kind, Dam.MapPackage, $"{model.Kind}_{index}", "", "", "", "", default, default), model))];
+    }
 
     /// <summary>The menu asset id of a catalogue item, for theory data that names items by their technical name.</summary>
     /// <param name="technicalName">The item's technical name, or null.</param>

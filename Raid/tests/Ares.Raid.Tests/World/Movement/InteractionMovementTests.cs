@@ -208,11 +208,11 @@ public sealed class InteractionMovementTests
         Assert.Equal(Container("DA_InteractionAnimation_Loot_Locker"), InteractionMovement.FallbackContainer(TestGameData.Data, []));
 
         Assert.True(InteractionSettings.ForDoorBreach(TestGameData.Data).RootMotion);
-        ExtractionButton descend = TestGameData.Dam.ExtractionButtons.First(button => button.Role == ExtractionButtonRole.Descend);
-        ExtractionButton call = TestGameData.Dam.ExtractionButtons.First(button => button.Role == ExtractionButtonRole.Summon);
-        Assert.True(InteractionSettings.ForElevatorButton(TestGameData.Data, descend).RootMotion);
-        Assert.True(InteractionSettings.ForElevatorButton(TestGameData.Data, descend).Immobilizes);
-        Assert.False(InteractionSettings.ForElevatorButton(TestGameData.Data, call).Immobilizes);
+        ExtractionButton descend = TestGameData.Elevator.Buttons.First(button => button.Role == ExtractionButtonRole.Descend);
+        ExtractionButton call = TestGameData.Elevator.Buttons.First(button => button.Role == ExtractionButtonRole.Summon);
+        Assert.True(InteractionSettings.ForExtractionButton(TestGameData.Data, descend).RootMotion);
+        Assert.True(InteractionSettings.ForExtractionButton(TestGameData.Data, descend).Immobilizes);
+        Assert.False(InteractionSettings.ForExtractionButton(TestGameData.Data, call).Immobilizes);
 
         Assert.Equal(1UL << 62, TestGameData.Flags.InteractionTags);
         Assert.Equal(0x3fUL, TestGameData.Flags.InteractionUpperTags);

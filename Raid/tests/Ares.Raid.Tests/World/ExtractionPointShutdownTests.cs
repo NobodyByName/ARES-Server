@@ -16,7 +16,7 @@ using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.Tests.World;
 
-public sealed class ElevatorShutdownTests
+public sealed class ExtractionPointShutdownTests
 {
     // The scripted player's clock when it joins, which starts the raid.
     private const double Start = 100;
@@ -24,9 +24,9 @@ public sealed class ElevatorShutdownTests
     // The raid clock at which players see their time reach zero.
     private const double DisplayedEnd = Start + RoundSessionDefaults.MaxSessionLength - RoundSessionDefaults.GracePeriod;
 
-    private static double ShutdownSeconds => TestGameData.Dam.ExtractionElevator.Settings.ShutdownMaxExtractionSeconds;
+    private static double ShutdownSeconds => TestGameData.Elevator.Settings.ShutdownMaxExtractionSeconds;
 
-    private static double DoorsSeconds => TestGameData.Dam.ExtractionElevator.DoorsSeconds;
+    private static double DoorsSeconds => TestGameData.Elevator.DoorsSeconds;
 
     // Seconds from a call to the doors opening.
     private static double ComesIn => TestGameData.CallSeconds + TestGameData.Raid.Settings.ExtractionReadySeconds;
@@ -40,7 +40,7 @@ public sealed class ElevatorShutdownTests
     {
         IReadOnlyList<ExtractionPoint> points = [.. new ScriptedPlayer().Raid.Extraction.Points.Take(4)];
         RaidTimer timer = new(TestGameData.Dam.Rounds[0] with { MaxSessionLength = 1895, GracePeriod = grace });
-        ElevatorShutdowns shutdowns = new(points, new ExtractionStates(TestGameData.Dam, TestGameData.Raid.Settings, 4), timer, first, 7);
+        ExtractionPointShutdowns shutdowns = new(points, new ExtractionStates(points, TestGameData.Raid.Settings), timer, first, 7);
         Assert.Equal(expected, shutdowns.All.Select(shutdown => Math.Round(shutdown.TimeLeft, 6)));
         Assert.Equal(points.Select(point => point.Index), shutdowns.All.Select(shutdown => shutdown.Point.Index).Order());
     }
@@ -52,10 +52,10 @@ public sealed class ElevatorShutdownTests
         RaidTimer timer = new(TestGameData.Dam.Rounds[0]);
         Assert.Equal(Order(5), Order(5));
         Assert.True(Enumerable.Range(0, 20).Select(Order).Distinct().Count() > 1);
-        Assert.False(new ElevatorShutdowns([], new ExtractionStates(TestGameData.Dam, TestGameData.Raid.Settings, 0), timer, 900, 1).Over);
+        Assert.False(new ExtractionPointShutdowns([], new ExtractionStates([], TestGameData.Raid.Settings), timer, 900, 1).Over);
         return;
 
-        string Order(int seed) => string.Join(' ', new ElevatorShutdowns(points, new ExtractionStates(TestGameData.Dam, TestGameData.Raid.Settings, points.Count), timer, 900, seed)
+        string Order(int seed) => string.Join(' ', new ExtractionPointShutdowns(points, new ExtractionStates(points, TestGameData.Raid.Settings), timer, 900, seed)
             .All.Select(shutdown => shutdown.Point.Index));
     }
 
@@ -63,16 +63,16 @@ public sealed class ElevatorShutdownTests
     public void An_elevator_nobody_called_is_disabled_at_its_time_for_the_rest_of_the_raid()
     {
         ScriptedPlayer session = Playing();
-        ElevatorShutdown first = session.Raid.Shutdowns.All[^1];
+        ExtractionPointShutdown first = session.Raid.Shutdowns.All[^1];
         double at = DisplayedEnd - first.TimeLeft;
         session.Raid.Tick(at - 0.1);
         Assert.Equal(ExtractionState.Closed, State(session, first).State);
 
         session.Raid.Tick(at);
         double world = session.Raid.WorldSeconds(at);
-        Assert.Equal(new ExtractionPointState(ExtractionState.Disabled, world, null) { ShutAt = world }, State(session, first));
-        Assert.All(session.Raid.ExtractionStates.Buttons(first.Point.Index), button => Assert.Equal(CurrentInteractionState.Disabled, button));
-        Assert.False(session.Raid.ExtractionStates.Call(first.Point.Index, session.Principal.UserId, world + 1));
+        Assert.Equal(new ExtractionPointState(ExtractionState.Disabled, world) { ShutAt = world }, State(session, first));
+        Assert.All(State(session, first).Buttons(first.Point.Model), button => Assert.Equal(CurrentInteractionState.Disabled, button));
+        Assert.Null(session.Raid.ExtractionStates.Call(first.Point.Index, TestGameData.CallButton, session.Principal.UserId, world + 1));
         Assert.All(session.Raid.Shutdowns.All.SkipLast(1), other => Assert.Equal(ExtractionState.Closed, State(session, other).State));
 
         // More time left does not bring it back.
@@ -84,8 +84,8 @@ public sealed class ElevatorShutdownTests
     [Fact]
     public void An_elevator_called_before_its_shutdown_still_comes_and_leaves()
     {
-        ExtractionStates states = new(TestGameData.Dam, TestGameData.Raid.Settings, 1);
-        Assert.True(states.Call(0, 42, 10));
+        ExtractionStates states = new(TestGameData.ExtractionPoints(TestGameData.Elevator, 1), TestGameData.Raid.Settings);
+        Assert.NotNull(states.Call(0, TestGameData.CallButton, 42, 10));
         states.ShutDown(0, 10.1);
         double ready = 10 + ComesIn;
         states.Advance(ready);
@@ -93,20 +93,20 @@ public sealed class ElevatorShutdownTests
         Assert.Equal((ExtractionState.Ready, ready), (open.State, open.ChangedAt!.Value));
 
         double stays = Math.Min(ShutdownSeconds, TestGameData.Raid.Settings.ExtractionSeconds);
-        Assert.Equal(new ExtractionTimer(ready, stays + DoorsSeconds), open.Timer(TestGameData.Dam, TestGameData.Raid.Settings));
+        Assert.Equal(new ExtractionTimer(ready, stays + DoorsSeconds), open.Timer(TestGameData.Elevator, TestGameData.Raid.Settings));
         states.Advance(ready + stays - 0.1);
         Assert.Equal(ExtractionState.Ready, states.Get(0).State);
         states.Advance(ready + stays + DoorsSeconds, _ => [42]);
         Assert.Equal((ExtractionState.Disabled, ready + stays + DoorsSeconds), (states.Get(0).State, states.Get(0).ChangedAt!.Value));
         Assert.Equal([42], states.Departure(0)!.Players);
-        Assert.False(states.Call(0, 42, ready + 200));
+        Assert.Null(states.Call(0, TestGameData.CallButton, 42, ready + 200));
     }
 
     [Fact]
     public void An_elevator_that_is_ready_when_it_shuts_down_leaves_soon_after()
     {
-        ExtractionStates states = new(TestGameData.Dam, TestGameData.Raid.Settings with { ExtractionSeconds = 100 }, 1);
-        states.Call(0, 42, 0);
+        ExtractionStates states = new(TestGameData.ExtractionPoints(TestGameData.Elevator, 1), TestGameData.Raid.Settings with { ExtractionSeconds = 100 });
+        states.Call(0, TestGameData.CallButton, 42, 0);
         states.Advance(ComesIn);
         states.ShutDown(0, ComesIn + 20);
         states.Advance(ComesIn + 20 + ShutdownSeconds - 0.1);
@@ -119,7 +119,7 @@ public sealed class ElevatorShutdownTests
     public void Clients_get_every_elevators_shutdown_time_once()
     {
         ScriptedPlayer session = Playing();
-        ValueCodec values = new(GameReplication.Catalog, [], session.Raid.Extraction.Points.ToDictionary(point => point.Guid, _ => ExtractionClasses.ActorClass));
+        ValueCodec values = new(GameReplication.Catalog, [], session.Raid.Extraction.Points.ToDictionary(point => point.Guid, point => point.ActorClass));
         PropertyLayout layout = new(GameReplication.Catalog, ClassPaths.ExtractionPointInfoComponent);
         ChannelBunch bunch = Assert.Single(session.Sent, bunch => bunch is { Channel: ChannelLayout.GameState, Opened: false, PackageExports: false } && IsComponent(bunch));
         StableSubobjectContent content = StableSubobjectContent.Read(new BitReader(bunch.Payload, bunch.PayloadBits));
@@ -139,7 +139,7 @@ public sealed class ElevatorShutdownTests
     {
         ScriptedPlayer session = Playing();
         List<string> expected = [];
-        foreach (ElevatorShutdown shutdown in session.Raid.Shutdowns.All.Reverse())
+        foreach (ExtractionPointShutdown shutdown in session.Raid.Shutdowns.All.Reverse())
         {
             double at = DisplayedEnd - shutdown.WarnedAt;
             session.Service(at - 0.1);
@@ -182,7 +182,7 @@ public sealed class ElevatorShutdownTests
     {
         IReadOnlyList<ExtractionPoint> points = new ScriptedPlayer().Raid.Extraction.Points;
         RaidTimer timer = new(TestGameData.Dam.Rounds[0]);
-        ElevatorShutdowns shutdowns = new(points, new ExtractionStates(TestGameData.Dam, TestGameData.Raid.Settings, points.Count), timer, 900, 7);
+        ExtractionPointShutdowns shutdowns = new(points, new ExtractionStates(points, TestGameData.Raid.Settings), timer, 900, 7);
         shutdowns.Advance(1, 50);
         Assert.Null(shutdowns.OverFor(50));
         shutdowns.Advance(0, 51);
@@ -247,7 +247,7 @@ public sealed class ElevatorShutdownTests
         late.Settle(30, CalledAt - 1);
         session.Raid.Tick(CalledAt);
         Assert.Equal([session.Principal.UserId], session.Raid.PlayersInside(last.Index));
-        Assert.True(session.Raid.ExtractionStates.Call(last.Index, session.Principal.UserId, session.Raid.WorldSeconds(CalledAt)));
+        Assert.NotNull(session.Raid.ExtractionStates.Call(last.Index, TestGameData.CallButton, session.Principal.UserId, session.Raid.WorldSeconds(CalledAt)));
 
         double left = CalledAt + ComesIn + Math.Min(ShutdownSeconds, TestGameData.Raid.Settings.ExtractionSeconds) + DoorsSeconds;
         foreach (double time in (double[])[DisplayedEnd, CalledAt + ComesIn, left - 0.1])
@@ -281,11 +281,11 @@ public sealed class ElevatorShutdownTests
         return session;
     }
 
-    private static ExtractionPointState State(ScriptedPlayer session, ElevatorShutdown shutdown) => session.Raid.ExtractionStates.Get(shutdown.Point.Index);
+    private static ExtractionPointState State(ScriptedPlayer session, ExtractionPointShutdown shutdown) => session.Raid.ExtractionStates.Get(shutdown.Point.Index);
 
     private static Vector3D Inside(ExtractionPoint point)
     {
-        Vector3D offset = point.Placement.Rotation.Rotate(TestGameData.Dam.ExtractionElevator.ZoneLocation);
+        Vector3D offset = point.Placement.Rotation.Rotate(TestGameData.Elevator.ZoneLocation);
         return new Vector3D(point.Placement.Location.X + offset.X, point.Placement.Location.Y + offset.Y, point.Placement.Location.Z + offset.Z);
     }
 

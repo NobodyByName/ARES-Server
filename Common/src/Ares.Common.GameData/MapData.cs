@@ -58,9 +58,13 @@ public sealed class MapData
         LightingScenarios = content.LightingScenarios;
         RoundLightingGroups = GameDataIndex.Unique(content.RoundLightingGroups.Select(group => (group.Tag, group.Choices)), $"round lighting group of {WorldName}",
             StringComparer.Ordinal);
-        ExtractionElevator = content.ExtractionElevator;
-        ExtractionButtons = content.ExtractionButtons;
+        ExtractionModels = GameDataIndex.Unique(content.ExtractionModels.Select(model => (model.Kind, model)), $"kind of extraction point of {WorldName}");
         ExtractionPoints = content.ExtractionPoints;
+        if (ExtractionPoints.Where(point => !ExtractionModels.ContainsKey(point.Kind)).Select(point => point.Actor).FirstOrDefault() is { } unknown)
+        {
+            throw Malformed($"no extraction model describes the kind of extraction point {unknown}");
+        }
+
         ExtractionHatch = content.ExtractionHatch;
         Hatches = content.Hatches;
         if (content.AirNavigation is { } air && air.MapName != WorldName)
@@ -175,21 +179,16 @@ public sealed class MapData
     /// <summary>The lighting choices of each round lighting group, in asset order.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<WeightedLighting>> RoundLightingGroups { get; }
 
-    /// <summary>
-    /// What the elevator extraction points share.
-    /// </summary>
-    public ExtractionElevator ExtractionElevator { get; }
+    /// <summary>What the extraction points of each kind the map places share.</summary>
+    public IReadOnlyDictionary<ExtractionPointKind, ExtractionPointModel> ExtractionModels { get; }
 
-    /// <summary>The buttons of each elevator, in <see cref="ExtractionClasses.Buttons"/> order.</summary>
-    public ImmutableArray<ExtractionButton> ExtractionButtons { get; }
-
-    /// <summary>The elevators the persistent level places.</summary>
+    /// <summary>The extraction points the map places, but for its raider hatches.</summary>
     public ImmutableArray<ExtractionPointPlacement> ExtractionPoints { get; }
 
     /// <summary>What the raider hatches share.</summary>
     public ExtractionHatch ExtractionHatch { get; }
 
-    /// <summary>The places the server spawns a raider hatch at.</summary>
+    /// <summary>The raider hatches: those the levels place, and the places the server spawns one at.</summary>
     public ImmutableArray<HatchPlacement> Hatches { get; }
 
     /// <summary>The air navigation octrees flying AI paths through; none for a map the game gives none.</summary>

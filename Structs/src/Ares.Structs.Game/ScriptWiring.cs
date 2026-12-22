@@ -12,8 +12,11 @@ public static class ScriptWiring
     /// <summary>Script class of the game state <see cref="SalvageGameMode"/> creates.</summary>
     public const string SalvageGameState = "APioneerGameStateSalvage";
 
-    /// <summary>Extraction type tag of the elevator extraction points (<c>ASalvageExtractionPoint_Elevator</c>).</summary>
+    /// <summary>Extraction type tag of the elevators and the airshafts (<c>ASalvageExtractionPoint_Elevator</c>, <c>ASalvageExtractionPoint_Fan</c>).</summary>
     public const string ElevatorExtractionType = "GameMode.Salvage.ExtractionPoint.Elevator";
+
+    /// <summary>Extraction type tag of the metro stations (<c>ASalvageExtractionPoint_Metro</c>).</summary>
+    public const string MetroExtractionType = "GameMode.Salvage.ExtractionPoint.Metro";
 
     /// <summary>Extraction type tag of the raider hatches (<c>ASalvageExtractionPoint_Hatch</c>).</summary>
     public const string HatchExtractionType = "GameMode.Salvage.ExtractionPoint.Hatch";

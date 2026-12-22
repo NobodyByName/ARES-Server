@@ -160,10 +160,10 @@ public sealed partial class PlayerChannels
         InterruptInteractions(sender);
         if (status == PlayerStateStatus.Dead)
         {
-            _elevators.Interrupt(this);
+            _extraction.Interrupt(this);
             _hatches.Interrupt(this);
         }
-        else if (_elevators.Descending || _hatches.Leaving)
+        else if (_extraction.Descending || _hatches.Leaving)
         {
             return;
         }

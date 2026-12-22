@@ -110,7 +110,9 @@ public static class ClassPaths
     public const string SalvageExtractionPoint = "/Script/Angelscript.SalvageExtractionPoint";
     public const string SalvageExtractionPointBase = "/Script/Angelscript.SalvageExtractionPointBase";
     public const string SalvageExtractionPointElevator = "/Script/Angelscript.SalvageExtractionPoint_Elevator";
+    public const string SalvageExtractionPointFan = "/Script/Angelscript.SalvageExtractionPoint_Fan";
     public const string SalvageExtractionPointMajor = "/Script/Angelscript.SalvageExtractionPoint_Major";
+    public const string SalvageExtractionPointMetro = "/Script/Angelscript.SalvageExtractionPoint_Metro";
     public const string SimpleDoorActor = "/Script/Angelscript.SimpleDoorActor";
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
     public const string StandardInteractionComponent = "/Script/Angelscript.StandardInteractionComponent";

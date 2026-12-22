@@ -299,8 +299,11 @@ public sealed class SyntheticGameData
             Ladders = [new LadderPlacement(Cell, "Ladder_1", 400, new Vector3D(300, 0, 0), 180)],
             LadderLogic = new ArchetypeClass("/Game/Synthetic/BP_Ladder_Logic.BP_Ladder_Logic_C", "/Game/Synthetic/BP_Ladder_Logic.Default__BP_Ladder_Logic_C"),
             Doors = [new DoorPlacement(Cell, "Door_1")],
-            ExtractionElevator = new ExtractionElevator("GameMode.Salvage.ExtractionPoint.Elevator", "/Game/Synthetic/DA_ExtractionPointSettings",
-                new ExtractionSettings(2, 5), new Vector3D(500, 400, 160), new Vector3D(0, 0, 60), new Rotator(0, 0, 0), -1, -1, 5),
+            ExtractionModels =
+            [
+                new ExtractionPointModel(ExtractionPointKind.Elevator, "GameMode.Salvage.ExtractionPoint.Elevator", "/Game/Synthetic/DA_ExtractionPointSettings",
+                    new ExtractionSettings(2, 5), new Vector3D(500, 400, 160), new Vector3D(0, 0, 60), new Rotator(0, 0, 0), -1, -1, 5, 0, null, []),
+            ],
             ExtractionHatch = new ExtractionHatch("GameMode.Salvage.ExtractionPoint.Hatch", new HatchInteraction(0, 0.5, null),
                 [new DoorUnlockItem("/Game/Synthetic/BP_Item_HatchKey.BP_Item_HatchKey_C", 1, true)], new HatchInteraction(0, 2, null)),
         };

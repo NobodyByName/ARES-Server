@@ -827,6 +827,7 @@ internal static class GameReplicationPropertiesPart3
         new("/Script/Angelscript.SalvageExtractionPointBase.TimeLeftAfterStartup", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000220UL) { LayoutIndex = 4 },
         new("/Script/Angelscript.SalvageExtractionPointBase.bCanExtract", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001140002224UL),
         new("/Script/Angelscript.SalvageExtractionPointBase.bIsEnabled", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001040000221UL) { LayoutIndex = 3 },
+        new("/Script/Angelscript.SalvageExtractionPoint_Fan.FanAnimationSyncTimestamp", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000220UL),
         new("/Script/Angelscript.ServerStatus.bDroppingFrames", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001040000225UL),
         new("/Script/Angelscript.SessionInfoEORD.GameModeIdentifier", PropertyKind.StructProperty, "FGameplayTag", (PropertyFlags)0x8001000000005UL) { TypePath = "/Script/GameplayTags.GameplayTag", StructFlags = (StructFlags)0x4E1401U, Children = ["/Script/GameplayTags.GameplayTag.TagName"] },
         new("/Script/Angelscript.SessionInfoEORD.LocationIdentifier", PropertyKind.StructProperty, "FGameplayTag", (PropertyFlags)0x8001000000005UL) { LayoutIndex = 1, TypePath = "/Script/GameplayTags.GameplayTag", StructFlags = (StructFlags)0x4E1401U, Children = ["/Script/GameplayTags.GameplayTag.TagName"] },
@@ -1017,7 +1018,6 @@ internal static class GameReplicationPropertiesPart3
         new("/Script/EmbarkGameplay.EmbarkPlayerController.ClientReceiveVoiceChannelInfo.Channel.UnderlyingType", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x8001040000200UL),
         new("/Script/EmbarkGameplay.EmbarkPlayerController.ClientReceiveVoiceChannelInfo.VoiceChannelInfo", PropertyKind.StructProperty, "FVoiceChannelInfo", (PropertyFlags)0x10000000000080UL) { LayoutIndex = 1, TypePath = "/Script/OnlineSubsystemAngelscript.VoiceChannelInfo", StructFlags = (StructFlags)0x1201U, Children = ["/Script/OnlineSubsystemAngelscript.VoiceChannelInfo.RoomId", "/Script/OnlineSubsystemAngelscript.VoiceChannelInfo.AccessToken", "/Script/OnlineSubsystemAngelscript.VoiceChannelInfo.ClientBaseUrl"] },
         new("/Script/EmbarkGameplay.EmbarkPlayerController.ClientSetTelemetryRoundId.TelemetryRoundId", PropertyKind.StrProperty, "FString", (PropertyFlags)0x18000000000280UL),
-        new("/Script/EmbarkGameplay.EmbarkPlayerController.ReplicatedServerReceivingJitter", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x48001040000220UL),
     ];
 }
 
@@ -1026,6 +1026,7 @@ internal static class GameReplicationPropertiesPart4
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
     [
+        new("/Script/EmbarkGameplay.EmbarkPlayerController.ReplicatedServerReceivingJitter", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x48001040000220UL),
         new("/Script/EmbarkGameplay.EmbarkPlayerController.SendInputDeviceChanged.InputDevice", PropertyKind.EnumProperty, "EEmbarkInputDevice", (PropertyFlags)0x18001040000280UL) { TypePath = "/Script/EmbarkInput.EEmbarkInputDevice", Underlying = "/Script/EmbarkGameplay.EmbarkPlayerController.SendInputDeviceChanged.InputDevice.UnderlyingType" },
         new("/Script/EmbarkGameplay.EmbarkPlayerController.SendInputDeviceChanged.InputDevice.UnderlyingType", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x8001040000200UL),
         new("/Script/EmbarkGameplay.EmbarkPlayerController.ServerLogConsoleCommandFromClient.Cmd", PropertyKind.StrProperty, "FString", (PropertyFlags)0x18000000000280UL),
@@ -1306,15 +1307,15 @@ internal static class GameReplicationPropertiesPart4
         new("/Script/Engine.PlayerController.ClientPlaySound.Sound", PropertyKind.ObjectProperty, "USoundBase*", (PropertyFlags)0x18001000000280UL) { TypePath = "/Script/Engine.SoundBase" },
         new("/Script/Engine.PlayerController.ClientPlaySound.VolumeMultiplier", PropertyKind.FloatProperty, "float", (PropertyFlags)0x18001040000280UL) { LayoutIndex = 1 },
         new("/Script/Engine.PlayerController.ClientPlaySoundAtLocation.Location", PropertyKind.StructProperty, "FVector", (PropertyFlags)0x18001040000280UL) { LayoutIndex = 1, TypePath = "/Script/CoreUObject.Vector", StructFlags = (StructFlags)0x48EC3BU, Children = ["/Script/CoreUObject.Vector.X", "/Script/CoreUObject.Vector.Y", "/Script/CoreUObject.Vector.Z"] },
-        new("/Script/Engine.PlayerController.ClientPlaySoundAtLocation.PitchMultiplier", PropertyKind.FloatProperty, "float", (PropertyFlags)0x18001040000280UL) { LayoutIndex = 3 },
     ];
 }
 
-/// <summary>Entries 1208 to 1439 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1208 to 1440 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart5
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
     [
+        new("/Script/Engine.PlayerController.ClientPlaySoundAtLocation.PitchMultiplier", PropertyKind.FloatProperty, "float", (PropertyFlags)0x18001040000280UL) { LayoutIndex = 3 },
         new("/Script/Engine.PlayerController.ClientPlaySoundAtLocation.Sound", PropertyKind.ObjectProperty, "USoundBase*", (PropertyFlags)0x18001000000280UL) { TypePath = "/Script/Engine.SoundBase" },
         new("/Script/Engine.PlayerController.ClientPlaySoundAtLocation.VolumeMultiplier", PropertyKind.FloatProperty, "float", (PropertyFlags)0x18001040000280UL) { LayoutIndex = 2 },
         new("/Script/Engine.PlayerController.ClientPrepareMapChange.LevelName", PropertyKind.NameProperty, "FName", (PropertyFlags)0x18001040000280UL),
@@ -1550,7 +1551,7 @@ internal static class GameReplicationPropertiesPart5
     ];
 }
 
-/// <summary>Entries 1440 to 1608 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1441 to 1609 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart6
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1727,7 +1728,7 @@ internal static class GameReplicationPropertiesPart6
     ];
 }
 
-/// <summary>Entries 1609 to 1715 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1610 to 1716 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart7
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1842,7 +1843,7 @@ internal static class GameReplicationPropertiesPart7
     ];
 }
 
-/// <summary>Entries 0 to 126 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 0 to 125 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart0
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
@@ -2087,7 +2088,9 @@ internal static class GameReplicationClassesPart0
         new("/Script/Angelscript.SalvageExtractionPoint", (ClassFlags)0xC40804U, "/Script/Angelscript.SalvageExtractionPointBase", ["/Script/Angelscript.SalvageExtractionPoint.State", "/Script/Angelscript.SalvageExtractionPoint.StateChangeTimestamp"], [], 0xF9306095U),
         new("/Script/Angelscript.SalvageExtractionPointBase", (ClassFlags)0xC40804U, "/Script/Angelscript.WorldItem", ["/Script/Angelscript.SalvageExtractionPointBase.bCanExtract", "/Script/Angelscript.SalvageExtractionPointBase.ExtractionDataAsset", "/Script/Angelscript.SalvageExtractionPointBase.ExtractionInfo", "/Script/Angelscript.SalvageExtractionPointBase.bIsEnabled", "/Script/Angelscript.SalvageExtractionPointBase.TimeLeftAfterStartup"], [], 0x6176FE8CU),
         new("/Script/Angelscript.SalvageExtractionPoint_Elevator", (ClassFlags)0xC40804U, "/Script/Angelscript.SalvageExtractionPoint_Major", [], [], 0xF9306095U),
+        new("/Script/Angelscript.SalvageExtractionPoint_Fan", (ClassFlags)0xC40804U, "/Script/Angelscript.SalvageExtractionPoint_Major", ["/Script/Angelscript.SalvageExtractionPoint_Fan.FanAnimationSyncTimestamp"], [], 0xD979C279U),
         new("/Script/Angelscript.SalvageExtractionPoint_Major", (ClassFlags)0xC40804U, "/Script/Angelscript.SalvageExtractionPoint", [], [], 0xF9306095U),
+        new("/Script/Angelscript.SalvageExtractionPoint_Metro", (ClassFlags)0xC40804U, "/Script/Angelscript.SalvageExtractionPoint_Major", [], [], 0xF9306095U),
         new("/Script/Angelscript.SimpleDoorActor", (ClassFlags)0xC40805U, "/Script/Angelscript.DoorBase", [], [], 0x99B77787U),
         new("/Script/Angelscript.StandardInteractionComponent", (ClassFlags)0xE40804U, "/Script/Angelscript.BaseInteractionComponent", ["/Script/Angelscript.StandardInteractionComponent.InteractionType", "/Script/Angelscript.StandardInteractionComponent.HoldDuration", "/Script/Angelscript.StandardInteractionComponent.InteractionServerHoldStartedTime", "/Script/Angelscript.StandardInteractionComponent.bPersistHoldProgress", "/Script/Angelscript.StandardInteractionComponent.PersistedTime", "/Script/Angelscript.StandardInteractionComponent.RequiredItems", "/Script/Angelscript.StandardInteractionComponent.RequiredSkill", "/Script/Angelscript.StandardInteractionComponent.bEquipRaiderToolDuringInitialization", "/Script/Angelscript.StandardInteractionComponent.AlignmentTime", "/Script/Angelscript.StandardInteractionComponent.bUseAnimationContainer", "/Script/Angelscript.StandardInteractionComponent.bIsContinuousInteractionActive"], [], 0x791E97DBU),
         new("/Script/Angelscript.SyncedEmoteInteraction", (ClassFlags)0xE40804U, "/Script/Angelscript.StandardInteractionComponent", [], [], 0x791E97DBU),
@@ -2143,17 +2146,17 @@ internal static class GameReplicationClassesPart0
         new("/Script/EmbarkGameplay.EmbarkSquad", (ClassFlags)0x30D00AA4U, "/Script/Engine.Actor", ["/Script/EmbarkGameplay.EmbarkSquad.Title", "/Script/EmbarkGameplay.EmbarkSquad.Members", "/Script/EmbarkGameplay.EmbarkSquad.SquadId", "/Script/EmbarkGameplay.EmbarkSquad.Seed", "/Script/EmbarkGameplay.EmbarkSquad.ParticipationType", "/Script/EmbarkGameplay.EmbarkSquad.bIsGeneratedSquad"], [], 0xBA416BB8U),
         new("/Script/EmbarkGameplay.EmbarkSquadMember", (ClassFlags)0x30D008A0U, "/Script/EmbarkReplicatedSubobjects.ReplicatedSubobject", ["/Script/EmbarkGameplay.EmbarkSquadMember.UniqueID", "/Script/EmbarkGameplay.EmbarkSquadMember.PlayerState", "/Script/EmbarkGameplay.EmbarkSquadMember.SquadMemberMetaData"], [], 0x72C613DAU),
         new("/Script/EmbarkGameplay.PreloadableEmbarkActor", (ClassFlags)0x30D008A4U, "/Script/EmbarkGameplay.EmbarkActor", [], [], 0x4BE6F5AU),
-        new("/Script/EmbarkGlobalActorInterface.EmbarkGlobalActor", (ClassFlags)0x30D008A5U, "/Script/Engine.Actor", [], [], 0x295E1466U),
-        new("/Script/EmbarkMovement.EmbarkCharacterMovementGlobalActorBase", (ClassFlags)0x30D008A5U, "/Script/EmbarkGlobalActorInterface.EmbarkGlobalActor", [], [], 0x295E1466U),
-        new("/Script/EmbarkMovement.EmbarkPawnMovementComponent", (ClassFlags)0x30F008A4U, "/Script/Engine.PawnMovementComponent", [], [], 0xCAAAEE3EU),
     ];
 }
 
-/// <summary>Entries 127 to 169 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 126 to 171 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart1
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
     [
+        new("/Script/EmbarkGlobalActorInterface.EmbarkGlobalActor", (ClassFlags)0x30D008A5U, "/Script/Engine.Actor", [], [], 0x295E1466U),
+        new("/Script/EmbarkMovement.EmbarkCharacterMovementGlobalActorBase", (ClassFlags)0x30D008A5U, "/Script/EmbarkGlobalActorInterface.EmbarkGlobalActor", [], [], 0x295E1466U),
+        new("/Script/EmbarkMovement.EmbarkPawnMovementComponent", (ClassFlags)0x30F008A4U, "/Script/Engine.PawnMovementComponent", [], [], 0xCAAAEE3EU),
         new("/Script/EmbarkReplicatedSubobjects.ActorComponentReplicatedSubobjects", (ClassFlags)0x30F008A4U, "/Script/Engine.ActorComponent", [], [], 0xCAAAEE3EU),
         new("/Script/EmbarkReplicatedSubobjects.ReplicatedSubobject", (ClassFlags)0x30D008A0U, "/Script/CoreUObject.Object", [], [], 0x0U),
         new("/Script/EmbarkReplicatedSubobjects.ReplicatedSubobjectWithPreSave", (ClassFlags)0x30D008A1U, "/Script/EmbarkReplicatedSubobjects.ReplicatedSubobject", [], [], 0x0U),

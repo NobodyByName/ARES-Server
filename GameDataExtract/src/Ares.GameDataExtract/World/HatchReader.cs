@@ -3,6 +3,7 @@ using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Loot;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
@@ -11,21 +12,56 @@ namespace Ares.GameDataExtract.World;
 
 /// <summary>The raider hatch tables of a map (see <see cref="HatchReader"/>).</summary>
 /// <param name="Hatch">What the hatches share.</param>
-/// <param name="Placements">Where the server spawns them, ordered by marker name (ordinal).</param>
+/// <param name="Placements">The hatches, ordered by actor name (ordinal).</param>
 internal sealed record HatchData(ExtractionHatch Hatch, ImmutableArray<HatchPlacement> Placements);
 
 /// <summary>
-/// Reads the raider hatches of a map. No level places one: the server spawns them at the game mode location markers of
-/// the persistent level that carry an extraction data asset. The hatch Blueprint gives the unlock items, the alignment
-/// times and the animation containers of its two interactions, and the settings asset it names gives their hold times.
+/// Reads the raider hatches of a map: those its levels place, and the game mode location markers that carry an extraction
+/// data asset, where the server spawns one. The hatch Blueprint gives the unlock items, the alignment times and the
+/// animation containers of its two interactions, and the settings asset it names gives their hold times. Read the
+/// persistent level and every cell with <see cref="ReadLevel"/>, then <see cref="Build"/>.
 /// </summary>
-internal static class HatchReader
+internal sealed class HatchReader(MapRuleSources sources, SceneResolver scenes)
 {
-    private const double MaxLevelAngle = 1e-6;
+    private static readonly PackageObjectIndex s_marker = PackageObjectIndex.FromScriptPath(HatchMembers.MarkerClass);
 
-    /// <summary>The hatch tables of map package <paramref name="mapPackage"/>.</summary>
-    /// <exception cref="InvalidDataException">A marker, the Blueprint or an asset does not decode as expected.</exception>
-    public static HatchData Read(MapRuleSources sources, SceneResolver scenes, string mapPackage, MapWorldObjects world)
+    private readonly List<HatchPlacement> _placements = [];
+
+    /// <summary>Reads the hatches and the hatch markers of the level package <paramref name="cell"/>.</summary>
+    /// <exception cref="InvalidDataException">A hatch or a marker does not decode as expected.</exception>
+    public void ReadLevel(string cell, CookedPackage package)
+    {
+        foreach (ZenExport actor in PlacedActors.Actors(package))
+        {
+            ExportRef placed = new(package, actor);
+            if (actor.Class == s_marker)
+            {
+                if (package.Child(actor.Index, HatchMembers.ProxyComponent) is { } proxy)
+                {
+                    _placements.Add(Placement(null, placed, new ExportRef(package, proxy), HatchMembers.ExtractionAsset));
+                }
+            }
+            else if (IsHatch(package, actor.Class))
+            {
+                _placements.Add(Placement(cell, placed, placed, ExtractionMembers.ExtractionDataAsset));
+            }
+        }
+    }
+
+    /// <summary>The hatches read so far, and what they share.</summary>
+    /// <exception cref="InvalidDataException">Two hatches share a data asset, or the Blueprint does not decode as expected.</exception>
+    public HatchData Build()
+    {
+        if (_placements.GroupBy(row => row.DataAsset, StringComparer.Ordinal).FirstOrDefault(rows => rows.Count() > 1) is { } shared)
+        {
+            throw new InvalidDataException($"Hatches {string.Join(", ", shared.Select(row => row.Actor))} share data asset {shared.Key}");
+        }
+
+        return new HatchData(Hatch(), [.. _placements.OrderBy(row => row.Actor, StringComparer.Ordinal).ThenBy(row => row.Cell, StringComparer.Ordinal)]);
+    }
+
+    /// <summary>What the hatches share.</summary>
+    private ExtractionHatch Hatch()
     {
         string archetype = HatchClasses.Blueprint.Archetype[(HatchClasses.Blueprint.Archetype.LastIndexOf('.') + 1)..];
         ExportRef classDefault = sources.Export(HatchClasses.Package, "." + archetype);
@@ -34,19 +70,16 @@ internal static class HatchReader
         ExportRef unlock = sources.Export(HatchClasses.Package, $".{archetype}:{HatchClasses.UnlockComponent}");
         ExportRef extract = sources.Export(HatchClasses.Package, $".{archetype}:{HatchClasses.ExtractionComponent}");
         ImmutableArray<DoorUnlockItem> items = UnlockItems(sources, unlock);
-        ExtractionHatch hatch = new(
+        return new ExtractionHatch(
             ScriptWiring.HatchExtractionType,
             Interaction(sources, unlock, Hold(holds, HatchMembers.UnlockHoldDuration, settings)),
             items.Length > 0 ? items : throw new InvalidDataException($"{unlock.Path} asks for no item"),
             Interaction(sources, extract, Hold(holds, HatchMembers.ExtractionHoldDuration, settings)));
-        return new HatchData(hatch, Placements(sources, scenes, mapPackage, world));
     }
 
     private static ExportRef Settings(MapRuleSources sources, ExportRef classDefault)
     {
-        ObjectReference reference = sources.Members(classDefault, HatchMembers.SettingsDataAsset).Get<ObjectReference>(HatchMembers.SettingsDataAsset);
-        ExportRef settings = sources.Packages.Reference(classDefault.Package, reference.Value)
-            ?? throw new InvalidDataException($"{classDefault.Path} names no settings asset");
+        ExportRef settings = sources.Asset(classDefault, HatchMembers.SettingsDataAsset);
         (_, string settingsClass) = sources.ScriptClassOf(settings.Package, settings.Export.Class, settings.Path);
         return settingsClass == HatchClasses.SettingsClass
             ? settings
@@ -88,38 +121,20 @@ internal static class HatchReader
         return items.ToImmutable();
     }
 
-    /// <summary>The markers of the persistent level that name an extraction data asset, with their root transform.</summary>
-    private static ImmutableArray<HatchPlacement> Placements(MapRuleSources sources, SceneResolver scenes, string mapPackage, MapWorldObjects world)
+    private bool IsHatch(CookedPackage package, PackageObjectIndex index)
     {
-        CookedPackage map = sources.Load(mapPackage);
-        ZenExport level = map.Exports.Single(export => map.Header.ExportPath(export.Index) == $"{map.Name}.{world.WorldName}:{world.PersistentLevelName}");
-        PackageObjectIndex marker = PackageObjectIndex.FromScriptPath(HatchMembers.MarkerClass);
-        List<HatchPlacement> rows = [];
-        foreach (ZenExport actor in map.ChildrenOf(level.Index).Where(actor => actor.Class == marker))
-        {
-            if (map.Child(actor.Index, HatchMembers.ProxyComponent) is { } proxy)
-            {
-                rows.Add(Placement(sources, scenes, new ExportRef(map, actor), new ExportRef(map, proxy)));
-            }
-        }
-
-        return rows.Select(row => row.DataAsset).Distinct(StringComparer.Ordinal).Count() == rows.Count
-            ? [.. rows.OrderBy(row => row.Marker, StringComparer.Ordinal)]
-            : throw new InvalidDataException($"{mapPackage}: hatches share a data asset");
+        return index.Kind == PackageObjectKind.PackageImport
+            && index.ImportedPackageIndex < package.Header.ImportedPackageNames.Count
+            && package.Header.ImportedPackageNames[index.ImportedPackageIndex] == HatchClasses.Package
+            && sources.Packages.Resolve(package, index)?.Path == HatchClasses.Blueprint.Class;
     }
 
-    private static HatchPlacement Placement(MapRuleSources sources, SceneResolver scenes, ExportRef marker, ExportRef proxy)
+    /// <summary>A hatch or a marker, with its root transform and the data asset that member <paramref name="member"/> of <paramref name="owner"/> names.</summary>
+    private HatchPlacement Placement(string? cell, ExportRef placed, ExportRef owner, string member)
     {
-        CookedPackage map = marker.Package;
-        ObjectReference reference = sources.Members(proxy, HatchMembers.ExtractionAsset).Get<ObjectReference>(HatchMembers.ExtractionAsset);
-        ExportRef asset = sources.Packages.Reference(map, reference.Value) is { } found && reference.Value < 0
-            ? found
-            : throw new InvalidDataException($"{marker.Path} names no imported extraction data asset");
-        ZenExport root = map.Child(marker.Export.Index, HatchMembers.RootComponent) ?? throw new InvalidDataException($"{marker.Path} has no {HatchMembers.RootComponent}");
-        SceneMembers scene = scenes.Scene(map, root);
-        return scene is { Location: { } location, Parent: null or 0, Scale: null }
-            && (scene.Rotation is not { } tilt || Math.Abs(tilt.Pitch) + Math.Abs(tilt.Roll) <= MaxLevelAngle)
-            ? new HatchPlacement(marker.Export.Name, asset.Path, location, scene.Rotation ?? default)
-            : throw new InvalidDataException($"{marker.Path}: unexpected root component {root.Name}");
+        ZenExport root = placed.Package.Child(placed.Export.Index, HatchMembers.RootComponent)
+            ?? throw new InvalidDataException($"{placed.Path} has no {HatchMembers.RootComponent}");
+        (Vector3D location, Rotator rotation) = PlacedRoot.Read(scenes, new ExportRef(placed.Package, root));
+        return new HatchPlacement(cell, placed.Export.Name, sources.Asset(owner, member).Path, location, rotation);
     }
 }

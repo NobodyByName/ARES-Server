@@ -1,61 +1,96 @@
-using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Game.World;
 
-/// <summary>
-/// What the elevator extraction points of a map share: the settings asset the elevator Blueprint names and its hold
-/// times, the extraction zone trigger, and the "not set" times of the replicated timers.
-/// </summary>
-/// <param name="ExtractionType">Gameplay tag naming the extraction type of the elevators.</param>
-/// <param name="SettingsAsset">Settings asset the elevator Blueprint points at.</param>
-/// <param name="Settings">Hold times of the settings asset.</param>
-/// <param name="ZoneHalfExtent">Half-extents of the extraction zone trigger (a box), in centimetres.</param>
-/// <param name="ZoneLocation">Centre of the extraction zone trigger relative to the elevator, in centimetres.</param>
-/// <param name="ZoneRotation">Rotation of the extraction zone trigger relative to the elevator, in degrees.</param>
-/// <param name="NoHoldStartedTime">Hold start time of a button nobody holds (<c>InteractionServerHoldStartedTime</c> default).</param>
-/// <param name="NoExtractionStartedTime">Start time of an extraction timer that does not run (<c>ExtractionStartedTS</c> default).</param>
-/// <param name="DoorsSeconds">
-/// Seconds the doors take to open or to close: the latest key of the curves the door animation's tracks use, at the
-/// animation's default play speed.
-/// </param>
-public sealed record ExtractionElevator(
-    string ExtractionType,
-    string SettingsAsset,
-    ExtractionSettings Settings,
-    Vector3D ZoneHalfExtent,
-    Vector3D ZoneLocation,
-    Rotator ZoneRotation,
-    double NoHoldStartedTime,
-    double NoExtractionStartedTime,
-    double DoorsSeconds);
+/// <summary>A kind of extraction point that players call, wait for and leave with together.</summary>
+public enum ExtractionPointKind
+{
+    /// <summary>A cargo elevator.</summary>
+    Elevator,
 
-/// <summary>The elevator extraction point classes, the buttons the server drives and the script members the tables read.</summary>
+    /// <summary>A metro station: a train arrives and departs.</summary>
+    Metro,
+
+    /// <summary>An airshaft with its fan in the floor.</summary>
+    FanVertical,
+
+    /// <summary>An airshaft with its fan in a wall.</summary>
+    FanHorizontal,
+}
+
+/// <summary>A button of an extraction point class.</summary>
+/// <param name="Component">Component name on the extraction point.</param>
+/// <param name="Role">What the button does.</param>
+/// <param name="AlignmentSeconds">
+/// Seconds the character aligns with the button, where the script class sets them and the Blueprint may not; null for the
+/// standard interaction's default.
+/// </param>
+public readonly record struct ExtractionButtonClass(string Component, ExtractionButtonRole Role, double? AlignmentSeconds = null);
+
+/// <summary>The Blueprint of a kind of extraction point, and what the server drives of it.</summary>
+/// <param name="Kind">The kind.</param>
+/// <param name="Package">Package of the Blueprint.</param>
+/// <param name="ActorClass">Class whose replication layout the Blueprint uses.</param>
+/// <param name="ExtractionType">Extraction type tag its script class assigns.</param>
+/// <param name="ClosingAnimation">
+/// The animation component of the doors that let players in: players have left once these doors are closed.
+/// </param>
+/// <param name="Buttons">Its buttons, in table order.</param>
+public sealed record ExtractionPointClass(
+    ExtractionPointKind Kind,
+    string Package,
+    string ActorClass,
+    string ExtractionType,
+    string ClosingAnimation,
+    IReadOnlyList<ExtractionButtonClass> Buttons)
+{
+    /// <summary>The Blueprint's name: that of its package.</summary>
+    public string Name => Package[(Package.LastIndexOf('/') + 1)..];
+
+    /// <summary>The Blueprint class, with its class default.</summary>
+    public ArchetypeClass Blueprint => new($"{Package}.{Name}_C", $"{Package}.Default__{Name}_C");
+}
+
+/// <summary>The extraction point classes, the buttons the server drives and the enums they use.</summary>
 public static class ExtractionClasses
 {
-    /// <summary>Package of the elevator Blueprint.</summary>
-    public const string ElevatorPackage = "/Game/Pioneer/Core/GameModes/Scavenge/BP_SalvageExtractionPoint_Elevator";
+    private const string Folder = "/Game/Pioneer/Core/GameModes/Scavenge/";
 
-    /// <summary>Elevator Blueprint, with its class default.</summary>
-    public static ArchetypeClass Elevator { get; } = new(
-        ElevatorPackage + ".BP_SalvageExtractionPoint_Elevator_C",
-        ElevatorPackage + ".Default__BP_SalvageExtractionPoint_Elevator_C");
-
-    /// <summary>Class whose replication layout the elevator Blueprint uses.</summary>
-    public const string ActorClass = "/Script/Angelscript.SalvageExtractionPoint_Elevator";
-
-    /// <summary>Script class of the elevators.</summary>
-    public const string ScriptClass = "ASalvageExtractionPoint_Elevator";
-
-    /// <summary>The buttons of each elevator, in table order, and what each one does.</summary>
-    public static IReadOnlyList<(string Component, ExtractionButtonRole Role)> Buttons { get; } =
+    private static readonly ExtractionButtonClass[] s_repairs =
     [
-        ("ElevatorSummonInteraction", ExtractionButtonRole.Summon),
-        ("DescendInteraction_A", ExtractionButtonRole.Descend),
-        ("DescendInteraction_B", ExtractionButtonRole.Descend),
-        ("RepairInteraction_A", ExtractionButtonRole.Repair),
-        ("RepairInteraction_B", ExtractionButtonRole.Repair),
-        ("RepairInteraction_C", ExtractionButtonRole.Repair),
+        new("RepairInteraction_A", ExtractionButtonRole.Repair),
+        new("RepairInteraction_B", ExtractionButtonRole.Repair),
+        new("RepairInteraction_C", ExtractionButtonRole.Repair),
+    ];
+
+    private static readonly ExtractionButtonClass[] s_descents =
+    [
+        new("DescendInteraction_A", ExtractionButtonRole.Descend),
+        new("DescendInteraction_B", ExtractionButtonRole.Descend),
+    ];
+
+    private static readonly ExtractionButtonClass[] s_fanButtons = [new("FanBreaksInteraction", ExtractionButtonRole.Summon), .. s_descents, .. s_repairs];
+
+    /// <summary>Every kind of extraction point, in <see cref="ExtractionPointKind"/> order.</summary>
+    public static IReadOnlyList<ExtractionPointClass> All { get; } =
+    [
+        new(ExtractionPointKind.Elevator, Folder + "BP_SalvageExtractionPoint_Elevator", ClassPaths.SalvageExtractionPointElevator,
+            ScriptWiring.ElevatorExtractionType, "ElevatorDoorAnimationComponent",
+            [new("ElevatorSummonInteraction", ExtractionButtonRole.Summon), .. s_descents, .. s_repairs]),
+        new(ExtractionPointKind.Metro, Folder + "BP_SalvageExtractionPoint_Metro", ClassPaths.SalvageExtractionPointMetro,
+            ScriptWiring.MetroExtractionType, "MetroDoorAnimationComponent",
+            [
+                new("MetroSummonInteraction_A", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
+                new("MetroSummonInteraction_B", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
+                new("DepartureInteraction_A", ExtractionButtonRole.Descend),
+                new("DepartureInteraction_B", ExtractionButtonRole.Descend),
+                .. s_repairs,
+            ]),
+        new(ExtractionPointKind.FanVertical, Folder + "BP_SalvageExtractionPoint_FanVertical", ClassPaths.SalvageExtractionPointFan,
+            ScriptWiring.ElevatorExtractionType, ExtractionMembers.FanOuterDoorAnimation, s_fanButtons),
+        new(ExtractionPointKind.FanHorizontal, Folder + "BP_SalvageExtractionPoint_FanHorizontal", ClassPaths.SalvageExtractionPointFan,
+            ScriptWiring.ElevatorExtractionType, ExtractionMembers.FanOuterDoorAnimation, s_fanButtons),
     ];
 
     /// <summary>The extraction-state enum (<c>EExtractionState</c>) as replication needs it.</summary>
@@ -64,18 +99,23 @@ public static class ExtractionClasses
 
     /// <summary>Script name of the interaction type enum (<see cref="StandardInteractionType"/>).</summary>
     public const string InteractionTypeEnum = "EStandardInteractionType";
+
+    /// <summary>The class of a kind of extraction point.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <returns>The class.</returns>
+    public static ExtractionPointClass Of(ExtractionPointKind kind) => All[(int)kind];
 }
 
 /// <summary>Script members of the extraction point classes the tables read, by name.</summary>
 public static class ExtractionMembers
 {
-    /// <summary><c>ASalvageExtractionPointBase.ExtractionDataAsset</c>: the placed elevator's data asset.</summary>
+    /// <summary><c>ASalvageExtractionPointBase.ExtractionDataAsset</c>: the placed extraction point's data asset.</summary>
     public const string ExtractionDataAsset = "ExtractionDataAsset";
 
-    /// <summary>The elevator's <c>SettingsDataAsset</c>: the settings asset its Blueprint default names.</summary>
+    /// <summary><c>SettingsDataAsset</c>: the settings asset an extraction point's Blueprint default names.</summary>
     public const string SettingsDataAsset = "SettingsDataAsset";
 
-    /// <summary>The elevator's extraction zone trigger component (a box).</summary>
+    /// <summary>The extraction zone trigger component (a box).</summary>
     public const string ExtractionZoneTrigger = "ExtractionZoneTrigger";
 
     /// <summary><c>UExtractionPointDataAsset.TitleText</c>: string-table title.</summary>
@@ -99,10 +139,25 @@ public static class ExtractionMembers
     /// <summary><c>UStandardInteractionComponent.AnimationContainer</c>, the last standard member the tables read.</summary>
     public const string AnimationContainer = "AnimationContainer";
 
-    /// <summary>The elevator Blueprint's door animation component (a <see cref="AnimationComponentClass"/>).</summary>
-    public const string DoorAnimation = "ElevatorDoorAnimationComponent";
+    /// <summary><c>ASalvageExtractionPoint_Metro.ArrivalAnimationDelayOnInteraction</c>: seconds from the call until the train starts to arrive.</summary>
+    public const string MetroArrivalDelay = "ArrivalAnimationDelayOnInteraction";
 
-    /// <summary>Script class of the door animation component.</summary>
+    /// <summary><c>ASalvageExtractionPoint_Metro.MetroArrivalAnimationComponent</c>: the train's arrival.</summary>
+    public const string MetroArrivalAnimation = "MetroArrivalAnimationComponent";
+
+    /// <summary><c>ASalvageExtractionPoint_Fan.IrisDoorAnimationComponent</c>: the door between the fan and the raid, open while players can enter.</summary>
+    public const string FanOuterDoorAnimation = "IrisDoorAnimationComponent";
+
+    /// <summary><c>ASalvageExtractionPoint_Fan.FanStartAnimationComponent</c>: the fan speeding up.</summary>
+    public const string FanStartAnimation = "FanStartAnimationComponent";
+
+    /// <summary><c>ASalvageExtractionPoint_Fan.FanLoopAnimationComponent</c>: one turn of the running fan.</summary>
+    public const string FanLoopAnimation = "FanLoopAnimationComponent";
+
+    /// <summary><c>ASalvageExtractionPoint_Fan.FanStopAnimationComponent</c>: the fan slowing down.</summary>
+    public const string FanStopAnimation = "FanStopAnimationComponent";
+
+    /// <summary>Script class of the animation components.</summary>
     public const string AnimationComponentClass = "USimpleAnimationSequenceComponent";
 
     /// <summary><c>USimpleAnimationSequenceComponent.AnimationTracks</c>: its tracks, the first reflected member.</summary>
@@ -112,10 +167,10 @@ public static class ExtractionMembers
     public const string StandardPlaySpeed = "StandardPlaySpeed";
 }
 
-/// <summary>Class defaults of the elevator extraction points that no asset of the game stores.</summary>
+/// <summary>Class defaults of the extraction points that no asset of the game stores.</summary>
 public static class ExtractionDefaults
 {
-    /// <summary>Script class of the elevator settings asset, whose class defaults are its hold times.</summary>
+    /// <summary>Script class of the settings assets, whose class defaults are their hold times.</summary>
     public const string SettingsClass = "USalvageExtractionPointSettingsDataAsset_Major";
 
     /// <summary><c>SummonHoldDuration</c> of <see cref="SettingsClass"/>: the call button's hold time, in seconds.</summary>
@@ -125,14 +180,23 @@ public static class ExtractionDefaults
     public const double ExtractionHoldSeconds = 5;
 
     /// <summary>
-    /// <c>ShutdownMaxExtractionTime</c> of <see cref="SettingsClass"/>: the longest time an elevator that is shut down while
-    /// called stays ready, in seconds.
+    /// <c>ShutdownMaxExtractionTime</c> of <see cref="SettingsClass"/>: the longest time an extraction point that is shut down
+    /// while called stays ready, in seconds.
     /// </summary>
     public const double ShutdownMaxExtractionSeconds = 30;
 
     /// <summary><c>FExtractionInfo.ExtractionStartedTS</c>: the start time of an extraction timer that does not run.</summary>
     public const double NoExtractionStartedTime = -1;
 
-    /// <summary><c>USimpleAnimationSequenceComponent.StandardPlaySpeed</c>: the door animation's play speed.</summary>
+    /// <summary><c>USimpleAnimationSequenceComponent.StandardPlaySpeed</c>: the animations' play speed.</summary>
     public const double AnimationPlaySpeed = 1;
+
+    /// <summary>Seconds a character aligns with a metro station's call buttons (<c>AlignmentTime</c>).</summary>
+    public const double MetroSummonAlignmentSeconds = 0.2;
+
+    /// <summary><c>ASalvageExtractionPoint_Metro.ArrivalAnimationDelayOnInteraction</c>, in seconds.</summary>
+    public const double MetroArrivalDelaySeconds = 30;
+
+    /// <summary><c>ASalvageExtractionPoint_Fan.BrakeDelayOnInteraction</c>: seconds from the call until the fan's brakes engage. Not a reflected member.</summary>
+    public const double FanBrakeDelaySeconds = 34;
 }

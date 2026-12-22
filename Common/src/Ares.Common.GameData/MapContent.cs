@@ -89,11 +89,8 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.RoundLightingGroups"/>.</summary>
     public ImmutableArray<RoundLightingGroup> RoundLightingGroups { get; init; } = [];
 
-    /// <summary>The one row of <see cref="MapTables.ExtractionElevator"/>.</summary>
-    public required ExtractionElevator ExtractionElevator { get; init; }
-
-    /// <summary><see cref="MapTables.ExtractionButtons"/>.</summary>
-    public ImmutableArray<ExtractionButton> ExtractionButtons { get; init; } = [];
+    /// <summary><see cref="MapTables.ExtractionModels"/>.</summary>
+    public ImmutableArray<ExtractionPointModel> ExtractionModels { get; init; } = [];
 
     /// <summary><see cref="MapTables.ExtractionPoints"/>.</summary>
     public ImmutableArray<ExtractionPointPlacement> ExtractionPoints { get; init; } = [];

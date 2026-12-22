@@ -91,7 +91,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerShots _shots = new();
     private PlayerArrivals _arrivals;
     private PlayerLandings _landings = new();
-    private PlayerElevators _elevators;
+    private PlayerExtractionPoints _extraction;
     private PlayerHatches _hatches;
     private PlayerObserved _observed = new();
     private PlayerSquad _squad = new();
@@ -122,7 +122,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _flares = new PlayerFlares(raid.Channels.Flares);
         _missiles = new PlayerMissiles(raid.Channels.Missiles);
         _arrivals = new PlayerArrivals(raid.Channels.Arrivals);
-        _elevators = new PlayerElevators(raid.Channels.Elevators, raid.GameData.Map);
+        _extraction = new PlayerExtractionPoints(raid.Channels.ExtractionPoints, raid.Extraction);
         _hatches = new PlayerHatches(raid.Channels.Hatches);
         _popupsSent = member.Experience.PopupsEnd;
     }
@@ -132,10 +132,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // The families of world actors on this connection, in the order they are serviced. The flares come after the other
     // players, whose characters their launchers attach to.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _elevators, _hatches, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _landings];
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _landings];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _elevators, _hatches, _doors];
+    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _doors];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -183,7 +183,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._shots = _shots.Copy();
         copy._arrivals = _arrivals.Copy();
         copy._landings = _landings.Copy();
-        copy._elevators = _elevators.Copy();
+        copy._extraction = _extraction.Copy();
         copy._hatches = _hatches.Copy();
         copy._observed = _observed.Copy();
         copy._squad = _squad.Copy();
@@ -245,7 +245,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             // The departure ended the character's shock and burns, which its client still has to be shown.
             ServiceElectrified(io.Sender, now);
             ServiceBurning(io.Sender);
-            _departure.Service(this, _elevators, _hatches, io.Sender, now);
+            _departure.Service(this, _extraction, _hatches, io.Sender, now);
             return;
         }
 
@@ -277,7 +277,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         ServiceExperience(io.Sender);
-        _departure.Service(this, _elevators, _hatches, io.Sender, now);
+        _departure.Service(this, _extraction, _hatches, io.Sender, now);
     }
 
     /// <inheritdoc />
@@ -345,7 +345,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         _requests.Clear();
         _doors.CancelBreachOnMovement(this, now);
-        _elevators.CancelDescentOnMovement(this);
+        _extraction.CancelDescentOnMovement(this);
         if (Phase == DeliveryPhase.Possessed)
         {
             foreach ((uint frame, InventoryCommand command) in _inventoryRequests)
@@ -510,7 +510,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private bool LifeAllows(ulong target) => _member.Vitals.Status switch
     {
         PlayerStateStatus.Alive => true,
-        PlayerStateStatus.Dbno => PlayerDoors.UsableWhileDowned(_raid, target) || PlayerElevators.UsableWhileDowned(_raid, target)
+        PlayerStateStatus.Dbno => PlayerDoors.UsableWhileDowned(_raid, target) || PlayerExtractionPoints.UsableWhileDowned(_raid, target)
             || PlayerHatches.UsableWhileDowned(_raid, target),
         _ => false,
     };
@@ -714,7 +714,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     void IPlayerChannelsContext.InventoryChangedAt(uint frame) => _frames.InventoryChangedAt(frame);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.LevelVisible(string level) => _visibleLevels.Contains(level);
+    bool IPlayerChannelsContext.LevelVisible(string level) => _visibleLevels.Contains(level) || level == _raid.GameData.Map.MapPackage;
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.MovedSince(uint frame) => _input.MovedSince(frame);
@@ -764,7 +764,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target));
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _elevators.Descending || _hatches.Leaving || _knockouts.Holding || _arcs.SearchingWreck;
+    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _extraction.Descending || _hatches.Leaving || _knockouts.Holding || _arcs.SearchingWreck;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.LogUnhandled(InteractionRequest request)

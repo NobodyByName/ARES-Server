@@ -140,7 +140,7 @@ public sealed class RaidTimerTests
         session.Settle(30, Start);
 
         // An elevator that was called, and that nobody has seen leave, keeps the raid going.
-        Assert.True(session.Raid.ExtractionStates.Call(session.Raid.Shutdowns.All[0].Point.Index, session.Principal.UserId, 1));
+        Assert.NotNull(session.Raid.ExtractionStates.Call(session.Raid.Shutdowns.All[0].Point.Index, TestGameData.CallButton, session.Principal.UserId, 1));
         session.Raid.Tick(End - 0.1);
         Assert.False(session.Member.Vitals.IsDead);
 

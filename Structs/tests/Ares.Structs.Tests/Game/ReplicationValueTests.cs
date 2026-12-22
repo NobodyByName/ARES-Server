@@ -186,7 +186,7 @@ public sealed class ReplicationValueTests
     [Fact]
     public void Arrays_of_structs_number_their_members_through_the_whole_array()
     {
-        PropertyCodec codec = new(Values(new Dictionary<ulong, string> { [9] = ExtractionClasses.ActorClass, [11] = ExtractionClasses.ActorClass }));
+        PropertyCodec codec = new(Values(new Dictionary<ulong, string> { [9] = ClassPaths.SalvageExtractionPointElevator, [11] = ClassPaths.SalvageExtractionPointMetro }));
         PropertyLayout layout = new(Catalog, ClassPaths.ExtractionPointInfoComponent);
         object?[] list = [Entry(9, 0), Entry(11, 300)];
         ActorContentBlock block = codec.Encode(layout, new Dictionary<string, object?> { [PropertyNames.ExtractionPointInfoList] = list });

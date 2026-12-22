@@ -82,11 +82,11 @@ public sealed record InteractionSettings(
             InteractionMovementParameters.StationaryPromptDistance, true, false, false, breach, breach);
     }
 
-    /// <summary>An extraction elevator's call or descend button.</summary>
+    /// <summary>An extraction point's call or descend button.</summary>
     /// <param name="data">The game data: the interaction animation containers.</param>
     /// <param name="button">The button.</param>
     /// <returns>The settings.</returns>
-    public static InteractionSettings ForElevatorButton(GameDataSet data, ExtractionButton button)
+    public static InteractionSettings ForExtractionButton(GameDataSet data, ExtractionButton button)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (button.InteractionType is not { } type)

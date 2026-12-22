@@ -107,7 +107,7 @@ public sealed class ArcAlarmTests
         double range = Awareness.Hearing.WorldNoises.ElevatorCall;
         WorldArc near = session.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + range - 1000, Z = at.Z + 1500 }, default)!;
         WorldArc far = session.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X - range - 1000, Z = at.Z + 1500 }, default)!;
-        Assert.True(session.Raid.ExtractionStates.Call(elevator.Index, session.Member.Id, session.Raid.WorldSeconds(time)));
+        Assert.NotNull(session.Raid.ExtractionStates.Call(elevator.Index, TestGameData.CallButton, session.Member.Id, session.Raid.WorldSeconds(time)));
         for (double end = time + 10; time < end; time += 0.3)
         {
             session.Input(frame, frame + 3, position: session.Member.Spawn.Location);

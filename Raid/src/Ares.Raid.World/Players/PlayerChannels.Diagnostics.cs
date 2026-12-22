@@ -247,36 +247,36 @@ public sealed partial class PlayerChannels
     /// <summary>Counts of the damage the raid's ARCs took (raid-wide).</summary>
     public ArcDamageCounts ArcDamage => _raid.Arcs.DamageCounts;
 
-    /// <summary>Extraction elevators whose state and buttons this client has.</summary>
-    public int ElevatorsReady => _elevators.Ready;
+    /// <summary>Extraction points whose state and buttons this client has.</summary>
+    public int ExtractionPointsReady => _extraction.Ready;
 
     /// <summary>
-    /// Elevator states this client has, by elevator index: the state (Called while the call press runs) and the
+    /// Extraction point states this client has, by index: the state (Called while the call press runs) and the
     /// server world time it started, with the descend switch held (+switch@press, ~hold@hold start once the hold runs)
-    /// or, once the elevator left, the one that sent it (^switch).
+    /// or, once the extraction point left, the one that sent it (^switch).
     /// </summary>
-    public string ElevatorStates => _elevators.States;
+    public string ExtractionPointStates => _extraction.States;
 
-    /// <summary>Calls of an elevator by this player.</summary>
-    public int ElevatorCalls => _elevators.Calls;
+    /// <summary>Calls of an extraction point by this player.</summary>
+    public int ExtractionCalls => _extraction.Calls;
 
-    /// <summary>Elevator state changes this client got, oldest first, as elevator:state@server time (see <see cref="ElevatorStates"/>).</summary>
-    public IReadOnlyList<string> ElevatorChanges => _elevators.Changes;
+    /// <summary>Extraction point state changes this client got, oldest first, as index:state@server time (see <see cref="ExtractionPointStates"/>).</summary>
+    public IReadOnlyList<string> ExtractionPointChanges => _extraction.Changes;
 
     /// <summary>Descend holds started by this player.</summary>
-    public int ElevatorDescents => _elevators.Descents;
+    public int Descents => _extraction.Descents;
 
     /// <summary>Descend holds this player stopped by moving.</summary>
-    public int CancelledDescents => _elevators.CancelledDescents;
+    public int CancelledDescents => _extraction.CancelledDescents;
 
-    /// <summary>Descend holds of this player that sent an elevator off.</summary>
-    public int CompletedDescents => _elevators.CompletedDescents;
+    /// <summary>Descend holds of this player that sent an extraction point off.</summary>
+    public int CompletedDescents => _extraction.CompletedDescents;
 
     /// <summary>
-    /// Players inside each elevator when it last left (its doors closed), as elevator@server time the doors started
+    /// Players inside each extraction point when it last left (its doors closed), as index@server time the doors started
     /// closing:user ids.
     /// </summary>
-    public string ElevatorDepartures => string.Join(", ", _raid.Extraction.Points
+    public string ExtractionDepartures => string.Join(", ", _raid.Extraction.Points
         .Select(point => (point.Index, Departure: _raid.ExtractionStates.Departure(point.Index)))
         .Where(entry => entry.Departure is not null)
         .Select(entry => $"{entry.Index}@{entry.Departure!.At.ToString("0.000", CultureInfo.InvariantCulture)}:{string.Join(' ', entry.Departure.Players)}"));
@@ -297,14 +297,14 @@ public sealed partial class PlayerChannels
     public int HatchExits => _hatches.Exits;
 
     /// <summary>
-    /// This player's departure, as elevator@server time it left (or hatch and its index), then each end-of-round step with its
+    /// This player's departure, as extraction point@server time it left (or hatch and its index), then each end-of-round step with its
     /// server time: transition (the client starts its end of round), ready (the client is ready for it), end (the end
     /// of round sent) or fallback (no ready in time: sent back to the main menu). Empty before a departure.
     /// </summary>
     public string Departure => _departure.Summary;
 
-    /// <summary>Requests received on elevator buttons, oldest first, as elevator/button request@input frame.</summary>
-    public IReadOnlyList<string> ElevatorRequests => _elevators.Requests;
+    /// <summary>Requests received on extraction point buttons, oldest first, as extraction point/button request@input frame.</summary>
+    public IReadOnlyList<string> ExtractionRequests => _extraction.Requests;
 
     /// <summary>
     /// Presses on no target or on an object the server does not know, oldest first, as target request@input frame.

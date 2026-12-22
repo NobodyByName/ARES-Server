@@ -20,6 +20,13 @@ internal static class CurveKeyReader
     private const byte MaxInterpolation = 3;
     private const byte MaxTangentMode = 4;
     private const byte MaxTangentWeightMode = 3;
+
+    // Members of a rich curve: its keys, then those of its base, the ERichCurveExtrapolation before and after them.
+    private const int KeysMember = 0;
+    private const int PreInfinityMember = 2;
+    private const int PostInfinityMember = 3;
+    private const byte MaxExtrapolation = 5;
+
     private const int KeysOffset = 8;
     private const int FloatsOffset = 3;
     private static readonly byte[] s_headers = [0x00, 0x03, 0x00, 0x03];
@@ -76,8 +83,8 @@ internal static class CurveKeyReader
     }
 
     /// <summary>
-    /// The latest key time of a curve asset whose stored members are all rich curves that store only their keys (each
-    /// a one-member header, an int32 key count and the keys, any interpolation), followed by at most
+    /// The latest key time of a curve asset whose stored members are all rich curves that store only their keys (an int32
+    /// key count and the keys, any interpolation) and how they go on outside them, followed by at most
     /// <paramref name="trailer"/> zero bytes. The keys of every curve must be in time order from zero or later.
     /// </summary>
     /// <exception cref="InvalidDataException">The export is not laid out as described.</exception>
@@ -97,36 +104,21 @@ internal static class CurveKeyReader
         foreach (UnversionedMember _ in curves.Members)
         {
             UnversionedHeader curve = UnversionedHeader.Read(data, at);
-            if (curve.Members is not [{ Index: 0, IsNonZero: true }])
+            at = curve.ValuesOffset;
+            foreach (UnversionedMember member in curve.Members.Where(member => member.IsNonZero))
             {
-                throw new InvalidDataException($"{package.Name}: a curve stores more than its keys");
-            }
-
-            int count = ExportBytes.Int32(data, curve.ValuesOffset);
-            if (count is < 1 or > MaxKeys)
-            {
-                throw new InvalidDataException($"{package.Name}: unexpected key count {count}");
-            }
-
-            at = curve.ValuesOffset + sizeof(int);
-            float previous = 0;
-            for (int key = 0; key < count; key++, at += AnimationFormats.RichCurveKeySize)
-            {
-                if (at + AnimationFormats.RichCurveKeySize > end || data[at] > MaxInterpolation || data[at + 1] > MaxTangentMode || data[at + 2] > MaxTangentWeightMode)
+                switch (member.Index)
                 {
-                    throw new InvalidDataException($"{package.Name}: key {key} runs past the export or has unknown modes");
+                    case KeysMember:
+                        latest = Math.Max(latest, LastTime(package, data, ref at));
+                        break;
+                    case PreInfinityMember or PostInfinityMember when at < end && data[at] <= MaxExtrapolation:
+                        at += sizeof(byte);
+                        break;
+                    default:
+                        throw new InvalidDataException($"{package.Name}: a curve stores member {member.Index}, not only its keys and its extrapolation");
                 }
-
-                float time = Key(data, at).Time;
-                if (time < previous)
-                {
-                    throw new InvalidDataException($"{package.Name}: curve keys out of order");
-                }
-
-                previous = time;
             }
-
-            latest = Math.Max(latest, previous);
         }
 
         if (end - at > trailer || data[at..end].ContainsAnyExcept((byte)0))
@@ -135,6 +127,36 @@ internal static class CurveKeyReader
         }
 
         return latest;
+    }
+
+    /// <summary>The time of the last of a curve's keys, stored at <paramref name="at"/> in <paramref name="data"/>, which moves behind them.</summary>
+    private static float LastTime(CookedPackage package, ReadOnlySpan<byte> data, ref int at)
+    {
+        int count = ExportBytes.Int32(data, at);
+        if (count is < 1 or > MaxKeys)
+        {
+            throw new InvalidDataException($"{package.Name}: unexpected key count {count}");
+        }
+
+        at += sizeof(int);
+        float previous = 0;
+        for (int key = 0; key < count; key++, at += AnimationFormats.RichCurveKeySize)
+        {
+            if (at + AnimationFormats.RichCurveKeySize > data.Length || data[at] > MaxInterpolation || data[at + 1] > MaxTangentMode || data[at + 2] > MaxTangentWeightMode)
+            {
+                throw new InvalidDataException($"{package.Name}: key {key} runs past the export or has unknown modes");
+            }
+
+            float time = Key(data, at).Time;
+            if (time < previous)
+            {
+                throw new InvalidDataException($"{package.Name}: curve keys out of order");
+            }
+
+            previous = time;
+        }
+
+        return previous;
     }
 
     private static ReadOnlySpan<byte> Layout(CookedPackage package, ZenExport export, out int count)

@@ -11,8 +11,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The end of a player's round on the controller, step by step, until the end of the round or the fallback back to the
-/// main menu: after a departure (once an elevator left with the player inside, the player went out through a raider hatch,
-/// or an operator extracted them), or after the death of their character, whose body stays in the raid.
+/// main menu: after a departure (once an extraction point left with the player inside, the player went out through a raider
+/// hatch, or an operator extracted them), or after the death of their character, whose body stays in the raid.
 /// </summary>
 internal sealed class PlayerDeparture
 {
@@ -20,7 +20,7 @@ internal sealed class PlayerDeparture
     // to say it is ready for the end of the round before sending it back to the main menu instead.
     private const double FallbackSeconds = 20.0;
 
-    // This player's departure (the elevator's index, hatch and the hatch's index, or operator, and the server world time
+    // This player's departure (the extraction point's index, hatch and the hatch's index, or operator, and the server world time
     // they left), or the server world time of their defeat; whether an operator asked for an extraction, the export naming
     // the controller's end-of-round component, and the server world times of each end-of-round step.
     private (string Exit, double At)? _departure;
@@ -32,14 +32,14 @@ internal sealed class PlayerDeparture
     private double? _endAt;
     private double? _fallbackAt;
 
-    /// <summary>Whether the player left the raid (elevator, raider hatch or operator): their input no longer acts or moves in it.</summary>
+    /// <summary>Whether the player left the raid (extraction point, raider hatch or operator): their input no longer acts or moves in it.</summary>
     public bool Departed => _departure is not null;
 
     /// <summary>Whether the end-of-round transition started: the client may now say it is ready for the end of the round.</summary>
     public bool Transitioning => _transitionAt is not null;
 
     /// <summary>
-    /// The departure as elevator@server time it left (hatch and its index for a raider hatch, operator@ for an operator
+    /// The departure as extraction point@server time it left (hatch and its index for a raider hatch, operator@ for an operator
     /// extraction, death@ for a defeat), then each end-of-round step with its server time: transition (the client starts its end of round), ready (the client is ready
     /// for it), end (the end of round sent) or fallback (no ready in time: sent back to the main menu). Empty before a
     /// departure or defeat.
@@ -60,7 +60,7 @@ internal sealed class PlayerDeparture
     /// <returns>The copy.</returns>
     public PlayerDeparture Copy() => (PlayerDeparture)MemberwiseClone();
 
-    /// <summary>An operator extracts the player: the departure follows at the next tick, without an elevator.</summary>
+    /// <summary>An operator extracts the player: the departure follows at the next tick, without an extraction point.</summary>
     /// <returns>False when the player has already departed or an extraction is already on its way.</returns>
     public bool Request()
     {
@@ -78,19 +78,19 @@ internal sealed class PlayerDeparture
     public void Ready(RaidWorld raid) => _readyAt ??= raid.WorldSeconds(raid.Clock());
 
     /// <summary>
-    /// Ends this player's round once an elevator left with them inside (its doors closed) or they went out through a hatch: the extraction, the
-    /// controller's end-of-round component and its quest progress, the end-of-round data (the experience earned, no journey),
+    /// Ends this player's round once an extraction point left with them inside (its doors closed) or they went out through a
+    /// hatch: the extraction, the controller's end-of-round component and its quest progress, the end-of-round data (the experience earned, no journey),
     /// the transition to the end-of-round screen and the end of the data. Once their character died and its client was
     /// shown the death, the defeat instead (<see cref="ServiceDefeat"/>). The client then collects its data and says when
     /// it is ready; the end of the round follows (after a defeat, with the defeat music first), and the client returns to
     /// the main menu by itself. A client that never says it is ready is sent back to the main menu.
     /// </summary>
     /// <param name="player">The player's channels.</param>
-    /// <param name="elevators">The player's elevators, whose descend hold ends with the departure.</param>
+    /// <param name="extraction">The player's extraction points, whose descend hold ends with the departure.</param>
     /// <param name="hatches">The player's raider hatches, which they no longer leave through after the departure.</param>
     /// <param name="sender">The connection's sender.</param>
     /// <param name="now">Raid clock.</param>
-    public void Service(IPlayerChannelsContext player, PlayerElevators elevators, PlayerHatches hatches, ReliableSender sender, double now)
+    public void Service(IPlayerChannelsContext player, PlayerExtractionPoints extraction, PlayerHatches hatches, ReliableSender sender, double now)
     {
         RaidWorld raid = player.Raid;
         double at = raid.WorldSeconds(now);
@@ -111,19 +111,22 @@ internal sealed class PlayerDeparture
             }
 
             HatchDeparture? hatch = raid.HatchStates.Departure(player.Member.Id);
-            (string Exit, double At)? left = hatch is { } through ? (string.Create(CultureInfo.InvariantCulture, $"hatch{through.Hatch}"), through.At) : LeftWithElevator(player, at);
+            ExtractionPoint? point = hatch is null ? LeftWith(player, at) : null;
+            (string Exit, double At)? left = hatch is { } through ? (string.Create(CultureInfo.InvariantCulture, $"hatch{through.Hatch}"), through.At)
+                : point is not null ? (point.Index.ToString(CultureInfo.InvariantCulture), raid.ExtractionStates.Departure(point.Index)!.ClosedAt)
+                : null;
             if ((left ?? (_requested ? ("operator", at) : null)) is not { } departure)
             {
                 return;
             }
 
             _departure = departure;
-            elevators.Depart();
+            extraction.Depart();
             hatches.Interrupt(player);
             player.Member.Depart();
             player.QueueControllerCall(sender, FunctionNames.ClientNotifyExtracted, new Dictionary<string, object?>
             {
-                [PropertyNames.ExtractionType] = new GameplayTag(hatch is null ? raid.GameData.Map.ExtractionElevator.ExtractionType : raid.GameData.Map.ExtractionHatch.ExtractionType),
+                [PropertyNames.ExtractionType] = new GameplayTag(hatch is null ? point?.Model.ExtractionType ?? ScriptWiring.ElevatorExtractionType : raid.GameData.Map.ExtractionHatch.ExtractionType),
             });
             _endOfRoundExport = sender.Queue(Bunches.Exports(raid.State.EndOfRoundExports(player.Player), [player.Player.EndOfRound]));
             return;
@@ -259,19 +262,7 @@ internal sealed class PlayerDeparture
         sender.Queue(Bunches.Actor(ChannelLayout.PlayerState, state.PlayerStateStatusContent(PlayerStateStatus.Defeated, finishedRound: true)));
     }
 
-    // The elevator that left with this player inside and when it left (its doors closed), once it has.
-    private static (string Exit, double At)? LeftWithElevator(IPlayerChannelsContext player, double at)
-    {
-        RaidWorld raid = player.Raid;
-        foreach (ExtractionPoint point in raid.Extraction.Points)
-        {
-            if (raid.ExtractionStates.Departure(point.Index) is { } departure && departure.Players.Contains(player.Member.Id)
-                && at >= departure.At + raid.GameData.Map.ExtractionElevator.DoorsSeconds)
-            {
-                return (point.Index.ToString(CultureInfo.InvariantCulture), departure.At + raid.GameData.Map.ExtractionElevator.DoorsSeconds);
-            }
-        }
-
-        return null;
-    }
+    // The extraction point that left (its doors closed) with this player inside, once it has.
+    private static ExtractionPoint? LeftWith(IPlayerChannelsContext player, double at) => player.Raid.Extraction.Points.FirstOrDefault(point =>
+        player.Raid.ExtractionStates.Departure(point.Index) is { } departure && departure.Players.Contains(player.Member.Id) && at >= departure.ClosedAt);
 }

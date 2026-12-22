@@ -441,19 +441,19 @@ public sealed class PlayerDownedTests
             session.Service(at);
         }
 
-        int summon = TestGameData.Dam.ExtractionButtons.ToList().FindIndex(button => button.Role == ExtractionButtonRole.Summon);
+        int summon = TestGameData.Elevator.Buttons.ToList().FindIndex(button => button.Role == ExtractionButtonRole.Summon);
         IReadOnlyList<ExtractionPoint> points = session.Raid.Extraction.Points;
         Assert.True(points.Count > 1);
         Assert.True(session.Member.Vitals.Down());
         session.Input(30, 33, points[0].Buttons[summon], focus: points[0].Buttons[summon]);
-        Assert.Equal(1, session.Channels.ElevatorCalls);
+        Assert.Equal(1, session.Channels.ExtractionCalls);
         Assert.Empty(session.Channels.RefusedInteractionRequests);
 
         // A dead character's input no longer acts at all.
         ExtractionPointState other = session.Raid.ExtractionStates.Get(points[^1].Index);
         Assert.True(session.Member.Vitals.Kill());
         session.Input(33, 36, points[^1].Buttons[summon], focus: points[^1].Buttons[summon]);
-        Assert.Equal(1, session.Channels.ElevatorCalls);
+        Assert.Equal(1, session.Channels.ExtractionCalls);
         Assert.Equal(other, session.Raid.ExtractionStates.Get(points[^1].Index));
     }
 

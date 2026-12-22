@@ -4,17 +4,20 @@ namespace Ares.Structs.Game.World;
 /// The interactions a downed character may use. An interaction's availability check refuses a downed interactor unless the
 /// interaction's description tags hold <c>Ability.Interact.DBNOInteractable</c>; the script classes add that tag in their
 /// constructors, so no asset of the game stores it. Of the interactions the server drives, the doors' open/close and
-/// unlock buttons, the elevators' call button and descend switches and both interactions of the raider hatches carry it;
-/// door breaching, elevator repair, ladders, zip lines, loot containers, pickups and bodies do not.
+/// unlock buttons, the extraction points' call buttons and descend switches and both interactions of the raider hatches carry
+/// it; door breaching, the repair of extraction points, ladders, zip lines, loot containers, pickups and bodies do not.
 /// </summary>
 public static class DownedInteractable
 {
-    private static readonly Dictionary<string, HashSet<string>> s_components = new(StringComparer.Ordinal)
-    {
-        [DoorClasses.ActorClass] = [.. DoorClasses.InteractionComponents, DoorClasses.UnlockInteractionComponent],
-        [ExtractionClasses.ActorClass] = [.. ExtractionClasses.Buttons.Where(button => button.Role != ExtractionButtonRole.Repair).Select(button => button.Component)],
-        [HatchClasses.ActorClass] = [HatchClasses.UnlockComponent, HatchClasses.ExtractionComponent],
-    };
+    private static readonly Dictionary<string, HashSet<string>> s_components =
+        new KeyValuePair<string, HashSet<string>>[]
+        {
+            new(DoorClasses.ActorClass, [.. DoorClasses.InteractionComponents, DoorClasses.UnlockInteractionComponent]),
+            new(HatchClasses.ActorClass, [HatchClasses.UnlockComponent, HatchClasses.ExtractionComponent]),
+        }
+        .Concat(ExtractionClasses.All.DistinctBy(type => type.ActorClass).Select(type => new KeyValuePair<string, HashSet<string>>(type.ActorClass,
+            [.. type.Buttons.Where(button => button.Role != ExtractionButtonRole.Repair).Select(button => button.Component)])))
+        .ToDictionary(StringComparer.Ordinal);
 
     /// <summary>Whether a downed character may use an interaction component.</summary>
     /// <param name="actorClass">Class whose replication layout the interaction's actor uses (for example <see cref="DoorClasses.ActorClass"/>).</param>

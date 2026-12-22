@@ -25,14 +25,15 @@ public readonly record struct HatchInteraction(double HoldSeconds, double Alignm
 public sealed record ExtractionHatch(string ExtractionType, HatchInteraction Unlock, ImmutableArray<DoorUnlockItem> UnlockItems, HatchInteraction Extract);
 
 /// <summary>
-/// A place the server spawns a raider hatch at: a game mode location marker of the map's persistent level. The markers
-/// are not loaded on clients.
+/// A raider hatch of a map: one its levels place, or a game mode location marker where the server spawns one (clients do not
+/// load the markers).
 /// </summary>
-/// <param name="Marker">Actor name of the marker in the persistent level.</param>
-/// <param name="DataAsset">Object path of the extraction data asset the hatch takes.</param>
-/// <param name="Location">World location of the marker, in centimetres.</param>
-/// <param name="Rotation">World rotation of the marker, in degrees.</param>
-public readonly record struct HatchPlacement(string Marker, string DataAsset, Vector3D Location, Rotator Rotation);
+/// <param name="Cell">Package of the level that places the hatch itself, or null where the server spawns it.</param>
+/// <param name="Actor">Actor name of the hatch or of the marker.</param>
+/// <param name="DataAsset">Object path of the extraction data asset of the hatch.</param>
+/// <param name="Location">World location, in centimetres.</param>
+/// <param name="Rotation">World rotation, in degrees.</param>
+public readonly record struct HatchPlacement(string? Cell, string Actor, string DataAsset, Vector3D Location, Rotator Rotation);
 
 /// <summary>The raider hatch class, its components and the script members the tables read.</summary>
 public static class HatchClasses

@@ -1,272 +1,88 @@
 using System.Collections.Immutable;
-using System.Globalization;
-using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
-using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game;
 using Ares.Structs.Game.Collision;
-using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.GameDataExtract.World;
 
 /// <summary>The extraction tables of a map (see <see cref="ExtractionReader"/>).</summary>
-/// <param name="Elevator">What the elevators share.</param>
-/// <param name="Buttons">The buttons of each elevator, in <see cref="ExtractionClasses.Buttons"/> order.</param>
-/// <param name="Points">The placed elevators, ordered by actor name (ordinal).</param>
-internal sealed record ExtractionData(ExtractionElevator Elevator, ImmutableArray<ExtractionButton> Buttons, ImmutableArray<ExtractionPointPlacement> Points);
+/// <param name="Models">What the extraction points of each kind the map places share, ordered by kind.</param>
+/// <param name="Points">The placed extraction points, ordered by cell and actor name (ordinal).</param>
+internal sealed record ExtractionData(ImmutableArray<ExtractionPointModel> Models, ImmutableArray<ExtractionPointPlacement> Points);
 
 /// <summary>
-/// Reads the elevator extraction points of a map's persistent level: the placed elevators (actors of
-/// <see cref="ExtractionClasses.Elevator"/>) with their data asset and root transform, the buttons and the zone trigger
-/// of the elevator Blueprint, the settings asset it names (which must store nothing over its class defaults; the hold
-/// times are those of <see cref="ExtractionDefaults"/>), the length of its door animation and the class defaults the
-/// server needs.
+/// Reads the extraction points placed in a map's levels: actors of the <see cref="ExtractionClasses.All"/> Blueprints, with
+/// their data asset and root transform. They must keep their Blueprint's buttons and zone trigger as they are. Read the
+/// persistent level and every cell with <see cref="ReadLevel"/>, then <see cref="Build"/>.
 /// </summary>
-internal static class ExtractionReader
+internal sealed class ExtractionReader
 {
     private const string SceneComponentClass = "USceneComponent";
-    private const double MaxCoordinate = 1e7;
-    private const double MaxLevelAngle = 1e-6;
-    private const string SingleDigits = "G7";
-    private const int TracksIndex = 0;
-    private const int PlaySpeedIndex = 1;
-    private const string AudioFolder = "/Game/Pioneer/Audio/";
 
-    /// <summary>The extraction tables of map package <paramref name="mapPackage"/>.</summary>
-    /// <exception cref="InvalidDataException">An elevator, the Blueprint or an asset does not decode as expected.</exception>
-    public static ExtractionData Read(MapRuleSources sources, SceneResolver scenes, string mapPackage, MapWorldObjects world)
+    private static readonly Dictionary<string, ExtractionPointClass> s_classes =
+        ExtractionClasses.All.ToDictionary(type => type.Blueprint.Class, StringComparer.Ordinal);
+
+    private static readonly HashSet<string> s_packages = [.. ExtractionClasses.All.Select(type => type.Package)];
+
+    private readonly MapRuleSources _sources;
+    private readonly SceneResolver _scenes;
+    private readonly List<ExtractionPointPlacement> _points = [];
+
+    /// <summary>A reader over <paramref name="sources"/>.</summary>
+    /// <exception cref="InvalidDataException">The extraction-state or interaction-type enum differs.</exception>
+    public ExtractionReader(MapRuleSources sources, SceneResolver scenes)
     {
+        _sources = sources;
+        _scenes = scenes;
         sources.CheckEnum(ExtractionClasses.StateEnum);
         sources.CheckEnum(new EnumDefinition(
-            ScriptEnumPath(ExtractionClasses.InteractionTypeEnum), Enum.GetValues<StandardInteractionType>().Length, Enum.GetNames<StandardInteractionType>()));
-        string blueprintDefault = ExtractionClasses.Elevator.Archetype[(ExtractionClasses.Elevator.Archetype.LastIndexOf('.') + 1)..];
-        ExportRef classDefault = sources.Export(ExtractionClasses.ElevatorPackage, "." + blueprintDefault);
-        ExtractionElevator elevator = Elevator(sources, scenes, classDefault, blueprintDefault);
-        ImmutableArray<ExtractionButton> buttons = Buttons(sources, blueprintDefault);
-        ImmutableArray<ExtractionPointPlacement> points = Points(sources, scenes, mapPackage, world);
-        return new ExtractionData(elevator, buttons, points);
+            ScriptLayouts.ScriptPackage + ExtractionClasses.InteractionTypeEnum, Enum.GetValues<StandardInteractionType>().Length, Enum.GetNames<StandardInteractionType>()));
     }
 
-    private static ExtractionElevator Elevator(MapRuleSources sources, SceneResolver scenes, ExportRef classDefault, string blueprintDefault)
+    /// <summary>Reads the extraction points placed in the level package <paramref name="cell"/>.</summary>
+    /// <exception cref="InvalidDataException">An extraction point does not decode as expected.</exception>
+    public void ReadLevel(string cell, CookedPackage package)
     {
-        ObjectReference settingsReference = sources.Members(classDefault, ExtractionMembers.SettingsDataAsset).Get<ObjectReference>(ExtractionMembers.SettingsDataAsset);
-        ExportRef settings = sources.Packages.Reference(classDefault.Package, settingsReference.Value)
-            ?? throw new InvalidDataException($"{classDefault.Path} names no settings asset");
-        if (UnversionedHeader.Read(settings.Package.Data, CookedPackage.StartOf(settings.Export)).Members.Count != 0)
+        foreach (ZenExport actor in PlacedActors.Actors(package))
         {
-            throw new InvalidDataException($"{settings.Path} overrides its script defaults");
-        }
-
-        (_, string settingsClass) = sources.ScriptClassOf(settings.Package, settings.Export.Class, settings.Path);
-        if (settingsClass != ExtractionDefaults.SettingsClass)
-        {
-            throw new InvalidDataException($"{settings.Path} is a {settingsClass}, not a {ExtractionDefaults.SettingsClass}");
-        }
-
-        ExportRef zone = sources.Export(ExtractionClasses.ElevatorPackage, $".{blueprintDefault}:{ExtractionMembers.ExtractionZoneTrigger}");
-        SceneMembers zoneScene = scenes.Scene(zone.Package, zone.Export);
-        if (zoneScene is not { Location: { } zoneLocation, Rotation: null, Scale: null })
-        {
-            throw new InvalidDataException($"{zone.Path}: the zone trigger template sets no location, or a rotation or scale");
-        }
-
-        return new ExtractionElevator(
-            ScriptWiring.ElevatorExtractionType,
-            settings.Package.Name,
-            new ExtractionSettings(ExtractionDefaults.SummonHoldSeconds, ExtractionDefaults.ExtractionHoldSeconds),
-            BoxExtent(zone),
-            new Vector3D(zoneLocation.X + 0.0, zoneLocation.Y + 0.0, zoneLocation.Z + 0.0),
-            new Rotator(0.0, 0.0, 0.0),
-            StandardInteractionDefaults.NoHoldStartedTime,
-            ExtractionDefaults.NoExtractionStartedTime,
-            DoorsSeconds(sources, blueprintDefault));
-    }
-
-    /// <summary>
-    /// The doors' open or close time: the latest key of the curve assets the door animation's tracks refer to, as a
-    /// float, over the animation class's default play speed. The template sets its tracks but not its play speed.
-    /// The tracks hold a native struct of unknown layout, so the curves are the packages the tracks' bytes refer to
-    /// (four-byte package import references), audio left out; each must be a rich-curve asset.
-    /// </summary>
-    private static double DoorsSeconds(MapRuleSources sources, string blueprintDefault)
-    {
-        string[] reflected = [.. sources.Layouts.Type(ExtractionMembers.AnimationComponentClass).Members.Take(2).Select(member => member.Name)];
-        if (!reflected.SequenceEqual([ExtractionMembers.AnimationTracks, ExtractionMembers.StandardPlaySpeed], StringComparer.Ordinal))
-        {
-            throw new InvalidDataException($"{ExtractionMembers.AnimationComponentClass} members start ({string.Join(", ", reflected)})");
-        }
-
-        ExportRef doors = sources.Export(ExtractionClasses.ElevatorPackage, $".{blueprintDefault}:{ExtractionMembers.DoorAnimation}");
-        CookedPackage package = doors.Package;
-        int start = CookedPackage.StartOf(doors.Export);
-        UnversionedHeader header = UnversionedHeader.Read(package.Data, start);
-        if (!header.IsNonZero(TracksIndex) || header.Contains(PlaySpeedIndex) || ExportBytes.Int32(package.Data, header.ValuesOffset) <= 0)
-        {
-            throw new InvalidDataException($"{doors.Path} has no tracks, or its own play speed");
-        }
-
-        ReadOnlySpan<byte> body = package.Data.AsSpan(header.ValuesOffset, start + (int)doors.Export.SerialSize - header.ValuesOffset);
-        SortedSet<string> curves = new(StringComparer.Ordinal);
-        for (int at = 0; at + sizeof(int) <= body.Length; at++)
-        {
-            if (ImportedPackage(package, ExportBytes.Int32(body, at)) is { } name && !name.StartsWith(AudioFolder, StringComparison.Ordinal))
-            {
-                curves.Add(name);
-            }
-        }
-
-        if (curves.Count == 0)
-        {
-            throw new InvalidDataException($"{doors.Path} refers to no curve");
-        }
-
-        float latest = 0;
-        foreach (string name in curves)
-        {
-            CookedPackage curve = sources.Load(name);
-            latest = curve.Exports.Count == 1
-                ? Math.Max(latest, CurveKeyReader.LatestKeyTime(curve, curve.Exports[0], AnimationFormats.TranslateRotateCurveTrailer))
-                : throw new InvalidDataException($"{name}: expected one curve export, found {curve.Exports.Count}");
-        }
-
-        return Single(latest) / ExtractionDefaults.AnimationPlaySpeed;
-    }
-
-    /// <summary>The package a reference value of <paramref name="package"/> imports, when it is a package import.</summary>
-    private static string? ImportedPackage(CookedPackage package, int value)
-    {
-        return package.IsImportReference(value) && package.Header.Imports[-value - 1] is { Kind: PackageObjectKind.PackageImport } import
-            ? package.Header.ImportedPackageNames[import.ImportedPackageIndex]
-            : null;
-    }
-
-    /// <summary>The box extent a zone trigger template stores first (<see cref="BoxComponentMembers.BoxExtent"/>).</summary>
-    private static Vector3D BoxExtent(ExportRef zone)
-    {
-        UnversionedHeader header = UnversionedHeader.Read(zone.Package.Data, CookedPackage.StartOf(zone.Export));
-        return header.Members is [{ Index: BoxComponentMembers.BoxExtent, IsNonZero: true }, ..]
-            ? zone.Package.ReadVector(header.ValuesOffset)
-            : throw new InvalidDataException($"{zone.Path}: the zone trigger template sets no box extent");
-    }
-
-    /// <summary>The elevator buttons, with the interaction settings of the Blueprint's templates over the standard interaction's class defaults.</summary>
-    private static ImmutableArray<ExtractionButton> Buttons(MapRuleSources sources, string blueprintDefault)
-    {
-        ImmutableArray<ExtractionButton>.Builder rows = ImmutableArray.CreateBuilder<ExtractionButton>(ExtractionClasses.Buttons.Count);
-        foreach ((string component, ExtractionButtonRole role) in ExtractionClasses.Buttons)
-        {
-            ExportRef template = sources.Export(ExtractionClasses.ElevatorPackage, $".{blueprintDefault}:{component}");
-            (string classPath, _) = sources.ScriptClassOf(template.Package, template.Export.Class, template.Path);
-            if (role == ExtractionButtonRole.Repair)
-            {
-                rows.Add(new ExtractionButton(component, role, classPath, null, 0.0, 0.0, null));
-                continue;
-            }
-
-            PropertyBag settings = sources.Members(template,
-                ExtractionMembers.InteractionType, ExtractionMembers.HoldDuration, ExtractionMembers.AlignmentTime, ExtractionMembers.AnimationContainer);
-            StandardInteractionType type = (StandardInteractionType)settings.Get(ExtractionMembers.InteractionType, (byte)StandardInteractionDefaults.InteractionType);
-            double hold = settings.Contains(ExtractionMembers.HoldDuration) ? Single(settings.Get<float>(ExtractionMembers.HoldDuration)) : StandardInteractionDefaults.HoldSeconds;
-            double alignment = settings.Contains(ExtractionMembers.AlignmentTime)
-                ? Single(settings.Get<float>(ExtractionMembers.AlignmentTime))
-                : InteractionMovementParameters.DefaultAlignmentSeconds;
-            string? container = settings.Get(ExtractionMembers.AnimationContainer, default(ObjectReference)) is { IsNull: false } reference
-                ? (sources.Packages.Reference(template.Package, reference.Value) ?? throw new InvalidDataException($"{template.Path}: the animation container is a script object")).Package.Name
-                : null;
-            rows.Add(new ExtractionButton(component, role, classPath, type, hold, alignment, container));
-        }
-
-        return rows.MoveToImmutable();
-    }
-
-    /// <summary>The elevators placed in the persistent level, with their data asset and root transform.</summary>
-    private static ImmutableArray<ExtractionPointPlacement> Points(MapRuleSources sources, SceneResolver scenes, string mapPackage, MapWorldObjects world)
-    {
-        CookedPackage map = sources.Load(mapPackage);
-        ZenExport level = map.Exports.Single(export => map.Header.ExportPath(export.Index) == $"{map.Name}.{world.WorldName}:{world.PersistentLevelName}");
-        List<ExtractionPointPlacement> rows = [];
-        foreach (ZenExport actor in map.ChildrenOf(level.Index))
-        {
-            if (actor.Class.Kind != PackageObjectKind.PackageImport || sources.Packages.Resolve(map, actor.Class)?.Path != ExtractionClasses.Elevator.Class)
+            if (Class(package, actor.Class) is not { } type)
             {
                 continue;
             }
 
-            ExportRef placed = new(map, actor);
+            ExportRef placed = new(package, actor);
             try
             {
-                rows.Add(Point(sources, scenes, placed));
+                _points.Add(Point(type, cell, placed));
             }
             catch (InvalidDataException error)
             {
                 throw new InvalidDataException($"{placed.Path}: {error.Message}", error);
             }
         }
-
-        return rows.Select(row => row.DataAsset).Distinct(StringComparer.Ordinal).Count() == rows.Count
-            ? [.. rows.OrderBy(row => row.Actor, StringComparer.Ordinal)]
-            : throw new InvalidDataException($"{mapPackage}: elevators share a data asset");
     }
 
-    private static ExtractionPointPlacement Point(MapRuleSources sources, SceneResolver scenes, ExportRef placed)
+    /// <summary>The extraction points read so far, and what each of their kinds shares.</summary>
+    /// <exception cref="InvalidDataException">Two extraction points share a data asset, or a Blueprint does not decode as expected.</exception>
+    public ExtractionData Build()
     {
-        CookedPackage map = placed.Package;
-        foreach ((string component, _) in ExtractionClasses.Buttons)
+        if (_points.GroupBy(point => point.DataAsset, StringComparer.Ordinal).FirstOrDefault(points => points.Count() > 1) is { } shared)
         {
-            ZenExport button = map.Child(placed.Export.Index, component) ?? throw new InvalidDataException($"no {component}");
-            if (!SetsOnlyAttachParent(sources, new ExportRef(map, button)))
-            {
-                throw new InvalidDataException($"{component} sets more than its attach parent");
-            }
+            throw new InvalidDataException($"Extraction points {string.Join(", ", shared.Select(point => point.Actor))} share data asset {shared.Key}");
         }
 
-        ZenExport zone = map.Child(placed.Export.Index, ExtractionMembers.ExtractionZoneTrigger) ?? throw new InvalidDataException("no extraction zone trigger");
-        int parent = scenes.Scene(map, zone).Parent ?? 0;
-        if (UnversionedHeader.Read(map.Data, CookedPackage.StartOf(zone)).Members is not [{ Index: BoxComponentMembers.ScenePart + SceneComponentMembers.AttachParent, IsNonZero: true }]
-            || parent <= 0 || parent > map.Exports.Count)
-        {
-            throw new InvalidDataException("the zone trigger sets more than its attach parent, or no export");
-        }
-
-        ZenExport root = map.Exports[parent - 1];
-        if (root.Outer != PackageObjectIndex.FromExport(placed.Export.Index)
-            || scenes.Scene(map, root) is not { Location: { } location, Rotation: { } rotation, Parent: null or 0, Scale: null }
-            || !(Math.Abs(location.X) < MaxCoordinate && Math.Abs(location.Y) < MaxCoordinate && Math.Abs(location.Z) < MaxCoordinate)
-            || Math.Abs(rotation.Pitch) + Math.Abs(rotation.Roll) > MaxLevelAngle)
-        {
-            throw new InvalidDataException($"unexpected root component {root.Name}");
-        }
-
-        ObjectReference reference = sources.Members(placed, ExtractionMembers.ExtractionDataAsset).Get<ObjectReference>(ExtractionMembers.ExtractionDataAsset);
-        ExportRef asset = sources.Packages.Reference(map, reference.Value) is { } found && reference.Value < 0
-            ? found
-            : throw new InvalidDataException("no imported extraction data asset");
-        PropertyBag texts = sources.Members(asset, ExtractionMembers.TitleText, ExtractionMembers.DescriptiveText, ExtractionMembers.DialogueTag);
-        return new ExtractionPointPlacement(
-            placed.Export.Name,
-            asset.Package.Name,
-            TableKey(texts, ExtractionMembers.TitleText, asset),
-            TableKey(texts, ExtractionMembers.DescriptiveText, asset),
-            MapRuleSources.Tag(texts.Get<PropertyBag>(ExtractionMembers.DialogueTag)),
-            new Vector3D(location.X + 0.0, location.Y + 0.0, location.Z + 0.0),
-            new Rotator(rotation.Pitch + 0.0, rotation.Yaw + 0.0, rotation.Roll + 0.0));
+        return new ExtractionData(
+            [.. _points.Select(point => point.Kind).Distinct().Order().Select(kind => ExtractionModelReader.Read(_sources, _scenes, ExtractionClasses.Of(kind)))],
+            [.. _points.OrderBy(point => point.Cell, StringComparer.Ordinal).ThenBy(point => point.Actor, StringComparer.Ordinal)]);
     }
 
-    /// <summary>Whether a placed button stores only its attach parent (the first scene member after its script chain).</summary>
-    private static bool SetsOnlyAttachParent(MapRuleSources sources, ExportRef button)
-    {
-        (_, string scriptClass) = sources.ScriptClassOf(button.Package, button.Export.Class, button.Path);
-        int scenePart = sources.Layouts.ReflectedChain(scriptClass, out string? native).Count;
-        return native == SceneComponentClass
-            && UnversionedHeader.Read(button.Package.Data, CookedPackage.StartOf(button.Export)).Members
-                is [{ IsNonZero: true } member] && member.Index == scenePart + SceneComponentMembers.AttachParent;
-    }
+    private static ZenExport Component(CookedPackage map, ZenExport actor, string name) =>
+        map.Child(actor.Index, name) ?? throw new InvalidDataException($"no {name}");
 
     private static string TableKey(PropertyBag texts, string member, ExportRef asset)
     {
@@ -275,8 +91,67 @@ internal static class ExtractionReader
             : throw new InvalidDataException($"{asset.Path}: {member} is not a string-table entry");
     }
 
-    /// <summary>A float read from the game as the shortest double with the same seven significant digits (0.2, not 0.20000000298…).</summary>
-    private static double Single(float value) => double.Parse(((double)value).ToString(SingleDigits, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+    private ExtractionPointClass? Class(CookedPackage package, PackageObjectIndex index)
+    {
+        return index.Kind == PackageObjectKind.PackageImport
+            && index.ImportedPackageIndex < package.Header.ImportedPackageNames.Count
+            && s_packages.Contains(package.Header.ImportedPackageNames[index.ImportedPackageIndex])
+            && _sources.Packages.Resolve(package, index) is { } type
+                ? s_classes.GetValueOrDefault(type.Path)
+                : null;
+    }
 
-    private static string ScriptEnumPath(string enumName) => ScriptLayouts.ScriptPackage + enumName;
+    private ExtractionPointPlacement Point(ExtractionPointClass type, string cell, ExportRef placed)
+    {
+        CookedPackage map = placed.Package;
+        foreach (ExtractionButtonClass button in type.Buttons)
+        {
+            if (!KeepsItsTemplate(new ExportRef(map, Component(map, placed.Export, button.Component))))
+            {
+                throw new InvalidDataException($"{button.Component} does not keep the settings and the place of its template");
+            }
+        }
+
+        ZenExport zone = Component(map, placed.Export, ExtractionMembers.ExtractionZoneTrigger);
+        int parent = _scenes.Scene(map, zone).Parent ?? 0;
+        if (UnversionedHeader.Read(map.Data, CookedPackage.StartOf(zone)).Members is not [{ Index: BoxComponentMembers.ScenePart + SceneComponentMembers.AttachParent, IsNonZero: true }]
+            || parent <= 0 || parent > map.Exports.Count)
+        {
+            throw new InvalidDataException("the zone trigger sets more than its attach parent, or no export");
+        }
+
+        ZenExport root = map.Exports[parent - 1];
+        if (root.Outer != PackageObjectIndex.FromExport(placed.Export.Index) || _scenes.Scene(map, root).Scale is not null)
+        {
+            throw new InvalidDataException($"unexpected root component {root.Name}");
+        }
+
+        (Vector3D location, Rotator rotation) = PlacedRoot.Read(_scenes, new ExportRef(map, root));
+        ExportRef asset = _sources.Asset(placed, ExtractionMembers.ExtractionDataAsset);
+        PropertyBag texts = _sources.Members(asset, ExtractionMembers.TitleText, ExtractionMembers.DescriptiveText, ExtractionMembers.DialogueTag);
+        return new ExtractionPointPlacement(
+            type.Kind,
+            cell,
+            placed.Export.Name,
+            asset.Package.Name,
+            TableKey(texts, ExtractionMembers.TitleText, asset),
+            TableKey(texts, ExtractionMembers.DescriptiveText, asset),
+            MapRuleSources.Tag(texts.Get<PropertyBag>(ExtractionMembers.DialogueTag)),
+            location,
+            rotation);
+    }
+
+    /// <summary>
+    /// Whether a placed button keeps the settings and the place its Blueprint gives it: it stores its attach parent (the
+    /// first scene member after its script chain), and nothing else of its script classes or of its transform.
+    /// </summary>
+    private bool KeepsItsTemplate(ExportRef button)
+    {
+        (_, string scriptClass) = _sources.ScriptClassOf(button.Package, button.Export.Class, button.Path);
+        int scenePart = _sources.Layouts.ReflectedChain(scriptClass, out string? native).Count;
+        return native == SceneComponentClass
+            && UnversionedHeader.Read(button.Package.Data, CookedPackage.StartOf(button.Export)).Members is [{ IsNonZero: true } parent, ..] members
+            && parent.Index == scenePart + SceneComponentMembers.AttachParent
+            && members.Skip(1).All(member => member.Index > scenePart + SceneComponentMembers.AbsoluteScale);
+    }
 }

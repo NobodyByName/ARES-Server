@@ -46,7 +46,7 @@ public sealed partial class PlayerChannels
         if (phase == ElectrifiedPhase.Stunned)
         {
             InterruptInteractions(sender);
-            _elevators.Interrupt(this);
+            _extraction.Interrupt(this);
             _hatches.Interrupt(this);
         }
 

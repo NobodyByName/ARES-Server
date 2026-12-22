@@ -74,7 +74,7 @@ public sealed class RaidWorld
         Ladders = worlds.Ladders;
         Ziplines = worlds.Ziplines;
         Extraction = worlds.Extraction;
-        ExtractionStates = new ExtractionStates(map, GameData.Settings, Extraction.Points.Count);
+        ExtractionStates = new ExtractionStates(Extraction.Points, GameData.Settings);
         Hatches = worlds.Hatches;
         HatchStates = new HatchStates(map.ExtractionHatch, GameData.Settings.HatchOpenSeconds, Hatches.Hatches.Count);
         Clock = worlds.Clock;
@@ -82,7 +82,7 @@ public sealed class RaidWorld
         FamilySections = worlds.Profile.Sections(PlayerProfileGroup);
         Timer = new RaidTimer(round);
         StartedAt = Clock() - ElapsedAtStart;
-        Shutdowns = new ElevatorShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed);
+        Shutdowns = new ExtractionPointShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed);
         LandingCatalog = worlds.Landings;
         Landings = new DistantLandings(LandingCatalog?.Placement, GameData.DistantLandings, seed, ElapsedAtStart);
         ShutdownSound = round.ExtractionShutdownSound is { } sound ? Imports.Sounds[sound] : 0;
@@ -470,16 +470,16 @@ public sealed class RaidWorld
     /// <summary>The bushes and tree canopies that block AI sight in the raid (base map and active data layers).</summary>
     private VisibilityBlockerIndex SightBlockers { get; }
 
-    /// <summary>The extraction elevators.</summary>
+    /// <summary>The extraction points: elevators, metro stations and airshafts.</summary>
     public ExtractionCatalog Extraction { get; }
 
-    /// <summary>Extraction elevator state of this raid.</summary>
+    /// <summary>State of this raid's extraction points.</summary>
     public ExtractionStates ExtractionStates { get; }
 
-    /// <summary>When the raid's elevators shut down.</summary>
-    public ElevatorShutdowns Shutdowns { get; }
+    /// <summary>When the raid's extraction points shut down.</summary>
+    public ExtractionPointShutdowns Shutdowns { get; }
 
-    /// <summary>The sound of the warnings of an elevator's shutdown (<see cref="WorldImports.Sounds"/>), or 0 for none.</summary>
+    /// <summary>The sound of the warnings of an extraction point's shutdown (<see cref="WorldImports.Sounds"/>), or 0 for none.</summary>
     public ulong ShutdownSound { get; }
 
     /// <summary>The raider hatches.</summary>
@@ -489,14 +489,14 @@ public sealed class RaidWorld
     public HatchStates HatchStates { get; }
 
     /// <summary>
-    /// The players still in the raid (not left, not departed with an elevator, not dead; a downed one counts) whose last
-    /// reported location is inside an elevator's extraction zone.
+    /// The players still in the raid (not left, not departed with an extraction point, not dead; a downed one counts) whose
+    /// last reported location is inside an extraction zone.
     /// </summary>
-    /// <param name="elevator">Elevator index.</param>
+    /// <param name="index">The extraction point's index.</param>
     /// <returns>Their user ids.</returns>
-    public IReadOnlyList<long> PlayersInside(int elevator)
+    public IReadOnlyList<long> PlayersInside(int index)
     {
-        ExtractionPoint point = Extraction.Points[elevator];
+        ExtractionPoint point = Extraction.Points[index];
         return [.. Players.Where(player => player is { Left: false, Departed: false, Vitals.IsDead: false, Motion: { } motion } && point.Contains(motion.Motion.Position))
             .Select(player => player.Id)];
     }
@@ -706,13 +706,15 @@ public sealed class RaidWorld
     /// <returns>The place the item falls from.</returns>
     public PickupRelease Release(RaidPlayer player, Vector3D feet, double yaw)
     {
-        // The raid's own hatches and elevators are not in the map collision; a character in the air stands on neither.
+        // The hatches and the extraction points (an elevator's floor, a train) are not in the map collision; a character in
+        // the air stands on neither.
         bool standing = Math.Abs(player.Motion?.Motion.Velocity.Z ?? 0) < AirborneSpeed;
         PickupRelease release = new(feet, PlayerStartCapsule.Group.HalfHeight, yaw);
         return release with
         {
             OnRaidActor = standing
-                && (Hatches.Hatches.Any(hatch => Within(hatch, feet, RaidActorReach)) || Extraction.Points.Any(point => Apart(point.Placement.Location, feet) <= RaidActorReach)),
+                && (Hatches.Hatches.Any(hatch => Within(hatch, feet, RaidActorReach))
+                    || Extraction.Points.Any(point => Apart(point.Placement.Location, feet) <= RaidActorReach || point.Contains(feet))),
             Blocked = Hatches.Hatches.Any(hatch => Within(hatch, release.Ahead, HatchRadius)),
         };
 

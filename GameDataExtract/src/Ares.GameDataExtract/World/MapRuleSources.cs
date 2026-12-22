@@ -113,11 +113,26 @@ internal sealed class MapRuleSources
     /// lists the member stores it (only that object is read), or <see langword="null"/> when none lists it.
     /// </summary>
     /// <exception cref="InvalidDataException">The member is not in an object's chain, or that object stores an unknown member before it.</exception>
-    public PropertyBag? Nearest(ExportRef target, string name) =>
-        _defaults.Archetypes(target)
-            .Where(current => UnversionedHeader.Read(current.Package.Data, CookedPackage.StartOf(current.Export)).Contains(SchemaPrefix.IndexOf(_classes.ForObject(current), name)))
-            .Select(current => Own(current, [name]))
-            .FirstOrDefault();
+    public PropertyBag? Nearest(ExportRef target, string name) => Storing(target, name).Select(current => Own(current, [name])).FirstOrDefault();
+
+    /// <summary>
+    /// The asset that member <paramref name="name"/> of <paramref name="target"/> names, or of the object of its archetype
+    /// chain nearest to it that stores the member: a reference is a number only that object's package can look up.
+    /// </summary>
+    /// <exception cref="InvalidDataException">No object of the chain names an export of another package.</exception>
+    public ExportRef Asset(ExportRef target, string name)
+    {
+        foreach (ExportRef current in Storing(target, name).Take(1))
+        {
+            int reference = Own(current, [name]).Get(name, default(ObjectReference)).Value;
+            if (reference < 0 && Packages.Reference(current.Package, reference) is { } asset)
+            {
+                return asset;
+            }
+        }
+
+        throw new InvalidDataException($"{target.Path} names no {name}");
+    }
 
     /// <summary>The members <paramref name="names"/> that <paramref name="target"/> itself stores (no archetype).</summary>
     /// <exception cref="InvalidDataException">A member is not in the chain, or the object stores an unknown member before one of them.</exception>
@@ -175,4 +190,8 @@ internal sealed class MapRuleSources
 
     /// <summary>The name of a stored gameplay tag (a struct holding its name).</summary>
     public static string Tag(PropertyBag tag) => tag.Get<string>(RoundConfigurationMembers.TagName);
+
+    /// <summary>The objects of <paramref name="target"/>'s archetype chain that list member <paramref name="name"/>, nearest first.</summary>
+    private IEnumerable<ExportRef> Storing(ExportRef target, string name) => _defaults.Archetypes(target).Where(current =>
+        UnversionedHeader.Read(current.Package.Data, CookedPackage.StartOf(current.Export)).Contains(SchemaPrefix.IndexOf(_classes.ForObject(current), name)));
 }

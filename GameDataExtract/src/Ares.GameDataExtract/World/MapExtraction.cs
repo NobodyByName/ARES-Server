@@ -27,7 +27,7 @@ internal sealed record MapExtraction
 
     /// <summary>What the map brings to the global tables.</summary>
     public MapContribution Contribution => new(ContainerClasses, Rules is { } rules
-        ? [.. rules.Extraction.Buttons.Select(button => button.AnimationContainer)
+        ? [.. rules.Extraction.Models.SelectMany(model => model.Buttons).Select(button => button.AnimationContainer)
             .Concat([rules.Hatches.Hatch.Unlock.AnimationContainer, rules.Hatches.Hatch.Extract.AnimationContainer]).OfType<string>()]
         : []);
 
@@ -180,8 +180,7 @@ internal sealed record MapExtraction
         writer.WriteTable(MapTables.Rounds(Name), rules.Rounds, json.RoundConfiguration);
         writer.WriteTable(MapTables.LightingScenarios(Name), rules.LightingScenarios, json.LightingScenario);
         writer.WriteTable(MapTables.RoundLightingGroups(Name), rules.RoundLightingGroups, json.RoundLightingGroup);
-        writer.WriteTable(MapTables.ExtractionElevator(Name), [rules.Extraction.Elevator], json.ExtractionElevator);
-        writer.WriteTable(MapTables.ExtractionButtons(Name), rules.Extraction.Buttons, json.ExtractionButton);
+        writer.WriteTable(MapTables.ExtractionModels(Name), rules.Extraction.Models, json.ExtractionPointModel);
         writer.WriteTable(MapTables.ExtractionPoints(Name), rules.Extraction.Points, json.ExtractionPointPlacement);
         writer.WriteTable(MapTables.ExtractionHatch(Name), [rules.Hatches.Hatch], json.ExtractionHatch);
         writer.WriteTable(MapTables.Hatches(Name), rules.Hatches.Placements, json.HatchPlacement);

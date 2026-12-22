@@ -70,7 +70,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Doors = new DoorCatalog(Replication, paths, gameData.Map, keys);
         Ladders = new LadderCatalog(Replication, paths, gameData.Map);
         Extraction = new ExtractionCatalog(Replication, paths, gameData.Map, gameData.Settings);
-        Hatches = new HatchCatalog(Replication, gameData.Map, keys);
+        Hatches = new HatchCatalog(Replication, paths, gameData.Map, keys);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
     }

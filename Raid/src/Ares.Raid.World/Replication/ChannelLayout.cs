@@ -63,19 +63,19 @@ public sealed class ChannelLayout
     /// <param name="globals">Number of global actors the map replicates.</param>
     /// <param name="doors">Number of map doors.</param>
     /// <param name="ladders">Number of map ladders.</param>
-    /// <param name="elevators">Number of extraction elevators.</param>
+    /// <param name="extractionPoints">Number of extraction points.</param>
     /// <param name="maxPlayers">Most players the raid can hold.</param>
     /// <param name="exploitAreas">Number of locked rooms' exploit prevention areas.</param>
     /// <param name="ziplines">Number of rideable map ziplines.</param>
     /// <param name="hatches">Number of raider hatches.</param>
-    public ChannelLayout(int globals, int doors, int ladders, int elevators, int maxPlayers, int exploitAreas, int ziplines, int hatches)
+    public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
         Ladders = new ChannelRange(Doors.End, ladders);
         Loot = new ChannelRange(Ladders.End, LootChannels);
-        Elevators = new ChannelRange(Loot.End, elevators);
-        ObservedPlayers = new ChannelRange(Elevators.End, 2 * maxPlayers);
+        ExtractionPoints = new ChannelRange(Loot.End, extractionPoints);
+        ObservedPlayers = new ChannelRange(ExtractionPoints.End, 2 * maxPlayers);
         Pickups = new ChannelRange(ObservedPlayers.End, PickupChannels);
         Arcs = new ChannelRange(Pickups.End, ArcChannels);
         ExploitAreas = new ChannelRange(Arcs.End, exploitAreas);
@@ -98,8 +98,8 @@ public sealed class ChannelLayout
     /// <summary>The channels the loot containers share.</summary>
     public ChannelRange Loot { get; }
 
-    /// <summary>The extraction elevators, one channel each.</summary>
-    public ChannelRange Elevators { get; }
+    /// <summary>The extraction points, one channel each.</summary>
+    public ChannelRange ExtractionPoints { get; }
 
     /// <summary>
     /// The other players, two channels for each place in the raid's player list: its player state, then its character.

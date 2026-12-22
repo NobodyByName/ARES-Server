@@ -43,8 +43,8 @@ internal interface IPlayerChannelsContext
     /// </summary>
     Vector3D RelevancePosition { get; }
 
-    /// <summary>Whether the client reports a level visible.</summary>
-    /// <param name="level">Level (cell) name.</param>
+    /// <summary>Whether the client has a level: a cell it reports visible, or the map's persistent level.</summary>
+    /// <param name="level">Package of the level: a cell's, or the map package.</param>
     /// <returns>True while it does.</returns>
     bool LevelVisible(string level);
 
