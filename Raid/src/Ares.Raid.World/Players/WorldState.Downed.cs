@@ -1,4 +1,5 @@
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
@@ -224,7 +225,7 @@ public sealed partial class WorldState
 
         if (slowed is { } slow)
         {
-            SetMaxSpeed(values, slow);
+            SetMaxSpeed(values, slow ? ElectrifiedEffects.SlowMaxSpeedModifier : MovementModifierParameters.StartingMaxSpeedModifier);
         }
 
         return new StableSubobjectContent(player.AttributeSets[CharacterAttributeSetIndex], Replication.Encode(ClassPaths.PioneerCharacterAttributeSet, values, Objects([])));

@@ -66,6 +66,7 @@ public sealed class PlayerMovement
     private Dictionary<uint, LadderStart> _ladderStarts = [];
     private Dictionary<uint, int> _rideStarts = [];
     private SortedDictionary<uint, VitalInput> _vitals = [];
+    private SortedDictionary<uint, CarriedMovement> _loads = [];
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
     private readonly CollisionWorld? _collision;
@@ -205,6 +206,7 @@ public sealed class PlayerMovement
         copy._ladderStarts = new Dictionary<uint, LadderStart>(_ladderStarts);
         copy._rideStarts = new Dictionary<uint, int>(_rideStarts);
         copy._vitals = new SortedDictionary<uint, VitalInput>(_vitals);
+        copy._loads = new SortedDictionary<uint, CarriedMovement>(_loads);
         return copy;
     }
 
@@ -249,6 +251,26 @@ public sealed class PlayerMovement
 
         return vitals;
     }
+
+    /// <summary>
+    /// The character's carried load from a frame on. It holds until the next change; ticks from that frame that have run
+    /// already run again on the next revision.
+    /// </summary>
+    /// <param name="frame">Input frame.</param>
+    /// <param name="load">What the load does to the movement.</param>
+    public void SetLoad(uint frame, CarriedMovement load)
+    {
+        _loads[frame] = load;
+        if (frame <= Frame && frame > _start)
+        {
+            _revisedFrom = Math.Min(_revisedFrom ?? frame, frame);
+        }
+    }
+
+    /// <summary>The character's carried load on a frame.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>What the load does to the movement; <see cref="CarriedMovement.None"/> before the first change.</returns>
+    public CarriedMovement LoadAt(uint frame) => _loads.LastOrDefault(change => change.Key <= frame, new KeyValuePair<uint, CarriedMovement>(frame, CarriedMovement.None)).Value;
 
     /// <summary>
     /// The client pressed a ladder's climb interaction with the input frame: from that tick the character climbs the
@@ -435,7 +457,10 @@ public sealed class PlayerMovement
         CharacterSimulation? unlanded = landingFatally ? _simulation.Copy() : null;
         // The client says on which ticks its character is electrified: it moves at the slow's speeds on those.
         bool electrified = _claims.Electrified;
-        MovementModifiers? slowed = electrified ? MovementModifiers.Electrified : null;
+        CarriedMovement carried = LoadAt(frame);
+        MovementModifierInput? load = electrified || carried.Load != CarriedLoad.Normal ? carried.Input(electrified) : null;
+        MovementModifiers? slowed = load is { } limits ? MovementModifiers.From(limits) : null;
+        _simulation.Carry(slowed?.GraphTags(_data.Names.GraphTags) ?? 0);
         CharacterState state = landingFatally switch
         {
             // A character that is down, or stands up, is held by the death and downed nodes.
@@ -453,8 +478,9 @@ public sealed class PlayerMovement
                 input.Position(frame), electrified, slowed?.Sprint(armed) ?? (armed ? SprintMovementParameters.Armed : SprintMovementParameters.Unarmed),
                 slide: SlideMovementParameters.ForSurface(_simulation.State.Body?.Ground.Surface ?? default),
                 crouched: slowed is { } slow ? GroundMovementParameters.Crouched with { MaximumSpeed = slow.CrouchSpeed } : null, unsettled: _air.Unsettled,
-                vaults: _data.Movement.Vaults(armed, exhausted: false), pitch: input.Pitch(frame) ?? 0,
-                heldItem: HeldControls(heldItem, input.Weapon(frame)), fatalFall: landingFatally, aimingSpeed: slowed?.AimingSpeed),
+                vaults: _data.Movement.Vaults(armed, exhausted: slowed is { ExhaustedVaults: true }), pitch: input.Pitch(frame) ?? 0,
+                heldItem: HeldControls(heldItem, input.Weapon(frame)), fatalFall: landingFatally, aimingSpeed: slowed?.AimingSpeed,
+                load: load),
         };
 
         bool reseeded = false;
@@ -547,6 +573,11 @@ public sealed class PlayerMovement
         _ticks.Remove(frame - KeptTicks);
         _ladderStarts.Remove(frame - KeptTicks);
         _rideStarts.Remove(frame - KeptTicks);
+
+        if (_loads.Count > 1 && _loads.Keys.Skip(1).First() + KeptTicks <= frame)
+        {
+            _loads.Remove(_loads.Keys.First());
+        }
 
         // Vitals changes before the kept ticks matter only through the latest of them.
         if (_vitals.Count > 1 && _vitals.Keys.Skip(1).First() + KeptTicks <= frame)

@@ -135,14 +135,20 @@ public sealed partial class CharacterSimulation
     /// <param name="heldItem">The held item and weapon controls of this tick, or null to leave the held item out.</param>
     /// <param name="fatalFall">Whether the heavy landing running or starting on this tick downed the character.</param>
     /// <param name="aimingSpeed">Speed while the held item forces a walk; defaults to that of <see cref="GroundMovementParameters.Aiming"/>.</param>
+    /// <param name="load">
+    /// The attributes and carried load the speeds given here come from, or null without any: a heavy load rolls differently
+    /// and moves the slide's entry speed, a super-heavy one walks and does not jump.
+    /// </param>
     /// <returns>The next character state.</returns>
     public CharacterState StepOnGround(CharacterInput input, MovementInput movement, double yaw, double seconds,
         GroundMovementParameters parameters, bool steerAboveMaximum, bool fixBrakingOvershoot,
         Vector3D? position = null, bool electrified = false, SprintMovementParameters? sprint = null,
         SlideMovementParameters? slide = null, GroundMovementParameters? crouched = null, bool unsettled = false,
         VaultDefinitionSet? vaults = null, double pitch = 0, HeldItemInput? heldItem = null, bool fatalFall = false,
-        double? aimingSpeed = null)
+        double? aimingSpeed = null, MovementModifierInput? load = null)
     {
+        // Without a load the character moves by the parameters alone.
+        MovementModifiers? loaded = load is { } carried ? MovementModifiers.From(carried) : null;
         if (input.Frame != movement.Frame)
         {
             throw new ArgumentException("Movement and character claims must belong to the same frame", nameof(movement));
@@ -163,7 +169,7 @@ public sealed partial class CharacterSimulation
         bool recovering = State is { Landing: not null, LandingFinished: false, LandingBlend.Total: 0 };
 
         // A crouched character only jumps where it can stand up.
-        bool jump = movement.JumpPressed && !rollRunning && !recovering && (State.MovementStance != CharacterStance.Crouch || CanStand());
+        bool jump = movement.JumpPressed && loaded is not { JumpBlocked: true } && !rollRunning && !recovering && (State.MovementStance != CharacterStance.Crouch || CanStand());
         BodyState? body = _world is not null && State.Body is { } previousBody ? BodyMotion.Begin(previousBody, input.Frame, jump) : null;
         bool airborne = body is { Airborne: true };
 
@@ -191,7 +197,7 @@ public sealed partial class CharacterSimulation
         double? slideStarted = State.SlideStartedAt;
         SlideState? slideState = null;
         if (slideStarted is null && slide is not null && sprint is not null && !airborne && heavyLanding == 0 && !rollRunning
-            && SlideMovement.CanStart(movement, current))
+            && SlideMovement.CanStart(movement, current, loaded?.RunScale ?? 1))
         {
             slideStarted = time;
             slideState = new SlideState(default, 0) { StartFrame = input.Frame };
@@ -220,8 +226,17 @@ public sealed partial class CharacterSimulation
             || HeldItemMovement.AllowsSprint(heldState, State.SprintStartedAt, sprintHeld && State.HeldItem is not { SprintHeld: true });
         bool sprinting = sprint is not null && (leavingSprint
             || (sprintHeld && strength > 0 && !crouching && !input.WalkRequested && itemAllowsSprint));
+        // A super-heavy load walks, whatever the sprint button and the held item ask for; crouching is not affected.
+        double? forcedWalk = loaded is { WalkForced: true } walking && load is { } limits && !crouching
+            ? walking.ForcedWalkSpeed(limits, armed: true, sprintClaimed: false, sprintAllowed: false)
+            : null;
+        sprinting = sprinting && forcedWalk is null;
         double? sprintStarted = State.SprintStartedAt;
-        if (sprinting && sprint is { } sprintParameters)
+        if (forcedWalk is { } walk)
+        {
+            actual = actual with { MaximumSpeed = walk };
+        }
+        else if (sprinting && sprint is { } sprintParameters)
         {
             if (State.Locomotion != LocoMode.Sprinting || sprintStarted is null)
             {
@@ -336,7 +351,7 @@ public sealed partial class CharacterSimulation
                 break;
             case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified):
                 // The tick of the press keeps its ground or slide movement; the roll steps from the next tick and ends a slide.
-                roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting), movement, yaw, velocity, yaw);
+                roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting, heavy: loaded is { HeavyRoll: true }), movement, yaw, velocity, yaw);
                 rollNode = RollNodeStep.Start;
                 (slideStarted, exitTicks) = (null, 0);
                 break;
@@ -427,6 +442,16 @@ public sealed partial class CharacterSimulation
                     slideState is { Ticks: > 0 } ? null : slopeScalar),
         };
         return State;
+    }
+
+    /// <summary>Sets the graph-state tags of the character's carried load, which every later step keeps.</summary>
+    /// <param name="tags">The tags (<see cref="MovementModifiers.GraphTags"/>).</param>
+    public void Carry(ulong tags)
+    {
+        if (tags != State.LoadTags)
+        {
+            State = State with { LoadTags = tags };
+        }
     }
 
     /// <summary>

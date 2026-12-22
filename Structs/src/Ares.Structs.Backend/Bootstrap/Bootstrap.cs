@@ -39,6 +39,9 @@ public static class ClientFeatureFlagNames
 {
     /// <summary>Main menu timer that fetches the whole inventory again every 15 seconds.</summary>
     public const string PeriodicSyncOfInventory = "periodic_sync_of_inventory";
+
+    /// <summary>The HUD's own warning for a load far above the carrying limit.</summary>
+    public const string SuperOverEncumbered = "super_over_encumbered";
 }
 
 /// <summary>Request of <c>POST /v1/shared/build/v2/latest</c>.</summary>

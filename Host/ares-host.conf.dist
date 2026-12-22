@@ -77,6 +77,9 @@ extraction-ready-seconds = 45
 exploit-trap-reset-seconds = 10
 # Seconds an unlocked raider hatch stays open before it closes and needs a key again: at least 1.
 hatch-open-seconds = 15
+# Speed a raider has lost once they carry 30 above their carrying limit, in percent: 0 to 90. It grows evenly from the
+# limit up to there; from there on they can only walk and not jump. 0 turns all effects of carrying too much off.
+overweight-slowdown-percent = 25
 # Folder with the game data written by ARES-GameDataExtract (see docs/game-data.md).
 # Required: Host and every raid refuse to start without it.
 game-data-dir =
@@ -106,8 +109,9 @@ envoy-rotation-days = 7
 # CLIENT
 # Game client feature flags Host turns on for every player, comma-separated; !name turns one off.
 # periodic_sync_of_inventory makes the main menu fetch the inventory again every 15 seconds, so
-# items added from this console show up without restarting the game. Empty: the game's own defaults.
-client-feature-flags = periodic_sync_of_inventory
+# items added from this console show up without restarting the game. super_over_encumbered shows the
+# HUD's warning for a load far above the carrying limit. Empty: the game's own defaults.
+client-feature-flags = periodic_sync_of_inventory, super_over_encumbered
 
 # UDP port of Host's voice server, which carries the players' voice audio (open it like the raid ports): 1-65535;
 # 0 turns voice chat off. Signalling uses Host's own port.

@@ -67,6 +67,8 @@ internal static class HostOptions
         "Seconds a locked room's anti-exploit jets keep firing after the last player left, 0 to turn the trap off", Text(RaidSettings.DefaultExploitTrapResetSeconds));
     internal static HostOption HatchOpenSeconds { get; } = new("hatch-open-seconds", "<n>", "Seconds an unlocked raider hatch stays open",
         Text(RaidSettings.DefaultHatchOpenSeconds));
+    internal static HostOption OverweightSlowdownPercent { get; } = new("overweight-slowdown-percent", "<n>",
+        "Speed lost at 30 over the carrying limit, in percent, 0 to turn all effects of carrying too much off", Text(RaidSettings.DefaultOverweightSlowdownPercent));
     internal static HostOption GameDataDirectory { get; } = new("game-data-dir", "<dir>",
         "Folder with the game data written by ARES-GameDataExtract; required, Host and every raid load it");
     internal static HostOption ContentDirectory { get; } = new("content-dir", "<dir>",
@@ -80,7 +82,7 @@ internal static class HostOptions
     internal static HostOption EnvoyRotationDays { get; } = new("envoy-rotation-days", "<n>", "Days each Nomadic Envoys week is on sale",
         Text((int)EnvoyRotation.DefaultPeriod.TotalDays));
     internal static HostOption ClientFeatureFlags { get; } = new("client-feature-flags", "<list>",
-        "Client feature flags turned on, comma-separated; !name turns one off", ClientFeatureFlagNames.PeriodicSyncOfInventory);
+        "Client feature flags turned on, comma-separated; !name turns one off", $"{ClientFeatureFlagNames.PeriodicSyncOfInventory}, {ClientFeatureFlagNames.SuperOverEncumbered}");
     internal static HostOption VoicePort { get; } = new("voice-port", "<n>", "UDP port of Host's voice server (voice audio); 0 turns voice chat off",
         Text(HostSettings.DefaultVoicePort));
     internal static HostOption VoiceAddress { get; } = new("voice-address", "<host>", "IPv4 address or name players send voice audio to",
@@ -111,7 +113,7 @@ internal static class HostOptions
     internal static IReadOnlyList<HostOption> Settings { get; } =
     [
         Port, Bind, PublicOrigin, AllowNetworkClients, MongoDbUri, MongoDbUriFile, MongoDbDatabase, RaidExecutable, SessionControlTokenFile,
-        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
+        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
         ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, LogFile, Console,
     ];
 

@@ -40,7 +40,6 @@ internal sealed partial class PlayerPawnFrames
 
     // The shield and attributes the client has: the equipped shield's item and vitals, the weight and the health.
     private (Guid? Item, ShieldVitals Vitals) _shield;
-    private WeightAttributes _weight;
     private HealthAttributes _health;
     private ItemUseState? _itemUse;
 
@@ -92,6 +91,9 @@ internal sealed partial class PlayerPawnFrames
     /// <summary>The character simulation, from the first frame on.</summary>
     public PlayerMovement? Movement { get; private set; }
 
+    /// <summary>The weight and carrying limit the client was last shown.</summary>
+    public WeightAttributes ShownWeight { get; private set; }
+
     /// <summary>Whether the client has the character's interactor named, so it takes the interaction calls on it.</summary>
     public bool InteractorExported { get; private set; }
 
@@ -117,7 +119,7 @@ internal sealed partial class PlayerPawnFrames
     /// <param name="inventory">The inventory the attribute sets were created from.</param>
     /// <param name="vitals">The vitals the attribute sets were created from.</param>
     public void AttributesSent(RaidInventory inventory, PlayerVitals vitals) =>
-        (_weight, _health) = (WeightAttributes.Of(inventory), HealthAttributes.Of(vitals));
+        (ShownWeight, _health) = (WeightAttributes.Of(inventory), HealthAttributes.Of(vitals));
 
     /// <summary>A request of an input frame changed the inventory: no pawn frame before that frame goes out.</summary>
     /// <param name="frame">Input frame.</param>
@@ -372,7 +374,7 @@ internal sealed partial class PlayerPawnFrames
 
         WeightAttributes weight = WeightAttributes.Of(member.Inventory);
         HealthAttributes health = HealthAttributes.Of(member.Vitals);
-        bool weightChanged = frame && weight != _weight;
+        bool weightChanged = frame && weight != ShownWeight;
         bool healthChanged = health != _health;
         if (weightChanged || healthChanged)
         {
@@ -387,7 +389,7 @@ internal sealed partial class PlayerPawnFrames
                 Queue(sender, keys, attributes.Write);
             }
 
-            _weight = weightChanged ? weight : _weight;
+            ShownWeight = weightChanged ? weight : ShownWeight;
             _health = health;
         }
 

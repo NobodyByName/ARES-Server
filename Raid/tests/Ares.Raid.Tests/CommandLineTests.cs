@@ -78,6 +78,8 @@ public sealed class CommandLineTests
     [InlineData("--extraction-ready-seconds", "-1")]
     [InlineData("--exploit-trap-reset-seconds", "-1")]
     [InlineData("--hatch-open-seconds", "0")]
+    [InlineData("--overweight-slowdown-percent", "-1")]
+    [InlineData("--overweight-slowdown-percent", "91")]
     public void Raid_settings_out_of_range_are_rejected(string option, string value)
     {
         Assert.Contains(option, Assert.Throws<CommandLineException>(() => RaidConfiguration.Parse([option, value])).Message, StringComparison.Ordinal);

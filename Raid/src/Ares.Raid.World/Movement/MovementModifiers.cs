@@ -120,9 +120,8 @@ public readonly record struct MovementModifiers(
         return (HeavyRoll ? tags.AttributeMovementHeavy.Mask : 0) | (JumpBlocked ? tags.AttributeMovementSuperHeavy.Mask : 0);
     }
 
-    /// <summary>The modifiers of an electrified character: its slow replaces <c>MaxSpeedModifier</c>.</summary>
-    public static MovementModifiers Electrified { get; } =
-        From(new MovementModifierInput(SpeedAttributes.Default with { MaxSpeed = ElectrifiedEffects.SlowMaxSpeedModifier }));
+    /// <summary>The attributes of an electrified character.</summary>
+    internal static SpeedAttributes ElectrifiedAttributes => SpeedAttributes.Default with { MaxSpeed = ElectrifiedEffects.SlowMaxSpeedModifier };
 
     /// <summary>Horizontal speed from which a slide may start.</summary>
     public double SlideEntrySpeed => SlideMovementParameters.EntrySpeed * RunScale;

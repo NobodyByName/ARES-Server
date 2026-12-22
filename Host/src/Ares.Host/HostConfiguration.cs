@@ -106,6 +106,7 @@ public sealed record HostConfiguration
         int extractionReadySeconds = file.GetInt32(HostOptions.ExtractionReadySeconds);
         int exploitTrapResetSeconds = file.GetInt32(HostOptions.ExploitTrapResetSeconds);
         int hatchOpenSeconds = file.GetInt32(HostOptions.HatchOpenSeconds);
+        int overweightSlowdownPercent = file.GetInt32(HostOptions.OverweightSlowdownPercent);
         string? gameDataDirectory = file.GetPath(HostOptions.GameDataDirectory);
         string? contentDirectory = file.GetPath(HostOptions.ContentDirectory);
         string? authKeyFile = file.GetPath(HostOptions.AuthKeyFile);
@@ -234,7 +235,8 @@ public sealed record HostConfiguration
         }
 
         AresContent content = AresContent.Load(contentDirectory);
-        RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds);
+        RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds,
+            overweightSlowdownPercent);
         RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
         StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);
@@ -359,7 +361,7 @@ public sealed record HostConfiguration
     }
 
     private static RaidSettings ReadRaidSettings(int lootCullDistance, int extractionSeconds, int extractionReadySeconds, int exploitTrapResetSeconds,
-        int hatchOpenSeconds)
+        int hatchOpenSeconds, int overweightSlowdownPercent)
     {
         if (lootCullDistance < 1)
         {
@@ -376,8 +378,16 @@ public sealed record HostConfiguration
             throw new CommandLineException("--hatch-open-seconds must be at least 1");
         }
 
+        if (overweightSlowdownPercent is < 0 or > 90)
+        {
+            throw new CommandLineException("--overweight-slowdown-percent must be from 0 to 90");
+        }
+
         return extractionSeconds >= 0 && extractionReadySeconds >= 0
             ? new RaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds)
+            {
+                OverweightSlowdownPercent = overweightSlowdownPercent,
+            }
             : throw new CommandLineException("--extraction-seconds and --extraction-ready-seconds must be 0 or more");
     }
 

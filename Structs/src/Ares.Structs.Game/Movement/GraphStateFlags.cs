@@ -62,7 +62,7 @@ public sealed class GraphStateFlags
         Scrambling = Lower(tags.StatusScrambling);
         Tumbling = Lower(tags.StatusTumbling);
         Simulated |= DownedNodeTags | DownedKnockbackBlock | DeathNodeTags | DeathClipTags | Scrambling | Tumbling
-            | Lower(tags.AnimationPendulumStateDeathToDbno, tags.AnimationPendulumStateDbnoToBaseMove);
+            | Lower(tags.AnimationPendulumStateDeathToDbno, tags.AnimationPendulumStateDbnoToBaseMove, tags.AttributeMovementHeavy, tags.AttributeMovementSuperHeavy);
     }
 
     /// <summary>Tags the death node holds on every tick it runs after its first.</summary>

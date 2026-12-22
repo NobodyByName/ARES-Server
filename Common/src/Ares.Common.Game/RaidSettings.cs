@@ -35,6 +35,16 @@ public sealed record RaidSettings(int LootCullDistance, int ExtractionSeconds, i
     /// <summary>Default of <see cref="HatchOpenSeconds"/>: the hatch settings' own extraction time (<c>DefaultExtractionTime</c>).</summary>
     public const int DefaultHatchOpenSeconds = 15;
 
+    /// <summary>Default of <see cref="OverweightSlowdownPercent"/>: a guess, since only the official servers hold the value.</summary>
+    public const int DefaultOverweightSlowdownPercent = 25;
+
+    /// <summary>
+    /// Speed a raider has lost once they carry 30 above their carrying limit, in percent; between the limit and there the
+    /// loss grows evenly with the weight. From there on they can only walk and not jump. 0 turns all effects of carrying
+    /// too much off.
+    /// </summary>
+    public int OverweightSlowdownPercent { get; init; } = DefaultOverweightSlowdownPercent;
+
     /// <summary>The settings with every default.</summary>
     public static RaidSettings Default { get; } = new(DefaultLootCullDistance, DefaultExtractionSeconds, DefaultExtractionReadySeconds,
         DefaultExploitTrapResetSeconds, DefaultHatchOpenSeconds);

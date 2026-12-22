@@ -128,6 +128,9 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     /// </summary>
     public DownedCharacter? Downed { get; init; }
 
+    /// <summary>The graph-state tags of the character's carried load (<see cref="MovementModifiers.GraphTags"/>).</summary>
+    public ulong LoadTags { get; init; }
+
     /// <summary>The graph-state flags the simulation decides (<see cref="GraphStateFlags.Simulated"/>).</summary>
     /// <param name="data">The game data: the graph state tag bits.</param>
     /// <returns>The flags.</returns>
@@ -136,7 +139,7 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
         ArgumentNullException.ThrowIfNull(data);
         GraphTagBits tags = data.Names.GraphTags;
         GraphStateFlags groups = data.Names.GraphFlags;
-        ulong flags = Flashlight ? tags.AbilityFlashlightActive.Mask : 0;
+        ulong flags = (Flashlight ? tags.AbilityFlashlightActive.Mask : 0) | LoadTags;
         if (Downed is { Exited: false } down)
         {
             // The death and downed nodes hold their own tags and leave the frozen ones as they were.

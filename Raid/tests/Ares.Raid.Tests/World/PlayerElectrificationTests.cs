@@ -91,7 +91,7 @@ public sealed class PlayerElectrificationTests
         ], struck, keys);
         Assert.Equal(1, Count(session, stun));
         Assert.Equal([0.2f], Speeds(session));
-        Assert.Equal(1, Count(session, state.MaxSpeedContent(session.Player, true)));
+        Assert.Equal(1, Count(session, state.MaxSpeedContent(session.Player, ElectrifiedEffects.SlowMaxSpeedModifier)));
 
         // The stun ends: the slow goes with it, the speed comes back and the immunity starts where the stun ended.
         session.Sent.Clear();

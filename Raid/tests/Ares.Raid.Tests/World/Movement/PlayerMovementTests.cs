@@ -170,7 +170,7 @@ public sealed class PlayerMovementTests
     private static double Speed(CharacterState state) => Math.Sqrt((state.Velocity.X * state.Velocity.X) + (state.Velocity.Y * state.Velocity.Y));
 
     // A payload with the movement and claims slots of the frames after the baseline (at most three, like the client).
-    private static void Send(InputHistory history, uint baseline, uint latest, Func<uint, (sbyte Forward, MovementButtons Buttons, ulong Claims)> input)
+    internal static void Send(InputHistory history, uint baseline, uint latest, Func<uint, (sbyte Forward, MovementButtons Buttons, ulong Claims)> input)
     {
         BitWriter writer = new();
         writer.WriteBit(true);

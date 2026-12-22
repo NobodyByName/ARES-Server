@@ -57,26 +57,22 @@ public sealed partial class PlayerChannels
             _electrifiedEffects = [];
         }
 
-        bool slowed = phase == ElectrifiedPhase.Stunned;
-        if (slowed != (_electrifiedShown == ElectrifiedPhase.Stunned))
-        {
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.MaxSpeedContent(_player, slowed).Write));
-        }
-
+        (_electrifiedShown, _electrifiedShownAt) = (phase, stunnedAt);
+        ShowMaxSpeed(sender);
         SelfEffect[] effects = phase switch
         {
             ElectrifiedPhase.Stunned => [Effect(ElectrifiedEffects.Stun), Effect(ElectrifiedEffects.Slow) with { ModifierMagnitudes = [ElectrifiedEffects.SlowMaxSpeedModifier] }],
             ElectrifiedPhase.Immune => [Effect(ElectrifiedEffects.Immunity)],
             _ => [],
         };
-        if (effects.Length > 0)
+        if (effects.Length == 0)
         {
-            double startedAt = phase == ElectrifiedPhase.Immune ? shock.ImmuneAt : stunnedAt;
-            (StableSubobjectContent addition, _effectKeys, _electrifiedEffects) = _raid.State.SelfEffectsAdded(_player, effects, startedAt, _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
+            return;
         }
 
-        (_electrifiedShown, _electrifiedShownAt) = (phase, stunnedAt);
+        double startedAt = phase == ElectrifiedPhase.Immune ? shock.ImmuneAt : stunnedAt;
+        (StableSubobjectContent addition, _effectKeys, _electrifiedEffects) = _raid.State.SelfEffectsAdded(_player, effects, startedAt, _effectKeys);
+        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
     }
 
     // One input frame's weapon controls, with what the character's movement on the frame before blocks. A stun blocks

@@ -36,6 +36,9 @@ public sealed record RaidConfiguration
                                       Seconds a locked room's anti-exploit jets keep firing after the last player left,
                                       0 turns the trap off (default {RaidSettings.DefaultExploitTrapResetSeconds})
           --hatch-open-seconds <n>    Seconds an unlocked raider hatch stays open (default {RaidSettings.DefaultHatchOpenSeconds})
+          --overweight-slowdown-percent <n>
+                                      Speed lost at 30 over the carrying limit, in percent, 0 to turn all effects of
+                                      carrying too much off (default {RaidSettings.DefaultOverweightSlowdownPercent})
           --game-data-dir <dir>       Folder with the game data written by ARES-GameDataExtract (required to start)
           --content-dir <dir>         Folder with the ARES content files (required to start; ARES-Host passes its
                                       content-dir)
@@ -120,6 +123,7 @@ public sealed record RaidConfiguration
         int extractionReadySeconds = arguments.GetInt32("extraction-ready-seconds", RaidSettings.DefaultExtractionReadySeconds);
         int exploitTrapResetSeconds = arguments.GetInt32("exploit-trap-reset-seconds", RaidSettings.DefaultExploitTrapResetSeconds);
         int hatchOpenSeconds = arguments.GetInt32("hatch-open-seconds", RaidSettings.DefaultHatchOpenSeconds);
+        int overweightSlowdownPercent = arguments.GetInt32("overweight-slowdown-percent", RaidSettings.DefaultOverweightSlowdownPercent);
         bool stopOnInputClose = arguments.Has("stop-on-input-close");
         string consoleMode = arguments.GetString("console", "plain")!;
         string? logFile = arguments.GetString("log-file");
@@ -159,6 +163,11 @@ public sealed record RaidConfiguration
             throw new CommandLineException("--hatch-open-seconds must be at least 1");
         }
 
+        if (overweightSlowdownPercent is < 0 or > 90)
+        {
+            throw new CommandLineException("--overweight-slowdown-percent must be from 0 to 90");
+        }
+
         if (port is < 1 or > 65535 || controlPort is < 1 or > 65535 || port == controlPort)
         {
             throw new CommandLineException("--port and --control-port must be different ports from 1 to 65535");
@@ -186,7 +195,10 @@ public sealed record RaidConfiguration
                 ControlPort = controlPort,
                 OperatorToken = SecretFiles.ReadOperatorToken(tokenFile),
                 Lighting = lighting,
-                Settings = new RaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds),
+                Settings = new RaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds)
+                {
+                    OverweightSlowdownPercent = overweightSlowdownPercent,
+                },
                 GameDataDirectory = gameDataDirectory is null ? null : Path.GetFullPath(gameDataDirectory),
                 ContentDirectory = contentDirectory is null ? null : Path.GetFullPath(contentDirectory),
                 MaxPlayers = maxPlayers,
