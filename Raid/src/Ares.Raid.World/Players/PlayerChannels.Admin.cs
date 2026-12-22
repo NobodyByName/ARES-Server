@@ -1,15 +1,12 @@
-using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
-using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
@@ -88,11 +85,6 @@ public enum AdminRefusal
     NotDowned,
 }
 
-/// <summary>An item stack an operator spawned in front of a player.</summary>
-/// <param name="Pickup">The pickup holding it.</param>
-/// <param name="OnGround">Whether it lies on the ground found below; otherwise it floats just above the character's feet.</param>
-public sealed record SpawnedItem(WorldPickup Pickup, bool OnGround);
-
 /// <summary>
 /// Operator commands acting on this player: moving the character and spawning containers and ARCs next to it. A teleport is a
 /// pawn frame at the client's latest input frame that puts the character at rest at the destination; the client
@@ -116,13 +108,6 @@ public sealed partial class PlayerChannels
 
     // A large ARC goes this many of its body radii away, and half as many up, so that it touches neither the player nor the ground.
     private const double SpawnedArcBodies = 3;
-
-    // How far in front of the character a spawned item lies, and how high above the ground below (or, with no ground
-    // there, above the character's feet). The ground is looked for from the capsule centre's height down to this many
-    // capsule half heights.
-    private const double SpawnedItemDistance = 150;
-    private const double SpawnedItemLift = 10;
-    private const double SpawnedItemGroundProbe = 4;
 
     // Seconds a teleport waits for the client's reports to come from its destination; then frames resume anyway.
     private const double TeleportConfirmSeconds = 3;
@@ -235,16 +220,15 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
-    /// Spawns an item stack in front of the character as a pickup anyone may take (<see cref="WorldPickups.Spawn"/>): on the
-    /// ground there when the map collision finds one, else just above the character's feet. The item and quantity are
-    /// checked as the Host's console checks an added stack: a known technical name, the quantity within its stack size.
+    /// Spawns an item stack in front of the character as a pickup anyone may take (<see cref="WorldPickups.Spawn"/>), which
+    /// falls to the ground there like an item the character drops. The item and quantity are checked as the Host's console checks an added stack: a known technical name, the quantity within its stack size.
     /// </summary>
     /// <param name="technicalName">The item's technical name.</param>
     /// <param name="quantity">The stack's amount.</param>
     /// <param name="spawned">The spawned pickup.</param>
     /// <param name="stackSize">The item's largest stack, once the name is known; 0 otherwise.</param>
     /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
-    public AdminRefusal SpawnItem(string technicalName, long quantity, out SpawnedItem? spawned, out long stackSize)
+    public AdminRefusal SpawnItem(string technicalName, long quantity, out WorldPickup? spawned, out long stackSize)
     {
         ArgumentNullException.ThrowIfNull(technicalName);
         spawned = null;
@@ -280,13 +264,8 @@ public sealed partial class PlayerChannels
         double halfHeight = _raid.GameData.Map.PlayerStartCapsule.HalfHeight;
         Vector3D feet = CharacterPosition ?? _member.Spawn.Location with { Z = _member.Spawn.Location.Z - halfHeight };
         double yaw = CharacterYaw ?? (_member.Spawn.Yaw * Math.PI / 180);
-        Vector3D ahead = new(feet.X + (SpawnedItemDistance * Math.Cos(yaw)), feet.Y + (SpawnedItemDistance * Math.Sin(yaw)), feet.Z);
-        CollisionHit? ground = _raid.Collision?.Raycast(ahead with { Z = feet.Z + halfHeight }, -Vector3.UnitZ, SpawnedItemGroundProbe * halfHeight,
-            CollisionChannel.PhysicsBody, CollisionComplexity.Simple);
-        Vector3D location = new(Math.Round(ahead.X), Math.Round(ahead.Y), Math.Round((ground?.Point.Z ?? feet.Z) + SpawnedItemLift));
         ContainerItem stack = new(checked((ushort)items.UsableIndex(assetId)), Guid.NewGuid(), checked((int)quantity), 1);
-        WorldPickup pickup = _raid.Pickups.Spawn(_member.Id, stack, location, new Rotator(0, Math.Round(yaw * 180 / Math.PI, 1), 0), _raid.WorldSeconds(_raid.Clock()));
-        spawned = new SpawnedItem(pickup, ground is not null);
+        spawned = _raid.Pickups.Spawn(_member.Id, stack, _raid.Release(_member, feet, yaw * 180 / Math.PI), _raid.WorldSeconds(_raid.Clock()));
         return AdminRefusal.None;
     }
 

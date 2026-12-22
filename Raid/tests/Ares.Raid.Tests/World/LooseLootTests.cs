@@ -139,7 +139,7 @@ public sealed class LooseLootTests
         Assert.Equal([5, 12, 14, 17, 18, 19, 23, 27, 28, 29, 30], values.Keys.Select(path => layout.Command(path).Handle).Order());
 
         // A player's drop of the same item next to it starts its own pickup.
-        WorldPickup dropped = pickups.Drop(0, 0, new ContainerItem(ammo, Guid.NewGuid(), 5, 1), at, new Rotator(0, 0, 0), 1);
+        WorldPickup dropped = pickups.Drop(0, 0, new ContainerItem(ammo, Guid.NewGuid(), 5, 1), new PickupRelease(at, 90, 0), 1);
         Assert.NotEqual(placed.Index, dropped.Index);
         Assert.Equal(12, pickups.All[placed.Index].Item.Amount);
     }

@@ -53,6 +53,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.HealingItems"/>.</summary>
     public ImmutableArray<HealingItemDefinition> HealingItems { get; init; } = [];
 
+    /// <summary><see cref="GameTables.PickupBodies"/>, empty when the table is missing.</summary>
+    public ImmutableArray<PickupBody> PickupBodies { get; init; } = [];
+
     /// <summary><see cref="GameTables.MenuAugments"/>.</summary>
     public ImmutableArray<MenuItem> MenuAugments { get; init; } = [];
 

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Loot;
 
 namespace Ares.Common.GameData;
 
@@ -36,6 +37,7 @@ public sealed class ItemCatalog
         ShieldsByClass = GameDataIndex.Unique(Shields.Select(shield => (shield.ItemClass, shield)), "shield class", StringComparer.Ordinal);
         HealingItems = content.HealingItems;
         HealingItemsByTechnicalName = GameDataIndex.Unique(HealingItems.Select(item => (item.TechnicalName, item)), "healing item", StringComparer.Ordinal);
+        PickupBodies = GameDataIndex.Unique(content.PickupBodies.Select(body => (body.Item, body)), "pickup body of item", StringComparer.Ordinal);
         Augments = content.Augments;
         AugmentsByTechnicalName = GameDataIndex.Unique(Augments.Select(augment => (augment.TechnicalName, augment)), "augment", StringComparer.Ordinal);
         LoadoutFrames = content.LoadoutFrames;
@@ -94,6 +96,9 @@ public sealed class ItemCatalog
 
     /// <summary>Healing items by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
     public IReadOnlyDictionary<string, HealingItemDefinition> HealingItemsByTechnicalName { get; }
+
+    /// <summary>The body an item falls with in the world, by technical name; an item absent here has none known.</summary>
+    public IReadOnlyDictionary<string, PickupBody> PickupBodies { get; }
 
     /// <summary>Every augment, by usable index.</summary>
     public ImmutableArray<AugmentDefinition> Augments { get; }

@@ -5,6 +5,7 @@ using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Loot;
@@ -29,7 +30,7 @@ public readonly record struct LooseLootCounts(int Sockets, int Spawned, int Inac
 /// <param name="Socket">The socket.</param>
 /// <param name="Stack">The stack lying there.</param>
 /// <param name="Location">Where the pickup stands: the socket, or the ground below a physics socket.</param>
-/// <param name="Rotation">The pickup's rotation: the socket's, level (yaw only) on a physics socket.</param>
+/// <param name="Rotation">The pickup's rotation: the socket's, or its yaw alone on a physics socket, tilted with the ground there.</param>
 public sealed record LooseItemPlacement(LooseItemSocket Socket, LootStack Stack, Vector3D Location, Rotator Rotation);
 
 /// <summary>
@@ -61,9 +62,10 @@ public sealed record LooseLoot(IReadOnlyList<LooseItemPlacement> Placements, Loo
     /// <param name="activeDataLayers">Names of the raid's active data layers.</param>
     /// <param name="seed">The raid's seed.</param>
     /// <param name="collision">The raid's static collision, or null.</param>
+    /// <param name="bodies">The items' bodies by usable index; an item without one lies with its origin on the ground.</param>
     /// <returns>The loose items.</returns>
     public static LooseLoot Roll(LooseItemRolls rolls, IReadOnlyList<LooseItemSocket> sockets, LootSpawnRules rules, LootRules lootRules, IReadOnlyCollection<string> activeDataLayers,
-        int seed, CollisionWorld? collision)
+        int seed, CollisionWorld? collision, IReadOnlyDictionary<ushort, PickupBody>? bodies = null)
     {
         ArgumentNullException.ThrowIfNull(rolls);
         ArgumentNullException.ThrowIfNull(sockets);
@@ -125,7 +127,7 @@ public sealed record LooseLoot(IReadOnlyList<LooseItemPlacement> Placements, Loo
                 if (collision?.Raycast(location with { Z = location.Z + GroundProbeLift }, -Vector3.UnitZ, GroundProbeDepth, CollisionChannel.PhysicsBody,
                         CollisionComplexity.Simple) is { } ground)
                 {
-                    location = ground.Point;
+                    (location, rotation) = PickupFall.Lay(ground, rotation.Yaw, bodies?.GetValueOrDefault(checked((ushort)stack.Item.UsableIndex)));
                     grounded++;
                 }
             }

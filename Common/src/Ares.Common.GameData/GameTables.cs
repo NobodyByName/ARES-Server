@@ -61,6 +61,12 @@ public static class GameTables
     public const string HealingItems = "healing-items.json";
 
     /// <summary>
+    /// The body each usable item falls with in the world (<see cref="PickupBody"/>), by usable index; an item without a
+    /// pickup mesh, or whose mesh has no collision, has no row.
+    /// </summary>
+    public const string PickupBodies = "pickup-bodies.json";
+
+    /// <summary>
     /// Menu definitions (<see cref="MenuItem"/>) of the tier-1 augments and the inventory structures of their loadout
     /// frames and augment slot, ordered by asset id.
     /// </summary>

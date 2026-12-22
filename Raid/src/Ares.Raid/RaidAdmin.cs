@@ -364,8 +364,8 @@ public sealed class RaidAdmin : IAdminService
 
     private static AdminResult SpawnItem(PlayerChannels player, string name, int quantity)
     {
-        AdminRefusal refusal = player.SpawnItem(name, quantity, out SpawnedItem? spawned, out long stackSize);
-        if (refusal != AdminRefusal.None || spawned is not { Pickup: { } pickup })
+        AdminRefusal refusal = player.SpawnItem(name, quantity, out WorldPickup? pickup, out long stackSize);
+        if (refusal != AdminRefusal.None || pickup is null)
         {
             return refusal switch
             {
@@ -379,8 +379,7 @@ public sealed class RaidAdmin : IAdminService
             };
         }
 
-        string where = spawned.OnGround ? "on the ground" : "just above their feet (no ground found below)";
-        return AdminResult.Success([$"Spawned pickup #{pickup.Index} ({name} x{quantity}) id 0x{pickup.Guid:x} at {Text(pickup.Location)}, in front of {player.UserId} {where}."]);
+        return AdminResult.Success([$"Spawned pickup #{pickup.Index} ({name} x{quantity}) id 0x{pickup.Guid:x} at {Text(pickup.Location)}, falling to the ground in front of {player.UserId}."]);
     }
 
     private static AdminResult SpawnArc(PlayerChannels player, ArcClass type)

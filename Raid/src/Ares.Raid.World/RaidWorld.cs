@@ -34,6 +34,14 @@ public sealed class RaidWorld
     // Height of a character's eyes above its location, in centimetres.
     private const double EyeHeight = 60;
 
+    // How near a hatch or an elevator a character may stand on it, in centimetres, and the vertical speed from which it is
+    // in the air instead, in cm/s.
+    private const double RaidActorReach = 800;
+    private const double AirborneSpeed = 50;
+
+    // How far around a hatch's place, in centimetres, no item starts to fall: it would end up inside the hatch.
+    private const double HatchRadius = 220;
+
     private readonly Lock _lock = new();
     private readonly IReadOnlyList<PlayerStart> _starts;
     private readonly List<RaidPlayer> _players = [];
@@ -80,9 +88,9 @@ public sealed class RaidWorld
         Loot = new LootCatalog(GameData, replication, round.Name, ActiveDataLayers, seed, worlds.LootRules);
         LootStates = new LootStates(Loot, GameData.Items);
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
-        Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2);
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
         Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers };
+        Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2, Collision);
 
         // ARCs fly against the world without foliage: built now, while the raid is prepared, instead of at the first ARC's
         // spawn on the game loop.
@@ -111,7 +119,8 @@ public sealed class RaidWorld
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ArcProjectiles(GameData.Data.ArcWeapons, Imports);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit));
-        LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision);
+        LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
+            GameData.Items.PickupBodies);
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count);
@@ -560,7 +569,30 @@ public sealed class RaidWorld
         Arcs.Advance(now);
         AdvancePlayers(now);
         Flares.Advance(now);
+        Pickups.Advance(WorldSeconds(now));
         Populate(now);
+    }
+
+    /// <summary>Where a player's character lets go of an item (see <see cref="WorldPickups.Drop"/>).</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="feet">The character's feet.</param>
+    /// <param name="yaw">Its facing, in degrees.</param>
+    /// <returns>The place the item falls from.</returns>
+    public PickupRelease Release(RaidPlayer player, Vector3D feet, double yaw)
+    {
+        // The raid's own hatches and elevators are not in the map collision; a character in the air stands on neither.
+        bool standing = Math.Abs(player.Motion?.Motion.Velocity.Z ?? 0) < AirborneSpeed;
+        PickupRelease release = new(feet, GameData.Map.PlayerStartCapsule.HalfHeight, yaw);
+        return release with
+        {
+            OnRaidActor = standing
+                && (Hatches.Hatches.Any(hatch => Within(hatch, feet, RaidActorReach)) || Extraction.Points.Any(point => Apart(point.Placement.Location, feet) <= RaidActorReach)),
+            Blocked = Hatches.Hatches.Any(hatch => Within(hatch, release.Ahead, HatchRadius)),
+        };
+
+        static bool Within(Hatch hatch, Vector3D place, double distance) => Apart(hatch.Placement.Location, place) <= distance;
+
+        static double Apart(Vector3D left, Vector3D right) => (Double3.From(left) - Double3.From(right)).Length();
     }
 
     // Spawns ARCs around the living players in the raid. Its waves follow the time left as players see it, so nothing spawns
@@ -594,6 +626,7 @@ public sealed class RaidWorld
         Arcs.Advance(now);
         AdvancePlayers(now);
         Flares.Advance(now);
+        Pickups.Advance(WorldSeconds(now));
     }
 
     // Runs the bleed of the players still in the raid up to the time. The character of a player who left the raid without

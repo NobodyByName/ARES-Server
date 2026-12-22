@@ -3,6 +3,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Loot;
 
 namespace Ares.Raid.World.Inventory;
 
@@ -47,6 +48,8 @@ public sealed class RaidItems
         UnitWeights = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.Weight);
         MaxAmounts = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => checked((int)Definitions.ByAsset[item.AssetId].MaxAmount));
         AssetIds = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.AssetId);
+        PickupBodies = Definitions.CarriedItems.Where(item => data.Items.PickupBodies.ContainsKey(item.TechnicalName))
+            .ToDictionary(item => checked((ushort)item.UsableIndex), item => data.Items.PickupBodies[item.TechnicalName]);
         Firearms = Definitions.CarriedItems.Where(item => data.Items.FirearmsByClass.ContainsKey(item.ItemClass))
             .ToDictionary(item => checked((ushort)item.UsableIndex), item => data.Items.FirearmsByClass[item.ItemClass]);
         AmmoTypes = [.. data.Items.AmmoTypes.Select(name => data.Items.ByTechnicalName.TryGetValue(name, out ItemDefinition? ammo) ? (ushort?)checked((ushort)ammo.UsableIndex) : null)];
@@ -148,6 +151,12 @@ public sealed class RaidItems
     /// new in the raid as Host item records.
     /// </summary>
     public IReadOnlyDictionary<ushort, long> AssetIds { get; }
+
+    /// <summary>
+    /// The body each carried item falls with, by its usable index; an item the game data has none for (all of them, with
+    /// game data extracted before the bodies were) is not listed.
+    /// </summary>
+    public IReadOnlyDictionary<ushort, PickupBody> PickupBodies { get; }
 
     /// <summary>The maximum stack size of an item; 0 for items that never stack or leave the inventory, such as hand items.</summary>
     /// <param name="assetIndex">Index of the item in the usable item table.</param>

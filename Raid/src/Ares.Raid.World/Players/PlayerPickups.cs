@@ -4,7 +4,6 @@ using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
-using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 
@@ -100,8 +99,7 @@ internal sealed class PlayerPickups : IPlayerFamily
         RaidPlayer member = player.Member;
         while (member.Inventory.TryTakeDropped(out ContainerItem item))
         {
-            (Vector3D location, Rotator rotation) = DropPlacement(player);
-            player.Raid.Pickups.Drop(member.Id, (int)player.Raid.State.Actor(player.Player.PlayerState).Properties[PropertyNames.PlayerId]!, item, location, rotation,
+            player.Raid.Pickups.Drop(member.Id, (int)player.Raid.State.Actor(player.Player.PlayerState).Properties[PropertyNames.PlayerId]!, item, Release(player),
                 player.Raid.WorldSeconds(now));
             ItemsDropped++;
         }
@@ -140,7 +138,7 @@ internal sealed class PlayerPickups : IPlayerFamily
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
     {
         RaidWorld raid = player.Raid;
-        _links.Advance(sender, new PickupSteps(this, raid));
+        _links.Advance(sender, new PickupSteps(this, raid, now));
 
         // A dormant pickup that changed opens again with its whole state; one destroyed is opened and closed for good.
         foreach ((int index, int revision) in _known.ToArray())
@@ -203,26 +201,17 @@ internal sealed class PlayerPickups : IPlayerFamily
             started++;
         }
 
-        _links.Advance(sender, new PickupSteps(this, raid));
+        _links.Advance(sender, new PickupSteps(this, raid, now));
     }
 
-    // Where a dropped item appears: ahead of the character along its facing, at the height of its capsule centre, in
-    // whole centimetres as its replicated movement carries it, turned with the character. The reported position is at
-    // the feet; before the first report the character stands on its spawn point, the spawn capsule centre lowered by
-    // the capsule's half height.
-    private static (Vector3D Location, Rotator Rotation) DropPlacement(IPlayerChannelsContext player)
+    // Where the character lets go of an item. The reported position is at the feet; before the first report the character
+    // stands on its spawn point, the spawn capsule centre lowered by the capsule's half height.
+    private static PickupRelease Release(IPlayerChannelsContext player)
     {
         RaidPlayer member = player.Member;
-        double halfHeight = player.Raid.GameData.Map.PlayerStartCapsule.HalfHeight;
         Vector3D feet = player.InputPosition
-            ?? member.Spawn.Location with { Z = member.Spawn.Location.Z - halfHeight };
-        double yaw = player.InputYaw is { } radians ? radians * 180 / Math.PI : member.Spawn.Yaw;
-        double heading = yaw * Math.PI / 180;
-        Vector3D ahead = new(
-            feet.X + (Pickups.DropDistance * Math.Cos(heading)),
-            feet.Y + (Pickups.DropDistance * Math.Sin(heading)),
-            feet.Z + halfHeight);
-        return (new Vector3D(Math.Round(ahead.X), Math.Round(ahead.Y), Math.Round(ahead.Z)), new Rotator(0, yaw, 0));
+            ?? member.Spawn.Location with { Z = member.Spawn.Location.Z - player.Raid.GameData.Map.PlayerStartCapsule.HalfHeight };
+        return player.Raid.Release(member, feet, player.InputYaw is { } radians ? radians * 180 / Math.PI : member.Spawn.Yaw);
     }
 
     // The static objects a pickup's spawn needs: the class default and the item's data asset.
@@ -232,13 +221,17 @@ internal sealed class PlayerPickups : IPlayerFamily
     private WorldPickup? PickableUp(RaidWorld raid, ulong target) =>
         raid.Pickups.ByTarget(target) is { } pickup && _known.ContainsKey(pickup.Index) && !_failed.Contains(pickup.Index) ? pickup : null;
 
-    // A pickup's channel on this connection: its stage, the bunch it waits for and the pickup revision it sent.
-    private readonly record struct PickupLink(ActorChannelStage Stage, int Channel, ReliableKey? Key, int Sent) : IActorChannelLink;
+    // A pickup's channel on this connection: its stage, the bunch it waits for, the pickup revision it sent and when it
+    // last sent a falling pickup's movement (raid clock).
+    private readonly record struct PickupLink(ActorChannelStage Stage, int Channel, ReliableKey? Key, int Sent) : IActorChannelLink
+    {
+        public double MovedAt { get; init; }
+    }
 
     // What a pickup's channel sends: a pickup the client does not have yet is exported, spawned and named first; an
-    // open channel sends the pickup's changes until the client has the latest, then closes dormant; a channel closes
-    // for good when the pickup is destroyed.
-    private readonly struct PickupSteps(PlayerPickups pickups, RaidWorld raid) : IActorChannelSteps<PickupLink>
+    // open channel sends the pickup's movement while it falls and its changes until the client has the latest, then
+    // closes dormant once the pickup rests; a channel closes for good when the pickup is destroyed.
+    private readonly struct PickupSteps(PlayerPickups pickups, RaidWorld raid, double now) : IActorChannelSteps<PickupLink>
     {
         public bool Waits(ReliableSender sender, int index, PickupLink link)
         {
@@ -283,6 +276,18 @@ internal sealed class PlayerPickups : IPlayerFamily
             {
                 pickups._known.Remove(index);
                 return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, Bunches.Destroyed)) };
+            }
+
+            if (pickup.Falling && pickup.Revision == link.Sent)
+            {
+                // A lost update does not matter: the next one follows, and the resting place goes reliably.
+                if (now - link.MovedAt < WorldPickups.MovementInterval)
+                {
+                    return link;
+                }
+
+                sender.QueueUnreliable(raid.Pickups.MovementBunch(pickup, link.Channel));
+                return link with { MovedAt = now };
             }
 
             if (pickup.Revision == link.Sent)

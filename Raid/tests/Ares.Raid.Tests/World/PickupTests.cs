@@ -83,18 +83,31 @@ public sealed class PickupTests
         Assert.Equal([session.Raid.Pickups.Archetype, pickup.DataAsset], ExportRoots(exports));
         ChannelBunch open = Assert.Single(session.Sent, bunch => Spawns(bunch, pickup));
         PickupProperties properties = OpenProperties(session, open, pickup);
+        RepMovement falling = Assert.IsType<RepMovement>(properties.Movement);
+        Assert.True(falling is { RepPhysics: true, SimulatedPhysicSleep: false });
         Assert.Equal(new PickupProperties
         {
             Role = NetRole.Authority,
             RemoteRole = NetRole.SimulatedProxy,
-            Movement = new RepMovement(pickup.Location, pickup.Rotation),
+            Movement = falling,
             DataAsset = pickup.DataAsset,
             Item = new PickupItem { DataAssetIndex = s_duck.Value, Quality = 0, Amount = 4, AmmoInClip = 0, Guid = ducks.Id },
             DropServerWorldTime = pickup.DroppedAt,
             DroppingPlayerId = 0,
         }, properties);
         Assert.Contains(session.Sent, bunch => bunch.PackageExports && ExportRoots(bunch).SequenceEqual([pickup.Interaction, pickup.RootCollider]));
-        Assert.Equal((ulong)CurrentInteractionState.Idle, Interaction(LastOn(session, open.Channel, bunch => bunch.CloseReason is null && !bunch.Opened), pickup)[PropertyNames.CurrentInteractionState]);
+        ChannelBunch[] later = [.. session.Sent.Where(bunch => bunch.Channel == open.Channel && bunch is { Opened: false, CloseReason: null, PackageExports: false })];
+        Assert.Equal((ulong)CurrentInteractionState.Idle, Interaction(later[0], pickup)[PropertyNames.CurrentInteractionState]);
+
+        // While it falls its movement goes unreliably; the place it rests at goes reliably, before the channel goes dormant.
+        WorldPickup rest = session.Raid.Pickups.All[pickup.Index];
+        Assert.False(rest.Falling);
+        Assert.InRange(rest.Location.Z, reported.Z - 1, reported.Z + 25);
+        Assert.NotEmpty(later[1..^1]);
+        Assert.All(later[1..^1], bunch => Assert.Null(bunch.Sequence));
+        Assert.NotNull(later[^1].Sequence);
+        PickupProperties resting = Properties(session, ActorContentBlock.Read(new BitReader(later[^1].Payload, later[^1].PayloadBits)), pickup);
+        AssertRests(rest, resting.Movement);
         Assert.Equal(Bunches.Dormancy, session.Sent.Last(bunch => bunch.Channel == open.Channel).CloseReason);
 
         // The client only sends channel bookkeeping there.
@@ -130,17 +143,19 @@ public sealed class PickupTests
         Assert.True(session.Channels.HasPickup(first.Index));
         session.Sent.Clear();
 
-        Vector3D near = at with { X = at.X + Pickups.MergeDistance - 10 };
+        Vector3D near = first.Location with { X = first.Location.X + 200, Z = at.Z };
         session.Input(frame, frame + 3, position: near, inventory: Drop(session.Member.Inventory.Backpack, slot, 3));
         WorldPickup merged = Assert.Single(session.Raid.Pickups.All);
-        Assert.Equal((5, 1, first.Location, first.Item.Id), (merged.Item.Amount, merged.Revision, merged.Location, merged.Item.Id));
+        Assert.Equal((5, first.Revision + 1, first.Location, first.Item.Id), (merged.Item.Amount, merged.Revision, merged.Location, merged.Item.Id));
         Assert.Null(session.Member.Inventory.Containers[session.Member.Inventory.Backpack].Items[slot]);
         Assert.StartsWith("merge #0 ", session.Channels.PickupEvents[^1], StringComparison.Ordinal);
 
         // The dormant pickup opens again with its whole state and goes dormant once more.
         Stand(session, frame + 3, time, near, 2);
         ChannelBunch reopen = Assert.Single(session.Sent, bunch => Spawns(bunch, merged));
-        Assert.Equal(5, OpenProperties(session, reopen, merged).Item!.Amount);
+        PickupProperties reopened = OpenProperties(session, reopen, merged);
+        Assert.Equal(5, reopened.Item!.Amount);
+        AssertRests(merged, reopened.Movement);
         Assert.Equal(Bunches.Dormancy, session.Sent.Last(bunch => bunch.Channel == reopen.Channel).CloseReason);
     }
 
@@ -150,18 +165,21 @@ public sealed class PickupTests
         ScriptedPlayer session = new();
         WorldPickups pickups = session.Raid.Pickups;
         Vector3D at = session.Member.Spawn.Location;
-        WorldPickup first = pickups.Drop(1, 0, Ducks(2), at, default, 1);
-        Assert.Same(pickups.Drop(1, 0, Ducks(2), at with { Y = at.Y + Pickups.MergeDistance }, default, 2), pickups.All[first.Index]);
+        WorldPickup first = pickups.Drop(1, 0, Ducks(2), At(at), 1);
+
+        // What counts is how far the pickup is from the player's own place.
+        Vector3D aside = first.Location with { Z = at.Z };
+        Assert.Same(pickups.Drop(1, 0, Ducks(2), At(aside with { Y = aside.Y + Pickups.MergeDistance - 1 }), 2), pickups.All[first.Index]);
         Assert.Equal(4, pickups.All[first.Index].Item.Amount);
 
-        Assert.NotEqual(first.Index, pickups.Drop(1, 0, Ducks(2), at with { Y = at.Y + Pickups.MergeDistance + 1 }, default, 3).Index);
-        Assert.NotEqual(first.Index, pickups.Drop(2, 1, Ducks(2), at, default, 4).Index);
-        Assert.NotEqual(first.Index, pickups.Drop(1, 0, Ducks(s_maxDucks.Value - 3), at, default, 5).Index);
+        Assert.NotEqual(first.Index, pickups.Drop(1, 0, Ducks(2), At(aside with { Y = aside.Y + Pickups.MergeDistance + 1 }), 3).Index);
+        Assert.NotEqual(first.Index, pickups.Drop(2, 1, Ducks(2), At(at), 4).Index);
+        Assert.NotEqual(first.Index, pickups.Drop(1, 0, Ducks(s_maxDucks.Value - 3), At(at), 5).Index);
 
         ushort ferro = TestGameData.Items.FerroIIndex;
         Assert.True(TestGameData.Items.MaxAmount(ferro) <= Pickups.MergeStackSizeThreshold);
-        WorldPickup rifle = pickups.Drop(1, 0, new ContainerItem(ferro, Guid.NewGuid(), 1, 0.5), at, default, 6);
-        Assert.NotEqual(rifle.Index, pickups.Drop(1, 0, new ContainerItem(ferro, Guid.NewGuid(), 1, 1), at, default, 7).Index);
+        WorldPickup rifle = pickups.Drop(1, 0, new ContainerItem(ferro, Guid.NewGuid(), 1, 0.5), At(at), 6);
+        Assert.NotEqual(rifle.Index, pickups.Drop(1, 0, new ContainerItem(ferro, Guid.NewGuid(), 1, 1), At(at), 7).Index);
         Assert.Equal(6, pickups.All.Count);
         Assert.Equal(6, pickups.All.Select(pickup => pickup.Guid).Distinct().Count());
         Assert.All(pickups.All, pickup => Assert.Same(pickup, pickups.ByTarget(pickup.Interaction)));
@@ -224,12 +242,13 @@ public sealed class PickupTests
         WorldPickup pickup = Assert.Single(session.Raid.Pickups.All);
         Assert.Equal(5, pickup.Item.Amount);
         Assert.Equal(3, session.Member.Inventory.PickUp(Ducks(3)));
-        (frame, time) = Stand(session, frame + 6, time, at, 2);
+        (frame, time) = Stand(session, frame + 6, time, at, 3);
         session.Sent.Clear();
 
+        // A merge, the landing and the partial pickup changed it.
         session.Input(frame, frame + 3, pickup.Interaction, pickup.Interaction, at);
         WorldPickup rest = session.Raid.Pickups.All[pickup.Index];
-        Assert.Equal((3, (ulong?)null, 2), (rest.Item.Amount, rest.PickedUpBy, rest.Revision));
+        Assert.Equal((3, (ulong?)null, 3), (rest.Item.Amount, rest.PickedUpBy, rest.Revision));
         Assert.Equal(s_maxDucks.Value, session.Member.Inventory.Containers[backpack].Items[1]!.Amount);
         Assert.EndsWith("2 of item " + s_duck.Value + " x5 by 42, 3 left", session.Channels.PickupEvents[^1], StringComparison.Ordinal);
 
@@ -295,9 +314,10 @@ public sealed class PickupTests
         ScriptedPlayer session = new();
         WorldPickups pickups = session.Raid.Pickups;
         Vector3D at = session.Member.Spawn.Location;
-        WorldPickup pickup = pickups.Drop(1, 0, Ducks(2), at, default, 1);
-        Assert.Same(pickup, Assert.Single(pickups.Relevant(at with { X = at.X + Pickups.NetCullDistance })));
-        Assert.Empty(pickups.Relevant(at with { X = at.X + Pickups.NetCullDistance + 1 }));
+        WorldPickup pickup = pickups.Drop(1, 0, Ducks(2), At(at), 1);
+        Vector3D lies = pickup.Location;
+        Assert.Same(pickup, Assert.Single(pickups.Relevant(lies with { X = lies.X + Pickups.NetCullDistance })));
+        Assert.Empty(pickups.Relevant(lies with { X = lies.X + Pickups.NetCullDistance + 1 }));
 
         Assert.Equal(2, pickups.PickUp(pickup.Index, 1, session.Member.Inventory, session.Player.Pawn, 10));
         Assert.Empty(pickups.Relevant(at));
@@ -308,11 +328,65 @@ public sealed class PickupTests
     }
 
     [Fact]
+    public void A_player_who_comes_later_gets_a_resting_drop_asleep_where_it_lies()
+    {
+        ScriptedPlayer first = new(party: [42, 43]);
+        Vector3D at = first.Member.Spawn.Location;
+        (uint frame, double time) = Ready(first, at);
+        ContainerItem ducks = Give(first, Ducks(4));
+        first.Input(frame, frame + 3, position: at, inventory: Drop(first.Member.Inventory.Backpack, Slot(first, ducks)));
+        (_, time) = Stand(first, frame + 3, time, at, 3);
+        WorldPickup rest = Assert.Single(first.Raid.Pickups.All);
+        Assert.False(rest.Falling);
+
+        ScriptedPlayer second = new(first, 43, reserved: true);
+        (_, time) = Ready(second, second.Member.Spawn.Location, time);
+
+        Assert.True(second.Channels.HasPickup(rest.Index));
+        AssertRests(rest, OpenProperties(second, Assert.Single(second.Sent, bunch => Spawns(bunch, rest)), rest).Movement);
+
+        // Nothing moves any more: the raid keeps the very same pickup.
+        first.Raid.Pickups.Advance(first.Raid.WorldSeconds(time + 60));
+        Assert.Same(rest, first.Raid.Pickups.All[rest.Index]);
+    }
+
+    [Fact]
+    public void Next_to_a_hatch_a_player_lets_go_of_items_at_their_own_place()
+    {
+        ScriptedPlayer session = new();
+        Vector3D hatch = session.Raid.Hatches.Hatches[0].Placement.Location;
+
+        PickupRelease toward = session.Raid.Release(session.Member, hatch with { X = hatch.X - 250 }, 0);
+        PickupRelease away = session.Raid.Release(session.Member, hatch with { X = hatch.X - 250 }, 180);
+        PickupRelease far = session.Raid.Release(session.Member, hatch with { X = hatch.X - 5000 }, 0);
+
+        Assert.Equal((true, true), (toward.Blocked, toward.OnRaidActor));
+        Assert.Equal((false, true), (away.Blocked, away.OnRaidActor));
+        Assert.Equal((false, false), (far.Blocked, far.OnRaidActor));
+    }
+
+    [Fact]
+    public void A_pickup_taken_while_it_falls_stops_falling()
+    {
+        ScriptedPlayer session = new();
+        WorldPickups pickups = session.Raid.Pickups;
+        WorldPickup pickup = pickups.Drop(1, 0, Ducks(4), At(session.Member.Spawn.Location), 1);
+        pickups.Advance(1.2);
+        Vector3D reached = pickups.All[pickup.Index].Location;
+        Assert.InRange(pickup.Location.Z - reached.Z, 17, 22);
+
+        Assert.Equal(4, pickups.PickUp(pickup.Index, 1, session.Member.Inventory, session.Player.Pawn, 10));
+        pickups.Advance(1.4);
+
+        Assert.Equal((reached, false), (pickups.All[pickup.Index].Location, pickups.All[pickup.Index].Falling));
+    }
+
+    [Fact]
     public void An_open_pickup_channel_gets_only_what_changed()
     {
         ScriptedPlayer session = new();
         WorldPickups pickups = session.Raid.Pickups;
-        WorldPickup pickup = pickups.Drop(1, 0, Ducks(2), session.Member.Spawn.Location, default, 1);
+        WorldPickup pickup = pickups.Drop(1, 0, Ducks(2), At(session.Member.Spawn.Location), 1);
         pickups.PickUp(pickup.Index, 1, session.Member.Inventory, session.Player.Pawn, 10);
         WorldPickup taken = pickups.All[pickup.Index];
 
@@ -331,7 +405,7 @@ public sealed class PickupTests
     }
 
     [Fact]
-    public async Task An_operator_spawned_stack_lies_on_the_ground_ahead_of_the_player_and_their_client_picks_it_up()
+    public async Task An_operator_spawned_stack_falls_to_the_ground_ahead_of_the_player_and_their_client_picks_it_up()
     {
         Vector3D at = new ScriptedPlayer().Member.Spawn.Location;
         double floor = at.Z - 30;
@@ -350,19 +424,22 @@ public sealed class PickupTests
         Assert.Equal(200, result.StatusCode);
         Assert.Equal((ammo, stack, true, 0L), (pickup.Item.AssetIndex, pickup.Item.Amount, pickup.FromOperator, pickup.DroppedBy));
         string location = string.Create(CultureInfo.InvariantCulture, $"({pickup.Location.X:0}, {pickup.Location.Y:0}, {pickup.Location.Z:0})");
-        Assert.Equal($"Spawned pickup #{pickup.Index} ({ItemTechnicalNames.HeavyAmmo} x{stack}) id 0x{pickup.Guid:x} at {location}, in front of 42 on the ground.",
+        Assert.Equal($"Spawned pickup #{pickup.Index} ({ItemTechnicalNames.HeavyAmmo} x{stack}) id 0x{pickup.Guid:x} at {location}, falling to the ground in front of 42.",
             Assert.Single(result.Reply.Lines));
         Assert.Equal(string.Create(CultureInfo.InvariantCulture,
             $"spawn #{pickup.Index} item {ammo} x{stack} for 42 at ({pickup.Location.X:0},{pickup.Location.Y:0},{pickup.Location.Z:0}) guid 0x{pickup.Guid:x}"),
             session.Channels.PickupEvents[^1]);
 
-        // About one and a half metres ahead along the facing, just above the floor found there (below the feet).
+        // It leaves the character as a drop does, a metre ahead along the facing, and falls to the floor below the feet.
         double heading = pickup.Rotation.Yaw * Math.PI / 180;
-        Assert.InRange(((pickup.Location.X - at.X) * Math.Cos(heading)) + ((pickup.Location.Y - at.Y) * Math.Sin(heading)), 149, 151);
-        Assert.InRange(pickup.Location.Z, floor, floor + 20);
+        Assert.InRange(((pickup.Location.X - at.X) * Math.Cos(heading)) + ((pickup.Location.Y - at.Y) * Math.Sin(heading)), 99, 101);
 
         // The client gets it as a drop of no player, then picks it up into the inventory.
-        (frame, time) = Stand(session, frame, time, at, 2);
+        (frame, time) = Stand(session, frame, time, at, 3);
+        WorldPickup rest = session.Raid.Pickups.All[pickup.Index];
+        Assert.False(rest.Falling);
+        Assert.InRange(rest.Location.Z, floor - 1, floor + 20);
+        Assert.StartsWith($"rest #{pickup.Index} at (", session.Channels.PickupEvents[^1], StringComparison.Ordinal);
         Assert.True(session.Channels.HasPickup(pickup.Index));
         PickupProperties properties = OpenProperties(session, Assert.Single(session.Sent, bunch => Spawns(bunch, pickup)), pickup);
         Assert.Equal((pickup.DroppedAt, null, stack), (properties.DropServerWorldTime, properties.DroppingPlayerId, properties.Item!.Amount));
@@ -375,7 +452,7 @@ public sealed class PickupTests
     }
 
     [Fact]
-    public async Task A_spawned_door_key_floats_above_the_feet_without_collision_and_once_picked_up_is_what_its_door_asks_for()
+    public async Task A_spawned_door_key_lands_level_with_the_feet_without_collision_and_once_picked_up_is_what_its_door_asks_for()
     {
         ScriptedPlayer session = new();
         Vector3D at = session.Member.Spawn.Location;
@@ -390,11 +467,10 @@ public sealed class PickupTests
 
         Assert.Equal((400, "invalid_quantity", $"{item.TechnicalName} does not stack: the quantity must be 1."), (two.StatusCode, two.Reply.Error, Assert.Single(two.Reply.Lines)));
         Assert.Equal(200, result.StatusCode);
-        Assert.EndsWith("in front of 42 just above their feet (no ground found below).", Assert.Single(result.Reply.Lines), StringComparison.Ordinal);
-        Assert.InRange(pickup.Location.Z, at.Z, at.Z + 20);
         Assert.Equal(0, session.Member.Inventory.Carrying(key.AssetIndexes));
 
-        (frame, time) = Stand(session, frame, time, at, 2);
+        (frame, time) = Stand(session, frame, time, at, 3);
+        Assert.InRange(session.Raid.Pickups.All[pickup.Index].Location.Z, at.Z - 1, at.Z + 20);
         session.Input(frame, frame + 3, pickup.Interaction, pickup.Interaction, at);
         Assert.True(session.Member.Inventory.Carrying(key.AssetIndexes) >= key.Amount);
         Stand(session, frame + 3, time, at, 1);
@@ -446,11 +522,11 @@ public sealed class PickupTests
         return await running;
     }
 
-    // A wide floor whose top is at a height, blocking physics bodies (what the ground probe looks for), with a 2 m square
+    // A wide floor whose top is at a height, blocking items, with a square
     // hole around a point so a character standing there is not on it: four slabs around the hole.
     private static MapCollision Floor(Vector3D top)
     {
-        const double Hole = 100;
+        const double Hole = 40;
         const double Reach = 2000;
         MapCollisionBuilder builder = SyntheticMaps.Builder();
         int cell = builder.AddCell("/Game/Cell", []);
@@ -459,11 +535,14 @@ public sealed class PickupTests
         const double Middle = (Reach + Hole) / 2;
         foreach ((int body, double x, double y) in (ReadOnlySpan<(int, double, double)>)[(slab, Middle, 0), (slab, -Middle, 0), (strip, 0, Middle), (strip, 0, -Middle)])
         {
-            builder.AddPlacement(body, cell, SyntheticMaps.At(top.X + x, top.Y + y, top.Z - 10), CollisionChannelMask.Of(CollisionChannel.PhysicsBody));
+            builder.AddPlacement(body, cell, SyntheticMaps.At(top.X + x, top.Y + y, top.Z - 10), CollisionChannelMask.Of(CollisionChannel.WorldDynamic));
         }
 
         return builder.Build();
     }
+
+    // A character standing at a place, facing along X.
+    private static PickupRelease At(Vector3D feet) => new(feet, TestGameData.Dam.PlayerStartCapsule.HalfHeight, 0);
 
     private static ContainerItem Ducks(int amount) => new(s_duck.Value, Guid.NewGuid(), amount, 1);
 
@@ -528,11 +607,40 @@ public sealed class PickupTests
     {
         BitReader reader = new(bunch.Payload, bunch.PayloadBits);
         Assert.Equal([session.Raid.Pickups.Archetype, pickup.DataAsset], MustMapGuids.Read(reader).Guids);
-        BitWriter spawn = new();
-        new ActorSpawn(pickup.Guid, session.Raid.Pickups.Archetype, 0, pickup.Location, pickup.Rotation).Write(spawn);
-        Assert.Equal(spawn.ToArray(), BitReaderBytes(reader, spawn.Length));
+        Assert.Equal((pickup.Guid, session.Raid.Pickups.Archetype, 0UL), (NetGuid.Read(reader), NetGuid.Read(reader), NetGuid.Read(reader)));
+
+        // The spawn: a location in doubles, a rotation of up to three 16-bit axes, no scale and no velocity.
+        Assert.Equal((true, false), (reader.ReadBit(), reader.ReadBit()));
+        double[] spawned = [.. Enumerable.Range(0, 3).Select(_ => BitConverter.UInt64BitsToDouble(reader.ReadBits(64)))];
+        if (reader.ReadBit())
+        {
+            for (int axis = 0; axis < 3; axis++)
+            {
+                _ = reader.ReadBit() ? reader.ReadBits(16) : 0;
+            }
+        }
+
+        Assert.Equal((false, false), (reader.ReadBit(), reader.ReadBit()));
         ActorContentBlock block = ActorContentBlock.Read(reader);
         Assert.Equal(0, reader.Remaining);
+        PickupProperties properties = Properties(session, block, pickup);
+
+        // The actor spawns where its movement says it is.
+        Vector3D at = Assert.IsType<RepMovement>(properties.Movement).Location;
+        Assert.InRange(Math.Abs(at.X - spawned[0]) + Math.Abs(at.Y - spawned[1]) + Math.Abs(at.Z - spawned[2]), 0, 2);
+        return properties;
+    }
+
+    // A pickup that rests: a sleeping body where the raid has it.
+    private static void AssertRests(WorldPickup pickup, RepMovement? movement)
+    {
+        Assert.NotNull(movement);
+        Assert.Equal((pickup.Location, default, default, true, true),
+            (movement.Location, movement.LinearVelocity, movement.AngularVelocity, movement.RepPhysics, movement.SimulatedPhysicSleep));
+    }
+
+    private static PickupProperties Properties(ScriptedPlayer session, ActorContentBlock block, WorldPickup pickup)
+    {
         Dictionary<ulong, string> objects = new() { [pickup.DataAsset] = Pickups.DataAssetClass, [session.Player.Pawn] = PlayerClasses.Pawn.Class };
         foreach (WorldPlayer player in session.Raid.Players.Select(member => session.Raid.State.FindPlayer(member.Id)).OfType<WorldPlayer>())
         {
@@ -552,12 +660,5 @@ public sealed class PickupTests
         Dictionary<ulong, string> components = new() { [pickup.RootCollider] = Pickups.RootColliderClass };
         return new PropertyCodec(new ValueCodec(GameReplication.Catalog, [DoorClasses.InteractionState], components))
             .Decode(new PropertyLayout(GameReplication.Catalog, Pickups.InteractionClass), component.Content);
-    }
-
-    private static byte[] BitReaderBytes(BitReader reader, long bits)
-    {
-        BitWriter copy = new();
-        copy.WriteBits(reader.ReadBitArray(bits), bits);
-        return copy.ToArray();
     }
 }

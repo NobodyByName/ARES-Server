@@ -5,6 +5,7 @@ using Ares.GameDataExtract.Registry;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Loot;
 
 namespace Ares.GameDataExtract.Items;
 
@@ -22,14 +23,14 @@ internal sealed record ItemTables(
     ImmutableArray<WeaponModDefinition> WeaponMods,
     ImmutableArray<ShieldDefinition> Shields,
     ImmutableArray<HealingItemDefinition> HealingItems,
+    ImmutableArray<PickupBody> PickupBodies,
     MenuItemTables Menu,
     ImmutableArray<string> ItemsDestroyedWithOwner);
 
 /// <summary>
 /// Extracts the global item tables from the installed game: the usable-item catalogue, the item value cache, the items'
-/// display tags and display names, the world item class list, augments, loadout frames, firearm classes and the ammunition order, weapon mod and shield classes, healing items
-/// and the menu item
-/// definitions.
+/// display tags and display names, the world item class list, augments, loadout frames, firearm classes and the ammunition order, weapon mod and shield classes, healing items,
+/// the bodies items fall with and the menu item definitions.
 /// </summary>
 internal static class ItemExtractor
 {
@@ -58,6 +59,7 @@ internal static class ItemExtractor
             ItemDefinitionReaders.WeaponMods(sources, classes, items),
             ItemDefinitionReaders.Shields(sources, classes, items),
             HealingItemReader.Read(sources, classes, items),
+            PickupBodyReader.Read(packages, items),
             MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)),
             PlayerDownedReader.ItemsDestroyedWithOwner(sources, items));
     }
