@@ -65,8 +65,8 @@ public sealed class PlayerMovement
     private uint _lastShoulderSwapRequest;
     private Dictionary<uint, LadderStart> _ladderStarts = [];
     private Dictionary<uint, int> _rideStarts = [];
-    private SortedDictionary<uint, VitalInput> _vitals = [];
-    private SortedDictionary<uint, CarriedMovement> _loads = [];
+    private FrameChanges<VitalInput> _vitals = new(VitalInput.Alive);
+    private FrameChanges<CarriedMovement> _loads = new(CarriedMovement.None);
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
     private readonly CollisionWorld? _collision;
@@ -205,8 +205,8 @@ public sealed class PlayerMovement
         copy._ticks = new Dictionary<uint, Tick>(_ticks);
         copy._ladderStarts = new Dictionary<uint, LadderStart>(_ladderStarts);
         copy._rideStarts = new Dictionary<uint, int>(_rideStarts);
-        copy._vitals = new SortedDictionary<uint, VitalInput>(_vitals);
-        copy._loads = new SortedDictionary<uint, CarriedMovement>(_loads);
+        copy._vitals = _vitals.Copy();
+        copy._loads = _loads.Copy();
         return copy;
     }
 
@@ -221,36 +221,19 @@ public sealed class PlayerMovement
     /// <param name="vitals">The vitals.</param>
     public void SetVitals(uint frame, VitalInput vitals)
     {
-        _vitals[frame] = vitals;
+        _vitals.Set(frame, vitals);
         foreach (uint climb in _ladderStarts.Keys.Where(climb => climb >= frame).ToList())
         {
             _ladderStarts.Remove(climb);
         }
 
-        if (frame <= Frame && frame > _start)
-        {
-            _revisedFrom = Math.Min(_revisedFrom ?? frame, frame);
-        }
+        RunAgainFrom(frame);
     }
 
     /// <summary>The vitals the movement reads on a tick: the latest change at or before it, alive without one.</summary>
     /// <param name="frame">Input frame of the tick.</param>
     /// <returns>The vitals.</returns>
-    public VitalInput VitalsAt(uint frame)
-    {
-        VitalInput vitals = VitalInput.Alive;
-        foreach ((uint from, VitalInput changed) in _vitals)
-        {
-            if (from > frame)
-            {
-                break;
-            }
-
-            vitals = changed;
-        }
-
-        return vitals;
-    }
+    public VitalInput VitalsAt(uint frame) => _vitals.At(frame);
 
     /// <summary>
     /// The character's carried load from a frame on. It holds until the next change; ticks from that frame that have run
@@ -260,17 +243,14 @@ public sealed class PlayerMovement
     /// <param name="load">What the load does to the movement.</param>
     public void SetLoad(uint frame, CarriedMovement load)
     {
-        _loads[frame] = load;
-        if (frame <= Frame && frame > _start)
-        {
-            _revisedFrom = Math.Min(_revisedFrom ?? frame, frame);
-        }
+        _loads.Set(frame, load);
+        RunAgainFrom(frame);
     }
 
     /// <summary>The character's carried load on a frame.</summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>What the load does to the movement; <see cref="CarriedMovement.None"/> before the first change.</returns>
-    public CarriedMovement LoadAt(uint frame) => _loads.LastOrDefault(change => change.Key <= frame, new KeyValuePair<uint, CarriedMovement>(frame, CarriedMovement.None)).Value;
+    public CarriedMovement LoadAt(uint frame) => _loads.At(frame);
 
     /// <summary>
     /// The client pressed a ladder's climb interaction with the input frame: from that tick the character climbs the
@@ -284,13 +264,10 @@ public sealed class PlayerMovement
     {
         ArgumentOutOfRangeException.ThrowIfNegative(ladder);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(ladder, _data.Names.Dam.Ladders.Length);
-        if (!_ladderStarts.TryAdd(frame, new LadderStart(ladder, topEntry, attached)) || frame > Frame || frame <= _start)
+        if (_ladderStarts.TryAdd(frame, new LadderStart(ladder, topEntry, attached)))
         {
-            return;
+            RunAgainFrom(frame);
         }
-
-        // The tick has run already; it runs again on the next revision.
-        _revisedFrom = Math.Min(_revisedFrom ?? frame, frame);
     }
 
     /// <summary>
@@ -303,13 +280,10 @@ public sealed class PlayerMovement
     {
         ArgumentOutOfRangeException.ThrowIfNegative(line);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _data.Names.Dam.ZiplineLines.Length);
-        if (!_rideStarts.TryAdd(frame, line) || frame > Frame || frame <= _start)
+        if (_rideStarts.TryAdd(frame, line))
         {
-            return;
+            RunAgainFrom(frame);
         }
-
-        // The tick has run already; it runs again on the next revision.
-        _revisedFrom = Math.Min(_revisedFrom ?? frame, frame);
     }
 
     /// <summary>Simulates the next frame, after revising the ticks late input frames have reached.</summary>
@@ -366,6 +340,15 @@ public sealed class PlayerMovement
     /// <param name="frame">Input frame.</param>
     /// <returns>The state, or null when the frame was not simulated or is too old.</returns>
     public CharacterState? State(uint frame) => frame != _start && _ticks.TryGetValue(frame, out Tick tick) ? tick.Simulation.State : null;
+
+    // What a tick reads changed: when it has run already, it runs again on the next revision, and those after it.
+    private void RunAgainFrom(uint frame)
+    {
+        if (frame <= Frame && frame > _start)
+        {
+            _revisedFrom = Math.Min(_revisedFrom ?? frame, frame);
+        }
+    }
 
     private static bool Arrived(InputHistory input, uint frame, Inputs missing) =>
         (missing.HasFlag(Inputs.Previous) && input.Received(frame - 1))
@@ -581,17 +564,9 @@ public sealed class PlayerMovement
         _ticks.Remove(frame - KeptTicks);
         _ladderStarts.Remove(frame - KeptTicks);
         _rideStarts.Remove(frame - KeptTicks);
-
-        if (_loads.Count > 1 && _loads.Keys.Skip(1).First() + KeptTicks <= frame)
-        {
-            _loads.Remove(_loads.Keys.First());
-        }
-
-        // Vitals changes before the kept ticks matter only through the latest of them.
-        if (_vitals.Count > 1 && _vitals.Keys.Skip(1).First() + KeptTicks <= frame)
-        {
-            _vitals.Remove(_vitals.Keys.First());
-        }
+        uint oldest = frame > KeptTicks ? frame - KeptTicks : 0;
+        _vitals.ForgetBefore(oldest);
+        _loads.ForgetBefore(oldest);
         return state;
     }
 
