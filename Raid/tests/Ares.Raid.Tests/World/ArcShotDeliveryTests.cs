@@ -228,6 +228,47 @@ public sealed class ArcShotDeliveryTests
         Assert.DoesNotContain($"subobject:{session.Player.BulletProxy}", session.Channels.IgnoredCalls.Keys);
     }
 
+    [Fact]
+    public void A_snitch_placed_by_command_reaches_the_client_and_so_does_its_call_as_it_was_made()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        Assert.Equal(AdminRefusal.None, session.Channels.SpawnArc(Arcs.Snitch, out WorldArc? spawned));
+        WorldArc arc = Assert.IsType<WorldArc>(spawned);
+        WorldArcs arcs = session.Raid.Arcs;
+        Play(3);
+        int channel = ArcChannel(session, arc);
+        ArcGunAim scanner = Assert.Single(ArcTurretAim.Read(arcs.State(arc)[Arcs.Snitch.Blackboard.TurretAimSlot].Value).Guns);
+        Assert.Equal((SnitchArc.ScannerPartId, ArcTurretAim.Locked, 2), (scanner.PartId, scanner.Mode, scanner.UnknownKind));
+
+        long cursor = arcs.FireLog(arc).End;
+        session.Sent.Clear();
+        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Combat, session.Channels));
+        Play(25);
+
+        ActorFieldPayload[] calls = [.. Calls(session, channel, arc).SelectMany(bunch => bunch.Calls)];
+        ArcFireMessage[] made = [.. arcs.FireLog(arc).Since(cursor)];
+        Assert.Equal(made.OfType<ArcCapabilityEventMessage>().Select(message => message.Event with { Location = default }),
+            calls.Where(call => call.Index == CapabilityService.EventsField).SelectMany(CapabilityService.ReadEvents).Select(happened => happened with { Location = default }));
+        Assert.Equal(made.OfType<ArcCapabilityStatesMessage>().SelectMany(message => message.States).Select(change => (change.CapabilityId, string.Join('/', change.State.Levels), change.Sequence)),
+            calls.Where(call => call.Index == CapabilityService.StatesField).SelectMany(CapabilityService.ReadStates).Select(change => (change.CapabilityId, string.Join('/', change.State.Levels), change.Sequence)));
+        Assert.Contains(made.OfType<ArcCapabilityEventMessage>(), message => message.Event is { Type: CapabilityEventType.Start, CapabilityId: SnitchSignals.AlertCapabilityId });
+        Assert.Contains(arcs.DamageEvents, entry => entry.Name == WorldArcs.CallEventName && entry.Entry.Contains("arrived", StringComparison.Ordinal));
+        return;
+
+        void Play(double seconds)
+        {
+            for (double end = time + seconds; time < end; time += 0.1)
+            {
+                session.Raid.Tick(time);
+                session.Input(frame, frame + 3, position: at);
+                session.Service(time);
+                frame += 3;
+            }
+        }
+    }
+
     private static CapabilityStateChange State(CapabilityStatePath state, byte sequence) => new(WaspRifle.CapabilityId, state, sequence);
 
     // An ARC held idle, so that it stays where it was spawned.

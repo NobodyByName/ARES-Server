@@ -1169,7 +1169,8 @@ globalThis.AresContent = {
             {
               "name": "Snitch",
               "technical": "DA_EnemyType_SnitchDrone",
-              "status": "missing"
+              "status": "present",
+              "note": "Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps; not yet shown in a live run. Without the drop effect of the ARCs it calls. How a finished call looks is an estimate."
             },
             {
               "name": "Snitch (Onboarding)",

@@ -42,6 +42,7 @@ public sealed class RaidGameData
         ArcMovement = content.ArcMovement;
         ArcRolling = content.ArcRolling;
         ArcSelfDestruct = content.ArcSelfDestruct;
+        ArcReinforcement = content.ArcReinforcement;
         ArcPopulation = new ArcPopulationData(content.ArcPopulation, ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement)
         {
             Rolling = ArcRolling,
@@ -117,6 +118,9 @@ public sealed class RaidGameData
 
     /// <summary>When each ARC that blows itself up does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcSelfDestructProfile> ArcSelfDestruct { get; }
+
+    /// <summary>How each unarmed ARC that calls others in scans, alerts and calls.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcReinforcementProfile> ArcReinforcement { get; }
 
     /// <summary>The map's ground for small rolling ARCs, or null when the map has none for them.</summary>
     public GroundMesh? GroundMesh { get; }

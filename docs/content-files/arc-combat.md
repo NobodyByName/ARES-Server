@@ -5,11 +5,13 @@
 - [Shooting](#shooting): when and how ARCs fire
 - [Flamethrower](#flamethrower): when and how a Firefly burns
 - [Self-destruct](#self-destruct): when a Pop blows itself up
+- [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets and Rocketeers shoot. The others
-don't: a Firefly [burns](#flamethrower) and a Pop [blows itself up](#self-destruct).
+don't: a Firefly [burns](#flamethrower), a Pop [blows itself up](#self-destruct) and a Snitch
+[calls others in](#calling-others-in).
 
 ## Shooting
 
@@ -89,6 +91,45 @@ and wind-up) comes from the game data. It hurts players and other ARCs. A Pop sh
 | `sensedSeconds` | Only on a target it saw or heard at most this long ago. |
 | `windUpExtraSeconds` | Added to the explosion's wind-up. Raise it to leave players more time. |
 | `carryOnWithoutTarget` | `true`: once started, it explodes even if its target gets away. `false`: it stops, and may start again. |
+
+## Calling others in
+
+`reinforcement` in `arcs/snitch.json` sets how a Snitch works. It flies high and sweeps the ground with its scanner, and sees
+only where the scanner points. Once it fights a player it alerts the ARCs around them. Close enough under open sky it stops,
+calls, and a few seconds later a group arrives below it. Then it flies away for good. Shoot it down before the call is out and
+nobody comes. Without its head it can't alert, but it still calls.
+
+**To turn calls off:** set `call.callsPerArc` to 0. **To leave players more time:** raise `call.holdSeconds` or
+`call.windUpSeconds`.
+
+| Field | Meaning |
+| --- | --- |
+| `roamRadius` | How far a Snitch placed by command, and the ARCs it calls, wander around while idle. |
+| `scan.coneAngle` | How far ahead it scans, as an angle from straight down. |
+| `scan.degreesPerSecond` | How fast the scan goes around its circle. |
+| `scan.circles`, `scan.circleSize` | How many sizes of circle it goes through, and how much each adds. |
+| `scan.response` | How fast the scanner turns to a new point. |
+| `scan.stampPerSecond` | Technical: rate of the aim's time stamp. Leave it. |
+| `alert.windUpSeconds`, `alert.windDownSeconds` | Time before an alert goes out, and after. |
+| `alert.repeatSeconds` | Time from one alert to the next, drawn between `min` and `max`. |
+| `alert.range` | ARCs this close to the player hear the alert. |
+| `alert.awareness` | How aware of the player it makes them, up to 255. |
+| `alert.alertsBeforeCall` | Alerts it sends before it calls. |
+| `call.callsPerArc` | Calls one Snitch makes. |
+| `call.maxTargetDistance` | It calls only on a player this close, measured level. |
+| `call.sensedSeconds` | Only on a player it saw or heard at most this long ago. |
+| `call.needsOpenSky` | `true`: only with nothing above it. |
+| `call.holdSeconds` | Time it hovers in place before the call. |
+| `call.windUpSeconds`, `call.windDownSeconds` | Time before the call goes out, and after. |
+| `arrival.delaySeconds` | Time from the call to each ARC's arrival, drawn between `min` and `max`. |
+| `arrival.spacing`, `arrival.height` | Distance between the places they arrive at, and the height of flying ones above the ground. |
+| `arrival.awareness` | How aware of the player they arrive. |
+| `arrival.groups` | The groups a call can bring: a `weight` and how many of each ARC, by name. |
+| `leave.speed`, `leave.height` | How fast it flies up afterwards, and how high before it is gone. |
+| `leave.maxSeconds` | It is gone after this long at the latest. |
+
+What clients see of a finished call, `alertsBeforeCall`, `arrival.height` and the `leave` values are estimates. Raid logs each
+alert, call and arrival as a `raid_arc_call` event.
 
 ## Damage to ARCs
 

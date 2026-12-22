@@ -92,6 +92,9 @@ public sealed class ArcAwareness
     /// <summary>How it perceives players.</summary>
     public ArcAwarenessProfile Profile { get; }
 
+    /// <summary>The point its sight cone points at, in world centimetres, for an ARC that sees through a scanner; null to see along its heading.</summary>
+    public Vector3D? Gaze { get; set; }
+
     /// <summary>Called once for each change of its alertness or target, after the look, noise, hit or alert that made it.</summary>
     public Action<ArcAlertnessChange>? Changed { get; init; }
 
@@ -382,7 +385,7 @@ public sealed class ArcAwareness
         Vector3D eye = pose.Location;
         Vector3D point = player.Location with { Z = player.Location.Z + (low ? sight.CrouchedHeight : sight.StandingHeight) };
         double distance = DistanceBetween(eye, point);
-        double off = OffHeading(pose, point);
+        double off = Gaze is { } gaze ? OffGaze(pose.Location, gaze, point) : OffHeading(pose, point);
         known.Distance = distance;
         known.Angle = off;
         Listen(pose, player, known, now);
@@ -672,6 +675,14 @@ public sealed class ArcAwareness
         }
 
         return Math.Abs(Math.IEEERemainder(Math.Atan2(dy, dx) - pose.Yaw, 2 * Math.PI)) * 180 / Math.PI;
+    }
+
+    // Degrees between the way it looks and the way to a point.
+    private static double OffGaze(Vector3D eye, Vector3D gaze, Vector3D point)
+    {
+        double lengths = DistanceBetween(eye, gaze) * DistanceBetween(eye, point);
+        double dot = ((gaze.X - eye.X) * (point.X - eye.X)) + ((gaze.Y - eye.Y) * (point.Y - eye.Y)) + ((gaze.Z - eye.Z) * (point.Z - eye.Z));
+        return lengths < 1 ? 0 : Math.Acos(Math.Clamp(dot / lengths, -1, 1)) * 180 / Math.PI;
     }
 
     private static double DistanceBetween(Vector3D from, Vector3D to)

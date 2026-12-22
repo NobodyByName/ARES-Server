@@ -15,7 +15,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-0-0"></a>Wasp | Working | Behaviour timings are close estimates. |
 | <a id="content-root-2-0-1"></a>Hornet | Present | Flies, fights and stuns with its taser; not yet shown in a live run. Placed by operator command. |
 | <a id="content-root-2-0-2"></a>Firefly | Present | Flies, closes in and burns with its flamethrower; not yet shown in a live run. Its lasting burn damage on shields and health is an estimate. |
-| <a id="content-root-2-0-3"></a>Snitch | Not implemented |  |
+| <a id="content-root-2-0-3"></a>Snitch | Present | Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps; not yet shown in a live run. Without the drop effect of the ARCs it calls. How a finished call looks is an estimate. |
 | <a id="content-root-2-0-4"></a>Snitch (Onboarding) | Not implemented |  |
 | <a id="content-root-2-0-5"></a>Spotter | Not implemented |  |
 | <a id="content-root-2-0-6"></a>Rocketeer | Present | Flies, fights and fires exploding missiles; not yet shown in a live run. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack. |

@@ -27,8 +27,8 @@ player comes near enough. ARCs the server doesn't have yet are left out, never r
 
 ## Budget
 
-Each living ARC takes its cost, set by the game, of the raid's budget. A Wasp, a Hornet or a Firefly costs 16, a
-Pop 12, a Rocketeer 25.
+Each living ARC takes its cost, set by the game, of the raid's budget. A Wasp, a Hornet, a Firefly or a Snitch costs
+16, a Pop 12, a Rocketeer 25.
 
 | Field | Meaning |
 | --- | --- |

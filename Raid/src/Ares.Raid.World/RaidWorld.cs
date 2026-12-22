@@ -101,6 +101,7 @@ public sealed class RaidWorld
                 GameData.GroundMesh is { } ground ? new GroundNavigation(ground) : null),
             Blast = new ArcBlast(Collision, GameData.Map.PlayerStartCapsule),
             BlastLanded = hit => ApplyArcBlast(hit),
+            Reinforcement = GameData.ArcReinforcement,
             Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
         };
         SightLines sight = new(Collision, SightBlockers);

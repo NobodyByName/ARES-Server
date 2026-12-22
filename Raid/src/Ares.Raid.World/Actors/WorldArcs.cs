@@ -48,6 +48,9 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
 
     /// <summary>The actor is gone: every client that has it destroys it.</summary>
     public bool Destroyed { get; init; }
+
+    /// <summary>Whether it is gone because it left the raid by itself, instead of being despawned.</summary>
+    public bool Left { get; init; }
 }
 
 /// <summary>
@@ -220,6 +223,11 @@ public sealed partial class WorldArcs
         }
 
         ArcMovementProfile? profile = _profiles?.GetValueOrDefault(arc);
+        if (profile is not null && Reinforcement?.GetValueOrDefault(arc) is { } reinforcement)
+        {
+            return Hover(arc, reinforcement, profile, location, rotation);
+        }
+
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(profile, location, _collision), rotation);
         _arcs.Add(spawned);
         _motions.Add(Motion(spawned, null, profile, _collision, spawned.Index));
@@ -269,6 +277,8 @@ public sealed partial class WorldArcs
             FireLog = log,
             Fire = FireControlOf(arc.Class, log, health, ~seed),
             Flame = FlamerOf(arc.Class, log, health, ~seed),
+            Caller = CallerOf(arc.Class, log, ~seed),
+            Scanner = ScannerOf(arc.Class, profile),
         };
     }
 
@@ -305,6 +315,7 @@ public sealed partial class WorldArcs
 
         using (_sections.Sense.Time())
         {
+            Scan(now);
             Sense(now);
         }
 
@@ -320,6 +331,7 @@ public sealed partial class WorldArcs
         Fire(now);
         Burn(now);
         SelfDestruct(now);
+        CallReinforcements(now);
         Land(now);
         FlyMissiles(now);
     }
@@ -340,9 +352,16 @@ public sealed partial class WorldArcs
             return;
         }
 
+        if (motion.Caller is { Phase: ArcCallerPhase.Leaving } caller && !IsWreck(arc))
+        {
+            Leave(arc, motion, caller, now);
+            return;
+        }
+
         if (Engage(arc, motion, perception) is { } engaged)
         {
-            engaged.Shooting = motion.Fire is { Phase: not ArcFirePhase.Idle } || motion.Flame is { Control.Phase: not ArcFirePhase.Idle };
+            engaged.Shooting = motion.Fire is { Phase: not ArcFirePhase.Idle } || motion.Flame is { Control.Phase: not ArcFirePhase.Idle }
+                || motion.Caller is { HoldsStill: true };
             engaged.Advance(now, perception);
             Advanced(arc, motion, engaged.Body);
             if (!engaged.Returned || motion.Flight is not { } route || !engaged.Body.Calm)
@@ -414,7 +433,7 @@ public sealed partial class WorldArcs
             return engaged;
         }
 
-        if (motion.Profile is not { } profile || IsWreck(arc) || !ArcEngagedFlight.Engages(perception))
+        if (motion.Profile is not { } profile || IsWreck(arc) || (motion.Left is null && !ArcEngagedFlight.Engages(perception)))
         {
             return null;
         }
@@ -478,6 +497,7 @@ public sealed partial class WorldArcs
     public int DespawnAll()
     {
         int despawned = 0;
+        _called.Clear();
         for (int index = 0; index < _arcs.Count; index++)
         {
             if (_arcs[index].Destroyed)
@@ -638,6 +658,14 @@ public sealed partial class WorldArcs
 
         // Its flamethrower; none for an ARC without one.
         public ArcFlamer? Flame { get; init; }
+
+        // Its alert and call, and where its scanner points; none for an ARC that calls no others in. Once it leaves the
+        // raid, where and when it set off.
+        public ArcCaller? Caller { get; init; }
+
+        public ArcScanner? Scanner { get; init; }
+
+        public (Vector3D From, double Since)? Left { get; set; }
     }
 
     private static (string Outer, string Name) Split(string path)

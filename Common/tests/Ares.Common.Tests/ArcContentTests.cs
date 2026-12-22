@@ -44,10 +44,11 @@ public sealed class ArcContentTests : IDisposable
         AresContent content = ShippedContent.Value;
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
-        // Each either flies and shoots or burns, or rolls and blows itself up.
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer], content.ArcMovement.Keys);
+        // Each either flies and shoots, burns or calls others in, or rolls and blows itself up.
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch], content.ArcMovement.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly], content.ArcFlame.Keys);
+        Assert.Equal([Arcs.Snitch], content.ArcReinforcement.Keys);
         Assert.Equal([Arcs.Pop], content.ArcRolling.Keys);
         Assert.Equal([Arcs.Pop], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
@@ -62,6 +63,24 @@ public sealed class ArcContentTests : IDisposable
     {
         ShippedContent.CopyTo(_directory);
         string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Pop));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("\"coneAngle\": 23", "\"coneAngle\": 90", "snitch scan")]
+    [InlineData("\"repeatSeconds\": { \"min\": 5.9, \"max\": 6.9 }", "\"repeatSeconds\": { \"min\": 5.9, \"max\": 1 }", "snitch alert")]
+    [InlineData("\"callsPerArc\": 1", "\"callsPerArc\": -1", "snitch call")]
+    [InlineData("\"hornet\": 1", "\"toaster\": 1", "toaster")]
+    [InlineData("\"wasp\": 2", "\"wasp\": 0", "snitch arrival")]
+    [InlineData("\"height\": 25000", "\"height\": 0", "snitch leave")]
+    [InlineData("\"reinforcement\": {", "\"backup\": {", "backup")]
+    public void A_caller_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Snitch));
         string text = File.ReadAllText(path);
         Assert.Contains(shipped, text, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));

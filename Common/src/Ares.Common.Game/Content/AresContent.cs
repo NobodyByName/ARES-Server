@@ -134,26 +134,31 @@ public sealed class AresContent
         Dictionary<ArcClass, ArcDamageProfile> damage = [];
         Dictionary<ArcClass, ArcShootingProfile> shooting = [];
         Dictionary<ArcClass, ArcFlameProfile> flame = [];
+        Dictionary<ArcClass, ArcReinforcementProfile> reinforcement = [];
         foreach (ArcClass arc in Arcs.All)
         {
             string file = ArcFile(arc);
             ArcDocument document = Read<ArcDocument>(file);
             switch (document)
             {
-                case { Movement: { } flying, Shooting: null, Rolling: null, SelfDestruct: null, Flame: { } burner }:
+                case { Movement: { } flying, Shooting: null, Rolling: null, SelfDestruct: null, Flame: { } burner, Reinforcement: null }:
                     movement[arc] = ArcContent.Movement(arc.Name, flying, problem => Invalid(file, problem));
                     flame[arc] = ArcFlameContent.Profile(arc.Name, burner, problem => Invalid(file, problem));
                     break;
-                case { Movement: { } flying, Shooting: { } fire, Rolling: null, SelfDestruct: null, Flame: null }:
+                case { Movement: { } unarmed, Shooting: null, Rolling: null, SelfDestruct: null, Flame: null, Reinforcement: { } caller }:
+                    movement[arc] = ArcContent.Movement(arc.Name, unarmed, problem => Invalid(file, problem));
+                    reinforcement[arc] = ArcReinforcementContent.Profile(arc.Name, caller, problem => Invalid(file, problem));
+                    break;
+                case { Movement: { } flying, Shooting: { } fire, Rolling: null, SelfDestruct: null, Flame: null, Reinforcement: null }:
                     movement[arc] = ArcContent.Movement(arc.Name, flying, problem => Invalid(file, problem));
                     shooting[arc] = ArcShootingContent.Profile(arc.Name, fire, problem => Invalid(file, problem));
                     break;
-                case { Movement: null, Shooting: null, Rolling: { } ball, SelfDestruct: { } trigger, Flame: null }:
+                case { Movement: null, Shooting: null, Rolling: { } ball, SelfDestruct: { } trigger, Flame: null, Reinforcement: null }:
                     rolling[arc] = ArcRollingContent.Rolling(arc.Name, ball, problem => Invalid(file, problem));
                     selfDestruct[arc] = ArcRollingContent.SelfDestruct(arc.Name, trigger, problem => Invalid(file, problem));
                     break;
                 default:
-                    throw Invalid(file, $"{arc.Name} needs either movement and shooting, movement and flame, or rolling and selfDestruct");
+                    throw Invalid(file, $"{arc.Name} needs either movement and shooting, movement and flame, movement and reinforcement, or rolling and selfDestruct");
             }
 
             awareness[arc] = ArcAwarenessContent.Profile(arc.Name, document.Awareness, problem => Invalid(file, problem));
@@ -163,6 +168,7 @@ public sealed class AresContent
         (ArcMovement, ArcAwareness, ArcShooting) = (movement.AsReadOnly(), awareness.AsReadOnly(), shooting.AsReadOnly());
         (ArcRolling, ArcSelfDestruct) = (rolling.AsReadOnly(), selfDestruct.AsReadOnly());
         ArcFlame = flame.AsReadOnly();
+        ArcReinforcement = reinforcement.AsReadOnly();
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), damage, problem => Invalid(ArcDamageFile, problem));
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
@@ -359,6 +365,9 @@ public sealed class AresContent
 
     /// <summary>When each ARC that blows itself up does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcSelfDestructProfile> ArcSelfDestruct { get; }
+
+    /// <summary>How each unarmed ARC that calls others in scans, alerts and calls.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcReinforcementProfile> ArcReinforcement { get; }
 
     /// <summary>How raids fill their map with ARCs on their own, and how killed ARCs come back.</summary>
     public ArcPopulationSettings ArcPopulation { get; }

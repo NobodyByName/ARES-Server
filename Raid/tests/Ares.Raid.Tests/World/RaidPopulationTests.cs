@@ -1,4 +1,6 @@
+using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Actors;
+using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.Tests.World;
 
@@ -28,5 +30,23 @@ public sealed class RaidPopulationTests
         Assert.All(session.Raid.Arcs.All, arc => Assert.NotNull(arc.Spawner));
         Assert.True(population.LivingArcs > 0);
         Assert.InRange(population.BudgetUsed, 1, population.Budget);
+    }
+
+    [Fact]
+    public void Snitches_spawn_on_their_own_and_fly_their_spawner_s_route()
+    {
+        ArcSpawner[] places = [.. TestGameData.Raid.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Snitch.EnemyType, StringComparer.Ordinal))];
+        Assert.NotEmpty(places);
+        WorldArcs arcs = ArcMeetings.NewRaid(null);
+        ArcPopulation population = new(TestGameData.Raid.ArcPopulation, ArcPopulationRaid.Standard, 1, arcs, null, (_, _) => false);
+        ArcSpawnObserver[] observers = [.. places.Select(place => new ArcSpawnObserver(place.Location with { X = place.Location.X + 10000 }, default))];
+        for (double now = Start; now < Start + 30; now += Step)
+        {
+            population.Advance(now, null, null, observers);
+        }
+
+        WorldArc[] snitches = [.. arcs.All.Where(arc => arc.Class == Arcs.Snitch)];
+        Assert.NotEmpty(snitches);
+        Assert.All(snitches, snitch => Assert.Contains(snitch.Spawner, places));
     }
 }

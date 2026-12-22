@@ -174,6 +174,9 @@ public sealed class ArcEngagedFlight : IArcPilot
     /// </summary>
     public bool Shooting { get; set; }
 
+    /// <summary>The point an ARC that leaves the raid heads straight for, whatever it perceives, and its top speed; null while it stays.</summary>
+    public (Vector3D Point, double Speed)? Exit { get; set; }
+
     /// <summary>Whether it is back at its home, idle, to hand back to its idle movement (<see cref="ArcFlight"/>).</summary>
     public bool Returned { get; private set; }
 
@@ -303,9 +306,15 @@ public sealed class ArcEngagedFlight : IArcPilot
 
     ArcHoverInput IArcPilot.Steer(ArcPilotState state)
     {
+        Double3 location = state.Location;
+        if (Exit is { } exit)
+        {
+            Double3 way = Double3.From(exit.Point);
+            return _pilot.Steer(location, state.Velocity, state.Yaw, way, (way - location).Length(), default, null, exit.Speed);
+        }
+
         _pathing?.Step();
         _vantages.Step();
-        Double3 location = state.Location;
         ArcEngagedLeg leg = Mode switch
         {
             ArcEngagedMode.Notice => new ArcEngagedLeg(null, FacingFocus(location), 0),

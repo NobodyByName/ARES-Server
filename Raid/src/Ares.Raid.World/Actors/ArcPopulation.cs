@@ -269,7 +269,7 @@ public sealed partial class ArcPopulation
                 continue;
             }
 
-            despawned |= arc.Destroyed;
+            despawned |= arc is { Destroyed: true, Left: false };
             BudgetUsed -= living.Cost;
             _living.RemoveAt(index);
             if (living.Member is not { } member)

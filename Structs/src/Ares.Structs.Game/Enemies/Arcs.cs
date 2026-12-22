@@ -51,8 +51,11 @@ public static class Arcs
     /// <summary>The Rocketeer, a heavy flying drone that fires missiles.</summary>
     public static ArcClass Rocketeer => RocketeerArc.Class;
 
+    /// <summary>The Snitch, an unarmed flying scanner that calls in other ARCs.</summary>
+    public static ArcClass Snitch => SnitchArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
-    public static IReadOnlyList<ArcClass> All { get; } = [Wasp, Hornet, Pop, Firefly, Rocketeer];
+    public static IReadOnlyList<ArcClass> All { get; } = [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

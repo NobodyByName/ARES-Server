@@ -135,7 +135,7 @@ public sealed partial class WorldArcs
     /// <summary>
     /// An ARC's turret aim now: one entry per gun part of its weapon from the start of a pattern to its stop (tracking until
     /// ready, then holding the locked aim point), none otherwise. The entries name the pattern's target only while it is the
-    /// target the ARC shows.
+    /// target the ARC shows. An ARC with a scanner always has one entry, for the scanner.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The turret aim.</returns>
@@ -145,6 +145,11 @@ public sealed partial class WorldArcs
         if (_motions[arc.Index].Flame is { } flamer)
         {
             return FlameAim(arc, flamer.Control);
+        }
+
+        if (_motions[arc.Index].Scanner is { } scanner)
+        {
+            return ScannerAim(arc, scanner);
         }
 
         if (_motions[arc.Index].Fire is not { Phase: not ArcFirePhase.Idle } control)
