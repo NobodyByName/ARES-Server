@@ -5,12 +5,12 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>What the raid knows of a shooter when its bullet hits an ARC.</summary>
+/// <summary>What the raid knows of a shooter when its bullet hits something.</summary>
 /// <param name="Firearm">The technical name of the gun in its hands; null when none.</param>
 /// <param name="Pawn">Network id of its character, 0 when unknown.</param>
 /// <param name="Location">Where its character is, in world centimetres; null before its movement is known.</param>
 /// <param name="Target">Its character's component ARCs target (<see cref="ArcAiState.TargetComponentName"/>), 0 when unknown.</param>
-/// <param name="Vanished">The shooter vanished (an operator hid them): their hits still push ARCs, but no ARC is provoked by or hears them.</param>
+/// <param name="Vanished">The shooter vanished (an operator hid them): their hits still push ARCs and damage what they hit, but no ARC is provoked by or hears them.</param>
 public sealed record ArcShooter(string? Firearm, ulong Pawn, Vector3D? Location, ulong Target = 0, bool Vanished = false);
 
 /// <summary>
@@ -21,17 +21,19 @@ public sealed record ArcShooter(string? Firearm, ulong Pawn, Vector3D? Location,
 /// shooter's gun on the hit bone's part over the distance from the shooter's character (the bullet's trace start while
 /// the character's position is unknown), credited to the shooter's character. The hit ARC identifies the shooter and goes
 /// into combat on them (<see cref="WorldArcs.Provoke"/>), and every hit, on an ARC or not, is a shot the ARCs around may
-/// hear (<see cref="WorldArcs.HearShot"/>). It runs on the raid's network thread, like the ARCs' advance.
+/// hear (<see cref="WorldArcs.HearShot"/>). A hit on another player's character is handed on to the raid, which applies its
+/// damage. It runs on the raid's network thread, like the ARCs' advance.
 /// </summary>
 /// <param name="arcs">The raid's ARCs.</param>
 /// <param name="impacts">The force class of each firearm's bullets.</param>
 /// <param name="shooter">What the raid knows of a player, by user id; null when the player is unknown.</param>
-/// <param name="playerHit">Where a hit on another player's character goes (the raid applies its damage); null to ignore player hits.</param>
-public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<long, ArcShooter?> shooter, Action<BulletHit>? playerHit = null) : IBulletHitSink
+/// <param name="playerHit">Applies the damage of a hit on another player's character.</param>
+public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<long, ArcShooter?> shooter, Action<BulletHit> playerHit) : IBulletHitSink
 {
     private readonly WorldArcs _arcs = arcs ?? throw new ArgumentNullException(nameof(arcs));
     private readonly BulletImpacts _impacts = impacts ?? throw new ArgumentNullException(nameof(impacts));
     private readonly Func<long, ArcShooter?> _shooter = shooter ?? throw new ArgumentNullException(nameof(shooter));
+    private readonly Action<BulletHit> _playerHit = playerHit ?? throw new ArgumentNullException(nameof(playerHit));
 
     /// <summary>Hits that pushed an ARC.</summary>
     public int Applied { get; private set; }
@@ -54,7 +56,7 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
 
         if (hit.Target == BulletHitTarget.Player)
         {
-            playerHit?.Invoke(hit);
+            _playerHit(hit);
         }
 
         if (who is not { Vanished: true })

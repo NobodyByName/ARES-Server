@@ -1,11 +1,10 @@
-using Ares.Common.Game.Content;
+using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Players;
-using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
@@ -14,147 +13,175 @@ using Ares.Structs.Net.Replication;
 namespace Ares.Raid.Tests.World;
 
 /// <summary>
-/// Player bullets landing on another player's character: the raid resolves the hit on the victim's pawn, applies the
-/// shooter's firearm damage on the hit bone's zone through the victim's vitals, and the victim's channels settle death.
+/// Player bullets landing on another player's character: the raid applies the shooter's firearm damage on the hit bone's
+/// zone through the victim's vitals.
 /// </summary>
 public sealed class PlayerVsPlayerTests
 {
     private const long ShooterId = 42;
     private const long VictimId = 43;
+    private const string Body = "spine_03";
 
-    [Fact]
-    public void A_body_shot_takes_the_victims_health_and_the_hit_bones_multiplier_scales_head_and_leg_hits()
+    // Distances from the shooter in centimetres.
+    private const double Near = 300;
+    private const double Far = 20000;
+
+    [Theory]
+    [InlineData(Body, Near)]
+    [InlineData("head", Near)]
+    [InlineData("thigh_l", Near)]
+    [InlineData(Body, Far)]
+    public void A_hit_takes_the_guns_damage_at_its_distance_times_the_hit_bones_multiplier(string bone, double distance)
     {
-        (_, _, RaidWorld raid) = Pair();
-        RaidPlayer target = raid.Player(VictimId)!;
-        FirearmDefinition ferro = raid.GameData.ArcDamage.Firearm(GameNames.Items.FerroI)!;
-        double body = Damage(raid, "spine_03");
-        Assert.True(body > 0);
-        Assert.Equal(ArcDamageType.Blunt, target.Hits.Since(0)[0].Outcome.DamageType);
+        (_, ScriptedPlayer victim) = Pair();
+        RaidWorld raid = victim.Raid;
+        PlayerHitZones zones = raid.GameData.PlayerHitZones;
+        FirearmDefinition gun = raid.GameData.ArcDamage.Firearm(raid.Player(ShooterId)!.Weapons.Firearm)!;
+        ArcDamageRules rules = raid.GameData.ArcDamage.Rules;
+        double falloff = ArcDamageCalculator.Falloff(rules, gun, distance);
+        Assert.True(ArcDamageCalculator.Falloff(rules, gun, Far) < ArcDamageCalculator.Falloff(rules, gun, Near));
 
-        target.Vitals.SetHealth(target.Vitals.MaxHealth);
-        double head = Damage(raid, "head");
-        target.Vitals.SetHealth(target.Vitals.MaxHealth);
-        double leg = Damage(raid, "thigh_l");
+        PlayerDamageOutcome outcome = raid.ApplyPlayerBullet(Shot(victim, bone, distance))!;
 
-        double headRatio = raid.GameData.PlayerHitZones.BoneMultiplier("head") / raid.GameData.PlayerHitZones.BoneMultiplier("spine_03");
-        double legRatio = raid.GameData.PlayerHitZones.BoneMultiplier("thigh_l") / raid.GameData.PlayerHitZones.BoneMultiplier("spine_03");
-        Assert.Equal(body * headRatio, head, 1e-6);
-        Assert.Equal(body * legRatio, leg, 1e-6);
-        Assert.True(ferro.BasePhysicalDamage > 0);
+        Assert.Equal(ArcDamageType.Blunt, outcome.DamageType);
+        Assert.Equal(gun.BasePhysicalDamage * falloff, outcome.RawDamage, 1e-6);
+        Assert.Equal(outcome.RawDamage * zones.BoneMultiplier(bone), outcome.HealthDamage, 1e-6);
+        Assert.Equal(victim.Member.Vitals.MaxHealth - outcome.HealthDealt, victim.Member.Vitals.Health, 1e-6);
+        Assert.Equal(zones.BoneZone(bone) == ArmorZone.Head, Assert.Single(victim.Member.Hits.Since(0)).Headshot);
     }
 
     [Fact]
-    public void The_hit_is_credited_to_the_shooters_pawn_and_shows_the_victim_a_hit_reaction()
+    public void A_hit_is_credited_to_the_shooters_pawn()
     {
-        (_, _, RaidWorld raid) = Pair();
-        RaidPlayer target = raid.Player(VictimId)!;
-        ulong shooterPawn = raid.State.FindPlayer(ShooterId)!.Pawn;
-        ulong victimPawn = raid.State.FindPlayer(VictimId)!.Pawn;
+        (ScriptedPlayer shooter, ScriptedPlayer victim) = Pair();
+        BulletHit shot = Shot(victim, Body);
 
-        PlayerDamageOutcome? outcome = raid.ApplyPlayerBullet(Shot(ShooterId, VictimId, victimPawn, "spine_03"));
+        Assert.NotNull(victim.Raid.ApplyPlayerBullet(shot));
 
-        Assert.NotNull(outcome);
-        PlayerHitReport report = target.Hits.Since(0).Single();
-        Assert.Equal(shooterPawn, report.Source.Instigator);
-        Assert.Null(report.Source.Arc);
-        Assert.False(report.Headshot);
-        Assert.Contains($"player {VictimId} hit by player {ShooterId}", raid.PlayerDamage.Events[0], StringComparison.Ordinal);
+        PlayerHitSource source = Assert.Single(victim.Member.Hits.Since(0)).Source;
+        Assert.Equal((shooter.Player.Pawn, null, null), (source.Instigator, source.Arc, source.ProjectileClass));
+        Assert.Equal((shot.TraceStart, shot.ImpactPoint), (source.AttackOrigin, source.ImpactLocation));
+        Assert.Contains($"player {VictimId} hit by player {ShooterId}", Assert.Single(victim.Raid.PlayerDamage.Events), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Enough_shots_take_the_victims_last_health()
+    public void Hits_down_the_victim_then_kill_them_for_the_shooter()
     {
-        // Player damage is non-lethal by default (the shipped player-damage.json keeps health at 1); this raid turns it on.
-        (_, _, RaidWorld raid) = Pair(s_lethal.Value);
-        RaidPlayer target = raid.Player(VictimId)!;
-        ulong pawn = raid.State.FindPlayer(VictimId)!.Pawn;
-        PlayerDamageOutcome? last = null;
-        for (int shot = 0; shot < 200 && target.Vitals.Health > 0; shot++)
+        (_, ScriptedPlayer victim) = Pair();
+        PlayerVitals vitals = victim.Member.Vitals;
+
+        HitUntil(PlayerStateStatus.Dbno);
+        Assert.Equal((0, PlayerDeathCause.Damage), (vitals.Health, vitals.DownedCause));
+        Assert.Null(vitals.Death);
+        Assert.Equal("head", vitals.LatestDamage?.AffectedBone);
+
+        HitUntil(PlayerStateStatus.Dead);
+        Assert.Equal((PlayerDeathCause.Damage, ShooterId), (vitals.Death?.Cause, vitals.Death?.Killer));
+
+        return;
+
+        void HitUntil(PlayerStateStatus status)
         {
-            last = raid.ApplyPlayerBullet(Shot(ShooterId, VictimId, pawn, "spine_03"));
-        }
+            for (int shot = 0; shot < 200 && vitals.Status != status; shot++)
+            {
+                Assert.NotNull(victim.Raid.ApplyPlayerBullet(Shot(victim, "head")));
+            }
 
-        Assert.Equal(0, target.Vitals.Health);
-        Assert.True(last!.ReachedZero);
+            Assert.Equal(status, vitals.Status);
+        }
     }
 
     [Fact]
-    public void A_victim_who_left_or_vanished_takes_nothing_and_a_hit_with_no_victim_is_ignored()
+    public void A_vanished_victim_takes_nothing_until_they_show_again()
     {
-        (_, ScriptedPlayer victim, RaidWorld raid) = Pair();
-        RaidPlayer target = raid.Player(VictimId)!;
-        ulong pawn = raid.State.FindPlayer(VictimId)!.Pawn;
-        double before = target.Vitals.Health;
-
-        Assert.Null(raid.ApplyPlayerBullet(Shot(ShooterId, 0, pawn, "spine_03")));
+        (_, ScriptedPlayer victim) = Pair();
 
         victim.Channels.Vanish(true, out _);
-        Assert.Null(raid.ApplyPlayerBullet(Shot(ShooterId, VictimId, pawn, "spine_03")));
-        Assert.Equal(before, target.Vitals.Health);
+        AssertUnhurtBy(Shot(victim, Body), victim);
+
+        victim.Channels.Vanish(false, out _);
+        Assert.NotNull(victim.Raid.ApplyPlayerBullet(Shot(victim, Body)));
     }
 
     [Fact]
-    public void The_sink_routes_a_pawn_hit_to_the_victim()
+    public void A_victim_who_left_the_raid_takes_nothing()
     {
-        (_, _, RaidWorld raid) = Pair();
-        RaidPlayer target = raid.Player(VictimId)!;
-        ulong pawn = raid.State.FindPlayer(VictimId)!.Pawn;
-        double before = target.Vitals.Health;
+        (_, ScriptedPlayer victim) = Pair();
 
-        raid.BulletHits.Sink!.Hit(Shot(ShooterId, VictimId, pawn, "spine_03"));
+        victim.Worlds.Leave(victim.Raid.MatchId, [VictimId]);
 
-        Assert.True(target.Vitals.Health < before);
-        Assert.NotEmpty(target.Hits.Since(0));
+        Assert.True(victim.Member.Left);
+        AssertUnhurtBy(Shot(victim, Body), victim);
     }
 
-    // A body-shot's health damage on a fresh full-health victim.
-    private static double Damage(RaidWorld raid, string bone)
+    [Fact]
+    public void A_victim_who_departed_with_an_extraction_takes_nothing()
     {
-        ulong pawn = raid.State.FindPlayer(VictimId)!.Pawn;
-        PlayerDamageOutcome outcome = raid.ApplyPlayerBullet(Shot(ShooterId, VictimId, pawn, bone))!;
-        return outcome.HealthDealt;
+        (_, ScriptedPlayer victim) = Pair();
+        (_, double at) = victim.Settle(30, 101, victim.Member.Spawn.Location);
+
+        victim.Channels.Extract();
+        victim.Service(at + 0.05);
+
+        Assert.True(victim.Member.Departed);
+        AssertUnhurtBy(Shot(victim, Body), victim);
     }
 
-    // The shipped content with lethal player damage on, loaded once per test run.
-    private static readonly Lazy<RaidGameData> s_lethal = new(() =>
+    [Fact]
+    public void A_hit_without_a_victim_or_from_a_shooter_without_a_gun_does_nothing()
     {
-        string directory = Path.Combine(Path.GetTempPath(), "ares-pvp-lethal-" + Guid.NewGuid().ToString("N"));
-        try
-        {
-            ShippedContent.CopyTo(directory);
-            File.WriteAllText(Path.Combine(directory, AresContent.PlayerDamageFile),
-                """{ "lethal": true, "healthFloor": 1, "damageMultiplier": 1, "hitZones": { "headTop": 0.13, "legsBottom": 0.4 } }""");
-            return new RaidGameData(TestGameData.Data, AresContent.Load(directory));
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
-    });
+        (_, ScriptedPlayer victim) = Pair();
 
-    private static (ScriptedPlayer Shooter, ScriptedPlayer Victim, RaidWorld Raid) Pair(RaidGameData? gameData = null)
+        AssertUnhurtBy(Shot(victim, Body) with { Victim = 0 }, victim);
+
+        ScriptedPlayer unarmed = new(victim, 44, InventoryTests.StandardLoadout() with { UserId = 44 });
+        Assert.Null(unarmed.Member.Weapons.Firearm);
+        AssertUnhurtBy(Shot(victim, Body) with { Shooter = 44 }, victim);
+    }
+
+    [Fact]
+    public void Squadmates_hurt_each_other()
     {
-        ScriptedPlayer shooter = new(loadout: WeaponTests.WithWeapons(), gameData: gameData);
+        ScriptedPlayer shooter = new(loadout: WeaponTests.WithWeapons(), party: [ShooterId, VictimId]);
+        shooter.Possess();
+        ScriptedPlayer mate = new(shooter, VictimId, reserved: true);
+        mate.Possess();
+        Assert.Equal(shooter.Player.Squad, mate.Player.Squad);
+
+        Assert.NotNull(mate.Raid.ApplyPlayerBullet(Shot(mate, Body)));
+        Assert.False(mate.Member.Vitals.IsFullHealth);
+    }
+
+    private static void AssertUnhurtBy(BulletHit shot, ScriptedPlayer victim)
+    {
+        Assert.Null(victim.Raid.ApplyPlayerBullet(shot));
+        Assert.True(victim.Member.Vitals.IsFullHealth);
+        Assert.Equal(0, victim.Member.Hits.End);
+        Assert.Empty(victim.Raid.PlayerDamage.Events);
+    }
+
+    private static (ScriptedPlayer Shooter, ScriptedPlayer Victim) Pair()
+    {
+        ScriptedPlayer shooter = new(loadout: WeaponTests.WithWeapons());
         shooter.Possess();
         ScriptedPlayer victim = new(shooter, VictimId);
         victim.Possess();
-        return (shooter, victim, shooter.Raid);
+        return (shooter, victim);
     }
 
-    private static BulletHit Shot(long shooter, long victim, ulong pawn, string bone)
+    // The shooter's movement is not known in these raids, so the distance is that of the bullet's trace start.
+    private static BulletHit Shot(ScriptedPlayer victim, string bone, double distance = Near)
     {
-        Vector3D at = new(300, 0, 100);
-        Vector3D start = at with { X = at.X - 300 };
+        Vector3D at = victim.Member.Spawn.Location;
         HitResult result = new()
         {
             BlockingHit = true,
             Location = at,
             ImpactPoint = at,
-            TraceStart = start,
+            TraceStart = at with { X = at.X - distance },
             TraceEnd = at with { X = at.X + 1000 },
             BoneName = new NetworkName(bone, 0),
         };
-        return new BulletHit(shooter, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Player, pawn, null, result, 19000, at, 0, victim);
+        return new BulletHit(ShooterId, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Player, victim.Player.Pawn, null, result, 19000, at, 0, VictimId);
     }
 }

@@ -23,11 +23,14 @@ public sealed class PlayerDamageLog
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="hit">The hit.</param>
-    /// <param name="source">What dealt it, for the log: an ARC, or an operator.</param>
+    /// <param name="source">What dealt it, for the log: an ARC, another player, a fall or an operator.</param>
     /// <param name="shown">Where it came from and where it landed, as clients are shown it.</param>
     /// <param name="cause">What a downing or killing hit counts as.</param>
+    /// <param name="attacker">The player who dealt it, or null.</param>
+    /// <param name="bone">The bone it struck, or null when unknown.</param>
     /// <returns>What the hit did.</returns>
-    public PlayerDamageOutcome Apply(RaidPlayer player, PlayerHit hit, string source, PlayerHitSource shown, PlayerDeathCause cause = PlayerDeathCause.Damage)
+    public PlayerDamageOutcome Apply(RaidPlayer player, PlayerHit hit, string source, PlayerHitSource shown, PlayerDeathCause cause = PlayerDeathCause.Damage,
+        long? attacker = null, string? bone = null)
     {
         ArgumentNullException.ThrowIfNull(player);
         ArgumentNullException.ThrowIfNull(hit);
@@ -35,8 +38,8 @@ public sealed class PlayerDamageLog
         ArgumentNullException.ThrowIfNull(shown);
         PlayerStateStatus before = player.Vitals.Status;
         double dbnoHealth = player.Vitals.DbnoHealth;
-        PlayerDamageOutcome outcome = player.Vitals.ApplyDamage(hit, new DamageTaken(shown.ImpactLocation, shown.AttackOrigin,
-            TotalDamage: hit.Damage.Sum(part => part.Amount)), cause);
+        PlayerDamageOutcome outcome = player.Vitals.ApplyDamage(hit, new DamageTaken(shown.ImpactLocation, shown.AttackOrigin, bone,
+            TotalDamage: hit.Damage.Sum(part => part.Amount)), cause, attacker);
         if (outcome.RawDamage <= 0)
         {
             return outcome;

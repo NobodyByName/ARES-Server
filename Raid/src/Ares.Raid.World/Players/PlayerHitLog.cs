@@ -5,7 +5,7 @@ using Ares.Structs.Net.GameplayTags;
 namespace Ares.Raid.World.Players;
 
 /// <summary>Where a hit on a player came from and where it landed, as clients are shown it.</summary>
-/// <param name="Instigator">The actor that dealt it (an ARC), 0 for none.</param>
+/// <param name="Instigator">The actor that dealt it (an ARC or another player's character), 0 for none; clients are only told of an ARC.</param>
 /// <param name="Arc">The index of the ARC that dealt it, null for none; clients name it only while they have that ARC.</param>
 /// <param name="ProjectileClass">The class path of the projectile that dealt it, null for none; its default object is what dealt it.</param>
 /// <param name="AttackOrigin">Where the attack came from, in world centimetres.</param>

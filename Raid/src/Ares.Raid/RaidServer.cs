@@ -468,6 +468,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             ["bullet_hits"] = new JsonObject
             {
                 ["arc"] = channels.BulletHitCounts.Arc,
+                ["player"] = channels.BulletHitCounts.Player,
                 ["world"] = channels.BulletHitCounts.World,
                 ["unresolved"] = channels.BulletHitCounts.Unresolved,
                 ["undecoded"] = channels.BulletHitCounts.Undecoded,

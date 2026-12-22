@@ -26,7 +26,7 @@ public readonly record struct ShieldVitals(double Health, double MaxHealth, doub
 /// <c>PlayerVitals.Downed.cs</c>.
 /// <para>
 /// Not thread-safe: the raid's game loop owns it. Damage from ARCs (their world advances while the players' channels are
-/// serviced) and from operator commands (run between packets) both arrive on that loop.
+/// serviced), from other players' bullets and from operator commands (run between packets) all arrive on that loop.
 /// </para>
 /// </summary>
 public sealed partial class PlayerVitals
@@ -98,8 +98,9 @@ public sealed partial class PlayerVitals
     /// <param name="hit">The hit.</param>
     /// <param name="taken">Where the hit came from and landed, which the death animation of a downing or killing hit reads; null when unknown.</param>
     /// <param name="cause">What a downing or killing hit counts as.</param>
+    /// <param name="attacker">The player who dealt the hit, credited with the death when it kills; null when no player did.</param>
     /// <returns>What the hit did.</returns>
-    public PlayerDamageOutcome ApplyDamage(PlayerHit hit, DamageTaken? taken = null, PlayerDeathCause cause = PlayerDeathCause.Damage)
+    public PlayerDamageOutcome ApplyDamage(PlayerHit hit, DamageTaken? taken = null, PlayerDeathCause cause = PlayerDeathCause.Damage, long? attacker = null)
     {
         ArgumentNullException.ThrowIfNull(hit);
         double now = Now();
@@ -132,7 +133,7 @@ public sealed partial class PlayerVitals
             LatestDamage = taken;
         }
 
-        changed |= Hit(outcome, now, cause);
+        changed |= Hit(outcome, now, cause, attacker);
         if (changed)
         {
             Damaged?.Invoke(outcome);

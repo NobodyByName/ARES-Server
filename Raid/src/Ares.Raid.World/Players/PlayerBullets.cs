@@ -131,19 +131,9 @@ internal sealed class PlayerBullets
         NetObjectReference actor = hit.HitObject.Actor;
         ulong guid = actor.ByPath ? 0 : actor.Guid;
         WorldArc? arc = guid == 0 ? null : raid.Arcs.All.FirstOrDefault(candidate => candidate.Guid == guid);
-        long victim = 0;
-        if (arc is null && guid != 0)
-        {
-            foreach (RaidPlayer other in raid.Players)
-            {
-                if (other.Id != shooter && raid.State.FindPlayer(other.Id) is { } world && world.Pawn == guid)
-                {
-                    victim = other.Id;
-                    break;
-                }
-            }
-        }
-
+        long victim = arc is not null || guid == 0
+            ? 0
+            : raid.Players.FirstOrDefault(other => other.Id != shooter && raid.State.FindPlayer(other.Id)?.Pawn == guid)?.Id ?? 0;
         BulletHitTarget target = arc is not null ? BulletHitTarget.Arc
             : victim != 0 ? BulletHitTarget.Player
             : guid == 0 || NetGuid.IsStatic(guid) || known.Contains(guid) ? BulletHitTarget.World

@@ -35,7 +35,7 @@ public enum PlayerDeathCause : byte
 /// <summary>A character's death.</summary>
 /// <param name="At">The raid's world time of the death, in seconds.</param>
 /// <param name="Cause">What ended the character's life.</param>
-/// <param name="Killer">The player who killed the character, null when no player did.</param>
+/// <param name="Killer">The player whose hit or knockout killed the character, null when none did (it bled out, for one).</param>
 public sealed record PlayerDeath(double At, PlayerDeathCause Cause, long? Killer = null);
 
 /// <summary>
@@ -200,8 +200,8 @@ public sealed partial class PlayerVitals
     }
 
     // What a hit's outcome does to the life state: a lethal hit downs a character who is up, a downed character loses
-    // downed health, either for the given cause. Returns whether the life state or the downed health changed.
-    private bool Hit(PlayerDamageOutcome outcome, double now, PlayerDeathCause cause)
+    // downed health, either for the given cause and by the given player. Returns whether the life state or the downed health changed.
+    private bool Hit(PlayerDamageOutcome outcome, double now, PlayerDeathCause cause, long? attacker)
     {
         switch (Status)
         {
@@ -214,7 +214,7 @@ public sealed partial class PlayerVitals
                 }
 
                 Health = downing.Health;
-                GoDown(now, downing.DbnoHealth, cause);
+                GoDown(now, downing.DbnoHealth, cause, attacker);
                 return true;
             }
             case PlayerStateStatus.Dbno when _downed is { } downed:
@@ -227,7 +227,7 @@ public sealed partial class PlayerVitals
                 DbnoHealth = downed.DbnoHealth;
                 if (downed.DiedAt is { } died)
                 {
-                    Die(died, cause);
+                    Die(died, cause, attacker);
                 }
 
                 return true;
@@ -237,7 +237,7 @@ public sealed partial class PlayerVitals
         }
     }
 
-    private void GoDown(double at, double dbnoHealth, PlayerDeathCause cause)
+    private void GoDown(double at, double dbnoHealth, PlayerDeathCause cause, long? attacker = null)
     {
         _downed = new PlayerDownedState(_downedData!, _downedSettings, at, dbnoHealth);
         DbnoHealth = _downed.DbnoHealth;
@@ -246,7 +246,7 @@ public sealed partial class PlayerVitals
         SetStatus(PlayerStateStatus.Dbno);
         if (_downed.DiedAt is { } died)
         {
-            Die(died, cause);
+            Die(died, cause, attacker);
         }
     }
 
