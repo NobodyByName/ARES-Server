@@ -1,12 +1,16 @@
+using System.Text.Json;
 using Ares.Common.Control;
 using Ares.Common.Control.Server;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Skills;
 using Ares.Common.Logging;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
 using Ares.Raid.World.Players;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.Skills;
 using Ares.Structs.Net.Control;
 using Ares.Structs.Net.Replication;
 using ScenarioNames = Ares.Structs.Backend.Matchmaking.ScenarioNames;
@@ -329,6 +333,43 @@ public sealed class RaidAllocationTests
         Assert.Equal(200, result.StatusCode);
         Assert.NotNull(worlds.Current);
     }
+
+    [Fact]
+    public void Skills_reach_the_real_dam_world_through_the_allocation_api()
+    {
+        CharacterSkillDefinition carryWeight = TestGameData.Data.Skills.Registry.Levelable
+            .Single(skill => skill.Effect.Modifiers.Any(modifier => modifier.Attribute == PropertyNames.MaxWeight));
+        SkillRank rank = new(carryWeight.AssetId, 2);
+        PlayerLoadout loadout = World.InventoryTests.StandardLoadout() with { Skills = [rank] };
+        AllocationRequest request = Sent(Request() with { Loadouts = [loadout] });
+        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidAllocations allocations = new(s_endpoint, worlds, () => 0);
+
+        Assert.Equal(200, allocations.Reserve(request).StatusCode);
+
+        RaidPlayer raider = Assert.Single(worlds.Current!.Players);
+        Assert.Equal([rank], raider.Loadout.Skills);
+        Assert.Equal(raider.Inventory.MaxWeight + carryWeight.LevelValues[1], raider.Skills.Attribute(PropertyNames.MaxWeight, raider.Inventory.MaxWeight));
+        // The same ticket with other skills is another loadout.
+        Assert.Equal(200, allocations.Reserve(request).StatusCode);
+        Assert.Equal("session_allocation_conflict", allocations.Reserve(request with { Loadouts = [loadout with { Skills = [rank with { Rank = 3 }] }] }).Error);
+    }
+
+    [Fact]
+    public void A_skill_the_games_data_does_not_have_is_refused()
+    {
+        PlayerLoadout loadout = World.InventoryTests.StandardLoadout();
+        DamWorlds worlds = new(TestGameData.Raid, () => 0, "Lighting.GreyMorning", () => 123456789);
+        RaidAllocations allocations = new(s_endpoint, worlds, () => 0);
+
+        Assert.Equal("world_initialization_failed", allocations.Reserve(Request() with { Loadouts = [loadout with { Skills = [new SkillRank(1, 1)] }] }).Error);
+        Assert.Equal("invalid_session_loadout", allocations.Reserve(Request() with { Loadouts = [loadout with { Skills = [new SkillRank(1, 0)] }] }).Error);
+        Assert.Null(worlds.Current);
+    }
+
+    // The request as Raid gets it from Host.
+    private static AllocationRequest Sent(AllocationRequest request) =>
+        JsonSerializer.Deserialize<AllocationRequest>(JsonSerializer.SerializeToUtf8Bytes(request, AllocationApi.JsonOptions), AllocationApi.JsonOptions)!;
 
     [Fact]
     public void Prepared_worlds_retain_the_loadout_without_sharing_operator_mutations()
