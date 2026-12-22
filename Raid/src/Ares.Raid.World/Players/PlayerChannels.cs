@@ -88,6 +88,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerArcs _arcs;
     private PlayerFlares _flares;
     private PlayerElevators _elevators;
+    private PlayerHatches _hatches;
     private PlayerObserved _observed = new();
     private PlayerSquad _squad = new();
     private PlayerBullets _bullets = new();
@@ -116,6 +117,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _arcs = new PlayerArcs(raid.Channels.Arcs);
         _flares = new PlayerFlares(raid.Channels.Flares);
         _elevators = new PlayerElevators(raid.Channels.Elevators, raid.GameData.Map);
+        _hatches = new PlayerHatches(raid.Channels.Hatches);
         _popupsSent = member.Experience.PopupsEnd;
     }
 
@@ -124,10 +126,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // The families of world actors on this connection, in the order they are serviced. The flares come after the other
     // players, whose characters their launchers attach to.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _elevators, _observed, _bodyLoot, _knockouts, _squad, _flares];
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _elevators, _hatches, _observed, _bodyLoot, _knockouts, _squad, _flares];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _ladders, _ziplines, _elevators, _doors];
+    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _ladders, _ziplines, _elevators, _hatches, _doors];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -172,6 +174,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._arcs = _arcs.Copy();
         copy._flares = _flares.Copy();
         copy._elevators = _elevators.Copy();
+        copy._hatches = _hatches.Copy();
         copy._observed = _observed.Copy();
         copy._squad = _squad.Copy();
         copy._bullets = _bullets.Copy();
@@ -230,7 +233,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         {
             // The departure ended the character's shock, which its client still has to be shown.
             ServiceElectrified(io.Sender, now);
-            _departure.Service(this, _elevators, io.Sender, now);
+            _departure.Service(this, _elevators, _hatches, io.Sender, now);
             return;
         }
 
@@ -258,7 +261,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         ServiceExperience(io.Sender);
-        _departure.Service(this, _elevators, io.Sender, now);
+        _departure.Service(this, _elevators, _hatches, io.Sender, now);
     }
 
     /// <inheritdoc />
@@ -477,7 +480,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private bool LifeAllows(ulong target) => _member.Vitals.Status switch
     {
         PlayerStateStatus.Alive => true,
-        PlayerStateStatus.Dbno => PlayerDoors.UsableWhileDowned(_raid, target) || PlayerElevators.UsableWhileDowned(_raid, target),
+        PlayerStateStatus.Dbno => PlayerDoors.UsableWhileDowned(_raid, target) || PlayerElevators.UsableWhileDowned(_raid, target)
+            || PlayerHatches.UsableWhileDowned(_raid, target),
         _ => false,
     };
 
@@ -742,7 +746,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target));
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _elevators.Descending || _knockouts.Holding;
+    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _elevators.Descending || _hatches.Leaving || _knockouts.Holding;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.LogUnhandled(InteractionRequest request)

@@ -14,7 +14,11 @@ namespace Ares.Common.Game;
 /// Seconds a locked room's exploit prevention area keeps firing after the last player left it (its jets fire while a
 /// player is inside the still-locked room); 0 turns the trap off.
 /// </param>
-public sealed record RaidSettings(int LootCullDistance, int ExtractionSeconds, int ExtractionReadySeconds, int ExploitTrapResetSeconds)
+/// <param name="HatchOpenSeconds">
+/// Seconds an unlocked raider hatch stays open before it closes and needs a key again; a player already leaving through
+/// it still gets out.
+/// </param>
+public sealed record RaidSettings(int LootCullDistance, int ExtractionSeconds, int ExtractionReadySeconds, int ExploitTrapResetSeconds, int HatchOpenSeconds)
 {
     /// <summary>Default of <see cref="LootCullDistance"/>.</summary>
     public const int DefaultLootCullDistance = 20000;
@@ -28,7 +32,10 @@ public sealed record RaidSettings(int LootCullDistance, int ExtractionSeconds, i
     /// <summary>Default of <see cref="ExploitTrapResetSeconds"/>: the area's own reset time (<c>TimeToReset</c>).</summary>
     public const int DefaultExploitTrapResetSeconds = 10;
 
+    /// <summary>Default of <see cref="HatchOpenSeconds"/>: the hatch settings' own extraction time (<c>DefaultExtractionTime</c>).</summary>
+    public const int DefaultHatchOpenSeconds = 15;
+
     /// <summary>The settings with every default.</summary>
     public static RaidSettings Default { get; } = new(DefaultLootCullDistance, DefaultExtractionSeconds, DefaultExtractionReadySeconds,
-        DefaultExploitTrapResetSeconds);
+        DefaultExploitTrapResetSeconds, DefaultHatchOpenSeconds);
 }

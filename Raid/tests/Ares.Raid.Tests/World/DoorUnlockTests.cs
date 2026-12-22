@@ -173,7 +173,7 @@ public sealed class DoorUnlockTests
         session.Raid.Channels.ExploitAreas.Channel(session.Raid.Doors.Areas.Single(area => area.Door == door).Index);
 
     // Places one item of asset assetId in the standard backpack's sixth slot.
-    private static PlayerLoadout WithBackpackItem(PlayerLoadout loadout, long assetId)
+    internal static PlayerLoadout WithBackpackItem(PlayerLoadout loadout, long assetId)
     {
         InventoryItem branch = loadout.Items.Single(item => TestGameData.Items.Definitions.StandardBranch(item.GameAssetId) == TestGameData.Loadout.Branches.Backpack);
         InventoryItem backpack = loadout.Items.Single(item => item.InstanceId == branch.Slots[0]);

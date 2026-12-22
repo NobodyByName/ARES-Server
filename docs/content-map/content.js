@@ -69,7 +69,7 @@ globalThis.AresContent = {
               "name": "Extraction",
               "id": "extraction",
               "status": "working",
-              "note": "Elevators only; broken elevators and other extraction types are missing."
+              "note": "Elevators; Raider Hatches are in but not yet shown in a live run. Broken elevators and other extraction types are missing."
             },
             {
               "name": "Surrender",
@@ -510,9 +510,33 @@ globalThis.AresContent = {
                   "status": "done"
                 },
                 {
+                  "name": "Old Baron",
+                  "technical": "DA_ExtractionPoint_OldBaron",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Pump House",
+                  "technical": "DA_ExtractionPoint_PumpHouse",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
                   "name": "Red Lake Balcony",
                   "technical": "DA_ExtractionPoint_RedLakeBalcony",
                   "status": "done"
+                },
+                {
+                  "name": "Spillway",
+                  "technical": "DA_ExtractionPoint_Spillway",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Sunroof",
+                  "technical": "DA_ExtractionPoint_Sunroof",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 },
                 {
                   "name": "Swamp Lift",
@@ -1043,11 +1067,6 @@ globalThis.AresContent = {
               "status": "missing"
             },
             {
-              "name": "Old Baron",
-              "technical": "DA_ExtractionPoint_OldBaron",
-              "status": "missing"
-            },
-            {
               "name": "Old Town",
               "technical": "DA_ExtractionPoint_OldTown",
               "status": "missing"
@@ -1060,21 +1079,6 @@ globalThis.AresContent = {
             {
               "name": "Practice Range",
               "technical": "DA_ExtractionPoint_PracticeRange",
-              "status": "missing"
-            },
-            {
-              "name": "Pump House",
-              "technical": "DA_ExtractionPoint_PumpHouse",
-              "status": "missing"
-            },
-            {
-              "name": "Spillway",
-              "technical": "DA_ExtractionPoint_Spillway",
-              "status": "missing"
-            },
-            {
-              "name": "Sunroof",
-              "technical": "DA_ExtractionPoint_Sunroof",
               "status": "missing"
             },
             {

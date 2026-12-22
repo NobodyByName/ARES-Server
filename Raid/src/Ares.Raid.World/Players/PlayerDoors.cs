@@ -316,13 +316,13 @@ internal sealed class PlayerDoors : IPlayerFamily
     private bool Unlock(IPlayerChannelsContext player, Door door, uint frame)
     {
         RaidInventory inventory = player.Member.Inventory;
-        if (door.Keys.Any(key => inventory.Carrying(key.AssetIndexes) < key.Amount))
+        if (!UnlockKeys.Carried(inventory, door.Keys))
         {
             MissingKeys++;
             return false;
         }
 
-        if (door.Keys.Where(key => key.Consume).Aggregate(false, (taken, key) => inventory.Take(key.AssetIndexes, key.Amount) | taken))
+        if (UnlockKeys.Consume(inventory, door.Keys))
         {
             player.InventoryChangedAt(frame);
         }

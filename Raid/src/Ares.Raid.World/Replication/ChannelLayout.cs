@@ -56,7 +56,8 @@ public sealed class ChannelLayout
     /// <param name="maxPlayers">Most players the raid can hold.</param>
     /// <param name="exploitAreas">Number of locked rooms' exploit prevention areas.</param>
     /// <param name="ziplines">Number of rideable map ziplines.</param>
-    public ChannelLayout(int globals, int doors, int ladders, int elevators, int maxPlayers, int exploitAreas, int ziplines)
+    /// <param name="hatches">Number of raider hatches.</param>
+    public ChannelLayout(int globals, int doors, int ladders, int elevators, int maxPlayers, int exploitAreas, int ziplines, int hatches)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -69,6 +70,7 @@ public sealed class ChannelLayout
         ExploitAreas = new ChannelRange(Arcs.End, exploitAreas);
         Ziplines = new ChannelRange(ExploitAreas.End, ziplines);
         Flares = new ChannelRange(Ziplines.End, FlareChannels);
+        Hatches = new ChannelRange(Flares.End, hatches);
     }
 
     /// <summary>The map's global actors, one channel each.</summary>
@@ -105,6 +107,9 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the downed raiders' flare launchers and flares share.</summary>
     public ChannelRange Flares { get; }
+
+    /// <summary>The raider hatches, one channel each.</summary>
+    public ChannelRange Hatches { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

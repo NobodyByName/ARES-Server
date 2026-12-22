@@ -61,12 +61,15 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
             [KnownEnums.NetRole, KnownEnums.GamePhase, KnownEnums.ViewTargetBlendFunction, DoorClasses.InteractionState,
                 DoorClasses.ExploitPreventionAreaState, ExtractionClasses.StateEnum, KnownEnums.ItemContainerSoundState, KnownEnums.ItemEndUseReason,
                 KnownEnums.ItemUseEffectPositionSource, KnownEnums.EmoteLocoMode, KnownEnums.EmoteQuickReplyState, KnownEnums.PingBroadcastType,
-                KnownEnums.ExperienceRewardSource, KnownEnums.AnnouncementPriority, DownedProtocol.PlayerStateStatusEnum],
+                KnownEnums.ExperienceRewardSource, KnownEnums.AnnouncementPriority, DownedProtocol.PlayerStateStatusEnum, HatchClasses.InteractionTypeEnum,
+                HatchClasses.CollisionEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
-        Doors = new DoorCatalog(Replication, paths, gameData.Map, gameData.Data.Items);
+        UnlockKeys keys = new(gameData.Data.Items);
+        Doors = new DoorCatalog(Replication, paths, gameData.Map, keys);
         Ladders = new LadderCatalog(Replication, paths, gameData.Map);
         Extraction = new ExtractionCatalog(Replication, paths, gameData.Map, gameData.Settings);
+        Hatches = new HatchCatalog(Replication, gameData.Map, keys);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
     }
 
@@ -97,6 +100,8 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
     internal DoorCatalog Doors { get; }
 
     internal LadderCatalog Ladders { get; }
+
+    internal HatchCatalog Hatches { get; }
 
     internal ZiplineCatalog Ziplines { get; }
 

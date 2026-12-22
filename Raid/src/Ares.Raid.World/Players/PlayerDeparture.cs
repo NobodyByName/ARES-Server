@@ -11,8 +11,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The end of a player's round on the controller, step by step, until the end of the round or the fallback back to the
-/// main menu: after a departure with an extraction elevator (once an elevator left with the player inside, or an operator
-/// extracted them), or after the death of their character, whose body stays in the raid.
+/// main menu: after a departure (once an elevator left with the player inside, the player went out through a raider hatch,
+/// or an operator extracted them), or after the death of their character, whose body stays in the raid.
 /// </summary>
 internal sealed class PlayerDeparture
 {
@@ -20,10 +20,10 @@ internal sealed class PlayerDeparture
     // to say it is ready for the end of the round before sending it back to the main menu instead.
     private const double FallbackSeconds = 20.0;
 
-    // This player's departure (the elevator's index, null for an operator extraction, and the server world time it
-    // left), or the server world time of their defeat; whether an operator asked for an extraction, the export naming the
-    // controller's end-of-round component, and the server world times of each end-of-round step.
-    private (int? Elevator, double At)? _departure;
+    // This player's departure (the elevator's index, hatch and the hatch's index, or operator, and the server world time
+    // they left), or the server world time of their defeat; whether an operator asked for an extraction, the export naming
+    // the controller's end-of-round component, and the server world times of each end-of-round step.
+    private (string Exit, double At)? _departure;
     private double? _defeatAt;
     private bool _requested;
     private ReliableKey? _endOfRoundExport;
@@ -32,15 +32,15 @@ internal sealed class PlayerDeparture
     private double? _endAt;
     private double? _fallbackAt;
 
-    /// <summary>Whether an elevator left with the player: their input no longer acts or moves in the raid.</summary>
+    /// <summary>Whether the player left the raid (elevator, raider hatch or operator): their input no longer acts or moves in it.</summary>
     public bool Departed => _departure is not null;
 
     /// <summary>Whether the end-of-round transition started: the client may now say it is ready for the end of the round.</summary>
     public bool Transitioning => _transitionAt is not null;
 
     /// <summary>
-    /// The departure as elevator@server time it left (operator@ for an operator extraction, death@ for a defeat), then each
-    /// end-of-round step with its server time: transition (the client starts its end of round), ready (the client is ready
+    /// The departure as elevator@server time it left (hatch and its index for a raider hatch, operator@ for an operator
+    /// extraction, death@ for a defeat), then each end-of-round step with its server time: transition (the client starts its end of round), ready (the client is ready
     /// for it), end (the end of round sent) or fallback (no ready in time: sent back to the main menu). Empty before a
     /// departure or defeat.
     /// </summary>
@@ -53,7 +53,7 @@ internal sealed class PlayerDeparture
     ]).OfType<string>());
 
     private string? Start => _departure is { } departure
-        ? $"{departure.Elevator?.ToString(CultureInfo.InvariantCulture) ?? "operator"}@{PlayerChannels.Seconds(departure.At)}"
+        ? $"{departure.Exit}@{PlayerChannels.Seconds(departure.At)}"
         : _defeatAt is { } defeat ? $"death@{PlayerChannels.Seconds(defeat)}" : null;
 
     /// <summary>Copies the departure for speculative packet processing; it holds values only.</summary>
@@ -78,7 +78,7 @@ internal sealed class PlayerDeparture
     public void Ready(RaidWorld raid) => _readyAt ??= raid.WorldSeconds(raid.Clock());
 
     /// <summary>
-    /// Ends this player's round once an elevator left with them inside (its doors closed): the extraction, the
+    /// Ends this player's round once an elevator left with them inside (its doors closed) or they went out through a hatch: the extraction, the
     /// controller's end-of-round component and its quest progress, the end-of-round data (the experience earned, no journey),
     /// the transition to the end-of-round screen and the end of the data. Once their character died and its client was
     /// shown the death, the defeat instead (<see cref="ServiceDefeat"/>). The client then collects its data and says when
@@ -87,9 +87,10 @@ internal sealed class PlayerDeparture
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="elevators">The player's elevators, whose descend hold ends with the departure.</param>
+    /// <param name="hatches">The player's raider hatches, which they no longer leave through after the departure.</param>
     /// <param name="sender">The connection's sender.</param>
     /// <param name="now">Raid clock.</param>
-    public void Service(IPlayerChannelsContext player, PlayerElevators elevators, ReliableSender sender, double now)
+    public void Service(IPlayerChannelsContext player, PlayerElevators elevators, PlayerHatches hatches, ReliableSender sender, double now)
     {
         RaidWorld raid = player.Raid;
         double at = raid.WorldSeconds(now);
@@ -109,17 +110,20 @@ internal sealed class PlayerDeparture
                 return;
             }
 
-            if ((LeftWithElevator(player, at) ?? (_requested ? (null, at) : null)) is not { } departure)
+            HatchDeparture? hatch = raid.HatchStates.Departure(player.Member.Id);
+            (string Exit, double At)? left = hatch is { } through ? (string.Create(CultureInfo.InvariantCulture, $"hatch{through.Hatch}"), through.At) : LeftWithElevator(player, at);
+            if ((left ?? (_requested ? ("operator", at) : null)) is not { } departure)
             {
                 return;
             }
 
             _departure = departure;
             elevators.Depart();
+            hatches.Interrupt(player);
             player.Member.Depart();
             player.QueueControllerCall(sender, FunctionNames.ClientNotifyExtracted, new Dictionary<string, object?>
             {
-                [PropertyNames.ExtractionType] = new GameplayTag(raid.GameData.Map.ExtractionElevator.ExtractionType),
+                [PropertyNames.ExtractionType] = new GameplayTag(hatch is null ? raid.GameData.Map.ExtractionElevator.ExtractionType : raid.GameData.Map.ExtractionHatch.ExtractionType),
             });
             _endOfRoundExport = sender.Queue(Bunches.Exports(raid.State.EndOfRoundExports(player.Player), [player.Player.EndOfRound]));
             return;
@@ -256,7 +260,7 @@ internal sealed class PlayerDeparture
     }
 
     // The elevator that left with this player inside and when it left (its doors closed), once it has.
-    private static (int? Elevator, double At)? LeftWithElevator(IPlayerChannelsContext player, double at)
+    private static (string Exit, double At)? LeftWithElevator(IPlayerChannelsContext player, double at)
     {
         RaidWorld raid = player.Raid;
         foreach (ExtractionPoint point in raid.Extraction.Points)
@@ -264,7 +268,7 @@ internal sealed class PlayerDeparture
             if (raid.ExtractionStates.Departure(point.Index) is { } departure && departure.Players.Contains(player.Member.Id)
                 && at >= departure.At + raid.GameData.Map.ExtractionElevator.DoorsSeconds)
             {
-                return (point.Index, departure.At + raid.GameData.Map.ExtractionElevator.DoorsSeconds);
+                return (point.Index.ToString(CultureInfo.InvariantCulture), departure.At + raid.GameData.Map.ExtractionElevator.DoorsSeconds);
             }
         }
 

@@ -4,8 +4,8 @@ namespace Ares.Structs.Game.World;
 /// The interactions a downed character may use. An interaction's availability check refuses a downed interactor unless the
 /// interaction's description tags hold <c>Ability.Interact.DBNOInteractable</c>; the script classes add that tag in their
 /// constructors, so no asset of the game stores it. Of the interactions the server drives, the doors' open/close and
-/// unlock buttons and the elevators' call button and descend switches carry it; door breaching, elevator repair, ladders,
-/// zip lines, loot containers, pickups and bodies do not.
+/// unlock buttons, the elevators' call button and descend switches and both interactions of the raider hatches carry it;
+/// door breaching, elevator repair, ladders, zip lines, loot containers, pickups and bodies do not.
 /// </summary>
 public static class DownedInteractable
 {
@@ -13,6 +13,7 @@ public static class DownedInteractable
     {
         [DoorClasses.ActorClass] = [.. DoorClasses.InteractionComponents, DoorClasses.UnlockInteractionComponent],
         [ExtractionClasses.ActorClass] = [.. ExtractionClasses.Buttons.Where(button => button.Role != ExtractionButtonRole.Repair).Select(button => button.Component)],
+        [HatchClasses.ActorClass] = [HatchClasses.UnlockComponent, HatchClasses.ExtractionComponent],
     };
 
     /// <summary>Whether a downed character may use an interaction component.</summary>

@@ -41,8 +41,8 @@ public sealed class CommandLineTests
             Assert.Null(RaidConfiguration.Parse(required).ContentDirectory);
             Assert.Equal(Path.GetFullPath("content"), RaidConfiguration.Parse([.. required, "--content-dir", "content"]).ContentDirectory);
             Assert.Equal(RaidSettings.Default, RaidConfiguration.Parse(required).Settings);
-            Assert.Equal(new RaidSettings(5000, 60, 10, RaidSettings.DefaultExploitTrapResetSeconds),
-                RaidConfiguration.Parse([.. required, "--loot-cull-distance", "5000", "--extraction-seconds", "60", "--extraction-ready-seconds", "10"]).Settings);
+            Assert.Equal(new RaidSettings(5000, 60, 10, RaidSettings.DefaultExploitTrapResetSeconds, 30), RaidConfiguration.Parse(
+                [.. required, "--loot-cull-distance", "5000", "--extraction-seconds", "60", "--extraction-ready-seconds", "10", "--hatch-open-seconds", "30"]).Settings);
         }
         finally
         {
@@ -77,6 +77,7 @@ public sealed class CommandLineTests
     [InlineData("--extraction-seconds", "-1")]
     [InlineData("--extraction-ready-seconds", "-1")]
     [InlineData("--exploit-trap-reset-seconds", "-1")]
+    [InlineData("--hatch-open-seconds", "0")]
     public void Raid_settings_out_of_range_are_rejected(string option, string value)
     {
         Assert.Contains(option, Assert.Throws<CommandLineException>(() => RaidConfiguration.Parse([option, value])).Message, StringComparison.Ordinal);

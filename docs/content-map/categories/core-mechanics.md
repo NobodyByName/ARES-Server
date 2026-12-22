@@ -28,7 +28,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-1-0"></a>Matchmaking | Working | Dam only. |
 | <a id="content-root-0-1-1"></a>Spawning in | Working | Party spawns need more testing. |
 | <a id="content-root-0-1-2"></a>Map bounds | Working | The snap hook and ziplines at the edge are untested, and nothing happens to a player who gets past the walls. |
-| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators only; broken elevators and other extraction types are missing. |
+| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators; Raider Hatches are in but not yet shown in a live run. Broken elevators and other extraction types are missing. |
 | <a id="content-root-0-1-4"></a>Surrender | Working | The character is killed where it stands and leaves a body. |
 | <a id="content-root-0-1-5"></a>Disconnects | Working | Other players still see the leaver's animations running. |
 | <a id="content-root-0-1-6"></a>Rejoining a raid | Not implemented |  |

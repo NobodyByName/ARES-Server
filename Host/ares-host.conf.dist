@@ -75,6 +75,8 @@ extraction-ready-seconds = 45
 # Seconds a locked room's anti-exploit jets keep firing after the last player left the still-locked room: 0 or more,
 # 0 turns the trap off.
 exploit-trap-reset-seconds = 10
+# Seconds an unlocked raider hatch stays open before it closes and needs a key again: at least 1.
+hatch-open-seconds = 15
 # Folder with the game data written by ARES-GameDataExtract (see docs/game-data.md).
 # Required: Host and every raid refuse to start without it.
 game-data-dir =

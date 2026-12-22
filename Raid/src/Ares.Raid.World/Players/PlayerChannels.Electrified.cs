@@ -47,6 +47,7 @@ public sealed partial class PlayerChannels
         {
             InterruptInteractions(sender);
             _elevators.Interrupt(this);
+            _hatches.Interrupt(this);
         }
 
         if (_electrifiedEffects.Length > 0)

@@ -72,8 +72,10 @@ public sealed class WorldDataTests
     }
 
     [Fact]
-    public void A_downed_character_may_use_door_buttons_and_elevator_calls_and_descents_only()
+    public void A_downed_character_may_use_door_buttons_elevator_calls_and_descents_and_hatches_only()
     {
+        Assert.True(DownedInteractable.Allows(HatchClasses.ActorClass, HatchClasses.UnlockComponent));
+        Assert.True(DownedInteractable.Allows(HatchClasses.ActorClass, HatchClasses.ExtractionComponent));
         Assert.All(DoorClasses.InteractionComponents, component => Assert.True(DownedInteractable.Allows(DoorClasses.ActorClass, component)));
         Assert.True(DownedInteractable.Allows(DoorClasses.ActorClass, DoorClasses.UnlockInteractionComponent));
         Assert.False(DownedInteractable.Allows(DoorClasses.ActorClass, DoorClasses.BreachInteractionComponent));

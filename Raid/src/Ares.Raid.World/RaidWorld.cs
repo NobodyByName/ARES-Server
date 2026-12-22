@@ -59,6 +59,8 @@ public sealed class RaidWorld
         Ziplines = worlds.Ziplines;
         Extraction = worlds.Extraction;
         ExtractionStates = new ExtractionStates(map, GameData.Settings, Extraction.Points.Count);
+        Hatches = worlds.Hatches;
+        HatchStates = new HatchStates(map.ExtractionHatch, GameData.Settings.HatchOpenSeconds, Hatches.Hatches.Count);
         Clock = worlds.Clock;
         FramesSection = worlds.Profile.Section(PlayerProfileGroup, "frames");
         FamilySections = worlds.Profile.Sections(PlayerProfileGroup);
@@ -94,7 +96,8 @@ public sealed class RaidWorld
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit));
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision);
         LooseLoot.Place(Pickups);
-        Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count);
+        Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
+            Hatches.Hatches.Count);
         StaticActors =
         [
             new StaticWorldActor(ChannelLayout.LevelScript, Imports.LevelScriptGuid, map.World.LevelScriptClass, [replication.Encode(map.World.LevelScriptClass, new Dictionary<string, object?>
@@ -299,6 +302,12 @@ public sealed class RaidWorld
 
     /// <summary>The sound of the warnings of an elevator's shutdown (<see cref="WorldImports.Sounds"/>), or 0 for none.</summary>
     public ulong ShutdownSound { get; }
+
+    /// <summary>The raider hatches.</summary>
+    public HatchCatalog Hatches { get; }
+
+    /// <summary>Raider hatch state of this raid.</summary>
+    public HatchStates HatchStates { get; }
 
     /// <summary>
     /// The players still in the raid (not left, not departed with an elevator, not dead; a downed one counts) whose last
@@ -528,8 +537,9 @@ public sealed class RaidWorld
         }
     }
 
-    // Whether a player is on their way out of the raid, inside an elevator that left.
-    private bool Leaving(long player) => Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true);
+    // Whether a player is on their way out of the raid: inside an elevator that left, or through a hatch.
+    private bool Leaving(long player) => HatchStates.Departure(player) is not null
+        || Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true);
 
     /// <summary>The players' input frame service in the loop profile.</summary>
     internal LoopProfile.Timed FramesSection { get; }

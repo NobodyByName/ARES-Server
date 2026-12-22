@@ -205,6 +205,7 @@ public sealed class ConfigurationFileTests : IDisposable
     [InlineData("raid-start-attempts = 0", "--raid-start-attempts must be 1-100")]
     [InlineData("loot-cull-distance = 0", "--loot-cull-distance must be at least 1")]
     [InlineData("extraction-ready-seconds = -1", "--extraction-seconds and --extraction-ready-seconds must be 0 or more")]
+    [InlineData("hatch-open-seconds = 0", "--hatch-open-seconds must be at least 1")]
     [InlineData("raid-control-port = 18079\nraid-capacity = 2", "must not include the Host --port")]
     [InlineData("raid-port = 65535\nraid-capacity = 2", "one port from 1 to 65535")]
     [InlineData("archive-keys-file =", "must not be empty")]

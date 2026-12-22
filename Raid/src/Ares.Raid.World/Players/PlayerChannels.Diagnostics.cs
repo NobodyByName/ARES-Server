@@ -275,8 +275,23 @@ public sealed partial class PlayerChannels
         .Where(entry => entry.Departure is not null)
         .Select(entry => $"{entry.Index}@{entry.Departure!.At.ToString("0.000", CultureInfo.InvariantCulture)}:{string.Join(' ', entry.Departure.Players)}"));
 
+    /// <summary>Raider hatches whose state and interactions this client has.</summary>
+    public int HatchesReady => _hatches.Ready;
+
+    /// <summary>Raider hatch states this client has, by hatch index, as hatch:state@server world time it started.</summary>
+    public string HatchStates => _hatches.States;
+
+    /// <summary>Raider hatches unlocked by this player.</summary>
+    public int HatchUnlocks => _hatches.Unlocks;
+
+    /// <summary>Hatch unlock presses refused because the player lacked the key.</summary>
+    public int MissingHatchKeys => _hatches.MissingKeys;
+
+    /// <summary>Times this player started leaving through a raider hatch.</summary>
+    public int HatchExits => _hatches.Exits;
+
     /// <summary>
-    /// This player's departure with an elevator, as elevator@server time it left, then each end-of-round step with its
+    /// This player's departure, as elevator@server time it left (or hatch and its index), then each end-of-round step with its
     /// server time: transition (the client starts its end of round), ready (the client is ready for it), end (the end
     /// of round sent) or fallback (no ready in time: sent back to the main menu). Empty before a departure.
     /// </summary>

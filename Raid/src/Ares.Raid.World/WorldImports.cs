@@ -168,17 +168,19 @@ public sealed class WorldImports
     }
 
     /// <summary>
-    /// The replication schemas with the class of the sounds of the elevators' shutdown warnings, which the schemas know only
-    /// as the type of the member that names one.
+    /// The replication schemas with the class of the extraction points' data assets, which the schemas know only as the
+    /// type of the member that names one (the raider hatches replicate it), and with the class of the sounds of their
+    /// shutdown warnings, known the same way.
     /// </summary>
     /// <param name="catalog">The replication schemas.</param>
-    /// <returns>The schemas with the sound class.</returns>
+    /// <returns>The schemas with the extraction data asset and sound classes.</returns>
     public static ReplicationCatalog WithExtractionClasses(ReplicationCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        string sound = SoundClass(catalog);
-        return catalog.Classes.ContainsKey(sound) || catalog.ReferenceClasses.ContainsKey(sound) ? catalog
-            : catalog.WithReferenceClasses([new ReferenceClass(sound, ClassPaths.Object)]);
+        ReferenceClass[] unknown = [.. new[] { HatchClasses.DataAssetClass, SoundClass(catalog) }
+            .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path))
+            .Select(path => new ReferenceClass(path, ClassPaths.Object))];
+        return unknown.Length == 0 ? catalog : catalog.WithReferenceClasses(unknown);
     }
 
     /// <summary>The class of the sounds an announcement names.</summary>

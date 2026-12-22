@@ -147,8 +147,8 @@ public sealed partial class PlayerChannels
     }
 
     // Going down, and dying, end the interaction the character runs, first thing: the server-run ones (a search, an open
-    // container or body, a breach; on death a descend hold too) end unsuccessfully, and the client is told its interactor's
-    // interaction ended unsuccessfully; a knockout it held stops too. A downed character keeps a descend hold, which the game lets it use while downed.
+    // container or body, a breach; on death a descend hold or leaving through a hatch too) end unsuccessfully, and the client is told its interactor's
+    // interaction ended unsuccessfully; a knockout it held stops too. A downed character keeps a descend hold and a hatch exit, which the game lets it use while downed.
     // Ladders, zip lines and the Snap Hook end with the character's simulation, which leaves them for the death node.
     private void EndInteractions(ReliableSender sender, PlayerStateStatus status)
     {
@@ -161,8 +161,9 @@ public sealed partial class PlayerChannels
         if (status == PlayerStateStatus.Dead)
         {
             _elevators.Interrupt(this);
+            _hatches.Interrupt(this);
         }
-        else if (_elevators.Descending)
+        else if (_elevators.Descending || _hatches.Leaving)
         {
             return;
         }

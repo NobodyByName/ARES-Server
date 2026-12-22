@@ -39,9 +39,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-0-2-0"></a>North Complex | Done |  |
-| <a id="content-root-1-0-2-1"></a>Red Lake Balcony | Done |  |
-| <a id="content-root-1-0-2-2"></a>Swamp Lift | Done |  |
-| <a id="content-root-1-0-2-3"></a>Swampside | Done |  |
+| <a id="content-root-1-0-2-1"></a>Old Baron | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-0-2-2"></a>Pump House | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-0-2-3"></a>Red Lake Balcony | Done |  |
+| <a id="content-root-1-0-2-4"></a>Spillway | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-0-2-5"></a>Sunroof | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-0-2-6"></a>Swamp Lift | Done |  |
+| <a id="content-root-1-0-2-7"></a>Swampside | Done |  |
 
 <a id="content-root-1-1"></a>
 
@@ -258,21 +262,17 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-1-9-6"></a>FZT Village | Not implemented |  |
 | <a id="content-root-1-9-7"></a>Generic | Not implemented |  |
 | <a id="content-root-1-9-8"></a>Highway Overpass | Not implemented |  |
-| <a id="content-root-1-9-9"></a>Old Baron | Not implemented |  |
-| <a id="content-root-1-9-10"></a>Old Town | Not implemented |  |
-| <a id="content-root-1-9-11"></a>Onboarding Level | Not implemented |  |
-| <a id="content-root-1-9-12"></a>Practice Range | Not implemented |  |
-| <a id="content-root-1-9-13"></a>Pump House | Not implemented |  |
-| <a id="content-root-1-9-14"></a>Spillway | Not implemented |  |
-| <a id="content-root-1-9-15"></a>Sunroof | Not implemented |  |
-| <a id="content-root-1-9-16"></a>TBG Airshaft Central | Not implemented |  |
-| <a id="content-root-1-9-17"></a>TBG Airshaft East | Not implemented |  |
-| <a id="content-root-1-9-18"></a>TBG Airshaft North | Not implemented |  |
-| <a id="content-root-1-9-19"></a>TBG Airshaft South | Not implemented |  |
-| <a id="content-root-1-9-20"></a>TBG Hatch Forest | Not implemented |  |
-| <a id="content-root-1-9-21"></a>TBG Hatch Mountains | Not implemented |  |
-| <a id="content-root-1-9-22"></a>TBG Hatch South | Not implemented |  |
-| <a id="content-root-1-9-23"></a>TBG Hatch Village | Not implemented |  |
-| <a id="content-root-1-9-24"></a>Train Station | Not implemented |  |
-| <a id="content-root-1-9-25"></a>Trench East | Not implemented |  |
-| <a id="content-root-1-9-26"></a>Trench West | Not implemented |  |
+| <a id="content-root-1-9-9"></a>Old Town | Not implemented |  |
+| <a id="content-root-1-9-10"></a>Onboarding Level | Not implemented |  |
+| <a id="content-root-1-9-11"></a>Practice Range | Not implemented |  |
+| <a id="content-root-1-9-12"></a>TBG Airshaft Central | Not implemented |  |
+| <a id="content-root-1-9-13"></a>TBG Airshaft East | Not implemented |  |
+| <a id="content-root-1-9-14"></a>TBG Airshaft North | Not implemented |  |
+| <a id="content-root-1-9-15"></a>TBG Airshaft South | Not implemented |  |
+| <a id="content-root-1-9-16"></a>TBG Hatch Forest | Not implemented |  |
+| <a id="content-root-1-9-17"></a>TBG Hatch Mountains | Not implemented |  |
+| <a id="content-root-1-9-18"></a>TBG Hatch South | Not implemented |  |
+| <a id="content-root-1-9-19"></a>TBG Hatch Village | Not implemented |  |
+| <a id="content-root-1-9-20"></a>Train Station | Not implemented |  |
+| <a id="content-root-1-9-21"></a>Trench East | Not implemented |  |
+| <a id="content-root-1-9-22"></a>Trench West | Not implemented |  |

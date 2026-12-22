@@ -1,0 +1,249 @@
+using Ares.Raid.Transport;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Movement;
+using Ares.Raid.World.Replication;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
+
+namespace Ares.Raid.World.Players;
+
+/// <summary>
+/// The raider hatches as one player sees them: each hatch's state and interactions on its own channel, the player's
+/// unlocks (which take the key) and the player leaving through an open one.
+/// </summary>
+internal sealed class PlayerHatches : IPlayerFamily
+{
+    private readonly ChannelRange _channels;
+    private Dictionary<int, (HatchChannel State, ReliableKey[] Keys)> _hatches = [];
+    private Dictionary<int, HatchState> _states = [];
+    private HashSet<int> _failed = [];
+
+    // The hatch this player leaves through and the server world time of the press.
+    private (Hatch Hatch, double PressedAt)? _exit;
+
+    /// <summary>Creates the hatches of a connection that has none yet.</summary>
+    /// <param name="channels">The hatches' channels, one each.</param>
+    public PlayerHatches(ChannelRange channels) => _channels = channels;
+
+    private enum HatchChannel
+    {
+        Closed,
+        Exporting,
+        Spawning,
+        NamingComponents,
+        SettingInteractions,
+        Open,
+    }
+
+    /// <summary>Hatches whose state and interactions this client has.</summary>
+    public int Ready => _hatches.Values.Count(hatch => hatch.State == HatchChannel.Open);
+
+    /// <summary>Hatch states this client has, by hatch index, as hatch:state@server world time it started.</summary>
+    public string States => string.Join(' ', _states.OrderBy(entry => entry.Key).Select(entry => $"{entry.Key}:{entry.Value.State}@{PlayerChannels.Seconds(entry.Value.ChangedAt)}"));
+
+    /// <summary>Hatches unlocked by this player.</summary>
+    public int Unlocks { get; private set; }
+
+    /// <summary>Unlock presses refused because the player lacked the key.</summary>
+    public int MissingKeys { get; private set; }
+
+    /// <summary>Times this player started leaving through a hatch.</summary>
+    public int Exits { get; private set; }
+
+    /// <summary>Whether this player leaves through a hatch now.</summary>
+    public bool Leaving => _exit is not null;
+
+    /// <summary>A copy for speculative packet processing.</summary>
+    /// <returns>The copy.</returns>
+    public PlayerHatches Copy()
+    {
+        PlayerHatches copy = (PlayerHatches)MemberwiseClone();
+        copy._hatches = new Dictionary<int, (HatchChannel, ReliableKey[])>(_hatches);
+        copy._states = new Dictionary<int, HatchState>(_states);
+        copy._failed = [.. _failed];
+        return copy;
+    }
+
+    /// <inheritdoc />
+    public bool ChannelFailed(IPlayerChannelsContext player, int channel)
+    {
+        if (_channels.IndexOf(channel) is not { } hatch)
+        {
+            return false;
+        }
+
+        _failed.Add(hatch);
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
+    {
+        RaidWorld raid = player.Raid;
+        if (raid.Hatches.ByInteraction(request.Target) is null)
+        {
+            return false;
+        }
+
+        // The client runs both presses itself; the server decides what they do. No pawn frame may reset the unlock's
+        // press until its ending has played.
+        if ((request.Request & PendulumInput.PressRequest) == 0)
+        {
+            return true;
+        }
+
+        double at = raid.WorldSeconds(now);
+        if (Unlockable(player, request.Target) is { } locked)
+        {
+            Unlock(player, locked, request, repeated, now);
+        }
+        else if (_exit is null && Extractable(player, request.Target) is { } open && raid.HatchStates.Extract(open.Index, player.Member.Id, at))
+        {
+            Exits++;
+            _exit = (open, at);
+            player.Member.Weapons.InteractionBlocksReload(request.Frame);
+        }
+
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool Usable(IPlayerChannelsContext player, ulong target) => Unlockable(player, target) is not null || Extractable(player, target) is not null;
+
+    /// <summary>Whether an interaction is a hatch interaction a downed character may use (<see cref="DownedInteractable"/>).</summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="interaction">The interaction.</param>
+    /// <returns>True for a hatch's unlock or extraction interaction.</returns>
+    public static bool UsableWhileDowned(RaidWorld raid, ulong interaction)
+    {
+        ArgumentNullException.ThrowIfNull(raid);
+        return raid.Hatches.ByInteraction(interaction) is { } hatch
+            && DownedInteractable.Allows(HatchClasses.ActorClass, interaction == hatch.Unlock ? HatchClasses.UnlockComponent : HatchClasses.ExtractionComponent);
+    }
+
+    /// <summary>
+    /// The character died, was stunned or left the raid another way: it no longer leaves through the hatch. A downed
+    /// character still does (the interaction is usable while downed), and movement input does not stop it.
+    /// </summary>
+    /// <param name="player">The player's channels.</param>
+    public void Interrupt(IPlayerChannelsContext player)
+    {
+        if (_exit is not { } exit)
+        {
+            return;
+        }
+
+        player.Raid.HatchStates.CancelExit(exit.Hatch.Index, player.Member.Id);
+        _exit = null;
+    }
+
+    /// <inheritdoc />
+    public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
+    {
+        // Gives the client each hatch: exports what it names, spawns the actor, names its components, then sends its
+        // interactions. The channel stays open and gets every later change.
+        RaidWorld raid = player.Raid;
+        raid.HatchStates.Advance(raid.WorldSeconds(now));
+        ServiceExit(player, sender, now);
+        foreach (Hatch hatch in raid.Hatches.Hatches)
+        {
+            (HatchChannel state, ReliableKey[] keys) = _hatches.GetValueOrDefault(hatch.Index, (HatchChannel.Closed, []));
+            if (Array.Exists(keys, sender.Pending))
+            {
+                continue;
+            }
+
+            int channel = _channels.Channel(hatch.Index);
+            HatchState value = raid.HatchStates.Get(hatch.Index);
+            switch (state)
+            {
+                case HatchChannel.Closed when !_failed.Contains(hatch.Index):
+                    (state, keys) = (HatchChannel.Exporting, [.. raid.Hatches.ExportBunches(hatch).Select(sender.Queue)]);
+                    break;
+                case HatchChannel.Exporting:
+                    (state, keys) = (HatchChannel.Spawning, [sender.Queue(raid.Hatches.OpenBunch(hatch, channel, sender.NextSequence(channel), value))]);
+                    _states[hatch.Index] = value;
+                    break;
+                case HatchChannel.Spawning:
+                    (state, keys) = (HatchChannel.NamingComponents, [sender.Queue(HatchCatalog.ComponentExportBunch(hatch))]);
+                    break;
+                case HatchChannel.NamingComponents:
+                    // The interactions of the state the actor was spawned with; a later one follows as an update.
+                    (state, keys) = (HatchChannel.SettingInteractions, [sender.Queue(raid.Hatches.InteractionBunch(hatch, channel, _states[hatch.Index]))]);
+                    break;
+                case HatchChannel.SettingInteractions:
+                    (state, keys) = (HatchChannel.Open, []);
+                    break;
+                case HatchChannel.Open when value != _states[hatch.Index] && !_failed.Contains(hatch.Index):
+                    keys = raid.Hatches.UpdateBunch(hatch, channel, _states[hatch.Index], value) is { } update ? [sender.Queue(update)] : [];
+                    _states[hatch.Index] = value;
+                    break;
+            }
+
+            _hatches[hatch.Index] = (state, keys);
+        }
+    }
+
+    // Unlocks a hatch when the player carries the key, and takes it: a refused unlock takes nothing.
+    private void Unlock(IPlayerChannelsContext player, Hatch hatch, InteractionRequest request, bool repeated, double now)
+    {
+        RaidWorld raid = player.Raid;
+        if (!UnlockKeys.Carried(player.Member.Inventory, raid.Hatches.Keys))
+        {
+            MissingKeys += repeated ? 0 : 1;
+            return;
+        }
+
+        double at = raid.WorldSeconds(now);
+        if (!raid.HatchStates.Unlock(hatch.Index, at))
+        {
+            return;
+        }
+
+        Unlocks++;
+        if (UnlockKeys.Consume(player.Member.Inventory, raid.Hatches.Keys))
+        {
+            player.InventoryChangedAt(request.Frame);
+        }
+
+        player.ExtendFrameHold(now + raid.GameData.Map.ExtractionHatch.Unlock.EndsAt(0) + PlayerChannels.BreachEndingSeconds);
+    }
+
+    // Once this player is out through the hatch, the character's interactor gets the succeeded interaction (with the exit
+    // animation set) and its end; the end of the player's round follows.
+    private void ServiceExit(IPlayerChannelsContext player, ReliableSender sender, double now)
+    {
+        if (_exit is not { } exit || player.Raid.HatchStates.Get(exit.Hatch.Index).Exit?.Player == player.Member.Id)
+        {
+            return;
+        }
+
+        RaidWorld raid = player.Raid;
+        if (player.InteractorExported && raid.HatchStates.Departure(player.Member.Id) is { } departure)
+        {
+            player.RunInteraction(new PawnInteraction(exit.Hatch.Extraction, LastInteractionEvent.Succeeded, exit.PressedAt, exit.PressedAt, departure.At,
+                player.NextInteractionSequence(), Animation: raid.Hatches.ExitAnimation));
+            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.InteractorCall(player.Player, FunctionNames.ClientEndInteractionSuccessfullyImplementation,
+                exit.Hatch.Extraction, HatchClasses.InteractionClass).Write));
+        }
+
+        _exit = null;
+        player.ExtendFrameHold(now + PlayerChannels.BreachEndingSeconds);
+    }
+
+    // The hatch of an unlock interaction this player may press: the client has it, closed and not being unlocked.
+    private Hatch? Unlockable(IPlayerChannelsContext player, ulong interaction) =>
+        Replicated(player, interaction) is { } hatch && hatch.Unlock == interaction
+        && player.Raid.HatchStates.Get(hatch.Index).Unlock == CurrentInteractionState.Idle ? hatch : null;
+
+    // The hatch of an extraction interaction this player may press: the client has it, open and nobody leaving through it.
+    private Hatch? Extractable(IPlayerChannelsContext player, ulong interaction) =>
+        Replicated(player, interaction) is { } hatch && hatch.Extraction == interaction
+        && player.Raid.HatchStates.Get(hatch.Index).Extract == CurrentInteractionState.Idle ? hatch : null;
+
+    private Hatch? Replicated(IPlayerChannelsContext player, ulong interaction) =>
+        player.Phase == DeliveryPhase.Possessed && player.Raid.Hatches.ByInteraction(interaction) is { } hatch && !_failed.Contains(hatch.Index)
+        && _hatches.GetValueOrDefault(hatch.Index).State == HatchChannel.Open ? hatch : null;
+}

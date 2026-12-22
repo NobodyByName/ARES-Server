@@ -42,7 +42,7 @@ public sealed record ExploitArea(int Index, Door Door, ulong Guid, ExploitPreven
     private static double Dot(Vector3D a, Vector3D b) => (a.X * b.X) + (a.Y * b.Y) + (a.Z * b.Z);
 }
 
-/// <summary>An item a locked door's unlock button asks for.</summary>
+/// <summary>An item the unlock button of a locked door or a raider hatch asks for.</summary>
 /// <param name="AssetIndexes">Asset indexes of the catalogue items of the required item class.</param>
 /// <param name="Amount">How many of them the player must carry.</param>
 /// <param name="Consume">Unlocking takes them from the player.</param>
@@ -65,16 +65,14 @@ public sealed class DoorCatalog
     /// <param name="replication">Replication context (knows the interaction-state enum).</param>
     /// <param name="paths">Map path ids.</param>
     /// <param name="map">The map's data: its doors.</param>
-    /// <param name="items">The item catalogue, which names the unlock items' classes.</param>
+    /// <param name="keys">Resolves the doors' unlock items.</param>
     /// <exception cref="WorldPreparationException">An unlock item's class is not in the catalogue, or a door names an unknown exploit prevention area.</exception>
-    public DoorCatalog(ReplicationContext replication, MapPaths paths, MapData map, ItemCatalog items)
+    public DoorCatalog(ReplicationContext replication, MapPaths paths, MapData map, UnlockKeys keys)
     {
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
         ArgumentNullException.ThrowIfNull(paths);
         ArgumentNullException.ThrowIfNull(map);
-        ArgumentNullException.ThrowIfNull(items);
-        Dictionary<string, HashSet<ushort>> byClass = items.All.GroupBy(item => item.ItemClass, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.Select(item => checked((ushort)item.UsableIndex)).ToHashSet(), StringComparer.Ordinal);
+        ArgumentNullException.ThrowIfNull(keys);
         List<Door> doors = [];
         foreach (Door door in map.Doors.Select((placement, index) => Create(index, placement)))
         {
@@ -104,14 +102,9 @@ public sealed class DoorCatalog
         {
             ulong actor = paths.MapObject(paths.Level(placement.Cell), placement.Actor);
             bool lockedWithKeys = placement is { StartAsLocked: true, UnlockItems.Length: > 0 };
-            DoorKey[] keys = [.. placement.UnlockItems.Select(item => new DoorKey(
-                byClass.TryGetValue(item.ItemClass, out HashSet<ushort>? indexes)
-                    ? indexes
-                    : throw new WorldPreparationException($"Door {placement.Actor} asks for the unknown item class {item.ItemClass}"),
-                item.Amount, item.Consume))];
             return new Door(index, placement.Cell, actor, [.. DoorClasses.InteractionComponents.Select(name => paths.MapObject(actor, name))],
                 paths.MapObject(actor, DoorClasses.BreachInteractionComponent),
-                lockedWithKeys ? paths.MapObject(actor, DoorClasses.UnlockInteractionComponent) : null, keys,
+                lockedWithKeys ? paths.MapObject(actor, DoorClasses.UnlockInteractionComponent) : null, keys.Of(placement.UnlockItems, $"Door {placement.Actor}"),
                 placement.ExploitPreventionArea is { } area ? paths.MapObject(paths.Level(placement.Cell), area) : null);
         }
     }

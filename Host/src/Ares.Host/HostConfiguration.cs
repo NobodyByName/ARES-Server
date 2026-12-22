@@ -105,6 +105,7 @@ public sealed record HostConfiguration
         int extractionSeconds = file.GetInt32(HostOptions.ExtractionSeconds);
         int extractionReadySeconds = file.GetInt32(HostOptions.ExtractionReadySeconds);
         int exploitTrapResetSeconds = file.GetInt32(HostOptions.ExploitTrapResetSeconds);
+        int hatchOpenSeconds = file.GetInt32(HostOptions.HatchOpenSeconds);
         string? gameDataDirectory = file.GetPath(HostOptions.GameDataDirectory);
         string? contentDirectory = file.GetPath(HostOptions.ContentDirectory);
         string? authKeyFile = file.GetPath(HostOptions.AuthKeyFile);
@@ -233,7 +234,7 @@ public sealed record HostConfiguration
         }
 
         AresContent content = AresContent.Load(contentDirectory);
-        RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds);
+        RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds);
         RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
         StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);
@@ -357,7 +358,8 @@ public sealed record HostConfiguration
             : throw new CommandLineException("--envoy-rotation-days must be 1 to 365");
     }
 
-    private static RaidSettings ReadRaidSettings(int lootCullDistance, int extractionSeconds, int extractionReadySeconds, int exploitTrapResetSeconds)
+    private static RaidSettings ReadRaidSettings(int lootCullDistance, int extractionSeconds, int extractionReadySeconds, int exploitTrapResetSeconds,
+        int hatchOpenSeconds)
     {
         if (lootCullDistance < 1)
         {
@@ -369,8 +371,13 @@ public sealed record HostConfiguration
             throw new CommandLineException("--exploit-trap-reset-seconds must be 0 or more");
         }
 
+        if (hatchOpenSeconds < 1)
+        {
+            throw new CommandLineException("--hatch-open-seconds must be at least 1");
+        }
+
         return extractionSeconds >= 0 && extractionReadySeconds >= 0
-            ? new RaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds)
+            ? new RaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds)
             : throw new CommandLineException("--extraction-seconds and --extraction-ready-seconds must be 0 or more");
     }
 

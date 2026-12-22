@@ -46,10 +46,10 @@ public sealed partial class PlayerChannels
         ArgumentNullException.ThrowIfNull(bunch);
         ChannelLayout layout = _raid.Channels;
         if (bunch.Channel == ChannelLayout.Squad || layout.Doors.Contains(bunch.Channel) || layout.Ladders.Contains(bunch.Channel) || layout.Ziplines.Contains(bunch.Channel)
-            || layout.Loot.Contains(bunch.Channel) || layout.Elevators.Contains(bunch.Channel)
+            || layout.Loot.Contains(bunch.Channel) || layout.Elevators.Contains(bunch.Channel) || layout.Hatches.Contains(bunch.Channel)
             || (layout.ObservedPlayer(bunch.Channel) is { } observed && observed < _raid.Players.Count) || layout.Pickups.Contains(bunch.Channel))
         {
-            // The client owns no squad, door, ladder, zipline, container, elevator, other player or pickup; it only sends channel bookkeeping there.
+            // The client owns no squad, door, ladder, zipline, container, elevator, hatch, other player or pickup; it only sends channel bookkeeping there.
             return;
         }
 
