@@ -297,6 +297,7 @@ internal static class SyntheticHost
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.UnlockItemsFile), Path.Combine(directory, AresContent.UnlockItemsFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.PlayerDamageFile), Path.Combine(directory, AresContent.PlayerDamageFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.DownedFlareFile), Path.Combine(directory, AresContent.DownedFlareFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ExperienceFile), Path.Combine(directory, AresContent.ExperienceFile), overwrite: true);
         return AresContent.Load(directory);
     }
 

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Experience;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
 using Ares.Common.Game.Players;
@@ -81,6 +82,9 @@ public sealed class AresContent
     /// <summary>The cosmetic items a new account owns and the look it starts with.</summary>
     public const string CosmeticSeedFile = "cosmetics-seed.json";
 
+    /// <summary>What earns experience in a raid, and the player level curve.</summary>
+    public const string ExperienceFile = "experience.json";
+
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
@@ -113,6 +117,7 @@ public sealed class AresContent
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         PlayerDowned = PlayerDamageContent.Downed(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         DownedFlare = DownedFlareContent.Flight(Read<DownedFlareDocument>(DownedFlareFile), problem => Invalid(DownedFlareFile, problem));
+        Experience = ExperienceContent.Rules(Read<ExperienceDocument>(ExperienceFile), problem => Invalid(ExperienceFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
         if (Stash.Definitions.Concat(Loadout.Definitions).GroupBy(definition => definition.GameAssetId).FirstOrDefault(group => group.Count() > 1) is { } shared)
@@ -200,7 +205,7 @@ public sealed class AresContent
 
     /// <summary>Every content file, by name.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile, ArcAwarenessFile, ArcShootingFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile];
+        LootRulesFile, ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile, ArcAwarenessFile, ArcShootingFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile];
 
     /// <summary>Full path of the content folder it was loaded from.</summary>
     public string Directory { get; }
@@ -255,6 +260,9 @@ public sealed class AresContent
 
     /// <summary>How a downed raider's flare flies: the server runs the flight, so the game files do not hold it.</summary>
     public DownedFlareFlight DownedFlare { get; }
+
+    /// <summary>What earns experience in a raid, and the player level curve.</summary>
+    public ExperienceRules Experience { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>
