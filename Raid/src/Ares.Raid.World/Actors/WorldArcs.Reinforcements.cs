@@ -200,7 +200,7 @@ public sealed partial class WorldArcs
                 continue;
             }
 
-            ArcRouteStart start = new(StartPlace(movement, called.Place, _collision), 0);
+            ArcRouteStart start = new(StartPlace(movement, called.Spot, _collision), 0);
             WorldArc arc = Launch(called.Class, called.Spawner, null, start, movement, _collision, new Random(_arcs.Count));
             Vector3D place = Players?.Invoke().FirstOrDefault(sensed => sensed.Target == called.Target) is { Target: not 0 } player ? player.Location : called.TargetPlace;
             _motions[arc.Index].Senses?.Receive(new ArcGroupAlert(called.Target, place, called.Awareness, now), Pose(arc), now);
@@ -264,5 +264,5 @@ public sealed partial class WorldArcs
         _damageEvents.Add(new ArcDamageLogEntry(CallEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {what} (clock {now:0.00})")));
 
     // An ARC a call brings: where and when it arrives, and whom it is alert to.
-    private sealed record CalledArc(ArcClass Class, ArcSpawner Spawner, Vector3D Place, double Due, ulong Target, Vector3D TargetPlace, double Awareness, WorldArc Caller);
+    private sealed record CalledArc(ArcClass Class, ArcSpawner Spawner, Vector3D Spot, double Due, ulong Target, Vector3D TargetPlace, double Awareness, WorldArc Caller);
 }

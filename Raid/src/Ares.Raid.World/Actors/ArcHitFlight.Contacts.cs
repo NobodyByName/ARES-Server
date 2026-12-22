@@ -70,7 +70,7 @@ public sealed partial class ArcHitFlight : IArcPushable
     private Double3 Swept(Double3 from, Double3 by)
     {
         double length = by.Length();
-        return length > 0 && _collision?.SweepSphere(from.ToVector3D(), (from + by).ToVector3D(), _radius, Channel, CollisionComplexity.Simple) is { StartPenetrating: false } hit
+        return length > 0 && _collision is not null && Meets(_collision, from, from + by) is { } hit
             ? by * (Math.Max(0, hit.Distance - ContactGap) / length)
             : by;
     }

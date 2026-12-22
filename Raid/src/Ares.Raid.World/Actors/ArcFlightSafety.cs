@@ -20,6 +20,9 @@ internal sealed class ArcFlightSafety
     // How far above a point (cm) a roof makes it covered.
     private const double CoverHeight = 3000;
 
+    // How many surfaces its body is pushed clear of at most before it sets off.
+    private const int MaxPushes = 4;
+
     // Least speed (cm/s) worth looking ahead along.
     private const double LeastLookSpeed = 20;
 
@@ -92,6 +95,32 @@ internal sealed class ArcFlightSafety
         }
 
         return Sweep(from, to, _radius + _clearance) is not { } hit || (hit.StartPenetrating && Sweep(from, to, _radius) is not { StartPenetrating: false });
+    }
+
+    /// <summary>
+    /// Whether its body alone, without its clearance, gets straight from one point to the other touching nothing, once it is
+    /// pushed clear of what it already leans into where it sets off.
+    /// </summary>
+    /// <param name="from">Where it sets off, in world centimetres.</param>
+    /// <param name="to">Where it flies to.</param>
+    public bool Reaches(Double3 from, Double3 to)
+    {
+        for (int push = 0; push < MaxPushes; push++)
+        {
+            if (Sweep(from, to, _radius) is not { } met)
+            {
+                return true;
+            }
+
+            if (!met.StartPenetrating || met.PenetrationDepth > _radius / 2)
+            {
+                return false;
+            }
+
+            from += Double3.From(met.Normal) * (met.PenetrationDepth + 1);
+        }
+
+        return false;
     }
 
     /// <summary>

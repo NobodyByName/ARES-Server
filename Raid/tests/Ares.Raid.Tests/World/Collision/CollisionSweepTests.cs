@@ -28,6 +28,31 @@ public sealed class CollisionSweepTests
     }
 
     [Fact]
+    public void A_sphere_that_starts_in_a_wall_can_leave_it_but_not_go_deeper_or_through_the_floor()
+    {
+        // A wall whose face is at x = 100 and a floor whose top is at z = 0; the sphere starts 5 deep in the wall.
+        MapCollisionBuilder builder = Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        PlacementFlags mask = CollisionChannelMask.Of(GameCollisionChannels.Minion);
+        builder.AddPlacement(builder.AddBody(Body("wall", boxes: [Box(new Vector3(10, 1000, 1000))])), cell, At(110, 0, 0), mask);
+        builder.AddPlacement(builder.AddBody(Body("floor", boxes: [Box(new Vector3(1000, 1000, 10))])), cell, At(0, 0, -10), mask);
+        CollisionWorld world = new(builder.Build());
+        Vector3D start = new(55, 0, 200);
+
+        Assert.True(Assert.NotNull(world.SweepSphere(start, start with { Z = -200 }, 50, mask)).StartPenetrating);
+        Assert.Null(Out(new Vector3D(-200, 0, 200)));
+        Assert.Null(Out(new Vector3D(55, 500, 300)));
+        AssertHit(Out(new Vector3D(55, 0, -200)), 150, new Vector3D(55, 0, 0), Vector3.UnitZ);
+        CollisionHit deeper = Assert.NotNull(Out(new Vector3D(60, 0, -200)));
+        Assert.True(deeper.StartPenetrating);
+        Assert.Equal((0.0, 5.0), (deeper.Distance, Math.Round(deeper.PenetrationDepth, 2)));
+        AssertNormal(-Vector3.UnitX, deeper.Normal);
+        return;
+
+        CollisionHit? Out(Vector3D end) => world.SweepSphereOut(start, end, 50, GameCollisionChannels.Minion, CollisionComplexity.Simple);
+    }
+
+    [Fact]
     public void A_capsule_meets_a_scaled_sphere_on_its_side_and_on_its_rounded_end()
     {
         CollisionWorld world = Single(Body("sphere", spheres: [new CollisionSphere(Vector3.Zero, 10)]), At(0, 0, 0, scale: new Vector3D(2, 2, 2)));

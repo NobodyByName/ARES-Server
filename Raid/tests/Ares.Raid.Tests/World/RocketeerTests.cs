@@ -26,6 +26,9 @@ public sealed class RocketeerTests
     // Thirty metres ahead of it and twelve lower.
     private static readonly Vector3D s_feet = new(103000, 100000, 500);
 
+    // Where it sits in the niche, off the floor.
+    private static readonly Vector3D s_niche = new(100000, 100000, 1000);
+
     private static ArcWeapon Launcher => TestGameData.Raid.ArcShooting.Weapon(Arcs.Rocketeer)!;
 
     [Fact]
@@ -167,6 +170,29 @@ public sealed class RocketeerTests
         Assert.True(Assert.Single(fight.Fired).Exploded);
     }
 
+    [Theory]
+    [InlineData(268, false, true)]
+    [InlineData(268, true, false)]
+    [InlineData(275, true, true)]
+    public void Wedged_with_a_thruster_gone_it_backs_out_instead_of_pushing_on_until_it_destroys_itself(int half, bool front, bool roof)
+    {
+        Fight fight = new(niche: new Niche(half, front, roof), at: s_niche);
+        fight.Player(Target, s_feet);
+        fight.Run(0.5);
+        fight.Arcs.Break(fight.Rocketeer, "Thruster_L_01");
+        fight.Run(39.5);
+
+        Assert.False(fight.Arcs.IsWreck(fight.Rocketeer));
+        Assert.True(ArcRoutes.Distance(fight.Arcs.Pose(fight.Rocketeer).Location, s_niche) > 500);
+        string[] entries = [.. fight.Arcs.DamageEvents.Where(entry => entry.Name == WorldArcs.BackOutEventName).Select(entry => entry.Entry)];
+        Assert.Contains(" backs out to (", entries[0], StringComparison.Ordinal);
+        Assert.Contains(entries, entry => entry.Contains(" goes on", StringComparison.Ordinal));
+        Assert.DoesNotContain(fight.Arcs.DamageEvents, entry => entry.Name == WorldArcs.InsideEventName && entry.Entry.Contains("went through", StringComparison.Ordinal));
+    }
+
+    // Walls this far (cm) on either side of the niche, and whether one in front, or a roof and a floor, close it too.
+    private sealed record Niche(int Half, bool Front, bool Roof);
+
     [Fact]
     public void An_operator_places_it_clear_of_the_player_and_the_client_gets_it()
     {
@@ -202,10 +228,10 @@ public sealed class RocketeerTests
         private readonly CollisionWorld _world;
         private int _frame;
 
-        public Fight(bool wall = false)
+        public Fight(bool wall = false, Niche? niche = null, Vector3D? at = null)
         {
             ScriptedPlayer session = new();
-            _world = World(wall);
+            _world = World(wall, niche);
             Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, _world, TestGameData.Raid.ArcDamage, 0,
                 TestGameData.Raid.ArcAwareness)
             {
@@ -215,7 +241,7 @@ public sealed class RocketeerTests
                 Blast = new ArcBlast(_world, TestGameData.Raid.Map.PlayerStartCapsule),
                 BlastLanded = Blasts.Add,
             };
-            Rocketeer = Arcs.Spawn(Structs.Game.Enemies.Arcs.Rocketeer, s_rocketeer, default)!;
+            Rocketeer = Arcs.Spawn(Structs.Game.Enemies.Arcs.Rocketeer, at ?? s_rocketeer, default)!;
         }
 
         public WorldArcs Arcs { get; }
@@ -267,14 +293,34 @@ public sealed class RocketeerTests
             Assert.False(required, $"not reached within {seconds} s");
         }
 
-        // A floor at the players' feet and, when asked for, a wall between them and the Rocketeer.
-        private static CollisionWorld World(bool wall)
+        // A floor at the players' feet and, when asked for, a wall between them and the Rocketeer or a niche around it, open
+        // only away from them.
+        private static CollisionWorld World(bool wall, Niche? niche)
         {
             MapCollisionBuilder builder = SyntheticMaps.Builder();
             int cell = builder.AddCell("/Game/Cell", []);
             PlacementFlags mask = CollisionChannelMask.Of(GameCollisionChannels.Minion) | CollisionChannelMask.Of(ArcWeaponDefaults.BulletTraceChannel)
                 | CollisionChannelMask.Of(ArcExplosionDefaults.OcclusionTraceChannel) | CollisionChannelMask.Of(ArcExplosionDefaults.PartOcclusionTraceChannel);
             Add("/Game/Test/SM_Floor.SM_Floor", new Vector3(20000, 20000, 10), s_feet with { Z = s_feet.Z - 10 });
+            if (niche is not null)
+            {
+                int half = niche.Half;
+                Vector3 side = new(half, 10, 600);
+                Vector3 cover = new(half, half, 10);
+                Add("/Game/Test/SM_NicheLeft.SM_NicheLeft", side, s_niche with { Y = s_niche.Y - half - 10 });
+                Add("/Game/Test/SM_NicheRight.SM_NicheRight", side, s_niche with { Y = s_niche.Y + half + 10 });
+                if (niche.Roof)
+                {
+                    Add("/Game/Test/SM_NicheRoof.SM_NicheRoof", cover, s_niche with { Z = s_niche.Z + half + 10 });
+                    Add("/Game/Test/SM_NicheFloor.SM_NicheFloor", cover, s_niche with { Z = s_niche.Z - half - 10 });
+                }
+
+                if (niche.Front)
+                {
+                    Add("/Game/Test/SM_NicheFront.SM_NicheFront", new Vector3(10, half + 20, 600), s_niche with { X = s_niche.X + half + 10 });
+                }
+            }
+
             if (wall)
             {
                 Add("/Game/Test/SM_Wall.SM_Wall", new Vector3(10, 2000, 3000), s_feet with { X = s_feet.X - WallDistance });
@@ -282,9 +328,9 @@ public sealed class RocketeerTests
 
             return new CollisionWorld(builder.Build());
 
-            void Add(string name, Vector3 half, Vector3D at)
+            void Add(string name, Vector3 size, Vector3D at)
             {
-                CollisionBody box = SyntheticMaps.Body(name, boxes: [SyntheticMaps.Box(half)]) with { TraceFlag = CollisionTraceFlag.SimpleAsComplex };
+                CollisionBody box = SyntheticMaps.Body(name, boxes: [SyntheticMaps.Box(size)]) with { TraceFlag = CollisionTraceFlag.SimpleAsComplex };
                 builder.AddPlacement(builder.AddBody(box), cell, SyntheticMaps.At(at.X, at.Y, at.Z), mask);
             }
         }

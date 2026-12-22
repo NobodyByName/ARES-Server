@@ -96,6 +96,12 @@ internal sealed class ArcEngagedPilot
     /// <summary>The map's collision, which it does not give way into, or null.</summary>
     public CollisionWorld? Map { get; init; }
 
+    /// <summary>
+    /// Whether it backs out of a tight spot (<see cref="ArcWayOut"/>): it then corrects as firmly as when it avoids
+    /// something, or the lean a broken thruster gives it keeps it pressed against what it means to leave.
+    /// </summary>
+    public bool BacksOut { get; set; }
+
     /// <summary>The velocity it plans to fly at, in cm/s.</summary>
     public Double3 Planned => _planned;
 
@@ -234,11 +240,12 @@ internal sealed class ArcEngagedPilot
     {
         double full = (-ArcHoverTuning.GravityZ * Math.Tan(speed.MaxLean * ToRadians)) + (ArcHoverTuning.BodyMassUnderestimationFactor * speed.AdditionalForce);
         double pace = Math.Min(_planned.Length(), _wanted.Length());
-        double moving = _avoiding ? 0 : Math.Clamp((pace - HoverBelow) / (MovingAbove - HoverBelow), 0, 1);
+        bool firm = _avoiding || BacksOut;
+        double moving = firm ? 0 : Math.Clamp((pace - HoverBelow) / (MovingAbove - HoverBelow), 0, 1);
         double velocityGain = Lerp(HoverVelocityGain, VelocityGain, moving);
         double positionGain = Lerp(HoverPositionGain, PositionGain, moving);
         Double3 correction = ((_planned - velocity) * velocityGain) + ((_reference - location) * positionGain);
-        if (!_avoiding && correction.Length() > MaxCorrection)
+        if (!firm && correction.Length() > MaxCorrection)
         {
             correction *= MaxCorrection / correction.Length();
         }

@@ -80,6 +80,7 @@ public sealed class ArcEngagedFlight : IArcPilot
     private readonly ArcEngagedSight _sight;
     private readonly ArcFlightSafety? _safety;
     private readonly ArcEngagedPathing? _pathing;
+    private readonly ArcWayOut? _wayOut;
     private readonly ArcEngagedPilot _pilot;
     private readonly ArcVantageFinder _vantages;
     private readonly ArcEngagedSearch _search;
@@ -141,6 +142,7 @@ public sealed class ArcEngagedFlight : IArcPilot
         _sight = sight ?? new ArcEngagedSight(new SightLines(collision, null), 0, 0, 0);
         _safety = ArcFlightSafety.For(profile, collision);
         _pathing = ArcEngagedPathing.For(profile, _safety, collision, _settings.TransitSpeed);
+        _wayOut = _safety is null ? null : new ArcWayOut(_safety, profile.BodyRadius);
         _vantages = new ArcVantageFinder(_settings, _sight, _safety, InLeash, seed);
         _search = new ArcEngagedSearch(_settings, _sight, _safety, InLeash, point => _pathing?.Failed(point) == true, seed + 2);
         _random = new Random(seed);
@@ -167,6 +169,9 @@ public sealed class ArcEngagedFlight : IArcPilot
 
     /// <summary>The point it flies to or holds, or null while it brakes.</summary>
     public Vector3D? Goal => _goal?.ToVector3D();
+
+    /// <summary>The open spot it backs out of a tight spot to before it goes on to its goal, or null.</summary>
+    public Vector3D? BackingOut { get; private set; }
 
     /// <summary>
     /// Whether its weapon is running, from the start of a pattern to the end of its cool-down: an ARC that stops to shoot
@@ -350,6 +355,7 @@ public sealed class ArcEngagedFlight : IArcPilot
         }
 
         _goal = goal;
+        (BackingOut, _pilot.BacksOut) = (null, false);
         if (goal is not { } point)
         {
             return _pilot.Steer(location, state.Velocity, state.Yaw, null, 0, default, facing, cap);
@@ -359,6 +365,15 @@ public sealed class ArcEngagedFlight : IArcPilot
         {
             // Another ARC holds its point: it waits beside that one instead of circling it.
             return _pilot.Steer(location, state.Velocity, state.Yaw, location, 0, _goalVelocity, facing, cap);
+        }
+
+        Double3? spot = _wayOut?.Toward(location, point, Body.StuckSeconds, state.Clock);
+        BackingOut = spot?.ToVector3D();
+        _pilot.BacksOut = spot is not null;
+        if (spot is { } open)
+        {
+            // In a tight spot it backs out before it goes on.
+            return _pilot.Steer(location, state.Velocity, state.Yaw, open, (open - location).Length(), default, facing, _settings.RepositionSpeed);
         }
 
         Double3 aim = point;

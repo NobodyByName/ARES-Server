@@ -33,6 +33,20 @@ public sealed partial class CollisionWorld
         Sweep(start, end, CapsuleAxis(Quaternion.Identity, radius, radius), radius, mask, complexity);
 
     /// <summary>
+    /// Sweeps a sphere that may start inside things, as <see cref="SweepSphere(Vector3D, Vector3D, double, CollisionChannel, CollisionComplexity)"/>
+    /// does but for the surfaces it penetrates at its start: such a surface stops it only when the motion takes it deeper
+    /// into it (a hit at distance 0 with <see cref="CollisionHit.StartPenetrating"/>, the deepest of them), so that it can
+    /// leave what it is in, and otherwise the first other surface it touches is returned.
+    /// </summary>
+    /// <param name="start">World centre of the sphere at the start, in centimetres.</param>
+    /// <param name="end">World centre of the sphere at the end.</param>
+    /// <param name="radius">Sphere radius.</param>
+    /// <param name="channel">The channel it moves on.</param>
+    /// <param name="complexity">What it hits of each body.</param>
+    public CollisionHit? SweepSphereOut(Vector3D start, Vector3D end, double radius, CollisionChannel channel, CollisionComplexity complexity) =>
+        Sweep(start, end, CapsuleAxis(Quaternion.Identity, radius, radius), radius, CollisionChannelMask.Of(channel), complexity, true);
+
+    /// <summary>
     /// Sweeps an upright capsule (its axis along world Z); see
     /// <see cref="SweepCapsule(Vector3D, Vector3D, Quaternion, double, double, PlacementFlags)"/>.
     /// </summary>
@@ -122,12 +136,12 @@ public sealed partial class CollisionWorld
         return moved ? (position - start).ToVector3D() : null;
     }
 
-    private CollisionHit? Sweep(Vector3D start, Vector3D end, Double3 halfAxis, double radius, PlacementFlags mask, CollisionComplexity complexity)
+    private CollisionHit? Sweep(Vector3D start, Vector3D end, Double3 halfAxis, double radius, PlacementFlags mask, CollisionComplexity complexity, bool leaves = false)
     {
         Double3 from = FinitePosition(start, nameof(start));
         Double3 motion = FinitePosition(end, nameof(end)) - from;
         ValidateMask(mask);
-        SweepTest test = new(from, halfAxis, radius, motion);
+        SweepTest test = new(from, halfAxis, radius, motion, leaves);
         Double3 extent = test.Query.Extent;
         PlacementVisitor<SweepTest> placements = new(this, mask, complexity, test);
         _placementTree.Sweep(from, motion, extent, 1, ref placements);
@@ -412,8 +426,11 @@ public sealed partial class CollisionWorld
         void Leave();
     }
 
-    /// <summary>Keeps the first contact of a sweep, in world space.</summary>
-    private struct SweepTest(Double3 start, Double3 halfAxis, double radius, Double3 motion) : IShapeTest
+    /// <summary>
+    /// Keeps the first contact of a sweep, in world space; one that leaves what it starts in passes over the shapes it
+    /// penetrates at its start unless its motion takes it deeper into them.
+    /// </summary>
+    private struct SweepTest(Double3 start, Double3 halfAxis, double radius, Double3 motion, bool leaves) : IShapeTest
     {
         private Double3 _translation;
         private Quaternion _rotation;
@@ -446,7 +463,13 @@ public sealed partial class CollisionWorld
                 return true;
             }
 
-            Best = contact with { Point = _translation + contact.Point.Rotate(_rotation), Normal = contact.Normal.Rotate(_rotation) };
+            Double3 normal = contact.Normal.Rotate(_rotation);
+            if (leaves && contact.StartPenetrating && Double3.Dot(motion, normal) >= -ConvexQueries.ContactTolerance)
+            {
+                return true;
+            }
+
+            Best = contact with { Point = _translation + contact.Point.Rotate(_rotation), Normal = normal };
             Found = true;
             Kind = _kind;
             Index = _index;

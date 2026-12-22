@@ -153,6 +153,7 @@ public sealed partial class WorldArcs
     // frame broken outright, once) when stuck or upside down for long enough.
     private void Advanced(WorldArc arc, ArcMotion motion, ArcHitFlight hit)
     {
+        Watch(arc, motion, hit, _now ?? 0);
         if (motion.Health is not { } health || _damage?.Profile(arc.Class) is not { } profile)
         {
             return;

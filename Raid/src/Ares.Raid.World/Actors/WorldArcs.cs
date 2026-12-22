@@ -645,6 +645,9 @@ public sealed partial class WorldArcs
         // While it is engaged, its engaged flight, which pilots Hit.
         public ArcEngagedFlight? Engaged { get; set; }
 
+        // Where it was when last looked at, for the log.
+        public ArcWatch Watch { get; } = new();
+
         // Whether its wreck's piece was placed where its wreck fell asleep.
         public bool WreckSettled { get; set; }
 

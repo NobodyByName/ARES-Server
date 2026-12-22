@@ -152,6 +152,9 @@ How it gets around trees, buildings and the ground (`pathing`).
 | `maxExpansions` | How much of the map one search may cover before giving up. |
 | `expansionsPerStep` | How much of that it does per 1/30 s. Higher is faster but costs more CPU. |
 
+Raid logs where an ARC is each time it backs out of a tight spot as a `raid_arc_back_out` event, and when it is inside
+something solid or went through a surface as a `raid_arc_inside` event.
+
 ## Contact with other ARCs
 
 ARCs steer around each other and never overlap. In a collision, the lighter one is pushed more. `contact` can be left out.

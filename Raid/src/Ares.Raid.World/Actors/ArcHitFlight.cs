@@ -11,8 +11,8 @@ namespace Ares.Raid.World.Actors;
 /// (<see cref="ArcHoverController"/>), run in the controller's fixed steps. It starts from the pose of the movement it takes
 /// over from and heads for its destination at its recovery speed; each hit is an impulse at its impact point, after which
 /// its controller rights it and holds it where it was hit (with its speed's extra push until it is back there when
-/// <see cref="ArcPhysicsProfile.RecoveryPush"/>), turning back to the heading it had when it took over. Its collision sphere stops at what it flies into and slides along it; it moves freely while it
-/// starts inside something, as its idle movement flies through foliage. Its pose lags one step behind, so that poses read
+/// <see cref="ArcPhysicsProfile.RecoveryPush"/>), turning back to the heading it had when it took over. Its collision sphere stops at what it flies into and slides along it. Where it
+/// starts inside foliage it flies on through it, as its idle movement does; what else it starts inside pushes it out and never lets it deeper. Its pose lags one step behind, so that poses read
 /// at any times follow it evenly; it carries its body's velocities, its thrusters' force levels (each thruster's force
 /// as a share of the strongest thruster force of the last moments) and its hit alertness. Its thrusters can break
 /// (<see cref="BreakThruster(string)"/>): it then keeps flying on the rest toward where it was heading or holding, never
@@ -43,6 +43,11 @@ public sealed partial class ArcHitFlight
     // Sweeps of one step's move: to a surface, then sliding along up to two more; the gap kept from surfaces (centimetres).
     private const int SlidePasses = 3;
     private const double ContactGap = 1;
+
+    // Sweeps of a step's move while it overlaps something (it may lean into several surfaces at once), and how fast it is
+    // pushed out of what it overlaps (cm/s).
+    private const int OverlappedPasses = 8;
+    private const double PushOutSpeed = 100;
 
     // Back within its arrive distance of where it was hit and slower than this (cm/s), it holds there by its lean alone: the
     // extra push would keep it in place while its lean controller's accumulated error winds up a lean the other way, and it
@@ -163,6 +168,12 @@ public sealed partial class ArcHitFlight
 
     /// <summary>Whether its collision sphere touched something in its last step.</summary>
     public bool Touching { get; private set; }
+
+    /// <summary>
+    /// What its collision sphere overlapped deepest at the start of its last step, foliage aside, or null. It is pushed out
+    /// of it, and flies into nothing else meanwhile.
+    /// </summary>
+    public ArcOverlap? Overlap { get; private set; }
 
     /// <summary>
     /// How long it has stayed within a metre of where it came to touch something, touching it but for breaks of at most half
@@ -460,10 +471,18 @@ public sealed partial class ArcHitFlight
         Double3 velocity = body.VelocityVector;
         Double3 incoming = startVelocity;
         bool rubs = Damaged;
-        for (int pass = 0; pass < SlidePasses && rest.LengthSquared() > 1e-6; pass++)
+        if (Overlapped(before) is { } overlapped)
         {
-            CollisionHit? found = _collision.SweepSphere(at.ToVector3D(), (at + rest).ToVector3D(), _radius, Channel, CollisionComplexity.Simple);
-            if (found is not { } hit || hit.StartPenetrating)
+            // What it overlaps pushes it out, gently.
+            Double3 away = Double3.From(overlapped.Normal);
+            rest -= away * Math.Min(0, Double3.Dot(rest, away));
+            rest += away * Math.Min(overlapped.PenetrationDepth + ContactGap, PushOutSpeed * _stepSeconds);
+        }
+
+        int passes = Overlap is null ? SlidePasses : OverlappedPasses;
+        for (int pass = 0; pass < passes && rest.LengthSquared() > 1e-6; pass++)
+        {
+            if (Meets(_collision, at, at + rest) is not { } hit)
             {
                 total += rest;
                 break;
@@ -481,7 +500,7 @@ public sealed partial class ArcHitFlight
 
             Touching = true;
             double impact = -Double3.Dot(incoming, normal);
-            if (impact >= LeastImpactSpeed)
+            if (!hit.StartPenetrating && impact >= LeastImpactSpeed)
             {
                 _impacts.Add(new ArcImpact(clock, (at - (normal * _radius)).ToVector3D(), normal.ToVector3D(), impact, _collision.HitName(hit)));
                 incoming += normal * impact;
@@ -502,6 +521,31 @@ public sealed partial class ArcHitFlight
 
         body.Position = (before + total).ToVector3D();
         body.Velocity = velocity.ToVector3D();
+    }
+
+    // What it overlaps deepest where it is (foliage aside), or null; noted in its overlap.
+    private CollisionHit? Overlapped(Double3 at)
+    {
+        CollisionHit? found = _collision is null || !Starts(_collision, at) ? null
+            : _collision.WithoutFoliage.SweepSphere(at.ToVector3D(), (at + ArcHoverMath.Up).ToVector3D(), _radius, Channel, CollisionComplexity.Simple);
+        CollisionHit? deepest = found is { StartPenetrating: true } ? found : null;
+        Overlap = deepest is { } hit ? new ArcOverlap(hit.PenetrationDepth, _collision!.HitName(hit)) : null;
+        return deepest;
+    }
+
+    // Whether its collision sphere overlaps something at a point.
+    private bool Starts(CollisionWorld world, Double3 at) =>
+        world.SweepSphere(at.ToVector3D(), (at + ArcHoverMath.Up).ToVector3D(), _radius, Channel, CollisionComplexity.Simple) is { StartPenetrating: true };
+
+    // The first thing that stops its collision sphere on a straight move, or null. Where it already overlaps something, it
+    // flies on through foliage, and a surface it overlaps only stops it from going deeper; everything else stops it as
+    // always, so that leaning into one thing never lets it through another.
+    private CollisionHit? Meets(CollisionWorld world, Double3 from, Double3 to)
+    {
+        CollisionHit? found = world.SweepSphere(from.ToVector3D(), to.ToVector3D(), _radius, Channel, CollisionComplexity.Simple);
+        return found is { StartPenetrating: true }
+            ? world.WithoutFoliage.SweepSphereOut(from.ToVector3D(), to.ToVector3D(), _radius, Channel, CollisionComplexity.Simple)
+            : found;
     }
 
     // The velocity after rubbing along a surface: its part along the surface loses the friction share of the speed it was
@@ -547,6 +591,11 @@ internal interface IArcPilot
 /// <param name="Yaw">Its body's heading, in degrees.</param>
 /// <param name="Clock">Raid clock at the end of the step, in seconds.</param>
 internal readonly record struct ArcPilotState(Double3 Location, Double3 Velocity, double Yaw, double Clock);
+
+/// <summary>What a flying ARC's collision sphere overlaps.</summary>
+/// <param name="Depth">How deep it overlaps it, in centimetres.</param>
+/// <param name="Name">What it is (see <see cref="CollisionWorld.HitName"/>).</param>
+public readonly record struct ArcOverlap(double Depth, string Name);
 
 /// <summary>An impact of a flying ARC's collision sphere on the world.</summary>
 /// <param name="Time">Raid clock at the end of the step it happened in, in seconds.</param>
