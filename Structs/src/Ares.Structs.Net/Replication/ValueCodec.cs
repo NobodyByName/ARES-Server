@@ -14,7 +14,7 @@ namespace Ares.Structs.Net.Replication;
 /// mapped); <see cref="string"/>; <see cref="NetworkName"/>; <see cref="Vector3D"/>;
 /// <see cref="GameplayTag"/>; <see cref="PredictionKey"/>; <see cref="UniqueNetId"/>; <see cref="LevelVisibility"/>;
 /// <see cref="VisibilityTransaction"/>; <see cref="PackedMovementBits"/>; <see cref="TenancyUserId"/>;
-/// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids, profiles or 64-bit integers.
+/// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids, profiles, 64-bit integers or objects.
 /// </summary>
 public sealed partial class ValueCodec
 {
@@ -402,7 +402,7 @@ public sealed partial class ValueCodec
 
     private bool IsSupportedArray(PropertyDefinition property) =>
         property.Inner is { } inner && (Catalog.Property(inner).TypePath is LevelVisibilityStruct or TenancyUserIdStruct or CompactPlayerProfileStruct
-            || Catalog.Property(inner).Kind == PropertyKind.Int64Property);
+            || Catalog.Property(inner).Kind is PropertyKind.Int64Property or PropertyKind.ObjectProperty);
 
     private (int Width, ulong Maximum) EnumRange(PropertyDefinition property)
     {

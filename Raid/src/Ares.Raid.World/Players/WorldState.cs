@@ -76,6 +76,9 @@ public sealed record WorldPlayer(
     /// <summary>The character's emote component (<see cref="EmoteProtocol.ComponentName"/>).</summary>
     public ulong Emote { get; init; }
 
+    /// <summary>The character's component that keeps to playable areas (<see cref="PlayableAreaClasses.AgentComponentName"/>).</summary>
+    public ulong PlayableAreaAgent { get; init; }
+
     /// <summary>
     /// Network ids of the objects of the items the character can hold when it joins, keyed by their inventory identities.
     /// </summary>
@@ -269,7 +272,7 @@ public sealed partial class WorldState
                     .OfType<ContainerItem>().Where(item => _imports.HeldItemClasses.ContainsKey(item.AssetIndex))
                     .ToDictionary(item => item.Id, _ => Next()) ?? [],
             };
-            player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next(), Emote = Next() };
+            player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next(), Emote = Next(), PlayableAreaAgent = Next() };
             _players[principal.UserId] = player;
             return player;
         }

@@ -244,6 +244,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceHealingEffects(io.Sender);
         ServiceDowned(io.Sender, now);
         ServiceEmote(io.Sender);
+        ServicePlayableArea(io.Sender);
         foreach (IPlayerFamily family in Families)
         {
             using LoopProfile.Timer timer = _raid.FamilySections.For(family.GetType()).Time();

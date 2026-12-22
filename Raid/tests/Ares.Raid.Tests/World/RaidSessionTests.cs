@@ -23,8 +23,8 @@ public sealed class RaidSessionTests
     // game state's world item classes, the first loot containers around the start and the character's emote
     // component with the emotes' animation sequences and emote list, the class defaults of the downed and dead
     // effects among the ability exports, the character opening with its properties and controller, and the active
-    // playable area.
-    private const string ReferenceTrace = "9fc8524596fdaf525f0851210adaa458aa943061468a9be8530cf649df109ed1";
+    // playable area with the character's registration to it.
+    private const string ReferenceTrace = "98e31d7dc71f0fdcfd725db992ffbe7bf8eff123a00335bc0d5fbc994ad3b383";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
