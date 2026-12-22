@@ -21,6 +21,7 @@ public sealed class ItemCatalog
         ByTechnicalName = GameDataIndex.Unique(All.Select(item => (item.TechnicalName, item)), "usable item", StringComparer.Ordinal);
         ScrapValues = GameDataIndex.Unique(content.ItemValues.Select(value => (value.AssetId, value.ScrapValue)), "item value of asset id");
         DisplayTags = GameDataIndex.Unique(content.ItemDisplayTags.Select(row => (row.AssetId, row.Tags)), "display tags of asset id");
+        DisplayNames = GameDataIndex.Unique(content.ItemDisplayNames.Select(row => (row.AssetId, row.Name)), "display name of asset id");
         Firearms = content.Firearms;
         FirearmsByClass = GameDataIndex.Unique(Firearms.Select(firearm => (firearm.ItemClass, firearm)), "firearm class", StringComparer.Ordinal);
         if (Firearms.FirstOrDefault(firearm => firearm.AmmoType is { } ammo && !ByTechnicalName.ContainsKey(ammo)) is { } unloadable)
@@ -59,6 +60,9 @@ public sealed class ItemCatalog
 
     /// <summary>The display tags of each item's menu metadata by asset id; an item absent here has none.</summary>
     public IReadOnlyDictionary<long, IReadOnlyList<string>> DisplayTags { get; }
+
+    /// <summary>The name the game shows for each item, in English, by asset id; an item absent here has none.</summary>
+    public IReadOnlyDictionary<long, string> DisplayNames { get; }
 
     /// <summary>Every firearm item class, ordered by class path.</summary>
     public ImmutableArray<FirearmDefinition> Firearms { get; }

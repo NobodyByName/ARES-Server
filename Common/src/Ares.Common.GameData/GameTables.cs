@@ -26,6 +26,9 @@ public static class GameTables
     /// <summary>The display tags of every item with menu metadata that has some (<see cref="ItemDisplayTags"/>), ordered by asset id.</summary>
     public const string ItemDisplayTags = "item-display-tags.json";
 
+    /// <summary>The display name of every item with menu metadata that has one (<see cref="ItemDisplayName"/>), ordered by asset id.</summary>
+    public const string ItemDisplayNames = "item-display-names.json";
+
     /// <summary>
     /// The world item class list (class path strings), in list order: a class's index is its bit in the game state's
     /// preload bitfield.

@@ -19,6 +19,7 @@ internal static class GameDataReader
         UsableItems = directory.ReadTable(GameTables.UsableItems, s_json.ItemDefinition),
         ItemValues = directory.ReadTable(GameTables.ItemValues, s_json.ItemValue),
         ItemDisplayTags = directory.ReadTable(GameTables.ItemDisplayTags, s_json.ItemDisplayTags),
+        ItemDisplayNames = directory.ReadTable(GameTables.ItemDisplayNames, s_json.ItemDisplayName),
         WorldItemList = directory.ReadTable(GameTables.WorldItemList, s_json.String),
         Augments = directory.ReadTable(GameTables.Augments, s_json.AugmentDefinition),
         LoadoutFrames = directory.ReadTable(GameTables.LoadoutFrames, s_json.LoadoutFrameDefinition),

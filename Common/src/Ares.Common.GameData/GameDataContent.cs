@@ -25,6 +25,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.ItemDisplayTags"/>.</summary>
     public ImmutableArray<ItemDisplayTags> ItemDisplayTags { get; init; } = [];
 
+    /// <summary><see cref="GameTables.ItemDisplayNames"/>.</summary>
+    public ImmutableArray<ItemDisplayName> ItemDisplayNames { get; init; } = [];
+
     /// <summary><see cref="GameTables.WorldItemList"/>.</summary>
     public ImmutableArray<string> WorldItemList { get; init; } = [];
 

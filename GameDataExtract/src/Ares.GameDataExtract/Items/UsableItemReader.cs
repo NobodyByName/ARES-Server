@@ -168,6 +168,33 @@ internal static class UsableItemReader
         return [.. result.Select(pair => new ItemDisplayTags(pair.Key, pair.Value.AsReadOnly()))];
     }
 
+    /// <summary>
+    /// The display name of every <c>UIGameplayItemMetaDataItem</c> of the items' UI metadata assets that has one (its
+    /// <c>ItemName</c> resolved to its English source string), ordered by asset id.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A UI metadata item or its name does not decode, or two metadata items name one item differently.</exception>
+    public static ImmutableArray<ItemDisplayName> ReadDisplayNames(ItemSources sources)
+    {
+        StringTables tables = new(sources.Packages);
+        SortedDictionary<long, string> result = [];
+        foreach ((string packageName, long assetId, PropertyBag values) in MetaDataItems(sources))
+        {
+            if (tables.Text(values.Get("ItemName", TextValue.Empty)) is not { } name)
+            {
+                continue;
+            }
+
+            if (result.TryGetValue(assetId, out string? known) && known != name)
+            {
+                throw new InvalidDataException($"{packageName}: the display name {name} of {assetId} differs from {known}");
+            }
+
+            result[assetId] = name;
+        }
+
+        return [.. result.Select(pair => new ItemDisplayName(pair.Key, pair.Value))];
+    }
+
     /// <summary>{asset id: QualityLevel} of every <c>UIGameplayItemMetaDataItem</c> of the items' UI metadata assets.</summary>
     private static Dictionary<long, int> ReadRarities(ItemSources sources)
     {

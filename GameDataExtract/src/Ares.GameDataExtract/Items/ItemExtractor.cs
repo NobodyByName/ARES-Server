@@ -12,6 +12,7 @@ internal sealed record ItemTables(
     ImmutableArray<ItemDefinition> UsableItems,
     ImmutableArray<ItemValue> ItemValues,
     ImmutableArray<ItemDisplayTags> ItemDisplayTags,
+    ImmutableArray<ItemDisplayName> ItemDisplayNames,
     ImmutableArray<string> WorldItemList,
     ImmutableArray<AugmentDefinition> Augments,
     ImmutableArray<LoadoutFrameDefinition> LoadoutFrames,
@@ -24,7 +25,7 @@ internal sealed record ItemTables(
 
 /// <summary>
 /// Extracts the global item tables from the installed game: the usable-item catalogue, the item value cache, the items'
-/// display tags, the world item class list, augments, loadout frames, firearm classes and the ammunition order, weapon mod and shield classes, healing items
+/// display tags and display names, the world item class list, augments, loadout frames, firearm classes and the ammunition order, weapon mod and shield classes, healing items
 /// and the menu item
 /// definitions.
 /// </summary>
@@ -46,6 +47,7 @@ internal static class ItemExtractor
             [.. items.Select(item => item.Row)],
             ItemValueReader.Read(sources),
             UsableItemReader.ReadDisplayTags(sources),
+            UsableItemReader.ReadDisplayNames(sources),
             WorldItemListReader.Read(packages),
             ItemDefinitionReaders.Augments(sources, structures, items),
             ItemDefinitionReaders.LoadoutFrames(structures),

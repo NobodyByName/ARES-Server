@@ -362,6 +362,7 @@ internal sealed class ExtractCommand
         writer.WriteTable(GameTables.UsableItems, items.UsableItems, json.ItemDefinition);
         writer.WriteTable(GameTables.ItemValues, items.ItemValues, json.ItemValue);
         writer.WriteTable(GameTables.ItemDisplayTags, items.ItemDisplayTags, json.ItemDisplayTags);
+        writer.WriteTable(GameTables.ItemDisplayNames, items.ItemDisplayNames, json.ItemDisplayName);
         writer.WriteTable(GameTables.WorldItemList, items.WorldItemList, json.String);
         writer.WriteTable(GameTables.Augments, items.Augments, json.AugmentDefinition);
         writer.WriteTable(GameTables.LoadoutFrames, items.LoadoutFrames, json.LoadoutFrameDefinition);

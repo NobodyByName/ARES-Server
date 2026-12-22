@@ -40,6 +40,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ItemDefinition))]
 [JsonSerializable(typeof(ItemValue))]
 [JsonSerializable(typeof(ItemDisplayTags))]
+[JsonSerializable(typeof(ItemDisplayName))]
 [JsonSerializable(typeof(MenuItem))]
 [JsonSerializable(typeof(AugmentDefinition))]
 [JsonSerializable(typeof(LoadoutFrameDefinition))]
