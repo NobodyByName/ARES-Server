@@ -57,6 +57,18 @@ public sealed class ArcWeaponsTests
     }
 
     [Fact]
+    public void Only_a_weapon_that_fires_missiles_stores_what_their_explosion_reaches()
+    {
+        ArcMissile missile = new(new ArcBlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 350, [], true));
+        string json = JsonSerializer.Serialize(With(Gun with { Missile = missile }), GameDataJsonContext.Default.ArcWeaponSet);
+
+        ArcMissile read = JsonSerializer.Deserialize(json, GameDataJsonContext.Default.ArcWeaponSet)!.Weapons[0].Missile!;
+
+        Assert.Equal((350.0, true), (read.Area.Radius, read.Area.Occluded));
+        Assert.DoesNotContain("missile", JsonSerializer.Serialize(s_set, GameDataJsonContext.Default.ArcWeaponSet), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Weapons_load_by_class_next_to_their_damage_model()
     {
         GameDataSet data = Build(s_set);
@@ -73,6 +85,7 @@ public sealed class ArcWeaponsTests
     [InlineData("intactness")]
     [InlineData("pattern")]
     [InlineData("speed")]
+    [InlineData("missile")]
     [InlineData("damage")]
     public void Weapons_that_do_not_fit_their_model_or_hold_values_out_of_range_are_refused(string fault)
     {
@@ -86,6 +99,7 @@ public sealed class ArcWeaponsTests
             "intactness" => With(weapon with { RequiredIntactness = 1.5 }),
             "pattern" => With(weapon with { Pattern = weapon.Pattern with { TimeBetweenActivations = 0 } }),
             "speed" => With(weapon with { Ability = weapon.Ability with { MuzzleSpeed = double.NaN } }),
+            "missile" => With(weapon with { Missile = new ArcMissile(new ArcBlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 0, [], true)) }),
             _ => With(weapon with { Damage = new ArcAttackDamage(ArcDamageType.Blunt, -1) }),
         };
 

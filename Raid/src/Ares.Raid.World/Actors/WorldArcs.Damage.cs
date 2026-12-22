@@ -279,7 +279,9 @@ public sealed partial class WorldArcs
             ?? PendulumRotations.FromRotation(pose.Yaw, pose.Pitch, pose.Roll, ArcDebrisEntry.RotationField), pose.Location, arc.Class.WreckPartId);
     }
 
-    private ArcHealth? HealthOf(ArcClass arc) => _damage?.Model(arc) is { } model ? new ArcHealth(model) : null;
+    private ArcHealth? HealthOf(ArcClass arc) => _damage?.Model(arc) is { } model
+        ? new ArcHealth(model, ArcDamageTable.CapacityOf(arc.Blackboard.InitialState.First(variable => variable.Slot == arc.Blackboard.DamageSlot).DescriptorId))
+        : null;
 
     private static string Describe(WorldArc arc) => string.Create(CultureInfo.InvariantCulture, $"arc #{arc.Index} {arc.Class.Name}");
 

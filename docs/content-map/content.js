@@ -1184,7 +1184,8 @@ globalThis.AresContent = {
             {
               "name": "Rocketeer",
               "technical": "DA_EnemyType_HeavyDroneMissile",
-              "status": "missing"
+              "status": "present",
+              "note": "Flies, fights and fires exploding missiles; not yet shown in a live run. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack."
             },
             {
               "name": "Vaporizer",

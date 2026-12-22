@@ -41,7 +41,8 @@ change your server.
 | How ARC parts resist damage | `arc-damage.json` | [ARC combat](arc-combat.md#damage-to-arcs) |
 | How hard bullets push ARCs | `bullet-impacts.json` | [ARC combat](arc-combat.md#bullet-force) |
 
-Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `firefly.json` and `pop.json`.
+Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `pop.json`, `firefly.json`
+and `rocketeer.json`.
 
 ## Making a change
 
@@ -57,7 +58,7 @@ every Raid it starts.
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem. The usual causes:
 
-- A file is missing: all 28 must be there, the four in `arcs/` included.
+- A file is missing: all 29 must be there, the five in `arcs/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

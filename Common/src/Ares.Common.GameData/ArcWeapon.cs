@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
@@ -51,7 +52,16 @@ public sealed record ArcWeapon(
     ArcActivationPattern Pattern,
     ArcProjectileAbility Ability,
     ArcAttackDamage Damage,
-    IReadOnlyList<ArcMuzzle> Muzzles);
+    IReadOnlyList<ArcMuzzle> Muzzles)
+{
+    /// <summary>What it fires when that is a missile, an actor that explodes where it hits; null for a weapon that fires bullets.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcMissile? Missile { get; init; }
+}
+
+/// <summary>What a weapon's missile does besides flying like its bullet would (see <see cref="ArcProjectileAbility"/>).</summary>
+/// <param name="Area">Where its explosion reaches, and how the weapon's damage weakens there.</param>
+public sealed record ArcMissile(ArcBlastArea Area);
 
 /// <summary>The damage of an ARC part's attack (<c>FDamageTypeAndValue</c>).</summary>
 /// <param name="Type">The damage type.</param>
@@ -235,6 +245,9 @@ public static class ArcWeaponDefaults
 
     /// <summary><c>BulletRangeMultiplier</c> of a trace projectile ability.</summary>
     public const double BulletRangeMultiplier = 2;
+
+    /// <summary>Seconds a missile flies before it is gone, which is its range over its speed.</summary>
+    public const double MissileLifetime = 30;
 
     /// <summary>
     /// The damage type of an attacking part its ARC's balancing entry gives no damage, and of a damage section that stores

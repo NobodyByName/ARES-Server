@@ -103,7 +103,7 @@ public sealed partial class WorldArcs
                 _ => ArcAiState.FullAwareness,
             }, forced.Target)
             : motion.Senses is { } senses ? (senses.Alertness, senses.Awareness, senses.Target) : (ArcAiState.Idle, 0, 0UL);
-        return new ArcAiState(alertness, profile?.SightRange ?? 0, profile?.SightHalfAngle(alertness) ?? 0, awareness, target);
+        return new ArcAiState(alertness, profile?.DrawnSightRange(alertness) ?? 0, profile?.SightHalfAngle(alertness) ?? 0, awareness, target);
     }
 
     /// <summary>

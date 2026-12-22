@@ -24,7 +24,7 @@ raid uses, and when their ARCs come back, is in [ARC population](arc-population.
 
 ## Movement
 
-`movement` in a flying ARC's file: `arcs/wasp.json`, `arcs/hornet.json` or `arcs/firefly.json`. A Pop has [`rolling`](#rolling) instead.
+`movement` in a flying ARC's file, such as `arcs/wasp.json`. A Pop has [`rolling`](#rolling) instead.
 
 | Section | Covers |
 | --- | --- |

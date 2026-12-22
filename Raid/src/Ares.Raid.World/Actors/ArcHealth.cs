@@ -35,6 +35,7 @@ public readonly record struct ArcDamageEvent(uint EventId, double ServerTime, Ve
 /// </summary>
 public sealed class ArcHealth
 {
+    private readonly int _capacity;
     private readonly double[] _health;
     private readonly byte[] _changes;
     private readonly int[] _entryOf;
@@ -43,9 +44,11 @@ public sealed class ArcHealth
 
     /// <summary>A fresh ARC: every part at full health, no damage table.</summary>
     /// <param name="model">The ARC's damage model.</param>
-    public ArcHealth(ArcDamageModel model)
+    /// <param name="capacity">Most entries its damage table holds (<see cref="ArcDamageTable.CapacityOf"/>).</param>
+    public ArcHealth(ArcDamageModel model, int capacity = ArcDamageTable.Capacity)
     {
         Model = model ?? throw new ArgumentNullException(nameof(model));
+        _capacity = capacity;
         _health = ArcDamageCalculator.FullHealth(model);
         _changes = new byte[_health.Length];
         _entryOf = [.. Enumerable.Repeat(-1, _health.Length)];
@@ -129,7 +132,7 @@ public sealed class ArcHealth
             {
                 _entries[at] = entry;
             }
-            else if (_entries.Count < ArcDamageTable.Capacity)
+            else if (_entries.Count < _capacity)
             {
                 _entryOf[change.PartId] = _entries.Count;
                 _entries.Add(entry);

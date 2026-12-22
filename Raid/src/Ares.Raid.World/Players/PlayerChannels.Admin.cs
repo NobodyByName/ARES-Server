@@ -114,6 +114,9 @@ public sealed partial class PlayerChannels
     private const double SpawnedArcDistance = 350;
     private double SpawnedArcHeight => 2 * _raid.GameData.Map.PlayerStartCapsule.HalfHeight;
 
+    // A large ARC goes this many of its body radii away, and half as many up, so that it touches neither the player nor the ground.
+    private const double SpawnedArcBodies = 3;
+
     // How far in front of the character a spawned item lies, and how high above the ground below (or, with no ground
     // there, above the character's feet). The ground is looked for from the capsule centre's height down to this many
     // capsule half heights.
@@ -302,8 +305,10 @@ public sealed partial class PlayerChannels
 
         Vector3D feet = CharacterPosition ?? _member.Spawn.Location;
         double yaw = CharacterYaw ?? (_member.Spawn.Yaw * Math.PI / 180);
-        Vector3D location = new(Math.Round(feet.X + (SpawnedArcDistance * Math.Cos(yaw))), Math.Round(feet.Y + (SpawnedArcDistance * Math.Sin(yaw))),
-            Math.Round(feet.Z + SpawnedArcHeight));
+        double body = _raid.GameData.ArcPopulation.MovementOf(type)?.BodyRadius ?? 0;
+        double distance = Math.Max(SpawnedArcDistance, SpawnedArcBodies * body);
+        Vector3D location = new(Math.Round(feet.X + (distance * Math.Cos(yaw))), Math.Round(feet.Y + (distance * Math.Sin(yaw))),
+            Math.Round(feet.Z + Math.Max(SpawnedArcHeight, SpawnedArcBodies / 2 * body)));
         double facing = (((yaw * 180 / Math.PI) + 180) % 360 + 360) % 360;
         arc = _raid.Arcs.Spawn(type, location, new Rotator(0, Math.Round(facing, 1), 0));
         return arc is null ? AdminRefusal.NoArcIds : AdminRefusal.None;

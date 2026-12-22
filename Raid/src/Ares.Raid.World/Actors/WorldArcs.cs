@@ -321,6 +321,7 @@ public sealed partial class WorldArcs
         Burn(now);
         SelfDestruct(now);
         Land(now);
+        FlyMissiles(now);
     }
 
     private static (LoopProfile.Timed Advance, LoopProfile.Timed Move, LoopProfile.Timed Sense, LoopProfile.Timed Fire) SectionsOf(LoopProfile profile) =>

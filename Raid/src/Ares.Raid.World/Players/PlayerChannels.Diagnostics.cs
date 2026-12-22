@@ -215,6 +215,9 @@ public sealed partial class PlayerChannels
     /// <summary>Flare launcher and flare channels open now (or on the way).</summary>
     public int FlareChannelsInUse => _flares.ChannelsInUse;
 
+    /// <summary>Missile channels open now (or on the way).</summary>
+    public int MissileChannelsInUse => _missiles.ChannelsInUse;
+
     /// <summary>Requests received on pickup interactions, oldest first, as pickup:request@input frame.</summary>
     public IReadOnlyList<string> PickupRequests => _pickups.Requests;
 

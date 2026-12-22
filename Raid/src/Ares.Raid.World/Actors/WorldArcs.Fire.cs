@@ -325,7 +325,7 @@ public sealed partial class WorldArcs
             return new Vector3D(muzzle.X + (Math.Cos(pose.Yaw) * ahead), muzzle.Y + (Math.Sin(pose.Yaw) * ahead), height);
         }
 
-        public (ArcShotMessage Shot, bool ReachesTarget) Fire(double now, Vector3D aimPoint, ulong target)
+        public (ArcShotMessage? Shot, bool ReachesTarget) Fire(double now, Vector3D aimPoint, ulong target)
         {
             ArcProjectileAbility ability = control.Weapon.Ability;
             Vector3D start = Muzzle();
@@ -335,8 +335,14 @@ public sealed partial class WorldArcs
             float range = (float)ability.Range;
             float gravity = (float)ability.GravityScale;
             ArcBulletImpact? impact = arcs._collision is { } collision ? ArcBulletTrace.Trace(collision, start, velocity, range, gravity) : null;
-            arcs.Launch(new FlyingBullet(arc, control.Weapon, start, now, Flight()));
             bool reaches = Live(target) is { } player && Flight().Advance(double.PositiveInfinity, [player]) is not null;
+            if (control.Weapon.Missile is not null)
+            {
+                arcs.LaunchMissile(arc, control.Weapon, start, velocity, now, Flight());
+                return (null, reaches);
+            }
+
+            arcs.Launch(new FlyingBullet(arc, control.Weapon, start, now, Flight()));
             return (new ArcShotMessage(now, start, velocity, range, gravity, ability.ProjectileClass), reaches);
 
             ArcBulletFlight Flight() => new(start, velocity, range, gravity, impact, control.Profile);

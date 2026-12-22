@@ -49,6 +49,12 @@ public sealed class ArcBulletFlight
     /// <summary>Where it hits the world if it meets no player before.</summary>
     public ArcBulletImpact? Impact { get; }
 
+    /// <summary>Where it is, in world centimetres.</summary>
+    public Vector3D Location => _position.ToVector3D();
+
+    /// <summary>Its velocity, in centimetres per second.</summary>
+    public Vector3D Velocity => _velocity.ToVector3D();
+
     /// <summary>How long it has flown, in seconds.</summary>
     public double Seconds { get; private set; }
 

@@ -2,7 +2,7 @@
 
 [All content files](README.md) · [ARC movement](arc-movement.md) · [ARC combat](arc-combat.md)
 
-`awareness` in an ARC's file (`arcs/wasp.json`, `arcs/hornet.json`, `arcs/firefly.json`, `arcs/pop.json`) sets how it notices players.
+`awareness` in an ARC's file (such as `arcs/wasp.json`) sets how it notices players. Every ARC has it.
 
 ## How it works
 
@@ -25,6 +25,7 @@ Noise alone never starts combat with the shipped values. ARCs ignore downed and 
 | Field | Meaning |
 | --- | --- |
 | `sightRange` | Length of the cone players see. Only the drawing: `sight.gains` sets how far it really sees. |
+| `combatSightRange` | Optional: the cone's length in combat. Left out, it stays `sightRange`. |
 | `sightHalfAngles` | Half the cone's width when `idle`, `alert` and in `combat`. |
 
 ## Sight

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
@@ -109,13 +110,23 @@ public sealed partial class WorldArcs
         }
 
         Vector3D origin = Pose(arc).Location;
-        ArcBlastHits? hits = Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], _arcs
-            .Where(other => other.Index != arc.Index && !other.Destroyed && !IsWreck(other) && _motions[other.Index] is { Health: not null, Movement: not null })
-            .Select(other => new ArcBlastBody(other.Index, Pose(other).Location, _motions[other.Index].Movement!.BodyRadius)));
+        ArcBlastHits? hits = Reach(arc, explosion, origin);
         rolling.Die(exploded: true);
         ArcDamageOutcome own = ArcExplosionRules.SelfDestruct(explosion, health.Model, health.Health);
         Apply(arc, motion, health, own, origin, OwnInstigator(arc), now,
             string.Create(CultureInfo.InvariantCulture, $"exploded, reaching {hits?.Players.Count ?? 0} players and {hits?.Arcs.Count ?? 0} ARCs"), ArcDeathCause.Exploded);
+        Hurt(arc, explosion, origin, hits, now);
+    }
+
+    // The players and the other ARCs an ARC's explosion reaches.
+    private ArcBlastHits? Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin) =>
+        Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], _arcs
+            .Where(other => other.Index != arc.Index && !other.Destroyed && !IsWreck(other) && _motions[other.Index] is { Health: not null, Movement: not null })
+            .Select(other => new ArcBlastBody(other.Index, Pose(other).Location, _motions[other.Index].Movement!.BodyRadius)));
+
+    // Reports the players an ARC's explosion hits and deals its damage to the ARCs it hits.
+    private void Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now)
+    {
         foreach (ArcBlastPlayerHit player in hits?.Players ?? [])
         {
             BlastLanded?.Invoke(new ArcBlastLanding(arc, origin, player));

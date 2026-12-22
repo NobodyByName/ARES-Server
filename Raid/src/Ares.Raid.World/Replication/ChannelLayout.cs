@@ -48,6 +48,10 @@ public sealed class ChannelLayout
     // about 40 seconds and a raider fires at most one per cooldown, so a few raiders going down together fit.
     private const int FlareChannels = 8;
 
+    // Channels the ARCs' missiles share; each holds one while it flies near the client and a moment after. An ARC fires one
+    // every few seconds and it lives a second or two, so many ARCs firing at once fit.
+    private const int MissileChannels = 16;
+
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>
     /// <param name="doors">Number of map doors.</param>
@@ -71,6 +75,7 @@ public sealed class ChannelLayout
         Ziplines = new ChannelRange(ExploitAreas.End, ziplines);
         Flares = new ChannelRange(Ziplines.End, FlareChannels);
         Hatches = new ChannelRange(Flares.End, hatches);
+        Missiles = new ChannelRange(Hatches.End, MissileChannels);
     }
 
     /// <summary>The map's global actors, one channel each.</summary>
@@ -110,6 +115,9 @@ public sealed class ChannelLayout
 
     /// <summary>The raider hatches, one channel each.</summary>
     public ChannelRange Hatches { get; }
+
+    /// <summary>The channels the ARCs' missiles share.</summary>
+    public ChannelRange Missiles { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

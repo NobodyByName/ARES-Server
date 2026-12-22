@@ -176,7 +176,7 @@ public sealed record ArcDamageEntry(
 /// An ARC's damage table: the variable in <see cref="ArcBlackboard.DamageSlot"/>. It holds one entry per part that
 /// has taken damage, in the order the parts were first damaged; a part's newer change replaces its entry in place.
 /// </summary>
-/// <param name="Entries">The entries, at most <see cref="Capacity"/>.</param>
+/// <param name="Entries">The entries, at most what the ARC's descriptor holds (see <see cref="CapacityOf"/>).</param>
 /// <param name="UnknownValues">A second list of up to <see cref="UnknownValuesCapacity"/> values, normally empty.</param>
 public sealed record ArcDamageTable(IReadOnlyList<ArcDamageEntry> Entries, IReadOnlyList<uint> UnknownValues)
 {
@@ -185,6 +185,12 @@ public sealed record ArcDamageTable(IReadOnlyList<ArcDamageEntry> Entries, IRead
 
     /// <summary>Most entries the table holds.</summary>
     public const int Capacity = 31;
+
+    /// <summary>Descriptor of the damage table variable of an ARC with more parts than <see cref="Capacity"/>; its entries are the same.</summary>
+    public const int LargeDescriptorId = 13;
+
+    /// <summary>Most entries the table of <see cref="LargeDescriptorId"/> holds.</summary>
+    public const int LargeCapacity = 63;
 
     /// <summary>Most values <see cref="UnknownValues"/> holds.</summary>
     public const int UnknownValuesCapacity = 4;
@@ -197,16 +203,27 @@ public sealed record ArcDamageTable(IReadOnlyList<ArcDamageEntry> Entries, IRead
     /// <summary>A table without entries (a freshly spawned ARC's).</summary>
     public static ArcDamageTable Empty { get; } = new([], []);
 
+    /// <summary>Most entries a damage table variable holds.</summary>
+    /// <param name="descriptorId">The variable's descriptor: <see cref="DescriptorId"/> or <see cref="LargeDescriptorId"/>.</param>
+    /// <returns>The count.</returns>
+    public static int CapacityOf(int descriptorId) => descriptorId switch
+    {
+        DescriptorId => Capacity,
+        LargeDescriptorId => LargeCapacity,
+        _ => throw new ArgumentOutOfRangeException(nameof(descriptorId), descriptorId, "Not a damage table's descriptor"),
+    };
+
     /// <summary>The table as the variable's field values: the fields that differ from their defaults.</summary>
+    /// <param name="descriptorId">The variable's descriptor: <see cref="DescriptorId"/> or <see cref="LargeDescriptorId"/>.</param>
     /// <returns>The values.</returns>
     /// <exception cref="ArgumentException">A list holds more than its capacity.</exception>
-    public IReadOnlyList<PendulumValue> Values()
+    public IReadOnlyList<PendulumValue> Values(int descriptorId = DescriptorId)
     {
         ArgumentNullException.ThrowIfNull(Entries);
         ArgumentNullException.ThrowIfNull(UnknownValues);
-        if (Entries.Count > Capacity || UnknownValues.Count > UnknownValuesCapacity)
+        if (Entries.Count > CapacityOf(descriptorId) || UnknownValues.Count > UnknownValuesCapacity)
         {
-            throw new ArgumentException("A damage table holds at most 31 entries and 4 unknown values");
+            throw new ArgumentException("A damage table holds at most 31 entries, a large one 63, and 4 unknown values");
         }
 
         List<PendulumValue> values = [];
@@ -218,11 +235,12 @@ public sealed record ArcDamageTable(IReadOnlyList<ArcDamageEntry> Entries, IRead
 
     /// <summary>Reads a table from the variable's value bytes.</summary>
     /// <param name="value">The value bytes (the descriptor's size).</param>
+    /// <param name="descriptorId">The variable's descriptor: <see cref="DescriptorId"/> or <see cref="LargeDescriptorId"/>.</param>
     /// <returns>The table.</returns>
-    public static ArcDamageTable FromValue(byte[] value)
+    public static ArcDamageTable FromValue(byte[] value, int descriptorId = DescriptorId)
     {
         ArgumentNullException.ThrowIfNull(value);
-        IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[DescriptorId].Fields;
+        IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[descriptorId].Fields;
         PendulumArrayField unknown = (PendulumArrayField)fields[UnknownValuesField];
         return new ArcDamageTable(
             [.. ArcSlotValues.Elements(value, fields, CountField, EntriesField).Select(ArcDamageEntry.FromElement)],

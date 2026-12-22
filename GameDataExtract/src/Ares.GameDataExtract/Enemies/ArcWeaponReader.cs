@@ -25,7 +25,8 @@ internal sealed class ArcWeaponReader
     public ArcWeaponReader(ItemSources sources)
     {
         _capabilities = new ArcCapabilityReader(sources);
-        _kinds = [new TraceProjectileReader(sources)];
+        TraceProjectileReader bullets = new(sources);
+        _kinds = [bullets, new MissileReader(sources, bullets)];
     }
 
     /// <summary>The weapons of each of <paramref name="arcs"/>, with parts from the damage models <paramref name="models"/> (by class path).</summary>

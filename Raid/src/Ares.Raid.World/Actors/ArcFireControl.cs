@@ -56,12 +56,12 @@ internal interface IArcGunner
     /// <returns>The aim point, in world centimetres.</returns>
     Vector3D AimAhead(ulong target);
 
-    /// <summary>Fires one bullet toward an aim point.</summary>
+    /// <summary>Fires one bullet or missile toward an aim point.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="aimPoint">The aim point, in world centimetres.</param>
     /// <param name="target">The target.</param>
-    /// <returns>The bullet, and whether its path passes through the target.</returns>
-    (ArcShotMessage Shot, bool ReachesTarget) Fire(double now, Vector3D aimPoint, ulong target);
+    /// <returns>The bullet (null for a missile, which clients see as an actor), and whether its path passes through the target.</returns>
+    (ArcShotMessage? Shot, bool ReachesTarget) Fire(double now, Vector3D aimPoint, ulong target);
 
     /// <summary>Distance from the ARC to a location, in centimetres.</summary>
     /// <param name="location">The location.</param>
@@ -374,8 +374,12 @@ internal sealed class ArcFireControl
 
         states.Add(State(_states.Shot));
         States(now, [.. states]);
-        (ArcShotMessage shot, bool reaches) = gunner.Fire(now, AimPoint, Target);
-        _log.Add(shot);
+        (ArcShotMessage? shot, bool reaches) = gunner.Fire(now, AimPoint, Target);
+        if (shot is not null)
+        {
+            _log.Add(shot);
+        }
+
         _reached += reaches ? 1 : 0;
         (_shot, _lastShotAt, _waitDue) = (_shot + 1, now, true);
         Restamp(now);

@@ -334,6 +334,9 @@ public sealed record ActorInitialization(ActorSpawn Spawn, PlayerControllerOpen?
     /// <summary>Subobjects created with the actor, written after <see cref="Content"/>.</summary>
     public IReadOnlyList<DynamicSubobjectContent> Subobjects { get; init; } = [];
 
+    /// <summary>Content for components the actor's class makes itself, already named to the client; written last.</summary>
+    public IReadOnlyList<StableSubobjectContent> Components { get; init; } = [];
+
     /// <summary>
     /// Builds the reliable opening bunch. The archetype and <paramref name="requiredGuids"/> (already exported)
     /// must be resolved by the client before it spawns the actor.
@@ -362,6 +365,11 @@ public sealed record ActorInitialization(ActorSpawn Spawn, PlayerControllerOpen?
         foreach (DynamicSubobjectContent subobject in Subobjects)
         {
             subobject.Write(writer);
+        }
+
+        foreach (StableSubobjectContent component in Components)
+        {
+            component.Write(writer);
         }
 
         ChannelBunch bunch = new(channel, writer.ToArray(), writer.Length)

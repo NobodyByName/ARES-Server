@@ -18,7 +18,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-0-3"></a>Snitch | Not implemented |  |
 | <a id="content-root-2-0-4"></a>Snitch (Onboarding) | Not implemented |  |
 | <a id="content-root-2-0-5"></a>Spotter | Not implemented |  |
-| <a id="content-root-2-0-6"></a>Rocketeer | Not implemented |  |
+| <a id="content-root-2-0-6"></a>Rocketeer | Present | Flies, fights and fires exploding missiles; not yet shown in a live run. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack. |
 | <a id="content-root-2-0-7"></a>Vaporizer | Not implemented |  |
 | <a id="content-root-2-0-8"></a>ARC Reclaimer | Not implemented |  |
 | <a id="content-root-2-0-9"></a>ARC Turbine | Not implemented |  |

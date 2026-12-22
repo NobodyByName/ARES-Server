@@ -57,18 +57,23 @@ public sealed class ArcExplosionSets
             throw Invalid($"{where} needs a capability id from 0 to {byte.MaxValue} and parts among its ARC's parts");
         }
 
-        ArcBlastArea area = explosion.Area;
         bool valid = explosion.RequiredIntactness is >= 0 and <= 1
             && NonNegative(explosion.WindUpSeconds) && NonNegative(explosion.WindDownSeconds) && NonNegative(explosion.TimerSeconds)
             && explosion.Damage.Count > 0 && explosion.Damage.All(damage => Enum.IsDefined(damage.Type) && NonNegative(damage.Amount))
-            && NonNegative(area.Radius) && area.Radius > 0
-            && area.Falloff.All(key => float.IsFinite(key.Time) && float.IsFinite(key.Value))
-            && area.Falloff.Zip(area.Falloff.Skip(1)).All(pair => pair.First.Time <= pair.Second.Time);
+            && Valid(explosion.Area);
         if (!valid)
         {
             throw Invalid($"{where} needs an intactness share from 0 to 1, finite timings, damage of known types, a radius and falloff keys in order");
         }
     }
+
+    /// <summary>Whether a blast's sphere has a radius and its falloff keys are finite and in order.</summary>
+    /// <param name="area">The sphere.</param>
+    /// <returns>True when it can be used.</returns>
+    internal static bool Valid(ArcBlastArea area) =>
+        NonNegative(area.Radius) && area.Radius > 0
+        && area.Falloff.All(key => float.IsFinite(key.Time) && float.IsFinite(key.Value))
+        && area.Falloff.Zip(area.Falloff.Skip(1)).All(pair => pair.First.Time <= pair.Second.Time);
 
     private static bool NonNegative(double value) => double.IsFinite(value) && value >= 0;
 

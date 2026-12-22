@@ -45,13 +45,13 @@ public sealed class ArcContentTests : IDisposable
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots or burns, or rolls and blows itself up.
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly], content.ArcMovement.Keys);
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet], content.ArcShooting.Keys);
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer], content.ArcMovement.Keys);
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Pop], content.ArcRolling.Keys);
         Assert.Equal([Arcs.Pop], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
-        Assert.Equal(Arcs.All, content.ArcDamage.Arcs.Keys);
+        Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), content.ArcDamage.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
     }
 
     [Theory]
@@ -91,6 +91,16 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal((true, 45.0), (hornet.Engagement.StopToShoot, hornet.Engagement.ShotMoveAngle));
         Assert.Equal((2000.0, 3.1, false), (ShippedContent.Value.ArcShooting[Arcs.Hornet].MaxDistance, ShippedContent.Value.ArcShooting[Arcs.Hornet].ReengageSeconds,
             ShippedContent.Value.ArcShooting[Arcs.Hornet].TrackInBurst));
+    }
+
+    [Fact]
+    public void Only_an_arc_with_a_combat_sight_range_draws_another_cone_in_combat()
+    {
+        ArcAwarenessProfile rocketeer = ShippedContent.Value.ArcAwareness[Arcs.Rocketeer];
+        Assert.Equal((1818, 1818, 3030),
+            (rocketeer.DrawnSightRange(ArcAiState.Idle), rocketeer.DrawnSightRange(ArcAiState.Alert), rocketeer.DrawnSightRange(ArcAiState.Combat)));
+        ArcAwarenessProfile wasp = ShippedContent.Value.ArcAwareness[Arcs.Wasp];
+        Assert.Equal((1529, 1529), (wasp.DrawnSightRange(ArcAiState.Idle), wasp.DrawnSightRange(ArcAiState.Combat)));
     }
 
     [RealDataFact]

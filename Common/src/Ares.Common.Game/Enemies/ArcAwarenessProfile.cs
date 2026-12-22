@@ -19,6 +19,14 @@ namespace Ares.Common.Game.Enemies;
 public sealed record ArcAwarenessProfile(int SightRange, int IdleSightHalfAngle, int AlertSightHalfAngle, int CombatSightHalfAngle, ArcSightProfile Sight,
     ArcHearingProfile Hearing, ArcAlertnessProfile Alertness, ArcGroupShareProfile GroupShare, ArcDistressProfile Distress)
 {
+    /// <summary>Length of its sight cone in combat as clients draw it, in centimetres; null when it stays <see cref="SightRange"/>.</summary>
+    public int? CombatSightRange { get; init; }
+
+    /// <summary>Length of its sight cone in an alertness, as clients draw it.</summary>
+    /// <param name="alertness">The alertness (see <see cref="SightHalfAngle"/>).</param>
+    /// <returns>The length, in centimetres.</returns>
+    public int DrawnSightRange(int alertness) => alertness is ArcAiState.Idle or ArcAiState.Alert ? SightRange : CombatSightRange ?? SightRange;
+
     /// <summary>Half angle of its sight cone in an alertness.</summary>
     /// <param name="alertness">The alertness (<see cref="ArcAiState.Idle"/>, <see cref="ArcAiState.Alert"/> or <see cref="ArcAiState.Combat"/>).</param>
     /// <returns>The half angle, in degrees; alertnesses past combat use the combat one.</returns>

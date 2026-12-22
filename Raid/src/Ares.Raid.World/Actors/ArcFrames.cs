@@ -77,7 +77,7 @@ public static class ArcFrames
                 : variable.Slot == blackboard.TransformSlot ? [.. variable.Values, .. Transform(pose, blackboard.Thrusters)]
                 : variable.Slot == blackboard.AiStateSlot ? ai.Values()
                 : variable.Slot == blackboard.CombatRecordSlot ? ArcCombatRecord.Values(combatRecord)
-                : variable.Slot == blackboard.DamageSlot && damage is { Entries.Count: > 0 } ? damage.Values()
+                : variable.Slot == blackboard.DamageSlot && damage is { Entries.Count: > 0 } ? damage.Values(variable.DescriptorId)
                 : variable.Slot == blackboard.DebrisSlot && debris is { Entries.Count: > 0 } ? debris.Values()
                 : variable.Slot == blackboard.TurretAimSlot && turretAim is { Guns.Count: > 0 } ? turretAim.Values()
                 : variable.Values;

@@ -59,6 +59,11 @@ internal interface IPlayerChannelsContext
     /// <returns>True when calls and properties may refer to it.</returns>
     bool Mapped(ulong guid);
 
+    /// <summary>Whether the client has an ARC, so that other actors may name it.</summary>
+    /// <param name="arc">ARC index.</param>
+    /// <returns>True while it does.</returns>
+    bool HasArc(int arc);
+
     /// <summary>
     /// Sends no pawn frame before a time, so the client keeps its interaction's ending long enough to play it (replaces
     /// an earlier hold).

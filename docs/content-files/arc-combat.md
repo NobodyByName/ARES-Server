@@ -8,8 +8,8 @@
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
-Each ARC ARES can spawn has its own file: `arcs/wasp.json`, `arcs/hornet.json`, `arcs/firefly.json` and `arcs/pop.json`. A
-Firefly doesn't shoot: it [burns](#flamethrower). A Pop [blows itself up](#self-destruct).
+Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets and Rocketeers shoot. The others
+don't: a Firefly [burns](#flamethrower) and a Pop [blows itself up](#self-destruct).
 
 ## Shooting
 
@@ -48,6 +48,10 @@ of sight:
 Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
 only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,
 then 3 seconds during which another bolt can't stun.
+
+A Rocketeer fires missiles, which fly straight and explode in the player or on the surface they hit. The explosion hurts
+players and other ARCs around it, less the farther they are, and not at all behind cover. Its damage and reach come from the
+game data. Raid logs each one as a `raid_arc_missile` event.
 
 Raid logs each burst as a `raid_arc_shot` event, with the shots aimed right at where the target stood.
 

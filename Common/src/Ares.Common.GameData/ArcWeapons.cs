@@ -63,6 +63,11 @@ public sealed class ArcWeapons
             && double.IsFinite(ability.PredictionWeight) && NonNegative(ability.MaxMuzzleDeviationDegrees) && double.IsFinite(ability.SpawnLocationOutOffset)
             && weapon.Muzzles.All(muzzle => Finite(muzzle.Transform.Translation) && Finite(muzzle.Transform.Scale3D))
             && Enum.IsDefined(weapon.Damage.Type) && NonNegative(weapon.Damage.Amount);
+        if (weapon.Missile is { } missile && !ArcExplosionSets.Valid(missile.Area))
+        {
+            throw Invalid($"{where} needs a missile blast with a radius and falloff keys in order");
+        }
+
         if (!valid)
         {
             throw Invalid($"{where} needs an intactness share from 0 to 1, positive pattern times, muzzle speed and range, finite timings, angles and muzzles, and a known damage type with a damage of zero or more");

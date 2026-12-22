@@ -158,7 +158,9 @@ internal sealed class ArcExplosionReader
         throw new UnsupportedCapabilityException($"{classExport.Path} has no explode service of its own");
     }
 
-    private ArcBlastArea Area(ExportRef targetClass)
+    /// <summary>The sphere the target type <paramref name="targetClass"/> reaches.</summary>
+    /// <exception cref="UnsupportedCapabilityException">It is no sphere, or it spares targets in a way this reader does not read.</exception>
+    internal ArcBlastArea Area(ExportRef targetClass)
     {
         if (_sources.Layouts.NameOf(_blueprints.ScriptClass(targetClass), "U") is not { } script || !_sources.Derives(script, SphereTargetType))
         {
