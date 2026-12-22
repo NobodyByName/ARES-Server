@@ -1,0 +1,37 @@
+using Ares.GameDataExtract.Components;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.World;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.World;
+using static Ares.GameDataExtract.Tests.PropertyBlocks;
+using static Ares.GameDataExtract.Tests.SyntheticLevels;
+
+namespace Ares.GameDataExtract.Tests;
+
+/// <summary>Player starts read from a made-up persistent level.</summary>
+public sealed class PlayerStartReaderTests
+{
+    private const string MapPath = "/Game/Synthetic/Maps/Test";
+
+    [Fact]
+    public void A_leaning_start_keeps_its_whole_rotation()
+    {
+        byte[] start =
+        [
+            .. Header(EmbarkPlayerStartMembers.CapsuleComponent, EmbarkPlayerStartMembers.RootComponent), .. ExportReference(FirstExport + 1), .. ExportReference(FirstExport + 1),
+            .. ActorTrailer("EmbarkPlayerStart"),
+        ];
+        CookedPackage level = CookedPackage.Parse(SyntheticArchives.Package(MapPath,
+        [
+            .. WorldAndLevel,
+            ("Start_1", PersistentLevel, PackageObjectIndex.FromScriptPath(EmbarkPlayerStartMembers.ClassPath), 0, start),
+            ("CollisionCapsule", PackageObjectIndex.FromExport(FirstExport), PackageObjectIndex.FromScriptPath(CapsuleComponentMembers.ClassPath), 0,
+                SceneBlock(CapsuleComponentMembers.ScenePart, Vector(100, 200, 300), Vector(3.786, -83.5, 0.332))),
+        ]));
+
+        PlayerStart read = Assert.Single(PlayerStartReader.Read(level, new ComponentReader(new PackageCache(_ => null, _ => null)).Scenes));
+
+        Assert.Equal((new Vector3D(100, 200, 300), new Rotator(3.786, -83.5, 0.332)), (read.RootLocation, read.RootRotation));
+    }
+}

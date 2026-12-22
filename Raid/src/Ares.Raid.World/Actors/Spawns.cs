@@ -38,7 +38,7 @@ public static class Spawns
         ];
     }
 
-    /// <summary>A spawn point of a group start: its offset rotated by the start's yaw, lifted by the capsule's half height.</summary>
+    /// <summary>A spawn point of a group start: its offset turned by the start's rotation, lifted by the capsule's half height.</summary>
     /// <param name="start">A group start.</param>
     /// <param name="slot">Spawn point index.</param>
     /// <returns>The placement.</returns>
@@ -50,8 +50,7 @@ public static class Spawns
             throw new ArgumentOutOfRangeException(nameof(slot), "Not a spawn point of a group start.");
         }
 
-        double half = start.RootRotation.Yaw * Math.PI / 360;
-        Quaternion root = new(0, 0, Math.Sin(half), Math.Cos(half));
+        Quaternion root = ArcHoverMath.FromRotator(start.RootRotation);
         Transform point = start.SpawnPoints[slot];
         Quaternion rotation = Normalize(Multiply(root, Normalize(point.Rotation)));
         Vector3D offset = Rotate(root, point.Translation);

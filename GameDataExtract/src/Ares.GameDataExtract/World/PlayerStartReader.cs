@@ -16,7 +16,6 @@ namespace Ares.GameDataExtract.World;
 internal static class PlayerStartReader
 {
     private const int MaxTags = 64;
-    private const double MaxTilt = 1e-8;
     private const double UnitTolerance = 1e-5;
 
     private static readonly PackageObjectIndex s_placed = PackageObjectIndex.FromScriptPath(EmbarkPlayerStartMembers.ClassPath);
@@ -109,19 +108,13 @@ internal static class PlayerStartReader
             throw new InvalidDataException($"the root component {component.Name} has an attach parent or a scale");
         }
 
-        Rotator rotation = scene.Rotation ?? default;
-        if (Math.Abs(rotation.Pitch) + Math.Abs(rotation.Roll) > MaxTilt)
-        {
-            throw new InvalidDataException("tilted root rotation");
-        }
-
         return new PlayerStart(
             actor.Name,
             group ? PlayerStartClassNames.Group : PlayerStartClassNames.Placed,
             tags,
             component.Name,
             scene.Location ?? default,
-            rotation,
+            scene.Rotation ?? default,
             points);
     }
 

@@ -499,4 +499,19 @@ public sealed class RaidSessionTests
         Assert.Equal(first.RootLocation.Z + first.SpawnPoints[0].Translation.Z + PlayerStartCapsule.Group.HalfHeight, placement.Location.Z, 6);
         Assert.Throws<ArgumentOutOfRangeException>(() => Spawns.Place(first, first.SpawnPoints.Count));
     }
+
+    [Fact]
+    public void Spawn_points_of_a_leaning_start_follow_its_whole_rotation()
+    {
+        Rotator lean = new(5, 90, 0);
+        PlayerStart start = new("Start_1", PlayerStartClassNames.Group, [], "CollisionCapsule", new Vector3D(10, 20, 30), lean, [new Transform(Quaternion.Identity, new Vector3D(100, 0, 0), Vector3D.One)]);
+
+        SpawnPlacement placement = Spawns.Place(start, 0);
+
+        Vector3D offset = lean.Rotate(new Vector3D(100, 0, PlayerStartCapsule.Group.HalfHeight));
+        Assert.Equal(10 + offset.X, placement.Location.X, 9);
+        Assert.Equal(20 + offset.Y, placement.Location.Y, 9);
+        Assert.Equal(30 + offset.Z, placement.Location.Z, 9);
+        Assert.Equal(90, placement.Yaw, 9);
+    }
 }
