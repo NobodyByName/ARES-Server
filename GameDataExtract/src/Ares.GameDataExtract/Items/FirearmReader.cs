@@ -92,7 +92,7 @@ internal sealed class FirearmReader
                 Curve(type, ByChargeMember)),
             AmmoType(technicalNames, type),
             script,
-            (FiringMode)_sources.Byte(values, script, "FiringMode", (byte)WeaponItemDefaults.Firing),
+            (FiringMode)_sources.Byte(values, script, "FiringMode", (byte)DefaultFiring(script)),
             _sources.Integer(values, script, "BurstSize", WeaponItemDefaults.BurstSize),
             Projectiles(type, values),
             Number("BaseCooldownTime", WeaponItemDefaults.CooldownSeconds),
@@ -114,6 +114,14 @@ internal sealed class FirearmReader
             _modifiers.Upgrades(type));
 
         double Number(string member, double fallback) => _sources.Number(values, script, member, fallback);
+    }
+
+    /// <summary>The firing mode a class that sets none takes from its script class: a charged burst fires bursts, a beam is automatic.</summary>
+    private FiringMode DefaultFiring(string script)
+    {
+        return _sources.Derives(script, ChargedBurstScriptClass) ? FiringMode.Burst
+            : _sources.Derives(script, BeamScriptClass) ? FiringMode.Auto
+            : WeaponItemDefaults.Firing;
     }
 
     /// <summary>The ratio of an upgraded variation's burn rate to its class's.</summary>

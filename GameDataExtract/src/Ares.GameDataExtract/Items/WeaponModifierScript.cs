@@ -139,7 +139,7 @@ internal sealed class WeaponModifierScript
                 return level >= 0 && level < levels.Length ? NumberOf(levels[level], call) : 0.0;
             case "ModifierAdd":
                 WeaponStatModifier added = Modifier(arguments[0]);
-                return added with { Add = added.Add + Number(arguments[1]) };
+                return added with { Add = Shortest(added.Add + Number(arguments[1])) };
             case "ModifierAddMult":
                 WeaponStatModifier raised = Modifier(arguments[0]);
                 return raised with { AddMultiply = Shortest(raised.AddMultiply + Number(arguments[1])) };
@@ -174,16 +174,37 @@ internal sealed class WeaponModifierScript
         SortedDictionary<WeaponStat, WeaponStatModifier> stats = [];
         foreach (WeaponStat stat in Enum.GetValues<WeaponStat>())
         {
-            if (changes.GetValueOrDefault(stat.ToString()) is WeaponStatModifier modifier && modifier != WeaponStatModifier.None)
+            WeaponStatModifier modifier = changes.GetValueOrDefault(stat.ToString(), WeaponStatModifier.None) as WeaponStatModifier? ?? throw NotRead(stat.ToString());
+            if (modifier != WeaponStatModifier.None)
             {
                 stats[stat] = modifier;
             }
         }
 
-        return new WeaponModifiers(stats,
-            changes.GetValueOrDefault(FiringModeMember) is int mode ? (FiringMode)mode : null,
-            changes.GetValueOrDefault(BlockSprintMember) as bool?,
-            changes.GetValueOrDefault(AiNoiseMember) as double? ?? 0);
+        return new WeaponModifiers(
+            stats,
+            changes.GetValueOrDefault(FiringModeMember) switch
+            {
+                null or NoOverride => null,
+                int mode => (FiringMode)mode,
+                byte mode => (FiringMode)mode,
+                _ => throw NotRead(FiringModeMember),
+            },
+            changes.GetValueOrDefault(BlockSprintMember) switch
+            {
+                null or NoOverride => null,
+                bool blocks => blocks,
+                _ => throw NotRead(BlockSprintMember),
+            },
+            changes.GetValueOrDefault(AiNoiseMember) switch
+            {
+                null => 0,
+                double decibels => Shortest(decibels),
+                float decibels => Shortest(decibels),
+                _ => throw NotRead(AiNoiseMember),
+            });
+
+        InvalidDataException NotRead(string member) => new($"{_path} sets {member} to a value that is not read");
     }
 
     /// <summary>The shortest decimal a stored single-precision number stands for: 0.8, where its exact value is 0.800000011920929.</summary>
