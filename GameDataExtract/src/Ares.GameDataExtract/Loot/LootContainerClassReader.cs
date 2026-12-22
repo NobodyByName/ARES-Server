@@ -1,5 +1,6 @@
 using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Components;
+using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
@@ -25,7 +26,7 @@ namespace Ares.GameDataExtract.Loot;
 /// part included);</item>
 /// <item>the root and socket meshes, static mesh components whose scene part is read from the end of their blocks (a
 /// template whose scene part cannot be read leaves that component unreadable);</item>
-/// <item>the quest component, which must decode.</item>
+/// <item>the quest component, which must decode: the interactions a search counts as.</item>
 /// </list>
 /// The prompt location is the interaction's location through its attach chain in the root's space; the search location
 /// is that location floored to <see cref="LootContainerBlueprintMembers.SearchLocationStep"/>; the prompt distances come
@@ -74,6 +75,13 @@ internal sealed class LootContainerClassReader
         _interaction = schemas.Of(B.InteractionScriptClass);
         _container = schemas.Of(ItemContainerComponentMembers.ScriptClass);
         _quest = schemas.Of(B.QuestScriptClass);
+
+        // A renamed member would otherwise read as an empty list.
+        if (layouts.ReflectedChain(B.QuestScriptClass, out _).All(member => member.Name != B.Quests))
+        {
+            throw new InvalidDataException($"The script class chain of {B.QuestScriptClass} has no member {B.Quests}");
+        }
+
         _interactionTypes = layouts.Enum(B.InteractionTypeEnum).Names;
         _presets = layouts.Enum(B.PromptDistancePresetEnum).Names;
         _scriptActor = ScriptLayouts.ScriptPackage + B.ScriptActor[1..];
@@ -105,7 +113,7 @@ internal sealed class LootContainerClassReader
 
             Merge(templates.Interaction, package, PropertyReader.ReadExport(package, parts[B.InteractionComponent], _interaction, B.ScriptComponentTrailer));
             Merge(templates.Container, package, PropertyReader.ReadExport(package, parts[B.ItemContainerComponent], _container, B.ScriptComponentTrailer));
-            PropertyReader.ReadExport(package, parts[B.QuestComponent], _quest, B.ScriptComponentTrailer);
+            MergeInteractions(templates, package, PropertyReader.ReadExport(package, parts[B.QuestComponent], _quest, B.ScriptComponentTrailer));
             MergeActor(templates.Actor, package, ClassDefault(package, type));
             if (parts.GetValueOrDefault(B.AnimationComponent) is { } animation)
             {
@@ -208,7 +216,8 @@ internal sealed class LootContainerClassReader
             Value(interaction, B.EquipRaiderTool, LootInteractionDefaults.EquipsRaiderTool),
             immobilized || hold > 0 ? InteractionMovementParameters.StationaryPromptDistance : InteractionMovementParameters.StandardPromptDistance,
             immobilized ? InteractionMovementParameters.StationaryPromptDistance : InteractionMovementParameters.StandardPromptDistance,
-            Value(templates.Container, ItemContainerComponentMembers.ItemLimit, LootInteractionDefaults.SlotCount));
+            Value(templates.Container, ItemContainerComponentMembers.ItemLimit, LootInteractionDefaults.SlotCount),
+            templates.Interactions);
     }
 
     /// <summary>
@@ -306,6 +315,20 @@ internal sealed class LootContainerClassReader
                 => _packages.Reference(package, curve.Value) ?? throw new InvalidDataException($"{package.Name}: the lid curve is a script object"),
             _ => throw new InvalidDataException($"{package.Name}: the first lid animation track plays no curve"),
         };
+    }
+
+    /// <summary>Applies the interactions a quest component template lists, by asset name: a stored list replaces the parent's.</summary>
+    private static void MergeInteractions(Templates templates, CookedPackage package, PropertyBag own)
+    {
+        if (own.Contains(B.Quests))
+        {
+            templates.Interactions =
+            [
+                .. own.Get<object[]>(B.Quests)
+                    .Select(quest => ItemSources.ImportedPackage(package, (ObjectReference)quest))
+                    .Select(path => path[(path.LastIndexOf('/') + 1)..]),
+            ];
+        }
     }
 
     /// <summary>Applies a template's own values; references become the attach parent's name and the animation set's path.</summary>
@@ -449,6 +472,9 @@ internal sealed class LootContainerClassReader
 
         /// <summary>The curve asset of the first lid animation track, or <see langword="null"/> without tracks.</summary>
         public ExportRef? LidCurve { get; set; }
+
+        /// <summary>Asset names of the interactions a search counts as.</summary>
+        public IReadOnlyList<string> Interactions { get; set; } = [];
 
         public Dictionary<string, Dictionary<string, object?>> Meshes { get; } = new(StringComparer.Ordinal)
         {

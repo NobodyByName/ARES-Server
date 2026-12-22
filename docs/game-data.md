@@ -77,8 +77,9 @@ dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
 | `--help`, `--version` | Show the usage, or the ARES version and supported game build. |
 
 `--game`, `--keys` and `--out` are required. The run takes up to a minute and about 2 GB of memory. It writes the global
-tables at the top of the output folder (items, menu item tables, item values, loot container types and classes, loot
-tables, movement tables; JSON, one file per table), each supported map's files under `maps/<map>/` (currently
+tables at the top of the output folder (items, menu item tables, item values, loot container types and classes with the
+interactions a search counts as, loot tables, movement tables, the experience item and categories; JSON, one file per
+table), each supported map's files under `maps/<map>/` (currently
 `TheDam_02_P`: the collision `TheDam_02_P.collision`, about 115 MB, the air navigation octrees flying ARCs path through
 `TheDam_02_P.airnav`, about 5 MB, the places where bushes and tree canopies block AI sight `TheDam_02_P.blockers`, about
 1 MB, and its JSON world tables, about 7 MB), then

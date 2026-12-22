@@ -3,6 +3,7 @@ using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Experience;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -135,6 +136,9 @@ public sealed record GameDataContent
 
     /// <summary>The one row of <see cref="GameTables.Emotes"/>.</summary>
     public required EmoteTable Emotes { get; init; }
+
+    /// <summary>The one row of <see cref="GameTables.ExperienceAssets"/>.</summary>
+    public required ExperienceAssets Experience { get; init; }
 
     /// <summary>The one row of <see cref="GameTables.DeathAnimations"/>, empty when the table is missing.</summary>
     public DeathAnimationTable DeathAnimations { get; init; } = DeathAnimationTable.Empty;

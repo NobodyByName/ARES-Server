@@ -187,4 +187,7 @@ public static class GameTables
 
     /// <summary>The death animation database (<see cref="DeathAnimationTable"/>), one row.</summary>
     public const string DeathAnimations = "death-animations.json";
+
+    /// <summary>The experience item and categories (<see cref="Ares.Structs.Game.Experience.ExperienceAssets"/>), one row.</summary>
+    public const string ExperienceAssets = "experience-assets.json";
 }

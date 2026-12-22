@@ -28,6 +28,7 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Experience;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
@@ -36,7 +37,7 @@ namespace Ares.GameDataExtract;
 /// <summary>
 /// <c>ARES-GameDataExtract extract</c>: reads the installed game read-only and writes the game data into the output
 /// folder (created when missing, never inside the game folder): the Dam map's collision, air navigation and visibility
-/// blocker files, world, loot area and gameplay tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, cosmetic, emote, ARC damage, movement and loot definition tables (see
+/// blocker files, world, loot area and gameplay tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, cosmetic, emote, experience, ARC damage, movement and loot definition tables (see
 /// <see cref="GameTables"/>), then <c>manifest.json</c> (layout in <see cref="GameDataFiles"/>). Each file replaces an
 /// earlier one only once complete. Prints what was written and which components could not be decoded.
 /// </summary>
@@ -180,6 +181,7 @@ internal sealed class ExtractCommand
             PlayerHealthDefinition? playerHealth = null;
             PlayerDownedDefinition? playerDowned = null;
             EmoteTable? emotes = null;
+            ExperienceAssets? experience = null;
             TimeSpan sharedTime;
             IReadOnlyList<string> gameplayTags;
             TimeSpan collisionTime;
@@ -224,6 +226,7 @@ internal sealed class ExtractCommand
                     playerHealth = PlayerHealthReader.Read(sources, PlayerClasses.Pawn.Class);
                     playerDowned = PlayerDownedReader.Read(sources, PlayerClasses.Pawn.Class, items.ItemsDestroyedWithOwner);
                     emotes = EmoteReader.Read(sources, PlayerClasses.Pawn.Class);
+                    experience = ExperienceReader.Read(registry);
                     itemTime = Stopwatch.GetElapsedTime(itemStart);
                 }
 
@@ -276,6 +279,11 @@ internal sealed class ExtractCommand
             if (emotes is not null)
             {
                 writer.WriteTable(GameTables.Emotes, [emotes], GameDataJsonContext.Default.EmoteTable);
+            }
+
+            if (experience is not null)
+            {
+                writer.WriteTable(GameTables.ExperienceAssets, [experience], GameDataJsonContext.Default.ExperienceAssets);
             }
 
             WriteMovement(writer, movement);

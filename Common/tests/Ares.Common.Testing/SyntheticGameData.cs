@@ -5,6 +5,7 @@ using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Cosmetics;
+using Ares.Structs.Game.Experience;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -33,6 +34,9 @@ public sealed class SyntheticGameData
 
     /// <summary>Class path of the made-up loot container class.</summary>
     public const string ContainerClass = "/Game/Synthetic/BP_Container.BP_Container_C";
+
+    /// <summary>The interaction a search of <see cref="ContainerClass"/> counts as.</summary>
+    public const string ContainerInteraction = "DA_InteractQuest_SearchContainer";
 
     /// <summary>The made-up raider's bone tree: a spine up to the head, and each leg down to its foot.</summary>
     public static IReadOnlyList<PlayerBone> RaiderBones { get; } =
@@ -171,12 +175,26 @@ public sealed class SyntheticGameData
                 [], [], [GameNames.Items.Unarmed]),
             Emotes = new EmoteTable("/Game/Synthetic/BP_Raider.BP_Raider_C", [Emote(8_000_001, "DA_Emote_Synthetic_Bow"), Emote(8_000_002, "DA_Emote_Synthetic_Wave")],
                 [8_000_002, 8_000_001], [], [8_000_001, null, 8_000_002]),
+            Experience = new ExperienceAssets(9_000_001,
+            [
+                new ExperienceCategoryAsset(GameNames.Experience.DamageArc, 9_000_100),
+                new ExperienceCategoryAsset(GameNames.Experience.DamageRaider, 9_000_101),
+                new ExperienceCategoryAsset(GameNames.Experience.Explore, 9_000_102),
+                new ExperienceCategoryAsset(GameNames.Experience.Extract, 9_000_103),
+                new ExperienceCategoryAsset(GameNames.Experience.KillArc, 9_000_104),
+                new ExperienceCategoryAsset(GameNames.Experience.KillAssistArc, 9_000_105),
+                new ExperienceCategoryAsset(GameNames.Experience.KillAssistRaider, 9_000_106),
+                new ExperienceCategoryAsset(GameNames.Experience.KillRaider, 9_000_107),
+                new ExperienceCategoryAsset(GameNames.Experience.QuestObjective, 9_000_108),
+                new ExperienceCategoryAsset(GameNames.Experience.Scavenge, 9_000_109),
+                new ExperienceCategoryAsset(GameNames.Experience.TimeOnSurface, 9_000_110),
+            ]),
             SprintBurstCurve = [new WeightedCurveKey(0f, 0f, 0f, 0f, 0f, 0f), new WeightedCurveKey(0.5f, 1f, 0f, 0f, 0f, 0f)],
             LootContainerTypes = [new LootContainerType(ContainerTag, [new ArchetypeClass(ContainerClass, "/Game/Synthetic/BP_Container.Default__BP_Container_C")], [], 2)],
             LootContainerClasses =
             [
                 new LootContainerClass(new ArchetypeClass(ContainerClass, "/Game/Synthetic/BP_Container.Default__BP_Container_C"), "/Script/Angelscript.LootContainer",
-                    [], new Vector3D(0, 0, 50), new Vector3D(0, 0, 50), null, 0.5, 1.0, 0.4, false, 200, 150, 8),
+                    [], new Vector3D(0, 0, 50), new Vector3D(0, 0, 50), null, 0.5, 1.0, 0.4, false, 200, 150, 8, [ContainerInteraction]),
             ],
             InteractionAnimationContainers =
             [

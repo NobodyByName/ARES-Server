@@ -25,6 +25,7 @@ public sealed record LootContainerComponent(string Name, string Class, string? A
 /// <param name="PromptDistance">Prompt distance while the character searches.</param>
 /// <param name="OpenedPromptDistance">Prompt distance once the container has been opened (no hold).</param>
 /// <param name="SlotCount">Slots of the container's item container.</param>
+/// <param name="Interactions">Asset names of the interactions a search counts as for quests and experience, in the order the class lists them.</param>
 public sealed record LootContainerClass(
     ArchetypeClass Container,
     string ActorClass,
@@ -38,4 +39,5 @@ public sealed record LootContainerClass(
     bool EquipsRaiderTool,
     double PromptDistance,
     double OpenedPromptDistance,
-    int SlotCount);
+    int SlotCount,
+    IReadOnlyList<string> Interactions);

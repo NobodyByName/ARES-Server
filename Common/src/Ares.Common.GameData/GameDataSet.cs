@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Experience;
 
 namespace Ares.Common.GameData;
 
@@ -30,6 +31,7 @@ public sealed class GameDataSet
         PlayerHealth = Checked(content.PlayerHealth);
         PlayerDowned = PlayerDownedData.Checked(content.PlayerDowned, Items);
         Emotes = new EmoteCatalog(content);
+        Experience = content.Experience;
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
@@ -76,6 +78,9 @@ public sealed class GameDataSet
 
     /// <summary>The emotes and the character's default emote lists.</summary>
     public EmoteCatalog Emotes { get; }
+
+    /// <summary>The experience item and categories.</summary>
+    public ExperienceAssets Experience { get; }
 
     /// <summary>Every map's data, ordered by world name.</summary>
     public ImmutableArray<MapData> Maps { get; }

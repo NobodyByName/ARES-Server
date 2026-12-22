@@ -79,6 +79,9 @@ public static class LootContainerBlueprintMembers
     /// <summary>Script class of <see cref="QuestComponent"/>.</summary>
     public const string QuestScriptClass = "UInteractQuestComponent";
 
+    /// <summary><c>UQuestComponentBase.Quests</c>: the interactions (<c>UInteractQuestDataAsset</c>) a search counts as.</summary>
+    public const string Quests = "Quests";
+
     /// <summary>Script path of <see cref="InteractionScriptClass"/>.</summary>
     public const string InteractionClassPath = "/Script/Angelscript.LootInteractionComponent";
 
