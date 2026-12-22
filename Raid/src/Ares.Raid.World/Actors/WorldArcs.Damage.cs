@@ -237,6 +237,21 @@ public sealed partial class WorldArcs
             {
                 BreakOff(arc, motion, change.PartId, now);
             }
+
+            foreach (int chained in arc.Class.ChainedParts.GetValueOrDefault(change.PartId) ?? [])
+            {
+                // Each part that goes along is an event of its own, by the ARC itself; nothing is passed on.
+                if (health.IsBroken(chained))
+                {
+                    continue;
+                }
+
+                _eventCounter++;
+                ArcPartChange gone = new(chained, 0, 0, 0, ArcDamageReason.ChainDestroyed, ArcDamageSeverity.Normal, Propagated: false);
+                health.Apply(new ArcDamageOutcome(0, 0, ArcDamageSeverity.Normal, [gone], false),
+                    damageEvent with { EventId = ArcDamageEntry.EventIdFlag | _eventCounter, Instigator = OwnInstigator(arc) });
+                Broke(arc, motion, model.Parts[chained], OwnInstigator(arc));
+            }
         }
 
         if (outcome.FrameDestroyed)

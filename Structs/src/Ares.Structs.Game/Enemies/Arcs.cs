@@ -25,6 +25,12 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The part its wreck's piece names, or null for the frame.</summary>
     public int? WreckPartId { get; init; }
 
+    /// <summary>
+    /// The parts that break along with a part (its health component's chain destruction), in part id order, by the id of the
+    /// part whose breaking starts it.
+    /// </summary>
+    public IReadOnlyDictionary<int, IReadOnlyList<int>> ChainedParts { get; init; } = new Dictionary<int, IReadOnlyList<int>>();
+
     /// <summary>The part of its wreck that is searched and that part's kind, or null for the frame.</summary>
     public (string Kind, int PartId)? SearchedPart { get; init; }
 

@@ -45,6 +45,14 @@ public static class SnitchArc
         new Dictionary<string, TurretStates>(StringComparer.Ordinal))
     {
         TurretAimKind = 2,
+
+        // Its left, right and rear subframes, each with the two thrusters of its side.
+        ChainedParts = new Dictionary<int, IReadOnlyList<int>>
+        {
+            [6] = [10, 15],
+            [7] = [12, 14],
+            [8] = [11, 13],
+        },
     };
 }
 

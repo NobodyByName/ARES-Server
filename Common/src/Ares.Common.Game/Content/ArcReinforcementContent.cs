@@ -61,7 +61,7 @@ internal sealed record ArcCalledGroupDocument(
 
 /// <summary>How an ARC leaves (see <see cref="ArcLeaveProfile"/>).</summary>
 internal sealed record ArcLeaveDocument(
-    [property: JsonPropertyName("speed")] double Speed,
+    [property: JsonPropertyName("hoverSpeed")] string HoverSpeed,
     [property: JsonPropertyName("height")] double Height,
     [property: JsonPropertyName("maxSeconds")] double MaxSeconds);
 
@@ -112,15 +112,16 @@ internal static class ArcReinforcementContent
                 + $"{ArcAiState.FullAwareness}, and groups at least one");
         }
 
-        return Positive(row.Leave.Speed) && Positive(row.Leave.Height) && Positive(row.Leave.MaxSeconds)
+        int leaveSpeed = ArcContent.SpeedIndex(row.Leave.HoverSpeed);
+        return leaveSpeed >= 0 && Positive(row.Leave.Height) && Positive(row.Leave.MaxSeconds)
             ? new ArcReinforcementProfile(row.RoamRadius,
                 new ArcScanProfile(scan.ConeAngle, scan.DegreesPerSecond, scan.Circles, scan.CircleSize, scan.Response, scan.StampPerSecond),
                 new ArcAlertSignalProfile(alert.WindUpSeconds, alert.WindDownSeconds, alert.RepeatSeconds.Min, alert.RepeatSeconds.Max, alert.Range, alert.Awareness, alert.AlertsBeforeCall),
                 new ArcCallProfile(call.CallsPerArc, call.MaxTargetDistance, call.SensedSeconds, call.NeedsOpenSky, call.HoldSeconds, call.WindUpSeconds, call.WindDownSeconds),
                 new ArcArrivalProfile(arrival.DelaySeconds.Min, arrival.DelaySeconds.Max, arrival.Spacing, arrival.Height, arrival.Awareness,
                     [.. arrival.Groups.Select(group => Group(name, group, invalid))]),
-                new ArcLeaveProfile(row.Leave.Speed, row.Leave.Height, row.Leave.MaxSeconds))
-            : throw invalid($"{name} leave: speed, height and maxSeconds must be positive");
+                new ArcLeaveProfile(leaveSpeed, row.Leave.Height, row.Leave.MaxSeconds))
+            : throw invalid($"{name} leave: hoverSpeed must name a speed ({ArcContent.SpeedNameList}), height and maxSeconds must be positive");
     }
 
     private static ArcCalledGroup Group(string name, ArcCalledGroupDocument row, Func<string, AresContentException> invalid)

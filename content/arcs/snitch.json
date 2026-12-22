@@ -253,7 +253,7 @@
       ]
     },
     "leave": {
-      "speed": 1500,
+      "hoverSpeed": "veryFast",
       "height": 25000,
       "maxSeconds": 60
     }

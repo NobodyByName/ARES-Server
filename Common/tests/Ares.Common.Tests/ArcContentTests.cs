@@ -76,6 +76,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("\"hornet\": 1", "\"toaster\": 1", "toaster")]
     [InlineData("\"wasp\": 2", "\"wasp\": 0", "snitch arrival")]
     [InlineData("\"height\": 25000", "\"height\": 0", "snitch leave")]
+    [InlineData("\"hoverSpeed\": \"veryFast\"", "\"hoverSpeed\": \"warp\"", "snitch leave")]
     [InlineData("\"reinforcement\": {", "\"backup\": {", "backup")]
     public void A_caller_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
     {

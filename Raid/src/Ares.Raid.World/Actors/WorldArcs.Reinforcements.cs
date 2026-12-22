@@ -230,7 +230,7 @@ public sealed partial class WorldArcs
             return;
         }
 
-        engaged.Exit = (start with { Z = start.Z + leave.Height + LeaveMargin }, leave.Speed);
+        engaged.Exit = (start.Z + leave.Height + LeaveMargin, leave.HoverSpeed);
         engaged.Advance(now, Perception(arc));
         Advanced(arc, motion, engaged.Body);
     }

@@ -179,8 +179,11 @@ public sealed class ArcEngagedFlight : IArcPilot
     /// </summary>
     public bool Shooting { get; set; }
 
-    /// <summary>The point an ARC that leaves the raid heads straight for, whatever it perceives, and its top speed; null while it stays.</summary>
-    public (Vector3D Point, double Speed)? Exit { get; set; }
+    /// <summary>
+    /// The height an ARC that leaves the raid flies straight up to, whatever it perceives, as fast as its hover controller
+    /// takes it, and that controller's speed (an index of <see cref="ArcPhysicsProfile.Speeds"/>); null while it stays.
+    /// </summary>
+    public (double Height, int HoverSpeed)? Exit { get; set; }
 
     /// <summary>Whether it is back at its home, idle, to hand back to its idle movement (<see cref="ArcFlight"/>).</summary>
     public bool Returned { get; private set; }
@@ -314,8 +317,13 @@ public sealed class ArcEngagedFlight : IArcPilot
         Double3 location = state.Location;
         if (Exit is { } exit)
         {
-            Double3 way = Double3.From(exit.Point);
-            return _pilot.Steer(location, state.Velocity, state.Yaw, way, (way - location).Length(), default, null, exit.Speed);
+            ArcHoverSpeedProfile speed = _profile.Physics.Speeds[exit.HoverSpeed];
+
+            // Its controller aims past its destination by its own velocity: led by that, the destination stays straight above
+            // it, so it climbs upright instead of leaning back and forth over the place it left from.
+            Double3 lead = state.Velocity * (ArcHoverTuning.OvershootVelocityTime / 2);
+            Vector3D above = new(location.X + lead.X, location.Y + lead.Y, exit.Height);
+            return new ArcHoverInput(above, null, new ArcHoverSpeed(speed.MaxLean, speed.RotationSpeed, speed.AdditionalForce), true, PushesUp: true);
         }
 
         _pathing?.Step();

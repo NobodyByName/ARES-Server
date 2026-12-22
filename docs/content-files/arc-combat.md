@@ -96,7 +96,8 @@ and wind-up) comes from the game data. It hurts players and other ARCs. A Pop sh
 
 `reinforcement` in `arcs/snitch.json` sets how a Snitch works. It flies high and sweeps the ground with its scanner, and sees
 only where the scanner points. Once it fights a player it alerts the ARCs around them. Close enough under open sky it stops,
-calls, and a few seconds later a group arrives below it. Then it flies away for good. Shoot it down before the call is out and
+calls and shoots up into the sky for good, and a few seconds later a group [drops in](arc-population.md#arrival) below. Shoot
+it down before the call is out and
 nobody comes. Without its head it can't alert, but it still calls.
 
 **To turn calls off:** set `call.callsPerArc` to 0. **To leave players more time:** raise `call.holdSeconds` or
@@ -125,10 +126,11 @@ nobody comes. Without its head it can't alert, but it still calls.
 | `arrival.spacing`, `arrival.height` | Distance between the places they arrive at, and the height of flying ones above the ground. |
 | `arrival.awareness` | How aware of the player they arrive. |
 | `arrival.groups` | The groups a call can bring: a `weight` and how many of each ARC, by name. |
-| `leave.speed`, `leave.height` | How fast it flies up afterwards, and how high before it is gone. |
+| `leave.hoverSpeed` | Which of its `speeds` it flies up at once the call is out: `verySlow`, `slow`, `normal`, `fast` or `veryFast`. |
+| `leave.height` | How high it flies before it is gone. |
 | `leave.maxSeconds` | It is gone after this long at the latest. |
 
-What clients see of a finished call, `alertsBeforeCall`, `arrival.height` and the `leave` values are estimates. Raid logs each
+What clients see of a finished call, `alertsBeforeCall`, `arrival.height`, `leave.height` and `leave.maxSeconds` are estimates. Raid logs each
 alert, call and arrival as a `raid_arc_call` event.
 
 ## Damage to ARCs

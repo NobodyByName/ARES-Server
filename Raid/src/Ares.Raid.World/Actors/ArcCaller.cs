@@ -16,7 +16,7 @@ public enum ArcCallerPhase
     /// <summary>It calls, from the start of the call to its end.</summary>
     Calling,
 
-    /// <summary>It made its last call and leaves.</summary>
+    /// <summary>Its last call went out and it leaves.</summary>
     Leaving,
 }
 
@@ -114,6 +114,8 @@ public sealed class ArcCaller
         Scan(now, situation.Alertness);
         if (Phase == ArcCallerPhase.Leaving)
         {
+            // Its last call winds down while it already leaves.
+            _call.Advance(now);
             return ArcCallerOutcome.None;
         }
 
@@ -205,12 +207,13 @@ public sealed class ArcCaller
         if (_call.Advance(now))
         {
             _calls++;
+            Phase = _calls >= Profile.Call.CallsPerArc ? ArcCallerPhase.Leaving : ArcCallerPhase.Calling;
             return ArcCallerOutcome.Called;
         }
 
         if (_call.Resting)
         {
-            Phase = _calls >= Profile.Call.CallsPerArc ? ArcCallerPhase.Leaving : ArcCallerPhase.Watching;
+            Phase = ArcCallerPhase.Watching;
         }
 
         return ArcCallerOutcome.None;

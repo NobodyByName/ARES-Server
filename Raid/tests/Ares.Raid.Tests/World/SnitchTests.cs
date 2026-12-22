@@ -104,8 +104,19 @@ public sealed class SnitchTests
         sky.Until(() => sky.Arcs.ArrivalsPending > 0, 15);
         Assert.InRange(sky.Now - held, Profile.Call.HoldSeconds + Profile.Call.WindUpSeconds, Profile.Call.HoldSeconds + Profile.Call.WindUpSeconds + 0.2);
         double called = sky.Now;
+        double height = sky.Pose.Location.Z;
+        Assert.Equal(ArcCallerPhase.Leaving, sky.Phase);
+        WorldArrival[] arrivals = [.. sky.Arcs.Arrivals.OrderBy(arrival => arrival.LandsAt)];
+        Assert.Equal(3, arrivals.Length);
+        Assert.All(arrivals, arrival => Assert.InRange(arrival.LandsAt - called, Profile.Arrival.MinDelaySeconds, Profile.Arrival.MaxDelaySeconds));
         sky.Until(() => sky.Arcs.All.Count > 1, 10);
-        Assert.True(sky.Now - called >= Profile.Arrival.MinDelaySeconds);
+        Assert.InRange(sky.Now - arrivals[0].LandsAt, 0, 0.1);
+
+        // It shoots up as soon as its call is out: well on its way when the others arrive.
+        Assert.True(sky.Pose.Location.Z > height + 3000);
+
+        // The ARC is where its trail hit.
+        Assert.Equal((arrivals[0].Class, arrivals[0].Location), (sky.Arcs.All[1].Class, sky.Arcs.All[1].Location));
         sky.Until(() => sky.Arcs.ArrivalsPending == 0, 5);
 
         WorldArc[] arrived = [.. sky.Arcs.All.Skip(1)];
@@ -116,12 +127,8 @@ public sealed class SnitchTests
         Assert.All(arrived, arc => Assert.True(sky.Arcs.AiState(arc).Alertness >= ArcAiState.Alert));
 
         CapabilityStatePath[] call = [SnitchSignals.Windup, .. SnitchSignals.AfterWindup, SnitchSignals.AfterWindup[^1], SnitchSignals.Idle];
-        sky.Until(() => sky.Phase == ArcCallerPhase.Leaving, 10);
         Assert.Equal(call, sky.States(SnitchSignals.CallCapabilityId));
-        double height = sky.Pose.Location.Z;
-        sky.Run(5);
-        Assert.True(sky.Pose.Location.Z > height + 1000);
-        sky.Until(() => sky.Arcs.All[0].Destroyed, Profile.Leave.MaxSeconds);
+        sky.Until(() => sky.Arcs.All[0].Destroyed, 20);
         Assert.True(sky.Arcs.All[0].Left);
         sky.Run(10);
         Assert.Equal(4, sky.Arcs.All.Count);
@@ -209,6 +216,81 @@ public sealed class SnitchTests
             sky.Until(() => sky.Arcs.All.Count == 4, 60);
             Assert.All(sky.Arcs.All.Skip(1), arc => Assert.InRange(ArcRoutes.Distance(sky.Arcs.Pose(arc).Location, feet), 0, 5000));
         }
+    }
+
+    [Fact]
+    public void Each_subframe_takes_the_thrusters_of_its_side_along()
+    {
+        Sky sky = new();
+        sky.Run(5);
+        ArcHealth health = sky.Arcs.Health(sky.Snitch)!;
+        IReadOnlyList<ArcDamagePart> parts = health.Model.Parts;
+        Assert.Equal(parts.Where(part => part.Tags.Contains("Part.Decorator.HealthGroup.SubParts")).Select(part => part.PartId), Arcs.Snitch.ChainedParts.Keys.Order());
+        List<int> gone = [];
+        foreach ((int subframe, IReadOnlyList<int> chained) in Arcs.Snitch.ChainedParts)
+        {
+            string side = Assert.Single(parts[subframe].Tags, tag => tag.StartsWith("Part.Decorator.Group.Relative.", StringComparison.Ordinal));
+            Assert.Equal(parts.Where(part => part.PartId != subframe && part.Tags.Contains(side)).Select(part => part.PartId), chained);
+            Assert.All(chained, part => Assert.True(parts[part].Thruster));
+
+            Assert.NotNull(sky.Arcs.Break(sky.Snitch, parts[subframe].Bone));
+            gone.AddRange([subframe, .. chained]);
+            Assert.Equal(gone.Order(), parts.Select(part => part.PartId).Where(health.IsBroken));
+            Assert.All(chained, part =>
+            {
+                ArcDamageEntry entry = Assert.Single(health.Table.Entries, entry => entry.AffectedPartId == part);
+                Assert.Equal((ArcDamageReason.ChainDestroyed, 0.0, 0.0), (entry.Reason, entry.CurrentHealth, entry.HealthChange));
+            });
+        }
+
+        Assert.Equal(health.Table.Entries.Count, health.Table.Entries.Select(entry => entry.EventId).Distinct().Count());
+        Assert.Equal(parts.Count(part => part.Thruster), sky.Arcs.DamageEvents.Count(entry => entry.Entry.Contains("(thruster, stopped)", StringComparison.Ordinal)));
+        Assert.Equal(health.Model.Parts[health.Model.FramePartId].MaxHealth, health.FrameHealth);
+    }
+
+    [Theory]
+    [InlineData("SubFrame_01")]
+    [InlineData("SubFrame_02")]
+    [InlineData("SubFrame_03")]
+    public void Without_one_side_it_stays_up_and_its_call_goes_out(string subframe)
+    {
+        Sky sky = Calling();
+        double height = sky.Pose.Location.Z;
+        Assert.NotNull(sky.Arcs.Break(sky.Snitch, subframe));
+        sky.Until(() =>
+        {
+            Assert.InRange(sky.Pose.Location.Z, height - 300, height + 300);
+            return sky.Arcs.ArrivalsPending > 0;
+        }, 5);
+    }
+
+    [Theory]
+    [InlineData("SubFrame_01", "SubFrame_02")]
+    [InlineData("SubFrame_01", "SubFrame_03")]
+    [InlineData("SubFrame_02", "SubFrame_03")]
+    public void Without_two_sides_it_falls_and_never_flies_off_though_a_call_under_way_still_goes_out(string first, string second)
+    {
+        Sky sky = Calling();
+        Assert.NotNull(sky.Arcs.Break(sky.Snitch, first));
+        sky.Run(0.5);
+        Assert.NotNull(sky.Arcs.Break(sky.Snitch, second));
+        sky.Until(() => sky.Arcs.ArrivalsPending > 0, 5);
+        sky.Until(() => sky.Pose.Location.Z < FloorHeight + 200, 6);
+        for (int step = 0; step < 100; step++)
+        {
+            sky.Run(0.2);
+            Assert.InRange(sky.Pose.Location.Z, FloorHeight, FloorHeight + 400);
+        }
+    }
+
+    // A Snitch that has just started its call on the player.
+    private static Sky Calling()
+    {
+        Sky sky = new();
+        sky.Stand(s_feet);
+        sky.Fight();
+        sky.Until(() => sky.Phase == ArcCallerPhase.Calling, 30);
+        return sky;
     }
 
     // Flat ground under everything.

@@ -44,7 +44,7 @@ public sealed record ArcAlertSignalProfile(double WindUpSeconds, double WindDown
 /// <param name="NeedsOpenSky">Whether it calls only with nothing above it.</param>
 /// <param name="HoldSeconds">Seconds it hovers in place before the call.</param>
 /// <param name="WindUpSeconds">Seconds the call takes to go out; whoever breaks it before then stops it.</param>
-/// <param name="WindDownSeconds">Seconds it winds down after.</param>
+/// <param name="WindDownSeconds">Seconds it winds down after; after its last call it already leaves meanwhile.</param>
 public sealed record ArcCallProfile(int CallsPerArc, double MaxTargetDistance, double SensedSeconds, bool NeedsOpenSky, double HoldSeconds, double WindUpSeconds, double WindDownSeconds);
 
 /// <summary>How called ARCs arrive.</summary>
@@ -62,7 +62,7 @@ public sealed record ArcArrivalProfile(double MinDelaySeconds, double MaxDelaySe
 public sealed record ArcCalledGroup(double Weight, IReadOnlyList<ArcClass> Arcs);
 
 /// <summary>How an ARC leaves: straight up, until it is gone.</summary>
-/// <param name="Speed">Its top speed, in centimetres per second.</param>
+/// <param name="HoverSpeed">The hover controller speed it flies at, as an index of <see cref="ArcPhysicsProfile.Speeds"/>.</param>
 /// <param name="Height">How far up it flies before it is taken out of the raid, in centimetres.</param>
 /// <param name="MaxSeconds">Seconds after which it is taken out of the raid wherever it is.</param>
-public sealed record ArcLeaveProfile(double Speed, double Height, double MaxSeconds);
+public sealed record ArcLeaveProfile(int HoverSpeed, double Height, double MaxSeconds);

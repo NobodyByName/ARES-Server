@@ -17,7 +17,12 @@ namespace Ares.Raid.World.Actors;
 /// The yaw rate it wants, in degrees per second, in place of the one its rotation controller wants for
 /// <paramref name="FacingYaw"/> (a pilot that turns it itself); null for that.
 /// </param>
-public readonly record struct ArcHoverInput(Vector3D MoveDestination, double? FacingYaw, ArcHoverSpeed Speed, bool Moving, double? YawRateResponse = null, double? YawRate = null);
+/// <param name="PushesUp">
+/// Whether its speed's extra push is full toward a destination straight above it too, instead of growing with the level
+/// distance to it.
+/// </param>
+public readonly record struct ArcHoverInput(Vector3D MoveDestination, double? FacingYaw, ArcHoverSpeed Speed, bool Moving, double? YawRateResponse = null, double? YawRate = null,
+    bool PushesUp = false);
 
 /// <summary>
 /// The hover controller of a flying ARC (the game's hover movement component), driving an <see cref="ArcRigidBody"/>
@@ -237,7 +242,7 @@ public sealed class ArcHoverController
         double yawRate = input.YawRate ?? _rotationPid.Update(ArcHoverMath.NormalizeAxis(desiredYaw - facingYaw), 0);
         double verticalAcceleration = _heightPid.Update(location.Z, target.Z);
         CalculateThrusterForces(bodyMass, speed.RotationSpeed, bodyUp, ArcHoverMath.SafeNormal(desiredUp), yawRate, input.YawRateResponse ?? _tuning.YawRateResponse,
-            verticalAcceleration, moveVector, horizontal, additionalSpeed);
+            verticalAcceleration, moveVector, input.PushesUp ? _tuning.MinLookAhead : horizontal, additionalSpeed);
 
         FollowThrusterForces(orientation);
         ApplyThrusterForces();
