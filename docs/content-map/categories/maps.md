@@ -16,7 +16,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 <a id="content-root-1-0-1"></a>
 
-### Weather & conditions
+### Lighting scenes
 
 | Content | Status | Details |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 <a id="content-root-1-1-1"></a>
 
-### Weather & conditions
+### Lighting scenes
 
 | Content | Status | Details |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 <a id="content-root-1-2-1"></a>
 
-### Weather & conditions
+### Lighting scenes
 
 | Content | Status | Details |
 | --- | --- | --- |
@@ -128,7 +128,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 <a id="content-root-1-3-1"></a>
 
-### Weather & conditions
+### Lighting scenes
 
 | Content | Status | Details |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 <a id="content-root-1-4-1"></a>
 
-### Weather & conditions
+### Lighting scenes
 
 | Content | Status | Details |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 <a id="content-root-1-5-1"></a>
 
-### Weather & conditions
+### Lighting scenes
 
 | Content | Status | Details |
 | --- | --- | --- |
@@ -209,7 +209,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 <a id="content-root-1-6-1"></a>
 
-### Weather & conditions
+### Lighting scenes
 
 | Content | Status | Details |
 | --- | --- | --- |

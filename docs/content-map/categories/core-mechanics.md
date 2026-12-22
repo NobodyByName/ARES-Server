@@ -37,7 +37,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-1-9"></a>End-of-raid results | Not implemented |  |
 | <a id="content-root-0-1-10"></a>Raid timer | Working | Counts the raid down with its voice lines, shuts the elevators down one by one and ends the raid. How long a called elevator holds off the end is a setting, not the game's own value. |
 | <a id="content-root-0-1-11"></a>Distant landings | Working | The three big ARC landings of the last minutes and the smoke column on the horizon. The lights that cross the sky at the start and a few minutes later are in but not yet seen in a live run. |
-| <a id="content-root-0-1-12"></a>Map conditions and weather | Present | Raids draw one of the Dam's weathers; not yet checked in a live run. Map conditions are missing. |
+| <a id="content-root-0-1-12"></a>Weather | Present | Raids draw one of the Dam's weathers; not yet checked in a live run. |
+| <a id="content-root-0-1-13"></a>Map conditions | Not implemented |  |
 
 <a id="content-root-0-2"></a>
 

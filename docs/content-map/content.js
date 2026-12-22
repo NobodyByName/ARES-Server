@@ -119,10 +119,15 @@ globalThis.AresContent = {
               "note": "The three big ARC landings of the last minutes and the smoke column on the horizon. The lights that cross the sky at the start and a few minutes later are in but not yet seen in a live run."
             },
             {
-              "name": "Map conditions and weather",
-              "id": "map-conditions",
+              "name": "Weather",
+              "id": "weather",
               "status": "present",
-              "note": "Raids draw one of the Dam's weathers; not yet checked in a live run. Map conditions are missing."
+              "note": "Raids draw one of the Dam's weathers; not yet checked in a live run."
+            },
+            {
+              "name": "Map conditions",
+              "id": "map-conditions",
+              "status": "missing"
             }
           ]
         },
@@ -455,7 +460,7 @@ globalThis.AresContent = {
               "note": "Loot drop rates are provisional."
             },
             {
-              "name": "Weather & conditions",
+              "name": "Lighting scenes",
               "children": [
                 {
                   "name": "Foggy",
@@ -574,7 +579,7 @@ globalThis.AresContent = {
               "id": "buried-city"
             },
             {
-              "name": "Weather & conditions",
+              "name": "Lighting scenes",
               "children": [
                 {
                   "name": "Buried Day",
@@ -665,7 +670,7 @@ globalThis.AresContent = {
               "id": "spaceport"
             },
             {
-              "name": "Weather & conditions",
+              "name": "Lighting scenes",
               "children": [
                 {
                   "name": "Bright Day",
@@ -751,7 +756,7 @@ globalThis.AresContent = {
               "id": "blue-gate"
             },
             {
-              "name": "Weather & conditions",
+              "name": "Lighting scenes",
               "children": [
                 {
                   "name": "Blue Hour",
@@ -812,7 +817,7 @@ globalThis.AresContent = {
               "id": "riven-tides"
             },
             {
-              "name": "Weather & conditions",
+              "name": "Lighting scenes",
               "children": [
                 {
                   "name": "Buried Day",
@@ -893,7 +898,7 @@ globalThis.AresContent = {
               "id": "pendola-pass"
             },
             {
-              "name": "Weather & conditions",
+              "name": "Lighting scenes",
               "children": [
                 {
                   "name": "Blizzard Day",
@@ -949,7 +954,7 @@ globalThis.AresContent = {
               "id": "stella-montis"
             },
             {
-              "name": "Weather & conditions",
+              "name": "Lighting scenes",
               "children": [
                 {
                   "name": "Default Day",
