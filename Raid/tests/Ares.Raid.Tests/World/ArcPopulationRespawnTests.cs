@@ -180,6 +180,25 @@ public sealed class ArcPopulationRespawnTests
     }
 
     [Fact]
+    public void A_spawner_with_posts_takes_them_by_turns()
+    {
+        ArcPost[] posts = [.. Enumerable.Range(1, 3).Select(index => new ArcPost(new Vector3D(index * 1000, 0, 5000), new Rotator(0, index * 10, 0), [], false))];
+        ArcPopulationRaid raid = new(Settings(Profile with { RestockSeconds = 100 }), [Spawner("a") with { Posts = posts }], [Table((Arcs.Turret.EnemyType, 1, 1))]);
+        raid.Stand(20000);
+        for (int round = 0; round < 4; round++)
+        {
+            raid.Run(130);
+            Assert.Equal(round + 1, raid.Arcs.All.Count);
+            raid.KillAll();
+        }
+
+        WorldArc[] turrets = [.. raid.Arcs.All];
+        Assert.All(turrets, turret => Assert.Contains(posts, post => post.Location == turret.Location && post.Rotation == turret.Rotation));
+        Assert.Equal(3, turrets.Take(3).Select(turret => turret.Location).Distinct().Count());
+        Assert.Equal(turrets[0].Location, turrets[3].Location);
+    }
+
+    [Fact]
     public void A_group_that_first_arrives_as_a_respawned_one_drops_in_at_once()
     {
         ArcSpawnerProfile profile = Profile with { FirstSpawn = ArcFirstSpawn.AirStrike, AirStrike = Strike with { Seconds = 9999 } };

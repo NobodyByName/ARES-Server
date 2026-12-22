@@ -30,12 +30,12 @@ public sealed class ArcContentTests : IDisposable
         AresContent content = ShippedContent.Value;
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
-        // Each either flies and shoots, burns or calls others in, or rolls and blows itself up.
+        // Each either flies and shoots, burns or calls others in, rolls and blows itself up, or stands and shoots.
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch], content.ArcMovement.Keys);
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer], content.ArcShooting.Keys);
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Snitch], content.ArcReinforcement.Keys);
-        Assert.Equal([Arcs.Pop], content.ArcGround.Keys);
+        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel], content.ArcGround.Keys);
         Assert.Equal([Arcs.Pop], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
         Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), content.ArcDamage.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
@@ -64,6 +64,50 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"gunHeight\": 78", "\"gunHeight\": -1", "turret standing")]
+    [InlineData("\"idle\": 10,", "\"idle\": 0,", "turret standing")]
+    [InlineData("\"angle\": 5", "\"angle\": 0", "turret standing")]
+    [InlineData("\"turnRates\": {", "\"turnRate\": {", "turnRate")]
+    public void A_standing_arc_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Turret));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [RealDataFact]
+    public void Every_shipped_spawner_of_a_standing_arc_has_posts_with_guard_points()
+    {
+        IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>> maps = ShippedContent.Value.ArcSpawners(RealGameData.Data);
+        Assert.Equal(29, maps[GameNames.Maps.Dam].Count(spawner => spawner.Posts.Count > 0));
+        Assert.All(maps.Values.SelectMany(spawners => spawners), spawner =>
+        {
+            // The Frigate's own spawners never spawn anything by themselves.
+            bool stands = ShippedContent.Value.ArcPopulation.Profiles[spawner.Class] is not null
+                && (spawner.EnemyTypes.Contains(Arcs.Turret.EnemyType) || spawner.EnemyTypes.Contains(Arcs.Sentinel.EnemyType));
+            Assert.True(!stands || spawner.Posts.Count > 0, $"spawner {spawner.Id} has no posts");
+            Assert.All(spawner.Posts, post => Assert.NotEmpty(post.GuardPoints));
+        });
+    }
+
+    [RealDataTheory]
+    [InlineData("\"location\": [451986.8, 556215.3, -38726.5]", "\"location\": [451986.8, 556215.3]")]
+    [InlineData("\"rotation\": [-14.03, -159.09, -147.6]", "\"rotation\": []")]
+    public void A_post_without_three_numbers_is_refused(string shipped, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcSpawnersFile(GameNames.Maps.Dam));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        AresContentException error = Assert.Throws<AresContentException>(() => AresContent.Load(_directory).ArcSpawners(RealGameData.Data));
+        Assert.Contains("posts", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("\"coneAngle\": 23", "\"coneAngle\": 90", "snitch scan")]
     [InlineData("\"repeatSeconds\": { \"min\": 5.9, \"max\": 6.9 }", "\"repeatSeconds\": { \"min\": 5.9, \"max\": 1 }", "snitch alert")]
     [InlineData("\"callsPerArc\": 1", "\"callsPerArc\": -1", "snitch call")]
@@ -89,6 +133,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("wasp", null, "firefly", "flame", "both shooting and flame")]
     [InlineData("wasp", null, "snitch", "reinforcement", "goes with no weapon")]
     [InlineData("wasp", null, "pop", "selfDestruct", "a leap, which needs rolling")]
+    [InlineData("pop", null, "turret", "standing", "needs exactly one of movement, rolling and standing")]
     public void Sections_that_do_not_go_together_are_refused(string arc, string? without, string? from, string? section, string problem)
     {
         ShippedContent.CopyTo(_directory);

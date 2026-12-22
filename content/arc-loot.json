@@ -118,6 +118,31 @@
         { "item": "DA_Item_Salvage_Mat_HeavyGunParts" },
         { "item": "DA_Item_Salvage_ARCMemoryCard", "weight": 0.1 }
       ]
+    },
+    "DA_EnemyType_TurretEnemy": {
+      "guaranteed": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Core" }
+      ],
+      "extraStacks": { "min": 1, "max": 2 },
+      "extra": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Metal" },
+        { "item": "DA_Item_LightAmmo", "amount": { "min": 10, "max": 15 } },
+        { "item": "DA_Item_Salvage_GunParts", "amount": { "min": 1, "max": 2 } },
+        { "item": "DA_Item_Salvage_Sensors" }
+      ]
+    },
+    "DA_EnemyType_Sniper": {
+      "guaranteed": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Core" },
+        { "item": "DA_Item_Salvage_Sniper_Part" }
+      ],
+      "extraStacks": { "min": 2, "max": 3 },
+      "extra": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Metal", "amount": { "min": 1, "max": 2 } },
+        { "item": "DA_Item_Salvage_Mat_HeavyGunParts" },
+        { "item": "DA_Item_Salvage_Mat_ArcCircuitBoard" },
+        { "item": "DA_Item_Salvage_Sensors" }
+      ]
     }
   }
 }

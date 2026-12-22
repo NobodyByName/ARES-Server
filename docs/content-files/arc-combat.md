@@ -9,8 +9,8 @@
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
-Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets and Rocketeers shoot. The others
-don't: a Firefly [burns](#flamethrower), a Pop [blows itself up](#self-destruct) and a Snitch
+Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets and Sentinels
+shoot. The others don't: a Firefly [burns](#flamethrower), a Pop [blows itself up](#self-destruct) and a Snitch
 [calls others in](#calling-others-in).
 
 ## Shooting
@@ -46,6 +46,9 @@ of sight:
 | `onSightLossInWindUp` | Stop while still winding up. |
 | `onSightLossInBurst` | Stop while firing. |
 | `sightLossGraceSeconds` | How long the target must be out of sight first. |
+
+A Turret never stops by itself: it fires one burst after the other until something stops it, so keep `onSightLossInBurst`
+on for it. `start.reengageSeconds` is then its wait after it was stopped.
 
 Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
 only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,

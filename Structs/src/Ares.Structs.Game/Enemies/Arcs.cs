@@ -75,8 +75,14 @@ public static class Arcs
     /// <summary>The Snitch, an unarmed flying scanner that calls in other ARCs.</summary>
     public static ArcClass Snitch => SnitchArc.Class;
 
+    /// <summary>The Turret, a gun that stands on floors, walls and ceilings.</summary>
+    public static ArcClass Turret => TurretArc.Class;
+
+    /// <summary>The Sentinel, a long-range gun that stands where it spawned.</summary>
+    public static ArcClass Sentinel => SentinelArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
-    public static IReadOnlyList<ArcClass> All { get; } = [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch];
+    public static IReadOnlyList<ArcClass> All { get; } = [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

@@ -17,7 +17,20 @@ namespace Ares.Structs.Game.Enemies;
 /// <param name="Thrusters">Number of thrusters whose force levels its transform carries (<see cref="ArcTransform.ThrusterForcesField"/>).</param>
 /// <param name="InitialState">The variables of a freshly spawned ARC, by slot; fields not listed keep their defaults.</param>
 public sealed record ArcBlackboard(int Field, int FieldCount, int TransformSlot, int AiStateSlot, int CombatRecordSlot, int DamageSlot, int DebrisSlot,
-    int TurretAimSlot, int Thrusters, IReadOnlyList<PendulumVariable> InitialState);
+    int TurretAimSlot, int Thrusters, IReadOnlyList<PendulumVariable> InitialState)
+{
+    /// <summary>The blackboard of a small ARC that stands where it spawned: neither a transform nor a combat record.</summary>
+    public static ArcBlackboard Standing { get; } = new(14, 20, -1, 4, -1, 0, 2, 1, 0,
+    [
+        new PendulumVariable(0, 0, 8, ArcDamageTable.DescriptorId, []),
+        new PendulumVariable(1, 8, 5, ArcTurretAim.DescriptorId, []),
+        new PendulumVariable(2, 13, 4, ArcDebrisList.DescriptorId, []),
+        new PendulumVariable(3, 17, 1, 29, []),
+        new PendulumVariable(4, 18, 1, ArcAiState.DescriptorId, []),
+        new PendulumVariable(5, 19, 1, 25, []),
+        new PendulumVariable(6, 20, 1, 33, []),
+    ]);
+}
 
 /// <summary>
 /// Fields of an ARC's transform variable: its rotation, linear and angular velocity and position. A freshly spawned

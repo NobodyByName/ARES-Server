@@ -1,0 +1,120 @@
+{
+  "standing": {
+    "bodyRadius": 60,
+    "mass": 300,
+    "gunHeight": 78,
+    "turnRates": { "idle": 10, "alert": 50, "combat": 90 },
+    "guard": { "angle": 5, "seconds": 0.5 }
+  },
+  "awareness": {
+    "sightRange": 18875,
+    "sightHalfAngles": {
+      "idle": 28,
+      "alert": 28,
+      "combat": 28
+    },
+    "sight": {
+      "interval": 0.1,
+      "gains": [
+        { "within": 2250, "perSecond": 60 },
+        { "within": 4500, "perSecond": 25 }
+      ],
+      "frontHalfAngle": 8,
+      "peripheralFactor": 0.35,
+      "visibility": {
+        "still": 0.85,
+        "moving": 3.0,
+        "stillSpeed": 50,
+        "speedRange": 500,
+        "crouchedStill": 0.6,
+        "crouchedMoving": 0.8,
+        "spawnRampSeconds": 45
+      },
+      "concealmentLength": 200,
+      "targetHeights": {
+        "standing": 150,
+        "crouched": 90
+      },
+      "instantIdentifyRadius": 500,
+      "trackRange": 5500
+    },
+    "hearing": {
+      "ranges": {
+        "crouchWalk": 800,
+        "walk": 1500,
+        "run": 2200,
+        "sprint": 3000,
+        "slide": 2200,
+        "landing": 2200,
+        "gunshot": 20000
+      },
+      "nearMissRadius": 1000,
+      "gunshotTargetRange": 6000,
+      "stepInterval": 0.5,
+      "bump": 15,
+      "maxAwareness": 128,
+      "investigateRange": 6000,
+      "shotAwareness": 53,
+      "worldNoises": {
+        "elevatorCall": 10000,
+        "elevatorDeparture": 10000,
+        "doorBreach": 4300
+      }
+    },
+    "alertness": {
+      "alertAwareness": 53,
+      "holdSeconds": 6,
+      "decayPerSecond": 22,
+      "targetClearSeconds": 2,
+      "targetInterval": 0.5,
+      "targetStickiness": 1.42
+    },
+    "groupShare": {
+      "interval": 1,
+      "range": 8000,
+      "fillPerSecond": 80,
+      "maxAge": 5
+    },
+    "distress": {
+      "range": 5000,
+      "awareness": 53
+    }
+  },
+  "damage": {
+    "collisionDamage": { "verySmall": 0, "small": 0, "medium": 0, "heavy": 0, "veryHeavy": 0 },
+    "stuckSelfDestructSeconds": 5,
+    "upsideDownSelfDestructSeconds": 15
+  },
+  "shooting": {
+    "start": {
+      "firstDelaySeconds": { "min": 2, "max": 2 },
+      "reengageSeconds": 2,
+      "sightRequired": true,
+      "maxDistance": 5500,
+      "maxTiltDegrees": 45
+    },
+    "timing": {
+      "windUpExtraSeconds": 0,
+      "windDownExtraSeconds": 0
+    },
+    "interrupt": {
+      "onSightLossInWindUp": true,
+      "onSightLossInBurst": true,
+      "sightLossGraceSeconds": 1
+    },
+    "aim": {
+      "height": 100,
+      "spreadDegrees": 1.5,
+      "trackInBurst": true,
+      "stampPerSecond": 32
+    },
+    "target": {
+      "radius": 35,
+      "halfHeight": 90
+    },
+    "audience": {
+      "bulletEffectRange": 13000,
+      "impactEffectRange": 5000
+    }
+  }
+}

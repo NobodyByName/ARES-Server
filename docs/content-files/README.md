@@ -48,7 +48,7 @@ change your server.
 | How hard bullets push ARCs | `bullet-impacts.json` | [ARC combat](arc-combat.md#bullet-force) |
 
 Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `pop.json`, `firefly.json`,
-`rocketeer.json` and `snitch.json`.
+`rocketeer.json`, `snitch.json`, `turret.json` and `sentinel.json`.
 
 Each map has its own folder in `content/maps/`, by its world name:
 
