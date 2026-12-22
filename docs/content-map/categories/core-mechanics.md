@@ -1,6 +1,6 @@
 # Core mechanics
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Core mechanics content map](core-mechanics.svg)
 

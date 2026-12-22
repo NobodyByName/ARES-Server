@@ -1,6 +1,6 @@
 # Codex
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Codex content map](codex.svg)
 

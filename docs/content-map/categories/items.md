@@ -1,6 +1,6 @@
 # Items
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Items content map](items.svg)
 

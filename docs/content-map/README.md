@@ -1,6 +1,6 @@
 # ARES content map
 
-[Back to ARES-Server](../../README.md) · [Current server support](support.md)
+[Back to ARES-Server](../../README.md)
 
 ![ARES content overview](overview.svg)
 

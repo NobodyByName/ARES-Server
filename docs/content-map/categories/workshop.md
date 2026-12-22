@@ -1,6 +1,6 @@
 # Workshop
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Workshop content map](workshop.svg)
 

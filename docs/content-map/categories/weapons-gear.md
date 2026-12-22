@@ -1,6 +1,6 @@
 # Weapons & gear
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Weapons & gear content map](weapons-gear.svg)
 

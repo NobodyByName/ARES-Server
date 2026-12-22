@@ -1,6 +1,6 @@
 # Maps
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Maps content map](maps.svg)
 

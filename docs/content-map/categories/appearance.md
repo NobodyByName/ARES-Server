@@ -1,6 +1,6 @@
 # Appearance
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Appearance content map](appearance.svg)
 

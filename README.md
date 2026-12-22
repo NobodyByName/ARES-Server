@@ -28,7 +28,7 @@ The map above has one cell per content piece, from gray (not assessed) through r
 to green (done). [What each status means](docs/content-map/README.md#statuses).
 
 **[Open the interactive map](https://nobodybyname.github.io/ARES-Server/content-map/)** ·
-[Browse by category](docs/content-map/README.md) · [What the server supports today](docs/content-map/support.md)
+[Browse by category](docs/content-map/README.md)
 
 ## How it fits together
 

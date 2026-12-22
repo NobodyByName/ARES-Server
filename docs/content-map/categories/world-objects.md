@@ -1,6 +1,6 @@
 # World objects
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![World objects content map](world-objects.svg)
 

@@ -1,6 +1,6 @@
 # Store & Reward Pass
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Store & Reward Pass content map](store-reward-pass.svg)
 

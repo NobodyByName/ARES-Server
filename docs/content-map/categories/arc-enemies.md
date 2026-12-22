@@ -1,6 +1,6 @@
 # ARC enemies
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![ARC enemies content map](arc-enemies.svg)
 

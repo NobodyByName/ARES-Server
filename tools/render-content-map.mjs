@@ -50,12 +50,12 @@ const statusRules = [
     "| Mechanic | The behaviour it names. |", "",
 ];
 outputs.set("overview.svg", overview(root, node => `categories/${slug(categoryOf(node))}.md`));
-const index = ["# ARES content map", "", "[Back to ARES-Server](../../README.md) · [Current server support](support.md)", "", "![ARES content overview](overview.svg)", "", overviewNote.replace("STATUS_LINK", "#statuses"), "## Explore content", ""];
+const index = ["# ARES content map", "", "[Back to ARES-Server](../../README.md)", "", "![ARES content overview](overview.svg)", "", overviewNote.replace("STATUS_LINK", "#statuses"), "## Explore content", ""];
 for (const category of root.children) {
     const file = slug(category);
     index.push(`- [${category.name}](categories/${file}.md)`);
     outputs.set(`categories/${file}.svg`, overview(category, node => `${file}.md#${anchor(node)}`));
-    const lines = [`# ${category.name}`, "", "[All content](../README.md) · [Current server support](../support.md)", "", `![${category.name} content map](${file}.svg)`, "", overviewNote.replace("STATUS_LINK", "../README.md#statuses")];
+    const lines = [`# ${category.name}`, "", "[All content](../README.md)", "", `![${category.name} content map](${file}.svg)`, "", overviewNote.replace("STATUS_LINK", "../README.md#statuses")];
     function section(node, depth) {
         if (node.children) {
             if (depth) lines.push(`<a id="${anchor(node)}"></a>`, "", `${"#".repeat(Math.min(depth + 1, 6))} ${node.name}`, "");

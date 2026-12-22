@@ -1,6 +1,6 @@
 # Blueprints
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Blueprints content map](blueprints.svg)
 

@@ -1,6 +1,6 @@
 # Skill tree & levels
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Skill tree & levels content map](skill-tree-levels.svg)
 

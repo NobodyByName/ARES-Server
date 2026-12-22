@@ -1,6 +1,6 @@
 # Outpost
 
-[All content](../README.md) · [Current server support](../support.md)
+[All content](../README.md)
 
 ![Outpost content map](outpost.svg)
 
