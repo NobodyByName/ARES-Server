@@ -296,7 +296,8 @@ globalThis.AresContent = {
             {
               "name": "Experience and levels",
               "id": "xp-levels",
-              "status": "missing"
+              "status": "working",
+              "note": "Levels give no rewards or skill points. Quests, selling, crafting and searching destroyed ARCs give no experience."
             },
             {
               "name": "Skill tree",
@@ -7417,7 +7418,10 @@ globalThis.AresContent = {
             {
               "name": "Experience points",
               "technical": "DA_Item_XP_Points",
-              "status": "unassessed"
+              "status": "almost",
+              "waitingOn": [
+                "xp-levels"
+              ]
             }
           ]
         },

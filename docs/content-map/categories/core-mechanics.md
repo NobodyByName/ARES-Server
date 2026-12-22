@@ -92,7 +92,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-5-0"></a>Experience and levels | Not implemented |  |
+| <a id="content-root-0-5-0"></a>Experience and levels | Working | Levels give no rewards or skill points. Quests, selling, crafting and searching destroyed ARCs give no experience. |
 | <a id="content-root-0-5-1"></a>Skill tree | Not implemented |  |
 | <a id="content-root-0-5-2"></a>Quests | Not implemented |  |
 | <a id="content-root-0-5-3"></a>Feats | Not implemented |  |
