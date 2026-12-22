@@ -181,6 +181,20 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Every_map_locks_doors_with_known_keys_and_areas()
+    {
+        HashSet<string> items = [.. Data.Items.All.Select(item => item.ItemClass)];
+        Assert.All(Data.Maps, map =>
+        {
+            HashSet<(string, string)> areas = [.. map.ExploitPreventionAreas.Select(area => (area.Cell, area.Actor))];
+            Assert.Contains(map.Doors, door => door is { StartAsLocked: true, UnlockItems.Length: > 0, ExploitPreventionArea: not null });
+            Assert.All(map.Doors.SelectMany(door => door.UnlockItems), item => Assert.Contains(item.ItemClass, items));
+            Assert.All(map.Doors.Where(door => door.ExploitPreventionArea is not null),
+                door => Assert.Contains((door.ExploitPreventionAreaCell ?? door.Cell, door.ExploitPreventionArea!), areas));
+        });
+    }
+
+    [RealDataFact]
     public void The_dam_spline_paths_have_unique_names_and_world_points()
     {
         MapData dam = Data.Map(GameNames.Maps.Dam);
@@ -190,6 +204,19 @@ public sealed class GameDataRealTests
         Assert.Equal(dam.SplinePaths.Length, dam.SplinePaths.Select(path => path.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.All(dam.SplinePaths, path => Assert.True(path.Points.Length >= 2, path.Name));
         Assert.All(dam.SplinePaths.SelectMany(path => path.Points), point => Assert.True(point is { X: > 100_000, Y: > 100_000 }, point.ToString()));
+    }
+
+    [RealDataFact]
+    public void Every_map_has_distant_landings_in_a_level_its_clients_load()
+    {
+        Assert.SkipWhen(Data.Map(GameNames.Maps.Dam).DistantLandings.IsEmpty, "The game data was extracted without the distant landings");
+
+        Assert.All(Data.Maps, map =>
+        {
+            DistantLandingsPlacement placement = Assert.Single(map.DistantLandings);
+            Assert.True(placement.Cell == map.MapPackage || map.StreamingCells.Contains(placement.Cell), placement.Cell);
+            Assert.NotEmpty(placement.Landings);
+        });
     }
 
     [RealDataFact]

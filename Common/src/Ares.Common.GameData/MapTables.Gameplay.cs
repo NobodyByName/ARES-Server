@@ -9,7 +9,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string GameMode(string mapName) => GameDataFiles.MapFile(mapName, "game-mode.json");
 
-    /// <summary>The regular doors the map's cells place (<see cref="DoorPlacement"/>), ordered by cell and actor name (ordinal).</summary>
+    /// <summary>
+    /// The regular doors, windows, gates and hatches the map's persistent level and cells place (<see cref="DoorPlacement"/>),
+    /// ordered by cell and actor name (ordinal).
+    /// </summary>
     /// <param name="mapName">The map's world name.</param>
     public static string Doors(string mapName) => GameDataFiles.MapFile(mapName, "doors.json");
 
@@ -35,8 +38,8 @@ public static partial class MapTables
     public static string PlayableAreas(string mapName) => GameDataFiles.MapFile(mapName, "playable-areas.json");
 
     /// <summary>
-    /// The distant ARC activity actors the map's cells place (<see cref="DistantLandingsPlacement"/>), ordered by cell and
-    /// actor name (ordinal).
+    /// The distant ARC activity actors the map's persistent level and cells place (<see cref="DistantLandingsPlacement"/>),
+    /// ordered by cell and actor name (ordinal).
     /// </summary>
     /// <param name="mapName">The map's world name.</param>
     public static string DistantLandings(string mapName) => GameDataFiles.MapFile(mapName, "distant-landings.json");

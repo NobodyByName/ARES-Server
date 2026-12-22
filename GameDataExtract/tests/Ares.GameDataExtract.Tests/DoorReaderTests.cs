@@ -1,0 +1,159 @@
+using System.Collections.Immutable;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
+using Ares.GameDataExtract.Scripts;
+using Ares.GameDataExtract.World;
+using Ares.Structs.Core.Assets;
+using Ares.Structs.Game.World;
+
+namespace Ares.GameDataExtract.Tests;
+
+/// <summary>The regular doors of a map, read from made-up cells whose doors use made-up Blueprints.</summary>
+public sealed class DoorReaderTests
+{
+    private const string Cell = "/Game/Map/_Generated_/Cell";
+    private const string OtherCell = "/Game/Map/_Generated_/Other";
+    private const string Window = "/Game/Doors/BP_Window";
+    private const string Harvester = "/Game/Doors/BP_Harvester";
+    private const string HarvesterClass = "/Script/Angelscript.HarvesterDoor";
+    private const string GeneratedClass = "/Script/Engine.BlueprintGeneratedClass";
+    private const string World = "Map";
+    private const string Area = "Area_1";
+
+    private static readonly string[] s_scripts =
+        [DoorClasses.ActorClass, HarvesterClass, .. new[] { DoorClasses.ActorClass, HarvesterClass }.Select(path => path.Replace(".", ".Default__", StringComparison.Ordinal)), GeneratedClass];
+
+    private static readonly StructSchema s_door = ScriptLayouts.Current.Schemas(new Dictionary<string, StructSchema>(StringComparer.Ordinal)).ForPath(DoorClasses.ActorClass)!;
+
+    [Fact]
+    public void A_door_is_told_by_its_script_class_and_not_by_its_name()
+    {
+        ImmutableArray<DoorPlacement> doors = Read([], Level(Cell,
+            ("StaticMeshActor_1", Window, Block((DoorStartFlagMembers.StartAsOpened, [1]))),
+            ("BP_InteractiveDoor_FloodedPowerhousePuzzle_01_C_1", Window, Block()),
+            ("BP_Harvester_C_1", Harvester, Block())));
+
+        DoorPlacement door = Assert.Single(doors);
+        Assert.Equal((Cell, "StaticMeshActor_1", true, false, true), (door.Cell, door.Actor, door.StartAsOpened, door.StartAsLocked, door.StartAsPowered));
+        Assert.Null(door.ExploitPreventionArea);
+    }
+
+    [Fact]
+    public void A_door_may_name_the_area_of_another_cell()
+    {
+        ExploitPreventionAreaPlacement area = new(OtherCell, Area);
+
+        ImmutableArray<DoorPlacement> doors = Read([area],
+            Level(Cell, ("Far_1", Window, Block((DoorUnlockMembers.LockedRoomExploitPreventionArea, AreaPath(OtherCell))))),
+            Level(OtherCell, ("Near_1", Window, Block((DoorUnlockMembers.LockedRoomExploitPreventionArea, AreaPath(OtherCell))))));
+
+        Assert.Equal([(Cell, Area, OtherCell), (OtherCell, Area, null)], doors.Select(door => (door.Cell, door.ExploitPreventionArea, door.ExploitPreventionAreaCell)));
+    }
+
+    [Fact]
+    public void A_door_whose_area_is_not_on_the_map_does_not_read()
+    {
+        CookedPackage level = Level(Cell, ("Far_1", Window, Block((DoorUnlockMembers.LockedRoomExploitPreventionArea, AreaPath(OtherCell)))));
+
+        Assert.Contains("does not place", Assert.Throws<InvalidDataException>(() => Read([new ExploitPreventionAreaPlacement(Cell, Area)], level)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Unlock_items_of_the_blueprint_are_read_from_its_own_package()
+    {
+        // The item reference is to the third export of the Blueprint's package: in the level that is the door itself.
+        ImmutableArray<DoorPlacement> doors = Read([], Level(Cell, ("Cellar_1", Window, Block((DoorStartFlagMembers.StartAsLocked, [1])))),
+            Block((DoorUnlockMembers.UnlockRequiredItems, Items((3, 2)))));
+
+        Assert.Equal([new DoorUnlockItem($"{Window}.BP_Key_C", 2, true)], Assert.Single(doors).UnlockItems);
+    }
+
+    [Fact]
+    public void An_unlock_item_without_a_class_leaves_the_door_without_a_usable_unlock_button()
+    {
+        ImmutableArray<DoorPlacement> doors = Read([], Level(Cell,
+            ("Door_1", Window, Block((DoorStartFlagMembers.StartAsLocked, [1]), (DoorUnlockMembers.UnlockRequiredItems, Items((0, 1)))))));
+
+        Assert.True(Assert.Single(doors).StartAsLocked);
+        Assert.Empty(doors[0].UnlockItems);
+    }
+
+    private static ImmutableArray<DoorPlacement> Read(ImmutableArray<ExploitPreventionAreaPlacement> areas, params CookedPackage[] levels) => Read(areas, levels, Block());
+
+    private static ImmutableArray<DoorPlacement> Read(ImmutableArray<ExploitPreventionAreaPlacement> areas, CookedPackage level, byte[] defaults) => Read(areas, [level], defaults);
+
+    private static ImmutableArray<DoorPlacement> Read(ImmutableArray<ExploitPreventionAreaPlacement> areas, CookedPackage[] levels, byte[] defaults)
+    {
+        Dictionary<string, CookedPackage> packages = new(StringComparer.Ordinal)
+        {
+            [Window] = Blueprint(Window, DoorClasses.ActorClass, defaults),
+            [Harvester] = Blueprint(Harvester, HarvesterClass, Block()),
+        };
+        Dictionary<PackageObjectIndex, string> scripts = s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath);
+        DoorReader reader = new(new MapRuleSources(new PackageCache(packages.GetValueOrDefault, scripts.GetValueOrDefault), ScriptLayouts.Current));
+        foreach (CookedPackage level in levels)
+        {
+            reader.ReadLevel(level.Name, level);
+        }
+
+        return reader.Build(areas);
+    }
+
+    /// <summary>A Blueprint of <paramref name="script"/> that declares no member, its defaults and an item class.</summary>
+    private static CookedPackage Blueprint(string path, string script, byte[] defaults)
+    {
+        string name = path[(path.LastIndexOf('/') + 1)..];
+        byte[] type = [.. PropertyBlocks.Header(), 0, 0, 0, 0, .. BitConverter.GetBytes(-1), .. BitConverter.GetBytes(0), .. BitConverter.GetBytes(0), .. new byte[8]];
+        PackageObjectIndex generated = PackageObjectIndex.FromScriptPath(GeneratedClass);
+        return CookedPackage.Parse(SyntheticArchives.Package(path,
+            [
+                ($"{name}_C", PackageObjectIndex.Null, generated, 1, type),
+                ($"Default__{name}_C", PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 2, defaults),
+                ("BP_Key_C", PackageObjectIndex.Null, generated, 3, type),
+            ],
+            imports: [PackageObjectIndex.FromScriptPath(script)],
+            templates: new Dictionary<int, PackageObjectIndex> { [1] = PackageObjectIndex.FromScriptPath(script.Replace(".", ".Default__", StringComparison.Ordinal)) },
+            supers: new Dictionary<int, PackageObjectIndex> { [0] = PackageObjectIndex.FromScriptPath(script) }));
+    }
+
+    /// <summary>A level placing <paramref name="doors"/>, each with its two open/close buttons.</summary>
+    private static CookedPackage Level(string package, params (string Name, string Blueprint, byte[] Block)[] doors)
+    {
+        List<(string, PackageObjectIndex, PackageObjectIndex, ulong, byte[])> exports =
+        [
+            (World, PackageObjectIndex.Null, PackageObjectIndex.FromScriptPath("/Script/Engine.World"), 0, []),
+            ("PersistentLevel", PackageObjectIndex.FromExport(0), PackageObjectIndex.FromScriptPath(MapWorldClasses.Level), 0, []),
+        ];
+        Dictionary<int, PackageObjectIndex> templates = [];
+        foreach ((string name, string blueprint, byte[] block) in doors)
+        {
+            int actor = exports.Count;
+            templates[actor] = Import(blueprint, 1);
+            exports.Add((name, PackageObjectIndex.FromExport(1), Import(blueprint, 0), 0, block));
+            exports.AddRange(DoorClasses.InteractionComponents.Select(component =>
+                (component, PackageObjectIndex.FromExport(actor), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0UL, Array.Empty<byte>())));
+        }
+
+        return CookedPackage.Parse(SyntheticArchives.Package(package, exports, importedPackages: [Window, Harvester], importedHashes: [1, 2],
+            extraNames: [Cell, OtherCell], templates: templates));
+    }
+
+    private static PackageObjectIndex Import(string blueprint, int hash) =>
+        new(((ulong)PackageObjectKind.PackageImport << 62) | ((blueprint == Window ? 0UL : 1UL) << 32) | (uint)hash);
+
+    /// <summary>A door block storing <paramref name="members"/>.</summary>
+    private static byte[] Block(params (string Member, byte[] Value)[] members)
+    {
+        (int Index, byte[] Value)[] stored = [.. members.Select(member => (SchemaPrefix.IndexOf(s_door, member.Member), member.Value)).OrderBy(member => member.Item1)];
+        return [.. PropertyBlocks.Header([.. stored.Select(member => member.Index)]), .. stored.SelectMany(member => member.Value), 0, 0, 0, 0];
+    }
+
+    private static byte[] Items(params (int Reference, int Amount)[] items) =>
+    [
+        .. BitConverter.GetBytes(items.Length),
+        .. items.SelectMany(item => (byte[])[.. PropertyBlocks.Header(0, 1, 2), .. BitConverter.GetBytes(item.Reference), .. BitConverter.GetBytes(item.Amount), 1]),
+    ];
+
+    /// <summary>A soft path to <see cref="Area"/>, in a level that places one door: its name map holds five exports, then the cells.</summary>
+    private static byte[] AreaPath(string cell) => [.. PropertyBlocks.Name(cell == Cell ? 6 : 7), .. PropertyBlocks.Name(1), .. PropertyBlocks.String($"PersistentLevel.{Area}")];
+}

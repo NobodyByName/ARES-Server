@@ -8,8 +8,9 @@ using Ares.Structs.Game.World;
 namespace Ares.GameDataExtract.World;
 
 /// <summary>
-/// Reads the distant ARC activity actors placed in a map's generated cells (<see cref="DistantLandingsPlacement"/>), with
-/// their landings. Read every cell with <see cref="ReadCell"/>, then <see cref="Build"/>.
+/// Reads the distant ARC activity actors placed in a map's persistent level and generated cells
+/// (<see cref="DistantLandingsPlacement"/>), with their landings. Read every level with <see cref="ReadLevel"/>, then
+/// <see cref="Build"/>.
 /// </summary>
 internal sealed class DistantLandingsReader
 {
@@ -26,16 +27,16 @@ internal sealed class DistantLandingsReader
         _scenes = scenes;
     }
 
-    /// <summary>Reads the actors placed in the cell package <paramref name="cell"/>.</summary>
+    /// <summary>Reads the actors placed in the level package <paramref name="level"/>.</summary>
     /// <exception cref="InvalidDataException">An actor's root or landings do not decode, or the actor is turned.</exception>
-    public void ReadCell(string cell, CookedPackage package)
+    public void ReadLevel(string level, CookedPackage package)
     {
         foreach (ZenExport actor in PlacedActors.Actors(package).Where(actor => IsManager(package, actor.Class)))
         {
             string path = package.Header.ExportPath(actor.Index);
             try
             {
-                _placements.Add(Placement(cell, new ExportRef(package, actor)));
+                _placements.Add(Placement(level, new ExportRef(package, actor)));
             }
             catch (InvalidDataException error)
             {
@@ -48,7 +49,7 @@ internal sealed class DistantLandingsReader
     public ImmutableArray<DistantLandingsPlacement> Build() =>
         [.. _placements.OrderBy(placement => placement.Cell, StringComparer.Ordinal).ThenBy(placement => placement.Actor, StringComparer.Ordinal)];
 
-    private DistantLandingsPlacement Placement(string cell, ExportRef actor)
+    private DistantLandingsPlacement Placement(string level, ExportRef actor)
     {
         CookedPackage package = actor.Package;
         ZenExport root = package.Child(actor.Export.Index, DistantLandingClasses.RootComponent)
@@ -63,7 +64,7 @@ internal sealed class DistantLandingsReader
 
         PropertyBag members = _sources.Members(actor, DistantLandingClasses.LandingsMember, DistantLandingClasses.SmokeExclusionsMember);
         ImmutableArray<DistantLanding> landings = [.. members.Get<object[]>(DistantLandingClasses.LandingsMember, []).Cast<PropertyBag>().Select(Landing)];
-        return new DistantLandingsPlacement(cell, actor.Export.Name, location)
+        return new DistantLandingsPlacement(level, actor.Export.Name, location)
         {
             Landings = landings.Length > 0 ? landings : throw new InvalidDataException("The actor has no landing"),
             SmokeExclusions =

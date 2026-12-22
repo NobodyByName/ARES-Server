@@ -6,26 +6,26 @@ using Ares.Structs.Game.World;
 namespace Ares.GameDataExtract.World;
 
 /// <summary>
-/// Reads the regular doors placed in a map's generated cells (<see cref="DoorPlacement"/>): actors of a
-/// <see cref="DoorClasses.Blueprints"/> class named after it (actors of the class placed under another name are puzzle
-/// doors), each with both <see cref="DoorClasses.InteractionComponents"/>. A door's
+/// Reads the regular doors placed in a map's persistent level and generated cells (<see cref="DoorPlacement"/>): actors
+/// of a Blueprint made directly of the door script class (<see cref="DoorClasses.ActorClass"/>), other than the puzzles'
+/// (<see cref="DoorClasses.PuzzleBlueprints"/>, <see cref="DoorClasses.PuzzleActorPrefix"/>), each with both
+/// <see cref="DoorClasses.InteractionComponents"/>. A door's
 /// start flags (<see cref="DoorStartFlagMembers"/>) are the ones its header or its Blueprint defaults' headers list,
 /// then the class defaults (<see cref="DoorStartFlagMembers.Defaults"/>); its unlock items
-/// and exploit prevention area (<see cref="DoorUnlockMembers"/>) are those of the nearest object that lists them. Read every cell with <see cref="ReadCell"/>,
-/// then <see cref="Build"/>.
+/// and exploit prevention area (<see cref="DoorUnlockMembers"/>) are those of the nearest object that lists them. Read
+/// every level with <see cref="ReadLevel"/>, then <see cref="Build"/>.
 /// </summary>
 internal sealed class DoorReader
 {
-    private const char NameSeparator = '_';
+    private const int MaxClassDepth = 32;
     private const string LevelPrefix = "PersistentLevel.";
-
-    private static readonly HashSet<string> s_packages = [.. DoorClasses.Blueprints.Select(path => path[..path.LastIndexOf('.')])];
 
     private static readonly string[] s_flags = [.. DoorStartFlagMembers.Defaults.Select(flag => flag.Member)];
 
     private static readonly Dictionary<string, bool> s_defaults = DoorStartFlagMembers.Defaults.ToDictionary(flag => flag.Member, flag => flag.Default, StringComparer.Ordinal);
 
     private readonly MapRuleSources _sources;
+    private readonly Dictionary<string, bool> _regular = new(StringComparer.Ordinal);
     private readonly List<DoorPlacement> _doors = [];
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
@@ -36,13 +36,13 @@ internal sealed class DoorReader
         sources.CheckEnum(DoorClasses.InteractionState);
     }
 
-    /// <summary>Reads the regular doors placed in the cell package <paramref name="cell"/>.</summary>
-    /// <exception cref="InvalidDataException">A door lacks a button, or its start flags or unlock items do not decode.</exception>
-    public void ReadCell(string cell, CookedPackage package)
+    /// <summary>Reads the regular doors placed in the level package <paramref name="level"/>.</summary>
+    /// <exception cref="InvalidDataException">A door lacks a button, or its start flags, unlock items or area do not decode.</exception>
+    public void ReadLevel(string level, CookedPackage package)
     {
         foreach (ZenExport actor in PlacedActors.Actors(package))
         {
-            if (DoorClass(package, actor.Class) is not { } type || !actor.Name.StartsWith(type[(type.LastIndexOf('.') + 1)..] + NameSeparator, StringComparison.Ordinal))
+            if (actor.Name.StartsWith(DoorClasses.PuzzleActorPrefix, StringComparison.Ordinal) || !IsRegularDoor(package, actor.Class))
             {
                 continue;
             }
@@ -55,19 +55,19 @@ internal sealed class DoorReader
 
             IReadOnlyDictionary<string, bool> flags;
             ImmutableArray<DoorUnlockItem> unlockItems;
-            string? area;
+            (string Cell, string Actor)? area;
             try
             {
                 flags = _sources.Flags(new ExportRef(package, actor), s_flags);
                 unlockItems = UnlockItems(package, actor);
-                area = ExploitPreventionArea(cell, package, actor);
+                area = ExploitPreventionArea(package, actor);
             }
             catch (InvalidDataException error)
             {
                 throw new InvalidDataException($"{path}: {error.Message}", error);
             }
 
-            _doors.Add(new DoorPlacement(cell, actor.Name)
+            _doors.Add(new DoorPlacement(level, actor.Name)
             {
                 StartAsOpened = Flag(flags, DoorStartFlagMembers.StartAsOpened),
                 StartAsLocked = Flag(flags, DoorStartFlagMembers.StartAsLocked),
@@ -75,64 +75,111 @@ internal sealed class DoorReader
                 StartAsPowered = Flag(flags, DoorStartFlagMembers.StartAsPowered),
                 BreachOpensDoor = Flag(flags, DoorStartFlagMembers.BreachOpensDoor),
                 UnlockItems = unlockItems,
-                ExploitPreventionArea = area,
+                ExploitPreventionArea = area?.Actor,
+                ExploitPreventionAreaCell = area is { } other && other.Cell != level ? other.Cell : null,
             });
         }
     }
 
     /// <summary>The doors, ordered by cell and actor name (ordinal).</summary>
-    public ImmutableArray<DoorPlacement> Build() =>
-        [.. _doors.OrderBy(door => door.Cell, StringComparer.Ordinal).ThenBy(door => door.Actor, StringComparer.Ordinal)];
+    /// <param name="areas">The map's exploit prevention areas.</param>
+    /// <exception cref="InvalidDataException">A door names an area the map does not place.</exception>
+    public ImmutableArray<DoorPlacement> Build(ImmutableArray<ExploitPreventionAreaPlacement> areas)
+    {
+        HashSet<(string, string)> known = [.. areas.Select(area => (area.Cell, area.Actor))];
+        foreach (DoorPlacement door in _doors)
+        {
+            if (door.ExploitPreventionArea is { } area && !known.Contains((door.ExploitPreventionAreaCell ?? door.Cell, area)))
+            {
+                throw new InvalidDataException($"{door.Cell}: door {door.Actor} names the exploit prevention area {area} of {door.ExploitPreventionAreaCell ?? door.Cell}, which the map does not place");
+            }
+        }
 
-    /// <summary>The door's unlock items, from the nearest object of its archetype chain that lists them.</summary>
-    /// <exception cref="InvalidDataException">An item names no class, or asks for fewer than one.</exception>
+        return [.. _doors.OrderBy(door => door.Cell, StringComparer.Ordinal).ThenBy(door => door.Actor, StringComparer.Ordinal)];
+    }
+
+    /// <summary>
+    /// The door's unlock items, from the nearest object of its archetype chain that lists them. None when an entry has no
+    /// item class: nobody can carry that, so the unlock button never works.
+    /// </summary>
+    /// <exception cref="InvalidDataException">An item's class is not in the game, or it asks for fewer than one.</exception>
     private ImmutableArray<DoorUnlockItem> UnlockItems(CookedPackage package, ZenExport actor)
     {
-        if (_sources.Nearest(new ExportRef(package, actor), DoorUnlockMembers.UnlockRequiredItems) is not { } values)
+        if (_sources.Nearest(new ExportRef(package, actor), DoorUnlockMembers.UnlockRequiredItems) is not { } stored)
         {
             return [];
         }
 
         ImmutableArray<DoorUnlockItem>.Builder items = ImmutableArray.CreateBuilder<DoorUnlockItem>();
-        foreach (PropertyBag item in values.Get<object[]>(DoorUnlockMembers.UnlockRequiredItems, []).Cast<PropertyBag>())
+        foreach (PropertyBag item in stored.Values.Get<object[]>(DoorUnlockMembers.UnlockRequiredItems, []).Cast<PropertyBag>())
         {
             ObjectReference reference = item.Get(DoorUnlockMembers.RequiredItem, new ObjectReference(0));
-            ExportRef type = _sources.Packages.Reference(package, reference.Value) ?? throw new InvalidDataException("An unlock item names no item class");
+            if (reference.Value == 0)
+            {
+                return [];
+            }
+
+            ExportRef type = _sources.Packages.Reference(stored.Package, reference.Value) ?? throw new InvalidDataException("An unlock item is not a Blueprint class");
             int amount = item.Get(DoorUnlockMembers.RequiredAmount, 0);
             items.Add(amount >= 1
-                ? new DoorUnlockItem(type.Package.Header.ExportPath(type.Export.Index), amount, item.Get(DoorUnlockMembers.ConsumeItemOnInteract, false))
+                ? new DoorUnlockItem(type.Path, amount, item.Get(DoorUnlockMembers.ConsumeItemOnInteract, false))
                 : throw new InvalidDataException($"An unlock item asks for {amount} items"));
         }
 
         return items.ToImmutable();
     }
 
-    /// <summary>The actor name of the door's exploit prevention area, from the nearest object of its archetype chain that sets it.</summary>
-    /// <exception cref="InvalidDataException">The area is not an actor of the door's own level.</exception>
-    private string? ExploitPreventionArea(string cell, CookedPackage package, ZenExport actor)
+    /// <summary>
+    /// The level package and actor name of the door's exploit prevention area, from the nearest object of its archetype
+    /// chain that sets it. A door may name an area of another level of the map.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The reference names no actor of a level.</exception>
+    private (string Cell, string Actor)? ExploitPreventionArea(CookedPackage package, ZenExport actor)
     {
-        if (_sources.Nearest(new ExportRef(package, actor), DoorUnlockMembers.LockedRoomExploitPreventionArea) is not { } values
-            || values.Get(DoorUnlockMembers.LockedRoomExploitPreventionArea, SoftObjectPath.Null) is not { IsNull: false } area)
+        if (_sources.Nearest(new ExportRef(package, actor), DoorUnlockMembers.LockedRoomExploitPreventionArea) is not { } stored
+            || stored.Values.Get(DoorUnlockMembers.LockedRoomExploitPreventionArea, SoftObjectPath.Null) is not { IsNull: false } area)
         {
             return null;
         }
 
-        return area.PackageName == cell && area.SubPath.StartsWith(LevelPrefix, StringComparison.Ordinal) && area.SubPath.IndexOf('.', LevelPrefix.Length) < 0
-            ? area.SubPath[LevelPrefix.Length..]
-            : throw new InvalidDataException($"The exploit prevention area {area.Path} is not an actor of the door's level");
+        return area.SubPath.StartsWith(LevelPrefix, StringComparison.Ordinal) && area.SubPath.IndexOf('.', LevelPrefix.Length) < 0
+            ? (area.PackageName, area.SubPath[LevelPrefix.Length..])
+            : throw new InvalidDataException($"The exploit prevention area {area.Path} is not an actor of a level");
     }
 
     private static bool Flag(IReadOnlyDictionary<string, bool> flags, string name) => flags.GetValueOrDefault(name, s_defaults[name]);
 
-    /// <summary>The regular door class <paramref name="index"/> names, or <see langword="null"/>.</summary>
-    private string? DoorClass(CookedPackage package, PackageObjectIndex index)
+    /// <summary>Whether <paramref name="index"/> is a Blueprint of the door script class itself, other than the puzzles'.</summary>
+    private bool IsRegularDoor(CookedPackage package, PackageObjectIndex index)
     {
-        return index.Kind == PackageObjectKind.PackageImport
-            && index.ImportedPackageIndex < package.Header.ImportedPackageNames.Count
-            && s_packages.Contains(package.Header.ImportedPackageNames[index.ImportedPackageIndex])
-            && _sources.Packages.Resolve(package, index) is { } type
-            && DoorClasses.Blueprints.Contains(type.Path, StringComparer.Ordinal)
-                ? type.Path
-                : null;
+        if (_sources.Packages.Resolve(package, index) is not { } type)
+        {
+            return false;
+        }
+
+        if (!_regular.TryGetValue(type.Path, out bool regular))
+        {
+            regular = !DoorClasses.PuzzleBlueprints.Contains(type.Path, StringComparer.Ordinal) && FirstScriptClass(type) == DoorClasses.ActorClass;
+            _regular[type.Path] = regular;
+        }
+
+        return regular;
+    }
+
+    /// <summary>The path of the first class of <paramref name="blueprint"/>'s super chain that is not a Blueprint.</summary>
+    private string? FirstScriptClass(ExportRef blueprint)
+    {
+        ExportRef current = blueprint;
+        for (int depth = 0; depth < MaxClassDepth; depth++)
+        {
+            if (_sources.Packages.Resolve(current.Package, current.Export.Super) is not { } super)
+            {
+                return _sources.Packages.ScriptPath(current.Export.Super);
+            }
+
+            current = super;
+        }
+
+        throw new InvalidDataException($"{blueprint.Path}: the class chain is too long");
     }
 }

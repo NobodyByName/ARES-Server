@@ -3,21 +3,24 @@ using Ares.Structs.Net.Replication;
 namespace Ares.Structs.Game.World;
 
 /// <summary>
-/// The regular doors the map tables list (placed directly in a cell's persistent level, with two open/close buttons;
-/// Harvester doors are another class, puzzle doors are placed under another name) and the parts of a door the server
-/// drives.
+/// The regular doors the map tables list (the doors, windows, gates and hatches whose Blueprint is made directly of
+/// <see cref="ActorClass"/>, with two open/close buttons; the Harvester, metro and event bunker doors have script classes
+/// of their own, and the puzzles' doors open with their puzzle) and the parts of a door the server drives.
 /// </summary>
 public static class DoorClasses
 {
-    /// <summary>Classes of the regular doors; a regular door actor is named after its class.</summary>
-    public static IReadOnlyList<string> Blueprints { get; } =
+    /// <summary>Script class of the regular doors, whose replication layout their Blueprints use.</summary>
+    public const string ActorClass = "/Script/Angelscript.BreachableDoorActor";
+
+    /// <summary>Blueprints of <see cref="ActorClass"/> that only a puzzle opens: not regular doors.</summary>
+    public static IReadOnlyList<string> PuzzleBlueprints { get; } =
     [
-        "/Game/Pioneer/Interactables/Doors/BP_InteractiveDoor_Rsr_x350z300_01.BP_InteractiveDoor_Rsr_x350z300_01_C",
-        "/Game/Pioneer/Interactables/Doors/BP_InteractiveDoor_Wrh_x300z325_01.BP_InteractiveDoor_Wrh_x300z325_01_C",
+        "/Game/Pioneer/Interactables/Puzzles/BP_InteractiveDoor_RandomizedSequencePuzzleDoor.BP_InteractiveDoor_RandomizedSequencePuzzleDoor_C",
+        "/Game/Pioneer/Interactables/Doors/BP_InteractiveDoor_RootCellar_Carry_01.BP_InteractiveDoor_RootCellar_Carry_01_C",
     ];
 
-    /// <summary>Class whose replication layout the door Blueprints use.</summary>
-    public const string ActorClass = "/Script/Angelscript.BreachableDoorActor";
+    /// <summary>Start of the actor names of the puzzle doors that use a regular door's Blueprint: not regular doors.</summary>
+    public const string PuzzleActorPrefix = "BP_InteractiveDoor_FloodedPowerhousePuzzle_";
 
     /// <summary>Class of the door buttons.</summary>
     public const string InteractionClass = "/Script/Angelscript.StandardInteractionComponent";
@@ -100,6 +103,6 @@ public static class DoorUnlockMembers
     /// <summary>Whether unlocking takes the items.</summary>
     public const string ConsumeItemOnInteract = "bConsumeItemOnInteract";
 
-    /// <summary>The locked room's exploit prevention area (a soft reference to an actor of the door's level).</summary>
+    /// <summary>The locked room's exploit prevention area (a soft reference to an actor of the door's level or of another level of the map).</summary>
     public const string LockedRoomExploitPreventionArea = "LockedRoomExploitPreventionArea";
 }

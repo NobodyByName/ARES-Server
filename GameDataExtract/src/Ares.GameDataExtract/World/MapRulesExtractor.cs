@@ -9,11 +9,11 @@ namespace Ares.GameDataExtract.World;
 /// <summary>The gameplay tables of one map (see <see cref="MapRulesExtractor"/>).</summary>
 /// <param name="GameMode">The map's game mode, game state and location tag.</param>
 /// <param name="ArcSpawnNodes">The activity nodes that pick the map's ARC spawners.</param>
-/// <param name="Doors">The regular doors placed in the cells.</param>
+/// <param name="Doors">The regular doors placed in the persistent level and the cells.</param>
 /// <param name="ExploitPreventionAreas">The exploit prevention areas placed in the cells.</param>
 /// <param name="SplinePaths">The AI spline paths placed in the persistent level and the cells.</param>
 /// <param name="PlayableAreas">The playable areas placed in the persistent level and the cells.</param>
-/// <param name="DistantLandings">The distant ARC activity actors placed in the cells.</param>
+/// <param name="DistantLandings">The distant ARC activity actors placed in the persistent level and the cells.</param>
 /// <param name="Rounds">The map's round configurations.</param>
 /// <param name="LightingScenarios">The scenarios of the map's lighting lookup.</param>
 /// <param name="RoundLightingGroups">The round lighting groups.</param>
@@ -68,27 +68,30 @@ internal static class MapRulesExtractor
         ExtractionReader extraction = new(sources, scenes);
         HatchReader hatches = new(sources, scenes);
         CookedPackage persistent = sources.Load(mapPackage);
+        doors.ReadLevel(mapPackage, persistent);
         paths.ReadLevel(persistent);
         playable.ReadLevel(mapPackage, persistent);
+        landings.ReadLevel(mapPackage, persistent);
         extraction.ReadLevel(mapPackage, persistent);
         hatches.ReadLevel(mapPackage, persistent);
         foreach (string cell in cellPackages)
         {
             CookedPackage package = sources.Load(cell);
-            doors.ReadCell(cell, package);
+            doors.ReadLevel(cell, package);
             areas.ReadCell(cell, package);
             paths.ReadLevel(package);
             playable.ReadLevel(cell, package);
-            landings.ReadCell(cell, package);
+            landings.ReadLevel(cell, package);
             extraction.ReadLevel(cell, package);
             hatches.ReadLevel(cell, package);
         }
 
+        ImmutableArray<ExploitPreventionAreaPlacement> placedAreas = areas.Build();
         return new MapRulesData(
             gameMode,
             new ArcSpawnNodeReader(layouts).Read(persistent, cellPackages.Select(sources.Load)),
-            doors.Build(),
-            areas.Build(),
+            doors.Build(placedAreas),
+            placedAreas,
             paths.Build(),
             playable.Build(),
             landings.Build(),

@@ -1,8 +1,9 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace Ares.Structs.Game.World;
 
-/// <summary>A regular door placed in a World Partition cell's persistent level.</summary>
+/// <summary>A regular door (or window, gate or hatch, see <see cref="DoorClasses"/>) placed in a World Partition cell's persistent level.</summary>
 /// <param name="Cell">Generated cell package.</param>
 /// <param name="Actor">Door actor name in the cell.</param>
 public readonly record struct DoorPlacement(string Cell, string Actor)
@@ -29,10 +30,14 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     public ImmutableArray<DoorUnlockItem> UnlockItems { get; init; } = [];
 
     /// <summary>
-    /// Actor name, in the door's cell, of the locked room's exploit prevention area (<c>LockedRoomExploitPreventionArea</c>),
-    /// or <see langword="null"/>; unlocking the door disables it.
+    /// Actor name of the locked room's exploit prevention area (<c>LockedRoomExploitPreventionArea</c>), or
+    /// <see langword="null"/>; unlocking the door disables it. Several doors of a room may name the same area.
     /// </summary>
     public string? ExploitPreventionArea { get; init; }
+
+    /// <summary>The generated cell package that places the area; <see langword="null"/> (left out of the table) when it is the door's own.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ExploitPreventionAreaCell { get; init; }
 }
 
 /// <summary>An item a locked door's unlock button asks for (<c>FRequiredItemInfo</c>).</summary>

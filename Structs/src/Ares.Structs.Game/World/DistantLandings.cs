@@ -10,7 +10,7 @@ namespace Ares.Structs.Game.World;
 /// the last minutes, the lights that cross the sky and the smoke column on the horizon. The server only rolls the places and
 /// says when the next landing starts; each client plays everything else about them.
 /// </summary>
-/// <param name="Cell">Package of the World Partition cell that places the actor.</param>
+/// <param name="Cell">Package that places the actor: a World Partition cell's, or the map's for the persistent level.</param>
 /// <param name="Actor">Actor name in its level.</param>
 /// <param name="Location">World location of the actor, in centimetres.</param>
 public sealed record DistantLandingsPlacement(string Cell, string Actor, Vector3D Location)
