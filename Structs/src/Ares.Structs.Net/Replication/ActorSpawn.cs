@@ -68,9 +68,7 @@ public sealed record ActorSpawn(ulong Guid, ulong Archetype, ulong Level, Vector
         writer.WriteBit(hasRotation);
         if (hasRotation)
         {
-            WriteAxis(writer, Rotation.Pitch);
-            WriteAxis(writer, Rotation.Yaw);
-            WriteAxis(writer, Rotation.Roll);
+            CompressedRotator.Write(writer, Rotation);
         }
 
         WriteVector(writer, Scale);
@@ -87,7 +85,7 @@ public sealed record ActorSpawn(ulong Guid, ulong Archetype, ulong Level, Vector
         ulong archetype = NetGuid.Read(reader);
         ulong level = NetGuid.Read(reader);
         Vector3D location = ReadVector(reader) ?? default;
-        Rotator rotation = reader.ReadBit() ? new Rotator(ReadAxis(reader), ReadAxis(reader), ReadAxis(reader)) : default;
+        Rotator rotation = reader.ReadBit() ? CompressedRotator.Read(reader) : default;
         Vector3D? scale = ReadVector(reader);
         Vector3D? velocity = ReadVector(reader);
         if (reader.Remaining != 0)
@@ -129,18 +127,6 @@ public sealed record ActorSpawn(ulong Guid, ulong Archetype, ulong Level, Vector
     }
 
     private static bool Finite(Vector3D vector) => double.IsFinite(vector.X) && double.IsFinite(vector.Y) && double.IsFinite(vector.Z);
-
-    private static void WriteAxis(BitWriter writer, double angle)
-    {
-        ushort compressed = (ushort)((int)Math.Floor(((angle % 360) * 65536 / 360) + 0.5) & 65535);
-        writer.WriteBit(compressed != 0);
-        if (compressed != 0)
-        {
-            writer.WriteBits(compressed, 16);
-        }
-    }
-
-    private static double ReadAxis(BitReader reader) => reader.ReadBit() ? reader.ReadBits(16) * 360.0 / 65536 : 0;
 
     private static double ReadDouble(BitReader reader) => BitConverter.UInt64BitsToDouble(reader.ReadBits(64));
 }

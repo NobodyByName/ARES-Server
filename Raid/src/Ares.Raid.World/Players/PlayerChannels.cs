@@ -89,6 +89,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerFlares _flares;
     private PlayerMissiles _missiles;
     private PlayerArrivals _arrivals;
+    private PlayerLandings _landings = new();
     private PlayerElevators _elevators;
     private PlayerHatches _hatches;
     private PlayerObserved _observed = new();
@@ -130,7 +131,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // The families of world actors on this connection, in the order they are serviced. The flares come after the other
     // players, whose characters their launchers attach to.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _elevators, _hatches, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _arrivals];
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _elevators, _hatches, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _arrivals, _landings];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
     private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _elevators, _hatches, _doors];
@@ -179,6 +180,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._flares = _flares.Copy();
         copy._missiles = _missiles.Copy();
         copy._arrivals = _arrivals.Copy();
+        copy._landings = _landings.Copy();
         copy._elevators = _elevators.Copy();
         copy._hatches = _hatches.Copy();
         copy._observed = _observed.Copy();

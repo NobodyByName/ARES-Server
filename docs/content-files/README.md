@@ -31,6 +31,7 @@ change your server.
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | Where ARCs spawn | `arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
 | How many ARCs a raid has, and whether they come back | `arc-population.json` | [ARC population](arc-population.md) |
+| The big landings of a raid's last minutes, the lights and the smoke | `distant-landings.json` | [Distant landings](distant-landings.md) |
 | How an ARC flies, idle and in combat | `arcs/<name>.json`, `movement` | [ARC movement](arc-movement.md#movement) |
 | How an ARC sees and hears players | `arcs/<name>.json`, `awareness` | [ARC awareness](arc-awareness.md) |
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
@@ -59,7 +60,7 @@ every Raid it starts.
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem. The usual causes:
 
-- A file is missing: all 31 must be there, the six in `arcs/` included.
+- A file is missing: all 32 must be there, the six in `arcs/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

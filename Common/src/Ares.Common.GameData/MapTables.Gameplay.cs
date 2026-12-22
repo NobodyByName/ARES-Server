@@ -34,6 +34,13 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string PlayableAreas(string mapName) => GameDataFiles.MapFile(mapName, "playable-areas.json");
 
+    /// <summary>
+    /// The distant ARC activity actors the map's cells place (<see cref="DistantLandingsPlacement"/>), ordered by cell and
+    /// actor name (ordinal).
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string DistantLandings(string mapName) => GameDataFiles.MapFile(mapName, "distant-landings.json");
+
     /// <summary>The map's round configurations (<see cref="RoundConfiguration"/>), in <see cref="RoundConfigurationAssets"/> order.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string Rounds(string mapName) => GameDataFiles.MapFile(mapName, "rounds.json");

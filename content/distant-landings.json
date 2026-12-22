@@ -1,0 +1,20 @@
+{
+  "landings": {
+    "enabled": true,
+    "startEarlySeconds": 16.5
+  },
+  "skyLights": {
+    "enabled": true,
+    "secondFlightSeconds": {
+      "min": 180,
+      "max": 240
+    }
+  },
+  "smokeColumn": {
+    "enabled": true,
+    "greatestTiltDegrees": 25
+  },
+  "raidEnd": {
+    "deathDelaySeconds": 0
+  }
+}

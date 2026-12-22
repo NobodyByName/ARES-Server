@@ -11,8 +11,8 @@ namespace Ares.Structs.Net.Replication;
 /// property kind: <see cref="bool"/>; <see cref="float"/>, <see cref="double"/>, <see cref="int"/>,
 /// <see cref="uint"/>, <see cref="long"/>, <see cref="ulong"/>, <see cref="sbyte"/>, <see cref="short"/>, <see cref="ushort"/>
 /// for numbers; <see cref="ulong"/> for bytes, enums, objects and classes (object and class ids must be
-/// mapped); <see cref="string"/>; <see cref="NetworkName"/>; <see cref="LocalizedText"/> for texts; <see cref="Vector3D"/>;
-/// <see cref="GameplayTag"/>; <see cref="PredictionKey"/>; <see cref="UniqueNetId"/>; <see cref="LevelVisibility"/>;
+/// mapped); <see cref="string"/>; <see cref="NetworkName"/>; <see cref="LocalizedText"/> for texts; <see cref="Vector3D"/>; <see cref="Rotator"/>;
+/// <see cref="Quaternion"/>; <see cref="GameplayTag"/>; <see cref="PredictionKey"/>; <see cref="UniqueNetId"/>; <see cref="LevelVisibility"/>;
 /// <see cref="VisibilityTransaction"/>; <see cref="PackedMovementBits"/>; <see cref="TenancyUserId"/>;
 /// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids, profiles, 64-bit integers or objects.
 /// </summary>
@@ -26,6 +26,12 @@ public sealed partial class ValueCodec
 
     /// <summary>Vector struct.</summary>
     public const string VectorStruct = "/Script/CoreUObject.Vector";
+
+    /// <summary>Rotation struct, replicated in 65536ths of a turn.</summary>
+    public const string RotatorStruct = "/Script/CoreUObject.Rotator";
+
+    /// <summary>Rotation quaternion struct, replicated as the first three components of the unit quaternion whose last one is not negative.</summary>
+    public const string QuaternionStruct = "/Script/CoreUObject.Quat";
 
     /// <summary>Gameplay tag struct.</summary>
     public const string GameplayTagStruct = "/Script/GameplayTags.GameplayTag";
@@ -62,6 +68,7 @@ public sealed partial class ValueCodec
     private const string SceneComponentClass = "/Script/Engine.SceneComponent";
     private const string ActorClass = "/Script/Engine.Actor";
     private const int MaxTagLength = 1024;
+    private const double UnitTolerance = 1e-6;
 
     /// <summary>Most elements of an array value.</summary>
     internal const int MaxArrayElements = 128;
@@ -248,12 +255,20 @@ public sealed partial class ValueCodec
                 (value as LevelVisibility ?? throw Invalid()).Write(writer);
                 return;
             case VectorStruct:
-                Vector3D vector = value as Vector3D? ?? throw Invalid();
-                foreach (double component in (ReadOnlySpan<double>)[vector.X, vector.Y, vector.Z])
+                WriteDoubles(writer, value as Vector3D? ?? throw Invalid());
+                return;
+            case RotatorStruct:
+                Rotator rotation = value as Rotator? ?? throw Invalid();
+                CompressedRotator.Write(writer, double.IsFinite(rotation.Pitch + rotation.Yaw + rotation.Roll) ? rotation : throw Invalid());
+                return;
+            case QuaternionStruct:
+                Quaternion turn = value as Quaternion? ?? throw Invalid();
+                if (Math.Abs((turn.X * turn.X) + (turn.Y * turn.Y) + (turn.Z * turn.Z) + (turn.W * turn.W) - 1) > UnitTolerance)
                 {
-                    writer.WriteBits(BitConverter.DoubleToUInt64Bits(double.IsFinite(component) ? component : throw Invalid()), 64);
+                    throw Invalid();
                 }
 
+                WriteDoubles(writer, turn.W < 0 ? new Vector3D(-turn.X, -turn.Y, -turn.Z) : new Vector3D(turn.X, turn.Y, turn.Z));
                 return;
             case QuantizedVector100Struct:
                 QuantizedVector.Write(writer, value as Vector3D? ?? throw Invalid(), QuantizedVector.Hundredths);
@@ -300,6 +315,12 @@ public sealed partial class ValueCodec
                 return LevelVisibility.Read(reader);
             case VectorStruct:
                 return new Vector3D(ReadDouble(reader), ReadDouble(reader), ReadDouble(reader));
+            case RotatorStruct:
+                return CompressedRotator.Read(reader);
+            case QuaternionStruct:
+                (double x, double y, double z) = (ReadDouble(reader), ReadDouble(reader), ReadDouble(reader));
+                double rest = 1 - ((x * x) + (y * y) + (z * z));
+                return rest >= -UnitTolerance ? new Quaternion(x, y, z, Math.Sqrt(Math.Max(rest, 0))) : throw new InvalidPacketException("Quaternion is not a rotation");
             case QuantizedVector100Struct:
                 return QuantizedVector.Read(reader, QuantizedVector.Hundredths);
             case GameplayTagStruct:
@@ -334,6 +355,14 @@ public sealed partial class ValueCodec
                 return PackedMovementBits.Read(reader);
             default:
                 throw new InvalidPacketException("Struct needs a serializer that is not implemented");
+        }
+    }
+
+    private static void WriteDoubles(BitWriter writer, Vector3D vector)
+    {
+        foreach (double component in (ReadOnlySpan<double>)[vector.X, vector.Y, vector.Z])
+        {
+            writer.WriteBits(BitConverter.DoubleToUInt64Bits(double.IsFinite(component) ? component : throw Invalid()), 64);
         }
     }
 

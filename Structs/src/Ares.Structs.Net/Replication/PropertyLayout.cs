@@ -123,10 +123,15 @@ public sealed class PropertyLayout
     }
 }
 
+/// <summary>An element of a struct array that leaves members out: the receiver keeps the values it has for those.</summary>
+/// <param name="Members">The values of the members it sends, by member name.</param>
+public sealed record SparseElement(IReadOnlyDictionary<string, object?> Members);
+
 /// <summary>
 /// Property deltas: changed layout members by handle, terminated by handle 0. Dynamic arrays are sent
-/// whole (up to 128 elements of names, 16- or 64-bit integers, doubles or objects, or of plain structs of those, each given
-/// as its values by member name).
+/// whole (up to 128 elements of names, 16- or 64-bit integers, doubles, bools, classes, natively serialized structs or
+/// objects, or of plain structs of those, each given as its values by member name, or as a <see cref="SparseElement"/> when
+/// it leaves members out).
 /// </summary>
 /// <param name="values">Value codec.</param>
 public sealed class PropertyCodec(ValueCodec values)
@@ -258,43 +263,58 @@ public sealed class PropertyCodec(ValueCodec values)
         }
 
         IReadOnlyList<ElementMember> members = ElementMembers(command);
+        uint handle = reader.ReadPacked();
         for (int index = 0; index < count; index++)
         {
-            items[index] = ReadElement(reader, members, index);
+            items[index] = ReadElement(reader, members, index, ref handle);
         }
 
-        return reader.ReadPacked() == 0 ? items : throw new InvalidPacketException("Trailing array element handle");
+        return handle == 0 ? items : throw new InvalidPacketException("Trailing array element handle");
     }
 
     // The members of an array's elements are numbered through the whole array: those of the first element, then those of
     // the second one, and so on.
     private void WriteElement(BitWriter writer, IReadOnlyList<ElementMember> members, int index, object? item)
     {
+        SparseElement? sparse = item as SparseElement;
         IReadOnlyDictionary<string, object?>? values = members[0].Name is null ? null
-            : item as IReadOnlyDictionary<string, object?> ?? throw new InvalidPacketException("Struct array elements need their members");
-        if (values is not null && (values.Count != members.Count || members.Any(member => !values.ContainsKey(member.Name!))))
+            : sparse?.Members ?? item as IReadOnlyDictionary<string, object?> ?? throw new InvalidPacketException("Struct array elements need their members");
+        if (values is not null && (values.Keys.Any(name => members.All(member => member.Name != name)) || (sparse is null && values.Count != members.Count)))
         {
             throw new InvalidPacketException("Members do not match the array's struct");
         }
 
         for (int member = 0; member < members.Count; member++)
         {
+            if (values is not null && !values.ContainsKey(members[member].Name!))
+            {
+                continue;
+            }
+
             writer.WritePacked((uint)((index * members.Count) + member + 1));
             _values.Write(writer, members[member].Property, values is null ? item : values[members[member].Name!]);
         }
     }
 
-    private object ReadElement(BitReader reader, IReadOnlyList<ElementMember> members, int index)
+    // Reads the members of an element from the one with the given handle on, and the handle after them. A struct element
+    // without all of its members is a sparse one.
+    private object ReadElement(BitReader reader, IReadOnlyList<ElementMember> members, int index, ref uint handle)
     {
         Dictionary<string, object?> values = new(StringComparer.Ordinal);
         for (int member = 0; member < members.Count; member++)
         {
-            if (reader.ReadPacked() != (index * members.Count) + member + 1)
+            if (handle != (index * members.Count) + member + 1)
             {
+                if (members[member].Name is not null)
+                {
+                    continue;
+                }
+
                 throw new InvalidPacketException("Sparse array updates need the previous array state");
             }
 
             object value = _values.Read(reader, members[member].Property);
+            handle = reader.ReadPacked();
             if (members[member].Name is not { } name)
             {
                 return value;
@@ -303,7 +323,7 @@ public sealed class PropertyCodec(ValueCodec values)
             values[name] = value;
         }
 
-        return values;
+        return values.Count == members.Count ? values : new SparseElement(values);
     }
 
     private PropertyDefinition CheckDirect(PropertyCommand command) =>
@@ -319,8 +339,8 @@ public sealed class PropertyCodec(ValueCodec values)
             new ElementMember(child.Path == element ? null : child.Path[(element.Length + 1)..], _values.Catalog.Property(child.Property)))];
         bool supported = members.Length != 0 && command.Children.All(child => !child.CustomDelta)
             && members.All(member => member.Property.Kind is PropertyKind.NameProperty or PropertyKind.UInt16Property or PropertyKind.UInt64Property
-                or PropertyKind.DoubleProperty or PropertyKind.ObjectProperty);
-        return supported ? members : throw new InvalidPacketException("Only whole arrays of names, 16- or 64-bit integers, doubles, objects or structs of those are supported");
+                or PropertyKind.DoubleProperty or PropertyKind.ObjectProperty or PropertyKind.BoolProperty or PropertyKind.ClassProperty or PropertyKind.StructProperty);
+        return supported ? members : throw new InvalidPacketException("Only arrays of names, 16- or 64-bit integers, doubles, bools, classes, natively serialized structs, objects or structs of those are supported");
     }
 
     // A value each element of an array sends, and its name in the element's struct; no name when the element is the value itself.

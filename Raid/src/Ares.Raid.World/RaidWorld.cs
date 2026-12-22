@@ -81,6 +81,8 @@ public sealed class RaidWorld
         Timer = new RaidTimer(round);
         StartedAt = Clock() - ElapsedAtStart;
         Shutdowns = new ElevatorShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed);
+        LandingCatalog = worlds.Landings;
+        Landings = new DistantLandings(LandingCatalog?.Placement, GameData.DistantLandings, seed, ElapsedAtStart);
         ShutdownSound = round.ExtractionShutdownSound is { } sound ? Imports.Sounds[sound] : 0;
         State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer);
         ReplicationContext replication = worlds.Replication;
@@ -399,6 +401,12 @@ public sealed class RaidWorld
     /// <summary>Door state of this raid.</summary>
     public DoorStates DoorStates { get; }
 
+    /// <summary>The map's distant ARC activity actor, or null when the game data has none.</summary>
+    public DistantLandingCatalog? LandingCatalog { get; }
+
+    /// <summary>The big landings of this raid's last minutes.</summary>
+    public DistantLandings Landings { get; }
+
     /// <summary>The locked rooms' exploit prevention areas of this raid.</summary>
     public ExploitAreaStates ExploitAreas { get; }
 
@@ -636,7 +644,12 @@ public sealed class RaidWorld
     {
         double world = WorldSeconds(now);
         Shutdowns.Advance(Timer.DisplayedTimeLeft(now), world);
-        bool over = Shutdowns.Over || Timer.Expired(now);
+        bool over = Shutdowns.OverFor(world) >= GameData.DistantLandings.DeathDelaySeconds || Timer.Expired(now);
+        if (Timer.Started && !over)
+        {
+            Landings.Advance(Timer.DisplayedTimeLeft(now), world, LandingWitnesses());
+        }
+
         foreach (RaidPlayer player in Players)
         {
             switch (player)
@@ -659,6 +672,18 @@ public sealed class RaidWorld
     // One execution of a burn: it lands where the character is.
     private void Burn(RaidPlayer player, PlayerHit hit, BurnSource source) => PlayerDamage.Apply(player, hit, source.Name,
         source.Shown with { ImpactLocation = player.Motion?.Motion.Position ?? source.Shown.ImpactLocation });
+
+    // Who can see a landing: the players whose movement is known and who are still in the raid, dead ones included.
+    private IEnumerable<LandingWitness> LandingWitnesses()
+    {
+        foreach (RaidPlayer player in Players)
+        {
+            if (player is { Left: false, Departed: false, Motion.Motion: var motion })
+            {
+                yield return new LandingWitness(player.Id, motion.Position);
+            }
+        }
+    }
 
     // Whether a player is on their way out of the raid: inside an elevator that left, or through a hatch.
     private bool Leaving(long player) => HatchStates.Departure(player) is not null

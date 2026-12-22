@@ -31,6 +31,9 @@ public sealed class ChannelLayout
     /// <summary>Channel of the raid's playable area.</summary>
     public const int PlayableArea = 49;
 
+    /// <summary>Channel of the map's distant ARC activity.</summary>
+    public const int DistantLandings = 50;
+
     /// <summary>Channels the loot containers share; a container holds one only while it is delivered or changes.</summary>
     public const int LootChannels = 32;
 

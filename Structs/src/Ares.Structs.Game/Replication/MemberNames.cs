@@ -108,6 +108,7 @@ public static class PropertyNames
     public const string BaseInfo = "BaseInfo";
     public const string BaseValue = "BaseValue";
     public const string BatchInfo = "BatchInfo";
+    public const string BeginServerTime = "BeginServerTime";
     public const string BeingUsedData = "BeingUsedData";
     public const string Belt = "Belt";
     public const string BlackBoardReplicationPtr = "BlackBoardReplicationPtr";
@@ -247,6 +248,7 @@ public static class PropertyNames
     public const string DisplayTags = "DisplayTags";
     public const string DisplayTime = "DisplayTime";
     public const string Distance = "Distance";
+    public const string DistantLightsData = "DistantLightsData";
     public const string DodgeRollStack = "DodgeRollStack";
     public const string DoorState = "DoorState";
     public const string DropServerWorldTime = "DropServerWorldTime";
@@ -258,6 +260,7 @@ public static class PropertyNames
     public const string DynamicGrantedTags = "DynamicGrantedTags";
     public const string Eta = "ETA";
     public const string Effect = "Effect";
+    public const string EffectActorToSpawn = "EffectActorToSpawn";
     public const string EffectCauser = "EffectCauser";
     public const string EffectContext = "EffectContext";
     public const string EffectDataAsset = "EffectDataAsset";
@@ -391,6 +394,9 @@ public static class PropertyNames
     public const string IdCounter = "IDCounter";
     public const string Identifier = "Identifier";
     public const string Impact = "Impact";
+    public const string ImpactEffectData = "ImpactEffectData";
+    public const string ImpactEffectDataInner = "ImpactEffectData_Inner";
+    public const string ImpactIndex = "ImpactIndex";
     public const string ImpactLocation = "ImpactLocation";
     public const string ImpactNormal = "ImpactNormal";
     public const string ImpactPoint = "ImpactPoint";
@@ -592,6 +598,7 @@ public static class PropertyNames
     public const string NonReplicatedInstances = "NonReplicatedInstances";
     public const string Normal = "Normal";
     public const string NormalizedMagnitude = "NormalizedMagnitude";
+    public const string NormalizedStartingAngle = "NormalizedStartingAngle";
     public const string NumExpectedPlayersToJoin = "NumExpectedPlayersToJoin";
     public const string Object = "Object";
     public const string ObjectPathName = "ObjectPathName";
@@ -743,7 +750,9 @@ public static class PropertyNames
     public const string QueuedBits = "QueuedBits";
     public const string QuickReplyState = "QuickReplyState";
     public const string R = "R";
+    public const string RadiusAroundPosition = "RadiusAroundPosition";
     public const string RandomNum = "RandomNum";
+    public const string RandomSmokePlumeTransform = "RandomSmokePlumeTransform";
     public const string Range = "Range";
     public const string RangeLeft = "RangeLeft";
     public const string RateOfFire = "RateOfFire";
@@ -884,6 +893,7 @@ public static class PropertyNames
     public const string SpawnBudget = "SpawnBudget";
     public const string SpawnId = "SpawnID";
     public const string SpawnLocation = "SpawnLocation";
+    public const string SpawnRotation = "SpawnRotation";
     public const string SpawnedAttributes = "SpawnedAttributes";
     public const string Spec = "Spec";
     public const string SpecialAccessInteractions = "SpecialAccessInteractions";
@@ -954,6 +964,7 @@ public static class PropertyNames
     public const string Tick = "Tick";
     public const string Ticks = "Ticks";
     public const string Time = "Time";
+    public const string TimeBeforeEnd = "TimeBeforeEnd";
     public const string TimeDilation = "TimeDilation";
     public const string TimeLeft = "TimeLeft";
     public const string TimeLeftAfterShutdown = "TimeLeftAfterShutdown";
@@ -976,6 +987,7 @@ public static class PropertyNames
     public const string TraceStart = "TraceStart";
     public const string TraceInner = "Trace_Inner";
     public const string TrackedTick = "TrackedTick";
+    public const string TrailToGroundDuration = "TrailToGroundDuration";
     public const string TransactionId = "TransactionId";
     public const string TransitionParams = "TransitionParams";
     public const string Translation = "Translation";
@@ -1029,6 +1041,7 @@ public static class PropertyNames
     public const string Y = "Y";
     public const string Yaw = "Yaw";
     public const string Z = "Z";
+    public const string ZOffset = "ZOffset";
     public const string UnderscoreData = "_Data";
     public const string AbsoluteLocation = "bAbsoluteLocation";
     public const string AbsoluteRotation = "bAbsoluteRotation";
@@ -1058,6 +1071,7 @@ public static class PropertyNames
     public const string CompletedTargetAttributeCapture = "bCompletedTargetAttributeCapture";
     public const string ConstructDestroyed = "bConstructDestroyed";
     public const string ConsumeItemOnInteract = "bConsumeItemOnInteract";
+    public const string BDirection = "bDirection";
     public const string DirtyFlag = "bDirtyFlag";
     public const string DisplayTimeInSeconds = "bDisplayTimeInSeconds";
     public const string DroppingFrames = "bDroppingFrames";
@@ -1186,6 +1200,7 @@ public static class PropertyNames
     public const string TriggerNewSyncedAnim = "bTriggerNewSyncedAnim";
     public const string TryMakeVisible = "bTryMakeVisible";
     public const string UseAnimationContainer = "bUseAnimationContainer";
+    public const string UseLocalPlayerPosition = "bUseLocalPlayerPosition";
     public const string UseWaitDelayForAnimationNonLocal = "bUseWaitDelayForAnimationNonLocal";
     public const string Visible = "bVisible";
     public const string Waiting = "bWaiting";
@@ -1343,6 +1358,7 @@ public static class FunctionNames
     public const string MulticastBeginPredictiveDrop = "Multicast_BeginPredictiveDrop";
     public const string MulticastBroadcastServerError = "Multicast_BroadcastServerError";
     public const string MulticastModdingSound = "Multicast_ModdingSound";
+    public const string MulticastNextLandingImpact = "Multicast_NextLandingImpact";
     public const string MulticastOnSimpleAction = "Multicast_OnSimpleAction";
     public const string MulticastPlayItemFloatToInventory = "Multicast_PlayItemFloatToInventory";
     public const string MulticastSendAnimationHitReactData = "Multicast_SendAnimationHitReactData";

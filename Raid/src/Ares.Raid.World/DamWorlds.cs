@@ -71,6 +71,7 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
         Extraction = new ExtractionCatalog(Replication, paths, gameData.Map, gameData.Settings);
         Hatches = new HatchCatalog(Replication, gameData.Map, keys);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
+        Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -104,6 +105,8 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
     internal HatchCatalog Hatches { get; }
 
     internal ZiplineCatalog Ziplines { get; }
+
+    internal DistantLandingCatalog? Landings { get; }
 
     internal ExtractionCatalog Extraction { get; }
 

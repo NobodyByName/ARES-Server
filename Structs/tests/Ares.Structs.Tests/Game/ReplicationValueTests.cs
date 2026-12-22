@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Replication;
@@ -128,6 +129,58 @@ public sealed class ReplicationValueTests
         writer = new BitWriter();
         nested.Write(writer);
         Assert.Throws<InvalidPacketException>(() => LocalizedText.Read(new BitReader(writer.ToArray(), writer.Length)));
+    }
+
+    [Fact]
+    public void Sparse_struct_elements_skip_the_numbers_of_the_members_they_leave_out()
+    {
+        // The struct has eight members: the location is its first, the rotation and the place it spawns at its last two.
+        PropertyCodec codec = new(Values());
+        PropertyLayout layout = new(Catalog, ClassPaths.DistantArcActivityManager);
+        Dictionary<string, object?> first = new()
+        {
+            [PropertyNames.ImpactLocation] = new Vector3D(1, 2, 3),
+            [PropertyNames.SpawnRotation] = new Rotator(0, 90, 0),
+            [PropertyNames.SpawnLocation] = new Vector3D(4, 5, 6),
+        };
+        Dictionary<string, object?> second = new() { [PropertyNames.ImpactLocation] = new Vector3D(7, 8, 9) };
+        ActorContentBlock block = codec.Encode(layout, new Dictionary<string, object?>
+        {
+            [PropertyNames.ImpactEffectData] = (object?[])[new SparseElement(first), new SparseElement(second)],
+        });
+
+        BitReader reader = new(block.Payload, block.PayloadBits);
+        Assert.False(reader.ReadBit());
+        Assert.Equal((21U, 2UL), (reader.ReadPacked(), reader.ReadBits(16)));
+        Assert.Equal((1U, new Vector3D(1, 2, 3)), (reader.ReadPacked(), Vector()));
+        Assert.Equal((7U, false, true, 0x4000UL, false), (reader.ReadPacked(), reader.ReadBit(), reader.ReadBit(), reader.ReadBits(16), reader.ReadBit()));
+        Assert.Equal((8U, new Vector3D(4, 5, 6)), (reader.ReadPacked(), Vector()));
+        Assert.Equal((9U, new Vector3D(7, 8, 9)), (reader.ReadPacked(), Vector()));
+        Assert.Equal((0U, 0U, 0L), (reader.ReadPacked(), reader.ReadPacked(), reader.Remaining));
+
+        object?[] decoded = Assert.IsType<object?[]>(codec.Decode(layout, block, swapActorRoles: false)[PropertyNames.ImpactEffectData], exactMatch: false);
+        Assert.Equal([first, second], decoded.Select(element => Assert.IsType<SparseElement>(element).Members));
+
+        Dictionary<string, object?> unknown = new() { [PropertyNames.ImpactIndex] = 1 };
+        Assert.Throws<InvalidPacketException>(() => codec.Encode(layout, new Dictionary<string, object?> { [PropertyNames.ImpactEffectData] = (object?[])[new SparseElement(unknown)] }));
+        return;
+
+        Vector3D Vector() => new(Double(), Double(), Double());
+
+        double Double() => BitConverter.UInt64BitsToDouble(reader.ReadBits(64));
+    }
+
+    [Fact]
+    public void Quaternions_are_sent_without_their_last_component_which_is_never_negative()
+    {
+        ValueCodec codec = Values();
+        PropertyDefinition property = Catalog.Property("/Script/CoreUObject.Transform.Rotation");
+        BitWriter writer = new();
+        codec.Write(writer, property, new Quaternion(0, 0, 0.8, -0.6));
+        Assert.Equal(192, writer.Length);
+        Quaternion read = Assert.IsType<Quaternion>(codec.Read(new BitReader(writer.ToArray(), writer.Length), property));
+        Assert.Equal((-0.8, 0.6), (read.Z, Math.Round(read.W, 12)));
+        Assert.Throws<InvalidPacketException>(() => codec.Write(new BitWriter(), property, new Quaternion(1, 1, 0, 0)));
     }
 
     [Fact]

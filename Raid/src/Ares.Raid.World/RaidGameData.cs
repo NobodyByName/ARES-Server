@@ -3,6 +3,7 @@ using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Loot;
 using Ares.Common.Game.Players;
+using Ares.Common.Game.Raids;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Raid.World.Actors;
@@ -61,6 +62,7 @@ public sealed class RaidGameData
         PlayerDamage = content.PlayerDamage;
         PlayerDowned = content.PlayerDowned;
         DownedFlare = content.DownedFlare;
+        DistantLandings = content.DistantLandings;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
         Experience = new ExperienceData(data.Experience, content.Experience);
@@ -146,6 +148,9 @@ public sealed class RaidGameData
 
     /// <summary>How a downed raider's flare flies.</summary>
     public DownedFlareFlight DownedFlare { get; }
+
+    /// <summary>What the raids show of the distant ARC activity (operator content).</summary>
+    public DistantLandingRules DistantLandings { get; }
 
     /// <summary>How a hit on a player's capsule lands: its zone and the zone's damage multiplier.</summary>
     public PlayerHitZones PlayerHitZones { get; }

@@ -193,6 +193,23 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_dam_has_three_distant_landings_in_a_cell_clients_stream()
+    {
+        MapData dam = Data.Map(GameNames.Maps.Dam);
+        Assert.SkipWhen(dam.DistantLandings.IsEmpty, "The game data was extracted without the distant landings");
+
+        DistantLandingsPlacement placement = Assert.Single(dam.DistantLandings);
+
+        // Clients only report the cells they stream, and Raid names the actor once its cell is reported.
+        Assert.Contains(placement.Cell, dam.StreamingCells);
+        Assert.Equal([300, 120, 1.25], placement.Landings.Select(landing => landing.SecondsBeforeEnd));
+        Assert.Equal([50000, 50000, 20000], placement.Landings.Select(landing => landing.Radius));
+        Assert.Equal([false, false, true], placement.Landings.Select(landing => landing.InFrontOfPlayer));
+        Assert.All(placement.Landings, landing => Assert.Equal(16.5, landing.FallSeconds));
+        Assert.Empty(placement.SmokeExclusions);
+    }
+
+    [RealDataFact]
     public void The_dam_playable_area_surrounds_its_player_starts()
     {
         MapData dam = Data.Map(GameNames.Maps.Dam);

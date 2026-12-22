@@ -54,6 +54,7 @@ public sealed class MapData
         ExploitPreventionAreas = content.ExploitPreventionAreas;
         SplinePaths = content.SplinePaths;
         PlayableAreas = content.PlayableAreas;
+        DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
         RoundLightingGroups = GameDataIndex.Unique(content.RoundLightingGroups.Select(group => (group.Tag, group.Choices)), $"round lighting group of {WorldName}",
@@ -167,6 +168,9 @@ public sealed class MapData
 
     /// <summary>The playable areas: the outlines players are kept inside, each for the game modes its tags name.</summary>
     public ImmutableArray<PlayableAreaPlacement> PlayableAreas { get; }
+
+    /// <summary>The distant ARC activity actors: the raid's big landings, sky lights and smoke column.</summary>
+    public ImmutableArray<DistantLandingsPlacement> DistantLandings { get; }
 
     /// <summary>The round configurations.</summary>
     public ImmutableArray<RoundConfiguration> Rounds { get; }

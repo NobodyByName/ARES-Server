@@ -1,4 +1,7 @@
+using Ares.Common.Game;
+using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Players;
@@ -175,6 +178,65 @@ public sealed class ElevatorShutdownTests
     }
 
     [Fact]
+    public void The_time_since_the_last_elevator_is_gone_counts_from_then()
+    {
+        IReadOnlyList<ExtractionPoint> points = new ScriptedPlayer().Raid.Extraction.Points;
+        RaidTimer timer = new(TestGameData.Dam.Rounds[0]);
+        ElevatorShutdowns shutdowns = new(points, new ExtractionStates(TestGameData.Dam, TestGameData.Raid.Settings, points.Count), timer, 900, 7);
+        shutdowns.Advance(1, 50);
+        Assert.Null(shutdowns.OverFor(50));
+        shutdowns.Advance(0, 51);
+        Assert.Equal(0, shutdowns.OverFor(51));
+        shutdowns.Advance(-2, 53);
+        Assert.Equal(2, shutdowns.OverFor(53));
+    }
+
+    [Fact]
+    public void Whoever_is_left_dies_the_contents_delay_after_the_last_elevator_is_gone()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "ares-raid-end-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            ShippedContent.CopyTo(directory);
+            string file = Path.Combine(directory, AresContent.DistantLandingsFile);
+            File.WriteAllText(file, File.ReadAllText(file).Replace("\"deathDelaySeconds\": 0", "\"deathDelaySeconds\": 4", StringComparison.Ordinal));
+            ScriptedPlayer session = Playing(gameData: new RaidGameData(TestGameData.Data, AresContent.Load(directory)));
+            session.Raid.Tick(DisplayedEnd);
+            Assert.True(session.Raid.Shutdowns.Over);
+            session.Raid.Tick(DisplayedEnd + 3.9);
+            Assert.False(session.Member.Vitals.IsDead);
+            session.Raid.Tick(DisplayedEnd + 4);
+            Assert.Equal(PlayerDeathCause.TimeExpired, session.Member.Vitals.Death?.Cause);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void A_raid_can_start_as_if_it_had_already_run()
+    {
+        const int Elapsed = 1200;
+        const double Full = RoundSessionDefaults.MaxSessionLength - RoundSessionDefaults.GracePeriod;
+        ScriptedPlayer session = new(gameData: new RaidGameData(TestGameData.Data, ShippedContent.Value, RaidSettings.Default with { StartElapsedSeconds = Elapsed }));
+        Assert.Equal(Elapsed, session.Raid.WorldSeconds(Start));
+        Assert.Equal(Full - Elapsed, session.Raid.Timer.DisplayedTimeLeft(Start));
+        session.Raid.Tick(Start);
+        Assert.Equal(0, session.Raid.Landings.BeganAt);
+        Assert.All(session.Raid.Shutdowns.All, shutdown =>
+            Assert.Equal(shutdown.TimeLeft >= Full - Elapsed, State(session, shutdown).State == ExtractionState.Disabled));
+        Assert.Contains(session.Raid.Shutdowns.All, shutdown => State(session, shutdown).State == ExtractionState.Disabled);
+        Assert.Empty(session.Raid.Landings.Starts);
+
+        // The end comes at its time, and the raid's displayed time is the most that can be gone.
+        Assert.False(session.Raid.Timer.Expired(Start + Full - Elapsed));
+        ScriptedPlayer last = new(gameData: new RaidGameData(TestGameData.Data, ShippedContent.Value,
+            RaidSettings.Default with { StartElapsedSeconds = RaidSettings.MaxStartElapsedSeconds }));
+        Assert.InRange(last.Raid.Timer.DisplayedTimeLeft(Start), 0, Full);
+    }
+
+    [Fact]
     public void The_raid_goes_on_until_a_called_last_elevator_has_left_and_whoever_it_takes_survives()
     {
         ScriptedPlayer session = Playing(raid => Inside(raid.Shutdowns.All[0].Point));
@@ -206,9 +268,9 @@ public sealed class ElevatorShutdownTests
     }
 
     // A player in the raid, standing where they spawned or at a given place, who has every elevator.
-    private static ScriptedPlayer Playing(Func<RaidWorld, Vector3D>? position = null)
+    private static ScriptedPlayer Playing(Func<RaidWorld, Vector3D>? position = null, RaidGameData? gameData = null)
     {
-        ScriptedPlayer session = new();
+        ScriptedPlayer session = new(gameData: gameData);
         session.Possess();
         foreach (double at in (double[])[100.0, 106.0, 121.0, 121.5, 122.0, 122.5, 123.0, 123.5, 124.0])
         {

@@ -361,7 +361,7 @@ internal sealed class ExtractCommand
             if (rules is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"Gameplay tables: {rules.Doors.Length:N0} doors, {rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {rules.SplinePaths.Length:N0} spline paths, {rules.PlayableAreas.Length:N0} playable areas, {rules.Rounds.Length:N0} round configurations, {rules.LightingScenarios.Length:N0} lighting scenarios, {rules.RoundLightingGroups.Length:N0} round lighting groups, {rules.Extraction.Points.Length:N0} extraction points, {rules.Hatches.Placements.Length:N0} raider hatches (read in {rulesTime.TotalSeconds:F1} s)"));
+                    $"Gameplay tables: {rules.Doors.Length:N0} doors, {rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {rules.SplinePaths.Length:N0} spline paths, {rules.PlayableAreas.Length:N0} playable areas, {rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {rules.Rounds.Length:N0} round configurations, {rules.LightingScenarios.Length:N0} lighting scenarios, {rules.RoundLightingGroups.Length:N0} round lighting groups, {rules.Extraction.Points.Length:N0} extraction points, {rules.Hatches.Placements.Length:N0} raider hatches (read in {rulesTime.TotalSeconds:F1} s)"));
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -488,6 +488,7 @@ internal sealed class ExtractCommand
         writer.WriteTable(MapTables.ExploitPreventionAreas(mapName), rules.ExploitPreventionAreas, json.ExploitPreventionAreaPlacement);
         writer.WriteTable(MapTables.SplinePaths(mapName), rules.SplinePaths, json.SplinePathPlacement);
         writer.WriteTable(MapTables.PlayableAreas(mapName), rules.PlayableAreas, json.PlayableAreaPlacement);
+        writer.WriteTable(MapTables.DistantLandings(mapName), rules.DistantLandings, json.DistantLandingsPlacement);
         writer.WriteTable(MapTables.Rounds(mapName), rules.Rounds, json.RoundConfiguration);
         writer.WriteTable(MapTables.LightingScenarios(mapName), rules.LightingScenarios, json.LightingScenario);
         writer.WriteTable(MapTables.RoundLightingGroups(mapName), rules.RoundLightingGroups, json.RoundLightingGroup);

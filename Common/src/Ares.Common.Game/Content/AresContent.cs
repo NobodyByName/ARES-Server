@@ -4,6 +4,7 @@ using Ares.Common.Game.Experience;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
 using Ares.Common.Game.Players;
+using Ares.Common.Game.Raids;
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Enemies;
@@ -90,6 +91,9 @@ public sealed class AresContent
 
     /// <summary>How a downed raider's flare flies.</summary>
     public const string DownedFlareFile = "downed-flare.json";
+
+    /// <summary>The big landings of a raid's last minutes, the lights in its sky and the smoke on its horizon.</summary>
+    public const string DistantLandingsFile = "distant-landings.json";
 
     /// <summary>The size of the map's visibility blockers.</summary>
     public const string VisibilityBlockersFile = "visibility-blockers.json";
@@ -179,6 +183,7 @@ public sealed class AresContent
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         PlayerDowned = PlayerDamageContent.Downed(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         DownedFlare = DownedFlareContent.Flight(Read<DownedFlareDocument>(DownedFlareFile), problem => Invalid(DownedFlareFile, problem));
+        DistantLandings = DistantLandingContent.Rules(Read<DistantLandingDocument>(DistantLandingsFile), problem => Invalid(DistantLandingsFile, problem));
         Experience = ExperienceContent.Rules(Read<ExperienceDocument>(ExperienceFile), problem => Invalid(ExperienceFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
@@ -299,7 +304,7 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
+        LootRulesFile, ArcLootFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
     /// <param name="arc">The ARC.</param>
@@ -400,6 +405,9 @@ public sealed class AresContent
 
     /// <summary>How a downed raider's flare flies: the server runs the flight, so the game files do not hold it.</summary>
     public DownedFlareFlight DownedFlare { get; }
+
+    /// <summary>What a raid shows of the distant ARC activity.</summary>
+    public DistantLandingRules DistantLandings { get; }
 
     /// <summary>What earns experience in a raid, and the player level curve.</summary>
     public ExperienceRules Experience { get; }

@@ -12,6 +12,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="ExploitPreventionAreas">The exploit prevention areas placed in the cells.</param>
 /// <param name="SplinePaths">The AI spline paths placed in the persistent level and the cells.</param>
 /// <param name="PlayableAreas">The playable areas placed in the persistent level and the cells.</param>
+/// <param name="DistantLandings">The distant ARC activity actors placed in the cells.</param>
 /// <param name="Rounds">The map's round configurations.</param>
 /// <param name="LightingScenarios">The scenarios of the map's lighting lookup.</param>
 /// <param name="RoundLightingGroups">The round lighting groups.</param>
@@ -25,6 +26,7 @@ internal sealed record MapRulesData(
     ImmutableArray<ExploitPreventionAreaPlacement> ExploitPreventionAreas,
     ImmutableArray<SplinePathPlacement> SplinePaths,
     ImmutableArray<PlayableAreaPlacement> PlayableAreas,
+    ImmutableArray<DistantLandingsPlacement> DistantLandings,
     ImmutableArray<RoundConfiguration> Rounds,
     ImmutableArray<LightingScenario> LightingScenarios,
     ImmutableArray<RoundLightingGroup> RoundLightingGroups,
@@ -34,7 +36,7 @@ internal sealed record MapRulesData(
     PlayerStartCapsule PlayerStartCapsule);
 
 /// <summary>
-/// Extracts a map's gameplay tables: the game mode, the regular doors, the exploit prevention areas, the AI spline paths, the playable areas, the round
+/// Extracts a map's gameplay tables: the game mode, the regular doors, the exploit prevention areas, the AI spline paths, the playable areas, the distant ARC activity, the round
 /// configurations, the lighting, the extraction points, the raider hatches, the zipline defaults and the group spawn point
 /// capsule (<see cref="PlayerStartCapsule.Group"/>).
 /// </summary>
@@ -64,6 +66,7 @@ internal static class MapRulesExtractor
         ExploitPreventionAreaReader areas = new(sources, components);
         SplinePathReader paths = new(sources, scenes);
         PlayableAreaReader playable = new(sources);
+        DistantLandingsReader landings = new(sources, scenes);
         CookedPackage persistent = sources.Load(mapPackage);
         paths.ReadLevel(persistent);
         playable.ReadLevel(mapPackage, persistent);
@@ -74,6 +77,7 @@ internal static class MapRulesExtractor
             areas.ReadCell(cell, package);
             paths.ReadLevel(package);
             playable.ReadLevel(cell, package);
+            landings.ReadCell(cell, package);
         }
 
         return new MapRulesData(
@@ -82,6 +86,7 @@ internal static class MapRulesExtractor
             areas.Build(),
             paths.Build(),
             playable.Build(),
+            landings.Build(),
             [.. rounds.Select(round => RoundReader.Read(sources, round))],
             LightingReader.Scenarios(sources, lighting),
             LightingReader.Groups(sources, roundLighting),

@@ -11,6 +11,7 @@ public static class ClassPaths
     public const string BpDbnoFlareActorC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareActor.BP_DBNO_FlareActor_C";
     public const string BpDbnoFlareLauncherC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareLauncher.BP_DBNO_FlareLauncher_C";
     public const string BpPioneerHudC = "/Game/Pioneer/Core/UI/BP_PioneerHUD.BP_PioneerHUD_C";
+    public const string BpDistantArcActivityManagerC = "/Game/Pioneer/Effects/DistantActivity/BP_DistantArcActivityManager.BP_DistantArcActivityManager_C";
     public const string BpPickupBaseC = "/Game/Pioneer/Items/BP_PickupBase.BP_PickupBase_C";
     public const string BpItemBattleRifleBreachAction01C = "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/BP_Item_BattleRifle_BreachAction_01.BP_Item_BattleRifle_BreachAction_01_C";
     public const string BpUnarmedItemC = "/Game/Pioneer/Items/Misc/Unarmed/BP_UnarmedItem.BP_UnarmedItem_C";
@@ -32,6 +33,7 @@ public static class ClassPaths
     public const string CourierComponent = "/Script/Angelscript.CourierComponent";
     public const string DbnoFlareActor = "/Script/Angelscript.DBNOFlareActor";
     public const string DbnoFlareLauncher = "/Script/Angelscript.DBNOFlareLauncher";
+    public const string DistantArcActivityManager = "/Script/Angelscript.DistantArcActivityManager";
     public const string DoorBase = "/Script/Angelscript.DoorBase";
     public const string EmbarkGameModeRoot = "/Script/Angelscript.EmbarkGameModeRoot";
     public const string EmbarkGameState = "/Script/Angelscript.EmbarkGameState";
@@ -224,6 +226,8 @@ public static class StructPaths
     public const string ConstructPartDestroyedInfoEord = "/Script/Angelscript.ConstructPartDestroyedInfoEORD";
     public const string ConstructUniqueId = "/Script/Angelscript.ConstructUniqueId";
     public const string DialoguePing = "/Script/Angelscript.DialoguePing";
+    public const string DistantArcImpactEffectData = "/Script/Angelscript.DistantArcImpactEffectData";
+    public const string DistantLightsData = "/Script/Angelscript.DistantLightsData";
     public const string EmoteActionAssetIdArray = "/Script/Angelscript.EmoteActionAssetIdArray";
     public const string EmoteAnimationData = "/Script/Angelscript.EmoteAnimationData";
     public const string EmoteDialogueData = "/Script/Angelscript.EmoteDialogueData";

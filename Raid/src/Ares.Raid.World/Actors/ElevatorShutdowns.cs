@@ -22,6 +22,7 @@ public sealed class ElevatorShutdowns
     private const int OrderSalt = 0x5D07;
 
     private readonly ExtractionStates _states;
+    private double? _overAt;
 
     /// <summary>Draws the order and sets the times.</summary>
     /// <param name="points">The raid's elevators.</param>
@@ -60,7 +61,17 @@ public sealed class ElevatorShutdowns
                 _states.ShutDown(shutdown.Point.Index, at);
             }
         }
+
+        if (Over)
+        {
+            _overAt ??= at;
+        }
     }
+
+    /// <summary>Seconds since every elevator was shut down and gone, or null while one is not (see <see cref="Over"/>).</summary>
+    /// <param name="at">Server world time, in seconds.</param>
+    /// <returns>The seconds, counted from the first <see cref="Advance"/> that found them gone.</returns>
+    public double? OverFor(double at) => at - _overAt;
 
     /// <summary>The shutdown players have to be warned of as the time left passes its warning: the latest one if it passed several.</summary>
     /// <param name="from">Seconds left as players saw them before.</param>

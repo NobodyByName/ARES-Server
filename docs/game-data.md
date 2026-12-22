@@ -39,7 +39,7 @@ commit a keys file.
 ## Game data
 
 Host and Raid need the game's data: the item catalogue, the shapes dropped items fall with, loot tables, movement tuning, each map's world tables
-(loot sockets, loose item sockets, doors, ladders, ziplines, player starts, extraction points…) and its collision (ground, walls,
+(loot sockets, loose item sockets, doors, ladders, ziplines, player starts, extraction points, distant landings…) and its collision (ground, walls,
 buildings and other solid objects). ARES does not include it: like the map extractors of other server emulators,
 ARES-GameDataExtract reads it from the operator's own game installation and writes ARES's game data files. The files are derived
 from the game: keep them on your own servers and never distribute them.

@@ -71,6 +71,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ExploitPreventionAreaPlacement))]
 [JsonSerializable(typeof(SplinePathPlacement))]
 [JsonSerializable(typeof(PlayableAreaPlacement))]
+[JsonSerializable(typeof(DistantLandingsPlacement))]
 [JsonSerializable(typeof(RoundConfiguration))]
 [JsonSerializable(typeof(LightingScenario))]
 [JsonSerializable(typeof(RoundLightingGroup))]
