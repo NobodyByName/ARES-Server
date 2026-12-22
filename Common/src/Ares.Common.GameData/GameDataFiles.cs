@@ -25,6 +25,9 @@ public static partial class GameDataFiles
     /// <summary>File extension of air navigation files (the ARES air navigation format of <c>Ares.Common.Maps</c>).</summary>
     public const string AirNavigationExtension = ".airnav";
 
+    /// <summary>File extension of ground navigation files (the ARES ground navigation format of <c>Ares.Common.Maps</c>).</summary>
+    public const string GroundNavigationExtension = ".groundnav";
+
     /// <summary>File extension of visibility blocker files (the ARES visibility blocker format of <c>Ares.Common.Maps</c>).</summary>
     public const string VisibilityBlockersExtension = ".blockers";
 
@@ -49,6 +52,10 @@ public static partial class GameDataFiles
     /// <summary>Name of a map's air navigation file, <c>maps/&lt;map&gt;/&lt;map&gt;.airnav</c>.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string AirNavigationPath(string mapName) => MapFile(mapName, mapName + AirNavigationExtension);
+
+    /// <summary>Name of a map's ground navigation file, <c>maps/&lt;map&gt;/&lt;map&gt;.groundnav</c>.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string GroundNavigationPath(string mapName) => MapFile(mapName, mapName + GroundNavigationExtension);
 
     /// <summary>Name of a map's visibility blocker file, <c>maps/&lt;map&gt;/&lt;map&gt;.blockers</c>.</summary>
     /// <param name="mapName">The map's world name.</param>

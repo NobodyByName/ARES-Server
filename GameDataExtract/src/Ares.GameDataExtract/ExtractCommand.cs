@@ -161,6 +161,7 @@ internal sealed class ExtractCommand
             ExtractionSummary summary;
             MapWorldData world;
             MapAirNavigation airNavigation;
+            MapGroundNavigation groundNavigation;
             VisibilityBlockerData blockers;
             TimeSpan airTime;
             ItemTables? items = null;
@@ -214,6 +215,7 @@ internal sealed class ExtractCommand
                 worldTime = Stopwatch.GetElapsedTime(worldStart);
                 long airStart = Stopwatch.GetTimestamp();
                 airNavigation = OctreeNavigationReader.Read(packages, new ComponentReader(packages).Scenes, GameBuild.GameDataBuildId, mapPackage, cells);
+                groundNavigation = GroundNavigationReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, [MapGroundNavigation.SmallAgent]);
                 blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, DamDataLayers.All);
                 airTime = Stopwatch.GetElapsedTime(airStart);
                 if (gameAssetTables)
@@ -258,6 +260,7 @@ internal sealed class ExtractCommand
             GameDataWriter writer = new(OutputDirectory);
             string path = writer.WriteFile(GameDataFiles.CollisionPath(map.MapName), stream => MapCollisionFile.Write(stream, map));
             string airPath = writer.WriteFile(GameDataFiles.AirNavigationPath(map.MapName), stream => MapAirNavigationFile.Write(stream, airNavigation));
+            string groundPath = writer.WriteFile(GameDataFiles.GroundNavigationPath(map.MapName), stream => MapGroundNavigationFile.Write(stream, groundNavigation));
             string blockersPath = writer.WriteFile(GameDataFiles.VisibilityBlockersPath(map.MapName), stream => MapVisibilityBlockersFile.Write(stream, blockers.Blockers));
             WriteWorld(writer, map.MapName, world);
             WriteLootAreas(writer, map.MapName, lootAreas);
@@ -321,6 +324,8 @@ internal sealed class ExtractCommand
                 $"World tables: {world.StreamingCells.Length:N0} streaming cells, {world.LootSockets.Length:N0} loot sockets on {world.LootSocketMeshes.Length:N0} meshes, {world.LooseItemSockets.Length:N0} loose item sockets, {world.PlacedLoot.Length:N0} placed loot containers, {world.PlayerStarts.Length:N0} player starts, {world.Ladders.Length:N0} ladders, {world.ZiplineLines.Length:N0} ziplines, {world.ZiplineLaunchers.Length:N0} zipline launchers"));
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"Air navigation: {(airNavigation.Octrees.IsEmpty ? "no octree" : string.Join(", ", airNavigation.Octrees.Select(octree => $"{octree.Name} ({octree.VoxelSize} cm voxels, depth {octree.Depth}, {octree.FirstChildren.Length:N0} nodes, {octree.Bricks.Length:N0} bricks)")))} in {airPath}; visibility blockers: {blockers.Blockers.Blockers.Length:N0} with {blockers.Blockers.Tags.Length:N0} tags in {blockersPath}, {blockers.Failures:N0} components not decoded (read in {airTime.TotalSeconds:F1} s)"));
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"Ground navigation: {(groundNavigation.Meshes.IsEmpty ? "no mesh" : string.Join(", ", groundNavigation.Meshes.Select(mesh => $"{mesh.Agent.Name} ({mesh.Polygons.Length:N0} polygons, {mesh.Links.Length:N0} links)")))} in {groundPath}"));
             if (items is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,

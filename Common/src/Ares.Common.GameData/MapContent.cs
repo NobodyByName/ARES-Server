@@ -107,6 +107,9 @@ public sealed record MapContent
     /// <summary>The map's air navigation octrees (<see cref="GameDataFiles.AirNavigationPath"/>), or null when none are given.</summary>
     public MapAirNavigation? AirNavigation { get; init; }
 
+    /// <summary>The map's ground navigation meshes (<see cref="GameDataFiles.GroundNavigationPath"/>), or null when none are given.</summary>
+    public MapGroundNavigation? GroundNavigation { get; init; }
+
     /// <summary>The map's visibility blockers (<see cref="GameDataFiles.VisibilityBlockersPath"/>), or null when none are given.</summary>
     public MapVisibilityBlockers? VisibilityBlockers { get; init; }
 }

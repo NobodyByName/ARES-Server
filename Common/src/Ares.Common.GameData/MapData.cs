@@ -68,12 +68,18 @@ public sealed class MapData
             throw Malformed($"its air navigation is for map {air.MapName}");
         }
 
+        if (content.GroundNavigation is { } ground && ground.MapName != WorldName)
+        {
+            throw Malformed($"its ground navigation is for map {ground.MapName}");
+        }
+
         if (content.VisibilityBlockers is { } blockers && blockers.MapName != WorldName)
         {
             throw Malformed($"its visibility blockers are for map {blockers.MapName}");
         }
 
         AirNavigation = content.AirNavigation ?? new MapAirNavigation(GameBuild.GameDataBuildId, WorldName, []);
+        GroundNavigation = content.GroundNavigation ?? new MapGroundNavigation(GameBuild.GameDataBuildId, WorldName, []);
         VisibilityBlockers = content.VisibilityBlockers ?? new MapVisibilityBlockers(GameBuild.GameDataBuildId, WorldName, [], [], []);
     }
 
@@ -190,6 +196,9 @@ public sealed class MapData
 
     /// <summary>The air navigation octrees flying AI paths through; none for a map the game gives none.</summary>
     public MapAirNavigation AirNavigation { get; }
+
+    /// <summary>The ground navigation meshes AI on the ground paths over; none for a map the game gives none.</summary>
+    public MapGroundNavigation GroundNavigation { get; }
 
     /// <summary>Where bushes and tree canopies block AI sight.</summary>
     public MapVisibilityBlockers VisibilityBlockers { get; }

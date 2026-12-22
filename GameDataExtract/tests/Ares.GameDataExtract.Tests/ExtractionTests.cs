@@ -69,7 +69,7 @@ public sealed class ExtractionTests : IDisposable
             GameTables.LootContainerTypes, GameTables.LootContainerClasses, GameTables.StaticValueLootTables, GameTables.SkillLootTables,
         ];
         Assert.Equal(
-            tables.Append(collision).Append(GameDataFiles.AirNavigationPath(GameNames.Maps.Dam)).Append(GameDataFiles.VisibilityBlockersPath(GameNames.Maps.Dam))
+            tables.Append(collision).Append(GameDataFiles.AirNavigationPath(GameNames.Maps.Dam)).Append(GameDataFiles.GroundNavigationPath(GameNames.Maps.Dam)).Append(GameDataFiles.VisibilityBlockersPath(GameNames.Maps.Dam))
                 .Append(GameDataFiles.ManifestFileName).Order(StringComparer.Ordinal),
             Directory.GetFiles(Output, "*", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(Output, file).Replace(Path.DirectorySeparatorChar, '/')).Order(StringComparer.Ordinal));
         GameDataDirectory data = GameDataDirectory.Open(Output);
