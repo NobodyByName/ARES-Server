@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Physics;
 
 namespace Ares.Common.Game.Content;
@@ -16,7 +17,6 @@ internal sealed record ArcSpawnerDocument(
     [property: JsonPropertyName("location")] IReadOnlyList<double> Location,
     [property: JsonPropertyName("yaw")] double Yaw,
     [property: JsonPropertyName("enemyTable")] string EnemyTable,
-    [property: JsonPropertyName("enemyTypes")] IReadOnlyList<string> EnemyTypes,
     [property: JsonPropertyName("routes")] IReadOnlyList<string?> Routes,
     [property: JsonPropertyName("groupSearchRadius")] double GroupSearchRadius,
     [property: JsonPropertyName("spawnAreaRadius")] double SpawnAreaRadius);
@@ -139,7 +139,7 @@ internal sealed record BulletImpactsDocument(
 
 /// <summary>
 /// Turns a map's <c>arc-spawners.json</c>, the <c>movement</c> of an ARC's file and <c>bullet-impacts.json</c> into
-/// spawners, movement profiles and bullet impacts, refusing routes the map does not have.
+/// spawners, movement profiles and bullet impacts, refusing routes and enemy tables the game data does not have.
 /// </summary>
 internal static class ArcContent
 {
@@ -155,12 +155,14 @@ internal static class ArcContent
     /// <param name="name">The name.</param>
     public static int SpeedIndex(string? name) => Array.IndexOf(s_speedNames, name);
 
-    /// <summary>Checks a map's spawners against its spline paths.</summary>
+    /// <summary>Checks a map's spawners against its spline paths and the enemy tables.</summary>
     /// <param name="rows">The map's file.</param>
     /// <param name="map">The map.</param>
+    /// <param name="tables">The enemy tables, by name.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The spawners, in the file's order.</returns>
-    public static IReadOnlyList<ArcSpawner> Spawners(IReadOnlyList<ArcSpawnerDocument?> rows, MapData map, Func<string, AresContentException> invalid)
+    public static IReadOnlyList<ArcSpawner> Spawners(IReadOnlyList<ArcSpawnerDocument?> rows, MapData map, IReadOnlyDictionary<string, EnemyTable> tables,
+        Func<string, AresContentException> invalid)
     {
         HashSet<string> routes = [.. map.SplinePaths.Select(path => path.Name)];
         HashSet<string> ids = new(StringComparer.Ordinal);
@@ -180,9 +182,9 @@ internal static class ArcContent
                 throw invalid($"{where} needs a location of three finite numbers and a finite yaw");
             }
 
-            if (row.EnemyTypes.Count == 0 || row.EnemyTypes.Any(string.IsNullOrWhiteSpace))
+            if (!tables.TryGetValue(row.EnemyTable, out EnemyTable? table))
             {
-                throw invalid($"{where} needs at least one enemy type, none empty");
+                throw invalid($"{where} spawns from the enemy table {row.EnemyTable}, which the game data does not have");
             }
 
             string[] named = [.. row.Routes.OfType<string>()];
@@ -201,7 +203,8 @@ internal static class ArcContent
                 throw invalid($"{where} needs a positive groupSearchRadius and a spawnAreaRadius of zero or more");
             }
 
-            spawners.Add(new ArcSpawner(row.Id, row.Label, row.Class, new Vector3D(x, y, z), row.Yaw, row.EnemyTable, [.. row.EnemyTypes], named,
+            string[] types = [.. table.Groups.SelectMany(group => group.Kinds).Select(kind => kind.EnemyType).Distinct(StringComparer.Ordinal)];
+            spawners.Add(new ArcSpawner(row.Id, row.Label, row.Class, new Vector3D(x, y, z), row.Yaw, row.EnemyTable, types, named,
                 row.GroupSearchRadius, row.SpawnAreaRadius));
         }
 

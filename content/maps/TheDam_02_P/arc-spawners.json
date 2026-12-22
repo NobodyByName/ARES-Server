@@ -6,7 +6,6 @@
     "location": [447575.0, 541300.0, -40537.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomGroup_01",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -18,7 +17,6 @@
     "location": [481775.0, 582800.0, -39812.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomGroup_01",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -30,7 +28,6 @@
     "location": [466987.5, 562550.0, -36611.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomGroup_01",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -42,7 +39,6 @@
     "location": [496487.5, 523350.0, -36668.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomGroup_01",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -54,7 +50,6 @@
     "location": [505312.5, 558312.5, -44991.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomGroup_01",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -66,7 +61,6 @@
     "location": [451824.0, 556397.8, -38807.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -78,7 +72,6 @@
     "location": [475458.5, 561710.2, -37280.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -90,7 +83,6 @@
     "location": [475031.1, 570789.0, -35146.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -102,7 +94,6 @@
     "location": [480228.6, 566811.0, -33833.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -114,7 +105,6 @@
     "location": [497283.4, 588089.5, -40468.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -126,7 +116,6 @@
     "location": [500652.9, 585409.4, -40212.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -138,7 +127,6 @@
     "location": [467181.0, 557126.1, -37441.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -150,7 +138,6 @@
     "location": [479056.7, 565174.5, -28500.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -162,7 +149,6 @@
     "location": [480490.4, 566898.8, -26606.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -174,7 +160,6 @@
     "location": [478780.5, 564152.4, -36278.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -186,7 +171,6 @@
     "location": [445723.6, 561492.8, -38896.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -198,7 +182,6 @@
     "location": [449493.4, 557461.4, -38807.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -210,7 +193,6 @@
     "location": [488645.6, 527912.4, -35160.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -222,7 +204,6 @@
     "location": [472156.1, 551881.7, -36349.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -234,7 +215,6 @@
     "location": [480228.6, 566811.0, -33168.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -246,7 +226,6 @@
     "location": [484132.9, 523093.1, -36467.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -258,7 +237,6 @@
     "location": [468338.9, 529801.5, -39883.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -270,7 +248,6 @@
     "location": [455785.8, 530887.9, -39744.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -282,7 +259,6 @@
     "location": [488965.6, 543777.2, -38544.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -294,7 +270,6 @@
     "location": [472079.7, 551828.6, -36780.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -306,7 +281,6 @@
     "location": [462950.3, 562162.8, -35881.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -318,7 +292,6 @@
     "location": [482466.1, 565036.0, -28393.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -330,7 +303,6 @@
     "location": [444336.1, 554737.4, -37708.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -342,7 +314,6 @@
     "location": [480963.9, 580151.9, -38376.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -354,7 +325,6 @@
     "location": [498200.2, 515197.1, -34740.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -366,7 +336,6 @@
     "location": [488784.7, 524976.2, -37955.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -378,7 +347,6 @@
     "location": [501734.2, 522032.2, -37497.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -390,7 +358,6 @@
     "location": [498240.9, 514827.5, -36131.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -402,7 +369,6 @@
     "location": [488784.7, 524976.2, -38262.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -414,7 +380,6 @@
     "location": [451221.0, 523583.9, -38234.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1547148151"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -426,7 +391,6 @@
     "location": [446196.4, 539157.4, -38234.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1633922153"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -438,7 +402,6 @@
     "location": [467596.5, 538713.8, -38234.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1638896155"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -450,7 +413,6 @@
     "location": [483906.8, 578918.6, -37443.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1642857157"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -462,7 +424,6 @@
     "location": [505862.4, 542100.9, -42660.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1675342159"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -474,7 +435,6 @@
     "location": [502810.8, 564861.2, -41524.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1692159161"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -486,7 +446,6 @@
     "location": [498092.5, 519737.5, -34140.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1703191163"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -498,7 +457,6 @@
     "location": [472749.4, 510179.2, -37586.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1738620165"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -510,7 +468,6 @@
     "location": [458260.1, 574643.6, -33398.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1752416167"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -522,7 +479,6 @@
     "location": [440924.8, 579241.6, -35909.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1779895169"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -534,7 +490,6 @@
     "location": [431440.5, 559230.3, -37617.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonolithSingle",
-    "enemyTypes": ["DA_EnemyType_Monolith"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181AED002_1803281171"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -546,7 +501,6 @@
     "location": [457606.7, 578549.4, -33472.4],
     "yaw": 15.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_16"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -558,7 +512,6 @@
     "location": [501807.4, 544994.6, -39804.2],
     "yaw": -40.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_3"],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -570,7 +523,6 @@
     "location": [496320.3, 588210.9, -37874.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_8"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -582,7 +534,6 @@
     "location": [448669.7, 531811.5, -37508.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_7"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -594,7 +545,6 @@
     "location": [457606.7, 577542.4, -33472.4],
     "yaw": 15.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_16"],
     "groupSearchRadius": 2500.0,
     "spawnAreaRadius": 2000.0
@@ -606,7 +556,6 @@
     "location": [478264.5, 566326.5, -31112.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_3"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -618,7 +567,6 @@
     "location": [482330.1, 559736.8, -28429.4],
     "yaw": 45.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_9"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -630,7 +578,6 @@
     "location": [512706.1, 521954.6, -35107.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_40"],
     "groupSearchRadius": 3500.0,
     "spawnAreaRadius": 2000.0
@@ -642,7 +589,6 @@
     "location": [456891.8, 543573.8, -37403.1],
     "yaw": -90.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_35"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -654,7 +600,6 @@
     "location": [449305.4, 556812.9, -36208.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_DroneGroup_01",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_5"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -666,7 +611,6 @@
     "location": [489697.2, 523843.3, -35107.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_23"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -678,7 +622,6 @@
     "location": [466841.5, 537380.1, -40267.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_01",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_Rollbot_Boom"],
     "routes": ["BP_SplinePath_1"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -690,7 +633,6 @@
     "location": [441795.1, 543821.3, -39033.5],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_9"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -702,7 +644,6 @@
     "location": [499525.0, 549134.6, -41552.4],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_21"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -714,7 +655,6 @@
     "location": [489697.2, 520615.5, -35107.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_23"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -726,7 +666,6 @@
     "location": [461271.7, 565513.0, -34928.2],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_24"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -738,7 +677,6 @@
     "location": [484265.0, 586946.8, -36110.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_0"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -750,7 +688,6 @@
     "location": [484265.0, 584398.9, -36110.7],
     "yaw": -0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_0"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -762,7 +699,6 @@
     "location": [496277.6, 509124.5, -35214.9],
     "yaw": 240.0,
     "enemyTable": "EGT_StaticWorld_DroneGroup_01",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_1"],
     "groupSearchRadius": 2500.0,
     "spawnAreaRadius": 2000.0
@@ -774,7 +710,6 @@
     "location": [483499.1, 501611.6, -34506.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_42"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -786,7 +721,6 @@
     "location": [488417.8, 521072.3, -34455.4],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_10"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -798,7 +732,6 @@
     "location": [434878.3, 571578.5, -37260.0],
     "yaw": 152.8,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_44"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -810,7 +743,6 @@
     "location": [477312.5, 575700.7, -33653.4],
     "yaw": -85.0,
     "enemyTable": "EGT_StaticWorld_WaspGroup",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_45"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -822,7 +754,6 @@
     "location": [497833.0, 587633.1, -37874.1],
     "yaw": -175.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_46"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -834,7 +765,6 @@
     "location": [422362.2, 550959.8, -36905.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_2"],
     "groupSearchRadius": 5000.0,
     "spawnAreaRadius": 2000.0
@@ -846,7 +776,6 @@
     "location": [483499.1, 503549.8, -34506.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_42"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -858,7 +787,6 @@
     "location": [470994.6, 544606.7, -37950.9],
     "yaw": 95.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_48"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -870,7 +798,6 @@
     "location": [474635.8, 536563.9, -38821.4],
     "yaw": 70.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_4"],
     "groupSearchRadius": 3000.0,
     "spawnAreaRadius": 2000.0
@@ -882,7 +809,6 @@
     "location": [460057.8, 528755.2, -38816.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_DroneGroup_01",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F7DBB02_1523315828"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -894,7 +820,6 @@
     "location": [464493.5, 528225.4, -38816.2],
     "yaw": 170.0,
     "enemyTable": "EGT_StaticWorld_DroneGroup_01",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_52"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -906,7 +831,6 @@
     "location": [501096.7, 549134.6, -41552.4],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_21"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -918,7 +842,6 @@
     "location": [492547.0, 587094.8, -39089.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_11"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -930,7 +853,6 @@
     "location": [481709.8, 541831.6, -37950.9],
     "yaw": 95.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_48"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -942,7 +864,6 @@
     "location": [422362.2, 555773.2, -36905.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_2"],
     "groupSearchRadius": 5000.0,
     "spawnAreaRadius": 2000.0
@@ -954,7 +875,6 @@
     "location": [442829.5, 531811.5, -37508.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_7"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -966,7 +886,6 @@
     "location": [506573.7, 543351.7, -32966.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -978,7 +897,6 @@
     "location": [460973.6, 513748.2, -38467.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_22"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -990,7 +908,6 @@
     "location": [474635.8, 533058.3, -38821.4],
     "yaw": 70.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_02",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_4"],
     "groupSearchRadius": 3000.0,
     "spawnAreaRadius": 2000.0
@@ -1002,7 +919,6 @@
     "location": [456891.8, 546395.8, -37403.1],
     "yaw": -90.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_35"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1014,7 +930,6 @@
     "location": [448113.6, 547023.8, -36362.5],
     "yaw": 25.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_4"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1026,7 +941,6 @@
     "location": [512706.1, 519557.9, -35107.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_40"],
     "groupSearchRadius": 3500.0,
     "spawnAreaRadius": 2000.0
@@ -1038,7 +952,6 @@
     "location": [496990.0, 519436.0, -35214.9],
     "yaw": 65.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_1"],
     "groupSearchRadius": 2500.0,
     "spawnAreaRadius": 2000.0
@@ -1050,7 +963,6 @@
     "location": [455021.5, 522817.8, -36362.5],
     "yaw": 25.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_2"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1062,7 +974,6 @@
     "location": [487603.2, 593468.7, -35134.4],
     "yaw": 25.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_6"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1074,7 +985,6 @@
     "location": [445825.4, 530743.6, -37661.2],
     "yaw": -40.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_UAID_7486E223302E3E5802_1932756424"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1086,7 +996,6 @@
     "location": [474209.9, 509905.2, -34613.8],
     "yaw": -40.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_UAID_7486E223302E3E5802_2139723426"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1098,7 +1007,6 @@
     "location": [443927.7, 541853.5, -41035.1],
     "yaw": 20.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_03",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_UAID_7486E223302E405802_1802392782"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1110,7 +1018,6 @@
     "location": [471644.0, 529601.4, -39033.5],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_7486E223302E435802_2089116314"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1122,7 +1029,6 @@
     "location": [449564.7, 565204.2, -35600.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_7486E223302E815802_1858964293"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1134,7 +1040,6 @@
     "location": [485127.9, 537344.8, -37444.7],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_RollbotLaserGroup_01",
-    "enemyTypes": ["DA_EnemyType_RollBot", "DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F13C202_1934400587"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1146,7 +1051,6 @@
     "location": [498266.3, 512008.6, -34055.7],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_RollbotLaserGroup_01",
-    "enemyTypes": ["DA_EnemyType_RollBot", "DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F13C202_2076024589"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1158,7 +1062,6 @@
     "location": [462159.3, 565364.7, -34055.7],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_RollbotLaserGroup_01",
-    "enemyTypes": ["DA_EnemyType_RollBot", "DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F14C202_1512343767"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1170,7 +1073,6 @@
     "location": [472214.0, 518137.4, -38008.8],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_RollbotLaserGroup_01",
-    "enemyTypes": ["DA_EnemyType_RollBot", "DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F15C202_1262807945"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1182,7 +1084,6 @@
     "location": [460613.9, 543848.2, -38008.8],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_RollbotLaserGroup_01",
-    "enemyTypes": ["DA_EnemyType_RollBot", "DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F15C202_1416668951"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1194,7 +1095,6 @@
     "location": [478264.5, 566326.5, -34707.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F7CBB02_2018337649"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1206,7 +1106,6 @@
     "location": [477312.5, 575700.7, -34428.0],
     "yaw": -85.0,
     "enemyTable": "EGT_StaticWorld_FireflySingle",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F7DBB02_1230735827"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1218,7 +1117,6 @@
     "location": [496320.3, 588210.9, -38583.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireflySingle",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F7EBB02_1405176006"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -1230,7 +1128,6 @@
     "location": [497898.5, 586884.7, -38648.0],
     "yaw": -175.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F7EBB02_1578578008"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -1242,7 +1139,6 @@
     "location": [449305.4, 556812.9, -36683.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_DroneGroup_01",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F7EBB02_2086434010"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1254,7 +1150,6 @@
     "location": [432962.4, 572563.3, -37549.5],
     "yaw": 152.8,
     "enemyTable": "EGT_StaticWorld_FireflySingle",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F81BB02_1822206540"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -1266,7 +1161,6 @@
     "location": [489697.2, 520615.5, -35584.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireflySingle",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F82BB02_1398605718"],
     "groupSearchRadius": 2000.0,
     "spawnAreaRadius": 2000.0
@@ -1278,7 +1172,6 @@
     "location": [481976.9, 502116.3, -35585.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F85BB02_1411440235"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1290,7 +1183,6 @@
     "location": [496990.0, 519436.0, -35716.6],
     "yaw": 65.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F85BB02_1615913237"],
     "groupSearchRadius": 2500.0,
     "spawnAreaRadius": 2000.0
@@ -1302,7 +1194,6 @@
     "location": [501807.4, 544994.6, -41993.8],
     "yaw": -40.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_UAID_BCFCE753915F85BB02_1794649239"],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -1314,7 +1205,6 @@
     "location": [499525.0, 549134.6, -42451.0],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F85BB02_1879814241"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1326,7 +1216,6 @@
     "location": [482531.0, 559431.6, -33692.0],
     "yaw": 45.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_UAID_BCFCE753915F89BB02_2140956947"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1338,7 +1227,6 @@
     "location": [455021.5, 522817.8, -38015.4],
     "yaw": 25.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_UAID_BCFCE753915F8ABB02_1146143125"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1350,7 +1238,6 @@
     "location": [457606.7, 577542.4, -33997.9],
     "yaw": 15.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F8ABB02_1584657129"],
     "groupSearchRadius": 2500.0,
     "spawnAreaRadius": 2000.0
@@ -1362,7 +1249,6 @@
     "location": [484265.0, 584398.9, -36926.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F8ABB02_1721375131"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1374,7 +1260,6 @@
     "location": [487603.2, 593468.7, -36738.2],
     "yaw": 25.0,
     "enemyTable": "EGT_StaticWorld_Snitch",
-    "enemyTypes": ["DA_EnemyType_SnitchDrone"],
     "routes": ["BP_SplinePath_UAID_BCFCE753915F8ABB02_1851942133"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1386,7 +1271,6 @@
     "location": [461271.7, 565513.0, -36214.5],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_FireflySingle",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F8ABB02_1935268135"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1398,7 +1282,6 @@
     "location": [422362.2, 550959.8, -37610.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspDuo",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F8BBB02_1310745313"],
     "groupSearchRadius": 5000.0,
     "spawnAreaRadius": 2000.0
@@ -1410,7 +1293,6 @@
     "location": [464524.6, 548958.9, -37213.9],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F8CBB02_1838188495"],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -1422,7 +1304,6 @@
     "location": [499196.7, 550996.5, -42126.3],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_RollbotLaserGroup_01",
-    "enemyTypes": ["DA_EnemyType_RollBot", "DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915FE3C002_1396487414"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1434,7 +1315,6 @@
     "location": [458804.3, 540749.4, -39222.0],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A702317D045B02_2143717394"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1446,7 +1326,6 @@
     "location": [516875.1, 544578.9, -41552.4],
     "yaw": -80.0,
     "enemyTable": "EGT_StaticWorld_DroneGroup_01",
-    "enemyTypes": ["DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A702317D065B02_1767135748"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1458,7 +1337,6 @@
     "location": [459853.4, 532975.9, -39033.5],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A702317D385702_1302817544"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1470,7 +1348,6 @@
     "location": [493280.3, 562572.9, -44385.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_01",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_Rollbot_Boom"],
     "routes": ["BP_SplinePath_0"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1482,7 +1359,6 @@
     "location": [483199.1, 506561.6, -34506.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_42"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1494,7 +1370,6 @@
     "location": [510711.6, 523161.6, -36556.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_40"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1506,7 +1381,6 @@
     "location": [462386.6, 507699.1, -38119.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_22"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1518,7 +1392,6 @@
     "location": [488199.1, 540124.1, -37869.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_48"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1530,7 +1403,6 @@
     "location": [435711.6, 530536.6, -40044.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_7"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1542,7 +1414,6 @@
     "location": [423686.6, 557136.6, -38419.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_2"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1554,7 +1425,6 @@
     "location": [436874.1, 567899.1, -38419.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_44"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1566,7 +1436,6 @@
     "location": [459211.6, 563874.1, -34144.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_24"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1578,7 +1447,6 @@
     "location": [476111.6, 575136.6, -37394.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_45"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1590,7 +1458,6 @@
     "location": [478161.6, 590199.1, -38969.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_0"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1602,7 +1469,6 @@
     "location": [493174.1, 593874.1, -39719.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspSingle",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_8"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1614,7 +1480,6 @@
     "location": [498461.6, 582186.6, -41481.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspGroup",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_46"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1626,7 +1491,6 @@
     "location": [463386.6, 579099.1, -36056.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspGroup",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_16"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1638,7 +1502,6 @@
     "location": [453274.1, 549999.1, -39731.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspGroup",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_35"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1650,7 +1513,6 @@
     "location": [490336.6, 525924.1, -35056.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_WaspGroup",
-    "enemyTypes": ["DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_23"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1662,7 +1524,6 @@
     "location": [495786.6, 513199.1, -35831.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_1"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1674,7 +1535,6 @@
     "location": [482236.6, 567386.6, -32019.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_3"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1686,7 +1546,6 @@
     "location": [445261.6, 559261.6, -37006.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetSingle",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_5"],
     "groupSearchRadius": 4000.0,
     "spawnAreaRadius": 2000.0
@@ -1698,7 +1557,6 @@
     "location": [478689.5, 564119.3, -26618.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181148C02_1566874381"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -1710,7 +1568,6 @@
     "location": [453820.1, 545117.2, -40267.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_03",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_UAID_ECE7A707B18116BD02_2017953858"],
     "groupSearchRadius": 7500.0,
     "spawnAreaRadius": 2000.0
@@ -1722,7 +1579,6 @@
     "location": [465274.6, 547096.4, -37213.9],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_VaporizerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_BCFCE753915F8CBB02_1838188495"],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -1734,7 +1590,6 @@
     "location": [477270.0, 551602.0, -35185.5],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_VaporizerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B18117BD02_1301430036"],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -1746,7 +1601,6 @@
     "location": [475595.0, 554939.5, -35185.5],
     "yaw": -55.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B18117BD02_1301430036"],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -1758,7 +1612,6 @@
     "location": [485186.0, 538480.7, -36774.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_02",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B1813F8F02_1241955609"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1770,7 +1623,6 @@
     "location": [493757.3, 520227.0, -34506.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1747600786"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1782,7 +1634,6 @@
     "location": [444820.7, 555692.8, -36788.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1753912788"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1794,7 +1645,6 @@
     "location": [448152.3, 536175.1, -36788.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_02",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1780306790"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1806,7 +1656,6 @@
     "location": [459137.9, 570744.5, -33696.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1797058792"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1818,7 +1667,6 @@
     "location": [474731.1, 585000.2, -36654.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1887712794"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1830,7 +1678,6 @@
     "location": [468534.1, 554061.7, -34610.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1925413796"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1842,7 +1689,6 @@
     "location": [501557.4, 565037.4, -42374.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_2013585798"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1854,7 +1700,6 @@
     "location": [513824.3, 538317.8, -42374.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_2026879800"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1866,7 +1711,6 @@
     "location": [436660.2, 518610.8, -37382.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_2063051802"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1878,7 +1722,6 @@
     "location": [425078.3, 575723.3, -38217.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HornetGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_2131730804"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1890,7 +1733,6 @@
     "location": [501650.5, 580151.2, -39089.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181448F02_1164776512"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1902,7 +1744,6 @@
     "location": [494487.5, 515618.8, -31095.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181448F02_1399878514"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1914,7 +1755,6 @@
     "location": [439387.9, 542331.4, -37620.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181448F02_1408305516"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1926,7 +1766,6 @@
     "location": [452416.3, 566617.2, -33198.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181448F02_1422697518"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1938,7 +1777,6 @@
     "location": [471258.6, 542463.1, -37277.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181448F02_1439170520"],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -1950,7 +1788,6 @@
     "location": [485186.0, 537742.3, -36774.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B1813F8F02_1241955609"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1962,7 +1799,6 @@
     "location": [493757.3, 519477.1, -34506.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1747600786"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1974,7 +1810,6 @@
     "location": [444820.7, 554830.7, -36788.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1753912788"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1986,7 +1821,6 @@
     "location": [448152.3, 535231.9, -36788.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1780306790"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -1998,7 +1832,6 @@
     "location": [458151.4, 570744.5, -33696.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1797058792"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2010,7 +1843,6 @@
     "location": [474731.1, 584229.7, -36654.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1887712794"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2022,7 +1854,6 @@
     "location": [468534.1, 553208.1, -34610.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_1925413796"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2034,7 +1865,6 @@
     "location": [501557.4, 564159.0, -42374.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_2013585798"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2046,7 +1876,6 @@
     "location": [513824.3, 537481.9, -42374.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_2026879800"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2058,7 +1887,6 @@
     "location": [435952.6, 518610.8, -37382.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_2063051802"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2070,7 +1898,6 @@
     "location": [425969.3, 575723.3, -38217.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B181408F02_2131730804"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2082,7 +1909,6 @@
     "location": [474877.4, 533795.1, -38821.4],
     "yaw": 70.0,
     "enemyTable": "EGT_StaticWorld_EliteGroup_01",
-    "enemyTypes": ["DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_C_4"],
     "groupSearchRadius": 3000.0,
     "spawnAreaRadius": 2000.0
@@ -2094,7 +1920,6 @@
     "location": [466904.0, 536717.6, -40267.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_03",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_1"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2106,7 +1931,6 @@
     "location": [475100.0, 527612.5, -40757.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2118,7 +1942,6 @@
     "location": [461175.0, 541325.0, -40869.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2130,7 +1953,6 @@
     "location": [463025.0, 519037.5, -40732.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2142,7 +1964,6 @@
     "location": [444387.5, 539587.5, -40644.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2154,7 +1975,6 @@
     "location": [453675.0, 547725.0, -40582.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2166,7 +1986,6 @@
     "location": [478250.0, 554337.5, -36630.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2178,7 +1997,6 @@
     "location": [460950.0, 568325.0, -35873.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2190,7 +2008,6 @@
     "location": [448625.0, 560325.0, -38049.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2202,7 +2019,6 @@
     "location": [493387.5, 522150.0, -39337.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2214,7 +2030,6 @@
     "location": [486650.0, 540625.0, -39973.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2226,7 +2041,6 @@
     "location": [453912.5, 572975.0, -37369.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2238,7 +2052,6 @@
     "location": [482975.0, 520700.0, -39394.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2250,7 +2063,6 @@
     "location": [476033.9, 566106.0, -36693.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2262,7 +2074,6 @@
     "location": [451357.4, 556545.7, -38970.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -2274,7 +2085,6 @@
     "location": [492830.4, 515284.2, -38134.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -2286,7 +2096,6 @@
     "location": [502871.3, 520808.4, -37550.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -2298,7 +2107,6 @@
     "location": [498164.7, 531404.5, -36736.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -2310,7 +2118,6 @@
     "location": [479293.4, 563758.3, -37577.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BoomSingle",
-    "enemyTypes": ["DA_EnemyType_Rollbot_Boom"],
     "routes": [],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2322,7 +2129,6 @@
     "location": [444069.6, 557118.3, -38974.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2334,7 +2140,6 @@
     "location": [448588.1, 557250.7, -38975.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2346,7 +2151,6 @@
     "location": [456684.3, 533466.5, -40351.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 1000.0,
     "spawnAreaRadius": 2000.0
@@ -2358,7 +2162,6 @@
     "location": [466708.5, 522157.5, -40351.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 1000.0,
     "spawnAreaRadius": 2000.0
@@ -2370,7 +2173,6 @@
     "location": [461005.7, 522376.1, -40351.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 1000.0,
     "spawnAreaRadius": 2000.0
@@ -2382,7 +2184,6 @@
     "location": [444801.0, 561356.7, -38976.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2394,7 +2195,6 @@
     "location": [474656.9, 561664.2, -37464.3],
     "yaw": -45.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2406,7 +2206,6 @@
     "location": [499896.3, 520547.4, -37548.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2418,7 +2217,6 @@
     "location": [431223.5, 548760.9, -40742.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2430,7 +2228,6 @@
     "location": [462443.9, 576611.9, -36793.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2442,7 +2239,6 @@
     "location": [437633.7, 515950.4, -39100.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2454,7 +2250,6 @@
     "location": [420695.4, 562993.9, -40647.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2466,7 +2261,6 @@
     "location": [477861.3, 564527.9, -28200.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2478,7 +2272,6 @@
     "location": [478187.9, 563915.4, -28179.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2490,7 +2283,6 @@
     "location": [500790.9, 586372.4, -40191.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2502,7 +2294,6 @@
     "location": [496662.4, 590244.3, -41248.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickGroup",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2514,7 +2305,6 @@
     "location": [437966.7, 536303.4, -40712.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2526,7 +2316,6 @@
     "location": [497073.9, 517209.1, -37454.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2538,7 +2327,6 @@
     "location": [500579.0, 519377.8, -37454.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2550,7 +2338,6 @@
     "location": [504603.3, 523617.6, -37402.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2562,7 +2349,6 @@
     "location": [476781.9, 568680.5, -35374.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -2574,7 +2360,6 @@
     "location": [488395.6, 512275.6, -37912.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickGroup",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2586,7 +2371,6 @@
     "location": [444741.3, 577157.3, -38162.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -2598,7 +2382,6 @@
     "location": [477489.4, 563446.3, -37441.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower", "DA_EnemyType_RollBot_Pop"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2610,7 +2393,6 @@
     "location": [436029.2, 542476.5, -40596.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2622,7 +2404,6 @@
     "location": [441568.4, 539387.4, -40605.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2634,7 +2415,6 @@
     "location": [437452.8, 533439.2, -40632.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2646,7 +2426,6 @@
     "location": [429112.9, 539639.6, -40522.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2658,7 +2437,6 @@
     "location": [423845.9, 546454.8, -40737.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2670,7 +2448,6 @@
     "location": [476134.9, 567160.0, -36776.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2682,7 +2459,6 @@
     "location": [446148.5, 514659.4, -40211.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower", "DA_EnemyType_RollBot_Pop"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2694,7 +2470,6 @@
     "location": [443121.5, 526402.7, -40237.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2706,7 +2481,6 @@
     "location": [468338.5, 517845.2, -40520.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2718,7 +2492,6 @@
     "location": [458419.7, 516745.4, -40438.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower", "DA_EnemyType_RollBot_Pop"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2730,7 +2503,6 @@
     "location": [478540.4, 517508.1, -39970.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2742,7 +2514,6 @@
     "location": [465824.8, 550659.7, -40600.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2754,7 +2525,6 @@
     "location": [437194.7, 570181.4, -40139.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2766,7 +2536,6 @@
     "location": [447996.0, 575795.8, -37954.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower", "DA_EnemyType_RollBot_Pop"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2778,7 +2547,6 @@
     "location": [495124.8, 590602.3, -40568.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2790,7 +2558,6 @@
     "location": [436748.4, 507838.9, -37589.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2802,7 +2569,6 @@
     "location": [443083.7, 507543.2, -38536.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickGroup",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2814,7 +2580,6 @@
     "location": [422346.9, 518752.6, -38434.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickGroup",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2826,7 +2591,6 @@
     "location": [427168.2, 516382.9, -37251.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickGroup",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2838,7 +2602,6 @@
     "location": [458417.7, 560850.0, -38099.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickGroup",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2850,7 +2613,6 @@
     "location": [463524.6, 562709.5, -37560.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower", "DA_EnemyType_RollBot_Pop"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2862,7 +2624,6 @@
     "location": [467865.4, 529996.0, -40498.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 3328.462699,
     "spawnAreaRadius": 2000.0
@@ -2874,7 +2635,6 @@
     "location": [478539.7, 564440.0, -37187.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroupBig",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2886,7 +2646,6 @@
     "location": [449295.0, 557091.3, -38975.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroupBig",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2898,7 +2657,6 @@
     "location": [445370.2, 561287.0, -38976.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroupBig",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2910,7 +2668,6 @@
     "location": [500773.7, 521730.9, -37548.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroupBig",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2922,7 +2679,6 @@
     "location": [467866.0, 529996.0, -40498.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 3328.462699,
     "spawnAreaRadius": 2000.0
@@ -2934,7 +2690,6 @@
     "location": [456684.3, 533459.6, -40351.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 1000.0,
     "spawnAreaRadius": 2000.0
@@ -2946,7 +2701,6 @@
     "location": [460835.4, 522492.0, -40557.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower", "DA_EnemyType_RollBot_Pop"],
     "routes": [],
     "groupSearchRadius": 1000.0,
     "spawnAreaRadius": 2000.0
@@ -2958,7 +2712,6 @@
     "location": [476787.4, 567328.4, -36776.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroupBig",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2970,7 +2723,6 @@
     "location": [504603.3, 523617.4, -37402.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2982,7 +2734,6 @@
     "location": [500580.6, 519377.8, -37454.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -2994,7 +2745,6 @@
     "location": [478989.7, 565276.1, -28696.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickGroup",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3006,7 +2756,6 @@
     "location": [480644.6, 565296.3, -27327.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickGroup",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3018,7 +2767,6 @@
     "location": [463243.0, 599112.3, -38737.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3030,7 +2778,6 @@
     "location": [475706.3, 576652.9, -38325.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3042,7 +2789,6 @@
     "location": [492072.4, 591315.8, -40862.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3054,7 +2800,6 @@
     "location": [502681.6, 565559.4, -43067.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3066,7 +2811,6 @@
     "location": [517108.3, 557670.8, -44530.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3078,7 +2822,6 @@
     "location": [475248.1, 560606.5, -36411.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3090,7 +2833,6 @@
     "location": [485519.6, 538449.3, -40087.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3102,7 +2844,6 @@
     "location": [460867.7, 524324.9, -40596.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3114,7 +2855,6 @@
     "location": [471005.0, 507752.5, -40648.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3126,7 +2866,6 @@
     "location": [490173.6, 525254.1, -36554.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3138,7 +2877,6 @@
     "location": [505558.4, 520826.4, -36677.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3150,7 +2888,6 @@
     "location": [506706.3, 531334.0, -42400.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RollbotRamGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 5000.0
@@ -3162,7 +2899,6 @@
     "location": [477661.0, 563299.9, -36746.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RunnerSingle",
-    "enemyTypes": ["DA_EnemyType_Runner"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3174,7 +2910,6 @@
     "location": [475025.8, 570265.4, -35324.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RunnerSingle",
-    "enemyTypes": ["DA_EnemyType_Runner"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3186,7 +2921,6 @@
     "location": [476494.9, 553691.3, -36700.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RunnerSingle",
-    "enemyTypes": ["DA_EnemyType_Runner"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -3198,7 +2932,6 @@
     "location": [453981.8, 557565.3, -38935.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RunnerSingle",
-    "enemyTypes": ["DA_EnemyType_Runner"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -3210,7 +2943,6 @@
     "location": [458866.0, 531006.2, -40526.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RunnerSingle",
-    "enemyTypes": ["DA_EnemyType_Runner"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -3222,7 +2954,6 @@
     "location": [488992.3, 525812.8, -38853.7],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RunnerSingle",
-    "enemyTypes": ["DA_EnemyType_Runner"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -3234,7 +2965,6 @@
     "location": [497387.4, 588212.7, -41117.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RunnerSingle",
-    "enemyTypes": ["DA_EnemyType_Runner"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3246,7 +2976,6 @@
     "location": [496906.8, 523190.1, -37455.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RunnerSingle",
-    "enemyTypes": ["DA_EnemyType_Runner"],
     "routes": [],
     "groupSearchRadius": 10000.0,
     "spawnAreaRadius": 2000.0
@@ -3258,7 +2987,6 @@
     "location": [444978.5, 558454.4, -38789.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RunnerSingle",
-    "enemyTypes": ["DA_EnemyType_Runner"],
     "routes": [],
     "groupSearchRadius": 8000.0,
     "spawnAreaRadius": 2000.0
@@ -3270,7 +2998,6 @@
     "location": [478302.9, 563816.5, -26826.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3282,7 +3009,6 @@
     "location": [479126.3, 565429.6, -28696.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3294,7 +3020,6 @@
     "location": [456619.9, 530891.7, -40508.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 3328.462699,
     "spawnAreaRadius": 2000.0
@@ -3306,7 +3031,6 @@
     "location": [467119.6, 521938.5, -40555.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower", "DA_EnemyType_RollBot_Pop"],
     "routes": [],
     "groupSearchRadius": 3328.462699,
     "spawnAreaRadius": 2000.0
@@ -3318,7 +3042,6 @@
     "location": [493399.0, 515553.2, -37912.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_CritterGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_Tick", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3330,7 +3053,6 @@
     "location": [489594.7, 524617.2, -38182.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3342,7 +3064,6 @@
     "location": [489266.5, 525907.9, -38735.6],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_TickSingle",
-    "enemyTypes": ["DA_EnemyType_Tick"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3354,7 +3075,6 @@
     "location": [485922.5, 524779.3, -37582.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_PopGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Pop", "DA_EnemyType_RollBot_Flamethrower"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3366,7 +3086,6 @@
     "location": [492342.7, 524664.9, -39717.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_FireballGroup",
-    "enemyTypes": ["DA_EnemyType_RollBot_Flamethrower", "DA_EnemyType_RollBot_Pop"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3378,7 +3097,6 @@
     "location": [462312.0, 527467.2, -40984.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_ChonkGroup_01",
-    "enemyTypes": ["DA_EnemyType_Chonk", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_Rollbot_Boom"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1C5F02_1386478843"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3390,7 +3108,6 @@
     "location": [454333.5, 565720.7, -36833.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_01",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_Rollbot_Boom"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1D5F02_1097094020"],
     "groupSearchRadius": 6000.0,
     "spawnAreaRadius": 2000.0
@@ -3402,7 +3119,6 @@
     "location": [491665.0, 585621.2, -41519.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_01",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_Rollbot_Boom"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1D5F02_1457445022"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3414,7 +3130,6 @@
     "location": [493935.8, 528757.9, -36782.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_ChonkGroup_01",
-    "enemyTypes": ["DA_EnemyType_Chonk", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_Rollbot_Boom"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D185F02_1997152137"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3426,7 +3141,6 @@
     "location": [461428.2, 528072.9, -40608.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonkGroup_01",
-    "enemyTypes": ["DA_EnemyType_ChonkPlatform_Mortar"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1C5F02_1386478843"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3438,7 +3152,6 @@
     "location": [467827.5, 560947.3, -36604.2],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonkGroup_01",
-    "enemyTypes": ["DA_EnemyType_ChonkPlatform_Mortar"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1D5F02_1335960021"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3450,7 +3163,6 @@
     "location": [480576.5, 582695.8, -39273.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonkGroup_01",
-    "enemyTypes": ["DA_EnemyType_ChonkPlatform_Mortar"],
     "routes": ["BP_SplinePath_UAID_ECE7A707B181DCBC02_2003517932"],
     "groupSearchRadius": 7000.0,
     "spawnAreaRadius": 2000.0
@@ -3462,7 +3174,6 @@
     "location": [465885.9, 535607.1, -40454.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_ChonkGroup_03",
-    "enemyTypes": ["DA_EnemyType_Chonk", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_UAID_ECE7A707B181DBBC02_1708215754"],
     "groupSearchRadius": 7000.0,
     "spawnAreaRadius": 2000.0
@@ -3474,7 +3185,6 @@
     "location": [492064.5, 527943.8, -35794.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_ChonkGroup_02",
-    "enemyTypes": ["DA_EnemyType_Chonk", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D185F02_1997152137"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3486,7 +3196,6 @@
     "location": [490299.1, 584138.9, -38614.0],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_02",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1D5F02_1457445022"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3498,7 +3207,6 @@
     "location": [468760.9, 561071.8, -36141.5],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonkGroup_01",
-    "enemyTypes": ["DA_EnemyType_ChonkPlatform_Mortar"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1D5F02_1335960021"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3510,7 +3218,6 @@
     "location": [494198.3, 527907.9, -36782.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_ChonkGroup_03",
-    "enemyTypes": ["DA_EnemyType_Chonk", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D185F02_1997152137"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3522,7 +3229,6 @@
     "location": [491540.0, 586221.2, -41519.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_03",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1D5F02_1457445022"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3534,7 +3240,6 @@
     "location": [462262.0, 528354.7, -40909.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_ChonkGroup_03",
-    "enemyTypes": ["DA_EnemyType_Chonk", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1C5F02_1386478843"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3546,7 +3251,6 @@
     "location": [454211.1, 564798.9, -37146.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_03",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1D5F02_1097094020"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3558,7 +3262,6 @@
     "location": [468044.1, 562273.4, -36777.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_ChonkGroup_03",
-    "enemyTypes": ["DA_EnemyType_Chonk", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_UAID_ECE7A702317D1D5F02_1335960021"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3570,7 +3273,6 @@
     "location": [494920.5, 526493.5, -36544.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_BullCrabGroup_02",
-    "enemyTypes": ["DA_EnemyType_BullCrab", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_UAID_ECE7A707B181C7BC02_1508881232"],
     "groupSearchRadius": 7000.0,
     "spawnAreaRadius": 2000.0
@@ -3582,7 +3284,6 @@
     "location": [465980.5, 534968.1, -40454.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_MonkGroup_01",
-    "enemyTypes": ["DA_EnemyType_ChonkPlatform_Mortar"],
     "routes": ["BP_SplinePath_UAID_ECE7A707B181DBBC02_1708215754"],
     "groupSearchRadius": 7000.0,
     "spawnAreaRadius": 2000.0
@@ -3594,7 +3295,6 @@
     "location": [479904.6, 582371.5, -39273.3],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_ChonkGroup_03",
-    "enemyTypes": ["DA_EnemyType_Chonk", "DA_EnemyType_Rollbot_Boom", "DA_EnemyType_LightDroneElite", "DA_EnemyType_EliteDrone_Flamethrower"],
     "routes": ["BP_SplinePath_UAID_ECE7A707B181DCBC02_2003517932"],
     "groupSearchRadius": 7000.0,
     "spawnAreaRadius": 2000.0
@@ -3606,7 +3306,6 @@
     "location": [488961.5, 542224.5, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3618,7 +3317,6 @@
     "location": [489151.2, 542224.5, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3630,7 +3328,6 @@
     "location": [488721.3, 542224.5, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3642,7 +3339,6 @@
     "location": [489108.4, 542224.5, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3654,7 +3350,6 @@
     "location": [488864.6, 542224.5, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3666,7 +3361,6 @@
     "location": [489124.7, 542224.5, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3678,7 +3372,6 @@
     "location": [488908.3, 542224.5, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3690,7 +3383,6 @@
     "location": [489172.1, 542224.5, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3702,7 +3394,6 @@
     "location": [489172.1, 542292.4, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3714,7 +3405,6 @@
     "location": [489038.0, 542292.4, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3726,7 +3416,6 @@
     "location": [489164.8, 542292.4, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3738,7 +3427,6 @@
     "location": [489164.8, 542194.3, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3750,7 +3438,6 @@
     "location": [489052.6, 542194.3, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3762,7 +3449,6 @@
     "location": [489052.6, 542268.2, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3774,7 +3460,6 @@
     "location": [489254.1, 542292.4, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Turret",
-    "enemyTypes": ["DA_EnemyType_TurretEnemy"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3786,7 +3471,6 @@
     "location": [489254.1, 542178.0, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Kebab",
-    "enemyTypes": ["DA_EnemyType_Kebab_Gatling"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3798,7 +3482,6 @@
     "location": [489254.1, 542036.6, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Kebab",
-    "enemyTypes": ["DA_EnemyType_Kebab_Gatling"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3810,7 +3493,6 @@
     "location": [489129.8, 542036.6, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Kebab",
-    "enemyTypes": ["DA_EnemyType_Kebab_Gatling"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3822,7 +3504,6 @@
     "location": [489129.8, 542158.8, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Kebab",
-    "enemyTypes": ["DA_EnemyType_Kebab_Gatling"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3834,7 +3515,6 @@
     "location": [489223.1, 542158.8, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Kebab",
-    "enemyTypes": ["DA_EnemyType_Kebab_Gatling"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3846,7 +3526,6 @@
     "location": [489223.1, 542062.1, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Kebab",
-    "enemyTypes": ["DA_EnemyType_Kebab_Gatling"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3858,7 +3537,6 @@
     "location": [489246.9, 542178.0, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3870,7 +3548,6 @@
     "location": [489347.4, 542178.0, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3882,7 +3559,6 @@
     "location": [489347.4, 542072.8, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3894,7 +3570,6 @@
     "location": [489214.2, 542072.8, -41199.1],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Sniper",
-    "enemyTypes": ["DA_EnemyType_Sniper"],
     "routes": [],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3906,7 +3581,6 @@
     "location": [517754.5, 550534.7, -41743.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_HeavySingle",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02", "DA_EnemyType_HeavyDrone_Laser"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A702317D065B02_2067935750"],
     "groupSearchRadius": 4500.0,
     "spawnAreaRadius": 2000.0
@@ -3918,7 +3592,6 @@
     "location": [474407.5, 548577.3, -34688.4],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_RocketeerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDroneMissile", "DA_EnemyType_LightDrone_02"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A702317D3B5702_1401728833"],
     "groupSearchRadius": 7000.0,
     "spawnAreaRadius": 2000.0
@@ -3930,7 +3603,6 @@
     "location": [451332.5, 544277.3, -37950.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_VaporizerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B18117CA02_1159779455"],
     "groupSearchRadius": 7000.0,
     "spawnAreaRadius": 2000.0
@@ -3942,7 +3614,6 @@
     "location": [497070.0, 577002.3, -37950.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_VaporizerGroup_01",
-    "enemyTypes": ["DA_EnemyType_HeavyDrone_Laser", "DA_EnemyType_EliteDrone_Flamethrower", "DA_EnemyType_LightDrone_02", "DA_EnemyType_LightDroneElite"],
     "routes": ["BP_SplinePath_C_UAID_ECE7A707B18117CA02_1333309457"],
     "groupSearchRadius": 7000.0,
     "spawnAreaRadius": 2000.0
@@ -3954,7 +3625,6 @@
     "location": [519228.0, 546293.8, -43999.9],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Peppermint",
-    "enemyTypes": ["DA_EnemyType_Peppermint"],
     "routes": [],
     "groupSearchRadius": 20000.0,
     "spawnAreaRadius": 5000.0
@@ -3966,7 +3636,6 @@
     "location": [438383.9, 593912.2, -36323.8],
     "yaw": 0.0,
     "enemyTable": "EGT_StaticWorld_Spearmint",
-    "enemyTypes": ["DA_EnemyType_Spearmint"],
     "routes": [],
     "groupSearchRadius": 20000.0,
     "spawnAreaRadius": 5000.0
