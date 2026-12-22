@@ -26,17 +26,56 @@ public sealed record Door(int Index, string Cell, ulong Guid, IReadOnlyList<ulon
 /// <param name="Placement">Where the map places it, with its trigger boxes.</param>
 public sealed record ExploitArea(int Index, Door Door, ulong Guid, ExploitPreventionAreaPlacement Placement)
 {
-    /// <summary>Whether a location is inside one of the area's trigger boxes.</summary>
-    /// <param name="location">World location, in centimetres.</param>
-    /// <returns>Whether it is inside.</returns>
-    public bool Contains(Vector3D location) => Placement.Triggers.Any(box => Inside(box, location));
+    // Halvings of the search for a body's point nearest to a box: well under a millimetre.
+    private const int SearchSteps = 24;
 
-    private static bool Inside(ExploitTriggerBox box, Vector3D location)
+    /// <summary>The capsule of a standing player, whose overlap with a trigger box counts; without one only the feet do.</summary>
+    public PlayerStartCapsule Body { get; init; }
+
+    /// <summary>
+    /// Whether a player at a location touches one of the area's trigger boxes with any part of their body: a room's floor
+    /// can lie a little below its boxes.
+    /// </summary>
+    /// <param name="feet">World location of the feet, in centimetres.</param>
+    /// <returns>Whether they do.</returns>
+    public bool Contains(Vector3D feet) => Placement.Triggers.Any(box => Touches(box, feet));
+
+    // The capsule is every point within its radius of an upright segment. The distance from the box to a point of the
+    // segment has a single minimum along it.
+    private bool Touches(ExploitTriggerBox box, Vector3D feet)
+    {
+        double low = feet.Z + Body.Radius;
+        double high = Math.Max(low, feet.Z + (2 * Body.HalfHeight) - Body.Radius);
+        double reach = Body.Radius * Body.Radius;
+        double farthest = ((high - low) / 2) + Body.Radius;
+        if (DistanceSquared(box, feet with { Z = (low + high) / 2 }) > farthest * farthest)
+        {
+            return false;
+        }
+
+        for (int step = 0; step < SearchSteps && high > low; step++)
+        {
+            double third = (high - low) / 3;
+            if (DistanceSquared(box, feet with { Z = low + third }) <= DistanceSquared(box, feet with { Z = high - third }))
+            {
+                high -= third;
+            }
+            else
+            {
+                low += third;
+            }
+        }
+
+        return DistanceSquared(box, feet with { Z = (low + high) / 2 }) <= reach;
+    }
+
+    private static double DistanceSquared(ExploitTriggerBox box, Vector3D location)
     {
         Vector3D offset = new(location.X - box.Center.X, location.Y - box.Center.Y, location.Z - box.Center.Z);
-        return Math.Abs(Dot(offset, box.Rotation.Rotate(new Vector3D(1, 0, 0)))) <= box.HalfExtent.X
-            && Math.Abs(Dot(offset, box.Rotation.Rotate(new Vector3D(0, 1, 0)))) <= box.HalfExtent.Y
-            && Math.Abs(Dot(offset, box.Rotation.Rotate(new Vector3D(0, 0, 1)))) <= box.HalfExtent.Z;
+        double x = Math.Max(0, Math.Abs(Dot(offset, box.Rotation.Rotate(new Vector3D(1, 0, 0)))) - box.HalfExtent.X);
+        double y = Math.Max(0, Math.Abs(Dot(offset, box.Rotation.Rotate(new Vector3D(0, 1, 0)))) - box.HalfExtent.Y);
+        double z = Math.Max(0, Math.Abs(Dot(offset, box.Rotation.Rotate(new Vector3D(0, 0, 1)))) - box.HalfExtent.Z);
+        return (x * x) + (y * y) + (z * z);
     }
 
     private static double Dot(Vector3D a, Vector3D b) => (a.X * b.X) + (a.Y * b.Y) + (a.Z * b.Z);
@@ -94,7 +133,10 @@ public sealed class DoorCatalog
         Dictionary<(string Cell, string Actor), ExploitPreventionAreaPlacement> areas = map.ExploitPreventionAreas.ToDictionary(area => (area.Cell, area.Actor));
         Areas = [.. doors.Where(door => door.Area is not null).Select((door, index) => new ExploitArea(index, door, door.Area!.Value,
             areas.GetValueOrDefault((door.Cell, map.Doors[door.Index].ExploitPreventionArea!))
-                ?? throw new WorldPreparationException($"Door {map.Doors[door.Index].Actor} names the unknown exploit prevention area {map.Doors[door.Index].ExploitPreventionArea}")))];
+                ?? throw new WorldPreparationException($"Door {map.Doors[door.Index].Actor} names the unknown exploit prevention area {map.Doors[door.Index].ExploitPreventionArea}"))
+        {
+            Body = map.PlayerStartCapsule,
+        })];
 
         return;
 
