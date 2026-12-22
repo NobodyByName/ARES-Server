@@ -1,6 +1,8 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.Maps;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
 
@@ -17,6 +19,9 @@ public readonly record struct ArcRouteStart(Vector3D Location, double Along);
 /// </summary>
 public sealed partial class WorldArcs
 {
+    // How far above and below a rolling ARC's start point its ground is looked for, in centimetres.
+    private const double StartRise = 200;
+
     // The raised heights of the routes ARCs flew so far, by collision, route name and body radius.
     private readonly Dictionary<(CollisionWorld Collision, string Route, double BodyRadius), double[]?> _routeLifts = [];
 
@@ -44,6 +49,13 @@ public sealed partial class WorldArcs
     // spawner, or beside or above the ARC that is there.
     private WorldArc Launch(ArcClass arc, ArcSpawner spawner, SplinePathPlacement? route, ArcRouteStart? start, IArcMovement movement, CollisionWorld? collision, Random random)
     {
+        if (movement is ArcRollingProfile rolling)
+        {
+            Vector3D floor = Beside(rolling, start?.Location ?? StartPlace(rolling, spawner.Location, collision), collision);
+            WorldArc ball = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), floor, default) { Spawner = spawner };
+            return Roll(ball, rolling, spawner.Yaw * Math.PI / 180, collision, random.Next());
+        }
+
         ArcMovementProfile profile = Flying(movement);
         ArcHomePoints homes = Homes(spawner, route, profile);
         int home = start is { } along ? NearestAlong(homes, along.Along) : homes.Nearest(spawner.Location);
@@ -81,16 +93,24 @@ public sealed partial class WorldArcs
         }
     }
 
-    /// <summary>Where an ARC starts at a point: raised out of the ground.</summary>
+    /// <summary>Where an ARC starts at a point: a flying one raised out of the ground, a rolling one on the ground below.</summary>
     /// <param name="movement">How it moves.</param>
     /// <param name="point">The point, in world centimetres.</param>
     /// <param name="collision">The map's collision, or null.</param>
     /// <returns>The place of its middle.</returns>
-    internal static Vector3D StartPlace(IArcMovement movement, Vector3D point, CollisionWorld? collision) =>
-        ArcFlight.StartPlace(Flying(movement), point, collision);
+    internal static Vector3D StartPlace(IArcMovement movement, Vector3D point, CollisionWorld? collision)
+    {
+        if (movement is not ArcRollingProfile rolling)
+        {
+            return ArcFlight.StartPlace(Flying(movement), point, collision);
+        }
+
+        double floor = collision?.GroundHeight(point.X, point.Y, point.Z + StartRise, 2 * StartRise, CollisionChannelMask.Of(GameCollisionChannels.Minion)) ?? point.Z;
+        return point with { Z = floor + rolling.BodyRadius + 1 };
+    }
 
     private static ArcMovementProfile Flying(IArcMovement movement) =>
-        movement as ArcMovementProfile ?? throw new ArgumentException("Not a flying movement", nameof(movement));
+        movement as ArcMovementProfile ?? throw new ArgumentException("Neither a flying nor a rolling movement", nameof(movement));
 
     private static ArcHomePoints Homes(ArcSpawner spawner, SplinePathPlacement? route, ArcMovementProfile profile) =>
         ArcRoutes.HomePoints(spawner, route, Math.Max(profile.HomePointSpacing * spawner.GroupSearchRadius, profile.MinHomePointSpacing));

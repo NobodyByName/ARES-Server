@@ -9,6 +9,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
+using Ares.Raid.World.Navigation;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Raid.World.Sight;
@@ -93,6 +94,10 @@ public sealed class RaidWorld
             SightBlockers = SightBlockers,
             Shooting = GameData.ArcShooting,
             BulletLanded = hit => ApplyArcBullet(hit),
+            RollingData = new ArcRollingData(GameData.ArcRolling, GameData.ArcSelfDestruct, GameData.Data.ArcExplosions.ByClass,
+                GameData.GroundMesh is { } ground ? new GroundNavigation(ground) : null),
+            Blast = new ArcBlast(Collision, GameData.Map.PlayerStartCapsule),
+            BlastLanded = hit => ApplyArcBlast(hit),
             Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
         };
         SightLines sight = new(Collision, SightBlockers);
@@ -227,6 +232,26 @@ public sealed class RaidWorld
         }
 
         return outcome;
+    }
+
+    /// <summary>
+    /// Lands an ARC's explosion on a player it reached (<see cref="WorldArcs.BlastLanded"/>), through
+    /// <see cref="PlayerDamage"/>. A player who left the raid, left it with an elevator or vanished meanwhile takes nothing.
+    /// </summary>
+    /// <param name="hit">The explosion and what the player takes of it.</param>
+    /// <returns>What the hit did; null when it landed on no one.</returns>
+    public PlayerDamageOutcome? ApplyArcBlast(ArcBlastLanding hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        RaidPlayer? player = Players.FirstOrDefault(candidate => State.FindPlayer(candidate.Id) is { } world && world.AiTarget == hit.Player.Target);
+        if (player is not { Left: false, Departed: false, Vanished: false })
+        {
+            return null;
+        }
+
+        Vector3D toward = hit.Player.Direction;
+        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Origin, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag);
+        return PlayerDamage.Apply(player, hit.Player.Hit, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} explosion"), shown);
     }
 
     /// <summary>

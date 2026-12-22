@@ -28,7 +28,7 @@ public sealed partial class WorldArcs
 
     /// <summary>Whether an ARC is a wreck that has come to rest (or one that cannot move).</summary>
     /// <param name="arc">The ARC.</param>
-    public bool WreckAtRest(WorldArc arc) => IsWreck(arc) && _motions[arc.Index].Hit is not { AtRest: false };
+    public bool WreckAtRest(WorldArc arc) => IsWreck(arc) && _motions[arc.Index] is { Hit: not { AtRest: false }, Rolling: not { Body.Asleep: false } };
 
     /// <summary>
     /// The blackboard state an ARC's channel opens with: its state, but for a wreck its damage table as it was just before
@@ -41,7 +41,7 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         return _motions[arc.Index].Health is { Life: ArcLife.Dead } health
-            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), _motions[arc.Index].CombatRecord, health.TableBeforeDeath)
+            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), _motions[arc.Index].CombatRecord, health.TableBeforeDeath, own: Own(arc))
             : State(arc);
     }
 
@@ -122,5 +122,7 @@ public sealed partial class WorldArcs
     }
 
     private string FrameInteractionName(WorldArc arc) =>
-        Arcs.PartInteractionName(arc.Class, Arcs.FramePartKind, _motions[arc.Index].Health?.Model.FramePartId ?? 0);
+        arc.Class.SearchedPart is { } part
+        ? Arcs.PartInteractionName(arc.Class, part.Kind, part.PartId)
+        : Arcs.PartInteractionName(arc.Class, Arcs.FramePartKind, _motions[arc.Index].Health?.Model.FramePartId ?? 0);
 }

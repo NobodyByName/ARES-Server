@@ -1,0 +1,318 @@
+using Ares.Common.Game.Enemies;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Navigation;
+using Ares.Structs.Core.Geometry;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>What a rolling ARC does (<see cref="ArcRollerPilot"/>).</summary>
+public enum ArcRollerMode
+{
+    /// <summary>It never moves by itself.</summary>
+    Dormant,
+
+    /// <summary>It roams around its home.</summary>
+    Roam,
+
+    /// <summary>It looks for a target around the last known place of it.</summary>
+    Search,
+
+    /// <summary>It goes after a target.</summary>
+    Chase,
+
+    /// <summary>It brakes hard and holds, facing its target.</summary>
+    Stop,
+}
+
+/// <summary>
+/// A rolling ARC: its body (<see cref="ArcRoller"/>) and what drives it in each <see cref="ArcRollerMode"/>. Roaming, it
+/// rolls to a random place it can reach around its home (<see cref="ArcRoamProfile"/>), pauses, and goes on; carried away
+/// from home it first goes back, and when it cannot it makes its home where it is. Searching, it rolls to where the target
+/// was last known, looks around by turning on the spot, and goes on to places around there
+/// (<see cref="ArcRollingSearchProfile"/>). Chasing, it goes after the target as that moves, and holds when it is there or
+/// finds no way. A place it is stuck on the way to, it gives up. It is deterministic for its seed.
+/// </summary>
+public sealed class ArcRollerPilot
+{
+    // Places it draws before it leaves the next try for later, how long it waits then (seconds), and how far from a place it
+    // drew the ground may be (centimetres).
+    private const int Draws = 8;
+    private const double RetrySeconds = 0.5;
+    private const double GroundDistance = 300;
+
+    // Room it leaves between the places it draws and the edge of its area, to turn in (centimetres).
+    private const double TurnRoom = 100;
+
+    // Times in a row it fails to get home before it makes its home where it is.
+    private const int MaxFailures = 3;
+
+    // A last known place this far (centimetres) from the one before is a new one.
+    private const double NewPlaceDistance = 300;
+
+    // Where it looks for ledges around a place it drew.
+    private static readonly Double3[] s_edges = [new(1, 0, 0), new(-1, 0, 0), new(0, 1, 0), new(0, -1, 0)];
+
+    private readonly ArcRollingProfile _profile;
+    private readonly IGroundPaths? _paths;
+    private readonly Random _random;
+    private readonly ArcRollerRoute _route;
+    private readonly Func<double, ArcRollerDrive> _drive;
+    private readonly Func<Double3, bool> _atHome;
+
+    private Double3 _home;
+    private Double3? _target;
+    private bool _started;
+    private bool _going;
+    private double _giveUpAt;
+    private double _waitUntil;
+    private int _failures;
+
+    // The last known place it searches around, the end of its look around, and its next turn while it looks.
+    private Double3? _searched;
+    private double _turnAt;
+    private double? _look;
+
+    /// <summary>Places a rolling ARC; its home is where it starts, and it drops to the ground below.</summary>
+    /// <param name="profile">How it rolls.</param>
+    /// <param name="location">The ball's centre, in world centimetres.</param>
+    /// <param name="yaw">Its heading, in radians.</param>
+    /// <param name="collision">The map's collision, or null to roll on a plane with nothing in its way.</param>
+    /// <param name="paths">Finds ways over the map's ground, or null to go straight and look to the sides.</param>
+    /// <param name="seed">Seed of its choices.</param>
+    /// <param name="clock">Raid clock now, in seconds, or null to take the time of the first advance.</param>
+    public ArcRollerPilot(ArcRollingProfile profile, Vector3D location, double yaw, CollisionWorld? collision, IGroundPaths? paths, int seed, double? clock = null)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        (_profile, _paths, _random, _home) = (profile, paths, new Random(seed), Double3.From(location));
+        Body = new ArcRoller(profile, location, yaw, collision, clock);
+        _route = new ArcRollerRoute(profile, Body, paths, _random);
+        _drive = Drive;
+        _atHome = place => Within(place, _home, _profile.Roam.Radius);
+    }
+
+    /// <summary>Its body: where it is, how it is turned, and what pushes and hits it.</summary>
+    public ArcRoller Body { get; }
+
+    /// <summary>What it does.</summary>
+    private ArcRollerMode Mode { get; set; }
+
+    /// <summary>The place it roams around, in world centimetres.</summary>
+    public Vector3D Home => _home.ToVector3D();
+
+    /// <summary>Whether it holds because it finds no way to where it wants to go; chasing, it tries again after a while.</summary>
+    public bool Blocked => _going && _route.Failed;
+
+    /// <summary>Moves it on to a time on the raid clock.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="mode">What it does until then.</param>
+    /// <param name="target">
+    /// Where its target is (<see cref="ArcRollerMode.Chase"/>, <see cref="ArcRollerMode.Stop"/>) or was last known to be
+    /// (<see cref="ArcRollerMode.Search"/>), in world centimetres, or null without one.
+    /// </param>
+    public void Advance(double now, ArcRollerMode mode, Vector3D? target = null)
+    {
+        if (mode != Mode || !_started)
+        {
+            (Mode, _started, _going, _waitUntil, _failures, _searched, _look) = (mode, true, false, now, 0, null, null);
+            if (mode == ArcRollerMode.Roam)
+            {
+                _waitUntil = now + (_random.NextDouble() * _profile.Roam.MinPauseSeconds);
+            }
+        }
+
+        _target = target is { } place ? Double3.From(place) : null;
+        Body.Advance(now, _drive);
+    }
+
+    private static bool Within(Double3 place, Double3 center, double radius) => ((place - center) with { Z = 0 }).LengthSquared() <= radius * radius;
+
+    private double Between(double least, double most) => least + ((most - least) * _random.NextDouble());
+
+    private double? ToTarget() => _target is { } target ? Math.Atan2(target.Y - Body.Center.Y, target.X - Body.Center.X) : null;
+
+    // What it wants to do in a step.
+    private ArcRollerDrive Drive(double clock) => Mode switch
+    {
+        ArcRollerMode.Roam => Roam(clock),
+        ArcRollerMode.Search => Search(clock),
+        ArcRollerMode.Chase => Chase(clock),
+        ArcRollerMode.Stop => ArcRollerDrive.Hold(_profile.StopBraking, ToTarget()),
+        _ => ArcRollerDrive.Hold(_profile.StopBraking),
+    };
+
+    private ArcRollerDrive Chase(double clock)
+    {
+        if (_target is not { } target)
+        {
+            _going = false;
+            return ArcRollerDrive.Hold(_profile.Chase.Braking);
+        }
+
+        if (!_going)
+        {
+            _route.Begin(target, clock);
+            _going = true;
+        }
+
+        _route.Pursue(target, clock);
+        return _route.Steer(clock, _profile.Chase, _profile.MaxChaseDrop);
+    }
+
+    private ArcRollerDrive Roam(double clock)
+    {
+        if (_going)
+        {
+            ArcRollerDrive drive = _route.Steer(clock, _profile.Idle, _profile.MaxIdleDrop, _atHome(Body.Center) ? _atHome : null);
+            if (_route.Arrived)
+            {
+                (_going, _failures, _waitUntil) = (false, 0, clock + Between(_profile.Roam.MinPauseSeconds, _profile.Roam.MaxPauseSeconds));
+            }
+            else if (_route.Failed || clock >= _giveUpAt)
+            {
+                Fail(clock);
+            }
+
+            return _going ? drive : ArcRollerDrive.Hold(_profile.Idle.Braking);
+        }
+
+        if (clock < _waitUntil || !Body.Stopped)
+        {
+            return ArcRollerDrive.Hold(_profile.Idle.Braking);
+        }
+
+        if (_atHome(Body.Center))
+        {
+            Leave(clock, _home, _profile.Roam.Radius, _profile.Roam.Radius, _profile.Idle);
+        }
+        else
+        {
+            Head(clock, _home, _profile.Idle);
+        }
+
+        return ArcRollerDrive.Hold(_profile.Idle.Braking);
+    }
+
+    // Gives up the place it goes to; when it cannot get home after a few tries it makes its home where it is.
+    private void Fail(double clock)
+    {
+        (_going, _waitUntil) = (false, clock + RetrySeconds);
+        _failures = _atHome(Body.Center) ? 0 : _failures + 1;
+        if (_failures >= MaxFailures)
+        {
+            (_home, _failures, _waitUntil) = (Body.Center, 0, clock + _profile.Roam.MinPauseSeconds);
+        }
+    }
+
+    private ArcRollerDrive Search(double clock)
+    {
+        if (_target is { } target && (_searched is not { } last || !Within(target, last, NewPlaceDistance)))
+        {
+            (_searched, _look) = (target, null);
+            Head(clock, target, _profile.Alert);
+        }
+
+        Double3 center = _searched ??= Body.Center;
+        if (_going)
+        {
+            ArcRollerDrive drive = _route.Steer(clock, _profile.Alert, _profile.MaxIdleDrop);
+            if (_route is { Arrived: false, Failed: false } && clock < _giveUpAt)
+            {
+                return drive;
+            }
+
+            (_going, _look) = (false, null);
+        }
+
+        if (_look is null)
+        {
+            (_waitUntil, _turnAt, _look) = (clock + _profile.Search.LookSeconds, clock, Body.Heading);
+        }
+
+        if (clock < _waitUntil)
+        {
+            if (clock >= _turnAt)
+            {
+                // Somewhere else each time: at least a quarter turn away.
+                (_look, _turnAt) = (Body.Heading + Between(Math.PI / 2, 3 * Math.PI / 2), clock + _profile.Search.TurnSeconds);
+            }
+        }
+        else if (Body.Stopped)
+        {
+            Leave(clock, center, _profile.Search.Radius, 2 * _profile.Search.Radius, _profile.Alert);
+        }
+
+        return ArcRollerDrive.Hold(_profile.Alert.Braking, _look);
+    }
+
+    // Sets off for a place, however far, with time enough for the way there and back.
+    private void Head(double clock, Double3 place, ArcRollingGait gait)
+    {
+        _route.Begin(place, clock);
+        (_going, _giveUpAt) = (true, clock + _profile.Roam.MaxSeconds + (2 * (place - Body.Center).Length() / gait.Speed));
+    }
+
+    // Sets off for a random place within a radius around a centre that it can reach without leaving that radius, or waits a
+    // moment when it finds none.
+    private void Leave(double clock, Double3 center, double radius, double farthest, ArcRollingGait gait)
+    {
+        Double3 at = Body.Center;
+        for (int draw = 0; draw < Draws; draw++)
+        {
+            double angle = 2 * Math.PI * _random.NextDouble();
+            double distance = Between(_profile.Roam.MinDistance, farthest);
+            Double3 place = at + new Double3(distance * Math.Cos(angle), distance * Math.Sin(angle), 0);
+            if (!Within(place, center, radius - TurnRoom) || OnGround(place) is not { } ground || !Within(ground, center, radius))
+            {
+                continue;
+            }
+
+            IReadOnlyList<Vector3D>? corners = _paths?.Find((at with { Z = at.Z - _profile.BodyRadius }).ToVector3D(), ground.ToVector3D());
+            if (corners is not null && (corners.Count == 0 || Length(at, corners) > gait.Speed * _profile.Roam.MaxSeconds
+                || (Within(at, center, radius) && corners.Any(corner => !Within(Double3.From(corner), center, radius)))))
+            {
+                break;
+            }
+
+            _route.Begin(corners is null ? ground : Double3.From(corners[^1]), clock, corners);
+            (_going, _giveUpAt) = (true, clock + _profile.Roam.MaxSeconds);
+            return;
+        }
+
+        _waitUntil = clock + RetrySeconds;
+    }
+
+    private static double Length(Double3 from, IReadOnlyList<Vector3D> corners)
+    {
+        double length = 0;
+        foreach (Vector3D corner in corners)
+        {
+            length += (Double3.From(corner) - from).Length();
+            from = Double3.From(corner);
+        }
+
+        return length;
+    }
+
+    // The ground at a place it drew, or null when there is none it can roll on near its height.
+    private Double3? OnGround(Double3 place)
+    {
+        if (_paths is not null)
+        {
+            return _paths.Nearest(place.ToVector3D(), GroundDistance) is { } near ? Double3.From(near) : null;
+        }
+
+        if (!Body.Ground.Exists)
+        {
+            return place;
+        }
+
+        if (Body.Ground.FloorBelow(place with { Z = place.Z + GroundDistance }, 2 * GroundDistance) is not { } floor)
+        {
+            return null;
+        }
+
+        // Not next to a ledge, where it could not turn.
+        Double3 ground = place with { Z = floor + _profile.BodyRadius };
+        return s_edges.All(edge => Body.Ground.FloorBelow(ground + (edge * TurnRoom), _profile.BodyRadius + _profile.MaxIdleDrop) is not null) ? ground : null;
+    }
+}

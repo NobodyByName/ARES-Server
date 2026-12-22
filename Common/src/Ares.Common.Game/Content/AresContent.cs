@@ -108,6 +108,8 @@ public sealed class AresContent
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         Dictionary<ArcClass, ArcMovementProfile> movement = [];
+        Dictionary<ArcClass, ArcRollingProfile> rolling = [];
+        Dictionary<ArcClass, ArcSelfDestructProfile> selfDestruct = [];
         Dictionary<ArcClass, ArcAwarenessProfile> awareness = [];
         Dictionary<ArcClass, ArcDamageProfile> damage = [];
         Dictionary<ArcClass, ArcShootingProfile> shooting = [];
@@ -115,13 +117,26 @@ public sealed class AresContent
         {
             string file = ArcFile(arc);
             ArcDocument document = Read<ArcDocument>(file);
-            movement[arc] = ArcContent.Movement(arc.Name, document.Movement, problem => Invalid(file, problem));
+            switch (document)
+            {
+                case { Movement: { } flying, Shooting: { } fire, Rolling: null, SelfDestruct: null }:
+                    movement[arc] = ArcContent.Movement(arc.Name, flying, problem => Invalid(file, problem));
+                    shooting[arc] = ArcShootingContent.Profile(arc.Name, fire, problem => Invalid(file, problem));
+                    break;
+                case { Movement: null, Shooting: null, Rolling: { } ball, SelfDestruct: { } trigger }:
+                    rolling[arc] = ArcRollingContent.Rolling(arc.Name, ball, problem => Invalid(file, problem));
+                    selfDestruct[arc] = ArcRollingContent.SelfDestruct(arc.Name, trigger, problem => Invalid(file, problem));
+                    break;
+                default:
+                    throw Invalid(file, $"{arc.Name} needs either movement and shooting, or rolling and selfDestruct");
+            }
+
             awareness[arc] = ArcAwarenessContent.Profile(arc.Name, document.Awareness, problem => Invalid(file, problem));
             damage[arc] = ArcDamageContent.Profile(arc.Name, document.Damage, problem => Invalid(file, problem));
-            shooting[arc] = ArcShootingContent.Profile(arc.Name, document.Shooting, problem => Invalid(file, problem));
         }
 
         (ArcMovement, ArcAwareness, ArcShooting) = (movement.AsReadOnly(), awareness.AsReadOnly(), shooting.AsReadOnly());
+        (ArcRolling, ArcSelfDestruct) = (rolling.AsReadOnly(), selfDestruct.AsReadOnly());
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), damage, problem => Invalid(ArcDamageFile, problem));
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
@@ -256,8 +271,14 @@ public sealed class AresContent
     /// <summary>Quality level of an item's menu description, by technical name; items absent here have quality 0.</summary>
     public IReadOnlyDictionary<string, long> QualityLevels { get; }
 
-    /// <summary>How each ARC the servers spawn moves while idle.</summary>
+    /// <summary>How each flying ARC the servers spawn moves.</summary>
     public IReadOnlyDictionary<ArcClass, ArcMovementProfile> ArcMovement { get; }
+
+    /// <summary>How each rolling ARC the servers spawn moves.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcRollingProfile> ArcRolling { get; }
+
+    /// <summary>When each ARC that blows itself up does so.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcSelfDestructProfile> ArcSelfDestruct { get; }
 
     /// <summary>How raids fill their map with ARCs on their own, and how killed ARCs come back.</summary>
     public ArcPopulationSettings ArcPopulation { get; }
@@ -271,7 +292,7 @@ public sealed class AresContent
     /// <summary>How each ARC the servers spawn perceives players.</summary>
     public IReadOnlyDictionary<ArcClass, ArcAwarenessProfile> ArcAwareness { get; }
 
-    /// <summary>When and how each ARC the servers spawn fires its weapon.</summary>
+    /// <summary>When and how each flying ARC the servers spawn fires its weapon.</summary>
     public IReadOnlyDictionary<ArcClass, ArcShootingProfile> ArcShooting { get; }
 
     /// <summary>The player damage rules the game data does not hold.</summary>

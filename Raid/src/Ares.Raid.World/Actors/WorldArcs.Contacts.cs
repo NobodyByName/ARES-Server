@@ -64,9 +64,9 @@ public sealed partial class WorldArcs
                 continue;
             }
 
-            IArcPushable? mover = (IArcPushable?)motion.Hit ?? motion.Flight;
+            IArcPushable? mover = (IArcPushable?)motion.Rolling?.Body ?? (IArcPushable?)motion.Hit ?? motion.Flight;
             bool idle = motion.Hit is null && motion.Flight is not null;
-            body.Read(mover, Double3.From(_arcs[index].Location), idle || motion.Engaged is not null, idle);
+            body.Read(mover, Double3.From(_arcs[index].Location), idle || motion.Engaged is not null || (motion.Rolling is not null && !IsWreck(_arcs[index])), idle);
             _bodies.Add(body);
         }
     }
@@ -111,7 +111,7 @@ public sealed partial class WorldArcs
 
     // A place for a new ARC: the one asked for, or when another ARC is there the nearest free one around or above it that
     // the way to is clear. Without any it keeps its place, and the two push each other apart.
-    private Vector3D Beside(ArcMovementProfile? profile, Vector3D location, CollisionWorld? collision)
+    private Vector3D Beside(IArcMovement? profile, Vector3D location, CollisionWorld? collision)
     {
         if (profile is null || Free(profile, location))
         {
@@ -119,7 +119,7 @@ public sealed partial class WorldArcs
         }
 
         double spacing = 2 * profile.Contact.Clearance;
-        for (int level = 0; level < Levels; level++)
+        for (int level = 0; level < (profile is ArcRollingProfile ? 1 : Levels); level++)
         {
             for (int ring = level == 0 ? 1 : 0; ring <= Rings; ring++)
             {
@@ -140,11 +140,11 @@ public sealed partial class WorldArcs
     }
 
     // Whether no ARC's body touches that of an ARC at a place.
-    private bool Free(ArcMovementProfile profile, Vector3D place)
+    private bool Free(IArcMovement profile, Vector3D place)
     {
         for (int index = 0; index < _arcs.Count; index++)
         {
-            if (!_arcs[index].Destroyed && _motions[index].Profile is { } other
+            if (!_arcs[index].Destroyed && _motions[index].Movement is { } other
                 && ArcRoutes.Distance(Pose(_arcs[index]).Location, place) < profile.Contact.Radius + other.Contact.Radius)
             {
                 return false;

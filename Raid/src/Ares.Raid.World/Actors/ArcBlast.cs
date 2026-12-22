@@ -1,0 +1,139 @@
+using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Players;
+using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>An ARC a blast may reach, as the ball around its middle.</summary>
+/// <param name="Index">Index in <see cref="WorldArcs.All"/>.</param>
+/// <param name="Centre">Its middle, in world centimetres.</param>
+/// <param name="Radius">Radius of the ball, in centimetres.</param>
+public readonly record struct ArcBlastBody(int Index, Vector3D Centre, double Radius);
+
+/// <summary>A player a blast hits.</summary>
+/// <param name="Target">The character's <see cref="ArcAiState.TargetComponentName"/> component (see <see cref="ArcSensedPlayer"/>).</param>
+/// <param name="Share">The share of the blast's damage the player takes.</param>
+/// <param name="Hit">The hit.</param>
+/// <param name="Direction">From the blast to the middle of the character (unit); zero when it is right there.</param>
+public sealed record ArcBlastPlayerHit(ulong Target, double Share, PlayerHit Hit, Vector3D Direction);
+
+/// <summary>An ARC a blast hits.</summary>
+/// <param name="Index">Index in <see cref="WorldArcs.All"/>.</param>
+/// <param name="Share">The share of the blast's damage it takes as a whole (see <see cref="ArcExplosionRules.Spread"/>).</param>
+/// <param name="Direction">From the blast to the ARC's middle (unit); zero when it is right there.</param>
+public sealed record ArcBlastArcHit(int Index, double Share, Vector3D Direction);
+
+/// <summary>Whom a blast hits.</summary>
+/// <param name="Players">The players, up or downed.</param>
+/// <param name="Arcs">The ARCs.</param>
+public sealed record ArcBlastHits(IReadOnlyList<ArcBlastPlayerHit> Players, IReadOnlyList<ArcBlastArcHit> Arcs);
+
+/// <summary>
+/// Works out whom an explosion reaches in one raid's world, and changes nothing. The blast is a sphere: it reaches a player
+/// or an ARC whose body the sphere touches, unless the world's collision stands between it and every point of the body it
+/// looks at. A player takes the share for the distance to the middle of the body, an ARC the one for the distance to its
+/// surface.
+/// </summary>
+/// <param name="collision">The raid's collision; without, nothing shields from a blast.</param>
+/// <param name="standing">The capsule of a standing character.</param>
+public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule standing)
+{
+    // The points of a body a blast looks at besides its middle, as shares of the body's size: to the side as seen from the
+    // blast, away from the blast, and up. Right above or below the blast it looks at others.
+    private static readonly Double3[] s_points = [new(0, 0, 0.8), new(0.7, 0, 0.4), new(-0.7, 0, 0.4), new(0.7, 0, -0.65), new(-0.7, 0, -0.65)];
+    private static readonly Double3[] s_steepPoints = [new(0, -0.5, 0.8), new(0, 0.5, -0.8), new(0.7, 0, 0), new(-0.7, 0, 0)];
+
+    // From this many degrees up or down on, a body counts as right above or below the blast.
+    private const double SteepDegrees = 70;
+
+    /// <summary>Whom an explosion hits.</summary>
+    /// <param name="explosion">The explosion.</param>
+    /// <param name="origin">Where it goes off, in world centimetres.</param>
+    /// <param name="players">The players in the raid; it spares the dead.</param>
+    /// <param name="arcs">The other ARCs in the raid that are no wrecks.</param>
+    /// <returns>The players and ARCs that take damage, in the order given.</returns>
+    public ArcBlastHits Resolve(ArcExplosion explosion, Vector3D origin, IEnumerable<ArcSensedPlayer> players, IEnumerable<ArcBlastBody> arcs)
+    {
+        ArgumentNullException.ThrowIfNull(explosion);
+        ArgumentNullException.ThrowIfNull(players);
+        ArgumentNullException.ThrowIfNull(arcs);
+        Double3 from = Double3.From(origin);
+        List<ArcBlastPlayerHit> playerHits = [];
+        foreach (ArcSensedPlayer player in players.Where(player => player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
+        {
+            double halfHeight = HalfHeight(player);
+            Double3 centre = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
+            double share = ArcExplosionRules.Share(explosion.Area, Nearest(from, centre, standing.Radius, halfHeight), (centre - from).Length());
+            if (ArcExplosionRules.PlayerHit(explosion, share) is { } hit
+                && (!explosion.Area.Occluded || Reaches(from, centre, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex)))
+            {
+                playerHits.Add(new ArcBlastPlayerHit(player.Target, share, hit, Direction(from, centre)));
+            }
+        }
+
+        return new ArcBlastHits(playerHits, [.. arcs.Select(arc => ArcHit(explosion, from, arc)).OfType<ArcBlastArcHit>()]);
+    }
+
+    // What the blast does to another ARC, or null when it does not reach it.
+    private ArcBlastArcHit? ArcHit(ArcExplosion explosion, Double3 from, ArcBlastBody arc)
+    {
+        Double3 centre = Double3.From(arc.Centre);
+        double nearest = Nearest(from, centre, arc.Radius, arc.Radius);
+        double share = ArcExplosionRules.Share(explosion.Area, nearest, nearest);
+        return share > 0
+            && (!explosion.Area.Occluded || Reaches(from, centre, arc.Radius, arc.Radius, ArcExplosionDefaults.PartOcclusionTraceChannel, CollisionComplexity.Simple))
+                ? new ArcBlastArcHit(arc.Index, share, Direction(from, centre))
+                : null;
+    }
+
+    private double HalfHeight(ArcSensedPlayer player)
+    {
+        bool low = player.Crouched || player.Status == PlayerStateStatus.Dbno || player.Stance is CharacterStance.Crouch or CharacterStance.Slide or CharacterStance.Dbno;
+        return low ? Math.Min(GroundContactParameters.CrouchedHalfHeight, standing.HalfHeight) : standing.HalfHeight;
+    }
+
+    // Distance from a point to an upright capsule, 0 inside it.
+    private static double Nearest(Double3 from, Double3 centre, double radius, double halfHeight)
+    {
+        double half = Math.Max(halfHeight - radius, 0);
+        Double3 axis = centre with { Z = Math.Clamp(from.Z, centre.Z - half, centre.Z + half) };
+        return Math.Max((axis - from).Length() - radius, 0);
+    }
+
+    // Whether a line from the blast to any of the body's points is clear.
+    private bool Reaches(Double3 from, Double3 centre, double radius, double halfHeight, CollisionChannel channel, CollisionComplexity complexity)
+    {
+        if (collision is null || Clear(from, centre, channel, complexity))
+        {
+            return true;
+        }
+
+        Double3 toward = centre - from;
+        double flat = Math.Sqrt((toward.X * toward.X) + (toward.Y * toward.Y));
+        bool steep = Math.Abs(toward.Z) > halfHeight && Math.Atan2(Math.Abs(toward.Z), flat) * 180 / Math.PI > SteepDegrees;
+        Double3 away = flat > 0 ? new Double3(toward.X / flat, toward.Y / flat, 0) : new Double3(1, 0, 0);
+        Double3 side = new(-away.Y, away.X, 0);
+        return (steep ? s_steepPoints : s_points).Any(point =>
+            Clear(from, centre + (side * (point.X * radius)) + (away * (point.Y * radius)) + new Double3(0, 0, point.Z * halfHeight), channel, complexity));
+    }
+
+    private bool Clear(Double3 from, Double3 to, CollisionChannel channel, CollisionComplexity complexity)
+    {
+        Double3 line = to - from;
+        double length = line.Length();
+        return !(length > 0) || collision!.Raycast(from.ToVector3D(), line.Normalized().ToVector3(), length, channel, complexity) is null;
+    }
+
+    private static Vector3D Direction(Double3 from, Double3 to)
+    {
+        Double3 line = to - from;
+        return line.LengthSquared() > 0 ? line.Normalized().ToVector3D() : default;
+    }
+}

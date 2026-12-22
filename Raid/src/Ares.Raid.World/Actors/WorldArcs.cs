@@ -207,6 +207,12 @@ public sealed partial class WorldArcs
             return null;
         }
 
+        if (RollingData?.Profiles.GetValueOrDefault(arc) is { } rolling)
+        {
+            WorldArc ball = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(rolling, location, _collision), rotation);
+            return Roll(ball, rolling, rotation.Yaw * Math.PI / 180, _collision, ball.Index);
+        }
+
         ArcMovementProfile? profile = _profiles?.GetValueOrDefault(arc);
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(profile, location, _collision), rotation);
         _arcs.Add(spawned);
@@ -252,6 +258,7 @@ public sealed partial class WorldArcs
         flight?.Avoidance = contact?.Avoidance;
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
+            Movement = profile,
             Contact = contact,
             FireLog = log,
             Fire = FireControlOf(arc.Class, log, health, ~seed),
@@ -304,6 +311,7 @@ public sealed partial class WorldArcs
         }
 
         Fire(now);
+        SelfDestruct(now);
         Land(now);
     }
 
@@ -317,6 +325,12 @@ public sealed partial class WorldArcs
     {
         WorldArc arc = _arcs[index];
         ArcPerception perception = motion.Forced is { Alertness: ArcAiState.Idle } ? ArcPerception.None : Perception(arc);
+        if (motion.Rolling is { } rolling)
+        {
+            MoveRolling(arc, motion, rolling, perception, now);
+            return;
+        }
+
         if (Engage(arc, motion, perception) is { } engaged)
         {
             engaged.Shooting = motion.Fire is { Phase: not ArcFirePhase.Idle };
@@ -365,6 +379,12 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArcMotion motion = _motions[arc.Index];
+        if (motion.Rolling is { } rolling)
+        {
+            double push = motion.Movement is ArcRollingProfile ball ? ball.HitImpulse(magnitude) : 0;
+            return !_arcs[arc.Index].Destroyed && push > 0 && rolling.Body.Hit(shotDirection, push);
+        }
+
         double impulse = motion.Profile?.Physics.HitImpulse(magnitude) ?? 0;
         double length = Math.Sqrt((shotDirection.X * shotDirection.X) + (shotDirection.Y * shotDirection.Y) + (shotDirection.Z * shotDirection.Z));
         if (_arcs[arc.Index].Destroyed || motion.Profile is not { } profile || !(impulse > 0) || !(length > 1e-6))
@@ -440,7 +460,7 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArcMotion motion = _motions[arc.Index];
-        return motion.Hit?.Pose ?? motion.Flight?.Pose
+        return motion.Rolling?.Body.Pose ?? motion.Hit?.Pose ?? motion.Flight?.Pose
             ?? new ArcPose(arc.Location, default, arc.Rotation.Yaw * Math.PI / 180, arc.Rotation.Pitch * Math.PI / 180, false);
     }
 
@@ -576,6 +596,12 @@ public sealed partial class WorldArcs
 
         public ArcMovementProfile? Profile { get; } = profile;
 
+        // How it moves, flying or rolling; null for an ARC that cannot.
+        public IArcMovement? Movement { get; init; }
+
+        // A rolling ARC's ball and self-destruct, which stand in for Flight, Hit and Engaged.
+        public ArcRolling? Rolling { get; init; }
+
         public CollisionWorld? Collision { get; } = collision;
 
         public int Seed { get; } = seed;
@@ -618,7 +644,7 @@ public sealed partial class WorldArcs
         ArgumentNullException.ThrowIfNull(arc);
         ArcMotion motion = _motions[arc.Index];
         ArcHealth? health = motion.Health;
-        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health?.Table, health?.Debris, TurretAim(arc));
+        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health?.Table, health?.Debris, TurretAim(arc), Own(arc));
     }
 
     /// <summary>A blackboard frame of an ARC: a reset when there is no baseline, otherwise a delta from it.</summary>

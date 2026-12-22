@@ -352,7 +352,7 @@ internal static class ArcContent
             row.AvoidBlockers, row.BlockerMargin, row.BlockerCost);
     }
 
-    private static ArcContactProfile Contact(string name, ArcContactDocument row, Func<string, AresContentException> invalid)
+    internal static ArcContactProfile Contact(string name, ArcContactDocument row, Func<string, AresContentException> invalid)
     {
         double[] positive = [row.Radius, row.KnockSpeed];
         double[] zeroOrMore = [row.AvoidRadius, row.AvoidLookAhead];

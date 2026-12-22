@@ -311,7 +311,7 @@ public sealed partial class PlayerChannels
 
     /// <summary>
     /// Spawns an ARC at one of the map's spawners (see <see cref="WorldArcs.Spawn(ArcClass, ArcSpawner, IReadOnlyList{SplinePathPlacement}, IArcMovement, Collision.CollisionWorld?, int)"/>):
-    /// it flies the spawner's route. It acts on the raid, not on the player.
+    /// it flies the spawner's route, or roams around the spawner when it rolls. It acts on the raid, not on the player.
     /// </summary>
     /// <param name="type">The ARC.</param>
     /// <param name="spawner">The spawner's id, ignoring case.</param>

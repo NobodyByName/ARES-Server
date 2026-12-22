@@ -62,16 +62,19 @@ public static class ArcFrames
     /// <param name="damage">Its damage table; none by default.</param>
     /// <param name="debris">Its debris list; none by default.</param>
     /// <param name="turretAim">Its turret aim; no gun aims by default.</param>
+    /// <param name="own">Values of variables its kind of ARC fills its own way, by slot; they go before all others.</param>
     /// <returns>The slots by index.</returns>
     public static IReadOnlyDictionary<int, PendulumSlot> State(ArcBlackboard blackboard, ArcPose pose, ArcAiState ai, int combatRecord = ArcCombatRecord.NeverFought,
-        ArcDamageTable? damage = null, ArcDebrisList? debris = null, ArcTurretAim? turretAim = null)
+        ArcDamageTable? damage = null, ArcDebrisList? debris = null, ArcTurretAim? turretAim = null,
+        IReadOnlyDictionary<int, IReadOnlyList<PendulumValue>>? own = null)
     {
         ArgumentNullException.ThrowIfNull(blackboard);
         ArgumentNullException.ThrowIfNull(ai);
         Dictionary<int, PendulumSlot> slots = [];
         foreach (PendulumVariable variable in blackboard.InitialState)
         {
-            IReadOnlyList<PendulumValue> values = variable.Slot == blackboard.TransformSlot ? [.. variable.Values, .. Transform(pose, blackboard.Thrusters)]
+            IReadOnlyList<PendulumValue> values = own is not null && own.TryGetValue(variable.Slot, out IReadOnlyList<PendulumValue>? special) ? special
+                : variable.Slot == blackboard.TransformSlot ? [.. variable.Values, .. Transform(pose, blackboard.Thrusters)]
                 : variable.Slot == blackboard.AiStateSlot ? ai.Values()
                 : variable.Slot == blackboard.CombatRecordSlot ? ArcCombatRecord.Values(combatRecord)
                 : variable.Slot == blackboard.DamageSlot && damage is { Entries.Count: > 0 } ? damage.Values()

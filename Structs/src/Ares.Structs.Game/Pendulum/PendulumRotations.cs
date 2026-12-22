@@ -110,6 +110,19 @@ public static class PendulumRotations
         ], field);
     }
 
+    /// <summary>A rotation from its components.</summary>
+    /// <param name="x">Component X.</param>
+    /// <param name="y">Component Y.</param>
+    /// <param name="z">Component Z.</param>
+    /// <param name="w">Component W; the four together have unit length.</param>
+    /// <param name="field">The quaternion field.</param>
+    /// <returns>The stored quaternion.</returns>
+    public static PendulumQuaternion FromComponents(double x, double y, double z, double w, PendulumQuaternionField field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        return Pack([x, y, z, w], field);
+    }
+
     /// <summary>The roll (rotation about the forward axis) of a rotation, as the engine reads it from a quaternion.</summary>
     /// <param name="quaternion">The quantized rotation.</param>
     /// <param name="field">Its field.</param>

@@ -29,7 +29,7 @@ internal interface IArcPushable
 /// <summary>An ARC's body among the other ARCs (<see cref="ArcContacts"/>), kept from tick to tick.</summary>
 /// <param name="index">The ARC's index.</param>
 /// <param name="profile">How it moves.</param>
-internal sealed class ArcContactBody(int index, ArcMovementProfile profile)
+internal sealed class ArcContactBody(int index, IArcMovement profile)
 {
     private bool _placed;
 
@@ -43,10 +43,10 @@ internal sealed class ArcContactBody(int index, ArcMovementProfile profile)
     public ArcAvoidance Avoidance { get; } = new(profile.Contact, profile.BodyRadius);
 
     /// <summary>One over its mass, in kilograms.</summary>
-    public double InverseMass { get; } = 1 / profile.Physics.Mass;
+    public double InverseMass { get; } = 1 / profile.Mass;
 
     /// <summary>Its idle speed, in cm/s.</summary>
-    public double Cruise { get; } = profile.CruiseSpeed;
+    public double Cruise { get; } = profile.IdleSpeed;
 
     /// <summary>Its movement now, or null while it hangs still where it was placed.</summary>
     public IArcPushable? Mover { get; private set; }

@@ -40,12 +40,18 @@ public sealed class RaidGameData
         LootRules = content.LootRules(data, Items.Definitions);
         ArcSpawners = content.ArcSpawners(data).GetValueOrDefault(Map.WorldName, []);
         ArcMovement = content.ArcMovement;
-        ArcPopulation = new ArcPopulationData(content.ArcPopulation, ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement);
+        ArcRolling = content.ArcRolling;
+        ArcSelfDestruct = content.ArcSelfDestruct;
+        ArcPopulation = new ArcPopulationData(content.ArcPopulation, ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement)
+        {
+            Rolling = ArcRolling,
+        };
         ArcAwareness = content.ArcAwareness;
         ArcShooting = ArcShootingData.From(data, content.ArcShooting);
         BulletImpacts = content.BulletImpacts;
         ArcDamage = ArcDamageData.From(data, content.ArcDamage);
         AirNavigation = new AirNavigation(Map.AirNavigation);
+        GroundMesh = Map.GroundNavigation.For(MapGroundNavigation.SmallAgent) is { } ground ? new GroundMesh(ground) : null;
         VisibilityBlockerRadii = content.VisibilityBlockers(data);
         Settings = settings ?? RaidSettings.Default;
         PlayerVitals = new PlayerBaseVitals(data.PlayerHealth.MaxHealth, data.PlayerHealth.MaxDbnoHealth);
@@ -101,6 +107,15 @@ public sealed class RaidGameData
 
     /// <summary>The map's air navigation octrees, which flying ARCs path through.</summary>
     public AirNavigation AirNavigation { get; }
+
+    /// <summary>How each rolling ARC moves.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcRollingProfile> ArcRolling { get; }
+
+    /// <summary>When each ARC that blows itself up does so.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcSelfDestructProfile> ArcSelfDestruct { get; }
+
+    /// <summary>The map's ground for small rolling ARCs, or null when the map has none for them.</summary>
+    public GroundMesh? GroundMesh { get; }
 
     /// <summary>Where the map's bushes and tree canopies block AI sight (positions from the game data).</summary>
     public MapVisibilityBlockers VisibilityBlockers => Map.VisibilityBlockers;

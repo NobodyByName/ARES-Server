@@ -1,8 +1,11 @@
 namespace Ares.Common.Game.Enemies;
 
-/// <summary>What every ARC's movement has in common, however it moves (<see cref="ArcMovementProfile"/>).</summary>
+/// <summary>What every ARC's movement has in common, however it moves (<see cref="ArcMovementProfile"/>, <see cref="ArcRollingProfile"/>).</summary>
 public interface IArcMovement
 {
+    /// <summary>Radius of the sphere that collides with the world, in centimetres.</summary>
+    double BodyRadius { get; }
+
     /// <summary>Its mass, in kilograms.</summary>
     double Mass { get; }
 

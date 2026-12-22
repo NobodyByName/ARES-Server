@@ -44,10 +44,27 @@ public sealed class ArcContentTests : IDisposable
         AresContent content = ShippedContent.Value;
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
-        Assert.Equal(Arcs.All, content.ArcMovement.Keys);
-        Assert.Equal(Arcs.All, content.ArcShooting.Keys);
+        // Each either flies and shoots, or rolls and blows itself up.
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet], content.ArcMovement.Keys);
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet], content.ArcShooting.Keys);
+        Assert.Equal([Arcs.Pop], content.ArcRolling.Keys);
+        Assert.Equal([Arcs.Pop], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
         Assert.Equal(Arcs.All, content.ArcDamage.Arcs.Keys);
+    }
+
+    [Theory]
+    [InlineData("\"triggerDistance\": 200", "\"triggerDistance\": -1", "triggerDistance")]
+    [InlineData("\"bodyRadius\": 28.5", "\"bodyRadius\": 0", "pop rolling")]
+    [InlineData("\"rolling\": {", "\"tumbling\": {", "tumbling")]
+    public void A_rolling_arc_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Pop));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
     [Fact]

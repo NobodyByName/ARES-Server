@@ -4,6 +4,7 @@
 
 - [Spawners](#spawners): where ARCs appear
 - [Movement](#movement): how they fly
+- [Rolling](#rolling): how a Pop rolls
 
 ## Spawners
 
@@ -23,7 +24,7 @@ raid uses, and when their ARCs come back, is in [ARC population](arc-population.
 
 ## Movement
 
-`movement` in an ARC's file: `arcs/wasp.json` or `arcs/hornet.json`.
+`movement` in a flying ARC's file: `arcs/wasp.json` or `arcs/hornet.json`. A Pop has [`rolling`](#rolling) instead.
 
 | Section | Covers |
 | --- | --- |
@@ -217,3 +218,47 @@ Thrusters can be shot off. With too few left, the ARC falls.
 | `keptThrustShare` | With broken thrusters, the least thrust it keeps for lift while balancing, 0 to 1. |
 | `omniDirectional` | `true`: with broken thrusters, it turns its nose away from the working ones. |
 | `brokenThrusterSpeedMultipliers` | Slows its `speeds`: the first entry with one thruster broken, the second with two, and so on. |
+
+## Rolling
+
+`rolling` in `arcs/pop.json`: how a ball rolls over the ground. Idle, it rolls from place to place around where it spawned.
+In combat it chases its target, and once beside it, [blows itself up](arc-combat.md#self-destruct). When it loses its
+target, it searches around where it last knew it to be. It finds its way with the game's own ground navigation data.
+
+**The useful ones for difficulty** are `chase.speed`, `turnRate` and `grip`.
+
+### Speed
+
+| Field | Meaning |
+| --- | --- |
+| `idle`, `alert`, `chase` | `speed`, `acceleration` and `braking` (cm/s²) while it roams, searches and chases. |
+| `stopBraking` | How hard it brakes to stop beside its target (cm/s²). |
+| `turnRate` | Turn speed, in **radians** per second. |
+| `grip` | Most sideways acceleration (cm/s²). Lower makes it turn wider at speed. |
+| `minTurnFactor` | Least share of its speed it keeps in a sharp turn, 0 to 1. |
+| `slopeFactors` | What its speed is multiplied by on a slope, by `degrees` (negative is downhill). |
+
+### Where it goes
+
+| Field | Meaning |
+| --- | --- |
+| `roam.radius`, `roam.minDistance` | Farthest from its home it goes, and the shortest move. |
+| `roam.maxSeconds` | Gives up on a place it hasn't reached after this long. |
+| `roam.minPauseSeconds`, `roam.maxPauseSeconds` | How long it pauses between moves. |
+| `search.radius` | How far around the last known place it searches. |
+| `search.lookSeconds`, `search.turnSeconds` | How long it looks around at each place, and the time between its turns there. |
+| `maxIdleDrop`, `maxChaseDrop` | Deepest ledge it drops off by choice, chasing or not. |
+| `maxSlope`, `stepHeight` | Steepest ground and highest step it can roll up. |
+| `stuckSeconds` | Counts as stuck after wanting to move for this long without getting anywhere. |
+| `replanSeconds` | How often it looks for a new way to a moving target. |
+
+### Its body
+
+| Field | Meaning |
+| --- | --- |
+| `bodyRadius`, `mass` | Size of the ball, and its mass in kg. |
+| `hitMultipliers` | How hard it's pushed by each [bullet force](arc-combat.md#bullet-force). |
+| `knockSeconds` | How long a hit leaves it rolling freely before it steers again. |
+| `linearDamping`, `angularDamping` | Share of its speed and spin it loses per second while it rolls freely or falls. |
+| `bounciness` | Share of its speed it bounces back with, 0 to 1. |
+| `contact` | [Bumping into other ARCs](#contact-with-other-arcs), as for flying ones. |

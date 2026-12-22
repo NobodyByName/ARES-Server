@@ -21,6 +21,9 @@ public enum ArcDeathCause
     /// <summary>It destroyed itself after staying upside down.</summary>
     UpsideDown,
 
+    /// <summary>An explosion broke its frame: its own, or that of an ARC near it.</summary>
+    Exploded,
+
     /// <summary>An operator destroyed it.</summary>
     Operator,
 }
@@ -205,7 +208,7 @@ public sealed partial class WorldArcs
     // Applies one damage event to an ARC and logs it: its table entries, a broken thruster stops pushing, and a broken frame
     // kills it (with the given cause).
     private void Apply(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDamageOutcome outcome, Vector3D impact, uint instigator, double now, string what,
-        ArcDeathCause cause)
+        ArcDeathCause cause, ArcDamageType type = ArcDamageType.Blunt)
     {
         if (outcome.Changes.Count == 0)
         {
@@ -213,8 +216,16 @@ public sealed partial class WorldArcs
         }
 
         _eventCounter++;
-        ArcDamageEvent damageEvent = new(ArcDamageEntry.EventIdFlag | _eventCounter, Math.Max(0, now - _worldStart), impact, instigator, ArcDamageType.Blunt);
+        ArcDamageEvent damageEvent = new(ArcDamageEntry.EventIdFlag | _eventCounter, Math.Max(0, now - _worldStart), impact, instigator, type);
         health.Apply(outcome, damageEvent);
+        if (outcome.FrameDestroyed && arc.Class.WreckPartId is { } root
+            && outcome.Changes.FirstOrDefault(change => change.PartId == root && change.Reason == ArcDamageReason.GroupDestroyed) is { } fallen)
+        {
+            // The part its wreck's piece names goes with the frame, by the ARC itself.
+            ArcPartChange chained = fallen with { Change = 0, Taken = 0, Reason = ArcDamageReason.ChainDestroyed };
+            health.Apply(new ArcDamageOutcome(0, 0, ArcDamageSeverity.Normal, [chained], false), damageEvent with { Instigator = OwnInstigator(arc) });
+        }
+
         ArcDamageModel model = health.Model;
         _damageEvents.Add(new ArcDamageLogEntry(DamageEventName, string.Create(CultureInfo.InvariantCulture,
             $"{Describe(arc)} {what}; event 0x{damageEvent.EventId:x8}: {Changes(model, outcome)}; part hp {(outcome.Changes.FirstOrDefault(change => !change.Propagated) is { } changed ? changed.Health : 0):0.0}, frame hp {health.FrameHealth:0.0}/{model.Parts[model.FramePartId].MaxHealth:0}")));
@@ -241,6 +252,7 @@ public sealed partial class WorldArcs
     private void Die(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDeathCause cause, uint instigator)
     {
         Disengage(motion);
+        motion.Rolling?.Die(motion.Rolling.Exploded);
         HitFlight(arc, motion)?.PowerOff();
         PlaceWreck(arc, health);
         DamageCounts = DamageCounts with { Deaths = DamageCounts.Deaths + 1 };
@@ -263,7 +275,8 @@ public sealed partial class WorldArcs
     private void PlaceWreck(WorldArc arc, ArcHealth health)
     {
         ArcPose pose = Pose(arc);
-        health.PlaceWreck(PendulumRotations.FromRotation(pose.Yaw, pose.Pitch, pose.Roll, ArcDebrisEntry.RotationField), pose.Location);
+        health.PlaceWreck(_motions[arc.Index].Rolling?.Rotation(ArcDebrisEntry.RotationField)
+            ?? PendulumRotations.FromRotation(pose.Yaw, pose.Pitch, pose.Roll, ArcDebrisEntry.RotationField), pose.Location, arc.Class.WreckPartId);
     }
 
     private ArcHealth? HealthOf(ArcClass arc) => _damage?.Model(arc) is { } model ? new ArcHealth(model) : null;

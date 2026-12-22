@@ -3,10 +3,12 @@
 [All content files](README.md) · [ARC movement](arc-movement.md) · [ARC awareness](arc-awareness.md)
 
 - [Shooting](#shooting): when and how ARCs fire
+- [Self-destruct](#self-destruct): when a Pop blows itself up
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
-Each ARC ARES can spawn has its own file: `arcs/wasp.json` and `arcs/hornet.json`.
+Each ARC ARES can spawn has its own file: `arcs/wasp.json`, `arcs/hornet.json` and `arcs/pop.json`. A Pop doesn't shoot: it
+[blows itself up](#self-destruct).
 
 ## Shooting
 
@@ -47,6 +49,18 @@ only the one they were fired at. A Hornet's bolt also stuns: 1 second without sh
 then 3 seconds during which another bolt can't stun.
 
 Raid logs each burst as a `raid_arc_shot` event, with the shots aimed right at where the target stood.
+
+## Self-destruct
+
+`selfDestruct` in `arcs/pop.json` sets when a Pop stops beside its target and blows up. The explosion itself (damage, reach
+and wind-up) comes from the game data. It hurts players and other ARCs. A Pop shot dead first doesn't explode.
+
+| Field | Meaning |
+| --- | --- |
+| `triggerDistance` | It starts when its target is this close. |
+| `sensedSeconds` | Only on a target it saw or heard at most this long ago. |
+| `windUpExtraSeconds` | Added to the explosion's wind-up. Raise it to leave players more time. |
+| `carryOnWithoutTarget` | `true`: once started, it explodes even if its target gets away. `false`: it stops, and may start again. |
 
 ## Damage to ARCs
 

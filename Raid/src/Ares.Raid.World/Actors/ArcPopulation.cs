@@ -24,10 +24,13 @@ public sealed record ArcPopulationData(ArcPopulationSettings Settings, IReadOnly
     IReadOnlyDictionary<string, EnemyTable> Tables, IReadOnlyDictionary<string, int> Costs, IReadOnlyList<SplinePathPlacement> Paths,
     IReadOnlyDictionary<ArcClass, ArcMovementProfile> Movement)
 {
-    /// <summary>How an ARC moves.</summary>
+    /// <summary>How each rolling ARC moves.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcRollingProfile> Rolling { get; init; } = new Dictionary<ArcClass, ArcRollingProfile>();
+
+    /// <summary>How an ARC moves, flying or rolling.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>Its movement, or null for one without a profile.</returns>
-    public IArcMovement? MovementOf(ArcClass arc) => Movement.GetValueOrDefault(arc);
+    public IArcMovement? MovementOf(ArcClass arc) => Movement.TryGetValue(arc, out ArcMovementProfile? flying) ? flying : Rolling.GetValueOrDefault(arc);
 }
 
 /// <summary>

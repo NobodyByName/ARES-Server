@@ -121,7 +121,7 @@ public sealed class ArcHealth
 
             _changes[change.PartId] = (byte)Math.Min(byte.MaxValue, _changes[change.PartId] + 1);
             double max = Model.Parts[change.PartId].MaxHealth;
-            ArcDamageEntry entry = new(damageEvent.ImpactLocation, max > 0 ? change.Health / max : 0, max > 0 ? change.Change / max : 0, change.Change,
+            ArcDamageEntry entry = new(damageEvent.ImpactLocation, max > 0 ? change.Health / max : 0, ChangeShare(change, max), change.Change,
                 damageEvent.ServerTime, damageEvent.EventId, !change.Propagated, checked((byte)change.PartId), change.Severity, change.Reason,
                 damageEvent.DamageType, _changes[change.PartId], damageEvent.Instigator);
             int at = _entryOf[change.PartId];
@@ -150,17 +150,22 @@ public sealed class ArcHealth
         return written;
     }
 
+    // A part destroyed along with another took no damage, yet counts as having lost all it had.
+    private static double ChangeShare(ArcPartChange change, double max) =>
+        change.Reason == ArcDamageReason.ChainDestroyed ? 1 : max > 0 ? change.Change / max : 0;
+
     /// <summary>Places a dead ARC's wreck: the frame's piece in its debris list.</summary>
     /// <param name="rotation">The wreck's world rotation.</param>
     /// <param name="location">The wreck's world location.</param>
+    /// <param name="part">The part its piece names, or null for the frame.</param>
     /// <exception cref="InvalidOperationException">The ARC is not dead.</exception>
-    public void PlaceWreck(PendulumQuaternion rotation, Vector3D location)
+    public void PlaceWreck(PendulumQuaternion rotation, Vector3D location, int? part = null)
     {
         if (Life != ArcLife.Dead)
         {
             throw new InvalidOperationException("Only a dead ARC has a wreck");
         }
 
-        Wreck = new ArcDebrisEntry(rotation, location, ArcDebrisEntry.OfPart(Model.FramePartId), ArcDebrisEntry.WreckState);
+        Wreck = new ArcDebrisEntry(rotation, location, ArcDebrisEntry.OfPart(part ?? Model.FramePartId), ArcDebrisEntry.WreckState);
     }
 }

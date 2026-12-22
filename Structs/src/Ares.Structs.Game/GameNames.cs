@@ -148,6 +148,9 @@ public static partial class GameNames
         /// <summary>The damage cue of a bullet hit: its hit reaction's damage type tag and the executed gameplay cue's tag.</summary>
         public const string GameplayCueDamageBullet = "GameplayCue.Damage.Bullet";
 
+        /// <summary>Damage cue of an explosion.</summary>
+        public const string GameplayCueDamageExplosive = "GameplayCue.Damage.Explosive";
+
         /// <summary>The damage cue of a heavy landing's fall damage: its hit reaction's damage type tag and the executed gameplay cue's tag.</summary>
         public const string GameplayCueDamageFall = "GameplayCue.Damage.Fall";
 
