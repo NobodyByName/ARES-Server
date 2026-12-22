@@ -1,6 +1,7 @@
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 
@@ -18,6 +19,15 @@ public readonly record struct ArcSensedPlayer(ulong Target, Vector3D Location, V
 {
     /// <summary>Whether it came down from the air since the ARCs last sensed it.</summary>
     public bool Landed { get; init; }
+
+    /// <summary>Its life state: up, downed or dead.</summary>
+    public PlayerStateStatus Status { get; init; }
+
+    /// <summary>
+    /// Whether ARCs can perceive it: only while it is up (it has health left). A downed or dead character is out of the
+    /// fight at once: ARCs neither see, hear nor shoot it, and forget it.
+    /// </summary>
+    public bool Perceivable => Status == PlayerStateStatus.Alive;
 }
 
 /// <summary>An alert an ARC passes to the other ARCs of its spawner.</summary>
@@ -122,7 +132,8 @@ public sealed class ArcAwareness
 
     /// <summary>
     /// Looks at and listens to every player: sight and steps, then the drain of what it no longer senses and the fill of
-    /// alerts its group shared; then its alertness and target. Players no longer listed are forgotten.
+    /// alerts its group shared; then its alertness and target. Players no longer listed, and downed or dead ones (see
+    /// <see cref="ArcSensedPlayer.Perceivable"/>), are forgotten.
     /// </summary>
     /// <param name="pose">Where it is and where it faces.</param>
     /// <param name="players">The players in the raid.</param>
@@ -145,9 +156,13 @@ public sealed class ArcAwareness
             known.Present = false;
         }
 
+        // A downed or dead player is out of the fight: unsensed, it is forgotten below like a player no longer listed.
         foreach (ArcSensedPlayer player in players)
         {
-            Sense(pose, player, lines, now, elapsed);
+            if (player.Perceivable)
+            {
+                Sense(pose, player, lines, now, elapsed);
+            }
         }
 
         ArcAlertnessProfile alertness = Profile.Alertness;
@@ -382,7 +397,7 @@ public sealed class ArcAwareness
         }
 
         double speed = DistanceBetween(default, player.Velocity);
-        double visibility = sight.Visibility.Of(speed, low, player.Stance == CharacterStance.Dbno, player.SpawnedAt is { } spawned ? now - spawned : null);
+        double visibility = sight.Visibility.Of(speed, low, player.Status == PlayerStateStatus.Dbno, player.SpawnedAt is { } spawned ? now - spawned : null);
         double clearness = visibility > 0 ? lines?.Clearness(eye, point, sight.ConcealmentLength) ?? 1 : 0;
         if (!(clearness > 0))
         {

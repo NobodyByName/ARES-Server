@@ -11,6 +11,7 @@ using Ares.Raid.World.Sight;
 using Ares.Structs.Core;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
@@ -200,15 +201,43 @@ public sealed partial class ArcAwarenessTests
     }
 
     [Fact]
-    public void A_fresh_spawn_fades_in_and_a_downed_player_keeping_still_is_unseen()
+    public void A_fresh_spawn_fades_in_and_a_downed_or_dead_player_is_never_perceived()
     {
         ArcAwareness spawn = new(Profile);
         Watch(spawn, _ => Still(new Vector3D(1500, 0, 0)) with { SpawnedAt = 0 }, 5);
         Assert.InRange(spawn.Awareness, 0, 5);
 
-        ArcAwareness downed = new(Profile);
-        Watch(downed, _ => Still(new Vector3D(1500, 0, 0)) with { Stance = CharacterStance.Dbno }, 10);
-        Assert.Equal(0, downed.Awareness);
+        // Crawling point blank in front of it, or lying dead there: neither seen nor heard.
+        foreach (PlayerStateStatus status in (PlayerStateStatus[])[PlayerStateStatus.Dbno, PlayerStateStatus.Dead])
+        {
+            ArcAwareness wasp = new(Profile);
+            Watch(wasp, _ => Moving(new Vector3D(300, 0, 0), new Vector3D(100, 0, 0), LocoMode.Walking) with { Stance = CharacterStance.Dbno, Status = status }, 10);
+            Assert.Equal((ArcAiState.Idle, 0UL, 0), (wasp.Alertness, wasp.Target, wasp.Awareness));
+        }
+    }
+
+    [Fact]
+    public void A_target_that_goes_down_is_out_of_the_fight_at_once_and_another_player_takes_its_place()
+    {
+        ArcAwareness wasp = new(Profile);
+        Vector3D feet = new(1000, 0, 0);
+        wasp.Provoke(Player, feet, s_wasp, 0);
+        wasp.Look(s_wasp, [Still(feet), Still(new Vector3D(1500, 300, 0)) with { Target = Other }], null, Look);
+        Assert.Equal((ArcAiState.Combat, Player), (wasp.Alertness, wasp.Target));
+
+        // Downed, it is forgotten at the next look: the other player it is aware of becomes its target.
+        wasp.Look(s_wasp, [Still(feet) with { Status = PlayerStateStatus.Dbno }, Still(new Vector3D(1500, 300, 0)) with { Target = Other }], null, 2 * Look);
+        Assert.Equal((0.0, Other), (wasp.AwarenessOf(Player), wasp.Target));
+
+        // Alone and downed, it leaves the ARC with nobody: idle, and its target dropped once the clear time is over.
+        ArcAwareness alone = new(Profile);
+        alone.Provoke(Player, feet, s_wasp, 0);
+        for (double time = Look; time <= 3; time += Look)
+        {
+            alone.Look(s_wasp, [Still(feet) with { Status = PlayerStateStatus.Dbno }], null, time);
+        }
+
+        Assert.Equal((ArcAiState.Idle, 0UL), (alone.Alertness, alone.Target));
     }
 
     [Fact]

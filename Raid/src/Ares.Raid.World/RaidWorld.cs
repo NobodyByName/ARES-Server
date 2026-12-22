@@ -150,7 +150,8 @@ public sealed class RaidWorld
         return new ArcShooter(player.Weapons.Firearm, world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished);
     }
 
-    // What ARCs perceive of the characters in the raid: those whose movement is known, that have not left and have not vanished.
+    // What ARCs perceive of the characters in the raid: those whose movement is known, that have not left and have not
+    // vanished, with their life state (ARCs drop downed and dead ones).
     private List<ArcSensedPlayer> SensedPlayers()
     {
         List<ArcSensedPlayer> sensed = [];
@@ -163,8 +164,9 @@ public sealed class RaidWorld
 
             (Vector3D position, Vector3D velocity, _, CharacterState? character, _) = motion.Motion;
             bool crouched = character is { } state && (state.Stance == CharacterStance.Crouch || state.MovementStance == CharacterStance.Crouch);
-            sensed.Add(new ArcSensedPlayer(world.AiTarget, position, velocity, character?.Stance ?? CharacterStance.Stand, crouched,
-                character?.MovementLocomotion ?? LocoMode.Still, player.SpawnedAt));
+            ArcSensedPlayer sensedPlayer = new(world.AiTarget, position, velocity, character?.Stance ?? CharacterStance.Stand, crouched,
+                character?.MovementLocomotion ?? LocoMode.Still, player.SpawnedAt);
+            sensed.Add(sensedPlayer with { Status = player.Vitals.Status });
         }
 
         return sensed;

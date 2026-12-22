@@ -248,13 +248,15 @@ public sealed partial class WorldArcs
             bool dead = arcs.IsWreck(arc);
             _perception = motion.Forced is { Alertness: ArcAiState.Idle } ? ArcPerception.None : arcs.Perception(arc);
             Vector3D? feet = _perception.TargetVisible ? _perception.TargetLocation : _perception.LastKnownLocation;
-            if ((control.Forced || control.ForcePending) && Live(_perception.Target) is { } player)
+            ulong target = _perception.Target;
+            if ((control.Forced || control.ForcePending) && Listed(target) is { } player)
             {
-                feet = player.Location;
+                // Even a forced pattern loses a target that went down.
+                (feet, target) = player.Perceivable ? (player.Location, target) : (feet, 0UL);
             }
 
             bool steady = motion.Hit is not { } hit || hit.Tilt <= control.Profile.MaxTiltDegrees;
-            return new ArcFireSituation(!dead && IntactPart(motion, control) is not null, dead, _perception.Alertness, _perception.Target, _perception.TargetVisible, feet, steady);
+            return new ArcFireSituation(!dead && IntactPart(motion, control) is not null, dead, _perception.Alertness, target, _perception.TargetVisible, feet, steady);
         }
 
         public Vector3D? AimAt(ulong target)
@@ -325,6 +327,10 @@ public sealed partial class WorldArcs
             return ArcGunnery.Muzzle(arcs.Pose(arc), muzzle.Transform);
         }
 
-        private ArcSensedPlayer? Live(ulong target) => target == 0 ? null : players().FirstOrDefault(player => player.Target == target) is { Target: not 0 } found ? found : null;
+        // The target while it is in the raid and up: a downed or dead player is out of the fight, and no bullet reaches it.
+        private ArcSensedPlayer? Live(ulong target) => Listed(target) is { Perceivable: true } player ? player : null;
+
+        private ArcSensedPlayer? Listed(ulong target) =>
+            target == 0 ? null : players().FirstOrDefault(player => player.Target == target) is { Target: not 0 } found ? found : null;
     }
 }
