@@ -20,14 +20,17 @@ public sealed class ArcEngagedSmoothnessTests
 
     // Sampled once it has turned to face the player (the farthest turn takes about 5 s).
     [Theory]
-    [InlineData(1500, 300)]
-    [InlineData(300, 1500)]
-    [InlineData(-1500, -500)]
-    public void Hovering_alert_it_holds_still_and_level_without_swinging(double x, double y)
+    [InlineData(1500, 300, 3)]
+    [InlineData(300, 1500, 3)]
+    [InlineData(-1500, -500, 3)]
+    [InlineData(1500, 300, 9)]
+    [InlineData(300, 1500, 9)]
+    [InlineData(-1500, -500, 9)]
+    public void Hovering_alert_it_holds_still_and_level_without_swinging(double x, double y, int seed)
     {
         Vector3D start = new(0, 0, 600);
         Vector3D player = new(x, y, 100);
-        ArcEngagedFlight flight = Engage(start, default, 9);
+        ArcEngagedFlight flight = Engage(start, default, seed);
         FlightSmoothness smoothness = new();
         for (double time = Tick; time <= 20 + 1e-9; time += Tick)
         {

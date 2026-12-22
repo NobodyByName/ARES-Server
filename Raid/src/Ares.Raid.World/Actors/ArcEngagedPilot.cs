@@ -36,8 +36,9 @@ internal sealed class ArcEngagedPilot
     // under way make it swing, while gentle ones at a hover let it sway.
     private const double VelocityGain = 2;
     private const double PositionGain = 0.3;
-    private const double HoverVelocityGain = 10;
-    private const double HoverPositionGain = 2;
+    // At a hover these must reject the delayed lean and independent thruster noise before they become a limit cycle.
+    private const double HoverVelocityGain = 13;
+    private const double HoverPositionGain = 2.5;
     private const double HoverBelow = 50;
     private const double MovingAbove = 300;
 
