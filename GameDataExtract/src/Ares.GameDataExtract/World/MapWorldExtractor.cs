@@ -16,7 +16,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="LootSockets">The loot container sockets.</param>
 /// <param name="LooseItemSockets">The loose item sockets.</param>
 /// <param name="PlacedLoot">The loot container actors the map places.</param>
-/// <param name="PlayerStarts">The authored player starts of the persistent level.</param>
+/// <param name="PlayerStarts">The authored player starts of the persistent level and the cells.</param>
 /// <param name="Ladders">The climbable ladders placed in the persistent level and the cells.</param>
 /// <param name="LadderLogic">The class the server spawns for each ladder that names none of its own, with its class default; none without ladders.</param>
 /// <param name="ZiplineLines">The rideable ziplines placed in the persistent level and the cells.</param>
@@ -59,6 +59,7 @@ internal static partial class MapWorldExtractor
         PlacedLootReader placed = new(components.Scenes, mapPackage);
         LadderReader ladders = new(new MapRuleSources(packages, layouts), components.Scenes);
         ZiplineReader ziplines = new(packages);
+        ImmutableArray<PlayerStart>.Builder starts = ImmutableArray.CreateBuilder<PlayerStart>();
         foreach (MapCell cell in cells)
         {
             CookedPackage package = packages.Load(cell.PackageName) ?? throw new InvalidDataException($"{cell.PackageName} is not in the game archives");
@@ -66,6 +67,7 @@ internal static partial class MapWorldExtractor
             placed.ReadCell(cell, package);
             ladders.ReadCell(cell, package);
             ziplines.ReadCell(cell, package);
+            starts.AddRange(PlayerStartReader.Read(package, components.Scenes));
         }
 
         (ImmutableArray<LootSocketMesh> meshes, ImmutableArray<LootSocket> socketRows, ImmutableArray<LooseItemSocket> looseRows) = sockets.Build();
@@ -79,7 +81,7 @@ internal static partial class MapWorldExtractor
             socketRows,
             looseRows,
             placed.Build(),
-            PlayerStartReader.Read(level, components.Scenes),
+            starts.ToImmutable(),
             ladderRows,
             ladderLogic,
             lines,

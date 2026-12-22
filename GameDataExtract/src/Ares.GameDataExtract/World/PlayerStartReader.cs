@@ -8,7 +8,7 @@ using Ares.Structs.Game.World;
 namespace Ares.GameDataExtract.World;
 
 /// <summary>
-/// Reads the authored player starts of a map's persistent level (<see cref="PlayerStart"/>), in export order: the
+/// Reads the authored player starts of one level of a map (<see cref="PlayerStart"/>), in export order: the
 /// placed <see cref="PlayerStartClassNames.Placed"/> and <see cref="PlayerStartClassNames.Group"/> actors, their spawn
 /// tags, the root component their <c>RootComponent</c> names (one of their own components, without an attach parent or
 /// scale, so its relative transform is the start's world transform) and, for a group start, its local spawn points.
@@ -22,7 +22,7 @@ internal static class PlayerStartReader
     private static readonly PackageObjectIndex s_group = PackageObjectIndex.FromScriptPath(PioneerPlayerStartMembers.ClassPath);
     private static readonly PackageObjectIndex s_capsule = PackageObjectIndex.FromScriptPath(CapsuleComponentMembers.ClassPath);
 
-    /// <summary>The player starts placed in <paramref name="level"/>'s persistent level.</summary>
+    /// <summary>The player starts placed in <paramref name="level"/>, the persistent level or a cell.</summary>
     /// <exception cref="InvalidDataException">A start stores a member this reader does not know, or its root does not decode.</exception>
     public static ImmutableArray<PlayerStart> Read(CookedPackage level, SceneResolver scenes)
     {

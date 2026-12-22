@@ -45,7 +45,7 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string PlacedLoot(string mapName) => GameDataFiles.MapFile(mapName, "placed-loot.json");
 
-    /// <summary>The authored player starts of the map's persistent level (<see cref="PlayerStart"/>), in export order.</summary>
+    /// <summary>The authored player starts of the map's persistent level and cells (<see cref="PlayerStart"/>), in export order.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string PlayerStarts(string mapName) => GameDataFiles.MapFile(mapName, "player-starts.json");
 

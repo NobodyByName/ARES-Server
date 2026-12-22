@@ -122,7 +122,7 @@ public sealed class MapData
     /// <summary>The loot container actors the map places itself.</summary>
     public ImmutableArray<PlacedLootContainer> PlacedLoot { get; }
 
-    /// <summary>The authored player starts of the persistent level.</summary>
+    /// <summary>The authored player starts of the persistent level and the cells.</summary>
     public ImmutableArray<PlayerStart> PlayerStarts { get; }
 
     /// <summary>The climbable ladders.</summary>
