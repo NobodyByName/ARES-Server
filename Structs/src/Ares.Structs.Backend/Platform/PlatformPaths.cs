@@ -21,7 +21,7 @@ public static class PlatformPaths
     /// <summary><c>GET</c>; reply <see cref="VideoEncryptionKeysResponse"/>.</summary>
     public const string VideoEncryptionKeys = "/v1/shared/video-encryption-keys";
 
-    /// <summary><c>GET</c>; reply <see cref="EntriesResponse"/>.</summary>
+    /// <summary><c>GET</c>; reply <see cref="GameSettingsResponse"/>.</summary>
     public const string GameSettings = "/v1/shared/game-settings";
 
     /// <summary><c>POST</c>; reply <see cref="EntriesResponse"/>.</summary>

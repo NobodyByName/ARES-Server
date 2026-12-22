@@ -18,7 +18,27 @@ public sealed record RestrictionsResponse([property: JsonPropertyName("restricti
 /// <summary>Response of <c>GET /v1/shared/video-encryption-keys</c>.</summary>
 public sealed record VideoEncryptionKeysResponse([property: JsonPropertyName("keys")] UnknownVideoEncryptionKeys Keys);
 
-/// <summary>Response of <c>GET /v1/shared/game-settings</c> and <c>POST /v1/shared/localizations</c>.</summary>
+/// <summary>Response of <c>GET /v1/shared/game-settings</c>: settings of the menus, which keep their defaults for the ones left out.</summary>
+public sealed record GameSettingsResponse([property: JsonPropertyName("entries")] IReadOnlyList<GameSetting> Entries);
+
+/// <summary>One setting of the menus.</summary>
+/// <param name="Key">See <see cref="GameSettingKeys"/>.</param>
+/// <param name="Value">The value as text.</param>
+public sealed record GameSetting(
+    [property: JsonPropertyName("key")] string Key,
+    [property: JsonPropertyName("value")] string Value);
+
+/// <summary>Keys of <see cref="GameSetting"/>.</summary>
+public static class GameSettingKeys
+{
+    /// <summary>How many raids of finds Scrappy keeps until the player collects them.</summary>
+    public const string ScrappyStoredRounds = "max_queued_unclaimed_round_crafting_offers";
+
+    /// <summary>How much food can wait for Scrappy.</summary>
+    public const string ScrappyFoodQueue = "max_queued_optional_round_crafting_offers";
+}
+
+/// <summary>Response of <c>POST /v1/shared/localizations</c>.</summary>
 public sealed record EntriesResponse([property: JsonPropertyName("entries")] IReadOnlyList<UnknownEntry> Entries);
 
 public sealed record UnknownRestriction;

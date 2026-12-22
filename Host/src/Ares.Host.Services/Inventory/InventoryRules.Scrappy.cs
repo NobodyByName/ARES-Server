@@ -1,0 +1,57 @@
+using Ares.Common.Game.Content;
+
+namespace Ares.Host.Services.Inventory;
+
+internal sealed partial class InventoryRules
+{
+    /// <summary>
+    /// Scrappy after a raid the player was in for <paramref name="seconds"/>: he brings the find of his level for it, and eats
+    /// the oldest waiting food that such a raid is long enough for. Nothing changes while he is full.
+    /// </summary>
+    internal PlayerScrappy AfterRaid(PlayerScrappy scrappy, double seconds, bool extracted, long now)
+    {
+        ScrappyContent content = catalog.Scrappy;
+        if (scrappy.Finds.Sum(find => find.Rounds) >= content.StoredRounds || content.Find(scrappy.Level, seconds, extracted) is not { } found)
+        {
+            return scrappy;
+        }
+
+        ScrappyFood? eaten = scrappy.Food.FirstOrDefault(food => !food.Eaten && seconds >= content.Offer(food.OfferId).DurationInSeconds);
+        return scrappy with
+        {
+            Finds = scrappy.Finds.Any(find => find.OfferId == found) ? [.. scrappy.Finds.Select(find => find.OfferId == found ? find with { Rounds = find.Rounds + 1 } : find)]
+                : [.. scrappy.Finds, new ScrappyFind(found, 1, now)],
+            Food = [.. scrappy.Food.Select(food => food == eaten ? food with { Eaten = true } : food)],
+        };
+    }
+
+    /// <summary>
+    /// Moves everything Scrappy gathered, and what the food he ate brought, to the stash. Food still waiting stays. Returns null
+    /// when the stash has no room for all of it.
+    /// </summary>
+    internal PlayerInventory? Collect(PlayerInventory inventory, PlayerScrappy scrappy, string etag, long updatedAt)
+    {
+        PlayerInventory? collected = inventory with { Scrappy = scrappy with { Finds = [], Food = [.. scrappy.Food.Where(food => !food.Eaten)] } };
+        foreach ((long offerId, long times) in scrappy.Finds.Select(find => (find.OfferId, (long)find.Rounds)).Concat(scrappy.Food.Where(food => food.Eaten).Select(food => (food.OfferId, 1L))))
+        {
+            collected = Give(collected, catalog.Scrappy.Offer(offerId).RewardPackage, times, etag, updatedAt);
+            if (collected is null)
+            {
+                return null;
+            }
+        }
+
+        return collected;
+    }
+
+    // Queues food already paid for. Returns null with the reason when too much would wait.
+    private PlayerInventory? Feed(PlayerInventory inventory, long offerId, long times, long now, out string rejection)
+    {
+        rejection = "scrappy_not_hungry";
+        return inventory.Scrappy is { } scrappy && times <= catalog.Scrappy.FoodQueue - scrappy.Food.Count(food => !food.Eaten)
+            ? inventory with
+            {
+                Scrappy = scrappy with { Food = [.. scrappy.Food, .. Enumerable.Range(0, (int)times).Select(_ => new ScrappyFood(Guid.NewGuid().ToString("D"), offerId, now, Eaten: false))] },
+            } : null;
+    }
+}

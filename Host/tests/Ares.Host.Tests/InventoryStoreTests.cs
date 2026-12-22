@@ -38,8 +38,8 @@ public sealed class InventoryStoreTests : IDisposable
         InventoryStore store = Create();
         InventorySnapshot snapshot = store.Snapshot;
         // 229 inventory nodes (the Bonus stash slot and its empty first tier among them), 127 customization nodes, 11 workshop nodes
-        // (its root, room slot, room, seven station slots and first station) and 23 unlock items.
-        Assert.Equal(390, snapshot.Items.Count);
+        // (its root, room slot, room, seven station slots and first station), Scrappy and 23 unlock items.
+        Assert.Equal(391, snapshot.Items.Count);
         Assert.Equal(123, snapshot.Items.Count(item => item.GameAssetId == TestCatalog.StashContentSlot));
         Assert.Equal(1, store.Inventory.ItemCount);
         BsonDocument saved = _database.Account["inventory"].AsBsonDocument;

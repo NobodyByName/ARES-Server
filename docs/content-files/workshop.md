@@ -2,7 +2,7 @@
 
 [All content files](README.md)
 
-These files use the game backend's own format, so items appear as numeric asset ids (`gameAssetId`).
+Items appear in these files as numeric asset ids (`gameAssetId`), the way the game's backend names them.
 
 ## Stations
 
@@ -25,8 +25,11 @@ Explosives Station.
 which ARES doesn't have yet. With it in the room, clicking Workshop breaks the main menu. Removing `stationOrder` can bring it
 back, because each station then stands where it was built. An account that already has one keeps it, but doesn't see it.
 
-Host can't warn about this: nothing in the game data says which stations a room can show. Try any other change to the room or
-its stations in the game first.
+The game's files also have a Recycle Station with three levels, but nothing builds it and it makes nothing, so ARES doesn't
+offer it.
+
+Host can't warn about a station the room can't show, because nothing in the game data says which ones it can. Try any other
+change to the room or its stations in the game first.
 
 **Keep the room (`-725542566`).** The game has no 3D scene for the room with 8 slots (`-159098122`): its menus work, but no
 station stands in the workshop.
@@ -42,7 +45,7 @@ that level brings.
 
 | Field | Meaning |
 | --- | --- |
-| `offerId` | The offer's id. Every offer needs its own, across the traders' and Envoys' files too. |
+| `offerId` | The offer's id. Every offer needs its own, across the traders', Envoys' and Scrappy's files too. |
 | `title` | A name for you. The game shows the item's own name. |
 | `orderIndex` | The offer's place in the station's list, lowest first. |
 | `cost` | The price. An empty list is free, but the game's menus can't buy a free offer. |
@@ -73,7 +76,35 @@ An upgraded item keeps its durability and its attachments. Attachments that no l
 `item-repairs.json` lists what one repair of an item costs, and the `durability` it gives back: `0.5` is half. Items not
 listed can't be repaired.
 
+## Scrappy
+
+`scrappy.json` sets what Scrappy gathers while his owner is in a raid, what he eats, and what his upgrades cost. Every
+account has him from the start.
+
+| Field | Meaning |
+| --- | --- |
+| `storedRounds` | How many raids of finds he keeps. When full, he gathers and eats nothing until the player collects. |
+| `foodQueue` | How much food can wait for him. |
+| `levels` | His levels, in order. |
+| `levels[].gameAssetId` | The level's item. |
+| `levels[].upgradeCost` | The price of the next level. Empty for the last level. |
+| `levels[].finds` | What a raid gives. He brings one find a raid: the one with the most `minutes` the player stayed for. |
+| `levels[].finds[].minutes` | How long the player must have been in the raid. |
+| `levels[].finds[].extracted` | `true` for raids the player extracted from, `false` for the others. |
+| `foods` | What he eats, one piece a raid, oldest first. `minutes` is how long that raid must be. He only eats in a raid that also gives a find. |
+| `foods[].food` | The item he eats. |
+| `items` | What a find or a food brings. |
+
+Finds, foods and rewards can only be items that fit in the stash. Each `offerId` is the game's own id for that find or food.
+
+A player can still have a level, find or food you removed or gave another id. They lose those finds and that food without
+getting anything for them, and an unknown level becomes Scrappy's first. Host's log says what was left out, and for which
+player (`"scrappy":"left_out_unknown_content"`). It becomes final with the player's next inventory change: until then, putting
+it back and restarting Host brings it back. To keep what players have, change the `minutes` or `items` instead.
+
+ARES doesn't give the extra random item that food can bring in the official game.
+
 ## Console commands
 
 `inventory <account> add <name>` also takes the technical name of a station level. It builds the station, or sets the level
-of the one the player has.
+of the one the player has. With the technical name of one of Scrappy's levels, it sets his level.

@@ -184,10 +184,11 @@ public sealed class RaidPlayer
             return;
         }
 
-        ExperienceReport experience = Experience.Finish(SpawnedAt is { } spawned ? _clock() - spawned : 0, outcome == RaidOutcomes.Extracted);
+        double seconds = SpawnedAt is { } spawned ? _clock() - spawned : 0;
+        ExperienceReport experience = Experience.Finish(seconds, outcome == RaidOutcomes.Extracted);
         try
         {
-            Interlocked.CompareExchange(ref _end, new PlayerRaidEnd(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []) { Experience = experience.Total }, null);
+            Interlocked.CompareExchange(ref _end, new PlayerRaidEnd(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []) { Experience = experience.Total, Seconds = seconds }, null);
         }
         catch (InvalidOperationException)
         {
@@ -232,4 +233,7 @@ public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> It
 {
     /// <summary>The experience the player earned in the raid, the extraction bonus included.</summary>
     public long Experience { get; init; }
+
+    /// <summary>Seconds between the player's spawn and the end of their raid; zero when they never spawned.</summary>
+    public double Seconds { get; init; }
 }

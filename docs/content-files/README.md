@@ -21,6 +21,7 @@ change your server.
 | Building stations, crafting, blueprints and research | `workshop-offers.json`, `recipe-unlocks.json` | [Workshop](workshop.md#recipes) |
 | Weapon and item upgrades | `item-upgrades.json` | [Workshop](workshop.md#item-upgrades) |
 | Repairs | `item-repairs.json` | [Workshop](workshop.md#repairs) |
+| What Scrappy finds and eats, and his upgrades | `scrappy.json` | [Workshop](workshop.md#scrappy) |
 | Stash size and upgrades | `stash.json` | [Stash and traders](stash-and-traders.md#stash) |
 | Loadout slots | `loadout.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
 | What recycling an item gives | `item-recycling.json` | [Stash and traders](stash-and-traders.md#other-item-files) |

@@ -50,6 +50,9 @@ public sealed class AresContent
     /// <summary>The recipe unlocks: account-wide unlocks a player earns, such as a learned blueprint.</summary>
     public const string RecipeUnlocksFile = "recipe-unlocks.json";
 
+    /// <summary>What Scrappy gathers in raids, what he eats and what his upgrades cost.</summary>
+    public const string ScrappyFile = "scrappy.json";
+
     /// <summary>What upgrading an item into its next level costs.</summary>
     public const string ItemUpgradesFile = "item-upgrades.json";
 
@@ -124,6 +127,7 @@ public sealed class AresContent
         WorkshopDocument workshop = Read<WorkshopDocument>(WorkshopFile);
         WorkshopOffers = [.. Read<IReadOnlyList<WorkshopOfferGroup>>(WorkshopOffersFile).SelectMany(group => group.Descriptions())];
         RecipeUnlocks = Read<IReadOnlyList<ItemDescription>>(RecipeUnlocksFile);
+        Scrappy = new ScrappyContent(Read<ScrappyDocument>(ScrappyFile), problem => Invalid(ScrappyFile, problem));
         IReadOnlyList<ItemUpgradeRow> itemUpgrades = Read<IReadOnlyList<ItemUpgradeRow>>(ItemUpgradesFile);
         IReadOnlyList<ItemRepairRow> itemRepairs = Read<IReadOnlyList<ItemRepairRow>>(ItemRepairsFile);
         QualityLevels = Read<IReadOnlyDictionary<string, long>>(QualityLevelsFile);
@@ -224,6 +228,11 @@ public sealed class AresContent
             throw Invalid(WorkshopOffersFile, $"lists offer {sold.OfferId}, which {TraderOffersFile} or {EnvoyOffersFile} lists too");
         }
 
+        if (Scrappy.Offers.FirstOrDefault(offer => TraderOffers.Concat(WorkshopOffers).Concat(EnvoyWeeks.SelectMany(week => week.Offers)).Any(other => other.OfferId == offer.OfferId)) is { } found)
+        {
+            throw Invalid(ScrappyFile, $"lists offer {found.OfferId}, which another offer file lists too");
+        }
+
         _ = Unique(RecipeUnlocks.Select(item => (item.GameAssetId, item)), RecipeUnlocksFile, "defines item");
         if (RecipeUnlocks.FirstOrDefault(item => item is not { Stackable: false, MaxAmount: 1, SlotConfig: null }) is { } unlock)
         {
@@ -302,7 +311,7 @@ public sealed class AresContent
     }
 
     /// <summary>Every content file, by its path in the content folder.</summary>
-    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ItemUpgradesFile, ItemRepairsFile,
+    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
 
@@ -354,6 +363,9 @@ public sealed class AresContent
     /// example by learning a blueprint.
     /// </summary>
     public IReadOnlyList<ItemDescription> RecipeUnlocks { get; }
+
+    /// <summary>Scrappy: his levels, what he gathers and what he eats.</summary>
+    public ScrappyContent Scrappy { get; }
 
     /// <summary>The upgrades of each item that has any, by item asset id.</summary>
     public IReadOnlyDictionary<long, ItemUpgradeRow> ItemUpgrades { get; }

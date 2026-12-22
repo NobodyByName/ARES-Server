@@ -53,14 +53,30 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
 
     /// <summary>
     /// <c>GET /v1/pioneer/inventory</c>: the saved inventory, first reconciled with a raid result Raid
-    /// still holds while a loadout is reserved. If Raid is unreachable or its reply is unusable, the saved
-    /// inventory is served and the background reconcile retries.
+    /// still holds while a loadout is reserved.
     /// </summary>
     public async Task<InventoryResponse> InventoryAsync(CancellationToken cancellationToken)
     {
+        await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
+        return new InventoryResponse(inventory.Snapshot.Items);
+    }
+
+    /// <summary>
+    /// <c>GET /v1/pioneer/timed-offers/transactions</c> (<see cref="InventoryStore.TimedOfferTransactions"/>), first reconciled
+    /// like the inventory: a raid's result gives Scrappy a find.
+    /// </summary>
+    public async Task<TimedOfferTransactionsResponse> TimedOfferTransactionsAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
+        return inventory.TimedOfferTransactions(now);
+    }
+
+    // If Raid is unreachable or its reply is unusable, the saved inventory is served and the background reconcile retries.
+    private async Task TryReconcileInventoryAsync(CancellationToken cancellationToken)
+    {
         if (inventory.ReservedTicketId is null)
         {
-            return new InventoryResponse(inventory.Snapshot.Items);
+            return;
         }
 
         try
@@ -70,8 +86,6 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         catch (Exception error) when (error is AllocationUnavailableException or InvalidDataException)
         {
         }
-
-        return new InventoryResponse(inventory.Snapshot.Items);
     }
 
     /// <summary>The live raid assignment, shared by every member of a party ticket; null when there is none.</summary>
@@ -145,7 +159,14 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     /// Commits menu edits before the next allocation freezes the selected loadout. A new look saved while a raid is
     /// reserved reaches that raid before the reply (<see cref="PushLook"/>).
     /// </summary>
-    public async Task<ServiceReply> CommitInventoryAsync(InventoryOperationsRequest request, DateTimeOffset now, CancellationToken cancellationToken)
+    public Task<ServiceReply> CommitInventoryAsync(InventoryOperationsRequest request, DateTimeOffset now, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => inventory.Commit(request, now), cancellationToken);
+
+    /// <summary>Collects what Scrappy gathered, like a menu edit.</summary>
+    public Task<ServiceReply> CollectScrappyAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => inventory.CollectScrappy(now), cancellationToken);
+
+    private async Task<ServiceReply> ChangeInventoryAsync(Func<ServiceReply> change, CancellationToken cancellationToken)
     {
         using BackendGate.Releaser held = await gate.EnterAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -159,7 +180,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             return ServiceReply.Error(503, "session_allocation_unavailable");
         }
 
-        ServiceReply reply = inventory.Commit(request, now);
+        ServiceReply reply = change();
         Task pushes;
         lock (_looks)
         {

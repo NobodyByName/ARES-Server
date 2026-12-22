@@ -23,11 +23,11 @@ public sealed class ServedGameDataTests
             CostPackage = new OfferCostPackage([new OfferCostItem(TestCatalog.Data.Names.Coins.AssetId, pair.Second, 1.0)]),
             Cost = new ItemAmountsOfferCost([new ItemAssetAmount(TestCatalog.Data.Names.Coins.AssetId, pair.Second)]),
         });
-        GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.TraderOffers, .. ShippedContent.Value.WorkshopOffers, .. catalog.EnvoyOffers(DateTimeOffset.UnixEpoch)],
+        GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.TraderOffers, .. ShippedContent.Value.WorkshopOffers, .. ShippedContent.Value.Scrappy.Offers, .. catalog.EnvoyOffers(DateTimeOffset.UnixEpoch)],
             ShippedContent.Value.ItemDefinitions(TestCatalog.Data).All.Select(definition =>
                 upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
             .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)).Concat(ShippedContent.Value.UnlockItems).Concat(ShippedContent.Value.RecipeUnlocks)
-            .Concat(ShippedContent.Value.Workshop.Definitions),
+            .Concat(ShippedContent.Value.Workshop.Definitions).Concat(ShippedContent.Value.Scrappy.Definitions),
             new LevelTracks(ShippedContent.Value.Experience.Levels, TestCatalog.Data.Experience.ItemAssetId));
         ItemDefinition zipline = TestCatalog.Data.Names.Zipline;
         GameDataResponse served = catalog.GameData(DateTimeOffset.UnixEpoch);
@@ -55,7 +55,7 @@ public sealed class ServedGameDataTests
         AresContent content = ShippedContent.Value;
         ItemDescription[] served = [.. TestCatalog.Real.GameData(DateTimeOffset.UnixEpoch).ItemDescriptions.ItemDescriptions];
 
-        Assert.Equal(content.ItemUpgrades.Keys.Concat(content.Workshop.Definitions.Where(station => station.Upgrade is not null).Select(station => station.GameAssetId)).Order(),
+        Assert.Equal(content.ItemUpgrades.Keys.Concat(content.Workshop.Definitions.Concat(content.Scrappy.Definitions).Where(station => station.Upgrade is not null).Select(station => station.GameAssetId)).Order(),
             served.Where(item => item.Upgrades is not null).Select(item => item.GameAssetId).Order());
         Assert.All(served.Where(item => item.Upgrades is not null), item => Assert.Equal(Json(item.Upgrades![0]), Json(item.Upgrade)));
         Assert.All(content.ItemUpgrades.Values, row => Assert.Equal(Json(row.Upgrades), Json(served.Single(item => item.GameAssetId == row.GameAssetId).Upgrades!.Select(upgrade =>

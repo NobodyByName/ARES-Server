@@ -89,6 +89,10 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlayerWorkshop? Workshop { get; init; }
 
+    /// <summary>Scrappy; null until the inventory is first initialized.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlayerScrappy? Scrappy { get; init; }
+
     /// <summary>
     /// Asset ids of the owned unlock items (<see cref="InventoryCatalog.UnlockItems"/>) and recipe unlocks
     /// (<see cref="InventoryCatalog.RecipeUnlocks"/>), in the order they were granted.

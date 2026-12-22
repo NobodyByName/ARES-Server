@@ -33,6 +33,18 @@ public sealed class RaidResultTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Scrappys_find_of_a_finished_raid_is_in_the_first_transactions_read_after_it()
+    {
+        (string bearer, InventoryStore store, string ticket, _) = await _host.ReserveLootingAugment();
+        _host.Raid.Results = [ExtractedResult(store, ticket, TestDatabase.UserId) with { Seconds = 60 }];
+
+        JsonElement listed = await HostHarness.Json(await _host.Get(ProgressionPaths.TimedOfferTransactions, bearer));
+
+        Assert.Equal(Assert.Single(store.Inventory.Scrappy!.Finds).OfferId,
+            Assert.Single(listed.EnumerateObject().Single().Value.EnumerateArray()).GetProperty("offerId").GetInt64());
+    }
+
+    [Fact]
     public async Task A_confirmation_Raid_did_not_receive_is_repeated_without_saving_twice_and_the_next_raid_can_start()
     {
         (string bearer, InventoryStore store, string ticket, _) = await _host.ReserveLootingAugment();

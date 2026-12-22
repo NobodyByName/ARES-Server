@@ -83,6 +83,13 @@ internal sealed class InventoryProjection
         items.AddRange(Cosmetics.Items);
         Workshop = new WorkshopBranch(catalog.Workshop, userId, inventory.Workshop, Structure);
         items.AddRange(Workshop.Items);
+        // Scrappy sits at the top level too, outside the workshop's slots; his version names the level.
+        if (inventory.Scrappy is { } scrappy)
+        {
+            items.Add(new InventoryItem(ScrappyInstanceId(userId), scrappy.Level, 1, [], OwnedItem.FullDurability, OwnedItem.FullDurability, "",
+                "ares-scrappy-" + scrappy.Level.ToString(CultureInfo.InvariantCulture), 0));
+        }
+
         Snapshot = InventorySnapshots.Copy(new InventorySnapshot(userId, inventory.Revision, items.AsReadOnly(), tree.Roots));
         return;
 
@@ -271,6 +278,15 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid workshop");
         }
 
+        if (inventory.Scrappy is { } scrappy && (!catalog.Scrappy.Levels.Contains(scrappy.Level)
+            || scrappy.Finds.Any(find => find is not { Rounds: > 0, FoundAt: >= 0 } || !catalog.Scrappy.IsFind(find.OfferId))
+            || scrappy.Finds.DistinctBy(find => find.OfferId).Count() != scrappy.Finds.Count
+            || scrappy.Food.Any(food => food is not { FedAt: >= 0 } || !Guid.TryParseExact(food.Id, "D", out _) || !catalog.Scrappy.IsFood(food.OfferId))
+            || scrappy.Food.DistinctBy(food => food.Id).Count() != scrappy.Food.Count))
+        {
+            throw new InvalidDataException("Invalid Scrappy");
+        }
+
         if (inventory.Experience is < 0 or > LevelTracks.MaximumAmount)
         {
             throw new InvalidDataException($"Experience must be 0 to {LevelTracks.MaximumAmount}");
@@ -345,6 +361,9 @@ internal sealed class InventoryProjection
 
     /// <summary>The instance id of the player's unlock item <paramref name="assetId"/>.</summary>
     private static string UnlockInstanceId(long userId, long assetId) => StructuralId(userId, "unlocks/" + assetId.ToString(CultureInfo.InvariantCulture));
+
+    /// <summary>The instance id of the player's Scrappy, whatever his level.</summary>
+    internal static string ScrappyInstanceId(long userId) => StructuralId(userId, "scrappy");
 
     /// <summary>A stable instance id (a GUID) for <paramref name="path"/> of the player's inventory.</summary>
     internal static string StructuralId(long userId, string path)

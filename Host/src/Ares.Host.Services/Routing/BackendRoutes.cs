@@ -200,7 +200,9 @@ public sealed class BackendRoutes
             LogRefusedOffer(build.OfferId, reply, log);
             return player.Inventory.BuildReply(reply, build.OfferId);
         });
-        Player(Get, ProgressionPaths.TimedOfferTransactions, (_, player) => player.Inventory.TimedOfferTransactions(time.GetUtcNow()));
+        Player(Get, ProgressionPaths.TimedOfferTransactions, async (_, player, token) =>
+            ServiceReply.Ok(await player.Matchmaking.TimedOfferTransactionsAsync(time.GetUtcNow(), token).ConfigureAwait(false)));
+        Player(Post, ProgressionPaths.ClaimRoundCraftingOffers, (_, player, token) => player.Matchmaking.CollectScrappyAsync(time.GetUtcNow(), token));
         Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
@@ -216,7 +218,7 @@ public sealed class BackendRoutes
         Add(Post, PlatformPaths.AnticheatRestrictions, new RestrictionsResponse([]));
         Add(Get, PlatformPaths.IsRestricted, new RestrictionsResponse([]));
         Add(Get, PlatformPaths.VideoEncryptionKeys, new VideoEncryptionKeysResponse(new UnknownVideoEncryptionKeys()));
-        Add(Get, PlatformPaths.GameSettings, new EntriesResponse([]));
+        Player(Get, PlatformPaths.GameSettings, (_, player) => player.Inventory.Catalog.GameSettings);
         Add(Post, PlatformPaths.Localizations, new EntriesResponse([]));
 
         // Accepted with an empty object; their reply formats are not decoded yet.

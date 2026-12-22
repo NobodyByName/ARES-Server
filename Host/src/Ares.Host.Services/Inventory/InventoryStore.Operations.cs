@@ -38,12 +38,11 @@ public sealed partial class InventoryStore
             {
                 HashSet<string> currentIds = _projection.Snapshot.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
                 return receipt.Sha256 == digest ? Reply(_projection.Snapshot.Items, [.. receipt.DeletedItemIds.Where(id => !currentIds.Contains(id))],
-                        OfferTransactionsOf(_state.OfferTransactions, operations))
+                        OfferTransactionsOf(_state, operations))
                     : ServiceReply.Error(409, "inventory_request_id_conflict");
             }
 
-            PlayerCosmetics? lookBefore = _state.Cosmetics;
-            IReadOnlyList<PlayerOfferTransaction> transactionsBefore = _state.OfferTransactions;
+            PlayerInventory saved = _state;
             PlayerInventory candidate;
             long revision = checked(_state.Revision + 1);
             bool changed;
@@ -122,7 +121,7 @@ public sealed partial class InventoryStore
                         : [.. _state.OperationReceipts.TakeLast(MaximumReceipts - 1), new InventoryOperationReceipt(request.RequestId, digest) { DeletedItemIds = deleted }],
                 };
                 Save(candidate);
-                look = ReservedLookChange(lookBefore);
+                look = ReservedLookChange(saved.Cosmetics);
             }
             catch (InvalidDataException)
             {
@@ -142,7 +141,7 @@ public sealed partial class InventoryStore
                             || item.Slots.Any(movedIds.Contains)
                             || item with { Slots = previous.Slots } != previous || !item.Slots.SequenceEqual(previous.Slots)))],
                     deleted),
-                Offers = ChangedTransactions(transactionsBefore, _state.OfferTransactions),
+                Offers = ChangedTransactions(saved, _state),
             }));
         }
     }

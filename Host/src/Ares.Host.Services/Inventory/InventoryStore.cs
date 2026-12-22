@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Logging;
 using Ares.Host.Services.Content;
 using Ares.Host.Services.Persistence;
 using Ares.Structs.Backend.Progression;
@@ -50,18 +51,23 @@ public sealed partial class InventoryStore
     private readonly HostDatabase _database;
     private readonly long _userId;
     private readonly InventoryRules _rules;
+    private readonly JsonEventLog? _log;
     private long _version;
     private PlayerInventory _state;
     private InventoryProjection _projection;
 
-    /// <summary>Opens the inventory of player <paramref name="userId"/>, served with the definitions and stash upgrade prices of <paramref name="catalog"/>.</summary>
-    public InventoryStore(HostDatabase database, long userId, InventoryCatalog catalog)
+    /// <summary>
+    /// Opens the inventory of player <paramref name="userId"/>, served with the definitions and stash upgrade prices of
+    /// <paramref name="catalog"/>. <paramref name="log"/> gets what was left out because the content no longer has it.
+    /// </summary>
+    public InventoryStore(HostDatabase database, long userId, InventoryCatalog catalog, JsonEventLog? log = null)
     {
+        _log = log;
         _database = database;
         _userId = userId;
         Catalog = catalog;
         _rules = new InventoryRules(catalog);
-        (_state, _version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
+        (_state, _version) = Read();
         _projection = InventoryProjection.Create(Catalog, _userId, _state);
     }
 
@@ -74,16 +80,22 @@ public sealed partial class InventoryStore
     /// </summary>
     public event Action<ReservedLook>? ReservedLookChanged;
 
+    private (PlayerInventory State, long Version) Read()
+    {
+        (PlayerInventory state, long version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
+        return (WithKnownScrappy(state), version);
+    }
+
     private void Refresh()
     {
-        (_state, _version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
+        (_state, _version) = Read();
         _projection = InventoryProjection.Create(Catalog, _userId, _state);
     }
 
     /// <summary>
     /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
-    /// cosmetics the seed's owned items and look, a missing workshop its starting stations, and every unlock
-    /// item the player lacks. The tiers survive emptying the inventory.
+    /// cosmetics the seed's owned items and look, a missing workshop its starting stations, a missing Scrappy his first level,
+    /// and every unlock item the player lacks. The tiers survive emptying the inventory.
     /// </summary>
     public void InitializeLayout(DateTimeOffset now)
     {
@@ -113,6 +125,7 @@ public sealed partial class InventoryStore
             candidate = candidate with
             {
                 Workshop = candidate.Workshop ?? new PlayerWorkshop([.. Catalog.Workshop.StartingStations.Select((station, slot) => new PlayerStation(station, slot))]),
+                Scrappy = candidate.Scrappy ?? new PlayerScrappy(Catalog.Scrappy.Levels[0], [], []),
             };
 
             // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, which
@@ -219,7 +232,7 @@ public sealed partial class InventoryStore
     /// Adds one supported item stack to the idle player's stash from the local operator console. A currency joins its
     /// wallet stack instead; a cosmetic part or skin becomes owned once (<see cref="CosmeticRules.Grant"/>), also while
     /// a raid is reserved; a workshop station level takes a free slot of the workshop, or replaces the owned level of the
-    /// station.
+    /// station; a level of Scrappy becomes his.
     /// </summary>
     public void AddItem(string technicalName, DateTimeOffset now, long quantity = 1)
     {
@@ -237,6 +250,12 @@ public sealed partial class InventoryStore
         if (Catalog.StationAssetId(technicalName) is { } station)
         {
             GiveStation(station, quantity);
+            return;
+        }
+
+        if (Catalog.ScrappyLevel(technicalName) is { } level)
+        {
+            SetScrappyLevel(level, quantity);
             return;
         }
 

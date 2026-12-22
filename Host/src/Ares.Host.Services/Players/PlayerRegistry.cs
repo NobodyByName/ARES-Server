@@ -18,7 +18,7 @@ public sealed class PlayerServices : IDisposable
     {
         Account = account;
         Settings = new AccountStore(database, account.UserId);
-        Inventory = new InventoryStore(database, account.UserId, catalog);
+        Inventory = new InventoryStore(database, account.UserId, catalog, log);
         Inventory.InitializeLayout(time.GetUtcNow());
         Profiles = new ProfileFactory(() => Account, time);
         Gate = new BackendGate();

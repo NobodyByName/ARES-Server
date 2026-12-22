@@ -21,6 +21,13 @@ public sealed record OfferTransaction(
     [property: JsonPropertyName("startTime")] long StartTime,
     [property: JsonPropertyName("transactionId")] string TransactionId);
 
+/// <summary>
+/// Reply of the call that collects Scrappy's finds. The client's reply has a second member whose name is not decoded; after a
+/// successful call it reads the transactions again.
+/// </summary>
+/// <param name="Changeset">Every change the call made.</param>
+public sealed record ClaimRoundCraftingOffersResponse([property: JsonPropertyName("changeset")] Changeset Changeset);
+
 /// <summary>Response of <c>GET /v1/pioneer/timed-offers/transactions</c>: every offer transaction of the player.</summary>
 public sealed record TimedOfferTransactionsResponse(
     [property: JsonPropertyName("timedOfferTransactions")] IReadOnlyList<OfferTransaction> TimedOfferTransactions);

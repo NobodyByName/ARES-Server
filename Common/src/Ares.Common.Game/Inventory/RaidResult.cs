@@ -62,6 +62,9 @@ public sealed record RaidResult(string TicketId, long UserId, long Revision, str
 {
     /// <summary>The experience the player earned in the raid.</summary>
     public long Experience { get; init; }
+
+    /// <summary>Seconds between the player's spawn and the end of their raid; zero when they never spawned.</summary>
+    public double Seconds { get; init; }
 }
 
 /// <summary>Validation of raid results.</summary>
@@ -92,11 +95,11 @@ public static class RaidResults
             throw new InvalidDataException("Invalid raid result ticket");
         }
 
-        if (result.UserId <= 0 || result.Revision < 0 || result.Experience < 0
+        if (result.UserId <= 0 || result.Revision < 0 || result.Experience < 0 || !double.IsFinite(result.Seconds) || result.Seconds < 0
             || result.Outcome is not (RaidOutcomes.Extracted or RaidOutcomes.Lost)
             || result.Items is null || result.Items.Count > InventorySnapshots.MaximumItems)
         {
-            throw new InvalidDataException("Invalid raid result identity, experience, outcome or size");
+            throw new InvalidDataException("Invalid raid result identity, experience, time, outcome or size");
         }
 
         HashSet<(string, int)> positions = [];

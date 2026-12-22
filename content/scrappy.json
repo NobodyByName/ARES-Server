@@ -1,0 +1,56 @@
+{
+  "storedRounds": 5,
+  "foodQueue": 6,
+  "levels": [
+    {"gameAssetId": 1657228973, "upgradeCost": [{"gameAssetId":-1726424272,"amount":1}], "finds": [
+      {"offerId":577312011,"minutes":1,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":5},{"gameAssetId":-1580114534,"amount":5},{"gameAssetId":828947161,"amount":5},{"gameAssetId":-1565478080,"amount":5},{"gameAssetId":-2048050889,"amount":5},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":404888468,"minutes":6,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":9},{"gameAssetId":-1580114534,"amount":9},{"gameAssetId":828947161,"amount":9},{"gameAssetId":-1565478080,"amount":9},{"gameAssetId":-2048050889,"amount":9},{"gameAssetId":1051518749,"amount":4}]},
+      {"offerId":837552807,"minutes":15,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":12},{"gameAssetId":-1580114534,"amount":12},{"gameAssetId":828947161,"amount":12},{"gameAssetId":-1565478080,"amount":12},{"gameAssetId":-2048050889,"amount":12},{"gameAssetId":1051518749,"amount":5}]},
+      {"offerId":818300937,"minutes":1,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":3},{"gameAssetId":-1580114534,"amount":3},{"gameAssetId":828947161,"amount":3},{"gameAssetId":-1565478080,"amount":3},{"gameAssetId":-2048050889,"amount":3},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":348098726,"minutes":6,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":4},{"gameAssetId":-1580114534,"amount":4},{"gameAssetId":828947161,"amount":4},{"gameAssetId":-1565478080,"amount":4},{"gameAssetId":-2048050889,"amount":4},{"gameAssetId":1051518749,"amount":4}]},
+      {"offerId":134083130,"minutes":15,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":6},{"gameAssetId":-1580114534,"amount":6},{"gameAssetId":828947161,"amount":6},{"gameAssetId":-1565478080,"amount":6},{"gameAssetId":-2048050889,"amount":6},{"gameAssetId":1051518749,"amount":5}]}
+    ]},
+    {"gameAssetId": 2041317243, "upgradeCost": [{"gameAssetId":599997416,"amount":3},{"gameAssetId":1219069540,"amount":3}], "finds": [
+      {"offerId":453953178,"minutes":1,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":5},{"gameAssetId":-1580114534,"amount":5},{"gameAssetId":828947161,"amount":5},{"gameAssetId":-1565478080,"amount":5},{"gameAssetId":-2048050889,"amount":5},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":472226045,"minutes":6,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":10},{"gameAssetId":-1580114534,"amount":10},{"gameAssetId":828947161,"amount":10},{"gameAssetId":-1565478080,"amount":10},{"gameAssetId":-2048050889,"amount":10},{"gameAssetId":1051518749,"amount":5}]},
+      {"offerId":393983841,"minutes":15,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":13},{"gameAssetId":-1580114534,"amount":13},{"gameAssetId":828947161,"amount":13},{"gameAssetId":-1565478080,"amount":13},{"gameAssetId":-2048050889,"amount":13},{"gameAssetId":1051518749,"amount":7}]},
+      {"offerId":469371983,"minutes":1,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":3},{"gameAssetId":-1580114534,"amount":3},{"gameAssetId":828947161,"amount":3},{"gameAssetId":-1565478080,"amount":3},{"gameAssetId":-2048050889,"amount":3},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":484550193,"minutes":6,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":5},{"gameAssetId":-1580114534,"amount":5},{"gameAssetId":828947161,"amount":5},{"gameAssetId":-1565478080,"amount":5},{"gameAssetId":-2048050889,"amount":5},{"gameAssetId":1051518749,"amount":5}]},
+      {"offerId":220831601,"minutes":15,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":7},{"gameAssetId":-1580114534,"amount":7},{"gameAssetId":828947161,"amount":7},{"gameAssetId":-1565478080,"amount":7},{"gameAssetId":-2048050889,"amount":7},{"gameAssetId":1051518749,"amount":7}]}
+    ]},
+    {"gameAssetId": 1434069496, "upgradeCost": [{"gameAssetId":721769094,"amount":6},{"gameAssetId":-944742704,"amount":6},{"gameAssetId":1793382961,"amount":1}], "finds": [
+      {"offerId":422073670,"minutes":1,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":5},{"gameAssetId":-1580114534,"amount":5},{"gameAssetId":828947161,"amount":5},{"gameAssetId":-1565478080,"amount":5},{"gameAssetId":-2048050889,"amount":5},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":705768477,"minutes":6,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":11},{"gameAssetId":-1580114534,"amount":11},{"gameAssetId":828947161,"amount":11},{"gameAssetId":-1565478080,"amount":11},{"gameAssetId":-2048050889,"amount":11},{"gameAssetId":1051518749,"amount":6}]},
+      {"offerId":210286248,"minutes":15,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":14},{"gameAssetId":-1580114534,"amount":14},{"gameAssetId":828947161,"amount":14},{"gameAssetId":-1565478080,"amount":14},{"gameAssetId":-2048050889,"amount":14},{"gameAssetId":1051518749,"amount":9}]},
+      {"offerId":227426011,"minutes":1,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":3},{"gameAssetId":-1580114534,"amount":3},{"gameAssetId":828947161,"amount":3},{"gameAssetId":-1565478080,"amount":3},{"gameAssetId":-2048050889,"amount":3},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":873447931,"minutes":6,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":6},{"gameAssetId":-1580114534,"amount":6},{"gameAssetId":828947161,"amount":6},{"gameAssetId":-1565478080,"amount":6},{"gameAssetId":-2048050889,"amount":6},{"gameAssetId":1051518749,"amount":6}]},
+      {"offerId":745293473,"minutes":15,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":7},{"gameAssetId":-1580114534,"amount":7},{"gameAssetId":828947161,"amount":7},{"gameAssetId":-1565478080,"amount":7},{"gameAssetId":-2048050889,"amount":7},{"gameAssetId":1051518749,"amount":9}]}
+    ]},
+    {"gameAssetId": 2080275953, "upgradeCost": [{"gameAssetId":-2014230306,"amount":12},{"gameAssetId":1219069540,"amount":12},{"gameAssetId":-1286103237,"amount":3}], "finds": [
+      {"offerId":115564565,"minutes":1,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":6},{"gameAssetId":-1580114534,"amount":6},{"gameAssetId":828947161,"amount":6},{"gameAssetId":-1565478080,"amount":6},{"gameAssetId":-2048050889,"amount":6},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":606061881,"minutes":6,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":12},{"gameAssetId":-1580114534,"amount":12},{"gameAssetId":828947161,"amount":12},{"gameAssetId":-1565478080,"amount":12},{"gameAssetId":-2048050889,"amount":12},{"gameAssetId":1051518749,"amount":7}]},
+      {"offerId":871630759,"minutes":15,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":15},{"gameAssetId":-1580114534,"amount":15},{"gameAssetId":828947161,"amount":15},{"gameAssetId":-1565478080,"amount":15},{"gameAssetId":-2048050889,"amount":15},{"gameAssetId":1051518749,"amount":11}]},
+      {"offerId":752471690,"minutes":1,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":3},{"gameAssetId":-1580114534,"amount":3},{"gameAssetId":828947161,"amount":3},{"gameAssetId":-1565478080,"amount":3},{"gameAssetId":-2048050889,"amount":3},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":657984885,"minutes":6,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":5},{"gameAssetId":-1580114534,"amount":5},{"gameAssetId":828947161,"amount":5},{"gameAssetId":-1565478080,"amount":5},{"gameAssetId":-2048050889,"amount":5},{"gameAssetId":1051518749,"amount":7}]},
+      {"offerId":115511823,"minutes":15,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":8},{"gameAssetId":-1580114534,"amount":8},{"gameAssetId":828947161,"amount":8},{"gameAssetId":-1565478080,"amount":8},{"gameAssetId":-2048050889,"amount":8},{"gameAssetId":1051518749,"amount":11}]}
+    ]},
+    {"gameAssetId": 1781867314, "upgradeCost": [], "finds": [
+      {"offerId":458276432,"minutes":1,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":5},{"gameAssetId":-1580114534,"amount":5},{"gameAssetId":828947161,"amount":5},{"gameAssetId":-1565478080,"amount":5},{"gameAssetId":-2048050889,"amount":5},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":741731381,"minutes":6,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":13},{"gameAssetId":-1580114534,"amount":13},{"gameAssetId":828947161,"amount":13},{"gameAssetId":-1565478080,"amount":13},{"gameAssetId":-2048050889,"amount":13},{"gameAssetId":1051518749,"amount":8}]},
+      {"offerId":365534666,"minutes":15,"extracted":false,"items":[{"gameAssetId":-1437131902,"amount":16},{"gameAssetId":-1580114534,"amount":16},{"gameAssetId":828947161,"amount":16},{"gameAssetId":-1565478080,"amount":16},{"gameAssetId":-2048050889,"amount":16},{"gameAssetId":1051518749,"amount":13}]},
+      {"offerId":527649346,"minutes":1,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":3},{"gameAssetId":-1580114534,"amount":3},{"gameAssetId":828947161,"amount":3},{"gameAssetId":-1565478080,"amount":3},{"gameAssetId":-2048050889,"amount":3},{"gameAssetId":1051518749,"amount":3}]},
+      {"offerId":411553282,"minutes":6,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":8},{"gameAssetId":-1580114534,"amount":8},{"gameAssetId":828947161,"amount":8},{"gameAssetId":-1565478080,"amount":8},{"gameAssetId":-2048050889,"amount":8},{"gameAssetId":1051518749,"amount":8}]},
+      {"offerId":473275938,"minutes":15,"extracted":true,"items":[{"gameAssetId":-1437131902,"amount":8},{"gameAssetId":-1580114534,"amount":8},{"gameAssetId":828947161,"amount":8},{"gameAssetId":-1565478080,"amount":8},{"gameAssetId":-2048050889,"amount":8},{"gameAssetId":1051518749,"amount":13}]}
+    ]}
+  ],
+  "foods": [
+    {"offerId":577343568,"title":"ScrappyLemon","minutes":6,"food":599997416,"items":[{"gameAssetId":-1565478080,"amount":5}]},
+    {"offerId":430899606,"title":"ScrappyApricot","minutes":6,"food":1219069540,"items":[{"gameAssetId":-1437131902,"amount":5}]},
+    {"offerId":312658374,"title":"ScrappyAgave","minutes":6,"food":-127927282,"items":[{"gameAssetId":1051518749,"amount":5}]},
+    {"offerId":960463364,"title":"ScrappyPricklyPear","minutes":6,"food":721769094,"items":[{"gameAssetId":-2048050889,"amount":5}]},
+    {"offerId":128191464,"title":"ScrappyOlives","minutes":6,"food":-944742704,"items":[{"gameAssetId":-1580114534,"amount":5}]},
+    {"offerId":294994382,"title":"ScrappyMushroom","minutes":6,"food":-2014230306,"items":[{"gameAssetId":828947161,"amount":5}]},
+    {"offerId":194099286,"title":"ScrappyFruitMix","minutes":6,"food":561161842,"items":[{"gameAssetId":-1437131902,"amount":5},{"gameAssetId":-1580114534,"amount":5},{"gameAssetId":828947161,"amount":5},{"gameAssetId":-1565478080,"amount":5},{"gameAssetId":-2048050889,"amount":5},{"gameAssetId":1051518749,"amount":5}]},
+    {"offerId":651591212,"title":"ScrappyCandleberries","minutes":6,"food":-373455872,"items":[{"gameAssetId":1086410133,"amount":5},{"gameAssetId":-730174445,"amount":5}]}
+  ]
+}

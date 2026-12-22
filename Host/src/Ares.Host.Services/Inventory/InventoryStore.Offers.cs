@@ -9,6 +9,7 @@ public sealed partial class InventoryStore
     /// <c>GET /v1/pioneer/timed-offers/transactions</c>: the player's transaction of every limited offer bought, as last
     /// saved; the client restocks an offer with a refresh interval itself once its period is over. The transaction of an
     /// offer that never restocks is listed only while it counts at <paramref name="now"/>: during the window it was bought in.
+    /// Scrappy's finds and food are transactions too.
     /// </summary>
     public TimedOfferTransactionsResponse TimedOfferTransactions(DateTimeOffset now)
     {
@@ -16,8 +17,14 @@ public sealed partial class InventoryStore
         lock (_lock)
         {
             Refresh();
-            return new TimedOfferTransactionsResponse([.. _state.OfferTransactions.Where(transaction => Catalog.Offer(transaction.OfferId)!.Limited.RefreshInterval > 0
-                || Catalog.OfferOnSale(transaction.OfferId, seconds) is { } offer && OfferStock.Lasts(transaction, offer, seconds)).Select(Transaction)]);
+            return new TimedOfferTransactionsResponse(
+            [
+                .. Transactions(_state with
+                {
+                    OfferTransactions = [.. _state.OfferTransactions.Where(transaction => Catalog.Offer(transaction.OfferId)!.Limited.RefreshInterval > 0
+                        || Catalog.OfferOnSale(transaction.OfferId, seconds) is { } offer && OfferStock.Lasts(transaction, offer, seconds))],
+                }),
+            ]);
         }
     }
 
@@ -63,18 +70,22 @@ public sealed partial class InventoryStore
         }
     }
 
-    // The transactions a batch created and updated, from the saved transactions before and after it.
-    private OfferChanges ChangedTransactions(IReadOnlyList<PlayerOfferTransaction> before, IReadOnlyList<PlayerOfferTransaction> after) => new(
-        [.. after.Where(transaction => before.All(previous => previous.OfferId != transaction.OfferId)).Select(Transaction)],
-        [.. after.Where(transaction => before.Any(previous => previous.OfferId == transaction.OfferId && previous != transaction)).Select(Transaction)],
-        []);
+    // Every transaction of a saved inventory.
+    private IEnumerable<OfferTransaction> Transactions(PlayerInventory inventory) =>
+        inventory.OfferTransactions.Select(Transaction).Concat(inventory.Scrappy is { } scrappy ? Transactions(scrappy) : []);
+
+    // The transactions a batch created and updated, from the inventory before and after it. A batch never removes one.
+    private OfferChanges ChangedTransactions(PlayerInventory before, PlayerInventory after)
+    {
+        Dictionary<string, OfferTransaction> known = Transactions(before).ToDictionary(transaction => transaction.TransactionId, StringComparer.Ordinal);
+        ILookup<bool, OfferTransaction> changed = Transactions(after).Where(transaction => known.GetValueOrDefault(transaction.TransactionId) != transaction)
+            .ToLookup(transaction => known.ContainsKey(transaction.TransactionId));
+        return new OfferChanges([.. changed[false]], [.. changed[true]], []);
+    }
 
     // The current transactions of the offers a batch buys, which a retried batch reasserts.
-    private IReadOnlyList<OfferTransaction> OfferTransactionsOf(IReadOnlyList<PlayerOfferTransaction> current, IReadOnlyList<InventoryOperation> operations) =>
-    [
-        .. current.Where(transaction => operations.OfType<AcceptOffer>().Any(purchase => purchase.OfferId == transaction.OfferId))
-            .Select(Transaction),
-    ];
+    private IReadOnlyList<OfferTransaction> OfferTransactionsOf(PlayerInventory current, IReadOnlyList<InventoryOperation> operations) =>
+        [.. Transactions(current).Where(transaction => operations.OfType<AcceptOffer>().Any(purchase => purchase.OfferId == transaction.OfferId))];
 
     // The wire transaction. Its id derives from the player and the offer, and its owner id from the player and the offer's
     // owner, so every offer of one trader shares it.

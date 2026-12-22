@@ -196,7 +196,7 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
     /// A cost of item amounts comes from the named stacks, or else from the player's stacks of each cost item, stash first and
     /// smaller stacks first; a scrap value cost from the named stacks (<see cref="PayValue"/>). The item rewards go to the
     /// stash, filling stacks of the same item before starting new ones; cosmetic rewards and unlocks become owned; a station
-    /// goes to the first free slot of the workshop. Returns null with the reason when the offer is not on sale, locked or sold
+    /// goes to the first free slot of the workshop. Food for Scrappy joins his queue and gives nothing yet. Returns null with the reason when the offer is not on sale, locked or sold
     /// out, the player cannot pay, the stash or workshop has no room, or the player has the station or unlock already.
     /// </summary>
     private PlayerInventory? Accept(PlayerInventory inventory, AcceptOffer purchase, HashSet<string> consumed, string etag, long updatedAt,
@@ -224,6 +224,11 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
         if (PayCost(inventory, offer.Cost, purchase.Times, purchase.Payment, consumed, etag, updatedAt) is not { } paid)
         {
             return null;
+        }
+
+        if (catalog.Scrappy.IsFood(offer.OfferId))
+        {
+            return Feed(paid, offer.OfferId, purchase.Times, now, out rejection);
         }
 
         OfferRewardedItem[] owned = [.. offer.RewardPackage.RewardedItems.Where(reward => catalog.IsUnlock(reward.GameAssetId) || catalog.Workshop.IsStation(reward.GameAssetId))];
@@ -255,13 +260,14 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
     }
 
     /// <summary>
-    /// How many of item <paramref name="assetId"/> the player owns: its stacks in every area, and the unlock item or station
-    /// level itself.
+    /// How many of item <paramref name="assetId"/> the player owns: its stacks in every area, and the unlock item, station
+    /// level or Scrappy's level itself.
     /// </summary>
     private long Owned(PlayerInventory inventory, long assetId) =>
         Enum.GetValues<InventoryArea>().SelectMany(area => InventoryAreas.Items(inventory, area)).Where(item => catalog.AssetId(item.Type) == assetId)
             .Sum(item => item.Quantity) + (inventory.Unlocks.Contains(assetId) ? 1 : 0)
-        + (inventory.Workshop is { } workshop && workshop.Stations.Any(station => station.AssetId == assetId) ? 1 : 0);
+        + (inventory.Workshop is { } workshop && workshop.Stations.Any(station => station.AssetId == assetId) ? 1 : 0)
+        + (inventory.Scrappy?.Level == assetId ? 1 : 0);
 
     /// <summary>
     /// Takes <paramref name="cost"/> <paramref name="times"/> over: item amounts with <see cref="Pay"/>, a scrap value with

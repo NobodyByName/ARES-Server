@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Ares.Host.Services.Inventory;
+using Ares.Structs.Backend.Platform;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Tests;
@@ -40,6 +41,21 @@ public sealed class WorkshopRouteTests : IAsyncLifetime
         string built = reply.GetProperty("builtItem").GetString()!;
         Assert.Equal(SyntheticHost.OfferedStation, Inventory.Snapshot.Items.Single(item => item.InstanceId == built).GameAssetId);
         Assert.Equal([built], Inventory.Snapshot.Items.Single(item => item.InstanceId == slot).Slots);
+    }
+
+    [Fact]
+    public async Task Scrappys_finds_are_listed_and_collected_and_the_menus_know_his_limits()
+    {
+        PlayerInventory saved = Inventory.Inventory;
+        Inventory.Import(saved with { Scrappy = saved.Scrappy! with { Finds = [new ScrappyFind(SyntheticHost.ScrappyFindId, 1, 0)] } }, saved.Revision);
+
+        TimedOfferTransactionsResponse listed = (await _host.Client.GetFromJsonAsync<TimedOfferTransactionsResponse>(ProgressionPaths.TimedOfferTransactions, TestContext.Current.CancellationToken))!;
+        JsonElement collected = await Post(ProgressionPaths.ClaimRoundCraftingOffers, new { }, HttpStatusCode.OK);
+        GameSettingsResponse settings = (await _host.Client.GetFromJsonAsync<GameSettingsResponse>(PlatformPaths.GameSettings, TestContext.Current.CancellationToken))!;
+
+        Assert.Equal((SyntheticHost.ScrappyFindId, 1L), (Assert.Single(listed.TimedOfferTransactions).OfferId, listed.TimedOfferTransactions[0].Amount));
+        Assert.Equal(5, collected.GetProperty("changeset").GetProperty("items").GetProperty("created")[0].GetProperty("amount").GetInt64());
+        Assert.Equal([new GameSetting(GameSettingKeys.ScrappyStoredRounds, "2"), new GameSetting(GameSettingKeys.ScrappyFoodQueue, "3")], settings.Entries);
     }
 
     private InventoryStore Inventory => _host.Players.Find(TestDatabase.UserId)!.Inventory;

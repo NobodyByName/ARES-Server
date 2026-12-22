@@ -297,6 +297,7 @@ public sealed class ExperienceTests
         long sum = 201 + survived;
         long total = sum + (long)Math.Floor((sum * Rules.ExtractionBonus) + 0.5);
         Assert.Equal((RaidOutcomes.Extracted, total), (session.Member.End!.Outcome, session.Member.End.Experience));
+        Assert.Equal(leaves + 0.05 - spawned, session.Member.End.Seconds, 6);
 
         // Nothing is earned after the end.
         session.Member.Experience.Earn(ExperienceCategory.KillArc, 100, popup: true);
@@ -322,6 +323,7 @@ public sealed class ExperienceTests
         int survived = (int)Math.Floor((Rules.SurvivalPerSecond * (at - dead.Member.SpawnedAt!.Value)) + 0.5);
         Assert.True(dead.Member.Vitals.Kill());
         Assert.Equal((RaidOutcomes.Lost, 200L + survived), (dead.Member.End!.Outcome, dead.Member.End.Experience));
+        Assert.Equal(at - dead.Member.SpawnedAt!.Value, dead.Member.End.Seconds, 6);
 
         dead.Sent.Clear();
         PlayerDeathTests.Run(dead, other, at);

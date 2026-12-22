@@ -24,7 +24,7 @@ public sealed class HostContentTests : IDisposable
         IReadOnlyDictionary<long, ItemDescription> served = catalog.Items.ByAsset;
         long duck = SyntheticHost.Asset(ItemTechnicalNames.RubberDuck);
 
-        Assert.Equal([SyntheticHost.OfferId, SyntheticHost.StationOfferId],
+        Assert.Equal([SyntheticHost.OfferId, SyntheticHost.StationOfferId, SyntheticHost.ScrappyFindId, SyntheticHost.ScrappyFoodId],
             catalog.GameData(DateTimeOffset.UnixEpoch).OfferDescriptions.OfferDescriptions.Select(offer => offer.OfferId));
         Assert.Equal(1, served[duck].QualityLevel);
         Assert.Equal(0, served[SyntheticHost.Asset(ItemTechnicalNames.Wires)].QualityLevel);
@@ -34,6 +34,18 @@ public sealed class HostContentTests : IDisposable
             item => item.GameAssetId == SyntheticHost.FirstTier).Upgrade!.CostPackage.CostItems).Amount);
         Assert.Equal(4, catalog.StashCapacity(new PlayerStash(SyntheticHost.FirstTier, [])));
         Assert.Equal(new InventoryCapacities(4, 2, 2, 1), catalog.Capacities(PlayerInventory.Empty with { Stash = new PlayerStash(SyntheticHost.FirstTier, []) }));
+    }
+
+    [Fact]
+    public void Scrappy_can_only_bring_what_fits_in_the_stash()
+    {
+        _ = SyntheticHost.Content(_directory);
+        Write(AresContent.ScrappyFile, $$"""
+            {"storedRounds": 1, "foodQueue": 0, "foods": [], "levels": [{"gameAssetId": 4000030, "upgradeCost": [],
+              "finds": [{"offerId": 1, "minutes": 1, "extracted": true, "items": [{"gameAssetId": {{SyntheticHost.OfferedStation}}, "amount": 1}]}]}]}
+            """);
+
+        Assert.Contains("cannot go to the stash", Assert.Throws<AresContentException>(() => SyntheticHost.CatalogOf(AresContent.Load(_directory))).Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Ares.Common.Game.Content;
@@ -6,6 +7,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Host.Services.Content;
 using Ares.Structs.Backend;
+using Ares.Structs.Backend.Platform;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Cosmetics;
 
@@ -24,6 +26,7 @@ public sealed class InventoryCatalog
     private readonly Dictionary<long, string> _technicalNames;
     private readonly HashSet<string> _currencies;
     private readonly Dictionary<string, long> _stations;
+    private readonly Dictionary<string, long> _scrappyLevels;
     private readonly Dictionary<long, InventoryPosition?> _branches;
     private readonly Dictionary<long, IReadOnlyList<ItemUpgradeDescription>> _upgrades;
     private readonly Dictionary<long, ItemRepairDescription> _repairs;
@@ -66,7 +69,10 @@ public sealed class InventoryCatalog
         Items = content.ItemDefinitions(data);
         _technicalNames = Items.AssetIds.ToDictionary(pair => pair.Value, pair => pair.Key);
         Workshop = content.Workshop;
+        Scrappy = content.Scrappy;
+        IReadOnlyList<ItemDescription> structures = [.. Workshop.Definitions, .. Scrappy.Definitions];
         _stations = data.Items.All.Where(item => Workshop.IsStation(item.AssetId)).ToDictionary(item => item.TechnicalName, item => item.AssetId, StringComparer.Ordinal);
+        _scrappyLevels = data.Items.All.Where(item => Scrappy.Levels.Contains(item.AssetId)).ToDictionary(item => item.TechnicalName, item => item.AssetId, StringComparer.Ordinal);
         _currencies = [.. data.Menu.Currency.AssetIds.Keys, .. Workshop.Currencies];
         _walletCapacity = _currencies.Count;
         _carried = content.Loadout.Branches;
@@ -104,9 +110,12 @@ public sealed class InventoryCatalog
             ]);
         }
 
-        foreach (ItemDescription definition in Workshop.Definitions.Where(definition => definition.Upgrade is not null))
+        foreach (ItemDescription definition in structures.Where(definition => definition.Upgrade is not null))
         {
-            _upgrades.Add(definition.GameAssetId, [definition.Upgrade!]);
+            if (!_upgrades.TryAdd(definition.GameAssetId, [definition.Upgrade!]))
+            {
+                throw new AresContentException($"{AresContent.WorkshopFile} or {AresContent.ScrappyFile} upgrades item {definition.GameAssetId}, which another content file has too.");
+            }
         }
 
         foreach (ItemUpgradeRow row in content.ItemUpgrades.Values)
@@ -131,8 +140,9 @@ public sealed class InventoryCatalog
         CosmeticRules = new CosmeticRules(data, content);
         _cosmeticRewards = CosmeticRules.Grantable.ToDictionary(item => item.AssetId);
         _displayTags = data.Items.DisplayTags;
-        _permanentOffers = [.. content.TraderOffers, .. content.WorkshopOffers];
-        _permanentOfferIds = [.. _permanentOffers.Select(offer => offer.OfferId)];
+        _permanentOffers = [.. content.TraderOffers, .. content.WorkshopOffers, .. Scrappy.Offers];
+        // What Scrappy finds is served as an offer but never sold.
+        _permanentOfferIds = [.. _permanentOffers.Select(offer => offer.OfferId).Where(offer => !Scrappy.IsFind(offer))];
         _envoyWeeks = content.EnvoyWeeks;
         _servedItems =
         [
@@ -145,7 +155,7 @@ public sealed class InventoryCatalog
             .. CosmeticDescriptions.Of(data.Cosmetics),
             .. content.UnlockItems,
             .. content.RecipeUnlocks,
-            .. Workshop.Definitions.Select(definition => definition.Upgrade is { } upgrade ? definition with { Upgrades = [upgrade] } : definition),
+            .. structures.Select(definition => definition.Upgrade is { } upgrade ? definition with { Upgrades = [upgrade] } : definition),
         ];
         UnlockItems = [.. content.UnlockItems.Select(item => item.GameAssetId)];
         RecipeUnlocks = [.. content.RecipeUnlocks.Select(item => item.GameAssetId)];
@@ -155,7 +165,7 @@ public sealed class InventoryCatalog
         foreach ((IEnumerable<long> assets, string file) in new[]
                  {
                      (UnlockItems, AresContent.UnlockItemsFile), (RecipeUnlocks, AresContent.RecipeUnlocksFile),
-                     (Workshop.Definitions.Select(definition => definition.GameAssetId), AresContent.WorkshopFile),
+                     (Workshop.Definitions.Select(definition => definition.GameAssetId), AresContent.WorkshopFile), (Scrappy.Levels, AresContent.ScrappyFile),
                  })
         {
             if (assets.Any(asset => byAsset[asset].Count() != 1))
@@ -171,15 +181,17 @@ public sealed class InventoryCatalog
             throw new AresContentException($"An upgrade requires item {unserved.GameAssetId}, which is not served.");
         }
 
-        if (Workshop.Definitions.Where(definition => definition.Upgrade is not null)
-                .FirstOrDefault(definition => ((ItemAmountsOfferCost)definition.Upgrade!.Cost).ItemAmounts.Any(price => !Holds(price.GameAssetId))) is { } station)
+        if (structures.Where(definition => definition.Upgrade is not null)
+                .FirstOrDefault(definition => ((ItemAmountsOfferCost)definition.Upgrade!.Cost).ItemAmounts.Any(price => !Holds(price.GameAssetId))) is { } unaffordable)
         {
-            throw new AresContentException($"The upgrade of {station.GameAssetId} of {AresContent.WorkshopFile} costs an item players cannot hold.");
+            throw new AresContentException(
+                $"The upgrade of {unaffordable.GameAssetId} of {(Scrappy.Levels.Contains(unaffordable.GameAssetId) ? AresContent.ScrappyFile : AresContent.WorkshopFile)} costs an item players cannot hold.");
         }
 
         _offers = [];
         foreach ((OfferDescription offer, string file) in content.TraderOffers.Select(offer => (offer, AresContent.TraderOffersFile))
                      .Concat(content.WorkshopOffers.Select(offer => (offer, AresContent.WorkshopOffersFile)))
+                     .Concat(Scrappy.Offers.Select(offer => (offer, AresContent.ScrappyFile)))
                      .Concat(content.EnvoyWeeks.SelectMany(week => week.Offers).Select(offer => (offer, AresContent.EnvoyOffersFile))))
         {
             if (offer.RequiredItems.Any(required => !served.Contains(required.ItemGameAssetId)))
@@ -200,6 +212,11 @@ public sealed class InventoryCatalog
             }
 
             _offers.Add(offer.OfferId, offer);
+        }
+
+        if (Scrappy.Offers.FirstOrDefault(offer => offer.RewardPackage.RewardedItems.Any(reward => !Holds(reward.GameAssetId))) is { } unstorable)
+        {
+            throw new AresContentException($"Offer {unstorable.OfferId} ({unstorable.Title}) of {AresContent.ScrappyFile} gives something that cannot go to the stash.");
         }
 
         if (content.Stash.BonusTiers.SkipLast(1).FirstOrDefault(tier => ((ItemScrapValueOfferCost)tier.Upgrade!.Cost).ItemIds.Any(asset => !Holds(asset))) is { } bonus)
@@ -240,6 +257,19 @@ public sealed class InventoryCatalog
 
     /// <summary>Asset id of the workshop station level <paramref name="technicalName"/>; null when it is not one.</summary>
     internal long? StationAssetId(string technicalName) => _stations.TryGetValue(technicalName, out long station) ? station : null;
+
+    /// <summary>Technical names of Scrappy's levels, which an operator can give him.</summary>
+    public IReadOnlyList<string> ScrappyNames => [.. _scrappyLevels.Keys];
+
+    /// <summary>Asset id of Scrappy's level <paramref name="technicalName"/>; null when it is not one.</summary>
+    internal long? ScrappyLevel(string technicalName) => _scrappyLevels.TryGetValue(technicalName, out long level) ? level : null;
+
+    /// <summary>The settings Host gives the menus: how much Scrappy stores and how much food can wait for him.</summary>
+    public GameSettingsResponse GameSettings => new(
+    [
+        new GameSetting(GameSettingKeys.ScrappyStoredRounds, Scrappy.StoredRounds.ToString(CultureInfo.InvariantCulture)),
+        new GameSetting(GameSettingKeys.ScrappyFoodQueue, Scrappy.FoodQueue.ToString(CultureInfo.InvariantCulture)),
+    ]);
 
     /// <summary>The display name of supported item <paramref name="technicalName"/>; null when it is not one or has no display name.</summary>
     public string? ItemDisplayName(string technicalName) => _itemDisplayNames.GetValueOrDefault(technicalName);
@@ -297,6 +327,9 @@ public sealed class InventoryCatalog
 
     /// <summary>The workshop structure and its stations.</summary>
     internal WorkshopContent Workshop { get; }
+
+    /// <summary>Scrappy: his levels, what he gathers and what he eats.</summary>
+    internal ScrappyContent Scrappy { get; }
 
     /// <summary>The stash slot, the root holding the owned container tier.</summary>
     internal long StashSlotAssetId { get; }

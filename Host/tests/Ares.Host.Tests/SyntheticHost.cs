@@ -16,7 +16,7 @@ namespace Ares.Host.Tests;
 /// (<see cref="SyntheticGameData"/>) with every item <see cref="ItemTechnicalNames"/> names (stacks of up to 1000), loadout frames of seven
 /// branches and the augment structures, and content files written to a folder (so they load as operator overrides) with
 /// a two-tier stash, the standard frame, one recycling yield, one trader offer, a workshop with one station and an offer for
-/// another, one quality level, loot settings that spawn and fill nothing, and a cosmetic seed owning the synthetic cosmetic parts. Values are invented.
+/// another, a Scrappy of one level, find and food, one quality level, loot settings that spawn and fill nothing, and a cosmetic seed owning the synthetic cosmetic parts. Values are invented.
 /// </summary>
 internal static class SyntheticHost
 {
@@ -55,6 +55,15 @@ internal static class SyntheticHost
 
     /// <summary>The station the synthetic workshop offers.</summary>
     internal const long OfferedStation = 4_000_025;
+
+    /// <summary>The synthetic Scrappy's only level. He keeps two raids of finds.</summary>
+    private const long Scrappy = 4_000_030;
+
+    /// <summary>What he finds in a raid of a minute the player extracted from: five Metal Parts.</summary>
+    internal const long ScrappyFindId = 5_000_003;
+
+    /// <summary>The one food he eats: Wires, for two Metal Parts.</summary>
+    internal const long ScrappyFoodId = 5_000_004;
 
     private const int BranchCount = 7;
 
@@ -168,6 +177,24 @@ internal static class SyntheticHost
             },
         });
         Write(directory, AresContent.RecipeUnlocksFile, Array.Empty<ItemDescription>());
+        Write(directory, AresContent.ScrappyFile, new
+        {
+            storedRounds = 2,
+            foodQueue = 3,
+            levels = new[]
+            {
+                new
+                {
+                    gameAssetId = Scrappy,
+                    upgradeCost = Array.Empty<ItemAssetAmount>(),
+                    finds = new[] { new { offerId = ScrappyFindId, minutes = 1, extracted = true, items = new[] { new ItemAssetAmount(Asset(ItemTechnicalNames.MetalParts), 5) } } },
+                },
+            },
+            foods = new[]
+            {
+                new { offerId = ScrappyFoodId, title = "Wires", minutes = 1, food = Asset(ItemTechnicalNames.Wires), items = new[] { new ItemAssetAmount(Asset(ItemTechnicalNames.MetalParts), 2) } },
+            },
+        });
         Write(directory, AresContent.ItemUpgradesFile, Array.Empty<ItemUpgradeRow>());
         Write(directory, AresContent.ItemRepairsFile, Array.Empty<ItemRepairRow>());
         Write(directory, AresContent.QualityLevelsFile, new Dictionary<string, long> { [ItemTechnicalNames.RubberDuck] = 1 });

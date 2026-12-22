@@ -40,7 +40,7 @@ internal sealed partial class InventoryRules
     }
 
     /// <summary>
-    /// Upgrades an item, the stash container, the Bonus stash container or a workshop station into the requested
+    /// Upgrades an item, the stash container, the Bonus stash container, Scrappy or a workshop station into the requested
     /// upgrade, or its default one, paid like an offer. The upgraded item keeps its identity, place, contents and condition.
     /// Returns null with the reason when the item has no such upgrade, the player lacks what it requires or cannot pay.
     /// </summary>
@@ -69,6 +69,11 @@ internal sealed partial class InventoryRules
         if (node.GameAssetId == inventory.Stash.BonusContainerAssetId)
         {
             return PayUpgrade(node.GameAssetId, out rejection) is var (paid, next) ? paid with { Stash = paid.Stash with { BonusContainerAssetId = next } } : null;
+        }
+
+        if (inventory.Scrappy is { } scrappy && node.GameAssetId == scrappy.Level)
+        {
+            return PayUpgrade(node.GameAssetId, out rejection) is var (paid, next) ? paid with { Scrappy = scrappy with { Level = next } } : null;
         }
 
         if (inventory.Workshop is not { } workshop)
