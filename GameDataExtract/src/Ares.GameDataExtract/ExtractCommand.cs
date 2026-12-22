@@ -178,6 +178,7 @@ internal sealed class ExtractCommand
             ImmutableArray<ArcDamageModel> arcDamage = [];
             ImmutableArray<CosmeticItem> cosmetics = [];
             ArcWeaponData arcWeapons = new([], []);
+            ArcSpawnData? arcSpawns = null;
             PlayerHealthDefinition? playerHealth = null;
             PlayerDownedDefinition? playerDowned = null;
             EmoteTable? emotes = null;
@@ -223,6 +224,7 @@ internal sealed class ExtractCommand
                     arcDamage = new ArcDamageModelReader(sources).Read(Arcs.All.Select(arc => arc.Class));
                     cosmetics = CosmeticReader.Read(sources);
                     arcWeapons = new ArcWeaponReader(sources).Read(Arcs.All.Select(arc => arc.Class), arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal));
+                    arcSpawns = ArcSpawnExtractor.Extract(sources, mapPackage, Arcs.All.Select(arc => arc.Class));
                     playerHealth = PlayerHealthReader.Read(sources, PlayerClasses.Pawn.Class);
                     playerDowned = PlayerDownedReader.Read(sources, PlayerClasses.Pawn.Class, items.ItemsDestroyedWithOwner);
                     emotes = EmoteReader.Read(sources, PlayerClasses.Pawn.Class);
@@ -265,6 +267,11 @@ internal sealed class ExtractCommand
                 writer.WriteTable(GameTables.ArcDamageModels, arcDamage, GameDataJsonContext.Default.ArcDamageModel);
                 writer.WriteTable(GameTables.Cosmetics, cosmetics, GameDataJsonContext.Default.CosmeticItem);
                 writer.WriteTable(GameTables.ArcWeapons, arcWeapons.Sets, GameDataJsonContext.Default.ArcWeaponSet);
+            }
+
+            if (arcSpawns is not null)
+            {
+                WriteArcSpawns(writer, map.MapName, arcSpawns);
             }
 
             if (playerHealth is not null)
@@ -322,6 +329,12 @@ internal sealed class ExtractCommand
                 {
                     output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"ARC capability not extracted: {skipped.ArcClass} capability {skipped.Id} ({skipped.Name}): {skipped.Reason}"));
                 }
+            }
+
+            if (arcSpawns is not null)
+            {
+                output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                    $"ARC spawn tables: {arcSpawns.Nodes.Length:N0} activity nodes, {arcSpawns.EnemyTables.Length:N0} enemy tables, {arcSpawns.Costs.Length:N0} spawn costs"));
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -445,6 +458,14 @@ internal sealed class ExtractCommand
         writer.WriteTable(MapTables.LootLimiters(mapName), areas.LootLimiters, json.LootLimiter);
         writer.WriteTable(MapTables.DynamicLootSpawners(mapName), areas.DynamicLootSpawners, json.DynamicLootSpawner);
         writer.WriteTable(MapTables.DynamicLootGroups(mapName), areas.DynamicLootGroups, json.DynamicLootGroupEntry);
+    }
+
+    private static void WriteArcSpawns(GameDataWriter writer, string mapName, ArcSpawnData spawns)
+    {
+        GameDataJsonContext json = GameDataJsonContext.Default;
+        writer.WriteTable(MapTables.ArcSpawnNodes(mapName), spawns.Nodes, json.ArcSpawnNode);
+        writer.WriteTable(GameTables.EnemyTables, spawns.EnemyTables, json.EnemyTable);
+        writer.WriteTable(GameTables.ArcSpawnCosts, spawns.Costs, json.ArcSpawnCost);
     }
 
     private static void WriteRules(GameDataWriter writer, string mapName, MapRulesData rules)

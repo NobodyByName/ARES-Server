@@ -128,6 +128,12 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.ArcWeapons"/>.</summary>
     public ImmutableArray<ArcWeaponSet> ArcWeapons { get; init; } = [];
 
+    /// <summary><see cref="GameTables.EnemyTables"/>.</summary>
+    public ImmutableArray<EnemyTable> EnemyTables { get; init; } = [];
+
+    /// <summary><see cref="GameTables.ArcSpawnCosts"/>.</summary>
+    public ImmutableArray<ArcSpawnCost> ArcSpawnCosts { get; init; } = [];
+
     /// <summary>The one row of <see cref="GameTables.PlayerHealth"/>.</summary>
     public required PlayerHealthDefinition PlayerHealth { get; init; }
 

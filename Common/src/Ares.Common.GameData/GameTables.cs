@@ -173,6 +173,14 @@ public static class GameTables
     /// </summary>
     public const string ArcWeapons = "arc-weapons.json";
 
+    /// <summary>What the game's ARC spawners can spawn (<see cref="EnemyTable"/>), ordered by name (ordinal).</summary>
+    public const string EnemyTables = "enemy-tables.json";
+
+    /// <summary>
+    /// What the ARCs the servers spawn take of a raid's spawn budget (<see cref="ArcSpawnCost"/>), ordered by ARC class path (ordinal).
+    /// </summary>
+    public const string ArcSpawnCosts = "arc-spawn-costs.json";
+
     /// <summary>The raider character's health settings (<see cref="PlayerHealthDefinition"/>), one row.</summary>
     public const string PlayerHealth = "player-health.json";
 

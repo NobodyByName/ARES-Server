@@ -49,6 +49,7 @@ public sealed class MapData
         }
 
         DynamicLootGroups = [.. content.DynamicLootGroups.Select(group => group.Resolve(DynamicLootSpawners))];
+        ArcSpawnNodes = ArcSpawnTables.Problem(content.ArcSpawnNodes) is { } spawnProblem ? throw Malformed(spawnProblem) : content.ArcSpawnNodes;
         Doors = content.Doors;
         ExploitPreventionAreas = content.ExploitPreventionAreas;
         SplinePaths = content.SplinePaths;
@@ -142,6 +143,12 @@ public sealed class MapData
 
     /// <summary>The groups that pick which dynamic loot spawners run, with their spawners resolved.</summary>
     public ImmutableArray<DynamicLootGroup> DynamicLootGroups { get; }
+
+    /// <summary>
+    /// The nodes of the activity tree that pick the ARC spawners, as trees: <see cref="ArcSpawnNode.Subnodes"/> indexes this
+    /// list, and the nodes no other lists are the roots.
+    /// </summary>
+    public ImmutableArray<ArcSpawnNode> ArcSpawnNodes { get; }
 
     /// <summary>The regular doors.</summary>
     public ImmutableArray<DoorPlacement> Doors { get; }

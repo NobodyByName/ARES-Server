@@ -1,14 +1,15 @@
 using System.Collections.Immutable;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Experience;
 
 namespace Ares.Common.GameData;
 
 /// <summary>
 /// The game data a server runs on, loaded once at startup into an immutable object graph: the item catalogue and menu
-/// items, the world item list, loot and movement definitions, the network tag list, the ARC damage models and weapons, the cosmetic items, the
-/// raider's health settings, the emotes, each map's data, and <see cref="GameNames"/> resolved
+/// items, the world item list, loot and movement definitions, the network tag list, the ARC damage models and weapons, what ARC spawners
+/// spawn, the cosmetic items, the raider's health settings, the emotes, each map's data, and <see cref="GameNames"/> resolved
 /// against them. Pass the instance to what needs it; there is no global one.
 /// </summary>
 public sealed class GameDataSet
@@ -28,6 +29,8 @@ public sealed class GameDataSet
         ArcDamage = new ArcDamageModels(content);
         Cosmetics = new CosmeticCatalog(content);
         ArcWeapons = new ArcWeapons(content, ArcDamage);
+        EnemyTables = ArcSpawnTables.EnemyTables(content);
+        ArcSpawnCosts = ArcSpawnTables.Costs(content);
         PlayerHealth = Checked(content.PlayerHealth);
         PlayerDowned = PlayerDownedData.Checked(content.PlayerDowned, Items);
         Emotes = new EmoteCatalog(content);
@@ -66,6 +69,12 @@ public sealed class GameDataSet
 
     /// <summary>The weapons of the ARCs.</summary>
     public ArcWeapons ArcWeapons { get; }
+
+    /// <summary>What the ARC spawners can spawn, by the table's name.</summary>
+    public IReadOnlyDictionary<string, EnemyTable> EnemyTables { get; }
+
+    /// <summary>What an ARC takes of a raid's spawn budget, by ARC class path (<see cref="ArcDamageModel.ArcClass"/>).</summary>
+    public IReadOnlyDictionary<string, int> ArcSpawnCosts { get; }
 
     /// <summary>The raider character's health settings: health, downed health, bone damage modifiers and armor zones.</summary>
     public PlayerHealthDefinition PlayerHealth { get; }

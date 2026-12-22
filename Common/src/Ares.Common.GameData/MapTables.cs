@@ -91,4 +91,12 @@ public static partial class MapTables
     /// </summary>
     /// <param name="mapName">The map's world name.</param>
     public static string DynamicLootGroups(string mapName) => GameDataFiles.MapFile(mapName, "dynamic-loot-groups.json");
+
+    /// <summary>
+    /// The nodes of the map's activity tree that pick its ARC spawners (<see cref="ArcSpawnNode"/>), in the map's order;
+    /// <see cref="ArcSpawnNode.Subnodes"/> indexes this table. Every subnode takes part in a node's draw, so those that lead
+    /// to no spawner are listed too, without subnodes and containers.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string ArcSpawnNodes(string mapName) => GameDataFiles.MapFile(mapName, "arc-spawn-nodes.json");
 }
