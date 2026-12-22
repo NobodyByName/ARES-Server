@@ -86,8 +86,12 @@ public sealed class RaidTimerTests
         Assert.Empty(Announced(session));
 
         List<string> expected = [];
-        foreach ((double left, string name, string dialogue) in ((double, string, string)[])[(600, "TenMinutes", "Ten"), (300, "FiveMinutes", "Five"), (120, "TwoMinutes", "Two")])
+        foreach ((double left, string name, string dialogue) in ((double, string, string)[])[(600, "TenMinutes", "Ten"), (297, "FiveMinutes", "Five"), (117, "TwoMinutes", "Two")])
         {
+            session.Service(DisplayedEnd - left - 0.2);
+            session.Service(DisplayedEnd - left - 0.1);
+            Assert.Equal(expected, Announced(session));
+
             // The first service names the component to the client, the next one calls it.
             session.Service(DisplayedEnd - left);
             session.Service(DisplayedEnd - left + 0.1);
@@ -110,8 +114,8 @@ public sealed class RaidTimerTests
         session.Service(Start + 2);
         Assert.Empty(Announced(session));
 
-        session.Service(Start + 130);
-        session.Service(Start + 130.1);
+        session.Service(Start + 133);
+        session.Service(Start + 133.1);
         Assert.Equal(["GameMode.Salvage.Announcement.StageTimer.TwoMinutes DialogueObject.Time.Two"], Announced(session));
     }
 
@@ -121,7 +125,7 @@ public sealed class RaidTimerTests
         ScriptedPlayer session = new();
         session.Possess();
         session.Service(Start + 1);
-        Assert.True(session.Channels.SetTimeLeft(300));
+        Assert.True(session.Channels.SetTimeLeft(297));
         session.Service(Start + 1.1);
         session.Service(Start + 1.2);
         Assert.Equal(["GameMode.Salvage.Announcement.StageTimer.FiveMinutes DialogueObject.Time.Five"], Announced(session));

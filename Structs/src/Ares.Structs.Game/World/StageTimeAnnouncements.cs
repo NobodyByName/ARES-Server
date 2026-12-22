@@ -33,11 +33,14 @@ public static class StageTimeAnnouncements
     /// <summary>The announcements' text: the time that remains, which the client fills in.</summary>
     public static StringTableText Format { get; } = new("/Game/Pioneer/UI/Localization/ST_Time.ST_Time", "FORMAT_REMAINING");
 
-    /// <summary>The announcements, from the first made to the last.</summary>
+    /// <summary>
+    /// The announcements, from the first made to the last. The last two come three seconds after the time they name, as on
+    /// the official servers.
+    /// </summary>
     public static IReadOnlyList<StageTimeAnnouncement> All { get; } =
     [
         new(600, "GameMode.Salvage.Announcement.StageTimer.TenMinutes", "DialogueObject.Time.Ten"),
-        new(300, "GameMode.Salvage.Announcement.StageTimer.FiveMinutes", "DialogueObject.Time.Five"),
-        new(120, "GameMode.Salvage.Announcement.StageTimer.TwoMinutes", "DialogueObject.Time.Two"),
+        new(297, "GameMode.Salvage.Announcement.StageTimer.FiveMinutes", "DialogueObject.Time.Five"),
+        new(117, "GameMode.Salvage.Announcement.StageTimer.TwoMinutes", "DialogueObject.Time.Two"),
     ];
 }
