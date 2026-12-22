@@ -86,6 +86,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerLoot _loot;
     private PlayerPickups _pickups;
     private PlayerArcs _arcs;
+    private PlayerFlares _flares;
     private PlayerElevators _elevators;
     private PlayerObserved _observed = new();
     private PlayerSquad _squad = new();
@@ -112,6 +113,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _loot = new PlayerLoot(raid.Channels.Loot);
         _pickups = new PlayerPickups(raid.Channels.Pickups);
         _arcs = new PlayerArcs(raid.Channels.Arcs);
+        _flares = new PlayerFlares(raid.Channels.Flares);
         _elevators = new PlayerElevators(raid.Channels.Elevators, raid.GameData.Map);
     }
 
@@ -165,6 +167,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._loot = _loot.Copy();
         copy._pickups = _pickups.Copy();
         copy._arcs = _arcs.Copy();
+        copy._flares = _flares.Copy();
         copy._elevators = _elevators.Copy();
         copy._observed = _observed.Copy();
         copy._squad = _squad.Copy();

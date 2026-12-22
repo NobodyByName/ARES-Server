@@ -81,6 +81,7 @@ public sealed class RaidWorld
             Shooting = GameData.ArcShooting,
             BulletLanded = hit => ApplyArcBullet(hit),
         };
+        Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ArcProjectiles(GameData.Data.ArcWeapons, Imports);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter);
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision);
@@ -275,6 +276,9 @@ public sealed class RaidWorld
     /// <summary>The ARCs in the raid.</summary>
     public WorldArcs Arcs { get; }
 
+    /// <summary>The flares the raid's downed raiders fired.</summary>
+    public WorldFlares Flares { get; }
+
     /// <summary>The projectile classes the ARCs' bullets name.</summary>
     public ArcProjectiles ArcProjectiles { get; }
 
@@ -341,8 +345,37 @@ public sealed class RaidWorld
             {
                 Appearance = appearances?.FirstOrDefault(appearance => appearance.UserId == id),
                 Party = members,
-            }));
+            })];
+            foreach (RaidPlayer player in added)
+            {
+                player.Vitals.StatusChanged += status => FireFlare(player, status);
+                LifeLog.Watch(player, () => WorldSeconds(Clock()));
+            }
+
+            _players.AddRange(added);
         }
+    }
+
+    // A raider going down fires a flare from their character (behind the flare cooldown); one whose character has not
+    // spawned yet fires none.
+    private void FireFlare(RaidPlayer player, PlayerStateStatus status)
+    {
+        if (status == PlayerStateStatus.Dbno && State.FindPlayer(player.Id) is { Pawn: not 0 } world && CharacterRoot(player.Id) is { } root)
+        {
+            _ = Flares.Fire(player.Id, world.Pawn, root, Clock());
+        }
+    }
+
+    // Where a raider's character is: its capsule centre, half a capsule above the feet its movement reports, else its
+    // spawn point (a capsule centre); null for a player not in the raid.
+    private Vector3D? CharacterRoot(long id)
+    {
+        if (Player(id) is not { } player)
+        {
+            return null;
+        }
+
+        return player.Motion?.Motion.Position is { } feet ? feet with { Z = feet.Z + GameData.Map.PlayerStartCapsule.HalfHeight } : player.Spawn.Location;
     }
 
     /// <summary>Whether a party is already in this raid with the same loadouts and profiles; looks may change during a raid.</summary>
@@ -384,6 +417,7 @@ public sealed class RaidWorld
         _ticked = true;
         Arcs.Advance(now);
         AdvancePlayers(now);
+        Flares.Advance(now);
     }
 
     /// <summary>

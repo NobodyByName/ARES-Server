@@ -88,6 +88,40 @@ public sealed class ReplicationWireTests
         Assert.Throws<InvalidPacketException>(() => (spawn with { Rotation = new Rotator(0, double.NaN, 0) }).Write(new BitWriter()));
     }
 
+    [Fact]
+    public void Spawn_scale_and_velocity_follow_the_rotation_as_optional_full_precision_vectors()
+    {
+        ActorSpawn plain = new(2, 3, 0, new Vector3D(1, 2, 3));
+        BitWriter plainWriter = new();
+        plain.Write(plainWriter);
+
+        ActorSpawn scaled = plain with { Scale = new Vector3D(0.01, 0.01, 0.01) };
+        BitWriter writer = new();
+        scaled.Write(writer);
+        // The scale's presence bit is set and followed by a clear quantization bit and three doubles; no velocity.
+        Assert.Equal(plainWriter.Length + 1 + (64 * 3), writer.Length);
+        Assert.Equal(scaled, ActorSpawn.Read(new BitReader(writer.ToArray(), writer.Length)));
+
+        ActorSpawn moving = scaled with { Velocity = new Vector3D(0, 0, 2131) };
+        writer = new BitWriter();
+        moving.Write(writer);
+        Assert.Equal(plainWriter.Length + (2 * (1 + (64 * 3))), writer.Length);
+        Assert.Equal(moving, ActorSpawn.Read(new BitReader(writer.ToArray(), writer.Length)));
+
+        ActorSpawn velocityOnly = plain with { Velocity = new Vector3D(-5, 0, 0) };
+        Assert.Equal(velocityOnly, ActorSpawn.Read(Written(velocityOnly)));
+        Assert.Throws<InvalidPacketException>(() => (plain with { Scale = new Vector3D(double.NaN, 1, 1) }).Write(new BitWriter()));
+        Assert.Throws<InvalidPacketException>(() => (plain with { Velocity = new Vector3D(0, double.PositiveInfinity, 0) }).Write(new BitWriter()));
+        return;
+
+        static BitReader Written(ActorSpawn spawn)
+        {
+            BitWriter written = new();
+            spawn.Write(written);
+            return new BitReader(written.ToArray(), written.Length);
+        }
+    }
+
     [Theory]
     [MemberData(nameof(ReplicationWireVectors.BadSpawns), MemberType = typeof(ReplicationWireVectors))]
     public void Malformed_spawns_are_rejected(string encoded, long bits, string reason)

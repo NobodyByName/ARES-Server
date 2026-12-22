@@ -13,7 +13,7 @@ namespace Ares.Common.Game.Content;
 /// <summary>
 /// ARES content: the backend data the game's menu reads from its backend and the installed game does not hold (the
 /// stash and loadout structures, recycling yields, the trader offers, the Nomadic Envoys' weekly offers, the unlock items and item quality levels), and how loot spawns,
-/// what it holds, the per-container loot rules, the cosmetics a new account owns and its starting look, where ARCs spawn, how they move, how they take damage, how they perceive players and fire at them, how players take damage, and the size of the bushes
+/// what it holds, the per-container loot rules, the cosmetics a new account owns and its starting look, where ARCs spawn, how they move, how they take damage, how they perceive players and fire at them, how players take damage, how a downed raider's flare flies, and the size of the bushes
 /// and tree canopies that hide players from them. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
 /// ARES ships it as <c>content/</c>, as close to the official game as known, and an operator edits it in place. Every
 /// file must be there. Every file is JSON (the backend's wire format where the backend serves it). Host and Raid load it once at startup; it is independent of the game data, against
@@ -72,6 +72,9 @@ public sealed class AresContent
     /// <summary>How players take damage beyond what the game data holds.</summary>
     public const string PlayerDamageFile = "player-damage.json";
 
+    /// <summary>How a downed raider's flare flies.</summary>
+    public const string DownedFlareFile = "downed-flare.json";
+
     /// <summary>The size of the map's visibility blockers.</summary>
     public const string VisibilityBlockersFile = "visibility-blockers.json";
 
@@ -109,6 +112,7 @@ public sealed class AresContent
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         PlayerDowned = PlayerDamageContent.Downed(playerDamage, problem => Invalid(PlayerDamageFile, problem));
+        DownedFlare = DownedFlareContent.Flight(Read<DownedFlareDocument>(DownedFlareFile), problem => Invalid(DownedFlareFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
         if (Stash.Definitions.Concat(Loadout.Definitions).GroupBy(definition => definition.GameAssetId).FirstOrDefault(group => group.Count() > 1) is { } shared)
@@ -196,7 +200,7 @@ public sealed class AresContent
 
     /// <summary>Every content file, by name.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile, ArcAwarenessFile, ArcShootingFile, PlayerDamageFile, VisibilityBlockersFile, CosmeticSeedFile];
+        LootRulesFile, ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile, ArcAwarenessFile, ArcShootingFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile];
 
     /// <summary>Full path of the content folder it was loaded from.</summary>
     public string Directory { get; }
@@ -248,6 +252,9 @@ public sealed class AresContent
 
     /// <summary>The downed and death rules the game files do not hold (the <c>downed</c> section of <c>player-damage.json</c>).</summary>
     public PlayerDownedSettings PlayerDowned { get; }
+
+    /// <summary>How a downed raider's flare flies: the server runs the flight, so the game files do not hold it.</summary>
+    public DownedFlareFlight DownedFlare { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>

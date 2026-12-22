@@ -331,6 +331,7 @@ public static class PropertyNames
     public const string FireResistance = "FireResistance";
     public const string FiredBy = "FiredBy";
     public const string FirstOpenedServerTime = "FirstOpenedServerTime";
+    public const string FizzleOutValue = "FizzleOutValue";
     public const string Flags = "Flags";
     public const string Force = "Force";
     public const string ForceDuration = "ForceDuration";
@@ -966,6 +967,7 @@ public static class PropertyNames
     public const string TotalOutOfOrderPacketsLost = "TotalOutOfOrderPacketsLost";
     public const string TotalOutOfOrderPacketsRecovered = "TotalOutOfOrderPacketsRecovered";
     public const string TotalRawDamageDealt = "TotalRawDamageDealt";
+    public const string TotalTime = "TotalTime";
     public const string Trace = "Trace";
     public const string TraceChannel = "TraceChannel";
     public const string TraceEnd = "TraceEnd";

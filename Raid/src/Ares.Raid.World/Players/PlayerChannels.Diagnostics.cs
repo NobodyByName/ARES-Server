@@ -193,6 +193,19 @@ public sealed partial class PlayerChannels
     /// <summary>Pickup channels open now (or on the way).</summary>
     public int PickupChannelsInUse => _pickups.ChannelsInUse;
 
+    /// <summary>Whether this client has a downed raider's flare launcher open.</summary>
+    /// <param name="flare">Flare index.</param>
+    /// <returns>True from the launcher's spawn reaching the client until its channel closes.</returns>
+    public bool HasFlareLauncher(int flare) => _flares.HasLauncher(flare);
+
+    /// <summary>Whether this client has a downed raider's flare open.</summary>
+    /// <param name="flare">Flare index.</param>
+    /// <returns>True from the flare's spawn reaching the client until its channel closes.</returns>
+    public bool HasFlare(int flare) => _flares.HasFlare(flare);
+
+    /// <summary>Flare launcher and flare channels open now (or on the way).</summary>
+    public int FlareChannelsInUse => _flares.ChannelsInUse;
+
     /// <summary>Requests received on pickup interactions, oldest first, as pickup:request@input frame.</summary>
     public IReadOnlyList<string> PickupRequests => _pickups.Requests;
 

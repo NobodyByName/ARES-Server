@@ -50,6 +50,7 @@ public sealed class RaidGameData
         PlayerVitals = new PlayerBaseVitals(data.PlayerHealth.MaxHealth, data.PlayerHealth.MaxDbnoHealth);
         PlayerDamage = content.PlayerDamage;
         PlayerDowned = content.PlayerDowned;
+        DownedFlare = content.DownedFlare;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
     }
@@ -110,6 +111,9 @@ public sealed class RaidGameData
 
     /// <summary>The downed and death rules the game files do not hold (operator content).</summary>
     public PlayerDownedSettings PlayerDowned { get; }
+
+    /// <summary>How a downed raider's flare flies.</summary>
+    public DownedFlareFlight DownedFlare { get; }
 
     /// <summary>How a hit on a player's capsule lands: its zone and the zone's damage multiplier.</summary>
     public PlayerHitZones PlayerHitZones { get; }

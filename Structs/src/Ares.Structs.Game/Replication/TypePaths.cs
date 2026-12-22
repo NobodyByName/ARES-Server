@@ -8,6 +8,8 @@ public static class ClassPaths
     public const string BpPioneerPlayerStateC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerPlayerState.BP_PioneerPlayerState_C";
     public const string BpArcRaidersGameModeSalvageC = "/Game/Pioneer/Core/GameModes/BP_ArcRaidersGameModeSalvage.BP_ArcRaidersGameModeSalvage_C";
     public const string BpPioneerGameModeC = "/Game/Pioneer/Core/GameModes/BP_PioneerGameMode.BP_PioneerGameMode_C";
+    public const string BpDbnoFlareActorC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareActor.BP_DBNO_FlareActor_C";
+    public const string BpDbnoFlareLauncherC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareLauncher.BP_DBNO_FlareLauncher_C";
     public const string BpPioneerHudC = "/Game/Pioneer/Core/UI/BP_PioneerHUD.BP_PioneerHUD_C";
     public const string BpPickupBaseC = "/Game/Pioneer/Items/BP_PickupBase.BP_PickupBase_C";
     public const string BpItemBattleRifleBreachAction01C = "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/BP_Item_BattleRifle_BreachAction_01.BP_Item_BattleRifle_BreachAction_01_C";
@@ -28,6 +30,8 @@ public static class ClassPaths
     public const string ConstructableServiceComponentBaseAs = "/Script/Angelscript.ConstructableServiceComponentBaseAS";
     public const string ConstructableStyleDriverComponentAs = "/Script/Angelscript.ConstructableStyleDriverComponentAS";
     public const string CourierComponent = "/Script/Angelscript.CourierComponent";
+    public const string DbnoFlareActor = "/Script/Angelscript.DBNOFlareActor";
+    public const string DbnoFlareLauncher = "/Script/Angelscript.DBNOFlareLauncher";
     public const string DoorBase = "/Script/Angelscript.DoorBase";
     public const string EmbarkGameModeRoot = "/Script/Angelscript.EmbarkGameModeRoot";
     public const string EmbarkGameState = "/Script/Angelscript.EmbarkGameState";

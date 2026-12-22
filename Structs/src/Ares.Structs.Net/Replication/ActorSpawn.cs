@@ -32,7 +32,8 @@ public sealed record StaticActorReference(ulong Guid)
 
 /// <summary>
 /// Opening an actor channel for a newly spawned actor: its id, archetype, level, and location.
-/// Rotation uses compressed short axes; scale and velocity use defaults (unit scale, no velocity).
+/// Rotation uses compressed short axes; scale and velocity, when given, go as full-precision vectors, else the actor
+/// keeps its defaults (unit scale, no velocity).
 /// </summary>
 /// <param name="Guid">The actor's dynamic id.</param>
 /// <param name="Archetype">Static id of the archetype (class default object).</param>
@@ -41,13 +42,19 @@ public sealed record StaticActorReference(ulong Guid)
 /// <param name="Rotation">Spawn rotation in degrees.</param>
 public sealed record ActorSpawn(ulong Guid, ulong Archetype, ulong Level, Vector3D Location, Rotator Rotation = default)
 {
+    /// <summary>Spawn scale; null keeps the archetype's scale (not sent).</summary>
+    public Vector3D? Scale { get; init; }
+
+    /// <summary>Spawn velocity; null starts the actor at rest (not sent).</summary>
+    public Vector3D? Velocity { get; init; }
+
     /// <summary>Writes the spawn.</summary>
     /// <param name="writer">Destination.</param>
     public void Write(BitWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
         if (Guid < 2 || NetGuid.IsStatic(Guid) || Archetype < 3 || !NetGuid.IsStatic(Archetype) || Level == 1
-            || !double.IsFinite(Location.X) || !double.IsFinite(Location.Y) || !double.IsFinite(Location.Z)
+            || !Finite(Location) || !Finite(Scale ?? default) || !Finite(Velocity ?? default)
             || !double.IsFinite(Rotation.Pitch) || !double.IsFinite(Rotation.Yaw) || !double.IsFinite(Rotation.Roll))
         {
             throw new InvalidPacketException("Invalid actor spawn");
@@ -56,17 +63,7 @@ public sealed record ActorSpawn(ulong Guid, ulong Archetype, ulong Level, Vector
         NetGuid.Write(writer, Guid);
         NetGuid.Write(writer, Archetype);
         NetGuid.Write(writer, Level);
-        bool hasLocation = Location != default;
-        writer.WriteBit(hasLocation);
-        if (hasLocation)
-        {
-            writer.WriteBit(false);
-            foreach (double value in (ReadOnlySpan<double>)[Location.X, Location.Y, Location.Z])
-            {
-                writer.WriteBits(BitConverter.DoubleToUInt64Bits(value), 64);
-            }
-        }
-
+        WriteVector(writer, Location == default ? null : Location);
         bool hasRotation = Rotation != default;
         writer.WriteBit(hasRotation);
         if (hasRotation)
@@ -76,7 +73,8 @@ public sealed record ActorSpawn(ulong Guid, ulong Archetype, ulong Level, Vector
             WriteAxis(writer, Rotation.Roll);
         }
 
-        writer.WriteBits(0, 2);
+        WriteVector(writer, Scale);
+        WriteVector(writer, Velocity);
     }
 
     /// <summary>Reads a spawn that fills the whole reader.</summary>
@@ -88,27 +86,49 @@ public sealed record ActorSpawn(ulong Guid, ulong Archetype, ulong Level, Vector
         ulong actor = NetGuid.Read(reader);
         ulong archetype = NetGuid.Read(reader);
         ulong level = NetGuid.Read(reader);
-        Vector3D location = default;
-        if (reader.ReadBit())
-        {
-            if (reader.ReadBit())
-            {
-                throw new InvalidPacketException("Quantized spawn locations are not supported");
-            }
-
-            location = new Vector3D(ReadDouble(reader), ReadDouble(reader), ReadDouble(reader));
-        }
-
+        Vector3D location = ReadVector(reader) ?? default;
         Rotator rotation = reader.ReadBit() ? new Rotator(ReadAxis(reader), ReadAxis(reader), ReadAxis(reader)) : default;
-        if (reader.ReadBits(2) != 0 || reader.Remaining != 0)
+        Vector3D? scale = ReadVector(reader);
+        Vector3D? velocity = ReadVector(reader);
+        if (reader.Remaining != 0)
         {
-            throw new InvalidPacketException("Unsupported initial transform or trailing spawn data");
+            throw new InvalidPacketException("Trailing spawn data");
         }
 
-        ActorSpawn result = new(actor, archetype, level, location, rotation);
+        ActorSpawn result = new(actor, archetype, level, location, rotation) { Scale = scale, Velocity = velocity };
         result.Write(new BitWriter());
         return result;
     }
+
+    // An optional vector of the initial transform: a presence bit, then a clear quantization bit and three doubles.
+    private static void WriteVector(BitWriter writer, Vector3D? vector)
+    {
+        writer.WriteBit(vector is not null);
+        if (vector is not { } value)
+        {
+            return;
+        }
+
+        writer.WriteBit(false);
+        foreach (double component in (ReadOnlySpan<double>)[value.X, value.Y, value.Z])
+        {
+            writer.WriteBits(BitConverter.DoubleToUInt64Bits(component), 64);
+        }
+    }
+
+    private static Vector3D? ReadVector(BitReader reader)
+    {
+        if (!reader.ReadBit())
+        {
+            return null;
+        }
+
+        return reader.ReadBit()
+            ? throw new InvalidPacketException("Quantized spawn vectors are not supported")
+            : new Vector3D(ReadDouble(reader), ReadDouble(reader), ReadDouble(reader));
+    }
+
+    private static bool Finite(Vector3D vector) => double.IsFinite(vector.X) && double.IsFinite(vector.Y) && double.IsFinite(vector.Z);
 
     private static void WriteAxis(BitWriter writer, double angle)
     {

@@ -41,6 +41,10 @@ public sealed class ChannelLayout
     // within their relevance range; past that the nearest get them (see PlayerArcs).
     private const int ArcChannels = 96;
 
+    // Channels the downed raiders' flare launchers and flares share; each holds one while the client has it. A flare lives
+    // about 40 seconds and a raider fires at most one per cooldown, so a few raiders going down together fit.
+    private const int FlareChannels = 8;
+
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>
     /// <param name="doors">Number of map doors.</param>
@@ -61,6 +65,7 @@ public sealed class ChannelLayout
         Arcs = new ChannelRange(Pickups.End, ArcChannels);
         ExploitAreas = new ChannelRange(Arcs.End, exploitAreas);
         Ziplines = new ChannelRange(ExploitAreas.End, ziplines);
+        Flares = new ChannelRange(Ziplines.End, FlareChannels);
     }
 
     /// <summary>The map's global actors, one channel each.</summary>
@@ -94,6 +99,9 @@ public sealed class ChannelLayout
 
     /// <summary>The rideable map ziplines, one channel each.</summary>
     public ChannelRange Ziplines { get; }
+
+    /// <summary>The channels the downed raiders' flare launchers and flares share.</summary>
+    public ChannelRange Flares { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>
