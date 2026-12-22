@@ -1,7 +1,9 @@
 using Ares.Common.Game;
+using Ares.Common.Game.Skills;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -275,26 +277,17 @@ public sealed class PlayerStaminaTests
         // The least slowdown leaves the penalty whole; none takes it off.
         Assert.Equal(loaded, Recharged(15, slowdown: 1), 0.01f);
         Assert.Equal(1.8f, Recharged(15, slowdown: 0), 0.01f);
-        return;
+    }
 
-        static float Recharged(double excess, int slowdown = RaidSettings.DefaultOverweightSlowdownPercent)
-        {
-            RaidGameData data = new(TestGameData.Data, ShippedContent.Value, RaidSettings.Default with { OverweightSlowdownPercent = slowdown });
-            PlayerStaminaTests test = new() { _session = new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: data) };
-            test.Ready(StaminaProfile.Default);
-            while (test._session.Member.Inventory.Weight < test._session.Member.Inventory.MaxWeight + excess && excess > 0)
-            {
-                ushort heaviest = test._session.Member.Inventory.Items.UnitWeights.MaxBy(item => item.Value).Key;
-                Assert.Equal(1, test._session.Member.Inventory.PickUp(new ContainerItem(heaviest, Guid.NewGuid(), 1, 1)));
-            }
-
-            test.Move(30, MovementButtons.Sprint);
-            test.Move(3, MovementButtons.None, forward: 0);
-            test._session.Sent.Clear();
-            test.Move(20, MovementButtons.None, forward: 0);
-            float[] steps = [.. test.Shown().Select(shown => shown.Stamina).Distinct()];
-            return steps[^1] - steps[^2];
-        }
+    [Fact]
+    public void The_carry_weight_skill_lets_a_raider_carry_more_before_the_recharge_slows()
+    {
+        SkillRank skill = PlayerSkillTests.Highest(PlayerSkillTests.CarryWeight);
+        double extra = PlayerSkillTests.CarryWeight.LevelValues[^1];
+        Assert.InRange(Recharged(extra / 2), 0.1f, 1.79f);
+        Assert.Equal(1.8f, Recharged(extra / 2, skills: skill), 0.001f);
+        // Above the raised limit too, only the weight over it counts.
+        Assert.InRange(Recharged(extra * 2, skills: skill), Recharged(extra * 2) + 0.01f, 1.79f);
     }
 
     [Fact]
@@ -321,6 +314,28 @@ public sealed class PlayerStaminaTests
         }
 
         Assert.True(Exhausted(seen));
+    }
+
+    // One step of the recharge at rest of a raider who carries this much, up to half as much more, over the limit without skills.
+    private static float Recharged(double excess, int slowdown = RaidSettings.DefaultOverweightSlowdownPercent, params SkillRank[] skills)
+    {
+        RaidGameData data = new(TestGameData.Data, ShippedContent.Value, RaidSettings.Default with { OverweightSlowdownPercent = slowdown });
+        PlayerStaminaTests test = new() { _session = new ScriptedPlayer(loadout: InventoryTests.StandardLoadout() with { Skills = skills }, gameData: data) };
+        test.Ready(StaminaProfile.Default);
+        RaidInventory inventory = test._session.Member.Inventory;
+        while (excess > 0 && inventory.Weight < inventory.MaxWeight + excess)
+        {
+            double most = inventory.MaxWeight + (excess * 1.5) - inventory.Weight;
+            ushort item = inventory.Items.UnitWeights.Where(entry => entry.Value <= most).MaxBy(entry => entry.Value).Key;
+            Assert.Equal(1, inventory.PickUp(new ContainerItem(item, Guid.NewGuid(), 1, 1)));
+        }
+
+        test.Move(30, MovementButtons.Sprint);
+        test.Move(3, MovementButtons.None, forward: 0);
+        test._session.Sent.Clear();
+        test.Move(20, MovementButtons.None, forward: 0);
+        float[] steps = [.. test.Shown().Select(shown => shown.Stamina).Distinct()];
+        return steps[^1] - steps[^2];
     }
 
     // Possesses the character with this profile and lets it settle, following its frames.

@@ -239,7 +239,7 @@ public sealed class SyntheticGameData
         [.. GameplayTagNetwork.Order(new[] { typeof(GameNames.NetworkTags), typeof(GameNames.BurningTags) }.SelectMany(names => names.GetFields()).Select(field => (string)field.GetRawConstantValue()!), [])];
 
     // The graph's tag list: every name of GameNames.GraphTags, those the upper tag word holds after made-up tags that fill
-    // the graph tag word (GraphStateFlags groups each tag in its word).
+    // the graph tag word (GraphStateFlags groups each tag in its word), and last the tag of the made-up skill that is on or off.
     private static ImmutableArray<string> GraphStateTags()
     {
         string[] upper =
@@ -247,6 +247,7 @@ public sealed class SyntheticGameData
             GameNames.GraphTags.AbilityBlockEquipItemInteract, GameNames.GraphTags.AbilityBlockFirePrimaryInteract, GameNames.GraphTags.AbilityBlockFireSecondaryInteract,
             GameNames.GraphTags.AbilityBlockJumpInteract, GameNames.GraphTags.AbilityBlockReloadInteract, GameNames.GraphTags.StatusImmobilizedInteract,
             GameNames.GraphTags.UiSkillStateActiveSprintBoost, GameNames.GraphTags.StatusExhausted,
+            .. SyntheticSkills.Whistle.Effect.GrantedTags,
         ];
         string[] lower =
         [

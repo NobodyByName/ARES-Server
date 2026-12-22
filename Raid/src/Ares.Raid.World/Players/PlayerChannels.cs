@@ -257,6 +257,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceStreaming(io.Sender, now);
         ServiceSpawnInEffect(io.Sender, now);
         ServiceAbilities(io.Sender);
+        ServiceSkillEffects(io.Sender, now);
         ServiceHealingEffects(io.Sender);
         ServiceElectrified(io.Sender, now);
         ServiceCarriedLoad(io.Sender, now);
@@ -631,7 +632,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     }
 
     // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' heal over time effects
-    // and of the downed, dead, electrified, carried load and burning effects (both by class path), with the packages they are in.
+    // and of the downed, dead, electrified, carried load, burning and skill effects (both by class path), with the packages they are in.
     private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect, IReadOnlyDictionary<string, ulong> HealingEffects,
         IReadOnlyDictionary<string, ulong> StatusEffects) ClassDefaultExports()
     {
@@ -645,7 +646,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
             .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
         int abilities = DefaultAbilities.Raider.Count;
-        string[] statuses = [.. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. BurningEffectClasses];
+        string[] statuses = [.. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. BurningEffectClasses, .. SkillEffectClasses];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
             .Concat(statuses.Select(WorldState.EffectClass)))
         {

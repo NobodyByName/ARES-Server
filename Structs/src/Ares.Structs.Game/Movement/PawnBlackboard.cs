@@ -12,6 +12,9 @@ public static class PawnBlackboard
     /// <summary>Slot of the graph-state variable.</summary>
     public const int GraphStateSlot = 0;
 
+    /// <summary>Slot of the skill node's variable (<see cref="Skills.CharacterSkillState"/>).</summary>
+    public const int SkillNodeSlot = 3;
+
     /// <summary>Slot of the movement-state variable.</summary>
     public const int MovementStateSlot = 7;
 

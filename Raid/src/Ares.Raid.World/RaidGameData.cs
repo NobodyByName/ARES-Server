@@ -26,9 +26,10 @@ public sealed class RaidGameData
     /// <param name="data">The game data.</param>
     /// <param name="content">The ARES content.</param>
     /// <param name="settings">The plain raid values; <see cref="RaidSettings.Default"/> by default.</param>
+    /// <param name="appliedSkills">A tag of each character skill the raids act on; <see cref="AppliedSkills.Tags"/> by default.</param>
     /// <exception cref="AresContentException">The content does not fit the game data.</exception>
-    /// <exception cref="GameDataException">The game data has no damage model for an ARC the servers spawn, or lacks an experience category.</exception>
-    public RaidGameData(GameDataSet data, AresContent content, RaidSettings? settings = null)
+    /// <exception cref="GameDataException">The game data has no damage model for an ARC the servers spawn, lacks an experience category, or lacks a skill the raids act on.</exception>
+    public RaidGameData(GameDataSet data, AresContent content, RaidSettings? settings = null, IReadOnlyList<string>? appliedSkills = null)
     {
         Data = data ?? throw new ArgumentNullException(nameof(data));
         ArgumentNullException.ThrowIfNull(content);
@@ -66,6 +67,7 @@ public sealed class RaidGameData
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
         Experience = new ExperienceData(data.Experience, content.Experience);
+        Skills = new AppliedSkills(data.Skills, appliedSkills ?? AppliedSkills.Tags);
     }
 
     /// <summary>The loaded game data.</summary>
@@ -163,4 +165,7 @@ public sealed class RaidGameData
 
     /// <summary>What earns experience, and the assets clients know it by.</summary>
     public ExperienceData Experience { get; }
+
+    /// <summary>The character skills the raids act on.</summary>
+    public AppliedSkills Skills { get; }
 }

@@ -74,10 +74,11 @@ public static class PawnBlackboardFrames
     /// <param name="emptySlots">Slots that keep their place in the layout without a variable (see <c>RaidWeapons.EmptyItemSlots</c>).</param>
     /// <param name="equipPending">Whether the inventory had an equip target on the previous tick (<see cref="PawnBlackboard.EquipPendingActionFlag"/>).</param>
     /// <param name="mood">The character's mood after the tick, or null to keep the initial one.</param>
+    /// <param name="skills">The character's skills, or null for none.</param>
     /// <returns>The slots by index.</returns>
     public static IReadOnlyDictionary<int, PendulumSlot> State(GameDataSet data, uint tick, PawnMotion motion, ulong focus, PendulumVariable? inventory = null,
         IReadOnlyList<PendulumVariable>? weapons = null, long timeOffset = 0, PawnInteraction? interaction = null, IReadOnlyList<PendulumSlot>? emptySlots = null,
-        bool equipPending = false, PawnMood? mood = null)
+        bool equipPending = false, PawnMood? mood = null, PawnSkills? skills = null)
     {
         ArgumentNullException.ThrowIfNull(data);
         GraphStateFlags graphFlags = data.Names.GraphFlags;
@@ -124,12 +125,19 @@ public static class PawnBlackboardFrames
                         // drops the tags left out of this mask (official's mask leaves out the shoulder side, but its frames
                         // match and never resync). Listing the tag makes the client keep Raid's side.
                         GraphTagBit shoulder = data.Names.GraphTags.AbilityShoulderSwap;
-                        int maskField = PawnBlackboard.GraphTagMaskField + shoulder.Word;
-                        ulong mask = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == maskField)?.Value ?? 0;
-                        Replace(values, new PendulumIntegerValue(maskField, mask | shoulder.Mask));
+                        AddBits(values, PawnBlackboard.GraphTagMaskField + shoulder.Word, shoulder.Mask);
                     }
 
                     HoldInteractionTags(values, data, interaction, motion.Character?.Nodes);
+                    foreach ((int word, ulong tags) in skills?.GraphTags ?? [])
+                    {
+                        AddBits(values, PawnBlackboard.GraphTagsField + word, tags);
+                        AddBits(values, PawnBlackboard.GraphTagMaskField + word, tags);
+                    }
+
+                    break;
+                case PawnBlackboard.SkillNodeSlot:
+                    values.AddRange(skills?.Node ?? []);
                     break;
                 case PawnBlackboard.ActionStateSlot:
                     if (motion.ActionRotation is { } actionRotation)
@@ -550,6 +558,12 @@ public static class PawnBlackboardFrames
     {
         values.RemoveAll(existing => existing.Field == value.Field);
         values.Add(value);
+    }
+
+    private static void AddBits(List<PendulumValue> values, int field, ulong bits)
+    {
+        ulong set = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == field)?.Value ?? 0;
+        Replace(values, new PendulumIntegerValue(field, set | bits));
     }
 
     // A velocity component in world units per second, rounded to the nearest step (halves down).

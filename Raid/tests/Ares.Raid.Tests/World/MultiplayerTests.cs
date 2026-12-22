@@ -793,7 +793,8 @@ public sealed class MultiplayerTests
         frame++;
         watcher.Service(at += 0.1);
         PlayerMotion opened = other.Member.Motion!;
-        Dictionary<int, PendulumSlot> seen = new(PawnBlackboardFrames.State(TestGameData.Data, opened.Tick, opened.Motion, 0, weapons: opened.Weapons, timeOffset: opened.TimeOffset));
+        Dictionary<int, PendulumSlot> seen = new(
+            PawnBlackboardFrames.State(TestGameData.Data, opened.Tick, opened.Motion, 0, weapons: opened.Weapons, timeOffset: opened.TimeOffset, skills: other.Member.Skills.InFrames));
         return (channel, watcher.PawnFrame(seen, channel, PendulumCodec.Others));
     }
 

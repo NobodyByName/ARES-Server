@@ -144,9 +144,13 @@ internal sealed class ScriptedPlayer
         }
     }
 
+    // When the channels were serviced so far.
+    public List<double> ServiceTimes { get; } = [];
+
     public void Service(double at)
     {
         Now = at;
+        ServiceTimes.Add(at);
         Channels.Service(Io, at);
         Flush($"service {at.ToString("0.0", CultureInfo.InvariantCulture)}");
     }

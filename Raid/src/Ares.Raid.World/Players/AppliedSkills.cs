@@ -1,0 +1,52 @@
+using Ares.Common.GameData;
+using Ares.Structs.Game;
+using Ares.Structs.Game.Skills;
+
+namespace Ares.Raid.World.Players;
+
+/// <summary>
+/// The character skills Raid acts on. The client predicts its character with every skill the raid shows it, and other
+/// clients predict it too: with a skill Raid does not act on, they would move the character or take damage differently from
+/// the server. So the other skills a player has do nothing in a raid and no client is shown them. A skill joins by its tag
+/// in <see cref="Tags"/>, once Raid does all that the client does with it.
+/// </summary>
+public sealed class AppliedSkills
+{
+    private readonly HashSet<long> _assetIds = [];
+
+    /// <summary>Finds the skills in the game data.</summary>
+    /// <param name="catalog">The game's skills.</param>
+    /// <param name="tags">A tag of each skill (see <see cref="TagsOf"/>).</param>
+    /// <exception cref="GameDataException">The game has no skill with one of the tags.</exception>
+    public AppliedSkills(CharacterSkillCatalog catalog, IEnumerable<string> tags)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(tags);
+        ILookup<string, long> skills = catalog.Registry.Levelable.Concat(catalog.Registry.Switched)
+            .SelectMany(skill => TagsOf(skill).Select(tag => (Tag: tag, skill.AssetId))).ToLookup(pair => pair.Tag, pair => pair.AssetId, StringComparer.Ordinal);
+        foreach (string tag in tags)
+        {
+            if (!skills.Contains(tag))
+            {
+                throw new GameDataException($"The game data has no character skill with the tag {tag}. If the game renamed it, ARES needs an update.");
+            }
+
+            _assetIds.UnionWith(skills[tag]);
+        }
+    }
+
+    /// <summary>A tag of each skill Raid acts on: the only place to add one.</summary>
+    public static IReadOnlyList<string> Tags { get; } = [GameNames.SkillTags.CarryWeightIncrease];
+
+    /// <summary>Whether Raid acts on <paramref name="skill"/>.</summary>
+    /// <param name="skill">The skill.</param>
+    public bool Contains(CharacterSkillDefinition skill)
+    {
+        ArgumentNullException.ThrowIfNull(skill);
+        return _assetIds.Contains(skill.AssetId);
+    }
+
+    /// <summary>The tags game code knows a skill by: the level tag of one with a value per level, else the tags its effect grants.</summary>
+    /// <param name="skill">The skill.</param>
+    internal static IReadOnlyList<string> TagsOf(CharacterSkillDefinition skill) => skill.LevelTag is { } levelTag ? [levelTag] : skill.Effect.GrantedTags;
+}

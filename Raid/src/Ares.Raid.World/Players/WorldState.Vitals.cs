@@ -1,4 +1,3 @@
-using Ares.Raid.World.Inventory;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
@@ -114,14 +113,13 @@ public sealed partial class WorldState
 
     /// <summary>Creates the character's attribute sets with its health, its stamina and the selected loadout's carrying limit and weight.</summary>
     /// <param name="player">The player.</param>
-    /// <param name="inventory">The selected loadout.</param>
+    /// <param name="weight">The selected loadout's weight and carrying limit.</param>
     /// <param name="vitals">The character's vitals.</param>
     /// <param name="stamina">The character's stamina.</param>
     /// <returns>The construction blocks.</returns>
-    public IReadOnlyList<DynamicSubobjectContent> AttributeSetCreation(WorldPlayer player, RaidInventory inventory, PlayerVitals vitals, StaminaAttributes stamina)
+    public IReadOnlyList<DynamicSubobjectContent> AttributeSetCreation(WorldPlayer player, WeightAttributes weight, PlayerVitals vitals, StaminaAttributes stamina)
     {
         ArgumentNullException.ThrowIfNull(player);
-        ArgumentNullException.ThrowIfNull(inventory);
         ArgumentNullException.ThrowIfNull(vitals);
         return
         [
@@ -134,9 +132,8 @@ public sealed partial class WorldState
                 }
 
                 // A creation leaves a weight of 0 at its default.
-                WeightAttributes weight = WeightAttributes.Of(inventory);
                 Dictionary<string, object?> values = [];
-                SetAttribute(values, PropertyNames.MaxWeight, weight.MaxWeight);
+                SetAttribute(values, PropertyNames.MaxWeight, weight.BaseMaxWeight, weight.MaxWeight);
                 if (weight.Weight != 0)
                 {
                     SetAttribute(values, PropertyNames.Weight, weight.Weight);
@@ -166,7 +163,7 @@ public sealed partial class WorldState
         Dictionary<string, object?> values = [];
         if (weight is { } carried)
         {
-            SetAttribute(values, PropertyNames.MaxWeight, carried.MaxWeight);
+            SetAttribute(values, PropertyNames.MaxWeight, carried.BaseMaxWeight, carried.MaxWeight);
             SetAttribute(values, PropertyNames.Weight, carried.Weight);
         }
 
@@ -197,10 +194,13 @@ public sealed partial class WorldState
         }
     }
 
-    // Attributes have no modifiers on the server: the base and current values are equal.
-    private static void SetAttribute(Dictionary<string, object?> values, string attribute, float value)
+    // An attribute no effect changes: its base and current values are equal.
+    private static void SetAttribute(Dictionary<string, object?> values, string attribute, float value) => SetAttribute(values, attribute, value, value);
+
+    // The client applies the effects it knows to the base value itself; the current value is the server's result.
+    private static void SetAttribute(Dictionary<string, object?> values, string attribute, float baseValue, float currentValue)
     {
-        values[$"{attribute}.{PropertyNames.BaseValue}"] = value;
-        values[$"{attribute}.{PropertyNames.CurrentValue}"] = value;
+        values[$"{attribute}.{PropertyNames.BaseValue}"] = baseValue;
+        values[$"{attribute}.{PropertyNames.CurrentValue}"] = currentValue;
     }
 }

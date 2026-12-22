@@ -119,10 +119,9 @@ internal sealed partial class PlayerPawnFrames
     public void ShieldSent(PlayerVitals vitals) => _shield = Shield(vitals);
 
     /// <summary>The client got the character's attribute sets: the weight and the health are sent again once they change.</summary>
-    /// <param name="inventory">The inventory the attribute sets were created from.</param>
+    /// <param name="weight">The weight the attribute sets were created from.</param>
     /// <param name="vitals">The vitals the attribute sets were created from.</param>
-    public void AttributesSent(RaidInventory inventory, PlayerVitals vitals) =>
-        (ShownWeight, _health) = (WeightAttributes.Of(inventory), HealthAttributes.Of(vitals));
+    public void AttributesSent(WeightAttributes weight, PlayerVitals vitals) => (ShownWeight, _health) = (weight, HealthAttributes.Of(vitals));
 
     /// <summary>A request of an input frame changed the inventory: no pawn frame before that frame goes out.</summary>
     /// <param name="frame">Input frame.</param>
@@ -195,7 +194,7 @@ internal sealed partial class PlayerPawnFrames
     /// <summary>
     /// The character's opening frame: the client's character simulation turns the character to the facing of the state
     /// it starts from, so the character opens with the spawn state. The first frame built from the client's input then
-    /// follows as an ordinary update.
+    /// follows as an ordinary update. The opening frame is without the character's skills, which every later one has.
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <returns>The frame.</returns>
@@ -265,7 +264,7 @@ internal sealed partial class PlayerPawnFrames
             double yaw = pawn.Rotation.Yaw * Math.PI / 180;
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, new PawnMotion(pawn.Location, Yaw: yaw), focus,
                 member.Inventory.InitialBlackboard, member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
-                emptySlots: member.Weapons.EmptyItemSlots(frame));
+                emptySlots: member.Weapons.EmptyItemSlots(frame), skills: member.Skills.InFrames);
             Movement = new PlayerMovement(raid.GameData.Data, frame, pawn.Location, yaw, raid.Collision, stamina: member.Stamina, left: member.StaminaLeft);
         }
         else
@@ -308,7 +307,7 @@ internal sealed partial class PlayerPawnFrames
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(character, position, before, yaw, input.ActionRotation(frame)), focus, member.Inventory.Blackboard,
                 member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
                 _interaction is { } interaction ? OnCharacterClock(interaction) : null, member.Weapons.EmptyItemSlots(frame),
-                member.Weapons.EquipTargetSet(frame - 1), member.Weapons.Mood(frame));
+                member.Weapons.EquipTargetSet(frame - 1), member.Weapons.Mood(frame), member.Skills.InFrames);
             state = KnockoutNodeValues.With(state, knockout);
         }
 
@@ -379,7 +378,7 @@ internal sealed partial class PlayerPawnFrames
             ])])).Write);
         }
 
-        WeightAttributes weight = WeightAttributes.Of(member.Inventory);
+        WeightAttributes weight = WeightAttributes.Of(member.Inventory, member.Skills);
         HealthAttributes health = HealthAttributes.Of(member.Vitals);
         bool weightChanged = frame && weight != ShownWeight;
         bool healthChanged = health != _health;
@@ -554,7 +553,8 @@ internal sealed partial class PlayerPawnFrames
         };
         IReadOnlyDictionary<int, PendulumSlot> state = WithEndedSlots(PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest), 0,
             member.Inventory.Blackboard, member.Weapons.Variables(latest, ItemObjects), TimeOffsetAt(raid, latest, now),
-            emptySlots: member.Weapons.EmptyItemSlots(latest), equipPending: member.Weapons.EquipTargetSet(latest - 1), mood: member.Weapons.Mood(latest)));
+            emptySlots: member.Weapons.EmptyItemSlots(latest), equipPending: member.Weapons.EquipTargetSet(latest - 1), mood: member.Weapons.Mood(latest),
+            skills: member.Skills.InFrames));
         uint delivery = checked((uint)BlackboardFrames);
         List<ReliableKey> keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, raid.State.BlackboardFrame(delivery, delivery + 1, state, _blackboardState)))];
         QueueVitals(player, sender, keys);

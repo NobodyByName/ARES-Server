@@ -29,6 +29,7 @@ public sealed class RaidPlayer
         Profiles = profiles;
         Spawn = spawn;
         Inventory = new RaidInventory(gameData.Items, loadout);
+        Skills = new CharacterSkills(gameData.Data, gameData.Skills, loadout.Skills);
         Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime);
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
@@ -65,6 +66,9 @@ public sealed class RaidPlayer
 
     /// <summary>The player's inventory containers.</summary>
     public RaidInventory Inventory { get; }
+
+    /// <summary>The skills the player brought into the raid.</summary>
+    public CharacterSkills Skills { get; }
 
     /// <summary>The player's weapon simulation.</summary>
     public RaidWeapons Weapons { get; }

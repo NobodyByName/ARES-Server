@@ -163,6 +163,16 @@ public static partial class GameNames
         public const string GameplayCueDamagePoison = "GameplayCue.Damage.Poison";
     }
 
+    /// <summary>
+    /// Gameplay tags of the character skills a server acts on, by tag name: the level tag of a skill with a value per level, or
+    /// the tag one that is on or off grants.
+    /// </summary>
+    public static class SkillTags
+    {
+        /// <summary>The skill that raises the carrying limit (Broad Shoulders).</summary>
+        public const string CarryWeightIncrease = "CharacterSkillData.CarryWeightIncrease";
+    }
+
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>
     public static class GraphTags
     {

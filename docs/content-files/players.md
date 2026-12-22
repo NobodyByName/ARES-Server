@@ -96,7 +96,8 @@ The official value isn't known for:
 ## Skill tree
 
 `skill-tree.json` sets the skill points a player earns and what the menu's skill tree offers. What a skill does in a raid
-comes from the game data.
+comes from the game data. For now only Broad Shoulders does anything there; the other skills can be unlocked, but have no
+effect yet.
 
 | Field | Meaning |
 | --- | --- |

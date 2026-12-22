@@ -140,7 +140,6 @@ internal sealed class PlayerObserved : IPlayerFamily
             }
 
             PlayerAppearance? look = member.Appearance;
-            ulong attacker = KnockoutNodeValues.Attacker(raid, member);
             if (observed.Stage == ObservedStage.Visible)
             {
                 observed = ShowHits(player, sender, other, member.Hits, pawnChannel, observed);
@@ -153,12 +152,12 @@ internal sealed class PlayerObserved : IPlayerFamily
             _observed[member.Id] = observed.Stage switch
             {
                 ObservedStage.Hidden => OpenObservedState(raid, sender, other, stateChannel, squadmate),
-                ObservedStage.StateOpening or ObservedStage.Vanished => OpenObservedPawn(player, sender, other, pawnChannel, motion, attacker, now),
+                ObservedStage.StateOpening or ObservedStage.Vanished => OpenObservedPawn(player, sender, other, member, pawnChannel, motion, now),
                 ObservedStage.PawnOpening => LinkObservedPawn(player, sender, other, stateChannel, observed),
                 ObservedStage.Linking => ShowObservedPawn(raid, sender, other, member, pawnChannel, observed, motion, look),
                 ObservedStage.Visible when look != observed.Look => SendLook(raid, sender, other, pawnChannel, observed, look),
                 _ when motion.Tick > observed.SentTick && now - observed.SentAt >= ObservedFrameInterval =>
-                    SendObservedFrame(player, sender, pawnChannel, observed, motion, attacker, now),
+                    SendObservedFrame(player, sender, member, pawnChannel, observed, motion, now),
                 _ => observed,
             };
         }
@@ -174,11 +173,11 @@ internal sealed class PlayerObserved : IPlayerFamily
     // The character opens as a simulated proxy with its movement's first (reset) frame.
     // Other players' frames carry only the fields the game sends to other clients (PendulumCodec.Others).
     // Frames are numbered by the character's simulation tick (about 30 per second).
-    private static ObservedPlayer OpenObservedPawn(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, int channel, PlayerMotion motion,
-        ulong attacker, double now)
+    private static ObservedPlayer OpenObservedPawn(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, RaidPlayer member, int channel,
+        PlayerMotion motion, double now)
     {
         RaidWorld raid = player.Raid;
-        IReadOnlyDictionary<int, PendulumSlot> state = ObservedState(player, motion, attacker);
+        IReadOnlyDictionary<int, PendulumSlot> state = ObservedState(player, member, motion);
         Rotator facing = new(0, (motion.Motion.Yaw ?? 0) * 180 / Math.PI, 0);
         ActorSpawn spawn = new(other.Pawn, raid.Imports.Archetypes[raid.State.Actor(other.Pawn).ClassPath], 0, motion.Motion.Position, facing);
         ushort pitch = WorldState.CompressedPitch(motion.Pitch);
@@ -321,8 +320,8 @@ internal sealed class PlayerObserved : IPlayerFamily
         return observed with { Look = look };
     }
 
-    private static ObservedPlayer SendObservedFrame(IPlayerChannelsContext player, ReliableSender sender, int channel, ObservedPlayer observed, PlayerMotion motion,
-        ulong attacker, double now)
+    private static ObservedPlayer SendObservedFrame(IPlayerChannelsContext player, ReliableSender sender, RaidPlayer member, int channel, ObservedPlayer observed,
+        PlayerMotion motion, double now)
     {
         RaidWorld raid = player.Raid;
         observed = Confirmed(sender, observed);
@@ -332,7 +331,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             return observed;
         }
 
-        IReadOnlyDictionary<int, PendulumSlot> state = ObservedState(player, motion, attacker);
+        IReadOnlyDictionary<int, PendulumSlot> state = ObservedState(player, member, motion);
         // The client may already have overwritten a baseline this far back; a reset frame starts from the defaults.
         bool reset = observed.State is null || motion.Tick - observed.Tick >= PendulumFrames.History;
         if (!reset && PawnBlackboardFrames.WithEndedSlots(state, observed.State!) is { } kept)
@@ -369,12 +368,13 @@ internal sealed class PlayerObserved : IPlayerFamily
     // The other character's state at a movement tick as this client sees it, with its interaction in its interactor (the
     // client animates it). The interaction and its animation set are named only while this client has the interaction (a
     // loot container or door button it was given); otherwise they go as none. A downed character being knocked out has the
-    // attacker's character (by its network id, 0 for none) in its downed node.
-    private static IReadOnlyDictionary<int, PendulumSlot> ObservedState(IPlayerChannelsContext player, PlayerMotion motion, ulong attacker)
+    // attacker's character (by its network id, 0 for none) in its downed node, and every character its skills.
+    private static IReadOnlyDictionary<int, PendulumSlot> ObservedState(IPlayerChannelsContext player, RaidPlayer member, PlayerMotion motion)
     {
         PawnInteraction? interaction = motion.Interaction is { } shown && !player.HasInteraction(shown.Current) ? shown with { Current = 0, Animation = 0 } : motion.Interaction;
-        return KnockoutNodeValues.With(PawnBlackboardFrames.State(player.Raid.GameData.Data, motion.Tick, motion.Motion, 0, weapons: motion.Weapons,
-            timeOffset: motion.TimeOffset, interaction: interaction), attacker);
+        IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(player.Raid.GameData.Data, motion.Tick, motion.Motion, 0, weapons: motion.Weapons,
+            timeOffset: motion.TimeOffset, interaction: interaction, skills: member.Skills.InFrames);
+        return KnockoutNodeValues.With(state, KnockoutNodeValues.Attacker(player.Raid, member));
     }
 
     // The observed player with its baseline moved to the newest frame the client confirmed; lost or forgotten

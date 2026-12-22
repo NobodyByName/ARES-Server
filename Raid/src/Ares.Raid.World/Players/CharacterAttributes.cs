@@ -1,20 +1,24 @@
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Game.Replication;
 
 namespace Ares.Raid.World.Players;
 
 /// <summary>The carried weight and the carrying limit as the character attribute set holds them.</summary>
 /// <param name="Weight">Carried weight.</param>
-/// <param name="MaxWeight">Carrying limit.</param>
-public readonly record struct WeightAttributes(float Weight, float MaxWeight)
+/// <param name="MaxWeight">Carrying limit, skills included.</param>
+/// <param name="BaseMaxWeight">Carrying limit without the skills: the attribute's base value.</param>
+public readonly record struct WeightAttributes(float Weight, float MaxWeight, float BaseMaxWeight)
 {
-    /// <summary>The inventory's weight and limit; float precision, so noise in the summed weight changes nothing.</summary>
-    /// <param name="inventory">The inventory.</param>
+    /// <summary>The inventory's weight and the character's limit; float precision, so noise in the summed weight changes nothing.</summary>
+    /// <param name="inventory">The inventory, whose augment sets the limit's base value.</param>
+    /// <param name="skills">The character's skills.</param>
     /// <returns>The attributes.</returns>
-    public static WeightAttributes Of(RaidInventory inventory)
+    public static WeightAttributes Of(RaidInventory inventory, CharacterSkills skills)
     {
         ArgumentNullException.ThrowIfNull(inventory);
-        return new WeightAttributes((float)inventory.Weight, (float)inventory.MaxWeight);
+        ArgumentNullException.ThrowIfNull(skills);
+        return new WeightAttributes((float)inventory.Weight, (float)skills.Attribute(PropertyNames.MaxWeight, inventory.MaxWeight), (float)inventory.MaxWeight);
     }
 }
 

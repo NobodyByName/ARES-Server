@@ -1,4 +1,6 @@
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Skills;
 
 namespace Ares.Structs.Tests.Game;
@@ -52,6 +54,20 @@ public sealed class CharacterSkillRegistryTests
         Assert.Equal(CharacterSkillRegistry.Capacity, new CharacterSkillRegistry(full).Levelable.Length);
         Assert.Throws<ArgumentException>(() => new CharacterSkillRegistry([.. full, Levelable("DA_One_More", 1000)]));
         Assert.Throws<ArgumentException>(() => new CharacterSkillRegistry([Levelable("DA_Same", 1), Switched("DA_SAME", 2)]));
+    }
+
+    // The skill node: one 64-bit set of the skills that are on or off, then a level of up to 8 for each skill with values;
+    // the owner and the other clients get every one of them.
+    [Fact]
+    public void TheSkillNodeHasRoomForEverySkillTheRegistryNumbers()
+    {
+        IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[CharacterSkillState.DescriptorId].Fields;
+
+        Assert.Equal(CharacterSkillState.FirstLevelField + CharacterSkillRegistry.Capacity, fields.Count);
+        Assert.Equal(CharacterSkillRegistry.Capacity, Assert.IsType<PendulumBitSetField>(fields[CharacterSkillState.SwitchedField]).BitCount);
+        Assert.All(fields.Skip(CharacterSkillState.FirstLevelField), field => Assert.True(Assert.IsType<PendulumScalarField>(field).Maximum >= 5));
+        Assert.All(fields, field => Assert.Equal(PendulumFieldFlags.Owner | PendulumFieldFlags.Others, field.Flags & (PendulumFieldFlags.Owner | PendulumFieldFlags.Others)));
+        Assert.Single(PawnBlackboard.InitialState, variable => variable.DescriptorId == CharacterSkillState.DescriptorId);
     }
 
     [Theory]
