@@ -131,7 +131,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _elevators, _hatches, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _ladders, _ziplines, _elevators, _hatches, _doors];
+    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _elevators, _hatches, _doors];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -417,6 +417,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         // Whatever the player searched or had open is free for the others again.
         _loot.Release(this);
         _bodyLoot.Release(this);
+        _arcs.ReleaseWreck(this);
         _knockouts.Interrupt(this);
         if (_departure.Departed || _member.Vitals.IsDead)
         {
@@ -441,7 +442,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private void HandleRequest(InteractionRequest request, double now)
     {
         // The loot sees every request first: a looting-menu close ends there, before its repeat is counted.
-        if (_loot.ClosesMenu(this, request) || _bodyLoot.ClosesMenu(request))
+        if (_loot.ClosesMenu(this, request) || _bodyLoot.ClosesMenu(request) || _arcs.ClosesMenu(request))
         {
             return;
         }
@@ -469,6 +470,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 _refusedRequests.Add($"{(stunned ? nameof(ElectrifiedPhase.Stunned) : _member.Vitals.Status.ToString())} 0x{request.Target:x} {request.Request}@{request.Frame}");
             }
 
+            return;
+        }
+
+        if (_arcs.KeepsBusy(request))
+        {
             return;
         }
 
@@ -669,6 +675,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     {
         _loot.Release(this);
         _bodyLoot.Release(this);
+        _arcs.ReleaseWreck(this);
     }
 
     /// <inheritdoc />
@@ -698,7 +705,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _raid.Doors.ByButton(target) is not null || _raid.Doors.ByBreach(target) is not null || _raid.Loot.ByInteraction(target) is not null
         || _raid.Extraction.ByButton(target) is not null || _raid.Ladders.Ladders.Any(ladder => ladder.Interactions.Contains(target))
         || _raid.Ziplines.ByInteraction(target) is not null
-        || _raid.Pickups.ByTarget(target) is not null;
+        || _raid.Pickups.ByTarget(target) is not null || _raid.Arcs.ByWreckInteraction(target) is not null;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.InventoryChangedAt(uint frame) => _frames.InventoryChangedAt(frame);
@@ -739,7 +746,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.HasInteraction(ulong interaction) =>
-        _loot.Usable(this, interaction) || _doors.Has(this, interaction) || _bodyLoot.Usable(this, interaction) || PlayerKnockouts.Has(this, interaction);
+        _loot.Usable(this, interaction) || _doors.Has(this, interaction) || _bodyLoot.Usable(this, interaction) || PlayerKnockouts.Has(this, interaction)
+        || _arcs.Usable(this, interaction);
 
     /// <inheritdoc />
     void IPlayerChannelsContext.ExtendFrameHold(double until) => _frames.ExtendFrameHold(until);
@@ -753,7 +761,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target));
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _elevators.Descending || _hatches.Leaving || _knockouts.Holding;
+    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _elevators.Descending || _hatches.Leaving || _knockouts.Holding || _arcs.SearchingWreck;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.LogUnhandled(InteractionRequest request)

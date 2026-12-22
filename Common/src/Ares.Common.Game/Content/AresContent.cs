@@ -67,6 +67,9 @@ public sealed class AresContent
     /// <summary>Loot rules: spawn chances and contents of chosen containers.</summary>
     public const string LootRulesFile = "loot-rules.json";
 
+    /// <summary>What destroyed ARCs hold, and how players search them.</summary>
+    public const string ArcLootFile = "arc-loot.json";
+
     /// <summary>The ARC spawners of each map.</summary>
     public const string ArcSpawnersFile = "arc-spawners.json";
 
@@ -100,6 +103,7 @@ public sealed class AresContent
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
+    private readonly ArcLootDocument _arcLoot;
     private readonly ArcSpawnersDocument _arcSpawners;
     private readonly VisibilityBlockersDocument _visibilityBlockers;
     private readonly CosmeticSeedDocument _cosmeticSeed;
@@ -122,6 +126,7 @@ public sealed class AresContent
         _lootSpawn = Read<LootSpawnDocument>(LootSpawnFile);
         _lootContents = Read<LootContentsDocument>(LootContentsFile);
         _lootRules = Read<LootRulesDocument>(LootRulesFile);
+        _arcLoot = Read<ArcLootDocument>(ArcLootFile);
         _arcSpawners = Read<ArcSpawnersDocument>(ArcSpawnersFile);
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
@@ -294,7 +299,7 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
+        LootRulesFile, ArcLootFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
     /// <param name="arc">The ARC.</param>
@@ -471,6 +476,13 @@ public sealed class AresContent
     /// <exception cref="AresContentException">A rule is malformed or names something the game data does not have.</exception>
     public LootRules LootRules(GameDataSet data, LoadoutDefinitions items) =>
         LootRulesContent.Resolve(_lootRules, data, items, problem => AresContentReader.Invalid(Directory, LootRulesFile, problem));
+
+    /// <summary>What destroyed ARCs hold and how they are searched, checked against the game data.</summary>
+    /// <param name="data">The game data: the enemy types and items.</param>
+    /// <param name="items">The item definitions: the items a world container can hold.</param>
+    /// <exception cref="AresContentException">A list is malformed or names something the game data does not have.</exception>
+    public ArcLootSettings ArcLoot(GameDataSet data, LoadoutDefinitions items) =>
+        ArcLootContent.Resolve(_arcLoot, data, items, problem => AresContentReader.Invalid(Directory, ArcLootFile, problem));
 
     /// <summary>The ARC spawners of each map, checked against the game data.</summary>
     /// <param name="data">The game data: the maps and their spline paths.</param>

@@ -183,6 +183,15 @@ internal static class SyntheticHost
             looseItems = new { tables = Array.Empty<string>(), amount = new { min = 1, max = 1 }, pools = Array.Empty<object>() },
         });
         Write(directory, AresContent.LootRulesFile, new { rules = Array.Empty<object>() });
+        Write(directory, AresContent.ArcLootFile, new
+        {
+            enabled = true,
+            openSeconds = 0.5,
+            revealDelaySeconds = 1,
+            removeEmptiedSeconds = 30,
+            @default = new { guaranteed = new[] { new { item = ItemTechnicalNames.MetalParts } }, extraStacks = new { min = 0, max = 0 }, extra = Array.Empty<object>() },
+            arcs = new Dictionary<string, object>(),
+        });
         Write(directory, AresContent.ArcSpawnersFile, new { maps = new Dictionary<string, object[]>() });
         Write(directory, AresContent.BulletImpactsFile, new
         {

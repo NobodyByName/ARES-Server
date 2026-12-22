@@ -181,9 +181,10 @@ public sealed partial class PlayerChannels
     {
         bool searched = _loot.Interrupt(this, sender);
         bool looted = _bodyLoot.Interrupt(this, sender);
+        bool wreck = _arcs.InterruptWreck(this);
         bool breached = _doors.Interrupt(this);
         bool knockedOut = _knockouts.Interrupt(this);
-        if (searched || looted || breached || knockedOut)
+        if (searched || looted || wreck || breached || knockedOut)
         {
             _frames.FailInteraction();
         }

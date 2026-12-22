@@ -169,6 +169,30 @@ A profile changes the defaults for one container type, or one loose item socket 
 A container combines the profiles of its tag, of every parent tag and of its class. The most specific one wins for each
 setting, except `weights`, which multiply together. A `loot` list in `loot-rules.json` replaces all of it.
 
+## Destroyed ARCs
+
+`arc-loot.json` decides what players find in a destroyed ARC. The game files don't have these lists, so the items, odds
+and amounts it ships with are a guess at the official ones.
+
+| Field | Meaning |
+| --- | --- |
+| `enabled` | `false` leaves destroyed ARCs without anything to search. |
+| `openSeconds` | From the press to the open wreck. |
+| `revealDelaySeconds` | Before the first item shows, the first time a wreck is searched. |
+| `removeEmptiedSeconds` | A wreck left empty goes this long after the ARC's death, or at the next multiple of it. |
+| `default` | The list of every ARC that has none of its own. |
+| `arcs` | Lists by enemy type (technical name, `DA_EnemyType_...`). |
+
+A list has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `guaranteed` | Items that are always there. |
+| `extraStacks` | How many more stacks: a random number from `min` to `max`. |
+| `extra` | The items those stacks are drawn from, each at most once. `weight` (1 when left out) makes one more or less likely. |
+
+Each item has an `item` (technical name) and an `amount`, a random number from `min` to `max` (1 when left out).
+
 ## Checking your changes
 
 Raid's `raid_loot` log event counts what spawned. `loose.decided_by_rule` is the number of loose item sockets your rules

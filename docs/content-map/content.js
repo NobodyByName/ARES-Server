@@ -148,7 +148,8 @@ globalThis.AresContent = {
             {
               "name": "Looting ARC wrecks",
               "id": "arc-wrecks",
-              "status": "missing"
+              "status": "present",
+              "note": "Every ARC, one container per wreck; not yet shown in a live run. What they hold is a guess operators can edit. Without experience for searching."
             },
             {
               "name": "PvP damage",

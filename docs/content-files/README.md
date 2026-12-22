@@ -13,6 +13,7 @@ change your server.
 | How many containers spawn | `loot-spawn.json` | [Loot](loot.md#how-much-spawns) |
 | What containers and loose item spots hold | `loot-contents.json` | [Loot](loot.md#what-it-holds) |
 | One specific container, or one type | `loot-rules.json` | [Loot](loot.md#rules-for-chosen-containers) |
+| What destroyed ARCs hold | `arc-loot.json` | [Loot](loot.md#destroyed-arcs) |
 | Trader offers and prices | `trader-offers.json` | [Stash and traders](stash-and-traders.md#trader-offers) |
 | The Nomadic Envoys' weekly offers | `envoy-offers.json` | [Stash and traders](stash-and-traders.md#nomadic-envoys) |
 | Trader tier unlocks | `unlock-items.json` | [Stash and traders](stash-and-traders.md#unlock-items) |
@@ -58,7 +59,7 @@ every Raid it starts.
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem. The usual causes:
 
-- A file is missing: all 30 must be there, the six in `arcs/` included.
+- A file is missing: all 31 must be there, the six in `arcs/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

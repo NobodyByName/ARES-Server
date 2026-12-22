@@ -205,10 +205,12 @@ public sealed class ArcDamageTests
         StableSubobjectExport component = Assert.IsType<StableSubobjectExport>(Exports(naming).Exports.Records[arc.FrameInteraction]);
         Assert.Equal((arc.Guid, "C_LightDrone_02_C_Part_Frame_0", 0xFFE674C7U), (component.OuterGuid, component.Path, component.Checksum));
         Assert.Equal((arc.AbilitySystem + 2, arc.AbilitySystem + 4), (arc.FrameInteraction, arc.PartInteraction(1)));
-        // Its ids end where the next ARC's begin.
+        // Its ids end where the next ARC's begin, the last one its item container's.
         WorldArc next = session.Raid.Arcs.Spawn(Arcs.Wasp, at, default)!;
-        int parts = (int)((next.Guid - arc.FrameInteraction) / 2);
-        Assert.Equal(next.Guid - 2, arc.PartInteraction(parts - 1));
+        int parts = (int)((next.Guid - 2 - arc.FrameInteraction) / 2);
+        Assert.Equal(next.Guid - 4, arc.PartInteraction(parts - 1));
+        Assert.Equal((arc.Guid, "ItemContainerComponent"),
+            Assert.IsType<StableSubobjectExport>(Exports(naming).Exports.Records[next.Guid - 2]) is { } container ? (container.OuterGuid, container.Path) : default);
         Assert.Throws<ArgumentOutOfRangeException>(() => arc.PartInteraction(parts));
         Assert.Throws<ArgumentOutOfRangeException>(() => arc.PartInteraction(-1));
 

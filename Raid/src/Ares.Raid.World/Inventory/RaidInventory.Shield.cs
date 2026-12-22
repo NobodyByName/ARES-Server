@@ -77,7 +77,7 @@ public sealed partial class RaidInventory
         }
 
         Version++;
-        Blackboard = ItemContainerState.Encode(Containers, Version, OpenLoot);
+        Blackboard = EncodeContainers(Version);
         return true;
     }
 

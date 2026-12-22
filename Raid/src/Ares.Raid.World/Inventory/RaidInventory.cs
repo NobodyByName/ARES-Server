@@ -284,7 +284,7 @@ public sealed partial class RaidInventory
 
         Containers = Array.AsReadOnly(updated);
         Version++;
-        Blackboard = ItemContainerState.Encode(Containers, Version, OpenLoot);
+        Blackboard = EncodeContainers(Version);
         return true;
 
         ContainerItem? Item((int Container, int Slot) position) => Containers[position.Container].Items[position.Slot];
@@ -339,6 +339,7 @@ public sealed partial class RaidInventory
     public bool Apply(InventoryCommand command, out string? rejection)
     {
         ArgumentNullException.ThrowIfNull(command);
+        command = Resolve(command);
         rejection = command.Type switch
         {
             InventoryCommandType.SwapItems => Swap(command),
@@ -347,7 +348,7 @@ public sealed partial class RaidInventory
             _ => "unsupported command",
         };
         Version++;
-        Blackboard = ItemContainerState.Encode(Containers, Version, OpenLoot);
+        Blackboard = EncodeContainers(Version);
         return rejection is null;
     }
 
@@ -363,9 +364,12 @@ public sealed partial class RaidInventory
     /// <param name="searchStatuses">
     /// Search status of each slot (see <see cref="RevealLootSlots"/>), or null when every item shows at once.
     /// </param>
+    /// <param name="fixedId">
+    /// The id the world names the container by, past the ids of the player's own; its place among them when omitted.
+    /// </param>
     /// <returns>The container id the player sees.</returns>
     public int OpenWorldContainer(IReadOnlyList<ContainerItem?> items, IReadOnlyDictionary<ushort, double> unitWeights,
-        IReadOnlyList<ItemSearchStatus>? searchStatuses = null)
+        IReadOnlyList<ItemSearchStatus>? searchStatuses = null, int? fixedId = null)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(unitWeights);
@@ -392,9 +396,10 @@ public sealed partial class RaidInventory
         });
         Containers = containers.AsReadOnly();
         OpenLoot = id;
+        _worldContainerId = fixedId;
         Version++;
-        Blackboard = ItemContainerState.Encode(Containers, Version, OpenLoot);
-        return id;
+        Blackboard = EncodeContainers(Version);
+        return fixedId ?? id;
     }
 
     /// <summary>Closes the open world container.</summary>
@@ -408,6 +413,7 @@ public sealed partial class RaidInventory
         IReadOnlyList<ContainerItem?> items = LootItems;
         Containers = [.. Containers.Take(Containers.Count - 1)];
         OpenLoot = null;
+        _worldContainerId = null;
         List<int> free = FreeModContainers();
         int kept = Containers.Count;
         while (kept > _countBeforeOpen && free.Contains(kept - 1))
@@ -490,7 +496,7 @@ public sealed partial class RaidInventory
 
         Containers = updated.AsReadOnly();
         Version++;
-        Blackboard = ItemContainerState.Encode(Containers, Version, OpenLoot);
+        Blackboard = EncodeContainers(Version);
         return taken;
     }
 

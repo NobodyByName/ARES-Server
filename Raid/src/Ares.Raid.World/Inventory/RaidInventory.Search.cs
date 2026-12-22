@@ -49,7 +49,7 @@ public sealed partial class RaidInventory
 
         Version++;
         _searchVersion = Version;
-        Blackboard = ItemContainerState.Encode(Containers, _searchModification, OpenLoot, dirtyCount: Version);
+        Blackboard = EncodeContainers(_searchModification, dirtyCount: Version);
     }
 
     // A container whose slot shows its item: whatever the player put in or took out of a slot is in plain view.

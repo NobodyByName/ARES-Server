@@ -44,6 +44,7 @@ public static class HostApplication
         _ = configuration.Content.LootSpawn(gameData);
         _ = configuration.Content.LootContents(gameData);
         _ = configuration.Content.LootRules(gameData, catalog.Items);
+        _ = configuration.Content.ArcLoot(gameData, catalog.Items);
         _ = configuration.Content.ArcSpawners(gameData);
 
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });

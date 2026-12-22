@@ -53,7 +53,7 @@ public sealed partial class RaidInventory
 
         Containers = Array.AsReadOnly(updated);
         Version++;
-        Blackboard = ItemContainerState.Encode(Containers, Version, OpenLoot);
+        Blackboard = EncodeContainers(Version);
         return true;
     }
 
@@ -90,7 +90,7 @@ public sealed partial class RaidInventory
             updated[container] = updated[container] with { Items = Array.AsReadOnly(contents) };
             Containers = Array.AsReadOnly(updated);
             Version++;
-            Blackboard = ItemContainerState.Encode(Containers, Version, OpenLoot);
+            Blackboard = EncodeContainers(Version);
             return true;
         }
 

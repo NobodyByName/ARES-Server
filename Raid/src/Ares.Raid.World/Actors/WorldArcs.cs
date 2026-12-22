@@ -41,10 +41,13 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
     public ulong PartInteraction(int index)
     {
         ulong interaction = AbilitySystem + 2 + (2 * (ulong)index);
-        return index >= 0 && interaction < Guid + WorldArcs.GuidStride
+        return index >= 0 && interaction < Guid + WorldArcs.ItemContainerOffset
             ? interaction
             : throw new ArgumentOutOfRangeException(nameof(index), index, "Past the ids of an ARC");
     }
+
+    /// <summary>Its item container component (<see cref="ArcItemContainer"/>).</summary>
+    public ulong ItemContainer => Guid + WorldArcs.ItemContainerOffset;
 
     /// <summary>The actor is gone: every client that has it destroys it.</summary>
     public bool Destroyed { get; init; }
@@ -73,7 +76,7 @@ public sealed partial class WorldArcs
     internal const ulong FirstAttributeSetOffset = 4;
 
     /// <summary>Ids of each ARC: its actor and everything in it, two ids apart.</summary>
-    internal const ulong GuidStride = 64;
+    private const ulong GuidStride = 64;
 
     /// <summary>Most ARCs a raid spawns.</summary>
     public const int MaxArcs = 4096;
@@ -334,6 +337,7 @@ public sealed partial class WorldArcs
         CallReinforcements(now);
         Land(now);
         FlyMissiles(now);
+        RemoveEmptiedWrecks(now);
     }
 
     private static (LoopProfile.Timed Advance, LoopProfile.Timed Move, LoopProfile.Timed Sense, LoopProfile.Timed Fire) SectionsOf(LoopProfile profile) =>
@@ -680,12 +684,14 @@ public sealed partial class WorldArcs
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The slots by index.</returns>
-    public IReadOnlyDictionary<int, PendulumSlot> State(WorldArc arc)
+    public IReadOnlyDictionary<int, PendulumSlot> State(WorldArc arc) => StateWith(arc, partsRemoved: true);
+
+    private IReadOnlyDictionary<int, PendulumSlot> StateWith(WorldArc arc, bool partsRemoved)
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArcMotion motion = _motions[arc.Index];
         ArcHealth? health = motion.Health;
-        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health?.Table, health?.Debris, TurretAim(arc), Own(arc));
+        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health?.Table, health?.Debris, TurretAim(arc), OwnSlots(arc, partsRemoved));
     }
 
     /// <summary>A blackboard frame of an ARC: a reset when there is no baseline, otherwise a delta from it.</summary>

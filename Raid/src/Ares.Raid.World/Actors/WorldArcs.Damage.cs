@@ -241,6 +241,7 @@ public sealed partial class WorldArcs
         if (outcome.FrameDestroyed)
         {
             Die(arc, motion, health, cause, instigator);
+            WreckLoot?.Died(arc.Index, arc.Class.EnemyType, now);
         }
 
         double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);

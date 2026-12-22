@@ -102,6 +102,7 @@ public sealed class RaidWorld
             Blast = new ArcBlast(Collision, GameData.Map.PlayerStartCapsule),
             BlastLanded = hit => ApplyArcBlast(hit),
             Reinforcement = GameData.ArcReinforcement,
+            WreckLoot = new ArcWreckLoot(GameData.ArcLoot, seed),
             Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
         };
         SightLines sight = new(Collision, SightBlockers);

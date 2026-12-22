@@ -1,5 +1,6 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -79,6 +80,7 @@ internal sealed partial class PlayerArcs : IPlayerFamily
         copy._links = _links.Copy();
         copy._exports = new Dictionary<ulong, ReliableKey>(_exports);
         copy._failed = new Dictionary<int, ActorChannelStage>(_failed);
+        copy._wrecks = _wrecks.Copy();
         CopyShots(copy);
         return copy;
     }
@@ -103,10 +105,19 @@ internal sealed partial class PlayerArcs : IPlayerFamily
     }
 
     /// <inheritdoc />
-    public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now) => false;
+    public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
+    {
+        if (Wreck(player, request.Target) is not { } wreck)
+        {
+            return false;
+        }
+
+        _wrecks.Press(player, wreck, request, repeated);
+        return true;
+    }
 
     /// <inheritdoc />
-    public bool Usable(IPlayerChannelsContext player, ulong target) => false;
+    public bool Usable(IPlayerChannelsContext player, ulong target) => Wreck(player, target) is not null;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
@@ -114,6 +125,7 @@ internal sealed partial class PlayerArcs : IPlayerFamily
         RaidWorld raid = player.Raid;
         raid.AdvanceArcsWithoutTicks(now);
         _links.Advance(sender, new ArcSteps(this, player, now));
+        ServiceWrecks(player, sender, now);
         ServiceShots(player, sender);
         if (now < _relevantAt)
         {
@@ -123,9 +135,10 @@ internal sealed partial class PlayerArcs : IPlayerFamily
         _relevantAt = now + PlayerChannels.LootRelevanceInterval;
         WorldArcs arcs = raid.Arcs;
         Vector3D eye = player.RelevancePosition;
-        // The relevant ARCs this client lacks, nearest first: with too few channels free, the nearest get them.
+        // The relevant ARCs this client lacks, nearest first: with too few channels free, the nearest get them. A wreck left
+        // empty is about to go.
         IEnumerable<(WorldArc Arc, double Distance)> wanted = arcs.All
-            .Where(arc => !_links.Contains(arc.Index) && !_failed.ContainsKey(arc.Index) && arcs.Relevant(arc, eye))
+            .Where(arc => !_links.Contains(arc.Index) && !_failed.ContainsKey(arc.Index) && arcs.Relevant(arc, eye) && !arcs.WreckEmptied(arc))
             .Select(arc => (Arc: arc, Distance: ArcRoutes.Distance(arcs.Pose(arc).Location, eye)))
             .OrderBy(candidate => candidate.Distance);
         foreach ((WorldArc arc, double distance) in wanted)
@@ -232,6 +245,11 @@ internal sealed partial class PlayerArcs : IPlayerFamily
 
         public Vector3D WreckMovedTo { get; init; }
 
+        // How the client shows the wreck's search, and how many of its sounds it heard.
+        public ArcWreckView Search { get; init; } = ArcWreckView.Untouched;
+
+        public int Sounds { get; init; }
+
         public long FireCursor { get; init; }
 
         public ReliableKey? ServiceKey { get; init; }
@@ -323,7 +341,7 @@ internal sealed partial class PlayerArcs : IPlayerFamily
             }
 
             link = SendFrame(sender, arc, link);
-            return link.DeathSent ? MoveWreck(sender, arc, link) : link;
+            return link.DeathSent ? SendSearch(World, sender, arc, MoveWreck(sender, arc, link)) : link;
         }
 
         // The next frame of a moving ARC (flying, or a wreck that has not come to rest), or of one whose state differs from
@@ -367,9 +385,10 @@ internal sealed partial class PlayerArcs : IPlayerFamily
             }
 
             link = Confirmed(sender, link);
-            IReadOnlyDictionary<int, PendulumSlot> state = World.State(arc);
+            link = WithSearch(World, arc, link);
+            IReadOnlyDictionary<int, PendulumSlot> state = World.DeathState(arc);
             (ActorContentBlock frame, uint number, bool reset) = Next(arc, link, state);
-            ReliableKey key = sender.Queue(World.DeathBunch(arc, link.Channel, frame));
+            ReliableKey key = sender.Queue(World.DeathBunch(arc, link.Channel, frame, link.Search));
             return Record(link, new ArcFrame(key, number, state, Reliable: true), reset) with
             {
                 Key = key,

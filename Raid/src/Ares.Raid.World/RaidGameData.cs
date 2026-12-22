@@ -38,6 +38,7 @@ public sealed class RaidGameData
         LootRolls = new LootContentRolls(Items.Definitions, data.Loot, contents);
         LooseRolls = new LooseItemRolls(Items.Definitions.LootItems.Where(item => Items.Carried.ContainsKey(checked((ushort)item.UsableIndex))), data.Loot, contents);
         LootRules = content.LootRules(data, Items.Definitions);
+        ArcLoot = content.ArcLoot(data, Items.Definitions);
         ArcSpawners = content.ArcSpawners(data).GetValueOrDefault(Map.WorldName, []);
         ArcMovement = content.ArcMovement;
         ArcRolling = content.ArcRolling;
@@ -85,6 +86,9 @@ public sealed class RaidGameData
 
     /// <summary>The operator's loot rules: spawn chances and contents of chosen containers.</summary>
     public LootRules LootRules { get; }
+
+    /// <summary>What destroyed ARCs hold and how they are searched.</summary>
+    public ArcLootSettings ArcLoot { get; }
 
     /// <summary>The ARC spawners of the map.</summary>
     public IReadOnlyList<ArcSpawner> ArcSpawners { get; }
