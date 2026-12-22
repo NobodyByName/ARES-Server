@@ -23,7 +23,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-7-1-0"></a>Research points | Not assessed |  |
+| <a id="content-root-7-1-0"></a>Research points | Present | The server knows how they are earned and spent, but both happen at the Research Station, which waits on the Outpost. |
 | <a id="content-root-7-1-1"></a>Research: Anti Shield | Not assessed |  |
 | <a id="content-root-7-1-2"></a>Research: Anti Weak Point | Not assessed |  |
 | <a id="content-root-7-1-3"></a>Research: Burst Fire | Not assessed |  |

@@ -84,8 +84,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-4-2"></a>Recycling | Working | A full stash refuses it instead of overflowing. |
 | <a id="content-root-0-4-3"></a>Recycling in raids | Not implemented |  |
 | <a id="content-root-0-4-4"></a>Crafting | Working | Players craft at their Workshop stations and learn blueprints. Recipes of the Research Station can't be used without an Outpost. |
-| <a id="content-root-0-4-5"></a>Workshop upgrades | Working | Seven stations can be built and show up in the 3D workshop. Only the Gunsmith has been upgraded in a live run, to level II. |
-| <a id="content-root-0-4-6"></a>Scrappy | Not implemented |  |
+| <a id="content-root-0-4-5"></a>Workshop upgrades | Working | Seven stations can be built and show up in the 3D workshop, and every one can be upgraded to its last level. Only the Gunsmith has been upgraded in the game so far, to level II. |
+| <a id="content-root-0-4-6"></a>Scrappy | Present | He gathers materials during raids, eats what he is fed and can be upgraded. Not tried in the game yet, and collecting his finds may need a fix there. Food doesn't bring its extra random item. |
 | <a id="content-root-0-4-7"></a>Stash upgrades | Working | The expedition and secret stashes are missing. |
 
 <a id="content-root-0-5"></a>

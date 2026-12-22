@@ -14,8 +14,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-6-0-0"></a>Gunsmith I | Working | Can be built, and stands in the 3D workshop. |
 | <a id="content-root-6-0-1"></a>Gunsmith II | Working | Stands in the 3D workshop. |
-| <a id="content-root-6-0-2"></a>Gunsmith III | Not assessed |  |
-| <a id="content-root-6-0-3"></a>Gunsmith IV | Not assessed |  |
+| <a id="content-root-6-0-2"></a>Gunsmith III | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
+| <a id="content-root-6-0-3"></a>Gunsmith IV | Present | The upgrade is in, but hasn't been tried in the game yet. It has no recipes of its own: amplified weapon upgrades need it. |
 
 <a id="content-root-6-1"></a>
 
@@ -24,8 +24,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-6-1-0"></a>Gear Bench I | Working | Can be built, and stands in the 3D workshop. |
-| <a id="content-root-6-1-1"></a>Gear Bench II | Not assessed |  |
-| <a id="content-root-6-1-2"></a>Gear Bench III | Not assessed |  |
+| <a id="content-root-6-1-1"></a>Gear Bench II | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
+| <a id="content-root-6-1-2"></a>Gear Bench III | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
 
 <a id="content-root-6-2"></a>
 
@@ -34,8 +34,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-6-2-0"></a>Medical Lab I | Working | Can be built, and stands in the 3D workshop. |
-| <a id="content-root-6-2-1"></a>Medical Lab II | Not assessed |  |
-| <a id="content-root-6-2-2"></a>Medical Lab III | Not assessed |  |
+| <a id="content-root-6-2-1"></a>Medical Lab II | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
+| <a id="content-root-6-2-2"></a>Medical Lab III | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
 
 <a id="content-root-6-3"></a>
 
@@ -44,8 +44,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-6-3-0"></a>Explosives Station I | Working | Can be built, and stands in the 3D workshop. |
-| <a id="content-root-6-3-1"></a>Explosives Station II | Not assessed |  |
-| <a id="content-root-6-3-2"></a>Explosives Station III | Not assessed |  |
+| <a id="content-root-6-3-1"></a>Explosives Station II | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
+| <a id="content-root-6-3-2"></a>Explosives Station III | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
 
 <a id="content-root-6-4"></a>
 
@@ -54,8 +54,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-6-4-0"></a>Utility Station I | Working | Can be built, and stands in the 3D workshop. |
-| <a id="content-root-6-4-1"></a>Utility Station II | Not assessed |  |
-| <a id="content-root-6-4-2"></a>Utility Station III | Not assessed |  |
+| <a id="content-root-6-4-1"></a>Utility Station II | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
+| <a id="content-root-6-4-2"></a>Utility Station III | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
 
 <a id="content-root-6-5"></a>
 
@@ -64,8 +64,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-6-5-0"></a>Refiner I | Working | Can be built, and stands in the 3D workshop. |
-| <a id="content-root-6-5-1"></a>Refiner II | Not assessed |  |
-| <a id="content-root-6-5-2"></a>Refiner III | Not assessed |  |
+| <a id="content-root-6-5-1"></a>Refiner II | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
+| <a id="content-root-6-5-2"></a>Refiner III | Present | The upgrade and its recipes are in, but haven't been tried in the game yet. |
 
 <a id="content-root-6-6"></a>
 
@@ -73,9 +73,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-6-0"></a>Recycle Station I | Not assessed |  |
-| <a id="content-root-6-6-1"></a>Recycle Station II | Not assessed |  |
-| <a id="content-root-6-6-2"></a>Recycle Station III | Not assessed |  |
+| <a id="content-root-6-6-0"></a>Recycle Station I | Not implemented | Only a leftover in the game's files: nothing builds it, and it makes nothing. |
+| <a id="content-root-6-6-1"></a>Recycle Station II | Not implemented | Only a leftover in the game's files: nothing builds it, and it makes nothing. |
+| <a id="content-root-6-6-2"></a>Recycle Station III | Not implemented | Only a leftover in the game's files: nothing builds it, and it makes nothing. |
 
 <a id="content-root-6-7"></a>
 
@@ -91,8 +91,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-8-0"></a>Scrappy I | Not assessed |  |
-| <a id="content-root-6-8-1"></a>Scrappy II | Not assessed |  |
-| <a id="content-root-6-8-2"></a>Scrappy III | Not assessed |  |
-| <a id="content-root-6-8-3"></a>Scrappy IV | Not assessed |  |
-| <a id="content-root-6-8-4"></a>Scrappy V | Not assessed |  |
+| <a id="content-root-6-8-0"></a>Scrappy I | Present | Every account has him from the start. Not tried in the game yet. |
+| <a id="content-root-6-8-1"></a>Scrappy II | Present | The upgrade and its finds are in, but haven't been tried in the game yet. |
+| <a id="content-root-6-8-2"></a>Scrappy III | Present | The upgrade and its finds are in, but haven't been tried in the game yet. |
+| <a id="content-root-6-8-3"></a>Scrappy IV | Present | The upgrade and its finds are in, but haven't been tried in the game yet. |
+| <a id="content-root-6-8-4"></a>Scrappy V | Present | The upgrade and its finds are in, but haven't been tried in the game yet. |

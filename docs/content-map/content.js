@@ -292,12 +292,13 @@ globalThis.AresContent = {
               "name": "Workshop upgrades",
               "id": "workshop-upgrades",
               "status": "working",
-              "note": "Seven stations can be built and show up in the 3D workshop. Only the Gunsmith has been upgraded in a live run, to level II."
+              "note": "Seven stations can be built and show up in the 3D workshop, and every one can be upgraded to its last level. Only the Gunsmith has been upgraded in the game so far, to level II."
             },
             {
               "name": "Scrappy",
               "id": "scrappy",
-              "status": "missing"
+              "status": "present",
+              "note": "He gathers materials during raids, eats what he is fed and can be upgraded. Not tried in the game yet, and collecting his finds may need a fix there. Food doesn't bring its extra random item."
             },
             {
               "name": "Stash upgrades",
@@ -6625,12 +6626,14 @@ globalThis.AresContent = {
             {
               "name": "Gunsmith III",
               "technical": "DA_Item_WeaponBench_03",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             },
             {
               "name": "Gunsmith IV",
               "technical": "DA_Item_ChamberStation_WeaponBench_04",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade is in, but hasn't been tried in the game yet. It has no recipes of its own: amplified weapon upgrades need it."
             }
           ]
         },
@@ -6646,12 +6649,14 @@ globalThis.AresContent = {
             {
               "name": "Gear Bench II",
               "technical": "DA_Item_ChamberStation_ArmorBench_02",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             },
             {
               "name": "Gear Bench III",
               "technical": "DA_Item_ChamberStation_ArmorBench_03",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             }
           ]
         },
@@ -6667,12 +6672,14 @@ globalThis.AresContent = {
             {
               "name": "Medical Lab II",
               "technical": "DA_Item_ChamberStation_PotionStation_02",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             },
             {
               "name": "Medical Lab III",
               "technical": "DA_Item_ChamberStation_PotionStation_03",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             }
           ]
         },
@@ -6688,12 +6695,14 @@ globalThis.AresContent = {
             {
               "name": "Explosives Station II",
               "technical": "DA_Item_ChamberStation_ExplosiveBench_02",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             },
             {
               "name": "Explosives Station III",
               "technical": "DA_Item_ChamberStation_ExplosiveBench_03",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             }
           ]
         },
@@ -6709,12 +6718,14 @@ globalThis.AresContent = {
             {
               "name": "Utility Station II",
               "technical": "DA_Item_ItemBench_02",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             },
             {
               "name": "Utility Station III",
               "technical": "DA_Item_ItemBench_03",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             }
           ]
         },
@@ -6730,12 +6741,14 @@ globalThis.AresContent = {
             {
               "name": "Refiner II",
               "technical": "DA_Item_ChamberStation_AssemblyStation_02",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             },
             {
               "name": "Refiner III",
               "technical": "DA_Item_ChamberStation_AssemblyStation_03",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
             }
           ]
         },
@@ -6745,17 +6758,20 @@ globalThis.AresContent = {
             {
               "name": "Recycle Station I",
               "technical": "DA_Item_RecycleStation_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Only a leftover in the game's files: nothing builds it, and it makes nothing."
             },
             {
               "name": "Recycle Station II",
               "technical": "DA_Item_ChamberStation_RecycleStation_02",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Only a leftover in the game's files: nothing builds it, and it makes nothing."
             },
             {
               "name": "Recycle Station III",
               "technical": "DA_Item_ChamberStation_RecycleStation_03",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Only a leftover in the game's files: nothing builds it, and it makes nothing."
             }
           ]
         },
@@ -6776,27 +6792,32 @@ globalThis.AresContent = {
             {
               "name": "Scrappy I",
               "technical": "DA_Item_ResourceGenerator_01",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Every account has him from the start. Not tried in the game yet."
             },
             {
               "name": "Scrappy II",
               "technical": "DA_Item_ResourceGenerator_02",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its finds are in, but haven't been tried in the game yet."
             },
             {
               "name": "Scrappy III",
               "technical": "DA_Item_ResourceGenerator_03",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its finds are in, but haven't been tried in the game yet."
             },
             {
               "name": "Scrappy IV",
               "technical": "DA_Item_ResourceGenerator_04",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its finds are in, but haven't been tried in the game yet."
             },
             {
               "name": "Scrappy V",
               "technical": "DA_Item_ResourceGenerator_05",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The upgrade and its finds are in, but haven't been tried in the game yet."
             }
           ]
         }
@@ -6840,7 +6861,8 @@ globalThis.AresContent = {
             {
               "name": "Research points",
               "technical": "DA_Item_Currency_ResearchPoints",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The server knows how they are earned and spent, but both happen at the Research Station, which waits on the Outpost."
             },
             {
               "name": "Research: Anti Shield",
