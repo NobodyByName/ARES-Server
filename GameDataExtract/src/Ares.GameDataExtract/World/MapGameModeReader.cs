@@ -41,8 +41,8 @@ internal static class MapGameModeReader
             throw new InvalidDataException($"{map.Name}: the persistent level has {settings.Length} world settings actors");
         }
 
-        PropertyBag bag = sources.Own(new ExportRef(map, settings[0]), [nameof(WorldSettingsMembers.DefaultGameMode)]);
-        ObjectReference reference = bag.Get<ObjectReference>(nameof(WorldSettingsMembers.DefaultGameMode));
+        PropertyBag bag = sources.Own(new ExportRef(map, settings[0]), [WorldSettingsMembers.DefaultGameMode]);
+        ObjectReference reference = bag.Get<ObjectReference>(WorldSettingsMembers.DefaultGameMode);
         return sources.Packages.Reference(map, reference.Value) is { } mode && reference.Value < 0
             ? mode.Path
             : throw new InvalidDataException($"{map.Name}: the world settings name no imported game mode class");

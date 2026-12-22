@@ -9,64 +9,60 @@ namespace Ares.Structs.Game.World;
 public sealed record MapGameMode(string GameModeClass, ArchetypeClass GameState, string LocationTag);
 
 /// <summary>
-/// The native members a map's world settings actor (<c>AEmbarkWorldSettings</c>, which declares no script members)
-/// stores before its game mode, by chain position: fitted to the Dam world settings, whose values decode consistently
-/// with these kinds (the object references name its own subobjects, the data layer array names data layer assets and
-/// <see cref="DefaultGameMode"/> names a game mode class). Members after the game mode are not read.
+/// The native property chain of a map's world settings actor (<c>AEmbarkWorldSettings</c>, which declares no script
+/// members): the members of <c>AEmbarkWorldSettingsBase</c>, then those of the engine's <c>AWorldSettings</c> up to
+/// <see cref="DefaultGameMode"/>. Later members are not listed.
 /// </summary>
 public static class WorldSettingsMembers
 {
     /// <summary>Name of the native world settings base class (the native super class of the world settings script class).</summary>
     public const string NativeBase = "AEmbarkWorldSettingsBase";
 
-    /// <summary>Unknown member 11: int32.</summary>
-    public const int Unknown11 = 11;
+    /// <summary><c>AWorldSettings.DefaultGameMode</c> (the map's game mode): a class reference.</summary>
+    public const string DefaultGameMode = "DefaultGameMode";
 
-    /// <summary>Unknown member 20: object reference (a world settings extension subobject).</summary>
-    public const int Unknown20 = 20;
+    private const int UnnamedFlags = 19;
+    private const int IntVectorSize = 12;
 
-    /// <summary>Unknown member 25: bool.</summary>
-    public const int Unknown25 = 25;
+    private static readonly StructSchema s_engine = new("AWorldSettings",
+    [
+        new PropertyField("VisibilityCellSize", PropertyType.Int32),
+        new PropertyField("VisibilityAggressiveness", PropertyType.ByteEnum),
 
-    /// <summary>Unknown member 29: bool.</summary>
-    public const int Unknown29 = 29;
+        // The engine's one-bit switches (world bounds checks, precomputed lighting, world composition and the like).
+        .. Enumerable.Range(1, UnnamedFlags).Select(flag => new PropertyField($"UnknownFlag{flag}", PropertyType.Bool)),
+        new PropertyField("AISystemClass", PropertyType.SoftObject),
+        new PropertyField("LevelInstancePivotOffset", PropertyType.StructOf(EngineStructs.Vector)),
+        new PropertyField("NavigationSystemConfig", PropertyType.Object),
+        new PropertyField("NavigationSystemConfigOverride", PropertyType.Object),
+        new PropertyField("WorldPartition", PropertyType.Object),
+        new PropertyField("BaseNavmeshDataLayers", PropertyType.ArrayOf(PropertyType.Object)),
+        new PropertyField("WorldToMeters", PropertyType.Float),
+        new PropertyField("KillZ", PropertyType.Float),
+        new PropertyField("KillZDamageType", PropertyType.Object),
+        new PropertyField("WorldGravityZ", PropertyType.Float),
+        new PropertyField("GlobalGravityZ", PropertyType.Float),
+        new PropertyField("DefaultPhysicsVolumeClass", PropertyType.Object),
+        new PropertyField("PhysicsCollisionHandlerClass", PropertyType.Object),
+        new PropertyField(DefaultGameMode, PropertyType.Object),
+    ]);
 
-    /// <summary>Unknown member 35: bool.</summary>
-    public const int Unknown35 = 35;
-
-    /// <summary>Unknown member 37: object reference (a navigation configuration subobject).</summary>
-    public const int Unknown37 = 37;
-
-    /// <summary>Unknown member 38: object reference (the world partition subobject).</summary>
-    public const int Unknown38 = 38;
-
-    /// <summary>Unknown member 40: array of object references (data layer assets).</summary>
-    public const int Unknown40 = 40;
-
-    /// <summary>Unknown member 46: float (the kill height).</summary>
-    public const int Unknown46 = 46;
-
-    /// <summary><c>DefaultGameMode</c> (the game mode override): a class reference.</summary>
-    public const int DefaultGameMode = 68;
-
-    /// <summary>The chain up to <see cref="DefaultGameMode"/>, with the members above typed and the others unknown.</summary>
-    public static StructSchema Schema { get; } = new(NativeBase, Members());
-
-    private static PropertyField?[] Members()
-    {
-        PropertyField?[] members = new PropertyField?[DefaultGameMode + 1];
-        members[Unknown11] = new PropertyField(nameof(Unknown11), PropertyType.Int32);
-        members[Unknown20] = new PropertyField(nameof(Unknown20), PropertyType.Object);
-        members[Unknown25] = new PropertyField(nameof(Unknown25), PropertyType.Bool);
-        members[Unknown29] = new PropertyField(nameof(Unknown29), PropertyType.Bool);
-        members[Unknown35] = new PropertyField(nameof(Unknown35), PropertyType.Bool);
-        members[Unknown37] = new PropertyField(nameof(Unknown37), PropertyType.Object);
-        members[Unknown38] = new PropertyField(nameof(Unknown38), PropertyType.Object);
-        members[Unknown40] = new PropertyField(nameof(Unknown40), PropertyType.ArrayOf(PropertyType.Object));
-        members[Unknown46] = new PropertyField(nameof(Unknown46), PropertyType.Float);
-        members[DefaultGameMode] = new PropertyField(nameof(DefaultGameMode), PropertyType.Object);
-        return members;
-    }
+    /// <summary>The chain up to <see cref="DefaultGameMode"/>.</summary>
+    public static StructSchema Schema { get; } = new(NativeBase,
+    [
+        new PropertyField("MaxWorldLimits", PropertyType.StructOf(EngineStructs.Vector)),
+        new PropertyField("MinWorldLimits", PropertyType.StructOf(EngineStructs.Vector)),
+        new PropertyField("FullChangeBitCountXYZ", PropertyType.Opaque(IntVectorSize)),
+        new PropertyField("SmallChangeBitCountXYZ", PropertyType.Opaque(IntVectorSize)),
+        new PropertyField("BitCountForSmallChangeRotation", PropertyType.Int32),
+        new PropertyField("BitCountForFullChangeRotation", PropertyType.Int32),
+        new PropertyField("DisableActorTransformReplicationForDestruction", PropertyType.Bool),
+        new PropertyField("HighQualityFullChangeBitCountXYZ", PropertyType.Opaque(IntVectorSize)),
+        new PropertyField("HighQualitySmallChangeBitCountXYZ", PropertyType.Opaque(IntVectorSize)),
+        new PropertyField("HighQualityBitCountForSmallChangeRotation", PropertyType.Int32),
+        new PropertyField("HighQualityBitCountForFullChangeRotation", PropertyType.Int32),
+        new PropertyField("WorldSettingsExtensions", PropertyType.ArrayOf(PropertyType.Object)),
+    ], s_engine);
 }
 
 /// <summary>Members of a map's level script class (<c>APioneerLevelScript</c>) and engine structs its Blueprint holds.</summary>
