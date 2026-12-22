@@ -91,8 +91,8 @@ public sealed class GameDataRealTests
         Assert.Equal(GameplayTagNetIndex.BitsFor(tags.Tags.Length), tags.NetIndexBits);
         Assert.All(Data.Movement.GraphStateTags, tag => Assert.NotNull(tags.Find(tag)));
         Assert.Equal(
-            [GameNames.NetworkTags.AbilityEmote, GameNames.NetworkTags.GameplayCueDamageBullet, GameNames.NetworkTags.GameplayCueDamagePoison],
-            [.. new[] { Names.AbilityEmoteTag, Names.BulletDamageTag, Names.PoisonDamageTag }.Select(tag => tags.Tags[tag.Index])]);
+            [GameNames.NetworkTags.AbilityEmote, GameNames.NetworkTags.GameplayCueDamageBullet, GameNames.NetworkTags.GameplayCueDamageFall, GameNames.NetworkTags.GameplayCueDamagePoison],
+            [.. new[] { Names.AbilityEmoteTag, Names.BulletDamageTag, Names.FallDamageTag, Names.PoisonDamageTag }.Select(tag => tags.Tags[tag.Index])]);
     }
 
     /// <summary>

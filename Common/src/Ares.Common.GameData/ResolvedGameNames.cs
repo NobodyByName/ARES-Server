@@ -50,6 +50,7 @@ public sealed class ResolvedGameNames
         CompanionCosmetics = resolver.One("cosmetic archetype", GameNames.CosmeticRoots.Companion, Archetype(data.Cosmetics, GameNames.CosmeticRoots.Companion));
         AbilityEmoteTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.AbilityEmote);
         BulletDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageBullet);
+        FallDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageFall);
         PoisonDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamagePoison);
         MovementTuning movement = data.Movement;
         GraphTags = new GraphTagBits(tag => resolver.One("graph state tag", tag, movement.FindGraphTag(tag) is { } bit ? [bit] : Array.Empty<GraphTagBit>(),
@@ -143,6 +144,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The damage cue of a bullet hit (<see cref="GameNames.NetworkTags.GameplayCueDamageBullet"/>).</summary>
     public NetGameplayTag BulletDamageTag { get; }
+
+    /// <summary>The damage cue of a heavy landing's fall damage (<see cref="GameNames.NetworkTags.GameplayCueDamageFall"/>).</summary>
+    public NetGameplayTag FallDamageTag { get; }
 
     /// <summary>The damage cue of a healing item's heal over time (<see cref="GameNames.NetworkTags.GameplayCueDamagePoison"/>).</summary>
     public NetGameplayTag PoisonDamageTag { get; }

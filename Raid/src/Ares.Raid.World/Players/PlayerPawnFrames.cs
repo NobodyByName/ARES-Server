@@ -26,6 +26,8 @@ internal sealed partial class PlayerPawnFrames
     private ReliableKey[] _blackboardKeys = [];
     private IReadOnlyDictionary<int, PendulumSlot> _blackboardState = new Dictionary<int, PendulumSlot>();
     private ulong _blackboardFocus;
+    // The first tick of the fatal heavy landing the client was last sent a frame of.
+    private uint _fatalLandingShown;
     private double _framesHeldUntil;
     private uint _weaponVersion;
     private bool _populatedInventorySent;
@@ -271,16 +273,21 @@ internal sealed partial class PlayerPawnFrames
             frame = latest - 1;
             bool inventoryChanged = _inventoryVersion != member.Inventory.Version;
             bool weaponsChanged = _weaponVersion != member.Weapons.Version;
-            if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus) || frame <= Frame || frame < _inventoryFrame
-                || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
+            // The client predicts its landing with the health it had: a fatal one reaches it only in a frame, which must
+            // come before the client learns the character is down, or its downed state cuts the landing short.
+            bool fatalLanding = Movement?.State(frame) is { Landing: { Fatal: true } fatal } && fatal.StartFrame != _fatalLandingShown;
+            if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding) || frame <= Frame
+                || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
-                || character.Roll is not null || character.Vaulting || character.Unsettled || character.SnapHook.Busy)
+                || character.Roll is not null || character.Vaulting || character is { Unsettled: true, Landing: not { Fatal: true } } || character.SnapHook.Busy)
             {
                 // A frame lacks the state of the client's own slide, roll, vault, landing and Snap Hook nodes: it would end a
                 // slide, a roll, a vault, a landing recovery or a hook's flight and pull, and drop a jumping or falling character
                 // to the ground. Wait until the character is back in ordinary ground movement.
                 return false;
             }
+
+            _fatalLandingShown = character.Landing is { Fatal: true } shown ? shown.StartFrame : _fatalLandingShown;
 
             // The character's interactor shows the server-run interaction (an open container is still its search).
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(character, position, before, yaw, input.ActionRotation(frame)), focus, member.Inventory.Blackboard,
