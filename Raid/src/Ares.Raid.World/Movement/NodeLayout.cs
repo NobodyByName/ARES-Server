@@ -144,13 +144,17 @@ public readonly partial record struct NodeLayout
     /// <summary>The interact node's slots, or null while none is laid out.</summary>
     public InteractSlots? Interact { get; private init; }
 
+    /// <summary>The death and downed nodes' slots, or null while neither runs.</summary>
+    public DeathSlots? Death { get; private init; }
+
     /// <summary>
-    /// Slot of the active node's variable: the earlier of the running transition and the one into the vault, else the
+    /// Slot of the active node's variable. While the death or downed node is laid out: its running transition, else the
+    /// death node, else the downed node. Otherwise: the earlier of the running transition and the one into the vault, else the
     /// one from a slide into the roll, else the roll's, else the vault's, else the ground node's, else the slide's. While a
     /// heavy landing's variables are laid out: the transition out of it, else the running transition, else the transition
     /// into the landing, else its node.
     /// </summary>
-    public int ActiveSlot => InteractActiveSlot ?? HeavyLandingActiveSlot ?? (VaultEntrySlot >= 0 && (TransitionSlot < 0 || VaultStart <= TransitionStart) ? VaultEntrySlot
+    public int ActiveSlot => DeathActiveSlot ?? InteractActiveSlot ?? HeavyLandingActiveSlot ?? (VaultEntrySlot >= 0 && (TransitionSlot < 0 || VaultStart <= TransitionStart) ? VaultEntrySlot
         : TransitionSlot >= 0 ? TransitionSlot : RollEntrySlot >= 0 ? RollEntrySlot : RollSlot >= 0 ? RollSlot : VaultSlot >= 0 ? VaultSlot
         : GroundSlot >= 0 ? GroundSlot : SlideSlot);
 
@@ -259,7 +263,8 @@ public readonly partial record struct NodeLayout
         descriptor is PawnGroundNodeState.DescriptorId or PawnSlideState.DescriptorId or PawnTransitionState.DescriptorId
             or PawnDodgeRollState.DescriptorId or PawnDodgeRollState.ClipDescriptorId or PawnVaultState.DescriptorId or PawnVaultState.ClipDescriptorId
             or PawnHeavyLandingState.DescriptorId or PawnHeavyLandingState.ClipDescriptorId
-            or PawnInteractNodeState.DescriptorId or PawnInteractNodeState.ClipDescriptorId;
+            or PawnInteractNodeState.DescriptorId or PawnInteractNodeState.ClipDescriptorId
+            or PawnDownedNodeState.DescriptorId or PawnDeathNodeState.DescriptorId or PawnDeathClipState.DescriptorId or PawnDiedAgainState.DescriptorId;
 
     /// <summary>Position of a node slot's variable in the blackboard.</summary>
     /// <param name="slot">The node slot.</param>
@@ -275,10 +280,17 @@ public readonly partial record struct NodeLayout
     /// <param name="vault">What the tick does with the vault's node.</param>
     /// <param name="vaulted">The vault that starts on this tick (<see cref="VaultNodeStep.Start"/>).</param>
     /// <param name="landing">What the tick does with the heavy landing's node.</param>
+    /// <param name="death">What the tick does with the death and downed nodes.</param>
     /// <returns>The next layout.</returns>
     public NodeLayout Next(uint frame, SlideState? slide, int exitTicks, RollNodeStep roll = RollNodeStep.None, DodgeRollState? rolled = null,
-        VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null, HeavyLandingNodeStep landing = default) =>
-        NextNodes(frame, slide, exitTicks, roll, rolled).StepVault(frame, vault, vaulted).StepHeavyLanding(frame, landing);
+        VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null, HeavyLandingNodeStep landing = default, DeathNodeStep death = default) =>
+        NextNodes(frame, slide, exitTicks, roll, rolled).StepVault(frame, vault, vaulted).StepHeavyLanding(frame, landing).StepDeath(frame, death);
+
+    /// <summary>The layout after a tick of the death or downed node, which no other movement node shares.</summary>
+    /// <param name="frame">The tick's input frame.</param>
+    /// <param name="death">What the tick does with the death and downed nodes.</param>
+    /// <returns>The next layout.</returns>
+    public NodeLayout NextDowned(uint frame, DeathNodeStep death) => (this with { GroundAdded = false }).StepDeath(frame, death);
 
     // The layout after a tick's slide, roll and ground steps.
     private NodeLayout NextNodes(uint frame, SlideState? slide, int exitTicks, RollNodeStep roll, DodgeRollState? rolled)
@@ -452,9 +464,7 @@ public readonly partial record struct NodeLayout
     {
         for (int slot = PawnGroundNodeState.InitialSlot; slot < PendulumCodec.SlotCount; slot = slot == PawnGroundNodeState.InitialSlot ? FirstExtraSlot : slot + 1)
         {
-            if (slot != GroundSlot && slot != SlideSlot && slot != TransitionSlot && slot != RollSlot && slot != RollClipSlot && slot != RollEntrySlot
-                && slot != VaultEntrySlot && slot != VaultSlot && slot != VaultClipSlot && !HoldsVaultEntrySource(slot) && slot != taken && slot != alsoTaken
-                && !HoldsHeavyLanding(slot) && !HoldsInteract(slot))
+            if (slot != taken && slot != alsoTaken && Unheld(slot))
             {
                 return slot;
             }
@@ -462,4 +472,10 @@ public readonly partial record struct NodeLayout
 
         throw new InvalidOperationException("No free node slot");
     }
+
+    // Whether no running node holds a variable in the slot.
+    private bool Unheld(int slot) =>
+        slot != GroundSlot && slot != SlideSlot && slot != TransitionSlot && slot != RollSlot && slot != RollClipSlot && slot != RollEntrySlot
+        && slot != VaultEntrySlot && slot != VaultSlot && slot != VaultClipSlot && !HoldsVaultEntrySource(slot) && !HoldsHeavyLanding(slot)
+        && !HoldsInteract(slot) && !HoldsDeath(slot);
 }

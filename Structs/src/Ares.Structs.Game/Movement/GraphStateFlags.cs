@@ -53,9 +53,38 @@ public sealed class GraphStateFlags
         SnapHookPulling = Lower(tags.AnimationPendulumStateSnapHookActive, tags.AbilityBlockEquipItemPendulumMove, tags.AbilityBlockContextInteractPendulumMove);
         SnapHookCancelling = Lower(tags.AbilityLandingHeavy);
         ZiplineRiding = Lower(tags.AbilityBlockReloadPendulumMove, tags.AbilityBlockContextInteractPendulumMove, tags.GameplayEffectAttachedTraversalZipline);
-        DownedNodeTags = Lower(tags.AnimationPendulumStateDbno, tags.AbilityBlockKnockbackPendulumMove, tags.AbilityBlockFirePrimaryPendulumMove,
-            tags.AbilityBlockFireSecondaryPendulumMove, tags.AbilityBlockReloadPendulumMove);
+        DownedNodeTags = Lower(tags.AnimationPendulumStateDbno, tags.AbilityBlockReloadPendulumMove);
+        DownedKnockbackBlock = Lower(tags.AbilityBlockKnockbackPendulumMove);
+        DeathNodeTags = Lower(tags.AnimationPendulumStateDeath, tags.AbilityBlockContextInteractPendulumMove, tags.AbilityBlockKnockbackPendulumMove);
+        DeathClipTags = Lower(tags.StatusImmunityDamagePendulumMove, tags.AnimationPendulumDisplaySyncedPose);
+        DownedFrozen = Lower(tags.AbilitySprintActive, tags.AnimationAbilityJumpStarted, tags.AbilityLandingRecovery, tags.AbilityZooming,
+            tags.AbilityFirePrimaryPendulumWep, tags.AbilityShoulderSwap);
+        Scrambling = Lower(tags.StatusScrambling);
+        Tumbling = Lower(tags.StatusTumbling);
+        Simulated |= DownedNodeTags | DownedKnockbackBlock | DeathNodeTags | DeathClipTags | Scrambling | Tumbling
+            | Lower(tags.AnimationPendulumStateDeathToDbno, tags.AnimationPendulumStateDbnoToBaseMove);
     }
+
+    /// <summary>Tags the death node holds on every tick it runs after its first.</summary>
+    public ulong DeathNodeTags { get; }
+
+    /// <summary>Tags the death node holds besides <see cref="DeathNodeTags"/> until its animation is over: damage immunity and the synced pose.</summary>
+    public ulong DeathClipTags { get; }
+
+    /// <summary>Tag the downed node holds while the character does not stand up: knockbacks blocked.</summary>
+    public ulong DownedKnockbackBlock { get; }
+
+    /// <summary>
+    /// Tags the death and downed nodes leave as they were when the character went down (sprint, jump start, landing
+    /// recovery, aim, primary use, shoulder side).
+    /// </summary>
+    public ulong DownedFrozen { get; }
+
+    /// <summary>Tag of a scramble on steep ground.</summary>
+    public ulong Scrambling { get; }
+
+    /// <summary>Tag of a tumble down steep ground.</summary>
+    public ulong Tumbling { get; }
 
     /// <summary>Actions a locked movement (heavy-landing recovery, roll, vault, ladder) blocks.</summary>
     public ulong BlockedActions { get; }

@@ -45,7 +45,8 @@ internal static class HeavyLandingNodeValues
             [
                 new PendulumIntegerValue(PawnHeavyLandingState.UnknownField3, PawnHeavyLandingState.UnknownField3Value),
                 new PendulumIntegerValue(PawnHeavyLandingState.StartTimeField, PawnSlideState.TimeBias + ((ulong)landing.Start * PawnBlackboard.TimePerTick)),
-                new PendulumIntegerValue(PawnHeavyLandingState.FlagsField, landing.Landing.Recovery ? PawnHeavyLandingState.RecoveryRollFlag : 0),
+                new PendulumIntegerValue(PawnHeavyLandingState.FlagsField, (landing.Landing.Recovery ? PawnHeavyLandingState.RecoveryRollFlag : 0)
+                    | (landing.Landing.KilledByFall ? PawnHeavyLandingState.KilledByFallFlag : 0)),
                 new PendulumIntegerValue(PawnHeavyLandingState.ClipSlotField, (ulong)nodeSlots.Slot(landing.Clip)),
             ];
             return new PendulumSlot(slot, position, 1, PawnHeavyLandingState.DescriptorId, PendulumCodec.Default.Value(PawnHeavyLandingState.DescriptorId, values));

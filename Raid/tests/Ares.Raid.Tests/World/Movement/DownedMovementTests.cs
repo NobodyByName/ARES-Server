@@ -35,7 +35,7 @@ public sealed class DownedMovementTests
         DownedStep crawling = Step(state, Downed(s_forward), velocity);
         Assert.Equal(DownedPhase.Crawling, crawling.Phase);
         Assert.Equal(0UL, crawling.GraphTags & TestGameData.Tags.AnimationPendulumStateDeathToDbno.Mask);
-        Assert.Equal(TestGameData.Flags.DownedNodeTags, crawling.GraphTags);
+        Assert.Equal(TestGameData.Flags.DownedNodeTags | TestGameData.Flags.DownedKnockbackBlock, crawling.GraphTags);
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class DownedMovementTests
         Assert.Equal(scalar, uphill.X, 9);
         Assert.Equal(1, DownedMovement.Slope(new Vector3D(0, 1, 0), normal).Scalar);
         Assert.Equal(1, DownedMovement.Slope(new Vector3D(-1, 0, 0), normal).Scalar);
-        Assert.Null(Step(new DownedState(Ticks: 45), Downed(s_forward)).SlopeInputScalar);
+        Assert.Equal(1, Step(new DownedState(Ticks: 45), Downed(s_forward)).SlopeInputScalar);
         Assert.Equal(scalar, Step(new DownedState(Ticks: 45), Downed(s_forward) with { GroundNormal = normal }).SlopeInputScalar);
     }
 

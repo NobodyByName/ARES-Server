@@ -27,6 +27,9 @@ public static class PawnHeavyLandingState
     /// <summary>Field holding the landing node's flags.</summary>
     public const int FlagsField = 5;
 
+    /// <summary>Flag set when the fall downed the character: the landing plays out with it down, then the downed node takes over.</summary>
+    public const ulong KilledByFallFlag = 1UL << 0;
+
     /// <summary>Flag set when a recovery roll softens the landing.</summary>
     public const ulong RecoveryRollFlag = 1UL << 1;
 

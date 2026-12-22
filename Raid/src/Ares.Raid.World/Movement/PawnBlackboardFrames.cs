@@ -145,9 +145,13 @@ public static class PawnBlackboardFrames
                     {
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionStanceField, (ulong)action.Stance));
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionLocoModeField, (ulong)action.Locomotion));
-                        Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionInputDirectionField, (ulong)action.GroundNode.InputDirection));
+                        // While down the ground node does not run; the action layer shows the player's input as the node reads it.
+                        (InputDirection inputDirection, double inputStrength) = action.Downed is { Exited: false } lying
+                            ? (lying.InputDirection, lying.InputStrength)
+                            : (action.GroundNode.InputDirection, action.GroundNode.InputStrength);
+                        Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionInputDirectionField, (ulong)inputDirection));
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionInputStrengthField,
-                            (ulong)Math.Round(action.GroundNode.InputStrength * (s_inputStrength.Maximum - 1))));
+                            (ulong)Math.Round(inputStrength * (s_inputStrength.Maximum - 1))));
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionClockField, ActionClock(tick, action.Slide)));
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.BlockItemFromSprintTimerField, action.GroundNode.SprintTimer));
                         // An aim that starts blocks the sprint input for its tick.
@@ -191,13 +195,17 @@ public static class PawnBlackboardFrames
                         }
 
                         ulong movementFlags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.MovementFlagsField)?.Value ?? 0;
-                        bool crouched = character.Stance is CharacterStance.Crouch or CharacterStance.Slide || character.MovementStance == CharacterStance.Crouch;
-                        Replace(values, new PendulumIntegerValue(PawnBlackboard.MovementFlagsField,
-                            crouched ? movementFlags | PawnBlackboard.CrouchedMovementFlag : movementFlags & ~PawnBlackboard.CrouchedMovementFlag));
+                        // A downed character lies on the crouched capsule while its movement state stands.
+                        DownedCharacter? down = character.Downed is { Exited: false } lying ? lying : null;
+                        bool crouched = down?.Crouched ?? (character.Stance is CharacterStance.Crouch or CharacterStance.Slide || character.MovementStance == CharacterStance.Crouch);
+                        movementFlags = crouched ? movementFlags | PawnBlackboard.CrouchedMovementFlag : movementFlags & ~PawnBlackboard.CrouchedMovementFlag;
+                        Replace(values, new PendulumIntegerValue(PawnBlackboard.MovementFlagsField, down is { ClipFlag: true }
+                            ? movementFlags | PawnBlackboard.UnknownDeathClipMovementFlag
+                            : movementFlags & ~PawnBlackboard.UnknownDeathClipMovementFlag));
                         if (character.Body is { } body)
                         {
-                            Replace(values, new PendulumIntegerValue(PawnBlackboard.RoughMovementModeField,
-                                (ulong)(body is { Airborne: true, Touching: false } ? RoughMovementMode.Air : RoughMovementMode.Ground)));
+                            bool inAir = down?.InAir ?? body is { Airborne: true, Touching: false };
+                            Replace(values, new PendulumIntegerValue(PawnBlackboard.RoughMovementModeField, (ulong)(inAir ? RoughMovementMode.Air : RoughMovementMode.Ground)));
                             Replace(values, new PendulumIntegerValue(PawnBlackboard.SurfaceTypeField, (ulong)body.Ground.Surface));
                             Replace(values, new PendulumQuaternionValue(PawnBlackboard.GroundNormalField, GroundNormal(body.Ground.Normal)));
                             if (!body.Airborne)
@@ -338,6 +346,11 @@ public static class PawnBlackboardFrames
                     PendulumCodec.Default.Value(PawnDodgeRollState.DescriptorId, RollValues(data, tick, layout, roll, nodeSlots)))
                 : new PendulumSlot(slot, position, 1, PawnDodgeRollState.ClipDescriptorId,
                     PendulumCodec.Default.Value(PawnDodgeRollState.ClipDescriptorId, RollClipValues(data, roll)));
+        }
+
+        if (DeathNodeValues.Slot(character, node, slot, position, nodeSlots, data.Movement.Graph) is { } down)
+        {
+            return down;
         }
 
         if (InteractNodeValues.Slot(layout, node, slot, position, nodeSlots, interaction, data.Movement.Graph) is { } interacting)

@@ -197,6 +197,9 @@ public static class PawnBlackboard
     /// <summary>Movement flag (<see cref="MovementFlagsField"/>) set while the last ground trace found the character's feet under the ground.</summary>
     public const ulong FeetUnderGroundMovementFlag = 1UL << 6;
 
+    /// <summary>Unknown movement flag (<see cref="MovementFlagsField"/>), set while the death node plays its animation.</summary>
+    public const ulong UnknownDeathClipMovementFlag = 1UL << 7;
+
     /// <summary>Graph-state tag word holding the tracked tags 0–63 (<see cref="GraphTagBit.Word"/> 0).</summary>
     public const int GraphTagsField = 7;
 

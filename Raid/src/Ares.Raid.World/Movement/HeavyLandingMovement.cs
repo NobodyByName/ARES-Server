@@ -189,7 +189,8 @@ public static class HeavyLandingMovement
         Vector3D velocity = new((forward * cos) - (right * sin), (forward * sin) + (right * cos), vertical);
 
         HeavyLandingTransientState? exit = Raised(state.Clip, tick);
-        if (exit is null && !onGround && previous.Z < HeavyLandingParameters.FallingExitVerticalSpeed)
+        // Falling fast off the ground ends a landing early, unless the fall downed the character.
+        if (exit is null && !onGround && previous.Z < HeavyLandingParameters.FallingExitVerticalSpeed && !state.Fatal)
         {
             exit = HeavyLandingTransientState.Finished;
         }

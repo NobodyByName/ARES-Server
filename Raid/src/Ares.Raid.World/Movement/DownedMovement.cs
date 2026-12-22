@@ -36,12 +36,14 @@ public enum DownedExit : byte
 /// <param name="OutOfDownedTick">Node step of the first tick without the downed status, zero before.</param>
 /// <param name="GoingDownTag">Whether <c>Animation.PendulumState.DeathToDBNO</c> is held.</param>
 /// <param name="StandingUpTag">Whether <c>Animation.PendulumState.DBNOToBaseMove</c> is held.</param>
+/// <param name="Scramble">The scramble state on steep ground.</param>
 public readonly record struct DownedState(
     int Ticks = 0,
     bool SkipGoingDown = false,
     int OutOfDownedTick = 0,
     bool GoingDownTag = false,
-    bool StandingUpTag = false);
+    bool StandingUpTag = false,
+    ScrambleStatus Scramble = default);
 
 /// <summary>What the downed node reads on a tick.</summary>
 /// <param name="Movement">Movement input; only its axes are read.</param>
@@ -53,6 +55,7 @@ public readonly record struct DownedState(
 /// <param name="Immobilized">Whether the input claims mark the character immobilized (<c>Status.Immobilized</c>).</param>
 /// <param name="SpeedMultiplier">Downed-movement skill multiplier.</param>
 /// <param name="FromFatalFall">Whether a fatal heavy landing hands the character over on this tick.</param>
+/// <param name="NearGround">Whether the feet are within <see cref="DownedMovementParameters.NearGroundDistance"/> of the ground (scrambling and tumbling run only there).</param>
 public readonly record struct DownedInput(
     MovementInput Movement,
     double Yaw,
@@ -62,7 +65,8 @@ public readonly record struct DownedInput(
     Vector3D GroundNormal,
     bool Immobilized = false,
     double SpeedMultiplier = DownedMovementParameters.DefaultSpeedMultiplier,
-    bool FromFatalFall = false);
+    bool FromFatalFall = false,
+    bool NearGround = true);
 
 /// <summary>Result of one downed-node step.</summary>
 /// <param name="State">Node state after the step.</param>
@@ -132,6 +136,25 @@ public static class DownedMovement
         Vector3D raw = FlatGroundMovement.Direction(input.Movement, input.Yaw);
         uint raised = input.WalkableFloor ? 0 : Bit(DownedTransientState.UnknownTransient0);
         DownedState next = state with { Ticks = tick };
+
+        // On steep ground near the floor the character tumbles: the slope pushes it down, and the hold while going down
+        // is skipped.
+        if (input.NearGround)
+        {
+            ScrambleStatus scramble = ScrambleMovement.Update(state.Scramble, input.GroundNormal, true, previous, !input.WalkableFloor,
+                HeavyLandingMovement.Direction(raw, input.Yaw) == InputDirection.None);
+            if (scramble.Tumbling && input.WalkableFloor)
+            {
+                (previous, scramble) = ScrambleMovement.Push(scramble, input.GroundNormal, seconds, previous);
+            }
+
+            next = next with { Scramble = scramble, SkipGoingDown = state.SkipGoingDown || scramble.Tumbling };
+        }
+        else
+        {
+            next = next with { Scramble = default };
+        }
+
         if (input is { HealthDepleted: true, WalkableFloor: true })
         {
             return Held(DownedPhase.Depleted, next, raised | Bit(DownedTransientState.UnknownTransient1));
@@ -143,7 +166,7 @@ public static class DownedMovement
         }
 
         bool early = tick < Ticks(DownedMovementParameters.IntoDownedSeconds, seconds);
-        next = next with { SkipGoingDown = state.SkipGoingDown || input.FromFatalFall };
+        next = next with { SkipGoingDown = next.SkipGoingDown || input.FromFatalFall };
         switch (early)
         {
             case true when !next.SkipGoingDown:
@@ -173,8 +196,10 @@ public static class DownedMovement
         InputDirection direction = HeavyLandingMovement.Direction(raw, input.Yaw);
         double maximum = DownedMovementParameters.CrawlSpeed * input.SpeedMultiplier;
         Vector3D crawl = input.Immobilized ? default : Remap(raw);
-        double? slopeScalar = null;
-        if (SlopeDegrees(input.GroundNormal) > DownedMovementParameters.SlopeStartDegrees)
+
+        // The crawl writes its slope scalar on every tick: one on level ground and while scrambling or tumbling.
+        double? slopeScalar = 1;
+        if (!next.Scramble.Active && SlopeDegrees(input.GroundNormal) > DownedMovementParameters.SlopeStartDegrees)
         {
             (crawl, double scalar) = Slope(crawl, input.GroundNormal);
             slopeScalar = scalar;
@@ -256,10 +281,13 @@ public static class DownedMovement
         return FlatGroundMovement.CalculateVelocity(previous, input, seconds, parameters, steerAboveMaximum, fixBrakingOvershoot);
     }
 
+    // The node's tags; knockbacks stay blocked unless the character stands up.
     private static ulong Tags(GameDataSet data, DownedState state) =>
         data.Names.GraphFlags.DownedNodeTags
+        | (state.StandingUpTag ? data.Names.GraphTags.AnimationPendulumStateDbnoToBaseMove.Mask : data.Names.GraphFlags.DownedKnockbackBlock)
         | (state.GoingDownTag ? data.Names.GraphTags.AnimationPendulumStateDeathToDbno.Mask : 0)
-        | (state.StandingUpTag ? data.Names.GraphTags.AnimationPendulumStateDbnoToBaseMove.Mask : 0);
+        | (state.Scramble.Active ? data.Names.GraphFlags.Scrambling : 0)
+        | (state.Scramble.Tumbling ? data.Names.GraphFlags.Tumbling : 0);
 
     private static uint Bit(DownedTransientState state) => 1u << (int)state;
 

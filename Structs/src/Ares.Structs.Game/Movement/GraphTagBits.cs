@@ -54,6 +54,7 @@ public sealed class GraphTagBits
         AbilityZooming = bitOf(GameNames.GraphTags.AbilityZooming);
         AnimationAbilityJumpStarted = bitOf(GameNames.GraphTags.AnimationAbilityJumpStarted);
         AnimationPendulumDisplaySyncedPose = bitOf(GameNames.GraphTags.AnimationPendulumDisplaySyncedPose);
+        AnimationPendulumStateDeath = bitOf(GameNames.GraphTags.AnimationPendulumStateDeath);
         AnimationPendulumStateDbno = bitOf(GameNames.GraphTags.AnimationPendulumStateDbno);
         AnimationPendulumStateDbnoToBaseMove = bitOf(GameNames.GraphTags.AnimationPendulumStateDbnoToBaseMove);
         AnimationPendulumStateDeathToDbno = bitOf(GameNames.GraphTags.AnimationPendulumStateDeathToDbno);
@@ -68,6 +69,9 @@ public sealed class GraphTagBits
         GameplayEffectAttachedTraversalZipline = bitOf(GameNames.GraphTags.GameplayEffectAttachedTraversalZipline);
         StatusExhausted = bitOf(GameNames.GraphTags.StatusExhausted);
         StatusImmobilizedInteract = bitOf(GameNames.GraphTags.StatusImmobilizedInteract);
+        StatusImmunityDamagePendulumMove = bitOf(GameNames.GraphTags.StatusImmunityDamagePendulumMove);
+        StatusScrambling = bitOf(GameNames.GraphTags.StatusScrambling);
+        StatusTumbling = bitOf(GameNames.GraphTags.StatusTumbling);
         UiSkillStateActiveSprintBoost = bitOf(GameNames.GraphTags.UiSkillStateActiveSprintBoost);
     }
 
@@ -155,6 +159,9 @@ public sealed class GraphTagBits
     /// <summary>Tag <c>Animation.Pendulum.DisplaySyncedPose</c>.</summary>
     public GraphTagBit AnimationPendulumDisplaySyncedPose { get; }
 
+    /// <summary>Tag <c>Animation.PendulumState.Death</c>.</summary>
+    public GraphTagBit AnimationPendulumStateDeath { get; }
+
     /// <summary>Tag <c>Animation.PendulumState.DBNO</c>.</summary>
     public GraphTagBit AnimationPendulumStateDbno { get; }
 
@@ -196,6 +203,15 @@ public sealed class GraphTagBits
 
     /// <summary>Tag <c>Status.Immobilized.Interact</c>.</summary>
     public GraphTagBit StatusImmobilizedInteract { get; }
+
+    /// <summary>Tag <c>Status.Immunity.Damage.PendulumMove</c>.</summary>
+    public GraphTagBit StatusImmunityDamagePendulumMove { get; }
+
+    /// <summary>Tag <c>Status.Scrambling</c>.</summary>
+    public GraphTagBit StatusScrambling { get; }
+
+    /// <summary>Tag <c>Status.Tumbling</c>.</summary>
+    public GraphTagBit StatusTumbling { get; }
 
     /// <summary>Tag <c>UI.SkillState.Active.SprintBoost</c>.</summary>
     public GraphTagBit UiSkillStateActiveSprintBoost { get; }

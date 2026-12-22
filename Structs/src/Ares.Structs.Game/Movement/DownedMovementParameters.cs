@@ -64,6 +64,12 @@ public static class DownedMovementParameters
     /// <summary>Ground normal height below which the crawl raises <see cref="DownedTransientState.UnknownTransient9"/>.</summary>
     public const double SteepGroundNormalZ = 0.75;
 
+    /// <summary>
+    /// Lowest ground normal height the downed node treats as walkable floor (rough movement mode ground, the crouched
+    /// capsule): the downed character keeps to the ground down to it, steeper than ordinary walkable floor.
+    /// </summary>
+    public const double WalkableNormalZ = 0.54;
+
     /// <summary>Base speed the crawl's stick input is remapped against (<c>RemapStickInput</c>).</summary>
     public const double StickRemapBaseSpeed = 100;
 
@@ -116,11 +122,45 @@ public static class PawnDownedNodeState
     /// <summary>Field holding the steering angle, in degrees from 0 to 360, kept while the character is knocked out.</summary>
     public const int SteeringAngleOnDeathField = 2;
 
+    /// <summary>Field holding the node's id, <see cref="NodeId"/>.</summary>
+    public const int NodeIdField = 3;
+
+    /// <summary>Field holding the node's start: <see cref="PawnSlideState.TimeBias"/> plus the simulation time of its first tick.</summary>
+    public const int StartTimeField = 4;
+
+    /// <summary>The stored id of the downed node.</summary>
+    public const ulong NodeId = CharacterGraphLayout.IdBias + (ulong)CharacterGraphNode.Downed;
+
+    /// <summary>Scale of <see cref="SlopeInputScalarField"/>: the stored value of a scalar of one.</summary>
+    public const double SlopeInputScale = 2048;
+
+    /// <summary>Speed that <see cref="CurrentMaxMoveSpeedField"/>'s largest stored value stands for.</summary>
+    public const double MaxMoveSpeedRange = 2000;
+
+    /// <summary>Largest stored value of the scalar fields <see cref="SlopeInputScalarField"/> and <see cref="CurrentMaxMoveSpeedField"/>.</summary>
+    public const double LargestStoredScalar = 4095;
+
+    /// <summary>The stored slope input scalar.</summary>
+    /// <param name="scalar">The scalar, one on level ground.</param>
+    /// <returns>The stored value.</returns>
+    public static ulong SlopeInput(double scalar) => (ulong)Math.Clamp(Math.Round(scalar * SlopeInputScale), 0, LargestStoredScalar);
+
+    /// <summary>The stored maximum crawl speed.</summary>
+    /// <param name="speed">The speed in world units per second.</param>
+    /// <returns>The stored value.</returns>
+    public static ulong MaxMoveSpeed(double speed) => (ulong)Math.Clamp(Math.Round(speed * LargestStoredScalar / MaxMoveSpeedRange), 0, LargestStoredScalar);
+
     /// <summary>Field holding the node time of the first tick without the downed status, zero before.</summary>
     public const int OutOfDownedTimeField = 7;
 
     /// <summary>Field holding the node's flags, the knocked-out flag among them.</summary>
     public const int FlagsField = 8;
+
+    /// <summary>
+    /// Flag (<see cref="FlagsField"/>) set while another player knocks the character out (<c>bBeingKnockedOut</c>), after the
+    /// two flags of the ground-movement interface.
+    /// </summary>
+    public const ulong BeingKnockedOutFlag = 1UL << 2;
 
     /// <summary>Field holding the eight-way direction the crawl moves in (<see cref="InputDirection"/>).</summary>
     public const int ResultingInputDirectionField = 10;

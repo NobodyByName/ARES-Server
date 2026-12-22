@@ -153,6 +153,32 @@ public sealed class LadderWiringTests
         Assert.Equal(1, reseeds[Push + 2]);
     }
 
+    [Fact]
+    public void A_climb_asked_for_while_down_is_dropped_and_standing_up_never_starts_it_but_a_later_one_climbs()
+    {
+        const uint Downed = Start + 3;
+        const uint PressedDown = Start + 20;
+        const uint Revived = Start + 200;
+        const uint PressedAhead = Start + 300;
+        const uint PressedUp = Start + 420;
+        Vector3D floor = s_line.Value.Origin;
+        PlayerMovement movement = new(TestGameData.Data, Start, floor, 0, s_world.Value, double.PositiveInfinity);
+        movement.SetVitals(Downed, new VitalInput(VitalStatus.Downed));
+        movement.Climb(PressedDown, s_ladder.Value, topEntry: false);
+        // A press while down for a frame past the coming revive, as when input runs ahead of the simulation.
+        movement.Climb(PressedAhead, s_ladder.Value, topEntry: false);
+        movement.SetVitals(Revived, VitalInput.Alive);
+        movement.Climb(PressedUp, s_ladder.Value, topEntry: false);
+        Dictionary<uint, CharacterState> states = Run(movement, _ => new ScriptedFrame(floor), PressedUp + 5);
+
+        Assert.NotNull(states[PressedDown].Downed);
+        uint stoodUp = states.Values.First(state => state.Downed is { Exited: true }).Frame;
+        Assert.InRange(stoodUp, Revived, PressedAhead - 1);
+        Assert.All(Range(states, Downed, PressedUp - 1), state => Assert.False(state.OnLadder));
+        Assert.True(states[PressedUp].OnLadder);
+        Assert.Equal(0, movement.Reseeds);
+    }
+
     private static Vector3D Feet(double height) => s_line.Value.Origin with { Z = s_line.Value.Origin.Z + LadderParameters.LineStartHeight + height };
 
     private static Dictionary<uint, CharacterState> Run(PlayerMovement movement, Func<uint, ScriptedFrame> script, uint last, Action<uint>? delivered = null) =>

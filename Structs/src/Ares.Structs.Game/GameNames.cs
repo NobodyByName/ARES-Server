@@ -238,6 +238,9 @@ public static partial class GameNames
         /// <summary>Tag <c>Animation.Pendulum.DisplaySyncedPose</c>.</summary>
         public const string AnimationPendulumDisplaySyncedPose = "Animation.Pendulum.DisplaySyncedPose";
 
+        /// <summary>Tag <c>Animation.PendulumState.Death</c>.</summary>
+        public const string AnimationPendulumStateDeath = "Animation.PendulumState.Death";
+
         /// <summary>Tag <c>Animation.PendulumState.DBNO</c>.</summary>
         public const string AnimationPendulumStateDbno = "Animation.PendulumState.DBNO";
 
@@ -279,6 +282,15 @@ public static partial class GameNames
 
         /// <summary>Tag <c>Status.Immobilized.Interact</c>.</summary>
         public const string StatusImmobilizedInteract = "Status.Immobilized.Interact";
+
+        /// <summary>Tag <c>Status.Immunity.Damage.PendulumMove</c>.</summary>
+        public const string StatusImmunityDamagePendulumMove = "Status.Immunity.Damage.PendulumMove";
+
+        /// <summary>Tag <c>Status.Scrambling</c>.</summary>
+        public const string StatusScrambling = "Status.Scrambling";
+
+        /// <summary>Tag <c>Status.Tumbling</c>.</summary>
+        public const string StatusTumbling = "Status.Tumbling";
 
         /// <summary>Tag <c>UI.SkillState.Active.SprintBoost</c>.</summary>
         public const string UiSkillStateActiveSprintBoost = "UI.SkillState.Active.SprintBoost";

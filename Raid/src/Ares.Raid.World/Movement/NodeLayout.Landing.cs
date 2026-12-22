@@ -21,7 +21,8 @@ public enum HeavyLandingNodeAction : byte
 /// <param name="ClipId">Id of the clip node the landing plays (<see cref="PawnHeavyLandingState.ClipId"/>).</param>
 /// <param name="Heading">Heading the clip's root motion plays along, in radians.</param>
 /// <param name="Recovery">Whether a recovery roll softens the landing.</param>
-public readonly record struct HeavyLandingNode(ulong ClipId, double Heading, bool Recovery);
+/// <param name="KilledByFall">Whether the fall downed the character.</param>
+public readonly record struct HeavyLandingNode(ulong ClipId, double Heading, bool Recovery, bool KilledByFall = false);
 
 /// <summary>What a tick does with the heavy landing's node, and the landing it shows.</summary>
 /// <param name="Action">The node step.</param>
@@ -45,7 +46,7 @@ public readonly record struct HeavyLandingNodeStep(HeavyLandingNodeAction Action
         return stepped is { } landing
             ? new HeavyLandingNodeStep(HeavyLandingNodeAction.Landing,
                 new HeavyLandingNode(data.Movement.HeavyLandingClipId(landing.Clip), landing.Heading,
-                    landing.Recovery))
+                    landing.Recovery, landing.Fatal))
             : default;
     }
 }
@@ -111,6 +112,8 @@ public readonly partial record struct NodeLayout
         NodeLayout next = step.Action switch
         {
             HeavyLandingNodeAction.Landing when !HeavyLandingRunning => StartHeavyLanding(frame, step.Node),
+            // A fall found fatal after the landing started plays another animation from then on.
+            HeavyLandingNodeAction.Landing when HeavyLanding is { } running && running.Landing != step.Node => this with { HeavyLanding = running with { Landing = step.Node } },
             HeavyLandingNodeAction.Exit or HeavyLandingNodeAction.None when HeavyLandingRunning => ExitHeavyLanding(frame, step.QuickExit),
             _ => this,
         };
@@ -194,7 +197,8 @@ public readonly partial record struct NodeLayout
         HeavyLandingNode values = clip is null ? default : new HeavyLandingNode(PendulumCodec.Integer(clipFields[PawnHeavyLandingState.ClipIdField], clip.Value),
             PendulumRotations.Yaw(PendulumCodec.Quaternion((PendulumQuaternionField)clipFields[PawnHeavyLandingState.ClipOrientationField], clip.Value),
                 (PendulumQuaternionField)clipFields[PawnHeavyLandingState.ClipOrientationField]),
-            (PendulumCodec.Integer(fields[PawnHeavyLandingState.FlagsField], node.Value) & PawnHeavyLandingState.RecoveryRollFlag) != 0);
+            (PendulumCodec.Integer(fields[PawnHeavyLandingState.FlagsField], node.Value) & PawnHeavyLandingState.RecoveryRollFlag) != 0,
+            (PendulumCodec.Integer(fields[PawnHeavyLandingState.FlagsField], node.Value) & PawnHeavyLandingState.KilledByFallFlag) != 0);
         HeavyLandingSlots landing = new(-1, -1, 0, logical(node.Slot), logical(clip?.Slot ?? -1), Time(fields[PawnHeavyLandingState.StartTimeField], node.Value), values);
         IReadOnlyList<PendulumField> transitionFields = PendulumRegistry.Descriptors[PawnTransitionState.DescriptorId].Fields;
         foreach (PendulumSlot transition in frame.Values.Where(slot => slot.DescriptorId == PawnTransitionState.DescriptorId))

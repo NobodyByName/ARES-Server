@@ -64,6 +64,7 @@ public sealed class PlayerMovement
 
     private uint _lastShoulderSwapRequest;
     private Dictionary<uint, LadderStart> _ladderStarts = [];
+    private SortedDictionary<uint, VitalInput> _vitals = [];
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
     private readonly CollisionWorld? _collision;
@@ -200,7 +201,50 @@ public sealed class PlayerMovement
         copy._simulation = _simulation.Copy();
         copy._ticks = new Dictionary<uint, Tick>(_ticks);
         copy._ladderStarts = new Dictionary<uint, LadderStart>(_ladderStarts);
+        copy._vitals = new SortedDictionary<uint, VitalInput>(_vitals);
         return copy;
+    }
+
+    /// <summary>
+    /// The character's vitals change with an input frame: from that tick on the movement reads them, until the next
+    /// change. A downed or dead status runs the death and downed nodes (<see cref="CharacterSimulation.StepDowned"/>);
+    /// back to alive, a downed character stands up and returns to ground movement. A change for a tick already simulated
+    /// runs that tick again on the next revision. A climb asked for from that tick on is dropped: it was asked for in the
+    /// life state that just ended, and neither a downed or dead character nor one standing up starts a climb.
+    /// </summary>
+    /// <param name="frame">Input frame from which the vitals hold.</param>
+    /// <param name="vitals">The vitals.</param>
+    public void SetVitals(uint frame, VitalInput vitals)
+    {
+        _vitals[frame] = vitals;
+        foreach (uint climb in _ladderStarts.Keys.Where(climb => climb >= frame).ToList())
+        {
+            _ladderStarts.Remove(climb);
+        }
+
+        if (frame <= Frame && frame > _start)
+        {
+            _revisedFrom = Math.Min(_revisedFrom ?? frame, frame);
+        }
+    }
+
+    /// <summary>The vitals the movement reads on a tick: the latest change at or before it, alive without one.</summary>
+    /// <param name="frame">Input frame of the tick.</param>
+    /// <returns>The vitals.</returns>
+    public VitalInput VitalsAt(uint frame)
+    {
+        VitalInput vitals = VitalInput.Alive;
+        foreach ((uint from, VitalInput changed) in _vitals)
+        {
+            if (from > frame)
+            {
+                break;
+            }
+
+            vitals = changed;
+        }
+
+        return vitals;
     }
 
     /// <summary>
@@ -349,36 +393,38 @@ public sealed class PlayerMovement
         _simulation.StepSnapHookItem(SnapHookControls.From(heldItem?.SnapHookReady ?? false, input.Weapon(frame), _yaw, input.Pitch(frame) ?? 0,
             input.CameraOffset(frame)), frame);
         bool locked = _air.Unsettled || (input.Weapon(frame + 1)?.FireBlocked ?? false);
-        LadderState? start = _ladderStarts.TryGetValue(frame, out LadderStart begun)
+        VitalInput vitals = VitalsAt(frame);
+        bool down = vitals.Status != VitalStatus.Alive || previous.Downed is { Exited: false };
+        // A character that is down or standing up starts no climb.
+        LadderState? start = !down && _ladderStarts.TryGetValue(frame, out LadderStart begun)
             ? LadderMovement.Begin(LadderLine.From(_data.Names.Dam.Ladders[begun.Ladder]), begun.TopEntry) with { Ticks = begun.Attached ? s_attachedLadderTicks : 0 }
             : null;
         bool followingLadder = start is null && previous.Ladder is null && previous.LadderFollowedTicks is > 0 and < MostFollowedTicks && locked;
         bool followingVault = start is null && previous.Ladder is null && !followingLadder && previous.VaultFollowedTicks is > 0 and < MostFollowedTicks
             && (VaultDetection.Requested(_claims) || (input.Weapon(frame + 1)?.FireBlocked ?? false));
-        CharacterState state;
-        if (start is null && (previous.SnapHook.Pull is not null || _simulation.PullStarts(frame)))
+        // A fall that downed the character plays out its heavy landing, which may start on this very tick, with the character
+        // down; the downed node takes over once it is over. Without a landing the character goes down as from any hit.
+        bool landingFatally = down && vitals.KilledByFall && previous is { Downed: null, LandingFinished: false, LandingBlend.Total: 0 };
+        CharacterSimulation? unlanded = landingFatally ? _simulation.Copy() : null;
+        CharacterState state = landingFatally switch
         {
-            state = _simulation.StepPulled(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Weapon(frame)?.SecondaryPressed ?? false,
-                input.Position(frame + 1), input.Position(frame), _air.Unsettled);
-        }
-        else if (start is not null || previous.Ladder is not null || (followingLadder && input.Position(frame + 1) is not null))
-        {
-            state = _simulation.StepOnLadder(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start,
-                _air.Unsettled);
-        }
-        else if (followingVault && input.Position(frame + 1) is { } vaulting)
-        {
-            state = _simulation.StepFollowingVault(_claims, PawnBlackboard.TickSeconds, vaulting, input.Position(frame), _yaw, _air.Unsettled);
-        }
-        else
-        {
-            state = _simulation.StepOnGround(_claims, _movement, _yaw, PawnBlackboard.TickSeconds,
+            // A character that is down, or stands up, is held by the death and downed nodes.
+            false when down => _simulation.StepDowned(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, vitals, SteerAboveMaximum, FixBrakingOvershoot,
+                input.Position(frame)),
+            false when start is null && (previous.SnapHook.Pull is not null || _simulation.PullStarts(frame)) => _simulation.StepPulled(_claims, _movement,
+                _yaw, PawnBlackboard.TickSeconds, input.Weapon(frame)?.SecondaryPressed ?? false, input.Position(frame + 1), input.Position(frame),
+                _air.Unsettled),
+            false when start is not null || previous.Ladder is not null || (followingLadder && input.Position(frame + 1) is not null) => _simulation.StepOnLadder(
+                _claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start, _air.Unsettled),
+            false when followingVault && input.Position(frame + 1) is { } vaulting => _simulation.StepFollowingVault(_claims, PawnBlackboard.TickSeconds,
+                vaulting, input.Position(frame), _yaw, _air.Unsettled),
+            _ => _simulation.StepOnGround(_claims, _movement, _yaw, PawnBlackboard.TickSeconds,
                 armed ? GroundMovementParameters.Armed : GroundMovementParameters.Unarmed, SteerAboveMaximum, FixBrakingOvershoot,
                 input.Position(frame), sprint: armed ? SprintMovementParameters.Armed : SprintMovementParameters.Unarmed,
                 slide: SlideMovementParameters.ForSurface(_simulation.State.Body?.Ground.Surface ?? default), unsettled: _air.Unsettled,
                 vaults: _data.Movement.Vaults(armed, exhausted: false), pitch: input.Pitch(frame) ?? 0,
-                heldItem: HeldControls(heldItem, input.Weapon(frame)));
-        }
+                heldItem: HeldControls(heldItem, input.Weapon(frame)), fatalFall: landingFatally),
+        };
 
         bool reseeded = false;
         if (_collision is not null && state.Body is { } body && input.Position(frame + 1) is { } reported)
@@ -439,6 +485,24 @@ public sealed class PlayerMovement
             }
         }
 
+        // A landing the re-seed started is the fatal one too; a tick that started none goes down as from any hit.
+        if (unlanded is not null && _simulation.LandFatally() is { } landed)
+        {
+            state = landed;
+        }
+        else if (unlanded is not null)
+        {
+            _simulation = unlanded;
+            state = _simulation.StepDowned(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, vitals, SteerAboveMaximum, FixBrakingOvershoot,
+                input.Position(frame));
+        }
+
+        if (state.Zipline is not null && input.Position(frame + 1) is { } riding)
+        {
+            _simulation.FollowZipline(riding);
+            state = _simulation.State;
+        }
+
         Frame = frame;
         Inputs missing = (input.Received(frame - 1) ? Inputs.None : Inputs.Previous)
             | (input.Received(frame) ? Inputs.None : Inputs.Own)
@@ -451,6 +515,11 @@ public sealed class PlayerMovement
         };
         _ticks.Remove(frame - KeptTicks);
         _ladderStarts.Remove(frame - KeptTicks);
+        // Vitals changes before the kept ticks matter only through the latest of them.
+        if (_vitals.Count > 1 && _vitals.Keys.Skip(1).First() + KeptTicks <= frame)
+        {
+            _vitals.Remove(_vitals.Keys.First());
+        }
         return state;
     }
 

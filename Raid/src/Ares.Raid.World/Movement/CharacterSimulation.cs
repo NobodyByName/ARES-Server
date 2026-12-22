@@ -8,198 +8,12 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Movement;
 
-/// <summary>Character state after an input frame.</summary>
-/// <param name="Frame">Input frame number.</param>
-/// <param name="Position">World position of the feet: simulated with <see cref="Body"/>, otherwise the reported one.</param>
-/// <param name="Flashlight">Whether the flashlight is enabled.</param>
-public readonly record struct CharacterState(uint Frame, Vector3D Position, bool Flashlight)
-{
-    /// <summary>
-    /// Whether the camera is over the left shoulder (<c>Ability.ShoulderSwap</c>). Only the player's swap input
-    /// changes it, as in the game's persistent action layer; the server keeps it so its frames do not swap it back.
-    /// </summary>
-    public bool ShoulderSwapped { get; init; }
-
-    public Vector3D Velocity { get; init; }
-    public double Yaw { get; init; }
-    public double SimulationSeconds { get; init; }
-    public double? MovementStartedAt { get; init; }
-    public double? SprintStartedAt { get; init; }
-    /// <summary>Stance of the action layer: what the character does, such as a slide.</summary>
-    public CharacterStance Stance { get; init; }
-
-    /// <summary>Locomotion of the action layer.</summary>
-    public LocoMode Locomotion { get; init; }
-
-    /// <summary>Stance of the movement state: the posture under the action, crouched during a slide.</summary>
-    public CharacterStance MovementStance { get; init; }
-
-    /// <summary>Locomotion of the movement state: the ground movement's, kept unchanged while a slide runs.</summary>
-    public LocoMode MovementLocomotion { get; init; }
-
-    public bool Shuffling { get; init; }
-    public double? SlideStartedAt { get; init; }
-    public SlideState? Slide { get; init; }
-    public int SlideExitTicks { get; init; }
-
-    /// <summary>The dodge roll under way, from the tick that starts it to the tick after its last step.</summary>
-    public DodgeRollState? Roll { get; init; }
-
-    /// <summary>Whether this tick took the roll's last step; the next tick still moves with the roll's animation.</summary>
-    public bool RollFinished { get; init; }
-
-    /// <summary>Ticks of the roll's exit blend taken so far (<see cref="DodgeRollParameters.ExitBlendTicks"/>); 0 while it rolls.</summary>
-    public int RollExitTicks { get; init; }
-
-    /// <summary>Whether this tick took a roll step: the character is rolling.</summary>
-    public bool Rolling => Roll is { Ticks: > 0 } && RollExitTicks == 0;
-
-    /// <summary>Ticks of the recovery from a heavy landing taken so far, this one included; 0 when none runs.</summary>
-    public int HeavyLandingTicks { get; init; }
-
-    /// <summary>The heavy landing under way, from its first step to the end of its hand-over blend.</summary>
-    public HeavyLandingState? Landing { get; init; }
-
-    /// <summary>Whether this tick took the landing's last step; the hand-over blend follows.</summary>
-    public bool LandingFinished { get; init; }
-
-    /// <summary>Ticks of the landing's hand-over blend taken so far, and how many it has.</summary>
-    public (int Taken, int Total) LandingBlend { get; init; }
-
-    /// <summary>Whether the landing's position follows the client's reports because the simulated path left them.</summary>
-    public bool LandingFollowed { get; init; }
-
-    /// <summary>When a press that can turn a heavy landing into a recovery roll was last counted, in simulation seconds.</summary>
-    public double? RecoveryPressedAt { get; init; }
-
-    /// <summary>Whether the landing-recovery tag is set; heavy landings write it and it keeps its value in between.</summary>
-    public bool LandingRecoveryTag { get; init; }
-
-    /// <summary>Air ticks since the take-off of a jump; 0 on the ground or in a fall.</summary>
-    public int JumpAirTicks { get; init; }
-
-    /// <summary>Whether the character still crouches from a slide rather than by its crouch input.</summary>
-    public bool CrouchLatched { get; init; }
-
-    /// <summary>The ladder climb under way, while the simulation moves the character along the ladder's line.</summary>
-    public LadderState? Ladder { get; init; }
-
-    /// <summary>The ladder tags of this tick's ladder step.</summary>
-    public ulong LadderFlags { get; init; }
-
-    /// <summary>
-    /// Ticks of a ladder phase played by an animation the simulation does not model (top entry, climbing off the top,
-    /// jumping off), the position then the one the client reports; 0 when none runs.
-    /// </summary>
-    public int LadderFollowedTicks { get; init; }
-
-    /// <summary>Whether the climb's position left the client's reports, after which the body continues from them.</summary>
-    public bool LadderDiverged { get; init; }
-
-    /// <summary>Ticks the ladder's crouch-input block still lasts after the climb.</summary>
-    public int CrouchBlockTicks { get; init; }
-
-    /// <summary>Whether the character is on a ladder or in one of its animated phases.</summary>
-    public bool OnLadder => Ladder is not null || LadderFollowedTicks > 0;
-
-    /// <summary>The vault this tick stepped, from the tick that found it to its last step.</summary>
-    public VaultState? Vault { get; init; }
-
-    /// <summary>Whether this tick took the vault's last step; the next tick returns to ground or air movement.</summary>
-    public bool VaultFinished { get; init; }
-
-    /// <summary>Whether the client asked for a vault this tick and the search found none to play.</summary>
-    public bool VaultMissed { get; init; }
-
-    /// <summary>
-    /// Ticks the character has vaulted along a path Raid does not know, its position the one its client reports; 0 when
-    /// it does not.
-    /// </summary>
-    public int VaultFollowedTicks { get; init; }
-
-    /// <summary>Whether the character vaults this tick, along a simulated path or a followed one.</summary>
-    public bool Vaulting => Vault is not null || VaultFollowedTicks > 0;
-
-    /// <summary>The Snap Hook's hook, its move target and the pull it gives the character.</summary>
-    public SnapHookUse SnapHook { get; init; } = SnapHookUse.None;
-
-    /// <summary>The graph-state flags the simulation decides (<see cref="GraphStateFlags.Simulated"/>).</summary>
-    /// <param name="data">The game data: the graph state tag bits.</param>
-    /// <returns>The flags.</returns>
-    public ulong GraphFlags(GameDataSet data)
-    {
-        ArgumentNullException.ThrowIfNull(data);
-        GraphTagBits tags = data.Names.GraphTags;
-        GraphStateFlags groups = data.Names.GraphFlags;
-        ulong flags = Flashlight ? tags.AbilityFlashlightActive.Mask : 0;
-        flags |= ShoulderSwapped ? tags.AbilityShoulderSwap.Mask : 0;
-        flags |= Body is { Jumping: true, Touching: false } ? tags.AnimationAbilityJumpStarted.Mask : 0;
-        flags |= Body is { JumpRequestedAt: not null } ? tags.AbilityJumpPending.Mask : 0;
-        flags |= JumpAirTicks is > 0 and <= AirMovementParameters.JumpTagTicks ? tags.AbilityJump.Mask : 0;
-        flags |= MovementLocomotion == LocoMode.Sprinting && !OnLadder ? tags.AbilitySprintActive.Mask : 0;
-        flags |= MovementStance == CharacterStance.Crouch && Stance == CharacterStance.Crouch && !CrouchLatched ? tags.AbilityCrouch.Mask : 0;
-        if (Stance == CharacterStance.Slide && Slide is { Ticks: > 0 and <= GraphStateFlags.SlideStaminaRechargeBlockedTicks } sliding)
-        {
-            flags |= tags.AttributeStaminaBlockRechargePendulumMove.Mask
-                | (sliding.Ticks >= GraphStateFlags.SlideSprintInputBlockedFirstTick ? tags.AbilityBlockInputSprintPendulumMove.Mask : 0);
-        }
-
-        flags |= Rolling ? groups.DodgeRolling : 0;
-        flags |= HeavyLandingTicks > 0 ? groups.HeavyLandingRecovery : 0;
-        flags |= Vaulting ? groups.Vaulting : 0;
-        flags |= LandingRecoveryTag ? tags.AbilityLandingRecovery.Mask : 0;
-        flags |= CrouchBlockTicks > 0 ? tags.AbilityBlockInputCrouchPendulumMove.Mask : 0;
-        flags |= HeldItem is { } held
-            ? (held.Zoom ? tags.AbilityZooming.Mask : 0) | (held.PrimaryUseTag ? tags.AbilityFirePrimaryPendulumWep.Mask : 0)
-                | (held.ReloadBlocked ? tags.AbilityBlockReloadPendulumMove.Mask : 0)
-            : 0;
-        flags |= SnapHook.Pull is not null ? groups.SnapHookPulling : 0;
-        return flags | (Ladder is not null ? LadderFlags : LadderFollowedTicks > 0 ? groups.LadderState : 0);
-    }
-
-    /// <summary>The graph-state tags from 64 the simulation decides (<see cref="GraphStateFlags.SimulatedUpper"/>).</summary>
-    /// <param name="data">The game data: the graph state tag bits.</param>
-    /// <returns>The tags.</returns>
-    public ulong UpperGraphFlags(GameDataSet data)
-    {
-        ArgumentNullException.ThrowIfNull(data);
-        GraphTagBits tags = data.Names.GraphTags;
-        return (GroundNode.SprintBoosted ? tags.UiSkillStateActiveSprintBoost.Mask : 0) | (Exhausted ? tags.StatusExhausted.Mask : 0);
-    }
-
-    /// <summary>
-    /// Whether the persistent action layer marks the character exhausted; its tag copies it every tick. Stamina, which the
-    /// server owns, decides it; the movement simulation only reads it.
-    /// </summary>
-    public bool Exhausted { get; init; }
-
-    /// <summary>
-    /// What the held item leaves for the movement (aim, forced walk, sprint blocks), or null while the held item is not
-    /// simulated; its tags (<see cref="GraphStateFlags.HeldItem"/>) then keep their initial values.
-    /// </summary>
-    public HeldItemState? HeldItem { get; init; }
-
-    /// <summary>Whether the character is jumping, falling, landing or recovering from a heavy landing.</summary>
-    public bool Unsettled { get; init; }
-
-    /// <summary>The character's body in the level, when the simulation moves it through the level's collision.</summary>
-    public BodyState? Body { get; init; }
-
-    /// <summary>The ground-movement node's own variable.</summary>
-    public GroundNodeState GroundNode { get; init; } = GroundNodeState.Initial;
-
-    /// <summary>The pawn slots holding the movement nodes' variables.</summary>
-    public NodeLayout Nodes { get; init; } = NodeLayout.Initial;
-
-    /// <summary>The stored components of the movement state's unknown velocity (<see cref="PawnBlackboard.UnknownMovementVectorXField"/>), or null for the initial ones.</summary>
-    public (ulong X, ulong Y, ulong Z)? UnknownMovementVector { get; init; }
-}
-
 /// <summary>
 /// Per-character input simulation: flashlight, ground movement and, with the level's collision, the position of the
-/// body (walking on the ground, jumping, falling and landing). Without collision the position is the reported one.
+/// body (walking on the ground, jumping, falling and landing), and the death and downed nodes while the character is
+/// down. Without collision the position is the reported one.
 /// </summary>
-public sealed class CharacterSimulation
+public sealed partial class CharacterSimulation
 {
     private readonly GameDataSet _data;
     private readonly CollisionWorld? _world;
@@ -268,7 +82,7 @@ public sealed class CharacterSimulation
         // landing's first, and its animation moves the character from the next one.
         HeavyLandingState? landing = State.Landing;
         int ticks = State.HeavyLandingTicks;
-        if (landing is null && State.Body is { Airborne: true } falling && !body.Airborne && LandsHeavily(falling))
+        if (landing is null && State is { Downed: null, Body: { Airborne: true } falling } && !body.Airborne && MeasuresLandings && LandsHeavily(falling))
         {
             bool pressed = State.RecoveryPressedAt is { } at && State.SimulationSeconds - at <= HeavyLandingParameters.RecoveryRollPressSeconds;
             landing = BeginLanding(falling, State.Yaw, pressed, blocked: false) with { Ticks = 1 };
@@ -319,12 +133,13 @@ public sealed class CharacterSimulation
     /// <param name="vaults">Vault definitions for the character's equipment when it can vault; vaults need the level's collision.</param>
     /// <param name="pitch">Control pitch in radians (positive looks up), which the vault search reads.</param>
     /// <param name="heldItem">The held item and weapon controls of this tick, or null to leave the held item out.</param>
+    /// <param name="fatalFall">Whether the heavy landing running or starting on this tick downed the character.</param>
     /// <returns>The next character state.</returns>
     public CharacterState StepOnGround(CharacterInput input, MovementInput movement, double yaw, double seconds,
         GroundMovementParameters parameters, bool steerAboveMaximum, bool fixBrakingOvershoot,
         Vector3D? position = null, bool electrified = false, SprintMovementParameters? sprint = null,
         SlideMovementParameters? slide = null, GroundMovementParameters? crouched = null, bool unsettled = false,
-        VaultDefinitionSet? vaults = null, double pitch = 0, HeldItemInput? heldItem = null)
+        VaultDefinitionSet? vaults = null, double pitch = 0, HeldItemInput? heldItem = null, bool fatalFall = false)
     {
         if (input.Frame != movement.Frame)
         {
@@ -360,7 +175,13 @@ public sealed class CharacterSimulation
         if (!recovering && State.Body is { Airborne: true } falling && body is { Airborne: false } && LandsHeavily(falling))
         {
             landing = BeginLanding(falling, yaw, recoveryPressedAt is { } pressed && time - pressed <= HeavyLandingParameters.RecoveryRollPressSeconds,
-                blocked: State.Landing is not null);
+                blocked: State.Landing is not null, input.Frame);
+        }
+
+        // A fall that downed the character plays out its landing with the highest level's animation, the character down.
+        if (fatalFall && landing is { Fatal: false, Recovery: false } downing)
+        {
+            landing = Fatal(downing);
         }
 
         int heavyLanding = landing is not null ? 1 : 0;
@@ -527,7 +348,8 @@ public sealed class CharacterSimulation
             // landing a tick later and keeps its locomotion.
             HeavyLandingStep step = HeavyLandingMovement.Step(landingState, State.Velocity, !airborne, -AirMovementParameters.FallAcceleration, seconds);
             velocity = step.Velocity with { Z = 0 };
-            (actionStance, actionLocomotion) = (step.ActionStance, step.ActionLocomotion);
+            // A fatal landing shows the character down for the whole landing.
+            (actionStance, actionLocomotion) = (landingState.Fatal ? CharacterStance.Dbno : step.ActionStance, step.ActionLocomotion);
             (stance, locomotion) = (landingState.Ticks == 0 ? State.MovementStance : CharacterStance.Stand, State.MovementLocomotion);
             (landing, landingFinished, heavyLanding) = (step.State, step.Finished, step.State.Ticks);
             landingBlend = step.Finished ? (0, step.ExitBlendTicks) : default;
@@ -552,7 +374,7 @@ public sealed class CharacterSimulation
 
         unsettled = unsettled || landing is not null;
         NodeLayout nodes = State.Nodes.Next(input.Frame, slideState, exitTicks, rollNode, rollNode == RollNodeStep.None ? null : roll,
-            landing: HeavyLandingNodeStep.Of(_data, State, heavyLanding > 0 ? landing : null));
+            landing: HeavyLandingNodeStep.Of(_data, State, heavyLanding > 0 ? landing : null), death: DeathNodeStep.Of(State));
 
         Step(input, position, electrified);
         State = State with
@@ -593,6 +415,7 @@ public sealed class CharacterSimulation
             VaultFollowedTicks = 0,
             Unsettled = unsettled,
             HeldItem = held ?? State.HeldItem,
+            Downed = null,
             Nodes = nodes,
             GroundNode = nodes.GroundAdded
                 ? GroundNodeState.Fresh(input.Frame, movement)
@@ -961,7 +784,47 @@ public sealed class CharacterSimulation
         return HeavyLandingMovement.Begin(_data, height, impact, falling.Velocity, heading, HeavyLandingMovement.IsRecoveryRoll(height, pressed, blocked));
     }
 
-    // Whether a body falling onto the ground lands heavily.
+    /// <summary>Whether the character is in a heavy landing that has not finished, the one a fatal fall plays out.</summary>
+    private bool InHeavyLanding => State is { Landing: not null, LandingFinished: false, LandingBlend.Total: 0 };
+
+    /// <summary>
+    /// The fall of the heavy landing under way downed the character: the landing plays out fatally (see
+    /// <see cref="HeavyLandingState.Fatal"/>).
+    /// </summary>
+    /// <returns>The resulting character state, or null when no heavy landing runs.</returns>
+    public CharacterState? LandFatally()
+    {
+        if (State.Landing is { Fatal: true })
+        {
+            return State;
+        }
+
+        if (!InHeavyLanding)
+        {
+            return null;
+        }
+
+        State = State with { Landing = Fatal(State.Landing!.Value) };
+        return State;
+    }
+
+    // A heavy landing whose fall downed the character: the highest level's animation for the landing's direction, from where
+    // the landing has got to, played with the character down.
+    private HeavyLandingState Fatal(HeavyLandingState landing) =>
+        HeavyLandingMovement.Begin(_data, FallDamageParameters.FatalLevelHeight, landing.Impact, State.Velocity, landing.Heading) with
+        {
+            Ticks = landing.Ticks,
+            FallHeight = landing.FallHeight,
+            ImpactVerticalSpeed = landing.ImpactVerticalSpeed,
+            StartFrame = landing.StartFrame,
+            Impact = landing.Impact,
+            Fatal = true,
+        };
+
+    // Whether a landing this tick is measured: always, except while riding a zipline past its catch.
+    private bool MeasuresLandings => State.Zipline is not { Catching: false };
+
+    // Whether a body falling onto the ground lands heavily: it comes down fast enough, from high enough.
     private static bool LandsHeavily(BodyState falling) =>
         HeavyLandingParameters.FallHeight(falling.Position.Z - falling.Ground.Height, falling.Velocity.Z, AirMovementParameters.FallAcceleration)
         > HeavyLandingParameters.Height;
