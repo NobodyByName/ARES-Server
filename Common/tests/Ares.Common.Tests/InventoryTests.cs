@@ -1,4 +1,5 @@
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Skills;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Common.Tests;
@@ -57,6 +58,24 @@ public sealed class InventoryTests
             InventorySnapshots.Copy(new InventorySnapshot(1, 0, items, []))));
         Assert.Throws<InvalidDataException>(() => InventorySnapshots.Copy(new InventorySnapshot(1, 0, [Item("a", "b"), Item("b")], ["b"])));
         Assert.Throws<InvalidDataException>(() => InventorySnapshots.Copy(new InventorySnapshot(1, 0, [Item("a")], ["a", "a"])));
+    }
+
+    [Fact]
+    public void Loadout_carries_the_skills_and_a_retry_compares_them()
+    {
+        InventorySnapshot snapshot = new(1, 7, [Item("root")], ["root"]);
+        List<SkillRank> skills = [new(5, 2)];
+        PlayerLoadout loadout = InventorySnapshots.Loadout(snapshot, skills);
+        skills.Clear();
+
+        Assert.Equal([new SkillRank(5, 2)], loadout.Skills);
+        Assert.Empty(InventorySnapshots.Loadout(snapshot).Skills);
+        Assert.True(InventorySnapshots.Same(loadout, InventorySnapshots.Copy(loadout)));
+        PlayerLoadout raised = loadout with { Skills = [new SkillRank(5, 3)] };
+        Assert.False(InventorySnapshots.Same(loadout, raised));
+        Assert.NotEqual(InventorySnapshots.Receipt(loadout), InventorySnapshots.Receipt(raised));
+        Assert.Throws<InvalidDataException>(() => InventorySnapshots.Copy(loadout with { Skills = [new SkillRank(5, 0)] }));
+        Assert.Throws<InvalidDataException>(() => InventorySnapshots.Copy(loadout with { Skills = null! }));
     }
 
     [Fact]

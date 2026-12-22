@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Ares.Common.Game.Skills;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Common.Game.Inventory;
@@ -8,8 +9,12 @@ namespace Ares.Common.Game.Inventory;
 /// <summary>A player's inventory at one revision, including the roots selected for a raid.</summary>
 public sealed record InventorySnapshot(long UserId, long Revision, IReadOnlyList<InventoryItem> Items, IReadOnlyList<string> LoadoutRoots);
 
-/// <summary>The immutable item tree handed to a raid for one player.</summary>
-public sealed record PlayerLoadout(long UserId, long Revision, IReadOnlyList<InventoryItem> Items);
+/// <summary>What one player enters a raid with: the immutable item tree, and the skills they have unlocked.</summary>
+public sealed record PlayerLoadout(long UserId, long Revision, IReadOnlyList<InventoryItem> Items)
+{
+    /// <summary>The unlocked skills.</summary>
+    public IReadOnlyList<SkillRank> Skills { get; init; } = [];
+}
 
 /// <summary>Acknowledges the exact player revision and item tree accepted by Raid.</summary>
 public sealed record LoadoutReceipt(long UserId, long Revision, string Sha256);
@@ -103,8 +108,8 @@ public static class InventorySnapshots
         }
     }
 
-    /// <summary>Copies the selected trees, excluding items kept in the stash.</summary>
-    public static PlayerLoadout Loadout(InventorySnapshot snapshot)
+    /// <summary>Copies the selected trees, excluding items kept in the stash, with the player's unlocked <paramref name="skills"/>, if any.</summary>
+    public static PlayerLoadout Loadout(InventorySnapshot snapshot, IReadOnlyList<SkillRank>? skills = null)
     {
         InventorySnapshot copy = Copy(snapshot);
         Dictionary<string, InventoryItem> items = copy.Items.ToDictionary(item => item.InstanceId, StringComparer.Ordinal);
@@ -114,7 +119,7 @@ public static class InventorySnapshots
             Add(root);
         }
 
-        return Copy(new PlayerLoadout(copy.UserId, copy.Revision, selected.AsReadOnly()));
+        return Copy(new PlayerLoadout(copy.UserId, copy.Revision, selected.AsReadOnly()) { Skills = skills ?? [] });
 
         void Add(string id)
         {
@@ -127,7 +132,7 @@ public static class InventorySnapshots
         }
     }
 
-    /// <summary>Validates and freezes the item tree received by a raid.</summary>
+    /// <summary>Validates and freezes the item tree and skills received by a raid.</summary>
     public static PlayerLoadout Copy(PlayerLoadout loadout)
     {
         ArgumentNullException.ThrowIfNull(loadout);
@@ -137,13 +142,13 @@ public static class InventorySnapshots
         }
 
         InventorySnapshot copy = Copy(new InventorySnapshot(loadout.UserId, loadout.Revision, loadout.Items, []));
-        return new PlayerLoadout(copy.UserId, copy.Revision, copy.Items);
+        return new PlayerLoadout(copy.UserId, copy.Revision, copy.Items) { Skills = SkillRanks.Copy(loadout.Skills) };
     }
 
-    /// <summary>Compares a retry with the original snapshot, including ordered slot references.</summary>
+    /// <summary>Compares a retry with the original snapshot, including ordered slot references and skills.</summary>
     public static bool Same(PlayerLoadout left, PlayerLoadout right)
     {
-        if (left.UserId != right.UserId || left.Revision != right.Revision || left.Items.Count != right.Items.Count)
+        if (left.UserId != right.UserId || left.Revision != right.Revision || left.Items.Count != right.Items.Count || !left.Skills.SequenceEqual(right.Skills))
         {
             return false;
         }
