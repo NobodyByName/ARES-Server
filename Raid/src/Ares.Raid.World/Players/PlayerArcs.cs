@@ -235,6 +235,11 @@ internal sealed partial class PlayerArcs : IPlayerFamily
         public long FireCursor { get; init; }
 
         public ReliableKey? ServiceKey { get; init; }
+
+        // The number of the flame this client is shown (0 for none), and the keys of its list of gameplay cues.
+        public int FlameShown { get; init; }
+
+        public ActiveEffectKeys FlameKeys { get; init; } = ActiveEffectKeys.Initial;
     }
 
     // A blackboard frame sent to this client: unreliable, or riding in a reliable bunch (the death).
@@ -311,7 +316,7 @@ internal sealed partial class PlayerArcs : IPlayerFamily
                 return link;
             }
 
-            link = arcs.SendFire(player, sender, arc, link);
+            link = SendFlame(sender, World, arc, arcs.SendFire(player, sender, arc, link));
             if (World.IsWreck(arc) && !link.DeathSent)
             {
                 return Die(sender, arc, link);

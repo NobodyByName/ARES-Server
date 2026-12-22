@@ -35,12 +35,13 @@ change your server.
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
 | How a Pop rolls | `arcs/pop.json`, `rolling` | [ARC movement](arc-movement.md#rolling) |
 | When and how an ARC shoots | `arcs/<name>.json`, `shooting` | [ARC combat](arc-combat.md#shooting) |
+| When and how a Firefly burns | `arcs/firefly.json`, `flame` | [ARC combat](arc-combat.md#flamethrower) |
 | When a Pop blows itself up | `arcs/pop.json`, `selfDestruct` | [ARC combat](arc-combat.md#self-destruct) |
 | What a crash does to an ARC | `arcs/<name>.json`, `damage` | [ARC combat](arc-combat.md#damage-to-arcs) |
 | How ARC parts resist damage | `arc-damage.json` | [ARC combat](arc-combat.md#damage-to-arcs) |
 | How hard bullets push ARCs | `bullet-impacts.json` | [ARC combat](arc-combat.md#bullet-force) |
 
-Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json` and `pop.json`.
+Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `firefly.json` and `pop.json`.
 
 ## Making a change
 
@@ -56,7 +57,7 @@ every Raid it starts.
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem. The usual causes:
 
-- A file is missing: all 27 must be there, the three in `arcs/` included.
+- A file is missing: all 28 must be there, the four in `arcs/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

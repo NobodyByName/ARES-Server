@@ -67,6 +67,20 @@ public static class EngineStructs
         new PropertyField("Max", PropertyType.Int32),
     ]);
 
+    /// <summary><c>FFloatRangeBound</c>: a property block holding <c>Type</c> (whether it is part of the range) and <c>Value</c>.</summary>
+    public static StructSchema FloatRangeBound { get; } = new("FloatRangeBound",
+    [
+        new PropertyField("Type", PropertyType.ByteEnum),
+        new PropertyField("Value", PropertyType.Float),
+    ]);
+
+    /// <summary><c>FFloatRange</c>: a property block holding <c>LowerBound</c> and <c>UpperBound</c>.</summary>
+    public static StructSchema FloatRange { get; } = new("FloatRange",
+    [
+        new PropertyField("LowerBound", PropertyType.StructOf(FloatRangeBound)),
+        new PropertyField("UpperBound", PropertyType.StructOf(FloatRangeBound)),
+    ]);
+
     /// <summary><c>FPointerToUberGraphFrame</c>, a Blueprint's event graph frame: a property block with no members.</summary>
     public static StructSchema PointerToUberGraphFrame { get; } = new("PointerToUberGraphFrame", []);
 
@@ -85,6 +99,8 @@ public static class EngineStructs
         ["/Script/CoreUObject.PrimaryAssetType"] = PrimaryAssetType,
         ["/Script/CoreUObject.Transform"] = Transform,
         ["/Script/CoreUObject.Int32Interval"] = Int32Interval,
+        ["/Script/CoreUObject.FloatRange"] = FloatRange,
+        ["/Script/CoreUObject.FloatRangeBound"] = FloatRangeBound,
         ["/Script/GameplayTags.GameplayTagContainer"] = GameplayTagContainer,
         ["/Script/GameplayTags.GameplayTagQuery"] = GameplayTagQuery,
         ["/Script/GameplayTags.GameplayTag"] = GameplayTag,

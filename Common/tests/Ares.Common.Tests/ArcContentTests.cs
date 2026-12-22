@@ -44,9 +44,10 @@ public sealed class ArcContentTests : IDisposable
         AresContent content = ShippedContent.Value;
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
-        // Each either flies and shoots, or rolls and blows itself up.
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet], content.ArcMovement.Keys);
+        // Each either flies and shoots or burns, or rolls and blows itself up.
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly], content.ArcMovement.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet], content.ArcShooting.Keys);
+        Assert.Equal([Arcs.Firefly], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Pop], content.ArcRolling.Keys);
         Assert.Equal([Arcs.Pop], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);

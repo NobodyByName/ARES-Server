@@ -3,12 +3,13 @@
 [All content files](README.md) · [ARC movement](arc-movement.md) · [ARC awareness](arc-awareness.md)
 
 - [Shooting](#shooting): when and how ARCs fire
+- [Flamethrower](#flamethrower): when and how a Firefly burns
 - [Self-destruct](#self-destruct): when a Pop blows itself up
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
-Each ARC ARES can spawn has its own file: `arcs/wasp.json`, `arcs/hornet.json` and `arcs/pop.json`. A Pop doesn't shoot: it
-[blows itself up](#self-destruct).
+Each ARC ARES can spawn has its own file: `arcs/wasp.json`, `arcs/hornet.json`, `arcs/firefly.json` and `arcs/pop.json`. A
+Firefly doesn't shoot: it [burns](#flamethrower). A Pop [blows itself up](#self-destruct).
 
 ## Shooting
 
@@ -49,6 +50,29 @@ only the one they were fired at. A Hornet's bolt also stuns: 1 second without sh
 then 3 seconds during which another bolt can't stun.
 
 Raid logs each burst as a `raid_arc_shot` event, with the shots aimed right at where the target stood.
+
+## Flamethrower
+
+`flame` in `arcs/firefly.json` sets when a Firefly uses its flamethrower and how it aims. The flames (length, reach, width)
+and the burn come from the game data. Whoever stands in a flame burns, its target or not, and goes on burning for a moment
+after they get out of it. Walls stop flames.
+
+**To make Fireflies easier to fight:** lower `aim.turnRate`, or raise `start.reengageSeconds`.
+
+| Field | Meaning |
+| --- | --- |
+| `start.firstDelaySeconds` | Wait before the first attack of a fight, drawn between `min` and `max`. |
+| `start.reengageSeconds` | Wait between attacks, drawn between `min` and `max`. |
+| `start.sightRequired` | `true`: only starts an attack while it sees its target. |
+| `start.maxDistance` | Doesn't start an attack on a target farther than this. 0: never attacks. |
+| `start.maxTiltDegrees` | Doesn't start an attack while tilted more than this. |
+| `timing.windUpExtraSeconds`, `timing.windDownExtraSeconds` | Added to the flamethrower's wind-up and wind-down. |
+| `timing.hitDelaySeconds` | Time from the start of a flame until it can burn anyone. |
+| `aim.height` | Height above the target's feet it aims at. |
+| `aim.turnRate` | How fast the flame follows its target, in degrees per second. An estimate. |
+| `aim.stampPerSecond` | Technical: rate of the turret aim's time stamp. Leave it. |
+| `target.radius`, `target.halfHeight` | Size of the capsule around a player that a flame must touch. |
+| `burn.shieldBypass` | Extra damage each tick of the burn deals past the shield, ten times a second. An estimate, off at 0. |
 
 ## Self-destruct
 

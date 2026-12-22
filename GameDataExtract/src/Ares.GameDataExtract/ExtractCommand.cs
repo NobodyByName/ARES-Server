@@ -180,6 +180,7 @@ internal sealed class ExtractCommand
             ImmutableArray<CosmeticItem> cosmetics = [];
             ArcWeaponData arcWeapons = new([], []);
             ArcExplosionData arcExplosions = new([], []);
+            ArcFlameData arcFlames = new([], []);
             ArcSpawnData? arcSpawns = null;
             PlayerHealthDefinition? playerHealth = null;
             PlayerDownedDefinition? playerDowned = null;
@@ -228,6 +229,7 @@ internal sealed class ExtractCommand
                     cosmetics = CosmeticReader.Read(sources);
                     arcWeapons = new ArcWeaponReader(sources).Read(Arcs.All.Select(arc => arc.Class), arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal));
                     arcExplosions = new ArcExplosionReader(sources).Read(Arcs.All.Select(arc => arc.Class), arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal));
+                    arcFlames = new ArcFlameReader(sources).Read(Arcs.All.Select(arc => arc.Class), arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal));
                     arcSpawns = ArcSpawnExtractor.Extract(sources, mapPackage, Arcs.All.Select(arc => arc.Class));
                     playerHealth = PlayerHealthReader.Read(sources, PlayerClasses.Pawn.Class);
                     playerDowned = PlayerDownedReader.Read(sources, PlayerClasses.Pawn.Class, items.ItemsDestroyedWithOwner);
@@ -273,6 +275,7 @@ internal sealed class ExtractCommand
                 writer.WriteTable(GameTables.Cosmetics, cosmetics, GameDataJsonContext.Default.CosmeticItem);
                 writer.WriteTable(GameTables.ArcWeapons, arcWeapons.Sets, GameDataJsonContext.Default.ArcWeaponSet);
                 writer.WriteTable(GameTables.ArcExplosions, arcExplosions.Sets, GameDataJsonContext.Default.ArcExplosionSet);
+                writer.WriteTable(GameTables.ArcFlames, arcFlames.Sets, GameDataJsonContext.Default.ArcFlameSet);
             }
 
             if (arcSpawns is not null)
@@ -333,7 +336,7 @@ internal sealed class ExtractCommand
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                     $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Sets.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items, {emotes?.Emotes.Count ?? 0:N0} emotes (read in {itemTime.TotalSeconds:F1} s)"));
-                foreach (SkippedArcCapability skipped in arcWeapons.Skipped.Concat(arcExplosions.Skipped))
+                foreach (SkippedArcCapability skipped in arcWeapons.Skipped.Concat(arcExplosions.Skipped).Concat(arcFlames.Skipped))
                 {
                     output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"ARC capability not extracted: {skipped.ArcClass} capability {skipped.Id} ({skipped.Name}): {skipped.Reason}"));
                 }

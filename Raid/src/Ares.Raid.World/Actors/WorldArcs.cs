@@ -137,6 +137,12 @@ public sealed partial class WorldArcs
             _attributeSetClasses[path] = AttributeSetClass(path);
         }
 
+        foreach (ArcClass arc in Arcs.All.Where(arc => arc.Flamethrower is not null))
+        {
+            (string package, string name) = Split(arc.Flamethrower!.AbilityClass);
+            _flameAbilities[arc] = Add(Package(package, 0).Guid, name, 0);
+        }
+
         _exports = new ObjectExports(records.Values);
         return;
 
@@ -262,6 +268,7 @@ public sealed partial class WorldArcs
             Contact = contact,
             FireLog = log,
             Fire = FireControlOf(arc.Class, log, health, ~seed),
+            Flame = FlamerOf(arc.Class, log, health, ~seed),
         };
     }
 
@@ -311,6 +318,7 @@ public sealed partial class WorldArcs
         }
 
         Fire(now);
+        Burn(now);
         SelfDestruct(now);
         Land(now);
     }
@@ -333,7 +341,7 @@ public sealed partial class WorldArcs
 
         if (Engage(arc, motion, perception) is { } engaged)
         {
-            engaged.Shooting = motion.Fire is { Phase: not ArcFirePhase.Idle };
+            engaged.Shooting = motion.Fire is { Phase: not ArcFirePhase.Idle } || motion.Flame is { Control.Phase: not ArcFirePhase.Idle };
             engaged.Advance(now, perception);
             Advanced(arc, motion, engaged.Body);
             if (!engaged.Returned || motion.Flight is not { } route || !engaged.Body.Calm)
@@ -493,13 +501,14 @@ public sealed partial class WorldArcs
         return !arc.Destroyed && ArcRoutes.Distance(Pose(arc).Location, location) <= arc.Class.NetCullDistance;
     }
 
-    /// <summary>The static objects an ARC's channel needs: its class default and the attribute set classes.</summary>
+    /// <summary>The static objects an ARC's channel needs: its class default, the attribute set classes and its flamethrower's ability class.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The ids.</returns>
     public IReadOnlyList<ulong> Roots(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return [Archetype(arc.Class), .. AttributeSetClasses(arc.Class)];
+        ulong[] roots = [Archetype(arc.Class), .. AttributeSetClasses(arc.Class)];
+        return _flameAbilities.TryGetValue(arc.Class, out ulong flame) ? [.. roots, flame] : roots;
     }
 
     /// <summary>Exports ARC class defaults and attribute set classes by name; the client loads them.</summary>
@@ -625,6 +634,9 @@ public sealed partial class WorldArcs
 
         // Its weapon's state machine; none for an ARC that does not fire.
         public ArcFireControl? Fire { get; init; }
+
+        // Its flamethrower; none for an ARC without one.
+        public ArcFlamer? Flame { get; init; }
     }
 
     private static (string Outer, string Name) Split(string path)

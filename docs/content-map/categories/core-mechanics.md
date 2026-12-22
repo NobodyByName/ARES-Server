@@ -47,7 +47,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-0"></a>Shooting | Working | Tested with the Ferro. Other plain firearms draw, fire and reload with their own ammunition, untested; beam, railgun, charged-burst, energy shotgun, double-action and launcher weapons cannot be drawn yet. |
 | <a id="content-root-0-2-1"></a>Damaging ARCs | Working | Wasp; the Hornet too, not yet shown in a live run. |
 | <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp; the Hornet's stunning bolt too, not yet shown in a live run. After downing its target an ARC stops instead of searching for others. |
-| <a id="content-root-0-2-3"></a>ARC spawning | Present | Raids fill the map with Wasps and Hornets, which come back after they are killed; not yet shown in a live run. Without the drop effect of returning groups. Operators can still place ARCs by command. |
+| <a id="content-root-0-2-3"></a>ARC spawning | Present | Raids fill the map with Wasps, Hornets and Fireflies, which come back after they are killed; not yet shown in a live run. Without the drop effect of returning groups. Operators can still place ARCs by command. |
 | <a id="content-root-0-2-4"></a>Looting ARC wrecks | Not implemented |  |
 | <a id="content-root-0-2-5"></a>PvP damage | Present | Bullets hurt, down and kill other players, squadmates included; not yet shown in a live run. |
 | <a id="content-root-0-2-6"></a>Melee | Not implemented |  |

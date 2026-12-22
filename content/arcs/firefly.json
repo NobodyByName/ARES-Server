@@ -1,0 +1,243 @@
+{
+  "movement": {
+    "cruiseSpeed": 327,
+    "acceleration": 300,
+    "deceleration": 200,
+    "velocityBlend": 0.3,
+    "turnRate": 1.2,
+    "pitchPerSpeed": 5.3,
+    "bankPerTurnRate": 0.2,
+    "maxBank": 15,
+    "hoverHeight": 200,
+    "bodyRadius": 78,
+    "homePointSpacing": 1.4,
+    "minHomePointSpacing": 1000,
+    "replanSeconds": 10,
+    "probeDistance": 4000,
+    "probeAngles": [-50, -25, 0, 25],
+    "wanderShare": 0.3,
+    "minDwellSeconds": 4,
+    "maxDwellSeconds": 10,
+    "turnBackChance": 0.15,
+    "arriveDistance": 150,
+    "physics": {
+      "mass": 179.3,
+      "centerOfMass": [-7.2, -0.4, -4.5],
+      "inertia": [318200, 473600, 661400],
+      "linearDamping": 1,
+      "angularDamping": 4,
+      "thrusters": [
+        [18.695, -30.794, 2.703],
+        [18.695, 30.0, 2.703],
+        [-39.997, -26.73, 8.383],
+        [-39.997, 26.73, 8.383]
+      ],
+      "speeds": {
+        "verySlow": { "maxLean": 20, "rotationSpeed": 1, "additionalForce": 750 },
+        "slow": { "maxLean": 24, "rotationSpeed": 1.4, "additionalForce": 1000 },
+        "normal": { "maxLean": 25, "rotationSpeed": 1.6, "additionalForce": 1100 },
+        "fast": { "maxLean": 30, "rotationSpeed": 8, "additionalForce": 3000 },
+        "veryFast": { "maxLean": 40, "rotationSpeed": 8, "additionalForce": 4500 }
+      },
+      "recoverySpeed": "normal",
+      "recoveryPush": true,
+      "hitMultipliers": { "verySmall": 1.6, "small": 1.12, "medium": 0.5, "heavy": 0.56, "veryHeavy": 0.4 },
+      "calmSeconds": 8,
+      "settledSpin": 20,
+      "settledTilt": 5,
+      "tiltResponse": 6,
+      "tiltRateResponse": 12,
+      "yawRateResponse": 5,
+      "minLiftShare": 0.5,
+      "thrusterResponse": 4,
+      "minLookAhead": 200,
+      "thrusterBones": ["Thruster_L_01", "Thruster_R_01", "Thruster_L_02", "Thruster_R_02"],
+      "maxThrusterForce": 250000,
+      "downforceFactorAllow": 1,
+      "destroyedThrusterUnstableFactor": 0.2,
+      "keptThrustShare": 0.6,
+      "omniDirectional": false,
+      "brokenThrusterSpeedMultipliers": [
+        { "maxLean": 1, "rotationSpeed": 1, "additionalForce": 1 },
+        { "maxLean": 1, "rotationSpeed": 1, "additionalForce": 0 }
+      ]
+    },
+    "contact": {
+      "radius": 98,
+      "avoidRadius": 118,
+      "avoidLookAhead": 400,
+      "avoidSeconds": 1.5,
+      "upBias": 0.42,
+      "bounciness": 0.2,
+      "knockSpeed": 200
+    },
+    "pathing": {
+      "heuristicWeight": 1.2,
+      "clearanceCost": 1.5,
+      "clearance": 40,
+      "maxExpansions": 20000,
+      "expansionsPerStep": 500,
+      "cornerSeconds": 1.25,
+      "detourMargin": 400,
+      "lookAhead": 3000,
+      "avoidBlockers": true,
+      "blockerMargin": 40,
+      "blockerCost": 10
+    },
+    "engagement": {
+      "noticeSeconds": 1,
+      "acceleration": 1000,
+      "jerk": 3000,
+      "arrivalResponse": 1.2,
+      "hoverSpeed": "slow",
+      "transitHoverSpeed": "veryFast",
+      "transitSpeed": 740,
+      "transitDistance": 2500,
+      "standOffDistance": 800,
+      "standOffSpread": 300,
+      "minHeight": 170,
+      "maxHeight": 650,
+      "probeAngles": [0, 15, -15],
+      "repositionSeconds": 0.5,
+      "repositionSpeed": 350,
+      "minStrafeSpeed": 0,
+      "maxStrafeSpeed": 100,
+      "strafeSeconds": 3,
+      "dashDistance": 200,
+      "minDashSpeed": 540,
+      "maxDashSpeed": 1140,
+      "maxClimbSpeed": 300,
+      "maxYawRate": 45,
+      "yawAcceleration": 120,
+      "yawRateResponse": 20,
+      "clearance": 50,
+      "reactionSeconds": 0.3,
+      "lookAroundSeconds": 4,
+      "lookAroundAngle": 60,
+      "vantageRadii": [400, 700, 1100, 1600, 2200],
+      "vantageHeights": [150, 300, 550, 900],
+      "vantageBearings": 24,
+      "vantageChecksPerStep": 12,
+      "vantageTravelWeight": 0.15,
+      "vantageHeightWeight": 0.1,
+      "vantageTurnWeight": 0.1,
+      "stimulusLookSeconds": 1.5,
+      "searchRadius": 1500,
+      "searchProbes": 16,
+      "searchSightRange": 3000,
+      "searchDwellSeconds": 2,
+      "pursuitLeadSeconds": 1.5,
+      "leashDistance": 12000,
+      "returnDistance": 300,
+      "sightClearness": 0.8,
+      "stopToShoot": false,
+      "shotMoveAngle": 45
+    }
+  },
+  "awareness": {
+    "sightRange": 1529,
+    "sightHalfAngles": {
+      "idle": 80,
+      "alert": 88,
+      "combat": 96
+    },
+    "sight": {
+      "interval": 0.1,
+      "gains": [
+        { "within": 1529, "perSecond": 50 },
+        { "within": 2500, "perSecond": 25 },
+        { "within": 3500, "perSecond": 8 }
+      ],
+      "frontHalfAngle": 25,
+      "peripheralFactor": 0.1,
+      "visibility": {
+        "still": 0.85,
+        "moving": 3.0,
+        "stillSpeed": 50,
+        "speedRange": 500,
+        "crouchedStill": 0.6,
+        "crouchedMoving": 0.8,
+        "spawnRampSeconds": 45
+      },
+      "concealmentLength": 200,
+      "targetHeights": {
+        "standing": 150,
+        "crouched": 90
+      },
+      "instantIdentifyRadius": 500,
+      "trackRange": 4500
+    },
+    "hearing": {
+      "ranges": {
+        "crouchWalk": 800,
+        "walk": 1500,
+        "run": 2200,
+        "sprint": 3000,
+        "slide": 2200,
+        "landing": 2200,
+        "gunshot": 20000
+      },
+      "nearMissRadius": 1000,
+      "gunshotTargetRange": 6000,
+      "stepInterval": 0.5,
+      "bump": 15,
+      "maxAwareness": 128,
+      "investigateRange": 6000,
+      "shotAwareness": 53,
+      "worldNoises": {
+        "elevatorCall": 10000,
+        "elevatorDeparture": 10000,
+        "doorBreach": 4300
+      }
+    },
+    "alertness": {
+      "alertAwareness": 53,
+      "holdSeconds": 10,
+      "decayPerSecond": 22,
+      "targetClearSeconds": 1.5,
+      "targetInterval": 0.5,
+      "targetStickiness": 1.42
+    },
+    "groupShare": {
+      "interval": 1,
+      "range": 8000,
+      "fillPerSecond": 80,
+      "maxAge": 5
+    },
+    "distress": {
+      "range": 5000,
+      "awareness": 53
+    }
+  },
+  "damage": {
+    "collisionDamage": { "verySmall": 5, "small": 10, "medium": 15, "heavy": 25, "veryHeavy": 35 },
+    "stuckSelfDestructSeconds": 5,
+    "upsideDownSelfDestructSeconds": 15
+  },
+  "flame": {
+    "start": {
+      "firstDelaySeconds": { "min": 3.0, "max": 3.5 },
+      "reengageSeconds": { "min": 0.6, "max": 2.0 },
+      "sightRequired": true,
+      "maxDistance": 1200,
+      "maxTiltDegrees": 45
+    },
+    "timing": {
+      "windUpExtraSeconds": 0.2,
+      "windDownExtraSeconds": 0.2,
+      "hitDelaySeconds": 0.1
+    },
+    "aim": {
+      "height": 100,
+      "turnRate": 45,
+      "stampPerSecond": 32
+    },
+    "target": {
+      "radius": 35,
+      "halfHeight": 90
+    },
+    "burn": {
+      "shieldBypass": 0
+    }
+  }
+}

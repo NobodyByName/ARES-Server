@@ -100,6 +100,11 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArcMotion motion = _motions[arc.Index];
+        if (target != 0 && !_arcs[arc.Index].Destroyed && !IsWreck(arc) && motion.Flame is { } flamer)
+        {
+            return ForceFlame(arc, motion, flamer.Control, target);
+        }
+
         if (target == 0 || _arcs[arc.Index].Destroyed || IsWreck(arc) || motion.Fire is not { Phase: ArcFirePhase.Idle, ForcePending: false } control
             || IntactPart(motion, control) is null)
         {
@@ -137,6 +142,11 @@ public sealed partial class WorldArcs
     public ArcTurretAim TurretAim(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
+        if (_motions[arc.Index].Flame is { } flamer)
+        {
+            return FlameAim(arc, flamer.Control);
+        }
+
         if (_motions[arc.Index].Fire is not { Phase: not ArcFirePhase.Idle } control)
         {
             return ArcTurretAim.None;

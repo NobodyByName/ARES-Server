@@ -55,6 +55,7 @@ internal static class GameDataReader
         Cosmetics = directory.ReadTable(GameTables.Cosmetics, s_json.CosmeticItem),
         ArcWeapons = directory.ReadTable(GameTables.ArcWeapons, s_json.ArcWeaponSet),
         ArcExplosions = directory.ReadTable(GameTables.ArcExplosions, s_json.ArcExplosionSet),
+        ArcFlames = directory.ReadTable(GameTables.ArcFlames, s_json.ArcFlameSet),
         EnemyTables = directory.ReadTable(GameTables.EnemyTables, s_json.EnemyTable),
         ArcSpawnCosts = directory.ReadTable(GameTables.ArcSpawnCosts, s_json.ArcSpawnCost),
         PlayerHealth = Single(directory, GameTables.PlayerHealth, s_json.PlayerHealthDefinition),

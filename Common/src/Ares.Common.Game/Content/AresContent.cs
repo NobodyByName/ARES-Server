@@ -133,22 +133,27 @@ public sealed class AresContent
         Dictionary<ArcClass, ArcAwarenessProfile> awareness = [];
         Dictionary<ArcClass, ArcDamageProfile> damage = [];
         Dictionary<ArcClass, ArcShootingProfile> shooting = [];
+        Dictionary<ArcClass, ArcFlameProfile> flame = [];
         foreach (ArcClass arc in Arcs.All)
         {
             string file = ArcFile(arc);
             ArcDocument document = Read<ArcDocument>(file);
             switch (document)
             {
-                case { Movement: { } flying, Shooting: { } fire, Rolling: null, SelfDestruct: null }:
+                case { Movement: { } flying, Shooting: null, Rolling: null, SelfDestruct: null, Flame: { } burner }:
+                    movement[arc] = ArcContent.Movement(arc.Name, flying, problem => Invalid(file, problem));
+                    flame[arc] = ArcFlameContent.Profile(arc.Name, burner, problem => Invalid(file, problem));
+                    break;
+                case { Movement: { } flying, Shooting: { } fire, Rolling: null, SelfDestruct: null, Flame: null }:
                     movement[arc] = ArcContent.Movement(arc.Name, flying, problem => Invalid(file, problem));
                     shooting[arc] = ArcShootingContent.Profile(arc.Name, fire, problem => Invalid(file, problem));
                     break;
-                case { Movement: null, Shooting: null, Rolling: { } ball, SelfDestruct: { } trigger }:
+                case { Movement: null, Shooting: null, Rolling: { } ball, SelfDestruct: { } trigger, Flame: null }:
                     rolling[arc] = ArcRollingContent.Rolling(arc.Name, ball, problem => Invalid(file, problem));
                     selfDestruct[arc] = ArcRollingContent.SelfDestruct(arc.Name, trigger, problem => Invalid(file, problem));
                     break;
                 default:
-                    throw Invalid(file, $"{arc.Name} needs either movement and shooting, or rolling and selfDestruct");
+                    throw Invalid(file, $"{arc.Name} needs either movement and shooting, movement and flame, or rolling and selfDestruct");
             }
 
             awareness[arc] = ArcAwarenessContent.Profile(arc.Name, document.Awareness, problem => Invalid(file, problem));
@@ -157,6 +162,7 @@ public sealed class AresContent
 
         (ArcMovement, ArcAwareness, ArcShooting) = (movement.AsReadOnly(), awareness.AsReadOnly(), shooting.AsReadOnly());
         (ArcRolling, ArcSelfDestruct) = (rolling.AsReadOnly(), selfDestruct.AsReadOnly());
+        ArcFlame = flame.AsReadOnly();
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), damage, problem => Invalid(ArcDamageFile, problem));
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
@@ -368,6 +374,9 @@ public sealed class AresContent
 
     /// <summary>When and how each flying ARC the servers spawn fires its weapon.</summary>
     public IReadOnlyDictionary<ArcClass, ArcShootingProfile> ArcShooting { get; }
+
+    /// <summary>When and how each flying ARC with a flamethrower uses it.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcFlameProfile> ArcFlame { get; }
 
     /// <summary>The player damage rules the game data does not hold.</summary>
     public PlayerDamageRules PlayerDamage { get; }

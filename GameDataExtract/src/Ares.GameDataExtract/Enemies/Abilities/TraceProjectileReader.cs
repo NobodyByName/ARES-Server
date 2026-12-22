@@ -67,7 +67,8 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             [.. capability.PartIds.Select(part => Muzzle(model.Parts[part], projectile.MuzzleSocketName, style))]);
     }
 
-    private static ArcActivationPattern Pattern(PropertyBag? data)
+    /// <summary>An activation pattern from a turret's <c>ActivationPatternData</c>, else <see cref="ArcWeaponDefaults"/>.</summary>
+    internal static ArcActivationPattern Pattern(PropertyBag? data)
     {
         PropertyBag values = data ?? new PropertyBag(new StructSchema(CookedPackage.NoneName, []), []);
         return new ArcActivationPattern(
@@ -147,7 +148,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
     }
 
     /// <summary>The style's skeletal mesh and the sockets of the mesh, then of its skeleton.</summary>
-    private (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) Style(ExportRef classExport)
+    internal (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) Style(ExportRef classExport)
     {
         ExportRef mesh = _blueprints.StyleAssets(_blueprints.StyleClass(classExport)).Mesh;
         ExportRef[] skeletons =
@@ -162,7 +163,8 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             : throw new InvalidDataException($"{mesh.Path} imports {skeletons.Length} skeletons, expected one");
     }
 
-    private static ArcMuzzle Muzzle(ArcDamagePart part, string socketName, (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style)
+    /// <summary>The socket named after <paramref name="socketName"/> on a part's bone, with every bone in its reference pose.</summary>
+    internal static ArcMuzzle Muzzle(ArcDamagePart part, string socketName, (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style)
     {
         IReadOnlyList<SkeletonBone> bones = ReferenceSkeletonReader.Read(style.Mesh.Package, style.Mesh.Export);
         if (part.PartId >= bones.Count || bones[part.PartId].Name != part.Bone)

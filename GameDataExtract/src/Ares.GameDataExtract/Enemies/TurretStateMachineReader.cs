@@ -62,6 +62,34 @@ internal sealed class TurretStateMachineReader
             : _blueprints.ScriptMembers(template);
     }
 
+    /// <summary>
+    /// The values of every turret state machine <paramref name="machineClass"/> refers to, for a graph that chooses between
+    /// several, each as <see cref="Read"/> gives them.
+    /// </summary>
+    /// <exception cref="UnsupportedCapabilityException">The class refers to no turret state machine.</exception>
+    public IReadOnlyList<PropertyBag> ReadAll(ExportRef machineClass)
+    {
+        PropertyBag[] turrets =
+        [
+            .. machineClass.Package.ChildrenOf(machineClass.Export.Index).Select(export => new ExportRef(machineClass.Package, export))
+                .Where(IsTurret).Select(_blueprints.ScriptMembers),
+        ];
+        return turrets.Length > 0 ? turrets : throw new UnsupportedCapabilityException($"{machineClass.Path} refers to no turret state machine");
+    }
+
+    private bool IsTurret(ExportRef template)
+    {
+        if (_sources.Packages.Resolve(template.Package, template.Export.Class) is not { } type || !type.Package.Name.StartsWith("/Game/", StringComparison.Ordinal)
+            || _sources.Layouts.NameOf(_blueprints.ScriptClass(type), "U") is not { } script || !_sources.Derives(script, CapabilityStateMachine))
+        {
+            return false;
+        }
+
+        StructSchema schema = _sources.ChainOf(template);
+        HashSet<string?> declared = [.. Enumerable.Range(0, schema.ChainLength).Select(i => schema.At(i).Field?.Name)];
+        return s_members.All(declared.Contains);
+    }
+
     /// <summary>The template of the one referenced state machine the graph of <paramref name="machineClass"/> starts in.</summary>
     private ExportRef StartingTemplate(ExportRef machineClass)
     {

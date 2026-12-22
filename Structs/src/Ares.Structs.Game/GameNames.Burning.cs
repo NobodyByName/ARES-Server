@@ -25,5 +25,11 @@ public static partial class GameNames
 
         /// <summary>The damage cue of a burn's execution.</summary>
         public const string ThermalDamage = "GameplayCue.Damage.Thermal";
+
+        /// <summary>The gameplay cue of a flamethrower's flame.</summary>
+        public const string Flame = "GameplayCue.Steam.Constructable.Signal";
+
+        /// <summary>What the source of a flamethrower's flame is tagged with, besides its part's own tags.</summary>
+        public const string Flamethrower = "Ability.FireWeapon.Flamethrower";
     }
 }

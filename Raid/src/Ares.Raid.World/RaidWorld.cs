@@ -95,6 +95,8 @@ public sealed class RaidWorld
             SightBlockers = SightBlockers,
             Shooting = GameData.ArcShooting,
             BulletLanded = hit => ApplyArcBullet(hit),
+            Flames = GameData.ArcFlames,
+            FlameLanded = ApplyArcFlame,
             RollingData = new ArcRollingData(GameData.ArcRolling, GameData.ArcSelfDestruct, GameData.Data.ArcExplosions.ByClass,
                 GameData.GroundMesh is { } ground ? new GroundNavigation(ground) : null),
             Blast = new ArcBlast(Collision, GameData.Map.PlayerStartCapsule),
@@ -233,6 +235,29 @@ public sealed class RaidWorld
         }
 
         return outcome;
+    }
+
+    /// <summary>
+    /// Sets a player in an ARC's flame on fire (<see cref="WorldArcs.FlameLanded"/>), or keeps them burning: the damage comes
+    /// from the burn (<see cref="PlayerBurning"/>). A player who left the raid, left it with an elevator or vanished
+    /// meanwhile does not burn.
+    /// </summary>
+    /// <param name="hit">The flame and who is in it.</param>
+    public void ApplyArcFlame(ArcFlameHit hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        RaidPlayer? player = Players.FirstOrDefault(candidate => State.FindPlayer(candidate.Id) is { } world && world.AiTarget == hit.Target);
+        if (player is not { Left: false, Departed: false, Vanished: false }
+            || BurningEffects.All.FirstOrDefault(burn => burn.Definition.EffectClass == hit.Flame.DamageEffect) is not { } effect)
+        {
+            return;
+        }
+
+        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Muzzle, hit.Impact, hit.Normal, GameData.Data.Names.ThermalDamageTag);
+        player.Burning.Apply(effect, new BurnSource(string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} flame"), shown)
+        {
+            ExtraDamage = hit.Profile.ShieldBypass > 0 ? [new PlayerDamagePart(ArcDamageType.ArmorBypass, hit.Profile.ShieldBypass)] : [],
+        }, WorldSeconds(Clock()));
     }
 
     /// <summary>

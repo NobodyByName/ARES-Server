@@ -9,10 +9,12 @@ namespace Ares.Common.Game.Content;
 /// <param name="Shooting">When and how it fires its weapon, for a flying ARC.</param>
 /// <param name="Rolling">How it rolls, for a rolling ARC.</param>
 /// <param name="SelfDestruct">When it blows itself up, for a rolling ARC.</param>
+/// <param name="Flame">When and how it uses its flamethrower, for a flying ARC that has one instead of a gun.</param>
 internal sealed record ArcDocument(
     [property: JsonPropertyName("awareness")] ArcAwarenessDocument Awareness,
     [property: JsonPropertyName("damage")] ArcDamageProfileDocument Damage,
     [property: JsonPropertyName("movement")] ArcMovementDocument? Movement = null,
     [property: JsonPropertyName("shooting")] ArcShootingDocument? Shooting = null,
     [property: JsonPropertyName("rolling")] ArcRollingDocument? Rolling = null,
-    [property: JsonPropertyName("selfDestruct")] ArcSelfDestructDocument? SelfDestruct = null);
+    [property: JsonPropertyName("selfDestruct")] ArcSelfDestructDocument? SelfDestruct = null,
+    [property: JsonPropertyName("flame")] ArcFlameDocument? Flame = null);

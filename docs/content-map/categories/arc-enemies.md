@@ -14,7 +14,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-2-0-0"></a>Wasp | Working | Behaviour timings are close estimates. |
 | <a id="content-root-2-0-1"></a>Hornet | Present | Flies, fights and stuns with its taser; not yet shown in a live run. Placed by operator command. |
-| <a id="content-root-2-0-2"></a>Firefly | Not implemented |  |
+| <a id="content-root-2-0-2"></a>Firefly | Present | Flies, closes in and burns with its flamethrower; not yet shown in a live run. Its lasting burn damage on shields and health is an estimate. |
 | <a id="content-root-2-0-3"></a>Snitch | Not implemented |  |
 | <a id="content-root-2-0-4"></a>Snitch (Onboarding) | Not implemented |  |
 | <a id="content-root-2-0-5"></a>Spotter | Not implemented |  |

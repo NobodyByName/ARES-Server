@@ -48,6 +48,7 @@ public sealed class RaidGameData
         };
         ArcAwareness = content.ArcAwareness;
         ArcShooting = ArcShootingData.From(data, content.ArcShooting);
+        ArcFlames = new ArcFlameData(data, content.ArcFlame);
         BulletImpacts = content.BulletImpacts;
         ArcDamage = ArcDamageData.From(data, content.ArcDamage);
         AirNavigation = new AirNavigation(Map.AirNavigation);
@@ -98,6 +99,9 @@ public sealed class RaidGameData
 
     /// <summary>How each ARC fires at players: its weapon and its shooting profile.</summary>
     public ArcShootingData ArcShooting { get; }
+
+    /// <summary>How ARCs with a flamethrower use it.</summary>
+    public ArcFlameData ArcFlames { get; }
 
     /// <summary>The force class of each firearm's bullets.</summary>
     public BulletImpacts BulletImpacts { get; }

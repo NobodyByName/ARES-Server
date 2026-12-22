@@ -143,7 +143,7 @@ globalThis.AresContent = {
               "name": "ARC spawning",
               "id": "arc-spawning",
               "status": "present",
-              "note": "Raids fill the map with Wasps and Hornets, which come back after they are killed; not yet shown in a live run. Without the drop effect of returning groups. Operators can still place ARCs by command."
+              "note": "Raids fill the map with Wasps, Hornets and Fireflies, which come back after they are killed; not yet shown in a live run. Without the drop effect of returning groups. Operators can still place ARCs by command."
             },
             {
               "name": "Looting ARC wrecks",
@@ -1163,7 +1163,8 @@ globalThis.AresContent = {
             {
               "name": "Firefly",
               "technical": "DA_EnemyType_EliteDrone_Flamethrower",
-              "status": "missing"
+              "status": "present",
+              "note": "Flies, closes in and burns with its flamethrower; not yet shown in a live run. Its lasting burn damage on shields and health is an estimate."
             },
             {
               "name": "Snitch",
