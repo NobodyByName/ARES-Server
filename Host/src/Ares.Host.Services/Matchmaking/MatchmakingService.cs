@@ -463,6 +463,16 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         {
             return ServiceReply.Error(409, "session_allocation_conflict");
         }
+        catch (RaidStartFailedException error)
+        {
+            // The ticket ends as FAILED, the client's failed matchmaking; the loadout stays in the inventory.
+            inventory.Release(_ticket.TicketId);
+            _failedTicket = _ticket with { MatchState = MatchStates.Failed };
+            _ticket = null;
+            _revision++;
+            log.Write(RaidStartFailedEvent(error));
+            return ServiceReply.Ok(_failedTicket);
+        }
         catch (AllocationUnavailableException)
         {
             return ServiceReply.Error(503, "session_allocation_unavailable");
@@ -484,6 +494,18 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         log.Write(new JsonObject { ["local_matchmaking"] = "session_allocated", ["session_state"] = allocation.State });
 
         return ServiceReply.Ok(_ticket);
+    }
+
+    /// <summary>The event logged when matchmaking gives up on a ticket whose raid kept failing to start.</summary>
+    internal static JsonObject RaidStartFailedEvent(RaidStartFailedException error, string? party = null)
+    {
+        JsonObject logged = new() { ["local_matchmaking"] = "raid_start_failed", ["attempts"] = error.Attempts, ["raid_error"] = error.LastError };
+        if (party is not null)
+        {
+            logged["party"] = party;
+        }
+
+        return logged;
     }
 
     private static bool TryGetSquadSize(JsonElement? value, out long size)

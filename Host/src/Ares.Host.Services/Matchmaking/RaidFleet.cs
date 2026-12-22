@@ -12,6 +12,9 @@ public interface IRaidServer : IDisposable
 
     /// <summary>True once the server has exited.</summary>
     bool HasExited { get; }
+
+    /// <summary>The last line the server wrote to its error output so far, or null.</summary>
+    string? LastError { get; }
 }
 
 /// <summary>Starts Raid servers.</summary>
@@ -21,6 +24,19 @@ public interface IRaidStarter
     /// <param name="slot">0 up to the raid capacity minus one.</param>
     /// <exception cref="AllocationUnavailableException">The server could not be started.</exception>
     IRaidServer Start(int slot);
+}
+
+/// <summary>The raid of a ticket failed to start as many times in a row as the fleet allows; the fleet stopped trying for that ticket.</summary>
+/// <param name="attempts">How many starts failed in a row.</param>
+/// <param name="lastError">The last error line of the servers that failed, or null when none wrote one.</param>
+public sealed class RaidStartFailedException(int attempts, string? lastError)
+    : AllocationUnavailableException($"The raid failed to start {attempts} times in a row")
+{
+    /// <summary>How many starts failed in a row.</summary>
+    public int Attempts => attempts;
+
+    /// <summary>The last error line of the servers that failed, or null when none wrote one.</summary>
+    public string? LastError => lastError;
 }
 
 /// <summary>A raid running on the fleet.</summary>
@@ -39,18 +55,22 @@ public sealed record RaidPlacement(string MatchId, IReadOnlyList<long> Joined, I
 /// The Raid servers Host starts during matchmaking: one per raid, at most <c>capacity</c> at once.
 /// A new ticket joins a running raid that still takes parties, else starts a new server. A slot is
 /// freed when its server exits, which it does once its raid is over. Every account shares one fleet,
-/// so calls take turns.
+/// so calls take turns. A server that exits, fails to start or does not answer in time before its raid
+/// exists is a failed start of its ticket's raid; after <c>startAttempts</c> in a row the ticket gives up.
 /// </summary>
 /// <param name="starter">Starts the servers.</param>
 /// <param name="capacity">Most raids running at once.</param>
 /// <param name="players">Most players in one raid; above 1, a new ticket waits for a starting raid instead of starting another.</param>
 /// <param name="time">Clock for the startup timeout.</param>
-public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, TimeProvider time) : IDisposable
+/// <param name="startAttempts">Failed starts in a row after which a ticket gives up.</param>
+public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, TimeProvider time, int startAttempts = HostSettings.DefaultRaidStartAttempts)
+    : IDisposable
 {
     /// <summary>How long a new server may take to answer its allocation API.</summary>
     private static readonly TimeSpan s_startupTimeout = TimeSpan.FromSeconds(30);
 
     private readonly Dictionary<int, Slot> _slots = [];
+    private readonly Dictionary<string, StartFailures> _startFailures = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     // Held, besides the turn lock, while the slots change, so that Running can read them without waiting its turn.
@@ -62,8 +82,9 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
     /// <summary>
     /// Reserves a raid for <paramref name="request"/>: the ticket's own raid, a running raid that takes
     /// it, or a newly started server. Returns null while a server starts or while every slot is busy; the
-    /// client keeps polling.
+    /// client keeps polling. A reservation clears the ticket's failed starts.
     /// </summary>
+    /// <exception cref="RaidStartFailedException">The ticket's raid failed to start too many times in a row; the next call starts afresh.</exception>
     /// <exception cref="AllocationUnavailableException">The server failed to start or rejected the request.</exception>
     public async Task<Allocation?> ReserveAsync(AllocationRequest request, CancellationToken cancellationToken)
     {
@@ -76,6 +97,7 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
             allocation = await ReserveLockedAsync(request, cancellationToken).ConfigureAwait(false);
             if (allocation is not null)
             {
+                _startFailures.Remove(request.TicketId);
                 present = [.. _slots.Values.Where(slot => slot.MatchId == allocation.MatchId)
                     .SelectMany(slot => slot.Tickets.Where(ticket => ticket.Key != request.TicketId).SelectMany(ticket => ticket.Value))];
             }
@@ -163,12 +185,13 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
         }
     }
 
-    /// <summary>Stops the server started for a cancelled ticket that has no raid yet.</summary>
+    /// <summary>Stops the server started for a cancelled ticket that has no raid yet and forgets its failed starts.</summary>
     public async Task CancelAsync(string ticketId, CancellationToken cancellationToken)
     {
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            _startFailures.Remove(ticketId);
             (int index, Slot? slot) = Find(item => item.MatchId is null && item.Tickets.ContainsKey(ticketId));
             if (slot is not null)
             {
@@ -254,6 +277,7 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
     private async Task<Allocation?> ReserveLockedAsync(AllocationRequest request, CancellationToken cancellationToken)
     {
         RemoveExited();
+        ThrowIfGaveUp(request.TicketId);
         (int index, Slot? slot) = Find(item => item.Tickets.ContainsKey(request.TicketId));
         if (slot is null)
         {
@@ -268,7 +292,19 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
             }
 
             index = Enumerable.Range(0, capacity).First(free => !_slots.ContainsKey(free));
-            slot = new Slot(starter.Start(index), time.GetTimestamp());
+            IRaidServer server;
+            try
+            {
+                server = starter.Start(index);
+            }
+            catch (AllocationUnavailableException error)
+            {
+                CountFailedStart([request.TicketId], error.Message);
+                ThrowIfGaveUp(request.TicketId);
+                throw;
+            }
+
+            slot = new Slot(server, time.GetTimestamp());
             lock (_state)
             {
                 slot.Tickets[request.TicketId] = request.PartyMemberIds;
@@ -286,9 +322,18 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
         {
             return null;
         }
-        catch (AllocationUnavailableException) when (slot.MatchId is null)
+        catch (AllocationUnavailableException error) when (slot.MatchId is null)
         {
+            string? lastError = slot.Server.LastError;
             Stop(index);
+            if (error is AllocationConflictException)
+            {
+                throw;
+            }
+
+            // It exited or did not answer in time.
+            CountFailedStart(slot.Tickets.Keys, lastError);
+            ThrowIfGaveUp(request.TicketId);
             throw;
         }
 
@@ -397,15 +442,44 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
         }
     }
 
+    /// <summary>Stops exited servers; one that exited before its raid existed counts as a failed start of its tickets.</summary>
     private void RemoveExited()
     {
         foreach ((int index, Slot slot) in _slots.ToArray())
         {
-            if (slot.Server.HasExited)
+            if (!slot.Server.HasExited)
             {
-                Stop(index);
+                continue;
             }
+
+            if (slot.MatchId is null)
+            {
+                CountFailedStart(slot.Tickets.Keys, slot.Server.LastError);
+            }
+
+            Stop(index);
         }
+    }
+
+    private void CountFailedStart(IEnumerable<string> tickets, string? lastError)
+    {
+        foreach (string ticket in tickets)
+        {
+            StartFailures previous = _startFailures.GetValueOrDefault(ticket);
+            _startFailures[ticket] = new StartFailures(previous.Count + 1, lastError ?? previous.LastError);
+        }
+    }
+
+    /// <summary>Gives up on a ticket whose raid failed to start too many times in a row; its next reservation starts afresh.</summary>
+    private void ThrowIfGaveUp(string ticketId)
+    {
+        if (!_startFailures.TryGetValue(ticketId, out StartFailures failures) || failures.Count < startAttempts)
+        {
+            return;
+        }
+
+        _startFailures.Remove(ticketId);
+        throw new RaidStartFailedException(failures.Count, failures.LastError);
     }
 
     private void Stop(int index)
@@ -433,4 +507,7 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
         /// <summary>True once the raid turned a party away; it is not offered more.</summary>
         public bool Full { get; set; }
     }
+
+    /// <summary>A ticket's failed raid starts in a row and the last error line they wrote.</summary>
+    private readonly record struct StartFailures(int Count, string? LastError);
 }

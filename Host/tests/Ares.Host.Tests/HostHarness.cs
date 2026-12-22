@@ -31,7 +31,6 @@ namespace Ares.Host.Tests;
 internal sealed class HostHarness : IAsyncLifetime
 {
     private readonly StringWriter _log = new();
-    private readonly FakeRaidStarter _raids;
     private readonly GameDataSet _data;
     private readonly bool _synthetic;
     private WebApplication? _app;
@@ -46,7 +45,7 @@ internal sealed class HostHarness : IAsyncLifetime
     {
         _data = data;
         _synthetic = synthetic;
-        _raids = new FakeRaidStarter(Raid);
+        Starter = new FakeRaidStarter(Raid);
     }
 
     /// <summary>A harness on the synthetic game data and content, for tests that need no real items.</summary>
@@ -55,6 +54,9 @@ internal sealed class HostHarness : IAsyncLifetime
     public TestDatabase Database { get; } = new();
 
     public FakeRaidServer Raid { get; } = new();
+
+    /// <summary>Hands the Host <see cref="Raid"/> for every raid it starts.</summary>
+    public FakeRaidStarter Starter { get; }
 
     /// <summary>The Host's JSON event log so far.</summary>
     public string Log => _log.ToString();
@@ -73,7 +75,7 @@ internal sealed class HostHarness : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await _raids.StartAsync(TestContext.Current.CancellationToken);
+        await Starter.StartAsync(TestContext.Current.CancellationToken);
         await StartHost();
     }
 
@@ -114,7 +116,7 @@ internal sealed class HostHarness : IAsyncLifetime
         }
 
         _ = Database.Store;
-        _app = HostApplication.Build(configuration, new JsonEventLog(_log), _data, raidStarter: _raids,
+        _app = HostApplication.Build(configuration, new JsonEventLog(_log), _data, raidStarter: Starter,
             configureBuilder: builder => builder.WebHost.UseTestServer());
         await _app.StartAsync(TestContext.Current.CancellationToken);
         _client?.Dispose();
@@ -255,7 +257,7 @@ internal sealed class HostHarness : IAsyncLifetime
             await _app.DisposeAsync();
         }
 
-        await _raids.DisposeAsync();
+        await Starter.DisposeAsync();
         Database.Dispose();
         await _log.DisposeAsync();
     }

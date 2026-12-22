@@ -35,6 +35,9 @@ internal sealed class FakeRaidStarter(params FakeRaidServer[] servers) : IRaidSt
     /// <summary>While true, every started server reports it has exited.</summary>
     public bool Exited { get; set; }
 
+    /// <summary>The last error line every started server reports.</summary>
+    public string? LastError { get; set; }
+
     /// <summary>The slots started, in order.</summary>
     public List<int> Started { get; } = [];
 
@@ -74,6 +77,8 @@ internal sealed class FakeRaidStarter(params FakeRaidServer[] servers) : IRaidSt
         public SessionAllocatorClient Allocator => allocator;
 
         public bool HasExited => owner.Exited;
+
+        public string? LastError => owner.LastError;
 
         public void Dispose()
         {

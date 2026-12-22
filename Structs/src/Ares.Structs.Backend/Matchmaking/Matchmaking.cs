@@ -51,7 +51,10 @@ public static class MatchStates
     /// <summary>A match was assigned; see <see cref="MatchTicket.RedirectInfo"/>.</summary>
     public const string Completed = "COMPLETED";
 
-    /// <summary>A party ticket ended without a match; see <see cref="MatchTicket.CancellingPartyMemberId"/>.</summary>
+    /// <summary>
+    /// The ticket ended without a match. A party ticket a member cancelled names them in
+    /// <see cref="MatchTicket.CancellingPartyMemberId"/>.
+    /// </summary>
     public const string Failed = "FAILED";
 }
 

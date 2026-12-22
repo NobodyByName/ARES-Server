@@ -14,6 +14,9 @@ public sealed record HostSettings
     /// <summary>Default <see cref="RaidCapacity"/>.</summary>
     public const int DefaultRaidCapacity = 1;
 
+    /// <summary>Default <see cref="RaidStartAttempts"/>.</summary>
+    public const int DefaultRaidStartAttempts = 3;
+
     /// <summary>Default <see cref="PartyMaxSize"/>.</summary>
     public const int DefaultPartyMaxSize = 3;
 
@@ -34,6 +37,9 @@ public sealed record HostSettings
 
     /// <summary>Concurrent raids this deployment hosts (advertised in the public status).</summary>
     public int RaidCapacity { get; init; } = DefaultRaidCapacity;
+
+    /// <summary>Failed starts in a row of a ticket's raid after which matchmaking gives up and fails the ticket.</summary>
+    public int RaidStartAttempts { get; init; } = DefaultRaidStartAttempts;
 
     /// <summary>The origin players configure, e.g. <c>http://127.0.0.1:18080</c>.</summary>
     public required string PublicOrigin { get; init; }

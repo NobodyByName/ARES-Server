@@ -132,6 +132,56 @@ public sealed class RaidFleetTests : IAsyncLifetime
         Assert.Equal(1, _starter.Stopped);
     }
 
+    [Fact]
+    public async Task A_ticket_gives_up_after_its_raid_fails_to_start_three_times_and_then_starts_afresh()
+    {
+        using RaidFleet fleet = new(_starter, 1, 1, _time);
+        _starter.SetReady(false);
+        Assert.Null(await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+        _starter.Exited = true;
+        _starter.LastError = "ARES-Raid: cannot start: broken content";
+
+        // Each poll finds the last server exited before its raid existed and starts another.
+        await Assert.ThrowsAsync<AllocationUnavailableException>(() => fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+        RaidStartFailedException failed =
+            await Assert.ThrowsAsync<RaidStartFailedException>(() => fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+
+        Assert.Equal((3, "ARES-Raid: cannot start: broken content"), (failed.Attempts, failed.LastError));
+        Assert.Equal([0, 0, 0], _starter.Started);
+        Assert.Equal(3, _starter.Stopped);
+        Assert.Empty(fleet.Running());
+
+        _starter.Exited = false;
+        _starter.SetReady(true);
+        Assert.NotNull(await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+        Assert.Equal(4, _starter.Started.Count);
+    }
+
+    [Fact]
+    public async Task A_reserved_raid_clears_the_failed_starts()
+    {
+        using RaidFleet fleet = new(_starter, 1, 1, _time);
+        _starter.SetReady(false);
+        Assert.Null(await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+        _starter.Exited = true;
+        await Assert.ThrowsAsync<AllocationUnavailableException>(() => fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+        _starter.Exited = false;
+        _starter.SetReady(true);
+        Allocation allocation = (await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken))!;
+
+        // The raid ends; the same ticket's next raid gets its full attempts again.
+        _starter.Exited = true;
+        await Assert.ThrowsAsync<AllocationExpiredException>(() => fleet.StatusAsync(allocation, TestContext.Current.CancellationToken));
+        _starter.Exited = false;
+        _starter.SetReady(false);
+        Assert.Null(await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+        _starter.Exited = true;
+
+        // ThrowsAsync matches the exact type: the second failed start does not give up yet.
+        await Assert.ThrowsAsync<AllocationUnavailableException>(() => fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<RaidStartFailedException>(() => fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+    }
+
     private static AllocationRequest Request(string ticket, long player = 42) => new(ticket, "TheDam", [player]);
 
     private sealed class ManualTime : TimeProvider

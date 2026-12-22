@@ -96,6 +96,7 @@ public sealed record HostConfiguration
         string? controlTokenFile = file.GetPath(HostOptions.SessionControlTokenFile);
         int raidPlayers = file.GetInt32(HostOptions.RaidPlayers);
         int raidFillSeconds = file.GetInt32(HostOptions.RaidFillSeconds);
+        int raidStartAttempts = file.GetInt32(HostOptions.RaidStartAttempts);
         int raidPort = file.GetInt32(HostOptions.RaidPort);
         int raidControlPort = file.GetInt32(HostOptions.RaidControlPort);
         int adminPort = file.GetInt32(HostOptions.AdminPort);
@@ -203,6 +204,11 @@ public sealed record HostConfiguration
             throw new CommandLineException("Invalid --raid-capacity");
         }
 
+        if (raidStartAttempts is < 1 or > 100)
+        {
+            throw new CommandLineException("--raid-start-attempts must be 1-100");
+        }
+
         if (!IPAddress.TryParse(bindText, out IPAddress? bind))
         {
             throw new CommandLineException("--bind must be an IP address");
@@ -245,6 +251,7 @@ public sealed record HostConfiguration
                 Motd = motd,
                 GameBuild = gameBuild,
                 RaidCapacity = raidCapacity,
+                RaidStartAttempts = raidStartAttempts,
                 PublicOrigin = origin.TrimEnd('/'),
                 IdentityKey = identityKey,
                 ArchiveKeys = archiveKeys,

@@ -77,7 +77,7 @@ public sealed partial class MatchmakingService
         }
 
         MatchTicket view = match.View();
-        if (match.Cancelled)
+        if (match.Failed)
         {
             _failedTicket = view;
             _cancelledTicketId = view.TicketId;
@@ -121,9 +121,9 @@ public sealed partial class MatchmakingService
             return error;
         }
 
-        if (allocation is not null)
+        if (allocation is not null || match.Failed)
         {
-            matches.Assigned(match);
+            matches.Finished(match);
         }
 
         SyncMatchLocked();

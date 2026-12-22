@@ -121,8 +121,8 @@ public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPart
         }
     }
 
-    /// <summary>Stops waiting for a ticket that was assigned a raid.</summary>
-    internal void Assigned(PartyMatch match)
+    /// <summary>Stops waiting for a ticket that was assigned a raid or whose raid failed to start.</summary>
+    internal void Finished(PartyMatch match)
     {
         lock (_lock)
         {
@@ -184,6 +184,7 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string re
     private Task<(ServiceReply? Error, Allocation? Allocation)>? _reserving;
     private Allocation? _allocation;
     private long? _cancelledBy;
+    private bool _startFailed;
 
     public string TicketId => ticketId;
 
@@ -204,13 +205,14 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string re
         }
     }
 
-    public bool Cancelled
+    /// <summary>True once the ticket ended without a raid: a member cancelled it or its raid failed to start.</summary>
+    public bool Failed
     {
         get
         {
             lock (_lock)
             {
-                return _cancelledBy is not null;
+                return _cancelledBy is not null || _startFailed;
             }
         }
     }
@@ -220,7 +222,7 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string re
     {
         lock (_lock)
         {
-            string state = _cancelledBy is not null ? MatchStates.Failed : _allocation is not null ? MatchStates.Completed : MatchStates.Matching;
+            string state = _cancelledBy is not null || _startFailed ? MatchStates.Failed : _allocation is not null ? MatchStates.Completed : MatchStates.Matching;
             return new MatchTicket(ticketId, MatchmakingService.PollingInterval, region, state, 0, [.. members.Select(member => member.UserId)],
                 [.. members.Select(member => member.UserId).Where(_confirmed.Contains)], scenarioName,
                 _allocation is null ? null : new RedirectInfo(RedirectTargets.GameServer, _allocation.MatchId), _cancelledBy);
@@ -275,13 +277,14 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string re
 
     /// <summary>
     /// Reserves every member's loadout and a raid for all of them, or joins the attempt in progress. A null
-    /// allocation without error means the raid is not ready yet; the members' reservations are then released.
+    /// allocation without error means the raid is not ready yet or failed to start too many times (<see cref="Failed"/>);
+    /// the members' reservations are then released.
     /// </summary>
     public Task<(ServiceReply? Error, Allocation? Allocation)> ReserveAsync(RaidFleet raids)
     {
         lock (_lock)
         {
-            if (_allocation is not null || _cancelledBy is not null)
+            if (_allocation is not null || _cancelledBy is not null || _startFailed)
             {
                 return Task.FromResult<(ServiceReply?, Allocation?)>((null, _allocation));
             }
@@ -296,7 +299,7 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string re
     }
 
     /// <summary>Marks the ticket cancelled by <paramref name="by"/> after any reservation attempt in progress.</summary>
-    /// <returns>False when the ticket has a raid or was cancelled before.</returns>
+    /// <returns>False when the ticket has a raid or already ended.</returns>
     public async Task<bool> CancelAsync(long by)
     {
         Task? reserving;
@@ -319,7 +322,7 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string re
 
         lock (_lock)
         {
-            if (_allocation is not null || _cancelledBy is not null)
+            if (_allocation is not null || _cancelledBy is not null || _startFailed)
             {
                 return false;
             }
@@ -365,6 +368,17 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string re
         catch (AllocationConflictException)
         {
             return (ServiceReply.Error(409, "session_allocation_conflict"), null);
+        }
+        catch (RaidStartFailedException error)
+        {
+            Release(reserved);
+            lock (_lock)
+            {
+                _startFailed = true;
+            }
+
+            log.Write(MatchmakingService.RaidStartFailedEvent(error, partyId));
+            return (null, null);
         }
         catch (AllocationUnavailableException)
         {

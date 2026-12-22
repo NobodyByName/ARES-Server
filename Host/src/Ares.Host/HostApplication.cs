@@ -68,7 +68,8 @@ public static class HostApplication
 
         HostDatabase database = new(settings.MongoDbUri, settings.MongoDbDatabase);
         raidStarter ??= configuration.Raids is { } launch ? new RaidProcesses(launch, log) : null;
-        RaidFleet? raids = raidStarter is null ? null : new RaidFleet(raidStarter, settings.RaidCapacity, configuration.Raids?.Players ?? 1, time);
+        RaidFleet? raids = raidStarter is null ? null : new RaidFleet(raidStarter, settings.RaidCapacity, configuration.Raids?.Players ?? 1, time,
+            settings.RaidStartAttempts);
         AccountDirectory accounts = new(database, time);
         PlayerRegistry players = new(database, accounts, catalog, raids, log, time, settings.PartyMaxSize, settings.PartyConfirmSeconds);
         SocialService social = new(database, accounts, players, log, time, settings.MaxBlockedPlayers);

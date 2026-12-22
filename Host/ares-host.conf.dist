@@ -51,6 +51,10 @@ session-control-token-file =
 raid-players = 16
 # Seconds after a raid's first party during which other parties may join it (0 to 600).
 raid-fill-seconds = 60
+# When a ticket's raid fails to start this many times in a row (ARES-Raid exits or does not answer
+# before its raid exists), matchmaking fails for that ticket and its players get their loadout back
+# (1 to 100). Queueing again starts afresh.
+raid-start-attempts = 3
 # Raids listen on Host's bind address and advertise the public-origin host to players.
 # UDP game port of the first raid; each further raid uses the next port.
 raid-port = 7777

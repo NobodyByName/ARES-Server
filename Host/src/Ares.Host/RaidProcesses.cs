@@ -87,8 +87,17 @@ internal sealed class RaidProcesses(RaidLaunch launch, JsonEventLog log) : IRaid
         info.ArgumentList.Add(launch.ContentDirectory);
 
         Process process = new() { StartInfo = info, EnableRaisingEvents = true };
+        string? lastError = null;
         process.OutputDataReceived += (_, line) => Forward(slot, line.Data);
-        process.ErrorDataReceived += (_, line) => Forward(slot, line.Data);
+        process.ErrorDataReceived += (_, line) =>
+        {
+            if (!string.IsNullOrWhiteSpace(line.Data))
+            {
+                Volatile.Write(ref lastError, line.Data);
+            }
+
+            Forward(slot, line.Data);
+        };
         process.Exited += (_, _) => log.Write(new JsonObject { ["raid_server"] = "exited", ["slot"] = slot });
         try
         {
@@ -98,13 +107,14 @@ internal sealed class RaidProcesses(RaidLaunch launch, JsonEventLog log) : IRaid
         {
             process.Dispose();
             log.Write(new JsonObject { ["raid_server"] = "start_failed", ["slot"] = slot, ["error"] = error.Message });
-            throw new AllocationUnavailableException("ARES-Raid could not be started");
+            throw new AllocationUnavailableException($"ARES-Raid could not be started: {error.Message}");
         }
 
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         log.Write(new JsonObject { ["raid_server"] = "started", ["slot"] = slot, ["pid"] = process.Id, ["game_port"] = gamePort });
-        return new RaidProcess(process, new SessionAllocatorClient(new Uri($"http://127.0.0.1:{Text(controlPort)}"), launch.OperatorToken));
+        return new RaidProcess(process, new SessionAllocatorClient(new Uri($"http://127.0.0.1:{Text(controlPort)}"), launch.OperatorToken),
+            () => Volatile.Read(ref lastError));
     }
 
     private static string Text(double value) => value.ToString(CultureInfo.InvariantCulture);
@@ -129,11 +139,13 @@ internal sealed class RaidProcesses(RaidLaunch launch, JsonEventLog log) : IRaid
         log.Write(new JsonObject { ["raid"] = slot, ["event"] = parsed is JsonObject ? parsed : line });
     }
 
-    private sealed class RaidProcess(Process process, SessionAllocatorClient allocator) : IRaidServer
+    private sealed class RaidProcess(Process process, SessionAllocatorClient allocator, Func<string?> lastError) : IRaidServer
     {
         public SessionAllocatorClient Allocator => allocator;
 
         public bool HasExited => process.HasExited;
+
+        public string? LastError => lastError();
 
         public void Dispose()
         {

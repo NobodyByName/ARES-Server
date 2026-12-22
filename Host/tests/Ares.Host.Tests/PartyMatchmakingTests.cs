@@ -171,6 +171,32 @@ public sealed class PartyMatchmakingTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_party_raid_that_keeps_failing_to_start_fails_the_ticket_for_every_member()
+    {
+        (_, string memberBearer, string leaderBearer) = await Duo(memberReady: true);
+        string ticket = await _host.StartMatch(leaderBearer);
+        await _host.Post("/v1/shared/match/confirmPartyMatch", new { ticketId = ticket }, memberBearer);
+        _host.Raid.Ready = false;
+        Assert.Equal("MATCHING", (await Status(ticket, leaderBearer)).GetProperty("matchState").GetString());
+        _host.Starter.Exited = true;
+        _host.Starter.LastError = "ARES-Raid: cannot start: broken content";
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await _host.Post("/v1/shared/match/status", new { ticketId = ticket }, memberBearer)).StatusCode);
+        JsonElement leader = await Status(ticket, leaderBearer);
+        JsonElement member = await Status(ticket, memberBearer);
+
+        Assert.Equal(("FAILED", "FAILED"), (leader.GetProperty("matchState").GetString(), member.GetProperty("matchState").GetString()));
+        Assert.False(leader.TryGetProperty("cancellingPartyMemberId", out _));
+        Assert.Null(_host.Players.Matches.Find(ticket));
+        Assert.Equal(0, ReservationCount());
+        Assert.Contains("\"raid_start_failed\"", _host.Log, StringComparison.Ordinal);
+
+        _host.Starter.Exited = false;
+        _host.Raid.Ready = true;
+        Assert.NotEqual(ticket, await _host.StartMatch(leaderBearer));
+    }
+
+    [Fact]
     public async Task A_solo_ticket_is_unchanged_by_party_support()
     {
         string bearer = await _host.SignIn();
