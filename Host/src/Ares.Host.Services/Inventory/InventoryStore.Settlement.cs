@@ -17,9 +17,9 @@ public sealed partial class InventoryStore
 {
     /// <summary>
     /// Replaces the reserved loadout with what the player carried home, keeps the stash and releases the
-    /// reservation in one save. Brought items that are unchanged and in the same place keep their version;
-    /// changed, moved and new items are stamped with the new revision. Releasing the reservation in the same
-    /// save makes a repeated result a no-op.
+    /// reservation in one save. Brought items that are unchanged and in the same place keep their version, and so do
+    /// mods still in the same slot of the same weapon; changed, moved and new items are stamped with the new revision.
+    /// Releasing the reservation in the same save makes a repeated result a no-op.
     /// </summary>
     /// <exception cref="InvalidDataException">
     /// The result is malformed, stale, belongs to another player or does not fit the inventory. Nothing is
@@ -63,24 +63,11 @@ public sealed partial class InventoryStore
                 }
 
                 InventoryArea area = CarriedArea(carried.Place);
-                OwnedItem item = new(carried.Item.InstanceId, Catalog.TechnicalName(carried.Item.GameAssetId), carried.Item.Amount,
-                    carried.Item.Durability, carried.Item.MaxDurability, etag, updatedAt)
-                {
-                    Slot = InventoryAreas.UsesSlots(area) ? carried.Slot : null,
-                    Mods = ReportedMods(carried, etag, updatedAt),
-                };
-                if (brought.TryGetValue(item.InstanceId, out (InventoryArea Area, OwnedItem Item) previous))
-                {
-                    // A raid that reports no mod layout (an older raid server) leaves the one the weapon went in with;
-                    // a reported layout, an empty one included, replaces it.
-                    item = item with { Mods = item.Mods ?? previous.Item.Mods };
-                    if (previous.Area == area
-                        && previous.Item == item with { ETag = previous.Item.ETag, UpdatedAt = previous.Item.UpdatedAt })
-                    {
-                        item = previous.Item;
-                    }
-                }
-
+                bool known = brought.TryGetValue(carried.Item.InstanceId, out (InventoryArea Area, OwnedItem Item) previous);
+                IReadOnlyList<OwnedItem> broughtMods = known && previous.Item.Mods is { } mods ? mods : [];
+                OwnedItem item = Settled(carried.Item, InventoryAreas.UsesSlots(area) ? carried.Slot : null, known && previous.Area == area ? previous.Item : null)
+                    .WithMods(carried.Mods.Select(mod =>
+                        Settled(mod.Item, mod.Slot, broughtMods.FirstOrDefault(installed => installed.InstanceId == mod.Item.InstanceId))));
                 if (!placed.TryGetValue(area, out List<OwnedItem>? items))
                 {
                     placed[area] = items = [];
@@ -97,6 +84,18 @@ public sealed partial class InventoryStore
 
             Save(candidate);
             return RaidSettlement.Saved;
+
+            // A record that came home, in its slot and without mods; it keeps the version of the brought item it equals.
+            OwnedItem Settled(InventoryItem record, int? slot, OwnedItem? before)
+            {
+                OwnedItem settled = new(record.InstanceId, Catalog.TechnicalName(record.GameAssetId), record.Amount, record.Durability, record.MaxDurability,
+                    etag, updatedAt)
+                {
+                    Slot = slot,
+                };
+                return before?.WithMods([]) is { } unchanged && unchanged == settled with { ETag = unchanged.ETag, UpdatedAt = unchanged.UpdatedAt }
+                    ? unchanged : settled;
+            }
         }
     }
 
@@ -111,37 +110,4 @@ public sealed partial class InventoryStore
         CarriedPlaces.SafePockets => InventoryArea.SafePockets,
         _ => throw new InvalidDataException("Invalid carried item place"),
     };
-
-    /// <summary>
-    /// The mods a carried item reports, as owned items in their mod slots; null when the raid reports no layout.
-    /// Each mod must sit in a mod slot the carrying item has and that accepts it.
-    /// </summary>
-    /// <exception cref="InvalidDataException">A reported mod does not fit the carrying item's mod slots.</exception>
-    private IReadOnlyList<OwnedItem>? ReportedMods(CarriedItem carried, string etag, long updatedAt)
-    {
-        if (carried.Mods is not { } reported)
-        {
-            return null;
-        }
-
-        ItemDescription definition = Catalog.ByAsset[carried.Item.GameAssetId];
-        List<OwnedItem> mods = [];
-        foreach (CarriedMod mod in reported)
-        {
-            if (definition.SlotConfig is not StructuralItemSlots slots || mod.Slot >= slots.SlotAssetIds.Count
-                || Catalog.ByAsset[slots.SlotAssetIds[mod.Slot]].SlotConfig is not SingleItemSlot single
-                || !single.AllowedSlotAssetIds.Contains(mod.Item.GameAssetId))
-            {
-                throw new InvalidDataException("A carried mod does not fit its weapon's mod slot");
-            }
-
-            mods.Add(new OwnedItem(mod.Item.InstanceId, Catalog.TechnicalName(mod.Item.GameAssetId), mod.Item.Amount,
-                mod.Item.Durability, mod.Item.MaxDurability, etag, updatedAt)
-            {
-                Slot = mod.Slot,
-            });
-        }
-
-        return mods;
-    }
 }

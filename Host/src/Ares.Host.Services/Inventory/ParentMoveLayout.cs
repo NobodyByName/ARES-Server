@@ -10,7 +10,8 @@ internal static class ParentMoveLayout
 {
     /// <summary>
     /// Moves each item named by <paramref name="parentMoves"/> to its first requested parent, skipping items the batch
-    /// consumed; the last move of an item wins. <paramref name="augmentSlotId"/> is the augment slot's structural id, whose
+    /// consumed; the last move of an item wins. An installed weapon mod moves out of its weapon, and a move to a weapon's mod
+    /// slot installs the mod there. <paramref name="augmentSlotId"/> is the augment slot's structural id, whose
     /// augment decides the carried containers the other moves see. Items whose position changes are stamped with
     /// <paramref name="etag"/> and <paramref name="updatedAt"/>, and <paramref name="moved"/> says whether any did. Returns
     /// null when a move names an item the player does not own, leaves a split stack unplaced, or targets a slot that is
@@ -22,16 +23,16 @@ internal static class ParentMoveLayout
     {
         moved = false;
         PlayerInventory candidate = applied.Inventory;
-        // Owned items include the mods nested in weapons; a mod's source area is its weapon's.
-        Dictionary<string, (InventoryArea Area, OwnedItem Item)> owned = new(StringComparer.Ordinal);
+        // The owned items and the mods installed in them; a mod names its weapon, whose area is the mod's.
+        Dictionary<string, (InventoryArea Area, OwnedItem Item, string? Weapon)> owned = new(StringComparer.Ordinal);
         foreach (InventoryArea area in Enum.GetValues<InventoryArea>())
         {
             foreach (OwnedItem item in InventoryAreas.Items(candidate, area))
             {
-                owned[item.InstanceId] = (area, item);
+                owned.Add(item.InstanceId, (area, item, null));
                 foreach (OwnedItem mod in item.Mods ?? [])
                 {
-                    owned[mod.InstanceId] = (area, mod);
+                    owned.Add(mod.InstanceId, (area, mod, item.InstanceId));
                 }
             }
         }
@@ -54,9 +55,7 @@ internal static class ParentMoveLayout
 
         // Lift every moving item out of its area, and every moving mod out of its weapon.
         candidate = Enum.GetValues<InventoryArea>().Aggregate(candidate, (state, area) => InventoryAreas.WithItems(state, area,
-            [.. InventoryAreas.Items(state, area).Where(item => !moves.ContainsKey(item.InstanceId))
-                .Select(item => item.Mods is { } mods && mods.Any(mod => moves.ContainsKey(mod.InstanceId))
-                    ? item with { Mods = mods.Where(mod => !moves.ContainsKey(mod.InstanceId)).ToArray() } : item)]));
+            [.. InventoryAreas.Items(state, area).Where(item => !moves.ContainsKey(item.InstanceId)).Select(WithoutMovingMods)]));
 
         OwnedItem? finalAugment = candidate.Loadout.Augment;
         foreach (SetItemParents move in moves.Values.Where(move => move.ParentInstanceIds[0] == augmentSlotId))
@@ -69,28 +68,22 @@ internal static class ParentMoveLayout
             finalAugment = owned[move.ItemInstanceId].Item with { Slot = null };
         }
 
+        // Mods are installed last: their weapon may itself be moving, and has mod slots again once it is placed.
         InventoryProjection projection = InventoryProjection.ForOperations(catalog, userId, candidate with { Loadout = candidate.Loadout with { Augment = finalAugment } });
+        List<SetItemParents> installs = [];
         foreach (SetItemParents move in moves.Values)
         {
-            InventoryPosition target = projection.Position(move.ParentInstanceIds[0]);
-            (InventoryArea source, OwnedItem item) = owned[move.ItemInstanceId];
+            if (projection.FindPosition(move.ParentInstanceIds[0]) is not { WeaponId: null } target)
+            {
+                installs.Add(move);
+                continue;
+            }
+
+            (InventoryArea source, OwnedItem item, string? weapon) = owned[move.ItemInstanceId];
             if (target.FrameAssetId is { } targetFrame && targetFrame != catalog.FrameAssetId(projection.Inventory.Loadout)
                 || !projection.Allows(move.ParentInstanceIds[0], item.Type))
             {
                 return null;
-            }
-
-            // A move into a weapon's mod slot installs the mod in that weapon, in the slot the position names.
-            if (target.ParentItemId is { } weaponId)
-            {
-                if (InstallMod(candidate, weaponId, target.Index, item with { Slot = target.Index, ETag = etag, UpdatedAt = updatedAt }) is not { } withMod)
-                {
-                    return null;
-                }
-
-                candidate = withMod;
-                moved = true;
-                continue;
             }
 
             IReadOnlyList<OwnedItem> destination = InventoryAreas.Items(candidate, target.Area);
@@ -100,52 +93,52 @@ internal static class ParentMoveLayout
                 return null;
             }
 
-            bool changed = source != target.Area || InventoryAreas.UsesSlots(source) && item.Slot != target.Index;
-            OwnedItem placed = changed ? item with
+            // A mod's slot is its weapon's mod slot, so taking it out of the weapon always changes its position.
+            bool changed = weapon is not null || source != target.Area || InventoryAreas.UsesSlots(source) && item.Slot != target.Index;
+            OwnedItem remaining = WithoutMovingMods(item);
+            OwnedItem placed = changed ? remaining with
             {
                 Slot = InventoryAreas.UsesSlots(target.Area) ? target.Index : null,
                 ETag = etag,
                 UpdatedAt = updatedAt,
-            } : item;
+            } : remaining;
             candidate = InventoryAreas.WithItems(candidate, target.Area, [.. destination, placed]);
             moved |= changed;
         }
 
-        return candidate;
-    }
-
-    // Installs a mod in a weapon's mod slot, wherever the weapon is carried; null when the weapon is gone or the slot is taken.
-    private static PlayerInventory? InstallMod(PlayerInventory inventory, string weaponId, int slot, OwnedItem mod)
-    {
-        foreach (InventoryArea area in Enum.GetValues<InventoryArea>())
+        if (installs.Count == 0)
         {
-            IReadOnlyList<OwnedItem> items = InventoryAreas.Items(inventory, area);
-            int at = -1;
-            for (int index = 0; index < items.Count; index++)
-            {
-                if (items[index].InstanceId == weaponId)
-                {
-                    at = index;
-                    break;
-                }
-            }
+            return candidate;
+        }
 
-            if (at < 0)
-            {
-                continue;
-            }
-
-            OwnedItem weapon = items[at];
-            if (weapon.Mods?.Any(existing => existing.Slot == slot) == true)
+        InventoryProjection weapons = InventoryProjection.ForOperations(catalog, userId, candidate);
+        foreach (SetItemParents move in installs)
+        {
+            InventoryPosition target = weapons.FindPosition(move.ParentInstanceIds[0]) ?? throw new InvalidDataException("Unknown inventory destination slot");
+            (_, OwnedItem mod, string? weapon) = owned[move.ItemInstanceId];
+            bool changed = weapon != target.WeaponId || mod.Slot != target.Index;
+            if (!weapons.Allows(move.ParentInstanceIds[0], mod.Type)
+                || Install(candidate, target, changed ? mod with { Slot = target.Index, ETag = etag, UpdatedAt = updatedAt } : mod) is not { } installed)
             {
                 return null;
             }
 
-            OwnedItem[] updated = [.. items];
-            updated[at] = weapon with { Mods = [.. weapon.Mods ?? [], mod] };
-            return InventoryAreas.WithItems(inventory, area, updated);
+            candidate = installed;
+            moved |= changed;
         }
 
-        return null;
+        return candidate;
+
+        OwnedItem WithoutMovingMods(OwnedItem item) => item.Mods is { } mods && mods.Any(mod => moves.ContainsKey(mod.InstanceId))
+            ? item.WithMods(mods.Where(mod => !moves.ContainsKey(mod.InstanceId))) : item;
+    }
+
+    // Installs a mod in the weapon mod slot at a position; null when the slot is taken.
+    private static PlayerInventory? Install(PlayerInventory inventory, InventoryPosition target, OwnedItem mod)
+    {
+        IReadOnlyList<OwnedItem> items = InventoryAreas.Items(inventory, target.Area);
+        return items.Single(item => item.InstanceId == target.WeaponId).Mods?.Any(installed => installed.Slot == target.Index) == true ? null
+            : InventoryAreas.WithItems(inventory, target.Area,
+                [.. items.Select(item => item.InstanceId == target.WeaponId ? item.WithMods([.. item.Mods ?? [], mod]) : item)]);
     }
 }

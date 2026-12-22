@@ -36,7 +36,7 @@ public sealed partial class RaidInventory
         LoadoutContents parsed;
         try
         {
-            parsed = LoadoutTree.Parse(rules, loadout, allowInstalledMods: true);
+            parsed = LoadoutTree.Parse(rules, loadout);
         }
         catch (InvalidDataException error)
         {
@@ -83,35 +83,8 @@ public sealed partial class RaidInventory
         Add(nameof(Auxiliary), []);
         for (int container = 0, count = containers.Count; container < count; container++)
         {
-            ContainerItem?[] contents = [.. containers[container].Items.Select(item => item is null ? null : WithModContainer(item, containers, []))];
+            ContainerItem?[] contents = [.. containers[container].Items.Select(item => item is null ? null : Equip(item))];
             containers[container] = containers[container] with { Items = Array.AsReadOnly(contents) };
-        }
-
-        // Installed mods ride in their weapon's mod container, in the slot the loadout names; Firearm reads them from
-        // there, and CarriedHome reports the container's layout back to Host.
-        foreach ((string weaponId, IReadOnlyList<InventoryItem?> mods) in parsed.Mods)
-        {
-            Guid weapon = Guid.Parse(weaponId);
-            for (int container = 0; container < containers.Count; container++)
-            {
-                ContainerItem? carried = containers[container].Items.FirstOrDefault(item => item is not null && item.Id == weapon);
-                if (carried is not { ModContainerId: { } modContainer })
-                {
-                    continue;
-                }
-
-                ContainerItem?[] filled = [.. containers[modContainer].Items];
-                for (int index = 0; index < mods.Count && index < filled.Length; index++)
-                {
-                    if (mods[index] is { } mod)
-                    {
-                        filled[index] = Carry(mod);
-                    }
-                }
-
-                containers[modContainer] = containers[modContainer] with { Items = Array.AsReadOnly(filled) };
-                break;
-            }
         }
 
         Containers = containers.AsReadOnly();
@@ -176,6 +149,24 @@ public sealed partial class RaidInventory
             return Array.AsReadOnly(new ContainerItem?[checked((int)slots.NumberOfSlots)]);
         }
 
+        // An item with its mod container, when it has one, holding its installed mods in the slots the loadout names.
+        ContainerItem Equip(ContainerItem item)
+        {
+            ContainerItem carried = WithModContainer(item, containers, []);
+            if (!_brought.TryGetValue(item.Id, out InventoryItem? record) || !parsed.Mods.TryGetValue(record.InstanceId, out IReadOnlyList<InventoryItem?>? mods))
+            {
+                return carried;
+            }
+
+            if (carried.ModContainerId is not { } container || containers[container].Items.Count != mods.Count)
+            {
+                throw new WorldPreparationException("Unsupported installed weapon mods");
+            }
+
+            containers[container] = containers[container] with { Items = Array.AsReadOnly<ContainerItem?>([.. mods.Select(mod => mod is null ? null : Carry(mod))]) };
+            return carried;
+        }
+
         // A brought item keeps its identity; its record is kept for reporting it home.
         ContainerItem Carry(InventoryItem item)
         {
@@ -203,15 +194,14 @@ public sealed partial class RaidInventory
     public double MaxWeight => Items.Definitions.MaximumWeight(AugmentAssetId);
 
     /// <summary>
-    /// Current carried weight, counting stack amounts and chambered rounds, and excluding the equipped augment and the
-    /// mods installed in weapons: an installed mod travels with its weapon, not as a carried item of its own.
+    /// Current carried weight, counting stack amounts, chambered rounds and the mods installed in carried weapons, and
+    /// excluding the equipped augment. The mods of a weapon that left the inventory do not count, although its mod
+    /// container keeps them.
     /// </summary>
-    public double Weight => Carried.Where(container => !ModContainers.Contains(container.Id)).SelectMany(container => container.Items).OfType<ContainerItem>()
+    public double Weight => _handles.Values.SelectMany(handle => Containers[handle].Items).OfType<ContainerItem>()
+        .SelectMany(item => InstalledMods(item).Prepend(item))
         .Sum(item => (_unitWeights[item.AssetIndex] * item.Amount)
             + (item.AmmoInClip > 0 && Items.Traits.Of(item.AssetIndex).Ammunition is { } ammo ? item.AmmoInClip * Items.UnitWeights[checked((ushort)ammo)] : 0));
-
-    // The containers some carried item names as its mod container.
-    private HashSet<int> ModContainers => [.. Carried.SelectMany(container => container.Items).OfType<ContainerItem>().Select(item => item.ModContainerId).OfType<int>()];
 
     /// <summary>Heavy Ammo available in carried containers, excluding rounds already chambered.</summary>
     public int HeavyAmmo => Rounds(Items.HeavyAmmoIndex);
@@ -232,16 +222,16 @@ public sealed partial class RaidInventory
     public FirearmStats? Firearm(ContainerItem gun)
     {
         ArgumentNullException.ThrowIfNull(gun);
-        if (!Items.Firearms.TryGetValue(gun.AssetIndex, out FirearmDefinition? firearm))
-        {
-            return null;
-        }
-
-        WeaponModDefinition[] mods = gun.ModContainerId is { } container && container < Containers.Count
-            ? [.. Containers[container].Items.OfType<ContainerItem>().Select(mod => Items.WeaponMods.GetValueOrDefault(mod.AssetIndex)).OfType<WeaponModDefinition>()]
-            : [];
-        return FirearmStats.Of(firearm, mods);
+        return Items.Firearms.TryGetValue(gun.AssetIndex, out FirearmDefinition? firearm)
+            ? FirearmStats.Of(firearm, [.. InstalledMods(gun).Select(mod => Items.WeaponMods.GetValueOrDefault(mod.AssetIndex)).OfType<WeaponModDefinition>()])
+            : null;
     }
+
+    // The mods in the mod slots of an item of the set; none for an item without a mod container.
+    private IEnumerable<ContainerItem> InstalledMods(ContainerItem item) => ModSlots(item).OfType<ContainerItem>();
+
+    private IReadOnlyList<ContainerItem?> ModSlots(ContainerItem item) =>
+        item.ModContainerId is { } container && container < Containers.Count ? Containers[container].Items : [];
 
     /// <summary>Changes a gun's chamber, optionally loading the added rounds from carried ammunition of the gun atomically.</summary>
     /// <remarks>Loading takes from the first carried stacks and fails when they hold too few rounds or more than the magazine holds.</remarks>
@@ -587,7 +577,10 @@ public sealed partial class RaidInventory
 
         void Carry(string place, int slot, ContainerItem item)
         {
-            carried.Add(new CarriedItem(place, slot, Record(item), ReportedMods(item)));
+            carried.Add(new CarriedItem(place, slot, Record(item))
+            {
+                Mods = [.. ModSlots(item).Select((mod, index) => mod is null ? null : new CarriedMod(index, Record(mod))).OfType<CarriedMod>()],
+            });
             if (!extracted || item.AmmoInClip <= 0 || Items.Traits.Of(item.AssetIndex).Ammunition is not { } ammo)
             {
                 return;
@@ -595,23 +588,6 @@ public sealed partial class RaidInventory
 
             ushort index = checked((ushort)ammo);
             unloaded[index] = unloaded.GetValueOrDefault(index) + item.AmmoInClip;
-        }
-
-        // The mods in an item's mod container, by mod-slot index; an item without a mod container reports no layout.
-        // An empty container reports an empty layout, so Host does not restore the mods the item went in with.
-        IReadOnlyList<CarriedMod>? ReportedMods(ContainerItem item)
-        {
-            if (item.ModContainerId is not { } container || container >= Containers.Count)
-            {
-                return null;
-            }
-
-            return
-            [
-                .. Containers[container].Items
-                    .Select((mod, index) => mod is null ? null : new CarriedMod(index, Record(mod)))
-                    .OfType<CarriedMod>(),
-            ];
         }
     }
 
@@ -817,7 +793,8 @@ public sealed partial class RaidInventory
     // The client indexes the container list with every weapon's and armor item's mod container and stops its whole
     // character tick when the index is invalid. An item entering the set with mod slots gets an empty mod container of
     // its own, which no move can fill: a free empty one of its slot count (taken from the list), else a new one at the
-    // end of the set. A free container a dropped modded weapon left its mods in is never reused. Other items name none.
+    // end of the set. A weapon that leaves the set leaves its mods in its container, which is then never reused. Other
+    // items name none.
     private ContainerItem WithModContainer(ContainerItem item, List<ItemContainerState> containers, List<int> free)
     {
         if (Items.Traits.Of(item.AssetIndex).ModSlotCount is not { } modSlots)
@@ -825,7 +802,7 @@ public sealed partial class RaidInventory
             return item with { ModContainerId = null };
         }
 
-        int reused = free.FindIndex(id => containers[id].Items.Count == modSlots && containers[id].Items.All(item => item is null));
+        int reused = free.FindIndex(id => containers[id].Items.Count == modSlots && containers[id].Items.All(mod => mod is null));
         if (reused >= 0)
         {
             int id = free[reused];

@@ -109,6 +109,24 @@ public sealed class EnvoyOfferTests : IDisposable
     }
 
     [Fact]
+    public void The_mods_installed_in_a_weapon_paid_with_go_to_the_stash()
+    {
+        InventoryCatalog catalog = Catalog();
+        InventoryStore store = Create(catalog);
+        string weapon = Add(store, ItemTechnicalNames.FerroI, 1);
+        StructuralItemSlots slots = (StructuralItemSlots)catalog.ByAsset[TestCatalog.Asset(ItemTechnicalNames.FerroI)].SlotConfig!;
+        string mod = Add(store, catalog.TechnicalName(((SingleItemSlot)catalog.ByAsset[slots.SlotAssetIds[0]].SlotConfig!).AllowedSlotAssetIds[0]), 1);
+        string modSlot = store.Snapshot.Items.Single(item => item.InstanceId == weapon).Slots[0];
+        Assert.Equal(200, store.Commit(new InventoryOperationsRequest([new SetItemParents(mod, [modSlot])], ""), At(catalog, 0)).StatusCode);
+        Assert.DoesNotContain(store.Inventory.Stash.Items, item => item.InstanceId == mod);
+
+        Assert.Equal(200, store.Commit(Buy(ValueOffer, new ItemAmountToConsume(weapon, 1)), At(catalog, 0)).StatusCode);
+
+        Assert.DoesNotContain(store.Inventory.Stash.Items, item => item.InstanceId == weapon);
+        Assert.Contains(store.Inventory.Stash.Items, item => item.InstanceId == mod);
+    }
+
+    [Fact]
     public void An_item_amounts_offer_takes_its_price_and_sells_its_stock_once()
     {
         InventoryCatalog catalog = Catalog();

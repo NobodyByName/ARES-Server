@@ -266,7 +266,8 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
 
     /// <summary>
     /// Takes <paramref name="cost"/> <paramref name="times"/> over: item amounts with <see cref="Pay"/>, a scrap value with
-    /// <see cref="PayValue"/>. Returns null when the player cannot pay.
+    /// <see cref="PayValue"/>. The mods installed in a weapon paid with go to the stash. Returns null when the player cannot
+    /// pay or the stash has no room for those mods.
     /// </summary>
     private PlayerInventory? PayCost(PlayerInventory inventory, OfferCost cost, long times, IReadOnlyList<ItemAmountToConsume>? chosen,
         HashSet<string> consumed, string etag, long updatedAt) => cost switch
@@ -351,22 +352,27 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
         return TakeStacks(inventory, owned, taken, consumed, etag, updatedAt);
     }
 
-    // Removes the amount taken of each owned stack named in taken; a stack taken in full is consumed.
-    private static PlayerInventory TakeStacks(PlayerInventory inventory, Dictionary<string, (InventoryArea Area, OwnedItem Item)> owned,
+    // Removes the amount taken of each owned stack named in taken; a stack taken in full is consumed and its installed mods
+    // go to the stash. Returns null when the stash has no room for them.
+    private PlayerInventory? TakeStacks(PlayerInventory inventory, Dictionary<string, (InventoryArea Area, OwnedItem Item)> owned,
         Dictionary<string, long> taken, HashSet<string> consumed, string etag, long updatedAt)
     {
+        List<OwnedItem> mods = [];
         foreach ((string instanceId, long amount) in taken)
         {
             (InventoryArea area, OwnedItem stack) = owned[instanceId];
             bool emptied = amount == stack.Quantity;
             inventory = Replace(inventory, area, instanceId, emptied ? null : stack with { Quantity = stack.Quantity - amount, ETag = etag, UpdatedAt = updatedAt });
-            if (emptied)
+            if (!emptied)
             {
-                consumed.Add(instanceId);
+                continue;
             }
+
+            consumed.Add(instanceId);
+            mods.AddRange(stack.Mods ?? []);
         }
 
-        return inventory;
+        return StoreMods(inventory, mods, etag, updatedAt);
     }
 
     /// <summary>
@@ -415,9 +421,10 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
 
     /// <summary>
     /// Sells the whole item, or <see cref="ScrapItem.Amount"/> of its stack, for its scrap package scaled by the item's
-    /// durability (<see cref="ItemRewardPackages.SaleUnitPrice"/>). Whatever the item holds goes with it. The coins join the wallet's
-    /// stack of each currency, which a sale may not fill beyond its maximum. A stack split off earlier in the batch and sold
-    /// whole needs no parent move. Returns null with the reason when the item cannot be sold.
+    /// durability (<see cref="ItemRewardPackages.SaleUnitPrice"/>). The mods installed in a sold weapon go to the stash. The
+    /// coins join the wallet's stack of each currency, which a sale may not fill beyond its maximum. A stack split off earlier
+    /// in the batch and sold whole needs no parent move. Returns null with the reason when the item cannot be sold or the stash
+    /// has no room for its mods.
     /// </summary>
     private PlayerInventory? Sell(PlayerInventory inventory, ScrapItem sale, HashSet<string> created, HashSet<string> consumed, string etag,
         long updatedAt, out string rejection)
@@ -436,18 +443,13 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
             return null;
         }
 
-        // A weapon sold whole gives its installed mods back to the stash instead of destroying them with it.
-        if (amount == item.Quantity)
+        rejection = "stash_full";
+        if (Take(inventory, area, item, amount, created, consumed, etag, updatedAt) is not { } taken)
         {
-            if (ReturnMods(inventory, item, etag, updatedAt, out rejection) is not { } returned)
-            {
-                return null;
-            }
-
-            inventory = returned;
+            return null;
         }
 
-        inventory = Take(inventory, area, item, amount, created, consumed, etag, updatedAt);
+        inventory = taken;
         foreach (IGrouping<long, OfferRewardedItem> reward in scrap.RewardPackage.RewardedItems.GroupBy(rewarded => rewarded.GameAssetId))
         {
             string currency = catalog.TechnicalName(reward.Key);
@@ -480,7 +482,7 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
 
     /// <summary>
     /// Recycles the whole item, or <see cref="RecycleItem.Amount"/> of its stack, into its recycle package times the
-    /// amount. Whatever the item holds goes with it. The recycled items go to the stash like offer rewards
+    /// amount. The mods installed in a recycled weapon go to the stash, then the recycled items like offer rewards
     /// (<see cref="Give"/>). A stack split off earlier in the batch and recycled whole needs no parent move. Returns null
     /// with the reason when the item cannot be recycled or the stash has no room.
     /// </summary>
@@ -501,27 +503,16 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
             return null;
         }
 
-        // A weapon recycled whole gives its installed mods back to the stash; a mod recycled by its own id is found
-        // inside its weapon and lifted out of it.
-        if (amount == item.Quantity)
-        {
-            if (ReturnMods(inventory, item, etag, updatedAt, out rejection) is not { } returned)
-            {
-                return null;
-            }
-
-            inventory = returned;
-        }
-
         rejection = "stash_full";
-        return Give(Take(inventory, area, item, amount, created, consumed, etag, updatedAt), package, amount, etag, updatedAt);
+        return Take(inventory, area, item, amount, created, consumed, etag, updatedAt) is { } taken ? Give(taken, package, amount, etag, updatedAt) : null;
     }
 
     /// <summary>
     /// Removes <paramref name="amount"/> of an owned stack, or the whole item when that is all of it; a removed item no
-    /// longer needs the parent move a split would.
+    /// longer needs the parent move a split would, and its installed mods go to the stash. Returns null when the stash has
+    /// no room for them.
     /// </summary>
-    private static PlayerInventory Take(PlayerInventory inventory, InventoryArea area, OwnedItem item, long amount, HashSet<string> created,
+    private PlayerInventory? Take(PlayerInventory inventory, InventoryArea area, OwnedItem item, long amount, HashSet<string> created,
         HashSet<string> consumed, string etag, long updatedAt)
     {
         bool emptied = amount == item.Quantity;
@@ -533,7 +524,26 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
 
         created.Remove(item.InstanceId);
         consumed.Add(item.InstanceId);
-        return inventory;
+        return StoreMods(inventory, item.Mods ?? [], etag, updatedAt);
+    }
+
+    /// <summary>
+    /// Puts the mods of removed weapons in the stash, one slot each, with their identity and condition. Returns null when
+    /// the stash has no room for all of them.
+    /// </summary>
+    private PlayerInventory? StoreMods(PlayerInventory inventory, IReadOnlyList<OwnedItem> mods, string etag, long updatedAt)
+    {
+        if (mods.Count == 0)
+        {
+            return inventory;
+        }
+
+        IReadOnlyList<OwnedItem> stash = inventory.Stash.Items;
+        return stash.Count + mods.Count > catalog.StashCapacity(inventory.Stash) ? null
+            : inventory with
+            {
+                Stash = inventory.Stash with { Items = [.. stash, .. mods.Select(mod => mod with { Slot = null, ETag = etag, UpdatedAt = updatedAt })] },
+            };
     }
 
     // Finds an owned item, including a mod installed in a weapon: the mod's area is its weapon's.
@@ -548,9 +558,9 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
                     return (area, item);
                 }
 
-                if (item.Mods?.FirstOrDefault(mod => mod.InstanceId == instanceId) is { } mod)
+                if (item.Mods?.FirstOrDefault(mod => mod.InstanceId == instanceId) is { } installed)
                 {
-                    return (area, mod);
+                    return (area, installed);
                 }
             }
         }
@@ -567,38 +577,9 @@ internal sealed class InventoryRules(InventoryCatalog catalog)
                 [.. items.Select(item => item.InstanceId == instanceId ? replacement : item).OfType<OwnedItem>()]);
         }
 
-        // An installed mod: replace it inside its weapon, or lift it out when the replacement is null.
+        // An installed mod: replace it inside its weapon, or take it out when the replacement is null.
         return InventoryAreas.WithItems(inventory, area,
-            [.. items.Select(item => item.Mods?.Any(mod => mod.InstanceId == instanceId) == true
-                ? item with
-                {
-                    Mods = replacement is null
-                        ? item.Mods.Where(mod => mod.InstanceId != instanceId).ToArray()
-                        : [.. item.Mods.Select(mod => mod.InstanceId == instanceId ? replacement : mod)],
-                }
-                : item)]);
-    }
-
-    /// <summary>
-    /// Returns the mods installed in a weapon to the stash before the weapon itself is sold or recycled whole, so they
-    /// are not destroyed with it. Each keeps its identity and condition and takes one stash slot. Returns null with
-    /// <paramref name="rejection"/> when the stash has no room for all of them.
-    /// </summary>
-    private PlayerInventory? ReturnMods(PlayerInventory inventory, OwnedItem weapon, string etag, long updatedAt, out string rejection)
-    {
-        rejection = "stash_full";
-        if (weapon.Mods is not { Count: > 0 } mods)
-        {
-            return inventory;
-        }
-
-        List<OwnedItem> stash = [.. inventory.Stash.Items];
-        if (stash.Count + mods.Count > catalog.StashCapacity(inventory.Stash))
-        {
-            return null;
-        }
-
-        stash.AddRange(mods.Select(mod => mod with { Slot = null, ETag = etag, UpdatedAt = updatedAt }));
-        return inventory with { Stash = inventory.Stash with { Items = stash } };
+            [.. items.Select(item => item.Mods is { } mods && mods.Any(mod => mod.InstanceId == instanceId)
+                ? item.WithMods(mods.Select(mod => mod.InstanceId == instanceId ? replacement : mod).OfType<OwnedItem>()) : item)]);
     }
 }

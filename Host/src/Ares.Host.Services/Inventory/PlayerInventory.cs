@@ -18,6 +18,9 @@ public sealed record OwnedItem(string InstanceId, string Type, long Quantity, do
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<OwnedItem>? Mods { get; init; }
+
+    /// <summary>This item with <paramref name="mods"/> installed instead of the ones it holds.</summary>
+    internal OwnedItem WithMods(IEnumerable<OwnedItem> mods) => this with { Mods = mods.ToArray() is [_, ..] installed ? installed : null };
 }
 
 /// <summary>
@@ -98,4 +101,9 @@ internal enum InventoryArea
     Wallet,
 }
 
-internal sealed record InventoryPosition(InventoryArea Area, int Index, long? FrameAssetId = null, string? ParentItemId = null);
+/// <summary>Where a slot of the client's inventory tree keeps its item.</summary>
+/// <param name="Area">The area holding the item, or the weapon the slot belongs to.</param>
+/// <param name="Index">Index of the slot in the area, or of the mod slot in its weapon.</param>
+/// <param name="FrameAssetId">The loadout frame holding the slot; null for a slot that belongs to no frame.</param>
+/// <param name="WeaponId">Instance id of the weapon whose mod slot this is; null for any other slot.</param>
+internal sealed record InventoryPosition(InventoryArea Area, int Index, long? FrameAssetId = null, string? WeaponId = null);

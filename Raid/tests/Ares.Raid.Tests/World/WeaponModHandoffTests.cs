@@ -33,20 +33,73 @@ public sealed class WeaponModHandoffTests
         Assert.NotEqual(plain, expected);
         Assert.Equal(expected, inventory.Firearm(gun));
 
-        // An installed mod adds no carried weight of its own: the same loadout without the mod weighs the same.
-        ScriptedPlayer bare = new(loadout: WeaponTests.WithWeapons());
-        bare.Possess();
-        Assert.Equal(bare.Member.Inventory.Weight, inventory.Weight);
+        // An installed mod adds its own weight to the same loadout without it.
+        double modWeight = TestGameData.Items.Definitions.ItemWeight(modAsset);
+        Assert.True(modWeight > 0);
+        Assert.Equal(new RaidInventory(TestGameData.Items, WeaponTests.WithWeapons()).Weight + modWeight, inventory.Weight, precision: 9);
 
         IReadOnlyList<CarriedItem> carried = inventory.CarriedHome(RaidOutcomes.Extracted, out _);
         CarriedItem home = Assert.Single(carried, item => item.Place == CarriedPlaces.MainWeapon);
         Assert.Equal(weaponId, home.Item.InstanceId);
-        CarriedMod reported = Assert.Single(home.Mods!);
+        CarriedMod reported = Assert.Single(home.Mods);
         Assert.Equal(modSlot, reported.Slot);
         Assert.Equal(modId, reported.Item.InstanceId);
         Assert.Equal(modAsset, reported.Item.GameAssetId);
         Assert.Equal(0.8, reported.Item.Durability);
         Assert.Equal(1, reported.Item.MaxDurability);
+    }
+
+    [Fact]
+    public void A_dropped_modded_weapon_takes_its_mods_weight_along_and_comes_back_without_them()
+    {
+        RaidInventory inventory = new(TestGameData.Items, ModdedLoadout().Loadout);
+        ContainerItem gun = inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!;
+        double gunWeight = TestGameData.Items.UnitWeights[gun.AssetIndex] + (gun.AmmoInClip * TestGameData.Items.HeavyAmmo.Weight);
+        RaidInventory bare = new(TestGameData.Items, WeaponTests.WithWeapons());
+        InventoryCommand swap = ShieldTests.Swap(inventory.Loadout, InventoryBlackboard.Firearm1Slot, inventory.Loadout, InventoryBlackboard.Firearm1Slot);
+        InventoryCommand drop = swap with { Type = InventoryCommandType.DropItem };
+
+        Assert.True(inventory.Apply(drop));
+        Assert.True(inventory.TryTakeDropped(out ContainerItem dropped));
+
+        Assert.True(bare.Apply(drop));
+        Assert.Equal(bare.Weight, inventory.Weight, precision: 9);
+        Assert.DoesNotContain(inventory.CarriedHome(RaidOutcomes.Extracted), item => item.Mods.Count > 0);
+
+        // Its old mod container still holds the mods and is not given out again.
+        Assert.Equal(1, inventory.PickUp(dropped));
+        ContainerItem held = Assert.Single(inventory.Containers[inventory.Backpack].Items.OfType<ContainerItem>(), item => item.Id == gun.Id);
+        Assert.NotEqual(gun.ModContainerId, held.ModContainerId);
+        Assert.All(inventory.Containers[held.ModContainerId!.Value].Items, Assert.Null);
+        Assert.Equal(bare.Weight + gunWeight, inventory.Weight, precision: 9);
+        Assert.Empty(Assert.Single(inventory.CarriedHome(RaidOutcomes.Extracted), item => item.Item.InstanceId == gun.Id.ToString("D")).Mods);
+    }
+
+    [Fact]
+    public void A_modded_weapon_in_an_open_world_container_does_not_count_until_it_is_taken_back()
+    {
+        RaidInventory inventory = new(TestGameData.Items, ModdedLoadout().Loadout);
+        RaidInventory bare = new(TestGameData.Items, WeaponTests.WithWeapons());
+        double carried = inventory.Weight;
+        int loot = inventory.OpenWorldContainer([null], TestGameData.Items.UnitWeights);
+        Assert.Equal(loot, bare.OpenWorldContainer([null], TestGameData.Items.UnitWeights));
+
+        InventoryCommand away = ShieldTests.Swap(inventory.Loadout, InventoryBlackboard.Firearm1Slot, loot, 0);
+        Assert.True(inventory.Apply(away));
+        Assert.True(bare.Apply(away));
+        Assert.Equal(bare.Weight, inventory.Weight, precision: 9);
+
+        Assert.True(inventory.Apply(ShieldTests.Swap(loot, 0, inventory.Loadout, InventoryBlackboard.Firearm1Slot)));
+        Assert.Equal(carried, inventory.Weight, precision: 9);
+        Assert.Single(Assert.Single(inventory.CarriedHome(RaidOutcomes.Extracted), item => item.Place == CarriedPlaces.MainWeapon).Mods);
+    }
+
+    [Fact]
+    public void Every_quality_of_a_weapon_has_the_mod_slots_of_its_mod_container()
+    {
+        LoadoutDefinitions definitions = TestGameData.Items.Definitions;
+        Assert.All(definitions.All.Where(item => item.SlotConfig is StructuralItemSlots && definitions.SupportsCarriedItem(item.GameAssetId)), item =>
+            Assert.Equal(((StructuralItemSlots)item.SlotConfig!).SlotAssetIds.Count, TestGameData.Items.Traits.Of(definitions.UsableIndex(item.GameAssetId)).ModSlotCount));
     }
 
     // The loadout WeaponTests.WithWeapons builds, with a stat-changing mod installed in the first slot that accepts one.

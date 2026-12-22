@@ -11,22 +11,13 @@ public sealed class RaidResultModTests
     [Fact]
     public void A_carried_weapon_with_valid_mods_is_accepted()
     {
-        RaidResult result = Result([Mod(0, "mod-a"), Mod(1, "mod-b")]);
-        RaidResults.Validate(result);
+        RaidResults.Validate(Result([Mod(0, "mod-a"), Mod(1, "mod-b")]));
     }
 
     [Fact]
-    public void A_carried_weapon_without_a_reported_layout_is_accepted()
+    public void A_carried_weapon_without_mods_is_accepted()
     {
-        RaidResult result = Result(null);
-        RaidResults.Validate(result);
-    }
-
-    [Fact]
-    public void An_empty_reported_layout_is_accepted()
-    {
-        RaidResult result = Result([]);
-        RaidResults.Validate(result);
+        RaidResults.Validate(Result([]));
     }
 
     [Fact]
@@ -62,8 +53,8 @@ public sealed class RaidResultModTests
         Assert.Throws<InvalidDataException>(() => RaidResults.Validate(Result([same])));
     }
 
-    private static RaidResult Result(IReadOnlyList<CarriedMod>? mods) =>
-        new(s_ticket, 42, 0, RaidOutcomes.Extracted, [new CarriedItem(CarriedPlaces.MainWeapon, 0, Item("gun"), mods)]);
+    private static RaidResult Result(IReadOnlyList<CarriedMod> mods) =>
+        new(s_ticket, 42, 0, RaidOutcomes.Extracted, [new CarriedItem(CarriedPlaces.MainWeapon, 0, Item("gun")) { Mods = mods }]);
 
     private static CarriedMod Mod(int slot, string id) => new(slot, Item(id));
 

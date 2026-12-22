@@ -81,9 +81,46 @@ public sealed class LoadoutTreeTests
 
         LoadoutTree tree = LoadoutTree.Build(Definitions, contents, Structure);
         PlayerLoadout loadout = InventorySnapshots.Loadout(new InventorySnapshot(1, 0, tree.Items, tree.Roots));
-        Assert.Equivalent(contents, LoadoutTree.Parse(Definitions, loadout, allowInstalledMods: true), strict: true);
-        // A raid that does not carry mods itself refuses a loadout with one installed.
-        Assert.Throws<InvalidDataException>(() => LoadoutTree.Parse(Definitions, loadout));
+        Assert.Equivalent(contents, LoadoutTree.Parse(Definitions, loadout), strict: true);
+
+        // A mod slot refuses an item its definition does not allow.
+        PlayerLoadout misplaced = loadout with
+        {
+            Items = [.. loadout.Items.Select(item => item.InstanceId == mod.InstanceId ? item with { GameAssetId = RubberDuck } : item)],
+        };
+        Assert.Throws<InvalidDataException>(() => LoadoutTree.Parse(Definitions, misplaced));
+    }
+
+    [RealDataFact]
+    public void A_loadout_full_of_fully_modded_weapons_can_be_handed_to_a_raid()
+    {
+        ItemDescription weapon = Definitions.All.Where(item => item.SlotConfig is StructuralItemSlots && Definitions.SupportsCarriedItem(item.GameAssetId))
+            .MaxBy(item => ((StructuralItemSlots)item.SlotConfig!).SlotAssetIds.Count)!;
+        IReadOnlyList<long> modSlots = ((StructuralItemSlots)weapon.SlotConfig!).SlotAssetIds;
+        foreach (long? augment in Data.Menu.Augments.FrameAssetIds.Keys.Select(asset => (long?)asset).Prepend(null))
+        {
+            Dictionary<long, IReadOnlyList<InventoryItem?>> branches = [];
+            Dictionary<string, IReadOnlyList<InventoryItem?>> mods = [];
+            foreach (long branch in ((StructuralItemSlots)Definitions.ByAsset[s_loadout.StandardFrameAssetId].SlotConfig!).SlotAssetIds)
+            {
+                ItemSlotArray container = Definitions.Container(Definitions.FrameAssetId(augment), branch);
+                if (!((SingleItemSlot)Definitions.ByAsset[container.SlotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(weapon.GameAssetId))
+                {
+                    continue;
+                }
+
+                InventoryItem[] weapons = [.. Enumerable.Range(0, checked((int)container.NumberOfSlots)).Select(_ => Item(weapon.GameAssetId, 1))];
+                branches[branch] = weapons;
+                foreach (InventoryItem item in weapons)
+                {
+                    mods[item.InstanceId] = [.. modSlots.Select(slot => Item(((SingleItemSlot)Definitions.ByAsset[slot].SlotConfig!).AllowedSlotAssetIds[0], 1))];
+                }
+            }
+
+            LoadoutTree tree = LoadoutTree.Build(Definitions, new LoadoutContents(augment is { } equipped ? Item(equipped, 1) : null, branches) { Mods = mods }, Structure);
+            PlayerLoadout loadout = InventorySnapshots.Loadout(new InventorySnapshot(1, 0, tree.Items, tree.Roots));
+            Assert.Equal(mods.Count, LoadoutTree.Parse(Definitions, loadout).Mods.Count);
+        }
     }
 
     // A loadout filling a slot of every kind: augment, firearm, armor, backpack, quick-use and safe pocket.

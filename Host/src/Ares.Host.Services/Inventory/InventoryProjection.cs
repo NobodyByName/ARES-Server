@@ -57,9 +57,8 @@ internal sealed class InventoryProjection
             _allowed.Add(id, slot.AllowedAssetIds);
         }
 
-        // The mod slots of every carried weapon and armor accept the mods their structure allows.
-        foreach (InventoryArea area in (InventoryArea[])[InventoryArea.MainWeapon, InventoryArea.SecondaryWeapon, InventoryArea.Shield,
-            InventoryArea.Backpack, InventoryArea.QuickUse, InventoryArea.SafePockets])
+        // The mod slots of every owned weapon accept the mods their definition allows.
+        foreach (InventoryArea area in Enum.GetValues<InventoryArea>())
         {
             foreach (OwnedItem weapon in InventoryAreas.Items(inventory, area))
             {
@@ -84,35 +83,15 @@ internal sealed class InventoryProjection
                 (InventoryAreas.UsesSlots(area) ? owned.SingleOrDefault(stored => stored.Slot == index) : owned.SingleOrDefault()) is { } item ? Item(catalog, item) : null)];
         }
 
-        // The installed mods of every owned weapon, by weapon instance id and mod-slot index, for the loadout tree.
-        IReadOnlyDictionary<string, IReadOnlyList<InventoryItem?>> WeaponMods()
-        {
-            Dictionary<string, IReadOnlyList<InventoryItem?>> mods = new(StringComparer.Ordinal);
-            foreach (InventoryArea area in Enum.GetValues<InventoryArea>())
-            {
-                foreach (OwnedItem weapon in InventoryAreas.Items(inventory, area))
-                {
-                    if (weapon.Mods is not { Count: > 0 } installed
-                        || catalog.ByAsset[catalog.AssetId(weapon.Type)].SlotConfig is not StructuralItemSlots slots)
-                    {
-                        continue;
-                    }
+        // The installed mods of every owned weapon that holds any, by weapon instance id and mod-slot index.
+        IReadOnlyDictionary<string, IReadOnlyList<InventoryItem?>> WeaponMods() => Enum.GetValues<InventoryArea>()
+            .SelectMany(area => InventoryAreas.Items(inventory, area)).Where(weapon => weapon.Mods is [_, ..])
+            .ToDictionary(weapon => weapon.InstanceId, IReadOnlyList<InventoryItem?> (weapon) =>
+                [.. ((StructuralItemSlots)catalog.ByAsset[catalog.AssetId(weapon.Type)].SlotConfig!).SlotAssetIds.Select((_, index) => InstalledMod(weapon, index))],
+                StringComparer.Ordinal);
 
-                    InventoryItem?[] bySlot = new InventoryItem?[slots.SlotAssetIds.Count];
-                    foreach (OwnedItem mod in installed)
-                    {
-                        if (mod.Slot is { } slot && slot >= 0 && slot < bySlot.Length)
-                        {
-                            bySlot[slot] = Item(catalog, mod);
-                        }
-                    }
-
-                    mods[weapon.InstanceId] = bySlot;
-                }
-            }
-
-            return mods;
-        }
+        InventoryItem? InstalledMod(OwnedItem weapon, int index) =>
+            weapon.Mods?.FirstOrDefault(mod => mod.Slot == index) is { } installed ? Item(catalog, installed) : null;
 
         // Registers the position and allowed mods of each of a weapon's mod slots, so a move can target them.
         void RegisterModSlots(OwnedItem weapon, InventoryArea area)
@@ -124,12 +103,14 @@ internal sealed class InventoryProjection
 
             for (int index = 0; index < slots.SlotAssetIds.Count; index++)
             {
-                if (catalog.ByAsset[slots.SlotAssetIds[index]].SlotConfig is SingleItemSlot single)
+                if (catalog.ByAsset[slots.SlotAssetIds[index]].SlotConfig is not SingleItemSlot single)
                 {
-                    string id = StructuralId(userId, "items/" + weapon.InstanceId + "/" + index.ToString(CultureInfo.InvariantCulture));
-                    _positions[id] = new InventoryPosition(area, index, ParentItemId: weapon.InstanceId);
-                    _allowed[id] = single.AllowedSlotAssetIds;
+                    continue;
                 }
+
+                string id = StructuralId(userId, "items/" + weapon.InstanceId + "/" + index.ToString(CultureInfo.InvariantCulture));
+                _positions.Add(id, new InventoryPosition(area, index, WeaponId: weapon.InstanceId));
+                _allowed.Add(id, single.AllowedSlotAssetIds);
             }
         }
 
@@ -137,9 +118,9 @@ internal sealed class InventoryProjection
         string StashModSlot(OwnedItem weapon, long slotAsset, int index)
         {
             List<string> modChildren = [];
-            if (weapon.Mods?.FirstOrDefault(mod => mod.Slot == index) is { } mod)
+            if (InstalledMod(weapon, index) is { } mod)
             {
-                items.Add(Item(catalog, mod));
+                items.Add(mod);
                 modChildren.Add(mod.InstanceId);
             }
 
@@ -149,7 +130,7 @@ internal sealed class InventoryProjection
         }
 
         // A stash slot, its owned container tier and the stored items.
-        string BuildNode(long asset, string path, InventoryPosition? position)
+        string BuildNode(long asset, string path, InventoryPosition position)
         {
             ItemDescription definition = catalog.ByAsset[asset];
             string id = StructuralId(userId, path);
@@ -166,19 +147,12 @@ internal sealed class InventoryProjection
                     int count = checked((int)array.NumberOfSlots);
                     for (int index = 0; index < count; index++)
                     {
-                        InventoryPosition? next = position is null ? null
-                            : position with { Index = position.Index + index };
-                        children.Add(BuildNode(array.SlotAssetId, path + "/" + index.ToString(CultureInfo.InvariantCulture), next));
+                        children.Add(BuildNode(array.SlotAssetId, path + "/" + index.ToString(CultureInfo.InvariantCulture),
+                            position with { Index = position.Index + index }));
                     }
 
                     break;
                 case SingleItemSlot { IsRequired: false } single:
-                    if (position is null)
-                    {
-                        // Slots without a position stay empty: weapon mod slots.
-                        break;
-                    }
-
                     _positions.Add(id, position);
                     _allowed.Add(id, single.AllowedSlotAssetIds);
                     OwnedItem? owned = InventoryAreas.Items(inventory, position.Area)
@@ -192,7 +166,6 @@ internal sealed class InventoryProjection
                         }
 
                         // The menu shows a weapon's mod slots only from these child nodes; an installed mod rides in its slot.
-                        RegisterModSlots(owned, InventoryArea.Stash);
                         List<string> modSlots = catalog.ByAsset[itemAsset].SlotConfig is StructuralItemSlots weaponSlots
                             ? [.. weaponSlots.SlotAssetIds.Select((slot, index) => StashModSlot(owned, slot, index))]
                             : [];
@@ -229,8 +202,8 @@ internal sealed class InventoryProjection
     internal static InventoryProjection ForOperations(InventoryCatalog catalog, long userId, PlayerInventory inventory) =>
         new(catalog, userId, inventory, allowOverflow: true);
 
-    internal InventoryPosition Position(string slotId) => _positions.GetValueOrDefault(slotId)
-        ?? throw new InvalidDataException("Unknown inventory destination slot");
+    /// <summary>The position of a slot; null for a slot this inventory does not have.</summary>
+    internal InventoryPosition? FindPosition(string slotId) => _positions.GetValueOrDefault(slotId);
 
     internal bool Allows(string slotId, string itemType) => _allowed.TryGetValue(slotId, out IReadOnlyList<long>? assets)
         && assets.Contains(_catalog.AssetId(itemType));
@@ -286,10 +259,7 @@ internal sealed class InventoryProjection
 
             foreach (OwnedItem item in contents)
             {
-                if (item is not { InstanceId.Length: > 0 and <= 128, Type.Length: > 0 and <= 256, Quantity: > 0, ETag.Length: <= 128, UpdatedAt: >= 0 }
-                    || item.InstanceId.Any(char.IsControl) || !ids.Add(item.InstanceId)
-                    || !double.IsFinite(item.Durability) || !double.IsFinite(item.MaxDurability)
-                    || item.Durability < 0 || item.MaxDurability < item.Durability
+                if (!ValidItem(item) || !ids.Add(item.InstanceId)
                     || !InventoryAreas.UsesSlots(area) && item.Slot is not null
                     || InventoryAreas.UsesSlots(area) && (item.Slot is not { } slot || slot < 0 || slot >= InventorySnapshots.MaximumItems || !allowOverflow && slot >= capacity || !slots.Add(slot)))
                 {
@@ -309,23 +279,16 @@ internal sealed class InventoryProjection
                 }
 
                 // Installed mods: one per mod slot, an item the slot allows, with a unique identity.
-                if (item.Mods is { } mods)
+                IReadOnlyList<long> modSlots = definition.SlotConfig is StructuralItemSlots weaponSlots ? weaponSlots.SlotAssetIds : [];
+                HashSet<int> occupied = [];
+                foreach (OwnedItem mod in item.Mods ?? [])
                 {
-                    int modSlotCount = definition.SlotConfig is StructuralItemSlots weaponSlots ? weaponSlots.SlotAssetIds.Count : 0;
-                    HashSet<int> modSlots = [];
-                    foreach (OwnedItem mod in mods)
+                    if (!ValidItem(mod) || !ids.Add(mod.InstanceId) || mod is not { Quantity: 1, Mods: null, Slot: { } modSlot and >= 0 }
+                        || modSlot >= modSlots.Count || !occupied.Add(modSlot)
+                        || catalog.ByAsset[modSlots[modSlot]].SlotConfig is not SingleItemSlot single
+                        || !single.AllowedSlotAssetIds.Contains(catalog.AssetId(mod.Type)))
                     {
-                        if (mod is not { InstanceId.Length: > 0 and <= 128, Quantity: 1, Slot: { } modSlot }
-                            || mod.InstanceId.Any(char.IsControl) || !ids.Add(mod.InstanceId)
-                            || modSlot < 0 || modSlot >= modSlotCount || !modSlots.Add(modSlot)
-                            || !double.IsFinite(mod.Durability) || !double.IsFinite(mod.MaxDurability)
-                            || mod.Durability < 0 || mod.MaxDurability < mod.Durability
-                            || definition.SlotConfig is not StructuralItemSlots modSlotDefs
-                            || catalog.ByAsset[modSlotDefs.SlotAssetIds[modSlot]].SlotConfig is not SingleItemSlot single
-                            || !single.AllowedSlotAssetIds.Contains(catalog.AssetId(mod.Type)))
-                        {
-                            throw new InvalidDataException("Invalid installed weapon mod");
-                        }
+                        throw new InvalidDataException("Invalid installed weapon mod");
                     }
                 }
             }
@@ -333,6 +296,12 @@ internal sealed class InventoryProjection
 
         return inventory;
     }
+
+    // Whether an owned item, installed or not, is well formed by itself.
+    private static bool ValidItem(OwnedItem? item) =>
+        item is { InstanceId.Length: > 0 and <= 128, Type.Length: > 0 and <= 256, Quantity: > 0, ETag.Length: <= 128, UpdatedAt: >= 0 }
+        && !item.InstanceId.Any(char.IsControl) && double.IsFinite(item.Durability) && double.IsFinite(item.MaxDurability)
+        && item.Durability >= 0 && item.MaxDurability >= item.Durability;
 
     private static InventoryItem Item(InventoryCatalog catalog, OwnedItem owned) => new(owned.InstanceId, catalog.AssetId(owned.Type), owned.Quantity, [],
         owned.Durability, owned.MaxDurability, "", owned.ETag, owned.UpdatedAt);
