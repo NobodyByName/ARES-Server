@@ -178,6 +178,11 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             if (_active is { } old && _guns.TryGetValue(old, out HeldFirearm? previousGun))
             {
                 PutAway(previousGun, frame);
+                if (hand.Offhand != old)
+                {
+                    // Behind a quick-use item, or drawn again at once, a gun keeps its cooldown.
+                    previousGun.FireCooldownUnits = 0;
+                }
             }
 
             _active = equipped?.Id;
@@ -209,8 +214,11 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         FiringTick tick = new(frame, gun, Stats(equipped), input, zoomed, _mood.Combat, this);
         if (frame >= gun.ReadyAt)
         {
-            TakeBufferedFireForGun(gun, input, frame, hand);
-            Dispatch(gun, tick);
+            Dispatch(gun, tick, TakeBufferedFireForGun(gun, input, frame, hand));
+        }
+        else
+        {
+            DropEarlyPress(gun, frame, WeaponItemDefaults.InputBufferSeconds);
         }
 
         gun.Firing.Update(tick);

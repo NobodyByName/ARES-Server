@@ -27,7 +27,10 @@ public sealed partial class RaidWeapons : IFirearmMagazine
     }
 
     /// <summary>What the gun does once its timer has run out: a reload step, a shot, the end of a cycle, or a press.</summary>
-    private void Dispatch(HeldFirearm gun, in FiringTick tick)
+    /// <param name="gun">The gun in hand.</param>
+    /// <param name="tick">The input frame.</param>
+    /// <param name="buffered">Whether the idle gun takes a buffered trigger press.</param>
+    private void Dispatch(HeldFirearm gun, in FiringTick tick, bool buffered)
     {
         uint frame = tick.Frame;
         bool pressed = tick.Input.FireDown && (!_fireDown || tick.Input.FirePressed);
@@ -52,7 +55,7 @@ public sealed partial class RaidWeapons : IFirearmMagazine
                 break;
             case FirearmProtocol.WaitForBoltActionState:
                 // The bolt cycles once the character stops aiming, or on a press.
-                if (!tick.Input.SecondaryDown || pressed)
+                if (!tick.Zoomed || pressed)
                 {
                     gun.State = FirearmProtocol.BoltActionState;
                     gun.SetTimer(frame, (long)Units(tick.Stats.Firearm.CooldownSeconds), beforeStep: false);
@@ -67,7 +70,7 @@ public sealed partial class RaidWeapons : IFirearmMagazine
                 }
 
                 break;
-            case WeaponProtocol.IdleState when pressed && !tick.Broken && tick.Input is { AllowPrimary: true, FireBlocked: false }:
+            case WeaponProtocol.IdleState when !tick.Broken && (buffered || (pressed && tick.Input is { AllowPrimary: true, FireBlocked: false })):
                 if (tick.Loaded && gun.ReloadStep == NoReloadStep)
                 {
                     gun.Firing.Press(tick);

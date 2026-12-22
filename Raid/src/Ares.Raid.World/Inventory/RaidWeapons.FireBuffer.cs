@@ -2,6 +2,7 @@ using Ares.Raid.World.Movement;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using static Ares.Raid.World.Inventory.SimulationUnits;
 
 namespace Ares.Raid.World.Inventory;
 
@@ -11,8 +12,8 @@ namespace Ares.Raid.World.Inventory;
 /// it lasts until <see cref="InventoryStateFields.MaxFireBufferTime"/> after its start. Every held item buffers its
 /// presses. The item in hand takes the buffer when its primary use starts: a quick-use or hand item on a frame after the
 /// hand settled (the draw's last frame does not run the item) with the use allowed and possible, the firearm when it is
-/// idle and ready with its fire allowed. A buffered press is how a press made during a draw starts the use once the draw
-/// is over.
+/// idle and ready with its fire allowed. A buffered press is how a press made during a draw, a reload or a bolt cycle
+/// starts the use once that is over. One made between two shots is lost, unless the next shot is due right after it.
 /// </summary>
 public sealed partial class RaidWeapons
 {
@@ -59,11 +60,29 @@ public sealed partial class RaidWeapons
         }
     }
 
-    /// <summary>A buffered press the firearm in hand takes: idle, ready, not broken and its fire allowed (it fires on a new press).</summary>
-    private void TakeBufferedFireForGun(HeldFirearm gun, WeaponInput input, uint frame, HandState hand)
+    /// <summary>
+    /// Whether the firearm in hand, whose timer has run out, takes a press: this frame's, or one buffered during its
+    /// draw, its reload or its bolt cycle. It takes one while idle, not broken and allowed to fire.
+    /// </summary>
+    private bool TakeBufferedFireForGun(HeldFirearm gun, WeaponInput input, uint frame, HandState hand)
     {
-        if (_buffer.Buffered && gun.State == WeaponProtocol.IdleState && Loaded(gun).Durability > 0 && ItemUpdates(frame, hand)
-            && input is { AllowPrimary: true, FireBlocked: false })
+        if (!_buffer.Buffered || gun.State != WeaponProtocol.IdleState || Loaded(gun).Durability <= 0 || !ItemUpdates(frame, hand)
+            || input is not { AllowPrimary: true, FireBlocked: false })
+        {
+            return false;
+        }
+
+        TakeBufferedFire();
+        return true;
+    }
+
+    /// <summary>
+    /// Drops the buffered press while the time between two shots runs, up to <paramref name="wait"/> seconds before its
+    /// end: such a press fires nothing, however long it is held.
+    /// </summary>
+    private void DropEarlyPress(HeldFirearm gun, uint frame, double wait)
+    {
+        if (gun.State == WeaponProtocol.FiringState && gun.Remaining(frame) > Units(wait))
         {
             TakeBufferedFire();
         }

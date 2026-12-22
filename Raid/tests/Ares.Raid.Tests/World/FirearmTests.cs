@@ -19,6 +19,7 @@ public sealed class FirearmTests
     private const string PumpShotgun = "DA_Item_Shotgun_PumpAction_01";
     private const string BoltSniper = "DA_Item_SniperRifle_BoltAction_Medium_01";
     private const ulong Fire = (1UL << WeaponProtocol.FireDownBit) | (1UL << WeaponProtocol.AllowPrimaryBit);
+    private const ulong Pressed = 1UL << WeaponProtocol.FirePressedBit;
     private const ulong Reload = 1UL << WeaponProtocol.ReloadDownBit;
     private const ulong Aim = 1UL << WeaponProtocol.SecondaryDownBit;
     private const long Tick = PawnBlackboard.TimePerTick;
@@ -87,6 +88,45 @@ public sealed class FirearmTests
         Assert.Equal(1, weapons.ReloadsCompleted);
         Assert.Equal((stats.ClipSize, reserve - 2), (Loaded(inventory, gun).AmmoInClip, inventory.Reserve(gun)));
         Assert.Equal(reserve - 2, Reserve(weapons, done, TestGameData.Items.AmmoIndices[Ammo(gun)]));
+    }
+
+    [Fact]
+    public void A_press_between_two_shots_is_lost_until_the_next_shot_is_due()
+    {
+        (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(LightRifle, 30);
+        uint ready = 31 + (uint)Ceiling(Units(60 / Stats(inventory, gun).FireRate) - Tick);
+        weapons.Apply(new WeaponInput(31, Fire, 0, 0));
+        weapons.Apply(new WeaponInput(32, 0, 0, 0));
+        weapons.Apply(new WeaponInput(33, Fire | Pressed, 0, 0));
+        Run(weapons, 34, ready + 40, Fire);
+        Assert.Equal(1, weapons.ShotsFired);
+
+        // Pressed on the frame the time between shots ends, the shot goes on the next.
+        uint second = ready + 42;
+        uint due = second + ready - 31;
+        weapons.Apply(new WeaponInput(second, Fire | Pressed, 0, 0));
+        Run(weapons, second + 1, due - 1, 0);
+        weapons.Apply(new WeaponInput(due, Fire | Pressed, 0, 0));
+        Assert.Equal(2, weapons.ShotsFired);
+        Run(weapons, due + 1, due + 40, Fire);
+        Assert.Equal(3, weapons.ShotsFired);
+    }
+
+    [Fact]
+    public void A_press_during_a_reload_fires_once_the_gun_is_loaded()
+    {
+        (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(LightRifle, 30);
+        weapons.Apply(new WeaponInput(31, Fire | Pressed, 0, 0));
+        weapons.Apply(new WeaponInput(60, Reload, 0, 0));
+        uint loaded = 60 + (uint)Ceiling(Units(Stats(inventory, gun).ReloadSeconds) - Tick);
+        Run(weapons, 61, loaded - 3, 0);
+        weapons.Apply(new WeaponInput(loaded - 2, Fire | Pressed, 0, 0));
+        Run(weapons, loaded - 1, loaded, Fire);
+        Assert.Equal((1, 1), (weapons.ShotsFired, weapons.ReloadsCompleted));
+
+        Run(weapons, loaded + 1, loaded + 30, Fire);
+
+        Assert.Equal(2, weapons.ShotsFired);
     }
 
     [Fact]

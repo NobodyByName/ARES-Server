@@ -148,6 +148,9 @@ public static class WeaponItemDefaults
     /// <summary><c>AutoReloadDelay</c>, in seconds.</summary>
     public const double AutoReloadDelaySeconds = 0.4;
 
+    /// <summary><c>InputBufferMaxWaitTime</c>, in seconds.</summary>
+    public const double InputBufferSeconds = 0.01;
+
     /// <summary><c>bPartialReload</c>.</summary>
     public const bool PartialReload = false;
 
