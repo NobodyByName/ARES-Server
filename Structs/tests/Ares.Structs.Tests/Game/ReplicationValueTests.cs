@@ -113,6 +113,63 @@ public sealed class ReplicationValueTests
     }
 
     [Fact]
+    public void Arrays_of_structs_without_their_own_serializer_are_sent_as_their_count_and_each_elements_members()
+    {
+        RpcCodec codec = new(new ValueCodec(Catalog, [KnownEnums.ExperienceRewardSource]));
+        Dictionary<string, object?> log = new() { [PropertyNames.Entries] = new object?[] { Entry(5, 709), Entry(-6, 2350) } };
+        Dictionary<string, object?> rewards = new()
+        {
+            [PropertyNames.Rewards] = new object?[]
+            {
+                new Dictionary<string, object?>
+                {
+                    [PropertyNames.Reason] = (ulong)ExperienceRewardSource.ExtractionBoost,
+                    [PropertyNames.XpMultiplier] = 0.2,
+                    [PropertyNames.ItemAssetId] = 7L,
+                    [PropertyNames.ItemAmountGrantedByServer] = 0L,
+                    [PropertyNames.SoftCapAmount] = -1L,
+                },
+            },
+        };
+        ActorContentBlock block = codec.Call(PlayerClasses.PlayerController.Class, FunctionNames.ReceiveXpData,
+            new Dictionary<string, object?> { [PropertyNames.XpEventLog] = log, [PropertyNames.XpBasedRewardsLog] = rewards }, RpcDirection.Client);
+
+        // Worked out by hand: a presence bit, a 16-bit count and 64 + 32 bits per entry, then a presence bit, a 16-bit count
+        // and 3 + 4 x 64 bits per reward.
+        (NetField field, ActorFieldPayload payload) = Assert.Single(codec.ReadFields(PlayerClasses.PlayerController.Class, block, RpcDirection.Client));
+        Assert.Equal(1 + 16 + (2 * 96) + 1 + 16 + 3 + (4 * 64), payload.PayloadBits);
+        Assert.Equal("05000a000000000000008a050000f4ffffffffffffff5d120000060040333333333333f9e7000000000000000000000000000000e0ffffffffffffff1f", Convert.ToHexStringLower(payload.Payload));
+
+        Dictionary<string, object?> decoded = codec.ReadParameters(field, payload);
+        Assert.Equivalent(log, decoded[PropertyNames.XpEventLog], strict: true);
+        Assert.Equivalent(rewards, decoded[PropertyNames.XpBasedRewardsLog], strict: true);
+        Assert.Equal(block.Payload, codec.Call(PlayerClasses.PlayerController.Class, FunctionNames.ReceiveXpData, decoded, RpcDirection.Client).Payload);
+        Assert.Throws<InvalidPacketException>(() => codec.Call(PlayerClasses.PlayerController.Class, FunctionNames.ReceiveXpData, new Dictionary<string, object?>
+        {
+            [PropertyNames.XpEventLog] = new Dictionary<string, object?> { [PropertyNames.Entries] = Enumerable.Repeat<object?>(Entry(5, 1), 129).ToArray() },
+            [PropertyNames.XpBasedRewardsLog] = null,
+        }, RpcDirection.Client));
+        return;
+
+        static Dictionary<string, object?> Entry(long category, int amount) => new() { [PropertyNames.CategoryId] = category, [PropertyNames.XpAmount] = amount };
+    }
+
+    [Fact]
+    public void An_empty_array_of_structs_in_a_struct_is_sent_as_its_count()
+    {
+        RpcCodec codec = new(Values());
+        ActorContentBlock block = codec.Call(PlayerClasses.PlayerController.Class, FunctionNames.ReceiveXpData, new Dictionary<string, object?>
+        {
+            [PropertyNames.XpEventLog] = new Dictionary<string, object?> { [PropertyNames.Entries] = Array.Empty<object?>() },
+            [PropertyNames.XpBasedRewardsLog] = new Dictionary<string, object?> { [PropertyNames.Rewards] = Array.Empty<object?>() },
+        }, RpcDirection.Client);
+
+        ActorFieldPayload payload = Assert.Single(codec.ReadFields(PlayerClasses.PlayerController.Class, block, RpcDirection.Client)).Payload;
+        Assert.Equal(34, payload.PayloadBits);
+        Assert.Equal([1, 0, 2, 0, 0], payload.Payload);
+    }
+
+    [Fact]
     public void End_of_round_and_spectator_components_have_their_call_fields()
     {
         RpcCodec codec = new(Values());

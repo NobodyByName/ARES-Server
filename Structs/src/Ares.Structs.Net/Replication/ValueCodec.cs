@@ -61,8 +61,10 @@ public sealed partial class ValueCodec
     private const string ObjectClass = "/Script/CoreUObject.Object";
     private const string SceneComponentClass = "/Script/Engine.SceneComponent";
     private const string ActorClass = "/Script/Engine.Actor";
-    private const int MaxArrayElements = 128;
     private const int MaxTagLength = 1024;
+
+    /// <summary>Most elements of an array value.</summary>
+    internal const int MaxArrayElements = 128;
 
     private readonly Dictionary<string, ulong> _enumMaxima = new(StringComparer.Ordinal);
     private readonly Dictionary<ulong, string> _mappedObjects;
@@ -400,7 +402,10 @@ public sealed partial class ValueCodec
         return double.IsFinite(value) ? value : throw new InvalidPacketException("Non-finite number");
     }
 
-    private bool IsSupportedArray(PropertyDefinition property) =>
+    /// <summary>Whether an array property's elements have a value of their own here, some structs' among them.</summary>
+    /// <param name="property">The array property.</param>
+    /// <returns>True when the codec writes and reads the array.</returns>
+    internal bool IsSupportedArray(PropertyDefinition property) =>
         property.Inner is { } inner && (Catalog.Property(inner).TypePath is LevelVisibilityStruct or TenancyUserIdStruct or CompactPlayerProfileStruct
             || Catalog.Property(inner).Kind is PropertyKind.Int64Property or PropertyKind.ObjectProperty);
 

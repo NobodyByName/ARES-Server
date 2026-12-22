@@ -54,6 +54,22 @@ public enum ViewTargetBlendFunction : byte
     PreBlended = 4,
 }
 
+/// <summary>What a reward based on a round's experience is given for (<c>EXPBasedRewardSource</c>).</summary>
+public enum ExperienceRewardSource : byte
+{
+    /// <summary>Extra experience for extracting.</summary>
+    ExtractionBoost = 0,
+
+    /// <summary>Extra experience from an expedition.</summary>
+    ExpeditionBoost = 1,
+
+    /// <summary>Points for a live event.</summary>
+    LiveEventPoints = 2,
+
+    /// <summary>Extra experience for playing in a Korean PC cafe.</summary>
+    KoreaPcCafeBoost = 3,
+}
+
 /// <summary>Replicated enums whose wire width is not given by the replication schema alone.</summary>
 public static class KnownEnums
 {
@@ -122,4 +138,11 @@ public static class KnownEnums
     /// Global (1); the appended native maximum (2) sets the wire width of two bits.
     /// </summary>
     public static EnumDefinition PingBroadcastType { get; } = new(EnumPaths.EPioneerPingBroadcastType, 2, ["Squad", "Global"]);
+
+    /// <summary>
+    /// What a reward based on a round's experience is given for (<see cref="Replication.ExperienceRewardSource"/>). The script
+    /// enum's largest value is KoreaPCCafeXPBoost (3); the appended native maximum (4) sets the wire width of three bits.
+    /// </summary>
+    public static EnumDefinition ExperienceRewardSource { get; } =
+        new(EnumPaths.ExpBasedRewardSource, 4, ["ExtractionXPBoost", "ExpeditionXPBoost", "LiveEventPoints", "KoreaPCCafeXPBoost"]);
 }

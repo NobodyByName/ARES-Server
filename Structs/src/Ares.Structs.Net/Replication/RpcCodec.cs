@@ -8,7 +8,8 @@ namespace Ares.Structs.Net.Replication;
 /// Network function calls: a field payload addressed by the class's field table, holding the parameters.
 /// Each parameter except booleans has a presence bit; parameters at their default are not sent (structs
 /// always are, unless given as null). A struct without its own serializer is sent as its members, given as a
-/// dictionary by name.
+/// dictionary by name; an array of such structs, given as a list of them, as its 16-bit element count and then each
+/// element's members.
 /// </summary>
 /// <param name="values">Value codec.</param>
 public sealed class RpcCodec(ValueCodec values)
@@ -192,8 +193,31 @@ public sealed class RpcCodec(ValueCodec values)
         property.Children.Select(_values.Catalog.Property).Where(member => (member.Flags & PropertyFlags.RepSkip) == 0)
             .Select(member => member.ArrayDim == 1 ? member : throw new InvalidPacketException("Static array members are not supported"));
 
+    // The element of an array of structs without their own serializer; null for any other property, and for the structs the
+    // value codec has a type for (such as player profiles).
+    private PropertyDefinition? PlainStructElement(PropertyDefinition property) =>
+        property is { Kind: PropertyKind.ArrayProperty, Inner: { } inner } && !_values.IsSupportedArray(property)
+            && _values.Catalog.Property(inner) is var element && IsPlainStruct(element) ? element : null;
+
     private void WriteValue(BitWriter writer, PropertyDefinition property, object? value)
     {
+        if (PlainStructElement(property) is { } element)
+        {
+            IReadOnlyList<object?> elements = value as IReadOnlyList<object?> ?? throw new InvalidPacketException("Array parameters need a list");
+            if (elements.Count > ValueCodec.MaxArrayElements)
+            {
+                throw new InvalidPacketException("Too many array elements");
+            }
+
+            writer.WriteBits((uint)elements.Count, 16);
+            foreach (object? item in elements)
+            {
+                WriteValue(writer, element, item);
+            }
+
+            return;
+        }
+
         if (!IsPlainStruct(property))
         {
             _values.Write(writer, property, value);
@@ -218,10 +242,29 @@ public sealed class RpcCodec(ValueCodec values)
         }
     }
 
-    private object ReadValue(BitReader reader, PropertyDefinition property) =>
-        IsPlainStruct(property)
-            ? Members(property).ToDictionary(member => member.Name, member => ReadValue(reader, member), StringComparer.Ordinal)
-            : _values.Read(reader, property);
+    private object ReadValue(BitReader reader, PropertyDefinition property)
+    {
+        if (PlainStructElement(property) is not { } element)
+        {
+            return IsPlainStruct(property)
+                ? Members(property).ToDictionary(member => member.Name, member => ReadValue(reader, member), StringComparer.Ordinal)
+                : _values.Read(reader, property);
+        }
+
+        int count = (int)reader.ReadBits(16);
+        if (count > ValueCodec.MaxArrayElements)
+        {
+            throw new InvalidPacketException("Too many array elements");
+        }
+
+        object[] elements = new object[count];
+        for (int index = 0; index < count; index++)
+        {
+            elements[index] = ReadValue(reader, element);
+        }
+
+        return elements;
+    }
 
     private PropertyDefinition Parameter(string path)
     {
