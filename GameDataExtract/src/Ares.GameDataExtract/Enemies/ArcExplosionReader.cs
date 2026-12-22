@@ -1,0 +1,205 @@
+using System.Collections.Immutable;
+using Ares.Common.GameData;
+using Ares.GameDataExtract.Animations;
+using Ares.GameDataExtract.Enemies.Abilities;
+using Ares.GameDataExtract.Items;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
+using Ares.Structs.Core.Assets;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
+
+namespace Ares.GameDataExtract.Enemies;
+
+/// <summary>The explosions of ARC classes (see <see cref="ArcExplosionReader"/>).</summary>
+/// <param name="Sets">The explosions of each class that has any, ordered by class path (ordinal).</param>
+/// <param name="Skipped">The explosions the reader does not support, by class path (ordinal) and id.</param>
+internal sealed record ArcExplosionData(ImmutableArray<ArcExplosionSet> Sets, ImmutableArray<SkippedArcCapability> Skipped);
+
+/// <summary>
+/// Reads the explosions of ARC classes: the capabilities whose ability derives from the explode ability script. The wind-up
+/// comes from the capability's state machine (see <see cref="TurretStateMachineReader"/>) and the timer from the ability.
+/// What the blast does is in the ARC's explode service, a component of its class: the damage effect (see
+/// <see cref="DamageEffectReader"/>), the sphere it reaches and the parts it breaks. Values no object stores take
+/// <see cref="ArcExplosionDefaults"/>. An explosion with settings that change who it damages or how, and that this reader
+/// does not read, is left out and listed with the reason.
+/// </summary>
+internal sealed class ArcExplosionReader
+{
+    private const string ExplodeAbility = "UExplodeAbility";
+    private const string ExplodeService = "UPioneerConstructableExplodeService";
+    private const string SphereTargetType = "UPioneerSphereTargetType";
+    private const string Settings = "DefaultPartExplosionSettings";
+    private const string FalloffCurve = "DamageFalloffCurve";
+    private const string ActivationPattern = "ActivationPattern";
+
+    private readonly ItemSources _sources;
+    private readonly ArcBlueprints _blueprints;
+    private readonly ArcCapabilityReader _capabilities;
+    private readonly TurretStateMachineReader _stateMachines;
+    private readonly DamageEffectReader _effects;
+
+    /// <summary>A reader over <paramref name="sources"/>.</summary>
+    public ArcExplosionReader(ItemSources sources)
+    {
+        _sources = sources;
+        _blueprints = new ArcBlueprints(sources);
+        _capabilities = new ArcCapabilityReader(sources);
+        _stateMachines = new TurretStateMachineReader(sources);
+        _effects = new DamageEffectReader(sources);
+    }
+
+    /// <summary>The explosions of each of <paramref name="arcs"/>, with parts from the damage models <paramref name="models"/> (by class path).</summary>
+    /// <exception cref="InvalidDataException">An ARC has no damage model or its data is malformed.</exception>
+    public ArcExplosionData Read(IEnumerable<ArchetypeClass> arcs, IReadOnlyDictionary<string, ArcDamageModel> models)
+    {
+        List<ArcExplosionSet> sets = [];
+        List<SkippedArcCapability> skipped = [];
+        foreach (ArchetypeClass arc in arcs.OrderBy(arc => arc.Class, StringComparer.Ordinal))
+        {
+            ArcDamageModel model = models.GetValueOrDefault(arc.Class) ?? throw new InvalidDataException($"{arc.Class} has no damage model");
+            List<ArcExplosion> explosions = [];
+            foreach (ArcCapability capability in _capabilities.Read(model).Where(Explodes))
+            {
+                try
+                {
+                    explosions.Add(Explosion(capability, model));
+                }
+                catch (UnsupportedCapabilityException unsupported)
+                {
+                    skipped.Add(new SkippedArcCapability(capability.ArcClass, capability.Id, capability.Name, unsupported.Message));
+                }
+            }
+
+            if (explosions.Count > 0)
+            {
+                sets.Add(new ArcExplosionSet(arc.Class, explosions));
+            }
+        }
+
+        return new ArcExplosionData([.. sets], [.. skipped]);
+    }
+
+    private bool Explodes(ArcCapability capability) => capability.AbilityScript is { } script && _sources.Derives(script, ExplodeAbility);
+
+    /// <summary>The explosion of <paramref name="capability"/>, whose ability explodes, of the ARC of <paramref name="model"/>.</summary>
+    /// <exception cref="UnsupportedCapabilityException">It has settings this reader does not read.</exception>
+    /// <exception cref="InvalidDataException">Its data is malformed.</exception>
+    internal ArcExplosion Explosion(ArcCapability capability, ArcDamageModel model)
+    {
+        ExportRef abilityClass = capability.Ability ?? throw new ArgumentException("The capability grants no ability", nameof(capability));
+        ExportRef machineClass = capability.StateMachine ?? throw new UnsupportedCapabilityException("it has no Blueprint state machine");
+        if (!capability.CountsOnlyItsParts)
+        {
+            throw new UnsupportedCapabilityException("whether it works depends on parts other than its own");
+        }
+
+        PropertyBag turret = _stateMachines.Read(machineClass);
+        if (turret.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null) is { } pattern && !ActivatesOnce(pattern))
+        {
+            throw new UnsupportedCapabilityException($"{machineClass.Path} activates its ability more than once");
+        }
+
+        ExportRef service = Service(_blueprints.Export(capability.ArcClass));
+        PropertyBag ability = _blueprints.ScriptMembers(ArcBlueprints.ClassDefault(abilityClass));
+        if (_blueprints.ScriptHolder(service, Settings) is not ({ } holder, { } package))
+        {
+            throw new UnsupportedCapabilityException($"{service.Path} has no explosion settings");
+        }
+
+        PropertyBag settings = holder.Get<PropertyBag>(Settings);
+        if (_blueprints.ScriptMembers(service).Get<object[]>("PartExplosionSettingOverrides", []).Length > 0
+            || settings.Get<object[]>("AdditionalEffectApplications", []).Length > 0)
+        {
+            throw new UnsupportedCapabilityException($"{service.Path} has explosion settings per part or further effects");
+        }
+
+        ExportRef effect = Reference(settings, "ExplosionEffect", package);
+        GameplayTagQuery? destroyed = settings.Get("bIgnoreSelf", ArcExplosionDefaults.IgnoresSelf)
+            || settings.Get<PropertyBag?>("ForceDestroyPartQuery", null) is not { } query ? null : GameplayTagQuery.Of(query);
+        return new ArcExplosion(
+            capability.Id,
+            capability.Name,
+            capability.PartIds,
+            capability.RequiredIntactness,
+            capability.RequireTargetToStart,
+            machineClass.Path,
+            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindUpTime, 0),
+            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindDownTime, 0),
+            abilityClass.Path,
+            ArcDamageModelReader.Number(ability, "ExplosionTimer", ArcExplosionDefaults.TimerSeconds),
+            effect.Path,
+            _effects.Read(effect),
+            Area(Reference(settings, "TargetType", package)),
+            [.. model.Parts.Where(part => destroyed?.Matches(part.Tags) ?? false).Select(part => part.PartId)]);
+    }
+
+    /// <summary>The explode service of the class <paramref name="classExport"/> or of its nearest parent Blueprint class that has one.</summary>
+    private ExportRef Service(ExportRef classExport)
+    {
+        ExportRef? type = classExport;
+        while (type is { } current)
+        {
+            string prefix = current.Path + ":";
+            ExportRef[] found =
+            [
+                .. current.Package.Exports.Select(export => new ExportRef(current.Package, export))
+                    .Where(export => export.Path.StartsWith(prefix, StringComparison.Ordinal) && _sources.Packages.ScriptPath(export.Export.Class) is { } path
+                        && _sources.Layouts.NameOf(path, "U") is { } script && _sources.Derives(script, ExplodeService)),
+            ];
+            if (found.Length > 0)
+            {
+                return found.Length == 1 ? found[0] : throw new InvalidDataException($"{current.Path} has {found.Length} explode services");
+            }
+
+            type = current.Export.Super.Kind == PackageObjectKind.PackageImport ? _sources.Packages.Resolve(current.Package, current.Export.Super) : null;
+        }
+
+        throw new UnsupportedCapabilityException($"{classExport.Path} has no explode service of its own");
+    }
+
+    private ArcBlastArea Area(ExportRef targetClass)
+    {
+        if (_sources.Layouts.NameOf(_blueprints.ScriptClass(targetClass), "U") is not { } script || !_sources.Derives(script, SphereTargetType))
+        {
+            throw new UnsupportedCapabilityException($"{targetClass.Path} is no sphere");
+        }
+
+        ExportRef defaults = ArcBlueprints.ClassDefault(targetClass);
+        PropertyBag values = _blueprints.ScriptMembers(defaults);
+        if (values.Get("bUseSphericOcclusionSource", ArcExplosionDefaults.SphericOcclusionSource) || values.Get("bCheckTeam", ArcExplosionDefaults.ChecksTeam)
+            || values.Get("bAffectedByFacingDirection", false))
+        {
+            throw new UnsupportedCapabilityException($"{targetClass.Path} spares targets by team, by the way they face or by a source of some size");
+        }
+
+        return new ArcBlastArea(targetClass.Path, ArcDamageModelReader.Number(values, "Radius", ArcExplosionDefaults.Radius), Falloff(defaults),
+            values.Get("bAffectedByOcclusion", ArcExplosionDefaults.Occluded));
+    }
+
+    // The falloff curve of a target type's defaults; no keys when it has none.
+    private IReadOnlyList<FloatCurveKey> Falloff(ExportRef defaults)
+    {
+        if (_blueprints.ScriptHolder(defaults, FalloffCurve) is not ({ } own, { } package) || own.Get<ObjectReference>(FalloffCurve).Value == 0)
+        {
+            return [];
+        }
+
+        ExportRef curve = Reference(own, FalloffCurve, package);
+        return CurveKeyReader.ReadUnweighted(curve.Package, curve.Export);
+    }
+
+    /// <summary>Whether an activation pattern activates the ability once, whatever count it holds for the other kinds.</summary>
+    private static bool ActivatesOnce(PropertyBag pattern) => pattern.Get<object?>(ActivationPattern, null) switch
+    {
+        null => ArcWeaponDefaults.PatternKind == ArcActivationPatternKind.Single,
+        byte kind => kind == (byte)ArcActivationPatternKind.Single,
+        string name => name.EndsWith($"::{nameof(ArcActivationPatternKind.Single)}", StringComparison.Ordinal),
+        { } other => throw new InvalidDataException($"{ActivationPattern} holds a {other.GetType().Name}"),
+    };
+
+    private ExportRef Reference(PropertyBag values, string member, CookedPackage package) =>
+        values.Get<ObjectReference?>(member, null) is { Value: not 0 } reference
+            ? _sources.Packages.Reference(package, reference.Value) ?? throw new InvalidDataException($"{package.Name}: {member} cannot be resolved")
+            : throw new UnsupportedCapabilityException($"{package.Name} sets no {member}");
+}

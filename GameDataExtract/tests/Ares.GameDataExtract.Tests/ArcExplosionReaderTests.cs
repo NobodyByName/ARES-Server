@@ -1,0 +1,275 @@
+using Ares.Common.GameData;
+using Ares.GameDataExtract.Enemies;
+using Ares.GameDataExtract.Enemies.Abilities;
+using Ares.GameDataExtract.Items;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Registry;
+using Ares.GameDataExtract.Scripts;
+using Ares.Structs.Core.Assets;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
+
+namespace Ares.GameDataExtract.Tests;
+
+/// <summary>
+/// The explosion of an ARC whose parts are a root, a frame and a hull: a turret state machine winds it up, its ability has
+/// a timer, and the explode service of its parent class names the damage effect, the sphere and the part it breaks.
+/// </summary>
+public sealed class ArcExplosionReaderTests
+{
+    private const string Script = "/Script/Angelscript.";
+    private const string MachineScript = Script + "CapabilityStateMachine";
+    private const string AbilityScript = Script + "ExplodeAbility";
+    private const string ServiceScript = Script + "PioneerConstructableExplodeService";
+    private const string SphereScript = Script + "PioneerSphereTargetType";
+    private const string ArcScript = Script + "NuConstructable";
+    private const string EffectScript = GameplayEffectSchemas.GameplayEffectClass;
+    private const string CurveScript = "/Script/Engine.CurveFloat";
+    private const string CalculationScript = Script + "PioneerDamageCalculation";
+    private const string GeneratedClass = "/Script/SMSystem.SMBlueprintGeneratedClass";
+    private const string GraphStruct = "/Script/SMSystem.SMStateMachine";
+    private const string FrameTag = "Part.Decorator.ID.Frame";
+    private const string None = "None";
+    private const string DoubleProperty = "DoubleProperty";
+    private const string BoolProperty = "BoolProperty";
+    private const string StructProperty = "StructProperty";
+
+    private const string Arc = "/Game/Arc";
+    private const string ArcBase = "/Game/ArcBase";
+    private const string Ability = "/Game/GA_Explode";
+    private const string Effect = "/Game/GE_Blast";
+    private const string Sphere = "/Game/GETT_Blast";
+    private const string Curve = "/Game/Curve_Blast";
+    private const string Turret = "/Game/SM_Turret";
+    private const string Graph = "/Game/CSM_Explode";
+
+    // Chain indices: a graph node's template name and root flag, and an effect's executions.
+    private const int TemplateNameMember = 8;
+    private const int RootMember = 12;
+    private const int ExecutionsMember = 7;
+
+    private static readonly string[] s_turretMembers = [TurretStateMachineReader.WindUpTime, TurretStateMachineReader.WindDownTime, TurretStateMachineReader.LockBeforeActivation];
+
+    [Fact]
+    public void An_explosion_takes_its_values_from_the_state_machine_the_ability_and_the_explode_service()
+    {
+        ArcExplosion explosion = Read();
+
+        Assert.Equal((0, "Explode", 0.5, 0.25), (explosion.CapabilityId, explosion.Name, explosion.WindUpSeconds, explosion.TimerSeconds));
+        Assert.Equal([1], explosion.PartIds);
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Explosive, 60), Assert.Single(explosion.Damage));
+        Assert.Equal($"{Effect}.GE_Blast_C", explosion.DamageEffect);
+        Assert.Equal((300.0, true), (explosion.Area.Radius, explosion.Area.Occluded));
+        Assert.Equal([1], explosion.DestroyedPartIds);
+        Assert.Equal(
+            [new FloatCurveKey(0, 1, CurveInterpolation.Linear, 0, 0), new FloatCurveKey(0.8f, 1, CurveInterpolation.Cubic, 0.5f, 0.5f), new FloatCurveKey(1, 0.8f, CurveInterpolation.Cubic, -2, -2)],
+            explosion.Area.Falloff);
+    }
+
+    [Theory]
+    [InlineData("PhysicalDamage", ArcDamageType.Blunt)]
+    [InlineData("FireDamage", ArcDamageType.Thermal)]
+    [InlineData("ElectricDamage", ArcDamageType.Shock)]
+    public void The_captured_attribute_gives_the_damage_type(string attribute, ArcDamageType type) =>
+        Assert.Equal(new ArcAttackDamage(type, 60), Assert.Single(Read(attribute: attribute).Damage));
+
+    [Fact]
+    public void An_effect_that_changes_another_attribute_or_multiplies_is_not_supported()
+    {
+        Assert.Contains("no known damage", Assert.Throws<UnsupportedCapabilityException>(() => Read(attribute: "Health")).Message, StringComparison.Ordinal);
+        Assert.Contains("fixed amount", Assert.Throws<UnsupportedCapabilityException>(() => Read(operation: GameplayModifierOperation.MultiplyAdditive)).Message,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_sphere_that_spares_a_team_is_not_supported() =>
+        Assert.Contains("team", Assert.Throws<UnsupportedCapabilityException>(() => Read(checksTeam: true)).Message, StringComparison.Ordinal);
+
+    private static ArcExplosion Read(string attribute = "ExplosiveDamage", GameplayModifierOperation operation = GameplayModifierOperation.Override, bool checksTeam = false)
+    {
+        Dictionary<string, CookedPackage> packages = new(StringComparer.Ordinal)
+        {
+            [Arc] = Blueprint(Arc, "Arc", Import(0, 0), [], [ArcBase]),
+            [ArcBase] = Service(),
+            [Ability] = Blueprint(Ability, "GA_Explode", Native(AbilityScript), [.. Header(AbilityScript, "ExplosionTimer"), .. BitConverter.GetBytes(0.25), .. Trailer()]),
+            [Effect] = DamageEffect(attribute, operation),
+            [Sphere] = Blueprint(Sphere, "GETT_Blast", Native(SphereScript),
+                [
+                    .. checksTeam ? Header(SphereScript, "Radius", "DamageFalloffCurve", "bCheckTeam") : Header(SphereScript, "Radius", "DamageFalloffCurve"),
+                    .. BitConverter.GetBytes(300f), .. BitConverter.GetBytes(-2), .. checksTeam ? new byte[] { 1 } : [], .. Trailer(),
+                ], [Curve]),
+            [Curve] = CookedPackage.Parse(SyntheticArchives.Package(Curve, [("Curve_Blast", PackageObjectIndex.Null, Native(CurveScript), 1, FalloffCurve())])),
+            [Turret] = TurretMachine(),
+            [Graph] = GraphMachine(),
+        };
+        string[] scripts = [MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, GeneratedClass, GraphStruct];
+        PackageCache cache = new(packages.GetValueOrDefault, scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
+        ItemSources sources = new(cache, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current);
+        ArcDamageModel model = new($"{Arc}.Arc_C", 1, [Part(0, "Root"), Part(1, "Frame", FrameTag), Part(2, "Hull", "Part.Decorator.ID.Hull")], [], []);
+        ArcCapability capability = new(model.ArcClass, 0, "Explode", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Ability]), "UExplodeAbility");
+        return new ArcExplosionReader(sources).Explosion(capability, model);
+    }
+
+    private static ExportRef Class(CookedPackage package) => new(package, package.Exports[0]);
+
+    private static ArcDamagePart Part(int id, string bone, params string[] tags) =>
+        new(id, bone, tags, ArcResistanceGroup.Normal, id - 1, 20, false, false, false, false);
+
+    /// <summary>The parent class of the ARC, whose explode service is a component template of the class.</summary>
+    private static CookedPackage Service()
+    {
+        string[] exports = ["ArcBase_C", "Default__ArcBase_C", "Explode_GEN_VARIABLE"];
+        string[] names = [ArcBase, .. exports, FrameTag];
+        const string Settings = "DefaultPartExplosionSettings";
+        StructSchema settings = Schema(ServiceScript);
+        StructSchema members = settings.At(IndexOf(settings, Settings)).Field!.Type.Struct!;
+        byte[] service =
+        [
+            .. Header(ServiceScript, Settings),
+            .. PropertyBlocks.Header(IndexOf(members, "ExplosionEffect"), IndexOf(members, "TargetType"), IndexOf(members, "ForceDestroyPartQuery")),
+            .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(-3), .. FrameQuery(Array.IndexOf(names, FrameTag)), .. Trailer(),
+        ];
+        return CookedPackage.Parse(SyntheticArchives.Package(ArcBase,
+            [
+                (exports[0], PackageObjectIndex.Null, Native(GeneratedClass), 1, ClassBlock(0, [])),
+                (exports[1], PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 2, [.. PropertyBlocks.Header(), .. Trailer()]),
+                (exports[2], PackageObjectIndex.FromExport(0), Native(ServiceScript), 0, service),
+            ],
+            importedPackages: [Effect, Sphere],
+            importedHashes: [1],
+            imports: [Native(ArcScript), Import(0, 0), Import(1, 0)],
+            extraNames: [FrameTag],
+            supers: new Dictionary<int, PackageObjectIndex> { [0] = Native(ArcScript) }));
+    }
+
+    /// <summary>A tag query that matches the tag at <paramref name="name"/> of the name map.</summary>
+    private static byte[] FrameQuery(int name)
+    {
+        byte[] tokens = [0, 1, 1, 1, 0];
+        StructSchema query = EngineStructs.GameplayTagQuery;
+        return
+        [
+            .. PropertyBlocks.Header(IndexOf(query, "TagDictionary"), IndexOf(query, "QueryTokenStream")),
+            .. BitConverter.GetBytes(1), .. PropertyBlocks.Header(0), .. PropertyBlocks.Name(name),
+            .. BitConverter.GetBytes(tokens.Length), .. tokens,
+        ];
+    }
+
+    /// <summary>An effect whose one execution sets <paramref name="attribute"/> to 60.</summary>
+    private static CookedPackage DamageEffect(string attribute, GameplayModifierOperation operation)
+    {
+        byte[] modifier =
+        [
+            .. PropertyBlocks.Header(0, 3, 4),
+            .. PropertyBlocks.Header(0), .. PropertyBlocks.Header(0), .. PropertyBlocks.String(attribute),
+            (byte)operation,
+            .. PropertyBlocks.Header(1), .. PropertyBlocks.Header(0), .. BitConverter.GetBytes(60f),
+        ];
+        byte[] execution = [.. PropertyBlocks.Header(0, 2), .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(1), .. modifier];
+        return Blueprint(Effect, "GE_Blast", Native(EffectScript),
+            [.. PropertyBlocks.Header(ExecutionsMember), .. BitConverter.GetBytes(1), .. execution, .. Trailer()], calculation: true);
+    }
+
+    /// <summary>A falloff curve: full up to 0.8 of the radius, then down to 0.8 of the damage.</summary>
+    private static byte[] FalloffCurve()
+    {
+        return
+        [
+            .. PropertyBlocks.Header(0), .. PropertyBlocks.Header(0), .. BitConverter.GetBytes(3),
+            .. Key(0, 0, 1, 0), .. Key(2, 0.8f, 1, 0.5f), .. Key(2, 1, 0.8f, -2), .. Trailer(),
+        ];
+
+        static byte[] Key(byte interpolation, float time, float value, float tangent) =>
+        [
+            interpolation, 0, 0, .. BitConverter.GetBytes(time), .. BitConverter.GetBytes(value), .. BitConverter.GetBytes(tangent), .. BitConverter.GetBytes(0f),
+            .. BitConverter.GetBytes(tangent), .. BitConverter.GetBytes(0f),
+        ];
+    }
+
+    private static CookedPackage TurretMachine()
+    {
+        string[] extra = [DoubleProperty, BoolProperty, None, .. s_turretMembers];
+        string[] names = [Turret, "SM_Turret_C", "Default__SM_Turret_C", .. extra];
+        byte[] members =
+        [
+            .. s_turretMembers.SelectMany(member => member == TurretStateMachineReader.LockBeforeActivation
+                ? [.. Member(names, BoolProperty, member, 1), .. new byte[6]]
+                : Member(names, DoubleProperty, member, sizeof(double))),
+        ];
+        return Blueprint(Turret, "SM_Turret", Native(MachineScript), [.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(0.5), .. Trailer()],
+            declared: (s_turretMembers.Length, members), extraNames: extra);
+    }
+
+    /// <summary>The capability's state machine, which starts in the turret.</summary>
+    private static CookedPackage GraphMachine()
+    {
+        const string Template = "Turret_Reference";
+        const string Node = "TurretNode";
+        string[] exports = ["CSM_Explode_C", "Default__CSM_Explode_C", Template];
+        string[] extra = [StructProperty, None, Node];
+        string[] names = [Graph, .. exports, .. extra];
+        byte[] members = [.. Member(names, StructProperty, Node, 1), .. BitConverter.GetBytes(-2)];
+        return CookedPackage.Parse(SyntheticArchives.Package(Graph,
+            [
+                (exports[0], PackageObjectIndex.Null, Native(GeneratedClass), 1, ClassBlock(1, members)),
+                (exports[1], PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 0,
+                    [.. PropertyBlocks.Header(0), .. PropertyBlocks.Header(TemplateNameMember, RootMember), .. PropertyBlocks.Name(Array.IndexOf(names, Template)), 1, .. Trailer()]),
+                (exports[2], PackageObjectIndex.FromExport(0), Import(0, 0), 0, [.. PropertyBlocks.Header(), .. Trailer()]),
+            ],
+            importedPackages: [Turret],
+            importedHashes: [1, 2],
+            imports: [Native(MachineScript), Native(GraphStruct)],
+            extraNames: extra,
+            templates: new Dictionary<int, PackageObjectIndex> { [2] = Import(0, 1) },
+            supers: new Dictionary<int, PackageObjectIndex> { [0] = Native(MachineScript) }));
+    }
+
+    /// <summary>
+    /// A Blueprint class deriving from <paramref name="super"/> with class default block <paramref name="defaults"/>. Object
+    /// reference -1 is its super class, -2 the first of <paramref name="imported"/> or the damage calculation script.
+    /// </summary>
+    private static CookedPackage Blueprint(string path, string name, PackageObjectIndex super, byte[] defaults, string[]? imported = null,
+        (int Count, byte[] Members) declared = default, string[]? extraNames = null, bool calculation = false)
+    {
+        return CookedPackage.Parse(SyntheticArchives.Package(path,
+            [
+                ($"{name}_C", PackageObjectIndex.Null, Native(GeneratedClass), 1, ClassBlock(declared.Count, declared.Members ?? [])),
+                ($"Default__{name}_C", PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 2, defaults.Length > 0 ? defaults : [.. PropertyBlocks.Header(), .. Trailer()]),
+            ],
+            importedPackages: imported,
+            importedHashes: imported is null ? null : [1],
+            imports: calculation ? [super, Native(CalculationScript)] : imported is null ? [super] : [super, Import(0, 0)],
+            extraNames: extraNames,
+            supers: new Dictionary<int, PackageObjectIndex> { [0] = super }));
+    }
+
+    private static PackageObjectIndex Native(string path) => PackageObjectIndex.FromScriptPath(path);
+
+    /// <summary>The import of the export with public export hash number <paramref name="hash"/> of imported package <paramref name="package"/>.</summary>
+    private static PackageObjectIndex Import(int package, int hash) => new(((ulong)PackageObjectKind.PackageImport << 62) | ((ulong)package << 32) | (uint)hash);
+
+    private static StructSchema Schema(string script) => ScriptLayouts.Current.Schemas(ItemAssetSchemas.Natives).ForPath(script)!;
+
+    private static int IndexOf(StructSchema schema, string member) => Enumerable.Range(0, schema.ChainLength).First(i => schema.At(i).Field?.Name == member);
+
+    /// <summary>A header listing the members <paramref name="members"/> of a script class, in chain order.</summary>
+    private static byte[] Header(string script, params string[] members)
+    {
+        StructSchema schema = Schema(script);
+        return PropertyBlocks.Header([.. members.Select(member => IndexOf(schema, member))]);
+    }
+
+    private static byte[] Trailer() => new byte[4];
+
+    /// <summary>A class export: its own properties, the super class (the first import), no children, then its members.</summary>
+    private static byte[] ClassBlock(int count, byte[] members) =>
+        [.. PropertyBlocks.Header(), 0, 0, 0, 0, .. BitConverter.GetBytes(-1), .. BitConverter.GetBytes(0), .. BitConverter.GetBytes(count), .. members, .. new byte[8]];
+
+    /// <summary>A declared member up to what its type adds.</summary>
+    private static byte[] Member(string[] names, string type, string name, int size) =>
+    [
+        .. PropertyBlocks.Name(Array.IndexOf(names, type)), .. PropertyBlocks.Name(Array.IndexOf(names, name)), .. BitConverter.GetBytes(0), .. BitConverter.GetBytes(1),
+        .. BitConverter.GetBytes(size), .. BitConverter.GetBytes(0UL), 0, 0, .. PropertyBlocks.Name(Array.IndexOf(names, None)), 0,
+    ];
+}
