@@ -45,10 +45,10 @@ internal sealed class ScriptedPlayer
     private readonly SortedDictionary<uint, (ulong Target, byte Change)> _equipInputs = [];
 
     public ScriptedPlayer(IReadOnlyList<CompactPlayerProfile>? profiles = null, PlayerLoadout? loadout = null, LootSpawnRules? lootRules = null,
-        MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null)
+        MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null, RaidGameData? gameData = null)
     {
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
-        Worlds = new DamWorlds(TestGameData.Raid, () => _now[0], Lighting, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision);
+        Worlds = new DamWorlds(gameData ?? TestGameData.Raid, () => _now[0], Lighting, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision);
         Principal = new SessionPrincipal(42, MatchId);
         Worlds.Prepare(MatchId, party ?? [42], loadouts: loadout is null ? null : [loadout], profiles: profiles, appearances: appearance is null ? null : [appearance]);
         Io = new ChannelIo(new ReliableSender(SenderSeed), new ReliableReceiver(ReceiverSeed));

@@ -26,7 +26,8 @@ public sealed record ArcShooter(string? Firearm, ulong Pawn, Vector3D? Location,
 /// <param name="arcs">The raid's ARCs.</param>
 /// <param name="impacts">The force class of each firearm's bullets.</param>
 /// <param name="shooter">What the raid knows of a player, by user id; null when the player is unknown.</param>
-public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<long, ArcShooter?> shooter) : IBulletHitSink
+/// <param name="playerHit">Where a hit on another player's character goes (the raid applies its damage); null to ignore player hits.</param>
+public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<long, ArcShooter?> shooter, Action<BulletHit>? playerHit = null) : IBulletHitSink
 {
     private readonly WorldArcs _arcs = arcs ?? throw new ArgumentNullException(nameof(arcs));
     private readonly BulletImpacts _impacts = impacts ?? throw new ArgumentNullException(nameof(impacts));
@@ -49,6 +50,11 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
             {
                 _arcs.Provoke(arc, target, from, hit.At);
             }
+        }
+
+        if (hit.Target == BulletHitTarget.Player)
+        {
+            playerHit?.Invoke(hit);
         }
 
         if (who is not { Vanished: true })

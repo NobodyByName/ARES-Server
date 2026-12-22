@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
@@ -13,6 +14,7 @@ using Ares.Raid.World.Replication;
 using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -83,7 +85,7 @@ public sealed class RaidWorld
         };
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ArcProjectiles(GameData.Data.ArcWeapons, Imports);
-        BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter);
+        BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit));
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision);
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count);
@@ -199,6 +201,34 @@ public sealed class RaidWorld
 
         PlayerHitSource shown = new(hit.ArcGuid, hit.Arc, hit.Weapon.Ability.ProjectileClass, hit.Muzzle, hit.Impact, hit.Normal, GameData.Data.Names.BulletDamageTag);
         return PlayerDamage.Apply(player, damage, string.Create(CultureInfo.InvariantCulture, $"{hit.Class.Name} {hit.Arc}"), shown);
+    }
+
+    /// <summary>
+    /// Lands a player's bullet on another player's character (<see cref="BulletHitTarget.Player"/>): the shooter's firearm
+    /// damage over the distance from their character, on the zone and multiplier of the hit bone
+    /// (<see cref="PlayerHitZones.BoneHit"/>), through the victim's shield and the player damage rules
+    /// (<see cref="PlayerDamage"/>). A victim who left the raid, left it with an elevator or vanished, a shooter without a
+    /// firearm, or a gun that deals no damage takes nothing. The victim's own channels settle their death (health zero) on
+    /// their next packet.
+    /// </summary>
+    /// <param name="hit">The accepted bullet hit on a player.</param>
+    /// <returns>What the hit did; null when it landed on no one or its gun deals no damage.</returns>
+    public PlayerDamageOutcome? ApplyPlayerBullet(BulletHit hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        if (hit.Victim == 0 || Player(hit.Victim) is not { Left: false, Departed: false, Vanished: false } victim
+            || Shooter(hit.Shooter) is not { } who || GameData.ArcDamage.Firearm(who.Firearm) is not { } weapon
+            || !(weapon.BasePhysicalDamage > 0))
+        {
+            return null;
+        }
+
+        Vector3D origin = who.Location ?? hit.TraceStart;
+        double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
+        double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage.Rules, weapon, distance);
+        PlayerHit playerHit = GameData.PlayerHitZones.BoneHit(ArcDamageType.Blunt, weapon.BasePhysicalDamage, hit.Hit.BoneName.Text, falloff);
+        PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
+        return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({who.Firearm})"), shown);
     }
 
     /// <summary>A player of the raid.</summary>
