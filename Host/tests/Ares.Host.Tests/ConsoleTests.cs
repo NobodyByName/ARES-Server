@@ -231,8 +231,37 @@ public sealed class ConsoleTests
         Assert.Contains(cosmetics.ByName["DA_OI_Outfit_Buttero"].AssetId, inventory.Inventory.Cosmetics!.Owned);
         Assert.Contains("Added 1 x DA_OI_Outfit_Buttero.", output.ToString(), StringComparison.Ordinal);
         int whites = cosmetics.All.Count(item => item.Kind is CosmeticKind.Part or CosmeticKind.Skin && item.DisplayName == "White");
-        Assert.Contains($"White names {whites} cosmetics: DA_OI_", output.ToString(), StringComparison.Ordinal);
-        Assert.Contains("Add one by its technical name.", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains($"White names {whites} items: DA_OI_", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Use its technical name.", output.ToString(), StringComparison.Ordinal);
+        Assert.Equal(saved, database.InventoryJson);
+    }
+
+    [Fact]
+    public void Items_complete_and_add_by_their_in_game_name_with_a_quantity()
+    {
+        using TestDatabase database = new();
+        InventoryStore inventory = new(database.Store, TestDatabase.UserId, TestCatalog.Real);
+        inventory.InitializeLayout(DateTimeOffset.UnixEpoch);
+        using StringWriter output = new();
+        using HostConsole console = new("plain", output);
+        using PlayerRegistry players = Attach(console, database);
+        long shot = TestCatalog.Definitions.AssetIds["DA_Item_AdrenalinShot"];
+
+        Type(console, "inventory tester add aline");
+        Key(console, ConsoleKey.Tab);
+        string frame = console.Render(120, 24);
+        Assert.Contains("> inventory tester add DA_Item_AdrenalinShot\e[0m", frame, StringComparison.Ordinal);
+        Assert.Contains("Tab 1/1 | DA_Item_AdrenalinShot: Adrenaline Shot", frame, StringComparison.Ordinal);
+
+        console.ExecuteCommand("inventory tester add adrenaline shot 3", () => { });
+        console.ExecuteCommand("inventory tester add Adrenaline Shot", () => { });
+        string saved = database.InventoryJson;
+        console.ExecuteCommand("inventory tester add No Such Item 2", () => { });
+
+        Assert.Equal(4, inventory.Snapshot.Items.Where(item => item.GameAssetId == shot).Sum(item => item.Amount));
+        Assert.Contains("Added 3 x DA_Item_AdrenalinShot.", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Added 1 x DA_Item_AdrenalinShot.", output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("No item is named No Such Item.", output.ToString(), StringComparison.Ordinal);
         Assert.Equal(saved, database.InventoryJson);
     }
 

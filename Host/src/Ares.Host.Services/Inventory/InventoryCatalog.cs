@@ -28,6 +28,7 @@ public sealed class InventoryCatalog
     private readonly Dictionary<long, OfferDescription> _offers;
     private readonly Dictionary<long, CosmeticItem> _cosmeticRewards;
     private readonly IReadOnlyDictionary<long, IReadOnlyList<string>> _displayTags;
+    private readonly Dictionary<string, string> _itemDisplayNames;
     private readonly IReadOnlyList<OfferDescription> _traderOffers;
     private readonly IReadOnlyList<EnvoyWeek> _envoyWeeks;
     private readonly IReadOnlyList<ItemDescription> _servedItems;
@@ -140,6 +141,8 @@ public sealed class InventoryCatalog
         }
 
         ItemNames = new ReadOnlyCollection<string>([.. Items.AssetIds.Keys]);
+        _itemDisplayNames = Items.AssetIds.Where(item => data.Items.DisplayNames.ContainsKey(item.Value))
+            .ToDictionary(item => item.Key, item => data.Items.DisplayNames[item.Value], StringComparer.Ordinal);
     }
 
     /// <summary>The shared item definitions.</summary>
@@ -160,6 +163,16 @@ public sealed class InventoryCatalog
 
     /// <summary>Technical names of the supported items.</summary>
     public IReadOnlyList<string> ItemNames { get; }
+
+    /// <summary>The display name of supported item <paramref name="technicalName"/>; null when it is not one or has no display name.</summary>
+    public string? ItemDisplayName(string technicalName) => _itemDisplayNames.GetValueOrDefault(technicalName);
+
+    /// <summary>Technical names of the supported items whose display name is <paramref name="displayName"/> (ignoring case), ordered.</summary>
+    public IReadOnlyList<string> ItemNamesFor(string displayName) =>
+    [
+        .. _itemDisplayNames.Where(item => string.Equals(item.Value, displayName, StringComparison.OrdinalIgnoreCase)).Select(item => item.Key)
+            .Order(StringComparer.Ordinal),
+    ];
 
     /// <summary>
     /// The offers on sale at <paramref name="now"/> with a stock (<see cref="OfferDescription.Limited"/>), in serving order:

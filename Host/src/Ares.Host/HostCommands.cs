@@ -67,7 +67,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
             "inventory <account>  Show stored items and the loadout reservation",
             "inventory <account> import <path>  Replace an idle inventory from a JSON file",
             "inventory <account> add <technical-name> [quantity]  Add one supported stack to the stash (currencies: to the wallet; cosmetics: owned once)",
-            "inventory <account> add <in-game name>  Own the one cosmetic part or skin the game shows with that name (ignoring case)",
+            "inventory <account> add <in-game name> [quantity]  The same for the one item, cosmetic part or skin the game shows with that name (ignoring case)",
             "inventory <account> cosmetics starter|all  Own every cosmetic a new account starts with, or every cosmetic part and skin (the look stays)",
         ], (words, line, reply) => RunGuarded("Inventory command", reply, services => Inventory(services, words, line, reply)), MinimumWords: 2,
             Complete: preceding => preceding switch
@@ -78,13 +78,17 @@ internal sealed partial class HostCommands(JsonEventLog log)
                 _ => [],
             },
             Describe: (preceding, name) => preceding is [_, _, var subcommand] && subcommand.Equals("add", StringComparison.OrdinalIgnoreCase)
-                ? Services?.Players.Catalog.CosmeticDisplayName(name)
+                && Services?.Players.Catalog is { } catalog
+                ? catalog.ItemDisplayName(name) ?? catalog.CosmeticDisplayName(name)
                 : null),
         new("raid",
         [
             $"raid {ListRaids}  List the running raids: id and players",
             .. AdminApi.Usage.Select(usage => $"raid <raid-id> {usage}"),
-        ], Raid, MinimumWords: 2, Complete: RaidCompletions),
+        ], Raid, MinimumWords: 2, Complete: RaidCompletions,
+            Describe: (preceding, name) => preceding is [_, _, var command, _] && command.Equals(AdminApi.SpawnItem, StringComparison.OrdinalIgnoreCase)
+                ? Services?.Players.Catalog.ItemDisplayName(name)
+                : null),
         Offers,
         Friends,
         Voice,
@@ -95,7 +99,8 @@ internal sealed partial class HostCommands(JsonEventLog log)
     [
         "A raid id is the id the game shows in its bottom-right corner; its first characters are enough",
         "Tab completes commands, subcommands, raid ids, players and item names; Shift+Tab cycles backward",
-        "Cosmetic names also complete from their in-game name, which shows below the log while cycling",
+        "Item and cosmetic names also complete from their in-game name, which shows below the log while cycling",
+        $"inventory add and raid {AdminApi.SpawnItem} also take an item's in-game name in place of its technical name",
     ];
 
     /// <summary>The command line with its password masked, or null when it carries none.</summary>
@@ -143,7 +148,20 @@ internal sealed partial class HostCommands(JsonEventLog log)
         }
 
         string id = words[1];
-        AdminCommand command = new(words[2].ToLowerInvariant(), words[3..]);
+        string[] arguments = words[3..];
+        if (words[2].Equals(AdminApi.SpawnItem, StringComparison.OrdinalIgnoreCase) && arguments is [var player, _, ..] && Services.Players.Catalog is { } catalog)
+        {
+            (string? item, string? quantity, string? refusal) = NamedItem(arguments[1..], catalog.ItemNamesFor);
+            if (item is null)
+            {
+                reply(refusal!);
+                return;
+            }
+
+            arguments = quantity is null ? [player, item] : [player, item, quantity];
+        }
+
+        AdminCommand command = new(words[2].ToLowerInvariant(), arguments);
         string text = string.Join(' ', words[1..]);
         Task<RaidAnswer?> forward = Task.Run(async () =>
         {
@@ -360,7 +378,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
                 ImportInventory(inventory, Remainder(line, 3).Trim('"'), reply);
                 break;
             case "add":
-                AddInventoryItem(inventory, words[3..], Remainder(line, 3), services.MenuInventorySync, reply);
+                AddInventoryItem(inventory, words[3..], services.MenuInventorySync, reply);
                 break;
             case "cosmetics":
                 GrantCosmetics(inventory, words[3..], services.MenuInventorySync, reply);
@@ -385,26 +403,21 @@ internal sealed partial class HostCommands(JsonEventLog log)
         }
     }
 
-    // Adds a stack by technical name, or the one grantable cosmetic whose display name is the whole argument text.
-    private static void AddInventoryItem(InventoryStore inventory, string[] parts, string argument, bool menuInventorySync, Action<string> reply)
+    // Adds a stack of the item, cosmetic part or skin the arguments name (see NamedItem).
+    private static void AddInventoryItem(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
     {
+        InventoryCatalog catalog = inventory.Catalog;
+        (string? name, string? count, string? refusal) = parts.Length == 0 ? (null, null, "Use inventory <account> add <technical-name|in-game name> [quantity]")
+            : NamedItem(parts, text => [.. catalog.ItemNamesFor(text), .. catalog.CosmeticNamesFor(text)]);
+        if (name is null)
+        {
+            reply(refusal!);
+            return;
+        }
+
         try
         {
-            long quantity = 1;
-            IReadOnlyList<string> named = inventory.Catalog.CosmeticNamesFor(argument);
-            switch (named.Count)
-            {
-                case > 1:
-                {
-                    string more = named.Count > MaxListedMatches ? $", and {named.Count - MaxListedMatches} more" : "";
-                    reply($"{OperatorConsole.SafeText(argument)} names {named.Count} cosmetics: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Add one by its technical name.");
-                    return;
-                }
-                case 0 when parts.Length is < 1 or > 2 || parts.Length == 2 && !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out quantity):
-                    throw new InvalidDataException("Use inventory <account> add <technical-name> [quantity]");
-            }
-
-            string name = named.Count == 1 ? named[0] : parts[0];
+            long quantity = count is null ? 1 : long.Parse(count, NumberStyles.None, CultureInfo.InvariantCulture);
             inventory.AddItem(name, DateTimeOffset.UtcNow, quantity);
             reply(menuInventorySync
                 ? $"Added {quantity} x {name}. Clients at the main menu show it within 15 seconds."
@@ -440,6 +453,31 @@ internal sealed partial class HostCommands(JsonEventLog log)
         {
             reply($"Cosmetics grant rejected: {OperatorConsole.SafeText(error.Message)}");
         }
+    }
+
+    // The item that words name: a technical name, or a display name (ignoring case) that namesFor resolves to exactly one
+    // technical name, either one optionally followed by a quantity. Returns the technical name and the quantity word, or
+    // why the words name no single item.
+    private static (string? Name, string? Quantity, string? Refusal) NamedItem(string[] words, Func<string, IReadOnlyList<string>> namesFor)
+    {
+        string text = string.Join(' ', words);
+        string? quantity = null;
+        IReadOnlyList<string> named = namesFor(text);
+        if (named.Count == 0 && words.Length > 1 && long.TryParse(words[^1], NumberStyles.None, CultureInfo.InvariantCulture, out _))
+        {
+            text = string.Join(' ', words[..^1]);
+            quantity = words[^1];
+            named = namesFor(text);
+        }
+
+        string more = named.Count > MaxListedMatches ? $", and {named.Count - MaxListedMatches} more" : "";
+        return named switch
+        {
+            [var one] => (one, quantity, null),
+            [] when !text.Contains(' ', StringComparison.Ordinal) => (text, quantity, null),
+            [] => (null, null, $"No item is named {OperatorConsole.SafeText(text)}."),
+            _ => (null, null, $"{OperatorConsole.SafeText(text)} names {named.Count} items: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Use its technical name."),
+        };
     }
 
     // The text after the first <paramref name="words"/> words.
