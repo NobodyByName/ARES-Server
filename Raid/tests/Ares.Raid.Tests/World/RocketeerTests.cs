@@ -10,6 +10,7 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.Tests.World;
 
@@ -170,6 +171,73 @@ public sealed class RocketeerTests
         Assert.True(Assert.Single(fight.Fired).Exploded);
     }
 
+    [Fact]
+    public void A_broken_thruster_drops_off_from_where_it_sat_in_the_same_frame_and_comes_to_lie_below()
+    {
+        Fight fight = new();
+        fight.Player(Target, s_feet);
+        fight.Run(5);
+        Assert.Empty(fight.Debris);
+        ArcPose pose = fight.Arcs.Pose(fight.Rocketeer);
+        fight.Arcs.Break(fight.Rocketeer, "Thruster_L_01");
+
+        ArcDebrisEntry dropped = Assert.Single(fight.Debris);
+        Assert.Equal((17, ArcDebrisEntry.WreckState), (dropped.PartId, dropped.UnknownState));
+        Assert.InRange(ArcRoutes.Distance(dropped.Location, pose.Location), 215, 220);
+        fight.Run(0.2);
+        Assert.InRange(dropped.Location.Z - Assert.Single(fight.Debris).Location.Z, 5, 100);
+        fight.Run(10);
+
+        ArcDebrisEntry lying = Assert.Single(fight.Debris);
+        Assert.InRange(lying.Location.Z, s_feet.Z - 100, s_feet.Z + 150);
+        Assert.InRange(ArcRoutes.Distance(lying.Location, dropped.Location with { Z = lying.Location.Z }), 0, 600);
+        fight.Run(1);
+        Assert.Equal(lying, Assert.Single(fight.Debris));
+        Assert.False(fight.Arcs.IsWreck(fight.Rocketeer));
+    }
+
+    [Fact]
+    public void Its_wreck_comes_apart_and_its_pieces_come_to_lie_around_it()
+    {
+        Fight fight = new();
+        fight.Player(Target, s_feet);
+        fight.Run(5);
+        fight.Arcs.Break(fight.Rocketeer, "Thruster_L_01");
+        fight.Run(3);
+        Assert.True(fight.Arcs.Kill(fight.Rocketeer));
+
+        int[] parts = [17, 0, 6, 8, 11, 12, 13, 15, 22, 27, 32];
+        int[] named = [11, 12, 13, 15];
+        Assert.Equal(parts, fight.Debris.Select(piece => piece.PartId));
+        Assert.All(fight.Debris, piece => Assert.Equal(named.Contains(piece.PartId) ? 0 : ArcDebrisEntry.WreckState, piece.UnknownState));
+        Assert.All(fight.Debris.Where(piece => named.Contains(piece.PartId)), piece => Assert.InRange(ArcRoutes.Distance(piece.Location, default), 0, 1));
+        fight.Run(15);
+
+        Vector3D wreck = fight.Arcs.Pose(fight.Rocketeer).Location;
+        Assert.Equal(parts, fight.Debris.Select(piece => piece.PartId));
+        Assert.All(fight.Debris.Where(piece => piece.UnknownState != 0), piece => Assert.InRange(piece.Location.Z, s_feet.Z - 200, s_feet.Z + 400));
+        Assert.All(fight.Debris.Where(piece => piece.PartId is 6 or 8 or 22 or 27 or 32),
+            piece => Assert.InRange(ArcRoutes.Distance(piece.Location, wreck with { Z = piece.Location.Z }), 100, 1500));
+        // A client that meets the wreck now sees the thruster gone before the death takes the rest.
+        Assert.Equal([17], DebrisOf(fight.Arcs.OpenState(fight.Rocketeer)).Select(piece => piece.PartId));
+    }
+
+    [Fact]
+    public void A_hit_on_a_part_already_gone_lands_on_its_frame()
+    {
+        Fight fight = new();
+        fight.Player(Target, s_feet);
+        fight.Run(2);
+        fight.Arcs.Break(fight.Rocketeer, "Thruster_L_01");
+        ArcHealth health = fight.Arcs.Health(fight.Rocketeer)!;
+        double before = health.FrameHealth;
+
+        fight.Arcs.Shoot(fight.Rocketeer, "Thruster_L_01", Structs.Game.GameNames.Items.FerroI, 1000, s_rocketeer, 7);
+
+        Assert.True(health.FrameHealth < before);
+        Assert.Equal(0, health.Health[17]);
+    }
+
     [Theory]
     [InlineData(268, false, true)]
     [InlineData(268, true, false)]
@@ -192,6 +260,12 @@ public sealed class RocketeerTests
 
     // Walls this far (cm) on either side of the niche, and whether one in front, or a roof and a floor, close it too.
     private sealed record Niche(int Half, bool Front, bool Roof);
+
+    private static IReadOnlyList<ArcDebrisEntry> DebrisOf(IReadOnlyDictionary<int, PendulumSlot> state)
+    {
+        PendulumSlot slot = state[Arcs.Rocketeer.Blackboard.DebrisSlot];
+        return ArcDebrisList.FromValue(slot.Value).Entries;
+    }
 
     [Fact]
     public void An_operator_places_it_clear_of_the_player_and_the_client_gets_it()
@@ -243,6 +317,9 @@ public sealed class RocketeerTests
             };
             Rocketeer = Arcs.Spawn(Structs.Game.Enemies.Arcs.Rocketeer, at ?? s_rocketeer, default)!;
         }
+
+        // The pieces its clients are told of now.
+        public IReadOnlyList<ArcDebrisEntry> Debris => DebrisOf(Arcs.State(Rocketeer));
 
         public WorldArcs Arcs { get; }
 

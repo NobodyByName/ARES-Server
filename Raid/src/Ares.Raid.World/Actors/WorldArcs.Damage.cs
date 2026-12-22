@@ -85,7 +85,7 @@ public sealed partial class WorldArcs
     /// <summary>
     /// A bullet of a firearm hits an ARC on a bone (<see cref="ArcDamageCalculator.Shoot"/>): the hit part and the parts
     /// it passes damage on to lose health, a broken thruster stops pushing (the ARC is then in its hit flight for good) and
-    /// a broken frame kills it. A wreck, a bone of no part and a gun that is not a firearm take no damage.
+    /// a broken frame kills it. A hit on a part already broken lands on what that part sat on. A wreck, a bone of no part and a gun that is not a firearm take no damage.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="bone">The bone the hit names.</param>
@@ -104,7 +104,7 @@ public sealed partial class WorldArcs
             return;
         }
 
-        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage.Rules, health.Model, health.Health, part.PartId, weapon, distance);
+        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage.Rules, health.Model, health.Health, StandingPart(health, part.PartId), weapon, distance);
         if (outcome.Changes.Count == 0)
         {
             return;
@@ -232,21 +232,31 @@ public sealed partial class WorldArcs
             $"{Describe(arc)} {what}; event 0x{damageEvent.EventId:x8}: {Changes(model, outcome)}; part hp {(outcome.Changes.FirstOrDefault(change => !change.Propagated) is { } changed ? changed.Health : 0):0.0}, frame hp {health.FrameHealth:0.0}/{model.Parts[model.FramePartId].MaxHealth:0}")));
         foreach (ArcPartChange change in outcome.Changes.Where(change => change.Reason == ArcDamageReason.Destroyed && change.PartId != model.FramePartId))
         {
-            ArcDamagePart part = model.Parts[change.PartId];
-            DamageCounts = DamageCounts with { PartsDestroyed = DamageCounts.PartsDestroyed + 1 };
-            bool stopped = part.Thruster && HitFlight(arc, motion) is { } flight && flight.BreakThruster(part.Bone);
-            _damageEvents.Add(new ArcDamageLogEntry(PartDestroyedEventName, string.Create(CultureInfo.InvariantCulture,
-                $"{Describe(arc)} part {part.PartId} {part.Bone}{(part.Thruster ? stopped ? " (thruster, stopped)" : " (thruster, no flight to stop)" : "")} by 0x{instigator:x}")));
+            Broke(arc, motion, model.Parts[change.PartId], instigator);
+            if (!outcome.FrameDestroyed)
+            {
+                BreakOff(arc, motion, change.PartId, now);
+            }
         }
 
         if (outcome.FrameDestroyed)
         {
             Die(arc, motion, health, cause, instigator);
+            FallApart(arc, motion, now);
             WreckLoot?.Died(arc.Index, arc.Class.EnemyType, now);
         }
 
         double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);
         Damaged?.Invoke(new ArcDamageTaken(arc, cause, instigator, frameDamage, outcome.FrameDestroyed, now));
+    }
+
+    // Counts and logs a broken part; a broken thruster stops pushing.
+    private void Broke(WorldArc arc, ArcMotion motion, ArcDamagePart part, uint instigator)
+    {
+        DamageCounts = DamageCounts with { PartsDestroyed = DamageCounts.PartsDestroyed + 1 };
+        bool stopped = part.Thruster && HitFlight(arc, motion) is { } flight && flight.BreakThruster(part.Bone);
+        _damageEvents.Add(new ArcDamageLogEntry(PartDestroyedEventName, string.Create(CultureInfo.InvariantCulture,
+            $"{Describe(arc)} part {part.PartId} {part.Bone}{(part.Thruster ? stopped ? " (thruster, stopped)" : " (thruster, no flight to stop)" : "")} by 0x{instigator:x}")));
     }
 
     // A dead ARC becomes a wreck: its power goes for good and it flies no engaged flight, so it falls and tumbles until it

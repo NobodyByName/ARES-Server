@@ -81,8 +81,17 @@ public sealed class ArcHealth
     /// <summary>The wreck's piece once the ARC is dead (see <see cref="PlaceWreck"/>), else null.</summary>
     public ArcDebrisEntry? Wreck { get; private set; }
 
-    /// <summary>The debris list its clients receive: the wreck once dead.</summary>
-    public ArcDebrisList Debris => Wreck is { } wreck ? new ArcDebrisList([wreck]) : ArcDebrisList.Empty;
+    /// <summary>The pieces of the parts broken off the ARC before it died, in the order they broke.</summary>
+    public IReadOnlyList<ArcDebrisEntry> BrokenOff { get; set; } = [];
+
+    /// <summary>The pieces of the parts that came off its wreck.</summary>
+    public IReadOnlyList<ArcDebrisEntry> FromWreck { get; set; } = [];
+
+    /// <summary>The debris list its clients receive: the parts broken off it, then once dead the wreck and the parts that came off that.</summary>
+    public ArcDebrisList Debris => Wreck is { } wreck ? new ArcDebrisList([.. BrokenOff, wreck, .. FromWreck]) : DebrisBeforeDeath;
+
+    /// <summary>The debris list without the wreck: what a client that meets the wreck first sees before the ARC's death.</summary>
+    public ArcDebrisList DebrisBeforeDeath => BrokenOff.Count == 0 ? ArcDebrisList.Empty : new ArcDebrisList(BrokenOff);
 
     /// <summary>Whether a part is broken.</summary>
     /// <param name="partId">The part.</param>

@@ -32,7 +32,7 @@ public sealed partial class WorldArcs
 
     /// <summary>
     /// The blackboard state an ARC's channel opens with: its state, but for a wreck its damage table as it was just before
-    /// its death and no debris, so that the death following the open carries the killing entry and the wreck piece as a
+    /// its death and only the parts broken off before as debris, so that the death following the open carries the killing entry and the wreck piece as a
     /// first death does.
     /// </summary>
     /// <param name="arc">The ARC.</param>
@@ -41,7 +41,7 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         return _motions[arc.Index].Health is { Life: ArcLife.Dead } health
-            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), _motions[arc.Index].CombatRecord, health.TableBeforeDeath, own: OwnSlots(arc, partsRemoved: false))
+            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), _motions[arc.Index].CombatRecord, health.TableBeforeDeath, health.DebrisBeforeDeath, own: OwnSlots(arc, partsRemoved: false))
             : State(arc);
     }
 

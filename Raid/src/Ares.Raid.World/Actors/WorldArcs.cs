@@ -282,6 +282,7 @@ public sealed partial class WorldArcs
             Flame = FlamerOf(arc.Class, log, health, ~seed),
             Caller = CallerOf(arc.Class, log, ~seed),
             Scanner = ScannerOf(arc.Class, profile),
+            Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision),
         };
     }
 
@@ -349,6 +350,7 @@ public sealed partial class WorldArcs
     private void Move(int index, ArcMotion motion, double now)
     {
         WorldArc arc = _arcs[index];
+        AdvancePieces(motion, now);
         ArcPerception perception = motion.Forced is { Alertness: ArcAiState.Idle } ? ArcPerception.None : Perception(arc);
         if (motion.Rolling is { } rolling)
         {
@@ -653,6 +655,9 @@ public sealed partial class WorldArcs
 
         // What clients are told of its weapon fire.
         public ArcFireLog FireLog { get; init; } = new();
+
+        // The parts that come off it; none for an ARC that stays whole.
+        public ArcPieces? Pieces { get; init; }
 
         // Its body among the other ARCs; none without a movement profile.
         public ArcContactBody? Contact { get; init; }

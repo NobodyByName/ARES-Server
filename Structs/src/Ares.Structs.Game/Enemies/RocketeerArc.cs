@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.World;
 
@@ -38,7 +39,30 @@ public static class RocketeerArc
         ]),
         ArcAttributeSets.TwoPartSets,
         30000,
-        new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [RocketeerLauncher.StateMachineClass] = RocketeerLauncher.States });
+        new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [RocketeerLauncher.StateMachineClass] = RocketeerLauncher.States })
+    {
+        Pieces =
+        [
+            new ArcPiece(3, null) { WithWreck = false },
+            new ArcPiece(6, Armor(-1)),
+            new ArcPiece(8, Armor(1)),
+            new ArcPiece(11, null),
+            new ArcPiece(12, null),
+            new ArcPiece(13, null),
+            new ArcPiece(15, null),
+            new ArcPiece(17, Thruster(new Vector3D(145.6, -160.3, 17.1), new Quaternion(0.207472, 0.073154, 0.473372, -0.85295))),
+            new ArcPiece(22, Thruster(new Vector3D(-87.9, -148.3, 26.1), new Quaternion(0.1754, -0.0088, 0.7229, -0.6683))),
+            new ArcPiece(27, Thruster(new Vector3D(145.6, 160.3, 17.1), new Quaternion(-0.207472, 0.073154, -0.473372, -0.85295))),
+            new ArcPiece(32, Thruster(new Vector3D(-87.9, 150.0, 26.1), new Quaternion(-0.1754, -0.0088, -0.7229, -0.6683))),
+        ],
+    };
+
+    // A thruster, all four alike but for where they sit.
+    private static ArcPieceBody Thruster(Vector3D offset, Quaternion rotation) => new(offset, rotation, new Vector3D(62.8, 0.9, 4.1), 34);
+
+    // The heavy armor on its left (-1) or right (1) side.
+    private static ArcPieceBody Armor(int side) =>
+        new(new Vector3D(8.5, side * 108.8, -20.2), new Quaternion(0, 0, side * -0.0074, -1), new Vector3D(48.6, side * 9.1, 13.4), 47);
 }
 
 /// <summary>The Rocketeer's missile launcher: its capability and its state machine.</summary>
