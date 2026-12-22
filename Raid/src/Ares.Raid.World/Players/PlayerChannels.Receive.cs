@@ -73,7 +73,7 @@ public sealed partial class PlayerChannels
             {
                 ReceiveControllerCalls(item, reader, replies);
             }
-            else if (actor == _player.Pawn && Phase == DeliveryPhase.Possessed)
+            else if (actor == _player.Pawn && CharacterOpened)
             {
                 ReceivePawnCalls(item, reader);
             }
@@ -144,7 +144,7 @@ public sealed partial class PlayerChannels
         bool reliable = item.Sequence is not null;
         while (reader.Remaining > 0)
         {
-            if (Phase == DeliveryPhase.Possessed && SkipComponentCalls(item, reader, _player.Controller))
+            if (CharacterOpened && SkipComponentCalls(item, reader, _player.Controller))
             {
                 continue;
             }
@@ -152,15 +152,20 @@ public sealed partial class PlayerChannels
             foreach ((NetField field, ActorFieldPayload payload) in calls.ReadFields(controllerClass, ActorContentBlock.Read(reader), RpcDirection.Server))
             {
                 string name = field.Name;
-                if (name is FunctionNames.ServerUpdateCamera or FunctionNames.ServerSetSpectatorLocation)
+                switch (name)
                 {
-                    // View telemetry: never applied to the server's character or camera.
-                    if (payload.PayloadBits is < 1 or > TelemetryBitLimit)
-                    {
-                        throw new InvalidPacketException("Oversized view telemetry");
-                    }
+                    case FunctionNames.ServerUpdateCamera or FunctionNames.ServerSetSpectatorLocation:
+                        // View telemetry: never applied to the server's character or camera.
+                        if (payload.PayloadBits is < 1 or > TelemetryBitLimit)
+                        {
+                            throw new InvalidPacketException("Oversized view telemetry");
+                        }
 
-                    continue;
+                        continue;
+                    case FunctionNames.ServerCheckClientPossession:
+                        // The client controls its character but was not restarted with it yet, and asks for the restart (sent
+                        // unreliably, again and again): the restart ends the character's delivery.
+                        continue;
                 }
 
                 if (!reliable)
@@ -182,7 +187,7 @@ public sealed partial class PlayerChannels
 
                 if (!s_startupCalls.Contains(name))
                 {
-                    if (Phase != DeliveryPhase.Possessed)
+                    if (!CharacterOpened)
                     {
                         throw new InvalidPacketException($"Unsupported controller call: {name}");
                     }

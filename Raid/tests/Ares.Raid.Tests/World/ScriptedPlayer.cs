@@ -155,13 +155,18 @@ internal sealed class ScriptedPlayer
         Channels.Commit();
     }
 
-    public ChannelBunch ControllerCall(string function, Dictionary<string, object?> parameters)
+    public ChannelBunch ControllerCall(string function, Dictionary<string, object?> parameters, bool reliable = true)
     {
         WorldPlayer player = Player;
         RpcCodec calls = Raid.State.Replication.Calls(Raid.State.Objects([player.Controller, player.PlayerState, player.Pawn, Raid.State.GameState.Guid]));
         ActorContentBlock block = calls.Call(PlayerClasses.PlayerController.Class, function, parameters, RpcDirection.Server);
         BitWriter writer = new();
         block.Write(writer);
+        if (!reliable)
+        {
+            return new ChannelBunch(2, writer.ToArray(), writer.Length);
+        }
+
         _clientSequence = (_clientSequence + 1) & (ChannelBunch.SequenceCount - 1);
         return new ChannelBunch(2, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = _clientSequence };
     }

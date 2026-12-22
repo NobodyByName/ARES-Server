@@ -105,7 +105,7 @@ public sealed class PlayerInitializationTests
     }
 
     [Fact]
-    public void The_pawn_opens_with_the_authored_spawn_facing()
+    public void The_pawn_opens_with_the_authored_spawn_facing_and_its_controller()
     {
         ScriptedPlayer session = new();
         session.Flush("start");
@@ -116,9 +116,47 @@ public sealed class PlayerInitializationTests
         ActorSpawn spawn = new(session.Player.Pawn, session.Raid.Imports.Archetypes[PlayerClasses.Pawn.Class], 0, session.Member.Spawn.Location,
             new Rotator(0, session.Member.Spawn.Yaw, 0));
         ActorContentBlock frame = session.Raid.State.BlackboardFrame(0, 1, session.SpawnState, new Dictionary<int, PendulumSlot>());
-        ChannelBunch expected = new ActorInitialization(spawn, null, [frame]).ToBunch(6, open.Sequence!.Value, []);
+        ActorContentBlock properties = session.Raid.State.Replication.Encode(PlayerClasses.Pawn.Class, new Dictionary<string, object?>
+        {
+            [PropertyNames.Role] = (ulong)NetRole.Authority,
+            [PropertyNames.RemoteRole] = (ulong)NetRole.AutonomousProxy,
+            [PropertyNames.Owner] = session.Player.Controller,
+            [PropertyNames.Controller] = session.Player.Controller,
+            [PropertyNames.PlayerState] = session.Player.PlayerState,
+            [PropertyNames.ReplicateMovement] = false,
+            [PropertyNames.Hidden] = false,
+        }, session.Raid.State.Objects([session.Player.Controller, session.Player.PlayerState]));
+        ChannelBunch expected = new ActorInitialization(spawn, null, [WorldState.Merge(properties, frame)]).ToBunch(6, open.Sequence!.Value, []);
         Assert.Equal(expected.PayloadBits, open.PayloadBits);
         Assert.Equal(expected.Payload, open.Payload);
+    }
+
+    [Fact]
+    public void Calls_the_client_makes_while_its_opened_character_is_still_being_delivered_are_accepted()
+    {
+        ScriptedPlayer session = new();
+        session.Flush("start");
+        Assert.Throws<InvalidPacketException>(() => session.ComponentCall(6, session.Player.Pawn, "ActorAudioDataComponent"));
+
+        session = new ScriptedPlayer();
+        session.Flush("start");
+        session.HoldAcknowledgements = true;
+        session.Call(FunctionNames.ServerNotifyHasLoadedInitialLevels, []);
+        session.Flush("character opened");
+        Assert.Equal(DeliveryPhase.PawnOpenPending, session.Channels.Phase);
+        session.AcknowledgeSent();
+        Assert.Equal(DeliveryPhase.AppearanceExportsPending, session.Channels.Phase);
+
+        session.ComponentCall(6, session.Player.Pawn, "ActorAudioDataComponent");
+        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.Channels.Receive(session.Io, session.ControllerCall(FunctionNames.ServerCheckClientPossession, [], reliable: false));
+        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:ActorAudioDataComponent"], session.Channels.IgnoredCalls["path:PingManager"]));
+
+        session.HoldAcknowledgements = false;
+        session.Flush("character delivered");
+        Assert.Equal(DeliveryPhase.PossessionPending, session.Channels.Phase);
+        session.Call(FunctionNames.ServerAcknowledgePossession, new Dictionary<string, object?> { [PropertyNames.P] = session.Player.Pawn });
+        Assert.Equal(DeliveryPhase.Possessed, session.Channels.Phase);
     }
 
     [Fact]
@@ -156,12 +194,8 @@ public sealed class PlayerInitializationTests
         Dictionary<string, object?> stateValues = Properties(session, PlayerClasses.PlayerState.Class, Block(state));
         Assert.Equal(session.Player.Pawn, stateValues[PropertyNames.PioneerCharacter]);
         Assert.Equal(session.Player.Pawn, stateValues[PropertyNames.CurrentPawn]);
-        ChannelBunch[] pawnProperties = [.. session.Sent.Where(bunch => bunch is { Channel: 6, Opened: false })
-            .Where(IsActorProperties)];
-        Dictionary<string, object?> initial = Properties(session, PlayerClasses.Pawn.Class, Block(pawnProperties[0]));
-        Assert.DoesNotContain(PropertyNames.Controller, initial.Keys);
-        Dictionary<string, object?> pawnValues = Properties(session, PlayerClasses.Pawn.Class, Block(pawnProperties[1]));
-        Assert.Equal(session.Player.Controller, pawnValues[PropertyNames.Controller]);
+        // The character's own properties all came with its opening.
+        Assert.DoesNotContain(session.Sent, bunch => bunch is { Channel: 6, Opened: false } && IsActorProperties(bunch));
 
         session.Call(FunctionNames.ServerAcknowledgePossession, new Dictionary<string, object?> { [PropertyNames.P] = session.Player.Pawn });
         Assert.Equal(DeliveryPhase.Possessed, session.Channels.Phase);

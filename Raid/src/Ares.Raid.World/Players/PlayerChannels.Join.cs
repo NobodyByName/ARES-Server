@@ -41,7 +41,13 @@ public enum DeliveryPhase
     /// <summary>Player actor properties sent.</summary>
     PlayerPropertiesPending,
 
-    /// <summary>Player actor properties delivered.</summary>
+    /// <summary>Controller and player state delivered; waiting for the initial levels before creating the character.</summary>
+    InitialLevelsPending,
+
+    /// <summary>The character's channel opened after loading, with its properties; waiting for acknowledgement.</summary>
+    PawnOpenPending,
+
+    /// <summary>Every player actor and its properties delivered.</summary>
     PlayerPropertiesDelivered,
 
     /// <summary>Appearance component exported.</summary>
@@ -80,15 +86,6 @@ public enum DeliveryPhase
     /// <summary>Ability system delivered.</summary>
     AbilityDelivered,
 
-    /// <summary>Controller and player state delivered; waiting for the initial levels before creating the character.</summary>
-    InitialLevelsPending,
-
-    /// <summary>The character's channel opened after loading; waiting for acknowledgement.</summary>
-    PawnOpenPending,
-
-    /// <summary>The character's initial properties sent.</summary>
-    PawnPropertiesPending,
-
     /// <summary>Restart sent; waiting for the client to confirm possession.</summary>
     PossessionPending,
 
@@ -113,6 +110,9 @@ public sealed partial class PlayerChannels
 
     /// <inheritdoc />
     public bool OnTicks => Phase == DeliveryPhase.Possessed;
+
+    // The character opens under its controller's control, so from then on the client makes calls on it.
+    private bool CharacterOpened => Phase >= DeliveryPhase.PawnOpenPending;
 
     /// <summary>Queues the static exports.</summary>
     /// <param name="io">The connection's channels.</param>
@@ -216,17 +216,16 @@ public sealed partial class PlayerChannels
                 // Starting the character earlier lets its spawn animation finish behind the loading screen.
                 WorldActor pawn = Actor(_player.Pawn);
                 ActorSpawn pawnSpawn = new(pawn.Guid, _raid.Imports.Archetypes[pawn.ClassPath], 0, pawn.Location, pawn.Rotation);
-                _keys = [sender.Queue(new ActorInitialization(pawnSpawn, null, [_frames.SpawnFrame(this)]).ToBunch(ChannelLayout.Pawn, sender.NextSequence(ChannelLayout.Pawn), []))];
+                // The character's components set themselves up once, as it begins play. What only the player's own
+                // character has (such as the wind heard at speed) is left out for good unless the controller is known by then.
+                ActorContentBlock pawnOpening = WorldState.Merge(_raid.State.PawnOpeningProperties(_player, _mapped), _frames.SpawnFrame(this));
+                _keys = [sender.Queue(new ActorInitialization(pawnSpawn, null, [pawnOpening]).ToBunch(ChannelLayout.Pawn, sender.NextSequence(ChannelLayout.Pawn), []))];
                 _pawnSpawnedAt = _raid.Clock();
                 _member.Spawned(_pawnSpawnedAt);
                 Phase = DeliveryPhase.PawnOpenPending;
                 return true;
             case DeliveryPhase.PawnOpenPending when delivered:
                 _mapped.Add(_player.Pawn);
-                _keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.PawnInitialProperties(_player, _mapped)))];
-                Phase = DeliveryPhase.PawnPropertiesPending;
-                return true;
-            case DeliveryPhase.PawnPropertiesPending when delivered:
                 Phase = DeliveryPhase.PlayerPropertiesDelivered;
                 return true;
             case DeliveryPhase.PlayerPropertiesDelivered:

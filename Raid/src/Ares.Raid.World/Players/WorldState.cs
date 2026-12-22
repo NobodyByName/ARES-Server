@@ -503,22 +503,23 @@ public sealed partial class WorldState
         return contents;
     }
 
-    /// <summary>The character's initial properties, before its controller link can establish possession.</summary>
+    /// <summary>
+    /// The character's properties for its opening, with its controller: the client knows it as its own player's
+    /// character before it begins play.
+    /// </summary>
     /// <param name="player">The player.</param>
-    /// <param name="mapped">Actor ids the client has mapped.</param>
+    /// <param name="mapped">Actor ids the client has mapped, the controller and the player state among them.</param>
     /// <returns>The character's properties.</returns>
-    public ActorContentBlock PawnInitialProperties(WorldPlayer player, IReadOnlyCollection<ulong> mapped)
+    public ActorContentBlock PawnOpeningProperties(WorldPlayer player, IReadOnlyCollection<ulong> mapped)
     {
         ArgumentNullException.ThrowIfNull(player);
         WorldActor pawn = Actor(player.Pawn);
-        Dictionary<string, object?> values = new(pawn.Properties);
-        values.Remove(PropertyNames.Controller);
-        return Replication.Encode(pawn.ClassPath, values, Objects(mapped));
+        return Replication.Encode(pawn.ClassPath, new Dictionary<string, object?>(pawn.Properties), Objects(mapped));
     }
 
     /// <summary>
-    /// The calls and the last property that complete the player's start: the ability system's initialization
-    /// notice, the view of the pawn, the pawn and ready flag together, the player-state links and a restart if needed.
+    /// The calls and properties that complete the player's start: the ability system's initialization notice, the
+    /// view of the pawn, the pawn and ready flag together, the player-state links and a restart if needed.
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="mapped">Actor ids the client has mapped.</param>
@@ -532,7 +533,6 @@ public sealed partial class WorldState
         string pawnClass = PlayerClasses.Pawn.Class;
         return
         [
-            (player.Pawn, Replication.Encode(pawnClass, new Dictionary<string, object?> { [PropertyNames.Controller] = player.Controller }, objects)),
             (player.Pawn, calls.Call(pawnClass, FunctionNames.ClientPostInitializeAbilitySystem, new Dictionary<string, object?>(), RpcDirection.Client)),
             // Viewing the pawn turns the camera to the pawn's facing.
             (player.Controller, calls.Call(controllerClass, FunctionNames.ClientSetViewTarget, new Dictionary<string, object?>
