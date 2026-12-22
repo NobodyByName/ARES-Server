@@ -60,6 +60,12 @@ globalThis.AresContent = {
               "note": "Party spawns need more testing."
             },
             {
+              "name": "Map bounds",
+              "id": "map-bounds",
+              "status": "working",
+              "note": "The snap hook and ziplines at the edge are untested, and nothing happens to a player who gets past the walls."
+            },
+            {
               "name": "Extraction",
               "id": "extraction",
               "status": "working",

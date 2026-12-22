@@ -27,15 +27,16 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-0-1-0"></a>Matchmaking | Working | Dam only. |
 | <a id="content-root-0-1-1"></a>Spawning in | Working | Party spawns need more testing. |
-| <a id="content-root-0-1-2"></a>Extraction | Working | Elevators only; broken elevators and other extraction types are missing. |
-| <a id="content-root-0-1-3"></a>Surrender | Working | The character is killed where it stands and leaves a body. |
-| <a id="content-root-0-1-4"></a>Disconnects | Working | Other players still see the leaver's animations running. |
-| <a id="content-root-0-1-5"></a>Rejoining a raid | Not implemented |  |
-| <a id="content-root-0-1-6"></a>Downed state and revives | Working | Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Only operators revive; revives by squadmates and defibrillators are missing. |
-| <a id="content-root-0-1-7"></a>Death | Working | The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet. |
-| <a id="content-root-0-1-8"></a>End-of-raid results | Not implemented |  |
-| <a id="content-root-0-1-9"></a>Raid timer | Not implemented |  |
-| <a id="content-root-0-1-10"></a>Map conditions and weather | Not implemented |  |
+| <a id="content-root-0-1-2"></a>Map bounds | Working | The snap hook and ziplines at the edge are untested, and nothing happens to a player who gets past the walls. |
+| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators only; broken elevators and other extraction types are missing. |
+| <a id="content-root-0-1-4"></a>Surrender | Working | The character is killed where it stands and leaves a body. |
+| <a id="content-root-0-1-5"></a>Disconnects | Working | Other players still see the leaver's animations running. |
+| <a id="content-root-0-1-6"></a>Rejoining a raid | Not implemented |  |
+| <a id="content-root-0-1-7"></a>Downed state and revives | Working | Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Only operators revive; revives by squadmates and defibrillators are missing. |
+| <a id="content-root-0-1-8"></a>Death | Working | The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet. |
+| <a id="content-root-0-1-9"></a>End-of-raid results | Not implemented |  |
+| <a id="content-root-0-1-10"></a>Raid timer | Not implemented |  |
+| <a id="content-root-0-1-11"></a>Map conditions and weather | Not implemented |  |
 
 <a id="content-root-0-2"></a>
 
@@ -53,7 +54,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-7"></a>Throwables | Not implemented |  |
 | <a id="content-root-0-2-8"></a>Deployables and traps | Not implemented |  |
 | <a id="content-root-0-2-9"></a>Gadgets | Working | Snap Hook only. |
-| <a id="content-root-0-2-10"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-6). |
+| <a id="content-root-0-2-10"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
 | <a id="content-root-0-2-11"></a>Fitting weapon mods | Not implemented |  |
 | <a id="content-root-0-2-12"></a>Durability and repair | Not implemented | Shields lose durability from hits, not yet shown in a live run; weapons never wear, and gear can't be repaired. |
 | <a id="content-root-0-2-13"></a>Augment skills | Not implemented |  |

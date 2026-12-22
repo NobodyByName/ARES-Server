@@ -131,6 +131,9 @@ a body other players can loot. ARCs leave downed and dead players alone. `lethal
 down and dying off (health then stops at 1). Healing items and shield rechargers work in raids, with their use times,
 effects over time and slowed movement.
 
+Invisible walls keep players inside the map, with the game's warning at its edge. Nothing happens yet to a player who
+gets past them.
+
 The Snap Hook fits the quick-use slots and returns with the loadout. In Raid, drawing it puts the
 held item away; its throw aims at the crosshair against the map's complex collision, pulls the player
 to where the hook lands and costs gadget power, which recharges over time. These work with one player; other players
