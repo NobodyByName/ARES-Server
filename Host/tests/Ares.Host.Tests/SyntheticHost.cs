@@ -238,6 +238,7 @@ internal static class SyntheticHost
             @default = "verySmall",
             firearms = new Dictionary<string, string>(),
         });
+        Write(directory, AresContent.SkillTreeFile, new { pointsPerLevel = 1, firstRoundPoints = 0, tree = SyntheticSkills.Tree });
         Write(directory, AresContent.CosmeticSeedFile, new
         {
             owned = s_seedOwned,

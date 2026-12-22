@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Skills;
 
@@ -24,6 +25,32 @@ public static class SyntheticSkills
 
     /// <summary>Every made-up skill, ordered by name.</summary>
     public static ImmutableArray<CharacterSkillDefinition> All { get; } = [Landing, Retired, Strength, Whistle];
+
+    /// <summary>The node of <see cref="Strength"/>, the first of its branch.</summary>
+    public const long StrengthNode = 9_200_001;
+
+    /// <summary>The node of <see cref="Landing"/>, after <see cref="Strength"/>.</summary>
+    public const long LandingNode = 9_200_002;
+
+    /// <summary>The node of <see cref="Whistle"/>, after <see cref="Landing"/> and three points; not together with <see cref="Retired"/>.</summary>
+    public const long WhistleNode = 9_200_003;
+
+    /// <summary>The node of <see cref="Retired"/>, after <see cref="Landing"/> and three points; not together with <see cref="Whistle"/>.</summary>
+    public const long RetiredNode = 9_200_004;
+
+    /// <summary>A made-up skill tree of one branch: Strength, then Landing, then one of Whistle and Retired.</summary>
+    public static SkillTreeTable Tree { get; } = new(
+        [new SkillTreeNodeGroup(9_300_001, 1, [3], [WhistleNode, RetiredNode])],
+        [
+            Node(StrengthNode, Strength, [LandingNode], null),
+            Node(LandingNode, Landing, [WhistleNode, RetiredNode], [StrengthNode]),
+            Node(WhistleNode, Whistle, null, [LandingNode]),
+            Node(RetiredNode, Retired, null, [LandingNode]),
+        ],
+        [StrengthNode]);
+
+    private static SkillTreeNode Node(long id, CharacterSkillDefinition skill, long[]? children, long[]? parents) =>
+        new(nameof(CharacterSkillCategory.Conditioning), skill.AssetId, children, skill.MaxLevel, 0, id, parents, RequireAllParents: false);
 
     private static CharacterSkillDefinition Levels(string name, long assetId, CharacterSkillCategory category, double[] values, params GameplayEffectModifier[] modifiers)
     {

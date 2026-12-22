@@ -5,6 +5,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
 using Ares.Common.Game.Players;
 using Ares.Common.Game.Raids;
+using Ares.Common.Game.Skills;
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Enemies;
@@ -14,7 +15,7 @@ namespace Ares.Common.Game.Content;
 
 /// <summary>
 /// ARES content: the backend data the game's menu reads from its backend and the installed game does not hold (the
-/// stash and loadout structures, recycling yields, the trader offers, the Nomadic Envoys' weekly offers, the unlock items and item quality levels), and how loot spawns,
+/// stash and loadout structures, recycling yields, the trader offers, the Nomadic Envoys' weekly offers, the unlock items, item quality levels and the skill tree), and how loot spawns,
 /// what it holds, the per-container loot rules, the cosmetics a new account owns and its starting look, where ARCs spawn, how they move, how they take damage, how they perceive players and fire at them, how players take damage, how a downed raider's flare flies, and the size of the bushes
 /// and tree canopies that hide players from them. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
 /// ARES ships it as <c>content/</c>, as close to the official game as known, and an operator edits it in place. Every
@@ -107,6 +108,9 @@ public sealed class AresContent
     /// <summary>What earns experience in a raid, and the player level curve.</summary>
     public const string ExperienceFile = "experience.json";
 
+    /// <summary>The skill tree, and the skill points a player level gives.</summary>
+    public const string SkillTreeFile = "skill-tree.json";
+
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
@@ -114,6 +118,7 @@ public sealed class AresContent
     private readonly ArcSpawnersDocument _arcSpawners;
     private readonly VisibilityBlockersDocument _visibilityBlockers;
     private readonly CosmeticSeedDocument _cosmeticSeed;
+    private readonly SkillTreeDocument _skillTree;
 
     private AresContent(string directory)
     {
@@ -138,6 +143,7 @@ public sealed class AresContent
         _arcSpawners = Read<ArcSpawnersDocument>(ArcSpawnersFile);
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
+        _skillTree = Read<SkillTreeDocument>(SkillTreeFile);
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         Dictionary<ArcClass, ArcMovementProfile> movement = [];
@@ -313,7 +319,8 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
+        LootRulesFile, ArcLootFile, ArcSpawnersFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        SkillTreeFile, .. Arcs.All.Select(ArcFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
     /// <param name="arc">The ARC.</param>
@@ -521,6 +528,15 @@ public sealed class AresContent
     {
         ArgumentNullException.ThrowIfNull(data);
         return VisibilityBlockerContent.Radii(_visibilityBlockers, data, problem => AresContentReader.Invalid(Directory, VisibilityBlockersFile, problem));
+    }
+
+    /// <summary>The skill tree and the points a player level gives, checked against the game data.</summary>
+    /// <param name="data">The game data: the skills.</param>
+    /// <exception cref="AresContentException">The tree contradicts itself or names a skill the game data does not have.</exception>
+    public SkillTree SkillTree(GameDataSet data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return SkillTreeContent.Resolve(_skillTree, data.Skills, problem => AresContentReader.Invalid(Directory, SkillTreeFile, problem));
     }
 
     /// <summary>The cosmetic items a new account owns and the look it starts with, checked against the game data.</summary>

@@ -30,6 +30,7 @@ public sealed class ResolvedGameNames
         SnapHook = resolver.Item(items, GameNames.Items.SnapHook);
         LightShield = resolver.Item(items, GameNames.Items.LightShield);
         Coins = resolver.Item(items, GameNames.Items.Coins);
+        SkillPoints = resolver.Item(items, GameNames.Items.SkillPoints);
         CombatMk1 = resolver.Item(items, GameNames.Items.CombatMk1);
         LootingMk1 = resolver.Item(items, GameNames.Items.LootingMk1);
         TacticalMk1 = resolver.Item(items, GameNames.Items.TacticalMk1);
@@ -100,6 +101,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>Coins.</summary>
     public ItemDefinition Coins { get; }
+
+    /// <summary>Skill points.</summary>
+    public ItemDefinition SkillPoints { get; }
 
     /// <summary>The Combat Mk. 1 augment.</summary>
     public ItemDefinition CombatMk1 { get; }

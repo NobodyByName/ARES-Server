@@ -53,10 +53,14 @@ public sealed class SyntheticGameData
     [
         GameNames.Items.Unarmed, GameNames.Items.RaiderTool, GameNames.Items.FerroI, GameNames.Items.HeavyAmmo, GameNames.Items.SnapHook,
         GameNames.Items.LightShield, GameNames.Items.Coins, GameNames.Items.CombatMk1, GameNames.Items.LootingMk1, GameNames.Items.TacticalMk1,
-        GameNames.Items.Zipline,
+        GameNames.Items.Zipline, GameNames.Items.SkillPoints,
     ];
 
-    private readonly List<(string Name, Func<ItemDefinition, ItemDefinition> Configure)> _items = [.. s_items.Select(name => (name, Same<ItemDefinition>()))];
+    private readonly List<(string Name, Func<ItemDefinition, ItemDefinition> Configure)> _items =
+    [
+        .. s_items.Select(name => (name, name == GameNames.Items.SkillPoints ? static item => item with { Category = ItemCategory.Currency } : Same<ItemDefinition>())),
+    ];
+
     private Func<MapContent, MapContent> _map = Same<MapContent>();
     private Func<GameDataContent, GameDataContent> _content = Same<GameDataContent>();
 

@@ -43,6 +43,9 @@ public static partial class GameNames
         /// <summary>Coins, the currency item.</summary>
         public const string Coins = "DA_Item_GrindCurrency";
 
+        /// <summary>Skill points, the item whose owned amount the skill tree shows as the points left to spend.</summary>
+        public const string SkillPoints = "DA_Item_Currency_SkillPoints";
+
         /// <summary>The Combat Mk. 1 augment.</summary>
         public const string CombatMk1 = "DA_Item_Augment_Combat_T1";
 

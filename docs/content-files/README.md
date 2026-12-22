@@ -28,6 +28,7 @@ change your server.
 | Item quality levels in menus | `item-quality-levels.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
 | Damage to players, going down, dying | `player-damage.json` | [Players](players.md#damage-and-death) |
 | Experience and player levels | `experience.json` | [Players](players.md#experience) |
+| Skill points and the skill tree | `skill-tree.json` | [Players](players.md#skill-tree) |
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | Where ARCs spawn | `arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
