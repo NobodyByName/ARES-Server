@@ -108,6 +108,12 @@ public static class KnownEnums
         new(EnumPaths.EItemContainerSoundState, 4, ["None", "Opening", "Opened", "OpenedSearching"]);
 
     /// <summary>
+    /// Announcement priorities (<see cref="World.AnnouncementPriority"/>). The script enum's largest value is Secondary (2);
+    /// the appended native maximum (3) sets the wire width of two bits.
+    /// </summary>
+    public static EnumDefinition AnnouncementPriority { get; } = new(EnumPaths.EAnnouncementPriority, 3, ["Critical", "Normal", "Secondary"]);
+
+    /// <summary>
     /// Reasons an item's use ended (<see cref="Inventory.ItemEndUseReason"/>). The script enum's largest value is
     /// Cancelled (1); the appended native maximum (2) sets the wire width of two bits.
     /// </summary>

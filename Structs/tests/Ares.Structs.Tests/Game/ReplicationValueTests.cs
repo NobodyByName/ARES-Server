@@ -1,7 +1,9 @@
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Control;
+using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Tests.Game;
@@ -75,6 +77,85 @@ public sealed class ReplicationValueTests
             Dictionary<string, object?> decoded = codec.ReadParameters(field, payload);
             Assert.Equal(encoded, Convert.ToHexStringLower(codec.Call(classPath, function, decoded, direction).Payload));
         }
+    }
+
+    [Fact]
+    public void Texts_are_sent_as_their_string_table_entry()
+    {
+        RpcCodec codec = new(new ValueCodec(Catalog, [KnownEnums.AnnouncementPriority]));
+        Dictionary<string, object?> data = new()
+        {
+            [PropertyNames.Format] = StageTimeAnnouncements.Format,
+            [PropertyNames.Timeout] = StageTimeAnnouncements.DisplaySeconds,
+            [PropertyNames.Tag] = new GameplayTag(StageTimeAnnouncements.All[0].Tag),
+            [PropertyNames.AdditionalTag] = new GameplayTag(StageTimeAnnouncements.All[0].DialogueTag),
+            [PropertyNames.Priority] = (ulong)AnnouncementPriority.Critical,
+        };
+        ActorContentBlock block = codec.Call(ClassPaths.GameModeAnnouncementComponent, FunctionNames.ClientOnStageTimeAnnouncement,
+            new Dictionary<string, object?> { [PropertyNames.Data] = data }, RpcDirection.Client);
+
+        // The presence bit, the text and the display time.
+        (NetField field, ActorFieldPayload payload) = Assert.Single(codec.ReadFields(ClassPaths.GameModeAnnouncementComponent, block, RpcDirection.Client));
+        Assert.Equal(
+            "0100000016b8000000bc1c85b595bd40a5bdb99595c9bd5425bd30bd8d85b1a5e985d1a5bdb9bd4c517d51a5b595b94c517d51a5b5950100000000"
+                + "44000000183d493505517d49153505253925391d01000000000000",
+            Convert.ToHexStringLower(payload.Payload)[..172]);
+
+        IReadOnlyDictionary<string, object> decoded = Assert.IsType<IReadOnlyDictionary<string, object>>(codec.ReadParameters(field, payload)[PropertyNames.Data], exactMatch: false);
+        Assert.Equal(data.OrderBy(pair => pair.Key, StringComparer.Ordinal), decoded.Select(pair => KeyValuePair.Create(pair.Key, (object?)pair.Value)).OrderBy(pair => pair.Key, StringComparer.Ordinal));
+        Assert.Throws<InvalidPacketException>(() => LocalizedText.Read(new BitReader(new byte[16], 128)));
+    }
+
+    [Fact]
+    public void Formatted_texts_are_sent_with_what_they_are_filled_in_with()
+    {
+        LocalizedText text = ExtractionShutdowns.WarningText("DAM_SWAMPLIFT_TITLE");
+        BitWriter writer = new();
+        text.Write(writer);
+        BitReader reader = new(writer.ToArray(), writer.Length);
+        Assert.Equal(text, LocalizedText.Read(reader));
+        Assert.Equal(0, reader.Remaining);
+
+        // The flags and type of the formatted text, then those of the text to fill in.
+        Assert.StartsWith("0100000002" + "000000000b", Convert.ToHexStringLower(writer.ToArray()), StringComparison.Ordinal);
+
+        LocalizedText nested = new InvariantText("a");
+        for (int depth = 0; depth < 4; depth++)
+        {
+            nested = new OrderedFormatText(nested, []);
+        }
+
+        writer = new BitWriter();
+        nested.Write(writer);
+        Assert.Throws<InvalidPacketException>(() => LocalizedText.Read(new BitReader(writer.ToArray(), writer.Length)));
+    }
+
+    [Fact]
+    public void Arrays_of_structs_number_their_members_through_the_whole_array()
+    {
+        PropertyCodec codec = new(Values(new Dictionary<ulong, string> { [9] = ExtractionClasses.ActorClass, [11] = ExtractionClasses.ActorClass }));
+        PropertyLayout layout = new(Catalog, ClassPaths.ExtractionPointInfoComponent);
+        object?[] list = [Entry(9, 0), Entry(11, 300)];
+        ActorContentBlock block = codec.Encode(layout, new Dictionary<string, object?> { [PropertyNames.ExtractionPointInfoList] = list });
+
+        BitReader reader = new(block.Payload, block.PayloadBits);
+        Assert.False(reader.ReadBit());
+        Assert.Equal((uint)layout.Command(PropertyNames.ExtractionPointInfoList).Handle, reader.ReadPacked());
+        Assert.Equal(2UL, reader.ReadBits(16));
+        Assert.Equal((1U, 9UL, 2U), (reader.ReadPacked(), NetGuid.Read(reader), reader.ReadPacked()));
+        Assert.Equal(0.0, BitConverter.UInt64BitsToDouble(reader.ReadBits(64)));
+        Assert.Equal((3U, 11UL, 4U), (reader.ReadPacked(), NetGuid.Read(reader), reader.ReadPacked()));
+        Assert.Equal(300.0, BitConverter.UInt64BitsToDouble(reader.ReadBits(64)));
+        Assert.Equal((0U, 0U), (reader.ReadPacked(), reader.ReadPacked()));
+        Assert.Equal(0, reader.Remaining);
+        Assert.Equal(list, codec.Decode(layout, block, swapActorRoles: false)[PropertyNames.ExtractionPointInfoList]);
+
+        Dictionary<string, object?> incomplete = new() { [PropertyNames.ExtractionPoint] = 9UL };
+        Assert.Throws<InvalidPacketException>(() => codec.Encode(layout, new Dictionary<string, object?> { [PropertyNames.ExtractionPointInfoList] = (object?[])[incomplete] }));
+        return;
+
+        static Dictionary<string, object?> Entry(ulong elevator, double time) =>
+            new() { [PropertyNames.ExtractionPoint] = elevator, [PropertyNames.TimeLeftAfterShutdown] = time };
     }
 
     [Fact]

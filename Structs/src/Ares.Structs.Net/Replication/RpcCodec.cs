@@ -34,6 +34,7 @@ public sealed class RpcCodec(ValueCodec values)
         [PropertyKind.ClassProperty] = 0UL,
         [PropertyKind.StrProperty] = "",
         [PropertyKind.NameProperty] = NetworkName.None,
+        [PropertyKind.TextProperty] = "",
         [PropertyKind.ArrayProperty] = Array.Empty<object>(),
     };
 
@@ -151,9 +152,9 @@ public sealed class RpcCodec(ValueCodec values)
             object? value = parameters[property.Name];
             switch (property.Kind)
             {
-                case PropertyKind.TextProperty:
-                    // Only the empty text is supported: it is sent as "not present".
-                    writer.WriteBit(value is null or "" ? false : throw new InvalidPacketException("Non-empty text parameters are not supported"));
+                case PropertyKind.TextProperty when value is null or "":
+                    // The empty text is sent as "not present".
+                    writer.WriteBit(false);
                     break;
                 case PropertyKind.BoolProperty:
                     _values.Write(writer, property, value);

@@ -11,7 +11,7 @@ namespace Ares.Structs.Net.Replication;
 /// property kind: <see cref="bool"/>; <see cref="float"/>, <see cref="double"/>, <see cref="int"/>,
 /// <see cref="uint"/>, <see cref="long"/>, <see cref="ulong"/>, <see cref="sbyte"/>, <see cref="short"/>, <see cref="ushort"/>
 /// for numbers; <see cref="ulong"/> for bytes, enums, objects and classes (object and class ids must be
-/// mapped); <see cref="string"/>; <see cref="NetworkName"/>; <see cref="Vector3D"/>;
+/// mapped); <see cref="string"/>; <see cref="NetworkName"/>; <see cref="LocalizedText"/> for texts; <see cref="Vector3D"/>;
 /// <see cref="GameplayTag"/>; <see cref="PredictionKey"/>; <see cref="UniqueNetId"/>; <see cref="LevelVisibility"/>;
 /// <see cref="VisibilityTransaction"/>; <see cref="PackedMovementBits"/>; <see cref="TenancyUserId"/>;
 /// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids, profiles, 64-bit integers or objects.
@@ -174,6 +174,9 @@ public sealed partial class ValueCodec
             case PropertyKind.NameProperty:
                 (value as NetworkName ?? throw Invalid()).Write(writer);
                 return;
+            case PropertyKind.TextProperty:
+                (value as LocalizedText ?? throw Invalid()).Write(writer);
+                return;
             default:
                 WriteNumber(writer, property.Kind, value);
                 return;
@@ -227,6 +230,8 @@ public sealed partial class ValueCodec
                 return reader.ReadString();
             case PropertyKind.NameProperty:
                 return NetworkName.Read(reader);
+            case PropertyKind.TextProperty:
+                return LocalizedText.Read(reader);
             default:
                 return ReadNumber(reader, property.Kind);
         }
