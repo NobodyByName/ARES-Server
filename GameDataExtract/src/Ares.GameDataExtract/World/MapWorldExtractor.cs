@@ -3,6 +3,7 @@ using Ares.Common.Maps;
 using Ares.GameDataExtract.Cells;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
@@ -16,8 +17,8 @@ namespace Ares.GameDataExtract.World;
 /// <param name="LooseItemSockets">The loose item sockets.</param>
 /// <param name="PlacedLoot">The loot container actors the map places.</param>
 /// <param name="PlayerStarts">The authored player starts of the persistent level.</param>
-/// <param name="Ladders">The climbable ladders placed in the cells.</param>
-/// <param name="LadderLogic">The class the server spawns for each ladder, with its class default; none without ladders.</param>
+/// <param name="Ladders">The climbable ladders placed in the persistent level and the cells.</param>
+/// <param name="LadderLogic">The class the server spawns for each ladder that names none of its own, with its class default; none without ladders.</param>
 /// <param name="ZiplineLines">The rideable ziplines placed in the persistent level and the cells.</param>
 /// <param name="ZiplineLaunchers">The zipline launchers placed in the persistent level and the cells.</param>
 internal sealed record MapWorldData(
@@ -43,11 +44,12 @@ internal static partial class MapWorldExtractor
 {
     /// <summary>Extracts the world tables of map package <paramref name="mapPackage"/>.</summary>
     /// <param name="packages">The game's packages.</param>
+    /// <param name="layouts">The script layouts cooked blocks are read by.</param>
     /// <param name="mapPackage">The map package.</param>
     /// <param name="cellPackages">The map's generated cell packages.</param>
     /// <param name="dataLayers">The map's data layers; every layer a cell names must be one of them.</param>
     /// <exception cref="InvalidDataException">The map, a cell or a component the tables need does not decode.</exception>
-    public static MapWorldData Extract(PackageCache packages, string mapPackage, IReadOnlyList<string> cellPackages, IReadOnlyList<DataLayer> dataLayers)
+    public static MapWorldData Extract(PackageCache packages, ScriptLayouts layouts, string mapPackage, IReadOnlyList<string> cellPackages, IReadOnlyList<DataLayer> dataLayers)
     {
         CookedPackage level = packages.Load(mapPackage) ?? throw new InvalidDataException($"The map package {mapPackage} is not in the game archives");
         MapWorldObjects world = MapWorldReader.Read(level);
@@ -55,7 +57,7 @@ internal static partial class MapWorldExtractor
         ComponentReader components = new(packages);
         LootSocketReader sockets = new(components, packages, mapPackage);
         PlacedLootReader placed = new(components.Scenes, mapPackage);
-        LadderReader ladders = new(components.Scenes, packages, mapPackage);
+        LadderReader ladders = new(new MapRuleSources(packages, layouts), components.Scenes);
         ZiplineReader ziplines = new(packages);
         foreach (MapCell cell in cells)
         {

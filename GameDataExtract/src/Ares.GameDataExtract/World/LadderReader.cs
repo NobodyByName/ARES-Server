@@ -1,106 +1,79 @@
-using System.Buffers.Binary;
 using System.Collections.Immutable;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
 
 /// <summary>
-/// Reads a map's climbable ladders (<see cref="LadderPlacement"/>): actors placed in the generated cells that have a
-/// <see cref="LadderLogic.SpawningComponent"/>, with the top of their root <see cref="LadderLogic.SplineComponent"/> and
-/// that spline's relative location and yaw (it has no attach parent, so this is the ladder's world transform, and the
-/// transform of the climbable actor the server spawns attached to it). Also reads the class the ladders' logic data
-/// names. Read every cell with <see cref="ReadCell"/>, then <see cref="Build"/>.
+/// Reads a map's climbable ladders (<see cref="LadderPlacement"/>): the actors of the persistent level and the generated
+/// cells that have a component of <see cref="LadderLogic.SpawningComponentClass"/>, with the top of their root spline
+/// component and that spline's relative transform (it has no attach parent, so this is the ladder's world transform, and
+/// the transform of the climbable actor the server spawns attached to it). The spline's curves, its transform and the
+/// logic data come from the ladder itself or else from its Blueprint's component templates. Read every cell with
+/// <see cref="ReadCell"/>, then <see cref="Build"/>.
 /// </summary>
 internal sealed class LadderReader
 {
-    /// <summary>Suffix of a Blueprint's component template export.</summary>
-    private const string TemplateSuffix = "_GEN_VARIABLE";
-
-    private const string ClassSeparator = "_C_";
+    private const string ClassDefaultPrefix = "Default__";
     private const double MaxSplineOffset = 10;
     private const double MaxSplineTop = 10000;
     private const double MaxCoordinate = 1e7;
-    private const double MaxTilt = 1e-6;
-    private const double MaxYaw = 720;
+
+    /// <summary>A pitch or roll up to this, in degrees, is what is left of rounding on an upright ladder.</summary>
+    private const double UprightTilt = 1e-6;
+
     private const double LengthTolerance = 0.01;
-    private const int FloatSize = 4;
-    private const int VectorSize = 24;
 
+    private static readonly PackageObjectIndex s_spawningComponent = PackageObjectIndex.FromScriptPath(LadderLogic.SpawningComponentClass);
+    private static readonly PackageObjectIndex s_splineComponent = PackageObjectIndex.FromScriptPath(SplineComponentMembers.ClassPath);
+
+    private readonly MapRuleSources _sources;
     private readonly SceneResolver _scenes;
-    private readonly PackageCache _packages;
-    private readonly string _mapPackage;
     private readonly List<LadderPlacement> _ladders = [];
-    private readonly SortedSet<string> _blueprints = new(StringComparer.Ordinal);
+    private readonly HashSet<ArchetypeClass> _blueprintLogic = [];
+    private readonly Dictionary<string, ArchetypeClass> _logicOfData = new(StringComparer.Ordinal);
 
-    /// <summary>A reader for the cells of map package <paramref name="mapPackage"/>.</summary>
-    public LadderReader(SceneResolver scenes, PackageCache packages, string mapPackage)
+    /// <summary>A reader over <paramref name="sources"/> that reads component transforms with <paramref name="scenes"/>.</summary>
+    public LadderReader(MapRuleSources sources, SceneResolver scenes)
     {
+        _sources = sources;
         _scenes = scenes;
-        _packages = packages;
-        _mapPackage = mapPackage;
     }
 
-    /// <summary>Reads the ladders placed in <paramref name="cell"/>; the persistent level is not read.</summary>
-    /// <exception cref="InvalidDataException">A ladder has no spline, or its spline or transform does not decode.</exception>
+    /// <summary>Reads the ladders placed in <paramref name="cell"/>.</summary>
+    /// <exception cref="InvalidDataException">A ladder has no spline, or its spline, transform or logic data does not decode.</exception>
     public void ReadCell(MapCell cell, CookedPackage package)
     {
-        if (cell.PackageName == _mapPackage)
+        HashSet<int> levels = PlacedActors.Levels(package);
+        foreach (ZenExport component in package.Exports.Where(export => export.Class == s_spawningComponent))
         {
-            return;
-        }
-
-        foreach (ZenExport actor in PlacedActors.Actors(package))
-        {
-            if (package.Child(actor.Index, LadderLogic.SpawningComponent) is null)
+            if (PlacedActors.ActorOf(package, component, levels) is not { } actor)
             {
                 continue;
             }
 
-            string path = package.Header.ExportPath(actor.Index);
-            int separator = actor.Name.IndexOf(ClassSeparator, StringComparison.Ordinal);
-            if (separator < 0 || package.Child(actor.Index, LadderLogic.SplineComponent) is not { } spline)
-            {
-                throw new InvalidDataException($"{path}: ladder without a spline");
-            }
-
-            string blueprint = BlueprintPackage(package, actor, path);
-            if (!blueprint.EndsWith("/" + actor.Name[..separator], StringComparison.Ordinal))
-            {
-                throw new InvalidDataException($"{path}: the actor is not named after its Blueprint {blueprint}");
-            }
-
             try
             {
-                double top = SplineTop(package, spline);
-                (Vector3D location, double yaw) = SplineTransform(package, spline);
-                if (top < LadderLogic.CycleHeight)
-                {
-                    throw new InvalidDataException($"the spline top {top} is below one climb cycle");
-                }
-
-                _ladders.Add(new LadderPlacement(cell.PackageName, actor.Name, top, location, yaw));
+                _ladders.Add(Read(cell, package, actor, component));
             }
             catch (InvalidDataException error)
             {
-                throw new InvalidDataException($"{path}: {error.Message}", error);
+                throw new InvalidDataException($"{package.Header.ExportPath(actor.Index)}: {error.Message}", error);
             }
-
-            _blueprints.Add(blueprint);
         }
     }
 
     /// <summary>
-    /// The ladders ordered by cell and actor name (ordinal), and the class the ladders' logic data names with its class
-    /// default (<see langword="null"/> for a map without ladders).
+    /// The ladders ordered by cell and actor name (ordinal), and the class the logic data of the ladders' Blueprints names
+    /// with its class default (<see langword="null"/> for a map without ladders).
     /// </summary>
-    /// <exception cref="InvalidDataException">
-    /// Two ladders share a cell and name, or the ladder Blueprints, their logic data or the logic class are not as expected.
-    /// </exception>
+    /// <exception cref="InvalidDataException">Two ladders share a cell and name, or the ladder Blueprints name several classes.</exception>
     public (ImmutableArray<LadderPlacement> Ladders, ArchetypeClass? Logic) Build()
     {
         if (_ladders.Count == 0)
@@ -108,155 +81,166 @@ internal sealed class LadderReader
             return ([], null);
         }
 
-        ImmutableArray<LadderPlacement> ladders = [.. _ladders.OrderBy(row => row.Cell, StringComparer.Ordinal).ThenBy(row => row.Actor, StringComparer.Ordinal)];
-        for (int i = 1; i < ladders.Length; i++)
+        if (_ladders.GroupBy(row => (row.Cell, row.Actor)).FirstOrDefault(group => group.Count() > 1) is { } repeated)
         {
-            if (ladders[i - 1].Cell == ladders[i].Cell && ladders[i - 1].Actor == ladders[i].Actor)
-            {
-                throw new InvalidDataException($"Two ladders are {ladders[i].Cell} {ladders[i].Actor}");
-            }
+            throw new InvalidDataException($"{repeated.Count()} ladders are {repeated.Key.Cell} {repeated.Key.Actor}");
         }
 
-        return (ladders, Logic());
+        if (_blueprintLogic.Count != 1)
+        {
+            throw new InvalidDataException($"The ladder Blueprints name several logic classes: {string.Join(", ", _blueprintLogic.Select(logic => logic.Class).Order(StringComparer.Ordinal))}");
+        }
+
+        ArchetypeClass shared = _blueprintLogic.Single();
+        return ([.. _ladders
+            .Select(row => row.Logic == shared ? row with { Logic = null } : row)
+            .OrderBy(row => row.Cell, StringComparer.Ordinal).ThenBy(row => row.Actor, StringComparer.Ordinal)], shared);
     }
 
-    private static string BlueprintPackage(CookedPackage package, ZenExport actor, string path)
+    private LadderPlacement Read(MapCell cell, CookedPackage package, ZenExport actor, ZenExport component)
     {
-        return actor.Class.Kind == PackageObjectKind.PackageImport
-            ? package.Header.ImportedPackageNames[actor.Class.ImportedPackageIndex]
-            : throw new InvalidDataException($"{path}: the ladder's class is not a Blueprint of another package");
-    }
-
-    /// <summary>
-    /// The logic class: each ladder Blueprint's spawning component template sets only its first member (the logic data)
-    /// and the Blueprint imports one package, the same logic data asset for all; that asset sets only its first member (the
-    /// class) and imports one package, the logic Blueprint, whose class default has the climb interaction components.
-    /// </summary>
-    private ArchetypeClass Logic()
-    {
-        HashSet<string> data = new(StringComparer.Ordinal);
-        foreach (string name in _blueprints)
+        ZenExport[] splines = [.. package.ChildrenOf(actor.Index).Where(child => child.Class == s_splineComponent)];
+        if (splines.Length != 1)
         {
-            CookedPackage blueprint = Load(name);
-            ZenExport[] templates = [.. blueprint.Exports.Where(export => export.Name == LadderLogic.SpawningComponent + TemplateSuffix)];
-            if (templates.Length != 1 || blueprint.Header.ImportedPackageNames.Count != 1)
-            {
-                throw new InvalidDataException($"{name}: expected one spawning component and one imported package");
-            }
-
-            OnlyFirstMember(blueprint, templates[0], $"{name} spawning component");
-            data.Add(blueprint.Header.ImportedPackageNames[0]);
+            throw new InvalidDataException($"a ladder with {splines.Length} splines");
         }
 
-        if (data.Count != 1)
+        ExportRef spline = new(package, splines[0]);
+        double top = SplineTop(spline);
+        (Vector3D location, Rotator rotation) = SplineTransform(spline);
+        return new LadderPlacement(cell.PackageName, actor.Name, top, location, rotation.Yaw)
         {
-            throw new InvalidDataException($"The ladders use several logic data assets: {string.Join(", ", data.Order(StringComparer.Ordinal))}");
-        }
-
-        string dataName = data.Single();
-        CookedPackage logicData = Load(dataName);
-        if (logicData.Exports.Count != 1 || logicData.Header.ImportedPackageNames.Count != 1)
-        {
-            throw new InvalidDataException($"{dataName}: unexpected exports or imports");
-        }
-
-        OnlyFirstMember(logicData, logicData.Exports[0], dataName);
-        string logicName = logicData.Header.ImportedPackageNames[0];
-        string leaf = logicName[(logicName.LastIndexOf('/') + 1)..];
-        CookedPackage logic = Load(logicName);
-        string defaultName = $"Default__{leaf}_C";
-        ZenExport classDefault = logic.Exports.SingleOrDefault(export => export.Outer.IsNull && export.Name == defaultName)
-            ?? throw new InvalidDataException($"{logicName} has no single {defaultName}");
-        foreach (string component in LadderLogic.InteractionComponents)
-        {
-            if (logic.Child(classDefault.Index, component) is null)
-            {
-                throw new InvalidDataException($"{logicName} has no {component}");
-            }
-        }
-
-        return new ArchetypeClass($"{logicName}.{leaf}_C", $"{logicName}.{defaultName}");
-    }
-
-    private CookedPackage Load(string name) => _packages.Load(name) ?? throw new InvalidDataException($"{name} is not in the game archives");
-
-    /// <summary>Checks that an export's unversioned header lists exactly its first member.</summary>
-    private static void OnlyFirstMember(CookedPackage package, ZenExport export, string what)
-    {
-        UnversionedHeader header = UnversionedHeader.Read(package.Data, CookedPackage.StartOf(export));
-        if (header.Members.Count != 1 || header.Members[0].Index != 0)
-        {
-            throw new InvalidDataException($"{what} sets members {string.Join(", ", header.Members.Select(member => member.Index))}, expected only the first one");
-        }
+            Pitch = rotation.Pitch,
+            Roll = rotation.Roll,
+            Logic = Logic(new ExportRef(package, component)),
+        };
     }
 
     /// <summary>
-    /// The relative location and yaw of a ladder's root spline, which must store its location and rotation as its last
-    /// members, no attach parent and no scale, and stand upright.
+    /// The class of the ladder's climbable actor. The class its Blueprint names is noted, which the ladders of a map
+    /// share; the ladder may name logic data of its own.
     /// </summary>
-    private (Vector3D Location, double Yaw) SplineTransform(CookedPackage package, ZenExport spline)
+    private ArchetypeClass Logic(ExportRef component)
     {
-        SceneMembers scene = _scenes.Scene(package, spline);
-        const int Location = SplineComponentMembers.ScenePart + SceneComponentMembers.RelativeLocation;
-        const int Rotation = SplineComponentMembers.ScenePart + SceneComponentMembers.RelativeRotation;
-        if (!scene.Header.IsNonZero(Location) || !scene.Header.IsNonZero(Rotation)
-            || scene.Header.Contains(SplineComponentMembers.ScenePart + SceneComponentMembers.AttachParent)
-            || scene.Header.Members.Any(member => member.Index > Rotation)
-            || scene.Location is not { } at || scene.Rotation is not { } turn)
+        if (_sources.Flags(component, [LadderLogic.AllowAutoClimbOffTop]).GetValueOrDefault(LadderLogic.AllowAutoClimbOffTop, LadderParameters.AutoClimbOffTop) != LadderParameters.AutoClimbOffTop)
         {
-            throw new InvalidDataException($"spline transform members {string.Join(", ", scene.Header.Members.Select(member => member.Index))}");
+            throw new InvalidDataException($"the ladder changes {LadderLogic.AllowAutoClimbOffTop}, which is not supported");
         }
 
-        if (!(Math.Abs(at.X) < MaxCoordinate && Math.Abs(at.Y) < MaxCoordinate && Math.Abs(at.Z) < MaxCoordinate)
-            || Math.Abs(turn.Pitch) > MaxTilt || Math.Abs(turn.Roll) > MaxTilt || !(Math.Abs(turn.Yaw) <= MaxYaw))
+        IReadOnlyList<ExportRef> chain = _sources.Archetypes(component);
+        ArchetypeClass shared = LogicOf(chain.Skip(1)) ?? throw new InvalidDataException("the ladder's Blueprint names no logic data");
+        _blueprintLogic.Add(shared);
+        return LogicOf(chain.Take(1)) ?? shared;
+    }
+
+    /// <summary>The logic class of the first of <paramref name="components"/> that names logic data, if one does.</summary>
+    private ArchetypeClass? LogicOf(IEnumerable<ExportRef> components)
+    {
+        foreach (ExportRef component in components)
         {
-            throw new InvalidDataException($"implausible spline transform {at} {turn}");
+            PropertyBag own = _sources.Own(component, [LadderLogic.LogicData]);
+            if (own.Contains(LadderLogic.LogicData))
+            {
+                return LogicClass(_sources.Packages.Reference(component.Package, own.Get<ObjectReference>(LadderLogic.LogicData).Value)
+                    ?? throw new InvalidDataException("the ladder's logic data is null"));
+            }
         }
 
-        return (new Vector3D(at.X + 0.0, at.Y + 0.0, at.Z + 0.0), turn.Yaw + 0.0);
+        return null;
     }
 
     /// <summary>
-    /// Local Z of the last point of a cooked spline's position curve, found by pattern: the first array of vector curve
-    /// points in the export, then the first array of float points after it (the reparameterization table), whose last
-    /// distance must equal the point distances' sum. Every segment must be linear.
+    /// The class that logic data names, with its class default, which has the climb interaction components. The data must set
+    /// nothing else: its other members keep the values ladders are climbed with (<see cref="LadderLogic.CycleHeight"/>).
     /// </summary>
-    private static double SplineTop(CookedPackage package, ZenExport spline)
+    private ArchetypeClass LogicClass(ExportRef data)
     {
-        ReadOnlySpan<byte> data = package.Data.AsSpan(CookedPackage.StartOf(spline), (int)spline.SerialSize);
-        (int end, CurvePoint[]? points) = FirstCurve(data, 0, vector: true);
-        if (points is null)
+        if (_logicOfData.TryGetValue(data.Path, out ArchetypeClass known))
         {
-            throw new InvalidDataException("no position curve");
+            return known;
         }
 
-        (_, CurvePoint[]? reparam) = FirstCurve(data, end, vector: false);
-        if (reparam is null)
+        UnversionedHeader header = UnversionedHeader.Read(data.Package.Data, CookedPackage.StartOf(data.Export));
+        PropertyBag members = _sources.Own(data, [LadderLogic.LadderClass]);
+        if (header.Members.Count != 1 || !members.Contains(LadderLogic.LadderClass))
         {
-            throw new InvalidDataException("no reparameterization table");
+            throw new InvalidDataException($"{data.Path} sets members {string.Join(", ", header.Members.Select(member => member.Index))}, expected only {LadderLogic.LadderClass}");
         }
 
-        if (points.Any(point => point.Mode != InterpCurvePointMembers.LinearMode))
+        ExportRef type = _sources.Packages.Reference(data.Package, members.Get<ObjectReference>(LadderLogic.LadderClass).Value)
+            ?? throw new InvalidDataException($"{data.Path} names no class");
+        CookedPackage package = type.Package;
+        string defaultName = ClassDefaultPrefix + type.Export.Name;
+        ZenExport classDefault = package.Exports.SingleOrDefault(export => export.Outer.IsNull && export.Name == defaultName)
+            ?? throw new InvalidDataException($"{package.Name} has no single {defaultName}");
+        if (LadderLogic.InteractionComponents.FirstOrDefault(name => package.Child(classDefault.Index, name) is null) is { } missing)
+        {
+            throw new InvalidDataException($"{package.Name} has no {missing}");
+        }
+
+        ArchetypeClass logic = new(type.Path, package.Header.ExportPath(classDefault.Index));
+        _logicOfData[data.Path] = logic;
+        return logic;
+    }
+
+    /// <summary>
+    /// The relative location and rotation of a ladder's root spline, which must have no attach parent and no scale. A
+    /// location is always stored; a rotation that is not is the template's.
+    /// </summary>
+    private (Vector3D Location, Rotator Rotation) SplineTransform(ExportRef spline)
+    {
+        IReadOnlyList<SceneMembers> chain = [.. _sources.Archetypes(spline).Select(current => _scenes.Scene(current.Package, current.Export))];
+        if (chain.Any(scene => scene.Parent is not (null or 0)) || chain.Any(scene => scene.Scale is { } scale && scale != Vector3D.One) || chain[0].Location is not { } at)
+        {
+            throw new InvalidDataException($"spline transform members {string.Join(", ", chain[0].Header.Members.Select(member => member.Index))}");
+        }
+
+        Rotator turn = chain.Select(scene => scene.Rotation).FirstOrDefault(rotation => rotation is not null) ?? default;
+        return Math.Abs(at.X) < MaxCoordinate && Math.Abs(at.Y) < MaxCoordinate && Math.Abs(at.Z) < MaxCoordinate && double.IsFinite(turn.Pitch + turn.Yaw + turn.Roll)
+            ? (new Vector3D(at.X + 0.0, at.Y + 0.0, at.Z + 0.0), new Rotator(Tilt(turn.Pitch), turn.Yaw + 0.0, Tilt(turn.Roll)))
+            : throw new InvalidDataException($"implausible spline transform {at} {turn}");
+    }
+
+    private static double Tilt(double degrees) => Math.Abs(degrees) <= UprightTilt ? 0 : degrees;
+
+    /// <summary>
+    /// Local Z of the last point of a ladder's spline. Its segments must be straight and their lengths add up to the last
+    /// distance of the reparameterization table, and the point must lie above the ladder's origin by a climb cycle or more.
+    /// </summary>
+    private double SplineTop(ExportRef spline)
+    {
+        PropertyBag members = _sources.Members(spline, SplineComponentMembers.SplineCurves);
+        if (members.Get<byte[]>(SplineComponentMembers.Spline, []).Any(value => value != 0))
+        {
+            throw new InvalidDataException($"the spline stores its curves in {SplineComponentMembers.Spline}, which is not supported");
+        }
+
+        PropertyBag curves = members.Get<PropertyBag>(SplineComponentMembers.SplineCurves);
+        IReadOnlyList<PropertyBag> points = Points(curves, SplineCurvesMembers.Position);
+        IReadOnlyList<PropertyBag> distances = Points(curves, SplineCurvesMembers.ReparamTable);
+        if (points.Any(point => point.Get<byte>(InterpCurveMembers.InterpMode) != InterpCurveMembers.LinearMode))
         {
             throw new InvalidDataException("non-linear spline segments");
         }
 
-        double length = 0;
-        for (int i = 0; i + 1 < points.Length; i++)
-        {
-            length += Distance(points[i].Value, points[i + 1].Value);
-        }
-
-        double stored = reparam[^1].In;
+        IReadOnlyList<Vector3D> positions = [.. points.Select(point => point.Get<Vector3D>(InterpCurveMembers.OutVal))];
+        double length = positions.Zip(positions.Skip(1), Distance).Sum();
+        double stored = distances[^1].Get<float>(InterpCurveMembers.InVal);
         if (Math.Abs(length - stored) > LengthTolerance)
         {
             throw new InvalidDataException($"point distances {length} differ from the stored spline length {stored}");
         }
 
-        Vector3D top = points[^1].Value;
-        return Math.Abs(top.X) > MaxSplineOffset || Math.Abs(top.Y) > MaxSplineOffset || top.Z is not (> 0 and < MaxSplineTop)
-            ? throw new InvalidDataException($"last spline point {top} is not above the ladder origin")
-            : top.Z;
+        Vector3D top = positions[^1];
+        return Math.Abs(top.X) <= MaxSplineOffset && Math.Abs(top.Y) <= MaxSplineOffset && top.Z is >= LadderLogic.CycleHeight and < MaxSplineTop
+            ? top.Z
+            : throw new InvalidDataException($"last spline point {top} is not one climb cycle or more above the ladder origin");
+    }
+
+    private static IReadOnlyList<PropertyBag> Points(PropertyBag curves, string name)
+    {
+        PropertyBag[] points = [.. curves.Get<PropertyBag>(name).Get<object[]>(InterpCurveMembers.Points).Cast<PropertyBag>()];
+        return points.Length >= 2 ? points : throw new InvalidDataException($"the spline's {name} curve has {points.Length} points");
     }
 
     private static double Distance(Vector3D a, Vector3D b)
@@ -266,85 +250,4 @@ internal sealed class LadderReader
         double z = b.Z - a.Z;
         return Math.Sqrt((x * x) + (y * y) + (z * z));
     }
-
-    /// <summary>The first point array from <paramref name="start"/>: an int32 count, then that many curve points.</summary>
-    private static (int End, CurvePoint[]? Points) FirstCurve(ReadOnlySpan<byte> data, int start, bool vector)
-    {
-        // Every offset with room for a count and a point header (7 bytes).
-        for (int at = start; at < data.Length - 6; at++)
-        {
-            int count = BinaryPrimitives.ReadInt32LittleEndian(data[at..]);
-            if (count is < InterpCurvePointMembers.MinPoints or > InterpCurvePointMembers.MaxPoints)
-            {
-                continue;
-            }
-
-            CurvePoint[] points = new CurvePoint[count];
-            int position = at + sizeof(int);
-            int read = 0;
-            while (read < count && ReadPoint(data, position, vector) is { } point)
-            {
-                (position, points[read]) = point;
-                read++;
-            }
-
-            if (read == count)
-            {
-                return (position, points);
-            }
-        }
-
-        return (-1, null);
-    }
-
-    /// <summary>A curve point at <paramref name="at"/>, or <see langword="null"/> when the bytes there are not one.</summary>
-    private static (int End, CurvePoint Point)? ReadPoint(ReadOnlySpan<byte> data, int at, bool vector)
-    {
-        if (at + 3 > data.Length || BinaryPrimitives.ReadUInt16LittleEndian(data[at..]) != InterpCurvePointMembers.HeaderWord)
-        {
-            return null;
-        }
-
-        byte mask = data[at + 2];
-        at += 3;
-        double inValue = 0;
-        Vector3D value = default;
-        byte mode = 0;
-        for (int member = 0; member < InterpCurvePointMembers.MemberCount; member++)
-        {
-            if (((mask >> member) & 1) != 0)
-            {
-                continue;
-            }
-
-            int size = member == InterpCurvePointMembers.InterpMode ? 1 : member == InterpCurvePointMembers.InVal || !vector ? FloatSize : VectorSize;
-            if (at + size > data.Length)
-            {
-                return null;
-            }
-
-            switch (member)
-            {
-                case InterpCurvePointMembers.InVal:
-                    inValue = BinaryPrimitives.ReadSingleLittleEndian(data[at..]);
-                    break;
-                case InterpCurvePointMembers.OutVal when vector:
-                    value = new Vector3D(
-                        BinaryPrimitives.ReadDoubleLittleEndian(data[at..]),
-                        BinaryPrimitives.ReadDoubleLittleEndian(data[(at + 8)..]),
-                        BinaryPrimitives.ReadDoubleLittleEndian(data[(at + 16)..]));
-                    break;
-                case InterpCurvePointMembers.InterpMode:
-                    mode = data[at];
-                    break;
-            }
-
-            at += size;
-        }
-
-        return (at, new CurvePoint(inValue, value, mode));
-    }
-
-    /// <summary>The parts of a curve point the reader uses: its parameter, its vector value (for a position curve) and its interpolation mode.</summary>
-    private readonly record struct CurvePoint(double In, Vector3D Value, byte Mode);
 }

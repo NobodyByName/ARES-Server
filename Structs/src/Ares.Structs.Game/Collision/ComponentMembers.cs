@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Structs.Game.Collision;
@@ -355,11 +356,27 @@ public static class SplineComponentMembers
     /// <summary>Script path of the class.</summary>
     public const string ClassPath = "/Script/Engine.SplineComponent";
 
+    /// <summary>
+    /// <c>Spline</c>, the first member: a struct with a native serializer, one byte that is zero when it holds no data. The
+    /// curves are then those of <see cref="SplineCurves"/>.
+    /// </summary>
+    public const string Spline = "Spline";
+
+    /// <summary><c>SplineCurves</c>, the second member: <see cref="SplineCurvesMembers.Schema"/>.</summary>
+    public const string SplineCurves = "SplineCurves";
+
     /// <summary><c>bClosedLoop</c>: a bool, whether the spline's last point joins its first (false by default).</summary>
     public const int ClosedLoop = 9;
 
     /// <summary>Index of the scene part.</summary>
     public const int ScenePart = 135;
+
+    /// <summary>The class's chain up to <see cref="SplineCurves"/>.</summary>
+    public static StructSchema Schema { get; } = new("SplineComponent",
+    [
+        new PropertyField(Spline, PropertyType.Opaque(1)),
+        new PropertyField(SplineCurves, PropertyType.StructOf(SplineCurvesMembers.Schema)),
+    ]);
 }
 
 /// <summary>Chain facts of a <c>ULandscapeSplinesComponent</c>.</summary>

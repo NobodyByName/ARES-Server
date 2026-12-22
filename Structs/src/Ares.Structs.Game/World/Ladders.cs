@@ -1,17 +1,37 @@
+using System.Text.Json.Serialization;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Structs.Game.World;
 
 /// <summary>
-/// A climbable ladder placed in a World Partition cell's persistent level: a spline of ladder meshes. The
-/// client draws it, but only a server-spawned ladder actor attached to it makes it climbable.
+/// A climbable ladder placed in a map's persistent level or in the level of a World Partition cell: a spline of ladder
+/// meshes. The client draws it, but only a server-spawned ladder actor attached to it makes it climbable.
 /// </summary>
-/// <param name="Cell">Generated cell package.</param>
+/// <param name="Cell">Generated cell package, or the map package for a ladder of the persistent level.</param>
 /// <param name="Actor">Ladder actor name in the cell.</param>
 /// <param name="SplineTop">Height of the ladder spline's last point in the spline's own space, in centimetres.</param>
 /// <param name="Location">World location of the ladder (and of its climbable actor), in centimetres.</param>
-/// <param name="Yaw">World yaw of the ladder (and of its climbable actor), in degrees; ladders stand upright.</param>
-public readonly record struct LadderPlacement(string Cell, string Actor, double SplineTop, Vector3D Location, double Yaw);
+/// <param name="Yaw">World yaw of the ladder (and of its climbable actor), in degrees, as stored: it may exceed a full turn.</param>
+public readonly record struct LadderPlacement(string Cell, string Actor, double SplineTop, Vector3D Location, double Yaw)
+{
+    /// <summary>World pitch of the ladder, in degrees; stored only for a ladder that leans.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Pitch { get; init; }
+
+    /// <summary>World roll of the ladder, in degrees; stored only for a ladder that leans.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Roll { get; init; }
+
+    /// <summary>
+    /// The class spawned for this ladder when it names its own logic data, stored only then; null for a ladder that uses
+    /// the logic data of its Blueprint, like the others of the map.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArchetypeClass? Logic { get; init; }
+
+    /// <summary>World rotation of the ladder (and of its climbable actor).</summary>
+    public Rotator Rotation => new(Pitch, Yaw, Roll);
+}
 
 /// <summary>
 /// How the game sizes the climbable actor of a placed ladder (<c>ULadderLogicSpawningComponent</c>,
@@ -44,11 +64,17 @@ public static class LadderLogic
     /// </summary>
     public static IReadOnlyList<string> InteractionComponents { get; } = ["AttachInteraction", "TopEntryInteraction"];
 
-    /// <summary>Name of the component of a placed ladder that spawns its climbable actor.</summary>
-    public const string SpawningComponent = "LadderLogicSpawningComponent";
+    /// <summary>Class of the component of a placed ladder that spawns its climbable actor.</summary>
+    public const string SpawningComponentClass = "/Script/Angelscript.LadderLogicSpawningComponent";
 
-    /// <summary>Name of a placed ladder's root spline component.</summary>
-    public const string SplineComponent = "Spline";
+    /// <summary>The spawning component's reference to its logic data (<c>ULadderLogicData</c>).</summary>
+    public const string LogicData = "LadderLogicData";
+
+    /// <summary>The spawning component's <c>bAllowAutoClimbOffTop</c>, given to the climbable actor: a bool, set by default.</summary>
+    public const string AllowAutoClimbOffTop = "bAllowAutoClimbOffTop";
+
+    /// <summary>The logic data's class of the climbable actor, its first member (spelled as in the game).</summary>
+    public const string LadderClass = "ClimableLadderBaseBP";
 
     /// <summary>The replicated <c>LadderHeight</c> of a ladder's climbable actor.</summary>
     /// <param name="splineTop">The spline top (<see cref="LadderPlacement.SplineTop"/>).</param>
@@ -65,41 +91,4 @@ public static class LadderLogic
         // The script computes fmod, which C# % gives for doubles (the result has the dividend's sign).
         return splineTop - (splineTop % cycleHeight) - endInteractionDistance;
     }
-}
-
-/// <summary>
-/// A cooked point of a spline curve (<c>FInterpCurvePoint</c>): one unversioned header word listing the five members
-/// with a zero mask (<see cref="HeaderWord"/>), the one-byte mask, then the members that are not zero, in order.
-/// </summary>
-public static class InterpCurvePointMembers
-{
-    /// <summary>The header word of a cooked point: one last fragment of <see cref="MemberCount"/> members with a zero mask.</summary>
-    public const ushort HeaderWord = 0x0B80;
-
-    /// <summary><c>InVal</c>: float, the curve parameter (the distance along the curve for a reparameterization table).</summary>
-    public const int InVal = 0;
-
-    /// <summary><c>OutVal</c>: the point's value (a vector of three doubles, or a float).</summary>
-    public const int OutVal = 1;
-
-    /// <summary><c>ArriveTangent</c>: like <see cref="OutVal"/>.</summary>
-    public const int ArriveTangent = 2;
-
-    /// <summary><c>LeaveTangent</c>: like <see cref="OutVal"/>.</summary>
-    public const int LeaveTangent = 3;
-
-    /// <summary><c>InterpMode</c>: one byte (<see cref="LinearMode"/> for straight segments).</summary>
-    public const int InterpMode = 4;
-
-    /// <summary>Members of the struct.</summary>
-    public const int MemberCount = 5;
-
-    /// <summary>The <see cref="InterpMode"/> of a straight segment.</summary>
-    public const byte LinearMode = 0;
-
-    /// <summary>The fewest points of a stored curve the readers look for.</summary>
-    public const int MinPoints = 2;
-
-    /// <summary>The most points of a stored curve the readers look for.</summary>
-    public const int MaxPoints = 64;
 }

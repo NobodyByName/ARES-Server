@@ -54,8 +54,8 @@ public static partial class MapTables
     public static string Ladders(string mapName) => GameDataFiles.MapFile(mapName, "ladders.json");
 
     /// <summary>
-    /// The class the server spawns for each ladder to make it climbable, with its class default (<see cref="ArchetypeClass"/>):
-    /// one row, none for a map without ladders.
+    /// The class the server spawns to make a ladder climbable, with its class default (<see cref="ArchetypeClass"/>), for each
+    /// ladder that names none of its own (<see cref="LadderPlacement.Logic"/>): one row, none for a map without ladders.
     /// </summary>
     /// <param name="mapName">The map's world name.</param>
     public static string LadderLogic(string mapName) => GameDataFiles.MapFile(mapName, "ladder-logic.json");

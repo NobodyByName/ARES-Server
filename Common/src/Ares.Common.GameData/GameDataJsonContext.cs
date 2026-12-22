@@ -16,8 +16,9 @@ namespace Ares.Common.GameData;
 /// Source-generated JSON metadata of the game data files: camelCase members, every constructor parameter without a
 /// default required, nullable annotations enforced, unknown members rejected, nulls written (so a nullable member
 /// without a default, which is required, reads back), and members computed from the others (properties without a
-/// setter) left out. Table row types are listed here with their own <see cref="JsonSerializableAttribute"/>; they stay
-/// free of JSON attributes, except the names of the kinds of a member that has several (<see cref="FirearmMechanism"/>).
+/// setter) left out. Table row types are listed here with their own <see cref="JsonSerializableAttribute"/>; their only
+/// JSON attributes are the <see cref="JsonIgnoreAttribute"/>s of members that few rows have, which the others leave out,
+/// and the names of the kinds of a member that has several (<see cref="FirearmMechanism"/>).
 /// </summary>
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

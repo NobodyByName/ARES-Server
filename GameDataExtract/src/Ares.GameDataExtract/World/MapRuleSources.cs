@@ -2,6 +2,7 @@ using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
@@ -33,7 +34,12 @@ internal sealed class MapRuleSources
             [NavAgentPropertiesMembers.Name] = NavAgentPropertiesMembers.Schema,
             [DistantLandingClasses.RandomStreamName] = DistantLandingClasses.RandomStream,
         });
-        _classes = new ClassSchemas(packages, path => path == LevelScriptMembers.TimerHandlePath ? LevelScriptMembers.TimerHandle : schemas.ForPath(path));
+        _classes = new ClassSchemas(packages, path => path switch
+        {
+            LevelScriptMembers.TimerHandlePath => LevelScriptMembers.TimerHandle,
+            SplineComponentMembers.ClassPath => SplineComponentMembers.Schema,
+            _ => schemas.ForPath(path),
+        });
         _defaults = new ObjectDefaults(packages, _classes.ForObject);
     }
 
@@ -57,6 +63,10 @@ internal sealed class MapRuleSources
             ? new ExportRef(package, found[0])
             : throw new InvalidDataException($"{path} has {(found.Length == 0 ? "no" : "more than one")} export {suffix}");
     }
+
+    /// <summary>The archetype chain of <paramref name="target"/>: the object itself, then each archetype stored in packages.</summary>
+    /// <exception cref="InvalidDataException">An archetype cannot be resolved, or the chain is too long.</exception>
+    public IReadOnlyList<ExportRef> Archetypes(ExportRef target) => _defaults.Archetypes(target);
 
     /// <summary>
     /// The members <paramref name="names"/> of <paramref name="target"/> over its archetypes' (see

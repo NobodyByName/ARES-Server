@@ -128,7 +128,7 @@ public sealed class MapData
     /// <summary>The climbable ladders.</summary>
     public ImmutableArray<LadderPlacement> Ladders { get; }
 
-    /// <summary>The class spawned for each ladder to make it climbable, null without ladders.</summary>
+    /// <summary>The class spawned to make a ladder climbable that names none of its own, null without ladders.</summary>
     public ArchetypeClass? LadderLogic { get; }
 
     /// <summary>The rideable ziplines.</summary>

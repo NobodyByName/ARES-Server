@@ -77,7 +77,7 @@ internal sealed record MapExtraction
         long collisionStart = Stopwatch.GetTimestamp();
         (MapCollision collision, ExtractionSummary summary) = CollisionExtractor.Extract(packages, profiles, mapPackage, cells, dataLayers);
         TimeSpan collisionTime = Stopwatch.GetElapsedTime(collisionStart);
-        MapWorldData world = MapWorldExtractor.Extract(packages, mapPackage, cells, dataLayers);
+        MapWorldData world = MapWorldExtractor.Extract(packages, layouts, mapPackage, cells, dataLayers);
         return new MapExtraction
         {
             Name = name,
