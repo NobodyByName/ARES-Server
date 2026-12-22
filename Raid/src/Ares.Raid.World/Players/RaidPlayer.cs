@@ -18,10 +18,12 @@ public sealed class RaidPlayer
     private PlayerEmote? _emote;
     private PlayerRaidEnd? _end;
     private double _spawnedAt = double.NegativeInfinity;
+    private readonly Func<double> _clock;
 
     internal RaidPlayer(RaidGameData gameData, long id, PlayerLoadout loadout, IReadOnlyList<CompactPlayerProfile> profiles, SpawnPlacement spawn,
-        PlayerHealingLog healingLog, Func<double> worldTime)
+        PlayerHealingLog healingLog, Func<double> worldTime, Func<double> clock)
     {
+        _clock = clock;
         Id = id;
         Loadout = loadout;
         Profiles = profiles;
@@ -30,6 +32,7 @@ public sealed class RaidPlayer
         Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime);
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals);
+        Experience = new PlayerExperience(gameData.Experience);
         Vitals.Died += death => Die(gameData, death);
     }
 
@@ -72,6 +75,9 @@ public sealed class RaidPlayer
 
     /// <summary>The healing items' effects running on the character.</summary>
     public PlayerHealing Healing { get; }
+
+    /// <summary>The experience the player earns in the raid, until their raid ends (<see cref="End"/>).</summary>
+    public PlayerExperience Experience { get; }
 
     /// <summary>How the player's character searches containers; the defaults until character skills apply.</summary>
     public LootRevealModifiers LootReveal { get; set; } = new();
@@ -158,7 +164,7 @@ public sealed class RaidPlayer
 
     // The first outcome stays: a departed player who later leaves keeps their extraction, a dead one their loss. An
     // inventory Host cannot keep leaves no result, so Host returns the original loadout unchanged. A lost raid without
-    // the Safe Pocket brings nothing home.
+    // the Safe Pocket brings nothing home. The player's experience is final from then on.
     private void Freeze(string outcome, bool keepsItems = true)
     {
         if (End is not null)
@@ -166,9 +172,10 @@ public sealed class RaidPlayer
             return;
         }
 
+        ExperienceReport experience = Experience.Finish(SpawnedAt is { } spawned ? _clock() - spawned : 0, outcome == RaidOutcomes.Extracted);
         try
         {
-            Interlocked.CompareExchange(ref _end, new PlayerRaidEnd(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []), null);
+            Interlocked.CompareExchange(ref _end, new PlayerRaidEnd(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []) { Experience = experience.Total }, null);
         }
         catch (InvalidOperationException)
         {
@@ -209,4 +216,8 @@ public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<Pe
 /// The carried items: the whole loadout after an extraction, only the Safe Pocket items after a lost raid (none after a
 /// death whose body keeps them).
 /// </param>
-public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> Items);
+public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> Items)
+{
+    /// <summary>The experience the player earned in the raid, the extraction bonus included.</summary>
+    public long Experience { get; init; }
+}

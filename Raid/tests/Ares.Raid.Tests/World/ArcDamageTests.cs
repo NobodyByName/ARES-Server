@@ -344,7 +344,7 @@ public sealed class ArcDamageTests
         return time;
     }
 
-    private static BulletHit Shot(long shooter, WorldArc arc, Vector3D at, double distance, string bone)
+    internal static BulletHit Shot(long shooter, WorldArc arc, Vector3D at, double distance, string bone)
     {
         Vector3D start = at with { X = at.X - distance };
         Vector3D end = at with { X = at.X + 1000 };

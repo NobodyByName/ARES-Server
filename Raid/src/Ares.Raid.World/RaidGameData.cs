@@ -26,7 +26,7 @@ public sealed class RaidGameData
     /// <param name="content">The ARES content.</param>
     /// <param name="settings">The plain raid values; <see cref="RaidSettings.Default"/> by default.</param>
     /// <exception cref="AresContentException">The content does not fit the game data.</exception>
-    /// <exception cref="GameDataException">The game data has no damage model for an ARC the servers spawn.</exception>
+    /// <exception cref="GameDataException">The game data has no damage model for an ARC the servers spawn, or lacks an experience category.</exception>
     public RaidGameData(GameDataSet data, AresContent content, RaidSettings? settings = null)
     {
         Data = data ?? throw new ArgumentNullException(nameof(data));
@@ -53,6 +53,7 @@ public sealed class RaidGameData
         DownedFlare = content.DownedFlare;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
+        Experience = new ExperienceData(data.Experience, content.Experience);
     }
 
     /// <summary>The loaded game data.</summary>
@@ -123,4 +124,7 @@ public sealed class RaidGameData
 
     /// <summary>The emotes the characters play.</summary>
     public RaidEmotes Emotes { get; }
+
+    /// <summary>What earns experience, and the assets clients know it by.</summary>
+    public ExperienceData Experience { get; }
 }

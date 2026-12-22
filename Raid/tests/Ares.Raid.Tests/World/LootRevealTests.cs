@@ -366,7 +366,7 @@ public sealed class LootRevealTests
 
     // Presses the container's search (without drawing the raider tool) and services until it opens; returns the next
     // input frame and the opening time.
-    private static (uint Frame, double OpenedAt) Open(ScriptedPlayer session, LootContainer container, uint frame, double at)
+    internal static (uint Frame, double OpenedAt) Open(ScriptedPlayer session, LootContainer container, uint frame, double at)
     {
         double hold = session.Raid.LootStates.OpenedAt(container.Index) is null ? container.Class.HoldSeconds : LootInteractions.OpenedHoldSeconds;
         session.Input(frame, frame + 3, container.Interaction, container.Interaction, container.Prompt);
@@ -379,7 +379,7 @@ public sealed class LootRevealTests
     }
 
     // Closes the looting menu; returns the next input frame.
-    private static uint Close(ScriptedPlayer session, LootContainer container, uint frame, double at)
+    internal static uint Close(ScriptedPlayer session, LootContainer container, uint frame, double at)
     {
         session.Input(frame, frame + 3, 0, container.Interaction, container.Prompt, request: MenuClosed);
         session.Service(at);

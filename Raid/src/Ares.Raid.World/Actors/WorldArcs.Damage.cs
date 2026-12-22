@@ -37,6 +37,15 @@ public readonly record struct ArcDamageLogEntry(string Name, string Entry);
 /// <param name="Deaths">ARCs that died.</param>
 public readonly record struct ArcDamageCounts(int Hits, int Collisions, int PartsDestroyed, int Deaths);
 
+/// <summary>One damage event an ARC took.</summary>
+/// <param name="Arc">The ARC.</param>
+/// <param name="Cause">What dealt it.</param>
+/// <param name="Instigator">Network id of the pawn credited with it, 0 for none.</param>
+/// <param name="FrameDamage">The health its frame lost, struck itself or through damage passed on from another part.</param>
+/// <param name="Destroyed">Whether it killed the ARC.</param>
+/// <param name="At">Raid clock.</param>
+public sealed record ArcDamageTaken(WorldArc Arc, ArcDeathCause Cause, uint Instigator, double FrameDamage, bool Destroyed, double At);
+
 /// <summary>The damage the raid's ARCs take: bullets, collisions, self-destruct and operator commands, and their deaths.</summary>
 public sealed partial class WorldArcs
 {
@@ -51,6 +60,9 @@ public sealed partial class WorldArcs
 
     private readonly List<ArcDamageLogEntry> _damageEvents = [];
     private uint _eventCounter;
+
+    /// <summary>Told of each damage event, once it is applied.</summary>
+    public Action<ArcDamageTaken>? Damaged { get; init; }
 
     /// <summary>The raid's ARC damage events, oldest first.</summary>
     public IReadOnlyList<ArcDamageLogEntry> DamageEvents => _damageEvents;
@@ -219,6 +231,9 @@ public sealed partial class WorldArcs
         {
             Die(arc, motion, health, cause, instigator);
         }
+
+        double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);
+        Damaged?.Invoke(new ArcDamageTaken(arc, cause, instigator, frameDamage, outcome.FrameDestroyed, now));
     }
 
     // A dead ARC becomes a wreck: its power goes for good and it flies no engaged flight, so it falls and tumbles until it

@@ -4,6 +4,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.World;
@@ -190,6 +191,8 @@ internal sealed class PlayerDoors : IPlayerFamily
             _breach = null;
             player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
             player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
+            // A breached door cannot be breached again.
+            player.Raid.Experience.Interacted(player.Member, player.Raid.Doors.Doors[breach.Door].Breach, [GameNames.Interactions.BreachDoor], first: true);
             return;
         }
 

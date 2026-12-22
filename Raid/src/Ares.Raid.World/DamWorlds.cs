@@ -61,7 +61,7 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
             [KnownEnums.NetRole, KnownEnums.GamePhase, KnownEnums.ViewTargetBlendFunction, DoorClasses.InteractionState,
                 DoorClasses.ExploitPreventionAreaState, ExtractionClasses.StateEnum, KnownEnums.ItemContainerSoundState, KnownEnums.ItemEndUseReason,
                 KnownEnums.ItemUseEffectPositionSource, KnownEnums.EmoteLocoMode, KnownEnums.EmoteQuickReplyState, KnownEnums.PingBroadcastType,
-                DownedProtocol.PlayerStateStatusEnum],
+                KnownEnums.ExperienceRewardSource, DownedProtocol.PlayerStateStatusEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         Doors = new DoorCatalog(Replication, paths, gameData.Map, gameData.Data.Items);

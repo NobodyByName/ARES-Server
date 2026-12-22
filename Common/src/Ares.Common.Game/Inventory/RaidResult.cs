@@ -58,7 +58,11 @@ public static class RaidOutcomes
 /// <param name="Revision">Inventory revision of the loadout Raid was given, so Host can reject a stale result.</param>
 /// <param name="Outcome">See <see cref="RaidOutcomes"/>.</param>
 /// <param name="Items">The carried items as a flat list.</param>
-public sealed record RaidResult(string TicketId, long UserId, long Revision, string Outcome, IReadOnlyList<CarriedItem> Items);
+public sealed record RaidResult(string TicketId, long UserId, long Revision, string Outcome, IReadOnlyList<CarriedItem> Items)
+{
+    /// <summary>The experience the player earned in the raid.</summary>
+    public long Experience { get; init; }
+}
 
 /// <summary>Validation of raid results.</summary>
 public static class RaidResults
@@ -88,11 +92,11 @@ public static class RaidResults
             throw new InvalidDataException("Invalid raid result ticket");
         }
 
-        if (result.UserId <= 0 || result.Revision < 0
+        if (result.UserId <= 0 || result.Revision < 0 || result.Experience < 0
             || result.Outcome is not (RaidOutcomes.Extracted or RaidOutcomes.Lost)
             || result.Items is null || result.Items.Count > InventorySnapshots.MaximumItems)
         {
-            throw new InvalidDataException("Invalid raid result identity, outcome or size");
+            throw new InvalidDataException("Invalid raid result identity, experience, outcome or size");
         }
 
         HashSet<(string, int)> positions = [];

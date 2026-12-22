@@ -116,6 +116,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _arcs = new PlayerArcs(raid.Channels.Arcs);
         _flares = new PlayerFlares(raid.Channels.Flares);
         _elevators = new PlayerElevators(raid.Channels.Elevators, raid.GameData.Map);
+        _popupsSent = member.Experience.PopupsEnd;
     }
 
     /// <summary>Latest client input frame received.</summary>
@@ -251,6 +252,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             family.Service(this, io.Sender, now);
         }
 
+        ServiceExperience(io.Sender);
         _departure.Service(this, _elevators, io.Sender, now);
     }
 

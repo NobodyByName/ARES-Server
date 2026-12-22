@@ -41,7 +41,7 @@ public sealed class DepartureTests
         Assert.True(session.Member.Departed);
         Assert.Matches(@"^0@\d+\.\d{3}$", session.Channels.Departure);
 
-        // Once the client has it: quest progress, no experience data, no reconnect, the transition, an empty journey.
+        // Once the client has it: quest progress, the experience (the time survived), no reconnect, the transition, an empty journey.
         session.Sent.Clear();
         session.Service(leaves + 0.1);
         List<(string Name, Dictionary<string, object?> Parameters)> calls = Calls(session);
@@ -55,7 +55,7 @@ public sealed class DepartureTests
             FunctionNames.EndOfRoundJourneyDataTransferComplete,
         ], calls.Select(call => call.Name));
         Assert.Equal(true, calls[0].Parameters[PropertyNames.PlayerWon]);
-        Assert.Empty(Assert.IsType<IReadOnlyList<object>>(Members(calls[1].Parameters, PropertyNames.XpEventLog)[PropertyNames.Entries], exactMatch: false));
+        Assert.Single(Assert.IsType<object[]>(Members(calls[1].Parameters, PropertyNames.XpEventLog)[PropertyNames.Entries]));
         Assert.Equal(true, calls[3].Parameters[PropertyNames.PlayerWon]);
         Assert.All(Members(calls[4].Parameters, PropertyNames.Summary).Values, value => Assert.True(value is false or 0));
         Assert.Matches(@"^0@\d+\.\d{3} transition@\d+\.\d{3}$", session.Channels.Departure);

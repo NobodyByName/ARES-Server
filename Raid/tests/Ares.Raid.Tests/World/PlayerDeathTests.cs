@@ -1,4 +1,5 @@
 using Ares.Common.Game.Inventory;
+using Ares.Raid.World;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -410,9 +411,9 @@ public sealed class PlayerDeathTests
     }
 
     // Two settled players, each seeing the other; the first carries the loadout given, else the standard one.
-    private static (ScriptedPlayer First, ScriptedPlayer Second, double At) Two(PlayerLoadout? loadout = null)
+    internal static (ScriptedPlayer First, ScriptedPlayer Second, double At) Two(PlayerLoadout? loadout = null, RaidGameData? gameData = null)
     {
-        ScriptedPlayer first = new(loadout: loadout ?? InventoryTests.StandardLoadout());
+        ScriptedPlayer first = new(loadout: loadout ?? InventoryTests.StandardLoadout(), gameData: gameData);
         ScriptedPlayer second = new(first, 43);
         first.Possess();
         second.Possess();
@@ -421,7 +422,7 @@ public sealed class PlayerDeathTests
         return (first, second, Run(first, second, at + SpawnInEffect.Seconds));
     }
 
-    private static double Run(ScriptedPlayer first, ScriptedPlayer second, double at) => Run([first, second], at);
+    internal static double Run(ScriptedPlayer first, ScriptedPlayer second, double at) => Run([first, second], at);
 
     private static double Run(IReadOnlyList<ScriptedPlayer> players, double at)
     {
@@ -455,14 +456,14 @@ public sealed class PlayerDeathTests
     }
 
     // The looter opens the dead first player's body; returns the time it opened.
-    private static double OpenBody(ScriptedPlayer first, ScriptedPlayer looter, ref double at)
+    internal static double OpenBody(ScriptedPlayer first, ScriptedPlayer looter, ref double at)
     {
         Assert.True(PressBody(first, looter, ref at));
         return at;
     }
 
     // The looter closes its looting menu on the open body.
-    private static void CloseBody(ScriptedPlayer first, ScriptedPlayer looter, double at)
+    internal static void CloseBody(ScriptedPlayer first, ScriptedPlayer looter, double at)
     {
         ulong loot = first.Raid.State.DownedInteractionsOf(first.Player).Loot;
         uint frame = looter.Channels.InputFrame!.Value;

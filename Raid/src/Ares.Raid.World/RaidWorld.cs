@@ -76,12 +76,15 @@ public sealed class RaidWorld
         // ARCs fly against the world without foliage: built now, while the raid is prepared, instead of at the first ARC's
         // spawn on the game loop.
         _ = Collision?.WithoutFoliage;
+        Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
+        PlayerDamage = new PlayerDamageLog(Experience);
         Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt, GameData.ArcAwareness, worlds.Profile)
         {
             Players = SensedPlayers,
             SightBlockers = SightBlockers,
             Shooting = GameData.ArcShooting,
             BulletLanded = hit => ApplyArcBullet(hit),
+            Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
         };
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ArcProjectiles(GameData.Data.ArcWeapons, Imports);
@@ -160,6 +163,9 @@ public sealed class RaidWorld
         WorldPlayer? world = State.FindPlayer(id);
         return new ArcShooter(player.Weapons.Firearm, world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished);
     }
+
+    // The user id of the player whose character has a network id; null when none has.
+    private long? OwnerOf(uint pawn) => pawn == 0 ? null : Players.FirstOrDefault(player => State.FindPlayer(player.Id)?.Pawn == pawn)?.Id;
 
     // What ARCs perceive of the characters in the raid: those whose movement is known, that have not left and have not
     // vanished, with their life state (ARCs drop downed and dead ones).
@@ -327,7 +333,10 @@ public sealed class RaidWorld
     /// Where damage to the raid's players goes through: it applies each hit to the player's vitals and logs it. Called on the
     /// game loop only.
     /// </summary>
-    public PlayerDamageLog PlayerDamage { get; } = new();
+    public PlayerDamageLog PlayerDamage { get; }
+
+    /// <summary>Who earns experience for what happens in the raid. Called on the game loop only.</summary>
+    public RaidExperience Experience { get; }
 
     /// <summary>Where the raid's players' healing is logged. Written on the game loop only.</summary>
     public PlayerHealingLog HealingLog { get; } = new();
@@ -379,7 +388,7 @@ public sealed class RaidWorld
             long[] members = [.. players];
             RaidPlayer[] added = [.. players.Select((id, slot) => new RaidPlayer(GameData, id, LoadoutOf(loadouts, id)
                 ?? throw new WorldPreparationException("A player of the party has no loadout"), profiles, Spawns.Place(GameData.Map, start, slot), HealingLog,
-                () => WorldSeconds(Clock()))
+                () => WorldSeconds(Clock()), Clock)
             {
                 Appearance = appearances?.FirstOrDefault(appearance => appearance.UserId == id),
                 Party = members,

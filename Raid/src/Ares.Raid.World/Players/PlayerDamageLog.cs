@@ -7,11 +7,13 @@ using Ares.Structs.Game.Inventory;
 namespace Ares.Raid.World.Players;
 
 /// <summary>The damage the raid's players took: one log line per hit with damage, whatever its source.</summary>
-public sealed class PlayerDamageLog
+/// <param name="experience">Credits the players who dealt damage.</param>
+public sealed class PlayerDamageLog(RaidExperience experience)
 {
     /// <summary>Name of the log line of each hit.</summary>
     public const string EventName = "raid_player_damage";
 
+    private readonly RaidExperience _experience = experience ?? throw new ArgumentNullException(nameof(experience));
     private readonly List<string> _events = [];
 
     /// <summary>The raid's player damage events, oldest first.</summary>
@@ -19,7 +21,7 @@ public sealed class PlayerDamageLog
 
     /// <summary>
     /// Applies a hit to a player's vitals (<see cref="PlayerVitals.ApplyDamage"/>); when it had damage, logs it and adds it to
-    /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show.
+    /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show, and the attacker earns its experience.
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="hit">The hit.</param>
@@ -60,6 +62,10 @@ public sealed class PlayerDamageLog
             : "";
         _events.Add(string.Create(CultureInfo.InvariantCulture,
             $"player {player.Id} hit by {source} on {zone} with {damage} (dominant {outcome.DamageType}): raw {outcome.RawDamage:0.###} health {outcome.PreviousHealth:0.###} -> {outcome.CurrentHealth:0.###}{downed} shield {outcome.PreviousShieldHealth:0.###} -> {outcome.CurrentShieldHealth:0.###} durability -{outcome.DurabilityLost:0.#####}{(outcome.FloorClamped ? " (health floor)" : "")}{(outcome.ShieldBroke ? " (shield broke)" : "")}{life}"));
+        if (attacker is { } by)
+        {
+            _experience.RaiderDamaged(by, player, outcome.HealthDealt, before);
+        }
 
         return outcome;
     }

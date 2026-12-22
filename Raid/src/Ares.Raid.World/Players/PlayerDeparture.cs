@@ -79,7 +79,7 @@ internal sealed class PlayerDeparture
 
     /// <summary>
     /// Ends this player's round once an elevator left with them inside (its doors closed): the extraction, the
-    /// controller's end-of-round component and its quest progress, the end-of-round data (no experience, no journey),
+    /// controller's end-of-round component and its quest progress, the end-of-round data (the experience earned, no journey),
     /// the transition to the end-of-round screen and the end of the data. Once their character died and its client was
     /// shown the death, the defeat instead (<see cref="ServiceDefeat"/>). The client then collects its data and says when
     /// it is ready; the end of the round follows (after a defeat, with the defeat music first), and the client returns to
@@ -186,18 +186,43 @@ internal sealed class PlayerDeparture
 
     private static void LogLife(IPlayerChannelsContext player, string step, double at) => player.Raid.LifeLog.Add(player.Member.Id, step, at);
 
-    // The extraction's end-of-round data once the client has the end-of-round component: quest progress, no experience,
-    // no reconnect, the transition, an empty journey.
+    // The experience the player earned in the raid, for the client's end-of-round screen: the experience of each category,
+    // then the extraction bonus as a share of their sum, which only an extracted player gets.
+    private static void QueueExperience(IPlayerChannelsContext player, ReliableSender sender)
+    {
+        ExperienceReport report = player.Member.Experience.Report;
+        object?[] entries = [.. report.Entries.Select(entry => new Dictionary<string, object?>
+        {
+            [PropertyNames.CategoryId] = entry.CategoryId,
+            [PropertyNames.XpAmount] = entry.Amount,
+        })];
+        object?[] rewards = report.ExtractionBonus is not { } bonus ? [] :
+        [
+            new Dictionary<string, object?>
+            {
+                [PropertyNames.Reason] = (ulong)ExperienceRewardSource.ExtractionBoost,
+                [PropertyNames.XpMultiplier] = bonus,
+                [PropertyNames.ItemAssetId] = player.Raid.GameData.Experience.ItemAssetId,
+                [PropertyNames.ItemAmountGrantedByServer] = 0L,
+                // No cap.
+                [PropertyNames.SoftCapAmount] = -1L,
+            },
+        ];
+        player.QueueControllerCall(sender, FunctionNames.ReceiveXpData, new Dictionary<string, object?>
+        {
+            [PropertyNames.XpEventLog] = new Dictionary<string, object?> { [PropertyNames.Entries] = entries },
+            [PropertyNames.XpBasedRewardsLog] = new Dictionary<string, object?> { [PropertyNames.Rewards] = rewards },
+        });
+    }
+
+    // The extraction's end-of-round data once the client has the end-of-round component: quest progress, the experience
+    // earned, no reconnect, the transition, an empty journey.
     private static void ServiceExtraction(IPlayerChannelsContext player, ReliableSender sender)
     {
         RaidWorld raid = player.Raid;
         sender.Queue(Bunches.Actor(ChannelLayout.Controller, raid.State.EndOfRoundCall(player.Player, FunctionNames.ClientFinalizeQuestProgress,
             new Dictionary<string, object?> { [PropertyNames.PlayerWon] = true }).Write));
-        player.QueueControllerCall(sender, FunctionNames.ReceiveXpData, new Dictionary<string, object?>
-        {
-            [PropertyNames.XpEventLog] = null,
-            [PropertyNames.XpBasedRewardsLog] = null,
-        });
+        QueueExperience(player, sender);
         player.QueueControllerCall(sender, FunctionNames.ClientClearReconnectData, []);
         player.QueueControllerCall(sender, FunctionNames.ClientStartEndOfRoundTransition, new Dictionary<string, object?> { [PropertyNames.PlayerWon] = true });
         player.QueueControllerCall(sender, FunctionNames.ReceiveEndOfRoundJourneySummary, new Dictionary<string, object?> { [PropertyNames.Summary] = null });
@@ -206,7 +231,7 @@ internal sealed class PlayerDeparture
 
     // The defeat's end of round once the client has the end-of-round component, in the order the game sends it: the
     // inventory as the client's end-of-round screen reads it (left at its defaults: neither loadout is sent) and the lost
-    // quest progress, no experience, no reconnect (unreliably), the lost transition; then the character's defeat (no
+    // quest progress, the experience earned, no reconnect (unreliably), the lost transition; then the character's defeat (no
     // inventory, defeated, no weight, no shield capacity), an empty journey, and the player state's defeat with the round
     // finished. No extraction is announced, and the character stays in the raid as the player's body.
     private static void ServiceDefeat(IPlayerChannelsContext player, ReliableSender sender, double at)
@@ -218,11 +243,7 @@ internal sealed class PlayerDeparture
         LogLife(player, FunctionNames.ClientFinalizeInventory, at);
         sender.Queue(Bunches.Actor(ChannelLayout.Controller, state.EndOfRoundCall(player.Player, FunctionNames.ClientFinalizeQuestProgress,
             new Dictionary<string, object?> { [PropertyNames.PlayerWon] = false }).Write));
-        player.QueueControllerCall(sender, FunctionNames.ReceiveXpData, new Dictionary<string, object?>
-        {
-            [PropertyNames.XpEventLog] = null,
-            [PropertyNames.XpBasedRewardsLog] = null,
-        });
+        QueueExperience(player, sender);
         player.QueueControllerCall(sender, FunctionNames.ClientClearReconnectData, [], reliable: false);
         player.QueueControllerCall(sender, FunctionNames.ClientStartEndOfRoundTransition, new Dictionary<string, object?> { [PropertyNames.PlayerWon] = false });
         LogLife(player, FunctionNames.ClientStartEndOfRoundTransition, at);

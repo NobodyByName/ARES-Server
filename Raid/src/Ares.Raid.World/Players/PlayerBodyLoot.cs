@@ -3,6 +3,7 @@ using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
@@ -101,9 +102,11 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
             else if (Named(player, sender, owner, dead))
             {
                 // Another player looting the body keeps it closed to this one.
+                bool first = body.OpenedAt is null;
                 if (body.TryOpen(player.Member.Id, world))
                 {
                     Open(player, sender, owner, dead, body, now);
+                    raid.Experience.Interacted(player.Member, raid.State.DownedInteractionsOf(dead).Loot, [GameNames.Interactions.LootRaider], first);
                 }
 
                 _press = null;
