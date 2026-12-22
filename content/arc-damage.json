@@ -18,12 +18,5 @@
   },
   "preferParentPropagation": { "frame": 0.5, "parent": 1 },
   "ineffectiveShare": 0.3,
-  "maxFalloff": 2,
-  "arcs": {
-    "wasp": {
-      "collisionDamage": { "verySmall": 5, "small": 10, "medium": 15, "heavy": 25, "veryHeavy": 35 },
-      "stuckSelfDestructSeconds": 5,
-      "upsideDownSelfDestructSeconds": 15
-    }
-  }
+  "maxFalloff": 2
 }

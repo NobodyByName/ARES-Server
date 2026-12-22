@@ -4,7 +4,6 @@ using System.Text.Json.Serialization;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Physics;
 
 namespace Ares.Common.Game.Content;
@@ -26,7 +25,7 @@ internal sealed record ArcSpawnerDocument(
     [property: JsonPropertyName("groupSearchRadius")] double GroupSearchRadius,
     [property: JsonPropertyName("spawnAreaRadius")] double SpawnAreaRadius);
 
-/// <summary>One ARC's idle movement in <c>arc-movement.json</c> (see <see cref="ArcMovementProfile"/>).</summary>
+/// <summary>The <c>movement</c> of an ARC's file (see <see cref="ArcMovementProfile"/>).</summary>
 internal sealed record ArcMovementDocument(
     [property: JsonPropertyName("cruiseSpeed")] double CruiseSpeed,
     [property: JsonPropertyName("acceleration")] double Acceleration,
@@ -53,7 +52,7 @@ internal sealed record ArcMovementDocument(
     [property: JsonPropertyName("engagement")] ArcEngagementDocument Engagement,
     [property: JsonPropertyName("contact")] ArcContactDocument? Contact = null);
 
-/// <summary>How one ARC meets other ARCs in <c>arc-movement.json</c> (see <see cref="ArcContactProfile"/>).</summary>
+/// <summary>How one ARC meets other ARCs (see <see cref="ArcContactProfile"/>).</summary>
 internal sealed record ArcContactDocument(
     [property: JsonPropertyName("radius")] double Radius,
     [property: JsonPropertyName("avoidRadius")] double AvoidRadius,
@@ -63,7 +62,7 @@ internal sealed record ArcContactDocument(
     [property: JsonPropertyName("bounciness")] double Bounciness,
     [property: JsonPropertyName("knockSpeed")] double KnockSpeed);
 
-/// <summary>How one ARC paths through the air navigation in <c>arc-movement.json</c> (see <see cref="ArcPathingProfile"/>).</summary>
+/// <summary>How one ARC paths through the air navigation (see <see cref="ArcPathingProfile"/>).</summary>
 internal sealed record ArcPathingDocument(
     [property: JsonPropertyName("heuristicWeight")] double HeuristicWeight,
     [property: JsonPropertyName("clearanceCost")] double ClearanceCost,
@@ -77,7 +76,7 @@ internal sealed record ArcPathingDocument(
     [property: JsonPropertyName("blockerMargin")] double BlockerMargin,
     [property: JsonPropertyName("blockerCost")] double BlockerCost);
 
-/// <summary>An ARC's body and hover controller in <c>arc-movement.json</c> (see <see cref="ArcPhysicsProfile"/>).</summary>
+/// <summary>An ARC's body and hover controller (see <see cref="ArcPhysicsProfile"/>).</summary>
 internal sealed record ArcPhysicsDocument(
     [property: JsonPropertyName("mass")] double Mass,
     [property: JsonPropertyName("centerOfMass")] IReadOnlyList<double> CenterOfMass,
@@ -134,9 +133,8 @@ internal sealed record BulletImpactsDocument(
     [property: JsonPropertyName("firearms")] IReadOnlyDictionary<string, string?> Firearms);
 
 /// <summary>
-/// Turns <c>arc-spawners.json</c>, <c>arc-movement.json</c> and <c>bullet-impacts.json</c> into spawners, movement profiles and
-/// bullet impacts, refusing anything the game data does not have: maps and routes must exist, and every ARC the servers
-/// spawn needs a profile.
+/// Turns <c>arc-spawners.json</c>, the <c>movement</c> of an ARC's file and <c>bullet-impacts.json</c> into spawners,
+/// movement profiles and bullet impacts, refusing maps and routes the game data does not have.
 /// </summary>
 internal static class ArcContent
 {
@@ -213,52 +211,40 @@ internal static class ArcContent
         return maps.ToFrozenDictionary(StringComparer.Ordinal);
     }
 
-    /// <summary>Checks the movement profiles: one for each ARC the servers spawn, every value in its range.</summary>
-    /// <param name="document">The file: profiles by ARC name.</param>
+    /// <summary>Checks an ARC's movement: every value in its range.</summary>
+    /// <param name="name">The ARC's name.</param>
+    /// <param name="row">Its movement block.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
-    /// <returns>The profiles, by ARC.</returns>
-    public static FrozenDictionary<ArcClass, ArcMovementProfile> Movement(IReadOnlyDictionary<string, ArcMovementDocument> document, Func<string, AresContentException> invalid)
+    /// <returns>The profile.</returns>
+    public static ArcMovementProfile Movement(string name, ArcMovementDocument row, Func<string, AresContentException> invalid)
     {
-        Dictionary<ArcClass, ArcMovementProfile> profiles = [];
-        foreach ((string name, ArcMovementDocument? entry) in document)
+        double[] positive = [row.CruiseSpeed, row.Acceleration, row.Deceleration, row.TurnRate, row.BodyRadius, row.HomePointSpacing, row.MinHomePointSpacing, row.ReplanSeconds,
+            row.ProbeDistance, row.ArriveDistance];
+        double[] shares = [row.VelocityBlend, row.WanderShare, row.TurnBackChance];
+        if (positive.Any(value => value <= 0 || !double.IsFinite(value)) || shares.Any(value => value is not (>= 0 and <= 1))
+            || row.PitchPerSpeed < 0 || !double.IsFinite(row.PitchPerSpeed) || row.HoverHeight < 0 || !double.IsFinite(row.HoverHeight)
+            || row.BankPerTurnRate < 0 || !double.IsFinite(row.BankPerTurnRate) || row.MaxBank is not (>= 0 and < 90)
+            || row.MinDwellSeconds < 0 || !double.IsFinite(row.MinDwellSeconds) || row.MaxDwellSeconds < row.MinDwellSeconds || !double.IsFinite(row.MaxDwellSeconds))
         {
-            ArcClass arc = Arcs.Find(name) ?? throw invalid($"names {name}, which is not an ARC the servers spawn");
-            ArcMovementDocument row = entry ?? throw invalid($"{name} is null");
-            double[] positive = [row.CruiseSpeed, row.Acceleration, row.Deceleration, row.TurnRate, row.BodyRadius, row.HomePointSpacing, row.MinHomePointSpacing, row.ReplanSeconds,
-                row.ProbeDistance, row.ArriveDistance];
-            double[] shares = [row.VelocityBlend, row.WanderShare, row.TurnBackChance];
-            if (positive.Any(value => value <= 0 || !double.IsFinite(value)) || shares.Any(value => value is not (>= 0 and <= 1))
-                || row.PitchPerSpeed < 0 || !double.IsFinite(row.PitchPerSpeed) || row.HoverHeight < 0 || !double.IsFinite(row.HoverHeight)
-                || row.BankPerTurnRate < 0 || !double.IsFinite(row.BankPerTurnRate) || row.MaxBank is not (>= 0 and < 90)
-                || row.MinDwellSeconds < 0 || !double.IsFinite(row.MinDwellSeconds) || row.MaxDwellSeconds < row.MinDwellSeconds || !double.IsFinite(row.MaxDwellSeconds))
-            {
-                throw invalid($"{name}: speeds, distances, radii and times must be positive (pitch, bank, hover height and dwell zero or more, maxBank below 90, "
-                    + "maxDwellSeconds at least minDwellSeconds), velocityBlend, wanderShare and turnBackChance from 0 to 1");
-            }
-
-            if (row.ProbeAngles.Count == 0 || row.ProbeAngles.Any(angle => !double.IsFinite(angle)))
-            {
-                throw invalid($"{name} needs at least one finite probe angle");
-            }
-
-            profiles[arc] = new ArcMovementProfile(row.CruiseSpeed, row.Acceleration, row.Deceleration, row.VelocityBlend, row.TurnRate, row.PitchPerSpeed, row.BankPerTurnRate,
-                row.MaxBank, row.HoverHeight,
-                row.BodyRadius, row.HomePointSpacing, row.MinHomePointSpacing, row.ReplanSeconds, row.ProbeDistance, [.. row.ProbeAngles], row.WanderShare,
-                row.MinDwellSeconds, row.MaxDwellSeconds, row.TurnBackChance, row.ArriveDistance,
-                Physics(name, row.Physics, invalid))
-            {
-                Pathing = Pathing(name, row.Pathing, invalid),
-                Engagement = ArcEngagementContent.Profile(name, row.Engagement, invalid),
-                Contact = row.Contact is { } contact ? Contact(name, contact, invalid) : ArcContactProfile.For(row.BodyRadius),
-            };
+            throw invalid($"{name}: speeds, distances, radii and times must be positive (pitch, bank, hover height and dwell zero or more, maxBank below 90, "
+                + "maxDwellSeconds at least minDwellSeconds), velocityBlend, wanderShare and turnBackChance from 0 to 1");
         }
 
-        if (Arcs.All.FirstOrDefault(arc => !profiles.ContainsKey(arc)) is { } unprofiled)
+        if (row.ProbeAngles.Count == 0 || row.ProbeAngles.Any(angle => !double.IsFinite(angle)))
         {
-            throw invalid($"has no profile for {unprofiled.Name}");
+            throw invalid($"{name} needs at least one finite probe angle");
         }
 
-        return profiles.ToFrozenDictionary();
+        return new ArcMovementProfile(row.CruiseSpeed, row.Acceleration, row.Deceleration, row.VelocityBlend, row.TurnRate, row.PitchPerSpeed, row.BankPerTurnRate,
+            row.MaxBank, row.HoverHeight,
+            row.BodyRadius, row.HomePointSpacing, row.MinHomePointSpacing, row.ReplanSeconds, row.ProbeDistance, [.. row.ProbeAngles], row.WanderShare,
+            row.MinDwellSeconds, row.MaxDwellSeconds, row.TurnBackChance, row.ArriveDistance,
+            Physics(name, row.Physics, invalid))
+        {
+            Pathing = Pathing(name, row.Pathing, invalid),
+            Engagement = ArcEngagementContent.Profile(name, row.Engagement, invalid),
+            Contact = row.Contact is { } contact ? Contact(name, contact, invalid) : ArcContactProfile.For(row.BodyRadius),
+        };
     }
 
     /// <summary>Checks the bullet impacts: known force class names, firearm names not empty.</summary>

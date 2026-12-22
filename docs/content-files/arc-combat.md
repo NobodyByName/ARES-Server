@@ -6,12 +6,12 @@
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
-ARES only spawns the Wasp today, so `wasp` is the only ARC in these files, and they can't list others.
+Each ARC ARES can spawn has its own file. It only spawns the Wasp today: `arcs/wasp.json`.
 
 ## Shooting
 
-`arc-shooting.json` sets when an ARC fires and how well it aims. The weapon itself (damage, burst pattern, bullet speed and
-range) comes from the game data. To change how much damage players take, use `damageMultiplier` in
+`shooting` in an ARC's file sets when it fires and how well it aims. The weapon itself (damage, single shot or burst, bullet
+speed and range) comes from the game data. To change how much damage players take, use `damageMultiplier` in
 [`player-damage.json`](players.md#damage-and-death).
 
 **To make ARCs easier to fight:** raise `aim.spreadDegrees` or `start.reengageSeconds`.
@@ -57,7 +57,7 @@ Raid logs each burst as a `raid_arc_shot` event, with the shots that reached the
 | `ineffectiveShare` | A hit counts as ineffective when at most this share of its damage gets through. |
 | `maxFalloff` | Highest multiplier a firearm's distance curve can give. |
 
-Per ARC, in `arcs`:
+Per ARC, `damage` in its own file:
 
 | Field | Meaning |
 | --- | --- |
@@ -74,4 +74,4 @@ Per ARC, in `arcs`:
 | `firearms` | Force by firearm technical name: `verySmall`, `small`, `medium`, `heavy`, `veryHeavy` or `none`. |
 | `default` | Force of any firearm not listed. |
 
-How much an ARC reacts to each force is `physics.hitMultipliers` in [`arc-movement.json`](arc-movement.md#physics).
+How much an ARC reacts to each force is [`physics.hitMultipliers`](arc-movement.md#physics) in its own file.

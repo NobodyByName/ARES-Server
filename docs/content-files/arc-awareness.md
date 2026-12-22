@@ -2,8 +2,7 @@
 
 [All content files](README.md) · [ARC movement](arc-movement.md) · [ARC combat](arc-combat.md)
 
-`arc-awareness.json` sets how each ARC notices players. ARES only spawns the Wasp today, so `wasp` is the only entry, and
-the file can't list others.
+`awareness` in an ARC's file (`arcs/wasp.json`) sets how it notices players.
 
 ## How it works
 

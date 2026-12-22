@@ -11,8 +11,8 @@ using Ares.Structs.Game.Physics;
 namespace Ares.Common.Tests;
 
 /// <summary>
-/// <c>arc-spawners.json</c>, <c>arc-movement.json</c>, <c>bullet-impacts.json</c> and <c>arc-awareness.json</c> in a content folder; the spawners are resolved against the
-/// extracted game data, which the real-data tests need (<see cref="RealGameData.DirectoryVariable"/>).
+/// <c>arc-spawners.json</c>, <c>bullet-impacts.json</c> and the ARC files' movement and awareness in a content folder; the spawners are
+/// resolved against the extracted game data, which the real-data tests need (<see cref="RealGameData.DirectoryVariable"/>).
 /// </summary>
 public sealed class ArcContentTests : IDisposable
 {
@@ -39,10 +39,29 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Fact]
-    public void Every_arc_the_servers_spawn_has_a_movement_profile()
+    public void Every_arc_the_servers_spawn_has_its_file_and_profiles()
     {
-        Assert.Contains(AresContent.ArcMovementFile, AresContent.FileNames);
-        Assert.Equal(Arcs.All, ShippedContent.Value.ArcMovement.Keys);
+        AresContent content = ShippedContent.Value;
+        Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
+        Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
+        Assert.Equal(Arcs.All, content.ArcMovement.Keys);
+        Assert.Equal(Arcs.All, content.ArcShooting.Keys);
+        Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
+        Assert.Equal(Arcs.All, content.ArcDamage.Arcs.Keys);
+    }
+
+    [Fact]
+    public void A_file_for_an_unknown_arc_and_a_missing_one_are_refused()
+    {
+        ShippedContent.CopyTo(_directory);
+        string wasp = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
+        string unknown = Path.Combine(_directory, AresContent.ArcsFolder, "toaster.json");
+        File.Copy(wasp, unknown);
+        Assert.Contains("toaster", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.Delete(unknown);
+        Assert.Equal(Arcs.All, AresContent.Load(_directory).ArcAwareness.Keys);
+        File.WriteAllText(wasp, "{}");
+        Assert.Contains("wasp", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
     [RealDataFact]
@@ -58,15 +77,13 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Fact]
-    public void A_movement_profile_out_of_range_or_for_an_unknown_arc_is_refused()
+    public void A_movement_profile_out_of_range_is_refused()
     {
         ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.ArcMovementFile);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         string text = File.ReadAllText(path);
         File.WriteAllText(path, text.Replace("\"turnBackChance\": 0.15", "\"turnBackChance\": 1.5", StringComparison.Ordinal));
         Assert.Contains("turnBackChance", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
-        File.WriteAllText(path, text.Replace("\"wasp\"", "\"hornet\"", StringComparison.Ordinal));
-        Assert.Contains("hornet", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -93,7 +110,7 @@ public sealed class ArcContentTests : IDisposable
     public void Physics_or_bullet_impacts_out_of_range_are_refused()
     {
         ShippedContent.CopyTo(_directory);
-        string movement = Path.Combine(_directory, AresContent.ArcMovementFile);
+        string movement = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         string text = File.ReadAllText(movement);
         File.WriteAllText(movement, text.Replace("\"recoverySpeed\": \"normal\"", "\"recoverySpeed\": \"ludicrous\"", StringComparison.Ordinal));
         Assert.Contains("recoverySpeed", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
@@ -117,9 +134,9 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal(new ArcContactProfile(80, 100, 400, 1.5, 0.42, 0.2, 200), wasp.Contact);
 
         ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.ArcMovementFile);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         JsonNode document = JsonNode.Parse(File.ReadAllText(path))!;
-        Assert.True(document["wasp"]!.AsObject().Remove("contact"));
+        Assert.True(document["movement"]!.AsObject().Remove("contact"));
         File.WriteAllText(path, document.ToJsonString());
         // The values it then takes are the shipped ones but for its size.
         Assert.Equal(wasp.Contact with { Radius = wasp.BodyRadius }, AresContent.Load(_directory).ArcMovement[Arcs.Wasp].Contact);
@@ -136,7 +153,7 @@ public sealed class ArcContentTests : IDisposable
     public void A_contact_out_of_range_is_refused(string shipped, string wrong)
     {
         ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.ArcMovementFile);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         string text = File.ReadAllText(path);
         Assert.Contains(shipped, text, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace(shipped, wrong, StringComparison.Ordinal));
@@ -169,7 +186,7 @@ public sealed class ArcContentTests : IDisposable
     public void An_engagement_out_of_range_is_refused()
     {
         ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.ArcMovementFile);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         string text = File.ReadAllText(path);
         File.WriteAllText(path, text.Replace("\"maxHeight\": 1000", "\"maxHeight\": 100", StringComparison.Ordinal));
         Assert.Contains("engagement", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
@@ -188,10 +205,8 @@ public sealed class ArcContentTests : IDisposable
     [Fact]
     public void The_shipped_wasp_awareness_loads()
     {
-        Assert.Contains(AresContent.ArcAwarenessFile, AresContent.FileNames);
         ArcAwarenessProfile wasp = ShippedContent.Value.ArcAwareness[Arcs.Wasp];
         Assert.Equal((1529, 80, 88, 96), (wasp.SightRange, wasp.SightHalfAngle(ArcAiState.Idle), wasp.SightHalfAngle(ArcAiState.Alert), wasp.SightHalfAngle(ArcAiState.Combat)));
-        Assert.Equal(Arcs.All, ShippedContent.Value.ArcAwareness.Keys);
 
         // Sight bands: 50 a second within the drawn cone's length, 25 to 25 m, 8 to 35 m, nothing beyond (an alert or
         // fighting Wasp keeps seeing its target to 45 m).
@@ -213,15 +228,13 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Fact]
-    public void An_awareness_profile_out_of_range_or_for_an_unknown_arc_is_refused()
+    public void An_awareness_profile_out_of_range_is_refused()
     {
         ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.ArcAwarenessFile);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         string text = File.ReadAllText(path);
         File.WriteAllText(path, text.Replace("\"combat\": 96", "\"combat\": 200", StringComparison.Ordinal));
         Assert.Contains("half angle", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
-        File.WriteAllText(path, text.Replace("\"wasp\"", "\"hornet\"", StringComparison.Ordinal));
-        Assert.Contains("hornet", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace("\"within\": 3500", "\"within\": 1500", StringComparison.Ordinal));
         Assert.Contains("sight.gains", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace("\"maxAwareness\": 128", "\"maxAwareness\": 300", StringComparison.Ordinal));

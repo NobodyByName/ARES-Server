@@ -22,8 +22,7 @@
 
 ## Movement
 
-`arc-movement.json` has one entry per ARC. ARES only spawns the Wasp today, so `wasp` is the only entry, and the file can't
-list others.
+`movement` in an ARC's file: `arcs/wasp.json`.
 
 | Section | Covers |
 | --- | --- |
@@ -163,8 +162,8 @@ ARCs steer around each other and never overlap. In a collision, the lighter one 
 | `bounciness` | How much speed a collision gives back, 0 to 1. |
 | `knockSpeed` | A bump that changes an idle ARC's speed by this much knocks it off its route, like a bullet does. |
 
-A crash damages an ARC that is fighting or already hit, by its `collisionDamage` in
-[`arc-damage.json`](arc-combat.md#damage-to-arcs). An idle ARC takes no crash damage.
+A crash damages an ARC that is fighting or already hit, by its
+[`collisionDamage`](arc-combat.md#damage-to-arcs). An idle ARC takes no crash damage.
 
 ## Physics
 

@@ -5,7 +5,7 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Common.Tests;
 
-/// <summary><c>arc-shooting.json</c> in a content folder.</summary>
+/// <summary>The ARC files' shooting in a content folder.</summary>
 public sealed class ArcShootingContentTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "ares-arc-shooting-" + Guid.NewGuid().ToString("N"));
@@ -21,8 +21,6 @@ public sealed class ArcShootingContentTests : IDisposable
     [Fact]
     public void The_shipped_wasp_shooting_loads()
     {
-        Assert.Contains(AresContent.ArcShootingFile, AresContent.FileNames);
-        Assert.Equal(Arcs.All, ShippedContent.Value.ArcShooting.Keys);
         ArcShootingProfile wasp = ShippedContent.Value.ArcShooting[Arcs.Wasp];
         Assert.Equal((1.5, 2.2, 1.87, true, 45.0), (wasp.FirstDelayMinSeconds, wasp.FirstDelayMaxSeconds, wasp.ReengageSeconds, wasp.SightRequired, wasp.MaxTiltDegrees));
         Assert.Equal((0.4, 0.37), (wasp.WindUpExtraSeconds, wasp.WindDownExtraSeconds));
@@ -32,10 +30,10 @@ public sealed class ArcShootingContentTests : IDisposable
     }
 
     [Fact]
-    public void A_shooting_profile_out_of_range_incomplete_or_for_an_unknown_arc_is_refused()
+    public void A_shooting_profile_out_of_range_or_incomplete_is_refused()
     {
         ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.ArcShootingFile);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         string text = File.ReadAllText(path);
         File.WriteAllText(path, text.Replace("\"min\": 1.5", "\"min\": 3", StringComparison.Ordinal));
         Assert.Contains("firstDelaySeconds", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
@@ -45,8 +43,6 @@ public sealed class ArcShootingContentTests : IDisposable
         Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
         File.WriteAllText(path, text.Replace("\"spreadDegrees\": 1", "\"spreadDegrees\": 200", StringComparison.Ordinal));
         Assert.Contains("spreadDegrees", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
-        File.WriteAllText(path, text.Replace("\"wasp\"", "\"hornet\"", StringComparison.Ordinal));
-        Assert.Contains("hornet", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace("\"aim\": {", "\"aim\": { \"extra\": 1,", StringComparison.Ordinal));
         Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
         File.WriteAllText(path, "{}");

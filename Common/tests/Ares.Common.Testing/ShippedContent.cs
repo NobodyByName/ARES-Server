@@ -17,7 +17,7 @@ public static class ShippedContent
     /// <param name="target">The folder; created when missing.</param>
     public static void CopyTo(string target)
     {
-        System.IO.Directory.CreateDirectory(target);
+        System.IO.Directory.CreateDirectory(Path.Combine(target, AresContent.ArcsFolder));
         foreach (string file in AresContent.FileNames)
         {
             File.Copy(Path.Combine(Directory, file), Path.Combine(target, file), overwrite: true);

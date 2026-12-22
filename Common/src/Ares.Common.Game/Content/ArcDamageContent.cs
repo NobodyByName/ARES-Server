@@ -12,8 +12,7 @@ internal sealed record ArcDamageDocument(
     [property: JsonPropertyName("propagation")] ResistanceGroupsDocument<ArcPropagationDocument> Propagation,
     [property: JsonPropertyName("preferParentPropagation")] ArcPropagationDocument PreferParentPropagation,
     [property: JsonPropertyName("ineffectiveShare")] double IneffectiveShare,
-    [property: JsonPropertyName("maxFalloff")] double MaxFalloff,
-    [property: JsonPropertyName("arcs")] IReadOnlyDictionary<string, ArcDamageProfileDocument> Arcs);
+    [property: JsonPropertyName("maxFalloff")] double MaxFalloff);
 
 /// <summary>A value for each resistance group.</summary>
 internal sealed record ResistanceGroupsDocument<T>(
@@ -53,7 +52,7 @@ internal sealed record ArcPropagationDocument(
     [property: JsonPropertyName("frame")] double Frame,
     [property: JsonPropertyName("parent")] double Parent);
 
-/// <summary>One ARC's profile (see <see cref="ArcDamageProfile"/>).</summary>
+/// <summary>The <c>damage</c> of an ARC's file (see <see cref="ArcDamageProfile"/>).</summary>
 internal sealed record ArcDamageProfileDocument(
     [property: JsonPropertyName("collisionDamage")] ArcCollisionDamageDocument CollisionDamage,
     [property: JsonPropertyName("stuckSelfDestructSeconds")] double StuckSelfDestructSeconds,
@@ -67,14 +66,15 @@ internal sealed record ArcCollisionDamageDocument(
     [property: JsonPropertyName("heavy")] double Heavy,
     [property: JsonPropertyName("veryHeavy")] double VeryHeavy);
 
-/// <summary>Turns <c>arc-damage.json</c> into damage rules, refusing values out of range and ARCs the servers do not spawn.</summary>
+/// <summary>Turns <c>arc-damage.json</c> and the <c>damage</c> of each ARC's file into damage rules, refusing values out of range.</summary>
 internal static class ArcDamageContent
 {
-    /// <summary>Checks the file: finite values in range, a profile for each ARC the servers spawn and for no other.</summary>
+    /// <summary>Checks the rules every ARC shares: finite values in range.</summary>
     /// <param name="document">The file.</param>
+    /// <param name="profiles">The profile of each ARC.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The rules.</returns>
-    public static ArcDamageRules Rules(ArcDamageDocument document, Func<string, AresContentException> invalid)
+    public static ArcDamageRules Rules(ArcDamageDocument document, IReadOnlyDictionary<ArcClass, ArcDamageProfile> profiles, Func<string, AresContentException> invalid)
     {
         Dictionary<ArcResistanceGroup, ArcResistances> resistances = [];
         foreach ((ArcResistanceGroup group, ArcResistancesDocument? row) in document.Resistances.All)
@@ -105,38 +105,32 @@ internal static class ArcDamageContent
             throw invalid("ineffectiveShare must be from 0 to 1 and maxFalloff finite and positive");
         }
 
-        Dictionary<ArcClass, ArcDamageProfile> profiles = [];
-        foreach ((string name, ArcDamageProfileDocument? entry) in document.Arcs)
-        {
-            ArcClass arc = Arcs.Find(name) ?? throw invalid($"arcs: {name} is not an ARC the servers spawn");
-            ArcDamageProfileDocument row = entry ?? throw invalid($"arcs: {name} is null");
-            (double verySmall, double small, double medium, double heavy, double veryHeavy) = row.CollisionDamage;
-            (ArcCollisionType Type, double Damage)[] damage =
-            [
-                (ArcCollisionType.VerySmall, verySmall),
-                (ArcCollisionType.Small, small),
-                (ArcCollisionType.Medium, medium),
-                (ArcCollisionType.Heavy, heavy),
-                (ArcCollisionType.VeryHeavy, veryHeavy),
-            ];
-            if (damage.Any(pair => pair.Damage < 0 || !double.IsFinite(pair.Damage))
-                || !(row.StuckSelfDestructSeconds > 0) || !double.IsFinite(row.StuckSelfDestructSeconds)
-                || !(row.UpsideDownSelfDestructSeconds > 0) || !double.IsFinite(row.UpsideDownSelfDestructSeconds))
-            {
-                throw invalid($"arcs: {name} needs finite collision damage of zero or more and positive finite self-destruct times");
-            }
-
-            profiles[arc] = new ArcDamageProfile(damage.ToFrozenDictionary(pair => pair.Type, pair => pair.Damage), row.StuckSelfDestructSeconds, row.UpsideDownSelfDestructSeconds);
-        }
-
-        if (Arcs.All.FirstOrDefault(arc => !profiles.ContainsKey(arc)) is { } missing)
-        {
-            throw invalid($"arcs: has no profile for {missing.Name}");
-        }
-
         return new ArcDamageRules(resistances.ToFrozenDictionary(), propagation.ToFrozenDictionary(),
             Propagation(document.PreferParentPropagation, "preferParentPropagation", invalid), explosive.Factor, explosive.Scale, document.IneffectiveShare,
             document.MaxFalloff, profiles.ToFrozenDictionary());
+    }
+
+    /// <summary>Checks an ARC's damage profile: finite collision damage of zero or more, positive self-destruct times.</summary>
+    /// <param name="name">The ARC's name.</param>
+    /// <param name="row">Its damage block.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The profile.</returns>
+    public static ArcDamageProfile Profile(string name, ArcDamageProfileDocument row, Func<string, AresContentException> invalid)
+    {
+        (double verySmall, double small, double medium, double heavy, double veryHeavy) = row.CollisionDamage;
+        (ArcCollisionType Type, double Damage)[] damage =
+        [
+            (ArcCollisionType.VerySmall, verySmall),
+            (ArcCollisionType.Small, small),
+            (ArcCollisionType.Medium, medium),
+            (ArcCollisionType.Heavy, heavy),
+            (ArcCollisionType.VeryHeavy, veryHeavy),
+        ];
+        return damage.Any(pair => pair.Damage < 0 || !double.IsFinite(pair.Damage))
+            || !(row.StuckSelfDestructSeconds > 0) || !double.IsFinite(row.StuckSelfDestructSeconds)
+            || !(row.UpsideDownSelfDestructSeconds > 0) || !double.IsFinite(row.UpsideDownSelfDestructSeconds)
+            ? throw invalid($"{name} damage needs finite collision damage of zero or more and positive finite self-destruct times")
+            : new ArcDamageProfile(damage.ToFrozenDictionary(pair => pair.Type, pair => pair.Damage), row.StuckSelfDestructSeconds, row.UpsideDownSelfDestructSeconds);
     }
 
     private static ArcPropagation Propagation(ArcPropagationDocument? row, string where, Func<string, AresContentException> invalid)

@@ -28,8 +28,9 @@ public sealed record ArcDamageProfile(
     double UpsideDownSelfDestructSeconds);
 
 /// <summary>
-/// The damage rules the game data does not hold, loaded from <c>arc-damage.json</c>: resistances and propagation by
-/// resistance group, the explosive resistance curve, the severity cut-off, the falloff cap and each ARC's profile.
+/// The damage rules the game data does not hold: resistances and propagation by resistance group, the explosive resistance
+/// curve, the severity cut-off and the falloff cap, loaded from <c>arc-damage.json</c>, and each ARC's profile, loaded from
+/// the ARC's own content file.
 /// </summary>
 /// <param name="Resistances">Resistances by resistance group; a group absent here resists nothing.</param>
 /// <param name="Propagation">How each resistance group passes damage on; a group absent here passes nothing.</param>

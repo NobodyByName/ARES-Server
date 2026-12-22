@@ -7,7 +7,7 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Common.Tests;
 
-/// <summary><c>visibility-blockers.json</c> and the pathing part of <c>arc-movement.json</c> in a content folder.</summary>
+/// <summary><c>visibility-blockers.json</c> and the ARC files' pathing in a content folder.</summary>
 public sealed class AwarenessContentTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "ares-awareness-content-" + Guid.NewGuid().ToString("N"));
@@ -53,7 +53,7 @@ public sealed class AwarenessContentTests : IDisposable
             StringComparison.Ordinal);
         File.WriteAllText(blockers, text);
 
-        string movement = Path.Combine(_directory, AresContent.ArcMovementFile);
+        string movement = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         string movementText = File.ReadAllText(movement);
         File.WriteAllText(movement, movementText.Replace("\"heuristicWeight\": 1.2", "\"heuristicWeight\": 0.5", StringComparison.Ordinal));
         Assert.Contains("heuristicWeight", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);

@@ -55,20 +55,14 @@ public sealed class AresContent
     /// <summary>The ARC spawners of each map.</summary>
     public const string ArcSpawnersFile = "arc-spawners.json";
 
-    /// <summary>How each ARC moves while idle.</summary>
-    public const string ArcMovementFile = "arc-movement.json";
-
     /// <summary>The force class of each firearm's bullets.</summary>
     public const string BulletImpactsFile = "bullet-impacts.json";
 
-    /// <summary>How ARCs take damage beyond what the game data holds.</summary>
+    /// <summary>How every ARC takes damage beyond what the game data holds.</summary>
     public const string ArcDamageFile = "arc-damage.json";
 
-    /// <summary>How each ARC perceives players.</summary>
-    public const string ArcAwarenessFile = "arc-awareness.json";
-
-    /// <summary>When and how each ARC fires its weapon.</summary>
-    public const string ArcShootingFile = "arc-shooting.json";
+    /// <summary>The folder of the ARCs' own files (<see cref="ArcFile"/>).</summary>
+    public const string ArcsFolder = "arcs";
 
     /// <summary>How players take damage beyond what the game data holds.</summary>
     public const string PlayerDamageFile = "player-damage.json";
@@ -108,11 +102,23 @@ public sealed class AresContent
         _arcSpawners = Read<ArcSpawnersDocument>(ArcSpawnersFile);
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
-        ArcMovement = ArcContent.Movement(Read<IReadOnlyDictionary<string, ArcMovementDocument>>(ArcMovementFile), problem => Invalid(ArcMovementFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
-        ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), problem => Invalid(ArcDamageFile, problem));
-        ArcAwareness = ArcAwarenessContent.Profiles(Read<IReadOnlyDictionary<string, ArcAwarenessDocument>>(ArcAwarenessFile), problem => Invalid(ArcAwarenessFile, problem));
-        ArcShooting = ArcShootingContent.Profiles(Read<IReadOnlyDictionary<string, ArcShootingDocument>>(ArcShootingFile), problem => Invalid(ArcShootingFile, problem));
+        Dictionary<ArcClass, ArcMovementProfile> movement = [];
+        Dictionary<ArcClass, ArcAwarenessProfile> awareness = [];
+        Dictionary<ArcClass, ArcDamageProfile> damage = [];
+        Dictionary<ArcClass, ArcShootingProfile> shooting = [];
+        foreach (ArcClass arc in Arcs.All)
+        {
+            string file = ArcFile(arc);
+            ArcDocument document = Read<ArcDocument>(file);
+            movement[arc] = ArcContent.Movement(arc.Name, document.Movement, problem => Invalid(file, problem));
+            awareness[arc] = ArcAwarenessContent.Profile(arc.Name, document.Awareness, problem => Invalid(file, problem));
+            damage[arc] = ArcDamageContent.Profile(arc.Name, document.Damage, problem => Invalid(file, problem));
+            shooting[arc] = ArcShootingContent.Profile(arc.Name, document.Shooting, problem => Invalid(file, problem));
+        }
+
+        (ArcMovement, ArcAwareness, ArcShooting) = (movement.AsReadOnly(), awareness.AsReadOnly(), shooting.AsReadOnly());
+        ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), damage, problem => Invalid(ArcDamageFile, problem));
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         PlayerDowned = PlayerDamageContent.Downed(playerDamage, problem => Invalid(PlayerDamageFile, problem));
@@ -203,9 +209,18 @@ public sealed class AresContent
         }
     }
 
-    /// <summary>Every content file, by name.</summary>
+    /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcSpawnersFile, ArcMovementFile, BulletImpactsFile, ArcDamageFile, ArcAwarenessFile, ArcShootingFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile];
+        LootRulesFile, ArcSpawnersFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile, .. Arcs.All.Select(ArcFile)];
+
+    /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>Its path in the content folder.</returns>
+    public static string ArcFile(ArcClass arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return $"{ArcsFolder}/{arc.Name}.json";
+    }
 
     /// <summary>Full path of the content folder it was loaded from.</summary>
     public string Directory { get; }
@@ -283,7 +298,14 @@ public sealed class AresContent
             throw new AresContentException($"The content folder {full} (content-dir) does not exist.");
         }
 
-        if (System.IO.Directory.EnumerateFiles(full, "*.json").Select(Path.GetFileName).FirstOrDefault(name => !FileNames.Contains(name, StringComparer.Ordinal)) is { } unknown)
+        string arcs = Path.Combine(full, ArcsFolder);
+        IEnumerable<string> held = System.IO.Directory.EnumerateFiles(full, "*.json").Select(path => Path.GetFileName(path));
+        if (System.IO.Directory.Exists(arcs))
+        {
+            held = held.Concat(System.IO.Directory.EnumerateFiles(arcs, "*.json").Select(path => $"{ArcsFolder}/{Path.GetFileName(path)}"));
+        }
+
+        if (held.FirstOrDefault(name => !FileNames.Contains(name, StringComparer.Ordinal)) is { } unknown)
         {
             throw new AresContentException($"The content folder {full} holds {unknown}, which is not a content file. Content files: {string.Join(", ", FileNames)}.");
         }

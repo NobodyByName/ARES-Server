@@ -8,7 +8,7 @@ using Ares.Structs.Game.Inventory;
 namespace Ares.Common.Tests;
 
 /// <summary>
-/// <c>arc-damage.json</c> in a content folder, and the ARC damage tables of the extracted game data, which the real-data
+/// <c>arc-damage.json</c> and the ARC files' damage in a content folder, and the ARC damage tables of the extracted game data, which the real-data
 /// tests need (<see cref="RealGameData.DirectoryVariable"/>).
 /// </summary>
 public sealed class ArcDamageContentTests : IDisposable
@@ -44,20 +44,14 @@ public sealed class ArcDamageContentTests : IDisposable
     [InlineData("\"frame\": 0.5", "\"frame\": -1", "preferParentPropagation")]
     [InlineData("\"ineffectiveShare\": 0.3", "\"ineffectiveShare\": 2", "ineffectiveShare")]
     [InlineData("\"maxFalloff\": 2", "\"maxFalloff\": 0", "maxFalloff")]
-    [InlineData("\"small\": 10", "\"small\": -10", "wasp")]
-    [InlineData("\"stuckSelfDestructSeconds\": 5", "\"stuckSelfDestructSeconds\": 0", "wasp")]
-    [InlineData("\"wasp\"", "\"hornet\"", "hornet")]
-    public void Rules_out_of_range_or_for_an_unknown_arc_are_refused(string original, string replacement, string named)
-    {
-        ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.ArcDamageFile);
-        string text = File.ReadAllText(path);
-        Assert.Contains(original, text, StringComparison.Ordinal);
-        File.WriteAllText(path, text.Replace(original, replacement, StringComparison.Ordinal));
-        AresContentException error = Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
-        Assert.Contains(AresContent.ArcDamageFile, error.Message, StringComparison.Ordinal);
-        Assert.Contains(named, error.Message, StringComparison.Ordinal);
-    }
+    public void Rules_out_of_range_are_refused(string original, string replacement, string named) =>
+        Refused(AresContent.ArcDamageFile, original, replacement, named);
+
+    [Theory]
+    [InlineData("\"small\": 10", "\"small\": -10")]
+    [InlineData("\"stuckSelfDestructSeconds\": 5", "\"stuckSelfDestructSeconds\": 0")]
+    public void An_arc_s_damage_out_of_range_is_refused(string original, string replacement) =>
+        Refused(AresContent.ArcFile(Arcs.Wasp), original, replacement, "wasp");
 
     [RealDataFact]
     public void The_extracted_wasp_model_has_its_parts_health_and_groups()
@@ -103,5 +97,17 @@ public sealed class ArcDamageContentTests : IDisposable
         Assert.Equal(57.6, hit.TakenDamage, 1e-5);
         Assert.Equal(110 - 57.6, hit.Changes[1].Health, 1e-5);
         Assert.Equal(GameNames.Items.FerroI, RealGameData.Data.Names.FerroI.TechnicalName);
+    }
+
+    private void Refused(string file, string original, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, file);
+        string text = File.ReadAllText(path);
+        Assert.Contains(original, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(original, replacement, StringComparison.Ordinal));
+        AresContentException error = Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
+        Assert.Contains(file, error.Message, StringComparison.Ordinal);
+        Assert.Contains(named, error.Message, StringComparison.Ordinal);
     }
 }

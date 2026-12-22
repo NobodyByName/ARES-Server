@@ -25,12 +25,15 @@ change your server.
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | Where ARCs spawn | `arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
-| How ARCs fly, idle and in combat | `arc-movement.json` | [ARC movement](arc-movement.md#movement) |
-| How ARCs see and hear players | `arc-awareness.json` | [ARC awareness](arc-awareness.md) |
+| How an ARC flies, idle and in combat | `arcs/<name>.json`, `movement` | [ARC movement](arc-movement.md#movement) |
+| How an ARC sees and hears players | `arcs/<name>.json`, `awareness` | [ARC awareness](arc-awareness.md) |
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
-| When and how ARCs shoot | `arc-shooting.json` | [ARC combat](arc-combat.md#shooting) |
-| How ARCs take damage | `arc-damage.json` | [ARC combat](arc-combat.md#damage-to-arcs) |
+| When and how an ARC shoots | `arcs/<name>.json`, `shooting` | [ARC combat](arc-combat.md#shooting) |
+| What a crash does to an ARC | `arcs/<name>.json`, `damage` | [ARC combat](arc-combat.md#damage-to-arcs) |
+| How ARC parts resist damage | `arc-damage.json` | [ARC combat](arc-combat.md#damage-to-arcs) |
 | How hard bullets push ARCs | `bullet-impacts.json` | [ARC combat](arc-combat.md#bullet-force) |
+
+Each ARC has its own file in `content/arcs/`: `wasp.json`.
 
 ## Making a change
 
@@ -46,7 +49,7 @@ every Raid it starts.
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem. The usual causes:
 
-- A file is missing: all 21 must be there.
+- A file is missing: all 19 must be there, the one in `arcs/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

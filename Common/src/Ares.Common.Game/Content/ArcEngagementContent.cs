@@ -3,7 +3,7 @@ using Ares.Common.Game.Enemies;
 
 namespace Ares.Common.Game.Content;
 
-/// <summary>How one ARC moves while engaged, in <c>arc-movement.json</c> (see <see cref="ArcEngagementProfile"/>).</summary>
+/// <summary>How one ARC moves while engaged (see <see cref="ArcEngagementProfile"/>).</summary>
 internal sealed record ArcEngagementDocument(
     [property: JsonPropertyName("noticeSeconds")] double NoticeSeconds,
     [property: JsonPropertyName("acceleration")] double Acceleration,
@@ -51,7 +51,7 @@ internal sealed record ArcEngagementDocument(
     [property: JsonPropertyName("returnDistance")] double ReturnDistance,
     [property: JsonPropertyName("sightClearness")] double SightClearness);
 
-/// <summary>Checks an ARC's engaged movement in <c>arc-movement.json</c>.</summary>
+/// <summary>Checks an ARC's engaged movement.</summary>
 internal static class ArcEngagementContent
 {
     // Most bearings and spots its searches may try, so that a search stays within its budget.

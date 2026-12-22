@@ -1,11 +1,10 @@
-using System.Collections.Frozen;
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Enemies;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Common.Game.Content;
 
-/// <summary>One ARC's awareness in <c>arc-awareness.json</c> (see <see cref="ArcAwarenessProfile"/>).</summary>
+/// <summary>The <c>awareness</c> of an ARC's file (see <see cref="ArcAwarenessProfile"/>).</summary>
 internal sealed record ArcAwarenessDocument(
     [property: JsonPropertyName("sightRange")] int SightRange,
     [property: JsonPropertyName("sightHalfAngles")] ArcAlertnessValuesDocument SightHalfAngles,
@@ -102,7 +101,7 @@ internal sealed record ArcDistressDocument(
     [property: JsonPropertyName("range")] double Range,
     [property: JsonPropertyName("awareness")] double Awareness);
 
-/// <summary>Turns <c>arc-awareness.json</c> into awareness profiles, one for each ARC the servers spawn.</summary>
+/// <summary>Turns the <c>awareness</c> of an ARC's file into its awareness profile.</summary>
 internal static class ArcAwarenessContent
 {
     // Largest sight range the AI state's field holds either way of its default, and the widest half angle it holds.
@@ -110,32 +109,20 @@ internal static class ArcAwarenessContent
     private const int MaxHalfAngle = 180;
 
     /// <summary>
-    /// Checks the profiles: known ARCs, a sight range the client can be sent, half angles up to 180 degrees, sight bands
-    /// growing outward, and every other number finite and in its range.
+    /// Checks an ARC's awareness: a sight range the client can be sent, half angles up to 180 degrees, sight bands growing
+    /// outward, and every other number finite and in its range.
     /// </summary>
-    /// <param name="document">The file.</param>
+    /// <param name="name">The ARC's name.</param>
+    /// <param name="row">Its awareness block.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
-    /// <returns>The profiles by ARC.</returns>
-    public static FrozenDictionary<ArcClass, ArcAwarenessProfile> Profiles(IReadOnlyDictionary<string, ArcAwarenessDocument> document, Func<string, AresContentException> invalid)
+    /// <returns>The profile.</returns>
+    public static ArcAwarenessProfile Profile(string name, ArcAwarenessDocument row, Func<string, AresContentException> invalid)
     {
-        Dictionary<ArcClass, ArcAwarenessProfile> profiles = [];
-        foreach ((string name, ArcAwarenessDocument? entry) in document)
-        {
-            ArcClass arc = Arcs.Find(name) ?? throw invalid($"names {name}, which is not an ARC the servers spawn");
-            ArcAwarenessDocument row = entry ?? throw invalid($"{name} is null");
-            ArcAlertnessValuesDocument angles = row.SightHalfAngles ?? throw invalid($"{name} needs sightHalfAngles");
-            if (row.SightRange is < 0 or > MaxSightRange || new[] { angles.Idle, angles.Alert, angles.Combat }.Any(angle => angle is < 0 or > MaxHalfAngle))
-            {
-                throw invalid($"{name}: sightRange must be from 0 to {MaxSightRange} and each sight half angle from 0 to {MaxHalfAngle}");
-            }
-
-            profiles[arc] = new ArcAwarenessProfile(row.SightRange, angles.Idle, angles.Alert, angles.Combat, Sight(name, row.Sight, invalid), Hearing(name, row.Hearing, invalid),
+        ArcAlertnessValuesDocument angles = row.SightHalfAngles ?? throw invalid($"{name} needs sightHalfAngles");
+        return row.SightRange is < 0 or > MaxSightRange || new[] { angles.Idle, angles.Alert, angles.Combat }.Any(angle => angle is < 0 or > MaxHalfAngle)
+            ? throw invalid($"{name}: sightRange must be from 0 to {MaxSightRange} and each sight half angle from 0 to {MaxHalfAngle}")
+            : new ArcAwarenessProfile(row.SightRange, angles.Idle, angles.Alert, angles.Combat, Sight(name, row.Sight, invalid), Hearing(name, row.Hearing, invalid),
                 Alertness(name, row.Alertness, invalid), GroupShare(name, row.GroupShare, invalid), Distress(name, row.Distress, invalid));
-        }
-
-        return Arcs.All.FirstOrDefault(arc => !profiles.ContainsKey(arc)) is { } unprofiled
-            ? throw invalid($"has no profile for {unprofiled.Name}")
-            : profiles.ToFrozenDictionary();
     }
 
     private static ArcSightProfile Sight(string name, ArcSightDocument? sight, Func<string, AresContentException> invalid)

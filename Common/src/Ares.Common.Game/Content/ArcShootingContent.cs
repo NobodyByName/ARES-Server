@@ -1,11 +1,9 @@
-using System.Collections.Frozen;
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Enemies;
-using Ares.Structs.Game.Enemies;
 
 namespace Ares.Common.Game.Content;
 
-/// <summary>One ARC's shooting in <c>arc-shooting.json</c> (see <see cref="ArcShootingProfile"/>).</summary>
+/// <summary>The <c>shooting</c> of an ARC's file (see <see cref="ArcShootingProfile"/>).</summary>
 internal sealed record ArcShootingDocument(
     [property: JsonPropertyName("start")] ArcShootingStartDocument Start,
     [property: JsonPropertyName("timing")] ArcShootingTimingDocument Timing,
@@ -54,52 +52,43 @@ internal sealed record ArcShootingAudienceDocument(
     [property: JsonPropertyName("bulletEffectRange")] double BulletEffectRange,
     [property: JsonPropertyName("impactEffectRange")] double ImpactEffectRange);
 
-/// <summary>Turns <c>arc-shooting.json</c> into shooting profiles, one for each ARC the servers spawn.</summary>
+/// <summary>Turns the <c>shooting</c> of an ARC's file into its shooting profile.</summary>
 internal static class ArcShootingContent
 {
     private const double MaxAngle = 180;
 
     /// <summary>
-    /// Checks the profiles: known ARCs, a first delay range whose minimum is at most its maximum, angles up to 180
-    /// degrees, and every other number finite and zero or more.
+    /// Checks an ARC's shooting: a first delay range whose minimum is at most its maximum, angles up to 180 degrees, and
+    /// every other number finite and zero or more.
     /// </summary>
-    /// <param name="document">The file.</param>
+    /// <param name="name">The ARC's name.</param>
+    /// <param name="row">Its shooting block.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
-    /// <returns>The profiles by ARC.</returns>
-    public static FrozenDictionary<ArcClass, ArcShootingProfile> Profiles(IReadOnlyDictionary<string, ArcShootingDocument> document, Func<string, AresContentException> invalid)
+    /// <returns>The profile.</returns>
+    public static ArcShootingProfile Profile(string name, ArcShootingDocument row, Func<string, AresContentException> invalid)
     {
-        Dictionary<ArcClass, ArcShootingProfile> profiles = [];
-        foreach ((string name, ArcShootingDocument? entry) in document)
+        ArcShootingStartDocument start = row.Start ?? throw invalid($"{name} needs start");
+        ArcShootingRangeDocument first = start.FirstDelaySeconds ?? throw invalid($"{name} needs start.firstDelaySeconds");
+        ArcShootingTimingDocument timing = row.Timing ?? throw invalid($"{name} needs timing");
+        ArcShootingInterruptDocument interrupt = row.Interrupt ?? throw invalid($"{name} needs interrupt");
+        ArcShootingAimDocument aim = row.Aim ?? throw invalid($"{name} needs aim");
+        ArcShootingTargetDocument target = row.Target ?? throw invalid($"{name} needs target");
+        ArcShootingAudienceDocument audience = row.Audience ?? throw invalid($"{name} needs audience");
+        if (!ZeroOrMore(first.Min, first.Max, start.ReengageSeconds, timing.WindUpExtraSeconds, timing.WindDownExtraSeconds, interrupt.SightLossGraceSeconds, aim.Height,
+                aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange)
+            || first.Min > first.Max)
         {
-            ArcClass arc = Arcs.Find(name) ?? throw invalid($"names {name}, which is not an ARC the servers spawn");
-            ArcShootingDocument row = entry ?? throw invalid($"{name} is null");
-            ArcShootingStartDocument start = row.Start ?? throw invalid($"{name} needs start");
-            ArcShootingRangeDocument first = start.FirstDelaySeconds ?? throw invalid($"{name} needs start.firstDelaySeconds");
-            ArcShootingTimingDocument timing = row.Timing ?? throw invalid($"{name} needs timing");
-            ArcShootingInterruptDocument interrupt = row.Interrupt ?? throw invalid($"{name} needs interrupt");
-            ArcShootingAimDocument aim = row.Aim ?? throw invalid($"{name} needs aim");
-            ArcShootingTargetDocument target = row.Target ?? throw invalid($"{name} needs target");
-            ArcShootingAudienceDocument audience = row.Audience ?? throw invalid($"{name} needs audience");
-            if (!ZeroOrMore(first.Min, first.Max, start.ReengageSeconds, timing.WindUpExtraSeconds, timing.WindDownExtraSeconds, interrupt.SightLossGraceSeconds, aim.Height,
-                    aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange)
-                || first.Min > first.Max)
-            {
-                throw invalid($"{name}: start.firstDelaySeconds needs a min of at most its max, and every shooting number must be finite and zero or more");
-            }
-
-            if (start.MaxTiltDegrees is not (>= 0 and <= MaxAngle) || aim.SpreadDegrees is not (>= 0 and <= MaxAngle))
-            {
-                throw invalid($"{name}: start.maxTiltDegrees and aim.spreadDegrees must be from 0 to {MaxAngle}");
-            }
-
-            profiles[arc] = new ArcShootingProfile(first.Min, first.Max, start.ReengageSeconds, start.SightRequired, start.MaxTiltDegrees, timing.WindUpExtraSeconds,
-                timing.WindDownExtraSeconds, interrupt.OnSightLossInWindUp, interrupt.OnSightLossInBurst, interrupt.SightLossGraceSeconds, aim.Height, aim.SpreadDegrees,
-                aim.TrackInBurst, aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange);
+            throw invalid($"{name}: start.firstDelaySeconds needs a min of at most its max, and every shooting number must be finite and zero or more");
         }
 
-        return Arcs.All.FirstOrDefault(arc => !profiles.ContainsKey(arc)) is { } unprofiled
-            ? throw invalid($"has no profile for {unprofiled.Name}")
-            : profiles.ToFrozenDictionary();
+        if (start.MaxTiltDegrees is not (>= 0 and <= MaxAngle) || aim.SpreadDegrees is not (>= 0 and <= MaxAngle))
+        {
+            throw invalid($"{name}: start.maxTiltDegrees and aim.spreadDegrees must be from 0 to {MaxAngle}");
+        }
+
+        return new ArcShootingProfile(first.Min, first.Max, start.ReengageSeconds, start.SightRequired, start.MaxTiltDegrees, timing.WindUpExtraSeconds,
+            timing.WindDownExtraSeconds, interrupt.OnSightLossInWindUp, interrupt.OnSightLossInBurst, interrupt.SightLossGraceSeconds, aim.Height, aim.SpreadDegrees,
+            aim.TrackInBurst, aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange);
     }
 
     private static bool ZeroOrMore(params ReadOnlySpan<double> values)
