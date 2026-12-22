@@ -11,37 +11,25 @@ namespace Ares.GameDataExtract.Enemies.Abilities;
 
 /// <summary>
 /// Reads the weapons whose ability derives from the trace projectile ability script. A weapon's turret timing and
-/// activation pattern come from the one state machine reference its state machine class holds (a Blueprint deriving from
-/// the capability state machine script), whose own values must hold the wind-up and wind-down times and the lock flag; the
-/// activation pattern data members it does not store take the struct's defaults, so its archetypes must store none of
-/// these members. The ability's members come from its class default along its archetype chain, else
-/// <see cref="ArcWeaponDefaults"/>. A part's muzzle is the socket of the style's skeletal mesh (or of the mesh's skeleton)
-/// on the part's bone whose name holds the ability's muzzle socket name, placed with every bone in its reference pose. A
-/// weapon's damage is the damage the <c>DamageData</c> sections of the ARC's balancing entry give its parts: each part
+/// activation pattern come from its state machine (see <see cref="TurretStateMachineReader"/>). The ability's members come
+/// from its class default along its archetype chain, else <see cref="ArcWeaponDefaults"/>. A part's muzzle is the socket
+/// of the style's skeletal mesh (or of the mesh's skeleton) on the part's bone whose name holds the ability's muzzle
+/// socket name, placed with every bone in its reference pose. A weapon's damage is the damage the <c>DamageData</c> sections of the ARC's balancing entry give its parts: each part
 /// takes every section whose query matches its tags (none gives the script's fallback, <see cref="ArcWeaponDefaults.Damage"/>
 /// of type <see cref="ArcWeaponDefaults.DamageType"/>), and every part must end up with the same one damage.
 /// </summary>
 internal sealed class TraceProjectileReader : IArcAbilityReader
 {
     private const string TraceProjectileAbility = "UTraceProjectileAbility";
-    private const string CapabilityStateMachine = "UCapabilityStateMachine";
     private const string SkeletonClass = "/Script/Engine.Skeleton";
-    private const string WindUpTime = "WindUpTime";
-    private const string WindDownTime = "WindDownTime";
-    private const string LockBeforeActivation = "LockBeforeActivation";
-    private const string ActivationPatternData = "ActivationPatternData";
     private const string ProceduralBurstPrefix = "ECapabilityProceduralBurstType::";
     private const string ActivationPatternPrefix = "ECapabilityActivationPattern::";
     private const string DamageTypePrefix = "EPioneerDamageType::";
 
-    /// <summary>The members a state machine reference must store, as no default is known for them.</summary>
-    private static readonly string[] s_requiredMembers = [WindUpTime, WindDownTime, LockBeforeActivation];
-
-    private static readonly string[] s_stateMachineMembers = [.. s_requiredMembers, ActivationPatternData];
-
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
     private readonly ArcBalancing _balancing;
+    private readonly TurretStateMachineReader _stateMachines;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public TraceProjectileReader(ItemSources sources)
@@ -49,6 +37,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
         _sources = sources;
         _blueprints = new ArcBlueprints(sources);
         _balancing = new ArcBalancing(sources);
+        _stateMachines = new TurretStateMachineReader(sources);
     }
 
     /// <inheritdoc/>
@@ -59,7 +48,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
     {
         ExportRef abilityClass = capability.Ability ?? throw new ArgumentException("The capability grants no ability", nameof(capability));
         ExportRef machineClass = capability.StateMachine ?? throw new UnsupportedCapabilityException("it has no Blueprint state machine");
-        PropertyBag turret = TurretValues(machineClass);
+        PropertyBag turret = _stateMachines.Read(machineClass);
         ArcProjectileAbility projectile = Ability(abilityClass);
         (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style = Style(_blueprints.Export(capability.ArcClass));
         return new ArcWeapon(
@@ -69,51 +58,13 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             capability.RequiredIntactness,
             capability.RequireTargetToStart,
             machineClass.Path,
-            ArcDamageModelReader.Number(turret, WindUpTime, 0),
-            ArcDamageModelReader.Number(turret, WindDownTime, 0),
-            turret.Get<bool>(LockBeforeActivation),
-            Pattern(turret.Get<PropertyBag?>(ActivationPatternData, null)),
+            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindUpTime, 0),
+            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindDownTime, 0),
+            turret.Get(TurretStateMachineReader.LockBeforeActivation, false),
+            Pattern(turret.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null)),
             projectile,
             AttackDamage([.. capability.PartIds.Select(part => model.Parts[part].Tags)], DamageSections(_balancing.Entry(capability.ArcClass))),
             [.. capability.PartIds.Select(part => Muzzle(model.Parts[part], projectile.MuzzleSocketName, style))]);
-    }
-
-    /// <summary>
-    /// The values of the state machine reference the state machine class holds, with every member of
-    /// <see cref="s_requiredMembers"/>, checked against its archetypes, which must store none of the members read.
-    /// </summary>
-    private PropertyBag TurretValues(ExportRef machineClass)
-    {
-        ExportRef[] references =
-        [
-            .. machineClass.Package.ChildrenOf(machineClass.Export.Index)
-                .Where(export => export.Class.Kind is PackageObjectKind.Export or PackageObjectKind.PackageImport)
-                .Select(export => new ExportRef(machineClass.Package, export))
-                .Where(export => _sources.Packages.Resolve(export.Package, export.Export.Class) is { } type
-                    && _sources.Layouts.NameOf(_blueprints.ScriptClass(type), "U") is { } script && _sources.Derives(script, CapabilityStateMachine)),
-        ];
-        if (references.Length != 1)
-        {
-            throw new UnsupportedCapabilityException($"{machineClass.Path} holds {references.Length} state machine references, expected one");
-        }
-
-        ExportRef reference = references[0];
-        foreach (ExportRef archetype in _sources.Defaults.Archetypes(reference).Skip(1))
-        {
-            StructSchema schema = _sources.ChainOf(archetype);
-            string? inherited = UnversionedHeader.Read(archetype.Package.Data, CookedPackage.StartOf(archetype.Export)).Members
-                .Select(member => schema.At(member.Index).Field?.Name)
-                .FirstOrDefault(name => name is not null && s_stateMachineMembers.Contains(name));
-            if (inherited is not null)
-            {
-                throw new UnsupportedCapabilityException($"{archetype.Path} stores {inherited}, which its references inherit");
-            }
-        }
-
-        PropertyBag values = _blueprints.OwnScriptMembers(reference);
-        return s_requiredMembers.FirstOrDefault(member => !values.Contains(member)) is { } missing
-            ? throw new UnsupportedCapabilityException($"{machineClass.Path} stores no {missing}")
-            : values;
     }
 
     private static ArcActivationPattern Pattern(PropertyBag? data)
@@ -166,7 +117,8 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             values.Get("bOnlyPredictMovementWithSight", ArcWeaponDefaults.OnlyPredictMovementWithSight),
             ArcDamageModelReader.Number(values, "MaxMuzzleDeviationAngleDeg", ArcWeaponDefaults.MaxMuzzleDeviationDegrees),
             ArcDamageModelReader.Number(values, "SpawnLocationOutOffset", ArcWeaponDefaults.SpawnLocationOutOffset),
-            values.Get("MuzzleSocketName", ArcWeaponDefaults.MuzzleSocketName));
+            values.Get("MuzzleSocketName", ArcWeaponDefaults.MuzzleSocketName),
+            values.Get("bUseComplexBallistic", ArcWeaponDefaults.UseComplexBallistics));
     }
 
     /// <summary>The damage sections (<c>DamageData</c>) of a balancing entry, in stored order.</summary>

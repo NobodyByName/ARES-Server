@@ -45,6 +45,18 @@ public sealed class ArcWeaponsTests
     }
 
     [Fact]
+    public void A_weapon_stored_without_its_ballistics_uses_the_simple_ones()
+    {
+        ArcWeaponSet complex = With(Gun with { Ability = Gun.Ability with { UseComplexBallistics = true } });
+        string json = JsonSerializer.Serialize(complex, GameDataJsonContext.Default.ArcWeaponSet);
+        string without = json.Replace(",\"useComplexBallistics\":true", "", StringComparison.Ordinal);
+
+        Assert.NotEqual(json, without);
+        Assert.True(JsonSerializer.Deserialize(json, GameDataJsonContext.Default.ArcWeaponSet)!.Weapons[0].Ability.UseComplexBallistics);
+        Assert.False(JsonSerializer.Deserialize(without, GameDataJsonContext.Default.ArcWeaponSet)!.Weapons[0].Ability.UseComplexBallistics);
+    }
+
+    [Fact]
     public void Weapons_load_by_class_next_to_their_damage_model()
     {
         GameDataSet data = Build(s_set);

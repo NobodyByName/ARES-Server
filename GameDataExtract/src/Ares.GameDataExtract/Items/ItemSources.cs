@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ares.GameDataExtract.Enemies;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Registry;
@@ -12,7 +13,8 @@ namespace Ares.GameDataExtract.Items;
 /// <summary>
 /// The install readers the item tables share: the packages, the asset registry, the script layouts, the property chains
 /// of item data assets (the script layouts' chains over the native item data asset bases,
-/// <see cref="ItemAssetSchemas.Natives"/>) and object defaults along archetype chains.
+/// <see cref="ItemAssetSchemas.Natives"/>) and object defaults along archetype chains, Blueprint state machines'
+/// included (<see cref="StateMachineStructs"/>).
 /// </summary>
 internal sealed class ItemSources
 {
@@ -33,7 +35,7 @@ internal sealed class ItemSources
         Registry = registry;
         Layouts = layouts;
         Schemas = layouts.Schemas(ItemAssetSchemas.Natives);
-        Classes = new ClassSchemas(packages, Schemas.ForPath);
+        Classes = new ClassSchemas(packages, path => StateMachineStructs.ByPath.GetValueOrDefault(path) ?? Schemas.ForPath(path));
         Defaults = new ObjectDefaults(packages, Classes.ForObject);
         _persistenceIds = registry.Assets
             .Where(asset => asset.ClassPath == PersistenceDataAssetClass)

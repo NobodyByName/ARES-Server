@@ -100,6 +100,10 @@ public sealed record ArcActivationPattern(
 /// </param>
 /// <param name="SpawnLocationOutOffset">How far along the shot direction a bullet starts in front of the muzzle (<c>SpawnLocationOutOffset</c>).</param>
 /// <param name="MuzzleSocketName">The name of the muzzle socket the ability fires from (<c>MuzzleSocketName</c>).</param>
+/// <param name="UseComplexBallistics">
+/// Whether a shot is aimed with the game's complex ballistic prediction instead of its simple one
+/// (<c>bUseComplexBallistic</c>). Both take the bullet's speed and gravity and the target's velocity.
+/// </param>
 public sealed record ArcProjectileAbility(
     string AbilityClass,
     string ProjectileClass,
@@ -112,7 +116,8 @@ public sealed record ArcProjectileAbility(
     bool OnlyPredictMovementWithSight,
     double MaxMuzzleDeviationDegrees,
     double SpawnLocationOutOffset,
-    string MuzzleSocketName)
+    string MuzzleSocketName,
+    bool UseComplexBallistics = ArcWeaponDefaults.UseComplexBallistics)
 {
     /// <summary>The bullet's range: <see cref="MuzzleSpeed"/> × <see cref="BulletRangeMultiplier"/>.</summary>
     public double Range => MuzzleSpeed * BulletRangeMultiplier;
@@ -224,6 +229,9 @@ public static class ArcWeaponDefaults
 
     /// <summary><c>ProjectileGravityScale</c> of a projectile ability.</summary>
     public const double GravityScale = 1;
+
+    /// <summary><c>bUseComplexBallistic</c> of a projectile ability.</summary>
+    public const bool UseComplexBallistics = false;
 
     /// <summary><c>BulletRangeMultiplier</c> of a trace projectile ability.</summary>
     public const double BulletRangeMultiplier = 2;
