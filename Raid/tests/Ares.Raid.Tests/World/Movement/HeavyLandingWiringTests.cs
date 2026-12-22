@@ -26,6 +26,10 @@ public sealed class HeavyLandingWiringTests
             AirMovementParameters.FallAcceleration);
         Assert.Equal(level, landed.Landing!.Value.Level);
         Assert.Equal(HeavyLandingMovement.Level(fall, TestGameData.Data.Movement.HeavyLandingLevels), landed.Landing.Value.Level);
+
+        // The landing keeps what its fall damage is measured with: the fall height, the rounded impact speed and its first tick.
+        Assert.Equal((fall, Math.Round(before.Body.Value.Velocity.Z), landed.Frame),
+            (landed.Landing.Value.FallHeight, landed.Landing.Value.ImpactVerticalSpeed, landed.Landing.Value.StartFrame));
         int duration = HeavyLandingMovement.Duration(landed.Landing.Value.Clip);
 
         // Every button pressed and the stick pushed: nothing starts, and the character moves as it would without input.

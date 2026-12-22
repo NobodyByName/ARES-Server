@@ -53,6 +53,18 @@ public readonly record struct BodyState(Vector3D Position, Vector3D Velocity, Gr
     /// <summary>Whether the feet ended the last traced tick under the ground that trace measured.</summary>
     public bool FeetUnderGround { get; init; }
 
+    /// <summary>
+    /// The velocity a body in the air had when its last move ran into something that stopped or turned it, or null when that
+    /// move hit nothing.
+    /// </summary>
+    public Vector3D? Impact { get; init; }
+
+    /// <summary>
+    /// The velocity a landing measures the fall with: the impact's when the last move ran into something (the ground it
+    /// lands on stops a fast fall within the tick), else the body's.
+    /// </summary>
+    public Vector3D FallVelocity => Impact ?? Velocity;
+
     /// <summary>Whether a body in the air has reached ground that carries it: its next tick is on the ground.</summary>
     public bool Touching => Airborne && Ground.Carries
         && (Jumping ? Velocity.Z <= 0 && Position.Z <= Ground.Height : Position.Z - Ground.Height <= GroundContactParameters.StandingDistance);
@@ -191,10 +203,12 @@ public static class BodyMotion
         int landingTicks = body.LandingTicks;
         bool under = body.FeetUnderGround;
         double distance = body.GroundDistance;
+        Vector3D? impact = body.Airborne && blocked ? horizontal with { Z = vertical } : null;
         switch (body.Airborne)
         {
             case true when ground is { Supported: true, Walkable: false } && position.Z < ground.Height:
                 // Ground too steep to stand on carries nothing but still stops the fall: the body slides down it.
+                impact = horizontal with { Z = vertical };
                 position = position with { Z = ground.Height };
                 double into = Math.Min(0, (velocity.X * ground.Normal.X) + (velocity.Y * ground.Normal.Y) + (velocity.Z * ground.Normal.Z));
                 velocity = new Vector3D(velocity.X - (into * ground.Normal.X), velocity.Y - (into * ground.Normal.Y), velocity.Z - (into * ground.Normal.Z));
@@ -247,6 +261,7 @@ public static class BodyMotion
             LandingTicks = landingTicks,
             GroundDistance = distance,
             FeetUnderGround = under,
+            Impact = impact,
         };
     }
 

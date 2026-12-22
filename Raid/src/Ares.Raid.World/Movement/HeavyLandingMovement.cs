@@ -10,7 +10,26 @@ namespace Ares.Raid.World.Movement;
 /// <param name="Heading">Heading the animation's root motion is played along, in radians, fixed at the start.</param>
 /// <param name="Recovery">Whether a recovery roll softens the landing.</param>
 /// <param name="Ticks">Landing steps already taken.</param>
-public readonly record struct HeavyLandingState(int Level, HeavyLandingClip Clip, double Heading, bool Recovery, int Ticks = 0);
+public readonly record struct HeavyLandingState(int Level, HeavyLandingClip Clip, double Heading, bool Recovery, int Ticks = 0)
+{
+    /// <summary>The fall height the landing was measured with (<see cref="HeavyLandingParameters.FallHeight"/>).</summary>
+    public double FallHeight { get; init; }
+
+    /// <summary>The vertical speed when the landing was detected, rounded to whole units (negative is down).</summary>
+    public double ImpactVerticalSpeed { get; init; }
+
+    /// <summary>Input frame of the landing's first tick.</summary>
+    public uint StartFrame { get; init; }
+
+    /// <summary>The velocity when the landing was detected, rounded to whole units, which picked its animation.</summary>
+    public Vector3D Impact { get; init; }
+
+    /// <summary>
+    /// Whether the fall downed the character: the landing plays the highest level's animation with the character down, then
+    /// hands it to the downed node.
+    /// </summary>
+    public bool Fatal { get; init; }
+}
 
 /// <summary>Result of one heavy-landing step.</summary>
 /// <param name="State">Persistent landing state after the step.</param>
@@ -139,7 +158,7 @@ public static class HeavyLandingMovement
         HeavyLandingClip clip = Clip(levels[level], Direction(impact, heading));
         double speedSquared = (velocity.X * velocity.X) + (velocity.Y * velocity.Y) + (velocity.Z * velocity.Z);
         double playback = recovery && speedSquared > HeavyLandingParameters.RecoveryHeadingSpeedSquared ? Math.Atan2(velocity.Y, velocity.X) : heading;
-        return new HeavyLandingState(level, clip, playback, recovery);
+        return new HeavyLandingState(level, clip, playback, recovery) { FallHeight = fallHeight, ImpactVerticalSpeed = impact.Z };
     }
 
     /// <summary>Landing steps before the landing hands over to ground movement, when nothing ends it early.</summary>

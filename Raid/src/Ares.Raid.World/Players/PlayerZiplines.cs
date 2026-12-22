@@ -69,11 +69,13 @@ internal sealed class PlayerZiplines : IPlayerFamily
             return false;
         }
 
-        if ((request.Request & PendulumInput.PressRequest) != 0 && !repeated)
+        if ((request.Request & PendulumInput.PressRequest) == 0 || repeated)
         {
-            Attaches++;
+            return true;
         }
 
+        Attaches++;
+        player.RideZipline(request.Frame, line.Index);
         return true;
     }
 

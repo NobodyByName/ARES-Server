@@ -85,7 +85,7 @@ public sealed partial class CharacterSimulation
         if (landing is null && State is { Downed: null, Body: { Airborne: true } falling } && !body.Airborne && MeasuresLandings && LandsHeavily(falling))
         {
             bool pressed = State.RecoveryPressedAt is { } at && State.SimulationSeconds - at <= HeavyLandingParameters.RecoveryRollPressSeconds;
-            landing = BeginLanding(falling, State.Yaw, pressed, blocked: false) with { Ticks = 1 };
+            landing = BeginLanding(falling, State.Yaw, pressed, blocked: false, State.Frame) with { Ticks = 1 };
             ticks = 1;
         }
 
@@ -172,7 +172,7 @@ public sealed partial class CharacterSimulation
                 ? time
                 : State.RecoveryPressedAt;
         HeavyLandingState? landing = recovering ? State.Landing : null;
-        if (!recovering && State.Body is { Airborne: true } falling && body is { Airborne: false } && LandsHeavily(falling))
+        if (!recovering && State.Body is { Airborne: true } falling && body is { Airborne: false } && MeasuresLandings && LandsHeavily(falling))
         {
             landing = BeginLanding(falling, yaw, recoveryPressedAt is { } pressed && time - pressed <= HeavyLandingParameters.RecoveryRollPressSeconds,
                 blocked: State.Landing is not null, input.Frame);
@@ -776,12 +776,31 @@ public sealed partial class CharacterSimulation
     }
 
     // The heavy landing of a body that falls onto the ground: its level from the fall height, its animation from the impact
-    // direction against the heading (the control heading stands in for the game's smoothed steering angle).
-    private HeavyLandingState BeginLanding(BodyState falling, double heading, bool pressed, bool blocked)
+    // direction against the heading (the control heading stands in for the game's smoothed steering angle). Its fall height,
+    // impact speed and first tick stay with it for the fall damage the raid applies.
+    private HeavyLandingState BeginLanding(BodyState falling, double heading, bool pressed, bool blocked, uint frame)
     {
-        double height = HeavyLandingParameters.FallHeight(falling.Position.Z - falling.Ground.Height, falling.Velocity.Z, AirMovementParameters.FallAcceleration);
-        Vector3D impact = new(Math.Round(falling.Velocity.X), Math.Round(falling.Velocity.Y), Math.Round(falling.Velocity.Z));
-        return HeavyLandingMovement.Begin(_data, height, impact, falling.Velocity, heading, HeavyLandingMovement.IsRecoveryRoll(height, pressed, blocked));
+        double height = HeavyLandingParameters.FallHeight(falling.Position.Z - falling.Ground.Height, falling.FallVelocity.Z, AirMovementParameters.FallAcceleration);
+        Vector3D impact = new(Math.Round(falling.FallVelocity.X), Math.Round(falling.FallVelocity.Y), Math.Round(falling.FallVelocity.Z));
+        return HeavyLandingMovement.Begin(_data, height, impact, falling.Velocity, heading, HeavyLandingMovement.IsRecoveryRoll(height, pressed, blocked)) with
+        {
+            StartFrame = frame,
+            Impact = impact,
+        };
+    }
+
+    /// <summary>The client attached its character to a zipline: from this tick it rides the line (<see cref="ZiplineRide"/>).</summary>
+    /// <param name="line">The line.</param>
+    public void AttachZipline(ZiplineLine line) => State = State with { Zipline = new ZiplineRide(line) };
+
+    /// <summary>A ride goes on by a tick while the client's reported position after it keeps its hands on the line, else it ends.</summary>
+    /// <param name="reported">The reported position after the tick.</param>
+    public void FollowZipline(Vector3D reported)
+    {
+        if (State.Zipline is { } ride)
+        {
+            State = State with { Zipline = ride.After(_data, reported) };
+        }
     }
 
     /// <summary>Whether the character is in a heavy landing that has not finished, the one a fatal fall plays out.</summary>
@@ -826,7 +845,8 @@ public sealed partial class CharacterSimulation
 
     // Whether a body falling onto the ground lands heavily: it comes down fast enough, from high enough.
     private static bool LandsHeavily(BodyState falling) =>
-        HeavyLandingParameters.FallHeight(falling.Position.Z - falling.Ground.Height, falling.Velocity.Z, AirMovementParameters.FallAcceleration)
+        falling.FallVelocity.Z < HeavyLandingParameters.DetectionVerticalSpeed
+        && HeavyLandingParameters.FallHeight(falling.Position.Z - falling.Ground.Height, falling.FallVelocity.Z, AirMovementParameters.FallAcceleration)
         > HeavyLandingParameters.Height;
 
     // Whether the character, crouched where it is, has room to stand up.

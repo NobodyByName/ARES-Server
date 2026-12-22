@@ -716,6 +716,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     void IPlayerChannelsContext.Climb(uint frame, int ladder, bool topEntry) => _frames.Movement?.Climb(frame, ladder, topEntry);
 
+    void IPlayerChannelsContext.RideZipline(uint frame, int line) => _frames.Movement?.Ride(frame, line);
+
     /// <inheritdoc />
     bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target));
 

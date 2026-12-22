@@ -122,6 +122,11 @@ internal interface IPlayerChannelsContext
     /// <param name="topEntry">Whether the climb starts at the top.</param>
     void Climb(uint frame, int ladder, bool topEntry);
 
+    /// <summary>The character rides a zipline from an input frame on.</summary>
+    /// <param name="frame">Input frame of the attach press.</param>
+    /// <param name="line">Line index.</param>
+    void RideZipline(uint frame, int line);
+
     /// <summary>Whether a family lets the client use an interaction target it focuses: pawn frames keep it as their focus.</summary>
     /// <param name="target">The focused object.</param>
     /// <returns>True when some family's target is usable now.</returns>

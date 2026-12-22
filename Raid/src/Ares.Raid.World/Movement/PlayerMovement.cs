@@ -64,6 +64,7 @@ public sealed class PlayerMovement
 
     private uint _lastShoulderSwapRequest;
     private Dictionary<uint, LadderStart> _ladderStarts = [];
+    private Dictionary<uint, int> _rideStarts = [];
     private SortedDictionary<uint, VitalInput> _vitals = [];
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
@@ -123,6 +124,7 @@ public sealed class PlayerMovement
         }, _collision);
         (_start, Frame, _yaw, _air, _revisedFrom) = (frame, frame, yaw, default, null);
         _ladderStarts.Clear();
+        _rideStarts.Clear();
         _ticks = new Dictionary<uint, Tick>
         {
             [frame] = new(_simulation.Copy(), default, default, default, yaw, false, false, false, Inputs.None)
@@ -201,6 +203,7 @@ public sealed class PlayerMovement
         copy._simulation = _simulation.Copy();
         copy._ticks = new Dictionary<uint, Tick>(_ticks);
         copy._ladderStarts = new Dictionary<uint, LadderStart>(_ladderStarts);
+        copy._rideStarts = new Dictionary<uint, int>(_rideStarts);
         copy._vitals = new SortedDictionary<uint, VitalInput>(_vitals);
         return copy;
     }
@@ -260,6 +263,25 @@ public sealed class PlayerMovement
         ArgumentOutOfRangeException.ThrowIfNegative(ladder);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(ladder, _data.Names.Dam.Ladders.Length);
         if (!_ladderStarts.TryAdd(frame, new LadderStart(ladder, topEntry, attached)) || frame > Frame || frame <= _start)
+        {
+            return;
+        }
+
+        // The tick has run already; it runs again on the next revision.
+        _revisedFrom = Math.Min(_revisedFrom ?? frame, frame);
+    }
+
+    /// <summary>
+    /// The client pressed a zipline's attach interaction with the input frame: from that tick the character rides the line
+    /// (<see cref="ZiplineRide"/>) while its reported hands stay on it. The body keeps following the reports.
+    /// </summary>
+    /// <param name="frame">Input frame of the attach press.</param>
+    /// <param name="line">Index of the line in the map's ziplines (<see cref="MapData.ZiplineLines"/>).</param>
+    public void Ride(uint frame, int line)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(line);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _data.Names.Dam.ZiplineLines.Length);
+        if (!_rideStarts.TryAdd(frame, line) || frame > Frame || frame <= _start)
         {
             return;
         }
@@ -386,6 +408,11 @@ public sealed class PlayerMovement
 
         _air = _air.Next(_movement.JumpPressed, input.Weapon(frame + 1)?.FireBlocked ?? false, input.Position(frame - 1), input.Position(frame), input.Position(frame + 1));
 
+        if (_rideStarts.TryGetValue(frame, out int ridden))
+        {
+            _simulation.AttachZipline(ZiplineLine.From(_data, _data.Names.Dam.ZiplineLines[ridden]));
+        }
+
         // A ladder climb starts with the client's press on the ladder's interaction; after its animated phases and a
         // followed vault the body follows the reports while the client is in the air or locked in the action.
         CharacterState previous = _simulation.State;
@@ -432,7 +459,7 @@ public sealed class PlayerMovement
             double distance = Math.Sqrt(Square(body.Position.X - reported.X) + Square(body.Position.Y - reported.Y) + Square(body.Position.Z - reported.Z));
             LastError = new Vector3D(body.Position.X - reported.X, body.Position.Y - reported.Y, body.Position.Z - reported.Z);
             bool first = frame == _start + 1;
-            double vertical = input.Position(frame) is { } before ? (reported.Z - before.Z) / PawnBlackboard.TickSeconds : body.Velocity.Z;
+            double vertical = input.Position(frame) is { } before ? ReportedVertical(previous, (reported.Z - before.Z) / PawnBlackboard.TickSeconds) : body.Velocity.Z;
             if (first && distance > s_reportStep)
             {
                 // The client starts from the reset frame's position; within one step of its coarser reports the body keeps its own.
@@ -515,6 +542,8 @@ public sealed class PlayerMovement
         };
         _ticks.Remove(frame - KeptTicks);
         _ladderStarts.Remove(frame - KeptTicks);
+        _rideStarts.Remove(frame - KeptTicks);
+
         // Vitals changes before the kept ticks matter only through the latest of them.
         if (_vitals.Count > 1 && _vitals.Keys.Skip(1).First() + KeptTicks <= frame)
         {
@@ -524,6 +553,20 @@ public sealed class PlayerMovement
     }
 
     private static double Square(double value) => value * value;
+
+    // The vertical speed a re-seed takes from a reported step: no faster change from the speed the character had before the
+    // tick than one tick can make (the fall acceleration down, a jump's take-off up), with a tick of the fall acceleration
+    // to spare for a client a tick ahead; the body catches up with a client further ahead over the next re-seeds. A step
+    // further from the character's speed than a pawn's velocity can range is no motion but a jump in place (a teleport):
+    // the speed stays the character's own.
+    private static double ReportedVertical(CharacterState before, double reported)
+    {
+        double speed = before.Velocity.Z;
+        const double Change = AirMovementParameters.FallAcceleration * PawnBlackboard.TickSeconds;
+        return Math.Abs(reported - speed) > PawnBlackboard.VelocityRange
+            ? speed
+            : Math.Clamp(reported, speed - (2 * Change), Math.Max(speed, AirMovementParameters.JumpSpeed) + Change);
+    }
 
     // Counts a tick after which the body continued from the reported position.
     private bool Count(uint frame, double distance, bool airborne)
