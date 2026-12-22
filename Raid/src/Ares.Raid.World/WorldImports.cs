@@ -48,9 +48,13 @@ public sealed class WorldImports
             _archetypes[player.Class] = Add(Add(0, archetypePackage, package), name, catalog.Class(player.Class).Checksum);
         }
 
-        ulong mapPackage = Add(0, map.MapPackage, package, noLoad: true);
-        ulong world = Add(mapPackage, map.WorldName, catalog.Class(ClassPaths.World).Checksum, noLoad: true);
-        ulong level = Add(world, map.World.PersistentLevelName, catalog.Class(ClassPaths.Level).Checksum, noLoad: true);
+        ulong Level(string levelPackage)
+        {
+            ulong world = Add(Add(0, levelPackage, package, noLoad: true), map.WorldName, catalog.Class(ClassPaths.World).Checksum, noLoad: true);
+            return Add(world, map.World.PersistentLevelName, catalog.Class(ClassPaths.Level).Checksum, noLoad: true);
+        }
+
+        ulong level = Level(map.MapPackage);
         uint levelScript = catalog.ReferenceClasses[map.World.LevelScriptClass].ExportChecksum
             ?? throw new InvalidOperationException("The level script class has no export checksum");
         LevelScriptGuid = Add(level, map.World.LevelScriptActorName, levelScript, noLoad: true);
@@ -68,10 +72,11 @@ public sealed class WorldImports
             _globalActors.Add((actor, Add(level, actor.Name, catalog.Class(actor.Class).Checksum, noLoad: true)));
         }
 
-        // Only the persistent level's area is there for every client from the start, whatever cells it has loaded.
-        PlayableAreaPlacement area = map.PlayableAreas.FirstOrDefault(area => area.Level == map.MapPackage && area.Tags.Contains(RaidProtocol.GameModeTag))
-            ?? throw new InvalidOperationException($"The persistent level of {map.WorldName} has no playable area for {RaidProtocol.GameModeTag}");
-        PlayableAreaGuid = Add(level, area.Actor, MapObjectChecksum, noLoad: true);
+        // An area of the persistent level is there for every client from the start, whatever cells it has loaded.
+        PlayableArea = map.PlayableAreas.Where(area => area.Tags.Contains(RaidProtocol.GameModeTag)).OrderByDescending(area => area.Level == map.MapPackage).FirstOrDefault()
+            ?? throw new InvalidOperationException($"{map.WorldName} has no playable area for {RaidProtocol.GameModeTag}");
+        ulong areaLevel = PlayableArea.Level == map.MapPackage ? level : Level(PlayableArea.Level);
+        PlayableAreaGuid = Add(areaLevel, PlayableArea.Actor, MapObjectChecksum, noLoad: true);
 
         (string hudPackage, string hudName) = Split(PlayerClasses.Hud);
         _classes[PlayerClasses.Hud] = Add(Add(0, hudPackage, package), hudName, PlayerClasses.HudExportChecksum);
@@ -236,6 +241,9 @@ public sealed class WorldImports
     public ulong DataLayersGuid { get; }
 
     /// <summary>The playable area (<see cref="ClassPaths.PlayableAreaLimiter"/>) of the raid's game mode.</summary>
+    public PlayableAreaPlacement PlayableArea { get; }
+
+    /// <summary>The id of <see cref="PlayableArea"/>.</summary>
     public ulong PlayableAreaGuid { get; }
 
     /// <summary>Class-default (archetype) exports by class path.</summary>

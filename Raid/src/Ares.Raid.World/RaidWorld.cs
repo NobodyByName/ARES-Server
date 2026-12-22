@@ -130,6 +130,15 @@ public sealed class RaidWorld
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count);
+
+        // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
+        PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
+            [replication.Encode(ClassPaths.PlayableAreaLimiter, new Dictionary<string, object?>
+            {
+                [PropertyNames.Role] = (ulong)NetRole.Authority,
+                [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
+                [PropertyNames.PlayableAreaActive] = true,
+            })]);
         StaticActors =
         [
             new StaticWorldActor(ChannelLayout.LevelScript, Imports.LevelScriptGuid, map.World.LevelScriptClass, [replication.Encode(ClassPaths.PioneerLevelScript, new Dictionary<string, object?>
@@ -140,13 +149,8 @@ public sealed class RaidWorld
             })]),
             DataLayers(replication, Imports.DataLayersGuid, ActiveDataLayers, loadedLayers),
 
-            // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
-            new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter, [replication.Encode(ClassPaths.PlayableAreaLimiter, new Dictionary<string, object?>
-            {
-                [PropertyNames.Role] = (ulong)NetRole.Authority,
-                [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
-                [PropertyNames.PlayableAreaActive] = true,
-            })]),
+            // One in a cell opens for each player once their client has loaded the cell.
+            .. (StaticWorldActor[])(Imports.PlayableArea.Level == map.MapPackage ? [PlayableArea] : []),
 
             // The game spawns these on both sides with stable names; replicating them gives the client its
             // usual simulated-proxy roles over them.
@@ -577,6 +581,9 @@ public sealed class RaidWorld
 
     /// <summary>Map actors replicated before the player actors.</summary>
     public IReadOnlyList<StaticWorldActor> StaticActors { get; }
+
+    /// <summary>The playable area; one of <see cref="StaticActors"/> when the map's persistent level places it.</summary>
+    public StaticWorldActor PlayableArea { get; }
 
     /// <summary>Spawned world actors replicated before the player actors.</summary>
     public IReadOnlyList<SpawnedWorldActor> SpawnedActors { get; }
