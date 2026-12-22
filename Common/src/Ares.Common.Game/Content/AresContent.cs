@@ -122,7 +122,7 @@ public sealed class AresContent
         EnvoyWeeks = Read<EnvoyOffersDocument>(EnvoyOffersFile).Weeks;
         UnlockItems = Read<IReadOnlyList<ItemDescription>>(UnlockItemsFile);
         WorkshopDocument workshop = Read<WorkshopDocument>(WorkshopFile);
-        WorkshopOffers = Read<IReadOnlyList<OfferDescription>>(WorkshopOffersFile);
+        WorkshopOffers = [.. Read<IReadOnlyList<WorkshopOfferGroup>>(WorkshopOffersFile).SelectMany(group => group.Descriptions())];
         RecipeUnlocks = Read<IReadOnlyList<ItemDescription>>(RecipeUnlocksFile);
         IReadOnlyList<ItemUpgradeRow> itemUpgrades = Read<IReadOnlyList<ItemUpgradeRow>>(ItemUpgradesFile);
         IReadOnlyList<ItemRepairRow> itemRepairs = Read<IReadOnlyList<ItemRepairRow>>(ItemRepairsFile);

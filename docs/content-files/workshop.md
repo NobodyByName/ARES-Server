@@ -37,8 +37,18 @@ together.** An empty price can't be bought in the game's menus.
 ## Recipes
 
 `workshop-offers.json` lists everything the workshop sells: building stations, crafting, learning blueprints and research.
-It uses the [trader offer format](stash-and-traders.md#trader-offers). `ownerGameAssetId` is the station level that shows
-the offer.
+The offers are grouped by what sells them: `owner` is a station level (`name` says which), and its `offers` are the recipes
+that level brings.
+
+| Field | Meaning |
+| --- | --- |
+| `offerId` | The offer's id. Every offer needs its own, across the traders' and Envoys' files too. |
+| `title` | A name for you. The game shows the item's own name. |
+| `orderIndex` | The offer's place in the station's list, lowest first. |
+| `cost` | The price. An empty list is free, but the game's menus can't buy a free offer. |
+| `rewards` | What the player gets. |
+| `requiredItems` | Optional. What the player must own first, such as a learned blueprint. |
+| `isVisible` | Optional. `false` hides the offer until the player owns the `requiredItems`. |
 
 `recipe-unlocks.json` defines the invisible items a player gets by learning a recipe. An offer that asks for one in
 `requiredItems` stays locked until then. To give a recipe to everyone, move its unlock item to

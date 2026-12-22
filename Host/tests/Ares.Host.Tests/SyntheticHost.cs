@@ -149,10 +149,23 @@ internal static class SyntheticHost
         });
         Write(directory, AresContent.WorkshopOffersFile, new[]
         {
-            new OfferDescription(StationOfferId, "Chamber", "Station", "", 6_000_002, 0, true, [],
-                new OfferCostPackage([new OfferCostItem(coins, 10, 1.0)]), new ItemAmountsOfferCost([new ItemAssetAmount(coins, 10)]),
-                new OfferRewardPackage([new OfferRewardedItem(OfferedStation, 1, 1.0, [], "", 0, false)]),
-                1, OfferDescription.NoDate, OfferDescription.NoDate, new OfferLimit(0, 0)),
+            new
+            {
+                owner = 6_000_002,
+                name = "Stations",
+                offerType = "Chamber",
+                offers = new[]
+                {
+                    new
+                    {
+                        offerId = StationOfferId,
+                        title = "Station",
+                        orderIndex = 1,
+                        cost = new[] { new ItemAssetAmount(coins, 10) },
+                        rewards = new[] { new ItemAssetAmount(OfferedStation, 1) },
+                    },
+                },
+            },
         });
         Write(directory, AresContent.RecipeUnlocksFile, Array.Empty<ItemDescription>());
         Write(directory, AresContent.ItemUpgradesFile, Array.Empty<ItemUpgradeRow>());
