@@ -66,6 +66,7 @@ internal sealed class RaidProcesses(RaidLaunch launch, JsonEventLog log) : IRaid
             "--exploit-trap-reset-seconds", Text(launch.Settings.ExploitTrapResetSeconds),
             "--hatch-open-seconds", Text(launch.Settings.HatchOpenSeconds),
             "--overweight-slowdown-percent", Text(launch.Settings.OverweightSlowdownPercent),
+            "--start-elapsed-seconds", Text(launch.Settings.StartElapsedSeconds),
             "--console", "json", "--stop-on-input-close",
         ];
         foreach (string argument in arguments)

@@ -208,6 +208,7 @@ public sealed class ConfigurationFileTests : IDisposable
     [InlineData("extraction-ready-seconds = -1", "--extraction-seconds and --extraction-ready-seconds must be 0 or more")]
     [InlineData("hatch-open-seconds = 0", "--hatch-open-seconds must be at least 1")]
     [InlineData("overweight-slowdown-percent = 91", "--overweight-slowdown-percent must be from 0 to 90")]
+    [InlineData("raid-start-elapsed-seconds = 1801", "--raid-start-elapsed-seconds must be from 0 to 1800")]
     [InlineData("raid-control-port = 18079\nraid-capacity = 2", "must not include the Host --port")]
     [InlineData("raid-port = 65535\nraid-capacity = 2", "one port from 1 to 65535")]
     [InlineData("archive-keys-file =", "must not be empty")]

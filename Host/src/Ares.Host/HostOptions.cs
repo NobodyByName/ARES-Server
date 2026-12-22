@@ -69,6 +69,8 @@ internal static class HostOptions
         Text(RaidSettings.DefaultHatchOpenSeconds));
     internal static HostOption OverweightSlowdownPercent { get; } = new("overweight-slowdown-percent", "<n>",
         "Speed lost at 30 over the carrying limit, in percent, 0 to turn all effects of carrying too much off", Text(RaidSettings.DefaultOverweightSlowdownPercent));
+    internal static HostOption RaidStartElapsedSeconds { get; } = new("raid-start-elapsed-seconds", "<n>",
+        "Seconds every raid has already run when it starts, its sky and elevators included, 0 to 1800; for trying out the end of a raid", "0");
     internal static HostOption GameDataDirectory { get; } = new("game-data-dir", "<dir>",
         "Folder with the game data written by ARES-GameDataExtract; required, Host and every raid load it");
     internal static HostOption ContentDirectory { get; } = new("content-dir", "<dir>",
@@ -113,7 +115,7 @@ internal static class HostOptions
     internal static IReadOnlyList<HostOption> Settings { get; } =
     [
         Port, Bind, PublicOrigin, AllowNetworkClients, MongoDbUri, MongoDbUriFile, MongoDbDatabase, RaidExecutable, SessionControlTokenFile,
-        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
+        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, RaidStartElapsedSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
         ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, LogFile, Console,
     ];
 

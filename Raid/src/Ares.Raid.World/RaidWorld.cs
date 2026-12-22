@@ -78,8 +78,8 @@ public sealed class RaidWorld
         Clock = worlds.Clock;
         FramesSection = worlds.Profile.Section(PlayerProfileGroup, "frames");
         FamilySections = worlds.Profile.Sections(PlayerProfileGroup);
-        StartedAt = Clock();
         Timer = new RaidTimer(round);
+        StartedAt = Clock() - ElapsedAtStart;
         Shutdowns = new ElevatorShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed);
         ShutdownSound = round.ExtractionShutdownSound is { } sound ? Imports.Sounds[sound] : 0;
         State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer);
@@ -675,8 +675,15 @@ public sealed class RaidWorld
     /// <returns>World time in seconds.</returns>
     public double WorldSeconds(double now) => Math.Max(0, now - StartedAt);
 
-    // When the raid was prepared, on Clock: the start of its world time.
+    // When the raid was prepared, on Clock: the start of its world time. Earlier by ElapsedAtStart.
     private double StartedAt { get; }
+
+    // Seconds the raid has already run when it starts (RaidSettings.StartElapsedSeconds), its displayed time at most.
+    private double ElapsedAtStart => Math.Min(GameData.Settings.StartElapsedSeconds, Timer.Length - Timer.GracePeriod);
+
+    /// <summary>Starts the raid's timer, with the time the raid has already run gone from it; does nothing once it runs.</summary>
+    /// <param name="now">Clock reading.</param>
+    public void StartTimer(double now) => Timer.Start(now - ElapsedAtStart);
 
     /// <summary>The Welcome that sends a client to this world.</summary>
     public ControlWelcome Welcome { get; }

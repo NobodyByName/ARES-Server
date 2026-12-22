@@ -80,6 +80,9 @@ hatch-open-seconds = 15
 # Speed a raider has lost once they carry 30 above their carrying limit, in percent: 0 to 90. It grows evenly from the
 # limit up to there; from there on they can only walk and not jump. 0 turns all effects of carrying too much off.
 overweight-slowdown-percent = 25
+# Seconds every raid has already run when it starts: 0 to 1800. For trying out the end of a raid: with 1200, raids start
+# with 10 minutes left, and with the sky and the elevators of that time. 0: raids start at their full time.
+raid-start-elapsed-seconds = 0
 # Folder with the game data written by ARES-GameDataExtract (see docs/game-data.md).
 # Required: Host and every raid refuse to start without it.
 game-data-dir =

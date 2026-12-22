@@ -45,6 +45,15 @@ public sealed record RaidSettings(int LootCullDistance, int ExtractionSeconds, i
     /// </summary>
     public int OverweightSlowdownPercent { get; init; } = DefaultOverweightSlowdownPercent;
 
+    /// <summary>Greatest <see cref="StartElapsedSeconds"/>.</summary>
+    public const int MaxStartElapsedSeconds = 1800;
+
+    /// <summary>
+    /// Seconds a raid has already run when it starts: its clock, world time, weather and elevators are where they would be
+    /// by then. Meant for trying out the end of a raid without waiting for it; 0 starts raids at their full time.
+    /// </summary>
+    public int StartElapsedSeconds { get; init; }
+
     /// <summary>The settings with every default.</summary>
     public static RaidSettings Default { get; } = new(DefaultLootCullDistance, DefaultExtractionSeconds, DefaultExtractionReadySeconds,
         DefaultExploitTrapResetSeconds, DefaultHatchOpenSeconds);
