@@ -11,11 +11,14 @@ public static class RoundConfigurationAssets
     /// </summary>
     public const string ContentTagFamily = "RoundConfiguration.";
 
-    /// <summary>The Spearmint round configuration.</summary>
-    public const string Spearmint = "/Game/Pioneer/GameMode/RoundConfiguration/DA_RoundConfiguration_Spearmint";
+    /// <summary>
+    /// The default round configuration: what a map runs when no other configuration of the default type names it, which none
+    /// does for a raid map. The remaining configurations are map conditions.
+    /// </summary>
+    public const string Default = "/Game/Pioneer/GameMode/RoundConfiguration/DA_RoundConfiguration_Default";
 
     /// <summary>The round configurations of regular raids, in table order: the same on every map.</summary>
-    public static IReadOnlyList<string> Regular { get; } = [Spearmint];
+    public static IReadOnlyList<string> Regular { get; } = [Default];
 }
 
 /// <summary>
@@ -24,7 +27,7 @@ public static class RoundConfigurationAssets
 /// </summary>
 public static class RoundConfigurationMembers
 {
-    /// <summary><c>ConfigurationName</c>: short name, e.g. <c>Spearmint</c>.</summary>
+    /// <summary><c>ConfigurationName</c>: short name, e.g. <c>Default</c>.</summary>
     public const string ConfigurationName = "ConfigurationName";
 
     /// <summary><c>ContentFilterQuery</c>: tag query for regular rounds.</summary>
@@ -71,7 +74,7 @@ public static class RoundConfigurationMembers
 
     /// <summary>
     /// The native chain of <see cref="NativeBase"/> as far as round configurations store it: <see cref="Identifier"/>
-    /// then <see cref="AssetId"/>, fitted to the Spearmint asset (the identifier names its online tag, the id ends the
+    /// then <see cref="AssetId"/>, fitted to the assets (the identifier names its online tag, the id ends the
     /// block before the export's closing word).
     /// </summary>
     public static StructSchema PersistenceDataAsset { get; } = new(NativeBase,

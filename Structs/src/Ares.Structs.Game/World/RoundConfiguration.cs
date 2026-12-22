@@ -6,7 +6,7 @@ namespace Ares.Structs.Game.World;
 /// An authored round configuration. Only the values set on the asset itself are included;
 /// inherited defaults are resolved for the session and shutdown times only.
 /// </summary>
-/// <param name="Name">Short name, e.g. <c>Spearmint</c>.</param>
+/// <param name="Name">Short name, e.g. <c>Default</c>.</param>
 /// <param name="Package">Asset package.</param>
 /// <param name="Identifier">Online identifier tag.</param>
 /// <param name="AssetId">Numeric asset id.</param>

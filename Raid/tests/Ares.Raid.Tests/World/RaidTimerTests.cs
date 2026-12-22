@@ -17,8 +17,8 @@ public sealed class RaidTimerTests
     private const double Start = 100;
 
     // The raid clock at which players see their time reach zero, and at which the raid ends.
-    private const double DisplayedEnd = Start + RoundSessionDefaults.MaxSessionLength - RoundSessionDefaults.GracePeriod;
-    private const double End = Start + RoundSessionDefaults.MaxSessionLength;
+    private static double DisplayedEnd => End - Round.GracePeriod;
+    private static double End => Start + Round.MaxSessionLength;
 
     private static RoundConfiguration Round => TestGameData.Dam.Rounds[0];
 
@@ -68,12 +68,12 @@ public sealed class RaidTimerTests
         PropertyLayout layout = new(catalog, session.Raid.State.GameState.ClassPath);
         ChannelBunch latest = session.Sent.Last(bunch => bunch is { Channel: ChannelLayout.GameState, Opened: false, PackageExports: false });
         Dictionary<string, object?> update = codec.Decode(layout, ActorContentBlock.Read(new BitReader(latest.Payload, latest.PayloadBits)), swapActorRoles: false);
-        const double Left = RoundSessionDefaults.MaxSessionLength - 20;
-        Assert.Equal((Left, Left), (update["StageInfo.TimeLeft"], update[PropertyNames.CurrentStageTimer]));
+        double left = Round.MaxSessionLength - 20;
+        Assert.Equal((left, left), (update["StageInfo.TimeLeft"], update[PropertyNames.CurrentStageTimer]));
         Assert.Equal(20.0, update[PropertyNames.ReplicatedWorldTimeSecondsDouble]);
-        Assert.Equal(RoundSessionDefaults.MaxSessionLength, session.Raid.State.GameState.Properties["StageInfo.TimeLeft"]);
-        Assert.Equal(RoundSessionDefaults.GracePeriod, session.Raid.State.GameState.Properties["StageInfo.GraceTime"]);
-        Assert.Equal(RoundSessionDefaults.MaxSessionLength, session.Raid.State.GameState.Properties[PropertyNames.StartStageTimer]);
+        Assert.Equal(Round.MaxSessionLength, session.Raid.State.GameState.Properties["StageInfo.TimeLeft"]);
+        Assert.Equal(Round.GracePeriod, session.Raid.State.GameState.Properties["StageInfo.GraceTime"]);
+        Assert.Equal(Round.MaxSessionLength, session.Raid.State.GameState.Properties[PropertyNames.StartStageTimer]);
     }
 
     [Fact]

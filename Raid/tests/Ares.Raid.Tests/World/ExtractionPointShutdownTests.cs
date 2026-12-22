@@ -22,7 +22,9 @@ public sealed class ExtractionPointShutdownTests
     private const double Start = 100;
 
     // The raid clock at which players see their time reach zero.
-    private const double DisplayedEnd = Start + RoundSessionDefaults.MaxSessionLength - RoundSessionDefaults.GracePeriod;
+    private static double DisplayedEnd => Start + Round.MaxSessionLength - Round.GracePeriod;
+
+    private static RoundConfiguration Round => TestGameData.Dam.Rounds[0];
 
     private static double ShutdownSeconds => TestGameData.Elevator.Settings.ShutdownMaxExtractionSeconds;
 
@@ -218,22 +220,22 @@ public sealed class ExtractionPointShutdownTests
     public void A_raid_can_start_as_if_it_had_already_run()
     {
         const int Elapsed = 1200;
-        const double Full = RoundSessionDefaults.MaxSessionLength - RoundSessionDefaults.GracePeriod;
+        double full = Round.MaxSessionLength - Round.GracePeriod;
         ScriptedPlayer session = new(gameData: new RaidGameData(TestGameData.Data, TestGameData.Dam, ShippedContent.Value, RaidSettings.Default with { StartElapsedSeconds = Elapsed }));
         Assert.Equal(Elapsed, session.Raid.WorldSeconds(Start));
-        Assert.Equal(Full - Elapsed, session.Raid.Timer.DisplayedTimeLeft(Start));
+        Assert.Equal(full - Elapsed, session.Raid.Timer.DisplayedTimeLeft(Start));
         session.Raid.Tick(Start);
         Assert.Equal(0, session.Raid.Landings.BeganAt);
         Assert.All(session.Raid.Shutdowns.All, shutdown =>
-            Assert.Equal(shutdown.TimeLeft >= Full - Elapsed, State(session, shutdown).State == ExtractionState.Disabled));
+            Assert.Equal(shutdown.TimeLeft >= full - Elapsed, State(session, shutdown).State == ExtractionState.Disabled));
         Assert.Contains(session.Raid.Shutdowns.All, shutdown => State(session, shutdown).State == ExtractionState.Disabled);
         Assert.Empty(session.Raid.Landings.Starts);
 
         // The end comes at its time, and the raid's displayed time is the most that can be gone.
-        Assert.False(session.Raid.Timer.Expired(Start + Full - Elapsed));
+        Assert.False(session.Raid.Timer.Expired(Start + full - Elapsed));
         ScriptedPlayer last = new(gameData: new RaidGameData(TestGameData.Data, TestGameData.Dam, ShippedContent.Value,
             RaidSettings.Default with { StartElapsedSeconds = RaidSettings.MaxStartElapsedSeconds }));
-        Assert.InRange(last.Raid.Timer.DisplayedTimeLeft(Start), 0, Full);
+        Assert.InRange(last.Raid.Timer.DisplayedTimeLeft(Start), 0, full);
     }
 
     [Fact]
@@ -243,14 +245,14 @@ public sealed class ExtractionPointShutdownTests
         ScriptedPlayer late = new(session, 43);
         late.Possess();
         ExtractionPoint last = session.Raid.Shutdowns.All[0].Point;
-        const double CalledAt = DisplayedEnd - 1;
-        late.Settle(30, CalledAt - 1);
-        session.Raid.Tick(CalledAt);
+        double calledAt = DisplayedEnd - 1;
+        late.Settle(30, calledAt - 1);
+        session.Raid.Tick(calledAt);
         Assert.Equal([session.Principal.UserId], session.Raid.PlayersInside(last.Index));
-        Assert.NotNull(session.Raid.ExtractionStates.Call(last.Index, TestGameData.CallButton, session.Principal.UserId, session.Raid.WorldSeconds(CalledAt)));
+        Assert.NotNull(session.Raid.ExtractionStates.Call(last.Index, TestGameData.CallButton, session.Principal.UserId, session.Raid.WorldSeconds(calledAt)));
 
-        double left = CalledAt + ComesIn + Math.Min(ShutdownSeconds, TestGameData.Raid.Settings.ExtractionSeconds) + DoorsSeconds;
-        foreach (double time in (double[])[DisplayedEnd, CalledAt + ComesIn, left - 0.1])
+        double left = calledAt + ComesIn + Math.Min(ShutdownSeconds, TestGameData.Raid.Settings.ExtractionSeconds) + DoorsSeconds;
+        foreach (double time in (double[])[DisplayedEnd, calledAt + ComesIn, left - 0.1])
         {
             session.Raid.Tick(time);
             session.Service(time);
