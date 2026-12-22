@@ -120,10 +120,14 @@ carried Heavy Ammo. These work with the Ferro I, with known issues. Every other 
 bolt action) and reloads with its own ammunition and magazine; this is untested. Beam, railgun, charged-burst,
 adjustable energy shotgun, double-action and launcher weapons cannot be drawn yet. Magazine, fire-rate and reload mods
 on a gun apply; burst-size, cooldown and firing-mode mods do not. Raid registers the hits the client reports; a hit on a Wasp
-knocks it around and damages it (see below). Fitting mods and upgrades remain future work.
+knocks it around and damages it (see below). Mods are fitted
+and removed in the menu, count toward the carried weight in raids and come home with their weapon; selling, recycling or
+paying with a weapon returns its mods to the stash. This is untested in a live raid. Mods cannot be fitted during a raid,
+and upgrades remain future work.
 
 Wasp bullets damage players: the shield first, then health, per hit zone, with the game's hit reactions and
-HUD updates. Heavy landings deal the game's fall damage, which the shield does not stop. Losing the last health downs
+HUD updates. Other players' bullets, squadmates' included, do the same with the gun's damage over the distance
+and the hit bone's multiplier. This is untested in a live raid. Heavy landings deal the game's fall damage, which the shield does not stop. Losing the last health downs
 the player: they crawl and bleed out (faster while crawling) unless revived, and a fall that takes the last health
 leaves them downed where they land. A downed player fires their flare, can use elevators and can give up; players
 outside their squad can knock them out. A dead player's round ends as lost and their character stays where it died, as
@@ -142,13 +146,13 @@ see the throw and pull, which is untested. Durability loss, repair and value rem
 Every usable item without attachment slots (materials, recyclables, trinkets, consumables, grenades and
 other throwables, deployables, gadgets, ammo, weapon mods, blueprints and recipes) can be kept in
 Storage, carried in a raid with its weight, taken from loot containers, brought home by extraction and
-granted with `inventory add`. Using them in a raid and fitting mods are not implemented yet, except for
+granted with `inventory add`. Using them in a raid is not implemented yet, except for
 the items described above.
 
 Every other weapon (each quality level, and the Amplified variants), the Medium and Heavy Shields, the higher-tier
 augments and the Zipline can also be kept in Storage, carried in a raid with their weight, brought home by
 extraction and granted with `inventory add`; loot rules can put weapons and shields in containers. Drawing and
-firing them is described above; equipping augments other than the Mk. 1, placing the Zipline and fitting mods
+firing them is described above; equipping augments other than the Mk. 1 and placing the Zipline
 are not implemented. Workshop stations, the Outpost, experience, skills, research and currencies other than coins
 are progression systems rather than items, listed in their own content map categories; they are not implemented yet.
 
@@ -200,8 +204,8 @@ within 15 seconds without a restart while `client-feature-flags` in `ares-host.c
 
 Limitations:
 
-- Players see each other's movement, aim, held item, interactions, emotes and hit reactions; shields and
-  PvP damage are not shared yet, and every player is sent to everyone whatever the distance. Dam only.
+- Players see each other's movement, aim, held item, interactions, emotes and hit reactions; shields
+  are not shared yet, and every player is sent to everyone whatever the distance. Dam only.
 - A disconnected player's animations keep running for the other players. A player who does not return is killed where
   they stand and leaves a body, as one who surrenders (untested in a live raid for a disconnect).
 - Accounts are made by the operator on the Host console; players sign in through ARES-Launcher.
@@ -235,12 +239,12 @@ Limitations:
   supported, and containers are only in Dam.
 - Broken-elevator repair and other extraction types are not implemented.
 - Other weapons and equipment, higher augment tiers, using consumables other than healing items, throwables, deployables and
-  gadgets other than the Snap Hook, fitting weapon mods, and inventory operations beyond whole-stack
+  gadgets other than the Snap Hook, fitting weapon mods in a raid, and inventory operations beyond whole-stack
   moves, drops, pickups, splitting and merging are not implemented yet.
 - Crafting is not implemented, and trader tier unlocks come with every account instead of player levels. A full stash refuses recycling instead of overflowing, and
   recycling in raids (field salvaging) is not implemented. Selling gives no experience or quest progress
-  yet, and a weapon sells without mods since mods cannot be fitted yet.
+  yet.
 - The Bonus stash grows two tiers only, and the expedition stash and the secret stash are not implemented.
-- Dropped items have no physics, never expire, and a dropped weapon carries no mods; dropping the weapon in hand is not handled.
+- Dropped items have no physics, never expire, and a dropped weapon loses its mods; dropping the weapon in hand is not handled.
 - Plain HTTP between the game and ARES-Host; connection trust is not verified.
 - Tested on one PC and over the internet with players on Linux and Windows.

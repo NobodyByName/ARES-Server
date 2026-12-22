@@ -49,13 +49,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp only. After downing its target a Wasp stops instead of searching for others. |
 | <a id="content-root-0-2-3"></a>ARC spawning | Not implemented | Operators place ARCs by command. |
 | <a id="content-root-0-2-4"></a>Looting ARC wrecks | Not implemented |  |
-| <a id="content-root-0-2-5"></a>PvP damage | Not implemented |  |
+| <a id="content-root-0-2-5"></a>PvP damage | Present | Bullets hurt, down and kill other players, squadmates included; not yet shown in a live run. |
 | <a id="content-root-0-2-6"></a>Melee | Not implemented |  |
 | <a id="content-root-0-2-7"></a>Throwables | Not implemented |  |
 | <a id="content-root-0-2-8"></a>Deployables and traps | Not implemented |  |
 | <a id="content-root-0-2-9"></a>Gadgets | Working | Snap Hook only. |
 | <a id="content-root-0-2-10"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
-| <a id="content-root-0-2-11"></a>Fitting weapon mods | Not implemented |  |
+| <a id="content-root-0-2-11"></a>Fitting weapon mods | Present | Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid, and a dropped weapon loses its mods. |
 | <a id="content-root-0-2-12"></a>Durability and repair | Not implemented | Shields lose durability from hits, not yet shown in a live run; weapons never wear, and gear can't be repaired. |
 | <a id="content-root-0-2-13"></a>Augment skills | Not implemented |  |
 
