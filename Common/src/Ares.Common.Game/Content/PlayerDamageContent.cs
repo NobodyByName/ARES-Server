@@ -8,7 +8,15 @@ internal sealed record PlayerDamageDocument(
     [property: JsonPropertyName("lethal")] bool Lethal,
     [property: JsonPropertyName("healthFloor")] double HealthFloor,
     [property: JsonPropertyName("damageMultiplier")] double DamageMultiplier,
-    [property: JsonPropertyName("hitZones")] PlayerHitZonesDocument HitZones);
+    [property: JsonPropertyName("hitZones")] PlayerHitZonesDocument HitZones,
+    [property: JsonPropertyName("downed")] PlayerDownedDocument? Downed);
+
+/// <summary>The downed and death rules (see <see cref="PlayerDownedSettings"/>).</summary>
+internal sealed record PlayerDownedDocument(
+    [property: JsonPropertyName("carryExcessDamage")] bool CarryExcessDamage,
+    [property: JsonPropertyName("immunitySeconds")] double ImmunitySeconds,
+    [property: JsonPropertyName("bodyLifetimeSeconds")] double BodyLifetimeSeconds,
+    [property: JsonPropertyName("keepSafePocketOnDeath")] bool KeepSafePocketOnDeath);
 
 /// <summary>The zones of a hit on a player's capsule.</summary>
 internal sealed record PlayerHitZonesDocument(
@@ -38,6 +46,18 @@ internal static class PlayerDamageContent
         }
 
         return new PlayerDamageRules(document.Lethal, document.HealthFloor, document.DamageMultiplier, zones.HeadTop, zones.LegsBottom);
+    }
+
+    /// <summary>Checks the <c>downed</c> section: present, with finite immunity and body lifetime of zero or more.</summary>
+    /// <param name="document">The file.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The downed settings.</returns>
+    public static PlayerDownedSettings Downed(PlayerDamageDocument document, Func<string, AresContentException> invalid)
+    {
+        PlayerDownedDocument downed = document.Downed ?? throw invalid("needs downed");
+        return ZeroOrMore(downed.ImmunitySeconds) && ZeroOrMore(downed.BodyLifetimeSeconds)
+            ? new PlayerDownedSettings(downed.CarryExcessDamage, downed.ImmunitySeconds, downed.BodyLifetimeSeconds, downed.KeepSafePocketOnDeath)
+            : throw invalid("downed: immunitySeconds and bodyLifetimeSeconds must be finite and zero or more");
     }
 
     private static bool ZeroOrMore(double value) => value >= 0 && double.IsFinite(value);

@@ -6,13 +6,13 @@ using Ares.Structs.Game.Inventory;
 
 namespace Ares.Common.Tests;
 
-/// <summary><see cref="PlayerDamageCalculator"/> with the shipped player damage rules (not lethal, health floor 1).</summary>
+/// <summary><see cref="PlayerDamageCalculator"/> with the shipped player damage rules made not lethal (health floor 1).</summary>
 public sealed class PlayerDamageCalculatorTests
 {
     private const double Precision = 1e-9;
     private const double WaspBullet = 2.5;
 
-    private static readonly PlayerDamageRules s_rules = ShippedContent.Value.PlayerDamage;
+    private static readonly PlayerDamageRules s_rules = ShippedContent.Value.PlayerDamage with { Lethal = false };
 
     /// <summary>A full light shield: 40 shield health, 40% mitigation per plate, covering the body.</summary>
     private static readonly PlayerShield s_light = new(40, 40, 0.4, PlayerArmorCoverage.Body, 0.2);

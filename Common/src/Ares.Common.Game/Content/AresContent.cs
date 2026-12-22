@@ -106,7 +106,9 @@ public sealed class AresContent
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), problem => Invalid(ArcDamageFile, problem));
         ArcAwareness = ArcAwarenessContent.Profiles(Read<IReadOnlyDictionary<string, ArcAwarenessDocument>>(ArcAwarenessFile), problem => Invalid(ArcAwarenessFile, problem));
         ArcShooting = ArcShootingContent.Profiles(Read<IReadOnlyDictionary<string, ArcShootingDocument>>(ArcShootingFile), problem => Invalid(ArcShootingFile, problem));
-        PlayerDamage = PlayerDamageContent.Rules(Read<PlayerDamageDocument>(PlayerDamageFile), problem => Invalid(PlayerDamageFile, problem));
+        PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
+        PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
+        PlayerDowned = PlayerDamageContent.Downed(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
         if (Stash.Definitions.Concat(Loadout.Definitions).GroupBy(definition => definition.GameAssetId).FirstOrDefault(group => group.Count() > 1) is { } shared)
@@ -243,6 +245,9 @@ public sealed class AresContent
 
     /// <summary>The player damage rules the game data does not hold.</summary>
     public PlayerDamageRules PlayerDamage { get; }
+
+    /// <summary>The downed and death rules the game files do not hold (the <c>downed</c> section of <c>player-damage.json</c>).</summary>
+    public PlayerDownedSettings PlayerDowned { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>

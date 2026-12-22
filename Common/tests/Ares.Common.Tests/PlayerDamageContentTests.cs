@@ -22,9 +22,10 @@ public sealed class PlayerDamageContentTests : IDisposable
     {
         Assert.Contains(AresContent.PlayerDamageFile, AresContent.FileNames);
         PlayerDamageRules rules = ShippedContent.Value.PlayerDamage;
-        Assert.Equal(new PlayerDamageRules(false, 1, 1, 0.13, 0.4), rules);
-        Assert.Equal(1, rules.EffectiveHealthFloor);
-        Assert.Equal(0, (rules with { Lethal = true }).EffectiveHealthFloor);
+        Assert.Equal(new PlayerDamageRules(true, 1, 1, 0.13, 0.4), rules);
+        Assert.Equal(0, rules.EffectiveHealthFloor);
+        Assert.Equal(1, (rules with { Lethal = false }).EffectiveHealthFloor);
+        Assert.Equal(PlayerDownedSettings.Default, ShippedContent.Value.PlayerDowned);
     }
 
     [Theory]
@@ -32,8 +33,10 @@ public sealed class PlayerDamageContentTests : IDisposable
     [InlineData("\"damageMultiplier\": 1", "\"damageMultiplier\": 1e999", "")]
     [InlineData("\"headTop\": 0.13", "\"headTop\": 0.7", "headTop")]
     [InlineData("\"legsBottom\": 0.4", "\"legsBottom\": -0.1", "legsBottom")]
-    [InlineData("\"lethal\": false,", "\"lethal\": false, \"extra\": 1,", "")]
-    [InlineData("\"lethal\": false,", "", "")]
+    [InlineData("\"lethal\": true,", "\"lethal\": true, \"extra\": 1,", "")]
+    [InlineData("\"lethal\": true,", "", "")]
+    [InlineData("\"immunitySeconds\": 0", "\"immunitySeconds\": -1", "immunitySeconds")]
+    [InlineData("\"bodyLifetimeSeconds\": 0", "\"bodyLifetimeSeconds\": 1e999", "")]
     public void Player_damage_out_of_range_or_incomplete_is_refused(string find, string replacement, string message)
     {
         ShippedContent.CopyTo(_directory);
