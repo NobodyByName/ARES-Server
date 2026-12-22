@@ -1,0 +1,235 @@
+using Ares.Common.Game.Inventory;
+using Ares.Raid.World.Movement;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
+using static Ares.Raid.World.Inventory.SimulationUnits;
+
+namespace Ares.Raid.World.Inventory;
+
+/// <summary>
+/// The simulation nodes that describe the items to the clients: the inventory node, one node per equipped firearm and
+/// one per quick-use item in hand, with the slots and pages they take in the character state.
+/// </summary>
+public sealed partial class RaidWeapons
+{
+    private static readonly PendulumBitfieldField s_inventoryFlags =
+        (PendulumBitfieldField)PendulumRegistry.Descriptors[WeaponProtocol.InventoryDescriptor].Fields[InventoryStateFields.FlagsField];
+
+    /// <summary>
+    /// Whether no frame may be sent for this tick: a thrown Snap Hook is out (its flight and pull are the client's own
+    /// state until it is cleared), or the inventory node would name an item without a node in the character state.
+    /// </summary>
+    /// <param name="frame">The frame's tick.</param>
+    public bool HoldsFrames(uint frame) => _hookPower.HookOut(frame) || !Describable(frame);
+
+    /// <summary>
+    /// Whether a frame can describe the tick: the inventory node names only items whose nodes the character state has.
+    /// Frames for other clients need only this.
+    /// </summary>
+    /// <param name="frame">The frame's tick.</param>
+    public bool Describable(uint frame) => Named(frame, State(frame));
+
+    /// <summary>Whether the inventory state names an equip target at a frame: an item is being put away for another.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>Whether a target is set.</returns>
+    public bool EquipTargetSet(uint frame) => State(frame).Target is not null;
+
+    /// <summary>Weapon and item nodes and their references in the inventory simulation node.</summary>
+    /// <exception cref="InvalidOperationException">No frame may be sent for this tick (<see cref="HoldsFrames"/>).</exception>
+    public IReadOnlyList<PendulumVariable> Variables(uint frame, IReadOnlyDictionary<Guid, ulong>? itemObjects = null) =>
+        HoldsFrames(frame)
+            ? throw new InvalidOperationException("The inventory node would name an item without its node in the character state")
+            : Nodes(frame, itemObjects, null);
+
+    /// <summary>
+    /// Weapon and item nodes as other clients see them: without item links, and with the Snap Hook's node carrying the
+    /// hook's state (thrown, holding on, its target), which other clients draw the hook and its cable from. Unlike the
+    /// owner's frames, these go out while a hook is out.
+    /// </summary>
+    /// <param name="frame">The frame's tick.</param>
+    /// <param name="hook">The character's Snap Hook use after the tick.</param>
+    /// <exception cref="InvalidOperationException">No frame may describe this tick (<see cref="Describable"/>).</exception>
+    public IReadOnlyList<PendulumVariable> ObservedVariables(uint frame, SnapHookUse hook) =>
+        Describable(frame)
+            ? Nodes(frame, null, hook)
+            : throw new InvalidOperationException("The inventory node would name an item without its node in the character state");
+
+    /// <summary>
+    /// Slots an earlier quick-use item node laid out that hold no node at this tick: the client keeps their place in the
+    /// layout (a later node reuses the lowest free one).
+    /// </summary>
+    public IReadOnlyList<PendulumSlot> EmptyItemSlots(uint frame)
+    {
+        HashSet<int> taken = [.. FixedLayout().Select(entry => entry.Slot), .. _nodes.Where(node => node.Live(frame)).Select(node => node.Slot)];
+        return [.. _itemSlots.Where(entry => entry.Value.From <= frame && !taken.Contains(entry.Key)).OrderBy(entry => entry.Key)
+            .Select(entry => new PendulumSlot(entry.Key, entry.Value.Position, entry.Value.Pages, null, []))];
+    }
+
+    private List<PendulumVariable> Nodes(uint frame, IReadOnlyDictionary<Guid, ulong>? itemObjects, SnapHookUse? hook)
+    {
+        ContainerItem?[] equipped = Equipped();
+        List<PendulumVariable> result = [InventoryNode(frame, equipped)];
+        // The Raider Tool and empty hands nodes link their item objects once the client knows them.
+        foreach ((int slot, int handle, int field) in ((int, int, int)[])[(InventoryBlackboard.MeleeSlot, HandItemFields.RaiderToolHandle, HandItemFields.RaiderToolItemInstanceField),
+            (InventoryBlackboard.UnarmedSlot, WeaponProtocol.UnarmedHandle, HandItemFields.UnarmedItemInstanceField)])
+        {
+            if (Hand(slot) is not { } item || itemObjects?.GetValueOrDefault(item.Id) is not { } link || link == 0)
+            {
+                continue;
+            }
+
+            PendulumVariable node = PawnBlackboard.InitialState.Single(variable => variable.Slot == handle);
+            result.Add(node with { Values = [.. node.Values.Where(value => value.Field != field), new PendulumIntegerValue(field, link)] });
+        }
+
+        for (int index = 0; index < equipped.Length; index++)
+        {
+            if (equipped[index] is { } item)
+            {
+                result.Add(FirearmNode(index, item, frame, itemObjects?.GetValueOrDefault(item.Id) ?? 0));
+            }
+        }
+
+        // A quick-use item in hand, or being drawn or put away, has its own node.
+        result.AddRange(_nodes.Where(node => node.Live(frame)).Select(node => new PendulumVariable(node.Slot, node.Position,
+            node.Layout.Pages, node.Layout.Descriptor,
+            [
+                new PendulumIntegerValue(node.Layout.NodeDataField, Signed(QuickItemProtocol.ItemNodeDataId)),
+                new PendulumIntegerValue(node.Layout.AssetField, (ulong)node.Asset),
+                new PendulumIntegerValue(node.Layout.DurabilityField, NodeDurability(node)),
+                new PendulumIntegerValue(node.Layout.ItemInstanceField, itemObjects?.GetValueOrDefault(node.Item) ?? 0),
+                .. hook is { } use && node.Asset == _items.SnapHookIndex ? use.ItemNodeValues(node.From) : [],
+                .. UseValues(node, frame),
+            ])));
+        return result;
+    }
+
+    /// <summary>The inventory node: the equipped handles, the switch, gadget power, the fire buffer and the ammunition reserve.</summary>
+    private PendulumVariable InventoryNode(uint frame, ContainerItem?[] equipped)
+    {
+        HandState hand = State(frame);
+        PendulumVariable template = PawnBlackboard.InitialState.Single(item => item.Slot == WeaponProtocol.InventorySlot);
+        List<PendulumValue> values = [.. template.Values];
+        int main = equipped[0] is null ? WeaponProtocol.InvalidHandle : WeaponProtocol.FirstWeaponSlot;
+        int secondary = equipped[1] is null ? WeaponProtocol.InvalidHandle : WeaponProtocol.FirstWeaponSlot + 1;
+        Set(WeaponProtocol.InventoryPrimaryField, (ulong)main);
+        Set(WeaponProtocol.InventorySecondaryField, (ulong)secondary);
+        Set(WeaponProtocol.InventoryCurrentField, (ulong)Handle(hand.Current));
+        Set(WeaponProtocol.InventoryTargetField, hand.Target is { } target ? (ulong)Handle(target) : WeaponProtocol.NoItemHandle);
+        Set(WeaponProtocol.InventoryUnequipFromField, (ulong)Handle(hand.PutAway));
+        // An empty offhand is the no-item handle (254); the invalid handle makes the client draw the Raider Tool.
+        Set(WeaponProtocol.InventoryOffhandField, hand.Offhand is { } offhand ? (ulong)Handle(offhand) : WeaponProtocol.NoItemHandle);
+        Set(WeaponProtocol.InventoryEquipPhaseField, (ulong)hand.Phase);
+        Set(WeaponProtocol.InventoryEquipTimerField, Signed(checked((int)hand.Left)));
+        Set(WeaponProtocol.InventoryLastWantedField, (ulong)Handle(hand.LastWanted));
+        Set(WeaponProtocol.InventoryEquipChangeField, _changeByFrame.GetValueOrDefault(frame, _handledEquipChange));
+        Set(QuickItemProtocol.GadgetPowerField, _hookPower.FieldValue(frame));
+        foreach (PendulumIntegerValue buffered in FireBufferValues(frame,
+            values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == InventoryStateFields.FlagsField)?.Value ?? s_inventoryFlags.Default))
+        {
+            Set(buffered.Field, buffered.Value);
+        }
+
+        // The reserve holds the carried rounds of each ammunition the inventory state counts, in its order.
+        Set(WeaponProtocol.ReserveCountField, checked((ulong)_items.AmmoTypes.Count));
+        values.RemoveAll(value => value.Field == WeaponProtocol.ReserveArrayField);
+        values.Add(new PendulumArrayValue(WeaponProtocol.ReserveArrayField,
+            [.. _items.AmmoTypes.Select((ammo, index) => new PendulumArrayElement(index,
+                [new PendulumIntegerValue(0, Signed(ammo is { } rounds ? inventory.Rounds(rounds) : 0))]))]));
+        return template with { Values = values };
+
+        void Set(int field, ulong value)
+        {
+            values.RemoveAll(item => item.Field == field);
+            values.Add(new PendulumIntegerValue(field, value));
+        }
+    }
+
+    /// <summary>The node of the firearm in weapon slot <paramref name="index"/>.</summary>
+    private PendulumVariable FirearmNode(int index, ContainerItem item, uint frame, ulong itemObject)
+    {
+        HeldFirearm gun = Get(item.Id);
+        ItemDefinition row = _items.Carried[item.AssetIndex];
+        FirearmStats stats = Stats(item);
+        return new PendulumVariable(WeaponProtocol.FirstWeaponSlot + index, WeaponProtocol.FirstWeaponPosition + index, 1, WeaponProtocol.WeaponDescriptor,
+        [
+            new PendulumIntegerValue(WeaponProtocol.WeaponNodeDataField, Signed(WeaponProtocol.WeaponNodeDataId)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponAssetField, item.AssetIndex),
+            new PendulumIntegerValue(WeaponProtocol.WeaponItemInstanceField, itemObject),
+            // -1 selects the item's authored model rather than the skin registry's entry zero.
+            new PendulumIntegerValue(WeaponProtocol.WeaponVisualIndexField, Signed(-1)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponItemCountField, Signed(1)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponDurabilityField, (ulong)(item.Durability * WeaponProtocol.DurabilityMaximum)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponFlagsField, WeaponProtocol.ConsumeAmmoMask | WeaponProtocol.BlockSprintMask | WeaponProtocol.PlayFiringEffectsMask
+                | (gun.WantExitReload ? FirearmProtocol.WantExitReloadMask : 0)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(row.EquipSeconds)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponUnequipTimeField, Units(row.UnequipSeconds)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(row.ReEquipFromItemSeconds)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponOffhandUnequipTimeField, Units(row.UnequipToItemsSeconds)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponReloadTimeField, Units(stats.ReloadSeconds)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponZoomTimeField, Units(stats.Firearm.ZoomSeconds)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponAmmoField, (ulong)item.AmmoInClip),
+            new PendulumIntegerValue(WeaponProtocol.WeaponReadyTimeField, Signed(checked((int)gun.Remaining(frame)))),
+            new PendulumIntegerValue(WeaponProtocol.WeaponFireCooldownField, gun.FireCooldown(frame)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponShotCountField, Signed(gun.Shots)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponAmmoIndexField, checked((ulong)AmmoIndex(item))),
+            new PendulumIntegerValue(FirearmProtocol.ConsecutiveShotsField, checked((ulong)gun.ConsecutiveShots)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponBurstSizeField, checked((ulong)gun.BurstSize)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponClipSizeField, checked((ulong)stats.ClipSize)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponStateField, (ulong)gun.State),
+            new PendulumIntegerValue(WeaponProtocol.WeaponFiringModeField, (ulong)stats.Firearm.FiringMode),
+            new PendulumIntegerValue(WeaponProtocol.WeaponReloadStepField, checked((ulong)(gun.ReloadStep + WeaponProtocol.ReloadStepBias))),
+            new PendulumIntegerValue(WeaponProtocol.WeaponFireRateField, (ulong)Math.Round(stats.FireRate * WeaponProtocol.FireRateSteps / WeaponProtocol.FireRateMaximum)),
+            new PendulumIntegerValue(WeaponProtocol.WeaponQualityField, WeaponProtocol.QualityBias),
+            // The client indexes one state per authored mod slot of the linked item.
+            new PendulumIntegerValue(WeaponProtocol.WeaponModSlotCountField, checked((ulong)stats.Firearm.ModSlots.Count)),
+            new PendulumArrayValue(WeaponProtocol.WeaponModSlotStatesField,
+                [.. Enumerable.Range(0, stats.Firearm.ModSlots.Count).Select(entry => new PendulumArrayElement(entry,
+                    [new PendulumIntegerValue(0, WeaponProtocol.EmptyModSlot)]))]),
+        ]);
+    }
+
+    /// <summary>Whether every quick-use item the frame's inventory node names has its node at that frame.</summary>
+    private bool Named(uint frame, HandState hand)
+    {
+        HashSet<int> fixedSlots = [.. FixedLayout().Select(entry => entry.Slot)];
+        return new[] { hand.Current, hand.Target ?? default, hand.PutAway }.All(held => held.Node is { } node
+            ? node.Live(frame) && !fixedSlots.Contains(node.Slot)
+            : held.Item is not { } item || !IsQuick(item))
+            && _nodes.Where(node => node.Live(frame)).All(node => !fixedSlots.Contains(node.Slot));
+    }
+
+    private (int, int, int, int, int, int, int) Signature(uint frame, HandState hand) =>
+        (Handle(hand.Current), hand.Target is { } target ? Handle(target) : WeaponProtocol.NoItemHandle, Handle(hand.PutAway),
+            hand.Offhand is { } offhand ? Handle(offhand) : WeaponProtocol.NoItemHandle, hand.Phase, Handle(hand.LastWanted),
+            _nodes.Where(node => node.Live(frame)).Aggregate(0, (mask, node) => mask | (1 << (node.Slot & 31))));
+
+    /// <summary>The other variables' slots and pages: the initial state and the equipped guns.</summary>
+    private List<(int Slot, int Position, int Size)> FixedLayout()
+    {
+        List<(int Slot, int Position, int Size)> layout = [.. PawnBlackboard.InitialState.Select(variable => (variable.Slot, variable.Position, variable.Size))];
+        ContainerItem?[] equipped = Equipped();
+        for (int index = 0; index < equipped.Length; index++)
+        {
+            if (equipped[index] is not null)
+            {
+                layout.Add((WeaponProtocol.FirstWeaponSlot + index, WeaponProtocol.FirstWeaponPosition + index, 1));
+            }
+        }
+
+        return layout;
+    }
+
+    private int Handle(Held held) => held.Node?.Slot ?? Handle(held.Item);
+
+    /// <summary>Inventory node handle of a firearm or hand item; no choice means the first carried gun, else empty hands.</summary>
+    private int Handle(Guid? item)
+    {
+        ContainerItem?[] equipped = Equipped();
+        int held = Active(equipped, item) is { } gun ? Array.IndexOf(equipped, gun) : -1;
+        return held >= 0 ? WeaponProtocol.FirstWeaponSlot + held
+            : item is { } chosen && Hand(InventoryBlackboard.MeleeSlot)?.Id == chosen ? HandItemFields.RaiderToolHandle
+            : WeaponProtocol.UnarmedHandle;
+    }
+}

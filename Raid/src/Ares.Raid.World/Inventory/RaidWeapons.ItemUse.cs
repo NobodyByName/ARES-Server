@@ -3,6 +3,7 @@ using Ares.Raid.World.Movement;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using static Ares.Raid.World.Inventory.SimulationUnits;
 
 namespace Ares.Raid.World.Inventory;
 

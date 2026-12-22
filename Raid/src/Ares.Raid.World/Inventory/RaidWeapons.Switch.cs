@@ -1,0 +1,371 @@
+using Ares.Common.Game.Inventory;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
+using static Ares.Raid.World.Inventory.SimulationUnits;
+
+namespace Ares.Raid.World.Inventory;
+
+/// <summary>
+/// The switch of the item in hand, as the client's inventory state runs it: the item in hand is put away over its
+/// put-away time, then the wanted one is drawn over its draw time. A switch is planned whole when it starts, so that any
+/// frame's switch fields can be read from the plan.
+/// </summary>
+public sealed partial class RaidWeapons
+{
+    private readonly List<Era> _eras = [new(0, new HandState(new Held(null), null, new Held(null), null, null, WeaponProtocol.EquipPhaseIdle, 0), [])];
+    private readonly List<ItemNode> _nodes = [];
+    private readonly Dictionary<int, (int Position, int Pages, uint From)> _itemSlots = [];
+    private Guid? _queued;
+
+    /// <summary>
+    /// A quick-use item's node in the character state: its layout, slot (the item's handle), page, lifetime in frames and
+    /// the item's uses while it lives.
+    /// </summary>
+    private sealed class ItemNode(Guid item, int asset, QuickItemNodeLayout layout, int slot, int position, uint from)
+    {
+        internal Guid Item { get; } = item;
+        internal int Asset { get; } = asset;
+        internal QuickItemNodeLayout Layout { get; } = layout;
+        internal List<NodeUse> Uses { get; } = [];
+        internal int Slot { get; } = slot;
+        internal int Position { get; } = position;
+        internal uint From { get; } = from;
+        internal uint? To { get; set; }
+
+        internal bool Live(uint frame) => frame >= From && (To is not { } end || frame < end);
+    }
+
+    /// <summary>An item the inventory state names, with its node when it is a quick-use item; no item means the first carried gun.</summary>
+    private readonly record struct Held(Guid? Item, ItemNode? Node = null);
+
+    /// <summary>The inventory state's switch fields at one frame.</summary>
+    private readonly record struct HandState(Held Current, Held? Target, Held PutAway, Guid? Offhand, Guid? LastWanted, int Phase, ulong Left);
+
+    /// <summary>
+    /// One step of a switch: the item in hand is put away over its put-away time, then the next one is drawn over its draw
+    /// time. Each phase lasts at least one frame (a zero time shows the phase for one frame); the frame after the draw is idle.
+    /// </summary>
+    private sealed record Leg(uint Start, Held From, Held To, Held Target, ulong UnequipUnits, ulong EquipUnits, Guid? OffhandPuttingAway,
+        Guid? OffhandAfter, Guid? LastWanted)
+    {
+        internal uint DrawStart => Start + Ticks(UnequipUnits);
+        internal uint End => DrawStart + Ticks(EquipUnits);
+    }
+
+    /// <summary>A switch plan from <paramref name="Start"/>: the state it starts from, then its legs.</summary>
+    private sealed record Era(uint Start, HandState Settled, IReadOnlyList<Leg> Legs)
+    {
+        /// <summary>The last leg, or <see langword="null"/> while the hand is settled.</summary>
+        public Leg? LastLeg => Legs.Count == 0 ? null : Legs[^1];
+    }
+
+    private Era Latest => _eras[^1];
+
+    /// <summary>The switch fields at a frame, from the latest plan that had started by then.</summary>
+    private HandState State(uint frame)
+    {
+        Era era = _eras.LastOrDefault(entry => entry.Start <= frame) ?? _eras[0];
+        if (era.Legs.LastOrDefault(entry => entry.Start <= frame) is not { } leg)
+        {
+            return era.Settled;
+        }
+
+        Held? shown = leg.To.Item == leg.Target.Item && leg.To.Node == leg.Target.Node ? null : leg.Target;
+        if (frame < leg.DrawStart)
+        {
+            return new HandState(leg.From, leg.Target, leg.From, leg.OffhandPuttingAway, leg.LastWanted, WeaponProtocol.EquipPhaseUnequipping,
+                leg.UnequipUnits - ((ulong)(frame - leg.Start) * PawnBlackboard.TimePerTick));
+        }
+
+        return frame < leg.End
+            ? new HandState(leg.To, shown, leg.From, leg.OffhandAfter, leg.LastWanted, WeaponProtocol.EquipPhaseEquipping,
+                leg.EquipUnits - ((ulong)(frame - leg.DrawStart) * PawnBlackboard.TimePerTick))
+            : new HandState(leg.To, shown, leg.From, leg.OffhandAfter, leg.LastWanted, WeaponProtocol.EquipPhaseIdle, 0);
+    }
+
+    /// <summary>The leg under way at a frame (started and not yet idle), if any.</summary>
+    private Leg? CurrentLeg(uint frame) => Latest.Legs.LastOrDefault(leg => leg.Start <= frame && frame < leg.End);
+
+    /// <summary>
+    /// Takes the client's equip request, if a new one came: it names the item it wants in hand, a firearm, the Raider Tool,
+    /// empty hands or a quick-use item in the belt. Other targets keep the current item.
+    /// </summary>
+    private void TakeEquipRequest(WeaponInput input, uint frame, IReadOnlyDictionary<Guid, ulong>? itemObjects)
+    {
+        if (input.EquipChange == _handledEquipChange)
+        {
+            return;
+        }
+
+        _handledEquipChange = input.EquipChange;
+        Guid? target = itemObjects?.Where(entry => entry.Value == input.EquipTarget).Select(entry => (Guid?)entry.Key).FirstOrDefault();
+        switch (target)
+        {
+            case { } wanted when Equipped().Any(item => item?.Id == wanted) || Hand(InventoryBlackboard.MeleeSlot)?.Id == wanted
+                || Hand(InventoryBlackboard.UnarmedSlot)?.Id == wanted:
+                Request(wanted, frame);
+                break;
+            case { } quick when IsQuick(quick):
+                QuickItemRequests++;
+                Request(quick, frame);
+                break;
+        }
+
+        Version++;
+    }
+
+    /// <summary>Starts a switch, retargets one that is still putting a plain item away, or queues the request behind it.</summary>
+    private void Request(Guid wanted, uint frame)
+    {
+        HandState now = State(frame);
+        if (frame < Latest.LastLeg?.End)
+        {
+            Leg? leg = CurrentLeg(frame);
+            if (leg is not null && Latest.Legs.Count == 1 && frame < leg.DrawStart && leg.OffhandPuttingAway is null && leg.From.Node is null
+                && leg.To.Node is null && !IsQuick(wanted))
+            {
+                _eras[^1] = Latest with { Legs = [leg with { To = new Held(wanted), Target = new Held(wanted), EquipUnits = Units(Times(wanted).Equip) }] };
+                _queued = null;
+                return;
+            }
+
+            _queued = wanted;
+            return;
+        }
+
+        _queued = null;
+        if ((now.Current.Item ?? DefaultItem()) == wanted)
+        {
+            return;
+        }
+
+        Plan(now, wanted, frame);
+    }
+
+    /// <summary>
+    /// Plans a switch from the settled state at <paramref name="start"/>. A firearm or hand item stays the offhand while a
+    /// quick-use item is in hand. Another quick-use item replaces it directly and the offhand stays (another of the same item
+    /// at once); for anything else, putting the quick-use item away draws the offhand back first, then switches on.
+    /// </summary>
+    private void Plan(HandState now, Guid wanted, uint start)
+    {
+        HeldFirearm? reloading = null;
+        if (Active(Equipped(), now.Current.Item) is { } held && _guns.TryGetValue(held.Id, out HeldFirearm? gun))
+        {
+            // A reload or a bolt cycle stops running while the gun is put away; the end of the put-away interrupts it, also
+            // when the switch turns back to the same gun. A bolt cycle still waited for stays waited for.
+            if (gun.Reloading || gun.State == FirearmProtocol.BoltActionState)
+            {
+                gun.FrozenUnits ??= gun.Remaining(start - 1);
+                reloading = gun;
+            }
+            else if (gun.State != FirearmProtocol.WaitForBoltActionState)
+            {
+                gun.State = WeaponProtocol.IdleState;
+            }
+        }
+
+        Guid current = now.Current.Item ?? DefaultItem();
+        List<Leg> legs = [];
+        switch (now.Current.Node)
+        {
+            case { } from when now.Offhand is not null && Belt(wanted) is { } quick && _items.Traits.Of(quick.AssetIndex).QuickUse is { } times:
+            {
+                if (quick.AssetIndex == from.Asset)
+                {
+                    Swap(now, from, new Held(wanted, Allocate(wanted, quick.AssetIndex, start)), start);
+                    return;
+                }
+
+                // The item in hand is put away over its own put-away time, then the next one is drawn over its draw time.
+                Held drawn = new(wanted, Allocate(wanted, quick.AssetIndex, start));
+                legs.Add(new Leg(start, now.Current, drawn, drawn, Units(QuickUse(from.Asset).UnequipSeconds), Units(times.EquipSeconds), now.Offhand,
+                    now.Offhand, now.LastWanted));
+                break;
+            }
+
+            case { } node:
+            {
+                Guid offhand = now.Offhand ?? DefaultUnarmed();
+                Guid target = IsQuick(wanted) ? offhand : wanted;
+                Leg restore = new(start, now.Current, new Held(offhand), new Held(target), Units(QuickUse(node.Asset).UnequipSeconds), Units(ReEquipSeconds(offhand)),
+                    now.Offhand, null, target);
+                legs.Add(restore);
+                if (IsQuick(wanted))
+                {
+                    _queued = wanted;
+                }
+                else if (wanted != offhand)
+                {
+                    legs.Add(Draw(offhand, wanted, restore.End + 1));
+                }
+                break;
+            }
+
+            default:
+            {
+                legs.Add(Draw(current, wanted, start));
+                break;
+            }
+        }
+
+        // A node lives while the inventory node names it: from its leg's start until a later leg puts something else away.
+        foreach (Leg leg in legs)
+        {
+            foreach (ItemNode live in _nodes.Where(item => item.To is null && item != leg.From.Node && item != leg.To.Node && item.From <= leg.Start))
+            {
+                live.To = leg.Start;
+            }
+        }
+
+        reloading?.PutAwayAt = legs[0].DrawStart;
+        AddEra(new Era(start, now, legs));
+    }
+
+    /// <summary>
+    /// Swaps the quick-use item in hand for another of the same item, with no put-away or draw: on the request frame the
+    /// new one is in hand and still the target, the old one the item put away; from the next frame the new one is also the
+    /// item put away and the old node is gone.
+    /// </summary>
+    private void Swap(HandState now, ItemNode from, Held drawn, uint start)
+    {
+        foreach (ItemNode live in _nodes.Where(item => item.To is null && item != from && item != drawn.Node && item.From <= start))
+        {
+            live.To = start;
+        }
+
+        from.To = start + 1;
+        AddEra(new Era(start, now with { Current = drawn, Target = drawn, PutAway = now.Current }, []));
+        AddEra(new Era(start + 1, now with { Current = drawn, PutAway = drawn }, []));
+    }
+
+    private void AddEra(Era era)
+    {
+        _eras.Add(era);
+        if (_eras.Count > 8)
+        {
+            _eras.RemoveAt(0);
+        }
+    }
+
+    /// <summary>One leg from a firearm or hand item to the wanted item; a quick-use item gets a new node.</summary>
+    private Leg Draw(Guid from, Guid wanted, uint start)
+    {
+        if (Belt(wanted) is not { } quick || _items.Traits.Of(quick.AssetIndex).QuickUse is not { } times)
+        {
+            return new Leg(start, new Held(from), new Held(wanted), new Held(wanted), Units(Times(from).Unequip), Units(Times(wanted).Equip), null, null, from);
+        }
+
+        ItemNode node = Allocate(wanted, quick.AssetIndex, start);
+        Held drawn = new(wanted, node);
+        return new Leg(start, new Held(from), drawn, drawn, Units(UnequipToItemsSeconds(from)), Units(times.EquipSeconds), from, from, from);
+    }
+
+    /// <summary>
+    /// A new node for a quick-use item: the lowest slot after the other variables that no node holds and that an earlier
+    /// node of the same size laid out, if any (an emptied slot keeps its pages), else a new slot on the pages after every
+    /// other variable.
+    /// </summary>
+    private ItemNode Allocate(Guid item, int asset, uint frame)
+    {
+        QuickItemNodeLayout layout = asset == _items.SnapHookIndex ? QuickItemNodes.SnapHookNode : QuickItemNodes.PlainItemNode;
+        List<(int Slot, int Position, int Size)> fixedLayout = FixedLayout();
+        int slot = fixedLayout.Max(entry => entry.Slot) + 1;
+        while (_nodes.Any(node => node.Slot == slot && (node.To is null || node.Live(frame))) || fixedLayout.Any(entry => entry.Slot == slot)
+            || (_itemSlots.TryGetValue(slot, out (int Position, int Pages, uint From) other) && other.Pages != layout.Pages))
+        {
+            slot++;
+        }
+
+        if (!_itemSlots.TryGetValue(slot, out (int Position, int Pages, uint From) laidOut))
+        {
+            int position = Math.Max(fixedLayout.Max(entry => entry.Position + entry.Size),
+                _itemSlots.Count == 0 ? 0 : _itemSlots.Values.Max(entry => entry.Position + entry.Pages));
+            laidOut = (position, layout.Pages, frame);
+            _itemSlots[slot] = laidOut;
+        }
+
+        _nodes.RemoveAll(node => node.To is { } end && end + 64 < frame);
+        ItemNode created = new(item, asset, layout, slot, laidOut.Position, frame);
+        _nodes.Add(created);
+        return created;
+    }
+
+    /// <summary>
+    /// A quick-use item that left the belt ends whatever named it: in hand it leaves empty hands; put away or being drawn,
+    /// the item in hand stays. Its node is gone from this frame.
+    /// </summary>
+    private void DropQuickItemsOutsideTheBelt(uint frame)
+    {
+        if (_queued is { } queued && Belt(queued) is null && inventory.Containers[inventory.Loadout].Items.All(item => item?.Id != queued))
+        {
+            _queued = null;
+        }
+
+        List<ItemNode> gone = [.. _nodes.Where(node => (node.To is null || node.Live(frame)) && Belt(node.Item) is null)];
+        if (gone.Count == 0)
+        {
+            return;
+        }
+
+        HandState now = State(frame);
+        Held current = now.Current.Node is { } held && gone.Contains(held) ? new Held(DefaultUnarmed()) : now.Current;
+        Held putAway = now.PutAway.Node is { } away && gone.Contains(away) ? current : now.PutAway;
+        HandState settled = new(current, null, putAway, current.Node is null ? null : now.Offhand, now.LastWanted, WeaponProtocol.EquipPhaseIdle, 0);
+        foreach (ItemNode node in _nodes.Where(node => node.To is null || node.To > frame))
+        {
+            if (node != settled.Current.Node && node != settled.PutAway.Node)
+            {
+                node.To = frame;
+            }
+        }
+
+        _eras.Add(new Era(frame, settled, []));
+        Version++;
+    }
+
+    /// <summary>A request that arrived during a switch starts the frame after that switch is over.</summary>
+    private void StartQueuedSwitch(uint frame)
+    {
+        uint start = Latest.LastLeg is { } last ? last.End + 1 : frame;
+        if (_queued is not { } wanted || start > frame)
+        {
+            return;
+        }
+
+        _queued = null;
+        HandState now = State(start);
+        if (now.Current.Item is { } held && held == wanted)
+        {
+            return;
+        }
+
+        Plan(now, wanted, start);
+    }
+
+    /// <summary>Authored put-away and draw durations of a firearm or hand item.</summary>
+    private (double Unequip, double Equip) Times(Guid item) => Handle(item) switch
+    {
+        HandItemFields.RaiderToolHandle => (_items.RaiderTool.UnequipSeconds, _items.RaiderTool.EquipSeconds),
+        WeaponProtocol.UnarmedHandle => (_items.Unarmed.UnequipSeconds, _items.Unarmed.EquipSeconds),
+        _ => (GunItem(item).UnequipSeconds, GunItem(item).EquipSeconds),
+    };
+
+    /// <summary>Time to put a firearm or hand item away for a quick-use item (a firearm's from its node's offhand unequip time).</summary>
+    private double UnequipToItemsSeconds(Guid item) => Handle(item) switch
+    {
+        HandItemFields.RaiderToolHandle => _items.RaiderTool.UnequipToItemsSeconds,
+        WeaponProtocol.UnarmedHandle => _items.Unarmed.UnequipToItemsSeconds,
+        _ => GunItem(item).UnequipToItemsSeconds,
+    };
+
+    /// <summary>Time to draw a firearm or hand item back after a quick-use item (a firearm's from its node's offhand equip time).</summary>
+    private double ReEquipSeconds(Guid item) => Handle(item) switch
+    {
+        HandItemFields.RaiderToolHandle => _items.RaiderTool.ReEquipFromItemSeconds,
+        WeaponProtocol.UnarmedHandle => _items.Unarmed.ReEquipFromItemSeconds,
+        _ => GunItem(item).ReEquipFromItemSeconds,
+    };
+
+    private QuickUseTimes QuickUse(int asset) => _items.Traits.Of(asset).QuickUse ?? throw new InvalidOperationException("Not a quick-use item");
+}

@@ -1,0 +1,99 @@
+using Ares.Common.GameData;
+using Ares.Raid.World.Movement;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
+using static Ares.Raid.World.Inventory.SimulationUnits;
+
+namespace Ares.Raid.World.Inventory;
+
+/// <summary>
+/// Gadget power and Snap Hook throws. A throw costs power on the frame the client throws (the hook in hand, its
+/// primary pressed and allowed); power recharges each frame up to full. The hook's flight and pull are the client's: it
+/// allows its next use once the hook is cleared and power is back above the cost, which ends the throw here. A hook
+/// cleared within its flight gives the power back (and recharging stopped from the pause time until then); one that held
+/// on was cleared once power was back.
+/// </summary>
+/// <param name="data">The game data: the snap hook item's activation cost.</param>
+internal sealed class SnapHookPower(GameDataSet data)
+{
+    // A hook that comes back within its flight (out and back) hit nothing or was called back, and gives its power back.
+    private static readonly uint s_flightFrames = Frames(SnapHookParameters.ExtendSeconds + SnapHookParameters.PullbackSeconds);
+    private static readonly uint s_rechargePauseFrames = Frames(QuickItemProtocol.PowerRechargePauseSeconds);
+
+    private readonly Dictionary<uint, double> _powerByFrame = [];
+    private double _unpausedPower = SnapHookParameters.PowerMaximum;
+    private (uint Thrown, uint? Released)? _hookOut;
+
+    /// <summary>Snap Hook throws: each costs gadget power.</summary>
+    internal int Throws { get; private set; }
+
+    /// <summary>Gadget power after the latest applied input (0 to <see cref="SnapHookParameters.PowerMaximum"/>).</summary>
+    internal double Power { get; private set; } = SnapHookParameters.PowerMaximum;
+
+    /// <summary>Whether a thrown hook is out at a frame.</summary>
+    internal bool HookOut(uint frame) => _hookOut is { } hook && frame >= hook.Thrown && (hook.Released is not { } released || frame < released);
+
+    /// <summary>The inventory state's gadget power at a frame.</summary>
+    internal ulong FieldValue(uint frame) =>
+        (ulong)Math.Round(_powerByFrame.GetValueOrDefault(frame, Power) / SnapHookParameters.PowerMaximum * QuickItemProtocol.GadgetPowerMaximum, MidpointRounding.AwayFromZero);
+
+    /// <summary>Ends or starts a throw on one input frame, then recharges it.</summary>
+    /// <param name="input">The client's weapon controls.</param>
+    /// <param name="frame">The input frame.</param>
+    /// <param name="itemInHand">Whether a quick-use item is in hand.</param>
+    /// <param name="hookReady">Whether the item in hand is a Snap Hook that is not being put away.</param>
+    /// <returns>Whether a throw ended or started.</returns>
+    internal bool Update(WeaponInput input, uint frame, bool itemInHand, bool hookReady)
+    {
+        bool changed = false;
+        if (_hookOut is { Released: null } hook && frame > hook.Thrown && (input.AllowPrimary || !itemInHand))
+        {
+            Power = frame - 1 - hook.Thrown <= s_flightFrames
+                ? Math.Min(SnapHookParameters.PowerMaximum, Power + data.Movement.SnapHookItem.ActivationCost)
+                : PowerWhenUsableAgain(_unpausedPower);
+            _unpausedPower = Power;
+            _powerByFrame[frame - 1] = Power;
+            _hookOut = hook with { Released = frame };
+            changed = true;
+        }
+
+        if (_hookOut is not { Released: null } && hookReady && input is { FirePressed: true, AllowPrimary: true, FireBlocked: false }
+            && SnapHookThrow.CanThrow(data, SnapHookHook.Stowed, Power))
+        {
+            Power = SnapHookThrow.PowerAfterThrow(data, Power);
+            _unpausedPower = Power;
+            _hookOut = (frame, null);
+            Throws++;
+            changed = true;
+        }
+
+        Recharge(frame);
+        return changed;
+    }
+
+    /// <summary>One frame of gadget power recharge, paused for a thrown hook from the pause time on.</summary>
+    internal void Recharge(uint frame)
+    {
+        _unpausedPower = Math.Min(SnapHookParameters.PowerMaximum, SnapHookThrow.RechargePower(_unpausedPower, PawnBlackboard.TickSeconds));
+        if (_hookOut is not { Released: null } hook || frame < hook.Thrown + s_rechargePauseFrames)
+        {
+            Power = Math.Min(SnapHookParameters.PowerMaximum, SnapHookThrow.RechargePower(Power, PawnBlackboard.TickSeconds));
+        }
+
+        _powerByFrame[frame] = Power;
+        _powerByFrame.Remove(frame - 64);
+    }
+
+    /// <summary>
+    /// Power on the frame before the client allowed the next use after a hook that held on: the first value of its
+    /// recharge at or above the cost. Raid's recharge, which does not know when the hook stopped recharging, is ahead by
+    /// whole frames of it; much further ahead, the hook was cleared after power was already back.
+    /// </summary>
+    private double PowerWhenUsableAgain(double unpaused)
+    {
+        const double Step = SnapHookParameters.PowerRechargePerSecond * PawnBlackboard.TickSeconds;
+        double cost = data.Movement.SnapHookItem.ActivationCost;
+        double excess = unpaused - cost;
+        return excess < 0 ? cost : excess > Step * s_flightFrames ? unpaused : cost + (excess % Step);
+    }
+}

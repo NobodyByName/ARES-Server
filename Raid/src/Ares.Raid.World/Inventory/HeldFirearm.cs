@@ -1,0 +1,94 @@
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
+
+namespace Ares.Raid.World.Inventory;
+
+/// <summary>
+/// The firing and reload state of one firearm in the loadout, as its simulation node holds it, and the timer its update
+/// waits for.
+/// </summary>
+/// <param name="id">Inventory identity of the firearm.</param>
+internal sealed class HeldFirearm(Guid id)
+{
+    /// <summary>The weapon's reload step while no interrupted reload is kept.</summary>
+    internal const int NoReloadStep = -1;
+
+    internal Guid Id { get; } = id;
+
+    /// <summary>The tick the timer runs out on.</summary>
+    internal uint ReadyAt { get; set; }
+
+    internal int State { get; set; }
+
+    internal int Shots { get; set; }
+
+    /// <summary>The tick the latest fire cooldown was set (<see cref="WeaponProtocol.WeaponFireCooldownField"/>).</summary>
+    internal uint FireCooldownFrom { get; set; }
+
+    /// <summary>The fire cooldown on that tick, in time units; it counts down one tick's time on each later tick.</summary>
+    internal ulong FireCooldownUnits { get; set; }
+
+    /// <summary>Shots of the running burst or trigger hold (<see cref="FirearmProtocol.ConsecutiveShotsField"/>).</summary>
+    internal int ConsecutiveShots { get; set; }
+
+    /// <summary>Shots of a burst, set when a trigger press starts firing (<see cref="WeaponProtocol.WeaponBurstSizeField"/>).</summary>
+    internal int BurstSize { get; set; } = 1;
+
+    /// <summary>Whether a shot or aim press asked the running looping reload to stop after its current load.</summary>
+    internal bool WantExitReload { get; set; }
+
+    /// <summary>The partial reload step an interrupted reload kept, or <see cref="NoReloadStep"/>.</summary>
+    internal int ReloadStep { get; set; } = NoReloadStep;
+
+    /// <summary>
+    /// How much of the timer's last tick its time does not fill, in time units: the timer runs out on that tick, and its
+    /// time until ready reads that much less on every tick before (and that much below zero on that tick).
+    /// </summary>
+    internal ulong SlackUnits { get; set; }
+
+    /// <summary>Reload time left, in time units, while the gun is put away mid-reload (its reload does not run).</summary>
+    internal ulong? FrozenUnits { get; set; }
+
+    /// <summary>The tick its put-away ends while the gun is put away mid-reload: the put-away interrupts the reload then.</summary>
+    internal uint? PutAwayAt { get; set; }
+
+    /// <summary>Whether drawing the gun resumes its interrupted reload once the draw ends.</summary>
+    internal bool ResumeReload { get; set; }
+
+    /// <summary>Whether the state is part of a reload: a magazine reload, or a looping reload's entry, loads or exit.</summary>
+    internal bool Reloading => State is WeaponProtocol.ReloadingState or FirearmProtocol.ReloadEnterState or FirearmProtocol.ReloadExitState;
+
+    /// <summary>
+    /// Sets the timer to <paramref name="units"/> on <paramref name="frame"/>. A timer set before the tick's timer step
+    /// (a press, an interruption) counts that tick down too and may run out on it; one set after runs out on a later tick.
+    /// The client keeps no negative time on a tick that sets nothing new.
+    /// </summary>
+    internal void SetTimer(uint frame, long units, bool beforeStep)
+    {
+        const long Tick = PawnBlackboard.TimePerTick;
+        long left = beforeStep ? units - Tick : Math.Max(0, units);
+        long ticks = left <= 0 ? (beforeStep ? 0 : 1) : (left + Tick - 1) / Tick;
+        ReadyAt = frame + checked((uint)ticks);
+        SlackUnits = checked((ulong)((ticks * Tick) - left));
+    }
+
+    /// <summary>
+    /// The time until ready after the timer step of <paramref name="frame"/>, which a shot adds to: below zero by the
+    /// slack on the tick the timer ran out, one tick below zero on a later tick.
+    /// </summary>
+    internal long Carry(uint frame) => frame == ReadyAt ? -(long)SlackUnits : -PawnBlackboard.TimePerTick;
+
+    /// <summary>The time until ready at a tick, in time units: frozen while the gun is put away mid-reload.</summary>
+    internal ulong Remaining(uint frame)
+    {
+        ulong ticks = ReadyAt > frame ? (ulong)(ReadyAt - frame) * PawnBlackboard.TimePerTick : 0;
+        return FrozenUnits ?? (ticks > SlackUnits ? ticks - SlackUnits : 0);
+    }
+
+    /// <summary>The fire cooldown at a tick, in time units (<see cref="WeaponProtocol.WeaponFireCooldownField"/>).</summary>
+    internal ulong FireCooldown(uint frame)
+    {
+        ulong spent = frame > FireCooldownFrom ? (ulong)(frame - FireCooldownFrom) * PawnBlackboard.TimePerTick : 0;
+        return FireCooldownUnits > spent ? FireCooldownUnits - spent : 0;
+    }
+}

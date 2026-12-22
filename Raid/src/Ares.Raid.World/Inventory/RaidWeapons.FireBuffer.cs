@@ -60,7 +60,7 @@ public sealed partial class RaidWeapons
     }
 
     /// <summary>A buffered press the firearm in hand takes: idle, ready, not broken and its fire allowed (it fires on a new press).</summary>
-    private void TakeBufferedFireForGun(Gun gun, WeaponInput input, uint frame, HandState hand)
+    private void TakeBufferedFireForGun(HeldFirearm gun, WeaponInput input, uint frame, HandState hand)
     {
         if (_buffer.Buffered && gun.State == WeaponProtocol.IdleState && Loaded(gun).Durability > 0 && ItemUpdates(frame, hand)
             && input is { AllowPrimary: true, FireBlocked: false })
