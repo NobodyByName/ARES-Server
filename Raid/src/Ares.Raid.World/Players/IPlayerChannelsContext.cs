@@ -28,6 +28,9 @@ internal interface IPlayerChannelsContext
     /// <summary>Latest client input frame received.</summary>
     uint? InputFrame { get; }
 
+    /// <summary>The object the client focuses in its latest input frame (its prompt shows), or 0.</summary>
+    ulong InputFocus { get; }
+
     /// <summary>The character position the client predicted in its latest input frame, if any.</summary>
     Vector3D? InputPosition { get; }
 

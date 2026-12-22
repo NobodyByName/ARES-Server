@@ -23,6 +23,9 @@ internal sealed class PlayerHatches : IPlayerFamily
     // The hatch this player leaves through and the server world time of the press.
     private (Hatch Hatch, double PressedAt)? _exit;
 
+    // The hatch this player unlocked and the raid clock until which its ending holds the pawn frames.
+    private (Hatch Hatch, double Until)? _unlocked;
+
     /// <summary>Creates the hatches of a connection that has none yet.</summary>
     /// <param name="channels">The hatches' channels, one each.</param>
     public PlayerHatches(ChannelRange channels) => _channels = channels;
@@ -147,6 +150,7 @@ internal sealed class PlayerHatches : IPlayerFamily
         RaidWorld raid = player.Raid;
         raid.HatchStates.Advance(raid.WorldSeconds(now));
         ServiceExit(player, sender, now);
+        ReleaseUnlockHold(player, now);
         foreach (Hatch hatch in raid.Hatches.Hatches)
         {
             (HatchChannel state, ReliableKey[] keys) = _hatches.GetValueOrDefault(hatch.Index, (HatchChannel.Closed, []));
@@ -208,7 +212,29 @@ internal sealed class PlayerHatches : IPlayerFamily
             player.InventoryChangedAt(request.Frame);
         }
 
-        player.ExtendFrameHold(now + raid.GameData.Map.ExtractionHatch.Unlock.EndsAt(0) + PlayerChannels.BreachEndingSeconds);
+        double until = now + raid.GameData.Map.ExtractionHatch.Unlock.EndsAt(0) + PlayerChannels.BreachEndingSeconds;
+        _unlocked = (hatch, until);
+        player.ExtendFrameHold(until);
+    }
+
+    // A player who turns to the open hatch gets the next pawn frame at once: the client starts leaving, with the climb
+    // into the hatch, only after a frame said it may use the interaction it focuses.
+    private void ReleaseUnlockHold(IPlayerChannelsContext player, double now)
+    {
+        if (_unlocked is not { } unlocked)
+        {
+            return;
+        }
+
+        if (now >= unlocked.Until)
+        {
+            _unlocked = null;
+        }
+        else if (player.InputFocus == unlocked.Hatch.Extraction && Extractable(player, unlocked.Hatch.Extraction) is not null)
+        {
+            _unlocked = null;
+            player.HoldFrames(now);
+        }
     }
 
     // Once this player is out through the hatch, the character's interactor gets the succeeded interaction (with the exit

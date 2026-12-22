@@ -1,6 +1,8 @@
 using Ares.Common.Game.Inventory;
+using Ares.Common.Maps;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
@@ -176,8 +178,76 @@ public sealed class HatchTests
         Assert.Equal(CurrentInteractionState.Idle, session.Raid.HatchStates.Get(0).Extract);
     }
 
+    [Fact]
+    public void The_used_key_leaves_the_client_while_the_player_stands_on_the_hatch()
+    {
+        // The level's collision holds the ground, but not the hatch the raid spawned on it.
+        const double HatchHeight = 60;
+        Vector3D ground = new ScriptedPlayer().Member.Spawn.Location;
+        MapCollision level = Movement.ScriptedClient.Map((ground with { Z = ground.Z - 10 }, new System.Numerics.Vector3(5000, 5000, 10)));
+        (ScriptedPlayer session, uint frame, double at) = AtHatches(withKey: true, level);
+        Vector3D onHatch = ground with { Z = ground.Z + HatchHeight };
+        Hatch hatch = session.Raid.Hatches.Hatches[0];
+        for (int step = 0; step < 10; step++)
+        {
+            session.Input(frame, frame + 3, position: onHatch, focus: hatch.Unlock);
+            session.Service(at);
+            (frame, at) = (frame + 3, at + 0.1);
+        }
+
+        session.Input(frame, frame + 3, hatch.Unlock, focus: hatch.Unlock, position: onHatch);
+        session.Service(at);
+        Assert.Equal(1, session.Channels.HatchUnlocks);
+        int sent = session.Channels.BlackboardFrames;
+
+        // Once the interaction's ending has played (two seconds), the character's next frame carries the inventory without the key.
+        double shown = at + TestGameData.Dam.ExtractionHatch.Unlock.EndsAt(0) + 2.5;
+        while (at < shown)
+        {
+            (frame, at) = (frame + 3, at + 0.1);
+            session.Input(frame, frame + 3, focus: hatch.Unlock, position: onHatch);
+            session.Service(at);
+        }
+
+        Assert.Equal(sent + 1, session.Channels.BlackboardFrames);
+    }
+
+    [Fact]
+    public void The_client_may_use_an_opened_hatch_at_once_and_climbs_in_undisturbed()
+    {
+        (ScriptedPlayer session, uint frame, double at) = AtHatches(withKey: true);
+        Hatch hatch = session.Raid.Hatches.Hatches[0];
+        Vector3D position = session.Member.Spawn.Location;
+        session.Input(frame, frame + 3, hatch.Unlock, focus: hatch.Unlock, position: position);
+        session.Service(at);
+        int sent = session.Channels.BlackboardFrames;
+        at += TestGameData.Dam.ExtractionHatch.Unlock.EndsAt(0) + 0.1;
+        session.Input(frame + 3, frame + 6, focus: hatch.Unlock, position: position);
+        session.Service(at);
+        Assert.Equal(ExtractionState.Ready, session.Raid.HatchStates.Get(0).State);
+
+        // The unlock's ending still holds the frames of a player looking at the console, not of one turning to the hatch.
+        Assert.Equal(sent, session.Channels.BlackboardFrames);
+        session.Input(frame + 6, frame + 9, focus: hatch.Extraction, position: position);
+        session.Service(at + 0.1);
+        session.Service(at + 0.15);
+        Assert.Equal(sent + 1, session.Channels.BlackboardFrames);
+
+        // The client plays the climb itself: no frame resets it, even when its focus changes meanwhile.
+        session.Input(frame + 9, frame + 12, hatch.Extraction, focus: hatch.Extraction, position: position);
+        session.Service(at + 0.2);
+        Assert.Equal(1, session.Channels.HatchExits);
+        session.Input(frame + 12, frame + 15, position: position);
+        for (double later = at + 0.3; later < at + 0.2 + TestGameData.Dam.ExtractionHatch.Extract.EndsAt(0); later += 0.1)
+        {
+            session.Service(later);
+        }
+
+        Assert.Equal(sent + 1, session.Channels.BlackboardFrames);
+    }
+
     // A possessed player whose client has every hatch, with or without a hatch key in the backpack.
-    private static (ScriptedPlayer Session, uint Frame, double At) AtHatches(bool withKey)
+    private static (ScriptedPlayer Session, uint Frame, double At) AtHatches(bool withKey, MapCollision? collision = null)
     {
         PlayerLoadout loadout = InventoryTests.StandardLoadout();
         if (withKey)
@@ -187,7 +257,7 @@ public sealed class HatchTests
             loadout = DoorUnlockTests.WithBackpackItem(loadout, item.AssetId);
         }
 
-        ScriptedPlayer session = new(loadout: loadout);
+        ScriptedPlayer session = new(loadout: loadout, collision: collision);
         session.Possess();
         (uint frame, double at) = session.Settle(30, 100);
         for (int step = 0; step < 10 && session.Channels.HatchesReady < session.Raid.Hatches.Hatches.Count; step++)

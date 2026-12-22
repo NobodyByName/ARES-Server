@@ -54,6 +54,36 @@ public sealed class PositionFollowingTests
         Assert.True(movement.Latest.Unsettled);
     }
 
+    [Theory]
+    [InlineData(25)]
+    [InlineData(60)]
+    [InlineData(400)]
+    public void A_client_standing_on_something_the_collision_lacks_stands(double height)
+    {
+        PlayerMovement movement = Run(_ => new Vector3D(100, 200, height), PlayerMovement.PositionTolerance);
+
+        BodyState body = movement.Latest.Body!.Value;
+        Assert.False(body.Airborne);
+        Assert.Equal(height, body.Position.Z, 0);
+        Assert.Equal(CharacterStance.Stand, movement.State(movement.Frame)!.Value.Stance);
+        // The character's frames, which carry the inventory, may go out.
+        Assert.False(movement.Latest.Unsettled);
+    }
+
+    [Fact]
+    public void A_falling_client_stays_in_the_air()
+    {
+        // The height a fall from rest at the fifth tick has reached, high above the ground.
+        const double Drop = AirMovementParameters.FallAcceleration * PawnBlackboard.TickSeconds * PawnBlackboard.TickSeconds / 2;
+        PlayerMovement movement = Run(frame => new Vector3D(100, 200, 3000 - (frame > Start + 5 ? Drop * (frame - Start - 5) * (frame - Start - 5) : 0)),
+            PlayerMovement.PositionTolerance);
+
+        Assert.True(movement.Latest.Body!.Value.Airborne);
+        Assert.True(movement.Latest.Unsettled);
+        // From the first falling tick on.
+        Assert.All(Enumerable.Range((int)Start + 6, (int)(movement.Frame - Start - 6)), frame => Assert.True(movement.State((uint)frame)!.Value.Unsettled));
+    }
+
     [Fact]
     public void An_infinite_tolerance_never_follows_the_reports()
     {

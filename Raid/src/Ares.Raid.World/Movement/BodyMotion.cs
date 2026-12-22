@@ -122,6 +122,23 @@ public static class BodyMotion
         };
     }
 
+    /// <summary>Whether ground carries the body, or is about to: its next tick is not in the air.</summary>
+    /// <param name="body">The body after a tick.</param>
+    /// <returns>True when the body stands or lands.</returns>
+    public static bool Supported(BodyState body) => body.Airborne
+        ? body.Touching
+        : body.Ground.Carries && body.Position.Z - body.Ground.Highest <= GroundContactParameters.StepDownReach;
+
+    /// <summary>The body standing on level ground at a position where the level's collision holds none.</summary>
+    /// <param name="body">The body to continue from; it keeps its horizontal velocity.</param>
+    /// <param name="position">World position of the feet, which is the height of the ground.</param>
+    /// <returns>The body on that ground.</returns>
+    public static BodyState StandAt(BodyState body, Vector3D position) => new(position, body.Velocity with { Z = 0 },
+        new GroundContact(Supported: true, Walkable: true, position.Z, Vector3.UnitZ) { Highest = position.Z })
+    {
+        JumpRequestedAt = body.JumpRequestedAt,
+    };
+
     /// <summary>
     /// Settles how the body spends a tick: it leaves the ground when the ground no longer carries it or a jump
     /// takes off, and lands when it reaches ground that does. A jump pressed on the ground takes off

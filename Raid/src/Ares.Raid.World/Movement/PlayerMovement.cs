@@ -540,6 +540,14 @@ public sealed class PlayerMovement
                         break;
                 }
             }
+
+            // The client stands on something the level's collision does not hold (an actor the raid spawns, such as a raider
+            // hatch): a body left falling there would keep the character's frames back for as long as it stands on it.
+            if (state is { Body: { } unsupported, Vault: null, VaultFollowedTicks: 0, Ladder: null, LadderFollowedTicks: 0, Landing: null, Zipline: null, SnapHook.Busy: false }
+                && !BodyMotion.Supported(unsupported) && StandsByReports(input, frame))
+            {
+                state = _simulation.Reseat(BodyMotion.StandAt(unsupported, reported));
+            }
         }
 
         // A landing the re-seed started is the fatal one too; a tick that started none goes down as from any hit.
@@ -585,6 +593,17 @@ public sealed class PlayerMovement
             _vitals.Remove(_vitals.Keys.First());
         }
         return state;
+    }
+
+    // Whether the reports around a tick show no fall: over two equal spans the reported height changes alike, where a
+    // jump or a fall would have changed it by the fall acceleration.
+    private bool StandsByReports(InputHistory input, uint frame)
+    {
+        const uint Span = 3;
+        const double Fallen = AirMovementParameters.FallAcceleration * Span * Span * PawnBlackboard.TickSeconds * PawnBlackboard.TickSeconds;
+        return double.IsFinite(_tolerance) && !_air.Unsettled && frame + 1 >= 2 * Span
+            && input.Position(frame + 1) is { } last && input.Position(frame + 1 - Span) is { } middle && input.Position(frame + 1 - (2 * Span)) is { } first
+            && Math.Abs(last.Z - middle.Z - (middle.Z - first.Z)) < Fallen / 2;
     }
 
     private static double Square(double value) => value * value;
