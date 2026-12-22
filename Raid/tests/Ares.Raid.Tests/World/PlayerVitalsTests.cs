@@ -3,6 +3,7 @@ using Ares.Common.Game.Players;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
@@ -177,7 +178,7 @@ public sealed class PlayerVitalsTests
         vitals.Damaged += raised.Add;
         PlayerHit bullet = TestGameData.Raid.PlayerHitZones.ArcWeaponHit(TestGameData.Raid.ArcShooting.Weapon(Arcs.Wasp)!, 0.5)!;
         Assert.Equal(new PlayerHit(ArcDamageType.Blunt, 2.5, ArmorZone.Body), bullet);
-        Assert.Equal((true, true, true, false), (vitals.HasShield, vitals.ShieldIsFull, vitals.IsFullHealth, PlayerVitals.IsDbno));
+        Assert.Equal((true, true, true, false), (vitals.HasShield, vitals.ShieldIsFull, vitals.IsFullHealth, vitals.IsDbno));
 
         PlayerDamageOutcome first = vitals.ApplyDamage(bullet);
         Assert.Equal(98.5, first.CurrentHealth, precision: 6);
@@ -228,9 +229,9 @@ public sealed class PlayerVitalsTests
         Assert.Equal("player 42 hit by operator on Body with Thermal 10 (dominant Thermal): raw 10 health 100 -> 90 shield 0 -> 0 durability -0",
             Assert.Single(session.Raid.PlayerDamage.Events));
 
-        // Damage stops at the health floor.
+        // Damage is lethal: the last health downs the character.
         vitals.ApplyDamage(new PlayerHit(ArcDamageType.ArmorBypass, 500, ArmorZone.Head));
-        Assert.Equal(TestGameData.Raid.PlayerDamage.HealthFloor, vitals.Health);
+        Assert.Equal((0.0, PlayerStateStatus.Dbno), (vitals.Health, vitals.Status));
     }
 
     [Fact]

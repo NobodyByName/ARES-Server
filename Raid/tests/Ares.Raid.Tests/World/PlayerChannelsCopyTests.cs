@@ -20,6 +20,7 @@ public sealed class PlayerChannelsCopyTests
         "_abilityKeys",
         "_abilityDefaults",
         "_healingEffectDefaults",
+        "_downedEffectDefaults",
         "_animationKeys",
         "_emoteKeys",
     ];

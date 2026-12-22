@@ -1,5 +1,7 @@
 using System.Globalization;
 using Ares.Common.Game.Players;
+using Ares.Raid.World.Movement;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Players;
@@ -23,14 +25,18 @@ public sealed class PlayerDamageLog
     /// <param name="hit">The hit.</param>
     /// <param name="source">What dealt it, for the log: an ARC, or an operator.</param>
     /// <param name="shown">Where it came from and where it landed, as clients are shown it.</param>
+    /// <param name="cause">What a downing or killing hit counts as.</param>
     /// <returns>What the hit did.</returns>
-    public PlayerDamageOutcome Apply(RaidPlayer player, PlayerHit hit, string source, PlayerHitSource shown)
+    public PlayerDamageOutcome Apply(RaidPlayer player, PlayerHit hit, string source, PlayerHitSource shown, PlayerDeathCause cause = PlayerDeathCause.Damage)
     {
         ArgumentNullException.ThrowIfNull(player);
         ArgumentNullException.ThrowIfNull(hit);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(shown);
-        PlayerDamageOutcome outcome = player.Vitals.ApplyDamage(hit);
+        PlayerStateStatus before = player.Vitals.Status;
+        double dbnoHealth = player.Vitals.DbnoHealth;
+        PlayerDamageOutcome outcome = player.Vitals.ApplyDamage(hit, new DamageTaken(shown.ImpactLocation, shown.AttackOrigin,
+            TotalDamage: hit.Damage.Sum(part => part.Amount)), cause);
         if (outcome.RawDamage <= 0)
         {
             return outcome;
@@ -39,8 +45,18 @@ public sealed class PlayerDamageLog
         player.Hits.Add(new PlayerHitReport(outcome, shown, hit.Zone == ArmorZone.Head));
         string zone = hit.Zone?.ToString() ?? "area";
         string damage = string.Join(" + ", hit.Damage.Select(part => string.Create(CultureInfo.InvariantCulture, $"{part.Type} {part.Amount:0.###}")));
+        PlayerStateStatus after = player.Vitals.Status;
+        string life = (before, after) switch
+        {
+            (PlayerStateStatus.Alive, PlayerStateStatus.Dbno) => " (downed)",
+            (_, PlayerStateStatus.Dead) when before != PlayerStateStatus.Dead => " (killed)",
+            _ => "",
+        };
+        string downed = before == PlayerStateStatus.Dbno
+            ? string.Create(CultureInfo.InvariantCulture, $" downed health {dbnoHealth:0.###} -> {player.Vitals.DbnoHealth:0.###}")
+            : "";
         _events.Add(string.Create(CultureInfo.InvariantCulture,
-            $"player {player.Id} hit by {source} on {zone} with {damage} (dominant {outcome.DamageType}): raw {outcome.RawDamage:0.###} health {outcome.PreviousHealth:0.###} -> {outcome.CurrentHealth:0.###} shield {outcome.PreviousShieldHealth:0.###} -> {outcome.CurrentShieldHealth:0.###} durability -{outcome.DurabilityLost:0.#####}{(outcome.FloorClamped ? " (health floor)" : "")}{(outcome.ShieldBroke ? " (shield broke)" : "")}"));
+            $"player {player.Id} hit by {source} on {zone} with {damage} (dominant {outcome.DamageType}): raw {outcome.RawDamage:0.###} health {outcome.PreviousHealth:0.###} -> {outcome.CurrentHealth:0.###}{downed} shield {outcome.PreviousShieldHealth:0.###} -> {outcome.CurrentShieldHealth:0.###} durability -{outcome.DurabilityLost:0.#####}{(outcome.FloorClamped ? " (health floor)" : "")}{(outcome.ShieldBroke ? " (shield broke)" : "")}{life}"));
 
         return outcome;
     }

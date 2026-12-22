@@ -10,6 +10,7 @@ using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Control;
@@ -59,7 +60,8 @@ public sealed class DamWorlds : IWorldLifecycle, IRaidWorld
             catalog,
             [KnownEnums.NetRole, KnownEnums.GamePhase, KnownEnums.ViewTargetBlendFunction, DoorClasses.InteractionState,
                 DoorClasses.ExploitPreventionAreaState, ExtractionClasses.StateEnum, KnownEnums.ItemContainerSoundState, KnownEnums.ItemEndUseReason,
-                KnownEnums.ItemUseEffectPositionSource, KnownEnums.EmoteLocoMode, KnownEnums.EmoteQuickReplyState, KnownEnums.PingBroadcastType],
+                KnownEnums.ItemUseEffectPositionSource, KnownEnums.EmoteLocoMode, KnownEnums.EmoteQuickReplyState, KnownEnums.PingBroadcastType,
+                DownedProtocol.PlayerStateStatusEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         Doors = new DoorCatalog(Replication, paths, gameData.Map, gameData.Data.Items);

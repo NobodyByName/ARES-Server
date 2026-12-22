@@ -188,12 +188,12 @@ public sealed class RaidAdminTests
         RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
 
         AdminResult blunt = await Run(admin, "damage", "42", "30");
-        AdminResult thermal = await Run(admin, "damage", "42", "500", "thermal");
+        AdminResult thermal = await Run(admin, "damage", "42", "69", "thermal");
         AdminResult partial = await Run(admin, "heal", "42", "20");
         AdminResult full = await Run(admin, "heal", "42");
 
         Assert.Equal((200, "42 took 30 Blunt damage on the body: health 100 -> 70, shield 0 -> 0."), (blunt.StatusCode, Assert.Single(blunt.Reply.Lines)));
-        Assert.Equal((200, "42 took 500 Thermal damage on the body: health 70 -> 1, shield 0 -> 0."), (thermal.StatusCode, Assert.Single(thermal.Reply.Lines)));
+        Assert.Equal((200, "42 took 69 Thermal damage on the body: health 70 -> 1, shield 0 -> 0."), (thermal.StatusCode, Assert.Single(thermal.Reply.Lines)));
         Assert.Equal((200, "42 healed by 20: health 21."), (partial.StatusCode, Assert.Single(partial.Reply.Lines)));
         Assert.Equal((200, "42 healed by 79: health 100."), (full.StatusCode, Assert.Single(full.Reply.Lines)));
         Assert.Equal(2, session.Raid.PlayerDamage.Events.Count);

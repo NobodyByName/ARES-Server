@@ -160,6 +160,22 @@ internal sealed class PlayerElevators : IPlayerFamily
     /// <summary>The player left with an elevator: their descend hold ends with it.</summary>
     public void Depart() => _descent = null;
 
+    /// <summary>
+    /// The character died: its descend hold ends. A downed character keeps it (the descend switches are usable while
+    /// downed).
+    /// </summary>
+    /// <param name="player">The player's channels.</param>
+    public void Interrupt(IPlayerChannelsContext player)
+    {
+        if (_descent is not { } descent)
+        {
+            return;
+        }
+
+        player.Raid.ExtractionStates.CancelDescent(descent.Point.Index, player.Member.Id);
+        _descent = null;
+    }
+
     // An elevator is loud from its call until its doors open, and again while they close as it leaves: ARCs in earshot hear it.
     private static void Sound(RaidWorld raid, double now)
     {

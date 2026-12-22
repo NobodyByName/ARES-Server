@@ -282,7 +282,7 @@ public sealed partial class PlayerChannels
                 // The character spawns in immobile with its input disabled; the client turns its body to the view
                 // direction while it is. The effect lasts from the character's creation, so most of it passes
                 // behind the loading screen.
-                (ObjectExports classDefaults, _, ulong spawnInEffect, _) = ClassDefaultExports();
+                (ObjectExports classDefaults, _, ulong spawnInEffect, _, _) = ClassDefaultExports();
                 _keys = [sender.Queue(Bunches.Exports(classDefaults, [spawnInEffect]))];
                 Phase = DeliveryPhase.SpawnInEffectExportPending;
                 return true;

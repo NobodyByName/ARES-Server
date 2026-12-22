@@ -133,6 +133,10 @@ internal sealed partial class PlayerPawnFrames
     public void SucceedInteraction() =>
         _interaction = _interaction is { } ended ? ended with { Event = LastInteractionEvent.Succeeded } : null;
 
+    /// <summary>The server-run interaction, if any, was cut short: the frames show it failed.</summary>
+    public void FailInteraction() =>
+        _interaction = _interaction is { } ended ? ended with { Event = LastInteractionEvent.Failed } : null;
+
     /// <summary>Numbers a new server-run interaction.</summary>
     /// <returns>Its sequence number.</returns>
     public uint NextInteractionSequence() => ++_interactionCount;
@@ -358,7 +362,17 @@ internal sealed partial class PlayerPawnFrames
         bool healthChanged = health != _health;
         if (weightChanged || healthChanged)
         {
-            Queue(sender, keys, raid.State.CharacterAttributesContent(actors, weightChanged ? weight : null, healthChanged ? health : null, _health).Write);
+            StableSubobjectContent attributes = raid.State.CharacterAttributesContent(actors, weightChanged ? weight : null, healthChanged ? health : null, _health);
+            if (!weightChanged && member.Vitals.IsDbno && (health with { DbnoHealth = _health.DbnoHealth }) == _health)
+            {
+                // A downed character's bleed changes only its downed health: the update goes unreliable, the next one follows anyway.
+                sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Pawn, attributes.Write));
+            }
+            else
+            {
+                Queue(sender, keys, attributes.Write);
+            }
+
             _weight = weightChanged ? weight : _weight;
             _health = health;
         }

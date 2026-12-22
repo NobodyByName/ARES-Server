@@ -1,5 +1,8 @@
 using Ares.Common.Game.Players;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Movement;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Players;
@@ -16,16 +19,17 @@ public sealed record PlayerBaseVitals(double MaxHealth, double DbnoMaxHealth);
 public readonly record struct ShieldVitals(double Health, double MaxHealth, double MitigationPerPlate);
 
 /// <summary>
-/// A player's character health and shield. The raid server owns them; the player's channels keep the client's
-/// attribute sets and health component equal to them on their next service. The shield is the inventory's equipped
-/// shield: equipping one shows its health (its item's <see cref="ContainerItem.ArmorValue"/>, full until drained; a broken
-/// one has none), unequipping clears it.
+/// A player's character health, shield and life state. The raid server owns them; the player's channels keep the
+/// client's attribute sets and health component equal to them on their next service. The shield is the inventory's
+/// equipped shield: equipping one shows its health (its item's <see cref="ContainerItem.ArmorValue"/>, full until drained;
+/// a broken one has none), unequipping clears it. How the character goes down, bleeds out, dies and is revived is in
+/// <c>PlayerVitals.Downed.cs</c>.
 /// <para>
 /// Not thread-safe: the raid's game loop owns it. Damage from ARCs (their world advances while the players' channels are
 /// serviced) and from operator commands (run between packets) both arrive on that loop.
 /// </para>
 /// </summary>
-public sealed class PlayerVitals
+public sealed partial class PlayerVitals
 {
     private readonly PlayerDamageRules _rules;
     private readonly RaidInventory _inventory;
@@ -34,12 +38,19 @@ public sealed class PlayerVitals
     /// <param name="baseVitals">The character's base vitals.</param>
     /// <param name="rules">The player damage rules.</param>
     /// <param name="inventory">The player's inventory, whose equipped shield the vitals show.</param>
+    /// <param name="downed">The character's downed and death settings from the game data; without them it never goes down.</param>
+    /// <param name="downedSettings">The downed rules the game files do not hold; the official ones by default.</param>
+    /// <param name="clock">The raid's world time in seconds, which damage and crawling are timed by; without it they happen at the latest time given to <see cref="Advance"/>.</param>
     /// <exception cref="ArgumentOutOfRangeException">A base value is not a positive finite number.</exception>
-    public PlayerVitals(PlayerBaseVitals baseVitals, PlayerDamageRules rules, RaidInventory inventory)
+    public PlayerVitals(PlayerBaseVitals baseVitals, PlayerDamageRules rules, RaidInventory inventory, PlayerDownedDefinition? downed = null,
+        PlayerDownedSettings? downedSettings = null, Func<double>? clock = null)
     {
         ArgumentNullException.ThrowIfNull(baseVitals);
         _rules = rules ?? throw new ArgumentNullException(nameof(rules));
         _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
+        _downedData = downed;
+        _downedSettings = downedSettings ?? PlayerDownedSettings.Default;
+        _clock = clock;
         MaxHealth = Positive(baseVitals.MaxHealth, nameof(baseVitals));
         DbnoMaxHealth = Positive(baseVitals.DbnoMaxHealth, nameof(baseVitals));
         Health = MaxHealth;
@@ -64,9 +75,6 @@ public sealed class PlayerVitals
     /// <summary>Whether the character has its maximum health.</summary>
     public bool IsFullHealth => Health >= MaxHealth;
 
-    /// <summary>Whether the character is downed; never yet, as characters are not downed.</summary>
-    public static bool IsDbno => false;
-
     /// <summary>Whether a shield with positive durability is equipped.</summary>
     public bool HasShield => _inventory.ShieldType is not null;
 
@@ -82,17 +90,30 @@ public sealed class PlayerVitals
     /// <summary>
     /// Applies a hit (<see cref="PlayerDamageCalculator.Damage"/>) with the equipped shield's health, mitigation, coverage
     /// and durability loss: the character loses the health damage (down to the rules' health floor) and the shield the
-    /// shield damage; the shield keeps its durability while durability is not modelled. Raises <see cref="Damaged"/> when anything changed.
+    /// shield damage; the shield keeps its durability while durability is not modelled. A hit that takes the last health
+    /// of a character who is up downs them when damage is lethal (<see cref="PlayerDowning.Hit"/>); a downed character's
+    /// health damage comes off their downed health and kills them at 0. A dead character takes no damage. Raises
+    /// <see cref="Damaged"/> when anything changed.
     /// </summary>
     /// <param name="hit">The hit.</param>
+    /// <param name="taken">Where the hit came from and landed, which the death animation of a downing or killing hit reads; null when unknown.</param>
+    /// <param name="cause">What a downing or killing hit counts as.</param>
     /// <returns>What the hit did.</returns>
-    public PlayerDamageOutcome ApplyDamage(PlayerHit hit)
+    public PlayerDamageOutcome ApplyDamage(PlayerHit hit, DamageTaken? taken = null, PlayerDeathCause cause = PlayerDeathCause.Damage)
     {
         ArgumentNullException.ThrowIfNull(hit);
+        double now = Now();
+        Advance(now);
         // Item durability is not modelled yet: shields keep their durability, whatever damage they take.
         PlayerShield shield = _inventory.ShieldType is { } type
             ? new PlayerShield(_inventory.ShieldHealth, type.MaxArmorHealth, type.DamageMitigationPerPlate, PlayerShield.CoverageOf(type.ArmorZones), 0)
             : PlayerShield.None;
+        if (Status == PlayerStateStatus.Dead)
+        {
+            ArcDamageType dominant = hit.Damage.Count > 0 ? hit.Damage[0].Type : ArcDamageType.Blunt;
+            return new PlayerDamageOutcome(dominant, 0, 0, 0, Health, Health, false, shield.Health, shield.Health, 0);
+        }
+
         PlayerDamageOutcome outcome = PlayerDamageCalculator.Damage(_rules, hit, shield, Health);
         bool changed = !outcome.CurrentHealth.Equals(Health);
         Health = outcome.CurrentHealth;
@@ -106,6 +127,12 @@ public sealed class PlayerVitals
             changed |= _inventory.WearShield(outcome.DurabilityLost);
         }
 
+        if (outcome.RawDamage > 0 && taken is not null)
+        {
+            LatestDamage = taken;
+        }
+
+        changed |= Hit(outcome, now, cause);
         if (changed)
         {
             Damaged?.Invoke(outcome);
@@ -114,7 +141,7 @@ public sealed class PlayerVitals
         return outcome;
     }
 
-    /// <summary>Heals the character, up to <see cref="MaxHealth"/>.</summary>
+    /// <summary>Heals the character, up to <see cref="MaxHealth"/>; a downed or dead character is not healed.</summary>
     /// <param name="amount">Health to give.</param>
     /// <returns>The health given: <paramref name="amount"/>, less what would pass the maximum.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The amount is negative or not a finite number.</exception>
@@ -123,6 +150,11 @@ public sealed class PlayerVitals
         if (!double.IsFinite(amount) || amount < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(amount), amount, "The healing must be a finite, non-negative number.");
+        }
+
+        if (Status != PlayerStateStatus.Alive)
+        {
+            return 0;
         }
 
         double before = Health;

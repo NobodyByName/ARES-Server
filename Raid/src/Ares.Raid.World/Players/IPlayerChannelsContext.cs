@@ -1,6 +1,7 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Net.Replication;
 
@@ -146,7 +147,14 @@ internal interface IPlayerChannelsContext
     /// <param name="sender">The connection's sender.</param>
     /// <param name="function">The client function.</param>
     /// <param name="parameters">Its parameters.</param>
-    void QueueControllerCall(ReliableSender sender, string function, Dictionary<string, object?> parameters);
+    /// <param name="reliable">Whether the call goes reliably; an unreliable one may be lost.</param>
+    void QueueControllerCall(ReliableSender sender, string function, Dictionary<string, object?> parameters, bool reliable = true);
+
+    /// <summary>The character's life state as its client was last shown it.</summary>
+    PlayerStateStatus LifeShown { get; }
+
+    /// <summary>The player's own loot ends: their search stops and the container or body they have open closes.</summary>
+    void ReleaseLoot();
 
     /// <summary>
     /// Names the emotes' animation sequences to the client the first time it is asked (<see cref="WorldImports.Animations"/>);

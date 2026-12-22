@@ -2,6 +2,7 @@ using System.Globalization;
 using Ares.Common.Game.Healing;
 using Ares.Common.GameData;
 using Ares.Raid.World.Inventory;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 
@@ -84,8 +85,9 @@ public sealed class ShieldRepairRun
 /// <summary>
 /// The healing items' effects on a character: the completed uses of its healing items restore its health or its equipped
 /// shield's health at once or over time, through its <see cref="PlayerVitals"/>. Heals over time may run together;
-/// each ends after its last heal, once health is full, or when the character takes damage. A shield repair over time
-/// runs alone and ends after its last step, once the shield is full, or when the shield is unequipped or breaks.
+/// each ends after its last heal, once health is full, or when the character takes damage or goes down. A shield repair
+/// over time runs alone and ends after its last step, once the shield is full, when the shield is unequipped or breaks,
+/// or when the character goes down.
 /// Times count in the owning client's input frames.
 /// <para>Not thread-safe: the raid's game loop owns it, like the vitals it changes.</para>
 /// </summary>
@@ -95,6 +97,7 @@ public sealed class PlayerHealing
     private const string Full = "full";
     private const string Damaged = "damaged";
     private const string Removed = "removed";
+    private const string Downed = "downed";
     private const int TickCapacity = 64;
 
     private readonly long _player;
@@ -118,6 +121,13 @@ public sealed class PlayerHealing
         _items = items ?? throw new ArgumentNullException(nameof(items));
         _log = log ?? throw new ArgumentNullException(nameof(log));
         _vitals.Damaged += _ => CancelHealsOverTime();
+        _vitals.StatusChanged += status =>
+        {
+            if (status != PlayerStateStatus.Alive)
+            {
+                CancelHealing();
+            }
+        };
     }
 
     /// <summary>The heals over time running, oldest first.</summary>
@@ -161,7 +171,7 @@ public sealed class PlayerHealing
         get
         {
             ShieldVitals shield = _vitals.Shield;
-            return new RaiderVitals(_vitals.Health, _vitals.MaxHealth, PlayerVitals.IsDbno, shield.Health, shield.MaxHealth, _heals.Count > 0, ShieldRepair is not null);
+            return new RaiderVitals(_vitals.Health, _vitals.MaxHealth, _vitals.IsDbno, shield.Health, shield.MaxHealth, _heals.Count > 0, ShieldRepair is not null);
         }
     }
 
@@ -261,6 +271,17 @@ public sealed class PlayerHealing
         {
             End(run, Damaged);
         }
+    }
+
+    // Going down ends every heal over time (the downed status removes the healing over time effects) and the shield repair.
+    private void CancelHealing()
+    {
+        foreach (HealOverTimeRun run in _heals.ToArray())
+        {
+            End(run, Downed);
+        }
+
+        EndRepair(Downed);
     }
 
     // Applies the heals due by the frame, none on the application frame and none once health is full; returns why the heal

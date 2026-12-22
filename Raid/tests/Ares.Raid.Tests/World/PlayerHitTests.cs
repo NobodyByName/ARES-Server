@@ -3,6 +3,7 @@ using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
@@ -82,6 +83,27 @@ public sealed class PlayerHitTests
         Assert.True(logged.Pattern.Shots > 0);
         Assert.Equal(0, logged.Pattern.ReachedTarget);
         Assert.Empty(landed);
+    }
+
+    [Theory]
+    [InlineData(PlayerStateStatus.Dbno)]
+    [InlineData(PlayerStateStatus.Dead)]
+    public void A_wasp_stops_firing_at_its_target_once_it_is_down_and_no_later_bullet_reaches_it(PlayerStateStatus status)
+    {
+        (WorldArcs arcs, WorldArc arc, List<ArcSensedPlayer> players, List<(ArcBulletHit Hit, double At)> landed, Action<double> run) = Raid();
+        players.Add(new ArcSensedPlayer(Target, s_near, default, CharacterStance.Stand, false, LocoMode.Still, null));
+        run(20);
+        Assert.NotEmpty(arcs.ShotEvents);
+
+        // Down at 20 s: the next look drops it, which cuts a running pattern short; bullets already flying may still land.
+        players[0] = players[0] with { Stance = CharacterStance.Dbno, Status = status };
+        run(1);
+        int landedSoon = landed.Count;
+        run(20);
+
+        Assert.DoesNotContain(arcs.FireLog(arc).Since(0).OfType<ArcShotMessage>(), shot => shot.Time > 20.5);
+        Assert.Equal(landedSoon, landed.Count);
+        Assert.Equal((ArcAiState.Idle, 0UL), (arcs.AiState(arc).Alertness, arcs.AiState(arc).Target));
     }
 
     [Fact]
@@ -197,7 +219,7 @@ public sealed class PlayerHitTests
     }
 
     [Fact]
-    public void Operator_damage_shows_a_hit_from_no_one_that_never_takes_the_last_health_and_healing_only_the_health()
+    public void Operator_damage_shows_a_hit_from_no_one_and_healing_only_the_health()
     {
         ScriptedPlayer session = new(loadout: InventoryTests.StandardLoadout());
         Vector3D at = session.Member.Spawn.Location;
@@ -205,8 +227,8 @@ public sealed class PlayerHitTests
         WorldPlayer player = session.Player;
 
         session.Sent.Clear();
-        Assert.Equal(AdminRefusal.None, session.Channels.Damage(1000, ArcDamageType.ArmorBypass, out PlayerDamageOutcome? outcome));
-        Assert.Equal(TestGameData.Raid.PlayerDamage.HealthFloor, outcome!.CurrentHealth);
+        Assert.Equal(AdminRefusal.None, session.Channels.Damage(99, ArcDamageType.ArmorBypass, out PlayerDamageOutcome? outcome));
+        Assert.Equal(1, outcome!.CurrentHealth);
         (frame, time) = Stand(session, frame, time, at, 0.3);
 
         List<(ChannelBunch Bunch, StableSubobjectContent Content)> sent = VitalsBunches(session);

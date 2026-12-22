@@ -20,16 +20,17 @@ public sealed class RaidPlayer
     private double _spawnedAt = double.NegativeInfinity;
 
     internal RaidPlayer(RaidGameData gameData, long id, PlayerLoadout loadout, IReadOnlyList<CompactPlayerProfile> profiles, SpawnPlacement spawn,
-        PlayerHealingLog healingLog)
+        PlayerHealingLog healingLog, Func<double> worldTime)
     {
         Id = id;
         Loadout = loadout;
         Profiles = profiles;
         Spawn = spawn;
         Inventory = new RaidInventory(gameData.Items, loadout);
-        Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory);
+        Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime);
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals);
+        Vitals.Died += death => Die(gameData, death);
     }
 
     /// <summary>The player's user id.</summary>
@@ -88,7 +89,7 @@ public sealed class RaidPlayer
     public bool Connected => Volatile.Read(ref _connected);
 
     /// <summary>
-    /// How the player's raid ended and what they carry home, frozen when they departed with an elevator or left the raid;
+    /// How the player's raid ended and what they carry home, frozen when they departed with an elevator, died or left the raid;
     /// null before that, for a player who left without ever connecting, and when an item sits where Host cannot keep it.
     /// </summary>
     public PlayerRaidEnd? End => Volatile.Read(ref _end);
@@ -112,6 +113,18 @@ public sealed class RaidPlayer
     /// <summary>Raid clock at which the character was first spawned for the player's client; null before that.</summary>
     public double? SpawnedAt => Volatile.Read(ref _spawnedAt) is var at && double.IsFinite(at) ? at : null;
 
+    /// <summary>
+    /// The character's body once it died: it stays in the raid with the items the player dropped, also after the player
+    /// left. Null while the character lives. Owned by the raid's game loop.
+    /// </summary>
+    public PlayerBody? Body { get; private set; }
+
+    /// <summary>
+    /// Whether the player's character stays in the raid when the player leaves it: it was spawned and did not leave with
+    /// an elevator. One still alive is killed in place (see <see cref="RaidWorld.Tick"/>) and leaves its body.
+    /// </summary>
+    public bool LeavesBody => Connected && SpawnedAt is not null && !Departed;
+
     // A player who connected and leaves without having departed has lost the raid: only the Safe Pocket items come home.
     // The result is frozen before the player is marked as left, so whoever sees Left also sees the result.
     internal void Leave()
@@ -133,9 +146,20 @@ public sealed class RaidPlayer
 
     internal void Connect() => Volatile.Write(ref _connected, true);
 
-    // The first outcome stays: a departed player who later leaves keeps their extraction. An inventory Host cannot
-    // keep leaves no result, so Host returns the original loadout unchanged.
-    private void Freeze(string outcome)
+    // The death loses the raid at once (a later leave keeps it) and leaves the body: the Safe Pocket items go home when
+    // the settings keep them, or when the player already left and took them; otherwise they drop with the rest.
+    private void Die(RaidGameData gameData, PlayerDeath death)
+    {
+        bool keepSafePocket = gameData.PlayerDowned.KeepSafePocketOnDeath || Left;
+        Freeze(RaidOutcomes.Lost, keepSafePocket);
+        Body = new PlayerBody(death.At, Inventory.DeathDrops(gameData.Data.PlayerDowned, gameData.Data.Items, keepSafePocket),
+            gameData.PlayerDowned.BodyLifetimeSeconds);
+    }
+
+    // The first outcome stays: a departed player who later leaves keeps their extraction, a dead one their loss. An
+    // inventory Host cannot keep leaves no result, so Host returns the original loadout unchanged. A lost raid without
+    // the Safe Pocket brings nothing home.
+    private void Freeze(string outcome, bool keepsItems = true)
     {
         if (End is not null)
         {
@@ -144,7 +168,7 @@ public sealed class RaidPlayer
 
         try
         {
-            Interlocked.CompareExchange(ref _end, new PlayerRaidEnd(outcome, Inventory.CarriedHome(outcome)), null);
+            Interlocked.CompareExchange(ref _end, new PlayerRaidEnd(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []), null);
         }
         catch (InvalidOperationException)
         {
@@ -181,5 +205,8 @@ public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<Pe
 
 /// <summary>How a player's raid ended and what they carry home.</summary>
 /// <param name="Outcome">See <see cref="RaidOutcomes"/>.</param>
-/// <param name="Items">The carried items: the whole loadout after an extraction, only the Safe Pocket items after a lost raid.</param>
+/// <param name="Items">
+/// The carried items: the whole loadout after an extraction, only the Safe Pocket items after a lost raid (none after a
+/// death whose body keeps them).
+/// </param>
 public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> Items);

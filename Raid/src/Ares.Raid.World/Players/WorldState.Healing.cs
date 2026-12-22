@@ -62,11 +62,15 @@ public sealed partial class WorldState
     public static AbilityGrant? HealingEffectClass(HealingItemDefinition item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        if (item.EffectClass is not { } path)
-        {
-            return null;
-        }
+        return item.EffectClass is { } path ? EffectClass(path) : null;
+    }
 
+    /// <summary>The class default a gameplay effect class is exported as.</summary>
+    /// <param name="path">The effect's class path.</param>
+    /// <returns>The effect's class.</returns>
+    public static AbilityGrant EffectClass(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
         int dot = path.LastIndexOf('.');
         return dot > 0 ? new AbilityGrant(path[..dot], path[(dot + 1)..]) : throw new InvalidOperationException($"Effect class {path} has no package");
     }

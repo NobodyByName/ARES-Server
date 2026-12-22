@@ -226,6 +226,40 @@ internal sealed class PlayerLoot : IPlayerFamily
         }
     }
 
+    /// <summary>
+    /// The character went down: its search ends unsuccessfully and the container it has open closes with what it left
+    /// inside, so others may search it. Its client is told the interaction ended by the caller.
+    /// </summary>
+    /// <param name="player">The player's channels.</param>
+    /// <param name="sender">The connection's sender.</param>
+    /// <returns>Whether a search or an open container ended.</returns>
+    public bool Interrupt(IPlayerChannelsContext player, ReliableSender sender)
+    {
+        RaidWorld raid = player.Raid;
+        _press = null;
+        _closeRequested = false;
+        LootContainer? ended = _search?.Container ?? _open?.Container;
+        if (_search is { } search)
+        {
+            raid.LootStates.Release(search.Container.Index, player.Member.Id);
+            _search = null;
+        }
+
+        if (_open is { } open)
+        {
+            Close(player, open.Container);
+        }
+
+        if (ended is null)
+        {
+            return false;
+        }
+
+        Push(sender, raid, ended);
+        player.ShownInteractionEvent(LastInteractionEvent.Failed);
+        return true;
+    }
+
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => Searchable(player.Raid, target) is not null;
 

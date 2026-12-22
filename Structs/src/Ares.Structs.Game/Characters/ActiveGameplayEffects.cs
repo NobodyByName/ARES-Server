@@ -62,6 +62,9 @@ public static class ActiveGameplayEffects
     /// <summary>The level of an effect applied at its default level.</summary>
     public const float DefaultLevel = 1;
 
+    /// <summary>The duration of an effect that lasts until it is removed (<c>FGameplayEffectConstants::INFINITE_DURATION</c>).</summary>
+    public const float InfiniteDuration = -1;
+
     private const int ContextBits = 12;
     private const uint UnknownContext = 2;
     private const int ContextReplicatedMembers = 7;

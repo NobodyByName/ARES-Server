@@ -15,12 +15,12 @@ namespace Ares.Raid.Tests.World;
 
 public sealed class DepartureTests
 {
-    private const int ControllerChannel = 2;
+    internal const int ControllerChannel = 2;
 
     // The server's wait for the client's readiness before it sends the client back to the main menu.
     private const double FallbackSeconds = 20.0;
 
-    private const string EndOfRoundPrefix = "EOR.";
+    internal const string EndOfRoundPrefix = "EOR.";
 
     [Fact]
     public void A_player_inside_a_leaving_elevator_gets_the_end_of_round_in_order()
@@ -220,7 +220,7 @@ public sealed class DepartureTests
         return new Vector3D(placement.Location.X + offset.X, placement.Location.Y + offset.Y, placement.Location.Z + offset.Z);
     }
 
-    private static ActorContentBlock ReadyToSpectate(ScriptedPlayer session) =>
+    internal static ActorContentBlock ReadyToSpectate(ScriptedPlayer session) =>
         session.Raid.State.Replication.Calls().Call(ClassPaths.PioneerSpectatorManagerComponent, FunctionNames.ServerReadyToSpectate, new Dictionary<string, object?>(), RpcDirection.Server);
 
     private static Dictionary<string, object?> Members(Dictionary<string, object?> parameters, string name) =>
@@ -228,7 +228,7 @@ public sealed class DepartureTests
 
     // The calls sent on the controller channel, in order: the controller's by name, its end-of-round component's with
     // a prefix; other content of the channel is skipped.
-    private static List<(string Name, Dictionary<string, object?> Parameters)> Calls(ScriptedPlayer session)
+    internal static List<(string Name, Dictionary<string, object?> Parameters)> Calls(ScriptedPlayer session)
     {
         RpcCodec codec = session.Raid.State.Replication.Calls(session.Raid.State.Objects([session.Player.Controller]));
         List<(string, Dictionary<string, object?>)> result = [];

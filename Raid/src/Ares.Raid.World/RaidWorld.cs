@@ -12,6 +12,7 @@ using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -237,15 +238,16 @@ public sealed class RaidWorld
     public ExtractionStates ExtractionStates { get; }
 
     /// <summary>
-    /// The players still in the raid (not left, not departed with an elevator) whose last reported location is inside an
-    /// elevator's extraction zone.
+    /// The players still in the raid (not left, not departed with an elevator, not dead; a downed one counts) whose last
+    /// reported location is inside an elevator's extraction zone.
     /// </summary>
     /// <param name="elevator">Elevator index.</param>
     /// <returns>Their user ids.</returns>
     public IReadOnlyList<long> PlayersInside(int elevator)
     {
         ExtractionPoint point = Extraction.Points[elevator];
-        return [.. Players.Where(player => player is { Left: false, Departed: false, Motion: { } motion } && point.Contains(motion.Motion.Position)).Select(player => player.Id)];
+        return [.. Players.Where(player => player is { Left: false, Departed: false, Vitals.IsDead: false, Motion: { } motion } && point.Contains(motion.Motion.Position))
+            .Select(player => player.Id)];
     }
 
     /// <summary>The current world locations of the players still in the raid.</summary>
@@ -285,6 +287,9 @@ public sealed class RaidWorld
 
     /// <summary>Where the raid's players' healing is logged. Written on the game loop only.</summary>
     public PlayerHealingLog HealingLog { get; } = new();
+
+    /// <summary>Where the raid's players' life steps (downed, death, the death exit) are logged. Written on the game loop only.</summary>
+    public PlayerLifeLog LifeLog { get; } = new();
 
     /// <summary>Most players the raid can hold: one per spawn point of its eligible player starts.</summary>
     private int MaxPlayers => _starts.Sum(start => start.SpawnPoints.Count);
@@ -328,8 +333,9 @@ public sealed class RaidWorld
             }
 
             long[] members = [.. players];
-            _players.AddRange(players.Select((id, slot) => new RaidPlayer(GameData, id, LoadoutOf(loadouts, id)
-                ?? throw new WorldPreparationException("A player of the party has no loadout"), profiles, Spawns.Place(GameData.Map, start, slot), HealingLog)
+            RaidPlayer[] added = [.. players.Select((id, slot) => new RaidPlayer(GameData, id, LoadoutOf(loadouts, id)
+                ?? throw new WorldPreparationException("A player of the party has no loadout"), profiles, Spawns.Place(GameData.Map, start, slot), HealingLog,
+                () => WorldSeconds(Clock()))
             {
                 Appearance = appearances?.FirstOrDefault(appearance => appearance.UserId == id),
                 Party = members,
@@ -367,23 +373,50 @@ public sealed class RaidWorld
     public Func<double> Clock { get; }
 
     /// <summary>
-    /// Advances what the whole raid shares once per server tick, before the tick's player services: the ARCs. From the
-    /// first tick on, player services no longer advance them.
+    /// Advances what the whole raid shares once per server tick, before the tick's player services: the ARCs, then the
+    /// downed players' bleed. From the first tick on, player services no longer advance them.
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Tick(double now)
     {
         _ticked = true;
         Arcs.Advance(now);
+        AdvancePlayers(now);
     }
 
-    /// <summary>Advances the ARCs to a player service's time in a raid that no server tick drives (served without ticks).</summary>
+    /// <summary>
+    /// Advances the ARCs and the downed players' bleed to a player service's time in a raid that no server tick drives
+    /// (served without ticks).
+    /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     internal void AdvanceArcsWithoutTicks(double now)
     {
-        if (!_ticked)
+        if (_ticked)
         {
-            Arcs.Advance(now);
+            return;
+        }
+
+        Arcs.Advance(now);
+        AdvancePlayers(now);
+        Flares.Advance(now);
+    }
+
+    // Runs the bleed of the players still in the raid up to the time. The character of a player who left the raid without
+    // extracting is killed where it stands: it stays as their body.
+    private void AdvancePlayers(double now)
+    {
+        double world = WorldSeconds(now);
+        foreach (RaidPlayer player in Players)
+        {
+            switch (player)
+            {
+                case { Left: false, Departed: false }:
+                    player.Vitals.Advance(world);
+                    break;
+                case { Left: true, LeavesBody: true, Vitals.IsDead: false }:
+                    player.Vitals.Kill(PlayerDeathCause.Abandoned);
+                    break;
+            }
         }
     }
 

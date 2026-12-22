@@ -18,8 +18,8 @@ namespace Ares.Raid.World.Players;
 /// One player's actor channels after Join: exports, controller/player state and HUD before world play,
 /// then the squad, character, components and restart; after possession, input acknowledgements, the first blackboard frame,
 /// level streaming requests, ability grants, the doors and ladders of visible cells, the loot containers, the items
-/// lying in the world, the extraction elevators, and the other players of the raid with their movement; once an elevator leaves with the
-/// player, the end of their round.
+/// lying in the world, the extraction elevators, and the other players of the raid with their movement and their bodies;
+/// once an elevator leaves with the player or their character dies, the end of their round.
 /// </summary>
 public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsContext
 {
@@ -49,7 +49,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private HashSet<string> _visibleLevels = new(StringComparer.Ordinal);
     private double? _visibleLevelsChangedAt;
     private bool _surrenderToCommit;
-    private bool _surrendered;
+    private bool _giveUpToCommit;
+    private bool _readyToSpectateToCommit;
     private Dictionary<string, int> _ignoredCalls = new(StringComparer.Ordinal);
 
     private InputHistory _input = new();
@@ -231,6 +232,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceSpawnInEffect(io.Sender, now);
         ServiceAbilities(io.Sender);
         ServiceHealingEffects(io.Sender);
+        ServiceDowned(io.Sender, now);
         ServiceEmote(io.Sender);
         foreach (IPlayerFamily family in Families)
         {
@@ -254,11 +256,23 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     public void Commit()
     {
-        if (_surrenderToCommit)
+        // A surrender kills the character, up or downed; a give-up only a downed one. Its death exit follows. A character
+        // that left with an elevator is out of the raid already. The life log takes each request before what it does.
+        LogLifeRequest(_surrenderToCommit, PlayerLifeLog.SurrenderReceived);
+        LogLifeRequest(_giveUpToCommit, PlayerLifeLog.GiveUpReceived);
+        LogLifeRequest(_readyToSpectateToCommit, PlayerLifeLog.ReadyToSpectateReceived);
+        _readyToSpectateToCommit = false;
+        if (_surrenderToCommit && !_departure.Departed)
         {
-            _surrendered = true;
-            _surrenderToCommit = false;
+            _member.Vitals.Kill(PlayerDeathCause.Surrendered);
         }
+
+        if (_giveUpToCommit && !_departure.Departed)
+        {
+            _member.Vitals.GiveUp();
+        }
+
+        (_surrenderToCommit, _giveUpToCommit) = (false, false);
 
         if (_possessionToCommit)
         {
@@ -277,6 +291,15 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             _inventoryRequests.Clear();
             _weaponRequests.Clear();
             return;
+        }
+
+        if (_member.Vitals.IsDead)
+        {
+            // A dead player's input no longer acts: their items are their body's. The body's simulation runs on.
+            _requests.Clear();
+            _inventoryRequests.Clear();
+            _weaponRequests.Clear();
+            _cancelledUse = null;
         }
 
         foreach (InteractionRequest request in _requests)
@@ -318,6 +341,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             // Late input frames revise the ticks they reach, even when no newer frame arrived. Each newly simulated frame
             // moves with the weapon its own input left in the character's hands, an equip request waits while the frame
             // before it blocks equipping, and a reload stops while that frame blocks reloading.
+            FeedVitals();
             _frames.Movement?.Revise(_input);
             Queue<WeaponInput> weapons = new(_weaponRequests.Where(input => input.Frame < latest).OrderBy(input => input.Frame));
             while (_frames.Movement is { } movement && movement.Frame + 1 < latest)
@@ -330,6 +354,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
                 movement.Advance(_input, _member.Weapons.Armed, _member.Weapons.HeldItem);
             }
+
+            FeedCrawling();
 
             foreach (WeaponInput input in weapons)
             {
@@ -358,16 +384,29 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     public void Closed()
     {
+        LogLife(PlayerLifeLog.ConnectionClosed);
+
         // Whatever the player searched or had open is free for the others again.
         _loot.Release(this);
         if (_surrendered || _departure.Departed)
         {
-            // Keep the reservation valid while the reliable return-to-menu reply (or the end of round) drains.
-            // Only an accepted surrender or a departure with an elevator, followed by connection removal, takes the
-            // player out of the raid.
+            // Keep the reservation valid while the end of round drains. Only a departure with an elevator or the
+            // character's death (a surrender kills it), followed by connection removal, takes the player out of the raid;
+            // a dead character stays as the player's body.
             _member.Leave();
         }
     }
+
+    // A request the client sent in the committed packet goes in the life log.
+    private void LogLifeRequest(bool received, string step)
+    {
+        if (received)
+        {
+            LogLife(step);
+        }
+    }
+
+    private void LogLife(string step) => _raid.LifeLog.Add(_member.Id, step, _raid.WorldSeconds(_raid.Clock()));
 
     private void HandleRequest(InteractionRequest request, double now)
     {
@@ -479,10 +518,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_abilityDefaults is null)
         {
-            (ObjectExports exports, ulong[] defaults, _, IReadOnlyDictionary<string, ulong> healingEffects) = ClassDefaultExports();
-            _abilityKeys = [.. defaults.Concat(healingEffects.Values).Chunk(AbilityExportsPerBunch).Select(group => sender.Queue(Bunches.Exports(exports, group)))];
+            (ObjectExports exports, ulong[] defaults, _, IReadOnlyDictionary<string, ulong> healingEffects, IReadOnlyDictionary<string, ulong> downedEffects) =
+                ClassDefaultExports();
+            _abilityKeys = [.. defaults.Concat(healingEffects.Values).Concat(downedEffects.Values).Chunk(AbilityExportsPerBunch)
+                .Select(group => sender.Queue(Bunches.Exports(exports, group)))];
             _abilityDefaults = defaults;
             _healingEffectDefaults = healingEffects;
+            _downedEffectDefaults = downedEffects;
             return;
         }
 
@@ -522,9 +564,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
     }
 
-    // The class defaults of the Raider's abilities, of the spawn-in effect and of the healing items' heal over time effects
-    // (by class path), with the packages they are in.
-    private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect, IReadOnlyDictionary<string, ulong> HealingEffects) ClassDefaultExports()
+    // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' heal over time effects
+    // and of the downed and dead effects (both by class path), with the packages they are in.
+    private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect, IReadOnlyDictionary<string, ulong> HealingEffects,
+        IReadOnlyDictionary<string, ulong> DownedEffects) ClassDefaultExports()
     {
         IReadOnlyCollection<ObjectExport> existing = _raid.Imports.Exports.Records.Values as IReadOnlyCollection<ObjectExport> ?? [.. _raid.Imports.Exports.Records.Values];
         Dictionary<string, StaticObjectExport> packages = existing.OfType<StaticObjectExport>().Where(record => record.OuterGuid == 0)
@@ -536,7 +579,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
             .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
         int abilities = DefaultAbilities.Raider.Count;
-        foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value)))
+        string[] downed = DownedEffectClasses;
+        foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
+            .Concat(downed.Select(WorldState.EffectClass)))
         {
             if (!packages.TryGetValue(grant.Package, out StaticObjectExport? package))
             {
@@ -552,14 +597,26 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             defaults.Add(classDefault.Guid);
         }
 
+        int downedFirst = abilities + 1 + healing.Length;
         return (new ObjectExports(records), [.. defaults[..abilities]], defaults[abilities],
-            healing.Select((item, index) => (item.EffectClass!, defaults[abilities + 1 + index])).ToDictionary(StringComparer.Ordinal));
+            healing.Select((item, index) => (item.EffectClass!, defaults[abilities + 1 + index])).ToDictionary(StringComparer.Ordinal),
+            downed.Select((path, index) => (path, defaults[downedFirst + index])).ToDictionary(StringComparer.Ordinal));
     }
 
     /// <inheritdoc />
-    void IPlayerChannelsContext.QueueControllerCall(ReliableSender sender, string function, Dictionary<string, object?> parameters) =>
-        sender.Queue(Bunches.Actor(ChannelLayout.Controller, _raid.State.Replication.Calls(_raid.State.Objects(_mapped))
-            .Call(PlayerClasses.PlayerController.Class, function, parameters, RpcDirection.Client)));
+    void IPlayerChannelsContext.QueueControllerCall(ReliableSender sender, string function, Dictionary<string, object?> parameters, bool reliable)
+    {
+        ChannelBunch call = Bunches.Actor(ChannelLayout.Controller, _raid.State.Replication.Calls(_raid.State.Objects(_mapped))
+            .Call(PlayerClasses.PlayerController.Class, function, parameters, RpcDirection.Client));
+        _ = reliable ? sender.Queue(call) : sender.QueueUnreliable(call);
+    }
+
+    /// <inheritdoc />
+    void IPlayerChannelsContext.ReleaseLoot()
+    {
+        _loot.Release(this);
+        _bodyLoot.Release(this);
+    }
 
     /// <inheritdoc />
     (NetObjectReference Instigator, NetObjectReference Causer) IPlayerChannelsContext.HitNames(ReliableSender sender, PlayerHitSource source) =>

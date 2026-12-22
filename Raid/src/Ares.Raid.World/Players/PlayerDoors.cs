@@ -191,6 +191,26 @@ internal sealed class PlayerDoors : IPlayerFamily
         _breach = breach with { Checked = Math.Max(breach.Checked, player.InputFrame ?? breach.Checked) };
     }
 
+    /// <summary>The character went down: its breach ends unsuccessfully, and the door can be breached again.</summary>
+    /// <param name="player">The player's channels.</param>
+    /// <returns>Whether a breach ended.</returns>
+    public bool Interrupt(IPlayerChannelsContext player)
+    {
+        if (_breach is not { } breach)
+        {
+            return false;
+        }
+
+        if (player.Raid.DoorStates.Breaching(breach.Door))
+        {
+            player.Raid.DoorStates.CancelBreach(breach.Door);
+        }
+
+        _breach = null;
+        player.ShownInteractionEvent(LastInteractionEvent.Failed);
+        return true;
+    }
+
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
     {

@@ -595,6 +595,18 @@ public sealed partial class WorldState
         return new StableSubobjectContent(player.Interactor, call);
     }
 
+    /// <summary>A call on the character's interactor component about no interaction in particular: whichever it runs.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="function">Client function of the interactor component.</param>
+    /// <returns>The content.</returns>
+    public StableSubobjectContent InteractorCall(WorldPlayer player, string function)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        ActorContentBlock call = Replication.Calls(Objects([]))
+            .Call(ClassPaths.InteractorComponent, function, new Dictionary<string, object?> { [PropertyNames.Interaction] = 0UL }, RpcDirection.Client);
+        return new StableSubobjectContent(player.Interactor, call);
+    }
+
     /// <summary>Names the controller's end-of-round component.</summary>
     /// <param name="player">The player.</param>
     /// <returns>The exports.</returns>

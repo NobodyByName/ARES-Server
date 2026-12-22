@@ -2,15 +2,17 @@ using System.Globalization;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// A player's departure with an extraction elevator: once an elevator left with the player inside (or an operator
-/// extracted them), the end of their round on the controller, step by step, until the end of the round or the fallback
-/// back to the main menu.
+/// The end of a player's round on the controller, step by step, until the end of the round or the fallback back to the
+/// main menu: after a departure with an extraction elevator (once an elevator left with the player inside, or an operator
+/// extracted them), or after the death of their character, whose body stays in the raid.
 /// </summary>
 internal sealed class PlayerDeparture
 {
@@ -19,9 +21,10 @@ internal sealed class PlayerDeparture
     private const double FallbackSeconds = 20.0;
 
     // This player's departure (the elevator's index, null for an operator extraction, and the server world time it
-    // left), whether an operator asked for an extraction, the export naming the controller's end-of-round component,
-    // and the server world times of each end-of-round step.
+    // left), or the server world time of their defeat; whether an operator asked for an extraction, the export naming the
+    // controller's end-of-round component, and the server world times of each end-of-round step.
     private (int? Elevator, double At)? _departure;
+    private double? _defeatAt;
     private bool _requested;
     private ReliableKey? _endOfRoundExport;
     private double? _transitionAt;
@@ -36,17 +39,22 @@ internal sealed class PlayerDeparture
     public bool Transitioning => _transitionAt is not null;
 
     /// <summary>
-    /// The departure as elevator@server time it left (operator@ for an operator extraction), then each end-of-round step with its server time: transition (the
-    /// client starts its end of round), ready (the client is ready for it), end (the end of round sent) or fallback (no
-    /// ready in time: sent back to the main menu). Empty before a departure.
+    /// The departure as elevator@server time it left (operator@ for an operator extraction, death@ for a defeat), then each
+    /// end-of-round step with its server time: transition (the client starts its end of round), ready (the client is ready
+    /// for it), end (the end of round sent) or fallback (no ready in time: sent back to the main menu). Empty before a
+    /// departure or defeat.
     /// </summary>
-    public string Summary => _departure is not { } departure ? string.Empty : string.Join(' ', ((string?[])[
-        $"{departure.Elevator?.ToString(CultureInfo.InvariantCulture) ?? "operator"}@{PlayerChannels.Seconds(departure.At)}",
+    public string Summary => Start is not { } start ? string.Empty : string.Join(' ', ((string?[])[
+        start,
         _transitionAt is { } transition ? $"transition@{PlayerChannels.Seconds(transition)}" : null,
         _readyAt is { } ready ? $"ready@{PlayerChannels.Seconds(ready)}" : null,
         _endAt is { } end ? $"end@{PlayerChannels.Seconds(end)}" : null,
         _fallbackAt is { } fallback ? $"fallback@{PlayerChannels.Seconds(fallback)}" : null,
     ]).OfType<string>());
+
+    private string? Start => _departure is { } departure
+        ? $"{departure.Elevator?.ToString(CultureInfo.InvariantCulture) ?? "operator"}@{PlayerChannels.Seconds(departure.At)}"
+        : _defeatAt is { } defeat ? $"death@{PlayerChannels.Seconds(defeat)}" : null;
 
     /// <summary>Copies the departure for speculative packet processing; it holds values only.</summary>
     /// <returns>The copy.</returns>
@@ -72,9 +80,10 @@ internal sealed class PlayerDeparture
     /// <summary>
     /// Ends this player's round once an elevator left with them inside (its doors closed): the extraction, the
     /// controller's end-of-round component and its quest progress, the end-of-round data (no experience, no journey),
-    /// the transition to the end-of-round screen and the end of the data. The client then collects its data and says
-    /// when it is ready; the end of the round follows, and the client returns to the main menu by itself. A client that
-    /// never says it is ready is sent back to the main menu.
+    /// the transition to the end-of-round screen and the end of the data. Once their character died and its client was
+    /// shown the death, the defeat instead (<see cref="ServiceDefeat"/>). The client then collects its data and says when
+    /// it is ready; the end of the round follows (after a defeat, with the defeat music first), and the client returns to
+    /// the main menu by itself. A client that never says it is ready is sent back to the main menu.
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="elevators">The player's elevators, whose descend hold ends with the departure.</param>
@@ -84,8 +93,22 @@ internal sealed class PlayerDeparture
     {
         RaidWorld raid = player.Raid;
         double at = raid.WorldSeconds(now);
-        if (_departure is null)
+        if (_departure is null && _defeatAt is null)
         {
+            if (player.Member.Vitals.IsDead)
+            {
+                if (player.LifeShown != PlayerStateStatus.Dead)
+                {
+                    return;
+                }
+
+                _defeatAt = at;
+                player.ReleaseLoot();
+                _endOfRoundExport = sender.Queue(Bunches.Exports(raid.State.EndOfRoundExports(player.Player), [player.Player.EndOfRound]));
+                LogLife(player, PlayerLifeLog.EndOfRoundComponentSent, at);
+                return;
+            }
+
             if ((LeftWithElevator(player, at) ?? (_requested ? (null, at) : null)) is not { } departure)
             {
                 return;
@@ -102,6 +125,7 @@ internal sealed class PlayerDeparture
             return;
         }
 
+        bool won = _defeatAt is null;
         if (_transitionAt is null)
         {
             if (_endOfRoundExport is { } export && sender.Pending(export))
@@ -109,17 +133,16 @@ internal sealed class PlayerDeparture
                 return;
             }
 
-            sender.Queue(Bunches.Actor(ChannelLayout.Controller, raid.State.EndOfRoundCall(player.Player, FunctionNames.ClientFinalizeQuestProgress,
-                new Dictionary<string, object?> { [PropertyNames.PlayerWon] = true }).Write));
-            player.QueueControllerCall(sender, FunctionNames.ReceiveXpData, new Dictionary<string, object?>
+            if (won)
             {
-                [PropertyNames.XpEventLog] = null,
-                [PropertyNames.XpBasedRewardsLog] = null,
-            });
-            player.QueueControllerCall(sender, FunctionNames.ClientClearReconnectData, []);
-            player.QueueControllerCall(sender, FunctionNames.ClientStartEndOfRoundTransition, new Dictionary<string, object?> { [PropertyNames.PlayerWon] = true });
-            player.QueueControllerCall(sender, FunctionNames.ReceiveEndOfRoundJourneySummary, new Dictionary<string, object?> { [PropertyNames.Summary] = null });
-            player.QueueControllerCall(sender, FunctionNames.EndOfRoundJourneyDataTransferComplete, []);
+                ServiceExtraction(player, sender);
+            }
+            else
+            {
+                LogLife(player, PlayerLifeLog.EndOfRoundComponentAcknowledged, at);
+                ServiceDefeat(player, sender, at);
+            }
+
             _transitionAt = at;
             return;
         }
@@ -131,15 +154,84 @@ internal sealed class PlayerDeparture
 
         if (_readyAt is not null)
         {
-            player.QueueControllerCall(sender, FunctionNames.ClientStartEndOfRound, new Dictionary<string, object?> { [PropertyNames.PlayerWon] = true });
+            if (!won && raid.GameData.Data.GameplayTags.Find(GameNames.DownedTags.SessionDefeatMusic) is not null)
+            {
+                player.QueueControllerCall(sender, FunctionNames.ClientPlayMusicEvent, new Dictionary<string, object?>
+                {
+                    [PropertyNames.MusicEvent] = new GameplayTag(GameNames.DownedTags.SessionDefeatMusic),
+                });
+            }
+
+            player.QueueControllerCall(sender, FunctionNames.ClientStartEndOfRound, new Dictionary<string, object?> { [PropertyNames.PlayerWon] = won });
             _endAt = at;
+            LogDefeat(player, won, FunctionNames.ClientStartEndOfRound, at);
         }
         else if (at >= _transitionAt + FallbackSeconds)
         {
-            // As after a surrender: an empty return reason.
+            // With an empty return reason.
             player.QueueControllerCall(sender, FunctionNames.ClientReturnToMainMenuWithTextReason, new Dictionary<string, object?> { [PropertyNames.ReturnReason] = "" });
             _fallbackAt = at;
+            LogDefeat(player, won, FunctionNames.ClientReturnToMainMenuWithTextReason, at);
         }
+    }
+
+    // A step of the death exit goes in the raid's life log; an extraction's steps do not.
+    private static void LogDefeat(IPlayerChannelsContext player, bool won, string step, double at)
+    {
+        if (!won)
+        {
+            LogLife(player, step, at);
+        }
+    }
+
+    private static void LogLife(IPlayerChannelsContext player, string step, double at) => player.Raid.LifeLog.Add(player.Member.Id, step, at);
+
+    // The extraction's end-of-round data once the client has the end-of-round component: quest progress, no experience,
+    // no reconnect, the transition, an empty journey.
+    private static void ServiceExtraction(IPlayerChannelsContext player, ReliableSender sender)
+    {
+        RaidWorld raid = player.Raid;
+        sender.Queue(Bunches.Actor(ChannelLayout.Controller, raid.State.EndOfRoundCall(player.Player, FunctionNames.ClientFinalizeQuestProgress,
+            new Dictionary<string, object?> { [PropertyNames.PlayerWon] = true }).Write));
+        player.QueueControllerCall(sender, FunctionNames.ReceiveXpData, new Dictionary<string, object?>
+        {
+            [PropertyNames.XpEventLog] = null,
+            [PropertyNames.XpBasedRewardsLog] = null,
+        });
+        player.QueueControllerCall(sender, FunctionNames.ClientClearReconnectData, []);
+        player.QueueControllerCall(sender, FunctionNames.ClientStartEndOfRoundTransition, new Dictionary<string, object?> { [PropertyNames.PlayerWon] = true });
+        player.QueueControllerCall(sender, FunctionNames.ReceiveEndOfRoundJourneySummary, new Dictionary<string, object?> { [PropertyNames.Summary] = null });
+        player.QueueControllerCall(sender, FunctionNames.EndOfRoundJourneyDataTransferComplete, []);
+    }
+
+    // The defeat's end of round once the client has the end-of-round component, in the order the game sends it: the
+    // inventory as the client's end-of-round screen reads it (left at its defaults: neither loadout is sent) and the lost
+    // quest progress, no experience, no reconnect (unreliably), the lost transition; then the character's defeat (no
+    // inventory, defeated, no weight, no shield capacity), an empty journey, and the player state's defeat with the round
+    // finished. No extraction is announced, and the character stays in the raid as the player's body.
+    private static void ServiceDefeat(IPlayerChannelsContext player, ReliableSender sender, double at)
+    {
+        RaidWorld raid = player.Raid;
+        WorldState state = raid.State;
+        sender.Queue(Bunches.Actor(ChannelLayout.Controller, state.EndOfRoundCall(player.Player, FunctionNames.ClientFinalizeInventory,
+            new Dictionary<string, object?> { [PropertyNames.InData] = null }).Write));
+        LogLife(player, FunctionNames.ClientFinalizeInventory, at);
+        sender.Queue(Bunches.Actor(ChannelLayout.Controller, state.EndOfRoundCall(player.Player, FunctionNames.ClientFinalizeQuestProgress,
+            new Dictionary<string, object?> { [PropertyNames.PlayerWon] = false }).Write));
+        player.QueueControllerCall(sender, FunctionNames.ReceiveXpData, new Dictionary<string, object?>
+        {
+            [PropertyNames.XpEventLog] = null,
+            [PropertyNames.XpBasedRewardsLog] = null,
+        });
+        player.QueueControllerCall(sender, FunctionNames.ClientClearReconnectData, [], reliable: false);
+        player.QueueControllerCall(sender, FunctionNames.ClientStartEndOfRoundTransition, new Dictionary<string, object?> { [PropertyNames.PlayerWon] = false });
+        LogLife(player, FunctionNames.ClientStartEndOfRoundTransition, at);
+        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, state.DefeatContent(player.Player)));
+        player.QueueControllerCall(sender, FunctionNames.ReceiveEndOfRoundJourneySummary, new Dictionary<string, object?> { [PropertyNames.Summary] = null });
+        LogLife(player, FunctionNames.ReceiveEndOfRoundJourneySummary, at);
+        player.QueueControllerCall(sender, FunctionNames.EndOfRoundJourneyDataTransferComplete, []);
+        LogLife(player, FunctionNames.EndOfRoundJourneyDataTransferComplete, at);
+        sender.Queue(Bunches.Actor(ChannelLayout.PlayerState, state.PlayerStateStatusContent(PlayerStateStatus.Defeated, finishedRound: true)));
     }
 
     // The elevator that left with this player inside and when it left (its doors closed), once it has.

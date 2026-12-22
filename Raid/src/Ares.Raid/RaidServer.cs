@@ -46,7 +46,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
     private readonly Dictionary<ConnectionEvent, int> _counts = [];
     private readonly Dictionary<IPEndPoint, DeliveryPhase> _phases = [];
     private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads, int ArcDamage, int ArcAlertness, int ArcShots, int PlayerDamage,
-        int PlayerHealing) _raid;
+        int PlayerHealing, int PlayerLife) _raid;
     private double _summaryAt;
     private (long Allocated, int Gen0, int Gen1, int Gen2) _gc = Collections();
     private LoopTimes _receive;
@@ -140,7 +140,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
         if (_raid.World != raid)
         {
-            _raid = (raid, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            _raid = (raid, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             LogLootSpawn(raid);
         }
 
@@ -196,9 +196,15 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             log.Write(PlayerHealingLog.EventName, entry);
         }
 
+        // Life steps: going down, the death and its exit, with world and wall-clock times.
+        foreach (string entry in raid.LifeLog.Events.Skip(_raid.PlayerLife))
+        {
+            log.Write(PlayerLifeLog.EventName, entry);
+        }
+
         _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.Events.Count, raid.BulletHits.RawPayloads.Count,
             raid.Arcs.DamageEvents.Count, raid.Arcs.AlertnessEvents.Count, raid.Arcs.ShotEvents.Count, raid.PlayerDamage.Events.Count,
-            raid.HealingLog.Events.Count);
+            raid.HealingLog.Events.Count, raid.LifeLog.Events.Count);
     }
 
     private void LogLootSpawn(RaidWorld raid)

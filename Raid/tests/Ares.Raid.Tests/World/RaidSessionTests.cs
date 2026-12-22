@@ -21,8 +21,9 @@ public sealed class RaidSessionTests
 {
     // SHA-256 of the expected bunch trace, including inventory and shield-health initialization, the elevators, the
     // game state's world item classes, the first loot containers around the start and the character's emote
-    // component with the emotes' animation sequences and emote list.
-    private const string ReferenceTrace = "00cd87c3350a2e3a80b6d46d3c7d247c71148314c21a77ce9fe8485a7b2a1873";
+    // component with the emotes' animation sequences and emote list, the class defaults of the downed and dead
+    // effects among the ability exports, and the character opening with its properties and controller.
+    private const string ReferenceTrace = "f20bb43b871443f1965e0c029c01524dea1bfa55c6467330dee1ee11a380a305";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
@@ -77,7 +78,7 @@ public sealed class RaidSessionTests
     }
 
     [Fact]
-    public void Surrender_sends_the_menu_reply_and_ends_the_world_only_when_the_connection_closes()
+    public void Surrender_kills_the_character_without_a_menu_reply_and_ends_the_world_only_when_the_connection_closes()
     {
         ScriptedPlayer session = new(loadout: InventoryTests.StandardLoadout());
         session.Possess();
@@ -85,17 +86,15 @@ public sealed class RaidSessionTests
         session.Sent.Clear();
 
         session.Call(FunctionNames.ServerSurrender, []);
+        Assert.Equal(PlayerDeathCause.Surrendered, session.Member.Vitals.Death?.Cause);
         Assert.False(raid.Ended);
         Assert.False(session.Worlds.HasLeft(raid.MatchId, 42));
         Assert.True(session.Worlds.AcceptingPlayers(raid.MatchId));
         session.Flush("surrender");
-        ChannelBunch reply = Assert.Single(session.Sent, bunch => bunch is { Channel: 2, PackageExports: false });
         RpcCodec calls = raid.State.Replication.Calls(raid.State.Objects([session.Player.Controller]));
-        (NetField field, ActorFieldPayload payload) = Assert.Single(calls.ReadFields(PlayerClasses.PlayerController.Class,
-            ActorContentBlock.Read(new BitReader(reply.Payload, reply.PayloadBits)), RpcDirection.Client));
-        Assert.Equal(FunctionNames.ClientReturnToMainMenuWithTextReason, field.Name);
-        Assert.Equal(1, payload.PayloadBits);
-        Assert.False(new BitReader(payload.Payload, payload.PayloadBits).ReadBit()); // Empty return-reason text.
+        Assert.DoesNotContain(session.Sent.Where(bunch => bunch is { Channel: 2, PackageExports: false }), bunch =>
+            calls.ReadFields(PlayerClasses.PlayerController.Class, ActorContentBlock.Read(new BitReader(bunch.Payload, bunch.PayloadBits)), RpcDirection.Client)
+                .Any(call => call.Field.Name == FunctionNames.ClientReturnToMainMenuWithTextReason));
 
         session.Channels.Closed();
 

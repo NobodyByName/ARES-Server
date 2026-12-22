@@ -14,8 +14,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// What the client sends on its own actors: the input stream, the controller's start-up calls and reports (possession,
-/// level visibility, squad profiles, surrender), the calls on the pawn and its components, and the spectator manager's
-/// ready for the end of the round. Calls the server does not handle yet are counted by name.
+/// level visibility, squad profiles, surrender), the calls on the pawn (the downed player's give-up) and its components,
+/// and the spectator manager's ready for the end of the round. Calls the server does not handle yet are counted by name.
 /// </summary>
 public sealed partial class PlayerChannels
 {
@@ -217,9 +217,10 @@ public sealed partial class PlayerChannels
                         ReceiveVisibility(parameters[PropertyNames.LevelVisibilities] as IReadOnlyList<object?> ?? [], replies);
                         break;
                     case FunctionNames.ServerSurrender when Phase == DeliveryPhase.Possessed:
-                        // Leaving the raid returns the player to the main menu; no raid result is recorded.
+                        // The game mode kills a surrendering player, up or downed, as any death: the raid is lost, the
+                        // player's round ends as a defeat (the client returns to the main menu after it by itself) and
+                        // the character stays as the player's body.
                         _surrenderToCommit = true;
-                        replies.Add((FunctionNames.ClientReturnToMainMenuWithTextReason, new Dictionary<string, object?> { [PropertyNames.ReturnReason] = "" }));
                         break;
                     case FunctionNames.ServerSurrender:
                         throw new InvalidPacketException("Surrender before possession");
@@ -273,8 +274,8 @@ public sealed partial class PlayerChannels
         _visibleLevels = visible;
     }
 
-    // Calls on the possessed pawn and its components: emote calls are taken, the others (other predicted ability
-    // requests, component events) are decoded and counted, not applied yet.
+    // Calls on the possessed pawn and its components: emote calls and the downed player's give-up are taken, the others
+    // (other predicted ability requests, component events) are decoded and counted, not applied yet.
     private void ReceivePawnCalls(ChannelBunch item, BitReader reader)
     {
         while (reader.Remaining > 0)
@@ -286,7 +287,16 @@ public sealed partial class PlayerChannels
 
             foreach (string name in Calls(PlayerClasses.Pawn.Class, ActorContentBlock.Read(reader)))
             {
-                Count(name);
+                if (name == FunctionNames.ServerForceSelfDeath)
+                {
+                    // The downed player held the give-up prompt: their character dies (a character that is not downed
+                    // stays as it is).
+                    _giveUpToCommit = true;
+                }
+                else
+                {
+                    Count(name);
+                }
             }
         }
     }
@@ -396,6 +406,7 @@ public sealed partial class PlayerChannels
             if (name == FunctionNames.ServerReadyToSpectate && _departure.Transitioning)
             {
                 _departure.Ready(_raid);
+                _readyToSpectateToCommit = true;
             }
             else
             {

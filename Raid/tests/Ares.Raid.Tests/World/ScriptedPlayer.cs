@@ -171,6 +171,19 @@ internal sealed class ScriptedPlayer
         return new ChannelBunch(2, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = _clientSequence };
     }
 
+    // A reliable call from the client on its own character.
+    public void PawnCall(string function, Dictionary<string, object?> parameters)
+    {
+        WorldPlayer player = Player;
+        RpcCodec calls = Raid.State.Replication.Calls(Raid.State.Objects([player.Controller, player.PlayerState, player.Pawn, Raid.State.GameState.Guid]));
+        ActorContentBlock block = calls.Call(PlayerClasses.Pawn.Class, function, parameters, RpcDirection.Server);
+        BitWriter writer = new();
+        block.Write(writer);
+        _pawnSequence = (_pawnSequence + 1) & (ChannelBunch.SequenceCount - 1);
+        Channels.Receive(Io, new ChannelBunch(ChannelLayout.Pawn, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = _pawnSequence });
+        Channels.Commit();
+    }
+
     // A reliable call from the client on a component of its controller (channel 2) or character (any other
     // channel) that the client names by path (the server has not replicated it); placeholder content unless given.
     public void ComponentCall(int channel, ulong outer, string component, ActorContentBlock? content = null)
