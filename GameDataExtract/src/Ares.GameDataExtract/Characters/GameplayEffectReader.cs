@@ -5,16 +5,18 @@ using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Scripts;
 
 namespace Ares.GameDataExtract.Characters;
 
 /// <summary>
 /// Reads a gameplay effect Blueprint class (<see cref="GameplayEffectDefinition"/>) that derives from the native
-/// <c>UGameplayEffect</c>: duration, period and modifiers from its class default object (each read as far as
-/// <see cref="GameplayEffectSchemas.GameplayEffect"/> knows the class), its tags from its asset tags, target tags,
-/// target tag requirements (the ongoing ones) and remove-other effect components. Other components are not read. Values the class default
-/// does not store take the native defaults. Magnitudes scaled by a curve, tag requirement queries and removal queries
-/// other than "any of these owned tags" are refused rather than misread.
+/// <c>UGameplayEffect</c> or a script effect class (<see cref="GameplayEffectBaseClass.ByPath"/>): duration, period and
+/// modifiers from its class default object (each read as far as <see cref="GameplayEffectSchemas.GameplayEffect"/> knows
+/// the class), its tags from its asset tags, target tags, target tag requirements (the ongoing ones) and remove-other
+/// effect components. Other components are not read. Values the class default does not store take the base class's.
+/// Magnitudes scaled by a curve, tag requirement queries and removal queries other than "any of these owned tags" are
+/// refused rather than misread.
 /// </summary>
 internal sealed class GameplayEffectReader
 {
@@ -37,22 +39,35 @@ internal sealed class GameplayEffectReader
     public GameplayEffectReader(ItemSources sources)
     {
         _sources = sources;
-        _classes = new ClassSchemas(sources.Packages, path => GameplayEffectSchemas.ByPath.GetValueOrDefault(path));
+        ScriptTypeSchemas scripts = sources.Layouts.Schemas(GameplayEffectSchemas.ScriptBases);
+        _classes = new ClassSchemas(sources.Packages, path => GameplayEffectSchemas.ByPath.GetValueOrDefault(path) ?? scripts.ForPath(path));
+    }
+
+    /// <summary>The script path of the class <paramref name="effectClass"/> (a Blueprint class export) derives from.</summary>
+    /// <exception cref="InvalidDataException">The class derives from no class of <see cref="GameplayEffectBaseClass.ByPath"/> directly.</exception>
+    public string BaseClass(ExportRef effectClass)
+    {
+        string? super = effectClass.Export.Super.Kind == PackageObjectKind.ScriptImport ? _sources.Packages.ScriptPath(effectClass.Export.Super) : null;
+        return super is not null && GameplayEffectBaseClass.ByPath.ContainsKey(super)
+            ? super
+            : throw new InvalidDataException($"{effectClass.Path} does not derive from a known gameplay effect class itself");
+    }
+
+    /// <summary>The members <paramref name="names"/> the class default object of <paramref name="effectClass"/> stores.</summary>
+    /// <exception cref="InvalidDataException">The class has no such member, or one cannot be read.</exception>
+    public PropertyBag Stored(ExportRef effectClass, IReadOnlyList<string> names)
+    {
+        ExportRef defaults = ArcBlueprints.ClassDefault(effectClass);
+        return SchemaPrefix.Read(defaults.Package, defaults.Export, _classes.ForObject(defaults), names);
     }
 
     /// <summary>The effect class <paramref name="effectClass"/> (a Blueprint class export).</summary>
-    /// <exception cref="InvalidDataException">The class does not derive from <c>UGameplayEffect</c> itself, or a value cannot be read.</exception>
+    /// <exception cref="InvalidDataException">The class derives from no known effect class itself, or a value cannot be read.</exception>
     public GameplayEffectDefinition Read(ExportRef effectClass)
     {
-        if (effectClass.Export.Super.Kind != PackageObjectKind.ScriptImport
-            || _sources.Packages.ScriptPath(effectClass.Export.Super) != GameplayEffectSchemas.GameplayEffectClass)
-        {
-            throw new InvalidDataException($"{effectClass.Path} does not derive from {GameplayEffectSchemas.GameplayEffectClass} itself");
-        }
-
-        ExportRef defaults = ArcBlueprints.ClassDefault(effectClass);
-        PropertyBag values = SchemaPrefix.Read(defaults.Package, defaults.Export, _classes.ForObject(defaults), s_members);
-        GameplayEffectDurationPolicy policy = (GameplayEffectDurationPolicy)values.Get("DurationPolicy", (byte)GameplayEffectDurationPolicy.Instant);
+        GameplayEffectBaseClass baseClass = GameplayEffectBaseClass.ByPath[BaseClass(effectClass)];
+        PropertyBag values = Stored(effectClass, s_members);
+        GameplayEffectDurationPolicy policy = (GameplayEffectDurationPolicy)values.Get("DurationPolicy", (byte)baseClass.DurationPolicy);
         if (!Enum.IsDefined(policy))
         {
             throw new InvalidDataException($"{effectClass.Path}: unknown duration policy {policy}");
@@ -60,12 +75,12 @@ internal sealed class GameplayEffectReader
 
         double? duration = policy == GameplayEffectDurationPolicy.HasDuration ? Duration(effectClass, values) : null;
         GameplayEffectModifier[] modifiers = [.. values.Get<object[]>("Modifiers", []).Select(entry => Modifier(effectClass, (PropertyBag)entry))];
-        List<string> assetTags = [];
+        List<string> assetTags = [.. baseClass.AssetTags];
         List<string> grantedTags = [];
         List<string> required = [];
         List<string> ignored = [];
         List<string> removes = [];
-        foreach (ExportRef component in Components(defaults))
+        foreach (ExportRef component in Components(ArcBlueprints.ClassDefault(effectClass)))
         {
             string? type = _sources.Packages.ScriptPath(component.Export.Class);
             StructSchema? schema = type is null ? null : GameplayEffectSchemas.ByPath.GetValueOrDefault(type);
@@ -78,7 +93,7 @@ internal sealed class GameplayEffectReader
             switch (type)
             {
                 case GameplayEffectSchemas.AssetTagsComponentClass:
-                    assetTags.AddRange(CombinedTags(own, "InheritableAssetTags"));
+                    assetTags.AddRange(CombinedTags(own, "InheritableAssetTags").Except(assetTags, StringComparer.Ordinal));
                     break;
                 case GameplayEffectSchemas.TargetTagsComponentClass:
                     grantedTags.AddRange(CombinedTags(own, "InheritableGrantedTagsContainer"));
@@ -138,7 +153,7 @@ internal sealed class GameplayEffectReader
             throw new InvalidDataException($"{effectClass.Path}: unknown modifier operation {operation} or magnitude {kind}");
         }
 
-        string name = AttributeName(effectClass, attribute);
+        string name = attribute.Get("AttributeName", string.Empty);
         switch (kind)
         {
             case GameplayMagnitudeKind.ScalableFloat:
@@ -157,7 +172,7 @@ internal sealed class GameplayEffectReader
                     ScalableValue(effectClass, based, "Coefficient", DefaultCoefficient),
                     ScalableValue(effectClass, based, "PreMultiplyAdditiveValue", 0),
                     ScalableValue(effectClass, based, "PostMultiplyAdditiveValue", 0),
-                    AttributeName(effectClass, backing.Get("AttributeToCapture", Empty(ItemAssetSchemas.GameplayAttribute))),
+                    CapturedAttribute(effectClass, backing.Get("AttributeToCapture", Empty(ItemAssetSchemas.GameplayAttribute))),
                     Enum.IsDefined(source) ? source : throw new InvalidDataException($"{effectClass.Path}: unknown attribute source {source}"),
                     backing.Get("bSnapshot", false));
             default:
@@ -165,8 +180,8 @@ internal sealed class GameplayEffectReader
         }
     }
 
-    private static string AttributeName(ExportRef effectClass, PropertyBag attribute) =>
-        attribute.Get("AttributeName", string.Empty) is { Length: > 0 } name ? name : throw new InvalidDataException($"{effectClass.Path}: a modifier names no attribute");
+    private static string CapturedAttribute(ExportRef effectClass, PropertyBag attribute) =>
+        attribute.Get("AttributeName", string.Empty) is { Length: > 0 } name ? name : throw new InvalidDataException($"{effectClass.Path}: a magnitude captures no attribute");
 
     /// <summary>
     /// The value of the scalable float <paramref name="member"/> of <paramref name="holder"/>, <paramref name="fallback"/>

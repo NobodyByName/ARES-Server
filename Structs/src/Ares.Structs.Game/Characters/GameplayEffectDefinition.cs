@@ -129,7 +129,7 @@ public sealed record GameplayEffectDefinition(
 /// <c>(Coefficient × (captured attribute + PreMultiplyAdditive)) + PostMultiplyAdditive</c> for an attribute-based
 /// magnitude, and <see cref="Coefficient"/> for a fixed one.
 /// </summary>
-/// <param name="Attribute">Name of the changed attribute.</param>
+/// <param name="Attribute">Name of the changed attribute; empty for a modifier that names none and so changes nothing.</param>
 /// <param name="Operation">How the magnitude changes it.</param>
 /// <param name="MagnitudeKind">How the magnitude is computed.</param>
 /// <param name="Coefficient">The fixed value, or the attribute-based magnitude's coefficient.</param>

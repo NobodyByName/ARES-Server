@@ -9,8 +9,8 @@ namespace Ares.Common.GameData;
 /// <summary>
 /// The game data a server runs on, loaded once at startup into an immutable object graph: the item catalogue and menu
 /// items, the world item list, loot and movement definitions, the network tag list, the ARC damage models and weapons, what ARC spawners
-/// spawn, the cosmetic items, the raider's health settings, the emotes, each map's data, and <see cref="GameNames"/> resolved
-/// against them. Pass the instance to what needs it; there is no global one.
+/// spawn, the cosmetic items, the raider's health settings, the emotes, the character skills, each map's data, and
+/// <see cref="GameNames"/> resolved against them. Pass the instance to what needs it; there is no global one.
 /// </summary>
 public sealed class GameDataSet
 {
@@ -37,6 +37,7 @@ public sealed class GameDataSet
         PlayerDowned = PlayerDownedData.Checked(content.PlayerDowned, Items);
         Emotes = new EmoteCatalog(content);
         Experience = content.Experience;
+        Skills = new CharacterSkillCatalog(content);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
@@ -98,6 +99,9 @@ public sealed class GameDataSet
 
     /// <summary>The experience item and categories.</summary>
     public ExperienceAssets Experience { get; }
+
+    /// <summary>The character skills.</summary>
+    public CharacterSkillCatalog Skills { get; }
 
     /// <summary>Every map's data, ordered by world name.</summary>
     public ImmutableArray<MapData> Maps { get; }

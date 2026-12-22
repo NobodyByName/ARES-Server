@@ -7,6 +7,7 @@ using Ares.Structs.Game.Experience;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Skills;
 
 namespace Ares.Common.GameData;
 
@@ -154,6 +155,9 @@ public sealed record GameDataContent
 
     /// <summary>The one row of <see cref="GameTables.ExperienceAssets"/>.</summary>
     public required ExperienceAssets Experience { get; init; }
+
+    /// <summary><see cref="GameTables.CharacterSkills"/>.</summary>
+    public required ImmutableArray<CharacterSkillDefinition> CharacterSkills { get; init; }
 
     /// <summary>The one row of <see cref="GameTables.DeathAnimations"/>, empty when the table is missing.</summary>
     public DeathAnimationTable DeathAnimations { get; init; } = DeathAnimationTable.Empty;

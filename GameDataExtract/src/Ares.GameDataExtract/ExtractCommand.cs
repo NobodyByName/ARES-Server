@@ -30,6 +30,7 @@ using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Experience;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Skills;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract;
@@ -37,7 +38,7 @@ namespace Ares.GameDataExtract;
 /// <summary>
 /// <c>ARES-GameDataExtract extract</c>: reads the installed game read-only and writes the game data into the output
 /// folder (created when missing, never inside the game folder): the Dam map's collision, air navigation and visibility
-/// blocker files, world, loot area and gameplay tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, cosmetic, emote, experience, ARC damage, movement and loot definition tables (see
+/// blocker files, world, loot area and gameplay tables (see <see cref="MapTables"/>) under <c>maps/&lt;map&gt;/</c>, the global item, cosmetic, emote, experience, character skill, ARC damage, movement and loot definition tables (see
 /// <see cref="GameTables"/>), then <c>manifest.json</c> (layout in <see cref="GameDataFiles"/>). Each file replaces an
 /// earlier one only once complete. Prints what was written and which components could not be decoded.
 /// </summary>
@@ -186,6 +187,7 @@ internal sealed class ExtractCommand
             PlayerDownedDefinition? playerDowned = null;
             EmoteTable? emotes = null;
             ExperienceAssets? experience = null;
+            ImmutableArray<CharacterSkillDefinition> skills = [];
             TimeSpan sharedTime;
             IReadOnlyList<string> gameplayTags;
             TimeSpan collisionTime;
@@ -235,6 +237,7 @@ internal sealed class ExtractCommand
                     playerDowned = PlayerDownedReader.Read(sources, PlayerClasses.Pawn.Class, items.ItemsDestroyedWithOwner);
                     emotes = EmoteReader.Read(sources, PlayerClasses.Pawn.Class);
                     experience = ExperienceReader.Read(registry);
+                    skills = new CharacterSkillReader(sources).Read();
                     itemTime = Stopwatch.GetElapsedTime(itemStart);
                 }
 
@@ -276,6 +279,7 @@ internal sealed class ExtractCommand
                 writer.WriteTable(GameTables.ArcWeapons, arcWeapons.Sets, GameDataJsonContext.Default.ArcWeaponSet);
                 writer.WriteTable(GameTables.ArcExplosions, arcExplosions.Sets, GameDataJsonContext.Default.ArcExplosionSet);
                 writer.WriteTable(GameTables.ArcFlames, arcFlames.Sets, GameDataJsonContext.Default.ArcFlameSet);
+                writer.WriteTable(GameTables.CharacterSkills, skills, GameDataJsonContext.Default.CharacterSkillDefinition);
             }
 
             if (arcSpawns is not null)
@@ -335,7 +339,7 @@ internal sealed class ExtractCommand
             if (items is not null)
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Sets.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items, {emotes?.Emotes.Count ?? 0:N0} emotes (read in {itemTime.TotalSeconds:F1} s)"));
+                    $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {arcDamage.Length:N0} ARC damage models, {arcWeapons.Sets.Length:N0} ARC weapon sets, {cosmetics.Length:N0} cosmetic items, {emotes?.Emotes.Count ?? 0:N0} emotes, {skills.Length:N0} character skills (read in {itemTime.TotalSeconds:F1} s)"));
                 foreach (SkippedArcCapability skipped in arcWeapons.Skipped.Concat(arcExplosions.Skipped).Concat(arcFlames.Skipped))
                 {
                     output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"ARC capability not extracted: {skipped.ArcClass} capability {skipped.Id} ({skipped.Name}): {skipped.Reason}"));

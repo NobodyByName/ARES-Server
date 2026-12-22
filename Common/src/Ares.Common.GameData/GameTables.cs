@@ -214,4 +214,7 @@ public static class GameTables
 
     /// <summary>The experience item and categories (<see cref="Ares.Structs.Game.Experience.ExperienceAssets"/>), one row.</summary>
     public const string ExperienceAssets = "experience-assets.json";
+
+    /// <summary>The character skills and their effects (<see cref="Ares.Structs.Game.Skills.CharacterSkillDefinition"/>), ordered by name (ordinal).</summary>
+    public const string CharacterSkills = "character-skills.json";
 }

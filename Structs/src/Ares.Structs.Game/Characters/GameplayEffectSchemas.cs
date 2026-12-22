@@ -185,6 +185,15 @@ public static class GameplayEffectSchemas
         new PropertyField("RemoveGameplayEffectQueries", PropertyType.ArrayOf(PropertyType.StructOf(EffectQuery))),
     ]);
 
+    /// <summary>
+    /// The native effect classes script effect classes derive from, by name with prefix. None is known to add a member of its
+    /// own to <see cref="GameplayEffect"/>.
+    /// </summary>
+    public static IReadOnlyDictionary<string, StructSchema> ScriptBases { get; } = new Dictionary<string, StructSchema>(StringComparer.Ordinal)
+    {
+        ["UPioneerSkillGameplayEffectBase"] = GameplayEffect,
+    };
+
     /// <summary>The classes above by script path.</summary>
     public static IReadOnlyDictionary<string, StructSchema> ByPath { get; } = new Dictionary<string, StructSchema>(StringComparer.Ordinal)
     {

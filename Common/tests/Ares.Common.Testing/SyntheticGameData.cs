@@ -18,7 +18,8 @@ namespace Ares.Common.Testing;
 /// Builds tiny made-up game data for logic tests, never copied from extracted files. The default holds every name of
 /// <see cref="GameNames"/> (so that the data resolves) and one map, <see cref="GameNames.Maps.Dam"/>, with one door,
 /// ladder, loot socket and placed loot container and one player start; each customization tree root has one slot holding
-/// one part; the character has two emotes, both on its fallback list and its wheel. Values are invented: a test
+/// one part; the character has two emotes, both on its fallback list and its wheel, and the skills of
+/// <see cref="SyntheticSkills"/>. Values are invented: a test
 /// that depends on one sets it itself, through <see cref="AddItem"/>, <see cref="WithMap"/> or <see cref="With"/>.
 /// </summary>
 public sealed class SyntheticGameData
@@ -189,6 +190,7 @@ public sealed class SyntheticGameData
                 new ExperienceCategoryAsset(GameNames.Experience.Scavenge, 9_000_109),
                 new ExperienceCategoryAsset(GameNames.Experience.TimeOnSurface, 9_000_110),
             ]),
+            CharacterSkills = SyntheticSkills.All,
             SprintBurstCurve = [new WeightedCurveKey(0f, 0f, 0f, 0f, 0f, 0f), new WeightedCurveKey(0.5f, 1f, 0f, 0f, 0f, 0f)],
             LootContainerTypes = [new LootContainerType(ContainerTag, [new ArchetypeClass(ContainerClass, "/Game/Synthetic/BP_Container.Default__BP_Container_C")], [], 2)],
             LootContainerClasses =

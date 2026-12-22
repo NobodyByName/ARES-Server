@@ -7,6 +7,7 @@ using Ares.Structs.Game.Experience;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Skills;
 using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
@@ -95,4 +96,5 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(EmoteTable))]
 [JsonSerializable(typeof(DeathAnimationTable))]
 [JsonSerializable(typeof(ExperienceAssets))]
+[JsonSerializable(typeof(CharacterSkillDefinition))]
 public sealed partial class GameDataJsonContext : JsonSerializerContext;
