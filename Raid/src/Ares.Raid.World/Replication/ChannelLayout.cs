@@ -52,6 +52,10 @@ public sealed class ChannelLayout
     // every few seconds and it lives a second or two, so many ARCs firing at once fit.
     private const int MissileChannels = 16;
 
+    // Channels the smoke trails of arriving ARCs share; each holds one for about six seconds, so a few groups dropping in
+    // together fit.
+    private const int ArrivalChannels = 16;
+
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>
     /// <param name="doors">Number of map doors.</param>
@@ -76,6 +80,7 @@ public sealed class ChannelLayout
         Flares = new ChannelRange(Ziplines.End, FlareChannels);
         Hatches = new ChannelRange(Flares.End, hatches);
         Missiles = new ChannelRange(Hatches.End, MissileChannels);
+        Arrivals = new ChannelRange(Missiles.End, ArrivalChannels);
     }
 
     /// <summary>The map's global actors, one channel each.</summary>
@@ -118,6 +123,9 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the ARCs' missiles share.</summary>
     public ChannelRange Missiles { get; }
+
+    /// <summary>The channels the smoke trails of arriving ARCs share.</summary>
+    public ChannelRange Arrivals { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

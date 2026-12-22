@@ -146,7 +146,7 @@ public sealed partial class WorldArcs
     }
 
     // A call went out: a group is drawn, and each of its ARCs gets its place on the ground around the point below the
-    // caller, and its delay. They share a spawner, so they share their alerts.
+    // caller, and its delay, during which its trail falls there. They share a spawner, so they share their alerts.
     private void CallIn(WorldArc caller, ArcArrivalProfile arrival, double roamRadius, ulong target, Vector3D targetPlace, Vector3D callerPlace, double now)
     {
         Random random = new(unchecked((_motions[caller.Index].Seed * 397) ^ _arcs.Count));
@@ -159,9 +159,15 @@ public sealed partial class WorldArcs
             int ring = (index + PlacesPerRing - 1) / PlacesPerRing;
             double bearing = turn + (index * 2 * Math.PI / PlacesPerRing);
             double away = ring * arrival.Spacing;
-            Vector3D place = new(ground.X + (Math.Cos(bearing) * away), ground.Y + (Math.Sin(bearing) * away), ground.Z + arrival.Height);
-            double due = now + arrival.MinDelaySeconds + (random.NextDouble() * (arrival.MaxDelaySeconds - arrival.MinDelaySeconds));
-            _called.Add(new CalledArc(group.Arcs[index], spawner, place, due, target, targetPlace, arrival.Awareness, caller));
+            Vector3D point = new(ground.X + (Math.Cos(bearing) * away), ground.Y + (Math.Sin(bearing) * away), ground.Z + arrival.Height);
+            double delay = arrival.MinDelaySeconds + (random.NextDouble() * (arrival.MaxDelaySeconds - arrival.MinDelaySeconds));
+            if (MovementOf(group.Arcs[index]) is not { } movement)
+            {
+                continue;
+            }
+
+            WorldArrival coming = Announce(group.Arcs[index], LandingPlace(movement, point, arrival.Height, _collision), now, delay);
+            _called.Add(new CalledArc(coming, spawner, movement, target, targetPlace, arrival.Awareness, caller));
         }
 
         LogCall(caller, now, string.Create(CultureInfo.InvariantCulture, $"called {string.Join(", ", group.Arcs.Select(arc => arc.Name))} on 0x{target:x} at ({ground.X:0}, {ground.Y:0}, {ground.Z:0})"));
@@ -188,20 +194,18 @@ public sealed partial class WorldArcs
         for (int index = 0; index < _called.Count; index++)
         {
             CalledArc called = _called[index];
-            if (called.Due > now)
+            if (called.Arrival.LandsAt > now)
             {
                 continue;
             }
 
             _called.RemoveAt(index--);
-            IArcMovement? movement = _profiles?.GetValueOrDefault(called.Class) as IArcMovement ?? RollingData?.Profiles.GetValueOrDefault(called.Class);
-            if (movement is null || _arcs.Count >= MaxArcs)
+            if (_arcs.Count >= MaxArcs)
             {
                 continue;
             }
 
-            ArcRouteStart start = new(StartPlace(movement, called.Spot, _collision), 0);
-            WorldArc arc = Launch(called.Class, called.Spawner, null, start, movement, _collision, new Random(_arcs.Count));
+            WorldArc arc = Launch(called.Arrival.Class, called.Spawner, null, new ArcRouteStart(called.Arrival.Location, 0), called.Movement, _collision, new Random(_arcs.Count));
             Vector3D place = Players?.Invoke().FirstOrDefault(sensed => sensed.Target == called.Target) is { Target: not 0 } player ? player.Location : called.TargetPlace;
             _motions[arc.Index].Senses?.Receive(new ArcGroupAlert(called.Target, place, called.Awareness, now), Pose(arc), now);
             LogCall(called.Caller, now, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} arrived"));
@@ -263,6 +267,9 @@ public sealed partial class WorldArcs
     private void LogCall(WorldArc arc, double now, string what) =>
         _damageEvents.Add(new ArcDamageLogEntry(CallEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {what} (clock {now:0.00})")));
 
-    // An ARC a call brings: where and when it arrives, and whom it is alert to.
-    private sealed record CalledArc(ArcClass Class, ArcSpawner Spawner, Vector3D Spot, double Due, ulong Target, Vector3D TargetPlace, double Awareness, WorldArc Caller);
+    private IArcMovement? MovementOf(ArcClass arc) =>
+        _profiles?.GetValueOrDefault(arc) as IArcMovement ?? RollingData?.Profiles.GetValueOrDefault(arc);
+
+    // An ARC a call brings: its arrival, how it moves, and whom it is alert to.
+    private sealed record CalledArc(WorldArrival Arrival, ArcSpawner Spawner, IArcMovement Movement, ulong Target, Vector3D TargetPlace, double Awareness, WorldArc Caller);
 }

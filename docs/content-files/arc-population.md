@@ -57,6 +57,18 @@ Some spawners wait for a moment of the raid.
 | `fastPlayerSpeed`, `fastPlayerStretch` | From this speed, a player wakes the spawners ahead from farther away: up to this share farther. |
 | `routeSpeed` | How fast a spawner's spawn point moves along its route. |
 
+## Arrival
+
+Groups that come back by an `airStrike` drop in: a smoke trail falls from the sky for each ARC, and the ARC is there once
+it hits the ground. Players may see it. ARCs that a Snitch calls arrive the same way, with
+[settings of their own](arc-combat.md#calling-others-in). ARCs that come back by a `sneak` have no trail and stay out of sight.
+
+| Field | Meaning |
+| --- | --- |
+| `seconds` | How long each trail falls. |
+| `height` | Height above the ground at which flying ARCs arrive. |
+| `spacing` | Distance between the ARCs of a group. Large ones keep more. |
+
 ## Profiles
 
 One profile per spawner `class` of `arc-spawners.json`. A spawner whose class has no profile never spawns.
@@ -75,7 +87,7 @@ One profile per spawner `class` of `arc-spawners.json`. A spawner whose class ha
 
 | Field | Meaning |
 | --- | --- |
-| `seconds` | Time after the last death. |
+| `seconds` | Time from the last death to the first trail. |
 | `distance` | How far the place they arrive at is moved away from players. Negative moves it towards them. |
 | `memberMinSeconds`, `memberMaxSeconds` | Time between two ARCs of the group. |
 

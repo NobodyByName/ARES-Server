@@ -11,6 +11,7 @@ internal sealed record ArcPopulationDocument(
     [property: JsonPropertyName("budget")] ArcSpawnBudgetDocument Budget,
     [property: JsonPropertyName("phases")] ArcSpawnPhasesDocument Phases,
     [property: JsonPropertyName("activation")] ArcSpawnActivationDocument Activation,
+    [property: JsonPropertyName("arrival")] ArcSpawnArrivalDocument Arrival,
     [property: JsonPropertyName("profiles")] IReadOnlyDictionary<string, ArcSpawnerProfileDocument> Profiles);
 
 /// <summary>The <c>budget</c> of <c>arc-population.json</c> (see <see cref="ArcSpawnBudget"/>).</summary>
@@ -34,6 +35,12 @@ internal sealed record ArcSpawnActivationDocument(
     [property: JsonPropertyName("fastPlayerSpeed")] double FastPlayerSpeed,
     [property: JsonPropertyName("fastPlayerStretch")] double FastPlayerStretch,
     [property: JsonPropertyName("routeSpeed")] double RouteSpeed);
+
+/// <summary>The <c>arrival</c> of <c>arc-population.json</c> (see <see cref="ArcSpawnArrival"/>).</summary>
+internal sealed record ArcSpawnArrivalDocument(
+    [property: JsonPropertyName("seconds")] double Seconds,
+    [property: JsonPropertyName("height")] double Height,
+    [property: JsonPropertyName("spacing")] double Spacing);
 
 /// <summary>One of the <c>profiles</c> of <c>arc-population.json</c> (see <see cref="ArcSpawnerProfile"/>).</summary>
 internal sealed record ArcSpawnerProfileDocument(
@@ -87,10 +94,17 @@ internal static class ArcPopulationContent
             throw invalid("activation: spawnersPerTick, tooCloseRetrySeconds and fastPlayerSpeed must be positive, fastPlayerStretch and routeSpeed zero or more");
         }
 
+        ArcSpawnArrivalDocument arrival = document.Arrival;
+        if (!ZeroOrMore(arrival.Seconds) || !ZeroOrMore(arrival.Height) || !ZeroOrMore(arrival.Spacing))
+        {
+            throw invalid("arrival: seconds, height and spacing must be zero or more");
+        }
+
         return new ArcPopulationSettings(document.Enabled, document.KeepEscorts,
             new ArcSpawnBudget(budget.Max, budget.AfterLateJoins, budget.TightShare, budget.SpawnsPerSecond, budget.RetrySeconds),
             new ArcSpawnPhases(phases.LateJoinsCloseSeconds, phases.DelayedWaveSeconds, phases.ClimaxSecondsBeforeEnd),
             new ArcSpawnActivation(activation.SpawnersPerTick, activation.TooCloseRetrySeconds, activation.FastPlayerSpeed, activation.FastPlayerStretch, activation.RouteSpeed),
+            new ArcSpawnArrival(arrival.Seconds, arrival.Height, arrival.Spacing),
             document.Profiles.ToFrozenDictionary(pair => pair.Key, pair => Profile(pair.Key, pair.Value, invalid), StringComparer.Ordinal));
     }
 

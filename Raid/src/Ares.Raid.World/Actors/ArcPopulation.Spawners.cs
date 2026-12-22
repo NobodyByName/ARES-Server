@@ -134,8 +134,8 @@ public sealed partial class ArcPopulation
         }
     }
 
-    // Queues a whole group near where it died, away from the players and one member after the other. False when a player
-    // would see one of them appear.
+    // Queues a whole group that drops in near where it died, away from the players and one member after the other. Players
+    // may see it come; false when one is too near.
     private bool ArriveTogether(ArcSpawnerState spawner, ArcAirStrikeRespawn strike, double now, IReadOnlyList<ArcSpawnObserver> observers)
     {
         List<ArcGroupMember> coming = Coming(spawner);
@@ -145,10 +145,8 @@ public sealed partial class ArcPopulation
             return true;
         }
 
-        ArcRouteStart[] places = Places(spawner, coming, Pushed(spawner, spawner.Nearest(spawner.MeanDeath), strike.Distance, observers));
-
-        // A player farther than an ARC is shown to players does not see it appear.
-        if (places.Zip(coming).Any(arrival => Seen(arrival.First.Location, arrival.Second.Kind.Class.NetCullDistance, observers)))
+        ArcRouteStart[] places = Landings(spawner, coming, Pushed(spawner, spawner.Nearest(spawner.MeanDeath), strike.Distance, observers));
+        if (Array.Exists(places, place => Nearest(place.Location, observers) < spawner.Profile.MinDistanceToPlayer))
         {
             return false;
         }
@@ -156,7 +154,7 @@ public sealed partial class ArcPopulation
         double due = now;
         for (int index = 0; index < coming.Count; index++)
         {
-            Queue(spawner, coming[index], places[index], due);
+            Queue(spawner, coming[index], places[index], due, drops: true);
             due += strike.MemberMinSeconds + (spawner.Random.NextDouble() * (strike.MemberMaxSeconds - strike.MemberMinSeconds));
         }
 
@@ -202,11 +200,12 @@ public sealed partial class ArcPopulation
 
     private static int Present(ArcSpawnerState spawner) => spawner.Members.Count(static member => member.State != ArcMemberState.Out);
 
-    private void Queue(ArcSpawnerState spawner, ArcGroupMember member, ArcRouteStart place, double due)
+    // Queues a member to spawn, or to start dropping in, once it is due.
+    private void Queue(ArcSpawnerState spawner, ArcGroupMember member, ArcRouteStart place, double due, bool drops = false)
     {
         member.State = ArcMemberState.Queued;
         BudgetUsed += member.Kind.Cost;
-        _queue.Add(new QueuedArc(spawner, member, place, due));
+        _queue.Add(new QueuedArc(spawner, member, place, due, drops, null));
     }
 
     // The members that did not come with their group respawn as if they had died now.
@@ -229,6 +228,22 @@ public sealed partial class ArcPopulation
 
         // 0, 1, -1, 2, -2 and so on.
         static int Turn(int index) => (index + 1) / 2 * (index % 2 == 0 ? -1 : 1);
+    }
+
+    // Places on the ground for the members of a group that drops in below a point of their route: side by side in rows.
+    private ArcRouteStart[] Landings(ArcSpawnerState spawner, List<ArcGroupMember> members, double along)
+    {
+        along = spawner.OnRoute(along);
+        Vector3D point = spawner.PointAt(along);
+        ArcSpawnArrival arrival = _settings.Arrival;
+        double gap = Math.Max(arrival.Spacing, 2 * members.Max(static member => member.Kind.Movement.Contact.Radius));
+        int row = (int)Math.Ceiling(Math.Sqrt(members.Count));
+        return [.. members.Select((member, index) =>
+        {
+            (int back, int aside) = Math.DivRem(index, row);
+            Vector3D above = point with { X = point.X - (back * gap), Y = point.Y - (aside * gap) };
+            return new ArcRouteStart(WorldArcs.LandingPlace(member.Kind.Movement, above, arrival.Height, _collision), along);
+        })];
     }
 
     private ArcRouteStart Place(ArcSpawnerState spawner, ArcGroupMember member, double along)

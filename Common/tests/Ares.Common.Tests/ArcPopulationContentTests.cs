@@ -26,6 +26,7 @@ public sealed class ArcPopulationContentTests : IDisposable
         Assert.Equal(new ArcSpawnBudget(1020, 60, 0.9, 10, 20), settings.Budget);
         Assert.Equal(new ArcSpawnPhases(720, 90, 480), settings.Phases);
         Assert.Equal(new ArcSpawnActivation(2, 10, 400, 0.5, 500), settings.Activation);
+        Assert.Equal(new ArcSpawnArrival(5, 400, 200), settings.Arrival);
         Assert.All(settings.Profiles.Values, profile => Assert.InRange(profile.SpawnDistance, profile.MinDistanceToPlayer, profile.DespawnDistance));
     }
 
@@ -53,6 +54,7 @@ public sealed class ArcPopulationContentTests : IDisposable
     [InlineData("\"spawnsPerSecond\": 10", "\"spawnsPerSecond\": 0", "budget")]
     [InlineData("\"delayedWaveSeconds\": 90", "\"delayedWaveSeconds\": -90", "phases")]
     [InlineData("\"spawnersPerTick\": 2", "\"spawnersPerTick\": 0", "activation")]
+    [InlineData("\"spacing\": 200", "\"spacing\": -1", "arrival")]
     [InlineData("\"minDistanceToPlayer\": 4000", "\"minDistanceToPlayer\": 80000", "minDistanceToPlayer")]
     [InlineData("\"despawnDistance\": 160000", "\"despawnDistance\": 100", "despawnDistance")]
     [InlineData("\"firstSpawn\": \"group\"", "\"firstSpawn\": \"later\"", "firstSpawn")]

@@ -41,8 +41,9 @@ public sealed record ArcPopulationData(ArcPopulationSettings Settings, IReadOnly
 /// joins closing, a while after that, or the last minutes of the raid.
 /// <para>
 /// While a player stays near, dead ARCs come back as the spawner's profile says: the whole group some time after its last
-/// death, one member some time after its own, or a newly drawn group in place. An ARC that comes back appears where no
-/// player sees it; where there is no such place the spawner tries again later. Once all players are gone from a spawner
+/// death, one member some time after its own, or a newly drawn group in place. A whole group drops in, in plain sight but
+/// not too near a player (<see cref="WorldArcs.Arrivals"/>); a member that comes back alone appears where no player sees
+/// it. Where there is no such place the spawner tries again later. Once all players are gone from a spawner
 /// nothing more spawns there, but its living ARCs stay.
 /// </para>
 /// <para>
@@ -199,6 +200,7 @@ public sealed partial class ArcPopulation
             Look(_open[_turn], now, observers);
         }
 
+        DropQueued(now);
         SpawnQueued(now, since);
     }
 
@@ -259,7 +261,8 @@ public sealed partial class ArcPopulation
             Count(all[_known], null);
         }
 
-        bool despawned = false;
+        // Despawning takes away the arrivals that have yet to land, too.
+        bool despawned = _queue.Exists(queued => queued.Arrival is { } arrival && arrival.LandsAt > now && !_arcs.Arrivals.Contains(arrival));
         for (int index = _living.Count - 1; index >= 0; index--)
         {
             LivingArc living = _living[index];
@@ -319,6 +322,22 @@ public sealed partial class ArcPopulation
         }
     }
 
+    // Starts the arrival of the queued ARCs that drop in and are due.
+    private void DropQueued(double now)
+    {
+        for (int index = 0; index < _queue.Count; index++)
+        {
+            QueuedArc queued = _queue[index];
+            if (queued is not { Drops: true, Arrival: null } || queued.Due > now)
+            {
+                continue;
+            }
+
+            WorldArrival arrival = _arcs.Announce(queued.Member.Kind.Class, queued.Start.Location, now, _settings.Arrival.Seconds);
+            _queue[index] = queued with { Arrival = arrival, Due = arrival.LandsAt };
+        }
+    }
+
     // Spawns the queued ARCs whose time has come, no faster than the settings allow; the time since the last advance is made
     // up for, a longer pause is not.
     private void SpawnQueued(double now, double since)
@@ -347,7 +366,7 @@ public sealed partial class ArcPopulation
 
     private void Spawn(QueuedArc queued, double now)
     {
-        (ArcSpawnerState spawner, ArcGroupMember member, ArcRouteStart start, _) = queued;
+        (ArcSpawnerState spawner, ArcGroupMember member, ArcRouteStart start, _, _, _) = queued;
         ArcKind kind = member.Kind;
         BudgetUsed -= kind.Cost;
         if (_arcs.Spawn(kind.Class, spawner.Spawner, spawner.Route, start, kind.Movement, _collision, spawner.Random.Next()) is not { } arc)
@@ -372,6 +391,11 @@ public sealed partial class ArcPopulation
                 continue;
             }
 
+            if (_queue[index].Arrival is { } arrival)
+            {
+                _arcs.Withdraw(arrival);
+            }
+
             _queue[index].Member.State = ArcMemberState.Out;
             BudgetUsed -= _queue[index].Member.Kind.Cost;
             _queue.RemoveAt(index);
@@ -394,6 +418,7 @@ public sealed partial class ArcPopulation
     // A living ARC of the raid: its index, class and cost, and the group member it is (none for one the operator placed).
     private readonly record struct LivingArc(int Index, ArcClass Class, int Cost, ArcGroupMember? Member);
 
-    // An ARC about to spawn: whose it is, where it starts and the raid clock from which it may.
-    private readonly record struct QueuedArc(ArcSpawnerState Spawner, ArcGroupMember Member, ArcRouteStart Start, double Due);
+    // An ARC about to spawn: whose it is, where it starts and the raid clock from which it may. One that drops in first gets
+    // its arrival once it is due, and is due again when that lands.
+    private readonly record struct QueuedArc(ArcSpawnerState Spawner, ArcGroupMember Member, ArcRouteStart Start, double Due, bool Drops, WorldArrival? Arrival);
 }

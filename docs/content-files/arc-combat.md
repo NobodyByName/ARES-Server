@@ -121,7 +121,7 @@ nobody comes. Without its head it can't alert, but it still calls.
 | `call.needsOpenSky` | `true`: only with nothing above it. |
 | `call.holdSeconds` | Time it hovers in place before the call. |
 | `call.windUpSeconds`, `call.windDownSeconds` | Time before the call goes out, and after. |
-| `arrival.delaySeconds` | Time from the call to each ARC's arrival, drawn between `min` and `max`. |
+| `arrival.delaySeconds` | Time from the call to each ARC's arrival, while its smoke trail falls, drawn between `min` and `max`. |
 | `arrival.spacing`, `arrival.height` | Distance between the places they arrive at, and the height of flying ones above the ground. |
 | `arrival.awareness` | How aware of the player they arrive. |
 | `arrival.groups` | The groups a call can bring: a `weight` and how many of each ARC, by name. |

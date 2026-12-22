@@ -21,7 +21,7 @@ public sealed class ArcPopulationRespawnTests
         raid.Stand(died.X - 15000);
         raid.Run(149);
         Assert.Equal((3, 0, 0), (raid.Arcs.All.Count, raid.Population.LivingArcs, raid.Population.BudgetUsed));
-        raid.Run(6);
+        raid.Run(6 + ArrivalSeconds);
         WorldArc[] back = [.. raid.Living];
         Assert.Equal(3, back.Length);
         Assert.All(back, arc => Assert.InRange(arc.Location.X, died.X + 5000 - 1500, died.X + 5000 + 1500));
@@ -52,18 +52,61 @@ public sealed class ArcPopulationRespawnTests
     }
 
     [Fact]
-    public void A_group_does_not_come_back_where_a_player_would_see_it_appear()
+    public void A_group_drops_in_in_plain_sight_each_arc_where_its_trail_hits()
     {
-        ArcPopulationRaid raid = Filled(Profile with { AirStrike = Strike }, 2);
+        ArcPopulationRaid raid = Filled(Profile with { AirStrike = Strike }, 3);
         raid.Sees = (_, _) => true;
         raid.KillAll();
+        while (raid.Arcs.Arrivals.Count < 3 && raid.Now < 2000)
+        {
+            raid.Run(Step);
+        }
+
+        // On their way they are no ARCs yet, but have their share of the budget.
+        Assert.Equal((3, 0, 3, 3 * Cost), (raid.Arcs.All.Count, raid.Population.LivingArcs, raid.Population.QueuedArcs, raid.Population.BudgetUsed));
+        WorldArrival[] arrivals = [.. raid.Arcs.Arrivals];
+        Assert.Equal(3, arrivals.Select(arrival => arrival.Location).Distinct().Count());
+        foreach (WorldArrival arrival in arrivals)
+        {
+            raid.Run(arrival.LandsAt - raid.Now - Step);
+            Assert.Equal(3 + arrival.Number, raid.Arcs.All.Count);
+            raid.Run(3 * Step);
+            Assert.Equal((4 + arrival.Number, arrival.Location, arrival.Class), (raid.Arcs.All.Count, raid.Arcs.All[^1].Location, raid.Arcs.All[^1].Class));
+        }
+
+        Assert.Equal((3, 0, 3 * Cost), (raid.Population.LivingArcs, raid.Population.QueuedArcs, raid.Population.BudgetUsed));
+    }
+
+    [Fact]
+    public void A_group_does_not_drop_in_too_near_a_player()
+    {
+        ArcPopulationRaid raid = Filled(Profile with { AirStrike = Strike with { Distance = 0 } }, 1);
+        raid.KillAll();
+        Vector3D died = raid.Arcs.All[0].Location;
+        raid.Stand(died.X + 1000);
         raid.Run(300);
-        Assert.Equal(0, raid.Population.LivingArcs);
-        Assert.NotEmpty(raid.Looks);
+        Assert.Empty(raid.Arcs.Arrivals);
 
         // It tries again a few seconds later.
-        raid.Sees = (_, _) => false;
-        raid.Run(5);
+        raid.Stand(died.X + 10000);
+        raid.Run(3 + ArrivalSeconds);
+        Assert.Equal(1, raid.Population.LivingArcs);
+    }
+
+    [Fact]
+    public void Despawning_the_arcs_calls_off_a_group_on_its_way_down()
+    {
+        ArcPopulationRaid raid = Filled(Profile with { AirStrike = Strike }, 2);
+        raid.KillAll();
+        while (raid.Arcs.Arrivals.Count < 2 && raid.Now < 2000)
+        {
+            raid.Run(Step);
+        }
+
+        raid.Arcs.DespawnAll();
+        raid.Run(148);
+        Assert.Equal((2, 0, 0), (raid.Arcs.All.Count, raid.Population.QueuedArcs, raid.Population.BudgetUsed));
+        raid.Run(8 + ArrivalSeconds);
         Assert.Equal(2, raid.Population.LivingArcs);
     }
 
@@ -137,15 +180,18 @@ public sealed class ArcPopulationRespawnTests
     }
 
     [Fact]
-    public void A_group_that_first_arrives_as_a_respawned_one_does_so_at_once_but_unseen()
+    public void A_group_that_first_arrives_as_a_respawned_one_drops_in_at_once()
     {
         ArcSpawnerProfile profile = Profile with { FirstSpawn = ArcFirstSpawn.AirStrike, AirStrike = Strike with { Seconds = 9999 } };
         ArcPopulationRaid raid = new(Settings(profile), [Spawner("a", RouteLength / 2, route: true)], [Wasps(2)]) { Sees = (_, _) => true };
         raid.Stand((RouteLength / 2) - 20000);
-        raid.Run(20);
-        Assert.Empty(raid.Arcs.All);
-        raid.Sees = (_, _) => false;
-        raid.Run(6);
+        while (raid.Arcs.Arrivals.Count < 2 && raid.Now < 1025)
+        {
+            raid.Run(Step);
+        }
+
+        Assert.Equal((0, 2), (raid.Arcs.All.Count, raid.Arcs.Arrivals.Count));
+        raid.Run(ArrivalSeconds + 0.5);
         Assert.Equal(2, raid.Arcs.All.Count);
         // Near the spawner, pushed away from the player, not at the moving spawn point.
         Assert.All(raid.Arcs.All, arc => Assert.InRange(arc.Location.X, (RouteLength / 2) + 5000 - 1500, (RouteLength / 2) + 5000 + 1500));
@@ -168,7 +214,7 @@ public sealed class ArcPopulationRespawnTests
         Assert.Equal(1, raid.Arcs.DespawnAll());
         raid.Run(148);
         Assert.Equal((0, 0, 0), (raid.Population.LivingArcs, raid.Population.QueuedArcs, raid.Population.BudgetUsed));
-        raid.Run(15);
+        raid.Run(15 + ArrivalSeconds);
         Assert.Equal(2, raid.Population.LivingArcs);
     }
 

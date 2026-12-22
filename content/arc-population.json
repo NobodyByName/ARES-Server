@@ -20,6 +20,11 @@
     "fastPlayerStretch": 0.5,
     "routeSpeed": 500
   },
+  "arrival": {
+    "seconds": 5,
+    "height": 400,
+    "spacing": 200
+  },
   "profiles": {
     "BP_SplineStaticSpawner_AirSmall": {
       "spawnDistance": 80000,

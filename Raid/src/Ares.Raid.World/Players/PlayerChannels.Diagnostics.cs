@@ -218,6 +218,9 @@ public sealed partial class PlayerChannels
     /// <summary>Missile channels open now (or on the way).</summary>
     public int MissileChannelsInUse => _missiles.ChannelsInUse;
 
+    /// <summary>Channels of arriving ARCs' smoke trails open now (or on the way).</summary>
+    public int ArrivalChannelsInUse => _arrivals.ChannelsInUse;
+
     /// <summary>Requests received on pickup interactions, oldest first, as pickup:request@input frame.</summary>
     public IReadOnlyList<string> PickupRequests => _pickups.Requests;
 
