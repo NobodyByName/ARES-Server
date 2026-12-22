@@ -20,6 +20,10 @@ Noise alone never starts combat with the shipped values. ARCs ignore downed and 
 **To make ARCs easier to sneak past:** lower `sight.gains[].perSecond`, `hearing.ranges` or `hearing.bump`, or raise
 `alertness.decayPerSecond`.
 
+An idle ARC that no player is near sleeps: it stays where it is and neither looks nor listens for steps. It wakes up when
+a player comes near, someone shoots it or an ARC of its group calls it. By default that only happens where nobody can see
+it; `dormantDistance` in `awareness` sets a shorter distance in centimetres.
+
 ## Sight cone
 
 | Field | Meaning |

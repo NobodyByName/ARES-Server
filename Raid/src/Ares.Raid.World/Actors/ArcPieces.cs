@@ -34,6 +34,9 @@ internal sealed class ArcPieces
     /// <summary>The debris entries of the parts that came off its wreck.</summary>
     public IReadOnlyList<ArcDebrisEntry> FromWreck => Entries(_fromWreck);
 
+    /// <summary>Whether any of the parts that came off is still falling.</summary>
+    public bool Moving => _brokenOff.Exists(static piece => piece.Body is { AtRest: false }) || _fromWreck.Exists(static piece => piece.Body is { AtRest: false });
+
     /// <summary>Breaks a part off a living ARC: it drops from where it sits.</summary>
     /// <param name="partId">The part.</param>
     /// <param name="pose">Where the ARC is and how it moves.</param>
@@ -142,8 +145,8 @@ internal sealed class ArcFallingPiece
         };
     }
 
-    // Whether it lies still.
-    private bool AtRest => _resting >= RestSeconds || _fallen >= MostSeconds;
+    /// <summary>Whether it lies still.</summary>
+    public bool AtRest => _resting >= RestSeconds || _fallen >= MostSeconds;
 
     /// <summary>An ARC's orientation in a pose.</summary>
     /// <param name="pose">The pose.</param>

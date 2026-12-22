@@ -122,6 +122,7 @@ public sealed class RaidWorld
         Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt, GameData.ArcAwareness, worlds.Profile)
         {
             Players = SensedPlayers,
+            Dormancy = true,
             SightBlockers = SightBlockers,
             Shooting = GameData.ArcShooting,
             BulletLanded = hit => ApplyArcBullet(hit),

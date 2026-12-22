@@ -75,7 +75,7 @@ public sealed partial class WorldArcs
         {
             WorldArc arc = _arcs[index];
             ArcMotion motion = _motions[index];
-            if (arc.Destroyed || motion.Scanner is not { } scanner || IsWreck(arc))
+            if (arc.Destroyed || motion is not { Dormant: false, Scanner: { } scanner } || IsWreck(arc))
             {
                 continue;
             }

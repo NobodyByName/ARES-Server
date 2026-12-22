@@ -22,6 +22,12 @@ public sealed record ArcAwarenessProfile(int SightRange, int IdleSightHalfAngle,
     /// <summary>Length of its sight cone in combat as clients draw it, in centimetres; null when it stays <see cref="SightRange"/>.</summary>
     public int? CombatSightRange { get; init; }
 
+    /// <summary>
+    /// How near a player must be for it to be awake while it is idle, in centimetres; null when it is awake as far away as a
+    /// client can see it.
+    /// </summary>
+    public double? DormantDistance { get; init; }
+
     /// <summary>Length of its sight cone in an alertness, as clients draw it.</summary>
     /// <param name="alertness">The alertness (see <see cref="SightHalfAngle"/>).</param>
     /// <returns>The length, in centimetres.</returns>

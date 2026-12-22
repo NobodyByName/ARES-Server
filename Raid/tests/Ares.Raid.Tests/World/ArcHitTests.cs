@@ -96,6 +96,8 @@ public sealed class ArcHitTests
         session.Possess();
         Assert.Equal(TestGameData.Items.FerroI.TechnicalName, session.Raid.Player(session.Member.Id)!.Weapons.Firearm);
         WorldArcs arcs = session.Raid.Arcs;
+        // Its route is far from the player.
+        arcs.Dormancy = false;
         WorldArc arc = SpawnOnRoute(session);
         double time = 1000;
         for (; time < 1010; time += Step)

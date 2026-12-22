@@ -193,7 +193,7 @@ public sealed class ArcAlertTests
         WorldArc second = arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, movement, null, 6)!;
         WorldArc stranger = arcs.Spawn(Arcs.Wasp, elsewhere, TestGameData.Dam.SplinePaths, movement, null, 7)!;
         (frame, time) = Stand(session, frame, time, at, 1);
-        Assert.Equal(ArcAiState.Idle, arcs.AiState(second).Alertness);
+        Assert.Equal(ArcPerception.None, arcs.Perception(second));
 
         // Shot by the player: the first wasp's alert reaches the second within a second, with where the player was.
         ulong player = session.Player.AiTarget;

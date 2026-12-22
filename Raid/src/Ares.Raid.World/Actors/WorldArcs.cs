@@ -306,10 +306,11 @@ public sealed partial class WorldArcs
         _now = now;
         using (_sections.Move.Time())
         {
+            Doze(now);
             LookOut();
             for (int index = 0; index < _arcs.Count; index++)
             {
-                if (_arcs[index].Destroyed)
+                if (_arcs[index].Destroyed || Asleep(_arcs[index], _motions[index]))
                 {
                     continue;
                 }
@@ -636,6 +637,9 @@ public sealed partial class WorldArcs
         public ArcForcedAlertness? Forced { get; set; }
 
         public Vector3D? ForcedAt { get; set; }
+
+        // Whether it sleeps because no player is near.
+        public bool Dormant { get; set; }
 
         public int CombatRecord { get; set; }
 

@@ -13,7 +13,8 @@ internal sealed record ArcAwarenessDocument(
     [property: JsonPropertyName("alertness")] ArcAlertnessDocument Alertness,
     [property: JsonPropertyName("groupShare")] ArcGroupShareDocument GroupShare,
     [property: JsonPropertyName("distress")] ArcDistressDocument Distress,
-    [property: JsonPropertyName("combatSightRange")] int? CombatSightRange = null);
+    [property: JsonPropertyName("combatSightRange")] int? CombatSightRange = null,
+    [property: JsonPropertyName("dormantDistance")] double? DormantDistance = null);
 
 /// <summary>A value for each alertness.</summary>
 internal sealed record ArcAlertnessValuesDocument(
@@ -120,12 +121,18 @@ internal static class ArcAwarenessContent
     public static ArcAwarenessProfile Profile(string name, ArcAwarenessDocument row, Func<string, AresContentException> invalid)
     {
         ArcAlertnessValuesDocument angles = row.SightHalfAngles ?? throw invalid($"{name} needs sightHalfAngles");
+        if (row.DormantDistance is { } dormant && !(double.IsFinite(dormant) && dormant > 0))
+        {
+            throw invalid($"{name}: dormantDistance must be above 0");
+        }
+
         return row.SightRange is < 0 or > MaxSightRange || row.CombatSightRange is < 0 or > MaxSightRange || new[] { angles.Idle, angles.Alert, angles.Combat }.Any(angle => angle is < 0 or > MaxHalfAngle)
             ? throw invalid($"{name}: sightRange and combatSightRange must be from 0 to {MaxSightRange} and each sight half angle from 0 to {MaxHalfAngle}")
             : new ArcAwarenessProfile(row.SightRange, angles.Idle, angles.Alert, angles.Combat, Sight(name, row.Sight, invalid), Hearing(name, row.Hearing, invalid),
                 Alertness(name, row.Alertness, invalid), GroupShare(name, row.GroupShare, invalid), Distress(name, row.Distress, invalid))
             {
                 CombatSightRange = row.CombatSightRange,
+                DormantDistance = row.DormantDistance,
             };
     }
 

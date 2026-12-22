@@ -118,7 +118,7 @@ public sealed class ArcAlarmTests
         WorldArcs arcs = session.Raid.Arcs;
         Assert.Equal((ArcAiState.Alert, 0UL), (arcs.AiState(near).Alertness, arcs.AiState(near).Target));
         Assert.Equal(at, arcs.Perception(near).Stimulus);
-        Assert.Equal(ArcAiState.Idle, arcs.AiState(far).Alertness);
+        Assert.Equal(ArcPerception.None, arcs.Perception(far));
         Assert.Equal("world-elevator-call", arcs.AlertnessEvents.First(entry => entry.Arc == near.Index).Change.Cause.Name);
         Assert.True(arcs.EngagedFlight(near)?.Mode is ArcEngagedMode.Investigate or ArcEngagedMode.Search, $"{arcs.EngagedFlight(near)?.Mode}");
         Assert.True(Distance(arcs.Pose(near).Location, at) < range - 2000, "it flies over");

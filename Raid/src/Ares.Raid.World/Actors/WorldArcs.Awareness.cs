@@ -101,6 +101,7 @@ public sealed partial class WorldArcs
                 ArcAiState.Alert => AlertAwareness,
                 _ => ArcAiState.FullAwareness,
             }, forced.Target)
+            : motion.Dormant && !IsWreck(arc) ? (ArcAiState.Dormant, 0, 0UL)
             : motion.Senses is { } senses ? (senses.Alertness, senses.Awareness, senses.Target) : (ArcAiState.Idle, 0, 0UL);
         return new ArcAiState(alertness, profile?.DrawnSightRange(alertness) ?? 0, profile?.SightHalfAngle(alertness) ?? 0, awareness, target);
     }
@@ -295,7 +296,7 @@ public sealed partial class WorldArcs
         for (int index = 0; index < _arcs.Count; index++)
         {
             WorldArc arc = _arcs[index];
-            if (arc.Destroyed || _motions[index].Senses is not { } senses || !senses.Due(now) || IsWreck(arc))
+            if (arc.Destroyed || _motions[index] is not { Dormant: false, Senses: { } senses } || !senses.Due(now) || IsWreck(arc))
             {
                 continue;
             }

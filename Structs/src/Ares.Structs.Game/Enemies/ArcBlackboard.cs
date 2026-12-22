@@ -119,7 +119,7 @@ public static class ArcTransform
 /// follow the alertness, its vision cone the sight range, half angle and awareness, and a target that is the local
 /// player's character starts the tension music.
 /// </summary>
-/// <param name="Alertness">Its alertness: <see cref="Idle"/>, <see cref="Alert"/> or <see cref="Combat"/>.</param>
+/// <param name="Alertness">Its alertness: <see cref="Idle"/>, <see cref="Alert"/>, <see cref="Combat"/> or <see cref="Dormant"/>.</param>
 /// <param name="SightRange">Length of its sight cone, in centimetres.</param>
 /// <param name="SightHalfAngle">Half angle of its sight cone, in degrees.</param>
 /// <param name="Awareness">How aware it is of its target, from 0 to <see cref="FullAwareness"/>.</param>
@@ -152,6 +152,9 @@ public sealed record ArcAiState(int Alertness, int SightRange, int SightHalfAngl
 
     /// <summary>Fighting its target.</summary>
     public const int Combat = 2;
+
+    /// <summary>Asleep: no player is near enough for it to do anything.</summary>
+    public const int Dormant = 3;
 
     /// <summary>Highest value the alertness field holds.</summary>
     public const int Highest = 4;
