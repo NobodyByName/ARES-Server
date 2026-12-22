@@ -60,6 +60,7 @@ public sealed class RaidWorld
         Imports = worlds.Imports;
         Doors = worlds.Doors;
         ExploitAreas = new ExploitAreaStates(Doors.Areas, DoorStates, GameData.Settings.ExploitTrapResetSeconds);
+        ExploitAreaFire = new ExploitAreaFire(Doors.Areas, ExploitAreas, GameData.Data.Names.ThermalDamageTag);
         Ladders = worlds.Ladders;
         Ziplines = worlds.Ziplines;
         Extraction = worlds.Extraction;
@@ -365,6 +366,9 @@ public sealed class RaidWorld
     /// <summary>The locked rooms' exploit prevention areas of this raid.</summary>
     public ExploitAreaStates ExploitAreas { get; }
 
+    /// <summary>What burns the players in a firing exploit prevention area. Called on the game loop only.</summary>
+    private ExploitAreaFire ExploitAreaFire { get; }
+
     /// <summary>Loot container contents of this raid.</summary>
     public LootStates LootStates { get; }
 
@@ -582,6 +586,7 @@ public sealed class RaidWorld
                     break;
                 case { Left: false, Departed: false }:
                     player.Vitals.Advance(world);
+                    ExploitAreaFire.Advance(player, world);
                     player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));
                     break;
                 case { Left: true, LeavesBody: true, Vitals.IsDead: false }:

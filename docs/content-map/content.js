@@ -34,7 +34,8 @@ globalThis.AresContent = {
             {
               "name": "Slowdown when over the weight limit",
               "id": "encumbrance",
-              "status": "missing"
+              "status": "present",
+              "note": "How much it slows is a setting, not the game's own value; weight skills are not applied."
             },
             {
               "name": "Fall damage",
@@ -232,7 +233,7 @@ globalThis.AresContent = {
               "name": "Locked rooms and keys",
               "id": "locked-rooms",
               "status": "working",
-              "note": "Anti-exploit jets do no damage."
+              "note": "Damage from the anti-exploit jets is not tested in game yet."
             }
           ]
         },

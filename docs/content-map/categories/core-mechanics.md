@@ -16,7 +16,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-0-1"></a>Climbing ladders | Done |  |
 | <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Stamina isn't simulated: exhausted and overweight rolls and vaults never happen. |
 | <a id="content-root-0-0-3"></a>Riding ziplines | Working | Only the map's own ziplines; players can't place ziplines yet. |
-| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Not implemented |  |
+| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Present | How much it slows is a setting, not the game's own value; weight skills are not applied. |
 | <a id="content-root-0-0-5"></a>Fall damage | Working | Crash pads, the fall-damage armor modifier and fall skills are not applied. |
 
 <a id="content-root-0-1"></a>
@@ -69,7 +69,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-3-1"></a>Loose loot | Done |  |
 | <a id="content-root-0-3-2"></a>Dropping and picking up items | Working | No physics; the weapon in hand cannot be dropped. |
 | <a id="content-root-0-3-3"></a>Inventory management | Working | Whole-stack moves, splitting and merging only. |
-| <a id="content-root-0-3-4"></a>Locked rooms and keys | Working | Anti-exploit jets do no damage. |
+| <a id="content-root-0-3-4"></a>Locked rooms and keys | Working | Damage from the anti-exploit jets is not tested in game yet. |
 
 <a id="content-root-0-4"></a>
 

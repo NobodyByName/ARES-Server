@@ -275,6 +275,9 @@ public sealed class LootTests
         ScriptedPlayer session = new(lootRules: LootSpawnRules.EverySocket with { FreeStanding = FreeStandingLoot.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn) });
         LootContainer container = session.Raid.Loot.Containers.First(container => container.Source == LootContainerSource.Spawner);
         Assert.Null(container.Socket);
+
+        // It is in a locked room, whose jets would burn the player.
+        Assert.True(session.Raid.DoorStates.Unlock(session.Raid.Doors.Areas.First(area => area.Contains(container.Prompt)).Door.Index));
         (uint frame, double at) = Reach(session, container);
 
         const int PressWithTool = PendulumInput.PressRequest | PendulumInput.EquipToolRequestFlag;
