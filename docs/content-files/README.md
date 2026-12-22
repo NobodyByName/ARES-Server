@@ -1,0 +1,69 @@
+# ARES content files
+
+[Back to ARES-Server](../../README.md) · [Game data](../game-data.md) · [Content map](../content-map/README.md) (what works)
+
+Some data ARES needs isn't in the installed game: trader offers, loot odds, ARC behaviour, experience and more. ARES
+ships it as JSON files in `content/`, next to ARES-Host, as close to the official game as known. Edit those files to
+change your server.
+
+## I want to change…
+
+| What | File | Guide |
+| --- | --- | --- |
+| How many containers spawn | `loot-spawn.json` | [Loot](loot.md#how-much-spawns) |
+| What containers and loose item spots hold | `loot-contents.json` | [Loot](loot.md#what-it-holds) |
+| One specific container, or one type | `loot-rules.json` | [Loot](loot.md#rules-for-chosen-containers) |
+| Trader offers and prices | `trader-offers.json` | [Stash and traders](stash-and-traders.md#trader-offers) |
+| The Nomadic Envoys' weekly offers | `envoy-offers.json` | [Stash and traders](stash-and-traders.md#nomadic-envoys) |
+| Trader tier unlocks | `unlock-items.json` | [Stash and traders](stash-and-traders.md#unlock-items) |
+| Stash size and upgrades | `stash.json` | [Stash and traders](stash-and-traders.md#stash) |
+| Loadout slots | `loadout.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
+| What recycling an item gives | `item-recycling.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
+| Item quality levels in menus | `item-quality-levels.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
+| Damage to players, going down, dying | `player-damage.json` | [Players](players.md#damage-and-death) |
+| Experience and player levels | `experience.json` | [Players](players.md#experience) |
+| Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
+| The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
+| Where ARCs spawn | `arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
+| How ARCs fly, idle and in combat | `arc-movement.json` | [ARC movement](arc-movement.md#movement) |
+| How ARCs see and hear players | `arc-awareness.json` | [ARC awareness](arc-awareness.md) |
+| How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
+| When and how ARCs shoot | `arc-shooting.json` | [ARC combat](arc-combat.md#shooting) |
+| How ARCs take damage | `arc-damage.json` | [ARC combat](arc-combat.md#damage-to-arcs) |
+| How hard bullets push ARCs | `bullet-impacts.json` | [ARC combat](arc-combat.md#bullet-force) |
+
+## Making a change
+
+1. Back up the file.
+2. Edit it.
+3. Restart Host. Host and every Raid read the files once, when they start.
+
+To keep the files somewhere else, set `content-dir` in `ares-host.conf` (default `content`). Host passes the folder to
+every Raid it starts.
+
+## If Host refuses to start
+
+Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
+problem. The usual causes:
+
+- A file is missing: all 21 must be there.
+- The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
+- The JSON is broken. Comments and trailing commas aren't allowed.
+- A field is misspelled, unknown or missing.
+- A value is out of range, or names an item, tag, map or class the game data doesn't have.
+
+## Units
+
+Unless a guide says otherwise:
+
+| Kind | Unit |
+| --- | --- |
+| Distance, height, radius | cm (100 = 1 m) |
+| Speed | cm/s |
+| Angle | degrees |
+| Time | seconds |
+| Chance, share | 0 to 1 (0.25 = 25 %) |
+| Weight | Relative: weight 3 is picked three times as often as weight 1 |
+
+**Technical names** (`DA_Item_…`) are the game's own item names. **Tags** (`Socket.LootContainer.Tech`) form a tree: a tag
+also covers everything below it, such as `Socket.LootContainer.Tech.Server`.

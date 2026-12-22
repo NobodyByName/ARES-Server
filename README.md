@@ -124,7 +124,7 @@ flowchart LR
 | Doc | Covers |
 | --- | --- |
 | [Game data and archive keys](docs/game-data.md) | Key files, every extractor option, exit codes, servers without the game, checking it loaded. |
-| [ARES content](docs/content.md) | The `content/` files: stash, traders, Nomadic Envoys, loot, ARC behaviour, damage, cosmetics. |
+| [ARES content files](docs/content-files/README.md) | How to edit the `content/` files: stash, traders, loot, players, experience, ARC behaviour. |
 | [Content map](docs/content-map/README.md) | Status of every piece of game content, and how to update the map. |
 | [`ares-host.conf.dist`](Host/ares-host.conf.dist) | Every Host option, with defaults. |
 

@@ -80,7 +80,7 @@ exploit-trap-reset-seconds = 10
 game-data-dir =
 
 # CONTENT
-# Folder with the ARES content files (see docs/content.md): stash.json, loadout.json,
+# Folder with the ARES content files (see docs/content-files/README.md): stash.json, loadout.json,
 # item-recycling.json, trader-offers.json, envoy-offers.json, unlock-items.json, item-quality-levels.json, loot-spawn.json,
 # loot-contents.json, loot-rules.json, cosmetics-seed.json, experience.json. ARES ships it
 # next to ARES-Host as content/, as close to the official game as known; edit the files there.

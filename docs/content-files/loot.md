@@ -1,0 +1,175 @@
+# Loot
+
+[All content files](README.md)
+
+The game files say where loot can be and what each loot table can give. They don't say how often containers spawn or
+which tables fill which container, so three files decide that:
+
+| File | Decides |
+| --- | --- |
+| [`loot-spawn.json`](#how-much-spawns) | Whether each container or loose item appears. |
+| [`loot-contents.json`](#what-it-holds) | What it holds. |
+| [`loot-rules.json`](#rules-for-chosen-containers) | Exceptions for the containers you choose. **Start here for small changes.** |
+
+[ARES-Editor](https://github.com/NobodyByName/ARES-Editor) edits all three and shows the result on a 3D map.
+
+A **loose item socket** is a spot where a single item can lie in the open, such as on a table.
+
+## Rules for chosen containers
+
+`loot-rules.json` overrides the other two files for the containers and loose item sockets you pick:
+
+```json
+{
+  "rules": [
+    { "name": "More tech", "tags": ["Socket.LootContainer.Tech"], "spawnChance": 0.5 },
+    {
+      "name": "Armory",
+      "containers": ["<cell>/<actor>/<component>/<socket>", "<cell>/<actor>"],
+      "spawnChance": 1,
+      "loot": {
+        "stacks": { "min": 2, "max": 4 },
+        "items": [
+          { "item": "DA_Item_BattleRifle_BreachAction_01", "weight": 1 },
+          { "item": "DA_Item_HeavyAmmo", "weight": 3, "amount": { "min": 10, "max": 30 } }
+        ]
+      }
+    }
+  ]
+}
+```
+
+### Which containers a rule covers
+
+- **`tags`**: every container or loose item socket with one of these tags, or a tag below it.
+- **`containers`**: specific ones, by id.
+- **Neither**: all of them.
+
+Rules apply in order. When several cover the same container, **the last one wins**, separately for each setting.
+`spawnChance` and `groupFill` count as one setting.
+
+### What a rule can set
+
+At least one of these:
+
+| Field | What it does | Loose items |
+| --- | --- | --- |
+| `spawnChance` | Chance to appear, 0 to 1. Replaces every other spawn rule: area multipliers, group caps and limiters. | Yes |
+| [`groupFill`](#group-fill) | How many containers of a group appear. | No |
+| `loot` | Replaces the contents, see below. | Yes, one stack |
+| `revealDelaySeconds` | Wait between the end of the first search and the first item showing. Default: the game's lid opening time. | No |
+
+Inside `loot`:
+
+| Field | Meaning |
+| --- | --- |
+| `stacks` | How many stacks to draw, up to the container's slots. Default: `targetStacks` of `loot-contents.json`. |
+| `items[].item` | An item's technical name. Any item players can carry in a raid. |
+| `items[].weight` | How often it's drawn. Default 1. The same item can be drawn more than once. |
+| `items[].amount` | Amount per stack. Default 1, at most the item's stack size. |
+
+A loose item socket can't hold weapons or shields. If your list has nothing it can hold, it keeps its normal loot.
+
+### Finding a container's id
+
+Raid logs a container's id when it's first opened. You can also look it up in the map tables of your game data:
+
+| Kind | Id | Table |
+| --- | --- | --- |
+| Container on a prop | `cell/actor/component/socket` | `loot-sockets.json` |
+| Loose item socket | `cell/actor/component/socket` | `loose-item-sockets.json` |
+| Placed container | `cell/actor` | `placed-loot.json` |
+| Dynamic spawner (its containers share the id) | `cell/actor` | `dynamic-loot-spawners.json` |
+
+`cell` is empty for the map's persistent level.
+
+### Group fill
+
+Some props hold several containers, such as the doors of a locker rack. `groupFill` gives a weight to each number of
+filled doors:
+
+```json
+{ "name": "Server racks", "tags": ["Socket.LootContainer.Tech.Server.Door"], "groupFill": { "0": 6, "1": 4, "2": 9 } }
+```
+
+Here 2 filled doors is the most common result (9 in 19), then none (6 in 19), then 1 (4 in 19). Which doors are filled is
+random. The shipped rules use this for server racks, locker racks, filing cabinets and electrical transformers.
+
+- With `tags`, each prop is its own group. With `containers`, all the listed ones form a single group.
+- Placed containers and dynamic spawners ignore it.
+- The weights are for places without a loot value. In a richer area, each weight is multiplied by the
+  [area multiplier](#how-much-spawns) once per filled door: with ×2, the weight of 1 door doubles and the weight of 2 doors is
+  multiplied by 4.
+
+## How much spawns
+
+`loot-spawn.json`:
+
+| Field | Meaning |
+| --- | --- |
+| `chances` | Spawn chance per container tag. A tag that isn't listed uses its nearest parent's. |
+| `looseChances` | The same for loose item sockets. |
+| `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. |
+| `groupCaps` | `true` applies the game's limit on containers per group. |
+| `maxPerGroup` | That limit for container types that don't set one. |
+| `limiters` | `true` applies the map's placement limiters, which cap the loot in a zone. |
+| `limiterDefaults` | What a limiter uses for values its map leaves out: `shape`, `radius`, `unlimited` and `limit`. |
+| `spawnerClasses` | Container classes that dynamic spawners may place. |
+| `spawnerCount` | How many containers a dynamic spawner places when it sets no number. |
+
+## What it holds
+
+`loot-contents.json` fills a container in this order:
+
+1. Draw a number of stacks (`targetStacks`).
+2. Draw each stack's tier (`tiers`), then an item of that tier from the container's loot tables (`tablePools`).
+3. Sometimes add an extra stack (`extraStack`).
+
+[Profiles](#profiles) adjust any of this per container type.
+
+| Field | Meaning |
+| --- | --- |
+| `targetStacks` | Weighted numbers of stacks, for pools that don't set their own. |
+| `tiers` | Item tiers: `name`, `dropTag`, `weight` and optional `areaMultipliers`. Exactly one tier has no `dropTag`: it takes every other item. |
+| `firstStackTier` | The tier of a container's first stack. |
+| `tablePools` | The loot tables each container category (`tag`) draws from. Can set its own `stacks`, or `extraStack: false`. |
+| `typePools` | Item lists for containers without loot tables, such as ammo boxes, by `classes` or `tags`. |
+| `extraStack` | The `chance` of an extra stack, and what it can be (`entries`). |
+| `excludedDropTags` | Items that no container gets. |
+| `looseItems` | What loose item sockets hold, see below. |
+
+An entry of `typePools`, `extraStack` or a loose item pool has a `dropTag`, an `amount`, and optionally a `weight` and
+`excludedDropTags`.
+
+### Loose items
+
+Each socket holds one stack. By default it's an item of the listed `tables` that is allowed at that spot, drawn by tier,
+with `amount` per stack.
+
+`pools` add items for certain tags: each pool has its own `entries`, drawn against the table items' `tableWeight`. A higher
+`tableWeight` means fewer pool items.
+
+### Profiles
+
+A profile changes the defaults for one container type, or one loose item socket type. It targets one `tag` or one container
+`class`, and can set:
+
+| Field | What it does | Loose items |
+| --- | --- | --- |
+| `only` | Keeps only the matching items. | Yes |
+| `weights` | Multiplies how often matching items are drawn (`multiplier`). 0 removes them. | Yes |
+| `add` | Adds items the tables don't offer, with an `amount` and optional `tier`. | Yes |
+| `tiers` | Multiplies tier weights. | Yes |
+| `firstStackTier` | Changes the first stack's tier. `null` turns it off. | No |
+| `stacks` | Number of stacks. | No |
+| `extraStack` | `chance` and `entries` of the extra stack, even for pools without one. | No |
+
+`only`, `weights` and `add` match items by `dropTag` or by `item` (technical name), one of the two per entry.
+
+A container combines the profiles of its tag, of every parent tag and of its class. The most specific one wins for each
+setting, except `weights`, which multiply together. A `loot` list in `loot-rules.json` replaces all of it.
+
+## Checking your changes
+
+Raid's `raid_loot` log event counts what spawned. `loose.decided_by_rule` is the number of loose item sockets your rules
+decided.

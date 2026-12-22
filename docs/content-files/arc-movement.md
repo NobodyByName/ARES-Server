@@ -1,0 +1,217 @@
+# ARC spawners and movement
+
+[All content files](README.md) · [ARC awareness](arc-awareness.md) · [ARC combat](arc-combat.md)
+
+- [Spawners](#spawners): where ARCs appear
+- [Movement](#movement): how they fly
+
+## Spawners
+
+`arc-spawners.json` lists the ARC spawners of each map, by the map's world name (such as `TheDam_02_P`).
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique on its map. |
+| `label`, `class` | The spawner's name and class in the game. |
+| `location`, `yaw` | Position (`[x, y, z]`) and heading. |
+| `enemyTable` | The game's enemy table for this spawner. |
+| `enemyTypes` | The ARCs it can spawn. |
+| `routes` | The map paths its ARCs follow while idle. They must exist on the map. |
+| `groupSearchRadius` | How far they wander from each home point along their route. |
+| `spawnAreaRadius` | Radius of the area they spawn in. ARES doesn't use it yet. |
+
+## Movement
+
+`arc-movement.json` has one entry per ARC. ARES only spawns the Wasp today, so `wasp` is the only entry, and the file can't
+list others.
+
+| Section | Covers |
+| --- | --- |
+| Top level | [Idle flight](#idle-flight) |
+| `engagement` | [Alert and combat flight](#alert-and-combat) |
+| `pathing` | [Finding a way around obstacles](#pathing) |
+| `contact` | [Bumping into other ARCs](#contact-with-other-arcs) |
+| `physics` | [Its body, and how it reacts to hits](#physics) |
+
+**The useful ones for difficulty** are in `engagement`: `standOffDistance`, `minStrafeSpeed` / `maxStrafeSpeed`,
+`transitSpeed`, `searchRadius` and `leashDistance`. The rest is fine tuning.
+
+## Idle flight
+
+An idle ARC wanders along its route from one home point to the next, pausing at each.
+
+| Field | Meaning |
+| --- | --- |
+| `cruiseSpeed` | Top speed. |
+| `acceleration`, `deceleration` | How fast it speeds up and brakes (cm/s²). |
+| `velocityBlend` | How much of the new velocity it takes on each 1/30 s, 0 to 1. Lower is smoother. |
+| `turnRate` | Turn speed, in **radians** per second. |
+| `pitchPerSpeed` | Degrees it leans forward per m/s. |
+| `bankPerTurnRate`, `maxBank` | Degrees it leans into turns per °/s of turn, and the most it leans. |
+| `hoverHeight` | Height above the ground. |
+| `bodyRadius` | Size of its body for collisions. |
+
+Where it goes:
+
+| Field | Meaning |
+| --- | --- |
+| `homePointSpacing` | Distance between home points, as a multiple of the spawner's `groupSearchRadius`. |
+| `minHomePointSpacing` | The least distance between them. |
+| `replanSeconds` | How often it picks a new direction. |
+| `probeAngles`, `probeDistance` | Directions it checks for free space, and how far. |
+| `wanderShare` | How far it strays from the home point toward free space, 0 to 1. |
+| `arriveDistance` | How close counts as arrived. |
+| `minDwellSeconds`, `maxDwellSeconds` | How long it pauses. |
+| `turnBackChance` | Chance to turn back instead of moving on. |
+
+## Alert and combat
+
+What a flying ARC does once it notices something (`engagement`):
+
+1. **Notices**: it brakes and turns toward it.
+2. **Investigates**: if a noise is close enough, it flies to a point with a clear view and looks around.
+3. **Fights**: it hovers at a distance from its target, strafing.
+4. **Searches**: after losing its target, it checks spots around where the target was heading.
+5. **Returns** to its route once idle.
+
+### Flying
+
+| Field | Meaning |
+| --- | --- |
+| `noticeSeconds` | Time it spends on step 1. |
+| `transitSpeed` | Top speed when investigating, searching or catching up. |
+| `transitDistance` | In combat, it catches up at that speed when farther than this from its position. |
+| `acceleration`, `jerk` | How fast its speed changes (cm/s²), and how abruptly that starts and stops (cm/s³). |
+| `arrivalResponse` | How quickly it settles at its destination. Lower is gentler. |
+| `maxClimbSpeed` | Top speed up or down. |
+| `maxYawRate`, `yawAcceleration` | Top turn speed (°/s), and how fast it gets there (°/s²). |
+| `yawRateResponse` | How closely its turning follows. Replaces the one in `physics`. |
+| `hoverSpeed`, `transitHoverSpeed` | Which of the [`physics.speeds`](#physics) it uses normally, and at `transitSpeed`. |
+| `clearance` | Room it keeps around its body. |
+| `reactionSeconds` | How far ahead it watches for obstacles, beyond its braking distance. |
+| `leashDistance` | How far it goes from its route while alert or fighting. |
+| `returnDistance` | How close to its route it must get to resume idling. |
+
+### Fighting
+
+| Field | Meaning |
+| --- | --- |
+| `standOffDistance`, `standOffSpread` | Distance it keeps from its target, and how much that varies between fights. |
+| `minHeight`, `maxHeight` | Height it keeps above its target. |
+| `minStrafeSpeed`, `maxStrafeSpeed` | Sideways speed. |
+| `strafeSeconds` | Average time before it changes side and speed. |
+| `repositionSpeed` | Top speed for small moves. |
+| `dashDistance` | It dashes when its position is farther than this. |
+| `minDashSpeed`, `maxDashSpeed` | Top speed of a dash, drawn each time. |
+| `repositionSeconds` | How often it checks that it can still see its target from its position. |
+| `probeAngles` | If it can't, the angles around the target it tries next. |
+
+### Finding a point with a view
+
+It tries points in rings around what it wants to see, and takes the one with the best score. A clear view is worth 1.
+
+| Field | Meaning |
+| --- | --- |
+| `vantageRadii`, `vantageHeights` | Distances and heights to try. |
+| `vantageBearings` | How many directions to try. |
+| `sightClearness` | How clear of foliage the view must be. 1 is fully clear. |
+| `vantageTravelWeight` | Score lost per 10 m it lies from the ARC. |
+| `vantageHeightWeight` | Score lost per 10 m of height. |
+| `vantageTurnWeight` | Score lost for being on the far side. |
+| `vantageChecksPerStep` | Checks per 1/30 s. Higher finds a point sooner but costs more CPU. |
+
+### Looking around and searching
+
+| Field | Meaning |
+| --- | --- |
+| `lookAroundSeconds`, `lookAroundAngle` | How long it looks around when investigating, and how far it turns each way. |
+| `stimulusLookSeconds` | How long a searching ARC looks toward a new noise. |
+| `pursuitLeadSeconds` | It searches around where its target would be after this long at its last seen speed. |
+| `searchRadius` | Size of the search area. |
+| `searchProbes` | Number of spots it checks there. |
+| `searchSightRange` | A spot is checked once seen clearly from at most this far. |
+| `searchDwellSeconds` | Pause at each point it searches from. |
+
+## Pathing
+
+How it gets around trees, buildings and the ground (`pathing`).
+
+| Field | Meaning |
+| --- | --- |
+| `clearance` | Room it tries to keep around its body. |
+| `clearanceCost` | How strongly it avoids flying close to obstacles, 1 to 100. |
+| `lookAhead` | How far ahead on its route it looks for obstacles. |
+| `detourMargin` | How much of the route it keeps before and after a detour. |
+| `cornerSeconds` | How wide it rounds corners: its speed × this. |
+| `avoidBlockers` | `true`: also avoids [bushes and tree canopies](arc-awareness.md#bushes-and-tree-canopies). |
+| `blockerMargin`, `blockerCost` | Room it keeps from them, and how strongly it avoids flying through (1 to 100). |
+| `heuristicWeight` | 1 to 10. Higher finds paths faster, but less direct ones. |
+| `maxExpansions` | How much of the map one search may cover before giving up. |
+| `expansionsPerStep` | How much of that it does per 1/30 s. Higher is faster but costs more CPU. |
+
+## Contact with other ARCs
+
+ARCs steer around each other and never overlap. In a collision, the lighter one is pushed more. `contact` can be left out.
+
+| Field | Meaning |
+| --- | --- |
+| `radius` | Its size to other ARCs. |
+| `avoidRadius` | Room it keeps when steering around them. 0 turns avoiding off. |
+| `avoidLookAhead` | How far ahead it looks for them. |
+| `avoidSeconds` | The same in time, for when they approach fast. The farther of the two counts. |
+| `upBias` | How much it passes over rather than beside, 0 to 1. |
+| `bounciness` | How much speed a collision gives back, 0 to 1. |
+| `knockSpeed` | A bump that changes an idle ARC's speed by this much knocks it off its route, like a bullet does. |
+
+A crash damages an ARC that is fighting or already hit, by its `collisionDamage` in
+[`arc-damage.json`](arc-combat.md#damage-to-arcs). An idle ARC takes no crash damage.
+
+## Physics
+
+Its body, and the controller that keeps it in the air (`physics`). This takes over from idle flight when it's hit. The values
+depend on each other, so change one at a time.
+
+### Reaction to hits
+
+| Field | Meaning |
+| --- | --- |
+| `hitMultipliers` | How hard it's pushed by each [bullet force](arc-combat.md#bullet-force). |
+| `recoverySpeed` | Which of the `speeds` it recovers with. |
+| `recoveryPush` | `true`: pushes itself back to where it was hit. |
+| `calmSeconds` | Time without a hit before it goes back to idle flight. |
+| `settledSpin`, `settledTilt` | It must also turn slower (°/s) and tilt less than this. |
+
+### Body
+
+| Field | Meaning |
+| --- | --- |
+| `mass` | In kg. |
+| `centerOfMass` | `[x, y, z]`, X forward and Z up. |
+| `inertia` | Resistance to rotation around each axis (kg·cm²). |
+| `linearDamping`, `angularDamping` | How fast movement and rotation die down, per second. |
+
+### Controller
+
+| Field | Meaning |
+| --- | --- |
+| `speeds` | Five presets, `verySlow` to `veryFast`: `maxLean`, `rotationSpeed` (**radians** per second) and `additionalForce` (extra push, cm/s²). |
+| `tiltResponse`, `tiltRateResponse` | How fast it corrects its tilt, per second. |
+| `yawRateResponse` | How fast its turning follows, per second. |
+| `minLookAhead` | Distance to its destination from which it leans fully. |
+| `minLiftShare` | Least share of its thrust that counts as lift when tilted. |
+
+### Thrusters
+
+Thrusters can be shot off. With too few left, the ARC falls.
+
+| Field | Meaning |
+| --- | --- |
+| `thrusters` | Position of each thruster. |
+| `thrusterBones` | The part each one belongs to, in the same order. |
+| `thrusterResponse` | How fast each thruster's force changes, per second. |
+| `maxThrusterForce` | The most one thruster can push (kg·cm/s²). |
+| `downforceFactorAllow` | How much a thruster may pull down to help balance. 0: it only pushes. |
+| `destroyedThrusterUnstableFactor` | How much broken thrusters make it wobble, 0 to 1. |
+| `keptThrustShare` | With broken thrusters, the least thrust it keeps for lift while balancing, 0 to 1. |
+| `omniDirectional` | `true`: with broken thrusters, it turns its nose away from the working ones. |
+| `brokenThrusterSpeedMultipliers` | Slows its `speeds`: the first entry with one thruster broken, the second with two, and so on. |

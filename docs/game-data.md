@@ -1,6 +1,6 @@
 # Game data and archive keys
 
-[Back to ARES-Server](../README.md) · [ARES content](content.md)
+[Back to ARES-Server](../README.md) · [ARES content files](content-files/README.md)
 
 ## Archive keys
 
