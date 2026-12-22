@@ -18,7 +18,7 @@ namespace Ares.Raid.World.Actors;
 /// <summary>An ARC in the raid.</summary>
 /// <param name="Index">Index in <see cref="WorldArcs.All"/>.</param>
 /// <param name="Class">The ARC.</param>
-/// <param name="Guid">The actor (dynamic id); its attribute sets and ability system take ids after it.</param>
+/// <param name="Guid">The actor (dynamic id); its attribute sets, ability system and part interactions take ids after it.</param>
 /// <param name="Location">Where the actor was spawned.</param>
 /// <param name="Rotation">The actor's rotation at its spawn.</param>
 public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Location, Rotator Rotation)
@@ -33,7 +33,18 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
     public ulong AbilitySystem => Guid + WorldArcs.FirstAttributeSetOffset + (2 * (ulong)Class.AttributeSets.Count);
 
     /// <summary>The search interaction of its frame, which its wreck gets (<see cref="Arcs.PartInteractionName"/> of its frame).</summary>
-    public ulong FrameInteraction => AbilitySystem + 2;
+    public ulong FrameInteraction => PartInteraction(0);
+
+    /// <summary>The search interaction of one of its searchable parts.</summary>
+    /// <param name="index">Which of its searchable parts: 0 for the frame, then the others.</param>
+    /// <returns>The id.</returns>
+    public ulong PartInteraction(int index)
+    {
+        ulong interaction = AbilitySystem + 2 + (2 * (ulong)index);
+        return index >= 0 && interaction < Guid + WorldArcs.GuidStride
+            ? interaction
+            : throw new ArgumentOutOfRangeException(nameof(index), index, "Past the ids of an ARC");
+    }
 
     /// <summary>The actor is gone: every client that has it destroys it.</summary>
     public bool Destroyed { get; init; }
@@ -58,6 +69,9 @@ public sealed partial class WorldArcs
     /// <summary>Offset of an ARC's first attribute set from its actor id; the id between them stays unused.</summary>
     internal const ulong FirstAttributeSetOffset = 4;
 
+    /// <summary>Ids of each ARC: its actor and everything in it, two ids apart.</summary>
+    internal const ulong GuidStride = 64;
+
     /// <summary>Most ARCs a raid spawns.</summary>
     public const int MaxArcs = 4096;
 
@@ -67,7 +81,6 @@ public sealed partial class WorldArcs
     // Dynamic ids of the ARCs: far above the players, ladders, loot containers and the pickups, which grow upward from
     // 0x400000 six ids per drop and would need tens of millions of drops to get here.
     private const ulong FirstGuid = 0x10000000;
-    private const ulong GuidStride = 16;
 
     // The ARCs' sections in the loop profile.
     private const string ProfileGroup = "arcs";

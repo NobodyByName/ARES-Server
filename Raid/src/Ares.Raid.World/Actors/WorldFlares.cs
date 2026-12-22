@@ -61,7 +61,7 @@ public sealed class WorldFlares
     // Static ids of the launcher and flare class defaults: clear of the other static ranges.
     private const ulong FirstExportGuid = 0x3C0001;
 
-    // Dynamic ids of the flares: far above the pickups and clear of the ARCs (from 0x10000000, sixteen ids each).
+    // Dynamic ids of the flares: far above the pickups and clear of the ARCs (from 0x10000000, 64 ids each).
     private const ulong FirstGuid = 0x20000000;
     private const ulong GuidStride = 4;
 

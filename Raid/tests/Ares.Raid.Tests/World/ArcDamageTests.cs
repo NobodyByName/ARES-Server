@@ -204,7 +204,13 @@ public sealed class ArcDamageTests
         ChannelBunch naming = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(arc.FrameInteraction));
         StableSubobjectExport component = Assert.IsType<StableSubobjectExport>(Exports(naming).Exports.Records[arc.FrameInteraction]);
         Assert.Equal((arc.Guid, "C_LightDrone_02_C_Part_Frame_0", 0xFFE674C7U), (component.OuterGuid, component.Path, component.Checksum));
-        Assert.Equal(arc.AbilitySystem + 2, arc.FrameInteraction);
+        Assert.Equal((arc.AbilitySystem + 2, arc.AbilitySystem + 4), (arc.FrameInteraction, arc.PartInteraction(1)));
+        // Its ids end where the next ARC's begin.
+        WorldArc next = session.Raid.Arcs.Spawn(Arcs.Wasp, at, default)!;
+        int parts = (int)((next.Guid - arc.FrameInteraction) / 2);
+        Assert.Equal(next.Guid - 2, arc.PartInteraction(parts - 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => arc.PartInteraction(parts));
+        Assert.Throws<ArgumentOutOfRangeException>(() => arc.PartInteraction(-1));
 
         ChannelBunch death = session.Sent.First(bunch => bunch.Channel == channel && bunch.Sequence is not null);
         Assert.True(session.Sent.IndexOf(naming) < session.Sent.IndexOf(death));
