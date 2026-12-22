@@ -1,4 +1,5 @@
 using Ares.Raid.World.Inventory.Firing;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 
@@ -23,8 +24,8 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
     internal FirearmFiring Firing { get; } = firing;
 
     /// <summary>The state a frame shows: a change of it gets a frame.</summary>
-    internal (int State, uint ReadyAt, int Shots, int ConsecutiveShots, int BurstSize, double ChargeProgress) Shown =>
-        (State, ReadyAt, Shots, ConsecutiveShots, BurstSize, Firing.ChargeProgress);
+    internal (int State, uint ReadyAt, int Shots, int ConsecutiveShots, int BurstSize, double ChargeProgress, Vector3D? BeamTarget) Shown =>
+        (State, ReadyAt, Shots, ConsecutiveShots, BurstSize, Firing.ChargeProgress, Firing.BeamTarget);
 
     /// <summary>The tick the timer runs out on.</summary>
     internal uint ReadyAt { get; set; }

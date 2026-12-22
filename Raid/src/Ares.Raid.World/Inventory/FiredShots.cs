@@ -1,4 +1,5 @@
 using Ares.Common.Game.Inventory;
+using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Inventory;
 
@@ -9,7 +10,8 @@ namespace Ares.Raid.World.Inventory;
 /// <param name="Firearm">The gun's technical name.</param>
 /// <param name="Stats">The values the gun fired with.</param>
 /// <param name="Damage">What each projectile does, with the charge the shot was fired with.</param>
-public sealed record FiredShot(int Number, string Firearm, FirearmStats Stats, ShotDamage Damage)
+/// <param name="Gun">Inventory identity of the gun.</param>
+public sealed record FiredShot(int Number, string Firearm, FirearmStats Stats, ShotDamage Damage, Guid Gun)
 {
     /// <summary>Bits of a projectile's number that count the projectiles of its shot, for a gun that fires several at once.</summary>
     private const int ProjectileBits = 8;
@@ -21,6 +23,16 @@ public sealed record FiredShot(int Number, string Firearm, FirearmStats Stats, S
     /// <param name="projectile">The projectile's number, as the client reports its hits.</param>
     /// <returns>Whether it does.</returns>
     public bool Fired(int projectile) => Number == (Stats.Firearm.ProjectilesPerShot > 1 ? projectile >> ProjectileBits : projectile);
+
+    /// <summary>
+    /// The shot as it hits what lies behind its first target: a railgun's shot goes through up to so many, each taking less
+    /// than the one before it.
+    /// </summary>
+    /// <param name="order">How many things the projectile hit before.</param>
+    /// <returns>The shot with the damage it deals there; null when it does not get that far.</returns>
+    public FiredShot? Behind(int order) => order == 0 || Stats.Firearm.Mechanism is not RailgunMechanism railgun ? this
+        : order < railgun.MaxHits ? this with { Damage = Damage.Times(Math.Pow(railgun.DamagePerHit, order)) }
+        : null;
 }
 
 /// <summary>The latest shots of one player's guns, by which the hits its client reports find the shot they come from.</summary>

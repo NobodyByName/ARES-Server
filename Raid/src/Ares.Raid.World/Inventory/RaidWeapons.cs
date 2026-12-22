@@ -2,6 +2,7 @@ using Ares.Common.Game.Healing;
 using Ares.Common.GameData;
 using Ares.Raid.World.Inventory.Firing;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 
@@ -66,7 +67,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <param name="projectile">The projectile's number.</param>
     /// <returns>The shot, or null when none is known and no gun is in hand.</returns>
     public FiredShot? Shot(int projectile) => _shots.Of(projectile)
-        ?? (Active(Equipped(), _selected) is { } gun ? new FiredShot(0, Name(gun), Stats(gun), Stats(gun).Damage) : null);
+        ?? (Active(Equipped(), _selected) is { } gun ? new FiredShot(0, Name(gun), Stats(gun), Stats(gun).Damage, gun.Id) : null);
 
     /// <summary>Seconds to put away the item in hand after the latest applied input: its authored put-away time.</summary>
     public double PutAwaySeconds => State(_frame).Current is { Node: { } node } ? QuickUse(node.Asset).UnequipSeconds
@@ -117,8 +118,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// nothing and a running reload is interrupted.
     /// </param>
     /// <param name="mood">What the character's mood reads from the movement on the tick before.</param>
+    /// <param name="aim">Where the item in hand shoots from and what it points at; null while the client says none.</param>
     public void Apply(WeaponInput input, IReadOnlyDictionary<Guid, ulong>? itemObjects = null, bool equipBlocked = false, bool reloadBlocked = false,
-        MoodInput mood = default)
+        MoodInput mood = default, WeaponAim? aim = null)
     {
         if (input.Frame <= _frame)
         {
@@ -157,7 +159,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         UseItem(input, frame, hand);
         TakeBufferedFireForHandItem(input, frame, hand);
-        UpdateFirearm(input, frame, hand, reloadBlocked, mood.Zoom || input.SecondaryDown);
+        UpdateFirearm(input, hand, reloadBlocked, mood.Zoom || input.SecondaryDown, aim);
 
         // Each change of the switch fields (a phase, an item in hand, a node) gets a frame.
         (int, int, int, int, int, int, int) signature = Signature(frame, hand);
@@ -175,8 +177,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     }
 
     /// <summary>Puts away the guns that left the hand, then runs the reload and trigger of the one in it.</summary>
-    private void UpdateFirearm(WeaponInput input, uint frame, HandState hand, bool reloadBlocked, bool zoomed)
+    private void UpdateFirearm(WeaponInput input, HandState hand, bool reloadBlocked, bool zoomed, WeaponAim? aim)
     {
+        uint frame = input.Frame;
         foreach (HeldFirearm putAway in _guns.Values.Where(gun => gun.PutAwayAt <= frame))
         {
             PutAway(putAway, putAway.PutAwayAt!.Value);
@@ -220,8 +223,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         HeldFirearm gun = Get(equipped);
         Reload(gun, input, frame, reloadBlocked || interacting);
-        (int, uint, int, int, int, double) shown = gun.Shown;
-        FiringTick tick = new(frame, gun, Stats(equipped), input, zoomed, _mood.Combat, this);
+        (int, uint, int, int, int, double, Vector3D?) shown = gun.Shown;
+        FiringTick tick = new(frame, gun, Stats(equipped), input, zoomed, _mood.Combat, aim, this);
         if (frame >= gun.ReadyAt)
         {
             Dispatch(gun, tick, TakeBufferedFireForGun(gun, input, frame, hand));

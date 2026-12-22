@@ -59,7 +59,7 @@ internal static class ArcDamageSamples
     public static ArcDamageOutcome Shoot(ArcHealth health, int part, double distance) =>
         ArcDamageCalculator.Shoot(Rules, health.Model, health.Health, part, FerroI.Damage, distance);
 
-    private static FiredShot Shot(FirearmStats stats) => new(1, GameNames.Items.FerroI, stats, stats.Damage);
+    private static FiredShot Shot(FirearmStats stats) => new(1, GameNames.Items.FerroI, stats, stats.Damage, Guid.Empty);
 
     private static ArcDamagePart Part(int id, string bone, ArcResistanceGroup group, int parent, double health, bool critical = false, bool thruster = false,
         bool indestructible = false) =>

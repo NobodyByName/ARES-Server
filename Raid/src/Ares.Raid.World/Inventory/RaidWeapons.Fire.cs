@@ -24,9 +24,19 @@ public sealed partial class RaidWeapons : IFirearmMagazine
     {
         ContainerItem item = Loaded(gun);
         inventory.Fire(gun.Id, stats.BurnRate);
-        _shots.Add(new FiredShot(gun.Shots, Name(item), stats, stats.Damage.At(charge)));
+        _shots.Add(new FiredShot(gun.Shots, Name(item), stats, stats.Damage.At(charge), gun.Id));
         _firedFrame = frame;
         ShotsFired++;
+    }
+
+    /// <summary>A projectile hit something that takes damage: a beam's damage grows with each hit.</summary>
+    /// <param name="projectile">The projectile's number.</param>
+    public void Landed(int projectile)
+    {
+        if (_shots.Of(projectile) is { } shot && _guns.TryGetValue(shot.Gun, out HeldFirearm? gun))
+        {
+            gun.Firing.Landed();
+        }
     }
 
     /// <summary>What the gun does once its timer has run out: a reload step, a shot, the end of a cycle, or a press.</summary>

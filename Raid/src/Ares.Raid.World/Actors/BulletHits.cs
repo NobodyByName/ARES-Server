@@ -45,6 +45,9 @@ public sealed record BulletHit(
     double At,
     long Victim = 0)
 {
+    /// <summary>How many things the bullet hit before this one: a bullet that goes through its targets reports them in order.</summary>
+    public int Order { get; init; }
+
     /// <summary>Name of the hit component: its path inside its outer when the client named it by path, else its id.</summary>
     public string Component => Hit.Component.ByPath ? Hit.Component.Path ?? "" : $"0x{Hit.Component.Guid:x}";
 

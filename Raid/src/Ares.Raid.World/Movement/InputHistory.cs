@@ -1,3 +1,4 @@
+using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Inventory;
@@ -73,9 +74,7 @@ public sealed class InputHistory
     /// <returns>The world position, or null when the frame is unknown or carries no position yet.</returns>
     public Vector3D? Position(uint frame)
     {
-        if (!_frames.TryGetValue(frame, out Dictionary<int, PendulumSlot>? slots)
-            || !slots.TryGetValue(PendulumInput.PositionSlot, out PendulumSlot? slot)
-            || slot.DescriptorId != PendulumInput.SlotDescriptors[PendulumInput.PositionSlot])
+        if (PositionInput(frame) is not { } slot)
         {
             return null;
         }
@@ -101,22 +100,49 @@ public sealed class InputHistory
     /// </summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>The camera offset, or null when the frame is unknown.</returns>
-    public Vector3D? CameraOffset(uint frame)
+    public Vector3D? CameraOffset(uint frame) => PositionInput(frame) is { } slot ? Offset(slot, PendulumInput.CameraPositionXField, PendulumInput.CameraPositionRange) : null;
+
+    /// <summary>Where the item in hand shoots from and what it points at in a frame the client sent.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>The aim, or null when the frame is unknown or carries no position yet.</returns>
+    public WeaponAim? Aim(uint frame)
     {
-        if (!_frames.TryGetValue(frame, out Dictionary<int, PendulumSlot>? slots)
-            || !slots.TryGetValue(PendulumInput.PositionSlot, out PendulumSlot? slot)
-            || slot.DescriptorId != PendulumInput.SlotDescriptors[PendulumInput.PositionSlot])
+        if (PositionInput(frame) is not { } slot || Position(frame) is not { } feet || Yaw(frame) is not { } yaw || Pitch(frame) is not { } pitch)
         {
             return null;
         }
 
-        // The lowest and highest representable integers map to the two ends of the range.
-        double[] local = [.. Enumerable.Range(PendulumInput.CameraPositionXField, 3).Select(index =>
+        double distance = PendulumCodec.Integer(s_positionFields[AimProtocol.TargetDistanceField], slot.Value) * AimProtocol.MostTargetDistance
+            / (((PendulumScalarField)s_positionFields[AimProtocol.TargetDistanceField]).Maximum - 1.0);
+        return WeaponAim.Of(feet, Offset(slot, AimProtocol.BarrelXField, AimProtocol.BarrelRange),
+            Offset(slot, PendulumInput.CameraPositionXField, PendulumInput.CameraPositionRange), yaw, pitch, distance,
+            (Sway(AimProtocol.SwayYawField), Sway(AimProtocol.SwayPitchField)));
+
+        double Sway(int field)
+        {
+            double steps = (long)PendulumCodec.Integer(s_positionFields[field], slot.Value) - (long)((PendulumScalarField)s_positionFields[field]).Default;
+            return double.DegreesToRadians(AimProtocol.MostSwayDegrees * steps / sbyte.MaxValue);
+        }
+    }
+
+    private PendulumSlot? PositionInput(uint frame) =>
+        _frames.TryGetValue(frame, out Dictionary<int, PendulumSlot>? slots)
+        && slots.TryGetValue(PendulumInput.PositionSlot, out PendulumSlot? slot)
+        && slot.DescriptorId == PendulumInput.SlotDescriptors[PendulumInput.PositionSlot]
+            ? slot
+            : null;
+
+    // A location relative to the character's feet in three fields: the lowest and highest representable integers map to
+    // the two ends of the range.
+    private static Vector3D Offset(PendulumSlot slot, int firstField, double range)
+    {
+        return new Vector3D(Axis(firstField), Axis(firstField + 1), Axis(firstField + 2));
+
+        double Axis(int index)
         {
             PendulumScalarField field = (PendulumScalarField)s_positionFields[index];
-            return (PendulumCodec.Integer(field, slot.Value) * (2 * PendulumInput.CameraPositionRange / (field.Maximum - 1.0))) - PendulumInput.CameraPositionRange;
-        })];
-        return new Vector3D(local[0], local[1], local[2]);
+            return (PendulumCodec.Integer(field, slot.Value) * (2 * range / (field.Maximum - 1.0))) - range;
+        }
     }
 
     /// <summary>The heading of the client's control rotation in a frame it sent (the character faces it).</summary>

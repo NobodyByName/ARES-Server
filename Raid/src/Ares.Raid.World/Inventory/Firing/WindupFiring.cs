@@ -27,7 +27,7 @@ internal abstract class WindupFiring(double windupSeconds, bool noWindupInCombat
     }
 
     /// <inheritdoc/>
-    internal sealed override void Update(in FiringTick tick)
+    internal override void Update(in FiringTick tick)
     {
         switch (tick.Gun.State)
         {
@@ -56,6 +56,19 @@ internal abstract class WindupFiring(double windupSeconds, bool noWindupInCombat
 
     /// <summary>The trigger is held on a loaded firearm that charges.</summary>
     private protected abstract void Charging(in FiringTick tick);
+
+    /// <summary>Follows a charge that runs on the firearm's timer and fires a shot when it ends.</summary>
+    /// <param name="tick">The input frame.</param>
+    /// <param name="seconds">Time the whole charge takes.</param>
+    private protected void FireOnceCharged(in FiringTick tick, double seconds)
+    {
+        double left = tick.Gun.Remaining(tick.Frame);
+        ChargeProgress = Math.Clamp(1 - (left / Units(seconds)), 0, 1);
+        if (left <= 0)
+        {
+            StartFire(tick);
+        }
+    }
 
     /// <summary>The trigger is released on a firearm that winds up or charges, or its magazine is empty.</summary>
     /// <returns>Whether the firearm goes on, for example with a shot; one that does not is idle.</returns>

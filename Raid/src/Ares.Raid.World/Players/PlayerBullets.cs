@@ -87,9 +87,9 @@ internal sealed class PlayerBullets
             switch (call)
             {
                 case BulletHitReport report:
-                    foreach (HitResult hit in report.Hits)
+                    for (int order = 0; order < report.Hits.Count; order++)
                     {
-                        Add(Resolve(raid, shooter, report, hit, known, now));
+                        Add(Resolve(raid, shooter, report, report.Hits[order], known, now) with { Order = order });
                     }
 
                     break;

@@ -1,4 +1,5 @@
 using Ares.Common.Game.Inventory;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
 
@@ -11,8 +12,10 @@ namespace Ares.Raid.World.Inventory.Firing;
 /// <param name="Input">The client's weapon controls.</param>
 /// <param name="Zoomed">Whether the character aims.</param>
 /// <param name="InCombat">Whether the character's mood is combat.</param>
+/// <param name="Aim">Where a shot starts and what the firearm points at; null while the client says none.</param>
 /// <param name="Magazine">The rounds and durability a shot spends.</param>
-internal readonly record struct FiringTick(uint Frame, HeldFirearm Gun, FirearmStats Stats, WeaponInput Input, bool Zoomed, bool InCombat, IFirearmMagazine Magazine)
+internal readonly record struct FiringTick(uint Frame, HeldFirearm Gun, FirearmStats Stats, WeaponInput Input, bool Zoomed, bool InCombat, WeaponAim? Aim,
+    IFirearmMagazine Magazine)
 {
     /// <summary>Whether the trigger is held and allowed to fire.</summary>
     internal bool TriggerHeld => Input is { FireDown: true, FireBlocked: false };
@@ -60,9 +63,14 @@ internal abstract class FirearmFiring
         {
             DoubleActionMechanism doubleAction => new DoubleActionFiring(doubleAction),
             ChargedBurstMechanism chargedBurst => new ChargedBurstFiring(chargedBurst),
+            RailgunMechanism railgun => new RailgunFiring(railgun),
+            BeamMechanism beam => new BeamFiring(beam),
             _ => new TriggerFiring(),
         };
     }
+
+    /// <summary>What the beam a kind shows while it charges or fires points at; null for a kind without one.</summary>
+    internal Vector3D? BeamTarget { get; private protected set; }
 
     /// <summary>How far the firearm is charged, 0 to 1; 0 for a kind that does not charge.</summary>
     internal double ChargeProgress { get; private protected set; }
@@ -78,6 +86,11 @@ internal abstract class FirearmFiring
 
     /// <summary>Runs on every frame the firearm is in hand, after its timer and trigger.</summary>
     internal virtual void Update(in FiringTick tick)
+    {
+    }
+
+    /// <summary>One of the firearm's projectiles hit something that takes damage.</summary>
+    internal virtual void Landed()
     {
     }
 }

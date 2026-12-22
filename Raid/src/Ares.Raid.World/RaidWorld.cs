@@ -195,7 +195,10 @@ public sealed class RaidWorld
         }
 
         WorldPlayer? world = State.FindPlayer(player.Id);
-        return new ArcShooter(player.Weapons.Shot(hit.BulletId), world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished);
+        return new ArcShooter(player.Weapons.Shot(hit.BulletId)?.Behind(hit.Order), world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished)
+        {
+            Weapons = player.Weapons,
+        };
     }
 
     // The user id of the player whose character has a network id; null when none has.

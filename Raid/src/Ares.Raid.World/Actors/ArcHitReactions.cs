@@ -12,7 +12,11 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Location">Where its character is, in world centimetres; null before its movement is known.</param>
 /// <param name="Target">Its character's component ARCs target (<see cref="ArcAiState.TargetComponentName"/>), 0 when unknown.</param>
 /// <param name="Vanished">The shooter vanished (an operator hid them): their hits still push ARCs and damage what they hit, but no ARC is provoked by or hears them.</param>
-public sealed record ArcShooter(FiredShot? Shot, ulong Pawn, Vector3D? Location, ulong Target = 0, bool Vanished = false);
+public sealed record ArcShooter(FiredShot? Shot, ulong Pawn, Vector3D? Location, ulong Target = 0, bool Vanished = false)
+{
+    /// <summary>Its weapons, which learn of the hits their projectiles land; null when unknown.</summary>
+    public RaidWeapons? Weapons { get; init; }
+}
 
 /// <summary>
 /// Turns the raid's accepted bullet hits on ARCs into their physical reactions (<see cref="WorldArcs.ApplyBulletHit"/>)
@@ -58,6 +62,11 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
         if (hit.Target == BulletHitTarget.Player)
         {
             _playerHit(hit);
+        }
+
+        if (hit.Target is BulletHitTarget.Arc or BulletHitTarget.Player)
+        {
+            who?.Weapons?.Landed(hit.BulletId);
         }
 
         if (who is not { Vanished: true })
