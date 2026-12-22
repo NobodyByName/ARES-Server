@@ -32,6 +32,7 @@ public static class PropertyNames
     public const string ActiveSessionModifiers = "ActiveSessionModifiers";
     public const string ActiveSessionModifiersInner = "ActiveSessionModifiers_Inner";
     public const string Actor = "Actor";
+    public const string ActorClass = "ActorClass";
     public const string ActorData = "ActorData";
     public const string ActorDataInner = "ActorData_Inner";
     public const string AdditionalTag = "AdditionalTag";
@@ -950,6 +951,7 @@ public static class PropertyNames
     public const string ThirdPartyUserId = "ThirdPartyUserId";
     public const string ThreatLevel = "ThreatLevel";
     public const string ThrowDuration = "ThrowDuration";
+    public const string Tick = "Tick";
     public const string Ticks = "Ticks";
     public const string Time = "Time";
     public const string TimeDilation = "TimeDilation";
@@ -1298,6 +1300,7 @@ public static class FunctionNames
     public const string ClientVoiceHandshakeComplete = "ClientVoiceHandshakeComplete";
     public const string ClientWasKicked = "ClientWasKicked";
     public const string ClientAddEmote = "Client_AddEmote";
+    public const string ClientDebugInteractAtPendulumTick = "Client_DebugInteractAtPendulumTick";
     public const string ClientNotifyExtracted = "Client_NotifyExtracted";
     public const string ClientOnPlayerXpLogUpdated = "Client_OnPlayerXPLogUpdated";
     public const string ClientPassControlRotationToSpectatingClient = "Client_PassControlRotationToSpectatingClient";
@@ -1341,6 +1344,7 @@ public static class FunctionNames
     public const string MulticastBroadcastServerError = "Multicast_BroadcastServerError";
     public const string MulticastModdingSound = "Multicast_ModdingSound";
     public const string MulticastOnSimpleAction = "Multicast_OnSimpleAction";
+    public const string MulticastPlayItemFloatToInventory = "Multicast_PlayItemFloatToInventory";
     public const string MulticastSendAnimationHitReactData = "Multicast_SendAnimationHitReactData";
     public const string MulticastSetAnimData = "Multicast_SetAnimData";
     public const string NetMulticastInvokeGameplayCueAdded = "NetMulticast_InvokeGameplayCueAdded";

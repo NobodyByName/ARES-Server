@@ -24,7 +24,7 @@ public sealed class RaidSessionTests
     // component with the emotes' animation sequences and emote list, the class defaults of the downed and dead
     // effects among the ability exports, the character opening with its properties and controller, and the active
     // playable area with the character's registration to it.
-    private const string ReferenceTrace = "98e31d7dc71f0fdcfd725db992ffbe7bf8eff123a00335bc0d5fbc994ad3b383";
+    private const string ReferenceTrace = "bf4c11a4ca19b06b6aeb0a814528e7c682d911997c8260b5490bbfb36b5228b7";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

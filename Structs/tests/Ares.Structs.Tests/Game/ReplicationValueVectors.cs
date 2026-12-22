@@ -116,13 +116,13 @@ internal static class ReplicationValueVectors
     /// <summary>Class, function, direction, parameters, encoded field block, bit length.</summary>
     public static IReadOnlyList<(string Class, string Function, RpcDirection Direction, Dictionary<string, object?> Parameters, string Encoded, long Bits)> Rpcs { get; } =
     [
-        ("/Script/Angelscript.PioneerPlayerCharacter", "Client_OnPlayerXPLogUpdated", RpcDirection.Client, new Dictionary<string, object?> { ["CategoryId"] = -9L, ["XpAmount"] = -8 }, "38f1fbfffffffffffffff8ffffff", 112),
-        ("/Script/Angelscript.PioneerPlayerCharacter", "Client_PostInitializeAbilitySystem", RpcDirection.Client, new Dictionary<string, object?>(), "3900", 14),
-        ("/Script/Angelscript.PioneerPlayerCharacter", "MulticastPlayHealingCloudEffect", RpcDirection.Multicast, new Dictionary<string, object?> { ["Duration"] = -2.25 }, "bc600000000000000160", 79),
-        ("/Script/Angelscript.PioneerPlayerCharacter", "MulticastPlayTickZapEffect", RpcDirection.Multicast, new Dictionary<string, object?> { ["TrackedTick"] = 0UL }, "bd00", 15),
-        ("/Script/Angelscript.PioneerPlayerCharacter", "Server_StartRequestRevive", RpcDirection.Server, new Dictionary<string, object?>(), "4000", 15),
-        ("/Script/Angelscript.PioneerPlayerCharacter", "Server_StopRequestRevive", RpcDirection.Server, new Dictionary<string, object?>(), "4100", 15),
-        ("/Script/Angelscript.PioneerPlayerCharacter", "ServerForceSelfDeath", RpcDirection.Server, new Dictionary<string, object?>(), "4200", 15),
+        ("/Script/Angelscript.PioneerPlayerCharacter", "Client_OnPlayerXPLogUpdated", RpcDirection.Client, new Dictionary<string, object?> { ["CategoryId"] = -9L, ["XpAmount"] = -8 }, "39f1fbfffffffffffffff8ffffff", 112),
+        ("/Script/Angelscript.PioneerPlayerCharacter", "Client_PostInitializeAbilitySystem", RpcDirection.Client, new Dictionary<string, object?>(), "3a00", 14),
+        ("/Script/Angelscript.PioneerPlayerCharacter", "MulticastPlayHealingCloudEffect", RpcDirection.Multicast, new Dictionary<string, object?> { ["Duration"] = -2.25 }, "be600000000000000160", 79),
+        ("/Script/Angelscript.PioneerPlayerCharacter", "MulticastPlayTickZapEffect", RpcDirection.Multicast, new Dictionary<string, object?> { ["TrackedTick"] = 0UL }, "bf00", 15),
+        ("/Script/Angelscript.PioneerPlayerCharacter", "Server_StartRequestRevive", RpcDirection.Server, new Dictionary<string, object?>(), "4200", 15),
+        ("/Script/Angelscript.PioneerPlayerCharacter", "Server_StopRequestRevive", RpcDirection.Server, new Dictionary<string, object?>(), "4300", 15),
+        ("/Script/Angelscript.PioneerPlayerCharacter", "ServerForceSelfDeath", RpcDirection.Server, new Dictionary<string, object?>(), "4400", 15),
         ("/Script/Angelscript.PioneerPlayerCharacterInterface", "MulticastResetToWorld", RpcDirection.Multicast, new Dictionary<string, object?>(), "2e00", 14),
         ("/Script/Angelscript.PioneerPlayerController", "Client_NotifyExtracted", RpcDirection.Client, new Dictionary<string, object?> { ["ExtractionType"] = new GameplayTag("Ability.Test") }, "ea2c816800000008124b634ba3cb73a12a9ba3030000000000", 195),
         ("/Script/Angelscript.PioneerPlayerController", "Client_PassControlRotationToSpectatingClient", RpcDirection.Client, new Dictionary<string, object?> { ["ControlPitch"] = -2.25, ["ControlYaw"] = -3.25, ["DeltaSeconds"] = -4.25 }, "eb438100000000000002c00100000000001480030000000000440003", 218),

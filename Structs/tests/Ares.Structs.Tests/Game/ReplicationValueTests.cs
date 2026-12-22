@@ -98,6 +98,20 @@ public sealed class ReplicationValueTests
         Assert.Equal(transition, Assert.IsType<Dictionary<string, object?>>(decoded[PropertyNames.TransitionParams]));
     }
 
+    /// <summary>
+    /// The client finds a call by its number among the class's fields, so a call missing from the schema shifts the
+    /// numbers of the ones after it.
+    /// </summary>
+    [Fact]
+    public void Calls_on_the_character_have_the_clients_field_numbers()
+    {
+        NetFieldTable fields = new RpcCodec(Values()).Fields(PlayerClasses.Pawn.Class);
+
+        Assert.Equal((57, 58, 68, 69),
+            (fields.Field(FunctionNames.ClientOnPlayerXpLogUpdated).Index, fields.Field(FunctionNames.ClientPostInitializeAbilitySystem).Index,
+                fields.Field(FunctionNames.ServerForceSelfDeath).Index, fields.Count));
+    }
+
     [Fact]
     public void Struct_parameters_given_as_null_are_not_sent()
     {
