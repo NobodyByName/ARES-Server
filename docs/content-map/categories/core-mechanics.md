@@ -28,7 +28,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-1-0"></a>Matchmaking | Working | Only the Dam was played in live runs so far. |
 | <a id="content-root-0-1-1"></a>Spawning in | Working | Party spawns need more testing. |
 | <a id="content-root-0-1-2"></a>Map bounds | Working | The snap hook and ziplines at the edge are untested, and nothing happens to a player who gets past the walls. |
-| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators and Raider Hatches. Metros, airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing. |
+| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators, Raider Hatches and metros. Airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing. |
 | <a id="content-root-0-1-4"></a>Surrender | Working | The character is killed where it stands and leaves a body. |
 | <a id="content-root-0-1-5"></a>Disconnects | Working | Other players still see the leaver's animations running. A player dropped by an error in the server's own update of them (not in handling a packet they sent, nor for something that cannot be sent to them) keeps what they still carry of the items they brought in and everything in the Safe Pocket, unless they are downed; not yet shown in a live run. A second client of a player who is in the raid is refused until the first one has been silent for 5 seconds. |
 | <a id="content-root-0-1-6"></a>Rejoining a raid | Not implemented |  |
@@ -86,7 +86,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-4-4"></a>Crafting in raids | Present | Needs a skill, and more skills add recipes. The materials are taken when the craft is done, and only if there is room for the item; not yet shown in a live run. |
 | <a id="content-root-0-4-5"></a>Crafting | Working | Players craft at their Workshop stations and learn blueprints. Recipes of the Research Station can't be used without an Outpost. |
 | <a id="content-root-0-4-6"></a>Workshop upgrades | Working | Seven stations can be built and show up in the 3D workshop, and every one can be upgraded to its last level. Only the Gunsmith has been upgraded in the game so far, to level II. |
-| <a id="content-root-0-4-7"></a>Scrappy | Present | He gathers materials during raids, eats what he is fed and can be upgraded. Collecting his finds and upgrading him are not yet shown in a live run. Food doesn't bring its extra random item. |
+| <a id="content-root-0-4-7"></a>Scrappy | Working | He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Upgrading him is not yet shown in a live run. Food doesn't bring its extra random item. |
 | <a id="content-root-0-4-8"></a>Stash upgrades | Working | The expedition and secret stashes are missing. |
 
 <a id="content-root-0-5"></a>

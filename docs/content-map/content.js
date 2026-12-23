@@ -71,7 +71,7 @@ globalThis.AresContent = {
               "name": "Extraction",
               "id": "extraction",
               "status": "working",
-              "note": "Elevators and Raider Hatches. Metros, airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing."
+              "note": "Elevators, Raider Hatches and metros. Airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing."
             },
             {
               "name": "Surrender",
@@ -305,8 +305,8 @@ globalThis.AresContent = {
             {
               "name": "Scrappy",
               "id": "scrappy",
-              "status": "present",
-              "note": "He gathers materials during raids, eats what he is fed and can be upgraded. Collecting his finds and upgrading him are not yet shown in a live run. Food doesn't bring its extra random item."
+              "status": "working",
+              "note": "He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Upgrading him is not yet shown in a live run. Food doesn't bring its extra random item."
             },
             {
               "name": "Stash upgrades",
@@ -588,8 +588,8 @@ globalThis.AresContent = {
             {
               "name": "Buried City",
               "technical": "DA_Level_BuriedCity_01_P",
-              "status": "present",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
+              "status": "working",
+              "note": "Has its own loot, ARCs, doors and ways out; played in one live raid so far, which ended with the metro.",
               "id": "buried-city"
             },
             {

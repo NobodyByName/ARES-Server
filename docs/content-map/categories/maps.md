@@ -53,7 +53,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-1-0"></a>Buried City | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
+| <a id="content-root-1-1-0"></a>Buried City | Working | Has its own loot, ARCs, doors and ways out; played in one live raid so far, which ended with the metro. |
 
 <a id="content-root-1-1-1"></a>
 
