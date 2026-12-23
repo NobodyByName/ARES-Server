@@ -380,6 +380,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             FeedVitals();
             FeedStamina();
             _frames.Movement?.Revise(_input);
+            if (latest > InputHistory.MostSkippedFrames)
+            {
+                _frames.Movement?.SkipTo(latest - InputHistory.MostSkippedFrames);
+            }
+
             Queue<WeaponInput> weapons = new(_weaponRequests.Where(input => input.Frame < latest).OrderBy(input => input.Frame));
             while (_frames.Movement is { } movement && movement.Frame + 1 < latest)
             {
@@ -692,20 +697,6 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     internal static string Seconds(double value) => value.ToString("0.000", CultureInfo.InvariantCulture);
 
-    // Whether the player gave movement input after an input frame.
-    private bool MovedSince(uint frame)
-    {
-        for (uint next = frame + 1; next <= (InputFrame ?? frame); next++)
-        {
-            if (_input.Movement(next) is { Forward: not 0 } or { Right: not 0 })
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private static string Slot(ItemContainerSlot slot) => $"{slot.Parent.Id}r{slot.Parent.Revision}/{slot.Index}";
 
     // Whether an id names an interaction the server gave the client: a door, ladder, zipline, loot, elevator button or pickup.
@@ -722,7 +713,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     bool IPlayerChannelsContext.LevelVisible(string level) => _visibleLevels.Contains(level);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.MovedSince(uint frame) => MovedSince(frame);
+    bool IPlayerChannelsContext.MovedSince(uint frame) => _input.MovedSince(frame);
 
     /// <inheritdoc />
     void IPlayerChannelsContext.MapObjects(IEnumerable<ulong> objects) => _mapped.UnionWith(objects);

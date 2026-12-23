@@ -20,6 +20,9 @@ namespace Ares.Raid.World.Inventory;
 /// </param>
 public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet data, Func<RaiderVitals>? healingVitals = null)
 {
+    // Frames the client skipped that still count: as many as fill the gadget power, which outlasts everything else here.
+    private const uint MostSkippedFrames = (uint)(SnapHookParameters.PowerMaximum / SnapHookParameters.PowerRechargePerSecond / PawnBlackboard.TickSeconds) + 1;
+
     // A hook that comes back within its flight (out and back) hit nothing or was called back, and gives its power back.
     private static readonly uint s_flightFrames = Frames(SnapHookParameters.ExtendSeconds + SnapHookParameters.PullbackSeconds);
     private static readonly uint s_rechargePauseFrames = Frames(QuickItemProtocol.PowerRechargePauseSeconds);
@@ -213,7 +216,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         uint previous = _frame;
         uint frame = input.Frame;
         _frame = frame;
-        for (uint skipped = previous + 1; previous != 0 && skipped < frame; skipped++)
+        uint first = Math.Max(previous + 1, frame - Math.Min(frame, MostSkippedFrames));
+        for (uint skipped = first; previous != 0 && skipped < frame; skipped++)
         {
             Recharge(skipped);
             AdvanceMood(skipped, mood);

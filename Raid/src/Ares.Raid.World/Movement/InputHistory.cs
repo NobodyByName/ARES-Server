@@ -23,6 +23,13 @@ public readonly record struct InventoryRequest(uint Frame, InventoryCommand Comm
 /// </summary>
 public sealed class InputHistory
 {
+    /// <summary>
+    /// Frames the client skipped that are still simulated, with its last input held. A client's frames follow the clock:
+    /// after a stall or a lost connection it goes on with the frame of the present, so what lies further back is skipped
+    /// (<see cref="PlayerMovement.SkipTo"/>) rather than refused, and no packet makes the raid simulate more than this.
+    /// </summary>
+    public const uint MostSkippedFrames = 150;
+
     private const uint KeptFrames = 64;
 
     private static readonly IReadOnlyList<PendulumField> s_claimFields =
@@ -142,6 +149,11 @@ public sealed class InputHistory
             ? PendulumRotations.Pitch(PendulumCodec.Quaternion(s_rotationField, slot.Value), s_rotationField)
             : null;
 
+    /// <summary>Whether the client gave movement input after a frame, in the frames still kept.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>True when a later frame moves the character.</returns>
+    public bool MovedSince(uint frame) => _frames.Keys.Any(later => later > frame && Movement(later) is { Forward: not 0 } or { Right: not 0 });
+
     /// <summary>The movement axes and buttons of a frame the client sent.</summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>The movement input, or null when the frame is unknown.</returns>
@@ -185,7 +197,8 @@ public sealed class InputHistory
             return (null, [], []);
         }
 
-        if (header.Baseline >= header.Latest)
+        // No raid lasts until the last tick a character's frames can name.
+        if (header.Baseline >= header.Latest || header.Latest > PawnBlackboardFrames.LastTick)
         {
             throw new InvalidPacketException("Invalid input frame range");
         }

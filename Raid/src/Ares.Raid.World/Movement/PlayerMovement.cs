@@ -315,6 +315,24 @@ public sealed class PlayerMovement
         }
     }
 
+    /// <summary>
+    /// Leaves out the frames up to one the client jumped far past: the character is on that frame as it was after its
+    /// latest simulated one, and simulation goes on with the next. The frames left out count as missing.
+    /// </summary>
+    /// <param name="frame">Input frame to go on from; nothing changes when it is simulated already.</param>
+    public void SkipTo(uint frame)
+    {
+        if (frame <= Frame)
+        {
+            return;
+        }
+
+        MissingFrames += checked((int)(frame - Frame));
+        Tick kept = _ticks[Frame] with { Guessed = false, Reseeded = false, Missing = Inputs.None };
+        _ticks = new Dictionary<uint, Tick> { [frame] = kept };
+        (_start, Frame, _revisedFrom) = (frame, frame, null);
+    }
+
     /// <summary>Simulates the next frame, after revising the ticks late input frames have reached.</summary>
     /// <param name="input">The client's input history.</param>
     /// <param name="armed">Whether a weapon is in the character's hands; a revision keeps each tick's value.</param>

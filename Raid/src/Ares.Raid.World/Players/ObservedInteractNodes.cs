@@ -29,7 +29,7 @@ internal readonly record struct ObservedInteractNodes(NodeLayout? Layout, uint T
         bool busy = simulated.RollSlot >= 0 || simulated.SlideSlot >= 0 || simulated.VaultSlot >= 0 || simulated.HeavyLandingRunning;
         if (Layout is { } layout)
         {
-            if (busy || shown is not { } current || current.Sequence != Sequence || tick <= Tick)
+            if (busy || shown is not { } current || current.Sequence != Sequence || tick <= Tick || tick - Tick > InputHistory.MostSkippedFrames)
             {
                 return (this with { Layout = null }, character);
             }
