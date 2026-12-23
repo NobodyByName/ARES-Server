@@ -1,6 +1,5 @@
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
 
@@ -102,13 +101,7 @@ internal sealed class ArcFallingPiece
     private const int MaxStepsPerAdvance = 30;
     private const double ToDegrees = 180 / Math.PI;
 
-    // The gap kept from surfaces (cm), and the sweeps of one step's move: to a surface, then along up to two more.
-    private const double ContactGap = 0.5;
-    private const int SlidePasses = 3;
-
-    // The share of the speed into a surface that it loses along the surface, and how fast (per second) its turning dies
-    // down while it touches something.
-    private const double Friction = 0.6;
+    // How fast (per second) its turning dies down while it touches something.
     private const double SpinLoss = 5;
 
     // It lies still once it touched something slower than this (cm/s) for this long (seconds), or fell for the last time.
@@ -204,52 +197,15 @@ internal sealed class ArcFallingPiece
     // Takes back what of the step's move went into the world, and the velocity into what it touched, with friction.
     private bool Collide(Double3 before)
     {
-        if (_collision is null)
+        Double3 at = before;
+        Double3 velocity = Double3.From(_body.Velocity);
+        if (_collision is null || !ArcSliding.Move(_collision, _radius, ref at, Double3.From(_body.Position) - before, ref velocity))
         {
             return false;
         }
 
-        Double3 at = before;
-        Double3 rest = Double3.From(_body.Position) - before;
-        Double3 velocity = Double3.From(_body.Velocity);
-        bool touching = false;
-        for (int pass = 0; pass < SlidePasses && rest.LengthSquared() > 1e-6; pass++)
-        {
-            CollisionHit? found = _collision.SweepSphere(at.ToVector3D(), (at + rest).ToVector3D(), _radius, GameCollisionChannels.Minion, CollisionComplexity.Simple);
-            if (found is not { } hit)
-            {
-                at += rest;
-                break;
-            }
-
-            touching = true;
-            Double3 normal = Double3.From(hit.Normal);
-            if (hit.StartPenetrating)
-            {
-                // It came off inside something: it is pushed out of it.
-                at += normal * (hit.PenetrationDepth + ContactGap);
-            }
-            else
-            {
-                double length = rest.Length();
-                Double3 travel = rest * (Math.Max(0, hit.Distance - ContactGap) / length);
-                (at, rest) = (at + travel, rest - travel);
-            }
-
-            rest -= normal * Math.Min(0, Double3.Dot(rest, normal));
-            double into = -Double3.Dot(velocity, normal);
-            if (into <= 0)
-            {
-                continue;
-            }
-
-            velocity += normal * into;
-            double along = velocity.Length();
-            velocity *= along > 0 ? 1 - (Math.Min(along, Friction * into) / along) : 1;
-        }
-
         _body.Position = at.ToVector3D();
         _body.Velocity = velocity.ToVector3D();
-        return touching;
+        return true;
     }
 }

@@ -47,8 +47,9 @@ public sealed class ArcWalkingTests
             Assert.InRange(walker.Pose.Location.Y, -400, 400);
         }
 
-        Assert.InRange(places.Min(), -100, 400);
-        Assert.InRange(places.Max(), 5600, 6100);
+        // It may overshoot the end by less than the distance it looks ahead, before it turns back.
+        Assert.InRange(places.Min(), -200, 400);
+        Assert.InRange(places.Max(), 5600, 6200);
         Assert.False(walker.Settled);
     }
 
@@ -123,14 +124,44 @@ public sealed class ArcWalkingTests
     {
         ArcWalking walker = new(Profile, WalkerShape.Walker, new Vector3D(0, 0, 145), 0.5, null, null, null, 1);
 
-        ArcPartPoses shown = ArcPartPoses.FromValue(Ares.Structs.Game.Pendulum.PendulumCodec.Default.Value(ArcPartPoses.DescriptorId, walker.PartPoses()!));
+        ArcPartPose[] shown = Shown(walker);
 
-        Assert.Equal([20, 23, 31, 34, 42, 45, 53, 56], shown.Parts.Select(part => part.PartId));
+        Assert.Equal([20, 23, 31, 34, 42, 45, 53, 56], shown.Select(part => part.PartId));
         for (int leg = 0; leg < 4; leg++)
         {
-            Assert.InRange(ArcRoutes.Distance(shown.Parts[2 * leg].Location, walker.Stride.Poses[leg].Hip.ToVector3D()), 0, 1);
-            Assert.InRange(ArcRoutes.Distance(shown.Parts[(2 * leg) + 1].Location, walker.Stride.Poses[leg].Knee.ToVector3D()), 0, 1);
+            Assert.InRange(ArcRoutes.Distance(shown[2 * leg].Location, walker.Stride.Poses[leg].Hip.ToVector3D()), 0, 1);
+            Assert.InRange(ArcRoutes.Distance(shown[(2 * leg) + 1].Location, walker.Stride.Poses[leg].Knee.ToVector3D()), 0, 1);
         }
+    }
+
+    [Fact]
+    public void A_leg_that_breaks_falls_off_and_lies_on_the_ground_while_it_limps_on_until_it_dies()
+    {
+        ArcWalking walker = new(Profile, WalkerShape.Walker, new Vector3D(0, 0, 145), 0, null, null, Line(default, new Vector3D(20000, 0, 0)), 1);
+        Advance(walker, 0, 5, s_calm);
+        walker.Broke(part => part != 23);
+        Assert.False(walker.Settled);
+        Advance(walker, 5, 15, s_calm);
+
+        ArcPartPose[] legs = Shown(walker);
+        Assert.Equal([20, 23, 31, 34, 42, 45, 53, 56], legs.Select(part => part.PartId));
+        Vector3D dropped = legs[1].Location;
+        Assert.InRange(dropped.Z, 0, 40);
+        Assert.InRange(ArcRoutes.Distance(walker.Pose.Location, dropped), 800, 3000);
+        Assert.InRange(ArcRoutes.Distance(legs[0].Location, walker.Stride.Poses[0].Hip.ToVector3D()), 0, 1);
+
+        walker.Broke(part => part is not (20 or 23));
+        walker.Die(100);
+        Assert.False(walker.AtRest);
+        Advance(walker, 100, 110, s_calm);
+
+        Assert.True(walker.AtRest);
+        Assert.True(walker.Settled);
+        legs = Shown(walker);
+        Assert.Equal(dropped, legs[1].Location);
+        Assert.InRange(legs[0].Location.Z, 0, 40);
+        Assert.InRange(walker.Pose.Location.Z, 55, 65);
+        Assert.Equal(default, walker.Pose.Velocity);
     }
 
     [RealDataTheory]
@@ -298,6 +329,10 @@ public sealed class ArcWalkingTests
 
         return length;
     }
+
+    // The parts of its legs as clients read them.
+    private static ArcPartPose[] Shown(ArcWalking walker) =>
+        [.. ArcPartPoses.FromValue(Ares.Structs.Game.Pendulum.PendulumCodec.Default.Value(ArcPartPoses.DescriptorId, walker.PartPoses()!)).Parts];
 
     private static void Advance(ArcWalking walker, double from, double to, ArcPerception perception)
     {

@@ -102,6 +102,21 @@
         { "item": "DA_Item_Salvage_CollectorKeyComponent_03", "weight": 0.1 }
       ]
     },
+    "DA_EnemyType_BullCrab": {
+      "guaranteed": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Core" },
+        { "item": "DA_Item_Salvage_Mat_Bison_Part" }
+      ],
+      "extraStacks": { "min": 2, "max": 3 },
+      "extra": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Metal", "amount": { "min": 2, "max": 4 } },
+        { "item": "DA_Item_Salvage_AdvancedARCPowercell" },
+        { "item": "DA_Item_Salvage_Mat_ArcCircuitBoard" },
+        { "item": "DA_Item_Salvage_Mat_ArcMechanism" },
+        { "item": "DA_Item_Salvage_Mat_HeavyGunParts" },
+        { "item": "DA_Item_Salvage_Mat_Damaged_Bison_Part" }
+      ]
+    },
     "DA_EnemyType_HeavyDrone_Laser": {
       "guaranteed": [
         { "item": "DA_Item_Salvage_Mat_ARC_Core" },

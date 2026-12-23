@@ -18,13 +18,18 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="Stance">Where its feet stand under it.</param>
 /// <param name="Strides">How it steps at some speeds, slowest first; between two of them it steps in between.</param>
 /// <param name="Climbs">Its speed on some slopes, from the steepest downhill (negative) to the steepest uphill; between two of them it is in between.</param>
+/// <param name="Limps">How it walks once it lost a leg, two legs and so on; with more lost than there are of them, as with the last.</param>
 public sealed record ArcWalkingProfile(double BodyRadius, double Mass, double Height, double IdleSpeed, double AlertSpeed, double ChaseSpeed, double Acceleration, double TurnRate,
-    double StopDistance, double ReplanSeconds, IReadOnlyList<ArcFootStance> Stance, IReadOnlyList<ArcStrideStep> Strides, IReadOnlyList<ArcClimb> Climbs) : IArcMovement
+    double StopDistance, double ReplanSeconds, IReadOnlyList<ArcFootStance> Stance, IReadOnlyList<ArcStrideStep> Strides, IReadOnlyList<ArcClimb> Climbs,
+    IReadOnlyList<ArcLimp> Limps) : IArcMovement
 {
     /// <summary>How it meets other ARCs: its sphere pushes them away, and nothing moves it.</summary>
     public ArcContactProfile Contact { get; } = ArcContactProfile.For(BodyRadius);
 
     double? IArcMovement.GroundHeight => Height;
+
+    /// <summary>Its body hangs above the ground on its legs, lower than its sphere is wide.</summary>
+    double IArcMovement.PassRadius => Height / 2;
 }
 
 /// <summary>Where one foot stands, as seen from above, and when it steps.</summary>
@@ -47,3 +52,9 @@ public sealed record ArcStrideStep(double Speed, double Seconds, double Standing
 /// <param name="Slope">The slope along its way, in degrees; negative downhill.</param>
 /// <param name="Share">Share of its speed on level ground.</param>
 public sealed record ArcClimb(double Slope, double Share);
+
+/// <summary>How an ARC walks with fewer legs.</summary>
+/// <param name="Speed">Share of its speed and of its turn it keeps; 0 when it cannot walk.</param>
+/// <param name="Height">Share of its height it keeps.</param>
+/// <param name="Sag">How much lower it is where a leg is gone, in centimetres.</param>
+public sealed record ArcLimp(double Speed, double Height, double Sag);

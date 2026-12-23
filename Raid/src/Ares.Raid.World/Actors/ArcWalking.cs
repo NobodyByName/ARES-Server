@@ -12,8 +12,8 @@ namespace Ares.Raid.World.Actors;
 /// <summary>
 /// One ARC that walks on its legs: where its body (<see cref="ArcStride"/>) goes by what it perceives. Idle it walks along
 /// its spawner's route, to and fro or round and round, and stands where it has none. Alert it turns to what it noticed, or
-/// goes there when that is near enough; in combat it goes after its target and faces it once it is near. Dead, it stays as
-/// it was.
+/// goes there when that is near enough; in combat it goes after its target and faces it once it is near. A leg that breaks
+/// falls off and it limps on; dead, it falls down.
 /// </summary>
 internal sealed class ArcWalking : ArcGround
 {
@@ -41,6 +41,7 @@ internal sealed class ArcWalking : ArcGround
     private const double RetrySeconds = 5;
 
     private readonly ArcWalkingProfile _profile;
+    private readonly CollisionWorld? _collision;
     private readonly IGroundPaths? _paths;
     private readonly ArcHomePoints? _route;
     private readonly ArcWay _way = new();
@@ -54,6 +55,9 @@ internal sealed class ArcWalking : ArcGround
     private double? _along;
     private double _direction;
 
+    // The parts of its legs that fell off, by their number.
+    private readonly Dictionary<int, ArcFallingLimb> _fallen = [];
+
     /// <summary>A walking ARC at a place.</summary>
     /// <param name="profile">How it walks.</param>
     /// <param name="walker">Its bodies and joints.</param>
@@ -65,7 +69,7 @@ internal sealed class ArcWalking : ArcGround
     /// <param name="seed">Seed of its choices.</param>
     public ArcWalking(ArcWalkingProfile profile, ArcWalker walker, Vector3D location, double yaw, CollisionWorld? collision, IGroundPaths? paths, ArcHomePoints? route, int seed)
     {
-        (_profile, _paths, _route) = (profile, paths, route is { Length: > 0 } ? route : null);
+        (_profile, _collision, _paths, _route) = (profile, collision, paths, route is { Length: > 0 } ? route : null);
         _direction = new Random(seed).Next(2) == 0 ? 1 : -1;
         Stride = new ArcStride(profile, walker, collision);
         Double3 ground = Double3.From(location) - (ArcHoverMath.Up * profile.Height);
@@ -87,8 +91,8 @@ internal sealed class ArcWalking : ArcGround
         get
         {
             Rotator turn = ArcHoverMath.ToRotator(Stride.Turn);
-            return new ArcPose(Stride.Location.ToVector3D(), Dead ? default : Stride.Velocity.ToVector3D(), turn.Yaw * Math.PI / 180, turn.Pitch * Math.PI / 180, false,
-                turn.Roll * Math.PI / 180, Dead ? default : Stride.Spin.ToVector3D());
+            return new ArcPose(Stride.Location.ToVector3D(), Stride.Velocity.ToVector3D(), turn.Yaw * Math.PI / 180, turn.Pitch * Math.PI / 180, false,
+                turn.Roll * Math.PI / 180, Stride.Spin.ToVector3D());
         }
     }
 
@@ -96,23 +100,35 @@ internal sealed class ArcWalking : ArcGround
     public override IArcPushable? Body => null;
 
     /// <inheritdoc/>
-    public override bool AtRest => Dead;
+    public override bool AtRest => Dead && Stride.AtRest && Lie();
 
     /// <inheritdoc/>
-    public override bool Settled => Dead || Stride.Still;
+    public override bool Settled => Lie() && (Dead ? Stride.AtRest : Stride.Still);
+
+    /// <inheritdoc/>
+    public override void Die(double now)
+    {
+        base.Die(now);
+        _clock = now;
+    }
 
     /// <inheritdoc/>
     public override void Advance(double now, ArcPerception perception, bool holdsStill)
     {
         double clock = Math.Max(_clock ?? now, now - (MaxSteps * StepSeconds));
-        if (Dead)
-        {
-            _clock = now;
-            return;
-        }
-
         for (; clock + StepSeconds <= now + 1e-9; clock += StepSeconds)
         {
+            foreach (ArcFallingLimb limb in _fallen.Values)
+            {
+                limb.Step(StepSeconds);
+            }
+
+            if (Dead)
+            {
+                Stride.Fall(StepSeconds);
+                continue;
+            }
+
             Stride.Step(StepSeconds, Next(clock + StepSeconds, perception, holdsStill));
         }
 
@@ -121,6 +137,32 @@ internal sealed class ArcWalking : ArcGround
 
     /// <inheritdoc/>
     public override void Wake(double now) => _clock = now;
+
+    /// <inheritdoc/>
+    public override void Broke(Func<int, bool> attached)
+    {
+        for (int leg = 0; leg < Stride.Legs.Count; leg++)
+        {
+            (ArcLeg shape, ArcLegPose pose) = (Stride.Legs[leg], Stride.Poses[leg]);
+            if (_fallen.ContainsKey(shape.LowerPartId) || attached(shape.LowerPartId))
+            {
+                // A leg without its lower part may still lose its upper one.
+                if (_fallen.ContainsKey(shape.LowerPartId) && !attached(shape.UpperPartId))
+                {
+                    Drop(shape.UpperPartId, pose.Hip, pose.Knee, pose.Upper);
+                }
+
+                continue;
+            }
+
+            Stride.Lose(leg);
+            Drop(shape.LowerPartId, pose.Knee, pose.Foot, pose.Lower);
+            if (!attached(shape.UpperPartId))
+            {
+                Drop(shape.UpperPartId, pose.Hip, pose.Knee, pose.Upper);
+            }
+        }
+    }
 
     /// <summary>A bullet does not move it: it is too heavy.</summary>
     /// <param name="direction">The way the bullet flew.</param>
@@ -138,9 +180,20 @@ internal sealed class ArcWalking : ArcGround
     private IEnumerable<ArcPartPose> Leg(int leg)
     {
         (ArcLeg shape, ArcLegPose pose) = (Stride.Legs[leg], Stride.Poses[leg]);
-        yield return new ArcPartPose(shape.UpperPartId, Wire(pose.Upper, ArcPartPoses.RotationField), pose.Hip.ToVector3D());
-        yield return new ArcPartPose(shape.LowerPartId, Wire(pose.Lower, ArcPartPoses.RotationField), pose.Knee.ToVector3D());
+        yield return Part(shape.UpperPartId, pose.Upper, pose.Hip);
+        yield return Part(shape.LowerPartId, pose.Lower, pose.Knee);
     }
+
+    // A part of a leg: where the leg has it, or where it fell.
+    private ArcPartPose Part(int part, Quaternion turn, Double3 place) => _fallen.TryGetValue(part, out ArcFallingLimb? limb)
+        ? new ArcPartPose(part, Wire(limb.Turn, ArcPartPoses.RotationField), limb.Location.ToVector3D())
+        : new ArcPartPose(part, Wire(turn, ArcPartPoses.RotationField), place.ToVector3D());
+
+    private void Drop(int part, Double3 start, Double3 end, Quaternion turn) =>
+        _fallen.TryAdd(part, new ArcFallingLimb(start, end, turn, Stride.Velocity, _collision, Stride.Ground.Z));
+
+    // Whether every part that fell off it lies still.
+    private bool Lie() => _fallen.Count == 0 || _fallen.Values.All(static limb => limb.AtRest);
 
     private static PendulumQuaternion Wire(Quaternion turn, PendulumQuaternionField field) => PendulumRotations.FromComponents(turn.X, turn.Y, turn.Z, turn.W, field);
 

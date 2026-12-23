@@ -9,6 +9,9 @@ public static class LeaperArc
     /// <summary>The body, which holds the Leaper's life.</summary>
     public const int FramePartId = 0;
 
+    /// <summary>The core, which is searched once the Leaper is dead.</summary>
+    public const int CorePartId = 1;
+
     /// <summary>Slot of its legs (<see cref="ArcPartPoses"/>).</summary>
     public const int PartPosesSlot = 2;
 
@@ -41,5 +44,6 @@ public static class LeaperArc
     {
         GroundAgent = GroundAgents.Medium,
         PartPosesSlot = PartPosesSlot,
+        SearchedPart = ("Core", CorePartId),
     };
 }

@@ -17,7 +17,8 @@ internal sealed record ArcWalkingDocument(
     [property: JsonPropertyName("replanSeconds")] double ReplanSeconds,
     [property: JsonPropertyName("stance")] IReadOnlyList<ArcFootStanceDocument> Stance,
     [property: JsonPropertyName("strides")] IReadOnlyList<ArcStrideStepDocument> Strides,
-    [property: JsonPropertyName("climbs")] IReadOnlyList<ArcClimbDocument> Climbs);
+    [property: JsonPropertyName("climbs")] IReadOnlyList<ArcClimbDocument> Climbs,
+    [property: JsonPropertyName("limps")] IReadOnlyList<ArcLimpDocument> Limps);
 
 /// <summary>Where one foot of a walking ARC stands (see <see cref="ArcFootStance"/>).</summary>
 internal sealed record ArcFootStanceDocument(
@@ -37,6 +38,9 @@ internal sealed record ArcStrideStepDocument(
 
 /// <summary>How fast a walking ARC is on a slope (see <see cref="ArcClimb"/>).</summary>
 internal sealed record ArcClimbDocument([property: JsonPropertyName("slope")] double Slope, [property: JsonPropertyName("share")] double Share);
+
+/// <summary>How a walking ARC walks with fewer legs (see <see cref="ArcLimp"/>).</summary>
+internal sealed record ArcLimpDocument([property: JsonPropertyName("speed")] double Speed, [property: JsonPropertyName("height")] double Height, [property: JsonPropertyName("sag")] double Sag);
 
 /// <summary>Turns the <c>walking</c> of an ARC's file into its profile.</summary>
 internal static class ArcWalkingContent
@@ -73,10 +77,16 @@ internal static class ArcWalkingContent
             throw invalid($"{name} walking.climbs: slopes must be between -90 and 90 and rise, and shares zero or more");
         }
 
+        if (row.Limps is not { Count: > 0 } limps || limps.Any(limp => limp is not { Speed: >= 0 and <= 1, Height: > 0 and <= 1, Sag: >= 0 } || !double.IsFinite(limp.Sag)))
+        {
+            throw invalid($"{name} walking.limps: needs one or more, each with a speed from 0 to 1, a height above 0 up to 1 and a sag of zero or more");
+        }
+
         return new ArcWalkingProfile(row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.StopDistance, row.ReplanSeconds,
             [.. stance.Select(foot => new ArcFootStance(foot.Bone, foot.Forward, foot.Right, foot.Phase))],
             [.. strides.Select(step => new ArcStrideStep(step.Speed, step.Seconds, step.Standing, step.Lift, step.Bob, step.Sway))],
-            [.. climbs.Select(climb => new ArcClimb(climb.Slope, climb.Share))]);
+            [.. climbs.Select(climb => new ArcClimb(climb.Slope, climb.Share))],
+            [.. limps.Select(limp => new ArcLimp(limp.Speed, limp.Height, limp.Sag))]);
     }
 
     private static bool Rises(IEnumerable<double> values)

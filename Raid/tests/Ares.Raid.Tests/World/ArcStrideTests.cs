@@ -143,6 +143,60 @@ public sealed class ArcStrideTests
         Assert.InRange(stride.Location.X, 2800, 3700);
     }
 
+    [Theory]
+    [InlineData(1, 0.7)]
+    [InlineData(2, 0.4)]
+    [InlineData(4, 0)]
+    public void With_fewer_legs_it_limps_slower_and_lower_and_with_none_it_lies_where_it_is(int lost, double share)
+    {
+        ArcStride stride = Place(null, 0);
+        Assert.Equal(0, ArcHoverMath.ToRotator(stride.Turn).Roll, 1);
+        for (int leg = 0; leg < lost; leg++)
+        {
+            stride.Lose(leg);
+            Assert.False(stride.Stands(leg));
+        }
+
+        Run(stride, 4, Toward(new Double3(100000, 0, 0), 300));
+        double from = stride.Location.X;
+        Run(stride, 4.2, Toward(new Double3(100000, 0, 0), 300));
+
+        Assert.InRange((stride.Location.X - from) / 4.2, (300 * share) - 5, (300 * share) + 5);
+        ArcLimp limp = Profile.Limps[lost - 1];
+        Assert.InRange(stride.Location.Z, (Profile.Height * limp.Height) - limp.Sag - 10, (Profile.Height * limp.Height) + 10);
+        if (lost == 2)
+        {
+            // Both legs on its left are gone: it leans that way.
+            Assert.InRange(ArcHoverMath.ToRotator(stride.Turn).Roll, -15, -2);
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(25)]
+    public void Dead_it_falls_onto_the_ground_with_its_feet_on_it_and_lies_still(double slope)
+    {
+        ArcStride stride = Place(Ramp(slope), 0);
+        double rise = Math.Tan(slope * Math.PI / 180);
+        Run(stride, 5, Toward(new Double3(100000, 0, 0), 800));
+        double from = stride.Location.X;
+        double seconds = 0;
+        for (; !stride.AtRest && seconds < 19; seconds += Step)
+        {
+            stride.Fall(Step);
+        }
+
+        Assert.InRange(seconds, 0.6, 8);
+        Assert.InRange(stride.Location.X - from, 20, 800);
+        Assert.InRange((stride.Location.Z - (stride.Location.X * rise)) * Math.Cos(slope * Math.PI / 180), 55, 70);
+        Assert.InRange(ArcHoverMath.ToRotator(stride.Turn).Pitch, slope - 5, slope + 5);
+        Assert.All(Feet(stride), foot => Assert.InRange(foot.Z - (foot.X * rise), -FootRoom, FootRoom));
+        Double3 lies = stride.Location;
+        Run(stride, 1);
+        Assert.Equal(lies, stride.Location);
+        Assert.Equal(default, stride.Velocity);
+    }
+
     [Fact]
     public void The_same_orders_give_the_same_walk()
     {
@@ -182,6 +236,14 @@ public sealed class ArcStrideTests
         for (int step = 0; step < seconds / Step; step++)
         {
             stride.Step(Step, order);
+        }
+    }
+
+    private static void Run(ArcStride stride, double seconds)
+    {
+        for (int step = 0; step < seconds / Step; step++)
+        {
+            stride.Fall(Step);
         }
     }
 

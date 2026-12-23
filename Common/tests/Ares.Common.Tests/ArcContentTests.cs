@@ -148,6 +148,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("\"speed\": 800, \"seconds\"", "\"speed\": 200, \"seconds\"", "walking.strides")]
     [InlineData("\"slope\": -35", "\"slope\": 5", "walking.climbs")]
     [InlineData("\"share\": 0.79", "\"share\": -0.79", "walking.climbs")]
+    [InlineData("\"height\": 0.42", "\"height\": 0", "walking.limps")]
     [InlineData("\"walking\": {", "\"strolling\": {", "strolling")]
     public void A_walker_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
     {

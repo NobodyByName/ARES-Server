@@ -29,6 +29,12 @@
       { "slope": 25, "share": 0.53 },
       { "slope": 30, "share": 0.18 },
       { "slope": 45, "share": 0.15 }
+    ],
+    "limps": [
+      { "speed": 0.7, "height": 1, "sag": 40 },
+      { "speed": 0.4, "height": 0.8, "sag": 40 },
+      { "speed": 0.15, "height": 0.6, "sag": 30 },
+      { "speed": 0, "height": 0.42, "sag": 0 }
     ]
   },
   "awareness": {

@@ -91,6 +91,12 @@ internal abstract class ArcGround
     /// <returns>Whether that slows it down; false for an ARC that does not hover.</returns>
     public virtual bool KeepThrusters(IReadOnlyList<bool> working) => false;
 
+    /// <summary>Tells it that a part of it broke, so it can go on without what is gone.</summary>
+    /// <param name="attached">Whether a part is still on it.</param>
+    public virtual void Broke(Func<int, bool> attached)
+    {
+    }
+
     /// <summary>Makes it a wreck: it no longer moves by itself.</summary>
     /// <param name="now">Raid clock, in seconds: it may have slept until then.</param>
     public virtual void Die(double now) => Dead = true;
