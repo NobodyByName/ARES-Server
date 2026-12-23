@@ -195,7 +195,7 @@ internal sealed class ActivityTreeReader
             ? path.SubPath[LevelPrefix.Length..]
             : throw new InvalidDataException($"{activity.Id}: {path.Path} is not an actor of the map");
 
-    /// <summary>The rounds every node of the path applies to; a node without content tags applies to all of them.</summary>
+    /// <summary>The rounds every node of the path applies to; a node whose content tags are emptied applies to all of them.</summary>
     private static string[] Rounds(Activity activity)
     {
         HashSet<string>? rounds = null;

@@ -54,6 +54,14 @@ public sealed class ActivityTreeReaderTests
     }
 
     [Fact]
+    public void A_node_that_stores_no_rounds_is_for_standard_rounds()
+    {
+        DynamicLootGroupEntry group = Assert.Single(Read(loot: Node((Activities, References("Pick")))).Spawners);
+
+        Assert.Equal(["Standard"], group.Rounds);
+    }
+
+    [Fact]
     public void A_container_that_takes_all_it_lists_drops_its_other_actors()
     {
         DynamicLootGroupEntry group = Assert.Single(Read(pick: SpawnerContainer(2, 2, Crate, Other)).Spawners);
@@ -70,7 +78,9 @@ public sealed class ActivityTreeReaderTests
         Refused("container range 2-3 of 2", () => Read(pick: SpawnerContainer(2, 3, Crate, Shelf)));
         Refused("waits for a session event", () => Read(loot: Node((ActivationEvent, [4]), (Activities, References("Pick")))));
         Refused("no round configuration applies", () => Read(root: Node((ContentTags, Tags(Standard)), (Subnodes, References("Values")))));
-        Refused("is not a round configuration", () => Read(root: Node((ContentTags, Tags(Weather)), (Subnodes, References("Loot")))));
+        Refused("is not a round configuration", () => Read(
+            root: Node((ContentTags, Tags(Weather)), (Subnodes, References("Loot"))),
+            loot: Node((ContentTags, Tags(Weather)), (Activities, References("Pick")))));
         Refused("is not an activity node", () => Read(root: Node((Subnodes, References("Pick")))));
         Refused("is below itself", () => Read(loot: Node((Subnodes, References("Root")))));
     }
@@ -86,7 +96,7 @@ public sealed class ActivityTreeReaderTests
             [],
             [.. PropertyBlocks.Header(2), .. References("Root")[sizeof(int)..], 0, 0, 0, 0],
             root ?? Node((ContentTags, s_bothRounds), (SubnodesMin, BitConverter.GetBytes(1)), (SubnodesMax, BitConverter.GetBytes(1)), (Subnodes, References("Loot", "Values"))),
-            loot ?? Node((Activities, References("Pick"))),
+            loot ?? Node((ContentTags, s_bothRounds), (Activities, References("Pick"))),
             Node((ContentTags, Tags(Blizzard)), (Activities, References("Set"))),
             pick ?? SpawnerContainer(1, 2, Shelf, Crate),
             [.. PropertyBlocks.Header(0, 1, 2, 3), .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(1), .. SoftPath(Town), .. BitConverter.GetBytes(3), 0, 0, 0, 0],
