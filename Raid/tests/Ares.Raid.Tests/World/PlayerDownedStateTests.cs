@@ -1,9 +1,10 @@
 using Ares.Common.Game.Players;
 using Ares.Common.Testing;
+using Ares.Raid.World.Players;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 
-namespace Ares.Common.Tests;
+namespace Ares.Raid.Tests.World;
 
 /// <summary>Going down, bleeding out, damage while down, death and revive (<see cref="PlayerDowning"/>, <see cref="PlayerDownedState"/>).</summary>
 public sealed class PlayerDownedStateTests

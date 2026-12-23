@@ -1,6 +1,7 @@
+using Ares.Common.Game.Players;
 using Ares.Structs.Game.Characters;
 
-namespace Ares.Common.Game.Players;
+namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// When a raider goes down, and what they are revived with, without keeping any state. A raider goes down when lethal
@@ -10,14 +11,9 @@ namespace Ares.Common.Game.Players;
 /// </summary>
 public static class PlayerDowning
 {
-    /// <summary>
-    /// The smallest reviving speed multiplier that shortens a revive; below it a revive takes
-    /// <see cref="SlowestReviveFactor"/> times its base time.
-    /// </summary>
-    public const double MinReviveSpeedMultiplier = 1e-4;
-
-    /// <summary>How many times its base time a revive takes when the reviver's speed multiplier is below <see cref="MinReviveSpeedMultiplier"/>.</summary>
-    public const double SlowestReviveFactor = 100;
+    // With a reviving speed multiplier below the smallest one, a revive takes this many times its base time.
+    private const double MinReviveSpeedMultiplier = 1e-4;
+    private const double SlowestReviveFactor = 100;
 
     /// <summary>What a hit on a raider who is up does to their life state.</summary>
     /// <param name="rules">The player damage rules: raiders go down only when damage is lethal.</param>

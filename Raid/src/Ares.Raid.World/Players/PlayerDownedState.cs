@@ -1,7 +1,8 @@
+using Ares.Common.Game.Players;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Replication;
 
-namespace Ares.Common.Game.Players;
+namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// A downed raider's downed health from going down to death or revive, as the game's bleed effects run it, without clocks:
@@ -20,6 +21,7 @@ public sealed class PlayerDownedState
 {
     private readonly PlayerDownedSettings _settings;
     private readonly double _bleedRate;
+    private readonly double _downedAt;
     private readonly BleedTimer _bleed;
     private readonly GameplayEffectDefinition _movementEffect;
     private readonly List<DownedBleedTick> _pending = [];
@@ -42,7 +44,7 @@ public sealed class PlayerDownedState
         Check(data.MovementBleedEffect);
         _bleedRate = bleedRate;
         _movementEffect = data.MovementBleedEffect;
-        DownedAt = downedAt;
+        _downedAt = downedAt;
         _time = downedAt;
         DbnoHealth = Math.Max(0, dbnoHealth);
         _bleed = Start(data.BleedEffect, downedAt);
@@ -51,9 +53,6 @@ public sealed class PlayerDownedState
             DiedAt = downedAt;
         }
     }
-
-    /// <summary>World time the raider went down.</summary>
-    public double DownedAt { get; }
 
     /// <summary>The downed health.</summary>
     public double DbnoHealth { get; private set; }
@@ -67,11 +66,7 @@ public sealed class PlayerDownedState
     /// <summary>Whether the movement bleed runs (the raider crawls).</summary>
     public bool Crawling => _movement is not null;
 
-    /// <summary>Whether a bleed block is active.</summary>
-    public bool BleedBlocked => _blocks > 0;
-
-    /// <summary>World time of the next bleed execution that will take downed health, or null when none will (dead, or blocked with no end known).</summary>
-    public double? NextTickAt => IsDead || BleedBlocked ? null : Math.Min(_bleed.Next, _movement?.Next ?? double.PositiveInfinity);
+    private bool BleedBlocked => _blocks > 0;
 
     /// <summary>
     /// Runs the bleed up to <paramref name="now"/> and returns the executions since the last call, in time order; the
@@ -144,7 +139,7 @@ public sealed class PlayerDownedState
     public double TakeDamage(double damage, double at, double multiplier = 1)
     {
         RunTo(at);
-        if (IsDead || !(damage > 0) || at < DownedAt + _settings.DownedImmunitySeconds)
+        if (IsDead || !(damage > 0) || at < _downedAt + _settings.DownedImmunitySeconds)
         {
             return 0;
         }
