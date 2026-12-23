@@ -114,6 +114,23 @@ public sealed class PlayerChannelsCopyTests
         Assert.Empty(SharedCollections(departure, Field(copy, "_departure")));
     }
 
+    // A type with a Copy of its own changes in place, so a field the channels' Copy leaves out would be shared.
+    [Fact]
+    public void A_copy_has_its_own_of_every_part_with_a_copy_method()
+    {
+        PlayerChannels channels = new ScriptedPlayer().Channels;
+        PlayerChannels copy = (PlayerChannels)channels.Copy();
+
+        FieldInfo[] copyable =
+        [
+            .. typeof(PlayerChannels).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                .Where(field => field.FieldType.IsClass && field.FieldType.GetMethod(nameof(PlayerChannels.Copy), Type.EmptyTypes) is not null),
+        ];
+
+        Assert.Contains(copyable, field => field.Name == "_input");
+        Assert.All(copyable, field => Assert.False(ReferenceEquals(field.GetValue(channels), field.GetValue(copy)), field.Name));
+    }
+
     private static object? Field(object? owner, string name) =>
         owner?.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(owner);
 
