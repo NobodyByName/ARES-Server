@@ -40,6 +40,21 @@ public sealed class ComponentReaderTests
     }
 
     [Fact]
+    public void The_functions_bound_to_a_component_are_stepped_over()
+    {
+        byte[] component =
+        [
+            .. Header(MeshScene + SceneComponentMembers.RelativeLocation, MeshScene + SceneComponentMembers.Unknown51),
+            .. Vector(1, 2, 3),
+            .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(2), .. Name(0),
+            .. EmptyStaticMeshNativeData(),
+        ];
+        (ComponentReader reader, CookedPackage cell) = Read([("Actor", PackageObjectIndex.Null, s_actor, 0, []), ("Mesh", PackageObjectIndex.FromExport(0), s_staticMeshComponent, 0, component)]);
+
+        Assert.Equal(new Vector3D(1, 2, 3), reader.Scenes.WorldTransform(cell, cell.Exports[1]).Translation);
+    }
+
+    [Fact]
     public void An_interaction_is_placed_whatever_its_script_members_store()
     {
         // The script class's own members, then those of the script class it derives from, then the scene component's.

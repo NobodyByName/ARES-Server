@@ -217,6 +217,10 @@ internal static class ScenePart
                 case SceneComponentMembers.ComponentTags:
                     end = ArrayStart(package, end, SceneComponentMembers.NameSize, package.IsName);
                     break;
+                case SceneComponentMembers.Unknown51:
+                    end = ArrayStart(package, end, SceneComponentMembers.BoundFunctionSize,
+                        at => package.IsExportReference(at) && package.IsName(at + SceneComponentMembers.ReferenceSize));
+                    break;
                 case SceneComponentMembers.Unknown32:
                     end -= SmallStructSize(package, end);
                     break;

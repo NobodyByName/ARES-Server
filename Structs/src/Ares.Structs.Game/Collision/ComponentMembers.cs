@@ -85,6 +85,9 @@ public static class SceneComponentMembers
     /// <summary>Unknown member, one byte.</summary>
     public const int Unknown50 = 50;
 
+    /// <summary>Unknown member: a delegate, an array of the functions bound to it (<see cref="BoundFunctionSize"/> bytes each).</summary>
+    public const int Unknown51 = 51;
+
     /// <summary>Bytes of a location, rotation or scale value.</summary>
     public const int VectorSize = 24;
 
@@ -93,6 +96,9 @@ public static class SceneComponentMembers
 
     /// <summary>Bytes of a name.</summary>
     public const int NameSize = 8;
+
+    /// <summary>Bytes of a function bound to a delegate: the export it is called on and its name.</summary>
+    public const int BoundFunctionSize = ReferenceSize + NameSize;
 
     /// <summary>
     /// Bytes of the value of a fixed-size scene member other than the location, rotation, scale, attach parent and
