@@ -64,7 +64,7 @@ public sealed partial class RaidWeapons
     private List<PendulumVariable> Nodes(uint frame, IReadOnlyDictionary<Guid, ulong>? itemObjects, SnapHookUse? hook)
     {
         ContainerItem?[] equipped = Equipped();
-        List<PendulumVariable> result = [InventoryNode(frame, equipped)];
+        List<PendulumVariable> result = [InventoryNode(frame, equipped, itemObjects, owned: hook is null)];
         // The Raider Tool and empty hands nodes link their item objects once the client knows them.
         foreach ((int slot, int handle, int field) in ((int, int, int)[])[(InventoryBlackboard.MeleeSlot, HandItemFields.RaiderToolHandle, HandItemFields.RaiderToolItemInstanceField),
             (InventoryBlackboard.UnarmedSlot, WeaponProtocol.UnarmedHandle, HandItemFields.UnarmedItemInstanceField)])
@@ -101,8 +101,12 @@ public sealed partial class RaidWeapons
         return result;
     }
 
-    /// <summary>The inventory node: the equipped handles, the switch, gadget power, the fire buffer and the ammunition reserve.</summary>
-    private PendulumVariable InventoryNode(uint frame, ContainerItem?[] equipped)
+    /// <summary>
+    /// The inventory node: the equipped handles, the switch, gadget power, the fire buffer, the spread and recoil, and the
+    /// ammunition reserve. Other clients are never sent the values of the spread and recoil, only their flags, so a node for
+    /// them (not <paramref name="owned"/>) goes without.
+    /// </summary>
+    private PendulumVariable InventoryNode(uint frame, ContainerItem?[] equipped, IReadOnlyDictionary<Guid, ulong>? itemObjects, bool owned)
     {
         HandState hand = State(frame);
         PendulumVariable template = PawnBlackboard.InitialState.Single(item => item.Slot == WeaponProtocol.InventorySlot);
@@ -121,10 +125,18 @@ public sealed partial class RaidWeapons
         Set(WeaponProtocol.InventoryLastWantedField, (ulong)Handle(hand.LastWanted));
         Set(WeaponProtocol.InventoryEquipChangeField, _changeByFrame.GetValueOrDefault(frame, _handledEquipChange));
         Set(QuickItemProtocol.GadgetPowerField, _hookPower.FieldValue(frame));
-        foreach (PendulumIntegerValue buffered in FireBufferValues(frame,
-            values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == InventoryStateFields.FlagsField)?.Value ?? s_inventoryFlags.Default))
+        foreach (PendulumIntegerValue buffered in FireBufferValues(frame, Flags()))
         {
             Set(buffered.Field, buffered.Value);
+        }
+
+        Set(InventoryStateFields.FlagsField, HandlingFlags(frame, Flags()));
+        if (owned)
+        {
+            foreach (PendulumIntegerValue handling in HandlingValues(frame, itemObjects))
+            {
+                Set(handling.Field, handling.Value);
+            }
         }
 
         // The reserve holds the carried rounds of each ammunition the inventory state counts, in its order.
@@ -134,6 +146,8 @@ public sealed partial class RaidWeapons
             [.. _items.AmmoTypes.Select((ammo, index) => new PendulumArrayElement(index,
                 [new PendulumIntegerValue(0, Signed(ammo is { } rounds ? inventory.Rounds(rounds) : 0))]))]));
         return template with { Values = values };
+
+        ulong Flags() => values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == InventoryStateFields.FlagsField)?.Value ?? s_inventoryFlags.Default;
 
         void Set(int field, ulong value)
         {

@@ -96,8 +96,7 @@ public sealed partial class RaidWeapons
 
     /// <summary>
     /// Keeps the buffer of a frame for its inventory state. A press that starts or stops waiting gets a frame. One that stays
-    /// held does not, nor does a held aim: their times move on every tick, which the client counts itself, and each frame
-    /// restarts what Raid does not simulate, such as the spread that settles while the character aims.
+    /// held does not, nor does a held aim: their times move on every tick, which the client counts itself.
     /// </summary>
     private void RecordFireBuffer(uint frame, FireBuffer before)
     {

@@ -110,7 +110,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-4-12"></a>Dockmaster's Detector | Present |  |
 | <a id="content-root-4-4-13"></a>Mountaineer’s Detector | Present |  |
 | <a id="content-root-4-4-14"></a>Powered Descender | Present |  |
-| <a id="content-root-4-4-15"></a>Snap Hook | Almost complete | Waiting on: [Durability and repair](core-mechanics.md#content-root-0-2-12), [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-4-4-15"></a>Snap Hook | Almost complete | Raid leaves out the hook's own spread, so a frame sent with the hook in hand makes the client settle its spread at rest again. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-2-12), [Crafting](core-mechanics.md#content-root-0-4-4). |
 | <a id="content-root-4-4-16"></a>Flame Spray | Present |  |
 | <a id="content-root-4-4-17"></a>Tether Launcher | Present |  |
 

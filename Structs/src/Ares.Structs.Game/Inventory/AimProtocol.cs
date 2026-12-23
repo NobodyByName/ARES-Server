@@ -33,6 +33,15 @@ public static class AimProtocol
     /// <summary>The largest sway the input holds, in degrees.</summary>
     public const double MostSwayDegrees = 1;
 
+    /// <summary>Input field holding how much the player turned the aim upward on the tick, a signed byte (<c>AimDeltaPitch</c>): <see cref="MostTurnDegrees"/> either way.</summary>
+    public const int TurnPitchField = 20;
+
+    /// <summary>Input field holding how much the player turned the aim to the right, the same way (<c>AimDeltaYaw</c>).</summary>
+    public const int TurnYawField = 21;
+
+    /// <summary>The largest turn the input holds, in degrees.</summary>
+    public const double MostTurnDegrees = 2;
+
     /// <summary>Distance either way from the world origin that a beam's target spans, in centimetres.</summary>
     private const double BeamTargetRange = 1048576;
 

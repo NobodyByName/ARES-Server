@@ -101,6 +101,12 @@ public sealed class FirearmStats
         return new FirearmStats(firearm, quality, new WeaponModifierSum([.. level, .. firearm.Upgrades, .. mods.Select(mod => mod.Modifiers)]));
     }
 
+    /// <summary>A stat with the gun's modifiers, for the stats of its spread and recoil, whose authored values change as it fires and moves.</summary>
+    /// <param name="stat">The stat.</param>
+    /// <param name="authored">Its value without them.</param>
+    /// <returns>Its value with them.</returns>
+    public double Apply(WeaponStat stat, double authored) => _modifiers.Apply(stat, authored);
+
     /// <summary>The time to draw the gun, in seconds.</summary>
     /// <param name="authored">The item's own time.</param>
     /// <returns>Its time with the gun's modifiers.</returns>

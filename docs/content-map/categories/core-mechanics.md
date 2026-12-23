@@ -46,7 +46,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-2-0"></a>Shooting | Working | Shown live with the Ferro and the Aphelion. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Recoil and spread are the client's own, not checked by the server, and a held aim starts to settle anew after every shot and reload step. |
+| <a id="content-root-0-2-0"></a>Shooting | Working | Shown live with the Ferro and the Aphelion. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them. |
 | <a id="content-root-0-2-1"></a>Damaging ARCs | Working | Wasp, Hornet, Firefly, Snitch, Rocketeer and Pop. How far bullets push the flying ones still needs tuning. |
 | <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp, Hornet, Firefly, Rocketeer and Pop. After downing its target an ARC stops instead of searching for others. |
 | <a id="content-root-0-2-3"></a>ARC spawning | Working | Raids fill the map with the ARCs that ARES has. Killed groups come back and drop in from the sky. Operators can also place ARCs by command. |

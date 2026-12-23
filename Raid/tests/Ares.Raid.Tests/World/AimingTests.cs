@@ -16,7 +16,7 @@ public sealed class AimingTests
     public void Aiming_a_gun_walks_its_holder_and_ends_with_the_control()
     {
         (_, RaidWeapons weapons, _) = Armed("DA_Item_AssaultRifle_LowTier_01", 60);
-        Holder holder = new(weapons);
+        FirearmHolder holder = new(weapons);
         Assert.False(holder.Step(Press, 0).Zoom);
         HeldItemState aiming = holder.Step(Press + 1, Aim);
         Assert.True(aiming is { Zoom: true, ZoomStarted: true, ForceWalk: true });
@@ -30,7 +30,7 @@ public sealed class AimingTests
     {
         const ulong Toggle = 1UL << FirearmProtocol.ToggleAimDownBit;
         (_, RaidWeapons weapons, _) = Armed("DA_Item_AssaultRifle_LowTier_01", 60);
-        Holder holder = new(weapons);
+        FirearmHolder holder = new(weapons);
         Assert.True(holder.Step(Press, Toggle).Zoom);
         Assert.True(holder.Step(Press + 1, 0).Zoom);
         Assert.False(holder.Step(Press + 2, Toggle).Zoom);
@@ -40,7 +40,7 @@ public sealed class AimingTests
     public void A_reload_ends_the_aim_and_a_held_control_aims_again_after_it()
     {
         (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed("DA_Item_AssaultRifle_LowTier_01", 60);
-        Holder holder = new(weapons);
+        FirearmHolder holder = new(weapons);
         holder.Run(Press, Press + 10, Aim | Fire);
         Assert.True(holder.State.Zoom);
         holder.Step(Press + 11, Aim | Reload);
@@ -56,7 +56,7 @@ public sealed class AimingTests
         (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed("DA_Item_SniperRifle_BoltAction_Medium_01", 10);
         double wait = Stats(inventory, gun).Firearm.ZoomRetriggerSeconds;
         Assert.Equal(0.35, wait, 6);
-        Holder holder = new(weapons);
+        FirearmHolder holder = new(weapons);
         holder.Run(Press, Press + 5, Aim);
         Assert.False(holder.Step(Press + 6, 0).Zoom);
         uint again = Press + 6 + (uint)Math.Ceiling(wait / PawnBlackboard.TickSeconds);
@@ -70,13 +70,13 @@ public sealed class AimingTests
     {
         const string Railgun = "DA_Item_Special_Railgun_01";
         (_, RaidWeapons fromHip, _) = Armed(Railgun, 20);
-        Holder hip = new(fromHip);
+        FirearmHolder hip = new(fromHip);
         hip.Step(Press, Fire | Pressed);
         hip.Step(Press + 1, Fire | Aim);
         Assert.False(hip.State.Zoom);
 
         (_, RaidWeapons aimed, _) = Armed(Railgun, 20);
-        Holder scoped = new(aimed);
+        FirearmHolder scoped = new(aimed);
         scoped.Step(Press, Aim);
         scoped.Step(Press + 1, Aim | Fire | Pressed);
         scoped.Step(Press + 2, Aim | Fire);
@@ -104,13 +104,12 @@ public sealed class AimingTests
         Assert.Equal(PawnSlideState.TimeBias + (ulong)SnapHookUse.Time(Press + 3), Inventory(weapons, InventoryStateFields.BufferedSecondaryFireStartTickField, Press + 4));
     }
 
-    // Each frame of the character restarts the spread its client lets settle while it aims.
     [Theory]
     [MemberData(nameof(EveryFirearmTests.Firearms), MemberType = typeof(EveryFirearmTests))]
     public void A_held_aim_asks_for_no_frame_of_the_character(string gun)
     {
         (_, RaidWeapons weapons, _) = Armed(gun, 10);
-        Holder holder = new(weapons);
+        FirearmHolder holder = new(weapons);
         holder.Run(Press - 10, Press - 1, 0);
         uint version = weapons.Version;
         holder.Run(Press, Press + 90, Aim);
@@ -125,7 +124,7 @@ public sealed class AimingTests
     public void An_aimed_charge_asks_for_frames_only_when_the_gun_changes_state(string gun)
     {
         (_, RaidWeapons weapons, _) = Armed(gun, 20);
-        Holder holder = new(weapons);
+        FirearmHolder holder = new(weapons);
         holder.Run(Press, Press + 10, Aim);
         holder.Step(Press + 11, Aim | Fire | Pressed);
         uint frame = Press + 12;
@@ -146,35 +145,4 @@ public sealed class AimingTests
 
     private static ulong Inventory(RaidWeapons weapons, int field, uint frame) => weapons.Variables(frame).Single(item => item.Slot == WeaponProtocol.InventorySlot)
         .Values.OfType<PendulumIntegerValue>().Last(value => value.Field == field).Value;
-
-    /// <summary>The gun and the movement of the one who holds it, stepped together as a player's frames are.</summary>
-    private sealed class Holder(RaidWeapons weapons)
-    {
-        private ulong _before;
-
-        internal HeldItemState State { get; private set; }
-
-        internal HeldItemState Step(uint frame, ulong flags)
-        {
-            const ulong Down = Aim | (1UL << FirearmProtocol.ToggleAimDownBit);
-            double time = frame * PawnBlackboard.TickSeconds;
-            // Each control's previous state sits in the bit above it.
-            WeaponInput input = new(frame, flags | ((_before & Down) << 1), 0, 0);
-            _before = flags;
-            weapons.Apply(input, mood: new MoodInput(State.Zoom, false, false)
-            {
-                SecondsSinceAim = time - State.ZoomEndedAt,
-            });
-            State = HeldItemMovement.Step(State, weapons.HeldItem.With(input), time, PawnBlackboard.TickSeconds);
-            return State;
-        }
-
-        internal void Run(uint from, uint to, ulong flags)
-        {
-            for (uint frame = from; frame <= to; frame++)
-            {
-                Step(frame, flags);
-            }
-        }
-    }
 }

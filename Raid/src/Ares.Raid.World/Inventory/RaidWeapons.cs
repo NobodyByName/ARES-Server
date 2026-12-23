@@ -149,6 +149,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         HandState hand = State(frame);
         _selected = hand.Current.Item;
         _switching = frame < Latest.LastLeg?.End || _queued is not null;
+        _zoomed = false;
         FireBuffer buffer = _buffer;
         BufferFire(input, frame);
         if (_hookPower.Update(input, frame, hand.Current.Node is not null, HookInHand(hand)))
@@ -159,6 +160,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         UseItem(input, frame, hand);
         TakeBufferedFireForHandItem(input, frame, hand);
         UpdateFirearm(input, hand, reloadBlocked, mood, aim, pellets);
+        AdvanceHandling(input, previous == 0 ? frame : first, mood);
 
         // Each change of the switch fields (a phase, an item in hand, a node) gets a frame.
         (int, int, int, int, int, int, int) signature = Signature(frame, hand);
@@ -233,10 +235,10 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         FirearmStats stats = Stats(equipped);
         gun.AimAllowed = gun.AllowsAim(mood.Zoom);
         HeldItemInput aimed = Aimed(new HeldItemInput(HeldItemMovementParameters.Default), gun, stats).With(input);
-        bool zoomed = !mood.AimBlocked && HeldItemMovement.Aims(mood.Zoom, mood.SecondsSinceAim, aimed);
+        _zoomed = !mood.AimBlocked && HeldItemMovement.Aims(mood.Zoom, mood.SecondsSinceAim, aimed);
         Reload(gun, input, frame, reloadBlocked || interacting);
         (int, uint, int, int, int, int) shown = gun.Shown;
-        FiringTick tick = new(frame, gun, stats, input, zoomed, _mood.Combat, aim, this);
+        FiringTick tick = new(frame, gun, stats, input, _zoomed, _mood.Combat, aim, this);
         if (frame >= gun.ReadyAt)
         {
             Dispatch(gun, tick, TakeBufferedFireForGun(gun, input, frame, hand));

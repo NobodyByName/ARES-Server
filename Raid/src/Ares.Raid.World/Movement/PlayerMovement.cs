@@ -1,6 +1,7 @@
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Inventory.Handling;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -215,6 +216,8 @@ public sealed class PlayerMovement
     {
         SecondsSinceAim = Latest.SimulationSeconds + PawnBlackboard.TickSeconds - Latest.HeldItem?.ZoomEndedAt,
         AimBlocked = AimBlocked,
+        Carriage = WeaponSpread.Carriage(Latest.Stance, Latest.Locomotion),
+        Speed = Math.Sqrt((Latest.Velocity.X * Latest.Velocity.X) + (Latest.Velocity.Y * Latest.Velocity.Y) + (Latest.Velocity.Z * Latest.Velocity.Z)),
     };
 
     /// <summary>

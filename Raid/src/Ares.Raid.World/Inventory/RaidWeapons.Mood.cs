@@ -4,7 +4,10 @@ using Ares.Structs.Game.Movement;
 
 namespace Ares.Raid.World.Inventory;
 
-/// <summary>What the character's mood reads from the movement on the tick before (the persistent action layer's own state).</summary>
+/// <summary>
+/// What the character's mood and the spread of the item in hand read from the movement on the tick before (the persistent
+/// action layer's own state, and the speed).
+/// </summary>
 /// <param name="Zoom">Whether the character aimed.</param>
 /// <param name="Sprinting">Whether the action state's locomotion was sprinting.</param>
 /// <param name="PrimaryUse">Whether a gadget in hand was used (its primary-use tag).</param>
@@ -15,6 +18,12 @@ public readonly record struct MoodInput(bool Zoom, bool Sprinting, bool PrimaryU
 
     /// <summary>Whether the character's movement blocks aiming (heavy landing, roll, vault, ladder).</summary>
     public bool AimBlocked { get; init; }
+
+    /// <summary>What the character did, as the spread sees it; null when it only stands.</summary>
+    public SpreadState? Carriage { get; init; }
+
+    /// <summary>How fast the character moved, in cm/s.</summary>
+    public double Speed { get; init; }
 }
 
 /// <summary>

@@ -139,7 +139,7 @@ globalThis.AresContent = {
               "name": "Shooting",
               "id": "shooting",
               "status": "working",
-              "note": "Shown live with the Ferro and the Aphelion. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Recoil and spread are the client's own, not checked by the server, and a held aim starts to settle anew after every shot and reload step."
+              "note": "Shown live with the Ferro and the Aphelion. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them."
             },
             {
               "name": "Damaging ARCs",
@@ -2909,7 +2909,8 @@ globalThis.AresContent = {
               "waitingOn": [
                 "durability",
                 "crafting"
-              ]
+              ],
+              "note": "Raid leaves out the hook's own spread, so a frame sent with the hook in hand makes the client settle its spread at rest again."
             },
             {
               "name": "Flame Spray",

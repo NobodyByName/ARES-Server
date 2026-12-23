@@ -6,6 +6,12 @@ namespace Ares.Structs.Game.Inventory;
 /// <summary>Weapon controls in one client input frame.</summary>
 public readonly record struct WeaponInput(uint Frame, ulong Flags, ulong EquipTarget, byte EquipChange)
 {
+    /// <summary>How much the player turned the aim upward against the recoil on the frame, in degrees.</summary>
+    public double TurnPitch { get; init; }
+
+    /// <summary>How much the player turned the aim to the right against the recoil, in degrees.</summary>
+    public double TurnYaw { get; init; }
+
     public bool FireDown => (Flags & (1UL << WeaponProtocol.FireDownBit)) != 0;
     public bool FirePressed => (Flags & (1UL << WeaponProtocol.FirePressedBit)) != 0;
     public bool FireBlocked => (Flags & (1UL << WeaponProtocol.FireBlockedBit)) != 0;
@@ -39,6 +45,16 @@ public readonly record struct WeaponInput(uint Frame, ulong Flags, ulong EquipTa
         IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[WeaponProtocol.InputDescriptor].Fields;
         return new WeaponInput(frame, PendulumCodec.Integer(fields[WeaponProtocol.InputFlagsField], slot.Value),
             PendulumCodec.Integer(fields[WeaponProtocol.InputEquipTargetField], slot.Value),
-            checked((byte)PendulumCodec.Integer(fields[WeaponProtocol.InputEquipChangeField], slot.Value)));
+            checked((byte)PendulumCodec.Integer(fields[WeaponProtocol.InputEquipChangeField], slot.Value)))
+        {
+            TurnPitch = Turn(AimProtocol.TurnPitchField),
+            TurnYaw = Turn(AimProtocol.TurnYawField),
+        };
+
+        double Turn(int field)
+        {
+            long steps = (long)PendulumCodec.Integer(fields[field], slot.Value) - ((PendulumScalarField)fields[field]).Default;
+            return Math.Clamp(AimProtocol.MostTurnDegrees * steps / sbyte.MaxValue, -AimProtocol.MostTurnDegrees, AimProtocol.MostTurnDegrees);
+        }
     }
 }
