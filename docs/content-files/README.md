@@ -93,6 +93,7 @@ problem. The usual causes:
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.
 - A value is out of range, or names an item, tag, map or class the game data doesn't have.
+- The two prices of an offer or station upgrade, `cost` and `costPackage`, differ.
 
 ## If one player gets errors after a change
 

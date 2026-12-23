@@ -395,7 +395,7 @@ public sealed class OfferTests : IDisposable
         long unlock = TestCatalog.Content.UnlockItems[0].GameAssetId;
         OfferDescription[] unsupported =
         [
-            offer with { Cost = new ItemAmountsOfferCost([new ItemAssetAmount(unlock, 1)]) },
+            offer with { Cost = new ItemAmountsOfferCost([new ItemAssetAmount(unlock, 1)]), CostPackage = new OfferCostPackage([new OfferCostItem(unlock, 1, 1)]) },
             offer with { RewardPackage = new OfferRewardPackage([offer.RewardPackage.RewardedItems.Single() with { GameAssetId = TestCatalog.StashContainer }]) },
         ];
 

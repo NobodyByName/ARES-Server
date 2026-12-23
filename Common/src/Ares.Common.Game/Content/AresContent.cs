@@ -376,6 +376,11 @@ public sealed class AresContent
             {
                 throw Invalid(file, $"offer {priced.OfferId} must cost positive item amounts, or a positive scrap value in items accepted by id or by tag");
             }
+
+            if (offers.FirstOrDefault(offer => !ShownPrice.Matches(offer.CostPackage, offer.Cost)) is { } mispriced)
+            {
+                throw Invalid(file, $"offer {mispriced.OfferId} ({mispriced.Title}) {ShownPrice.Rule}");
+            }
         }
 
         AresContentException Invalid(string file, string problem) => AresContentReader.Invalid(directory, file, problem);

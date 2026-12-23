@@ -103,6 +103,11 @@ public sealed class WorkshopContent
             {
                 throw invalid($"the upgrade of {asset} must cost positive item amounts");
             }
+
+            if (!ShownPrice.Matches(upgrade.CostPackage, upgrade.Cost))
+            {
+                throw invalid($"the upgrade of {asset} {ShownPrice.Rule}");
+            }
         }
     }
 

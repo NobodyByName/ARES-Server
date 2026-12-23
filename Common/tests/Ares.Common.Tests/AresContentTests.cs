@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Ares.Common.Game.Content;
 using Ares.Common.Testing;
 using Ares.Structs.Backend;
@@ -7,8 +8,12 @@ using Ares.Structs.Backend.Progression;
 namespace Ares.Common.Tests;
 
 /// <summary>The ARES content: the shipped content folder and edited copies of it.</summary>
-public sealed class AresContentTests : IDisposable
+public sealed partial class AresContentTests : IDisposable
 {
+    // The start of a costPackage that lists an item, up to the amount of its first one.
+    [GeneratedRegex("""("costPackage":\s*\{\s*"costItems":\s*\[\s*\{\s*"gameAssetId":\s*-?\d+,\s*"amount":\s*)""")]
+    private static partial Regex FirstShownAmount();
+
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "ares-content-" + Guid.NewGuid().ToString("N"));
 
     public void Dispose()
@@ -40,6 +45,7 @@ public sealed class AresContentTests : IDisposable
         OfferDescription offer = ShippedContent.Value.TraderOffers[0] with
         {
             Cost = new ItemAmountsOfferCost([new ItemAssetAmount(1, 99)]),
+            CostPackage = new OfferCostPackage([new OfferCostItem(1, 99, 1)]),
         };
         Write(AresContent.TraderOffersFile, JsonSerializer.Serialize(new[] { offer }, BackendJson.Options));
 
@@ -115,6 +121,35 @@ public sealed class AresContentTests : IDisposable
             Assert.All(offer.RequiredItems, required => Assert.Contains(required.ItemGameAssetId, unlocks));
         });
         Assert.Contains(limited, offer => offer.RequiredItems.Count == 1);
+    }
+
+    [Theory]
+    [InlineData(AresContent.TraderOffersFile)]
+    [InlineData(AresContent.EnvoyOffersFile)]
+    [InlineData(AresContent.WorkshopFile)]
+    public void A_price_shown_that_is_not_the_price_paid_is_refused(string file)
+    {
+        // Shows far more than the cost beside it asks for.
+        string text = File.ReadAllText(Path.Combine(ShippedContent.Directory, file));
+        Write(file, FirstShownAmount().Replace(text, "${1}100000", 1));
+
+        string message = Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message;
+        Assert.Contains(file, message, StringComparison.Ordinal);
+        Assert.Contains("costPackage", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_order_and_parts_of_the_items_in_a_price_do_not_matter_but_a_scrap_value_is_shown_without_items()
+    {
+        AresContent content = ShippedContent.Value;
+        OfferDescription several = content.EnvoyWeeks.SelectMany(week => week.Offers).First(offer => offer.CostPackage.CostItems.Count > 1);
+        OfferDescription turned = several with { OfferId = 1, CostPackage = new OfferCostPackage([.. several.CostPackage.CostItems.Reverse()]) };
+        Write(AresContent.TraderOffersFile, Json(new[] { turned }));
+        Assert.Equal(1, Assert.Single(AresContent.Load(_directory).TraderOffers).OfferId);
+
+        OfferDescription scrap = content.EnvoyWeeks.SelectMany(week => week.Offers).First(offer => offer.Cost is ItemScrapValueOfferCost);
+        Write(AresContent.TraderOffersFile, Json(new[] { scrap with { OfferId = 2, CostPackage = several.CostPackage } }));
+        Assert.Contains("offer 2 ", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
     [Fact]

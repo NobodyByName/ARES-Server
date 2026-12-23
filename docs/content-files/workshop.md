@@ -35,7 +35,7 @@ change to the room or its stations in the game first.
 station stands in the workshop.
 
 In an `upgrade`, `cost` is the price Host charges and `costPackage` is the same price for the game client. **Change them
-together.** An empty price can't be bought in the game's menus.
+together**: Host refuses to start when they differ. An empty price can't be bought in the game's menus.
 
 ## Recipes
 
