@@ -537,8 +537,8 @@ public sealed class ReliableSender
 
 /// <summary>
 /// Incoming reliable delivery: per-channel ordering with a bounded buffer for early bunches, duplicate
-/// and conflict detection for retransmissions, and channel ownership (only the server registers actor
-/// channels).
+/// and conflict detection for retransmissions, joining of split bunches, and channel ownership (only the server
+/// registers actor channels).
 /// </summary>
 public sealed class ReliableReceiver
 {
@@ -562,8 +562,15 @@ public sealed class ReliableReceiver
     private ReliableReceiver(ReliableReceiver other)
     {
         _seed = other._seed;
+        Packet = other.Packet;
         _channels = other._channels.ToDictionary(pair => pair.Key, pair => pair.Value.Copy());
     }
+
+    /// <summary>
+    /// Sequence of the packet whose bunches are received, for the pieces of unreliable split bunches: they carry no
+    /// sequence of their own and come in one packet after the other.
+    /// </summary>
+    public int Packet { get; set; }
 
     /// <summary>A deep copy for speculative packet processing.</summary>
     /// <returns>The copy.</returns>
@@ -608,9 +615,13 @@ public sealed class ReliableReceiver
 
         current.Closed = true;
         current.Queued.Clear();
+        (current.Split, current.SplitUnreliable) = (null, null);
     }
 
-    /// <summary>Receives a bunch; returns the bunches now deliverable in order (none for duplicates or early ones).</summary>
+    /// <summary>
+    /// Receives a bunch; returns the bunches now deliverable in order (none for duplicates or early ones). A split bunch is
+    /// delivered whole, with its last piece.
+    /// </summary>
     /// <param name="bunch">The bunch.</param>
     /// <returns>Deliverable bunches.</returns>
     public IReadOnlyList<ChannelBunch> Receive(ChannelBunch bunch)
@@ -630,9 +641,9 @@ public sealed class ReliableReceiver
 
         if (bunch.Sequence is not { } wire)
         {
-            return current is { Closed: false, Opened: true } && bunch is { Opened: false, CloseReason: null }
-                ? [bunch]
-                : throw new InvalidPacketException("Unreliable data cannot open or close a channel");
+            return current is not { Closed: false, Opened: true } || bunch is not { Opened: false, CloseReason: null }
+                ? throw new InvalidPacketException("Unreliable data cannot open or close a channel")
+                : JoinUnreliable(current, bunch) is { } whole ? [whole] : [];
         }
 
         int delta = (wire - (current.Sequence & (ChannelBunch.SequenceCount - 1))) & (ChannelBunch.SequenceCount - 1);
@@ -694,7 +705,11 @@ public sealed class ReliableReceiver
                 current.Seen.Remove(current.SeenOrder.Dequeue());
             }
 
-            result.Add(next.Bunch);
+            if (JoinReliable(current, next.Bunch) is { } whole)
+            {
+                result.Add(whole);
+            }
+
             if (next.Bunch.CloseReason is null)
             {
                 continue;
@@ -702,10 +717,55 @@ public sealed class ReliableReceiver
 
             current.Closed = true;
             current.Queued.Clear();
+            (current.Split, current.SplitUnreliable) = (null, null);
             break;
         }
 
         return result;
+    }
+
+    // A channel's reliable bunches come in order and without gaps, so the pieces of a split one must follow one another.
+    private static ChannelBunch? JoinReliable(IncomingChannel channel, ChannelBunch bunch)
+    {
+        bool goesOn = bunch.Piece is { First: false };
+        if (goesOn != channel.Split is not null)
+        {
+            throw new BrokenSplitBunchException("The pieces of a split bunch do not follow one another");
+        }
+
+        if (bunch.Piece is not { } piece)
+        {
+            return bunch;
+        }
+
+        ChannelBunch? whole = piece.Last ? channel.Split?.Whole(bunch) ?? bunch with { Piece = null } : null;
+        channel.Split = piece.Last ? null : channel.Split?.With(bunch, 0) ?? SplitBunch.Begin(bunch, 0);
+        return whole;
+    }
+
+    // The pieces of an unreliable split bunch come in the same packet or the next one. With one of them lost, the others are
+    // of no use, as any lost unreliable bunch.
+    private ChannelBunch? JoinUnreliable(IncomingChannel channel, ChannelBunch bunch)
+    {
+        if (bunch.Piece is not { } piece)
+        {
+            return bunch;
+        }
+
+        SplitBunch? begun = channel.SplitUnreliable is { } split && !piece.First && PacketSequence.Delta(Packet, split.Packet) is 0 or 1 ? split : null;
+        channel.SplitUnreliable = null;
+        if (begun is null && !piece.First)
+        {
+            return null;
+        }
+
+        if (piece.Last)
+        {
+            return begun?.Whole(bunch) ?? bunch with { Piece = null };
+        }
+
+        channel.SplitUnreliable = begun?.With(bunch, Packet) ?? SplitBunch.Begin(bunch, Packet);
+        return null;
     }
 
     private static byte[] Fingerprint(ChannelBunch bunch)
@@ -726,6 +786,12 @@ public sealed class ReliableReceiver
 
         public bool Closed { get; set; }
 
+        /// <summary>The reliable split bunch whose pieces are arriving, at most one at a time.</summary>
+        public SplitBunch? Split { get; set; }
+
+        /// <summary>The unreliable split bunch whose pieces are arriving, at most one at a time.</summary>
+        public SplitBunch? SplitUnreliable { get; set; }
+
         public Dictionary<int, (ChannelBunch Bunch, byte[] Fingerprint)> Queued { get; } = [];
 
         public Dictionary<int, byte[]> Seen { get; } = seen is null ? [] : new Dictionary<int, byte[]>(seen);
@@ -734,7 +800,13 @@ public sealed class ReliableReceiver
 
         public IncomingChannel Copy()
         {
-            IncomingChannel copy = new(Name, Sequence, Opened, Seen) { Closed = Closed, SeenOrder = new Queue<int>(SeenOrder) };
+            IncomingChannel copy = new(Name, Sequence, Opened, Seen)
+            {
+                Closed = Closed,
+                Split = Split,
+                SplitUnreliable = SplitUnreliable,
+                SeenOrder = new Queue<int>(SeenOrder),
+            };
             foreach ((int sequence, (ChannelBunch, byte[]) item) in Queued)
             {
                 copy.Queued[sequence] = item;

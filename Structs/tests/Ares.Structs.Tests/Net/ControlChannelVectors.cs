@@ -64,7 +64,7 @@ internal static class ControlChannelVectors
     /// <summary>Malformed bunch, bit length, what is wrong.</summary>
     public static TheoryData<string, long, string> BadBunches => new()
     {
-        { "3020", 14, "fragmented bunch" },
+        { "3020", 14, "split bunch without its piece's flags" },
         { "3400003501", 33, "unknown channel name" },
         { "00000000", 27, "unreliable control channel" },
         { "440000ff0500", 41, "control name on another channel" },

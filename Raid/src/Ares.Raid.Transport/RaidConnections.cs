@@ -64,6 +64,12 @@ public enum ConnectionEvent
     /// <summary>The packet was malformed or unsupported; nothing changed.</summary>
     InvalidPacket,
 
+    /// <summary>
+    /// A refused packet as <see cref="InvalidPacket"/>, the one that shows that the client is stuck: it sends what is refused
+    /// again and again, and whatever it sends later on the same channels does not get through. Told once.
+    /// </summary>
+    Stuck,
+
     /// <summary>The connection was dropped after an error while polling or while applying an acknowledgement.</summary>
     Dropped,
 
@@ -97,6 +103,17 @@ public sealed class RaidConnections
 
     /// <summary>Default seconds between server ticks: 30 per second, the rate official servers send at.</summary>
     public const double DefaultServiceInterval = 1.0 / 30;
+
+    /// <summary>
+    /// Seconds of refused packets after which a client counts as stuck on them (a guess). A refused packet is not
+    /// acknowledged, so the client sends its reliable bunches again and again, and everything behind them on their channel
+    /// waits for ever.
+    /// </summary>
+    public const double StuckAfter = 5;
+
+    // Seconds without a refused packet after which the client is through with what was refused (a guess): it resends much
+    // sooner, with the first packet after the server's next one.
+    private const double RefusalsEndAfter = 3;
 
     // Sections in the loop profile: work on a received datagram, and the poll that services every connection.
     private const string ReceiveGroup = "receive";
@@ -209,7 +226,10 @@ public sealed class RaidConnections
 
         try
         {
-            return HandleConnectionPacket(packet, peer, connection, routingToken);
+            ConnectionResult result = HandleConnectionPacket(packet, peer, connection, routingToken);
+            return result.Event is ConnectionEvent.InvalidPacket or ConnectionEvent.ConflictingRetransmission or ConnectionEvent.UnsupportedControl
+                ? Refused(peer, packet, result)
+                : result;
         }
         catch (AuthenticationRejectedException error)
         {
@@ -220,9 +240,44 @@ public sealed class RaidConnections
         {
             return new ConnectionResult(null, ConnectionEvent.ReliableOverflow, Drop(peer, error.Message));
         }
+        catch (BrokenSplitBunchException error)
+        {
+            return new ConnectionResult(null, ConnectionEvent.Dropped, Drop(peer, error.Message));
+        }
         catch (InvalidPacketException error)
         {
-            return new ConnectionResult(null, ConnectionEvent.InvalidPacket, $"{error.Message} (at {Origin(error)})");
+            return Refused(peer, packet, new ConnectionResult(null, ConnectionEvent.InvalidPacket, $"{error.Message} (at {Origin(error)})"));
+        }
+    }
+
+    // A packet that changed nothing: tells once when the client has been stuck on such packets for a while. The connection
+    // stays: the other channels and the direct stream still work, so the player can go on and leave the raid.
+    private ConnectionResult Refused(IPEndPoint peer, byte[] packet, ConnectionResult result)
+    {
+        if (_states.GetValueOrDefault(peer) is not { } state || !IsResent(packet))
+        {
+            return result;
+        }
+
+        double now = _clock();
+        (double First, double Last, bool Told) refusals = state.Refusals is { } earlier && now - earlier.Last < RefusalsEndAfter ? earlier : (now, now, false);
+        bool stuck = !refusals.Told && now - refusals.First >= StuckAfter;
+        state.Refusals = (refusals.First, now, refusals.Told || stuck);
+        return stuck ? new ConnectionResult(null, ConnectionEvent.Stuck, $"The client keeps sending a packet that cannot be accepted: {result.Detail}") : result;
+    }
+
+    // Whether a client sends a refused packet's content again: its reliable bunches, which one that cannot be read may hold.
+    private static bool IsResent(byte[] packet)
+    {
+        try
+        {
+            ConnectionEnvelope envelope = ConnectionEnvelope.Decode(packet, fromServer: false);
+            return envelope.PayloadBits > 0
+                && ConnectionPacket.Read(new BitReader(envelope.Payload, envelope.PayloadBits), fromServer: false, MaxPacketBytes).Bunches.Any(bunch => bunch.Sequence is not null);
+        }
+        catch (InvalidPacketException)
+        {
+            return true;
         }
     }
 
@@ -363,6 +418,7 @@ public sealed class RaidConnections
             return new ConnectionResult(null, ConnectionEvent.ReplayedPacket);
         }
 
+        state.Io.Receiver.Packet = incoming.Notification.Sequence;
         if (state.Login is { } current)
         {
             _authenticator.Validate(current);
@@ -531,10 +587,11 @@ public sealed class RaidConnections
     }
 
     // A retransmitted Hello or Login must equal the original (checked before the receiver drops it). Only
-    // early in the connection: reliable sequences wrap, and later bunches reuse these numbers.
+    // early in the connection: reliable sequences wrap, and later bunches reuse these numbers. The receiver compares the
+    // pieces of a split one.
     private static ConnectionResult? Retransmission(ConnectionState state, ChannelBunch bunch)
     {
-        if (state.Hello is null || bunch.Sequence is not { } sequence || state.Io.Receiver.Delivered(0) >= InitialControlMessages)
+        if (state.Hello is null || bunch is not { Sequence: { } sequence, Piece: null } || state.Io.Receiver.Delivered(0) >= InitialControlMessages)
         {
             return null;
         }
@@ -758,6 +815,9 @@ public sealed class RaidConnections
         /// <summary>Whether bunches waited to be sent after its last packet or service.</summary>
         public bool Backlogged { get; set; }
 
+        /// <summary>When the first and the last of the packets came that are refused one after another, and whether that was told; null before the first.</summary>
+        public (double First, double Last, bool Told)? Refusals { get; set; }
+
         public static ConnectionState Create(TransportConnection connection, double retryInterval)
         {
             SequenceSeeds seeds = connection.Seeds;
@@ -786,6 +846,7 @@ public sealed class RaidConnections
             Player = Player?.Copy(),
             Backlogged = Backlogged,
             AcknowledgementsOwed = AcknowledgementsOwed,
+            Refusals = Refusals,
         };
     }
 }

@@ -197,6 +197,16 @@ internal sealed class ScriptedPlayer
     // channel) that the client names by path (the server has not replicated it); placeholder content unless given.
     public void ComponentCall(int channel, ulong outer, string component, ActorContentBlock? content = null)
     {
+        BitWriter writer = ComponentContent(outer, component, content);
+        ref int sequence = ref channel == 2 ? ref _clientSequence : ref _pawnSequence;
+        sequence = (sequence + 1) & (ChannelBunch.SequenceCount - 1);
+        Channels.Receive(Io, new ChannelBunch(channel, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = sequence });
+        Channels.Commit();
+    }
+
+    // What a client sends for a call on a component it names by path.
+    public static BitWriter ComponentContent(ulong outer, string component, ActorContentBlock? content = null)
+    {
         BitWriter writer = new();
         writer.WriteBit(false);
         writer.WriteBit(false);
@@ -215,10 +225,7 @@ internal sealed class ScriptedPlayer
             writer.WriteBits(content.Payload, content.PayloadBits);
         }
 
-        ref int sequence = ref channel == 2 ? ref _clientSequence : ref _pawnSequence;
-        sequence = (sequence + 1) & (ChannelBunch.SequenceCount - 1);
-        Channels.Receive(Io, new ChannelBunch(channel, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = sequence });
-        Channels.Commit();
+        return writer;
     }
 
     // The item object blocks sent on the controller's channel, in order: every block that names its object's class and the

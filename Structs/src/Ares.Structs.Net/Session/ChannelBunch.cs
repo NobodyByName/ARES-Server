@@ -14,7 +14,19 @@ public enum ChannelName
 }
 
 /// <summary>
-/// One unfragmented bunch of a channel: control flags, reliability, channel index, export flags,
+/// Which piece of a split bunch a bunch is. The engine splits what does not fit into one packet: the pieces follow one
+/// another on their channel, a reliable one's with a sequence number each, and all but the last hold whole bytes.
+/// </summary>
+/// <param name="First">Whether it is the first piece, which says whether the whole opens its channel.</param>
+/// <param name="Last">Whether it is the last piece, which says whether the whole closes its channel.</param>
+public readonly record struct BunchPiece(bool First, bool Last)
+{
+    /// <summary>Whether the pieces with custom exports end with it.</summary>
+    public bool EndsCustomExports { get; init; }
+}
+
+/// <summary>
+/// One bunch of a channel, or one piece of a split one: control flags, reliability, channel index, export flags,
 /// the channel type when opening or reliable, and the payload bits.
 /// </summary>
 /// <param name="Channel">Channel index (0 to 32767; 0 is the control channel).</param>
@@ -51,6 +63,9 @@ public sealed record ChannelBunch(int Channel, byte[] Payload, long PayloadBits)
 
     /// <summary>Replication-paused flag.</summary>
     public bool ReplicationPaused { get; init; }
+
+    /// <summary>Which piece of a split bunch it is; null for a whole bunch.</summary>
+    public BunchPiece? Piece { get; init; }
 
     /// <summary>A reliable control channel bunch.</summary>
     /// <param name="sequence">Reliable sequence number.</param>
@@ -114,10 +129,17 @@ public sealed record ChannelBunch(int Channel, byte[] Payload, long PayloadBits)
         writer.WritePacked((uint)Channel);
         writer.WriteBit(PackageExports);
         writer.WriteBit(MustBeMapped);
-        writer.WriteBit(false);
+        writer.WriteBit(Piece is not null);
         if (Sequence is { } sequence)
         {
             writer.WriteBounded((uint)sequence, SequenceCount);
+        }
+
+        if (Piece is { } piece)
+        {
+            writer.WriteBit(piece.First);
+            writer.WriteBit(piece.EndsCustomExports);
+            writer.WriteBit(piece.Last);
         }
 
         if (Name is { } name)
@@ -129,7 +151,7 @@ public sealed record ChannelBunch(int Channel, byte[] Payload, long PayloadBits)
         writer.WriteBits(Payload, PayloadBits);
     }
 
-    /// <summary>Reads a bunch. Fragmented bunches are not supported.</summary>
+    /// <summary>Reads a bunch, or a piece of a split one.</summary>
     /// <param name="reader">Source.</param>
     /// <param name="maxPacketBytes">Largest packet; bounds the payload length field.</param>
     /// <returns>The bunch.</returns>
@@ -145,12 +167,9 @@ public sealed record ChannelBunch(int Channel, byte[] Payload, long PayloadBits)
         uint channel = reader.ReadPacked();
         bool exports = reader.ReadBit();
         bool mapped = reader.ReadBit();
-        if (reader.ReadBit())
-        {
-            throw new InvalidPacketException("Fragmented bunches are not supported");
-        }
-
+        bool split = reader.ReadBit();
         int? sequence = reliable ? (int)reader.ReadBounded(SequenceCount) : null;
+        BunchPiece? piece = split ? ReadPiece(reader) : null;
         ChannelName? name = reliable || opened ? ReadName(reader) : null;
         uint size = reader.ReadBounded(MaxPayloadBits(maxPacketBytes));
         if (size > reader.Remaining)
@@ -167,9 +186,17 @@ public sealed record ChannelBunch(int Channel, byte[] Payload, long PayloadBits)
             PackageExports = exports,
             MustBeMapped = mapped,
             ReplicationPaused = paused,
+            Piece = piece,
         };
         bunch.Validate();
         return bunch;
+    }
+
+    private static BunchPiece ReadPiece(BitReader reader)
+    {
+        bool first = reader.ReadBit();
+        bool endsCustomExports = reader.ReadBit();
+        return new BunchPiece(first, reader.ReadBit()) { EndsCustomExports = endsCustomExports };
     }
 
     private static ChannelName ReadName(BitReader reader)

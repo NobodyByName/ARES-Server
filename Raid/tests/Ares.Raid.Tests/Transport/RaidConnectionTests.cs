@@ -295,6 +295,90 @@ public sealed class RaidConnectionTests
         Assert.Equal(ConnectionEvent.Acknowledged, client.SendEmpty().Event);
     }
 
+    /// <summary>The client sends what a refused packet held again and again, and nothing behind it on its channel gets through.</summary>
+    [Fact]
+    public void A_connection_stuck_on_a_refused_packet_is_told_once_and_goes_on()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer player = EnterRaid(client);
+        double start = _now[0];
+        List<(double At, string? Detail)> told = [];
+        for (int packet = 0; packet < 60; packet++)
+        {
+            ConnectionResult result = client.Send(new ChannelBunch(5, [1], 8) { Name = ChannelName.Actor });
+            if (result.Event == ConnectionEvent.Stuck)
+            {
+                told.Add((_now[0] - start, result.Detail));
+            }
+            else
+            {
+                Assert.Equal(ConnectionEvent.InvalidPacket, result.Event);
+            }
+
+            Assert.Equal(ConnectionEvent.Acknowledged, client.SendEmpty().Event);
+            _now[0] += 0.5;
+        }
+
+        (double at, string? detail) = Assert.Single(told);
+        Assert.Equal(RaidConnections.StuckAfter, at, 1e-6);
+        Assert.StartsWith("The client keeps sending a packet that cannot be accepted: ", detail, StringComparison.Ordinal);
+        Assert.Contains("(at FakePlayer.Receive < ", detail, StringComparison.Ordinal);
+        Assert.Same(player, Assert.Single(connections.Players).Player);
+    }
+
+    /// <summary>What the client does not send again leaves nothing waiting, and neither does a refusal it got over.</summary>
+    [Fact]
+    public void Refused_packets_that_hold_nothing_up_do_not_count_as_stuck()
+    {
+        (RaidConnections connections, Client client) = Start();
+        EnterRaid(client);
+        for (int second = 0; second < 30; second++)
+        {
+            Assert.Equal(ConnectionEvent.InvalidPacket, connections.Handle(client.Wrap(client.Envelope([new ChannelBunch(5, [1], 8)])), s_peer).Event);
+            _now[0]++;
+        }
+
+        for (int time = 0; time < 10; time++)
+        {
+            Assert.Equal(ConnectionEvent.InvalidPacket, client.Send(new ChannelBunch(5, [1], 8) { Name = ChannelName.Actor }).Event);
+            Assert.Equal(ConnectionEvent.Acknowledged, client.SendEmpty().Event);
+            _now[0] += 4;
+        }
+
+        Assert.Equal(1, connections.Count);
+    }
+
+    [Fact]
+    public void A_login_in_pieces_is_read_whole()
+    {
+        (RaidConnections connections, Client client) = Start();
+        client.SendControl(new ControlHello(Version, "42", 0));
+        _world.Ready = true;
+        ChannelBunch login = Client.Control(new ControlLogin("0", "?EncryptionToken=42?Padding=" + new string('x', 1500), new UniqueNetId(5, "42", "", false, false), "WIN"));
+        ChannelBunch first = login with { Payload = login.Payload[..900], PayloadBits = 7200, Piece = new BunchPiece(true, false) };
+        ChannelBunch last = login with { Payload = login.Payload[900..], PayloadBits = login.PayloadBits - 7200, Piece = new BunchPiece(false, true) };
+
+        Assert.NotEqual(ConnectionEvent.InvalidPacket, client.Send(first).Event);
+
+        // The answer to the first piece got lost: the client sends it again.
+        ConnectionResult again = client.Send(first with { Sequence = (client.FirstControlSequence + 1) & (ChannelBunch.SequenceCount - 1) });
+        Assert.Contains(again.Event, (ConnectionEvent[])[ConnectionEvent.ReplySent, ConnectionEvent.Acknowledged]);
+        Assert.IsType<ControlWelcome>(Assert.Single(client.Read(client.Send(last).Reply!)));
+        Assert.Equal(1, connections.Count);
+    }
+
+    [Fact]
+    public void Pieces_that_do_not_fit_together_drop_the_connection()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer player = EnterRaid(client);
+
+        ConnectionResult result = client.Send(Client.Control(new ControlNetspeed(1)) with { Piece = new BunchPiece(false, true) });
+
+        Assert.Equal((ConnectionEvent.Dropped, "The pieces of a split bunch do not follow one another"), (result.Event, result.Detail));
+        Assert.Equal((0, true), (connections.Count, player.IsClosed));
+    }
+
     public static TheoryData<Exception, ConnectionEvent, string> AcknowledgementErrors => new()
     {
         { new ReliableOverflowException("Buffer full"), ConnectionEvent.ReliableOverflow, "Buffer full" },

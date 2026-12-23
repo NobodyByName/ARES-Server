@@ -1,11 +1,16 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Ares.Common.Control;
+using Ares.Common.Game.Inventory;
+using Ares.Raid.Tests.World;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Control;
 using Ares.Structs.Net.Replication;
@@ -77,6 +82,138 @@ public sealed class RaidIntegrationTests
         Assert.Equal(ConnectionEvent.RoutingRejected, client.SendRaw(Client.Initial()).Event);
     }
 
+    /// <summary>
+    /// A shot through walls: the client names each piece of the map it hit in full, so a few hits (six at most) are more than
+    /// one packet holds. What the player does after it arrives too.
+    /// </summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(6)]
+    public void A_shot_through_many_things_arrives_in_pieces(int hits)
+    {
+        (RaidWorlds worlds, RaidConnections connections, Client client, string matchId) = InRaid();
+        ulong controller = worlds.Current!.State.Player(new SessionPrincipal(42, matchId)).Controller;
+        BitWriter shot = Shot(controller, hits);
+        Assert.InRange(shot.Length, RaidConnections.MaxPacketBytes * 8, long.MaxValue);
+
+        client.SendInPieces(2, shot);
+        client.SendInPieces(2, Shot(controller, 1));
+
+        Assert.Equal((0, 0, hits + 1, 0, 0), Current(connections).BulletHitCounts);
+        worlds.Leave(matchId, [42]);
+    }
+
+    /// <summary>The client's hits and its readiness for the end of the round share the controller's channel, where the second waits for the first.</summary>
+    [Fact]
+    public void A_player_who_shot_through_many_things_still_gets_their_end_of_round()
+    {
+        (RaidWorlds worlds, RaidConnections connections, Client client, string matchId) = InRaid();
+        WorldState state = worlds.Current!.State;
+        ulong controller = state.Player(new SessionPrincipal(42, matchId)).Controller;
+        client.SendInPieces(2, Shot(controller, 4));
+
+        Assert.Equal(AdminRefusal.None, Current(connections).Extract());
+        TickUntil(@"^operator@\d+\.\d{3} transition@\d+\.\d{3}$");
+        ActorContentBlock ready = state.Replication.Calls().Call(ClassPaths.PioneerSpectatorManagerComponent, FunctionNames.ServerReadyToSpectate, new Dictionary<string, object?>(), RpcDirection.Server);
+        client.SendInPieces(2, ScriptedPlayer.ComponentContent(controller, PlayerClasses.SpectatorManagerComponent, ready));
+
+        TickUntil(@"^operator@\d+\.\d{3} transition@\d+\.\d{3} ready@\d+\.\d{3} end@\d+\.\d{3}$");
+        Assert.Equal(RaidOutcomes.Extracted, worlds.Current!.Player(42)!.End?.Outcome);
+        worlds.Leave(matchId, [42]);
+        return;
+
+        void TickUntil(string departure)
+        {
+            for (int tick = 0; tick < 60 && !Regex.IsMatch(Current(connections).Departure, departure); tick++)
+            {
+                client.Receive(Tick(connections)?.Reply);
+                client.Acknowledge();
+            }
+
+            Assert.Matches(departure, Current(connections).Departure);
+        }
+    }
+
+    // The next server tick, with what it did for the only player; null when there was nothing to send.
+    private ConnectionResult? Tick(RaidConnections connections)
+    {
+        _now[0] = connections.NextTickAt is { } next && next > _now[0] ? next : _now[0] + RaidConnections.DefaultServiceInterval;
+        return connections.Poll().Select(entry => entry.Result).SingleOrDefault();
+    }
+
+    // A call of the client's bullet simulation: hits on pieces of the map the server has not named to it.
+    private static BitWriter Shot(ulong controller, int hits)
+    {
+        const string Map = "/Game/Pioneer/Maps/Environments/Terrain_01/Terrain_01_Streaming_Cell_With_A_Long_Name";
+        NetObjectReference package = new(NetObjectReference.PathGuid, NetObjectReference.None, Map);
+        NetObjectReference level = new(NetObjectReference.PathGuid, new NetObjectReference(NetObjectReference.PathGuid, package, "Terrain_01"), "PersistentLevel");
+        BulletHitReport report = new(FunctionNames.ServerHandleClientPenetrationHits, 8, 5f, [.. Enumerable.Range(0, hits).Select(Hit)], []);
+        BitWriter parameters = new();
+        report.WriteParameters(parameters);
+        NetFieldTable table = new(GameReplication.Catalog, BulletProxyCall.ComponentClass);
+        BitWriter block = new();
+        new ActorFieldPayload(table.Field(report.Function).Index, parameters.ToArray(), parameters.Length).Write(block, table.Count);
+        return ScriptedPlayer.ComponentContent(controller, BulletProxyCall.ComponentName, new ActorContentBlock(block.ToArray(), block.Length, false));
+
+        HitResult Hit(int index)
+        {
+            Vector3D at = new(1000 * index, 0, 0);
+            NetObjectReference actor = new(NetObjectReference.PathGuid, level, $"LandscapeStreamingProxy_{index}");
+            return new HitResult
+            {
+                BlockingHit = true,
+                Location = at,
+                ImpactPoint = at,
+                Normal = new Vector3D(0, 0, 1),
+                ImpactNormal = new Vector3D(0, 0, 1),
+                TraceStart = at with { X = at.X - 1000 },
+                TraceEnd = at with { X = at.X + 1000 },
+                HitObject = new ActorInstanceHandle(actor, -1, NetObjectReference.None),
+                Component = new NetObjectReference(NetObjectReference.PathGuid, actor, "LandscapeHeightfieldCollisionComponent_0"),
+            };
+        }
+    }
+
+    // Logs a client in, once its handshake is done.
+    private static void Join(Client client)
+    {
+        client.SendControl(new ControlHello(GameBuild.NetworkChecksum, "42", 0));
+        client.SendControl(new ControlLogin("0", "/Game/Map?EncryptionToken=42?HandshakeId=7", new UniqueNetId(5, "42", "", false, false), "WIN"));
+        client.SendControl(new ControlNetspeed(50000), new ControlJoin());
+    }
+
+    // A player alone in the raid, in control of their character.
+    private (RaidWorlds Worlds, RaidConnections Connections, Client Client, string MatchId) InRaid()
+    {
+        RaidWorlds worlds = new(TestGameData.Raid, () => _now[0], ScriptedLighting, () => 7);
+        RaidAllocations allocations = new(new GameServerEndpoint("ares-raid", "127.0.0.1", 7777, "", false, "LOCAL"), ScenarioNames.TheDam, worlds, () => _now[0]);
+        Allocation allocation = allocations.Reserve(new AllocationRequest(Ticket, ScenarioNames.TheDam, [42])).Allocation!;
+        HandshakeServer handshake = new(GameBuild.NetworkChecksum, 0, clock: () => _now[0]);
+        RaidConnections connections = new(handshake, new RoutingAuthenticator(allocations), worlds, packet => UdpPadding.Remove(packet), () => _now[0]);
+        Client client = new(connections, Convert.FromBase64String(allocation.Routes[0].RoutingToken));
+        client.Handshake();
+        Join(client);
+        AcknowledgeUntil(DeliveryPhase.InitialLevelsPending);
+        WorldState state = worlds.Current!.State;
+        WorldPlayer actors = state.Player(new SessionPrincipal(42, allocation.MatchId));
+        RpcCodec calls = state.Replication.Calls(state.Objects([actors.Controller, actors.PlayerState, actors.Pawn, state.GameState.Guid]));
+        client.SendActor(2, calls.Call(PlayerClasses.PlayerController.Class, FunctionNames.ServerNotifyHasLoadedInitialLevels, new Dictionary<string, object?>(), RpcDirection.Server));
+        AcknowledgeUntil(DeliveryPhase.PossessionPending);
+        client.SendActor(2, calls.Call(PlayerClasses.PlayerController.Class, FunctionNames.ServerAcknowledgePossession, new Dictionary<string, object?> { [PropertyNames.P] = actors.Pawn }, RpcDirection.Server));
+        Assert.Equal(DeliveryPhase.Possessed, Current(connections).Phase);
+        return (worlds, connections, client, allocation.MatchId);
+
+        void AcknowledgeUntil(DeliveryPhase phase)
+        {
+            for (int round = 0; round < 64 && Current(connections).Phase != phase; round++)
+            {
+                client.Acknowledge();
+            }
+
+            Assert.Equal(phase, Current(connections).Phase);
+        }
+    }
+
     private const string ScriptedLighting = "Lighting.GreyMorning";
 
     private static PlayerChannels Current(RaidConnections connections) => Assert.IsType<PlayerChannels>(Assert.Single(connections.Players).Player);
@@ -135,7 +272,45 @@ public sealed class RaidIntegrationTests
             return result;
         }
 
+        // Splits a reliable actor bunch as the engine does. The network swaps the first two packets (the late one no longer
+        // counts), doubles each and loses the last one, so the client sends the lost pieces again.
+        public void SendInPieces(int channel, BitWriter content)
+        {
+            const int PieceBytes = 918;
+            byte[][] parts = [.. content.ToArray().Chunk(PieceBytes)];
+            byte[][] packets = [.. parts.Select((_, index) => Packet([Piece(index)]))];
+            if (packets.Length > 1)
+            {
+                (packets[0], packets[1]) = (packets[1], packets[0]);
+            }
+
+            foreach (byte[] packet in packets[..^1])
+            {
+                SendRaw(packet);
+                Assert.Equal(ConnectionEvent.ReplayedPacket, SendRaw(packet).Event);
+            }
+
+            for (int index = 0; index < parts.Length; index++)
+            {
+                Assert.Equal(ConnectionEvent.Acknowledged, SendRaw(Packet([Piece(index)])).Event);
+            }
+
+            _reliable[channel] = Sequence(parts.Length - 1);
+            return;
+
+            int Sequence(int index) => (_reliable.GetValueOrDefault(channel, _seed) + 1 + index) & (ChannelBunch.SequenceCount - 1);
+
+            ChannelBunch Piece(int index) => new(channel, parts[index], Math.Min(parts[index].Length * 8L, content.Length - (index * PieceBytes * 8L)))
+            {
+                Name = ChannelName.Actor,
+                Sequence = Sequence(index),
+                Piece = parts.Length > 1 ? new BunchPiece(index == 0, index == parts.Length - 1) : null,
+            };
+        }
+
         public void Acknowledge() => Read(Send([]).Reply);
+
+        public void Receive(byte[]? packet) => Read(packet);
 
         private ConnectionResult SendReliable(ChannelBunch bunch)
         {
@@ -154,12 +329,14 @@ public sealed class RaidIntegrationTests
             return result;
         }
 
-        private ConnectionResult Send(IReadOnlyList<ChannelBunch> bunches)
+        private ConnectionResult Send(IReadOnlyList<ChannelBunch> bunches) => SendRaw(Packet(bunches));
+
+        private byte[] Packet(IReadOnlyList<ChannelBunch> bunches)
         {
             BitWriter writer = new();
             new ConnectionPacket(new NotificationHeader(_sequence, _lastServer, [uint.MaxValue]), bunches).Write(writer, fromServer: false, Mtu);
             _sequence = (_sequence + 1) & PacketSequence.Mask;
-            return SendRaw(new ConnectionEnvelope(0, ClientId, writer.ToArray(), writer.Length).Encode(fromServer: false));
+            return new ConnectionEnvelope(0, ClientId, writer.ToArray(), writer.Length).Encode(fromServer: false);
         }
 
         private List<ControlMessage> Read(byte[]? reply)

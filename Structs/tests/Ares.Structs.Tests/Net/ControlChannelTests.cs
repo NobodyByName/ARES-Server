@@ -1,5 +1,6 @@
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Net.Control;
+using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
 namespace Ares.Structs.Tests.Net;
@@ -63,6 +64,53 @@ public sealed class ControlChannelTests
     {
         Assert.Throws<InvalidPacketException>(() => ChannelBunch.Read(new BitReader(Convert.FromHexString(encoded), bits), MaxPacketBytes));
         Assert.False(string.IsNullOrEmpty(reason));
+    }
+
+    /// <summary>A piece's flags (first, end of the custom exports, last) follow the sequence and come before the channel type.</summary>
+    [Theory]
+    [InlineData(true, true, false, false)]
+    [InlineData(true, false, true, false)]
+    [InlineData(true, false, false, true)]
+    [InlineData(false, true, false, false)]
+    [InlineData(false, false, false, true)]
+    public void A_piece_of_a_split_bunch_carries_its_flags(bool reliable, bool first, bool endsCustomExports, bool last)
+    {
+        ChannelBunch piece = new(2, [0xA5], 8)
+        {
+            Name = reliable ? ChannelName.Actor : null,
+            Sequence = reliable ? 700 : null,
+            Piece = new BunchPiece(first, last) { EndsCustomExports = endsCustomExports },
+        };
+        (string encoded, long bits) = Encode(writer =>
+        {
+            writer.WriteBit(false);
+            writer.WriteBit(false);
+            writer.WriteBit(reliable);
+            writer.WritePacked(2);
+            writer.WriteBit(false);
+            writer.WriteBit(false);
+            writer.WriteBit(true);
+            if (reliable)
+            {
+                writer.WriteBounded(700, ChannelBunch.SequenceCount);
+            }
+
+            writer.WriteBit(first);
+            writer.WriteBit(endsCustomExports);
+            writer.WriteBit(last);
+            if (reliable)
+            {
+                new NetworkName(nameof(ChannelName.Actor), 0).Write(writer);
+            }
+
+            writer.WriteBounded(8, MaxPacketBytes * 8);
+            writer.WriteByte(0xA5);
+        });
+
+        Assert.Equal((encoded, bits), Encode(writer => piece.Write(writer, MaxPacketBytes)));
+        ChannelBunch read = ChannelBunch.Read(new BitReader(Convert.FromHexString(encoded), bits), MaxPacketBytes);
+        Assert.Equal(piece with { Payload = read.Payload }, read);
+        Assert.Equal(piece.Payload, read.Payload);
     }
 
     [Fact]
