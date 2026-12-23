@@ -4,7 +4,7 @@
 
 In a raid with the Hidden Bunker condition ([map conditions](map-conditions.md)), the bunker of the Spaceport is shut. Four
 antennas stand around the map, one per direction, and each raid draws where. A player holds an antenna to request its
-connection, waits 40 seconds, then presses it to activate it. Once all four are activated, in any order, the bunker's
+connection, waits 40 seconds, then holds it for 2 seconds to activate it. Once all four are activated, in any order, the bunker's
 doors get power and open.
 
 Eight consoles stand inside. A player starts a download, and it runs for 60 seconds while someone stays within 8 or 9 metres.

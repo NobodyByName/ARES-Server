@@ -128,7 +128,7 @@ public sealed class BunkerDownloadCatalog
         CurrentInteractionState state = console.Interaction(role);
         BunkerInteraction shared = role == BunkerDownloadRole.Start ? _downloads.Start : _downloads.Retrieve;
         Dictionary<string, object?> values = new() { [PropertyNames.CurrentInteractionState] = (ulong)state };
-        if (state == CurrentInteractionState.Ongoing && console.Hold is { } hold && shared.Type == StandardInteractionType.Hold)
+        if (state == CurrentInteractionState.Ongoing && console.Hold is { } hold && shared.HoldSeconds > 0)
         {
             values[PropertyNames.InteractionServerHoldStartedTime] = shared.HoldStartsAt(hold.PressedAt);
         }

@@ -99,7 +99,7 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
 
     /// <summary>
     /// Ends the player's hold once it succeeded, or when the player moves: like a breach, the client stops it on its side
-    /// and sends no request. A press runs to its end.
+    /// and sends no request. An interaction without a hold runs to its end.
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="now">Raid clock.</param>
@@ -117,7 +117,7 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
             Completed++;
             PlayerBunkerInteractions.Succeed(player, interaction, now);
         }
-        else if (interaction.Type == StandardInteractionType.Hold && player.MovedSince(hold.Frame))
+        else if (interaction.HoldSeconds > 0 && player.MovedSince(hold.Frame))
         {
             Interrupt(player);
         }

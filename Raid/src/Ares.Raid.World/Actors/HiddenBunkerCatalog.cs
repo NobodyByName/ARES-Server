@@ -230,7 +230,7 @@ public sealed class HiddenBunkerCatalog
     {
         CurrentInteractionState state = antenna.Interaction(role);
         Dictionary<string, object?> values = new() { [PropertyNames.CurrentInteractionState] = (ulong)state };
-        if (state == CurrentInteractionState.Ongoing && antenna.Hold is { } hold && Shared(role).Type == StandardInteractionType.Hold)
+        if (state == CurrentInteractionState.Ongoing && antenna.Hold is { } hold && Shared(role).HoldSeconds > 0)
         {
             values[PropertyNames.InteractionServerHoldStartedTime] = Shared(role).HoldStartsAt(hold.PressedAt);
         }

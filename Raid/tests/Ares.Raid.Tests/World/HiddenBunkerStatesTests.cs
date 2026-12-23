@@ -94,9 +94,12 @@ public sealed class HiddenBunkerStatesTests
         Assert.Empty(bunker.Announcements);
 
         Assert.True(bunker.Hold(0, BunkerAntennaRole.Activate, Player + 1, 200));
-        Advance(bunker, 200.3);
+        // One press starts it, and it still takes its two seconds.
+        Advance(bunker, 202.2);
+        Assert.Equal((BunkerAntennaState.ConnectionEstablished, CurrentInteractionState.SuccessDisabled, CurrentInteractionState.Ongoing), Antenna(bunker, 0));
+        Advance(bunker, 202.3);
         Assert.Equal((BunkerAntennaState.Activated, CurrentInteractionState.SuccessDisabled, CurrentInteractionState.SuccessDisabled), Antenna(bunker, 0));
-        Assert.Equal((200.25, 1), (bunker.Antennas[0].ChangedAt, bunker.Activations));
+        Assert.Equal((202.25, 1), (bunker.Antennas[0].ChangedAt, bunker.Activations));
         Assert.Equal([BunkerDirection.North], bunker.Announcements);
         Assert.False(bunker.TryTakeCall(out _));
     }

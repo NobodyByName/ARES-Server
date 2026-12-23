@@ -20,8 +20,8 @@ internal static class PlayerBunkerInteractions
         player.InputPosition is not { } position || (Double3.From(position) - Double3.From(interaction)).Length() <= Reach;
 
     /// <summary>
-    /// Starts an interaction of the character from its press. A press runs to its end by itself; a hold goes on until the
-    /// device's channels end it.
+    /// Starts an interaction of the character from its press. One without a hold runs to its end by itself; one with a hold goes
+    /// on until the device's channels end it.
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="request">The press.</param>
@@ -30,7 +30,7 @@ internal static class PlayerBunkerInteractions
     public static void Begin(IPlayerChannelsContext player, InteractionRequest request, BunkerInteraction interaction, double now)
     {
         double at = player.Raid.WorldSeconds(now);
-        bool press = interaction.Type == StandardInteractionType.Press;
+        bool press = interaction.HoldSeconds <= 0;
         player.Member.Weapons.InteractionBlocksReload(request.Frame);
         player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, at, at, interaction.HoldStartsAt(at), 0, Immobilizes: true),
             press ? interaction.EndsAt(at) : null,
@@ -47,7 +47,7 @@ internal static class PlayerBunkerInteractions
     /// <param name="now">Raid clock.</param>
     public static void Succeed(IPlayerChannelsContext player, BunkerInteraction interaction, double now)
     {
-        if (interaction.Type == StandardInteractionType.Press)
+        if (interaction.HoldSeconds <= 0)
         {
             return;
         }

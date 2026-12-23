@@ -273,8 +273,8 @@ public sealed class GameDataRealTests
 
         Assert.Equal([5, 8, 11, 11], bunker.Spots.CountBy(spot => spot.Direction).Select(count => count.Value).Order());
         Assert.Equal(Enum.GetValues<BunkerDirection>().Length, bunker.Relay.ActivationsRequired);
-        Assert.Equal((StandardInteractionType.Hold, 6.0, 40.0, StandardInteractionType.Press),
-            (bunker.Request.Type, bunker.Request.HoldSeconds, bunker.RequestSeconds, bunker.Activation.Type));
+        Assert.Equal((StandardInteractionType.Hold, 6.0, 40.0, StandardInteractionType.Press, 2.0),
+            (bunker.Request.Type, bunker.Request.HoldSeconds, bunker.RequestSeconds, bunker.Activation.Type, bunker.Activation.HoldSeconds));
         Assert.Contains(bunker.Waves.EnemyTable, Data.EnemyTables.Keys);
         Assert.Equal(2, bunker.Waves.Count);
         Assert.All(bunker.Spots, spot => Assert.InRange(Distance(spot.Interaction, default), 1, 250));

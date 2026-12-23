@@ -86,7 +86,7 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
         && catalog.Find(target) is { } found && !_failed.Contains(found.Console) && _consoles.GetValueOrDefault(found.Console).State == ConsoleChannel.Open
         && downloads.Usable(found.Console, found.Role, player.Member.Party[0]) && PlayerBunkerInteractions.InReach(player, downloads.Point(found.Console).InteractionLocation);
 
-    /// <summary>Ends the player's hold once it succeeded, or when the player moves. A press runs to its end.</summary>
+    /// <summary>Ends the player's hold once it succeeded, or when the player moves. An interaction without a hold runs to its end.</summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="now">Raid clock.</param>
     public void CancelHoldOnMovement(IPlayerChannelsContext player, double now)
@@ -102,7 +102,7 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
             _hold = null;
             PlayerBunkerInteractions.Succeed(player, interaction, now);
         }
-        else if (interaction.Type == StandardInteractionType.Hold && player.MovedSince(hold.Frame))
+        else if (interaction.HoldSeconds > 0 && player.MovedSince(hold.Frame))
         {
             Interrupt(player);
         }
