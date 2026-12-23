@@ -35,6 +35,11 @@ public enum ArcRollerMode
 /// <param name="Gait">How fast it charges.</param>
 public sealed record ArcCharge(Vector3D Destination, ArcRollingGait Gait);
 
+/// <summary>The room a rolling ARC wants between itself and its target.</summary>
+/// <param name="Wanted">How far from it to keep, in centimetres.</param>
+/// <param name="Least">The least that is worth going for when there is no way farther, in centimetres.</param>
+public sealed record ArcRoom(double Wanted, double Least);
+
 /// <summary>
 /// A rolling ARC: its body (<see cref="ArcRoller"/>) and what drives it in each <see cref="ArcRollerMode"/>. Roaming, it
 /// rolls to a random place it can reach around its home (<see cref="ArcRoamProfile"/>), pauses, and goes on; carried away
@@ -69,9 +74,14 @@ public sealed class ArcRollerPilot
     private const double AheadDistance = 300;
 
     // It goes farther away from its target once it is nearer than this share of the distance it keeps, to a place up to this
-    // far (radians) to either side of the way straight away from it.
+    // far (radians) to either side of the way straight away from it. When it can't get to one there it tries this many bearings
+    // all around its target, then half as far, and so on down to the least room it needs.
     private const double AwayShare = 0.7;
     private const double AwaySpread = Math.PI / 3;
+    private const int AwayBearings = 12;
+
+    // How long it waits before it looks for a way again when it found none away from its target, in seconds.
+    private const double CorneredSeconds = 3;
 
     // Where it looks for ledges around a place it drew.
     private static readonly Double3[] s_edges = [new(1, 0, 0), new(-1, 0, 0), new(0, 1, 0), new(0, -1, 0)];
@@ -108,7 +118,7 @@ public sealed class ArcRollerPilot
     private bool _blockedAhead;
 
     // How far it keeps from its target.
-    private double _away;
+    private ArcRoom _room = new(0, 0);
 
     /// <summary>Places a rolling ARC; its home is where it starts, and it drops to the ground below.</summary>
     /// <param name="profile">How it rolls.</param>
@@ -140,6 +150,12 @@ public sealed class ArcRollerPilot
     /// <summary>Whether it holds because it finds no way to where it wants to go; chasing, it tries again after a while.</summary>
     public bool Blocked => _going && _route.Failed;
 
+    /// <summary>Whether it is on its way to a place away from its target (<see cref="KeepAway"/>).</summary>
+    public bool Withdraws => Mode == ArcRollerMode.KeepAway && _going;
+
+    /// <summary>Whether it last found no way to a place away from its target (<see cref="KeepAway"/>).</summary>
+    public bool Cornered { get; private set; }
+
     /// <summary>When it sets off again, on the raid clock, while it lies still in a pause of its roaming; null at any other time.</summary>
     public double? RestsUntil => _started && Mode == ArcRollerMode.Roam && !_going && Body.Stopped ? _waitUntil : null;
 
@@ -157,7 +173,7 @@ public sealed class ArcRollerPilot
         if (mode != Mode || !_started)
         {
             (Mode, _started, _going, _waitUntil, _failures, _searched, _look, _rushing) = (mode, true, false, now, 0, null, null, false);
-            _aheadAt = double.NegativeInfinity;
+            (_aheadAt, Cornered) = (double.NegativeInfinity, false);
             if (mode == ArcRollerMode.Roam)
             {
                 _waitUntil = now + (_random.NextDouble() * _profile.Roam.MinPauseSeconds);
@@ -180,10 +196,10 @@ public sealed class ArcRollerPilot
     /// <summary>Moves it on to a time on the raid clock, keeping away from its target.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="target">Where its target is, in world centimetres.</param>
-    /// <param name="distance">How far from it to keep, in centimetres.</param>
-    public void KeepAway(double now, Vector3D target, double distance)
+    /// <param name="room">How far from it to keep.</param>
+    public void KeepAway(double now, Vector3D target, ArcRoom room)
     {
-        _away = distance;
+        _room = room;
         Advance(now, ArcRollerMode.KeepAway, target);
     }
 
@@ -234,37 +250,69 @@ public sealed class ArcRollerPilot
                 return drive;
             }
 
-            (_going, _waitUntil) = (false, clock + RetrySeconds);
+            (_going, _waitUntil, Cornered) = (false, clock + RetrySeconds, !_route.Arrived);
         }
 
         Double3 off = (Body.Center - target) with { Z = 0 };
-        if (clock < _waitUntil || off.Length() >= _away * AwayShare)
+        if (clock < _waitUntil || off.Length() >= _room.Wanted * AwayShare)
         {
             return ArcRollerDrive.Hold(_profile.StopBraking, ToTarget());
         }
 
-        _waitUntil = clock + RetrySeconds;
-        if (AwayFrom(target, off == default ? Body.Heading : Math.Atan2(off.Y, off.X)) is { } place)
-        {
-            Head(clock, place, _profile.Chase);
-        }
-
+        Cornered = !GoesAwayFrom(clock, target, off.Length(), off == default ? Body.Heading : Math.Atan2(off.Y, off.X));
+        _waitUntil = clock + (Cornered ? CorneredSeconds : RetrySeconds);
         return ArcRollerDrive.Hold(_profile.StopBraking, ToTarget());
     }
 
-    // A place on the ground far enough from its target, roughly in a direction, or null when a few tries find none.
-    private Double3? AwayFrom(Double3 target, double straight)
+    // Sets off for a place far enough from its target that it can get to: roughly in a direction, else anywhere around its
+    // target, as far away as it finds one. Whether it found one farther away than it is now.
+    private bool GoesAwayFrom(double clock, Double3 target, double now, double straight)
     {
         for (int draw = 0; draw < Draws; draw++)
         {
-            double angle = straight + Between(-AwaySpread, AwaySpread);
-            if (OnGround(target + new Double3(_away * Math.Cos(angle), _away * Math.Sin(angle), Body.Center.Z - target.Z)) is { } place)
+            if (Goes(_room.Wanted, straight + Between(-AwaySpread, AwaySpread)))
             {
-                return place;
+                return true;
             }
         }
 
-        return null;
+        for (double distance = _room.Wanted; distance >= _room.Least && distance > now; distance /= 2)
+        {
+            for (int bearing = 0; bearing < AwayBearings; bearing++)
+            {
+                if (Goes(distance, straight + (2 * Math.PI * bearing / AwayBearings)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+
+        bool Goes(double distance, double angle)
+        {
+            if (OnGround(target + new Double3(distance * Math.Cos(angle), distance * Math.Sin(angle), Body.Center.Z - target.Z)) is not { } place)
+            {
+                return false;
+            }
+
+            IReadOnlyList<Vector3D>? corners = _paths?.Find((Body.Center with { Z = Body.Center.Z - _profile.BodyRadius }).ToVector3D(), place.ToVector3D());
+            Double3 end = corners is [.., var last] ? Double3.From(last) : place;
+            if (corners is { Count: 0 } || Within(end, target, Math.Max(_room.Least, now)) || (corners is null && !Clear(place)))
+            {
+                return false;
+            }
+
+            Head(clock, end, _profile.Chase, corners);
+            return true;
+        }
+    }
+
+    // Whether nothing is in its way straight to a place.
+    private bool Clear(Double3 place)
+    {
+        Double3 way = (place - Body.Center) with { Z = 0 };
+        return !Body.Ground.Exists || way == default || Body.Ground.Clear(Body.Center, way.Normalized(), way.Length(), _profile.MaxIdleDrop) >= way.Length();
     }
 
     private ArcRollerDrive Chase(double clock)
@@ -387,9 +435,9 @@ public sealed class ArcRollerPilot
     }
 
     // Sets off for a place, however far, with time enough for the way there and back.
-    private void Head(double clock, Double3 place, ArcRollingGait gait)
+    private void Head(double clock, Double3 place, ArcRollingGait gait, IReadOnlyList<Vector3D>? corners = null)
     {
-        _route.Begin(place, clock);
+        _route.Begin(place, clock, corners);
         (_going, _giveUpAt) = (true, clock + _profile.Roam.MaxSeconds + (2 * (place - Body.Center).Length() / gait.Speed));
     }
 

@@ -105,6 +105,65 @@ public sealed class SurveyorTests
     }
 
     [Fact]
+    public void From_a_target_too_near_to_ram_it_backs_off_and_then_rams()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        Vector3D at = yard.Pose.Location;
+        Vector3D feet = new(at.X + 350, at.Y, FloorHeight);
+        yard.Player(feet);
+        yard.Fight();
+        double farthest = 0;
+        yard.Until(
+            () =>
+            {
+                farthest = Math.Max(farthest, ArcRoutes.Distance(yard.Pose.Location, feet));
+                return yard.Rams.Count > 0;
+            },
+            20);
+
+        // It takes a run-up instead of turning around as soon as it may charge.
+        Assert.InRange(farthest, 1200, 3000);
+    }
+
+    [Fact]
+    public void Between_walls_it_backs_off_as_far_as_it_can_and_rams()
+    {
+        Yard yard = new(room: 700);
+        yard.Run(1);
+        Vector3D at = yard.Pose.Location;
+        yard.Player(new Vector3D(at.X + 350, at.Y, FloorHeight));
+        yard.Fight();
+        yard.Until(() => yard.Rams.Count > 0, 20);
+    }
+
+    [Theory]
+    [InlineData(280, 200, 0)]
+    [InlineData(null, 350, 400)]
+    public void Without_room_to_charge_or_below_its_target_it_goes_after_it(int? room, double distance, double height)
+    {
+        Yard yard = new(room);
+        yard.Run(1);
+        Vector3D at = yard.Pose.Location;
+        Vector3D feet = new(at.X + distance, at.Y, FloorHeight + height);
+        yard.Player(feet);
+        yard.Fight();
+        double farthest = 0;
+        yard.Until(
+            () =>
+            {
+                farthest = Math.Max(farthest, Away());
+                return Away() < 120;
+            },
+            6);
+        yard.Run(1);
+        Assert.InRange(farthest, distance - 5, distance + 100);
+        return;
+
+        double Away() => ArcRoutes.Distance(yard.Pose.Location with { Z = 0 }, feet with { Z = 0 });
+    }
+
+    [Fact]
     public void Without_its_core_it_does_not_ram()
     {
         Yard yard = new();
@@ -189,14 +248,14 @@ public sealed class SurveyorTests
 
     private static double Speed(Vector3D velocity) => ArcRoutes.Distance(default, velocity);
 
-    // A large floor with a Surveyor on it, the raid clock advanced a frame at a time.
+    // A large floor with a Surveyor on it, in the middle of a square room of a half size if given, the raid clock advanced a frame at a time.
     private sealed class Yard
     {
         private int _frame;
 
-        public Yard()
+        public Yard(int? room = null)
         {
-            Arcs = new ArcYard { Collision = Floor(), Players = () => Players, RamLanded = Rams.Add }.Build();
+            Arcs = new ArcYard { Collision = Floor(room), Players = () => Players, RamLanded = Rams.Add }.Build();
             Arc = Arcs.Spawn(Structs.Game.Enemies.Arcs.Surveyor, s_place, default)!;
         }
 
@@ -249,12 +308,20 @@ public sealed class SurveyorTests
             Assert.False(required, $"not reached within {seconds} s");
         }
 
-        private static CollisionWorld Floor()
+        private static CollisionWorld Floor(int? room)
         {
             MapCollisionBuilder builder = SyntheticMaps.Builder();
             int cell = builder.AddCell("/Game/Cell", []);
             builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))])), cell,
                 SyntheticMaps.At((float)s_place.X, (float)s_place.Y, (float)FloorHeight - 10), CollisionChannelMask.Of(GameCollisionChannels.Minion));
+            (int X, int Y)[] walls = room is { } half ? [(half, 0), (-half, 0), (0, half), (0, -half)] : [];
+            foreach ((int x, int y) in walls)
+            {
+                Vector3 size = new(x == 0 ? Math.Abs(y) : 10, y == 0 ? Math.Abs(x) : 10, 300);
+                builder.AddPlacement(builder.AddBody(SyntheticMaps.Body($"/Game/Test/SM_Wall{x}_{y}.SM_Wall{x}_{y}", boxes: [SyntheticMaps.Box(size)])), cell,
+                    SyntheticMaps.At((float)s_place.X + x, (float)s_place.Y + y, (float)FloorHeight + 300), CollisionChannelMask.Of(GameCollisionChannels.Minion));
+            }
+
             return new CollisionWorld(builder.Build());
         }
     }

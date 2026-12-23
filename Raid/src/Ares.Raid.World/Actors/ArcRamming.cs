@@ -20,7 +20,8 @@ internal readonly record struct ArcRamSituation(bool Dead, bool Free, int Alertn
 /// its target, as soon as it sees it in range with the way clear: it stops, faces the target and winds up, which is its
 /// warning, and rolls straight at where the target is then and past it. The charge ends when it hits a player, when its time
 /// is up, or when it is stopped, turned away or past its end; then it winds down, going after its target as before or keeping
-/// away from it (<see cref="ArcRamProfile.AwayDistance"/>).
+/// away from it (<see cref="ArcRamProfile.AwayDistance"/>). One that keeps away also backs off from a target too near to
+/// charge at, and charges once it is there.
 /// </summary>
 /// <param name="ram">The ram (game data).</param>
 /// <param name="ability">Its capability.</param>
@@ -39,11 +40,20 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     private const double StalledShare = 0.3;
     private const double PastEnd = 100;
 
+    // It goes to a place at least this much (centimetres) farther away than it needs to be to charge, and goes after its target for this long
+    // (seconds) when it finds no way to more room.
+    private const double SpareRoom = 80;
+    private const double CorneredSeconds = 5;
+
     private readonly ArcAbilityRun _run = new(ability, ram.WindUpSeconds, ram.WindDownSeconds, sequence, log, ram.ReadySeconds);
     private bool _fighting;
 
     // It went into combat and has not charged since.
     private bool _eager;
+
+    // It makes room between itself and a target that was too near to charge at.
+    private bool _backsOff;
+    private double _backsOffAgainAt = double.NegativeInfinity;
     private double _lookAt = double.NegativeInfinity;
 
     // Its charge: when and where it set out and which way, how far it goes, how fast it was, whether it is over, and whether
@@ -90,13 +100,15 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
             return;
         }
 
-        ground.KeepsAway = _run.WindsDown ? profile.AwayDistance : 0;
         bool fights = situation.Alertness == ArcAiState.Combat;
         (_eager, _fighting) = (fights && (_eager || !_fighting), fights);
         _rushes = Charging || (_rushes && ground.Ball.Speed > ground.ChaseSpeed);
+        bool wants = _run.Idle && situation.Free && (_eager || (fights && profile.Repeats));
+        _backsOff = wants && BacksOff(now, situation);
+        ground.KeepsAway = profile.AwayDistance > 0 && (_run.WindsDown || _backsOff) ? new ArcRoom(profile.AwayDistance, profile.MinDistance + SpareRoom) : null;
         if (_run.Idle)
         {
-            if (!(_eager || (fights && profile.Repeats)) || !situation.Free || !Ready(now, situation))
+            if (!wants || _backsOff || !Ready(now, situation))
             {
                 return;
             }
@@ -124,6 +136,25 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
         _over = true;
     }
 
+    // Whether it makes room before it charges: from when it sees its target too near until it is where it went, or can't get
+    // there. It does not for a target too far above or below it to charge at from anywhere.
+    private bool BacksOff(double now, ArcRamSituation situation)
+    {
+        if (_backsOff && ground.Cornered)
+        {
+            _backsOffAgainAt = now + CorneredSeconds;
+        }
+
+        if (profile.AwayDistance <= 0 || situation.Target == 0 || now < _backsOffAgainAt || !ground.Level(situation.TargetLocation))
+        {
+            return false;
+        }
+
+        return DistanceTo(situation) < profile.MinDistance ? _backsOff || situation.TargetVisible : _backsOff && ground.Withdraws;
+    }
+
+    private double DistanceTo(ArcRamSituation situation) => ((Double3.From(situation.TargetLocation) - ground.Ball.Center) with { Z = 0 }).Length();
+
     // Whether its target is in range, seen and straight ahead.
     private bool Ready(double now, ArcRamSituation situation)
     {
@@ -132,7 +163,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
             return false;
         }
 
-        double distance = ((Double3.From(situation.TargetLocation) - ground.Ball.Center) with { Z = 0 }).Length();
+        double distance = DistanceTo(situation);
         if (distance < profile.MinDistance || distance > profile.MaxDistance)
         {
             return false;

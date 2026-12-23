@@ -13,6 +13,9 @@ public sealed record ArcRamProfile(double MinDistance, double MaxDistance, ArcRo
     /// <summary>Whether it charges again each time it has wound down, and not just once each time it goes into combat.</summary>
     public bool Repeats { get; init; }
 
-    /// <summary>How far from its target it goes while it winds down from a charge, in centimetres; 0 for one that goes after its target instead.</summary>
+    /// <summary>
+    /// How far from its target it goes while it winds down from a charge, and when its target is nearer than
+    /// <see cref="MinDistance"/>, in centimetres; 0 for one that goes after its target instead.
+    /// </summary>
     public double AwayDistance { get; init; }
 }

@@ -139,14 +139,15 @@ up, then rolls straight at where the target is and on past it. It can't steer on
 faster it is. How long it winds up, how long it charges and the damage come from the game data. The values here are guesses.
 
 `ram` in `arcs/surveyor.json` is the same for a Surveyor, which has no other attack: it charges again and again, and rolls
-away from its target in between.
+away from its target in between, or when its target is too close to charge at. Its `minDistance` and `maxDistance` are the
+game's own; its other values are guesses.
 
 | Field | Meaning |
 | --- | --- |
 | `minDistance`, `maxDistance` | It charges at a target it sees in this range, with nothing in the way. |
 | `gait` | `speed`, and the most `acceleration` and `braking` (cm/s²) of the charge. It brakes for walls and ledges. |
 | `repeats` | Optional, `true`: it charges again each time it has wound down, not just once per fight. |
-| `awayDistance` | Optional: how far from its target it goes after a charge. Left out: it goes after its target. |
+| `awayDistance` | Optional: how far from its target it goes after a charge, and when its target is nearer than `minDistance`, on about the same height. With no way that far it goes as far as it can; with none beyond `minDistance` it goes after its target. Left out: it goes after its target. |
 
 Raid logs each charge as a `raid_arc_ram` event, with how many players it hit.
 

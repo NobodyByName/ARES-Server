@@ -43,8 +43,14 @@ internal sealed class ArcRolling : ArcGround
     /// <summary>The charge it is on, which goes before anything else it would do; null for none.</summary>
     public ArcCharge? Charge { get; set; }
 
-    /// <summary>How far from its target it wants to be in combat, in centimetres; 0 to go after it.</summary>
-    public double KeepsAway { get; set; }
+    /// <summary>The room it wants between itself and its target in combat; null to go after it.</summary>
+    public ArcRoom? KeepsAway { get; set; }
+
+    /// <summary>Whether it is on its way to a place away from its target.</summary>
+    public bool Withdraws => _pilot.Withdraws;
+
+    /// <summary>Whether it last found no way to a place away from its target.</summary>
+    public bool Cornered => _pilot.Cornered;
 
     /// <summary>How fast it goes after its target, in centimetres a second.</summary>
     public double ChaseSpeed => _profile.Chase.Speed;
@@ -94,8 +100,8 @@ internal sealed class ArcRolling : ArcGround
 
         switch (perception.Alertness)
         {
-            case ArcAiState.Combat when target is { } feared && KeepsAway > 0:
-                _pilot.KeepAway(now, feared, KeepsAway);
+            case ArcAiState.Combat when target is { } feared && KeepsAway is { } room:
+                _pilot.KeepAway(now, feared, room);
                 break;
             case ArcAiState.Combat when target is not null && perception.TargetVisible:
                 _pilot.Advance(now, ArcRollerMode.Chase, target);
@@ -129,9 +135,14 @@ internal sealed class ArcRolling : ArcGround
     {
         Double3 way = Double3.From(place) - Ball.Center;
         double needed = (way with { Z = 0 }).Length() - StraightTolerance;
-        return Math.Abs(way.Z + _profile.BodyRadius) <= 2 * StraightTolerance
+        return Level(place)
             && (needed <= 0 || Ball.Ground.Clear(Ball.Center, ArcHoverMath.SafeNormal2D(way), needed, _profile.MaxChaseDrop) >= needed);
     }
+
+    /// <summary>Whether a place on the ground is about as high as it is.</summary>
+    /// <param name="place">The place, in world centimetres.</param>
+    /// <returns>True when it is not too far above or below.</returns>
+    public bool Level(Vector3D place) => Math.Abs(place.Z - Ball.Center.Z + _profile.BodyRadius) <= 2 * StraightTolerance;
 
     /// <inheritdoc/>
     public override void Wake(double now) => Ball.Wake(now);
