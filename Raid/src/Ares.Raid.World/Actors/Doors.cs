@@ -99,6 +99,7 @@ public sealed class DoorCatalog
     private readonly Dictionary<ulong, Door> _buttons = [];
     private readonly Dictionary<ulong, Door> _breaches = [];
     private readonly Dictionary<ulong, Door> _unlocks = [];
+    private readonly Dictionary<ulong, Vector3D> _places = [];
 
     /// <summary>Names the doors.</summary>
     /// <param name="replication">Replication context (knows the interaction-state enum).</param>
@@ -125,6 +126,17 @@ public sealed class DoorCatalog
             foreach (ulong button in door.Buttons)
             {
                 _buttons[button] = door;
+            }
+
+            if (map.Doors[door.Index].ButtonPlaces is not { } places)
+            {
+                continue;
+            }
+
+            (_places[door.Buttons[0]], _places[door.Buttons[1]], _places[door.Breach]) = (places.Exterior, places.Interior, places.Breach);
+            if (door.Unlock is { } key)
+            {
+                _places[key] = places.Unlock;
             }
         }
 
@@ -176,6 +188,11 @@ public sealed class DoorCatalog
     /// <param name="button">Unlock button id.</param>
     /// <returns>The door, or null.</returns>
     public Door? ByUnlock(ulong button) => _unlocks.GetValueOrDefault(button);
+
+    /// <summary>Where a door's button is while the door is closed.</summary>
+    /// <param name="button">Open/close, breach or unlock button id.</param>
+    /// <returns>The place in world centimetres, or null when it is no door's or the game data lacks its place.</returns>
+    public Vector3D? PlaceOf(ulong button) => _places.TryGetValue(button, out Vector3D place) ? place : null;
 
     /// <summary>
     /// Exports a door's buttons (with the door and its cell): the open/close and breach buttons in one bunch, the unlock

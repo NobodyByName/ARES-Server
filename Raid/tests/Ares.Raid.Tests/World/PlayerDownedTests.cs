@@ -497,7 +497,7 @@ public sealed class PlayerDownedTests
             session.Service(at = Math.Max(at + 0.1, later));
         }
 
-        session.Input(frame, frame + 3, barricaded.Breach, position: session.Member.Spawn.Location);
+        session.Input(frame, frame + 3, barricaded.Breach, position: session.Raid.Doors.PlaceOf(barricaded.Breach));
         session.Service(at += 0.1);
         Assert.True(session.Raid.DoorStates.Breaching(barricaded.Index));
 
@@ -530,10 +530,11 @@ public sealed class PlayerDownedTests
                 session.Service(at = Math.Max(at + 0.1, later));
             }
 
-            session.Input(frame, frame + 3, barricaded.Breach, position: session.Member.Spawn.Location);
+            Vector3D? door = session.Raid.Doors.PlaceOf(barricaded.Breach);
+            session.Input(frame, frame + 3, barricaded.Breach, position: door);
             session.Service(at += 0.1);
             Assert.True(session.Raid.DoorStates.Breaching(barricaded.Index));
-            session.Input(frame + 3, frame + 6, focus: barricaded.Breach, position: session.Member.Spawn.Location);
+            session.Input(frame + 3, frame + 6, focus: barricaded.Breach, position: door);
             session.Service(at + DoorClasses.BreachAlignmentSeconds + hold);
             return !session.Raid.DoorStates.Breaching(barricaded.Index);
         }

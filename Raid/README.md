@@ -69,6 +69,10 @@ forgotten:
 | `HandleRequest` | what opens the looting menu | Closing the menu does not end it: the raid goes on counting it as open. |
 | `ReleaseLoot` | what a raider can have open | It stays open to a player who died. |
 
+A family whose interactions have a fixed place also names it in `ReachOf`: a press from too far away is then refused and logged
+before the family gets it. Without it, a press counts from anywhere unless the family checks the distance itself. The check
+goes by the place the client reports for its character, which the raid does not question yet.
+
 Two places are outside it. `RaidWorld.ReleaseHolds` frees what a player holds when their connection is lost; without a line
 there, nobody else can use it any more. `PlayerDeparture` ends what must not go on once the player has left the raid.
 

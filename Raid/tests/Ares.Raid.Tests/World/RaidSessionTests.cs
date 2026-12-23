@@ -323,7 +323,7 @@ public sealed class RaidSessionTests
             session.Service(at);
         }
 
-        Vector3D reported = new(1.0, 2.0, 3.0);
+        Vector3D? reported = session.Raid.Doors.PlaceOf(barricaded.Breach);
         session.Input(30, 33, focus: barricaded.Breach, position: reported);
         session.Service(123.5);
         int frames = session.Channels.BlackboardFrames;

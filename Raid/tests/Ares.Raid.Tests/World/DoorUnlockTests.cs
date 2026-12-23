@@ -86,7 +86,8 @@ public sealed class DoorUnlockTests
 
         session.Input(30, 33, position: inside);
         session.Service(124.0);
-        session.Input(33, 36, locked.Unlock!.Value, position: inside);
+        Vector3D? button = session.Raid.Doors.PlaceOf(locked.Unlock!.Value);
+        session.Input(33, 36, locked.Unlock!.Value, position: button);
         Assert.Equal(ExploitPreventionAreaState.Active, session.Raid.ExploitAreas.Get(area.Index));
         Assert.Equal(CurrentInteractionState.Disabled, session.Raid.DoorStates.Buttons(locked.Index).Unlock);
         Assert.Equal((0, DoorLockState.Locked, 1), (session.Channels.DoorUnlocks, session.Raid.DoorStates.Get(locked.Index).State.Lock, session.Member.Inventory.Carrying(key.AssetIndexes)));
@@ -96,7 +97,7 @@ public sealed class DoorUnlockTests
         session.Service(125.0 + TestGameData.Raid.Settings.ExploitTrapResetSeconds + 1);
         Assert.Equal(ExploitPreventionAreaState.Idle, session.Raid.ExploitAreas.Get(area.Index));
 
-        session.Input(39, 42, locked.Unlock!.Value, position: away);
+        session.Input(39, 42, locked.Unlock!.Value, position: button);
         session.Service(137.0);
         Assert.Equal(1, session.Channels.DoorUnlocks);
         Assert.Equal(ExploitPreventionAreaState.Disabled, session.Raid.ExploitAreas.Get(area.Index));

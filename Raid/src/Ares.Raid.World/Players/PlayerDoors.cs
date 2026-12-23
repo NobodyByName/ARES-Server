@@ -153,6 +153,14 @@ internal sealed class PlayerDoors : IPlayerFamily
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         UsableDoor(player, target) is not null || BreachableDoor(player, target) is not null || UnlockableDoor(player, target) is not null;
 
+    /// <inheritdoc />
+    /// <remarks>Of a door whose buttons' places the game data lacks, every press counts.</remarks>
+    public PromptReach? ReachOf(IPlayerChannelsContext player, ulong target)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        return player.Raid.Doors.PlaceOf(target) is { } place ? PromptReach.Of(place, InteractionMovementParameters.StationaryPromptDistance) : null;
+    }
+
     /// <summary>Whether an interaction is a door button a downed character may use (<see cref="DownedInteractable"/>).</summary>
     /// <param name="raid">The raid.</param>
     /// <param name="button">The button's interaction.</param>

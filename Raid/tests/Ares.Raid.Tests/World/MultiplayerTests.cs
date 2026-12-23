@@ -698,7 +698,7 @@ public sealed class MultiplayerTests
         // The press's frames as the watcher decodes them.
         List<ShownInteractor> Press(ulong button)
         {
-            presser.Input(frame, frame + 1, button, button, start);
+            presser.Input(frame, frame + 1, button, button, presser.Raid.Doors.PlaceOf(button));
             frame++;
             List<ShownInteractor> pressed = [];
             for (int step = 0; step < 10; step++)
@@ -749,7 +749,7 @@ public sealed class MultiplayerTests
             near.Service(at);
         }
 
-        presser.Input(frame, frame + 1, door.Buttons[0], door.Buttons[0], start);
+        presser.Input(frame, frame + 1, door.Buttons[0], door.Buttons[0], presser.Raid.Doors.PlaceOf(door.Buttons[0]));
         frame++;
         List<(ulong Far, ulong Near)> named = [];
         for (int step = 0; step < 10; step++)
@@ -831,8 +831,8 @@ public sealed class MultiplayerTests
         watcher.ReportVisible((barricaded.Cell, true, false));
         breacher.ReportVisible((barricaded.Cell, true, false));
         (_, double at) = watcher.Settle(30, 101);
-        (uint frame, at) = breacher.Settle(30, at);
-        Vector3D start = breacher.Member.Spawn.Location;
+        Vector3D start = Assert.NotNull(breacher.Raid.Doors.PlaceOf(barricaded.Breach));
+        (uint frame, at) = breacher.Settle(30, at, start);
         (int channel, Dictionary<int, PendulumSlot> seen) = Watch(watcher, breacher, ref frame, ref at, start);
 
         breacher.Input(frame, frame + 1, barricaded.Breach, barricaded.Breach, start);

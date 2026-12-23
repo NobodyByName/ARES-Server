@@ -175,6 +175,9 @@ internal sealed class PlayerLoot : IPlayerFamily
         return true;
     }
 
+    /// <summary>The request <see cref="ClosesMenu"/> saw last was refused: the next one of a button still held is a press of its own.</summary>
+    public void PressRefused() => _lastRequest = null;
+
     /// <inheritdoc />
     /// <remarks>A held press on loot is told by the requests on loot alone (see <see cref="ClosesMenu"/>).</remarks>
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
@@ -269,6 +272,15 @@ internal sealed class PlayerLoot : IPlayerFamily
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => Searchable(player, target) is not null;
+
+    /// <inheritdoc />
+    public PromptReach? ReachOf(IPlayerChannelsContext player, ulong target)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        return Delivered(player.Raid, target) is { } container
+            ? PromptReach.Of(container.Prompt, Math.Max(container.Class.PromptDistance, container.Class.OpenedPromptDistance))
+            : null;
+    }
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

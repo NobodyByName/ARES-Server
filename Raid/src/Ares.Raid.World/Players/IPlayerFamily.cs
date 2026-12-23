@@ -30,6 +30,15 @@ internal interface IPlayerFamily
     /// <returns>True when the target is one of the family's and usable now.</returns>
     bool Usable(IPlayerChannelsContext player, ulong target);
 
+    /// <summary>
+    /// From how far the player may press one of the family's interactions: a press from farther away never reaches
+    /// <see cref="TryHandle"/>.
+    /// </summary>
+    /// <param name="player">The player's channels.</param>
+    /// <param name="target">The interaction.</param>
+    /// <returns>The reach; <see langword="null"/> when the target is not one of the family's, or the family itself decides.</returns>
+    PromptReach? ReachOf(IPlayerChannelsContext player, ulong target) => null;
+
     /// <summary>The client closed a channel; when it is one of the family's, nothing more goes to the actor on it.</summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="channel">The channel.</param>

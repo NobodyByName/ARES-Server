@@ -90,6 +90,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private BoundedLog _rejectedInventory = new(InteractionRequestLog);
     private BoundedLog _refusedRequests = new(InteractionRequestLog);
     private InteractionRequest? _lastLoggedRequest;
+
+    // The interaction whose press was last refused for its distance.
+    private ulong? _outOfReach;
     private PlayerDoors _doors;
     private PlayerExploitAreas _areas;
     private PlayerLadders _ladders;
@@ -615,6 +618,20 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             return;
         }
 
+        if ((request.Request & PendulumInput.PressRequest) != 0 && OutOfReach(request.Target, request.Frame) is { } distance)
+        {
+            // As without the life state for it, the character's frames keep no focus on it, until the player is in reach. A
+            // button still held then presses anew.
+            _outOfReach = request.Target;
+            _loot.PressRefused();
+            if (!repeated)
+            {
+                _refusedRequests.Add($"OutOfReach {distance:F0} cm 0x{request.Target:x} {request.Request}@{request.Frame}");
+            }
+
+            return;
+        }
+
         if (_arcs.KeepsBusy(request))
         {
             return;
@@ -628,6 +645,22 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 break;
             }
         }
+    }
+
+    // How far the player is from an interaction that is out of their reach (IPlayerFamily.ReachOf), else null. The place is the
+    // one the client itself reports for the input frame or for its newest, so neither lag nor running counts against the player.
+    // A client that reports a false place, or none, gets past this, as past everything else that goes by where its character
+    // stands.
+    private double? OutOfReach(ulong target, uint frame)
+    {
+        if (RequestOrder.Select(family => family.ReachOf(this, target)).FirstOrDefault(found => found is not null) is not { } reach
+            || (_input.Position(frame) ?? InputPosition) is not { } pressed)
+        {
+            return null;
+        }
+
+        double distance = Math.Min(reach.From(pressed), reach.From(InputPosition ?? pressed));
+        return distance > reach.Distance ? distance : null;
     }
 
     // Whether the character's life state lets it use an interaction: up, any; downed, only the ones the game lets a
@@ -891,7 +924,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     void IPlayerChannelsContext.RideZipline(uint frame, int line) => _frames.Movement?.Ride(frame, line);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target));
+    bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target))
+        && !(target == _outOfReach && InputFrame is { } newest && OutOfReach(target, newest) is not null);
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _extraction.Descending || _hatches.Leaving || _probes.HoldsFrames(this)
