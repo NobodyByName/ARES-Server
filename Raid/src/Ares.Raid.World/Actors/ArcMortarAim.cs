@@ -10,7 +10,8 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Velocity">Its velocity when it is fired, in centimetres per second.</param>
 /// <param name="Seconds">How long it flies.</param>
 /// <param name="Angle">The angle it is fired at above the horizontal, in radians.</param>
-public readonly record struct ArcMortarShot(Vector3D Muzzle, Vector3D Velocity, double Seconds, double Angle);
+/// <param name="Target">Where it comes down, in world centimetres.</param>
+public readonly record struct ArcMortarShot(Vector3D Muzzle, Vector3D Velocity, double Seconds, double Angle, Vector3D Target);
 
 /// <summary>
 /// Finds how a mortar (<see cref="ArcMortar"/>) reaches a target: at the first of its angles at which a shell gets there
@@ -144,7 +145,7 @@ public static class ArcMortarAim
         }
 
         Vector3D velocity = Along(default, forward, speed);
-        ArcMortarShot shot = new(start, velocity, level / (cosine * speed), angle);
+        ArcMortarShot shot = new(start, velocity, level / (cosine * speed), angle, target);
         return collision is null || Free(shot, mortar, gravity, target, collision) ? shot : null;
     }
 

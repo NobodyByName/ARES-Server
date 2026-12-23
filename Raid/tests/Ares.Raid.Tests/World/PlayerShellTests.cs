@@ -83,8 +83,8 @@ public sealed class PlayerShellTests
         Assert.Equal(Bunches.Destroyed, end[1].CloseReason);
     }
 
-    // A client that has an ARC with a mortar nearby.
-    private static (ScriptedPlayer Session, WorldArc Arc, double At) Ready()
+    /// <summary>A client that has an ARC with a mortar nearby.</summary>
+    internal static (ScriptedPlayer Session, WorldArc Arc, double At) Ready()
     {
         ScriptedPlayer session = new();
         session.Possess();
@@ -120,7 +120,8 @@ public sealed class PlayerShellTests
 
     private static BitReader Reader(ChannelBunch bunch) => new(bunch.Payload, bunch.PayloadBits);
 
-    private static Dictionary<string, object?> Values(ActorContentBlock block, WorldArc arc) =>
+    /// <summary>The values a shell or a grenade opens with.</summary>
+    internal static Dictionary<string, object?> Values(ActorContentBlock block, WorldArc arc, string layout = ArcShells.ActorClass) =>
         new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole, HatchClasses.CollisionEnum], new Dictionary<ulong, string> { [arc.Guid] = Arcs.ActorClass }))
-            .Decode(new PropertyLayout(GameReplication.Catalog, ArcShells.ActorClass), block, swapActorRoles: false);
+            .Decode(new PropertyLayout(GameReplication.Catalog, layout), block, swapActorRoles: false);
 }

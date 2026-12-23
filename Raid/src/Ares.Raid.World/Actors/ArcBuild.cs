@@ -27,7 +27,10 @@ public sealed record ArcBuild
     /// <summary>The weapon it fires at its target, or null for an ARC without one it can fire (<see cref="UnknownWeapon"/>).</summary>
     public ArcWeapon? Weapon { get; private init; }
 
-    /// <summary>The weapon it has but does not fire, because the states of its state machine are not known (<see cref="ArcClass.TurretStates"/>); else null.</summary>
+    /// <summary>
+    /// The weapon it has but does not fire, because the states of its state machine are not known (<see cref="ArcClass.TurretStates"/>)
+    /// or its profile does not tell how its grenades bounce (<see cref="ArcShootingProfile.Grenades"/>); else null.
+    /// </summary>
     public ArcWeapon? UnknownWeapon { get; private init; }
 
     /// <summary>Its flamethrower, or null for an ARC without one.</summary>
@@ -94,7 +97,8 @@ public sealed record ArcBuild
             Pattern.Kind: ArcActivationPatternKind.Single or ArcActivationPatternKind.Procedural,
             Muzzles.Count: > 0,
         });
-        bool known = weapon is not null && arc.TurretStates.ContainsKey(weapon.StateMachineClass);
+        bool known = weapon is not null && arc.TurretStates.ContainsKey(weapon.StateMachineClass)
+            && (weapon.Mortar?.Scatter is null || Profile.Shooting?.Grenades is not null);
         return this with { Weapon = known ? weapon : null, UnknownWeapon = known ? null : weapon };
     }
 

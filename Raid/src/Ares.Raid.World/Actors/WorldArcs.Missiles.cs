@@ -6,9 +6,22 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
+/// <summary>What something an ARC fired is to clients.</summary>
+public enum MissileKind
+{
+    /// <summary>A missile that clients fly by its prediction component (<see cref="ArcMissiles"/>).</summary>
+    Missile,
+
+    /// <summary>A mortar's shell that clients fly by its projectile component (<see cref="ArcShells"/>).</summary>
+    Shell,
+
+    /// <summary>A body clients move by its physics: a shell that bursts, or one of its grenades (<see cref="ArcGrenades"/>).</summary>
+    Body,
+}
+
 /// <summary>
-/// A missile an ARC fired. It flies like a bullet (<see cref="ArcBulletFlight"/>) and explodes in the player it enters or
-/// where it hits the world; one that hits nothing is gone at its range.
+/// Something an ARC fired that is an actor of its own: a missile, a mortar's shell or a grenade such a shell burst into. It
+/// moves as its flight says and most explode at its end.
 /// </summary>
 /// <param name="number">Its number in the raid, from 0.</param>
 /// <param name="arc">The ARC that fired it.</param>
@@ -17,13 +30,12 @@ namespace Ares.Raid.World.Actors;
 /// <param name="velocity">Its velocity when it was fired, in centimetres per second.</param>
 /// <param name="firedAt">Raid clock when it was fired.</param>
 /// <param name="flight">Its flight.</param>
-public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vector3D muzzle, Vector3 velocity, double firedAt, ArcBulletFlight flight)
+public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vector3D muzzle, Vector3 velocity, double firedAt, IArcMissileFlight flight)
 {
     // Dynamic ids of the missiles: clear of the ARCs (from 0x10000000) and the flares (from 0x20000000). A missile takes two,
     // its own and its component's.
     private const ulong FirstGuid = 0x30000000;
     private const ulong GuidStride = 4;
-
 
     private Vector3D? _stoppedAt;
 
@@ -45,6 +57,18 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
     /// <summary>Where it was fired from, in world centimetres.</summary>
     public Vector3D Muzzle { get; } = muzzle;
 
+    /// <summary>What it is to clients.</summary>
+    public MissileKind Kind => Weapon.Mortar is not { } mortar ? MissileKind.Missile : mortar.Scatter is null ? MissileKind.Shell : MissileKind.Body;
+
+    /// <summary>Class path of the actor.</summary>
+    public string ProjectileClass => IsGrenade ? Weapon.Mortar!.Scatter!.Grenade.ProjectileClass : Weapon.Ability.ProjectileClass;
+
+    /// <summary>Whether it is a grenade a shell burst into.</summary>
+    public bool IsGrenade => flight is ArcGrenadeFlight;
+
+    /// <summary>Whether it is a grenade that hopped.</summary>
+    public bool Hopped => flight is ArcGrenadeFlight { Hopped: true };
+
     /// <summary>Its velocity when it was fired, in centimetres per second.</summary>
     public Vector3 InitialVelocity { get; } = velocity;
 
@@ -54,10 +78,13 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
     /// <summary>Raid clock when it hit something or was gone; null while it flies.</summary>
     public double? EndedAt { get; private set; }
 
-    /// <summary>Whether it exploded.</summary>
-    public bool Exploded { get; private set; }
+    /// <summary>How it ended; <see cref="MissileEnding.Gone"/> while it flies.</summary>
+    public MissileEnding Ending { get; private set; }
 
-    /// <summary>The normal of what it hit (unit), away from it; none before it exploded.</summary>
+    /// <summary>Whether it exploded.</summary>
+    public bool Exploded => Ending == MissileEnding.Exploded;
+
+    /// <summary>The normal of what it hit (unit), away from it; none before that.</summary>
     public Vector3D HitNormal { get; private set; }
 
     /// <summary>Where it is, in world centimetres; once it ended, where it did.</summary>
@@ -65,6 +92,9 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
 
     /// <summary>Its velocity, in centimetres per second; none once it ended.</summary>
     public Vector3D Velocity => EndedAt is null ? flight.Velocity : default;
+
+    /// <summary>Its velocity, also once it ended: what it had last.</summary>
+    internal Vector3D LastVelocity => flight.Velocity;
 
     /// <summary>The way it points, which is the way it was fired.</summary>
     public Rotator Rotation { get; } = new(
@@ -78,42 +108,22 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
     /// <returns>Where its explosion goes off when it hit something, else null.</returns>
     internal Vector3D? Advance(double now, IReadOnlyList<ArcSensedPlayer> players)
     {
-        if (EndedAt is not null)
+        if (EndedAt is not null || flight.Advance(now - FiredAt, players) is not { } end)
         {
             return null;
         }
 
-        if (flight.Advance(now - FiredAt, players) is { } met)
-        {
-            return End(FiredAt + met.Seconds, met.Entry.Point, met.Entry.Normal);
-        }
+        (EndedAt, _stoppedAt, Ending, HitNormal) = (FiredAt + end.Seconds, end.Point, end.Ending, end.Normal);
 
-        if (!flight.Ended)
-        {
-            return null;
-        }
-
-        if (flight.Impact is { } impact && flight.Seconds >= impact.Seconds)
-        {
-            return End(FiredAt + impact.Seconds, impact.Point, new Vector3D(impact.Normal.X, impact.Normal.Y, impact.Normal.Z));
-        }
-
-        (EndedAt, _stoppedAt) = (FiredAt + flight.Seconds, flight.Location);
-        return null;
-    }
-
-    // It stops where it hit; the explosion goes off a little off the surface, so that the surface does not shield from it.
-    private Vector3D End(double at, Vector3D point, Vector3D normal)
-    {
+        // The explosion goes off a little off the surface, so that the surface does not shield from it.
         const double Clearance = 5;
-        (EndedAt, _stoppedAt, Exploded, HitNormal) = (at, point, true, normal);
-        return new Vector3D(point.X + (normal.X * Clearance), point.Y + (normal.Y * Clearance), point.Z + (normal.Z * Clearance));
+        return Exploded ? new Vector3D(end.Point.X + (end.Normal.X * Clearance), end.Point.Y + (end.Normal.Y * Clearance), end.Point.Z + (end.Normal.Z * Clearance)) : null;
     }
 }
 
 /// <summary>
 /// The missiles of ARCs whose weapon fires them (<see cref="ArcWeapon.Missile"/>), and the shells of those with a mortar
-/// (<see cref="ArcWeapon.Mortar"/>). A missile outlives the ARC that fired it.
+/// (<see cref="ArcWeapon.Mortar"/>) with the grenades some of those burst into. A missile outlives the ARC that fired it.
 /// Its explosion reaches players and ARCs like that of an ARC that blows itself up, but the ARC that fired it only when it is
 /// a shell whose mortar hurts its owner. Clients
 /// get each missile as an actor of its own (<see cref="Missiles"/>), not as a bullet of the ARC's fire log.
@@ -130,14 +140,15 @@ public sealed partial class WorldArcs
     private int _missilesFired;
 
     // The kinds of ARC that fire missiles among the first so many ARCs of the raid.
-    private readonly List<(ArcClass Class, ArcWeapon Weapon)> _launchers = [];
+    private readonly List<(ArcClass Class, IReadOnlyList<string> Projectiles)> _launchers = [];
     private int _launchersLookedAt;
 
     /// <summary>
-    /// The kinds of ARC that fire missiles and were in the raid so far, each with its weapon, in the order they first came.
+    /// The kinds of ARC that fire missiles and were in the raid so far, each with the class paths of what it
+    /// fires, in the order they first came.
     /// Each ARC is looked at once, however often this is asked.
     /// </summary>
-    public IReadOnlyList<(ArcClass Class, ArcWeapon Weapon)> Launchers
+    public IReadOnlyList<(ArcClass Class, IReadOnlyList<string> Projectiles)> Launchers
     {
         get
         {
@@ -146,7 +157,7 @@ public sealed partial class WorldArcs
                 ArcClass arc = _arcs[_launchersLookedAt].Class;
                 if (_builds[arc].Weapon is { FiresMissiles: true } weapon && _launchers.TrueForAll(launcher => launcher.Class != arc))
                 {
-                    _launchers.Add((arc, weapon));
+                    _launchers.Add((arc, [.. weapon.ProjectileClasses]));
                 }
             }
 
@@ -164,19 +175,30 @@ public sealed partial class WorldArcs
     /// <param name="velocity">Its velocity, in centimetres per second.</param>
     /// <param name="now">Raid clock.</param>
     /// <param name="flight">Its flight, not begun yet.</param>
+    /// <param name="target">Where it is fired at, for a shell that bursts near there.</param>
     /// <returns>The missile.</returns>
     /// <exception cref="ArgumentException">The weapon fires no missiles.</exception>
-    public WorldMissile LaunchMissile(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, Vector3 velocity, double now, ArcBulletFlight flight)
+    public WorldMissile LaunchMissile(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, Vector3 velocity, double now, ArcBulletFlight flight, Vector3D target = default)
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArgumentNullException.ThrowIfNull(weapon);
         ArgumentNullException.ThrowIfNull(flight);
-        if (!weapon.FiresMissiles)
-        {
-            throw new ArgumentException($"{weapon.Name} fires no missiles.", nameof(weapon));
-        }
+        return weapon.FiresMissiles
+            ? AddMissile(arc, weapon, muzzle, velocity, now, new ArcMissileFlight(flight, weapon.Mortar?.Scatter, target))
+            : throw new ArgumentException($"{weapon.Name} fires no missiles.", nameof(weapon));
+    }
 
-        WorldMissile missile = new(_missilesFired++, arc, weapon, muzzle, velocity, now, flight);
+    /// <summary>Adds something an ARC fired, or that burst out of it.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="weapon">Its weapon.</param>
+    /// <param name="from">Where from, in world centimetres.</param>
+    /// <param name="velocity">Its velocity, in centimetres per second.</param>
+    /// <param name="now">Raid clock.</param>
+    /// <param name="flight">Its flight, not begun yet.</param>
+    /// <returns>The missile.</returns>
+    internal WorldMissile AddMissile(WorldArc arc, ArcWeapon weapon, Vector3D from, Vector3 velocity, double now, IArcMissileFlight flight)
+    {
+        WorldMissile missile = new(_missilesFired++, arc, weapon, from, velocity, now, flight);
         _missiles.Add(missile);
         return missile;
     }
@@ -192,12 +214,22 @@ public sealed partial class WorldArcs
         _missiles.RemoveAll(missile => missile.EndedAt is { } ended && now - ended > EndedMissileSeconds);
         IReadOnlyList<ArcSensedPlayer> players = Players?.Invoke() ?? [];
         List<(WorldMissile Missile, Vector3D Origin)> exploding = [];
-        foreach (WorldMissile missile in _missiles)
+        List<WorldMissile> bursting = [];
+        foreach (WorldMissile missile in _missiles.Where(missile => missile.EndedAt is null))
         {
             if (missile.Advance(now, players) is { } origin)
             {
                 exploding.Add((missile, origin));
             }
+            else if (missile.Ending == MissileEnding.Burst)
+            {
+                bursting.Add(missile);
+            }
+        }
+
+        foreach (WorldMissile shell in bursting)
+        {
+            Scatter(shell, shell.Weapon.Mortar!.Scatter!);
         }
 
         foreach ((WorldMissile missile, Vector3D origin) in exploding)

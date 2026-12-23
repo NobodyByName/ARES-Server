@@ -401,7 +401,7 @@ public sealed partial class WorldArcs
             float range = (float)ability.Range;
             float gravity = (float)ability.GravityScale;
             ArcBulletImpact? impact = arcs._collision is { } collision ? ArcBulletTrace.Trace(collision, shot.Muzzle, velocity, range, gravity) : null;
-            arcs.LaunchMissile(arc, control.Weapon, shot.Muzzle, velocity, now, new ArcBulletFlight(shot.Muzzle, velocity, range, gravity, impact, control.Profile));
+            arcs.LaunchMissile(arc, control.Weapon, shot.Muzzle, velocity, now, new ArcBulletFlight(shot.Muzzle, velocity, range, gravity, impact, control.Profile), shot.Target);
             return true;
         }
 

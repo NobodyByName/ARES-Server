@@ -140,7 +140,7 @@ foreach ((ArcClass arc, ArcBuild build) in raidData.ArcBuilds)
     {
         log.Write(new JsonObject
         {
-            ["warning"] = "ARC does not fire: the states of its weapon's state machine are not known",
+            ["warning"] = "ARC does not fire: the states of its weapon's state machine or the bounce of its grenades are not known",
             ["arc"] = arc.Name,
             ["state_machine"] = weapon.StateMachineClass,
         });

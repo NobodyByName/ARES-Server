@@ -1,4 +1,5 @@
 using System.Numerics;
+using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Raid.Tests.World.Collision;
@@ -28,9 +29,23 @@ public sealed class ArcMortarTests
         return launcher with { Missile = null, Mortar = mortar, Ability = launcher.Ability with { MuzzleSpeed = 30000, GravityScale = 3 } };
     }
 
+    /// <summary>How grenades bounce in these tests.</summary>
+    internal static ArcGrenadeProfile Grenades { get; } = new(10, 0.3, 0.4);
+
     /// <summary>An ARC as it is shipped, but the Rocketeer with a mortar.</summary>
-    private static ArcBuild Armed(ArcBuild shipped, ArcMortar mortar) =>
-        ReferenceEquals(shipped, TestGameData.Arc(Arcs.Rocketeer)) ? shipped.Armed(Arcs.Rocketeer, [Weapon(mortar)]) : shipped;
+    private static ArcBuild Armed(ArcBuild shipped, ArcMortar mortar) => ReferenceEquals(shipped, TestGameData.Arc(Arcs.Rocketeer))
+        ? (shipped with { Profile = shipped.Profile with { Shooting = shipped.Profile.Shooting! with { Grenades = Grenades } } }).Armed(Arcs.Rocketeer, [Weapon(mortar)])
+        : shipped;
+
+    /// <summary>A level that is only a wide floor.</summary>
+    internal static CollisionWorld Floor(Vector3D middle)
+    {
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))])), cell,
+            SyntheticMaps.At(middle.X, middle.Y, middle.Z - 10), CollisionChannelMask.Of(GameCollisionChannels.Minion));
+        return new CollisionWorld(builder.Build());
+    }
 
     [Fact]
     public void Its_shell_flies_up_and_over_and_explodes_at_the_player()
@@ -85,8 +100,8 @@ public sealed class ArcMortarTests
         Assert.Equal(hurtsOwner, health.Health.Sum() < before);
     }
 
-    // An ARC in combat with a player on a floor, with or without a closed hut over the player.
-    private sealed class Fight
+    /// <summary>An ARC in combat with a player on a floor, with or without a closed hut over the player.</summary>
+    internal sealed class Fight
     {
         private readonly List<ArcSensedPlayer> _players = [];
         private int _frame;
@@ -142,12 +157,13 @@ public sealed class ArcMortarTests
             PlacementFlags shells = CollisionChannelMask.Of(CollisionChannel.WorldStatic);
             Add("/Game/Test/SM_Floor.SM_Floor", new Vector3(20000, 20000, 10), s_feet with { Z = s_feet.Z - 10 },
                 shells | CollisionChannelMask.Of(GameCollisionChannels.Minion) | CollisionChannelMask.Of(ArcWeaponDefaults.BulletTraceChannel));
-            if (roof)
+            if (!roof)
             {
-                Add("/Game/Test/SM_Hut.SM_Hut", new Vector3(1000, 1000, 10), s_feet with { Z = s_feet.Z + 300 }, shells);
-                Add("/Game/Test/SM_Front.SM_Front", new Vector3(10, 1000, 200), s_feet with { X = s_feet.X - 1000, Z = s_feet.Z + 100 }, shells);
+                return new CollisionWorld(builder.Build());
             }
 
+            Add("/Game/Test/SM_Hut.SM_Hut", new Vector3(1000, 1000, 10), s_feet with { Z = s_feet.Z + 300 }, shells);
+            Add("/Game/Test/SM_Front.SM_Front", new Vector3(10, 1000, 200), s_feet with { X = s_feet.X - 1000, Z = s_feet.Z + 100 }, shells);
             return new CollisionWorld(builder.Build());
 
             void Add(string name, Vector3 half, Vector3D at, PlacementFlags mask) =>

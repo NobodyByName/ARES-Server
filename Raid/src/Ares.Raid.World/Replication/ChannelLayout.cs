@@ -53,8 +53,9 @@ public sealed class ChannelLayout
     private const int FlareChannels = 8;
 
     // Channels the ARCs' missiles share; each holds one while it flies near the client and a moment after. An ARC fires one
-    // every few seconds and it lives a second or two, so many ARCs firing at once fit.
-    private const int MissileChannels = 16;
+    // every few seconds and it lives a second or two, so many ARCs firing at once fit. A shell may burst into eight grenades
+    // that lie about for some seconds, which three such ARCs fill.
+    private const int MissileChannels = 32;
 
     // Channels the burning ground of dead ARCs shares; each patch holds one for about five seconds, so a group of them dying
     // together fits.

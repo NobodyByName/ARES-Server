@@ -1,8 +1,6 @@
-using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
@@ -18,18 +16,11 @@ public sealed class WorldFirePatch
     private const ulong FirstGuid = 0x3C000000;
     private const ulong GuidStride = 2;
 
-    private const double StepSeconds = 1.0 / 30;
-    private const double Gravity = 980;
-
-    // Surfaces a ball can meet in one step, and how far it stays off them, in centimetres.
-    private const int MaxContacts = 3;
-    private const double Skin = 0.1;
     private const double Still = 1e-6;
 
     private readonly ArcFlameProfile _profile;
     private readonly ArcGroundFireProfile _fire;
-    private readonly CollisionWorld _collision;
-    private readonly List<Ball> _balls = [];
+    private readonly List<BouncingBall> _balls = [];
     private readonly List<Vector3D> _flames = [];
     private int _steps;
     private int _burns;
@@ -48,13 +39,14 @@ public sealed class WorldFirePatch
         CollisionWorld collision, Random random)
     {
         (Number, Arc, Location, Rotation, LitAt) = (number, arc, location, rotation, litAt);
-        (_profile, _fire, _collision) = (profile, fire, collision);
+        (_profile, _fire) = (profile, fire);
         for (int ball = 0; ball < ArcFirePatches.MaxFlames; ball++)
         {
             double speed = Between(random, ArcFirePatches.MinThrowSpeed, ArcFirePatches.MaxThrowSpeed);
             double pitch = Between(random, fire.MinPitchDegrees, fire.MaxPitchDegrees) * Math.PI / 180;
             double heading = Between(random, 0, 2 * Math.PI);
-            _balls.Add(new Ball(location, new Vector3D(Math.Cos(heading) * Math.Cos(pitch) * speed, Math.Sin(heading) * Math.Cos(pitch) * speed, Math.Sin(pitch) * speed)));
+            _balls.Add(new BouncingBall(location,
+                new Vector3D(Math.Cos(heading) * Math.Cos(pitch) * speed, Math.Sin(heading) * Math.Cos(pitch) * speed, Math.Sin(pitch) * speed), fire.BallRadius, collision));
         }
     }
 
@@ -89,9 +81,9 @@ public sealed class WorldFirePatch
     internal IReadOnlyList<ArcGroundFireHit> Advance(double now, IReadOnlyList<ArcSensedPlayer> players)
     {
         double age = Math.Min(now, EndsAt) - LitAt;
-        for (int due = (int)Math.Floor((age / StepSeconds) + Still); _steps < due; _steps++)
+        for (int due = BouncingBall.Steps(age); _steps < due; _steps++)
         {
-            _balls.RemoveAll(Step);
+            _balls.RemoveAll(ball => ball.Step(normal => Settles(ball) ? null : Rolling(BouncingBall.Bounced(ball.Velocity, normal, _fire.Bounciness))));
         }
 
         // It burns whoever is in it every so often, but not again as it goes out; advances that skipped one burn once.
@@ -110,70 +102,35 @@ public sealed class WorldFirePatch
     {
         double low = player.Location.Z + _profile.TargetRadius;
         double high = player.Location.Z + (2 * _profile.TargetHalfHeight) - _profile.TargetRadius;
-        foreach (Vector3D flame in _flames)
+        int touching = _flames.FindIndex(flame => ArcRoutes.Distance(Middle(flame), Axis(flame)) <= ArcFirePatches.FlameRadius + _profile.TargetRadius);
+        if (touching < 0)
         {
-            Vector3D middle = flame with { Z = flame.Z + ArcFirePatches.FlameHeight };
-            Vector3D axis = player.Location with { Z = Math.Clamp(middle.Z, low, Math.Max(low, high)) };
-            double distance = ArcRoutes.Distance(middle, axis);
-            if (distance > ArcFirePatches.FlameRadius + _profile.TargetRadius)
-            {
-                continue;
-            }
-
-            Vector3D normal = distance > Still ? new Vector3D((middle.X - axis.X) / distance, (middle.Y - axis.Y) / distance, (middle.Z - axis.Z) / distance) : new Vector3D(0, 0, 1);
-            double reach = Math.Min(distance, _profile.TargetRadius);
-            return new ArcGroundFireHit(this, player.Target, flame, new Vector3D(axis.X + (normal.X * reach), axis.Y + (normal.Y * reach), axis.Z + (normal.Z * reach)), normal);
+            return null;
         }
 
-        return null;
+        (Vector3D middle, Vector3D axis) = (Middle(_flames[touching]), Axis(_flames[touching]));
+        double distance = ArcRoutes.Distance(middle, axis);
+        Vector3D normal = distance > Still ? new Vector3D((middle.X - axis.X) / distance, (middle.Y - axis.Y) / distance, (middle.Z - axis.Z) / distance) : new Vector3D(0, 0, 1);
+        double reach = Math.Min(distance, _profile.TargetRadius);
+        Vector3D impact = new(axis.X + (normal.X * reach), axis.Y + (normal.Y * reach), axis.Z + (normal.Z * reach));
+        return new ArcGroundFireHit(this, player.Target, _flames[touching], impact, normal);
+
+        // The point on the axis of the player's capsule nearest to a flame.
+        Vector3D Axis(Vector3D flame) => player.Location with { Z = Math.Clamp(Middle(flame).Z, low, Math.Max(low, high)) };
     }
 
-    // Moves a ball on by one step; true once it is a flame.
-    private bool Step(Ball ball)
+    private static Vector3D Middle(Vector3D flame) => flame with { Z = flame.Z + ArcFirePatches.FlameHeight };
+
+    // A ball that touches something far enough from every flame becomes one.
+    private bool Settles(BouncingBall ball)
     {
-        ball.Velocity = ball.Velocity with { Z = ball.Velocity.Z - (Gravity * StepSeconds) };
-        double left = StepSeconds;
-        for (int contact = 0; contact < MaxContacts && left > Still; contact++)
+        if (_flames.Exists(flame => ArcRoutes.Distance(flame, ball.Location) < ArcFirePatches.Spacing))
         {
-            Vector3D velocity = ball.Velocity;
-            Vector3D end = new(ball.Location.X + (velocity.X * left), ball.Location.Y + (velocity.Y * left), ball.Location.Z + (velocity.Z * left));
-            double length = ArcRoutes.Distance(ball.Location, end);
-            if (length < Still)
-            {
-                return false;
-            }
-
-            if (_collision.SweepSphereOut(ball.Location, end, _fire.BallRadius, GameCollisionChannels.Minion, CollisionComplexity.Simple) is not { } hit)
-            {
-                ball.Location = end;
-                return false;
-            }
-
-            double share = Math.Clamp(hit.Distance / length, 0, 1);
-            Vector3 normal = hit.Normal;
-            ball.Location = new Vector3D(
-                ball.Location.X + (velocity.X * left * share) + (normal.X * Skin),
-                ball.Location.Y + (velocity.Y * left * share) + (normal.Y * Skin),
-                ball.Location.Z + (velocity.Z * left * share) + (normal.Z * Skin));
-            if (_flames.TrueForAll(flame => ArcRoutes.Distance(flame, ball.Location) >= ArcFirePatches.Spacing))
-            {
-                _flames.Add(ball.Location);
-                return true;
-            }
-
-            left *= 1 - share;
-            ball.Velocity = Rolling(Bounced(velocity, normal));
+            return false;
         }
 
-        return false;
-    }
-
-    // What a surface leaves of a ball's speed: all of it along the surface, a share of it away from it.
-    private Vector3D Bounced(Vector3D velocity, Vector3 normal)
-    {
-        double into = Math.Min((velocity.X * normal.X) + (velocity.Y * normal.Y) + (velocity.Z * normal.Z), 0);
-        double change = -into * (1 + _fire.Bounciness);
-        return new Vector3D(velocity.X + (normal.X * change), velocity.Y + (normal.Y * change), velocity.Z + (normal.Z * change));
+        _flames.Add(ball.Location);
+        return true;
     }
 
     // A slow ball that does not rise is pushed on the way it goes.
@@ -192,12 +149,4 @@ public sealed class WorldFirePatch
     }
 
     private static double Between(Random random, double min, double max) => min + (random.NextDouble() * (max - min));
-
-    // A ball of fire on its way.
-    private sealed class Ball(Vector3D location, Vector3D velocity)
-    {
-        public Vector3D Location { get; set; } = location;
-
-        public Vector3D Velocity { get; set; } = velocity;
-    }
 }

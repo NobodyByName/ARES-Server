@@ -27,7 +27,7 @@ public sealed class ProjectileClasses
     /// <param name="shrapnel">The ARCs' shrapnel blasts, whose fragments are projectiles too.</param>
     public ProjectileClasses(ArcWeapons weapons, WorldImports imports, ArcShrapnelSets? shrapnel = null)
         : this((weapons ?? throw new ArgumentNullException(nameof(weapons))).All.SelectMany(set => set.Weapons)
-            .Concat(shrapnel?.All.SelectMany(set => set.Blasts).Select(blast => blast.Weapon) ?? []).Select(weapon => weapon.Ability.ProjectileClass), imports, FirstArcGuid)
+            .Concat(shrapnel?.All.SelectMany(set => set.Blasts).Select(blast => blast.Weapon) ?? []).SelectMany(weapon => weapon.ProjectileClasses), imports, FirstArcGuid)
     {
     }
 
