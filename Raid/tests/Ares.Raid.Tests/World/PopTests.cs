@@ -16,7 +16,6 @@ using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Physics;
-using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -390,7 +389,7 @@ public sealed class PopTests
             Vector3D start = Floor(700 * cos, 700 * sin);
             List<ArcBlastLanding> blasts = [];
             ArcSensedPlayer player = new(Target, feet, default, CharacterStance.Stand, false, LocoMode.Still, null) { Status = PlayerStateStatus.Alive };
-            WorldArcs arcs = ArcsOf(new ScriptedPlayer(), game, world, [player], blasts);
+            WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => [player], BlastLanded = blasts.Add }.Build();
             WorldArc pop = arcs.Spawn(Arcs.Pop, start with { Z = start.Z + 40 }, default)!;
             Assert.True(arcs.ForceAlertness(pop, new ArcForcedAlertness(ArcAiState.Combat, Target)));
             double highest = 0;
@@ -428,10 +427,9 @@ public sealed class PopTests
     {
         RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
         CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
-        ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
         List<ArcBlastLanding> blasts = [];
-        WorldArcs arcs = ArcsOf(session, game, world, players, blasts);
+        WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => players, BlastLanded = blasts.Add }.Build();
         ArcPopulation population = new(game.ArcPopulation, ArcPopulationRaid.Standard, 1, arcs, world, (_, _) => false);
         ArcSpawner[] spawners = [.. game.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Pop.EnemyType))];
         (int frame, int chased) = (0, 0);
@@ -486,16 +484,6 @@ public sealed class PopTests
         Assert.Equal(chased, blasts.Select(blast => blast.Arc.Index).Distinct().Count());
     }
 
-    private static WorldArcs ArcsOf(ScriptedPlayer session, RaidGameData game, CollisionWorld world, IReadOnlyList<ArcSensedPlayer> players, List<ArcBlastLanding> blasts) =>
-        new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
-        {
-            Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()) { Walkers = game.Data.ArcWalkers.ByClass },
-            SelfDestructs = new ArcSelfDestructData(game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass),
-            Blast = new ArcBlast(world, PlayerStartCapsule.Group),
-            BlastLanded = blasts.Add,
-        };
-
     private static double Speed(Vector3D velocity) => ArcRoutes.Distance(default, velocity);
 
     // A large floor with a Pop above it, the raid clock advanced a frame at a time.
@@ -505,17 +493,7 @@ public sealed class PopTests
 
         public Yard(params (Vector3D At, Vector3 Half)[] walls)
         {
-            ScriptedPlayer session = new();
-            CollisionWorld floor = Floor(walls);
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, floor, TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
-            {
-                Players = () => Players,
-                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
-                SelfDestructs = new ArcSelfDestructData(TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass),
-                Blast = new ArcBlast(floor, PlayerStartCapsule.Group),
-                BlastLanded = Blasts.Add,
-            };
+            Arcs = new ArcYard { Collision = Floor(walls), Players = () => Players, BlastLanded = Blasts.Add }.Build();
             Pop = Arcs.Spawn(Structs.Game.Enemies.Arcs.Pop, s_pop, default)!;
         }
 

@@ -113,15 +113,10 @@ public sealed class ArcEngagementTests
     // The raid's ARCs perceiving the listed players, with a wasp on its route.
     private static (WorldArcs Arcs, WorldArc Arc, List<ArcSensedPlayer> Players) Raid()
     {
-        ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
-        IReadOnlyDictionary<ArcClass, ArcMovementProfile> movement = TestGameData.Raid.ArcMovement;
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, movement, null, TestGameData.Raid.ArcDamage, 0, TestGameData.Raid.ArcAwareness)
-        {
-            Players = () => players,
-        };
+        WorldArcs arcs = new ArcYard { Players = () => players }.Build();
         ArcSpawner spawner = TestGameData.Raid.ArcSpawners.First(item => item is { EnemyTable: "EGT_StaticWorld_WaspSingle", Routes.Count: 1 });
-        WorldArc arc = arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, movement[Arcs.Wasp], null, 5)!;
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, TestGameData.Raid.ArcMovement[Arcs.Wasp], null, 5)!;
         return (arcs, arc, players);
     }
 

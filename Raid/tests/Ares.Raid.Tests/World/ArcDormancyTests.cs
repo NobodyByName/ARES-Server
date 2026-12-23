@@ -10,7 +10,6 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
-using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -170,18 +169,13 @@ public sealed class ArcDormancyTests
     }
 
     // The raid's ARCs, with one player wherever the test puts them.
-    private WorldArcs Raid(Func<ArcAwarenessProfile, ArcAwarenessProfile>? change = null, CollisionWorld? collision = null)
+    private WorldArcs Raid(Func<ArcAwarenessProfile, ArcAwarenessProfile>? change = null, CollisionWorld? collision = null) => new ArcYard
     {
-        ScriptedPlayer session = new();
-        Dictionary<ArcClass, ArcAwarenessProfile> awareness = TestGameData.Raid.ArcAwareness.ToDictionary(pair => pair.Key, pair => change?.Invoke(pair.Value) ?? pair.Value);
-        return new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, collision, TestGameData.Raid.ArcDamage, 0, awareness)
-        {
-            Dormancy = true,
-            Blast = new ArcBlast(collision, PlayerStartCapsule.Group),
-            GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
-            Players = () => [new ArcSensedPlayer(Player, _player, default, CharacterStance.Stand, false, LocoMode.Still, null)],
-        };
-    }
+        Collision = collision,
+        Awareness = TestGameData.Raid.ArcAwareness.ToDictionary(pair => pair.Key, pair => change?.Invoke(pair.Value) ?? pair.Value),
+        Dormancy = true,
+        Players = () => [new ArcSensedPlayer(Player, _player, default, CharacterStance.Stand, false, LocoMode.Still, null)],
+    }.Build();
 
     private static double Until(WorldArcs arcs, double time, double seconds, Func<bool> done)
     {

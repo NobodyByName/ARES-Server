@@ -9,7 +9,6 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
-using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -68,15 +67,7 @@ public sealed class LeaperMapTests
         CollisionWorld world = session.Raid.Collision!;
         List<ArcSensedPlayer> players = [];
         List<ArcBlastLanding> landed = [];
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
-        {
-            Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()) { Walkers = game.Data.ArcWalkers.ByClass },
-            Shockwaves = new ArcShockwaveData(game.ArcShockwaves, game.Data.ArcExplosions.ByClass),
-            Jumps = new ArcJumpingData(game.ArcJumps, game.Data.ArcJumps.ByClass),
-            Blast = new ArcBlast(world, PlayerStartCapsule.Group),
-            BlastLanded = landed.Add,
-        };
+        WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => players, BlastLanded = landed.Add }.Build(session);
         if (arcs.Spawn(Arcs.Leaper, spawner, game.Map.SplinePaths, game.ArcPopulation.MovementOf(Arcs.Leaper)!, world, seed) is not { } arc)
         {
             return "it has no place";

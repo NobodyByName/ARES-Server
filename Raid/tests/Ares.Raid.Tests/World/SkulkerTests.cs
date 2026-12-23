@@ -198,14 +198,8 @@ public sealed class SkulkerTests
         RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
         CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
         GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Small]);
-        ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
-        {
-            Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()),
-            Shooting = game.ArcShooting,
-        };
+        WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => players }.Build();
 
         // The Dam has no spawner of its own for it, so it takes the Shredder's.
         (int frame, int seen, int hunts, int hunted, int moved) = (0, 0, 0, 0, 0);
@@ -264,16 +258,8 @@ public sealed class SkulkerTests
 
         public Yard(bool walls = false)
         {
-            ScriptedPlayer session = new();
             _floor = Floor(walls);
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, _floor, TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
-            {
-                Players = () => Players,
-                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
-                Shooting = TestGameData.Raid.ArcShooting,
-                BulletLanded = Bullets.Add,
-            };
+            Arcs = new ArcYard { Collision = _floor, Players = () => Players, BulletLanded = Bullets.Add }.Build();
             Arc = Arcs.Spawn(Structs.Game.Enemies.Arcs.Skulker, s_place, default)!;
         }
 

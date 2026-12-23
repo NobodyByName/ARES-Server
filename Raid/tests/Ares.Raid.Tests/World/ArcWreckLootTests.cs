@@ -325,16 +325,13 @@ public sealed class ArcWreckLootTests
     [Fact]
     public void Switched_off_wrecks_name_no_container_and_cannot_be_searched()
     {
-        ScriptedPlayer session = new();
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, damage: TestGameData.Raid.ArcDamage)
-        {
-            WreckLoot = new ArcWreckLoot(Settings with { Enabled = false }, 7),
-        };
+        ArcWreckLoot loot = new(Settings with { Enabled = false }, 7);
+        WorldArcs arcs = new ArcYard { Moves = false, WreckLoot = loot }.Build();
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 1000), default)!;
         ArcMeetings.Kill(arcs, arc);
         Assert.False(arcs.WreckSearchable(arc));
         Assert.Null(arcs.ByWreckInteraction(arc.FrameInteraction));
-        Assert.False(arcs.WreckLoot.TryHold(arc.Index, 42));
+        Assert.False(loot.TryHold(arc.Index, 42));
         Assert.Empty(Service(arcs, arc).Containers);
     }
 

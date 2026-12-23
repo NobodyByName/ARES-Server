@@ -315,14 +315,7 @@ public sealed class SnitchTests
 
         public Sky(CollisionWorld? world = null, Vector3D? place = null)
         {
-            ScriptedPlayer session = new();
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, world ?? Floor(), TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
-            {
-                Players = () => _players,
-                Shooting = TestGameData.Raid.ArcShooting,
-                Reinforcement = TestGameData.Raid.ArcReinforcement,
-            };
+            Arcs = new ArcYard { Collision = world ?? Floor(), Players = () => _players }.Build();
             Snitch = Arcs.Spawn(Structs.Game.Enemies.Arcs.Snitch, place ?? s_place, default)!;
         }
 

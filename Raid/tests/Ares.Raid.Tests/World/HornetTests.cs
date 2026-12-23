@@ -228,14 +228,7 @@ public sealed class HornetTests
 
         public Fight(Vector3D? feet = null, bool fly = true, bool floor = false)
         {
-            ScriptedPlayer session = new();
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, fly ? TestGameData.Raid.ArcMovement : null, floor ? Floor() : null,
-                TestGameData.Raid.ArcDamage, 0, TestGameData.Raid.ArcAwareness)
-            {
-                Players = () => _players,
-                Shooting = TestGameData.Raid.ArcShooting,
-                BulletLanded = _ => Landed++,
-            };
+            Arcs = new ArcYard { Moves = fly, Collision = floor ? Floor() : null, Players = () => _players, BulletLanded = _ => Landed++ }.Build();
             Hornet = Arcs.Spawn(Structs.Game.Enemies.Arcs.Hornet, s_hornet, default)!;
             Player(feet ?? s_feet);
             Assert.True(Arcs.ForceAlertness(Hornet, new ArcForcedAlertness(ArcAiState.Combat, Target)));

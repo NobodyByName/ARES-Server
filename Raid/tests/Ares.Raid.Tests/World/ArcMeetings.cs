@@ -29,15 +29,7 @@ internal static class ArcMeetings
     /// <summary>How close two Wasps can come, in centimetres.</summary>
     public static double Reach => 2 * Wasp.Contact.Radius;
 
-    public static WorldArcs NewRaid(CollisionWorld? collision, params ArcSensedPlayer[] players)
-    {
-        ScriptedPlayer session = new();
-        return new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, ShippedContent.Value.ArcMovement, collision, TestGameData.Raid.ArcDamage, 0, TestGameData.Raid.ArcAwareness)
-        {
-            Players = () => players,
-            GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null) { Walkers = TestGameData.Data.ArcWalkers.ByClass },
-        };
-    }
+    public static WorldArcs NewRaid(CollisionWorld? collision, params ArcSensedPlayer[] players) => new ArcYard { Collision = collision, Players = () => players }.Build();
 
     /// <summary>An ARC on its idle movement along a route, from the home point nearest a place; without one along a 60 m line on the X axis at 50 m height.</summary>
     public static WorldArc Fly(WorldArcs arcs, Vector3D near, int seed, ArcMovementProfile? profile = null, CollisionWorld? collision = null, SplinePathPlacement? route = null)

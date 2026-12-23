@@ -134,14 +134,8 @@ public sealed class SpotterTests
 
         public Sky(ArcClass leader, bool roof = false)
         {
-            ScriptedPlayer session = new();
             CollisionWorld world = Floor(roof);
-            Raid = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, world, TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
-            {
-                Players = () => _players,
-                Reinforcement = TestGameData.Raid.ArcReinforcement,
-            };
+            Raid = new ArcYard { Collision = world, Players = () => _players }.Build();
             ArcSpawner group = new("group", "group", string.Empty, new Vector3D(0, 0, 2200), 0, string.Empty, [], [], Profile.RoamRadius, 0);
             Leader = Raid.Spawn(leader, group, [], TestGameData.Raid.ArcMovement[leader], world, 1)!;
             Spotter = Raid.Spawn(Arcs.Spotter, group, [], TestGameData.Raid.ArcMovement[Arcs.Spotter], world, 2)!;

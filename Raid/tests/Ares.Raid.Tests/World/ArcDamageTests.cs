@@ -328,8 +328,7 @@ public sealed class ArcDamageTests
         Assert.Equal(2, arcs.DamageCounts.Deaths);
     }
 
-    private static WorldArcs OverFloor(ScriptedPlayer session, ArcDamageData? damage) =>
-        new(session.Raid.State.Replication, session.Raid.Imports, ShippedContent.Value.ArcMovement, Floor(), damage ?? TestGameData.Raid.ArcDamage);
+    private static WorldArcs OverFloor(ScriptedPlayer session, ArcDamageData? damage) => new ArcYard { Collision = Floor(), Damage = damage }.Build(session);
 
     // Advances the ARCs until the ARC dies or the time runs out; returns the time reached.
     private static double Run(WorldArcs arcs, WorldArc arc, double from, double to)

@@ -99,16 +99,7 @@ public sealed class FireballTests
 
         public Yard(double? wall = null)
         {
-            ScriptedPlayer session = new();
-            CollisionWorld floor = Floor(wall);
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, floor, TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
-            {
-                Players = () => Players,
-                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
-                Flames = TestGameData.Raid.ArcFlames,
-                FlameLanded = _ => Landed++,
-            };
+            Arcs = new ArcYard { Collision = Floor(wall), Players = () => Players, FlameLanded = _ => Landed++ }.Build();
             Arc = Arcs.Spawn(Structs.Game.Enemies.Arcs.Fireball, s_place, default)!;
         }
 

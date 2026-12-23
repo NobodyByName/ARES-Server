@@ -75,16 +75,14 @@ public sealed class ArcSqueezedTests
         public Squeezed(string name)
         {
             ArcClass type = TestGameData.Raid.ArcMovement.Keys.Single(arc => arc.Name == name);
-            CollisionWorld world = World(TestGameData.Raid.ArcMovement[type].BodyRadius);
-            ScriptedPlayer session = new();
-            _arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, world, TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
+            _arcs = new ArcYard
             {
+                Collision = World(TestGameData.Raid.ArcMovement[type].BodyRadius),
                 Players = () =>
                 [
                     new ArcSensedPlayer(Target, s_at with { X = s_at.X + 1500 }, default, CharacterStance.Stand, false, LocoMode.Still, null) { Status = PlayerStateStatus.Alive },
                 ],
-            };
+            }.Build();
             _arc = _arcs.Spawn(type, s_at, default)!;
         }
 

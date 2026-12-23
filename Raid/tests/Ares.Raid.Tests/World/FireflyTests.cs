@@ -239,15 +239,13 @@ public sealed class FireflyTests
 
         public Fight(Vector3D? feet = null, bool fly = true, bool floor = false, bool engaged = true, CollisionWorld? collision = null)
         {
-            ScriptedPlayer session = new();
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, fly ? TestGameData.Raid.ArcMovement : null, floor ? Floor() : collision,
-                TestGameData.Raid.ArcDamage, 0, TestGameData.Raid.ArcAwareness)
+            Arcs = new ArcYard
             {
+                Moves = fly,
+                Collision = floor ? Floor() : collision,
                 Players = () => _players,
-                Shooting = TestGameData.Raid.ArcShooting,
-                Flames = TestGameData.Raid.ArcFlames,
                 FlameLanded = hit => Landed[hit.Target] = Landed.GetValueOrDefault(hit.Target) + 1,
-            };
+            }.Build();
             Firefly = Arcs.Spawn(Structs.Game.Enemies.Arcs.Firefly, s_firefly, default)!;
             Feet = feet ?? s_feet;
             Player(Feet);

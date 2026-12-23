@@ -14,7 +14,6 @@ using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
-using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -139,17 +138,9 @@ public sealed class SurveyorTests
         RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
         CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
         GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Small]);
-        ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
         List<ArcRamLanding> rams = [];
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
-        {
-            Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()),
-            Rams = new ArcRamData(game.ArcRam, game.Data.ArcRams.ByClass),
-            Blast = new ArcBlast(world, PlayerStartCapsule.Group),
-            RamLanded = rams.Add,
-        };
+        WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => players, RamLanded = rams.Add }.Build();
 
         (int frame, int seen, int opened, int hunted) = (0, 0, 0, 0);
         foreach (ArcSpawner spawner in game.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Surveyor.EnemyType)))
@@ -205,17 +196,7 @@ public sealed class SurveyorTests
 
         public Yard()
         {
-            ScriptedPlayer session = new();
-            CollisionWorld floor = Floor();
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, floor, TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
-            {
-                Players = () => Players,
-                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
-                Rams = new ArcRamData(TestGameData.Raid.ArcRam, TestGameData.Raid.Data.ArcRams.ByClass),
-                Blast = new ArcBlast(floor, PlayerStartCapsule.Group),
-                RamLanded = Rams.Add,
-            };
+            Arcs = new ArcYard { Collision = Floor(), Players = () => Players, RamLanded = Rams.Add }.Build();
             Arc = Arcs.Spawn(Structs.Game.Enemies.Arcs.Surveyor, s_place, default)!;
         }
 

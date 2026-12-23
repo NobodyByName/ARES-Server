@@ -48,18 +48,14 @@ internal sealed class WalkerYard
             Assert.Skip($"The game data was extracted before it had the {type.Name} or jumps");
         }
 
-        ScriptedPlayer session = new();
         CollisionWorld floor = Floor(walls);
-        Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, floor, game.ArcDamage, 0, game.ArcAwareness)
+        Arcs = new ArcYard
         {
+            Collision = floor,
+            Ways = shutIn ? new Dictionary<string, IGroundPaths> { [type.GroundAgent!] = new NoWay() } : null,
             Players = () => Players,
-            GroundData = new ArcGroundData(game.ArcGround, shutIn ? new Dictionary<string, IGroundPaths> { [type.GroundAgent!] = new NoWay() } : null) { Walkers = game.Data.ArcWalkers.ByClass },
-            Shooting = game.ArcShooting,
-            Shockwaves = new ArcShockwaveData(game.ArcShockwaves, game.Data.ArcExplosions.ByClass),
-            Jumps = new ArcJumpingData(game.ArcJumps, game.Data.ArcJumps.ByClass),
-            Blast = new ArcBlast(floor, PlayerStartCapsule.Group),
             BlastLanded = Blasts.Add,
-        };
+        }.Build();
         Arc = shutIn
             ? Arcs.Spawn(type, new ArcSpawner("1", "Spawner", "", Place, 0, "", [], ["Away"], 0, 0),
                 [new SplinePathPlacement("Away", false) { Points = [Place, Place with { X = Place.X + 8000 }] }], game.ArcGround[type], floor, 0)!

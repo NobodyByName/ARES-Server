@@ -378,13 +378,13 @@ public sealed class ArcFireControlTests
     // The raid's ARCs perceiving the listed players, with a wasp placed by hand facing along X.
     private static (WorldArcs Arcs, WorldArc Arc, List<ArcSensedPlayer> Players) Raid(ArcShootingProfile? profile = null)
     {
-        ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, null, null, TestGameData.Raid.ArcDamage, 0, TestGameData.Raid.ArcAwareness)
+        WorldArcs arcs = new ArcYard
         {
+            Moves = false,
             Players = () => players,
-            Shooting = profile is null ? TestGameData.Raid.ArcShooting : ArcShootingData.From(TestGameData.Data, new Dictionary<ArcClass, ArcShootingProfile> { [Arcs.Wasp] = profile }),
-        };
+            Shooting = profile is null ? null : ArcShootingData.From(TestGameData.Data, new Dictionary<ArcClass, ArcShootingProfile> { [Arcs.Wasp] = profile }),
+        }.Build();
         WorldArc arc = arcs.Spawn(Arcs.Wasp, s_wasp, default)!;
         return (arcs, arc, players);
     }

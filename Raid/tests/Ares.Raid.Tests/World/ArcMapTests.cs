@@ -36,13 +36,14 @@ public sealed class ArcMapTests
         // The raid's own world: some spawners are on ground of a data layer.
         CollisionWorld world = session.Raid.Collision!;
         Vector3D player = new(1e7, 1e7, 0);
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
+        WorldArcs arcs = new ArcYard
         {
+            Game = game,
+            Collision = world,
+            Ways = game.GroundPaths(),
             Dormancy = true,
             Players = () => [new ArcSensedPlayer(Player, player, default, CharacterStance.Stand, false, LocoMode.Still, null)],
-            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()) { Walkers = game.Data.ArcWalkers.ByClass },
-            Pounces = game.ArcPounce,
-        };
+        }.Build(session);
 
         List<string> lost = [];
         int spawned = 0;

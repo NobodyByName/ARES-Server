@@ -229,17 +229,9 @@ public sealed class ShredderTests
         RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
         CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
         GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Humanoid]);
-        ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
         int bullets = 0;
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
-        {
-            Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()),
-            Shrapnels = new ArcShrapnelData(game.ArcShrapnel, game.Data.ArcShrapnel.ByClass),
-            Blast = new ArcBlast(world, PlayerStartCapsule.Group),
-            BulletLanded = _ => bullets++,
-        };
+        WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => players, BulletLanded = _ => bullets++ }.Build();
 
         (int frame, int seen, int roamed, int hunts, int hunted) = (0, 0, 0, 0, 0);
         foreach (ArcSpawner spawner in game.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Shredder.EnemyType)))
@@ -309,18 +301,13 @@ public sealed class ShredderTests
 
         public Yard(bool step = false, bool cracked = false, bool wall = false)
         {
-            ScriptedPlayer session = new();
-            CollisionWorld floor = cracked ? Cracked() : Floor(step, wall);
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, floor, TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
+            Arcs = new ArcYard
             {
+                Collision = cracked ? Cracked() : Floor(step, wall),
                 Players = () => Players,
-                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
-                Shrapnels = new ArcShrapnelData(TestGameData.Raid.ArcShrapnel, TestGameData.Raid.Data.ArcShrapnel.ByClass),
-                Blast = new ArcBlast(floor, PlayerStartCapsule.Group),
                 BlastLanded = Shockwaves.Add,
                 BulletLanded = Bullets.Add,
-            };
+            }.Build();
             Arc = Arcs.Spawn(Structs.Game.Enemies.Arcs.Shredder, s_place, default)!;
         }
 

@@ -13,7 +13,6 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
-using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -181,20 +180,10 @@ public sealed class CometTests
         RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
         CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
         GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Small]);
-        ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
         List<ArcBlastLanding> blasts = [];
         List<ArcRamLanding> rams = [];
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
-        {
-            Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()),
-            SelfDestructs = new ArcSelfDestructData(game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass),
-            Rams = new ArcRamData(game.ArcRam, game.Data.ArcRams.ByClass),
-            Blast = new ArcBlast(world, PlayerStartCapsule.Group),
-            BlastLanded = blasts.Add,
-            RamLanded = rams.Add,
-        };
+        WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => players, BlastLanded = blasts.Add, RamLanded = rams.Add }.Build();
 
         (int frame, int chased, int exploded) = (0, 0, 0);
         foreach (ArcSpawner spawner in game.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Comet.EnemyType)))
@@ -243,19 +232,7 @@ public sealed class CometTests
 
         public Yard(params (Vector3D At, Vector3 Half)[] walls)
         {
-            ScriptedPlayer session = new();
-            CollisionWorld floor = Floor(walls);
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, floor, TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
-            {
-                Players = () => Players,
-                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
-                SelfDestructs = new ArcSelfDestructData(TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass),
-                Rams = new ArcRamData(TestGameData.Raid.ArcRam, TestGameData.Raid.Data.ArcRams.ByClass),
-                Blast = new ArcBlast(floor, PlayerStartCapsule.Group),
-                BlastLanded = Blasts.Add,
-                RamLanded = Rams.Add,
-            };
+            Arcs = new ArcYard { Collision = Floor(walls), Players = () => Players, BlastLanded = Blasts.Add, RamLanded = Rams.Add }.Build();
             Arc = Arcs.Spawn(Structs.Game.Enemies.Arcs.Comet, s_place, default)!;
         }
 

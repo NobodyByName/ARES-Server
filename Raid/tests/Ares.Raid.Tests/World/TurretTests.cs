@@ -11,7 +11,6 @@ using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Physics;
-using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -268,18 +267,14 @@ public sealed class TurretTests
 
         public Hall(ArcClass arc, ArcPost? post = null)
         {
-            ScriptedPlayer session = new();
             CollisionWorld map = Map();
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, map, TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
+            Arcs = new ArcYard
             {
+                Collision = map,
                 Players = () => Players,
-                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
-                Shooting = TestGameData.Raid.ArcShooting,
                 BulletLanded = _ => Landed++,
-                Blast = new ArcBlast(map, PlayerStartCapsule.Group),
                 Damaged = taken => Deaths += taken.Destroyed ? 1 : 0,
-            };
+            }.Build();
             if (post is null)
             {
                 Arc = Arcs.Spawn(arc, s_place with { Z = FloorHeight + 90 }, default)!;

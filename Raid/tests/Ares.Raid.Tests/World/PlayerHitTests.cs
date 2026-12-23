@@ -79,7 +79,7 @@ public sealed class PlayerHitTests
         (WorldArcs arcs, WorldArc arc, List<ArcSensedPlayer> players, List<(ArcBulletHit Hit, double At)> landed, Action<double> run) = Raid();
         players.Add(new ArcSensedPlayer(Target, s_near, default, CharacterStance.Stand, false, LocoMode.Still, null));
         Assert.True(arcs.ForceAlertness(arc, new ArcForcedAlertness(ArcAiState.Combat, Target)));
-        while (!arcs.FireLog(arc).Since(0).OfType<ArcShotMessage>().Any())
+        for (double waited = 0; waited < 20 && !arcs.FireLog(arc).Since(0).OfType<ArcShotMessage>().Any(); waited += Step)
         {
             run(Step);
         }
@@ -321,16 +321,16 @@ public sealed class PlayerHitTests
     private static (WorldArcs Arcs, WorldArc Arc, List<ArcSensedPlayer> Players, List<(ArcBulletHit Hit, double At)> Landed, Action<double> Run) Raid(
         ArcShootingProfile? profile = null)
     {
-        ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
         List<(ArcBulletHit, double)> landed = [];
         double now = 0;
-        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, null, null, TestGameData.Raid.ArcDamage, 0, TestGameData.Raid.ArcAwareness)
+        WorldArcs arcs = new ArcYard
         {
+            Moves = false,
             Players = () => players,
-            Shooting = profile is null ? TestGameData.Raid.ArcShooting : ArcShootingData.From(TestGameData.Data, new Dictionary<ArcClass, ArcShootingProfile> { [Arcs.Wasp] = profile }),
+            Shooting = profile is null ? null : ArcShootingData.From(TestGameData.Data, new Dictionary<ArcClass, ArcShootingProfile> { [Arcs.Wasp] = profile }),
             BulletLanded = hit => landed.Add((hit, now)),
-        };
+        }.Build();
         WorldArc arc = arcs.Spawn(Arcs.Wasp, s_wasp, default)!;
         int frame = 0;
         return (arcs, arc, players, landed, Run);

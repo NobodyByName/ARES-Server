@@ -228,16 +228,7 @@ public sealed class TickTests
 
         public Yard(bool ceiling)
         {
-            ScriptedPlayer session = new();
-            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, Room(ceiling), TestGameData.Raid.ArcDamage, 0,
-                TestGameData.Raid.ArcAwareness)
-            {
-                Players = () => Players,
-                Dormancy = true,
-                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
-                Pounces = TestGameData.Raid.ArcPounce,
-                Grabs = this,
-            };
+            Arcs = new ArcYard { Collision = Room(ceiling), Dormancy = true, Players = () => Players, Grabs = this }.Build();
             Arc = Arcs.Spawn(Structs.Game.Enemies.Arcs.Tick, s_place, default)!;
         }
 

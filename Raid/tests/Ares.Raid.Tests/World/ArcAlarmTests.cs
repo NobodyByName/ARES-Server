@@ -125,15 +125,10 @@ public sealed class ArcAlarmTests
     }
 
     // The raid's ARCs, with the player far beyond their senses.
-    private static WorldArcs Raid()
+    private static WorldArcs Raid() => new ArcYard
     {
-        ScriptedPlayer session = new();
-        return new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, null, TestGameData.Raid.ArcDamage, 0,
-            TestGameData.Raid.ArcAwareness)
-        {
-            Players = () => [new ArcSensedPlayer(Player, new Vector3D(-1e6, -1e6, 0), default, CharacterStance.Stand, false, LocoMode.Still, null)],
-        };
-    }
+        Players = () => [new ArcSensedPlayer(Player, new Vector3D(-1e6, -1e6, 0), default, CharacterStance.Stand, false, LocoMode.Still, null)],
+    }.Build();
 
     private static void Run(WorldArcs arcs, double time, double seconds)
     {
