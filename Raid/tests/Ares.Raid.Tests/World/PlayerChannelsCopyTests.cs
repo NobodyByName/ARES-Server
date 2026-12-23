@@ -128,6 +128,7 @@ public sealed class PlayerChannelsCopyTests
         ];
 
         Assert.Contains(copyable, field => field.Name == "_input");
+        Assert.Contains(copyable, field => field.Name == "_effects");
         Assert.All(copyable, field => Assert.False(ReferenceEquals(field.GetValue(channels), field.GetValue(copy)), field.Name));
     }
 

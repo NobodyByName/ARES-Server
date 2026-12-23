@@ -220,16 +220,10 @@ public sealed partial class PlayerChannels
                 break;
         }
 
-        if (removed.Count > 0)
-        {
-            (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectsRemoved(_player, removed, _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
-        }
-
+        _effects.Remove(sender, removed);
         if (added.Count > 0)
         {
-            (StableSubobjectContent addition, _effectKeys, int[] ids) = _raid.State.SelfEffectsAdded(_player, [.. added.Select(entry => entry.Effect)], world, _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
+            int[] ids = _effects.Add(sender, [.. added.Select(entry => entry.Effect)], world).Ids;
             for (int index = 0; index < ids.Length; index++)
             {
                 added[index].Shown(ids[index]);
@@ -257,20 +251,12 @@ public sealed partial class PlayerChannels
         switch (crawling)
         {
             case true when _downedEffects.MovementBleed is null:
-            {
-                (StableSubobjectContent addition, _effectKeys, int[] ids) = _raid.State.SelfEffectsAdded(_player,
-                    [Effect(_raid.GameData.Data.PlayerDowned.MovementBleedEffect)], world, _effectKeys);
-                sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
-                _downedEffects = _downedEffects with { MovementBleed = ids[0] };
+                _downedEffects = _downedEffects with { MovementBleed = _effects.Add(sender, Effect(_raid.GameData.Data.PlayerDowned.MovementBleedEffect), world) };
                 break;
-            }
             case false when _downedEffects.MovementBleed is { } id:
-            {
-                (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectRemoved(_player, id, _effectKeys);
-                sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
+                _effects.Remove(sender, id);
                 _downedEffects = _downedEffects with { MovementBleed = null };
                 break;
-            }
         }
     }
 

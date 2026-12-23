@@ -294,9 +294,7 @@ public sealed partial class PlayerChannels
                 Phase = DeliveryPhase.SpawnInEffectExportPending;
                 return true;
             case DeliveryPhase.SpawnInEffectExportPending when delivered:
-                (StableSubobjectContent spawnIn, _effectKeys) = _raid.State.SpawnInEffectAdded(_player, ClassDefaultExports().SpawnInEffect,
-                    _raid.WorldSeconds(_pawnSpawnedAt), _effectKeys);
-                _keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, spawnIn.Write))];
+                _keys = [_effects.AddSpawnIn(sender, ClassDefaultExports().SpawnInEffect, _raid.WorldSeconds(_pawnSpawnedAt))];
                 Phase = DeliveryPhase.SpawnInEffectPending;
                 return true;
             case DeliveryPhase.SpawnInEffectPending when delivered:

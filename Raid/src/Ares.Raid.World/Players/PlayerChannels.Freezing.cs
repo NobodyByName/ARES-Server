@@ -1,7 +1,5 @@
 using Ares.Raid.Transport;
-using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Characters;
-using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
@@ -45,18 +43,9 @@ public sealed partial class PlayerChannels
 
         if (shown is { } ended)
         {
-            (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectsRemoved(_player, [ended.Id], _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
-            shown = null;
+            _effects.Remove(sender, ended.Id);
         }
 
-        if (since is not { } start)
-        {
-            return;
-        }
-
-        (StableSubobjectContent addition, _effectKeys, int[] ids) = _raid.State.SelfEffectsAdded(_player, [Effect(effect)], start, _effectKeys);
-        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
-        shown = (start, ids[0]);
+        shown = since is { } start ? (start, _effects.Add(sender, Effect(effect), start)) : null;
     }
 }

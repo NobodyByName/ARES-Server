@@ -2,7 +2,6 @@ using Ares.Raid.Transport;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Characters;
-using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
@@ -61,14 +60,8 @@ public sealed partial class PlayerChannels
             return;
         }
 
-        ReliableKey? last = null;
-        if (_loadEffects.Length > 0)
-        {
-            (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectsRemoved(_player, _loadEffects, _effectKeys);
-            last = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
-            _loadEffects = [];
-        }
-
+        ReliableKey? last = _effects.Remove(sender, _loadEffects);
+        _loadEffects = [];
         bool changesSpeed = !load.SpeedMultiplier.Equals(_loadShown.SpeedMultiplier);
         _loadShown = load;
         if (changesSpeed)
@@ -80,8 +73,7 @@ public sealed partial class PlayerChannels
         {
             SelfEffect heavy = Effect(CarriedLoadEffects.Heavy) with { ModifierMagnitudes = [load.SpeedMultiplier] };
             SelfEffect[] effects = load.Load == CarriedLoad.SuperHeavy ? [heavy, Effect(CarriedLoadEffects.SuperHeavy)] : [heavy];
-            (StableSubobjectContent addition, _effectKeys, _loadEffects) = _raid.State.SelfEffectsAdded(_player, effects, _raid.WorldSeconds(now), _effectKeys);
-            last = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
+            (_loadEffects, last) = _effects.Add(sender, effects, _raid.WorldSeconds(now));
         }
 
         _loadChange = last;

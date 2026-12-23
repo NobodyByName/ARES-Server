@@ -4,7 +4,6 @@ using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
-using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
@@ -50,13 +49,8 @@ public sealed partial class PlayerChannels
             return;
         }
 
-        if (_shieldEffects.Length > 0)
-        {
-            (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectsRemoved(_player, _shieldEffects, _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
-            _shieldEffects = [];
-        }
-
+        _effects.Remove(sender, _shieldEffects);
+        _shieldEffects = [];
         _shieldShown = shield;
         _shieldChange = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.ShieldSpeedContent(_player, shield).Write));
         if (shield == ShieldSlowdown.None)
@@ -69,8 +63,7 @@ public sealed partial class PlayerChannels
             Effect(ShieldSpeedEffects.Sprint) with { ModifierMagnitudes = [shield.Sprint] },
             Effect(ShieldSpeedEffects.Run) with { ModifierMagnitudes = [shield.Run] },
         ];
-        (StableSubobjectContent addition, _effectKeys, _shieldEffects) = _raid.State.SelfEffectsAdded(_player, effects, _raid.WorldSeconds(now), _effectKeys);
-        _shieldChange = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
+        (_shieldEffects, _shieldChange) = _effects.Add(sender, effects, _raid.WorldSeconds(now));
     }
 
     // What the shield the character wears does to its speed; a dead one wears nothing.

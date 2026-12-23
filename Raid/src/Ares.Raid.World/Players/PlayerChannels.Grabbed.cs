@@ -1,7 +1,5 @@
 using Ares.Raid.Transport;
-using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Characters;
-using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
@@ -44,13 +42,8 @@ public sealed partial class PlayerChannels
         }
 
         (_grabbedShown, _grabbedShownAt) = (phase, startedAt);
-        if (_grabbedEffects.Length > 0)
-        {
-            (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectsRemoved(_player, _grabbedEffects, _effectKeys);
-            _grabbedChange = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
-            _grabbedEffects = [];
-        }
-
+        _grabbedChange = _effects.Remove(sender, _grabbedEffects) ?? _grabbedChange;
+        _grabbedEffects = [];
         SelfEffect[] effects = phase switch
         {
             GrabbedPhase.Held =>
@@ -62,12 +55,9 @@ public sealed partial class PlayerChannels
             GrabbedPhase.Released => [Effect(GrabbedEffects.Release)],
             _ => [],
         };
-        if (effects.Length == 0)
+        if (effects.Length > 0)
         {
-            return;
+            (_grabbedEffects, _grabbedChange) = _effects.Add(sender, effects, startedAt);
         }
-
-        (StableSubobjectContent addition, _effectKeys, _grabbedEffects) = _raid.State.SelfEffectsAdded(_player, effects, startedAt, _effectKeys);
-        _grabbedChange = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
     }
 }

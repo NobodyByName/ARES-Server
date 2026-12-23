@@ -1,6 +1,4 @@
 using Ares.Raid.Transport;
-using Ares.Raid.World.Replication;
-using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
@@ -32,7 +30,6 @@ public sealed partial class PlayerChannels
         [
             .. _member.Skills.Effects.Select(effect => Effect(effect.Definition) with { ModifierMagnitudes = [.. effect.Magnitudes.Select(magnitude => (float)magnitude)] }),
         ];
-        (StableSubobjectContent addition, _effectKeys, _) = _raid.State.SelfEffectsAdded(_player, effects, _raid.WorldSeconds(now), _effectKeys);
-        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
+        _effects.Add(sender, effects, _raid.WorldSeconds(now));
     }
 }

@@ -1,9 +1,7 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Movement;
-using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
-using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
@@ -51,13 +49,8 @@ public sealed partial class PlayerChannels
             _probes.InterruptEntry(this, now);
         }
 
-        if (_electrifiedEffects.Length > 0)
-        {
-            (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectsRemoved(_player, _electrifiedEffects, _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
-            _electrifiedEffects = [];
-        }
-
+        _effects.Remove(sender, _electrifiedEffects);
+        _electrifiedEffects = [];
         (_electrifiedShown, _electrifiedShownAt) = (phase, stunnedAt);
         ShowMaxSpeed(sender);
         SelfEffect[] effects = phase switch
@@ -66,14 +59,10 @@ public sealed partial class PlayerChannels
             ElectrifiedPhase.Immune => [Effect(ElectrifiedEffects.Immunity)],
             _ => [],
         };
-        if (effects.Length == 0)
+        if (effects.Length > 0)
         {
-            return;
+            _electrifiedEffects = _effects.Add(sender, effects, phase == ElectrifiedPhase.Immune ? shock.ImmuneAt : stunnedAt).Ids;
         }
-
-        double startedAt = phase == ElectrifiedPhase.Immune ? shock.ImmuneAt : stunnedAt;
-        (StableSubobjectContent addition, _effectKeys, _electrifiedEffects) = _raid.State.SelfEffectsAdded(_player, effects, startedAt, _effectKeys);
-        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
     }
 
     // One input frame's weapon controls, with what the character's movement on the frame before blocks. A stun blocks

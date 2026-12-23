@@ -834,7 +834,7 @@ public sealed partial class WorldState
     /// <param name="keys">The client's active effect keys before the change.</param>
     /// <returns>The content and the keys after it.</returns>
     public (StableSubobjectContent Content, ActiveEffectKeys Keys) SpawnInEffectRemoved(WorldPlayer player, ActiveEffectKeys keys) =>
-        EffectRemoved(player, SpawnInEffectId, keys);
+        EffectsRemoved(player, [SpawnInEffectId], keys);
 
     /// <summary>Exports naming the controller's input-correction component.</summary>
     /// <param name="player">The player.</param>

@@ -1,7 +1,5 @@
 using Ares.Raid.Transport;
-using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Characters;
-using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
 
@@ -30,8 +28,7 @@ public sealed partial class PlayerChannels
             .Select(shown => shown.Key)];
         if (ended.Length > 0)
         {
-            (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectsRemoved(_player, [.. ended.Select(effect => _burnsShown[effect].Id)], _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
+            _effects.Remove(sender, [.. ended.Select(effect => _burnsShown[effect].Id)]);
             foreach (string effect in ended)
             {
                 _burnsShown.Remove(effect);
@@ -40,9 +37,7 @@ public sealed partial class PlayerChannels
 
         foreach (PlayerBurn burn in burns.Where(burn => !_burnsShown.ContainsKey(burn.Effect.Definition.EffectClass)))
         {
-            (StableSubobjectContent addition, _effectKeys, int[] ids) = _raid.State.SelfEffectsAdded(_player, [Effect(burn.Effect.Definition)], burn.StartedAt, _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
-            _burnsShown[burn.Effect.Definition.EffectClass] = (burn.StartedAt, ids[0]);
+            _burnsShown[burn.Effect.Definition.EffectClass] = (burn.StartedAt, _effects.Add(sender, Effect(burn.Effect.Definition), burn.StartedAt));
         }
     }
 }

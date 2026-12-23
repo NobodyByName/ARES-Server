@@ -1,4 +1,3 @@
-using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
@@ -34,7 +33,7 @@ public readonly record struct ActiveEffectKeys(int Key, bool Changed, int LastId
 /// <param name="MaxArmorHealth">The shield's maximum charge (<c>MaxArmorHealth</c>).</param>
 public sealed record ShieldRepairShown(double TargetValue, DateTime StartedAt, long UsedItemAssetId, double StartingArmorHealth, double MaxArmorHealth);
 
-/// <summary>Healing item use and healing as the client sees them: the item object's use state, heal-over-time effects and the health component's healing fields.</summary>
+/// <summary>Healing item use and healing as the client sees them: the item object's use state, the class of the item's effect and the health component's healing fields.</summary>
 public sealed partial class WorldState
 {
     /// <summary>
@@ -73,46 +72,6 @@ public sealed partial class WorldState
         ArgumentNullException.ThrowIfNull(path);
         int dot = path.LastIndexOf('.');
         return dot > 0 ? new AbilityGrant(path[..dot], path[(dot + 1)..]) : throw new InvalidOperationException($"Effect class {path} has no package");
-    }
-
-    /// <summary>
-    /// Adds a heal over time to the character's active effects: the item's effect, applied by the character itself at the
-    /// default level, lasting the heal's duration and executing once per heal period.
-    /// </summary>
-    /// <param name="player">The player.</param>
-    /// <param name="effect">The effect's exported class default (<see cref="HealingEffectClass"/>).</param>
-    /// <param name="heal">The heal over time.</param>
-    /// <param name="startedAt">World time the heal started at, in seconds.</param>
-    /// <param name="keys">The client's active effect keys before the change.</param>
-    /// <returns>The content and the keys after it; the effect's replication id is <see cref="ActiveEffectKeys.LastId"/>.</returns>
-    public (StableSubobjectContent Content, ActiveEffectKeys Keys) HealOverTimeAdded(WorldPlayer player, ulong effect, HealOverTime heal, double startedAt,
-        ActiveEffectKeys keys)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        ActiveEffectKeys after = keys.Next with { LastId = keys.LastId + 1 };
-        ActiveEffect added = new(after.LastId, effect, (float)heal.Duration, (float)startedAt)
-        {
-            Period = (float)HealingRules.HealOverTimePeriod,
-            Instigator = player.Pawn,
-            EffectCauser = player.Pawn,
-            Level = ActiveGameplayEffects.DefaultLevel,
-            SendsEmptyArrays = false,
-        };
-        return (new StableSubobjectContent(player.AbilitySystem, Field(CharacterDefaults.AbilitySystem.Class, PropertyNames.ActiveGameplayEffects,
-            writer => ActiveGameplayEffects.WriteAdded(writer, after.Key, keys.BaseKey, [added]))), after);
-    }
-
-    /// <summary>Removes an effect from the character's active effects.</summary>
-    /// <param name="player">The player.</param>
-    /// <param name="replicationId">The effect's replication id.</param>
-    /// <param name="keys">The client's active effect keys before the change.</param>
-    /// <returns>The content and the keys after it.</returns>
-    public (StableSubobjectContent Content, ActiveEffectKeys Keys) EffectRemoved(WorldPlayer player, int replicationId, ActiveEffectKeys keys)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        ActiveEffectKeys after = keys.Next;
-        return (new StableSubobjectContent(player.AbilitySystem, Field(CharacterDefaults.AbilitySystem.Class, PropertyNames.ActiveGameplayEffects,
-            writer => ActiveGameplayEffects.WriteRemoved(writer, after.Key, keys.BaseKey, [replicationId]))), after);
     }
 
     /// <summary>

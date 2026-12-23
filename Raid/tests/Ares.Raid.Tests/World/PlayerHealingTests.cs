@@ -101,7 +101,8 @@ public sealed class PlayerHealingTests
         // The heal's effect follows the spawn-in effect's addition and removal in the active effect keys.
         ulong effect = EffectDefault(session, WorldState.HealingEffectClass(item)!.Value);
         ActiveEffectKeys keys = (ActiveEffectKeys.Initial.Next with { LastId = 1 }).Next;
-        (StableSubobjectContent added, ActiveEffectKeys afterAdd) = session.Raid.State.HealOverTimeAdded(session.Player, effect, run.Heal, run.StartedAt, keys);
+        (StableSubobjectContent added, ActiveEffectKeys afterAdd, int[] ids) = session.Raid.State.SelfEffectsAdded(session.Player,
+            [new SelfEffect(effect, (float)run.Heal.Duration, (float)HealingRules.HealOverTimePeriod)], run.StartedAt, keys);
         Assert.Equal(1, Count(session, added));
         Assert.Equal([health + item.Amount], Targets(session));
 
@@ -124,7 +125,7 @@ public sealed class PlayerHealingTests
             (first.DamageInstigatorActor.Guid, first.DamageCauserActor.Guid, first.TotalRawDamageDealt, first.PhysicalDamageDealt, first.DamageType,
                 first.PreviousHealth, first.CurrentHealth));
         Assert.Equal((float)(health + item.Amount), last.CurrentHealth, 3);
-        Assert.Equal(1, Count(session, session.Raid.State.EffectRemoved(session.Player, afterAdd.LastId, afterAdd).Content));
+        Assert.Equal(1, Count(session, session.Raid.State.EffectsRemoved(session.Player, ids, afterAdd).Content));
         Assert.Equal([health + item.Amount, 0], Targets(session));
         Assert.Equal("raid_player_heal", PlayerHealingLog.EventName);
         Assert.Collection(session.Raid.HealingLog.Events,

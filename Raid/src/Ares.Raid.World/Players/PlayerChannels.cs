@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
@@ -75,7 +76,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private bool _abilitiesGranted;
     private double _pawnSpawnedAt;
     private bool _spawnInEffectRemoved;
-    private ActiveEffectKeys _effectKeys = ActiveEffectKeys.Initial;
+    private ShownEffects _effects;
     private IReadOnlyDictionary<string, ulong> _healingEffectDefaults = new Dictionary<string, ulong>();
     private Dictionary<int, int> _healingEffects = [];
     private Guid? _cancelledUse;
@@ -127,6 +128,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _player = player ?? throw new ArgumentNullException(nameof(player));
         _login = login ?? throw new ArgumentNullException(nameof(login));
         _bindings = [(ChannelLayout.Controller, player.Controller), (ChannelLayout.PlayerState, player.PlayerState), (ChannelLayout.Pawn, player.Pawn)];
+        _effects = new ShownEffects(raid.State, player);
         _doors = new PlayerDoors(raid.Channels.Doors);
         _areas = new PlayerExploitAreas(raid.Channels.ExploitAreas);
         _ladders = new PlayerLadders(raid.Channels.Ladders);
@@ -189,6 +191,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._unknownRequests = _unknownRequests.Copy();
         copy._rejectedInventory = _rejectedInventory.Copy();
         copy._refusedRequests = _refusedRequests.Copy();
+        copy._effects = _effects.Copy();
         copy._doors = _doors.Copy();
         copy._areas = _areas.Copy();
         copy._ladders = _ladders.Copy();
@@ -695,8 +698,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             return;
         }
 
-        (StableSubobjectContent removal, _effectKeys) = _raid.State.SpawnInEffectRemoved(_player, _effectKeys);
-        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
+        _effects.RemoveSpawnIn(sender);
         _spawnInEffectRemoved = true;
     }
 
@@ -737,8 +739,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         IReadOnlyList<HealOverTimeRun> running = _member.Healing.HealsOverTime;
         foreach ((int heal, int replicationId) in _healingEffects.Where(pair => running.All(run => run.Id != pair.Key)).ToArray())
         {
-            (StableSubobjectContent removal, _effectKeys) = _raid.State.EffectRemoved(_player, replicationId, _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, removal.Write));
+            _effects.Remove(sender, replicationId);
             _healingEffects.Remove(heal);
         }
 
@@ -750,9 +751,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 continue;
             }
 
-            (StableSubobjectContent added, _effectKeys) = _raid.State.HealOverTimeAdded(_player, effect, run.Heal, run.StartedAt, _effectKeys);
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, added.Write));
-            _healingEffects[run.Id] = _effectKeys.LastId;
+            _healingEffects[run.Id] = _effects.Add(sender, new SelfEffect(effect, (float)run.Heal.Duration, (float)HealingRules.HealOverTimePeriod), run.StartedAt);
         }
     }
 

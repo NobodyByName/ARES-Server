@@ -419,10 +419,11 @@ public sealed class HealingItemUseTests
         (_, keys) = state.SpawnInEffectAdded(session.Player, session.Raid.Imports.Classes.Values.First(), 1, keys);
         (_, keys) = state.SpawnInEffectRemoved(session.Player, keys);
         HealOverTime heal = HealingRules.StartHealOverTime(item, 30);
-        (_, ActiveEffectKeys added) = state.HealOverTimeAdded(session.Player, session.Raid.Imports.Classes.Values.First(), heal, 5, keys);
-        (_, ActiveEffectKeys removed) = state.EffectRemoved(session.Player, added.LastId, added);
+        SelfEffect effect = new(session.Raid.Imports.Classes.Values.First(), (float)heal.Duration, (float)HealingRules.HealOverTimePeriod);
+        (_, ActiveEffectKeys added, int[] ids) = state.SelfEffectsAdded(session.Player, [effect], 5, keys);
+        (_, ActiveEffectKeys removed) = state.EffectsRemoved(session.Player, ids, added);
 
-        Assert.Equal((3, 4, 2), (keys.BaseKey, added.Key, added.LastId));
+        Assert.Equal((3, 4, 2, 2), (keys.BaseKey, added.Key, added.LastId, Assert.Single(ids)));
         Assert.Equal((5, 2), (removed.Key, removed.LastId));
         Assert.Equal(item.EffectClass, WorldState.HealingEffectClass(item) is { } grant ? $"{grant.Package}.{grant.ClassName}" : null);
         Assert.True(state.HealingHealthContent(session.Player, heal.TargetValue, new ShieldRepairShown(40, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), 1, 10, 40),
