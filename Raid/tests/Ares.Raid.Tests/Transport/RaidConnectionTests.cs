@@ -307,6 +307,20 @@ public sealed class RaidConnectionTests
         Assert.Equal(ConnectionEvent.Acknowledged, client.SendEmpty().Event);
     }
 
+    /// <summary>It is the player's connection that failed, not the server: the raid is lost as after any other lost connection.</summary>
+    [Fact]
+    public void Pieces_of_a_split_bunch_that_do_not_fit_together_end_the_connection_without_a_server_error()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer player = EnterRaid(client);
+
+        ConnectionResult result = client.Send(Client.Control(new ControlNetspeed(50000)) with { Piece = new BunchPiece(false, true) });
+
+        Assert.Equal((ConnectionEvent.Dropped, "The pieces of a split bunch do not follow one another"), (result.Event, result.Detail));
+        Assert.Equal(0, connections.Count);
+        Assert.Equal((true, false), (player.IsClosed, player.ClosedByServerError));
+    }
+
     /// <summary>The client sends what a refused packet held again and again, and nothing behind it on its channel gets through.</summary>
     [Fact]
     public void A_connection_stuck_on_a_refused_packet_is_told_once_and_goes_on()
