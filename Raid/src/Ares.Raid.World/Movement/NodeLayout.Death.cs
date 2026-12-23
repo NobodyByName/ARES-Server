@@ -60,18 +60,17 @@ public readonly record struct DeathTransition(int Slot, CharacterGraphTransition
 /// <param name="Downed">Slot of the downed node's variable, or -1.</param>
 /// <param name="DownedStart">The downed node's first tick.</param>
 /// <param name="Query">Slot of the downed node's temporary variable on the tick it is set, or -1.</param>
-/// <param name="Left">Slot of the node the transition into the death node left (the ground node's), which the downed node takes; -1 for none.</param>
+/// <param name="Left">Slot of the node the transition into the death node left, which the downed node takes; -1 for none.</param>
 public readonly record struct DeathSlots(DeathTransition? Transition, int Node, int Clip, uint NodeStart, DeathNode Death, int Downed, uint DownedStart, int Query = -1,
     int Left = -1);
 
 /// <summary>
 /// The death and downed nodes' slots. The death node's first tick adds the transition into it from the active node, its
 /// node and its clip node in the three lowest free slots, and ends every other movement node but the one the transition
-/// leaves (the ground node keeps its variable until then). The downed node's first tick adds the transition from the
-/// death node in the lowest free slot and the downed node in the slot of the node the death node replaced (the ground
-/// node's), or the next free one while that slot is taken. A transition ends, after its duration, together with the node it
-/// left: the transition into the downed node with the death node and its clip, the one back to ground movement with the
-/// downed node.
+/// leaves (<see cref="LeftNode"/>), which keeps its variables until then. The downed node's first tick adds the transition
+/// from the death node in the lowest free slot and the downed node in the slot of the node the death node replaced, or the
+/// next free one while that slot is taken. A transition ends, after its duration, together with the node it left: the
+/// transition into the downed node with the death node and its clip, the one back to ground movement with the downed node.
 /// </summary>
 public readonly partial record struct NodeLayout
 {
@@ -82,6 +81,23 @@ public readonly partial record struct NodeLayout
         { Node: >= 0 } death => death.Node,
         { Downed: >= 0 } death => death.Downed,
         _ => null,
+    };
+
+    /// <summary>
+    /// The movement node a character that dies or goes down leaves, and the transition from it into the death node: the node
+    /// that runs, even while the transition into it still blends. A node whose transition back to ground movement blends has
+    /// given way to the ground node.
+    /// </summary>
+    public (int Slot, CharacterGraphTransitionKind IntoDeath) LeftNode => this switch
+    {
+        { Interact: { Exit: < 0 } interact } => (interact.NodeSlot, CharacterGraphTransitionKind.InteractToDeath),
+        { HeavyLanding: { Exit: < 0 } landing } => (landing.Node, CharacterGraphTransitionKind.HeavyLandingToDeath),
+        { RollSlot: >= 0, LeavingRoll: false } => (RollSlot, CharacterGraphTransitionKind.DodgeRollToDeath),
+        { VaultRunning: true, VaultJump: { } jump } => (jump.Node, CharacterGraphTransitionKind.VaultJumpToDeath),
+        { VaultRunning: true } => (VaultSlot, CharacterGraphTransitionKind.VaultToDeath),
+        { WallRun: { Leaving: 0 } run } => (run.Node, CharacterGraphTransitionKind.WallRunToDeath),
+        { SlideSlot: >= 0 } and not { TransitionSlot: >= 0, TransitionOut: true } => (SlideSlot, CharacterGraphTransitionKind.SlideToDeath),
+        _ => (GroundSlot >= 0 ? GroundSlot : ActiveSlot, CharacterGraphTransitionKind.GroundToDeath),
     };
 
     // Whether a slot holds one of the death and downed nodes' variables, or the node a transition of theirs leaves.
@@ -113,6 +129,7 @@ public readonly partial record struct NodeLayout
         }
 
         // The transition is over and ends with the node it left.
+        bool leftMovement = transition.From != slots.Node && transition.From != slots.Downed;
         DeathSlots ended = slots with
         {
             Transition = null,
@@ -120,35 +137,47 @@ public readonly partial record struct NodeLayout
             Clip = transition.From == slots.Node ? -1 : slots.Clip,
             Downed = transition.From == slots.Downed ? -1 : slots.Downed,
         };
-        next = next with { GroundSlot = transition.From == next.GroundSlot ? -1 : next.GroundSlot };
+        next = leftMovement ? next.Only(-1) : next;
         return next with { Death = ended is { Node: < 0, Downed: < 0, Query: < 0 } ? null : ended };
     }
 
-    // The death node's first tick: every other movement node ends but the active one, which the transition leaves.
-    private NodeLayout StartDeath(uint frame, DeathNodeStep step)
+    // The layout with the variables of one movement node (-1 for none), without the transitions into and out of it.
+    private NodeLayout Only(int node)
     {
-        int from = Death is { Downed: >= 0 } downed ? downed.Downed : GroundSlot >= 0 ? GroundSlot : ActiveSlot;
-        NodeLayout next = this with
+        return this with
         {
-            Death = new DeathSlots(new DeathTransition(-1, step.Kind, frame, from, -1, 0), -1, -1, frame, step.Node, Death?.Downed ?? -1, Death?.DownedStart ?? 0,
-                Left: from),
-            GroundSlot = from == GroundSlot ? GroundSlot : -1,
-            SlideSlot = -1,
-            Slide = null,
+            GroundSlot = Kept(GroundSlot),
+            SlideSlot = Kept(SlideSlot),
+            Slide = Kept(SlideSlot) >= 0 ? Slide : null,
             TransitionSlot = -1,
             TransitionTicks = 0,
-            RollSlot = -1,
-            RollClipSlot = -1,
+            RollSlot = Kept(RollSlot),
+            RollClipSlot = Kept(RollSlot) >= 0 ? RollClipSlot : -1,
             RollEntrySlot = -1,
-            Roll = null,
+            Roll = Kept(RollSlot) >= 0 ? Roll : null,
             VaultEntrySlot = -1,
-            VaultSlot = -1,
-            VaultClipSlot = -1,
-            Vault = null,
-            VaultJump = null,
-            WallRun = null,
-            HeavyLanding = null,
-            Interact = null,
+            VaultEntryTicks = 0,
+            VaultSlot = Kept(VaultSlot),
+            VaultClipSlot = Kept(VaultSlot) >= 0 ? VaultClipSlot : -1,
+            Vault = Kept(VaultSlot) >= 0 ? Vault : null,
+            VaultJump = VaultJump is { } jump && jump.Node == node ? jump with { Entry = -1 } : null,
+            WallRun = WallRun is { } run && run.Node == node ? run with { Entry = -1, Ground = -1 } : null,
+            HeavyLanding = HeavyLanding is { } landing && landing.Node == node ? landing with { Entry = -1, Exit = -1 } : null,
+            Interact = Interact is { } interact && interact.NodeSlot == node ? interact with { Entry = -1, Inner = -1, InnerFrom = null, Exit = -1 } : null,
+        };
+
+        int Kept(int slot) => slot == node ? slot : -1;
+    }
+
+    // The death node's first tick: every other movement node ends but the one the transition leaves.
+    private NodeLayout StartDeath(uint frame, DeathNodeStep step)
+    {
+        DeathSlots? downed = step.Kind == CharacterGraphTransitionKind.DownedToDeath ? Death : null;
+        int from = downed?.Downed ?? LeftNode.Slot;
+        NodeLayout next = Only(from) with
+        {
+            Death = new DeathSlots(new DeathTransition(-1, step.Kind, frame, from, -1, 0), -1, -1, frame, step.Node, downed?.Downed ?? -1, downed?.DownedStart ?? 0,
+                Left: from),
         };
         int transition = next.Free();
         int node = next.Free(transition);
@@ -165,24 +194,20 @@ public readonly partial record struct NodeLayout
         };
     }
 
-    // The downed node's first tick: from the death node, or straight from the active node (a heavy landing).
+    // The downed node's first tick: from the death node, or straight from the node that runs (a heavy landing).
     private NodeLayout StartDowned(uint frame, DeathNodeStep step)
     {
-        NodeLayout next = this;
+        NodeLayout next;
         int from;
         if (Death is { Node: >= 0 } death)
         {
             from = death.Node;
+            next = Only(GroundSlot);
         }
         else
         {
-            from = ActiveSlot;
-            next = this with
-            {
-                Death = new DeathSlots(new DeathTransition(-1, step.Kind, frame, from, -1, 0), -1, -1, frame, default, -1, frame),
-                HeavyLanding = null,
-                GroundSlot = from == GroundSlot ? GroundSlot : -1,
-            };
+            from = LeftNode.Slot;
+            next = Only(from) with { Death = new DeathSlots(new DeathTransition(-1, step.Kind, frame, from, -1, 0), -1, -1, frame, default, -1, frame) };
         }
 
         // The downed node takes the slot of the node the death node replaced once that slot is free; the transition the

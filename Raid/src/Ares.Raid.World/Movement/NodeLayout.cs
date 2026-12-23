@@ -152,7 +152,7 @@ public readonly partial record struct NodeLayout
 
     /// <summary>
     /// The slots of a jump off the vault, or null once its variables have ended. The player's own client gets no frame while the
-    /// layout holds them.
+    /// layout holds them, unless the character is down.
     /// </summary>
     public VaultJumpSlots? VaultJump { get; private init; }
 

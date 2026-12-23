@@ -327,7 +327,7 @@ internal sealed partial class PlayerPawnFrames
             if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !stateChanged) || frame <= Frame
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
-                || character.Roll is not null || character.Vaulting || character.Nodes is not { VaultJump: null, WallRun: null }
+                || character.Roll is not null || character.Vaulting || character is { Downed: null, Nodes: not { VaultJump: null, WallRun: null } }
                 || character is { Unsettled: true, Landing: not { Fatal: true } } || character.SnapHook.Busy)
             {
                 // A frame lacks the state of the client's own slide, roll, vault, wall run, landing and Snap Hook nodes: it would

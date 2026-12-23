@@ -168,6 +168,22 @@ public sealed class WallRunMovementTests
         Assert.Null(states[Last - 2].Nodes.WallRun);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(12)]
+    public void Others_see_a_character_go_down_out_of_its_run(int ticks)
+    {
+        uint down = Runs(Simulate(s_high, s_runner), out _)[ticks].Frame;
+        CharacterState[] run = Runs(Simulate(s_high, s_runner, down: down), out Dictionary<uint, CharacterState> states);
+        Assert.Equal(down - 1, run[^1].Frame);
+        Assert.Equal([TestGameData.Data.Movement.Graph.Transition(CharacterGraphTransitionKind.WallRunToDeath)],
+            ObservedNodes.Transitions(ObservedNodes.Seen(states[down])));
+        ObservedNodes.AllHaveValues(states.Values);
+        CharacterState last = states[Last - 2];
+        Assert.Equal((null, false, 0.0), (last.Nodes.WallRun, last.Body!.Value.Airborne, Math.Round(last.Position.Z)));
+    }
+
     [Fact]
     public void A_snap_hook_does_not_pull_a_character_off_its_run()
     {
@@ -325,7 +341,7 @@ public sealed class WallRunMovementTests
     // A character that sprints at the wall, jumps and asks for a run in the air; for a press it steers away a tick before.
     private static Dictionary<uint, CharacterState> Simulate(CollisionWorld world, MovementSkills skills, bool asks = true,
         MovementButtons airButtons = MovementButtons.Sprint, bool exhausted = false, uint? press = null, Func<uint, Vector3D>? reported = null, double floor = 0,
-        uint? vaultAsked = null, uint? grab = null, SnapHookTarget? target = null)
+        uint? vaultAsked = null, uint? grab = null, SnapHookTarget? target = null, uint? down = null)
     {
         Vector3D from = new(100, 0, floor);
         CharacterState state = new(0, from, false) { SnapHook = SnapHookUse.None with { Target = target } };
@@ -339,6 +355,11 @@ public sealed class WallRunMovementTests
         if (grab is { } grabbed)
         {
             movement.Ride(grabbed, 0);
+        }
+
+        if (down is { } hit)
+        {
+            movement.SetVitals(hit, new VitalInput(VitalStatus.Downed));
         }
 
         return ScriptedClient.Deliver(movement, Script, ScriptedClient.InOrder(Start + 3, Last)).ToDictionary(after => after.Frame);

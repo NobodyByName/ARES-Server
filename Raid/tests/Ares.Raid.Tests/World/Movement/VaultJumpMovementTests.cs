@@ -77,6 +77,24 @@ public sealed class VaultJumpMovementTests
         ObservedNodes.AllHaveValues(Run(s_block, MovementSkills.None, 0, 0, MovementButtons.Crouch, spring: false).Values);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Others_see_a_character_go_down_out_of_its_vault_or_its_jump(bool jumped)
+    {
+        CharacterState[] moving = [.. Run(s_wall, s_spring, Full, 0, MovementButtons.Jump, spring: true).Values.Where(state => state.Vault is { } vault && vault.Jump is not null == jumped)];
+        Assert.True(moving.Length > 5);
+        foreach (uint down in new[] { moving[0].Frame + 1, moving[^1].Frame })
+        {
+            Dictionary<uint, CharacterState> states = Run(s_wall, s_spring, Full, 0, MovementButtons.Jump, spring: true, down: down);
+            Assert.Equal([TestGameData.Data.Movement.Graph.Transition(jumped ? CharacterGraphTransitionKind.VaultJumpToDeath : CharacterGraphTransitionKind.VaultToDeath)],
+                ObservedNodes.Transitions(ObservedNodes.Seen(states[down])));
+            ObservedNodes.AllHaveValues(states.Values);
+            CharacterState last = states.Values.MaxBy(state => state.Frame);
+            Assert.Equal((-1, null), (last.Nodes.VaultSlot, last.Nodes.VaultJump));
+        }
+    }
+
     [Fact]
     public void Without_the_skill_a_jump_press_on_top_does_nothing()
     {
@@ -251,7 +269,7 @@ public sealed class VaultJumpMovementTests
 
     // A character that walks at the obstacle, vaults it, and presses a button in the first window that takes the press.
     private static Dictionary<uint, CharacterState> Run(CollisionWorld world, MovementSkills skills, sbyte forward, sbyte right, MovementButtons button, bool spring,
-        Func<uint, Vector3D>? reported = null)
+        Func<uint, Vector3D>? reported = null, uint? down = null)
     {
         CharacterState vaulting = Simulate(null).Values.First(state => state is { Vault: { } vault, VaultFinished: false }
             && vault.Clip.Sequence.JumpWindows.Any(window => window.Kind == (spring ? VaultJumpKind.Spring : VaultJumpKind.JumpOff) && window.Phase == VaultJumpPhase.Press
@@ -263,6 +281,11 @@ public sealed class VaultJumpMovementTests
             CharacterState state = new(0, new Vector3D(-100, 0, 0), false);
             PlayerMovement movement = PlayerMovement.From(TestGameData.Data, TestGameData.Dam, Start, state, 0, world,
                 reported is null ? double.PositiveInfinity : 3, skills);
+            if (press is not null && down is { } hit)
+            {
+                movement.SetVitals(hit, new VitalInput(VitalStatus.Downed));
+            }
+
             return ScriptedClient.Deliver(movement, Script, ScriptedClient.InOrder(Start + 3, Vault + 150)).ToDictionary(after => after.Frame);
 
             ScriptedFrame Script(uint frame) => new(reported?.Invoke(frame) ?? new Vector3D(-100, 0, 0), frame <= Vault ? Full : frame == press ? forward : (sbyte)0,

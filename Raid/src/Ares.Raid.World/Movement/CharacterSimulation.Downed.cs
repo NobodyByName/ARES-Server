@@ -214,18 +214,8 @@ public sealed partial class CharacterSimulation
     }
 
     // The transition into the death node from the movement node that runs.
-    private CharacterGraphTransitionKind DeathEntry() => State switch
-    {
-        { Ladder: not null } or { LadderFollowedTicks: > 0 } => CharacterGraphTransitionKind.LadderToDeath,
-        { Nodes.Interact: not null } => CharacterGraphTransitionKind.InteractToDeath,
-        { Nodes.HeavyLandingRunning: true } => CharacterGraphTransitionKind.HeavyLandingToDeath,
-        { Nodes.RollSlot: >= 0 } => CharacterGraphTransitionKind.DodgeRollToDeath,
-        { Nodes: { VaultJump: not null, GroundSlot: < 0 } } => CharacterGraphTransitionKind.VaultJumpToDeath,
-        { Nodes.VaultSlot: >= 0 } => CharacterGraphTransitionKind.VaultToDeath,
-        { Nodes.WallRun.Leaving: 0 } => CharacterGraphTransitionKind.WallRunToDeath,
-        { Nodes: { SlideSlot: >= 0, GroundSlot: < 0 } } => CharacterGraphTransitionKind.SlideToDeath,
-        _ => CharacterGraphTransitionKind.GroundToDeath,
-    };
+    private CharacterGraphTransitionKind DeathEntry() =>
+        State is { Ladder: not null } or { LadderFollowedTicks: > 0 } ? CharacterGraphTransitionKind.LadderToDeath : State.Nodes.LeftNode.IntoDeath;
 
     private DeathAnimationClip? ClipOf(int animation) =>
         animation >= 0 && animation < _data.Movement.DeathAnimations.Clips.Count ? _data.Movement.DeathAnimations.Clips[animation] : null;
