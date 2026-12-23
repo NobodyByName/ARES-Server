@@ -84,10 +84,11 @@ public static class ActorMembers
     private const int UnnamedBeforeTags = 3;
 
     /// <summary>The members up to <see cref="Tags"/>, as the chain of the native class <paramref name="nativeBase"/>.</summary>
-    /// <param name="nativeBase">A native class that declares no stored member of its own over <c>AActor</c>.</param>
-    public static StructSchema Schema(string nativeBase) => new(nativeBase,
+    /// <param name="nativeBase">Name of the native class.</param>
+    /// <param name="ownMembers">Number of members it declares itself, which come before <c>AActor</c>'s; read as unknown.</param>
+    public static StructSchema Schema(string nativeBase, int ownMembers) => new(nativeBase,
     [
-        .. new PropertyField?[RootComponent],
+        .. new PropertyField?[ownMembers + RootComponent],
         new PropertyField("RootComponent", PropertyType.Object),
         .. new PropertyField?[UnnamedBeforeTags],
         new PropertyField(Tags, PropertyType.ArrayOf(PropertyType.Name)),

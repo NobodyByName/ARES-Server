@@ -15,8 +15,11 @@ public static class DoorClasses
     /// <summary>Script class of the metro stations' shutdown barriers, doors that replicate like the regular ones.</summary>
     public const string MetroBarrierClass = "/Script/Angelscript.MetroShutdownDoor";
 
-    /// <summary>Name of the native class the door scripts derive from; it adds no stored member to <c>AActor</c>.</summary>
+    /// <summary>Name of the native class the door scripts derive from.</summary>
     public const string NativeBase = "APreloadableEmbarkActor";
+
+    /// <summary>Number of members <see cref="NativeBase"/> declares over <c>AActor</c>.</summary>
+    public const int NativeBaseMembers = 9;
 
     /// <summary>Blueprints of <see cref="ActorClass"/> that only a puzzle opens: not regular doors.</summary>
     public static IReadOnlyList<string> PuzzleBlueprints { get; } =
