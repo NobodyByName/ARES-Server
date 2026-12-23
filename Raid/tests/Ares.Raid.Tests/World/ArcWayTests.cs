@@ -39,6 +39,31 @@ public sealed class ArcWayTests
         Assert.InRange(at.X, -1001, -980);
     }
 
+    [Fact]
+    public void It_slows_down_before_a_corner_as_much_as_it_is_sharp()
+    {
+        double sharp = PaceAt(980, new Vector3D(1000, 0, 0), new Vector3D(1000, 1000, 0));
+        double slight = PaceAt(980, new Vector3D(1000, 0, 0), new Vector3D(2000, 300, 0));
+        double back = PaceAt(980, new Vector3D(1000, 0, 0), new Vector3D(0, 100, 0));
+
+        Assert.InRange(sharp, 200, 450);
+        Assert.Equal(800, slight, 6);
+        Assert.InRange(back, 100, 200);
+
+        // Several small corners in a row are one large one, and far from it, it goes at full speed.
+        Assert.InRange(PaceAt(980, new Vector3D(1000, 0, 0), new Vector3D(1080, 40, 0), new Vector3D(1120, 120, 0), new Vector3D(1120, 1000, 0)), 200, 500);
+        Assert.Equal(800, PaceAt(0, new Vector3D(3000, 0, 0), new Vector3D(3000, 1000, 0)), 6);
+    }
+
+    // How fast a runner on its way along the first piece may go that turns 70 degrees and slows by 300 cm/s in a second.
+    private static double PaceAt(double along, params Vector3D[] corners)
+    {
+        ArcWay way = Way(corners);
+        Double3 at = new(along, 0, 0);
+        way.Follow(at, 0);
+        return way.Pace(at, 70, 300, 800);
+    }
+
     private static ArcWay Way(params Vector3D[] corners)
     {
         ArcWay way = new();

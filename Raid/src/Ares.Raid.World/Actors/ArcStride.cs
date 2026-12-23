@@ -1,6 +1,7 @@
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 
@@ -35,6 +36,10 @@ internal sealed class ArcStride
     // Seconds in which its height and tilt come most of the way to those of the ground.
     private const double SettleSeconds = 0.2;
 
+    // This near to the height (centimetres) and the rise (per centimetre) it is to have, it has settled.
+    private const double Settled = 1;
+    private const double SettledTilt = 0.01;
+
     // It turns before it walks when its way is farther off than this, in degrees.
     private const double WalkAngle = 75;
 
@@ -46,12 +51,16 @@ internal sealed class ArcStride
 
     // Ground is looked for this far above (the highest step the ways over the ground take) and below where it is expected, in centimetres, and a foot stands on none
     // steeper than this, in degrees.
-    private const double LookUp = 160;
     private const double LookDown = 500;
     private const double SteepestFoothold = 60;
+    private static readonly double[] s_lookUps = [160, 80, 30];
 
-    // When there is no ground where a foot should land, it lands this much of the way there instead.
-    private static readonly double[] s_shorter = [1, 0.75, 0.5, 0.25];
+    // When there is no ground where a foot should land, or its leg does not reach there, it lands this much of the way there instead.
+    private static readonly double[] s_shorter = [1, 0.75, 0.5, 0.25, 0];
+
+    // How far its middle may be off the ground its size can walk on, and how far that is looked for, in centimetres.
+    private const double EdgeRoom = 30;
+    private const double EdgeReach = 300;
 
     // How much room a swinging foot keeps above what is in its way, and the body above the ground, in centimetres.
     private const double FootRoom = 15;
@@ -61,6 +70,10 @@ internal sealed class ArcStride
     // for this share of a stride.
     private const double Strain = 8;
     private const double LeastStand = 0.25;
+
+    // A standing foot drags along when its leg misses it by more than this, in centimetres, most of the way within this many seconds.
+    private const double DragRoom = 2;
+    private const double DragSeconds = 0.05;
 
     // Share of its swing after which a foot no longer changes where it lands.
     private const double Decided = 0.7;
@@ -91,6 +104,7 @@ internal sealed class ArcStride
 
     private readonly ArcWalkingProfile _profile;
     private readonly CollisionWorld? _collision;
+    private readonly IGroundPaths? _paths;
     private readonly ArcLeg[] _legs;
     private readonly ArcFootStance[] _stances;
     private readonly Foot[] _feet;
@@ -101,6 +115,9 @@ internal sealed class ArcStride
     private double _yaw;
     private Double3 _level;
     private double _yawRate;
+
+    // Where it is on the ground its size can walk on, which it does not walk off; null while it is somewhere else.
+    private GroundSpot? _spot;
 
     // The height of the level ground it walks on without a map.
     private double _bottom;
@@ -127,10 +144,11 @@ internal sealed class ArcStride
     /// <param name="profile">How it walks.</param>
     /// <param name="walker">Its bodies and joints.</param>
     /// <param name="collision">The map's collision, or null for level ground where it starts.</param>
+    /// <param name="paths">The ground its size can walk on, or null when it may walk anywhere.</param>
     /// <exception cref="GameDataException">The profile's feet are not the ARC's.</exception>
-    public ArcStride(ArcWalkingProfile profile, ArcWalker walker, CollisionWorld? collision)
+    public ArcStride(ArcWalkingProfile profile, ArcWalker walker, CollisionWorld? collision, IGroundPaths? paths = null)
     {
-        (_profile, _collision) = (profile, collision);
+        (_profile, _collision, _paths) = (profile, collision, paths);
         ArcWalkerBody[] lowers = [.. walker.Bodies.Where(body => body.Foot is not null)];
         _legs = [.. lowers.Select(lower => new ArcLeg(walker.Bodies.First(body => body.PartId == lower.Joint?.ParentPartId), lower))];
         _stances = [.. lowers.Select(lower => profile.Stance.FirstOrDefault(stance => stance.Bone == lower.Bone)
@@ -153,6 +171,9 @@ internal sealed class ArcStride
     /// <summary>The ground below its middle.</summary>
     public Double3 Ground => _at with { Z = _floor };
 
+    /// <summary>Where its ways start: the place nearest its middle on the ground its size can walk on, or the ground below it elsewhere.</summary>
+    public Double3 Start => _spot is { } spot ? Double3.From(spot.Place) : Ground;
+
     /// <summary>Where it faces, level.</summary>
     public Double3 Ahead => Forward(_yaw);
 
@@ -169,6 +190,9 @@ internal sealed class ArcStride
     /// <param name="leg">The leg.</param>
     /// <returns>False while it swings.</returns>
     public bool Stands(int leg) => _feet[leg] is { Swings: false, Lost: false };
+
+    /// <summary>Whether the edge of the ground its size can walk on holds it up: it hardly gets on the way it is to go.</summary>
+    public bool Blocked { get; private set; }
 
     /// <summary>Whether it is in the air on a jump.</summary>
     public bool Airborne { get; private set; }
@@ -255,7 +279,8 @@ internal sealed class ArcStride
         Quaternion turn = ArcHoverMath.FromZx(Up(), Forward(_yaw));
         Spin = Between(Turn, turn) * (1 / seconds);
         (Location, Turn, Velocity, _at, _floor) = (at, turn, velocity, at with { Z = 0 }, at.Z - _height);
-        if (velocity.Z <= 0 && Floor(at, at.Z - _height) is { } floor && at.Z - floor <= _height)
+        // Thrown at something far below, it still has the ground it left under it at first.
+        if (velocity.Z <= 0 && (falls || touches) && Floor(at, at.Z - _height) is { } floor && at.Z - floor <= _height)
         {
             Land(floor);
         }
@@ -279,7 +304,7 @@ internal sealed class ArcStride
     // It stands where it came down, its body as low as it came; it rises on its legs again as it goes on.
     private void Land(double floor)
     {
-        (Airborne, _floor, _ahead, _right) = (false, floor, 0, 0);
+        (Airborne, _spot, _floor, _ahead, _right) = (false, null, floor, 0, 0);
         _height = Math.Max(Location.Z - floor, BodyRoom);
         Double3 level = Velocity with { Z = 0 };
         _level = level * Math.Min(1, LandingSpeed / Math.Max(level.Length(), 1));
@@ -344,7 +369,7 @@ internal sealed class ArcStride
     public void Place(Double3 ground, double yaw)
     {
         (_at, _yaw, _level, _yawRate, _stride) = (ground, yaw, default, 0, 0);
-        (_bottom, _floor, _ahead, _right) = (ground.Z, ground.Z, 0, 0);
+        (_bottom, _floor, _ahead, _right, _spot) = (ground.Z, ground.Z, 0, 0, null);
         for (int leg = 0; leg < _legs.Length; leg++)
         {
             Double3 home = Home(leg, _at, _yaw);
@@ -384,9 +409,15 @@ internal sealed class ArcStride
         Velocity = (location - Location) * (1 / seconds);
         Spin = Between(Turn, turn) * (1 / seconds);
         (Location, Turn) = (location, turn);
-        Still = order.Place is null && speed < StillSpeed && Math.Abs(_yawRate) < StillSpeed && Array.TrueForAll(_feet, foot => !foot.Swings) && Tidy();
+        Still = order.Place is null && speed < StillSpeed && Math.Abs(_yawRate) < StillSpeed && Array.TrueForAll(_feet, foot => !foot.Swings) && Tidy() && Settles(floor, ahead, right);
         Pose();
+        Drag(seconds);
     }
+
+    // Whether its body is as high and as level as its feet put it: it may just have lost a leg or landed.
+    private bool Settles(double floor, double ahead, double right) =>
+        Math.Abs((_profile.Height * (Limp?.Height ?? 1)) - _height) < Settled && Math.Abs(floor - _floor) < Settled
+        && Math.Abs(ahead - _ahead) < SettledTilt && Math.Abs(right - _right) < SettledTilt;
 
     private static Double3 Forward(double yaw)
     {
@@ -429,7 +460,43 @@ internal sealed class ArcStride
         Double3 change = wanted - _level;
         double most = _profile.Acceleration * seconds;
         _level += change.Length() > most ? change * (most / change.Length()) : change;
-        _at += _level * seconds;
+        Double3 before = _at;
+        double speed = _level.Length();
+        _at = Keep(_at + (_level * seconds));
+        _level = (_at - before) * (1 / seconds);
+        Blocked = speed > StillSpeed && _level.Length() < speed / 2;
+    }
+
+    // It slides along the edge of the ground its size can walk on; one that came from elsewhere, such as from a jump, walks freely until it is back there.
+    private Double3 Keep(Double3 place)
+    {
+        if (_paths is null)
+        {
+            return place;
+        }
+
+        // Looked for at the height of that ground, which the map's collision lies a little off.
+        if (_paths.Spot((place with { Z = _spot?.Place.Z ?? _floor }).ToVector3D(), EdgeReach, _spot?.Piece) is not { } near)
+        {
+            _spot = null;
+            return place;
+        }
+
+        Double3 outward = (place - Double3.From(near.Place)) with { Z = 0 };
+        double off = outward.Length();
+        if (off <= EdgeRoom)
+        {
+            _spot = near;
+            return place;
+        }
+
+        if (_spot is null)
+        {
+            return place;
+        }
+
+        _spot = near;
+        return place - (outward * (1 - (EdgeRoom / off)));
     }
 
     // Moves the stride and the feet on.
@@ -449,21 +516,22 @@ internal sealed class ArcStride
             ref Foot foot = ref _feet[leg];
             if (!foot.Swings)
             {
-                foot = foot with { Stood = foot.Stood + seconds };
+                foot = foot with { Stood = foot.Stood + seconds, Kept = foot.Kept && !moves };
                 double turn = ((_stride - _stances[leg].Phase + 1) % 1) / swing;
                 bool due = turn <= 0.5 && foot.Stood >= LeastStand * step.Seconds && (moves || !Near(leg));
-                if (!due && !(Misses(leg) > Strain && !foot.Lost && Standing() > 2))
+                double miss = foot.Lost ? 0 : Misses(leg);
+                if (!due && !(miss > Strain && !foot.Kept && Standing() > (miss > 2 * Strain ? 1 : 2)))
                 {
                     continue;
                 }
 
-                foot = foot with { Swings = true, From = foot.At, To = foot.At, Through = 0, Lift = step.Lift };
+                foot = foot with { Swings = true, From = foot.At, To = foot.At, Through = 0, Lift = step.Lift, Kept = !moves };
             }
 
-            foot = foot with { Through = foot.Through + (seconds / (swing * step.Seconds)) };
+            foot = foot with { Through = foot.Through + (seconds / (swing * step.Seconds)), Kept = foot.Kept && !moves };
             if (foot.Through >= 1)
             {
-                foot = new Foot(foot.To) { Lost = foot.Lost };
+                foot = new Foot(foot.To) { Lost = foot.Lost, Kept = foot.Kept };
                 continue;
             }
 
@@ -492,11 +560,23 @@ internal sealed class ArcStride
             double middle = landing + (step.Standing * step.Seconds / 2);
             Double3 home = Home(leg, _at + (_level * middle), _yaw + (_yawRate * middle));
             Double3 under = Home(leg, _at, _yaw);
+            double least = double.PositiveInfinity;
             foreach (double share in s_shorter)
             {
-                if (Foothold(Ground, under + ((home - under) * share)) is { } hold)
+                if (Foothold(Ground, under + ((home - under) * share)) is not { } hold)
                 {
-                    foot = foot with { To = hold };
+                    continue;
+                }
+
+                // Its leg reaches there from where the body is when it lands on it, and still when it leaves it.
+                double miss = Math.Max(_legs[leg].Miss(Location + (_level * landing), Turn, hold), _legs[leg].Miss(Location + (_level * (middle + (middle - landing))), Turn, hold));
+                if (miss < least)
+                {
+                    (foot, least) = (foot with { To = hold }, miss);
+                }
+
+                if (miss <= Strain)
+                {
                     break;
                 }
             }
@@ -527,13 +607,25 @@ internal sealed class ArcStride
             return place with { Z = _bottom };
         }
 
-        return Down(place, expected) is { } hit && hit.Normal.Z >= s_leastUp && !hit.StartPenetrating ? Double3.From(hit.Point) : null;
+        return Down(place, expected) is { } hit && hit.Normal.Z >= s_leastUp ? Double3.From(hit.Point) : null;
     }
 
     private double? Floor(Double3 place, double expected) => _collision is null ? _bottom : Down(place, expected)?.Point.Z;
 
-    private CollisionHit? Down(Double3 place, double expected) => _collision?.Raycast(new Vector3D(place.X, place.Y, expected + LookUp), -System.Numerics.Vector3.UnitZ,
-        LookUp + LookDown, GameCollisionChannels.Minion, CollisionComplexity.Simple);
+    // The ground below a place. Looked for from lower when there is something solid right where the look starts, such as a roof.
+    private CollisionHit? Down(Double3 place, double expected)
+    {
+        foreach (double above in s_lookUps)
+        {
+            if (_collision?.Raycast(new Vector3D(place.X, place.Y, expected + above), -System.Numerics.Vector3.UnitZ, above + LookDown, GameCollisionChannels.Minion,
+                    CollisionComplexity.Simple) is { Distance: > 0 } hit)
+            {
+                return hit;
+            }
+        }
+
+        return null;
+    }
 
     private bool Tidy()
     {
@@ -548,7 +640,7 @@ internal sealed class ArcStride
         return true;
     }
 
-    private bool Near(int leg) => ((_feet[leg].At - Home(leg, _at, _yaw)) with { Z = 0 }).Length() <= Untidy;
+    private bool Near(int leg) => _feet[leg].Kept || ((_feet[leg].At - Home(leg, _at, _yaw)) with { Z = 0 }).Length() <= Untidy;
 
     // The plane through where the feet stand or will land, with the least squares off it: its height at the middle and its rise ahead and to the right.
     private (double Floor, double Ahead, double Right) Plane()
@@ -575,6 +667,31 @@ internal sealed class ArcStride
         (double ahead, double aside) = size > 1 ? (((xz * yy) - (yz * xy)) / size, ((yz * xx) - (xz * xy)) / size) : (0, 0);
         Double3 back = _at - middle;
         return (middle.Z + (ahead * Double3.Dot(back, forward)) + (aside * Double3.Dot(back, right)), ahead, aside);
+    }
+
+    // A foot that stands where its leg does not reach drags along the ground after it, until its next step: it would hang in the air or be in the ground.
+    // One that just landed does so at once.
+    private void Drag(double seconds)
+    {
+        double share = 1 - Math.Exp(-seconds / DragSeconds);
+        for (int leg = 0; leg < _feet.Length; leg++)
+        {
+            ref Foot foot = ref _feet[leg];
+            if (foot.Swings || foot.Lost || Misses(leg) <= DragRoom)
+            {
+                continue;
+            }
+
+            Double3 at = foot.At + ((_poses[leg].Foot - foot.At) * (foot.Stood > 0 ? share : 1));
+            if (Floor(at, foot.At.Z) is not { } ground)
+            {
+                continue;
+            }
+
+            at = at with { Z = ground };
+            foot = foot with { At = at, To = at };
+            _poses[leg] = _legs[leg].Reach(Location, Turn, at);
+        }
     }
 
     // The normal of the plane its feet stand on.
@@ -658,6 +775,9 @@ internal sealed class ArcStride
         public double Through { get; init; }
 
         public double Stood { get; init; }
+
+        // It stepped while the ARC stood, so it is as near to where it belongs as it gets, such as before a wall.
+        public bool Kept { get; init; }
 
         public double Lift { get; init; }
 

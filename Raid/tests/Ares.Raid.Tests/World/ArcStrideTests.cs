@@ -6,6 +6,7 @@ using Ares.Common.Testing;
 using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
@@ -20,7 +21,25 @@ public sealed class ArcStrideTests
     // A foot on the ground is this near to it, in centimetres.
     private const double FootRoom = 15;
 
+    // At rest a foot is this near to where it belongs, in centimetres.
+    private const double Astray = 30;
+
     private static ArcWalkingProfile Profile => (ArcWalkingProfile)ShippedContent.Value.ArcGround[Arcs.Leaper];
+
+    [Fact]
+    public void It_does_not_walk_off_the_ground_its_size_can_walk_on()
+    {
+        ArcStride stride = new(Profile, WalkerShape.Walker, null, new Strip());
+        stride.Place(default, 0);
+        for (int step = 0; step < 30 * 25; step++)
+        {
+            stride.Step(Step, Toward(new Double3(3000, 3000, 0), 300));
+            Assert.InRange(stride.Location.Y, -10, 540);
+        }
+
+        // It slid along the edge instead of stopping there.
+        Assert.InRange(stride.Location.X, 2500, 3500);
+    }
 
     [Fact]
     public void On_level_ground_it_walks_at_its_speed_and_each_standing_foot_stays_where_it_is()
@@ -171,6 +190,78 @@ public sealed class ArcStrideTests
         }
     }
 
+    [Fact]
+    public void Without_the_legs_it_loses_while_it_stands_it_sinks_down()
+    {
+        ArcStride stride = Place(null, 0);
+        Run(stride, 1, ArcStrideOrder.Stand());
+        Assert.True(stride.Still);
+        for (int leg = 0; leg < stride.Legs.Count; leg++)
+        {
+            stride.Lose(leg);
+        }
+
+        Run(stride, 3, ArcStrideOrder.Stand());
+
+        Assert.True(stride.Still);
+        Assert.InRange(stride.Location.Z, Math.Max(60, Profile.Height * Profile.Limps[^1].Height) - 5, Math.Max(60, Profile.Height * Profile.Limps[^1].Height) + 5);
+    }
+
+    // Its front feet belong inside the wall.
+    [Fact]
+    public void Before_a_wall_it_comes_to_rest_with_its_feet_where_they_can_stand()
+    {
+        ArcStride stride = Place(World(0, new Vector3(1750, 0, 400), 400), 0);
+        for (int step = 0; step < 30 * 12; step++)
+        {
+            stride.Step(Step, new ArcStrideOrder(new Double3(1500, 0, 0), 300, 1500 - stride.Location.X, null));
+        }
+
+        Run(stride, 6, ArcStrideOrder.Stand());
+
+        Assert.InRange(stride.Location.X, 1400, 1520);
+        Assert.True(stride.Still);
+        Assert.All(Feet(stride), foot => Assert.InRange(foot.Z, -FootRoom, FootRoom));
+    }
+
+    [Theory]
+    [InlineData(0.2)]
+    [InlineData(0.4)]
+    [InlineData(0.6)]
+    [InlineData(0.8)]
+    public void Told_to_stop_in_the_middle_of_a_turn_it_puts_its_feet_where_they_belong(double seconds)
+    {
+        ArcStride stride = Place(null, 0);
+        Run(stride, seconds, ArcStrideOrder.Stand(new Double3(-1000, 1, 0)));
+
+        Run(stride, 6, ArcStrideOrder.Stand());
+
+        Assert.True(stride.Still);
+        Double3 ahead = ArcHoverMath.Rotate(stride.Turn, new Double3(1, 0, 0));
+        Double3[] belong = Feet(Place(null, Math.Atan2(ahead.Y, ahead.X) * 180 / Math.PI));
+        Assert.All(Feet(stride).Zip(belong), pair => Assert.InRange((pair.First - pair.Second).Length(), 0, Astray));
+    }
+
+    // From a block 10 m high, thrown down a little and thrown up a little.
+    [Theory]
+    [InlineData(1400, -50)]
+    [InlineData(700, 80)]
+    public void Jumping_down_from_a_ledge_it_does_not_land_on_the_ledge(double ahead, double up)
+    {
+        ArcStride stride = new(Profile, WalkerShape.Walker, World(0, new Vector3(0, 0, 500), 500));
+        stride.Place(new Double3(0, 0, 1000), 0);
+
+        stride.Jump(new ArcJumpPlan(new Double3(ahead, 0, up), 1.2, 0, default, default));
+        for (int step = 0; step < 30 * 5 && stride.Airborne; step++)
+        {
+            stride.Fly(Step);
+        }
+
+        Assert.False(stride.Airborne);
+        Assert.InRange(stride.Location.X, 500, 3000);
+        Assert.InRange(stride.Location.Z, 0, 200);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(25)]
@@ -249,8 +340,8 @@ public sealed class ArcStrideTests
 
     private static CollisionWorld Ramp(double slope) => World(slope, null);
 
-    // Ground that rises along X through the origin, with a block 80 cm high and 3 m long at a place, if any.
-    private static CollisionWorld World(double slope, Vector3? block)
+    // Ground that rises along X through the origin, with a block 3 m long at a place, if any, half as high as given.
+    private static CollisionWorld World(double slope, Vector3? block, float halfHeight = 40)
     {
         MapCollisionBuilder builder = SyntheticMaps.Builder();
         int cell = builder.AddCell("/Game/Cell", []);
@@ -262,8 +353,20 @@ public sealed class ArcStrideTests
             return new CollisionWorld(builder.Build());
         }
 
-        int body = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Block.SM_Block", boxes: [SyntheticMaps.Box(new Vector3(150, 2000, 40))]));
+        int body = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Block.SM_Block", boxes: [SyntheticMaps.Box(new Vector3(150, 2000, halfHeight))]));
         builder.AddPlacement(body, cell, SyntheticMaps.At(place.X, place.Y, place.Z), blocks);
         return new CollisionWorld(builder.Build());
+    }
+
+    // Ground that ends five metres to the right of the start.
+    private sealed class Strip : IGroundPaths
+    {
+        public IReadOnlyList<Vector3D> Find(Vector3D from, Vector3D to) => [to];
+
+        public Vector3D? Nearest(Vector3D point, double maxDistance) => point with { Y = Math.Min(point.Y, 500) };
+
+        public Vector3D? Start(Vector3D near, IReadOnlyList<Vector3D> places, double maxDistance) => near;
+
+        public GroundSpot? Spot(Vector3D point, double maxDistance, int? piece) => Nearest(point, maxDistance) is { } place ? new GroundSpot(place, 0) : null;
     }
 }

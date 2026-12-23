@@ -16,6 +16,10 @@ namespace Ares.Raid.World.Navigation;
 /// </remarks>
 public sealed class GroundMesh
 {
+    // How much of a height counts, and the most there may be, in centimetres, where places are compared as seen from above.
+    private const double LevelShare = 0.1;
+    private const double LevelReach = 150;
+
     // Edge of the squares the polygons are sorted into to find those near a point, in centimetres.
     private const double SquareSize = 1000;
 
@@ -74,7 +78,11 @@ public sealed class GroundMesh
     /// <param name="point">The point.</param>
     /// <param name="maxDistance">How far to look.</param>
     /// <param name="region">The region to stay in (<see cref="RegionOf"/>), or null for the whole mesh.</param>
-    internal GroundPlace? Locate(Double3 point, double maxDistance, int? region = null)
+    /// <param name="level">
+    /// Whether it is about where the point is seen from above: heights hardly count then, and only ground not far above or
+    /// below. Neighbouring polygons do not quite agree on the height of the edge between them.
+    /// </param>
+    internal GroundPlace? Locate(Double3 point, double maxDistance, int? region = null, bool level = false)
     {
         GroundPlace? best = null;
         double bestSquared = maxDistance * maxDistance;
@@ -104,7 +112,7 @@ public sealed class GroundMesh
                 {
                     if (x >= 0 && x < _columns)
                     {
-                        LocateInSquare((int)((y * _columns) + x), point, region, ref best, ref bestSquared);
+                        LocateInSquare((int)((y * _columns) + x), point, region, level, ref best, ref bestSquared);
                     }
                 }
             }
@@ -228,7 +236,7 @@ public sealed class GroundMesh
         return Group(squares, checked(_columns * _rows), entry => entry.Square, entry => entry.Polygon);
     }
 
-    private void LocateInSquare(int square, Double3 point, int? region, ref GroundPlace? best, ref double bestSquared)
+    private void LocateInSquare(int square, Double3 point, int? region, bool level, ref GroundPlace? best, ref double bestSquared)
     {
         for (int index = _squareStarts[square]; index < _squareStarts[square + 1]; index++)
         {
@@ -245,7 +253,18 @@ public sealed class GroundMesh
             }
 
             place = place with { Z = HeightAt(_mesh.Polygons[polygon], place) };
-            double squared = (place - point).LengthSquared();
+            Double3 way = place - point;
+            if (level)
+            {
+                if (Math.Abs(way.Z) > LevelReach)
+                {
+                    continue;
+                }
+
+                way = way with { Z = way.Z * LevelShare };
+            }
+
+            double squared = way.LengthSquared();
             if (squared < bestSquared || (best is null && squared <= bestSquared))
             {
                 (best, bestSquared) = (new GroundPlace(polygon, place), squared);

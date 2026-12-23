@@ -95,6 +95,10 @@ public sealed class GroundNavigation : IGroundPaths
     public Vector3D? Nearest(Vector3D point, double maxDistance) => _mesh.Nearest(point, maxDistance);
 
     /// <inheritdoc/>
+    public GroundSpot? Spot(Vector3D point, double maxDistance, int? piece) =>
+        _mesh.Locate(Double3.From(point), maxDistance, piece, level: true) is { } place ? new GroundSpot(place.Position.ToVector3D(), _mesh.RegionOf(place.Polygon)) : null;
+
+    /// <inheritdoc/>
     public Vector3D? Start(Vector3D near, IReadOnlyList<Vector3D> places, double maxDistance)
     {
         ArgumentNullException.ThrowIfNull(places);

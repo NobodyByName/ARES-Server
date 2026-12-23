@@ -79,6 +79,9 @@ public sealed class ArcLegTests
         Double3 reached = pose.Foot - pose.Hip;
         Assert.InRange(Double3.Dot(way.Normalized(), reached.Normalized()), 0.9999, 1);
         Assert.InRange(reached.Length(), WalkerShape.LowerLength, WalkerShape.UpperLength + WalkerShape.LowerLength + 0.1);
+        Assert.Equal(leg.MostReach, reached.Length(), 3);
+        Assert.Equal(way.Length() - leg.MostReach, leg.Miss(default, Quaternion.Identity, leg.Rest * 5), 3);
+        Assert.Equal(0, leg.Miss(default, Quaternion.Identity, leg.Rest));
     }
 
     [Fact]

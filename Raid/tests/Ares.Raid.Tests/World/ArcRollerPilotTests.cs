@@ -359,5 +359,7 @@ public sealed class ArcRollerPilotTests
         public Vector3D? Nearest(Vector3D point, double maxDistance) => point with { Z = 0 };
 
         public Vector3D? Start(Vector3D near, IReadOnlyList<Vector3D> places, double maxDistance) => near with { Z = 0 };
+
+        public GroundSpot? Spot(Vector3D point, double maxDistance, int? piece) => Nearest(point, maxDistance) is { } place ? new GroundSpot(place, 0) : null;
     }
 }

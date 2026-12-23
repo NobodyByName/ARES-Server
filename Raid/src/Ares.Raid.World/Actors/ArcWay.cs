@@ -6,6 +6,12 @@ namespace Ares.Raid.World.Actors;
 /// <summary>A way over the ground from corner to corner, and how far along it an ARC that walks it is.</summary>
 internal sealed class ArcWay
 {
+    // How near an ARC passes a corner and how long a piece of its way after it counts as part of it (centimetres), and the
+    // speed below which no corner slows it (centimetres per second).
+    private const double CornerRoom = 100;
+    private const double CornerLength = 300;
+    private const double SlowestTurn = 100;
+
     private readonly List<Double3> _corners = [];
 
     // The corner the ARC walks to; it is on the piece that leads there.
@@ -98,6 +104,47 @@ internal sealed class ArcWay
         }
 
         return (place, left, off);
+    }
+
+    /// <summary>
+    /// How fast an ARC may go now so that it can brake for every corner ahead: it turns no faster than it can, and still keeps
+    /// near its way. Follows <see cref="Follow"/>, which tells where on its way it is.
+    /// </summary>
+    /// <param name="at">Where it is.</param>
+    /// <param name="turnRate">How fast it turns, in degrees per second.</param>
+    /// <param name="braking">How fast it slows down, in centimetres per second squared.</param>
+    /// <param name="fastest">Its speed without corners, in centimetres per second.</param>
+    /// <returns>The speed, at most <paramref name="fastest"/>.</returns>
+    public double Pace(Double3 at, double turnRate, double braking, double fastest)
+    {
+        double far = Level(_corners[_next] - at);
+        for (int corner = _next; corner < _corners.Count - 1 && far < fastest * fastest / (2 * braking); corner++)
+        {
+            // The curve that turns by this much and passes the corner this near.
+            double half = Math.Sqrt(Math.Clamp((1 + Turn(corner)) / 2, 0, 1));
+            double radius = CornerRoom * half / Math.Max(1 - half, 1e-6);
+            double slow = Math.Max(SlowestTurn, radius * turnRate * Math.PI / 180);
+            fastest = Math.Min(fastest, Math.Sqrt((slow * slow) + (2 * braking * far)));
+            far += Level(_corners[corner + 1] - _corners[corner]);
+        }
+
+        return fastest;
+    }
+
+    // The cosine of the most a way turns at a corner and soon after it: several small corners in a row are one large one.
+    private double Turn(int corner)
+    {
+        Double3 before = _corners[corner] - _corners[corner - 1];
+        (double least, double far) = (1, 0);
+        for (int next = corner + 1; next < _corners.Count && far < CornerLength; next++)
+        {
+            Double3 after = _corners[next] - _corners[next - 1];
+            double lengths = Level(before) * Level(after);
+            least = lengths < 1 ? least : Math.Min(least, ((before.X * after.X) + (before.Y * after.Y)) / lengths);
+            far += Level(after);
+        }
+
+        return least;
     }
 
     private static double Level(Double3 way) => Math.Sqrt((way.X * way.X) + (way.Y * way.Y));

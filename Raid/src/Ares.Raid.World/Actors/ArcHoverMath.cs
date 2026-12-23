@@ -26,6 +26,11 @@ internal static class ArcHoverMath
         (left.W * right.Z) + (left.X * right.Y) - (left.Y * right.X) + (left.Z * right.W),
         (left.W * right.W) - (left.X * right.X) - (left.Y * right.Y) - (left.Z * right.Z));
 
+    /// <summary>The rotation that undoes another.</summary>
+    /// <param name="value">The rotation (unit).</param>
+    /// <returns>Its inverse.</returns>
+    public static Quaternion Inverse(Quaternion value) => new(-value.X, -value.Y, -value.Z, value.W);
+
     /// <summary>The quaternion scaled to unit length (identity when it has none).</summary>
     public static Quaternion Normalize(Quaternion value)
     {

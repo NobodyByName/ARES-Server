@@ -195,6 +195,27 @@ public sealed class GroundNavigationTests
         Assert.Equal(350, new GroundMesh(dipped).Nearest(new Vector3D(250, 500, 400), 300)!.Value.Z, 3);
     }
 
+    // Pieces of ground side by side do not quite agree on how high their edge is.
+    [Fact]
+    public void A_spot_is_looked_for_from_above_on_one_piece_of_the_ground()
+    {
+        GroundNavigation navigation = new(new GroundMesh(SyntheticGround.Build(
+            [SyntheticGround.Rectangle(0, 0, 1000, 1000), SyntheticGround.Rectangle(1000, 0, 2000, 1000, 40), SyntheticGround.Rectangle(1000, 0, 2000, 1000, 400)])));
+        Vector3D point = new(1020, 500, 0);
+
+        GroundSpot spot = navigation.Spot(point, 300, null)!.Value;
+
+        Assert.Equal(new Vector3D(1020, 500, 40), spot.Place);
+        GroundSpot beside = navigation.Spot(new Vector3D(900, 500, 0), 300, null)!.Value;
+        Assert.NotEqual(spot.Piece, beside.Piece);
+        Assert.Equal(new Vector3D(1000, 500, 0), navigation.Spot(point, 300, beside.Piece)!.Value.Place);
+        Assert.Null(navigation.Spot(point, 10, beside.Piece));
+
+        // The floor above is another storey.
+        Assert.Equal(400, navigation.Spot(point with { Z = 300 }, 300, null)!.Value.Place.Z);
+        Assert.Null(navigation.Spot(point with { Z = 220 }, 300, null));
+    }
+
     // A floor of 2 m squares without those that are blocked.
     private static GroundNavigationMesh Squares(int columns, int rows, Func<int, int, bool> blocked) => SyntheticGround.Build(
     [

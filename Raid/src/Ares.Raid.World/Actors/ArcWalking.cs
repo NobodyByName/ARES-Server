@@ -30,6 +30,19 @@ internal sealed class ArcWalking : ArcGround
     private const double RouteAhead = 1000;
     private const double RouteStretch = 2500;
 
+    // A shorter route is none, and one is walked in at least this many stretches.
+    private const double ShortestRoute = 1000;
+    private const int LeastStops = 3;
+
+    // This near to where its way ends it is not stuck when it gets no further, and this near it stops, in centimetres.
+    private const double Arrived = 50;
+    private const double Reached = 5;
+
+    // The longest piece of its route it leaves out to go on behind it, in centimetres, and how many times as long as the
+    // piece of the route the way there may be.
+    private const double RouteGap = 10000;
+    private const double MostDetour = 2;
+
     // How far from its route the ground it walks on may be, in centimetres.
     private const double RouteReach = 2500;
 
@@ -57,6 +70,7 @@ internal sealed class ArcWalking : ArcGround
     // How far along its route its way leads, and which way it goes along it; null when its way is not one along its route.
     private double? _along;
     private double _direction;
+    private readonly double _stretch;
 
     // The parts of its legs that fell off, by their number.
     private readonly Dictionary<int, ArcFallingLimb> _fallen = [];
@@ -72,9 +86,10 @@ internal sealed class ArcWalking : ArcGround
     /// <param name="seed">Seed of its choices.</param>
     public ArcWalking(ArcWalkingProfile profile, ArcWalker walker, Vector3D location, double yaw, CollisionWorld? collision, IGroundPaths? paths, ArcHomePoints? route, int seed)
     {
-        (_profile, _collision, _paths, _route) = (profile, collision, paths, route is { Length: > 0 } ? route : null);
+        (_profile, _collision, _paths, _route) = (profile, collision, paths, route is { Length: >= ShortestRoute } ? route : null);
+        _stretch = Math.Min(RouteStretch, (_route?.Length ?? 0) / LeastStops);
         _direction = new Random(seed).Next(2) == 0 ? 1 : -1;
-        Stride = new ArcStride(profile, walker, collision);
+        Stride = new ArcStride(profile, walker, collision, paths);
         Double3 ground = Double3.From(location) - (ArcHoverMath.Up * profile.Height);
         if (_route is not null && _paths?.Start(ground.ToVector3D(), _route.Points, RouteReach) is { } start)
         {
@@ -207,7 +222,7 @@ internal sealed class ArcWalking : ArcGround
     public override PendulumQuaternion Rotation(PendulumQuaternionField field) => Wire(Stride.Turn, field);
 
     /// <inheritdoc/>
-    public override IReadOnlyList<PendulumValue>? PartPoses() =>
+    public override IReadOnlyList<PendulumValue> PartPoses() =>
         new ArcPartPoses([.. Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg)]).Values();
 
     private IEnumerable<ArcPartPose> Leg(int leg)
@@ -270,15 +285,24 @@ internal sealed class ArcWalking : ArcGround
             return Stand(place);
         }
 
-        if (clock >= _planAt && (_goal is not { } last || Level(place - last) > MovedDistance || !_way.Exists || Strayed()))
+        if (clock >= _planAt && (_goal is not { } last || Level(place - last) > MovedDistance || !_way.Exists || Strayed() || Stride.Blocked))
         {
             (_goal, _along) = (place, null);
-            _way.Begin(Stride.Ground, Find(Stride.Ground, place));
+            _way.Begin(Stride.Ground, Find(Stride.Start, place));
             _planAt = clock + (_way.Exists ? _profile.ReplanSeconds : RetrySeconds);
         }
 
-        Wants = _way.Exists;
-        return Follow(speed, stop) ?? ArcStrideOrder.Stand(place);
+        if (!_way.Exists)
+        {
+            Wants = false;
+            return ArcStrideOrder.Stand(place);
+        }
+
+        // Its way may end before the place, which is too near a wall for its size. It stops less far before that end then.
+        double before = Math.Max(0, stop - Level(place - _way.End));
+        double left = Level(_way.End - Stride.Ground) - before;
+        Wants = left > Arrived;
+        return (left > Reached ? Follow(speed, before) : null) ?? ArcStrideOrder.Stand(place);
     }
 
     // Along its route: it always knows its way a good piece ahead, so it does not stop between two stretches.
@@ -289,7 +313,8 @@ internal sealed class ArcWalking : ArcGround
             return Stand(null);
         }
 
-        if (_along is null || !_way.Exists || Strayed())
+        bool blocked = Stride.Blocked && clock >= _planAt;
+        if (_along is null || !_way.Exists || Strayed() || blocked)
         {
             _way.Clear();
             _along ??= _route.Distances[_route.Nearest(Stride.Ground.ToVector3D())];
@@ -298,6 +323,7 @@ internal sealed class ArcWalking : ArcGround
         if (clock >= _planAt && (!_way.Exists || _way.Follow(Stride.Ground, 0).Left < RouteAhead))
         {
             Lengthen(clock, _route, _along.Value);
+            _planAt = blocked ? Math.Max(_planAt, clock + _profile.ReplanSeconds) : _planAt;
         }
 
         // Somewhere it cannot get to its route from, such as a roof it jumped onto, it is as stuck as in a hollow.
@@ -306,14 +332,34 @@ internal sealed class ArcWalking : ArcGround
     }
 
     // Adds the next stretch of its route to its way. It leaves out what it cannot reach, such as a part of the route it is
-    // too wide for, and goes on with the next stretch it can.
+    // too wide for. Where that is a long piece, or the way around it is, it turns back and walks the part it is on.
     private void Lengthen(double clock, ArcHomePoints route, double from)
     {
-        Double3 start = _way.Exists ? _way.End : Stride.Ground;
-        for (double tried = 0; tried <= 2 * route.Length; tried += RouteStretch)
+        double direction = _direction;
+        if (Extend(route, from, RouteGap, MostDetour))
+        {
+            return;
+        }
+
+        _direction = -direction;
+        if (Extend(route, from, RouteGap, MostDetour) || Extend(route, from, 2 * route.Length, double.PositiveInfinity))
+        {
+            return;
+        }
+
+        // It can reach none of it: it looks again later.
+        _planAt = clock + RetrySeconds;
+    }
+
+    // Goes on to the first stop within a distance along the route that it can reach by a way at most so many times as long as that.
+    private bool Extend(ArcHomePoints route, double from, double most, double detour)
+    {
+        Double3 start = _way.Exists ? _way.End : Stride.Start;
+        for (double tried = _stretch; tried <= most; tried += _stretch)
         {
             from = NextStop(route, from);
-            if (Near(route.PointAt(from)) is not { } place || Level(place - start) < LookAhead || Find(start, place) is not { Count: > 0 } corners)
+            if (Near(route.PointAt(from)) is not { } place || Level(place - start) < LookAhead || Find(start, place) is not { Count: > 0 } corners
+                || Length(start, corners) > tried * detour)
             {
                 continue;
             }
@@ -325,20 +371,31 @@ internal sealed class ArcWalking : ArcGround
             }
             else
             {
-                _way.Begin(start, corners);
+                _way.Begin(Stride.Ground, corners);
             }
 
-            return;
+            return true;
         }
 
-        // It can reach none of it: it looks again later.
-        _planAt = clock + RetrySeconds;
+        return false;
+    }
+
+    private static double Length(Double3 from, IReadOnlyList<Vector3D> corners)
+    {
+        double length = 0;
+        foreach (Vector3D corner in corners)
+        {
+            Double3 to = Double3.From(corner);
+            (length, from) = (length + Level(to - from), to);
+        }
+
+        return length;
     }
 
     // The next stop on its route; at the end of a route that is no loop it turns back.
     private double NextStop(ArcHomePoints route, double from)
     {
-        double to = from + (RouteStretch * _direction);
+        double to = from + (_stretch * _direction);
         if (route.Closed || (to >= 0 && to <= route.Length))
         {
             return to;
@@ -348,7 +405,7 @@ internal sealed class ArcWalking : ArcGround
         _direction = -_direction;
 
         // Not to the very end and straight back when it is nearly there already.
-        return Math.Abs(end - from) > LookAhead ? end : Math.Clamp(from + (RouteStretch * _direction), 0, route.Length);
+        return Math.Abs(end - from) > LookAhead ? end : Math.Clamp(from + (_stretch * _direction), 0, route.Length);
     }
 
     private ArcStrideOrder? Follow(double speed, double stop)
@@ -358,8 +415,10 @@ internal sealed class ArcWalking : ArcGround
             return null;
         }
 
+        // Beside its way it still has to go at least the straight line.
         (Double3 place, double left, _) = _way.Follow(Stride.Ground, LookAhead);
-        return new ArcStrideOrder(place, speed, left - stop, null);
+        left = Math.Max(left, Level(_way.End - Stride.Ground));
+        return new ArcStrideOrder(place, _way.Pace(Stride.Ground, _profile.TurnRate, _profile.Acceleration, speed), left - stop, null);
     }
 
     private bool Strayed() => _way.Exists && _way.Follow(Stride.Ground, 0).Off > OffDistance;

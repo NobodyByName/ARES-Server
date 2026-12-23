@@ -1,0 +1,145 @@
+using System.Numerics;
+using Ares.Common.Game.Enemies;
+using Ares.Common.Maps;
+using Ares.Raid.Tests.World.Collision;
+using Ares.Raid.World;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Navigation;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
+
+namespace Ares.Raid.Tests.World;
+
+/// <summary>A large floor with a walking ARC on it among scripted players, the raid clock advanced a frame at a time.</summary>
+internal sealed class WalkerYard
+{
+    /// <summary>The target component of the player it fights.</summary>
+    public const ulong Target = 0x5151;
+
+    /// <summary>How high the floor is, in centimetres.</summary>
+    public const double FloorHeight = 500;
+
+    private const double Step = 1.0 / 30;
+
+    private static readonly PlacementFlags s_solid = CollisionChannelMask.Of(GameCollisionChannels.Minion) | CollisionChannelMask.Of(GameCollisionChannels.AiVisibility)
+        | CollisionChannelMask.Of(GameCollisionChannels.Projectile);
+
+    private readonly List<CapabilityStatePath> _states = [];
+    private long _logged;
+    private int _frame;
+
+    /// <summary>Where the ARC starts.</summary>
+    public static Vector3D Place { get; } = new(100000, 100000, FloorHeight + 200);
+
+    /// <summary>An ARC at <see cref="Place"/>.</summary>
+    /// <param name="type">The ARC, one that walks.</param>
+    /// <param name="shutIn">Whether it has a route and finds no way to it; otherwise it stands where it is and goes straight.</param>
+    /// <param name="walls">Walls on the floor, which stop bodies, sight and bullets.</param>
+    public WalkerYard(ArcClass type, bool shutIn, params (Vector3D At, Vector3 Half)[] walls)
+    {
+        RaidGameData game = TestGameData.Raid;
+        if (!game.Data.ArcWalkers.ByClass.ContainsKey(type.Class.Class) || !game.Data.ArcJumps.ByClass.ContainsKey(Structs.Game.Enemies.Arcs.Leaper.Class.Class))
+        {
+            Assert.Skip($"The game data was extracted before it had the {type.Name} or jumps");
+        }
+
+        ScriptedPlayer session = new();
+        CollisionWorld floor = Floor(walls);
+        Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, floor, game.ArcDamage, 0, game.ArcAwareness)
+        {
+            Players = () => Players,
+            GroundData = new ArcGroundData(game.ArcGround, shutIn ? new Dictionary<string, IGroundPaths> { [type.GroundAgent!] = new NoWay() } : null) { Walkers = game.Data.ArcWalkers.ByClass },
+            Shooting = game.ArcShooting,
+            Shockwaves = new ArcShockwaveData(game.ArcShockwaves, game.Data.ArcExplosions.ByClass),
+            Jumps = new ArcJumpingData(game.ArcJumps, game.Data.ArcJumps.ByClass),
+            Blast = new ArcBlast(floor, PlayerStartCapsule.Group),
+            BlastLanded = Blasts.Add,
+        };
+        Arc = shutIn
+            ? Arcs.Spawn(type, new ArcSpawner("1", "Spawner", "", Place, 0, "", [], ["Away"], 0, 0),
+                [new SplinePathPlacement("Away", false) { Points = [Place, Place with { X = Place.X + 8000 }] }], game.ArcGround[type], floor, 0)!
+            : Arcs.Spawn(type, Place, default)!;
+    }
+
+    public WorldArcs Arcs { get; }
+
+    public WorldArc Arc { get; }
+
+    public List<ArcSensedPlayer> Players { get; } = [];
+
+    public List<ArcBlastLanding> Blasts { get; } = [];
+
+    public double Now => _frame * Step;
+
+    public ArcPose Pose => Arcs.Pose(Arc);
+
+    // How high its middle is above the floor.
+    public double Height => Pose.Location.Z - FloorHeight;
+
+    // How far it is from a place on the floor ahead of where it started.
+    public double Distance(double ahead) => double.Hypot(Pose.Location.X - Place.X - ahead, Pose.Location.Y - Place.Y);
+
+    public void Fight() => Assert.True(Arcs.ForceAlertness(Arc, new ArcForcedAlertness(ArcAiState.Combat, Target)));
+
+    public void Player(double ahead, double aside = 0) =>
+        Players.Add(new ArcSensedPlayer(Target, new Vector3D(Place.X + ahead, Place.Y + aside, FloorHeight), default, CharacterStance.Stand, false, LocoMode.Still, null)
+        {
+            Status = PlayerStateStatus.Alive,
+        });
+
+    // Every state its capabilities went through; its log forgets old ones.
+    public IReadOnlyList<CapabilityStatePath> States() => _states;
+
+    public void Run(double seconds) => Until(() => false, seconds, required: false);
+
+    public void Until(Func<bool> done, double seconds, bool required = true)
+    {
+        for (int end = _frame + (int)Math.Round(seconds / Step); _frame < end;)
+        {
+            _frame++;
+            Arcs.Advance(_frame * Step);
+            ArcFireLog log = Arcs.FireLog(Arc);
+            _states.AddRange(log.Since(_logged).OfType<ArcCapabilityStatesMessage>().SelectMany(message => message.States.Select(state => state.State)));
+            _logged = log.End;
+            if (done())
+            {
+                return;
+            }
+        }
+
+        Assert.False(required, $"not reached within {seconds} s; it is at {Pose.Location}, states {string.Join(", ", States())}");
+    }
+
+    private static CollisionWorld Floor((Vector3D At, Vector3 Half)[] walls)
+    {
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))])), cell,
+            SyntheticMaps.At((float)Place.X, (float)Place.Y, (float)FloorHeight - 10), s_solid);
+        for (int index = 0; index < walls.Length; index++)
+        {
+            (Vector3D at, Vector3 half) = walls[index];
+            builder.AddPlacement(builder.AddBody(SyntheticMaps.Body($"/Game/Test/SM_Wall{index}.SM_Wall{index}", boxes: [SyntheticMaps.Box(half)])), cell,
+                SyntheticMaps.At((float)at.X, (float)at.Y, (float)at.Z), s_solid);
+        }
+
+        return new CollisionWorld(builder.Build());
+    }
+
+    // Ground with nothing that leads from one place to another.
+    private sealed class NoWay : IGroundPaths
+    {
+        public IReadOnlyList<Vector3D> Find(Vector3D from, Vector3D to) => [];
+
+        public Vector3D? Nearest(Vector3D point, double maxDistance) => point;
+
+        public Vector3D? Start(Vector3D near, IReadOnlyList<Vector3D> places, double maxDistance) => null;
+
+        public GroundSpot? Spot(Vector3D point, double maxDistance, int? piece) => Nearest(point, maxDistance) is { } place ? new GroundSpot(place, 0) : null;
+    }
+}
