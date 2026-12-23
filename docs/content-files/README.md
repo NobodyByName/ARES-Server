@@ -22,6 +22,8 @@ change your server.
 | Building stations, crafting, blueprints and research | `workshop-offers.json`, `recipe-unlocks.json` | [Workshop](workshop.md#recipes) |
 | Weapon and item upgrades | `item-upgrades.json` | [Workshop](workshop.md#item-upgrades) |
 | Repairs | `item-repairs.json` | [Workshop](workshop.md#repairs) |
+| Crafting and repairs during a raid | `field-crafting.json` | [Workshop](workshop.md#crafting-in-a-raid) |
+| What recycling an item during a raid gives | `field-salvage.json` | [Workshop](workshop.md#recycling-in-a-raid) |
 | What Scrappy finds and eats, and his upgrades | `scrappy.json` | [Workshop](workshop.md#scrappy) |
 | Stash size and upgrades | `stash.json` | [Stash and traders](stash-and-traders.md#stash) |
 | Loadout slots | `loadout.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
@@ -84,7 +86,7 @@ every Raid it starts.
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem. The usual causes:
 
-- A file is missing: all 32 must be there, the six in `arcs/` included.
+- A file is missing: all 52 must be there, the 15 in `arcs/` and the seven in `maps/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

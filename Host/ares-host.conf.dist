@@ -101,7 +101,8 @@ game-data-dir =
 # CONTENT
 # Folder with the ARES content files (see docs/content-files/README.md): stash.json, loadout.json,
 # item-recycling.json, trader-offers.json, envoy-offers.json, unlock-items.json, workshop.json,
-# workshop-offers.json, recipe-unlocks.json, item-upgrades.json, item-repairs.json, item-quality-levels.json, loot-spawn.json,
+# workshop-offers.json, recipe-unlocks.json, item-upgrades.json, item-repairs.json, field-crafting.json,
+# field-salvage.json, item-quality-levels.json, loot-spawn.json,
 # loot-contents.json, loot-rules.json, cosmetics-seed.json, experience.json. ARES ships it
 # next to ARES-Host as content/, as close to the official game as known; edit the files there.
 # Every file must be present. Host passes the folder to every raid it starts.
@@ -126,7 +127,8 @@ skill-reset-coins = 2000
 # Game client feature flags Host turns on for every player, comma-separated; !name turns one off.
 # periodic_sync_of_inventory makes the main menu fetch the inventory again every 15 seconds, so
 # items added from this console show up without restarting the game. super_over_encumbered shows the
-# HUD's warning for a load far above the carrying limit. Empty: the game's own defaults.
+# HUD's warning for a load far above the carrying limit. Repairs during a raid are on; !field_repair
+# takes them off the players' screens. Empty: the game's own defaults.
 client-feature-flags = periodic_sync_of_inventory, super_over_encumbered
 
 # UDP port of Host's voice server, which carries the players' voice audio (open it like the raid ports): 1-65535;

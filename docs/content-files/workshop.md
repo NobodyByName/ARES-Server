@@ -45,7 +45,7 @@ that level brings.
 
 | Field | Meaning |
 | --- | --- |
-| `offerId` | The offer's id. Every offer needs its own, across the traders', Envoys' and Scrappy's files too. |
+| `offerId` | The offer's id. Every offer needs its own, across all the other offer files too. |
 | `title` | A name for you. The game shows the item's own name. |
 | `orderIndex` | The offer's place in the station's list, lowest first. |
 | `cost` | The price. An empty list is free, but the game's menus can't buy a free offer. |
@@ -75,6 +75,47 @@ An upgraded item keeps its durability and its attachments. Attachments that no l
 
 `item-repairs.json` lists what one repair of an item costs, and the `durability` it gives back: `0.5` is half. Items not
 listed can't be repaired.
+
+## Crafting in a raid
+
+`field-crafting.json` sets what a raider can craft from the inventory during a raid, and how repairs work there.
+
+| Field | Meaning |
+| --- | --- |
+| `owner` | The seller the game reads the recipes of. Keep it: the game looks for this id. |
+| `craftTimeoutSeconds` | A raider whose game goes silent in the middle of a craft stops crafting for the others after this long. An ARES guess. |
+| `repairMultiplier` | How much of a Workshop repair one in a raid restores: `0.6` is 60%. An ARES guess: the official value isn't known. |
+| `recipes` | The recipes, with the same fields as the [Workshop's](#recipes). |
+| `recipes[].requiredItems` | The skills and learned blueprints the recipe needs. Nothing else works here: the raid doesn't know what else a player owns. |
+
+- All crafting in a raid needs the skill In-Round Crafting (`2030726706`), whatever a recipe asks for. Traveling Tinkerer
+  (`905837212`) and Nomadic Crafting (`1693112598`) add recipes only because the recipes ask for them.
+- How long a craft takes is decided by the game, not by this file.
+- The materials come from the backpack, the quick-use slots and the safe pocket, and are taken when the craft is done. Letting
+  go of the button, going down or losing the connection before that costs nothing.
+- Recipes and recycling can only use items a raider can carry, so no coins, and give at most 100 stacks at once.
+- A craft needs room in the inventory for all of what it gives, the slots its materials leave included. Without it, nothing is
+  made and nothing is used up.
+- Repairs in a raid need the skill Field Repair and cost what [`item-repairs.json`](#repairs) says. Adding
+  `!field_repair` to `client-feature-flags` in `ares-host.conf` only hides them from the game's screens: a raid still accepts
+  a repair from a player who has the skill.
+
+## Recycling in a raid
+
+`field-salvage.json` lists what one item gives when a raider recycles it during a raid. It needs no skill, and always takes the
+whole stack. Items not listed can't be recycled there.
+
+| Field | Meaning |
+| --- | --- |
+| `owner` | The seller the game reads the list of. Keep it: the game looks for this id. |
+| `items[].offerId` | The entry's id. Every offer needs its own, across all offer files. |
+| `items[].title` | A name for you. |
+| `items[].gameAssetId` | The item. |
+| `items[].outputs` | What one of it gives. |
+
+With the skill Road Warrior, a raider gets what [`item-recycling.json`](stash-and-traders.md#other-item-files) says instead,
+also for items this file doesn't list, as long as raiders can carry what it gives. The mods and the loaded rounds of a
+recycled weapon always come back. What doesn't fit in the inventory drops at the raider's feet.
 
 ## Scrappy
 

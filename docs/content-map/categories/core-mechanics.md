@@ -58,7 +58,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-9"></a>Gadgets | Working | Snap Hook only. |
 | <a id="content-root-0-2-10"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
 | <a id="content-root-0-2-11"></a>Fitting weapon mods | Present | Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground. |
-| <a id="content-root-0-2-12"></a>Durability and repair | Present | Shields lose durability from hits, weapons from their shots, and the Workshop repairs gear; none of it is shown in a live run yet. |
+| <a id="content-root-0-2-12"></a>Durability and repair | Present | Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids; none of it is shown in a live run yet. |
 | <a id="content-root-0-2-13"></a>Augment skills | Not implemented |  |
 
 <a id="content-root-0-3"></a>
@@ -82,11 +82,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-4-0"></a>Traders | Almost complete | Waiting on: [Experience and levels](core-mechanics.md#content-root-0-5-0). |
 | <a id="content-root-0-4-1"></a>Selling | Almost complete | Waiting on: [Experience and levels](core-mechanics.md#content-root-0-5-0), [Quests](core-mechanics.md#content-root-0-5-2). |
 | <a id="content-root-0-4-2"></a>Recycling | Working | A full stash refuses it instead of overflowing. |
-| <a id="content-root-0-4-3"></a>Recycling in raids | Not implemented |  |
-| <a id="content-root-0-4-4"></a>Crafting | Working | Players craft at their Workshop stations and learn blueprints. Recipes of the Research Station can't be used without an Outpost. |
-| <a id="content-root-0-4-5"></a>Workshop upgrades | Working | Seven stations can be built and show up in the 3D workshop, and every one can be upgraded to its last level. Only the Gunsmith has been upgraded in the game so far, to level II. |
-| <a id="content-root-0-4-6"></a>Scrappy | Present | He gathers materials during raids, eats what he is fed and can be upgraded. Collecting his finds and upgrading him are not yet shown in a live run. Food doesn't bring its extra random item. |
-| <a id="content-root-0-4-7"></a>Stash upgrades | Working | The expedition and secret stashes are missing. |
+| <a id="content-root-0-4-3"></a>Recycling in raids | Present | A raider can take a whole stack apart in a raid for some of its materials, and gets mods and loaded rounds back; not yet shown in a live run. Repairs in raids need a skill. |
+| <a id="content-root-0-4-4"></a>Crafting in raids | Present | Needs a skill, and more skills add recipes. The materials are taken when the craft is done, and only if there is room for the item; not yet shown in a live run. |
+| <a id="content-root-0-4-5"></a>Crafting | Working | Players craft at their Workshop stations and learn blueprints. Recipes of the Research Station can't be used without an Outpost. |
+| <a id="content-root-0-4-6"></a>Workshop upgrades | Working | Seven stations can be built and show up in the 3D workshop, and every one can be upgraded to its last level. Only the Gunsmith has been upgraded in the game so far, to level II. |
+| <a id="content-root-0-4-7"></a>Scrappy | Present | He gathers materials during raids, eats what he is fed and can be upgraded. Collecting his finds and upgrading him are not yet shown in a live run. Food doesn't bring its extra random item. |
+| <a id="content-root-0-4-8"></a>Stash upgrades | Working | The expedition and secret stashes are missing. |
 
 <a id="content-root-0-5"></a>
 
@@ -95,7 +96,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-5-0"></a>Experience and levels | Working | Levels give skill points but no other rewards. Quests, selling, crafting and searching destroyed ARCs give no experience. |
-| <a id="content-root-0-5-1"></a>Skill tree | Working | Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 37 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet. |
+| <a id="content-root-0-5-1"></a>Skill tree | Working | Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 42 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet. |
 | <a id="content-root-0-5-2"></a>Quests | Not implemented |  |
 | <a id="content-root-0-5-3"></a>Feats | Not implemented |  |
 | <a id="content-root-0-5-4"></a>Amplified research | Not implemented |  |

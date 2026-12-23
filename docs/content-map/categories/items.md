@@ -13,15 +13,15 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-4-0-0"></a>Adrenaline Shot | Present |  |
-| <a id="content-root-4-0-1"></a>Surge Shield Recharger | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-4-0-1"></a>Surge Shield Recharger | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
 | <a id="content-root-4-0-2"></a>Agave Juice | Present |  |
 | <a id="content-root-4-0-3"></a>Fruit Mix | Present |  |
-| <a id="content-root-4-0-4"></a>Shield Recharger | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-4-0-4"></a>Shield Recharger | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
 | <a id="content-root-4-0-5"></a>Defibrillator | Present |  |
-| <a id="content-root-4-0-6"></a>Herbal Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-0-7"></a>Sterilized Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-0-8"></a>Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-0-9"></a>Vita Shot | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-4-0-6"></a>Herbal Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-0-7"></a>Sterilized Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-0-8"></a>Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-0-9"></a>Vita Shot | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
 | <a id="content-root-4-0-10"></a>Vita Spray | Present |  |
 | <a id="content-root-4-0-11"></a>Integrated Defibrillator | Present |  |
 | <a id="content-root-4-0-12"></a>Integrated Shield Repair | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13). |
@@ -110,7 +110,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-4-12"></a>Dockmaster's Detector | Present |  |
 | <a id="content-root-4-4-13"></a>Mountaineer’s Detector | Present |  |
 | <a id="content-root-4-4-14"></a>Powered Descender | Present |  |
-| <a id="content-root-4-4-15"></a>Snap Hook | Almost complete | Raid leaves out the hook's own spread, so a frame sent with the hook in hand makes the client settle its spread at rest again. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-2-12), [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-4-4-15"></a>Snap Hook | Almost complete | Raid leaves out the hook's own spread, so a frame sent with the hook in hand makes the client settle its spread at rest again. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-2-12), [Crafting](core-mechanics.md#content-root-0-4-5). |
 | <a id="content-root-4-4-16"></a>Flame Spray | Present |  |
 | <a id="content-root-4-4-17"></a>Tether Launcher | Present |  |
 
@@ -175,14 +175,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-4-6-0-0"></a>Chemicals | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-0-1"></a>Fabric | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-0-2"></a>Stencil Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-0-3"></a>Planks | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-0-4"></a>Plastic Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-0-5"></a>Rubber Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-0-6"></a>Metal Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-0-7"></a>Sheet Metal | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-4-6-0-0"></a>Chemicals | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-0-1"></a>Fabric | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-0-2"></a>Stencil Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-0-3"></a>Planks | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-0-4"></a>Plastic Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-0-5"></a>Rubber Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-0-6"></a>Metal Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-0-7"></a>Sheet Metal | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
 
 <a id="content-root-4-6-1"></a>
 
@@ -190,54 +190,54 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-4-6-1-0"></a>Moss | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-1"></a>Advanced ARC Powercell | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-2"></a>Amplified Fragments | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-3"></a>Propellant Valve Assembly | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-4"></a>Pressure Regulator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-5"></a>Fluted Rotor Core | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-6"></a>Pneumatic Actuator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-7"></a>Battery | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-8"></a>Canister | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-9"></a>Emperor Modulator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-10"></a>ARC Plated Coupler | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-11"></a>ARC Insulated Coupler | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-12"></a>ARC Conductive Coupler | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-13"></a>Amplification Module MK. I | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-14"></a>Complex Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-15"></a>Duct Tape | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-16"></a>Amplification Module MK. IV | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-17"></a>Exodus Modules | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-18"></a>Frigate Inductor | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-19"></a>Cable Stripper | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-20"></a>Hand Drill | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-21"></a>Laser Level | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-22"></a>Radial Press | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-23"></a>Calculator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-24"></a>Simple Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-25"></a>Amplification Module MK. V | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-26"></a>Light Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-27"></a>Magnet | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-28"></a>ARC Powercell | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-29"></a>ARC Alloy | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-30"></a>ARC Circuitry | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-31"></a>ARC Motion Core | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-32"></a>Heavy Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-33"></a>Medium Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-34"></a>Oil | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-35"></a>Processor | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-36"></a>Amplification Module MK. III | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-37"></a>Rope | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-38"></a>Sensors | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-39"></a>Shotgun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-40"></a>Speaker Component | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-41"></a>Steel Spring | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-42"></a>Synthesized Fuel | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-43"></a>Syringe | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-44"></a>Great Mullein | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-45"></a>Amplification Module MK. II | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-46"></a>Voltage Converter | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-1-47"></a>Wires | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-4-6-1-0"></a>Moss | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-1"></a>Advanced ARC Powercell | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-2"></a>Amplified Fragments | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-3"></a>Propellant Valve Assembly | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-4"></a>Pressure Regulator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-5"></a>Fluted Rotor Core | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-6"></a>Pneumatic Actuator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-7"></a>Battery | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-8"></a>Canister | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-9"></a>Emperor Modulator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-10"></a>ARC Plated Coupler | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-11"></a>ARC Insulated Coupler | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-12"></a>ARC Conductive Coupler | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-13"></a>Amplification Module MK. I | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-14"></a>Complex Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-15"></a>Duct Tape | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-16"></a>Amplification Module MK. IV | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-17"></a>Exodus Modules | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-18"></a>Frigate Inductor | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-19"></a>Cable Stripper | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-20"></a>Hand Drill | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-21"></a>Laser Level | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-22"></a>Radial Press | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-23"></a>Calculator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-24"></a>Simple Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-25"></a>Amplification Module MK. V | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-26"></a>Light Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-27"></a>Magnet | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-28"></a>ARC Powercell | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-29"></a>ARC Alloy | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-30"></a>ARC Circuitry | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-31"></a>ARC Motion Core | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-32"></a>Heavy Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-33"></a>Medium Gun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-34"></a>Oil | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-35"></a>Processor | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-36"></a>Amplification Module MK. III | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-37"></a>Rope | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-38"></a>Sensors | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-39"></a>Shotgun Parts | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-40"></a>Speaker Component | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-41"></a>Steel Spring | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-42"></a>Synthesized Fuel | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-43"></a>Syringe | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-44"></a>Great Mullein | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-45"></a>Amplification Module MK. II | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-46"></a>Voltage Converter | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-1-47"></a>Wires | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
 
 <a id="content-root-4-6-2"></a>
 
@@ -245,17 +245,17 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-4-6-2-0"></a>Advanced Electrical Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-1"></a>Advanced Mechanical Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-2"></a>Antiseptic | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-3"></a>Electrical Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-4"></a>Crude Explosives | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-5"></a>Magnetic Accelerator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-6"></a>Mechanical Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-7"></a>Mod Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-8"></a>Power Rod | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-9"></a>Explosive Compound | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-6-2-10"></a>Durable Cloth | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-4-6-2-0"></a>Advanced Electrical Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-1"></a>Advanced Mechanical Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-2"></a>Antiseptic | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-3"></a>Electrical Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-4"></a>Crude Explosives | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-5"></a>Magnetic Accelerator | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-6"></a>Mechanical Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-7"></a>Mod Components | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-8"></a>Power Rod | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-9"></a>Explosive Compound | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-6-2-10"></a>Durable Cloth | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
 
 <a id="content-root-4-7"></a>
 
@@ -513,19 +513,19 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-4-9-0"></a>Agave | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-1"></a>Apricot | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-2"></a>Lemon | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-3"></a>Mushroom | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-4"></a>Olives | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-5"></a>Prickly Pear | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-6"></a>Resin | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-7"></a>Candleberries | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-8"></a>Fertilizer | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-9"></a>Fossilized Lightning | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-10"></a>Roots | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-11"></a>Assorted Seeds | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-4-9-12"></a>Snowball | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-4-9-0"></a>Agave | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-1"></a>Apricot | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-2"></a>Lemon | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-3"></a>Mushroom | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-4"></a>Olives | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-5"></a>Prickly Pear | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-6"></a>Resin | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-7"></a>Candleberries | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-8"></a>Fertilizer | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-9"></a>Fossilized Lightning | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-10"></a>Roots | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-11"></a>Assorted Seeds | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-4-9-12"></a>Snowball | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
 
 <a id="content-root-4-10"></a>
 

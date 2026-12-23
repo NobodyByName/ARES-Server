@@ -210,7 +210,7 @@ globalThis.AresContent = {
               "name": "Durability and repair",
               "id": "durability",
               "status": "present",
-              "note": "Shields lose durability from hits, weapons from their shots, and the Workshop repairs gear; none of it is shown in a live run yet."
+              "note": "Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids; none of it is shown in a live run yet."
             },
             {
               "name": "Augment skills",
@@ -281,7 +281,14 @@ globalThis.AresContent = {
             {
               "name": "Recycling in raids",
               "id": "field-salvage",
-              "status": "missing"
+              "status": "present",
+              "note": "A raider can take a whole stack apart in a raid for some of its materials, and gets mods and loaded rounds back; not yet shown in a live run. Repairs in raids need a skill."
+            },
+            {
+              "name": "Crafting in raids",
+              "id": "field-crafting",
+              "status": "present",
+              "note": "Needs a skill, and more skills add recipes. The materials are taken when the craft is done, and only if there is room for the item; not yet shown in a live run."
             },
             {
               "name": "Crafting",
@@ -322,7 +329,7 @@ globalThis.AresContent = {
               "name": "Skill tree",
               "id": "skill-tree",
               "status": "working",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 37 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 42 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
             },
             {
               "name": "Quests",
@@ -7721,8 +7728,8 @@ globalThis.AresContent = {
             {
               "name": "Bonus Field Craft Recipes Oct Tree",
               "technical": "DA_CharacterSkill_BonusFieldCraftRecipes_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but there is no crafting in raids yet."
+              "status": "present",
+              "note": "Adds recipes to crafting in raids; not yet shown in a live run."
             },
             {
               "name": "Breach Gift Oct Tree",
@@ -7828,8 +7835,8 @@ globalThis.AresContent = {
             {
               "name": "Expert Scavenging",
               "technical": "DA_CharacterSkill_ExpertScavenging",
-              "status": "missing",
-              "note": "Can be unlocked, but does nothing yet."
+              "status": "present",
+              "note": "Recycling an item in a raid gives all its materials; not yet shown in a live run."
             },
             {
               "name": "Fall Damage Oct Tree",
@@ -7856,8 +7863,8 @@ globalThis.AresContent = {
             {
               "name": "Field Repair",
               "technical": "DA_CharacterSkill_FieldRepair",
-              "status": "missing",
-              "note": "Can be unlocked, but gear cannot be repaired in raids yet."
+              "status": "present",
+              "note": "Lets raiders repair their gear in raids; not yet shown in a live run. How much a repair restores is an estimate."
             },
             {
               "name": "Firearm Bash",
@@ -8001,8 +8008,8 @@ globalThis.AresContent = {
             {
               "name": "Super Field Crafting",
               "technical": "DA_CharacterSkill_SuperFieldCrafting",
-              "status": "missing",
-              "note": "Can be unlocked, but there is no crafting in raids yet."
+              "status": "present",
+              "note": "Adds the best recipes to crafting in raids, three of which also need their blueprint; not yet shown in a live run."
             },
             {
               "name": "Traversal Stamina Cost Oct Tree",
@@ -8013,8 +8020,8 @@ globalThis.AresContent = {
             {
               "name": "Unlock Field Craft Oct Tree",
               "technical": "DA_CharacterSkill_UnlockFieldCraft_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but there is no crafting in raids yet."
+              "status": "present",
+              "note": "Opens crafting in raids; not yet shown in a live run."
             },
             {
               "name": "Vault Spring Oct Tree",

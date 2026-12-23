@@ -43,7 +43,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-1-0"></a>Ferro | Almost complete | Waiting on: [PvP damage](core-mechanics.md#content-root-0-2-5), [Fitting weapon mods](core-mechanics.md#content-root-0-2-11), [Durability and repair](core-mechanics.md#content-root-0-2-12), [Dropping and picking up items](core-mechanics.md#content-root-0-3-2), [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-3-0-1-0"></a>Ferro | Almost complete | Waiting on: [PvP damage](core-mechanics.md#content-root-0-2-5), [Fitting weapon mods](core-mechanics.md#content-root-0-2-11), [Durability and repair](core-mechanics.md#content-root-0-2-12), [Dropping and picking up items](core-mechanics.md#content-root-0-3-2), [Crafting](core-mechanics.md#content-root-0-4-5). |
 | <a id="content-root-3-0-1-1"></a>Aphelion | Working | Draws, aims, charges, fires its bursts and reloads. |
 | <a id="content-root-3-0-1-2"></a>Amplified Aphelion | Present |  |
 | <a id="content-root-3-0-1-3"></a>Amplified Aphelion (Bigger Mag) | Present |  |
@@ -195,7 +195,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-3-1-0"></a>Energy Clip | Working | Loaded into its guns. Crafting and looting it are in, but not yet shown in a live run. |
-| <a id="content-root-3-1-1"></a>Heavy Ammo | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
+| <a id="content-root-3-1-1"></a>Heavy Ammo | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
 | <a id="content-root-3-1-2"></a>Launcher Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
 | <a id="content-root-3-1-3"></a>Light Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
 | <a id="content-root-3-1-4"></a>Medium Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
