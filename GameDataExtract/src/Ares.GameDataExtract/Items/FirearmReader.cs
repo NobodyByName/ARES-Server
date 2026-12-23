@@ -11,7 +11,8 @@ namespace Ares.GameDataExtract.Items;
 /// <summary>
 /// Reads the firearms of the catalogue: the item classes deriving from <c>UFirearmItem</c> or <c>ULauncherItem</c>, from
 /// their class default objects, and what their data assets say about their quality and their actor. What qualities and
-/// upgrades change comes from <see cref="WeaponModifierReader"/>, the projectile from <see cref="FirearmProjectileReader"/>.
+/// upgrades change comes from <see cref="WeaponModifierReader"/>, the projectile from <see cref="FirearmProjectileReader"/>,
+/// the spread and recoil from <see cref="WeaponHandlingReader"/>.
 /// </summary>
 internal sealed class FirearmReader
 {
@@ -31,6 +32,7 @@ internal sealed class FirearmReader
     private readonly ArcBlueprints _blueprints;
     private readonly WeaponModifierReader _modifiers;
     private readonly FirearmProjectileReader _projectiles;
+    private readonly WeaponHandlingReader _handling;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public FirearmReader(ItemSources sources, ItemClasses classes, InventoryStructures structures, WeaponModifierReader modifiers)
@@ -41,6 +43,7 @@ internal sealed class FirearmReader
         _blueprints = new ArcBlueprints(sources);
         _modifiers = modifiers;
         _projectiles = new FirearmProjectileReader(sources);
+        _handling = new WeaponHandlingReader(sources);
     }
 
     /// <summary>Every firearm class of <paramref name="items"/>, ordered by class path (ordinal).</summary>
@@ -106,7 +109,9 @@ internal sealed class FirearmReader
             AiLoudness(item),
             quality,
             _modifiers.Qualities(type),
-            _modifiers.Upgrades(type));
+            _modifiers.Upgrades(type),
+            _handling.Spread(type),
+            _handling.Recoil(type));
 
         double Number(string member, double fallback) => _sources.Number(values, script, member, fallback);
     }

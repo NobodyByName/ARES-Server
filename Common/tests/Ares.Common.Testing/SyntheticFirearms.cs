@@ -48,5 +48,7 @@ public static class SyntheticFirearms
         AiLoudness: WeaponItemDefaults.AiLoudness,
         BaseQuality: 0,
         Qualities: [],
-        Upgrades: []);
+        Upgrades: [],
+        Spread: SpreadProfile.Default,
+        Recoil: RecoilProfile.Default);
 }

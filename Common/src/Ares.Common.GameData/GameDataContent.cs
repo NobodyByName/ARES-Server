@@ -46,6 +46,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.WeaponMods"/>.</summary>
     public ImmutableArray<WeaponModDefinition> WeaponMods { get; init; } = [];
 
+    /// <summary>The one row of <see cref="GameTables.SpreadSettings"/>.</summary>
+    public required SpreadSettings SpreadSettings { get; init; }
+
     /// <summary><see cref="GameTables.AmmoTypes"/>.</summary>
     public ImmutableArray<string> AmmoTypes { get; init; } = [];
 

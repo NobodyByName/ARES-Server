@@ -46,6 +46,7 @@ internal static class GameDataReader
         LoadoutFrames = directory.ReadTable(GameTables.LoadoutFrames, s_json.LoadoutFrameDefinition),
         Firearms = directory.ReadTable(GameTables.Firearms, s_json.FirearmDefinition),
         WeaponMods = directory.ReadTable(GameTables.WeaponMods, s_json.WeaponModDefinition),
+        SpreadSettings = Single(directory, GameTables.SpreadSettings, s_json.SpreadSettings),
         AmmoTypes = directory.ReadTable(GameTables.AmmoTypes, s_json.String),
         Shields = directory.ReadTable(GameTables.Shields, s_json.ShieldDefinition),
         HealingItems = directory.ReadTable(GameTables.HealingItems, s_json.HealingItemDefinition),

@@ -50,6 +50,8 @@ namespace Ares.Structs.Game.Inventory;
 /// <param name="BaseQuality">Quality level the item has when nothing gives it another (<c>BaseQualityLevel</c>), from 0.</param>
 /// <param name="Qualities">What each quality level changes, from 0 (<c>FixedWeaponQuailitySet</c>); empty when the firearm has no levels.</param>
 /// <param name="Upgrades">What each upgrade built into the item changes (<c>AppliedItemUpgrades</c>).</param>
+/// <param name="Spread">How far its shots stray (<c>DispersionProfile</c>).</param>
+/// <param name="Recoil">How it kicks (<c>RecoilProfile</c>).</param>
 public sealed record FirearmDefinition(
     string ItemClass,
     double ClipSize,
@@ -81,7 +83,9 @@ public sealed record FirearmDefinition(
     string AiLoudness,
     int BaseQuality,
     IReadOnlyList<WeaponModifiers> Qualities,
-    IReadOnlyList<WeaponModifiers> Upgrades);
+    IReadOnlyList<WeaponModifiers> Upgrades,
+    SpreadProfile Spread,
+    RecoilProfile Recoil);
 
 /// <summary>How a firearm's trigger fires (<c>EFiringMode</c>).</summary>
 public enum FiringMode

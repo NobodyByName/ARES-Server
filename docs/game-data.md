@@ -79,8 +79,8 @@ dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
 
 `--game`, `--keys` and `--out` are required. The seven raid maps take a minute or two, about 3.2 GB of memory
 and about 770 MB of disk; the Dam alone takes about 20 seconds and 150 MB of disk. It writes the global
-tables at the top of the output folder (items, firearms with what each tier, built-in upgrade and projectile does, weapon
-mods, menu item tables, item values, loot container types and classes with the
+tables at the top of the output folder (items, firearms with what each tier, built-in upgrade and projectile does and how
+they spread and kick, the spread every item shares, weapon mods, menu item tables, item values, loot container types and classes with the
 interactions a search counts as, loot tables, movement tables, the experience item and categories, the character
 skills, the raid maps; JSON, one file per table), each raid map's files under `maps/<map>/` (`TheDam_02_P`, `BuriedCity_01_P`, `Spaceport_01_P`,
 `TheBlueGate_01_P`, `RivenTides_01_P`, `FrozenTrail_01_P` for Pendola Pass and `MountainCompound_P` for Stella Montis: the

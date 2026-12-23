@@ -145,7 +145,7 @@ public sealed class WeaponModifierScriptTests
     [Fact]
     public void Stats_match_whatever_their_case_and_those_the_server_does_not_keep_are_left_out()
     {
-        WeaponModifiers changes = Run([Change("AIWeakSpotDamageMultiplier", Multiply, Float(1.5f)), Change("HorizontalRecoil", Multiply, Float(0.5f))]);
+        WeaponModifiers changes = Run([Change("AIWeakSpotDamageMultiplier", Multiply, Float(1.5f)), Change("Stability", Multiply, Float(0.5f))]);
 
         Assert.Equal(new KeyValuePair<WeaponStat, WeaponStatModifier>(WeaponStat.AiWeakSpotDamageMultiplier, new WeaponStatModifier(0, 1, 1.5)), Assert.Single(changes.Stats));
     }

@@ -32,6 +32,7 @@ public sealed class ItemCatalog
 
         WeaponMods = content.WeaponMods;
         WeaponModsByClass = GameDataIndex.Unique(WeaponMods.Select(mod => (mod.ItemClass, mod)), "weapon mod class", StringComparer.Ordinal);
+        SpreadSettings = content.SpreadSettings;
         AmmoTypes = content.AmmoTypes;
         Shields = content.Shields;
         ShieldsByClass = GameDataIndex.Unique(Shields.Select(shield => (shield.ItemClass, shield)), "shield class", StringComparer.Ordinal);
@@ -77,6 +78,9 @@ public sealed class ItemCatalog
 
     /// <summary>Weapon mod item classes by class path (<see cref="ItemDefinition.ItemClass"/>).</summary>
     public IReadOnlyDictionary<string, WeaponModDefinition> WeaponModsByClass { get; }
+
+    /// <summary>What the spread of every item in hand shares.</summary>
+    public SpreadSettings SpreadSettings { get; }
 
     /// <summary>
     /// Asset names of the ammunition the character's inventory state counts, in its order (the reserve array's order; a

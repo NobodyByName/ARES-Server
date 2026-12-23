@@ -29,6 +29,10 @@ public sealed class FirearmReaderTests
     private const string QualitySetScript = Script + "WeaponQualitySet";
     private const string UpgradeScript = Script + "ItemUpgradeNodeData";
     private const string ModScript = Script + "WeaponModItem";
+    private const string SpreadScript = Script + "DispersionStateDataAsset";
+    private const string RecoilScript = Script + "RecoilProfileDataAsset";
+    private const string SpreadStruct = "FDispersionBaseStateSettings";
+    private const string ModeStruct = "FDispersionBaseMode";
     private const string WorldItemScript = "/Script/Engine.Actor";
     private const string FunctionClass = "/Script/CoreUObject.Function";
     private const string GeneratedClass = "/Script/Engine.BlueprintGeneratedClass";
@@ -46,6 +50,7 @@ public sealed class FirearmReaderTests
     private const string EmptyUpgrade = "/Game/Weapons/DA_EmptyUpgrade";
     private const string Mod = "/Game/Weapons/BP_Magazine";
     private const string ModBase = "/Game/Weapons/BP_MagazineBase";
+    private const string Profile = "/Game/Weapons/DA_Profile";
 
     private const string ExplosiveTag = "Attribute.Damage.Explosive";
     private const string LevelsMember = "NumbersByLevel";
@@ -63,6 +68,7 @@ public sealed class FirearmReaderTests
     [
         FirearmScript, LauncherScript, ProjectileScript, HitTargetScript, SphereScript, QualitySetScript, UpgradeScript, ModScript, WorldItemScript, FunctionClass,
         GeneratedClass, AddFunction, LevelFunction, GameplayEffectSchemas.GameplayEffectClass, ItemAssetSchemas.ProjectileMovementClass, ChargedBurstScript, BeamScript,
+        SpreadScript, RecoilScript,
     ];
 
     /// <summary>The names the functions and the member list of a class with a function use.</summary>
@@ -120,6 +126,52 @@ public sealed class FirearmReaderTests
         Assert.Equal(new LoopingReload(0.75, WeaponItemDefaults.LoopingReloadLoopSeconds, WeaponItemDefaults.LoopingReloadExitSeconds, 2),
             Read(Blueprint(Weapon, FirearmScript, Block("UFirearmItem", ("bLoopingReloads", [1]), entry, amount))).LoopingReload);
         Assert.Null(Read(Blueprint(Weapon, FirearmScript, Block("UFirearmItem", entry, amount))).LoopingReload);
+    }
+
+    [Fact]
+    public void A_firearm_spreads_as_the_profile_its_class_or_its_parents_name()
+    {
+        byte[] moving = Block(ModeStruct, ("Dispersion", BitConverter.GetBytes(3.5)), ("ModifierMode", [(byte)SpreadModifierMode.Override]),
+            ("bOverrideZoomDispersion", [1]), ("ZoomDispersionScale", BitConverter.GetBytes(0.5)));
+        byte[] settings = Block(SpreadStruct, ("StandMoving", moving), ("FireDispersionGainPattern", Curve((0, 1.5f), (4, 2.5f))), ("SampleCount", BitConverter.GetBytes(4)),
+            ("MaxDispersion", BitConverter.GetBytes(12.0)), ("bLinearRecovery", [1]));
+
+        SpreadProfile spread = Read(
+            Blueprint(Weapon, WeaponBase),
+            Blueprint(WeaponBase, FirearmScript, Block("UFirearmItem", ("DispersionProfile", BitConverter.GetBytes(FirstReference))), [Profile]),
+            Asset(Profile, SpreadScript, Block("UDispersionStateDataAsset", ("Settings", settings)))).Spread;
+
+        Assert.Equal(SpreadMode.Default with { Amount = 3.5, ModifierMode = SpreadModifierMode.Override, OverridesZoom = true, ZoomScale = 0.5 },
+            spread.Modes[(int)SpreadState.StandMoving]);
+        Assert.Equal(SpreadMode.Default, spread.Modes[(int)SpreadState.Standing]);
+        Assert.Equal([new FloatCurveKey(0, 1.5f, CurveInterpolation.Linear, 0, 0), new FloatCurveKey(4, 2.5f, CurveInterpolation.Linear, 0, 0)], spread.FireGain);
+        Assert.Equal((4, 12.0, true), (spread.FireGainSamples, spread.Maximum, spread.LinearRecovery));
+        Assert.Equal((SpreadProfile.Default.Minimum, SpreadProfile.Default.ZoomScale, SpreadProfile.Default.PopSeconds), (spread.Minimum, spread.ZoomScale, spread.PopSeconds));
+    }
+
+    [Fact]
+    public void A_firearm_kicks_as_the_profile_its_class_names()
+    {
+        byte[] profile = Block("FRecoilProfile", ("RecoilCurvePitch", Curve((0, 0), (5, 3))), ("YawProceduralRange", [.. BitConverter.GetBytes(-0.25), .. BitConverter.GetBytes(0.75)]),
+            ("RecoverySpeed", BitConverter.GetBytes(-1.0)), ("SampleCount", BitConverter.GetBytes(5)));
+
+        RecoilProfile recoil = Read(
+            Blueprint(Weapon, FirearmScript, Block("UFirearmItem", ("RecoilProfile", BitConverter.GetBytes(FirstReference))), [Profile]),
+            Asset(Profile, RecoilScript, Block("URecoilProfileDataAsset", ("Profile", profile)))).Recoil;
+
+        Assert.Equal([0f, 3f], recoil.Pitch.Select(key => key.Value));
+        Assert.Empty(recoil.Yaw);
+        Assert.Equal((new RecoilRange(-0.25, 0.75), RecoilProfile.Default.PitchRange), (recoil.YawRange, recoil.PitchRange));
+        Assert.Equal((-1.0, 5, RecoilProfile.Default.LerpSpeed), (recoil.RecoverySeconds, recoil.Samples, recoil.LerpSpeed));
+    }
+
+    [Fact]
+    public void A_firearm_without_profiles_spreads_and_kicks_as_the_defaults()
+    {
+        FirearmDefinition firearm = Read(Blueprint(Weapon, FirearmScript));
+
+        Assert.Same(SpreadProfile.Default, firearm.Spread);
+        Assert.Same(RecoilProfile.Default, firearm.Recoil);
     }
 
     [Theory]
@@ -302,6 +354,17 @@ public sealed class FirearmReaderTests
             [(ShortName(path), PackageObjectIndex.Null, PackageObjectIndex.FromScriptPath(UpgradeScript), ClassHash, [.. block, .. Trailer()])],
             importedPackages: mod is null ? null : [mod], importedHashes: [ClassHash], imports: mod is null ? null : [Import(0, 0)]));
     }
+
+    /// <summary>A data asset of the script class <paramref name="script"/> with the property block <paramref name="block"/>.</summary>
+    private static CookedPackage Asset(string path, string script, byte[] block) => CookedPackage.Parse(SyntheticArchives.Package(path,
+        [(ShortName(path), PackageObjectIndex.Null, PackageObjectIndex.FromScriptPath(script), ClassHash, [.. block, .. Trailer()])]));
+
+    /// <summary>A curve member with linear keys of its own.</summary>
+    private static byte[] Curve(params (float Time, float Value)[] keys) => Block(EngineStructs.RuntimeFloatCurve, ("EditorCurveData", Block(EngineStructs.RichCurve, ("Keys",
+    [
+        .. BitConverter.GetBytes(keys.Length),
+        .. keys.SelectMany(key => (byte[])[0, 0, 0, .. BitConverter.GetBytes(key.Time), .. BitConverter.GetBytes(key.Value), .. new byte[16]]),
+    ]))));
 
     /// <summary>
     /// The function <paramref name="name"/> of a class with the names <see cref="s_functionNames"/> whose first reference is

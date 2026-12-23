@@ -1,8 +1,7 @@
 namespace Ares.Structs.Game.Inventory;
 
 /// <summary>
-/// The weapon stats (<c>FWeaponModifiers</c>) the raid server simulates or deals damage with. Recoil and dispersion are the
-/// client's own simulation and are not kept.
+/// The weapon stats (<c>FWeaponModifiers</c>) the raid server simulates or deals damage with.
 /// </summary>
 public enum WeaponStat
 {
@@ -59,6 +58,48 @@ public enum WeaponStat
 
     /// <summary>Launch speed of a projectile (<c>LaunchSpeed</c>).</summary>
     LaunchSpeed,
+
+    /// <summary>Spread at rest (<c>BaseDispersion</c>).</summary>
+    BaseDispersion,
+
+    /// <summary>Ratio of the spread at rest while aiming (<c>ZoomDispersionScale</c>).</summary>
+    ZoomDispersionScale,
+
+    /// <summary>The most spread moving adds (<c>VelocityDispersionMax</c>).</summary>
+    VelocityDispersionMax,
+
+    /// <summary>What the spread of moving loses per second (<c>VelocityDispersionRecovery</c>).</summary>
+    VelocityDispersionRecovery,
+
+    /// <summary>Spread a shot adds (<c>FireDispersionGain</c>).</summary>
+    FireDispersionGain,
+
+    /// <summary>The most spread shots add together (<c>FireDispersionMax</c>).</summary>
+    FireDispersionMax,
+
+    /// <summary>Time the spread of shots takes to go away (<c>DispersionRecoverySpeed</c>).</summary>
+    DispersionRecoverySpeed,
+
+    /// <summary>Ratio of that time while aiming (<c>ZoomDispersionRecoveryScale</c>).</summary>
+    ZoomDispersionRecoveryScale,
+
+    /// <summary>Upward recoil of a shot (<c>VerticalRecoil</c>).</summary>
+    VerticalRecoil,
+
+    /// <summary>Sideways recoil of a shot (<c>HorizontalRecoil</c>).</summary>
+    HorizontalRecoil,
+
+    /// <summary>Ratio of the recoil of a shot while aiming (<c>ZoomRecoilGainMultiplier</c>).</summary>
+    ZoomRecoilGainMultiplier,
+
+    /// <summary>Wait after a shot before the recoil goes away (<c>RecoilRecoveryDelay</c>).</summary>
+    RecoilRecoveryDelay,
+
+    /// <summary>Time the recoil takes to go away (<c>RecoilRecoveryTime</c>).</summary>
+    RecoilRecoveryTime,
+
+    /// <summary>Ratio of that time while aiming (<c>ZoomRecoilRecoveryScale</c>).</summary>
+    ZoomRecoilRecoveryScale,
 }
 
 /// <summary>

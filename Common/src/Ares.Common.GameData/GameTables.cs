@@ -47,6 +47,9 @@ public static class GameTables
     /// <summary>Every weapon mod item class (<see cref="WeaponModDefinition"/>), ordered by class path (ordinal).</summary>
     public const string WeaponMods = "weapon-mods.json";
 
+    /// <summary>What the spread of every item shares (<see cref="Ares.Structs.Game.Inventory.SpreadSettings"/>), one row.</summary>
+    public const string SpreadSettings = "spread-settings.json";
+
     /// <summary>
     /// Asset names (strings) of the ammunition the character's inventory state counts, in its order: a firearm's
     /// ammunition index is its ammunition's position here, and the reserve array follows the same order. A usable item's

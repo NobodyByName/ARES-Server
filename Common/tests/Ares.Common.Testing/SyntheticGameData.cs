@@ -174,6 +174,7 @@ public sealed class SyntheticGameData
                 .. CharacterGraphLayout.Transitions.Select(transition => transition.ClassName),
             ],
             GameplayTags = NetworkTags(),
+            SpreadSettings = new SpreadSettings(SpreadProfile.Default, new SpreadCurves([], [], [], [], [], [], [])),
             SnapHookItem = new SnapHookItemDefaults("/Game/Synthetic/DA_Item_SnapHook", 1800, 60),
             ZiplineDefaults = new ZiplineLineDefaults(500, new Transform(Quaternion.Identity, new Vector3D(0, 0, 225), Vector3D.One), new Vector3D(0, 0, -95), 270),
             PlayerHealth = new PlayerHealthDefinition("/Game/Synthetic/BP_Raider.BP_Raider_C", 100, 175, 1, false,

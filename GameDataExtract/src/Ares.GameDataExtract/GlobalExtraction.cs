@@ -194,6 +194,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.LoadoutFrames, items.LoadoutFrames, json.LoadoutFrameDefinition);
         writer.WriteTable(GameTables.Firearms, items.Firearms, json.FirearmDefinition);
         writer.WriteTable(GameTables.WeaponMods, items.WeaponMods, json.WeaponModDefinition);
+        writer.WriteTable(GameTables.SpreadSettings, [items.SpreadSettings], json.SpreadSettings);
         writer.WriteTable(GameTables.AmmoTypes, items.AmmoTypes, json.String);
         writer.WriteTable(GameTables.Shields, items.Shields, json.ShieldDefinition);
         writer.WriteTable(GameTables.HealingItems, items.HealingItems, json.HealingItemDefinition);

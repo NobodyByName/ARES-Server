@@ -21,6 +21,7 @@ internal sealed record ItemTables(
     ImmutableArray<FirearmDefinition> Firearms,
     ImmutableArray<string> AmmoTypes,
     ImmutableArray<WeaponModDefinition> WeaponMods,
+    SpreadSettings SpreadSettings,
     ImmutableArray<ShieldDefinition> Shields,
     ImmutableArray<HealingItemDefinition> HealingItems,
     ImmutableArray<PickupBody> PickupBodies,
@@ -29,8 +30,8 @@ internal sealed record ItemTables(
 
 /// <summary>
 /// Extracts the global item tables from the installed game: the usable-item catalogue, the item value cache, the items'
-/// display tags and display names, the world item class list, augments, loadout frames, firearm classes and the ammunition order, weapon mod and shield classes, healing items,
-/// the bodies items fall with and the menu item definitions.
+/// display tags and display names, the world item class list, augments, loadout frames, firearm classes, the spread items share and the ammunition order, weapon mod and shield
+/// classes, healing items, the bodies items fall with and the menu item definitions.
 /// </summary>
 internal static class ItemExtractor
 {
@@ -57,6 +58,7 @@ internal static class ItemExtractor
             new FirearmReader(sources, classes, structures, modifiers).Read(items),
             AmmoTypeReader.Read(sources),
             ItemDefinitionReaders.WeaponMods(sources, structures, modifiers, items),
+            new WeaponHandlingReader(sources).Settings(),
             ItemDefinitionReaders.Shields(sources, classes, items),
             HealingItemReader.Read(sources, classes, items),
             PickupBodyReader.Read(packages, items),

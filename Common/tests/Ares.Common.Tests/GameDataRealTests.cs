@@ -57,6 +57,27 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Every_firearm_holds_the_spread_and_the_recoil_of_its_profiles()
+    {
+        SpreadSettings shared = Data.Items.SpreadSettings;
+        FirearmDefinition[] firearms = [.. Data.Items.FirearmsByClass.Values];
+
+        Assert.All(firearms, firearm =>
+        {
+            Assert.Equal(Enum.GetValues<SpreadState>().Length, firearm.Spread.Modes.Count);
+            Assert.True(firearm.Spread.Maximum >= firearm.Spread.Minimum, firearm.ItemClass);
+            Assert.True(firearm.Recoil.Pitch.Zip(firearm.Recoil.Pitch.Skip(1)).All(pair => pair.First.Time < pair.Second.Time), firearm.ItemClass);
+        });
+        Assert.True(firearms.Select(firearm => firearm.Spread.Modes[(int)SpreadState.Standing].Amount).Distinct().Count() > 1, "every firearm spreads alike");
+        Assert.True(firearms.Count(firearm => firearm.Recoil.Pitch.Count > 1) > firearms.Length / 2, "few firearms have a recoil curve");
+        Assert.True(shared.Shared.Modes[(int)SpreadState.Crouching].Amount < shared.Shared.Modes[(int)SpreadState.Sprinting].Amount);
+        Assert.All([shared.Curves.Crouching, shared.Curves.Standing, shared.Curves.Moving, shared.Curves.Sprinting, shared.Curves.Falling, shared.Curves.Uncontrollable],
+            curve => Assert.Equal((0f, 1f), (curve[0].Value, curve[^1].Value)));
+        Assert.Equal(0, shared.Curves.Zoom[0].Value, 1e-6f);
+        Assert.Equal(1, shared.Curves.Zoom[^1].Value, 1e-6f);
+    }
+
+    [RealDataFact]
     public void Healing_items_hold_the_use_values_of_their_classes()
     {
         ItemCatalog items = Data.Items;
