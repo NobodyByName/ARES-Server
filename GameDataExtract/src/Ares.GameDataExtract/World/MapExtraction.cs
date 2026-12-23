@@ -26,7 +26,7 @@ internal sealed record MapExtraction
     public required string Name { get; init; }
 
     /// <summary>What the map brings to the global tables.</summary>
-    public MapContribution Contribution => new(ContainerClasses, Rules is { } rules
+    public MapContribution Contribution => new(Name, ContainerClasses, Rules is { } rules
         ? [.. rules.Extraction.Models.SelectMany(model => model.Buttons).Select(button => button.AnimationContainer)
             .Concat([rules.Hatches.Hatch.Unlock.AnimationContainer, rules.Hatches.Hatch.Extract.AnimationContainer]).OfType<string>()]
         : []);

@@ -572,7 +572,7 @@ internal static class LootSettingsContent
 
         public void ContainerClass(string path, string where)
         {
-            if (data.Loot.FindContainerClass(path) is null)
+            if (data.OtherMaps.IsEmpty && data.Loot.FindContainerClass(path) is null)
             {
                 throw invalid($"{where}: the game data has no container class {path}");
             }

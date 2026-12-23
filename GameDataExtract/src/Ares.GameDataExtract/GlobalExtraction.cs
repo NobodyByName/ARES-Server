@@ -60,7 +60,7 @@ internal sealed record GlobalExtraction
             GameplayTags = gameplayTags,
             Movement = MovementExtractor.Extract(packages),
             Loot = loot,
-            Assets = gameAssetTables ? ReadAssets(packages, registry, layouts, loot, maps.SelectMany(map => map.ExtractionAnimations), scenarios) : null,
+            Assets = gameAssetTables ? ReadAssets(packages, registry, layouts, loot, maps, scenarios) : null,
             ReadTime = Stopwatch.GetElapsedTime(start),
         };
     }
@@ -76,11 +76,15 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.LootContainerClasses, Loot.ContainerClasses, json.LootContainerClass);
         writer.WriteTable(GameTables.StaticValueLootTables, Loot.ValueTables, json.StaticValueLootTable);
         writer.WriteTable(GameTables.SkillLootTables, Loot.SkillTables, json.SkillLootTable);
-        if (Assets is not { } assets)
+        if (Assets is not null)
         {
-            return;
+            WriteAssets(writer, Assets);
         }
+    }
 
+    private static void WriteAssets(GameDataWriter writer, GameAssetTables assets)
+    {
+        GameDataJsonContext json = GameDataJsonContext.Default;
         WriteItems(writer, assets.Items);
         writer.WriteTable(GameTables.ArcDamageModels, assets.ArcDamage, json.ArcDamageModel);
         writer.WriteTable(GameTables.ArcWeapons, assets.ArcWeapons.Sets, json.ArcWeaponSet);
@@ -107,20 +111,20 @@ internal sealed record GlobalExtraction
     public void Describe(TextWriter output)
     {
         output.WriteLine("Global tables:");
-        if (Assets is { } assets)
+        if (Assets is not null)
         {
-            ItemTables items = assets.Items;
+            ItemTables items = Assets.Items;
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {assets.Cosmetics.Length:N0} cosmetic items, {assets.Emotes.Emotes.Count:N0} emotes, {assets.Skills.Length:N0} character skills"));
+                $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {Assets.Cosmetics.Length:N0} cosmetic items, {Assets.Emotes.Emotes.Count:N0} emotes, {Assets.Skills.Length:N0} character skills"));
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"ARC tables: {assets.ArcDamage.Length:N0} damage models, {assets.ArcWeapons.Sets.Length:N0} weapon sets, {assets.EnemyTables.Length:N0} enemy tables, {assets.ArcSpawnCosts.Length:N0} spawn costs"));
-            foreach (SkippedArcCapability skipped in assets.ArcWeapons.Skipped.Concat(assets.ArcExplosions.Skipped).Concat(assets.ArcFlames.Skipped))
+                $"ARC tables: {Assets.ArcDamage.Length:N0} damage models, {Assets.ArcWeapons.Sets.Length:N0} weapon sets, {Assets.EnemyTables.Length:N0} enemy tables, {Assets.ArcSpawnCosts.Length:N0} spawn costs"));
+            foreach (SkippedArcCapability skipped in Assets.ArcWeapons.Skipped.Concat(Assets.ArcExplosions.Skipped).Concat(Assets.ArcFlames.Skipped))
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"ARC capability not extracted: {skipped.ArcClass} capability {skipped.Id} ({skipped.Name}): {skipped.Reason}"));
             }
 
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"Interaction animation tables: {assets.Animations.Containers.Length:N0} containers ({assets.Animations.Containers.Count(container => container.Alignment != InteractionAlignment.None):N0} aligned), {assets.Animations.TagBased.Length:N0} tag-based entries"));
+                $"Interaction animation tables: {Assets.Animations.Containers.Length:N0} containers ({Assets.Animations.Containers.Count(container => container.Alignment != InteractionAlignment.None):N0} aligned), {Assets.Animations.TagBased.Length:N0} tag-based entries"));
         }
 
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -137,7 +141,7 @@ internal sealed record GlobalExtraction
     }
 
     private static GameAssetTables ReadAssets(PackageCache packages, AssetRegistry registry, ScriptLayouts layouts, LootDefinitionData loot,
-        IEnumerable<string> extractionAnimations, IReadOnlyDictionary<string, string> scenarios)
+        IReadOnlyList<MapContribution> maps, IReadOnlyDictionary<string, string> scenarios)
     {
         ItemSources sources = new(packages, registry, layouts);
         ItemTables items = ItemExtractor.Extract(packages, registry, layouts);
@@ -158,9 +162,10 @@ internal sealed record GlobalExtraction
             PlayerDownedReader.Read(sources, PlayerClasses.Pawn.Class, items.ItemsDestroyedWithOwner),
             ExperienceReader.Read(registry),
             new CharacterSkillReader(sources).Read(),
-            RaidMapReader.Read(sources, scenarios),
+            RaidMapReader.Read(sources, [.. maps.Select(map => map.World)], scenarios),
             ZiplineDefaultsReader.Read(new MapRuleSources(packages, layouts)),
-            InteractionAnimationReader.Read(packages, layouts, loot.ContainerClasses.Select(row => row.SearchAnimation).OfType<string>(), extractionAnimations),
+            InteractionAnimationReader.Read(packages, layouts, loot.ContainerClasses.Select(row => row.SearchAnimation).OfType<string>(),
+                maps.SelectMany(map => map.ExtractionAnimations)),
             DeathAnimationReader.Read(packages, layouts));
     }
 
@@ -223,6 +228,7 @@ internal sealed record GlobalExtraction
 }
 
 /// <summary>What a map brings to the global tables.</summary>
+/// <param name="World">The map's world name, which gets a row in the raid maps.</param>
 /// <param name="ContainerClasses">The container Blueprint classes its packages name.</param>
 /// <param name="ExtractionAnimations">The animation containers of its extraction points.</param>
-internal sealed record MapContribution(IReadOnlyList<string> ContainerClasses, IReadOnlyList<string> ExtractionAnimations);
+internal sealed record MapContribution(string World, IReadOnlyList<string> ContainerClasses, IReadOnlyList<string> ExtractionAnimations);

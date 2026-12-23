@@ -112,12 +112,12 @@ public sealed class GameDataSet
     public ImmutableArray<MapData> Maps { get; }
 
     /// <summary>
-    /// World names of the maps the game data has but that were not loaded (<see cref="MapSelection"/>). A name in the
-    /// content that no loaded map knows may belong to one of them.
+    /// World names of the maps that were not loaded: those of the game data left out (<see cref="MapSelection"/>), and the
+    /// raid maps it does not have. A name in the content that no loaded map knows may belong to one of them.
     /// </summary>
     public ImmutableArray<string> OtherMaps { get; }
 
-    /// <summary>The raid maps matchmaking knows, loaded or not, in <see cref="GameNames.Maps.All"/> order.</summary>
+    /// <summary>The raid maps of the game data, loaded or not, in <see cref="GameNames.Maps.All"/> order.</summary>
     public ImmutableArray<RaidMap> RaidMaps { get; }
 
     /// <summary>The game names a server treats specially, resolved.</summary>

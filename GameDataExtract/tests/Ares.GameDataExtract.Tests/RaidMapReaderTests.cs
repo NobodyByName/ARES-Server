@@ -32,11 +32,14 @@ public sealed class RaidMapReaderTests
     public void Each_raid_map_takes_the_location_with_its_asset_id_and_that_locations_scenario()
     {
         // The other level is no raid map, and the first location belongs to none of them.
-        RaidMap[] maps = [.. RaidMapReader.Join([new MatchmakableLevel("/Game/Maps/Range", 5), .. Levels().Reverse()], [new MatchmakingLocation("Location.Unknown", 6), .. Locations()], Scenarios())];
+        RaidMap[] maps = [.. RaidMapReader.Join(GameNames.Maps.All, [new MatchmakableLevel("/Game/Maps/Range", 5), .. Levels().Reverse()], [new MatchmakingLocation("Location.Unknown", 6), .. Locations()], Scenarios())];
 
         Assert.Equal(GameNames.Maps.All, maps.Select(map => map.World));
         Assert.Equal(new RaidMap(GameNames.Maps.Dam, $"/Game/Maps/{GameNames.Maps.Dam}", "Location.0", "Scenario 0", -100), maps[0]);
         Assert.Equal(new RaidMap(GameNames.Maps.BuriedCity, $"/Game/Maps/{GameNames.Maps.BuriedCity}", "Location.1", "Scenario 1", 101), maps[1]);
+
+        // A map that is not extracted may lack its assets.
+        Assert.Equal([maps[1]], RaidMapReader.Join([GameNames.Maps.BuriedCity], [.. Levels().Skip(1)], [.. Locations()], Scenarios()));
     }
 
     [Fact]
@@ -50,7 +53,7 @@ public sealed class RaidMapReaderTests
     }
 
     private static string Failure(IEnumerable<MatchmakableLevel> levels, IEnumerable<MatchmakingLocation> locations, IEnumerable<KeyValuePair<string, string>> scenarios) =>
-        Assert.Throws<InvalidDataException>(() => RaidMapReader.Join([.. levels], [.. locations], new Dictionary<string, string>(scenarios))).Message;
+        Assert.Throws<InvalidDataException>(() => RaidMapReader.Join(GameNames.Maps.All, [.. levels], [.. locations], new Dictionary<string, string>(scenarios))).Message;
 
     private static IEnumerable<MatchmakableLevel> Levels() => GameNames.Maps.All.Select((world, index) => new MatchmakableLevel($"/Game/Maps/{world}", Id(index)));
 

@@ -27,11 +27,13 @@ public sealed class MapSelectionTests
     {
         GameDataSet dam = GameDataSet.Load(RealGameData.Directory!, MapSelection.Only(GameNames.Maps.Dam) with { Navigation = false });
         Assert.Equal([GameNames.Maps.Dam], dam.Maps.Select(map => map.WorldName));
-        Assert.Equal(RealGameData.Data.Maps.Select(map => map.WorldName).Except([GameNames.Maps.Dam]).Order(StringComparer.Ordinal), dam.OtherMaps.Order(StringComparer.Ordinal));
+        Assert.Equal(GameNames.Maps.All.Except([GameNames.Maps.Dam]).Order(StringComparer.Ordinal), dam.OtherMaps.Order(StringComparer.Ordinal));
         Assert.Empty(dam.Map(GameNames.Maps.Dam).AirNavigation.Octrees);
         Assert.Empty(dam.Map(GameNames.Maps.Dam).GroundNavigation.Meshes);
         Assert.NotEmpty(RealGameData.Dam.AirNavigation.Octrees);
-        Assert.Empty(RealGameData.Data.OtherMaps);
+
+        // Data of fewer maps knows the raid maps it lacks, too.
+        Assert.Equal(GameNames.Maps.All.Except(RealGameData.Data.Maps.Select(map => map.WorldName)), RealGameData.Data.OtherMaps);
     }
 
     [RealDataFact]

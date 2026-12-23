@@ -6,7 +6,6 @@ using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Profiles;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Registry;
-using Ares.Structs.Game;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
@@ -49,11 +48,12 @@ internal static class RaidMapReader
             StringComparer.Ordinal);
     }
 
-    /// <summary>The raid maps, in <see cref="GameNames.Maps.All"/> order.</summary>
+    /// <summary>The raid maps of the game data, in the given order.</summary>
     /// <param name="sources">The asset sources.</param>
+    /// <param name="worlds">World names of the maps.</param>
     /// <param name="scenarios">The scenario name of each location tag.</param>
-    /// <exception cref="InvalidDataException">An asset does not decode, or a raid map has no single level asset, location or scenario name.</exception>
-    public static ImmutableArray<RaidMap> Read(ItemSources sources, IReadOnlyDictionary<string, string> scenarios)
+    /// <exception cref="InvalidDataException">An asset does not decode, or one of the maps has no single level asset, location or scenario name.</exception>
+    public static ImmutableArray<RaidMap> Read(ItemSources sources, IReadOnlyList<string> worlds, IReadOnlyDictionary<string, string> scenarios)
     {
         List<MatchmakableLevel> levels = [];
         List<MatchmakingLocation> locations = [];
@@ -67,15 +67,15 @@ internal static class RaidMapReader
                 .SelectMany(metaData => Locations(sources, sources.Package(metaData))));
         }
 
-        return Join(levels, locations, scenarios);
+        return Join(worlds, levels, locations, scenarios);
     }
 
-    /// <summary>The raid maps of <paramref name="levels"/>, in <see cref="GameNames.Maps.All"/> order.</summary>
-    /// <exception cref="InvalidDataException">A raid map has no single level, location or scenario name, or its asset id is out of range.</exception>
-    public static ImmutableArray<RaidMap> Join(IReadOnlyList<MatchmakableLevel> levels, IReadOnlyList<MatchmakingLocation> locations,
+    /// <summary>The raid maps <paramref name="worlds"/>, in the given order.</summary>
+    /// <exception cref="InvalidDataException">One of them has no single level, location or scenario name, or its asset id is out of range.</exception>
+    public static ImmutableArray<RaidMap> Join(IReadOnlyList<string> worlds, IReadOnlyList<MatchmakableLevel> levels, IReadOnlyList<MatchmakingLocation> locations,
         IReadOnlyDictionary<string, string> scenarios) =>
     [
-        .. GameNames.Maps.All.Select(world =>
+        .. worlds.Select(world =>
         {
             MatchmakableLevel level = Single(levels.Where(level => level.MapPackage.EndsWith("/" + world, StringComparison.Ordinal)), $"level asset of {world}");
             string tag = Single(locations.Where(location => location.AssetId == level.LocationAssetId), $"map selection location of {world}").Tag;

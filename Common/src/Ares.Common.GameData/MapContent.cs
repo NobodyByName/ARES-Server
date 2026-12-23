@@ -62,7 +62,7 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.DynamicLootGroups"/>; their spawner indices index <see cref="DynamicLootSpawners"/>.</summary>
     public ImmutableArray<DynamicLootGroupEntry> DynamicLootGroups { get; init; } = [];
 
-    /// <summary><see cref="MapTables.DynamicLootValues"/>, empty when the table is missing.</summary>
+    /// <summary><see cref="MapTables.DynamicLootValues"/>.</summary>
     public ImmutableArray<DynamicLootValueGroup> DynamicLootValues { get; init; } = [];
 
     /// <summary><see cref="MapTables.ArcSpawnNodes"/>; their subnode indices index the table itself.</summary>

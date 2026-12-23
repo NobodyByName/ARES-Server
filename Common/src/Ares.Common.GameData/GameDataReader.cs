@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization.Metadata;
 using Ares.Common.Maps;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
@@ -72,7 +73,7 @@ internal static class GameDataReader
             ? Single(directory, GameTables.DeathAnimations, s_json.DeathAnimationTable)
             : DeathAnimationTable.Empty,
         Maps = [.. MapNames(directory.Manifest).Where(maps.Includes).Select(name => ReadMap(directory, name, maps.Navigation))],
-        OtherMaps = [.. MapNames(directory.Manifest).Where(name => !maps.Includes(name))],
+        OtherMaps = [.. MapNames(directory.Manifest).Where(name => !maps.Includes(name)).Union(GameNames.Maps.All.Except(MapNames(directory.Manifest)))],
     };
 
     /// <summary>World names of the maps the manifest has a world table for, ordered by name (ordinal).</summary>
@@ -109,9 +110,7 @@ internal static class GameDataReader
             LootLimiters = directory.ReadTable(MapTables.LootLimiters(map), s_json.LootLimiter),
             DynamicLootSpawners = directory.ReadTable(MapTables.DynamicLootSpawners(map), s_json.DynamicLootSpawner),
             DynamicLootGroups = directory.ReadTable(MapTables.DynamicLootGroups(map), s_json.DynamicLootGroupEntry),
-            DynamicLootValues = directory.Contains(MapTables.DynamicLootValues(map))
-                ? directory.ReadTable(MapTables.DynamicLootValues(map), s_json.DynamicLootValueGroup)
-                : [],
+            DynamicLootValues = directory.ReadTable(MapTables.DynamicLootValues(map), s_json.DynamicLootValueGroup),
             ArcSpawnNodes = directory.ReadTable(MapTables.ArcSpawnNodes(map), s_json.ArcSpawnNode),
             Doors = directory.ReadTable(MapTables.Doors(map), s_json.DoorPlacement),
             ExploitPreventionAreas = directory.ReadTable(MapTables.ExploitPreventionAreas(map), s_json.ExploitPreventionAreaPlacement),
