@@ -45,8 +45,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
     private readonly Dictionary<ConnectionEvent, int> _counts = [];
     private readonly Dictionary<IPEndPoint, DeliveryPhase> _phases = [];
-    private (RaidWorld? World, int Pickups, int LootOpens, int BulletHits, int BulletPayloads, int ArcDamage, int ArcAlertness, int ArcShots, int PlayerDamage,
-        int PlayerHealing, int PlayerLife) _raid;
+    private (RaidWorld? World, int Pickups, int LootOpens, int BulletPayloads, int PlayerDamage, int PlayerHealing, int PlayerLife) _raid;
 
     private int _landingsLogged;
     private double _summaryAt;
@@ -142,7 +141,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
         if (_raid.World != raid)
         {
-            _raid = (raid, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            _raid = (raid, 0, 0, 0, 0, 0, 0);
             _landingsLogged = 0;
             LogLootSpawn(raid);
         }
@@ -159,7 +158,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
         }
 
         // Reported bullet hits, and the raw content of the first bullet proxy calls for checking the format.
-        foreach (string entry in raid.BulletHits.Events.Skip(_raid.BulletHits))
+        foreach (string entry in raid.BulletHits.Events.Take())
         {
             log.Write("raid_bullet_hit", entry);
         }
@@ -170,19 +169,19 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
         }
 
         // ARC damage, broken parts and deaths.
-        foreach (ArcDamageLogEntry entry in raid.Arcs.DamageEvents.Skip(_raid.ArcDamage))
+        foreach (ArcDamageLogEntry entry in raid.Arcs.DamageEvents.Take())
         {
             log.Write(entry.Name, entry.Entry);
         }
 
         // ARC alertness and target changes, with their causes.
-        foreach (ArcAlertnessLogEntry entry in raid.Arcs.AlertnessEvents.Skip(_raid.ArcAlertness))
+        foreach (ArcAlertnessLogEntry entry in raid.Arcs.AlertnessEvents.Take())
         {
             log.Write(WorldArcs.AlertnessEventName, entry.ToJson());
         }
 
         // ARC fire patterns, once their firing ends.
-        foreach (ArcShotLogEntry entry in raid.Arcs.ShotEvents.Skip(_raid.ArcShots))
+        foreach (ArcShotLogEntry entry in raid.Arcs.ShotEvents.Take())
         {
             log.Write(WorldArcs.ShotEventName, entry.ToJson());
         }
@@ -212,8 +211,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
         }
 
         _landingsLogged = raid.Landings.Events.Count;
-        _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.Events.Count, raid.BulletHits.RawPayloads.Count,
-            raid.Arcs.DamageEvents.Count, raid.Arcs.AlertnessEvents.Count, raid.Arcs.ShotEvents.Count, raid.PlayerDamage.Events.Count,
+        _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.RawPayloads.Count, raid.PlayerDamage.Events.Count,
             raid.HealingLog.Events.Count, raid.LifeLog.Events.Count);
     }
 

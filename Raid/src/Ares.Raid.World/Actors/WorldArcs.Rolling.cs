@@ -103,7 +103,7 @@ public sealed partial class WorldArcs
             }
 
             rolling.Leap = null;
-            _damageEvents.Add(new ArcDamageLogEntry(LeapEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {went} (clock {now:0.00})")));
+            DamageEvents.Add(new ArcDamageLogEntry(LeapEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {went} (clock {now:0.00})")));
         }
 
         foreach (WorldArc arc in _exploding)

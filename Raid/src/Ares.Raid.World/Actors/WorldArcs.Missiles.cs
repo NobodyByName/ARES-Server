@@ -174,7 +174,7 @@ public sealed partial class WorldArcs
         {
             ArcExplosion explosion = Explosion(missile.Weapon, missile.Weapon.Missile!);
             ArcBlastHits? hits = Reach(missile.Arc, explosion, origin);
-            _damageEvents.Add(new ArcDamageLogEntry(MissileEventName, string.Create(CultureInfo.InvariantCulture,
+            DamageEvents.Add(new ArcDamageLogEntry(MissileEventName, string.Create(CultureInfo.InvariantCulture,
                 $"{Describe(missile.Arc)} missile {missile.Number} exploded at ({origin.X:0}, {origin.Y:0}, {origin.Z:0}) after {missile.EndedAt - missile.FiredAt:0.00} s, reaching {hits?.Players.Count ?? 0} players and {hits?.Arcs.Count ?? 0} ARCs")));
             Hurt(missile.Arc, explosion, origin, hits, now);
         }

@@ -96,7 +96,7 @@ public sealed partial class WorldArcs
             double distance = situation.TargetFeet is { } feet ? ArcRoutes.Distance(Pose(arc).Location, feet) : double.PositiveInfinity;
             if (control.Update(now, situation, distance) is { } summary)
             {
-                _shotEvents.Add(new ArcShotLogEntry(arc.Index, arc.Class, summary));
+                ShotEvents.Add(new ArcShotLogEntry(arc.Index, arc.Class, summary));
             }
 
             if (control.Phase == ArcFirePhase.Idle)

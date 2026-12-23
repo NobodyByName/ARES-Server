@@ -62,6 +62,13 @@ public sealed class BulletHitTests
         Assert.Equal([BulletHitTarget.World, BulletHitTarget.Unresolved], sink.Hits.Select(hit => hit.Target));
         Assert.Equal((0, 0, 1, 1, 1), session.Channels.BulletHitCounts);
         Assert.Contains("undecoded", session.Raid.BulletHits.Events[^1], StringComparison.Ordinal);
+
+        // The log hands each entry out once and keeps none of them.
+        Assert.Equal(3, session.Raid.BulletHits.Events.Take().Count);
+        Assert.Empty(session.Raid.BulletHits.Events);
+        session.ComponentCall(ControllerChannel, session.Player.Controller, BulletProxyCall.ComponentName, Payload(FunctionNames.ServerHandleClientHit, [0x01], 3));
+        Assert.Contains("undecoded", Assert.Single(session.Raid.BulletHits.Events.Take()), StringComparison.Ordinal);
+        Assert.Empty(session.Raid.BulletHits.Events.Take());
     }
 
     [Fact]

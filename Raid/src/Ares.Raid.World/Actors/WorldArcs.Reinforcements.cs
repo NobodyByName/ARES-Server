@@ -265,7 +265,7 @@ public sealed partial class WorldArcs
         _collision?.WithoutFoliage.Raycast(point, Vector3.UnitZ, SkyReach, GameCollisionChannels.Minion, CollisionComplexity.Simple) is null;
 
     private void LogCall(WorldArc arc, double now, string what) =>
-        _damageEvents.Add(new ArcDamageLogEntry(CallEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {what} (clock {now:0.00})")));
+        DamageEvents.Add(new ArcDamageLogEntry(CallEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {what} (clock {now:0.00})")));
 
     private IArcMovement? MovementOf(ArcClass arc) =>
         _profiles?.GetValueOrDefault(arc) as IArcMovement ?? RollingData?.Profiles.GetValueOrDefault(arc);

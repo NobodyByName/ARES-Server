@@ -69,7 +69,7 @@ public sealed partial class WorldArcs
             : null;
     }
 
-    private void Note(string name, string entry) => _damageEvents.Add(new ArcDamageLogEntry(name, entry));
+    private void Note(string name, string entry) => DamageEvents.Add(new ArcDamageLogEntry(name, entry));
 
     private static string Place(Vector3D at) => string.Create(CultureInfo.InvariantCulture, $"({at.X:0}, {at.Y:0}, {at.Z:0})");
 

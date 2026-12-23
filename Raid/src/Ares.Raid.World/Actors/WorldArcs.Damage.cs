@@ -68,14 +68,13 @@ public sealed partial class WorldArcs
     /// <summary>Name of the log line of each death.</summary>
     public const string DiedEventName = "raid_arc_died";
 
-    private readonly List<ArcDamageLogEntry> _damageEvents = [];
     private uint _eventCounter;
 
     /// <summary>Told of each damage event, once it is applied.</summary>
     public Action<ArcDamageTaken>? Damaged { get; init; }
 
-    /// <summary>The raid's ARC damage events, oldest first.</summary>
-    public IReadOnlyList<ArcDamageLogEntry> DamageEvents => _damageEvents;
+    /// <summary>The raid's ARC damage events to log.</summary>
+    public EventLog<ArcDamageLogEntry> DamageEvents { get; } = [];
 
     /// <summary>Counts of the damage the raid's ARCs took.</summary>
     public ArcDamageCounts DamageCounts { get; private set; }
@@ -235,7 +234,7 @@ public sealed partial class WorldArcs
         }
 
         ArcDamageModel model = health.Model;
-        _damageEvents.Add(new ArcDamageLogEntry(DamageEventName, string.Create(CultureInfo.InvariantCulture,
+        DamageEvents.Add(new ArcDamageLogEntry(DamageEventName, string.Create(CultureInfo.InvariantCulture,
             $"{Describe(arc)} {what}; event 0x{damageEvent.EventId:x8}: {Changes(model, outcome)}; part hp {(outcome.Changes.FirstOrDefault(change => !change.Propagated) is { } changed ? changed.Health : 0):0.0}, frame hp {health.FrameHealth:0.0}/{model.Parts[model.FramePartId].MaxHealth:0}")));
         foreach (ArcPartChange change in outcome.Changes.Where(change => change.Reason == ArcDamageReason.Destroyed && change.PartId != model.FramePartId))
         {
@@ -277,7 +276,7 @@ public sealed partial class WorldArcs
     {
         DamageCounts = DamageCounts with { PartsDestroyed = DamageCounts.PartsDestroyed + 1 };
         bool stopped = part.Thruster && HitFlight(arc, motion) is { } flight && flight.BreakThruster(part.Bone);
-        _damageEvents.Add(new ArcDamageLogEntry(PartDestroyedEventName, string.Create(CultureInfo.InvariantCulture,
+        DamageEvents.Add(new ArcDamageLogEntry(PartDestroyedEventName, string.Create(CultureInfo.InvariantCulture,
             $"{Describe(arc)} part {part.PartId} {part.Bone}{(part.Thruster ? stopped ? " (thruster, stopped)" : " (thruster, no flight to stop)" : "")} by 0x{instigator:x}")));
     }
 
@@ -291,7 +290,7 @@ public sealed partial class WorldArcs
         PlaceWreck(arc, health);
         DamageCounts = DamageCounts with { Deaths = DamageCounts.Deaths + 1 };
         Vector3D at = Pose(arc).Location;
-        _damageEvents.Add(new ArcDamageLogEntry(DiedEventName, string.Create(CultureInfo.InvariantCulture,
+        DamageEvents.Add(new ArcDamageLogEntry(DiedEventName, string.Create(CultureInfo.InvariantCulture,
             $"{Describe(arc)} cause {cause} by 0x{instigator:x} at ({at.X:0}, {at.Y:0}, {at.Z:0})")));
     }
 

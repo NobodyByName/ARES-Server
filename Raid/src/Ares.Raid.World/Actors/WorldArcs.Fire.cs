@@ -66,7 +66,6 @@ public sealed partial class WorldArcs
     // Most bullets in flight; the oldest are dropped.
     private const int MaxFlyingBullets = 1024;
 
-    private readonly List<ArcShotLogEntry> _shotEvents = [];
     private readonly List<FlyingBullet> _flying = [];
 
     /// <summary>Where the bullets that fly into a player land; without, they land nowhere.</summary>
@@ -75,8 +74,8 @@ public sealed partial class WorldArcs
     /// <summary>How ARCs fire at players; without, none fires.</summary>
     public ArcShootingData? Shooting { get; init; }
 
-    /// <summary>The raid's fire patterns, oldest first, each logged once its firing ended.</summary>
-    public IReadOnlyList<ArcShotLogEntry> ShotEvents => _shotEvents;
+    /// <summary>The raid's fire patterns to log, each once its firing ended.</summary>
+    public EventLog<ArcShotLogEntry> ShotEvents { get; } = [];
 
     /// <summary>An ARC's fire messages, for the clients that have its channel open.</summary>
     /// <param name="arc">The ARC.</param>
@@ -192,7 +191,7 @@ public sealed partial class WorldArcs
             Gunner gunner = new(this, arc, motion, control, () => players ??= Players?.Invoke() ?? []);
             if (control.Update(now, gunner.Situation(), gunner) is { } summary)
             {
-                _shotEvents.Add(new ArcShotLogEntry(arc.Index, arc.Class, summary));
+                ShotEvents.Add(new ArcShotLogEntry(arc.Index, arc.Class, summary));
             }
 
             if (control is not { Phase: ArcFirePhase.Idle, ForcePending: false, Hold: { } hold })

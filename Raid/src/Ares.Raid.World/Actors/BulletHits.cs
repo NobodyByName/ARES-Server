@@ -80,25 +80,24 @@ public sealed class BulletHits
     /// <summary>Bullet proxy calls whose raw content is kept.</summary>
     public const int RawPayloadLimit = 20;
 
-    private readonly List<string> _events = [];
     private readonly List<string> _rawPayloads = [];
 
     /// <summary>Where accepted hits go; null to only record them.</summary>
     public IBulletHitSink? Sink { get; set; }
 
-    /// <summary>Accepted hits and undecoded calls, oldest first, one line each.</summary>
-    public IReadOnlyList<string> Events => _events;
+    /// <summary>Accepted hits and undecoded calls to log, one line each.</summary>
+    public EventLog<string> Events { get; } = [];
 
     /// <summary>Raw bullet proxy calls, oldest first, as player function bits:hex.</summary>
     public IReadOnlyList<string> RawPayloads => _rawPayloads;
 
     internal void Add(BulletHit hit)
     {
-        _events.Add(Describe(hit));
+        Events.Add(Describe(hit));
         Sink?.Hit(hit);
     }
 
-    internal void AddNote(string note) => _events.Add(note);
+    internal void AddNote(string note) => Events.Add(note);
 
     internal void AddRaw(string entry)
     {

@@ -70,10 +70,9 @@ public sealed partial class WorldArcs
 
     // The players that were in the air at the latest look.
     private readonly HashSet<ulong> _airborne = [];
-    private readonly List<ArcAlertnessLogEntry> _alertnessEvents = [];
 
-    /// <summary>The raid's changes of ARC alertness and targets, oldest first.</summary>
-    public IReadOnlyList<ArcAlertnessLogEntry> AlertnessEvents => _alertnessEvents;
+    /// <summary>The raid's changes of ARC alertness and targets to log.</summary>
+    public EventLog<ArcAlertnessLogEntry> AlertnessEvents { get; } = [];
 
     /// <summary>The players ARCs perceive, read at each look; without, ARCs perceive only hits and shots.</summary>
     public Func<IReadOnlyList<ArcSensedPlayer>>? Players { get; init; }
@@ -169,7 +168,7 @@ public sealed partial class WorldArcs
         ArcAiState after = AiState(arc);
         if (after.Alertness != before.Alertness || after.Target != before.Target)
         {
-            _alertnessEvents.Add(new ArcAlertnessLogEntry(arc.Index, arc.Class, new ArcAlertnessChange(before.Alertness, after.Alertness, before.Target, after.Target,
+            AlertnessEvents.Add(new ArcAlertnessLogEntry(arc.Index, arc.Class, new ArcAlertnessChange(before.Alertness, after.Alertness, before.Target, after.Target,
                 new ArcSensing(ArcSense.Forced, after.Target, null, null, null), after.Awareness, _now ?? _worldStart)));
         }
 
@@ -361,7 +360,7 @@ public sealed partial class WorldArcs
     {
         if (_motions[arc.Index].Forced is null)
         {
-            _alertnessEvents.Add(new ArcAlertnessLogEntry(arc.Index, arc.Class, change));
+            AlertnessEvents.Add(new ArcAlertnessLogEntry(arc.Index, arc.Class, change));
         }
     }
 
