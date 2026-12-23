@@ -76,6 +76,12 @@ public sealed record WorldPlayer(
     /// <summary>The character's emote component (<see cref="EmoteProtocol.ComponentName"/>).</summary>
     public ulong Emote { get; init; }
 
+    /// <summary>The character's crafting component (<see cref="FieldWorkProtocol.CraftingComponent"/>).</summary>
+    public ulong FieldCrafting { get; init; }
+
+    /// <summary>The character's repair component (<see cref="FieldWorkProtocol.RepairComponent"/>).</summary>
+    public ulong FieldRepair { get; init; }
+
     /// <summary>The character's component that keeps to playable areas (<see cref="PlayableAreaClasses.AgentComponentName"/>).</summary>
     public ulong PlayableAreaAgent { get; init; }
 
@@ -273,6 +279,7 @@ public sealed partial class WorldState
                     .ToDictionary(item => item.Id, _ => Next()) ?? [],
             };
             player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next(), Emote = Next(), PlayableAreaAgent = Next(), Announcements = Next() };
+            player = player with { FieldCrafting = Next(), FieldRepair = Next() };
             _players[principal.UserId] = player;
             return player;
         }

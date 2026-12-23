@@ -44,6 +44,9 @@ internal sealed partial class PlayerPawnFrames
     private uint _inventoryFrame;
     private uint _inventoryVersion = 1;
 
+    // The containers a player's calls reach, as the newest frame showed them.
+    private IReadOnlyList<ItemContainerState> _containersSent = [];
+
     // The shield and attributes the client has: the equipped shield's item and vitals, the weight and the health.
     private (Guid? Item, ShieldVitals Vitals) _shield;
     private HealthAttributes _health;
@@ -103,6 +106,9 @@ internal sealed partial class PlayerPawnFrames
     /// <summary>Whether the client has the character's interactor named, so it takes the interaction calls on it.</summary>
     public bool InteractorExported { get; private set; }
 
+    /// <summary>The containers the player's calls reach, as the last frame the client confirmed shows them.</summary>
+    public IReadOnlyList<ItemContainerState> ContainersShown { get; private set; } = [];
+
     /// <summary>A copy for speculative packet processing.</summary>
     /// <returns>The copy.</returns>
     public PlayerPawnFrames Copy()
@@ -116,6 +122,16 @@ internal sealed partial class PlayerPawnFrames
     /// <param name="sender">The connection's sender.</param>
     /// <returns>True while it does.</returns>
     public bool Pending(ReliableSender sender) => _blackboardKeys.Any(sender.Pending);
+
+    /// <summary>The client acknowledged packets: once it has the newest frame, it shows the containers of that frame.</summary>
+    /// <param name="sender">The connection's sender.</param>
+    public void Acknowledged(ReliableSender sender)
+    {
+        if (!ReferenceEquals(ContainersShown, _containersSent) && !Pending(sender))
+        {
+            ContainersShown = _containersSent;
+        }
+    }
 
     /// <summary>The client got the equipped shield: it is sent again once it changes.</summary>
     /// <param name="vitals">The vitals the shield was sent from.</param>
@@ -332,6 +348,11 @@ internal sealed partial class PlayerPawnFrames
         _blackboardKeys = [.. keys];
         (_fatalLandingShown, _exhaustedShown) = (fatalLandingShown, exhaustedShown);
         (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout) = (frame, sent, focus, knockout);
+        if (!initializingContainers && _inventoryVersion != member.Inventory.Version)
+        {
+            _containersSent = [.. member.Inventory.Reachable];
+        }
+
         _inventoryVersion = initializingContainers ? 1 : member.Inventory.Version;
         _weaponVersion = member.Weapons.Version;
         _populatedInventorySent = !initializingContainers;
@@ -589,6 +610,7 @@ internal sealed partial class PlayerPawnFrames
 
         _blackboardKeys = [.. keys];
         (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout, _exhaustedShown) = (latest, state, 0, 0, rest.Exhausted);
+        _containersSent = [.. member.Inventory.Reachable];
         _inventoryVersion = member.Inventory.Version;
         _weaponVersion = member.Weapons.Version;
         _populatedInventorySent = true;

@@ -355,7 +355,7 @@ public sealed partial class RaidInventory
         Containers = [.. containers.Take(containers.Length - 1)];
         OpenLoot = null;
         _worldContainerId = null;
-        Containers = [.. Containers.Take(Math.Max(_countBeforeOpen, CountInUse(FreeModContainers())))];
+        Containers = [.. Containers.Take(Math.Max(_countBeforeOpen, CountInUse(Containers, FreeModContainers(Containers))))];
         Version++;
         Blackboard = ItemContainerState.Encode(Containers, Version);
         return items;
@@ -377,7 +377,21 @@ public sealed partial class RaidInventory
             return 0;
         }
 
-        // A world pickup can be an item type this inventory never held (loose loot, another player's drop), and so can its mods.
+        List<ItemContainerState> updated = [.. Containers];
+        int taken = item.Amount - Give(updated, item);
+        if (taken > 0)
+        {
+            Commit([.. updated]);
+        }
+
+        return taken;
+    }
+
+    // Puts an item into the carried containers of a set as a pickup does: onto carried stacks of the same item, then into
+    // the first empty backpack slot. Returns the amount that did not fit.
+    private int Give(List<ItemContainerState> containers, ContainerItem item)
+    {
+        // The item can be of a type this inventory never held (loose loot, another player's drop, a crafted item), and so can its mods.
         foreach (ContainerItem held in (item.Mods ?? []).OfType<ContainerItem>().Prepend(item))
         {
             _unitWeights.TryAdd(held.AssetIndex, Items.UnitWeights.GetValueOrDefault(held.AssetIndex));
@@ -385,10 +399,9 @@ public sealed partial class RaidInventory
 
         int remaining = item.Amount;
         int maximum = Items.MaxAmounts.GetValueOrDefault(item.AssetIndex);
-        List<ItemContainerState> updated = [.. Containers];
         foreach (int handle in (int[])[Backpack, Belt, SafePouch])
         {
-            ContainerItem?[] contents = [.. updated[handle].Items];
+            ContainerItem?[] contents = [.. containers[handle].Items];
             bool changed = false;
             for (int slot = 0; slot < contents.Length && remaining > 0; slot++)
             {
@@ -405,46 +418,41 @@ public sealed partial class RaidInventory
 
             if (changed)
             {
-                updated[handle] = updated[handle] with { Items = Array.AsReadOnly(contents) };
+                containers[handle] = containers[handle] with { Items = Array.AsReadOnly(contents) };
             }
         }
 
-        if (remaining > 0)
+        if (remaining == 0)
         {
-            ContainerItem?[] contents = [.. updated[Backpack].Items];
-            int empty = Array.FindIndex(contents, slot => slot is null);
-            List<int> free = FreeModContainers();
-            List<ItemContainerState> withMods = [.. updated];
-            ContainerItem placed = WithModContainer(item with { Amount = remaining }, withMods, [.. free]);
-            if (OpenLoot is null && !ItemContainerState.Fit(withMods))
-            {
-                // The empty mod containers, such as those of dropped weapons, make room.
-                int inUse = CountInUse(free);
-                withMods = [.. updated.Take(inUse)];
-                placed = WithModContainer(item with { Amount = remaining }, withMods, [.. free.Where(id => id < inUse)], crowded: true);
-            }
-
-            // A new mod container cannot follow an open world container, which must stay last.
-            if (empty >= 0 && Allows(new ItemContainerSlot(new ItemContainerHandle(Backpack, 0), (ushort)empty), item)
-                && (OpenLoot is null || withMods.Count == updated.Count) && ItemContainerState.Fit(withMods))
-            {
-                contents[empty] = placed;
-                updated = withMods;
-                updated[Backpack] = updated[Backpack] with { Items = Array.AsReadOnly(contents) };
-                remaining = 0;
-            }
+            return 0;
         }
 
-        int taken = item.Amount - remaining;
-        if (taken <= 0)
+        ContainerItem?[] backpack = [.. containers[Backpack].Items];
+        int empty = Array.FindIndex(backpack, slot => slot is null);
+        List<int> free = FreeModContainers(containers);
+        List<ItemContainerState> withMods = [.. containers];
+        ContainerItem placed = WithModContainer(item with { Amount = remaining }, withMods, [.. free]);
+        if (OpenLoot is null && !ItemContainerState.Fit(withMods))
         {
-            return taken;
+            // The empty mod containers, such as those of dropped weapons, make room.
+            int inUse = CountInUse(containers, free);
+            withMods = [.. containers.Take(inUse)];
+            placed = WithModContainer(item with { Amount = remaining }, withMods, [.. free.Where(id => id < inUse)], crowded: true);
         }
 
-        Containers = updated.AsReadOnly();
-        Version++;
-        Blackboard = EncodeContainers(Version);
-        return taken;
+        // A new mod container cannot follow an open world container, which must stay last.
+        if (empty < 0 || !Allows(new ItemContainerSlot(new ItemContainerHandle(Backpack, 0), (ushort)empty), item)
+            || (OpenLoot is not null && withMods.Count != containers.Count) || !ItemContainerState.Fit(withMods))
+        {
+            return remaining;
+        }
+
+        // The mod container may be a new one or a free one that now holds the item's mods.
+        containers.Clear();
+        containers.AddRange(withMods);
+        backpack[empty] = placed;
+        containers[Backpack] = containers[Backpack] with { Items = Array.AsReadOnly(backpack) };
+        return 0;
     }
 
     /// <summary>Lists what the player carries home at the end of the raid, as Host item records placed in Host's loadout.</summary>
@@ -837,16 +845,16 @@ public sealed partial class RaidInventory
     }
 
     // Mod containers no item of the set names, in id order.
-    private List<int> FreeModContainers()
+    private List<int> FreeModContainers(IReadOnlyList<ItemContainerState> containers)
     {
-        HashSet<int> named = [.. Containers.SelectMany(container => container.Items).OfType<ContainerItem>().Select(item => item.ModContainerId).OfType<int>()];
-        return [.. Enumerable.Range(0, Containers.Count).Where(id => id != OpenLoot && !_handles.ContainsValue(id) && !named.Contains(id))];
+        HashSet<int> named = [.. containers.SelectMany(container => container.Items).OfType<ContainerItem>().Select(item => item.ModContainerId).OfType<int>()];
+        return [.. Enumerable.Range(0, containers.Count).Where(id => id != OpenLoot && !_handles.ContainsValue(id) && !named.Contains(id))];
     }
 
-    // How many containers are left without the free mod containers at the end of the set.
-    private int CountInUse(List<int> free)
+    // How many containers of a set are left without the free mod containers at its end.
+    private static int CountInUse(IReadOnlyList<ItemContainerState> containers, List<int> free)
     {
-        int count = Containers.Count;
+        int count = containers.Count;
         while (free.Contains(count - 1))
         {
             count--;

@@ -31,7 +31,7 @@ public sealed class PlayerChannelsCopyTests
 
     // The pawn frames' collections, all replaced as a whole.
     private static readonly string[] s_pawnFramesReplacedWhole = ["_blackboardKeys", "_blackboardState", "_itemObjects", "_itemObjectClasses", "_exportedItemClasses",
-        "_finishEffects", "_exportedEffects"];
+        "_finishEffects", "_exportedEffects", "_containersSent", "<ContainersShown>k__BackingField"];
 
     // The families of world actors on a connection.
     private static readonly string[] s_families = ["_doors", "_ladders", "_loot", "_pickups", "_arcs", "_extraction", "_hatches", "_probes", "_observed"];
@@ -100,6 +100,12 @@ public sealed class PlayerChannelsCopyTests
         Assert.All(SharedCollections(frames, framesCopy), name => Assert.Contains(name, s_pawnFramesReplacedWhole));
         Assert.NotNull(Simulation(frames));
         Assert.False(ReferenceEquals(Simulation(frames), Simulation(framesCopy)));
+
+        // The crafting, salvaging and repair calls a packet brings are copied: a dropped packet must not leave one behind.
+        object? fieldWork = Field(channels, "_fieldWork");
+        Assert.NotNull(fieldWork);
+        Assert.False(ReferenceEquals(fieldWork, Field(copy, "_fieldWork")));
+        Assert.Empty(SharedCollections(fieldWork, Field(copy, "_fieldWork")));
 
         // The departure is copied: a dropped packet must not start or advance the end of the round.
         object? departure = Field(channels, "_departure");

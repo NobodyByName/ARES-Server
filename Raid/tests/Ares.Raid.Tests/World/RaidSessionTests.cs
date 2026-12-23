@@ -26,9 +26,9 @@ public sealed class RaidSessionTests
     // component with the emotes' animation sequences and emote list, the class defaults of the downed, dead,
     // electrified, carried load, shield speed, burning and grabbed effects among the ability exports, the character opening
     // with its properties and controller, the active playable area with the character's registration to it, the raider
-    // hatches, the raid timer in the game state with the times the elevators shut down, and the character's stamina at rest
-    // and the gun's spread and recoil, which start from nothing.
-    private const string ReferenceTrace = "f0d19faf778ba923a4864d1061ec4f112e72756c6b75e0f37b6b5e75e68522ac";
+    // hatches, the raid timer in the game state with the times the elevators shut down, the character's stamina at rest,
+    // the gun's spread and recoil, which start from nothing, and the character's crafting and repair components.
+    private const string ReferenceTrace = "5f1722c318f35ccbe6c26beb051bd78e433012c3d103f5045d7b14700e913b08";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

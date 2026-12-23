@@ -246,11 +246,17 @@ internal sealed class ScriptedPlayer
     // channel) that the client names by path (the server has not replicated it); placeholder content unless given.
     public void ComponentCall(int channel, ulong outer, string component, ActorContentBlock? content = null)
     {
+        Channels.Receive(Io, ComponentBunch(channel, outer, component, content));
+        Channels.Commit();
+    }
+
+    // The bunch of such a call, for a test that receives it itself.
+    public ChannelBunch ComponentBunch(int channel, ulong outer, string component, ActorContentBlock? content = null)
+    {
         BitWriter writer = ComponentContent(outer, component, content);
         ref int sequence = ref channel == 2 ? ref _clientSequence : ref _pawnSequence;
         sequence = (sequence + 1) & (ChannelBunch.SequenceCount - 1);
-        Channels.Receive(Io, new ChannelBunch(channel, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = sequence });
-        Channels.Commit();
+        return new ChannelBunch(channel, writer.ToArray(), writer.Length) { Name = ChannelName.Actor, Sequence = sequence };
     }
 
     // What a client sends for a call on a component it names by path.

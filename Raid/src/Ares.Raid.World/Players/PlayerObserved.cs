@@ -152,6 +152,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             {
                 observed = ShowHits(player, sender, other, member.Hits, pawnChannel, observed);
                 observed = ShowEmote(raid, sender, other, member.Emote, pawnChannel, observed);
+                observed = ShowFieldWork(raid, sender, other, member.FieldWork, pawnChannel, observed);
                 observed = observed with { Life = ObservedLife.Show(raid, sender, other, member, pawnChannel, observed.Life, raid.WorldSeconds(now)) };
                 observed = ShowCrouched(raid, sender, motion, pawnChannel, observed);
                 observed = observed with { Stamina = observed.Stamina.Send(raid.State, sender, other, pawnChannel, StaminaOf(motion), now, ObservedStaminaInterval) };
@@ -198,7 +199,7 @@ internal sealed class PlayerObserved : IPlayerFamily
         };
     }
 
-    // The character's appearance, emote component, ability system and knockout, revive and loot interactions are named
+    // The character's appearance, emote and crafting components, ability system and knockout, revive and loot interactions are named
     // with the links; the emotes' animation sequences once per client.
     private static ObservedPlayer LinkObservedPawn(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, int stateChannel, ObservedPlayer observed)
     {
@@ -207,9 +208,10 @@ internal sealed class PlayerObserved : IPlayerFamily
         player.MapObjects([other.PlayerState, other.Pawn]);
         (ObjectExports appearanceExports, ulong appearance) = state.AppearanceExports(other);
         (ObjectExports emoteExports, ulong emote) = state.EmoteExports(other);
+        (ObjectExports craftingExports, ulong crafting) = state.FieldCraftingExports(other);
         (ObjectExports abilityExports, ulong abilitySystem) = WorldState.AbilityExports(other);
         (ObjectExports interactionExports, ulong[] interactions) = state.DownedInteractionExports(other);
-        ObjectExports exports = new([.. ((ObjectExports[])[appearanceExports, emoteExports, abilityExports, interactionExports])
+        ObjectExports exports = new([.. ((ObjectExports[])[appearanceExports, emoteExports, craftingExports, abilityExports, interactionExports])
             .SelectMany(group => group.Records.Values).DistinctBy(record => record.Guid)]);
         return observed with
         {
@@ -217,7 +219,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             Keys =
             [
                 sender.Queue(Bunches.Actor(stateChannel, state.ObservedPawnLinks(other))),
-                sender.Queue(Bunches.Exports(exports, [appearance, emote, abilitySystem, .. interactions])),
+                sender.Queue(Bunches.Exports(exports, [appearance, emote, crafting, abilitySystem, .. interactions])),
                 .. player.ExportEmoteAnimations(sender),
             ],
         };
@@ -236,6 +238,8 @@ internal sealed class PlayerObserved : IPlayerFamily
             Stage = ObservedStage.Visible,
             Look = look,
             HitCursor = member.Hits.End,
+            // What the character crafted, salvaged and repaired before it showed up is not played again.
+            FieldWork = member.FieldWork with { Crafting = false },
             Life = ObservedLife.Opened(health, weight),
             Stamina = new ShownStamina(stamina),
             Keys =
@@ -320,6 +324,19 @@ internal sealed class PlayerObserved : IPlayerFamily
         }
 
         return observed with { Emote = emote };
+    }
+
+    // The observed player's crafting, salvaging and repairs once they changed: the crafting state with the tag the crafting
+    // animation needs, the success of a craft and the sounds of the others.
+    private static ObservedPlayer ShowFieldWork(RaidWorld raid, ReliableSender sender, WorldPlayer other, FieldWorkState state, int channel, ObservedPlayer observed)
+    {
+        if (state == observed.FieldWork)
+        {
+            return observed;
+        }
+
+        sender.Queue(Bunches.Actor(channel, raid.State.FieldWorkChange(other, observed.FieldWork, state, raid.GameData.FieldWork.CraftingTag)));
+        return observed with { FieldWork = state };
     }
 
     // A look Host replaced after the character opened goes out as a new skin selection. The character's channel delivers
@@ -410,8 +427,8 @@ internal sealed class PlayerObserved : IPlayerFamily
     // for, the newest movement frame it confirmed (tick, state, aim pitch), when and which tick was last sent, the
     // unreliable frames whose delivery is not known yet, the look its character was last sent, the position in the
     // player's hit log up to which it was shown their hits, the bunch naming their character's health component and the
-    // emote it was last shown, the life state and the stamina it was shown, whether it was shown lying on the crouched
-    // capsule and which of the player's clients moves the character it has.
+    // emote and the crafting it was last shown, the life state and the stamina it was shown, whether it was shown lying on
+    // the crouched capsule and which of the player's clients moves the character it has.
     private readonly record struct ObservedPlayer(ObservedStage Stage, uint Tick = 0,
         IReadOnlyDictionary<int, PendulumSlot>? State = null, double SentAt = 0, ushort Pitch = 0, uint SentTick = 0)
     {
@@ -434,6 +451,8 @@ internal sealed class PlayerObserved : IPlayerFamily
         public ReliableKey? HealthNaming { get; init; }
 
         public PlayerEmote? Emote { get; init; }
+
+        public FieldWorkState FieldWork { get; init; } = FieldWorkState.None;
     }
 
     // An unreliable movement frame sent to this client.

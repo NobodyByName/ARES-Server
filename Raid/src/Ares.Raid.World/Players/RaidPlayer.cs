@@ -17,6 +17,7 @@ public sealed class RaidPlayer
     private bool _connected;
     private PlayerMotion? _motion;
     private PlayerEmote? _emote;
+    private FieldWorkState _fieldWork = FieldWorkState.None;
     private PlayerRaidEnd? _end;
     private double _spawnedAt = double.NegativeInfinity;
     private readonly Func<double> _clock;
@@ -167,6 +168,9 @@ public sealed class RaidPlayer
     /// <summary>The character's latest emote, which other players see; null before its first.</summary>
     public PlayerEmote? Emote => Volatile.Read(ref _emote);
 
+    /// <summary>What the character crafts, salvages and repairs, which other players see and hear.</summary>
+    public FieldWorkState FieldWork => Volatile.Read(ref _fieldWork);
+
     /// <summary>
     /// An operator made the player vanish: ARCs do not perceive them and the other players' clients do not show their
     /// character.
@@ -309,6 +313,9 @@ public sealed class RaidPlayer
 
     // Called by the player's own channels when a packet commits.
     internal void PublishEmote(PlayerEmote emote) => Volatile.Write(ref _emote, emote);
+
+    // Called by the player's own channels when a packet commits or their connection closes.
+    internal void PublishFieldWork(FieldWorkState state) => Volatile.Write(ref _fieldWork, state);
 
     // Called by the player's own channels; the first spawn stays, for a client that connects again finds its character where it was.
     internal void Spawned(double at)

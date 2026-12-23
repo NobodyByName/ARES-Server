@@ -275,8 +275,8 @@ public sealed partial class PlayerChannels
         _visibleLevels = visible;
     }
 
-    // Calls on the possessed pawn and its components: emote calls and the downed player's give-up are taken, the others
-    // (other predicted ability requests, component events) are decoded and counted, not applied yet.
+    // Calls on the possessed pawn and its components: emote and crafting calls and the downed player's give-up are taken,
+    // the others (other predicted ability requests, component events) are decoded and counted, not applied yet.
     private void ReceivePawnCalls(ChannelBunch item, BitReader reader)
     {
         while (reader.Remaining > 0)
@@ -303,11 +303,11 @@ public sealed partial class PlayerChannels
     }
 
     // Reads the next block when it targets one of the actor's components rather than the actor: the emote calls on the
-    // character's emote component and ability system are taken, its other ability calls counted; the controller's
-    // spectator manager and bullet proxy calls and the calls on
-    // the held items' objects (which live on the controller's channel, owned by the character) are handled; components
-    // the server does not simulate yet (named by path, such as the controller's ping manager) are counted
-    // by name. Returns false for the actor's own content.
+    // character's emote component and ability system and those on its crafting, salvaging and repair components are taken,
+    // its other ability calls counted; the controller's spectator manager and bullet proxy calls and the calls on the held
+    // items' objects (which live on the controller's channel, owned by the character) are handled; components the server
+    // does not simulate yet (named by path, such as the controller's ping manager) are counted by name. Returns false for
+    // the actor's own content.
     private bool SkipComponentCalls(ChannelBunch item, BitReader reader, ulong outer)
     {
         if (At(item, reader.Position + 1).ReadBit())
@@ -342,6 +342,12 @@ public sealed partial class PlayerChannels
                 return true;
             }
 
+            if (outer == _player.Pawn && FieldWorkClass(name) is { } fieldWork)
+            {
+                ReceiveFieldWorkCalls(fieldWork, reference.Content);
+                return true;
+            }
+
             Count($"path:{name}");
             return true;
         }
@@ -362,6 +368,12 @@ public sealed partial class PlayerChannels
         if (content.Guid == _player.Emote && outer == _player.Pawn)
         {
             ReceiveEmoteCalls(content.Content);
+            return true;
+        }
+
+        if (outer == _player.Pawn && FieldWorkClass(content.Guid) is { } component)
+        {
+            ReceiveFieldWorkCalls(component, content.Content);
             return true;
         }
 

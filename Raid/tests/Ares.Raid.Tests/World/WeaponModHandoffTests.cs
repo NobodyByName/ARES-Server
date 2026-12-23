@@ -235,7 +235,7 @@ public sealed class WeaponModHandoffTests
     }
 
     // The loadout WeaponTests.WithWeapons builds, with a stat-changing mod installed in the first slot that accepts one.
-    private static (PlayerLoadout Loadout, string WeaponId, string ModId, long ModAsset, int ModSlot) ModdedLoadout()
+    internal static (PlayerLoadout Loadout, string WeaponId, string ModId, long ModAsset, int ModSlot) ModdedLoadout()
     {
         PlayerLoadout loadout = WeaponTests.WithWeapons();
         LoadoutDefinitions definitions = TestGameData.Items.Definitions;

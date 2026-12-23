@@ -49,14 +49,14 @@ public sealed partial class RaidInventory
     // an item in the world container.
     private (List<ItemContainerState> Containers, int Kept) WithWorldContainer(IReadOnlyList<ContainerItem?> items)
     {
-        List<int> free = FreeModContainers();
+        List<int> free = FreeModContainers(Containers);
         List<ItemContainerState> whole = Joined(Containers.Count, crowded: false);
         if (ItemContainerState.Fit(whole))
         {
             return (whole, Containers.Count);
         }
 
-        int inUse = CountInUse(free);
+        int inUse = CountInUse(Containers, free);
         return (Joined(inUse, crowded: true), inUse);
 
         // Its weapons and armor items get their mod containers before it, so it stays the last container.
@@ -76,19 +76,14 @@ public sealed partial class RaidInventory
         : ItemContainerState.Encode(Containers, mutation, OpenLoot, _revealTime, dirtyCount);
 
     // A client's request with the container ids of this set.
-    private InventoryCommand Resolve(InventoryCommand command)
-    {
-        if (_worldContainerId is not { } id || OpenLoot is not { } open)
-        {
-            return command;
-        }
+    private InventoryCommand Resolve(InventoryCommand command) =>
+        command with { From = Resolve(command.From), To = Resolve(command.To), Target = Resolve(command.Target) };
 
-        return command with { From = Slot(command.From), To = Slot(command.To), Target = Handle(command.Target) };
+    // A slot a client names, with the container ids of this set.
+    private ItemContainerSlot Resolve(ItemContainerSlot slot) => slot with { Parent = Resolve(slot.Parent) };
 
-        ItemContainerSlot Slot(ItemContainerSlot slot) => slot with { Parent = Handle(slot.Parent) };
-
-        ItemContainerHandle Handle(ItemContainerHandle handle) => handle.Id == id ? handle with { Id = open }
-            : handle.Id == open ? handle with { Id = NoContainer }
-            : handle;
-    }
+    private ItemContainerHandle Resolve(ItemContainerHandle handle) => _worldContainerId is not { } id || OpenLoot is not { } open ? handle
+        : handle.Id == id ? handle with { Id = open }
+        : handle.Id == open ? handle with { Id = NoContainer }
+        : handle;
 }

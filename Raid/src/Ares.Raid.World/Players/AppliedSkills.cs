@@ -40,6 +40,13 @@ public sealed class AppliedSkills
     [
         GameNames.SkillTags.CarryWeightIncrease,
 
+        // Crafting, salvaging and repairs.
+        GameNames.FieldWorkTags.UnlockCrafting,
+        GameNames.FieldWorkTags.BonusRecipes,
+        GameNames.FieldWorkTags.SuperCrafting,
+        GameNames.FieldWorkTags.ExpertScavenging,
+        GameNames.FieldWorkTags.FieldRepair,
+
         // Stamina.
         GameNames.SkillTags.IncreasedMaxStamina,
         GameNames.SkillTags.StaminaRegenWeightBuffer,

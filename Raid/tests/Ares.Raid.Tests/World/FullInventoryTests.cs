@@ -152,6 +152,37 @@ public sealed class FullInventoryTests
         }
     }
 
+    /// <summary>A crafted item with mod slots goes through the same check as one picked up: past what the client holds, it is not made.</summary>
+    [Fact]
+    public void Crafting_never_passes_what_the_client_holds()
+    {
+        ScriptedPlayer session = Joined(GameNames.Items.LootingMk1, guns: true);
+        RaidInventory inventory = session.Member.Inventory;
+        for (ushort slot = 0; slot < 2; slot++)
+        {
+            Assert.True(inventory.Apply(InventoryTests.Drop(inventory.Backpack, slot)));
+        }
+
+        FieldRecipe gun = new([], [new ItemAssetAmount(TestGameData.Items.FerroI.AssetId, 1)], []);
+        // An open container with as many items as there is room for leaves none for another gun's mod slots.
+        ContainerItem?[] items = [.. Enumerable.Repeat<ContainerItem?>(null, 128)];
+        inventory.OpenWorldContainer(items[..inventory.RoomFor(items)], new Dictionary<ushort, double>());
+        while (inventory.Craft(gun))
+        {
+            Assert.True(ItemContainerState.Fit(inventory.Containers));
+        }
+
+        IReadOnlyList<ItemContainerState> before = inventory.Containers;
+        Assert.False(inventory.Craft(gun));
+        Assert.Same(before, inventory.Containers);
+        inventory.CloseWorldContainer();
+        while (inventory.Containers[inventory.Backpack].Items.Contains(null))
+        {
+            Assert.True(inventory.Craft(gun));
+            Assert.True(ItemContainerState.Fit(inventory.Containers));
+        }
+    }
+
     private static ScriptedPlayer Joined(string? augment, bool guns)
     {
         long item = guns ? TestGameData.Items.FerroI.AssetId : TestGameData.RubberDuck.AssetId;

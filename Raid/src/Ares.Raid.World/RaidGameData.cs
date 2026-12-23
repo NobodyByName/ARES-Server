@@ -36,6 +36,7 @@ public sealed class RaidGameData
         Map = map ?? throw new ArgumentNullException(nameof(map));
         ArgumentNullException.ThrowIfNull(content);
         Items = new RaidItems(data, content);
+        FieldWork = new FieldWorkRules(Items, data, content);
         LootSpawn = content.LootSpawn(data);
         LootContentSettings contents = content.LootContents(data);
         LootRolls = new LootContentRolls(Items.Definitions, data.Loot, contents);
@@ -84,6 +85,9 @@ public sealed class RaidGameData
 
     /// <summary>The item rules and facts.</summary>
     public RaidItems Items { get; }
+
+    /// <summary>What raiders craft, salvage and repair during a raid.</summary>
+    public FieldWorkRules FieldWork { get; }
 
     /// <summary>How loot containers spawn.</summary>
     public LootSpawnSettings LootSpawn { get; }

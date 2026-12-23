@@ -205,6 +205,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._bodyLoot = _bodyLoot.Copy();
         copy._knockouts = _knockouts.Copy();
         copy._emotes = _emotes.Copy();
+        copy._fieldWork = _fieldWork.Copy();
         copy._healingEffects = new Dictionary<int, int>(_healingEffects);
         copy._burnsShown = new Dictionary<string, (double StartedAt, int Id)>(_burnsShown, StringComparer.Ordinal);
         return copy;
@@ -215,6 +216,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     {
         ArgumentNullException.ThrowIfNull(io);
         io.Sender.Acknowledge(header);
+        _frames.Acknowledged(io.Sender);
         while (Advance(io.Sender))
         {
         }
@@ -291,6 +293,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceBurning(io.Sender);
         ServiceDowned(io.Sender, now);
         ServiceEmote(io.Sender);
+        ServiceFieldWork(io.Sender);
         ServicePlayableArea(io.Sender);
         ServiceTimeAnnouncements(io.Sender, now);
         ServiceShutdownTimes(io.Sender);
@@ -351,6 +354,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             _requests.Clear();
             _inventoryRequests.Clear();
             _weaponRequests.Clear();
+            CommitFieldWork(now);
             return;
         }
 
@@ -392,6 +396,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             }
         }
 
+        CommitFieldWork(now);
         if (_cancelledUse is { } cancelled)
         {
             _member.Weapons.CancelUse(cancelled);
@@ -467,6 +472,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             () => _bodyLoot.Release(this),
             () => _arcs.ReleaseWreck(this),
             () => _knockouts.Interrupt(this),
+            () => PlayerFieldWork.Stop(_member),
             DepartOrLeavePod,
             () => _raid.ReleaseHolds(_member.Id),
             serverError ? LeaveAfterError : LeaveOnceOver,
