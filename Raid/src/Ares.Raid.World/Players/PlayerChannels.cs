@@ -354,18 +354,19 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             _cancelledUse = null;
         }
 
-        foreach (InteractionRequest request in _requests)
+        // Taken before they are handled: when one fails, the next packet must not repeat it and those before it.
+        foreach (InteractionRequest request in Taken(ref _requests))
         {
             HandleRequest(request, now);
         }
 
-        _requests.Clear();
         _doors.CancelBreachOnMovement(this, now);
         _extraction.CancelDescentOnMovement(this);
         _probes.CancelEntryOnMovement(this, now);
+        List<InventoryRequest> inventoryRequests = Taken(ref _inventoryRequests);
         if (Phase == DeliveryPhase.Possessed)
         {
-            foreach ((uint frame, InventoryCommand command) in _inventoryRequests)
+            foreach ((uint frame, InventoryCommand command) in inventoryRequests)
             {
                 if (_member.Inventory.Apply(command, out string? rejection))
                 {
@@ -382,7 +383,6 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             }
         }
 
-        _inventoryRequests.Clear();
         if (_cancelledUse is { } cancelled)
         {
             _member.Weapons.CancelUse(cancelled);
@@ -404,6 +404,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             }
 
             Queue<WeaponInput> weapons = new(_weaponRequests.Where(input => input.Frame < latest).OrderBy(input => input.Frame));
+            _weaponRequests.RemoveAll(input => input.Frame < latest);
             while (_frames.Movement is { } movement && movement.Frame + 1 < latest)
             {
                 while (weapons.TryPeek(out WeaponInput input) && input.Frame <= movement.Frame + 1)
@@ -430,7 +431,6 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             }
 
             _member.Healing.Advance(latest - 1);
-            _weaponRequests.RemoveAll(input => input.Frame < latest);
         }
         else
         {
@@ -513,6 +513,18 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     }
 
     private void LogLife(string step) => _raid.LifeLog.Add(_member.Id, step, _raid.WorldSeconds(_raid.Clock()));
+
+    // The requests waiting in a list, which is empty afterwards.
+    private static List<T> Taken<T>(ref List<T> waiting)
+    {
+        List<T> taken = waiting;
+        if (taken.Count > 0)
+        {
+            waiting = [];
+        }
+
+        return taken;
+    }
 
     private void HandleRequest(InteractionRequest request, double now)
     {

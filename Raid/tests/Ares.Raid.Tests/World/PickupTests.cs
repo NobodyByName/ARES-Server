@@ -115,6 +115,24 @@ public sealed class PickupTests
     }
 
     [Fact]
+    public void A_request_that_fails_is_not_repeated_by_the_next_packet()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        // No inventory can show an item with this identity.
+        WorldPickup pickup = session.Raid.Pickups.Place(Ducks(1) with { Id = Guid.Parse("7fffffff-0000-4000-8000-000000000000") }, at, default);
+        (frame, _) = Stand(session, frame, time, at, 3);
+        Assert.True(session.Channels.HasPickup(pickup.Index));
+        Assert.Throws<InvalidPacketException>(() => session.Input(frame, frame + 3, pickup.Interaction, pickup.Interaction, at));
+        string request = Assert.Single(session.Channels.PickupRequests);
+
+        session.Input(frame + 3, frame + 6, position: at);
+
+        Assert.Equal([request], session.Channels.PickupRequests);
+    }
+
+    [Fact]
     public void Part_of_a_stack_drops_as_a_new_item_and_the_rest_stays()
     {
         ScriptedPlayer session = new();
