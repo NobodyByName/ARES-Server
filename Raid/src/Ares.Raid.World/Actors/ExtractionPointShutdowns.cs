@@ -15,6 +15,9 @@ public sealed record ExtractionPointShutdown(ExtractionPoint Point, double TimeL
 /// When a raid's extraction points shut down, one after the other in an order drawn for the raid: the first at the round's
 /// first shutdown time, the last when the time players see reaches zero, the others evenly in between. One that is shut
 /// down can no longer be called; one that was called before still comes and leaves (<see cref="ExtractionStates.ShutDown"/>).
+/// The MultiProbe points take no part in that order: they all stay open until the time players see reaches zero, and a
+/// capsule called before that leaves before the raid ends (<see cref="MultiProbeStates.ShutDown"/>). That is guesses 11 and
+/// 15 (docs/content-files/extraction-capsules.md).
 /// </summary>
 public sealed class ExtractionPointShutdowns
 {
@@ -22,6 +25,8 @@ public sealed class ExtractionPointShutdowns
     private const int OrderSalt = 0x5D07;
 
     private readonly ExtractionStates _states;
+    private readonly MultiProbeStates? _probes;
+    private readonly double _gracePeriod;
     private double? _overAt;
 
     /// <summary>Draws the order and sets the times.</summary>
@@ -30,11 +35,15 @@ public sealed class ExtractionPointShutdowns
     /// <param name="timer">The raid's session timer.</param>
     /// <param name="firstShutdown">Seconds into the raid the first one shuts down.</param>
     /// <param name="seed">The raid's seed.</param>
-    public ExtractionPointShutdowns(IReadOnlyList<ExtractionPoint> points, ExtractionStates states, RaidTimer timer, double firstShutdown, int seed)
+    /// <param name="probes">The raid's MultiProbe points, or null for none.</param>
+    public ExtractionPointShutdowns(IReadOnlyList<ExtractionPoint> points, ExtractionStates states, RaidTimer timer, double firstShutdown, int seed,
+        MultiProbeStates? probes = null)
     {
         ArgumentNullException.ThrowIfNull(points);
         ArgumentNullException.ThrowIfNull(timer);
         _states = states ?? throw new ArgumentNullException(nameof(states));
+        _probes = probes is { Count: > 0 } ? probes : null;
+        _gracePeriod = timer.GracePeriod;
         ExtractionPoint[] order = [.. points];
         new Random(seed ^ OrderSalt).Shuffle(order);
 
@@ -43,11 +52,12 @@ public sealed class ExtractionPointShutdowns
         All = [.. order.Select((point, index) => new ExtractionPointShutdown(point, index == order.Length - 1 ? afterFirst : afterFirst * index / (order.Length - 1)))];
     }
 
-    /// <summary>Every extraction point's shutdown, from the last one to the first one.</summary>
+    /// <summary>Every extraction point's shutdown, from the last one to the first one, without the MultiProbe points.</summary>
     public IReadOnlyList<ExtractionPointShutdown> All { get; }
 
     /// <summary>Whether every extraction point is shut down and gone, which ends the raid: false in a raid without any.</summary>
-    public bool Over => All.Count != 0 && All.All(shutdown => _states.Get(shutdown.Point.Index).State == ExtractionState.Disabled);
+    public bool Over => (All.Count != 0 || _probes is not null) && _probes?.Over != false
+        && All.All(shutdown => _states.Get(shutdown.Point.Index).State == ExtractionState.Disabled);
 
     /// <summary>Shuts down the extraction points whose time has come. One that is shut down stays so, even if the raid's timer moves back.</summary>
     /// <param name="timeLeft">Seconds left in the raid, as players see them.</param>
@@ -60,6 +70,11 @@ public sealed class ExtractionPointShutdowns
             {
                 _states.ShutDown(shutdown.Point.Index, at);
             }
+        }
+
+        if (_probes is not null && timeLeft <= 0)
+        {
+            _probes.ShutDown(at, at + timeLeft + _gracePeriod);
         }
 
         if (Over)
