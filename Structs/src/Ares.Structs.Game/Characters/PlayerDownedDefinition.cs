@@ -2,7 +2,7 @@ namespace Ares.Structs.Game.Characters;
 
 /// <summary>
 /// What the raider character class defines about being downed and dying: its health component's downed settings, the
-/// downed effects it applies, and what becomes of its items when it dies. The downed health a raider goes down with is
+/// downed effects it applies, and what becomes of its items when it dies or extracts. The downed health a raider goes down with is
 /// <see cref="PlayerHealthDefinition.MaxDbnoHealth"/>; values the class does not store are in
 /// <see cref="PlayerDownedDefaults"/>.
 /// </summary>
@@ -29,6 +29,14 @@ namespace Ares.Structs.Game.Characters;
 /// What a dying raider's items become whatever their durability (<c>DirectItemTransforms</c>), tried after the broken
 /// item transforms.
 /// </param>
+/// <param name="ExtractionBrokenItemTransforms">
+/// What an extracting raider's broken items become (<c>BrokenItemTransforms</c> of the inventory's
+/// <c>PostSessionItemTransformTableDataAsset</c>), chosen like those of a death.
+/// </param>
+/// <param name="ExtractionDirectItemTransforms">
+/// What an extracting raider's items become whatever their durability (<c>DirectItemTransforms</c>): items that are only good
+/// for the raid they come from, such as security codes.
+/// </param>
 /// <param name="ItemsDestroyedWithOwner">
 /// Technical names of the items destroyed rather than dropped when their owner dies (<c>bDestroyWhenOwnerDead</c>),
 /// ordered by name (ordinal).
@@ -43,6 +51,8 @@ public sealed record PlayerDownedDefinition(
     GameplayEffectDefinition BleedBlockEffect,
     IReadOnlyList<ItemTransform> DeathBrokenItemTransforms,
     IReadOnlyList<ItemTransform> DeathDirectItemTransforms,
+    IReadOnlyList<ItemTransform> ExtractionBrokenItemTransforms,
+    IReadOnlyList<ItemTransform> ExtractionDirectItemTransforms,
     IReadOnlyList<string> ItemsDestroyedWithOwner);
 
 /// <summary>

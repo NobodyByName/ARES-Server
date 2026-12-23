@@ -187,7 +187,7 @@ public sealed class SyntheticGameData
                     0, "DBNOBleedRateHealthPerSecond", GameplayAttributeSource.Source, false)),
                 Effect("GE_DBNOStatus", 0),
                 Effect("GE_DBNOBleedBlock", 0),
-                [], [], [GameNames.Items.Unarmed]),
+                [], [], [], [], [GameNames.Items.Unarmed]),
             Emotes = new EmoteTable("/Game/Synthetic/BP_Raider.BP_Raider_C", [Emote(8_000_001, "DA_Emote_Synthetic_Bow"), Emote(8_000_002, "DA_Emote_Synthetic_Wave")],
                 [8_000_002, 8_000_001], [], [8_000_001, null, 8_000_002]),
             Experience = new ExperienceAssets(9_000_001,

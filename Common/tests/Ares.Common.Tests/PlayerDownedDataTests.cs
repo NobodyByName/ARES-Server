@@ -18,6 +18,7 @@ public sealed class PlayerDownedDataTests
         PlayerDownedDefinition downed = SyntheticGameData.Create().PlayerDowned with
         {
             DeathBrokenItemTransforms = [new ItemTransform(["Inventory.ItemType.Augment"], GameNames.Items.Coins, 2)],
+            ExtractionDirectItemTransforms = [new ItemTransform(["Inventory.ItemType.Misc.KeyCode"], GameNames.Items.Coins, 1)],
         };
 
         PlayerDownedDefinition read = JsonSerializer.Deserialize(JsonSerializer.Serialize(downed, GameDataJsonContext.Default.PlayerDownedDefinition),
@@ -26,6 +27,8 @@ public sealed class PlayerDownedDataTests
         Assert.Equal(downed.BleedEffect.Modifiers, read.BleedEffect.Modifiers);
         Assert.Equal((downed.BleedEffect.Period, downed.BleedEffect.PeriodInhibitionPolicy), (read.BleedEffect.Period, read.BleedEffect.PeriodInhibitionPolicy));
         Assert.Equal(downed.DeathBrokenItemTransforms[0].TargetItemTags, read.DeathBrokenItemTransforms[0].TargetItemTags);
+        Assert.Equal(downed.ExtractionDirectItemTransforms[0].TargetItemTags, Assert.Single(read.ExtractionDirectItemTransforms).TargetItemTags);
+        Assert.Empty(read.ExtractionBrokenItemTransforms);
         Assert.Equal(downed.ItemsDestroyedWithOwner, read.ItemsDestroyedWithOwner);
     }
 
@@ -67,6 +70,14 @@ public sealed class PlayerDownedDataTests
         Assert.Equal((GameNames.DeathItems.RuinedAugment, 1), (augment.OutputItem, augment.OutputAmount));
         Assert.Equal(["Inventory.ItemType.Augment"], augment.TargetItemTags);
         Assert.Empty(downed.DeathDirectItemTransforms);
+        Assert.Empty(downed.ExtractionBrokenItemTransforms);
+        Assert.Equal(
+            [
+                ("Inventory.ItemType.Misc.KeyCode", "DA_Item_Salvage_ExpiredSecurityCode", 1),
+                ("Inventory.ItemType.Misc.Transmitter", "DA_Item_Salvage_BrokenTransmitter", 1),
+                ("Inventory.ItemType.Misc.BlizzardKey", "DA_Item_Salvage_BlizzardKeyItem_Expired", 1),
+            ],
+            downed.ExtractionDirectItemTransforms.Select(transform => (Assert.Single(transform.TargetItemTags), transform.OutputItem, transform.OutputAmount)));
         Assert.Contains(GameNames.Items.Unarmed, downed.ItemsDestroyedWithOwner);
     }
 }

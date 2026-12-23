@@ -474,7 +474,8 @@ public sealed partial class RaidInventory
     /// Only the player's own containers count: items in an open world container or dropped into the world stay behind,
     /// and the raid's hand items are not kept. An extraction unloads the rounds in carried weapons onto carried stacks
     /// of that ammunition (backpack, quick-use, then safe pocket slots), then into new stacks in empty backpack and
-    /// quick-use slots. A magazine that one round fills cannot be unloaded. A returned loadout is what an extraction would
+    /// quick-use slots. A magazine that one round fills cannot be unloaded. Items that are only good for their raid, such as
+    /// security codes, become others then (<see cref="RaidItems.OnExtraction"/>). A returned loadout is what an extraction would
     /// bring home, without the items and mods the player did not bring, and with no more of a stackable type than they
     /// brought; the safe pocket items stay as they are, as after a lost raid. The live inventory does not change.
     /// </remarks>
@@ -482,7 +483,7 @@ public sealed partial class RaidInventory
     /// See <see cref="RaidOutcomes"/>: an extraction keeps the whole loadout, a lost raid only the safe pocket items, a returned
     /// loadout what is left of the brought items and the safe pocket items.
     /// </param>
-    /// <param name="lostRounds">Unloaded rounds that found no room and stay behind.</param>
+    /// <param name="lostRounds">Unloaded rounds, and what an item became beyond one stack, that found no room and stay behind.</param>
     /// <returns>The carried items; brought items keep their identity, new items have new identities.</returns>
     /// <exception cref="ArgumentException">The outcome is unknown.</exception>
     /// <exception cref="InvalidOperationException">An item sits where Host cannot keep it.</exception>
@@ -539,7 +540,7 @@ public sealed partial class RaidInventory
             {
                 if (items[slot] is { } item)
                 {
-                    Carry(place, slot, item);
+                    Carry(place, slot, outcome == RaidOutcomes.Extracted ? Extracted(item, unloaded) : item);
                 }
             }
         }

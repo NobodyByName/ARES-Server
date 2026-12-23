@@ -72,6 +72,9 @@ code of its place, and gives another one 90 seconds after someone took it. Four 
 code. A player holds a console to enter the code, which uses it up. Once all four codes are in, in any order and from any
 squad, the gate and the elevator doors behind it get power.
 
+A code is only good for its raid: once its owner extracts, it's an expired security code. In the safe pocket of a player who
+is lost, it stays as it is.
+
 The game files hold the printers, the consoles and the doors, but not the server's rules. These are ARES's guesses:
 
 - A printer gives the code that is named after the place it stands in.

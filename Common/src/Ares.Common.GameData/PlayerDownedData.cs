@@ -17,6 +17,7 @@ internal static class PlayerDownedData
             && Bleeds(downed.BleedEffect) && Bleeds(downed.MovementBleedEffect)
             && downed.StatusEffect.DurationPolicy == GameplayEffectDurationPolicy.Infinite
             && downed.DeathBrokenItemTransforms.Concat(downed.DeathDirectItemTransforms)
+                .Concat(downed.ExtractionBrokenItemTransforms).Concat(downed.ExtractionDirectItemTransforms)
                 .All(transform => transform.OutputAmount > 0 && items.ByTechnicalName.ContainsKey(transform.OutputItem))
             && downed.ItemsDestroyedWithOwner.All(items.ByTechnicalName.ContainsKey);
         return valid

@@ -238,7 +238,7 @@ public static class GameTables
 
     /// <summary>
     /// The raider character's downed and death settings (<see cref="PlayerDownedDefinition"/>): revive time, the downed
-    /// effects and what becomes of a dead raider's items; one row.
+    /// effects and what becomes of the items of a dead raider and of one who extracts; one row.
     /// </summary>
     public const string PlayerDowned = "player-downed.json";
 

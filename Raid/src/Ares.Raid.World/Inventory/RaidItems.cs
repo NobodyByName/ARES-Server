@@ -2,6 +2,7 @@ using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 
@@ -14,6 +15,10 @@ namespace Ares.Raid.World.Inventory;
 /// </summary>
 public sealed class RaidItems
 {
+    // What an extraction makes of one of each item it changes, by usable index: of a broken one, and of any.
+    private readonly Dictionary<ushort, (ushort Index, int Amount)> _brokenOnExtraction;
+    private readonly Dictionary<ushort, (ushort Index, int Amount)> _onExtraction;
+
     /// <summary>Builds the item rules from loaded game data and ARES content.</summary>
     /// <param name="data">The game data.</param>
     /// <param name="content">The ARES content.</param>
@@ -64,6 +69,15 @@ public sealed class RaidItems
             .GroupBy(item => data.Items.WeaponModsByClass[item.ItemClass].ModSlot)
             .SelectMany(slot => slot.OrderBy(item => item.UsableIndex).Select((item, position) => (item.UsableIndex, Position: position)))
             .ToDictionary(entry => checked((ushort)entry.UsableIndex), entry => checked((byte)entry.Position));
+        _brokenOnExtraction = Transforms(data.PlayerDowned.ExtractionBrokenItemTransforms);
+        _onExtraction = Transforms(data.PlayerDowned.ExtractionDirectItemTransforms);
+        return;
+
+        // What the first matching transform makes of each carried item, for one of it.
+        Dictionary<ushort, (ushort Index, int Amount)> Transforms(IReadOnlyList<ItemTransform> transforms) => Carried
+            .Select(item => (item.Key, Transform: transforms.FirstOrDefault(transform => transform.TargetItemTags.Any(item.Value.ItemTypeTags.Contains))))
+            .Where(entry => entry.Transform is not null)
+            .ToDictionary(entry => entry.Key, entry => (checked((ushort)data.Items.ByTechnicalName[entry.Transform!.OutputItem].UsableIndex), entry.Transform.OutputAmount));
     }
 
     /// <summary>The shared item definitions.</summary>
@@ -200,6 +214,18 @@ public sealed class RaidItems
     /// <returns>The level.</returns>
     public int LowestQuality(ushort assetIndex) =>
         Carried.GetValueOrDefault(assetIndex)?.QualityAssetIds.Count > 0 ? 0 : Firearms.GetValueOrDefault(assetIndex)?.BaseQuality ?? 0;
+
+    /// <summary>What a stack becomes when its owner extracts: a security code, for one, expires.</summary>
+    /// <param name="item">The stack.</param>
+    /// <returns>Usable index of the item it becomes and how many, or null when it stays what it is.</returns>
+    public (ushort Index, int Amount)? OnExtraction(ContainerItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return (item.Durability <= 0 && _brokenOnExtraction.TryGetValue(item.AssetIndex, out (ushort Index, int Amount) made))
+            || _onExtraction.TryGetValue(item.AssetIndex, out made)
+                ? (made.Index, checked(made.Amount * item.Amount))
+                : null;
+    }
 
     /// <summary>The asset id of an item at its quality level.</summary>
     /// <param name="item">The item.</param>

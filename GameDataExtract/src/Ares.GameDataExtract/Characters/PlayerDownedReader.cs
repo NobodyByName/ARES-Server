@@ -11,7 +11,8 @@ namespace Ares.GameDataExtract.Characters;
 /// <summary>
 /// Reads what the raider character class defines about being downed and dying (<see cref="PlayerDownedDefinition"/>):
 /// its health component's revive time and bleed effects, its class default's downed status, bleed block and revive
-/// settings, its inventory component's death item transmutation table, and which items are destroyed with their owner.
+/// settings, its inventory component's item transform tables for a death and an extraction, and which items are destroyed
+/// with their owner.
 /// Values come from each object over its archetypes, else <see cref="PlayerDownedDefaults"/>.
 /// </summary>
 internal static class PlayerDownedReader
@@ -23,14 +24,15 @@ internal static class PlayerDownedReader
     private const string TransformScript = "FItemTransformData";
     private const string HealthComponentName = "HealthComponent";
     private const string InventoryComponentName = "InventoryComponent";
-    private const string TransmutationTableMember = "DeathItemTransmutationTableDataAsset";
+    private const string DeathTableMember = "DeathItemTransmutationTableDataAsset";
+    private const string ExtractionTableMember = "PostSessionItemTransformTableDataAsset";
     private const string DestroyWhenOwnerDeadMember = "bDestroyWhenOwnerDead";
 
     /// <summary>The downed and death settings of the character class <paramref name="characterClass"/>.</summary>
     /// <param name="sources">The install readers.</param>
     /// <param name="characterClass">Class path of the raider character.</param>
     /// <param name="destroyedWithOwner">Technical names of the items destroyed with their owner (<see cref="ItemsDestroyedWithOwner"/>).</param>
-    /// <exception cref="InvalidDataException">A component, effect or the transmutation table cannot be found or read.</exception>
+    /// <exception cref="InvalidDataException">A component, effect or item transform table cannot be found or read.</exception>
     public static PlayerDownedDefinition Read(ItemSources sources, string characterClass, IReadOnlyList<string> destroyedWithOwner)
     {
         ArcBlueprints blueprints = new(sources);
@@ -43,7 +45,8 @@ internal static class PlayerDownedReader
             ?? throw new InvalidDataException($"{characterClass} has no {InventoryComponentName}");
         PropertyBag healthValues = sources.Defaults.Resolve(health);
         PropertyBag characterValues = blueprints.ScriptMembers(defaults);
-        (IReadOnlyList<ItemTransform> broken, IReadOnlyList<ItemTransform> direct) = Transforms(sources, blueprints, inventory);
+        (IReadOnlyList<ItemTransform> brokenOnDeath, IReadOnlyList<ItemTransform> onDeath) = Transforms(sources, blueprints, inventory, DeathTableMember);
+        (IReadOnlyList<ItemTransform> brokenOnExtraction, IReadOnlyList<ItemTransform> onExtraction) = Transforms(sources, blueprints, inventory, ExtractionTableMember);
         return new PlayerDownedDefinition(
             characterClass,
             sources.Number(healthValues, HealthComponentScript, "TimeToReviveFromDBNO", PlayerDownedDefaults.TimeToReviveFromDbno),
@@ -54,8 +57,10 @@ internal static class PlayerDownedReader
             Effect(effects, EffectClass(sources, defaults, blueprints.ScriptHolder(defaults, "DBNOStatus"), "DBNOStatus"), GameNames.DownedEffects.Status),
             Effect(effects, EffectClass(sources, defaults, blueprints.ScriptHolder(defaults, "BleedBlockEffect"), "BleedBlockEffect"),
                 GameNames.DownedEffects.BleedBlock),
-            broken,
-            direct,
+            brokenOnDeath,
+            onDeath,
+            brokenOnExtraction,
+            onExtraction,
             destroyedWithOwner);
     }
 
@@ -113,15 +118,15 @@ internal static class PlayerDownedReader
             : throw new InvalidDataException($"{effectClass.Path} is not the effect class {expected} ARES expects");
     }
 
-    /// <summary>The broken and direct item transforms of the inventory component's death item transmutation table.</summary>
+    /// <summary>The broken and direct item transforms of the table a member of the inventory component names.</summary>
     /// <exception cref="InvalidDataException">The component names no table, or the table does not read.</exception>
     private static (IReadOnlyList<ItemTransform> Broken, IReadOnlyList<ItemTransform> Direct) Transforms(ItemSources sources, ArcBlueprints blueprints,
-        ExportRef inventory)
+        ExportRef inventory, string member)
     {
-        if (blueprints.ScriptHolder(inventory, TransmutationTableMember) is not ({ } values, { } package)
-            || sources.Packages.Reference(package, values.Get<ObjectReference>(TransmutationTableMember).Value) is not { } table)
+        if (blueprints.ScriptHolder(inventory, member) is not ({ } values, { } package)
+            || sources.Packages.Reference(package, values.Get<ObjectReference>(member).Value) is not { } table)
         {
-            throw new InvalidDataException($"{inventory.Path}: {InventoryComponentScript}.{TransmutationTableMember} names no table in the game files");
+            throw new InvalidDataException($"{inventory.Path}: {InventoryComponentScript}.{member} names no table in the game files");
         }
 
         PropertyBag tableValues = sources.Defaults.Resolve(table);
