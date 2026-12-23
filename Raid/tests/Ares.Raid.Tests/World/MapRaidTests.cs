@@ -284,12 +284,16 @@ public sealed class MapRaidTests
         bool Used(string? layer) => layer is null || raid.ActiveDataLayers.Contains(layer);
     }
 
-    /// <summary>The names of the ARCs' projectiles, sent ahead of the first bullet, fit into the packets whatever the map.</summary>
+    /// <summary>
+    /// The names of the ARCs' projectiles, sent ahead of the first bullet, fit into the packets whatever the map. The last
+    /// player to join needs the most room: the ids of their objects are higher, which takes more bits.
+    /// </summary>
     [Theory]
     [MemberData(nameof(Maps))]
-    public void The_bullets_of_an_arc_near_a_player_reach_their_client(string name)
+    public void The_bullets_of_an_arc_near_the_last_player_to_join_reach_their_client(string name)
     {
-        ScriptedPlayer session = Playing(name);
+        // As many as every map has squad starts for.
+        ScriptedPlayer session = Playing(name, earlier: 14);
         RaidWorld raid = session.Raid;
         Vector3D at = session.Member.Spawn.Location;
         WorldArc arc = raid.Arcs.Spawn(Arcs.Wasp, at with { Z = at.Z + 1000 }, default)!;
@@ -306,10 +310,16 @@ public sealed class MapRaidTests
         Assert.True(shown);
     }
 
-    // A player of a raid on the map who has every level with a way out or the playable area, standing where they spawned or at a given place.
-    private static ScriptedPlayer Playing(string name, Func<RaidWorld, Vector3D>? position = null)
+    // A player of a raid on the map who has every level with a way out or the playable area, standing where they spawned or
+    // at a given place, and who joined after a number of others.
+    private static ScriptedPlayer Playing(string name, Func<RaidWorld, Vector3D>? position = null, int earlier = 0)
     {
         ScriptedPlayer session = new(gameData: Load(name));
+        for (int joined = 1; joined <= earlier; joined++)
+        {
+            session = new ScriptedPlayer(session, session.Principal.UserId + 1);
+        }
+
         MapData map = session.Raid.GameData.Map;
         session.Possess();
         string[] levels = [.. map.ExtractionPoints.Select(point => point.Cell).Concat(map.Hatches.Select(hatch => hatch.Cell).OfType<string>())
