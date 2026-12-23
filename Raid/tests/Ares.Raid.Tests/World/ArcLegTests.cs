@@ -45,6 +45,30 @@ public sealed class ArcLegTests
     }
 
     [Fact]
+    public void An_upright_leg_keeps_its_knee_ahead_while_its_foot_passes_below_its_hip()
+    {
+        // At rest the foot is a little ahead of the hip, and the knee ahead of the line between them.
+        Quaternion lean = new(0, Math.Sin(Math.PI / 6), 0, Math.Cos(Math.PI / 6));
+        Quaternion bend = new(0, Math.Sin(Math.PI / 12), 0, Math.Cos(Math.PI / 12));
+        Vector3D across = new(0, -1, 0);
+        Vector3D ahead = new(1, 0, 0);
+        ArcJointFrame hip = new(default, ahead, new Vector3D(0, 1, 0));
+        ArcJointFrame knee = new(default, across, ArcHoverMath.RotateInverse(bend, Double3.From(ahead)).ToVector3D());
+        ArcLeg leg = new(new ArcWalkerBody(1, "Upper", new ArcWalkerJoint(0, hip, hip, 45, 45, 45), lean, null),
+            new ArcWalkerBody(2, "Lower", new ArcWalkerJoint(1, knee, new ArcJointFrame(new Vector3D(180, 0, 0), across, ahead), 0, 0, 45), bend, new Vector3D(200, 0, 0)));
+
+        Double3 last = leg.Reach(default, Quaternion.Identity, leg.Rest).Knee;
+        for (double back = 0; back <= 200; back += 10)
+        {
+            ArcLegPose pose = leg.Reach(default, Quaternion.Identity, leg.Rest + new Double3(-back, 0, 40));
+            double along = Double3.Dot(pose.Knee, pose.Foot) / pose.Foot.LengthSquared();
+            Assert.True(pose.Knee.X > pose.Foot.X * along, $"the knee is behind with the foot {back} cm back");
+            Assert.True(back == 0 || (pose.Knee - last).Length() < 30, $"the knee jumps with the foot {back} cm back");
+            last = pose.Knee;
+        }
+    }
+
+    [Fact]
     public void A_foot_out_of_reach_is_as_near_as_the_leg_can_put_it()
     {
         ArcLeg leg = Legs()[0];

@@ -14,7 +14,7 @@ internal readonly record struct ArcLegPose(Double3 Hip, Quaternion Upper, Double
 
 /// <summary>
 /// A leg of an upper part, which turns every way at the hip, and a lower one, which only bends at the knee. It works out how
-/// both are turned from where the foot is: how far away that is gives the bend of the knee, and the knee points up.
+/// both are turned from where the foot is: how far away that is gives the bend of the knee, and the knee stays on the side it is on at rest.
 /// </summary>
 internal sealed class ArcLeg
 {
@@ -28,6 +28,9 @@ internal sealed class ArcLeg
     private readonly Double3 _axis;
     private readonly Double3 _shin;
     private readonly Quaternion _lowerRest;
+
+    // The side of the way from the hip to the foot that the knee is on at rest, in the body's space.
+    private readonly Double3 _outward;
 
     // The square of the distance from the hip to the foot is a constant, plus a wave over the bend with this height and peak.
     private readonly double _middle;
@@ -64,7 +67,10 @@ internal sealed class ArcLeg
         double limit = knee.Twist * Math.PI / 180;
         (_leastBend, _mostBend) = (-limit - rest, limit - rest);
 
-        Rest = _hip + ArcHoverMath.Rotate(ArcHoverMath.Normalize(upper.Rotation), _knee + _shin);
+        Quaternion upperRest = ArcHoverMath.Normalize(upper.Rotation);
+        Double3 way = ArcHoverMath.Rotate(upperRest, _knee + _shin);
+        Rest = _hip + way;
+        _outward = Across(ArcHoverMath.Rotate(upperRest, _knee), way.Normalized()).Normalized();
     }
 
     /// <summary>The upper part's number.</summary>
@@ -88,9 +94,9 @@ internal sealed class ArcLeg
         Quaternion knee = About(_axis, bend);
         Double3 reach = _knee + ArcHoverMath.Rotate(knee, _shin);
 
-        // The upper part turns so that the foot lies the way it is to, and the knee above the line to it.
+        // The upper part turns so that the foot lies the way it is to, and the knee on the side of the line to it that it is on at rest.
         Double3 forward = way.LengthSquared() > Tiny ? way.Normalized() : ArcHoverMath.Up;
-        Quaternion upper = ArcHoverMath.Multiply(ArcHoverMath.FromZx(Across(ArcHoverMath.Up, forward), forward), Inverse(ArcHoverMath.FromZx(Across(_knee, reach.Normalized()), reach)));
+        Quaternion upper = ArcHoverMath.Multiply(ArcHoverMath.FromZx(Across(_outward, forward), forward), Inverse(ArcHoverMath.FromZx(Across(_knee, reach.Normalized()), reach)));
 
         Quaternion upperTurn = ArcHoverMath.Normalize(ArcHoverMath.Multiply(turn, upper));
         Double3 hip = body + ArcHoverMath.Rotate(turn, _hip);
