@@ -31,6 +31,21 @@ public sealed record ArcPopulationData(ArcPopulationSettings Settings, IReadOnly
     /// <param name="arc">The ARC.</param>
     /// <returns>Its movement, or null for one without a profile.</returns>
     public IArcMovement? MovementOf(ArcClass arc) => Movement.TryGetValue(arc, out ArcMovementProfile? flying) ? flying : Ground.GetValueOrDefault(arc);
+
+    /// <summary>The same with a larger or smaller spawn budget.</summary>
+    /// <param name="factor">Factor on the budget and on what it grows by (<see cref="RoundConfiguration.ArcBudgetFactor"/>).</param>
+    /// <returns>The data.</returns>
+    public ArcPopulationData WithBudget(double factor) => this with
+    {
+        Settings = Settings with
+        {
+            Budget = Settings.Budget with
+            {
+                Max = (int)Math.Round(Settings.Budget.Max * factor),
+                AfterLateJoins = (int)Math.Round(Settings.Budget.AfterLateJoins * factor),
+            },
+        },
+    };
 }
 
 /// <summary>

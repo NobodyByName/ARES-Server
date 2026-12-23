@@ -1,7 +1,7 @@
-using System.Collections.Immutable;
 using System.Security.Cryptography;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
@@ -27,6 +27,7 @@ namespace Ares.Raid.World;
 public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 {
     private readonly Lock _lock = new();
+    private readonly IReadOnlyList<WeightedLighting> _lightings;
     private readonly string? _lighting;
     private readonly Func<int> _random;
     private RaidWorld? _current;
@@ -34,13 +35,17 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     /// <summary>Creates the world host.</summary>
     /// <param name="gameData">The game data the server loaded at startup; every raid runs on it.</param>
     /// <param name="clock">Monotonic clock in seconds.</param>
-    /// <param name="lighting">Lighting tag for every raid; null picks one by the authored weights.</param>
+    /// <param name="lighting">
+    /// Lighting tag for every raid; null picks one by the authored weights, and so does a raid under a condition with its own
+    /// lightings when this is none of them.
+    /// </param>
     /// <param name="random">Random numbers from 0 to 2^31 - 2 (seeds, lighting); a secure generator by default.</param>
     /// <param name="lootRules">How each raid picks the sockets that get a container; the map's rules with the content's spawn settings (<see cref="LootSpawnRules.Of"/>) by default.</param>
     /// <param name="collision">The map's static collision, or null when the operator has none; each raid indexes it.</param>
     /// <param name="profile">Where the game loop's section times go; a private one by default.</param>
+    /// <param name="condition">The map condition every raid is under, one of the game data's (<see cref="GameDataSet.MapConditions"/>); null for regular raids.</param>
     public RaidWorlds(RaidGameData gameData, Func<double> clock, string? lighting = null, Func<int>? random = null, LootSpawnRules? lootRules = null,
-        MapCollision? collision = null, LoopProfile? profile = null)
+        MapCollision? collision = null, LoopProfile? profile = null, RoundConfiguration? condition = null)
     {
         Profile = profile ?? new LoopProfile();
         GameData = gameData ?? throw new ArgumentNullException(nameof(gameData));
@@ -51,7 +56,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
             throw new ArgumentException("Not a lighting of this map.", nameof(lighting));
         }
 
-        _lighting = lighting;
+        Condition = condition;
+        _lightings = gameData.Map.LightingsOf(condition ?? gameData.Map.Rounds[0]);
+        _lighting = _lightings.Any(choice => choice.Tag == lighting) ? lighting : null;
         Collision = collision is null ? null : new CollisionTrees(collision);
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn);
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
@@ -91,6 +98,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
             }
         }
     }
+
+    /// <summary>The map condition every raid is under, or null for regular raids.</summary>
+    internal RoundConfiguration? Condition { get; }
 
     internal Func<double> Clock { get; }
 
@@ -293,21 +303,20 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         return member.Left ? null : (raid, member);
     }
 
-    // A weighted pick among the map's lightings.
+    // A weighted pick among the lightings a raid can have.
     private string PickLighting(int random)
     {
-        ImmutableArray<LightingScenario> rows = GameData.Map.RaidLightings;
-        double point = random / (double)int.MaxValue * rows.Sum(row => row.Weight);
-        foreach (LightingScenario row in rows)
+        double point = random / (double)int.MaxValue * _lightings.Sum(choice => choice.Weight);
+        foreach (WeightedLighting choice in _lightings)
         {
-            if (point < row.Weight)
+            if (point < choice.Weight)
             {
-                return row.Tag;
+                return choice.Tag;
             }
 
-            point -= row.Weight;
+            point -= choice.Weight;
         }
 
-        return rows[^1].Tag;
+        return _lightings[^1].Tag;
     }
 }

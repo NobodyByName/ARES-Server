@@ -212,6 +212,15 @@ public sealed class MultiProbeStates
         point.UsedAt = at;
     }
 
+    /// <summary>Leaves a console out of the raid: it is disabled before anyone can call it.</summary>
+    /// <param name="point">Console index.</param>
+    public void LeaveOut(int point)
+    {
+        PointCycle cycle = _points[point];
+        cycle.ShutDown = true;
+        cycle.State = cycle.State with { State = ExtractionState.Disabled };
+    }
+
     /// <summary>
     /// Shuts every console down for the rest of the raid: at once when it is closed and uncalled, otherwise once the capsule
     /// it called took its players. That capsule leaves early enough to have taken them before the raid ends, whoever still

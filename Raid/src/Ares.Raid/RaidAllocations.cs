@@ -35,6 +35,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     private readonly Lock _lock = new();
     private readonly GameServerEndpoint _endpoint;
     private readonly string _scenario;
+    private readonly string? _mapCondition;
     private readonly IWorldLifecycle _worlds;
     private readonly Func<double> _clock;
     private readonly double _timeout;
@@ -61,13 +62,15 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     /// <param name="fillWindow">Seconds after the first reservation during which other parties may join (0 to 600).</param>
     /// <param name="settleTimeout">Seconds a finished party waits for Host to settle its results (more than 0).</param>
     /// <param name="log">Where results dropped unsettled are reported, or null.</param>
+    /// <param name="mapCondition">Key of the map condition the raid is under, or null for a regular raid; parties that queued for another are refused.</param>
     public RaidAllocations(GameServerEndpoint endpoint, string scenario, IWorldLifecycle worlds, Func<double>? clock = null, int maxPlayers = 1,
         double initializationTimeout = DefaultInitializationTimeout, double fillWindow = DefaultFillWindow,
-        double settleTimeout = DefaultSettleTimeout, JsonEventLog? log = null)
+        double settleTimeout = DefaultSettleTimeout, JsonEventLog? log = null, string? mapCondition = null)
     {
         _endpoint = endpoint ?? throw new ArgumentNullException(nameof(endpoint));
         ArgumentException.ThrowIfNullOrEmpty(scenario);
         _scenario = scenario;
+        _mapCondition = mapCondition;
         _worlds = worlds ?? throw new ArgumentNullException(nameof(worlds));
         if (initializationTimeout is <= 0 or > 600)
         {
@@ -109,7 +112,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     public AllocationResult Reserve(AllocationRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (!SessionAllocatorClient.IsCanonicalUuid(request.TicketId) || request.ScenarioName != _scenario
+        if (!SessionAllocatorClient.IsCanonicalUuid(request.TicketId) || request.ScenarioName != _scenario || request.MapCondition != _mapCondition
             || request.PartyMemberIds.Count < 1 || request.PartyMemberIds.Count > _maxPlayers || request.PartyMemberIds.Any(player => player <= 0))
         {
             return AllocationResult.Failure(StatusCodes.Status400BadRequest, "unsupported_session_allocation");

@@ -17,6 +17,7 @@ using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Control;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
@@ -47,11 +48,13 @@ internal sealed class ScriptedPlayer
     private readonly SortedDictionary<uint, (ulong Target, byte Change)> _equipInputs = [];
 
     public ScriptedPlayer(IReadOnlyList<CompactPlayerProfile>? profiles = null, PlayerLoadout? loadout = null, LootSpawnRules? lootRules = null,
-        MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null, RaidGameData? gameData = null)
+        MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null, RaidGameData? gameData = null,
+        RoundConfiguration? condition = null)
     {
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
         gameData ??= TestGameData.Raid;
-        Worlds = new RaidWorlds(gameData, () => _now[0], gameData.Map.WorldName == GameNames.Maps.Dam ? Lighting : null, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision);
+        Worlds = new RaidWorlds(gameData, () => _now[0], gameData.Map.WorldName == GameNames.Maps.Dam ? Lighting : null, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision,
+            condition: condition);
         Principal = new SessionPrincipal(42, MatchId);
         // The rest of the party brings nothing.
         IReadOnlyList<PlayerLoadout>? loadouts = loadout is null ? null

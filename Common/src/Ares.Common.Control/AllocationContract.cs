@@ -15,9 +15,10 @@ namespace Ares.Common.Control;
 /// <param name="Appearances">
 /// Optional character appearance per player, keyed by user id; omitted requests use the default look.
 /// </param>
+/// <param name="MapCondition">Key of the map condition the party queued for, or null for a regular raid; a Raid takes parties of the one it was started for.</param>
 public sealed record AllocationRequest(string TicketId, string ScenarioName, IReadOnlyList<long> PartyMemberIds,
     IReadOnlyList<PlayerLoadout>? Loadouts = null, IReadOnlyList<CompactPlayerProfile>? Profiles = null,
-    IReadOnlyList<PlayerAppearance>? Appearances = null);
+    IReadOnlyList<PlayerAppearance>? Appearances = null, string? MapCondition = null);
 
 /// <summary>Host → Raid: poll a reservation. Several tickets can share one raid, so the ticket is the key.</summary>
 /// <param name="MatchId">The match id returned by the reservation, or null to look up a persisted ticket.</param>

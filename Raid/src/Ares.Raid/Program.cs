@@ -17,6 +17,7 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Session;
 
 RaidConfiguration configuration;
@@ -65,6 +66,14 @@ if (configuration.Lighting is { } lighting && !raidData.Map.RaidLightings.Any(ro
     return 2;
 }
 
+RoundConfiguration? condition = null;
+if (configuration.MapCondition is { } conditionKey && !gameData.MapConditions.TryGetValue(conditionKey, out condition))
+{
+    Console.Error.WriteLine(RaidConfiguration.Usage);
+    Console.Error.WriteLine($"ARES-Raid: error: --map-condition must be one of: {string.Join(", ", gameData.MapConditions.Keys)}");
+    return 2;
+}
+
 using RaidConsole console = new(configuration.ConsoleMode, logFile: configuration.LogFile);
 JsonEventLog log = console.Log;
 long started = Stopwatch.GetTimestamp();
@@ -86,9 +95,10 @@ log.Write(collision is null
         ["load_ms"] = (long)Stopwatch.GetElapsedTime(collisionStarted).TotalMilliseconds,
     });
 LoopProfile profile = new();
-RaidWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile);
+RaidWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile, condition: condition);
+double fillSeconds = Math.Min(configuration.FillSeconds, condition?.LateJoinSeconds ?? RoundSessionDefaults.LateJoinSeconds);
 RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", false, "LOCAL"), configuration.Scenario, worlds, Clock,
-    configuration.MaxPlayers, fillWindow: configuration.FillSeconds, log: log);
+    configuration.MaxPlayers, fillWindow: fillSeconds, log: log, mapCondition: condition?.Key);
 HandshakeServer handshake = new(GameBuild.NetworkChecksum, 0, clock: Clock);
 RaidConnections connections = new(handshake, new RoutingAuthenticator(allocations), worlds, packet => UdpPadding.Remove(packet), Clock, profile: profile);
 
@@ -117,9 +127,10 @@ log.Write(new JsonObject
     ["network_version"] = GameBuild.NetworkChecksum,
     ["map"] = configuration.Map,
     ["scenario"] = configuration.Scenario,
+    ["map_condition"] = condition?.Key,
     ["lighting"] = configuration.Lighting ?? "weighted",
     ["max_players"] = configuration.MaxPlayers,
-    ["fill_seconds"] = configuration.FillSeconds,
+    ["fill_seconds"] = fillSeconds,
     ["content"] = content.Directory,
 });
 foreach ((ArcClass arc, ArcWeapon weapon) in raidData.ArcShooting.Unsupported)

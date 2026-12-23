@@ -128,6 +128,18 @@ public sealed class RaidAllocationTests
     }
 
     [Fact]
+    public void A_raid_takes_only_parties_that_queued_for_its_condition()
+    {
+        AllocationRequest night = Request() with { MapCondition = "NightRaid" };
+        Assert.Equal("unsupported_session_allocation", Allocations().Reserve(night).Error);
+
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], mapCondition: "NightRaid");
+        Assert.Equal("unsupported_session_allocation", allocations.Reserve(Request()).Error);
+        Assert.Equal("unsupported_session_allocation", allocations.Reserve(night with { MapCondition = "HarvestSeason" }).Error);
+        Assert.NotNull(allocations.Reserve(night).Allocation);
+    }
+
+    [Fact]
     public void Ticket_status_is_read_only_and_requires_a_valid_ticket()
     {
         RaidAllocations allocations = Allocations();

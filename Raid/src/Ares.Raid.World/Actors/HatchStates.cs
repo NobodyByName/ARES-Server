@@ -14,7 +14,7 @@ public readonly record struct HatchExit(long Player, double PressedAt);
 public readonly record struct HatchDeparture(int Hatch, double PressedAt, double At);
 
 /// <summary>A raider hatch's state in one raid.</summary>
-/// <param name="State">Closed or ready (open).</param>
+/// <param name="State">Closed, ready (open), or disabled in a raid that leaves the hatches out.</param>
 /// <param name="ChangedAt">Server world time the state started, in seconds.</param>
 /// <param name="UnlockedAt">Server world time its unlock interaction was pressed, while that press runs; otherwise null.</param>
 /// <param name="Exit">The player leaving through it now, or null.</param>
@@ -25,6 +25,7 @@ public readonly record struct HatchState(ExtractionState State, double ChangedAt
     {
         (ExtractionState.Closed, null) => CurrentInteractionState.Idle,
         (ExtractionState.Closed, _) => CurrentInteractionState.Ongoing,
+        (ExtractionState.Disabled, _) => CurrentInteractionState.Disabled,
         _ => CurrentInteractionState.SuccessDisabled,
     };
 
@@ -40,7 +41,8 @@ public readonly record struct HatchState(ExtractionState State, double ChangedAt
 /// <summary>
 /// Raider hatch state of one raid, shared by its connections. Every hatch starts closed. An unlock press opens it once
 /// the press has run; players then leave through it one after the other, each on their own. It closes when its open time
-/// is over, after the player leaving at that moment is out, and can be unlocked again.
+/// is over, after the player leaving at that moment is out, and can be unlocked again. In a raid whose round leaves the
+/// hatches out they are all disabled, and no key opens them.
 /// </summary>
 public sealed class HatchStates
 {
@@ -53,13 +55,14 @@ public sealed class HatchStates
     /// <param name="hatch">What the hatches share: their interactions.</param>
     /// <param name="openSeconds">Seconds an unlocked hatch stays open.</param>
     /// <param name="count">Number of hatches.</param>
-    public HatchStates(ExtractionHatch hatch, double openSeconds, int count)
+    /// <param name="inService">Whether the raid's round has the hatches.</param>
+    public HatchStates(ExtractionHatch hatch, double openSeconds, int count, bool inService = true)
     {
         _hatch = hatch ?? throw new ArgumentNullException(nameof(hatch));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(openSeconds);
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         _openSeconds = openSeconds;
-        _states = [.. Enumerable.Repeat(new HatchState(ExtractionState.Closed, 0), count)];
+        _states = [.. Enumerable.Repeat(new HatchState(inService ? ExtractionState.Closed : ExtractionState.Disabled, 0), count)];
     }
 
     /// <summary>A hatch's state.</summary>

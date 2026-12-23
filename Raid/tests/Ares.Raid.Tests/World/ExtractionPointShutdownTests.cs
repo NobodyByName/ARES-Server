@@ -48,6 +48,32 @@ public sealed class ExtractionPointShutdownTests
     }
 
     [Fact]
+    public void A_round_can_leave_only_some_points_in_service()
+    {
+        IReadOnlyList<ExtractionPoint> points = new ScriptedPlayer().Raid.Extraction.Points;
+        RaidTimer timer = new(TestGameData.Dam.Rounds[0]);
+        (ExtractionPointShutdowns shutdowns, ExtractionStates states) = Shutdowns(2, 3);
+        int[] open = [.. shutdowns.All.Select(shutdown => shutdown.Point.Index)];
+
+        Assert.Equal(2, open.Length);
+        Assert.All(points, point => Assert.Equal(open.Contains(point.Index) ? ExtractionState.Closed : ExtractionState.Disabled, states.Get(point.Index).State));
+        Assert.Equal(open, Shutdowns(2, 3).Shutdowns.All.Select(shutdown => shutdown.Point.Index));
+        Assert.True(Enumerable.Range(0, 20).Select(seed => string.Join(' ', Shutdowns(2, seed).Shutdowns.All.Select(shutdown => shutdown.Point.Index).Order())).Distinct().Count() > 1);
+
+        // The raid is over once those in service are gone, and more points than the map has are all of them.
+        shutdowns.Advance(0, 100);
+        Assert.True(shutdowns.Over);
+        Assert.Equal(points.Count, Shutdowns(points.Count + 1, 3).Shutdowns.All.Count);
+        return;
+
+        (ExtractionPointShutdowns Shutdowns, ExtractionStates States) Shutdowns(int inService, int seed)
+        {
+            ExtractionStates drawn = new(points, TestGameData.Raid.Settings);
+            return (new ExtractionPointShutdowns(points, drawn, timer, 900, seed, inService: inService), drawn);
+        }
+    }
+
+    [Fact]
     public void The_order_is_drawn_for_each_raid()
     {
         IReadOnlyList<ExtractionPoint> points = new ScriptedPlayer().Raid.Extraction.Points;

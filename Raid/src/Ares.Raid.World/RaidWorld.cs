@@ -61,7 +61,7 @@ public sealed partial class RaidWorld
         Seed = seed;
         GameData = worlds.GameData;
         MapData map = GameData.Map;
-        RoundConfiguration round = map.Rounds[seed % map.Rounds.Length];
+        RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells], StringComparer.Ordinal);
@@ -88,7 +88,8 @@ public sealed partial class RaidWorld
                         where point.Placement.MetroTag == tag
                         select (door.Index, point.Index)];
         Hatches = worlds.Hatches;
-        HatchStates = new HatchStates(map.ExtractionHatch, GameData.Settings.HatchOpenSeconds, Hatches.Hatches.Count);
+        HatchStates = new HatchStates(map.ExtractionHatch, GameData.Settings.HatchOpenSeconds, Hatches.Hatches.Count,
+            round.ContentQuery.Matches([HatchClasses.ContentTag]));
         MultiProbes = worlds.MultiProbes;
         MultiProbeStates = new MultiProbeStates(GameData.ExtractionCapsules.Timed(map.MultiProbeModel), map.MultiProbes, seed, PlayersOutside)
         {
@@ -99,11 +100,12 @@ public sealed partial class RaidWorld
         FamilySections = worlds.Profile.Sections(PlayerProfileGroup);
         Timer = new RaidTimer(round);
         StartedAt = Clock() - ElapsedAtStart;
-        Shutdowns = new ExtractionPointShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed, MultiProbeStates);
+        Shutdowns = new ExtractionPointShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed, MultiProbeStates,
+            round.ActiveExtractionPoints);
         LandingCatalog = worlds.Landings;
         Landings = new DistantLandings(LandingCatalog?.Placement, GameData.DistantLandings, seed, ElapsedAtStart);
         ShutdownSound = round.ExtractionShutdownSound is { } sound ? Imports.Sounds[sound] : 0;
-        State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer);
+        State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer, worlds.Condition);
         ReplicationContext replication = worlds.Replication;
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
         Collision = worlds.Collision is { } trees ? new CollisionWorld(trees, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers } : null;
@@ -143,7 +145,7 @@ public sealed partial class RaidWorld
             Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
         };
         SightLines sight = new(Collision, SightBlockers);
-        Population = new ArcPopulation(GameData.ArcPopulation, round.ContentQuery, seed, Arcs, Collision,
+        Population = new ArcPopulation(GameData.ArcPopulation.WithBudget(round.ArcBudgetFactor), round.ContentQuery, seed, Arcs, Collision,
             (place, player) => sight.Clearness(player with { Z = player.Z + EyeHeight }, place, 0) > 0);
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports, GameData.Data.ArcShrapnel);
@@ -881,7 +883,8 @@ public sealed partial class RaidWorld
     public ControlWelcome Welcome { get; }
 
     // The selected lighting layer, the game mode's and the round's layers present on this map (gameplay, locked doors, toxic
-    // swamp…) and the layers active from the start are active; the other layers that start loaded stay loaded.
+    // swamp…) and the layers active from the start are active; the other layers that start loaded stay loaded. A layer the
+    // round excludes is neither, whatever else names it.
     private static (string[] Active, string[] Loaded) DataLayerNames(MapData map, string lighting, RoundConfiguration round)
     {
         LightingScenario scenario = map.LightingScenarios.Single(row => row.Tag == lighting);
@@ -892,10 +895,12 @@ public sealed partial class RaidWorld
         }
 
         HashSet<string> packages = [.. map.GameMode.DataLayers, .. round.DataLayers.Select(layer => layer.Package)];
-        string[] selected = [.. lightingLayers, .. map.DataLayers.Where(layer => packages.Contains(Package(layer))).Select(layer => layer.Name)];
-        string[] active = [.. selected.Concat(map.DataLayers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Activated).Select(layer => layer.Name))
+        HashSet<string> excluded = [.. (round.ExcludedDataLayers ?? []).Select(layer => layer.Package)];
+        DataLayer[] layers = [.. map.DataLayers.Where(layer => !excluded.Contains(Package(layer)))];
+        string[] selected = [.. lightingLayers, .. layers.Where(layer => packages.Contains(Package(layer))).Select(layer => layer.Name)];
+        string[] active = [.. selected.Concat(layers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Activated).Select(layer => layer.Name))
             .Distinct().Order(StringComparer.Ordinal)];
-        string[] loaded = [.. map.DataLayers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Loaded && !selected.Contains(layer.Name))
+        string[] loaded = [.. layers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Loaded && !selected.Contains(layer.Name))
             .Select(layer => layer.Name).Order(StringComparer.Ordinal)];
         return (active, loaded);
 

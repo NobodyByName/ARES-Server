@@ -126,7 +126,9 @@ public sealed partial class WorldState
     /// <param name="matchId">Match id of the reservation.</param>
     /// <param name="sessionSeed">Session seed (0 to 2^31 - 1).</param>
     /// <param name="timer">The raid's session timer.</param>
-    public WorldState(ReplicationContext replication, WorldImports imports, RaidGameData gameData, string matchId, int sessionSeed, RaidTimer timer)
+    /// <param name="condition">The map condition the raid is under, or null for a regular raid. Clients find its title and rules by its asset id.</param>
+    public WorldState(ReplicationContext replication, WorldImports imports, RaidGameData gameData, string matchId, int sessionSeed, RaidTimer timer,
+        RoundConfiguration? condition = null)
     {
         ArgumentNullException.ThrowIfNull(timer);
         Replication = replication ?? throw new ArgumentNullException(nameof(replication));
@@ -135,7 +137,7 @@ public sealed partial class WorldState
         _gameMode = gameData.Map.GameMode;
         MatchId = matchId ?? throw new ArgumentNullException(nameof(matchId));
         ArgumentOutOfRangeException.ThrowIfNegative(sessionSeed);
-        WorldActor state = Add(_gameMode.GameState.Class, default, new Dictionary<string, object?>(StageTimes(timer))
+        Dictionary<string, object?> properties = new(StageTimes(timer))
         {
             [PropertyNames.Role] = (ulong)NetRole.Authority,
             [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
@@ -145,7 +147,13 @@ public sealed partial class WorldState
             [PropertyNames.LocationTag] = new GameplayTag(_gameMode.LocationTag),
             [PropertyNames.MatchState] = new NetworkName(MatchStates.InProgress, 0),
             [PropertyNames.GamePhase] = (ulong)GamePhase.PreGame,
-        });
+        };
+        if (condition is not null)
+        {
+            properties[PropertyNames.MapConditionId] = condition.AssetId;
+        }
+
+        WorldActor state = Add(_gameMode.GameState.Class, default, properties);
         Replication.Encode(state.ClassPath, state.Properties, Objects([]));
         GameState = state;
         ShutdownInfo = Next();

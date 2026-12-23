@@ -18,6 +18,17 @@ public sealed class HatchTests
     private static readonly ExtractionHatch s_hatch = new("Hatch", new HatchInteraction(0, 0.5, null), [], new HatchInteraction(0, 2, null));
 
     [Fact]
+    public void No_key_opens_a_hatch_the_round_leaves_out()
+    {
+        HatchStates states = new(s_hatch, openSeconds: 15, count: 1, inService: false);
+
+        Assert.False(states.Unlock(0, 10));
+        states.Advance(20);
+        Assert.Equal(new HatchState(ExtractionState.Disabled, 0), states.Get(0));
+        Assert.Equal((CurrentInteractionState.Disabled, CurrentInteractionState.Disabled), (states.Get(0).Unlock, states.Get(0).Extract));
+    }
+
+    [Fact]
     public void An_unlocked_hatch_opens_lets_players_out_one_at_a_time_and_closes()
     {
         HatchStates states = new(s_hatch, openSeconds: 15, count: 2);

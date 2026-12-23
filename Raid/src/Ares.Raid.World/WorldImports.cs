@@ -111,7 +111,8 @@ public sealed class WorldImports
             _animations[animation] = Add(outer, animationName, AssetChecksum);
         }
 
-        foreach (string sound in map.Rounds.Select(round => round.ExtractionShutdownSound).OfType<string>().Distinct(StringComparer.Ordinal))
+        foreach (string sound in map.Rounds.Concat(gameData.Data.MapConditions.Values).Select(round => round.ExtractionShutdownSound).OfType<string>()
+            .Distinct(StringComparer.Ordinal))
         {
             (string soundPackage, string soundName) = Split(sound);
             _sounds[sound] = Add(Add(0, soundPackage, package), soundName, AssetChecksum);

@@ -29,7 +29,9 @@ public sealed record RaidConfiguration
           --max-players <n>           Most players in one raid, across every party (default 16)
           --fill-seconds <n>          Seconds after the first party during which other parties may join (0 to 600, default 60)
           --stop-on-input-close       Stop when standard input closes (ARES-Host keeps it open while it runs)
-          --lighting <tag>            Lighting of the raid (default: picked by the map's weights)
+          --map-condition <name>      Map condition of the raid, for example NightRaid (default: none, a regular raid)
+          --lighting <tag>            Lighting of the raid (default: picked by weight; a map condition that has its own
+                                      lightings ignores one that is not among them)
           --loot-cull-distance <cm>   Distance within which a loot container is relevant to a player (default {RaidSettings.DefaultLootCullDistance})
           --extraction-seconds <n>    Seconds an elevator, metro or airshaft stays ready before it leaves on its own (default {RaidSettings.DefaultExtractionSeconds})
           --extraction-ready-seconds <n>
@@ -88,6 +90,9 @@ public sealed record RaidConfiguration
     /// <summary>Stop when standard input closes, so a Raid never outlives the Host that started it.</summary>
     public bool StopOnInputClose { get; private init; }
 
+    /// <summary>Key of the raid's map condition, or null for a regular raid; checked once the game data is loaded.</summary>
+    public string? MapCondition { get; private init; }
+
     /// <summary>Lighting of the raid, or null for a weighted pick; checked against the map's lightings once the game data is loaded.</summary>
     public string? Lighting { get; private init; }
 
@@ -130,6 +135,7 @@ public sealed record RaidConfiguration
         string? advertiseHost = arguments.GetString("advertise-host");
         int controlPort = arguments.GetInt32("control-port", 0);
         string? tokenFile = arguments.GetString("control-token-file");
+        string? mapCondition = arguments.GetString("map-condition");
         string? lighting = arguments.GetString("lighting");
         string? gameDataDirectory = arguments.GetString("game-data-dir");
         string? contentDirectory = arguments.GetString("content-dir");
@@ -230,6 +236,7 @@ public sealed record RaidConfiguration
                 AdvertiseHost = ConnectionHost.Validate(advertiseHost),
                 ControlPort = controlPort,
                 OperatorToken = SecretFiles.ReadOperatorToken(tokenFile),
+                MapCondition = mapCondition,
                 Lighting = lighting,
                 Settings = new RaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds)
                 {

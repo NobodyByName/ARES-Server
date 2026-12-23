@@ -40,6 +40,8 @@ public sealed class CommandLineTests
             Assert.Equal(Path.GetFullPath("gamedata"), RaidConfiguration.Parse([.. required, "--game-data-dir", "gamedata"]).GameDataDirectory);
             Assert.Null(RaidConfiguration.Parse(required).ContentDirectory);
             Assert.Equal(Path.GetFullPath("content"), RaidConfiguration.Parse([.. required, "--content-dir", "content"]).ContentDirectory);
+            Assert.Null(RaidConfiguration.Parse(required).MapCondition);
+            Assert.Equal("NightRaid", RaidConfiguration.Parse([.. required, "--map-condition", "NightRaid"]).MapCondition);
             Assert.Equal(RaidSettings.Default, RaidConfiguration.Parse(required).Settings);
             Assert.Equal(new RaidSettings(5000, 60, 10, RaidSettings.DefaultExploitTrapResetSeconds, 30), RaidConfiguration.Parse(
                 [.. required, "--loot-cull-distance", "5000", "--extraction-seconds", "60", "--extraction-ready-seconds", "10", "--hatch-open-seconds", "30"]).Settings);
