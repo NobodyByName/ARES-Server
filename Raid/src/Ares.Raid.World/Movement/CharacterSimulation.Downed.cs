@@ -149,6 +149,7 @@ public sealed partial class CharacterSimulation
             LandingFinished = false,
             LandingBlend = default,
             LandingFollowed = false,
+            Knockback = null,
             JumpAirTicks = 0,
             CrouchLatched = false,
             Ladder = null,

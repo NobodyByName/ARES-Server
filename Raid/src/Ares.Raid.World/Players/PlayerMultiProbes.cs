@@ -88,6 +88,9 @@ internal sealed class PlayerMultiProbes : ITimedFamily
     /// <summary>Whether this player is in a pod, or gets in or out of one.</summary>
     public bool Riding => _ride is not null;
 
+    /// <summary>Whether the character is in a pod: from when it got in until it is out.</summary>
+    public bool InPod => _ride is { Stage: RideStage.Seated or RideStage.Exiting };
+
     /// <inheritdoc />
     public IPlayerFamily Copy()
     {
@@ -216,8 +219,8 @@ internal sealed class PlayerMultiProbes : ITimedFamily
 
     /// <inheritdoc />
     /// <remarks>
-    /// A stunned character no longer gets into a pod, but stays in one it is in. A downed one keeps its pod, which the game
-    /// lets it use while downed. A dead one leaves it to the others.
+    /// A stunned or pushed character no longer gets into a pod, but stays in one it is in. A downed one keeps its pod, which
+    /// the game lets it use while downed. A dead one leaves it to the others.
     /// </remarks>
     public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now)
     {
@@ -228,7 +231,7 @@ internal sealed class PlayerMultiProbes : ITimedFamily
             case Interruption.Died:
                 Leave(player, now);
                 break;
-            case Interruption.Stunned when _ride is { Stage: RideStage.Entering } && player.Raid.MultiProbeStates.StopEntering(player.Member.Id, player.Raid.WorldSeconds(now)):
+            case Interruption.Stunned or Interruption.Pushed when _ride is { Stage: RideStage.Entering } && player.Raid.MultiProbeStates.StopEntering(player.Member.Id, player.Raid.WorldSeconds(now)):
                 _ride = null;
                 player.ShownInteractionEvent(LastInteractionEvent.Failed);
                 break;

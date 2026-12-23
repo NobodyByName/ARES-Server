@@ -276,6 +276,39 @@ public sealed class GadgetTests
     }
 
     [Fact]
+    public void A_snap_hook_called_back_for_the_client_gives_its_power_back_and_holds_no_more_frames()
+    {
+        (_, RaidWeapons weapons, Dictionary<Guid, ulong> objects) = Prepare();
+        const ulong Allowed = 1UL << WeaponProtocol.AllowPrimaryBit;
+        Run(30, 39, Allowed, 0);
+        Run(40, 60, Allowed, 1);
+        Run(61, 61, Allowed | (1UL << WeaponProtocol.FireDownBit) | (1UL << WeaponProtocol.FirePressedBit), 1);
+        Run(62, 66, 0, 1);
+        Assert.True(weapons.HoldsFrames(66));
+
+        uint version = weapons.Version;
+        weapons.CallHookBack(64);
+        Assert.NotEqual(version, weapons.Version);
+        Assert.False(weapons.HoldsFrames(66));
+        Assert.Equal(SnapHookParameters.PowerMaximum, weapons.GadgetPower);
+        Assert.Equal(255UL, Inventory(weapons.Variables(66, objects), QuickItemProtocol.GadgetPowerField));
+
+        // The client's own end of the throw changes nothing more.
+        Run(67, 70, Allowed, 1);
+        Assert.False(weapons.HoldsFrames(70));
+        Assert.Equal((1, SnapHookParameters.PowerMaximum), (weapons.HookThrows, weapons.GadgetPower));
+        return;
+
+        void Run(uint from, uint to, ulong flags, byte change)
+        {
+            for (uint frame = from; frame <= to; frame++)
+            {
+                weapons.Apply(new WeaponInput(frame, flags, change == 0 ? 0 : Hook, change), objects);
+            }
+        }
+    }
+
+    [Fact]
     public void A_snap_hook_outside_the_belt_or_unknown_to_the_client_is_not_drawn()
     {
         (RaidInventory inventory, RaidWeapons weapons, Dictionary<Guid, ulong> objects) = Prepare();

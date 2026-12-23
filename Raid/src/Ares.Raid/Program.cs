@@ -167,6 +167,11 @@ foreach (ArcClass arc in raidData.MissingWalkers)
     });
 }
 
+if (raidData.Data.Movement.KnockbackLevels.IsEmpty)
+{
+    log.Write(new JsonObject { ["warning"] = "nothing pushes players: the game data holds no knockback levels", ["file"] = GameTables.KnockbackLevels });
+}
+
 RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);
 CancellationToken stopping = app.Lifetime.ApplicationStopping;
 Task closingTask = StopWhenClosedAsync(app.Lifetime.StopApplication, stopping);

@@ -16,8 +16,8 @@ internal interface ITimedFamily : IUsableFamily
     bool HoldsFrames(IPlayerChannelsContext player);
 
     /// <summary>
-    /// The character was stunned, went down or died: what it was using ends, unless the game lets it go on. When it went down
-    /// or died, the caller tells the client that its interaction ended; a stunned client ends it by itself.
+    /// The character was stunned, pushed, went down or died: what it was using ends, unless the game lets it go on. When it went down
+    /// or died, the caller tells the client that its interaction ended; a stunned or pushed client ends it by itself.
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="sender">The connection's sender.</param>

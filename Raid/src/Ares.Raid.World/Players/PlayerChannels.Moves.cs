@@ -76,6 +76,7 @@ public sealed partial class PlayerChannels
     {
         null => "unknown",
         { Downed: not null } => "downed",
+        { Pushed: true } => "knockback",
         { Zipline: not null } => "zipline",
         { SnapHook.Busy: true } => "Snap Hook",
         { OnLadder: true } => "ladder",

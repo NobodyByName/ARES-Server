@@ -508,9 +508,10 @@ public sealed class ExtractionTests
 
     [Theory]
     [InlineData("stunned", false, 0)]
+    [InlineData("pushed", false, 0)]
     [InlineData("downed", true, 0)]
     [InlineData("dead", false, 1)]
-    public void A_descend_hold_goes_on_when_its_raider_goes_down_and_ends_when_they_are_stunned_or_die(string what, bool goesOn, int clientTold)
+    public void A_descend_hold_goes_on_when_its_raider_goes_down_and_ends_when_they_are_stunned_pushed_or_die(string what, bool goesOn, int clientTold)
     {
         ScriptedPlayer session = new();
         session.Possess();
@@ -529,6 +530,7 @@ public sealed class ExtractionTests
 
         session.Sent.Clear();
         session.Suffer(what);
+        session.Input(frame + 3, frame + 6, focus: descend, position: inside);
         session.Service(at + 0.1);
 
         Assert.Equal(goesOn, session.Raid.ExtractionStates.Get(point.Index).Descent is not null);

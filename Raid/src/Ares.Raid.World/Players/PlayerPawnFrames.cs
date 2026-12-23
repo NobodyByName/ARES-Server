@@ -36,6 +36,11 @@ internal sealed partial class PlayerPawnFrames
     // The first tick of the fatal heavy landing the client was last sent a frame of.
     private uint _fatalLandingShown;
 
+    // The first tick of the knockback the client was last sent a frame of, and whether its movement still has to be told when
+    // that frame arrives.
+    private uint _knockbackShown;
+    private bool _knockbackUnanswered;
+
     // Whether the newest frame showed the character exhausted.
     private bool _exhaustedShown;
 
@@ -275,6 +280,13 @@ internal sealed partial class PlayerPawnFrames
         RaidPlayer member = player.Member;
         WorldPlayer actors = player.Player;
 
+        // The client has every frame sent so far: from its next input on it moves with the push the newest one showed.
+        if (_knockbackUnanswered)
+        {
+            _knockbackUnanswered = false;
+            Movement?.AnswerPush(_knockbackShown, latest);
+        }
+
         if (ItemObjectsHoldFrames(player, sender))
         {
             return false;
@@ -286,6 +298,7 @@ internal sealed partial class PlayerPawnFrames
         ulong focus = 0;
         ulong knockout = 0;
         uint fatalLandingShown = _fatalLandingShown;
+        uint knockbackShown = _knockbackShown;
         bool exhaustedShown = _exhaustedShown;
         ColdLevels? cold = member.Cold?.Levels;
         bool initializingContainers = Frame == 0;
@@ -306,7 +319,9 @@ internal sealed partial class PlayerPawnFrames
         }
         else
         {
-            if (InteractionFramesHeld(player, now))
+            // The client does not know of a push before a frame shows it, which ends the interaction its frames wait for.
+            bool pushed = Movement?.State(latest - 1) is { Knockback: { Running: true } unseen } && unseen.StartFrame != _knockbackShown;
+            if (!pushed && InteractionFramesHeld(player, now))
             {
                 return false;
             }
@@ -324,14 +339,21 @@ internal sealed partial class PlayerPawnFrames
             // The client predicts its landing with the health it had: a fatal one reaches it only in a frame, which must
             // come before the client learns the character is down, or its downed state cuts the landing short.
             bool fatalLanding = Movement?.State(frame) is { Landing: { Fatal: true } fatal } && fatal.StartFrame != _fatalLandingShown;
+            // The client has had the push from its frame; another one before its reports show it would only move the client
+            // to where the simulation has it.
+            if (!pushed && !fatalLanding && Movement?.WithoutReports(frame) == true)
+            {
+                return false;
+            }
+
             // A frame lacks the client's ladder and zipline nodes too, so the exhausted state and the cold wait until the
             // character is off them.
             bool stateChanged = Movement?.State(frame) is { OnLadder: false, Zipline: null } free && (free.Exhausted != _exhaustedShown || ColdDue(cold, now));
-            if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !stateChanged) || frame <= Frame
+            if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !pushed && !stateChanged) || frame <= Frame
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
-                || character.Roll is not null || character.Vaulting || character is { Downed: null, Nodes: not { VaultJump: null, WallRun: null } }
-                || character is { Unsettled: true, Landing: not { Fatal: true } } || character.SnapHook.Busy)
+                || character.Roll is not null || character.Vaulting || character is { Downed: null, Knockback: not { Running: true }, Nodes: not { VaultJump: null, WallRun: null } }
+                || character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } || character.SnapHook.Busy)
             {
                 // A frame lacks the state of the client's own slide, roll, vault, wall run, landing and Snap Hook nodes: it would
                 // end a slide, a roll, a vault, a wall run, a landing recovery or a hook's flight and pull, and drop a jumping or
@@ -340,6 +362,7 @@ internal sealed partial class PlayerPawnFrames
             }
 
             fatalLandingShown = character.Landing is { Fatal: true } shown ? shown.StartFrame : _fatalLandingShown;
+            knockbackShown = character.Knockback is { Running: true } knockback ? knockback.StartFrame : _knockbackShown;
             exhaustedShown = character.Exhausted;
 
             // The character's interactor shows the server-run interaction (an open container is still its search).
@@ -363,6 +386,7 @@ internal sealed partial class PlayerPawnFrames
 
         _blackboardKeys = [.. keys];
         (_fatalLandingShown, _exhaustedShown) = (fatalLandingShown, exhaustedShown);
+        (_knockbackShown, _knockbackUnanswered) = (knockbackShown, knockbackShown != _knockbackShown);
         _coldShown = (cold ?? ColdLevels.Warm, now);
         (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout) = (frame, sent, focus, knockout);
         if (!initializingContainers && _inventoryVersion != member.Inventory.Version)

@@ -8,7 +8,7 @@ namespace Ares.Raid.World.Players;
 /// The character's own simulation does not run the node, so the movement other players get takes its node layout from
 /// here while the node runs: from the tick the interaction lines up, the layout steps on from the simulation's layout of
 /// that tick, each tick with the interaction's event as the server has it then, until the transition back to ground
-/// movement is over. A roll, slide, vault or landing of the character, or another interaction, ends it early.
+/// movement is over. A roll, slide, vault, landing or knockback of the character, or another interaction, ends it early.
 /// </summary>
 /// <param name="Layout">The node layout other players see, or null while no interact node runs.</param>
 /// <param name="Tick">The tick <paramref name="Layout"/> is at.</param>
@@ -26,7 +26,7 @@ internal readonly record struct ObservedInteractNodes(NodeLayout? Layout, uint T
         bool aligning)
     {
         NodeLayout simulated = character.Nodes;
-        bool busy = simulated.RollSlot >= 0 || simulated.SlideSlot >= 0 || simulated.VaultSlot >= 0 || simulated.HeavyLandingRunning;
+        bool busy = simulated.RollSlot >= 0 || simulated.SlideSlot >= 0 || simulated.VaultSlot >= 0 || simulated.HeavyLandingRunning || simulated.KnockbackRunning;
         if (Layout is { } layout)
         {
             if (busy || shown is not { } current || current.Sequence != Sequence || tick <= Tick || tick - Tick > InputHistory.MostSkippedFrames)

@@ -259,9 +259,10 @@ public sealed class HatchTests
 
     [Theory]
     [InlineData("stunned", false, 0)]
+    [InlineData("pushed", false, 0)]
     [InlineData("downed", true, 0)]
     [InlineData("dead", false, 1)]
-    public void A_raider_who_goes_down_still_climbs_into_the_hatch_but_not_one_who_is_stunned_or_dies(string what, bool goesOn, int clientTold)
+    public void A_raider_who_goes_down_still_climbs_into_the_hatch_but_not_one_who_is_stunned_pushed_or_dies(string what, bool goesOn, int clientTold)
     {
         (ScriptedPlayer session, uint frame, double at) = AtHatches(withKey: true);
         Hatch hatch = session.Raid.Hatches.Hatches[0];
@@ -275,6 +276,7 @@ public sealed class HatchTests
 
         session.Sent.Clear();
         session.Suffer(what);
+        session.Input(frame + 6, frame + 9, focus: hatch.Extraction, position: position);
         session.Service(at + 0.1);
 
         Assert.Equal(goesOn ? CurrentInteractionState.Ongoing : CurrentInteractionState.Idle, session.Raid.HatchStates.Get(0).Extract);

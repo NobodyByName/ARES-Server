@@ -126,6 +126,9 @@ public readonly partial record struct NodeLayout
     /// <summary>The roll whose variables the layout holds, which they keep until they end.</summary>
     public DodgeRollState? Roll { get; private init; }
 
+    /// <summary>The knockback whose variables the layout holds, or null.</summary>
+    public KnockbackSlots? Knockback { get; private init; }
+
     /// <summary>Slot of the transition into the vault, or -1 once it is over.</summary>
     public int VaultEntrySlot { get; private init; }
 
@@ -173,11 +176,12 @@ public readonly partial record struct NodeLayout
     /// death node, else the downed node. Otherwise: the earliest of the running transition and the ones into the vault, a jump
     /// off it and a wall run, else the one from a slide into the roll, else the roll's, else that of a jump off a vault, else
     /// the vault's, else a running wall run's, else the ground node's, else the slide's. While a heavy landing's variables are laid out: the transition out of
-    /// it, else the running transition, else the transition into the landing, else its node.
+    /// it, else the running transition, else the transition into the landing, else its node. A knockback's come before both: the
+    /// transition out of it, else the one into it, else its node.
     /// </summary>
-    public int ActiveSlot => DeathActiveSlot ?? InteractActiveSlot ?? HeavyLandingActiveSlot ?? MovementActiveSlot;
+    public int ActiveSlot => DeathActiveSlot ?? InteractActiveSlot ?? KnockbackActiveSlot ?? HeavyLandingActiveSlot ?? MovementActiveSlot;
 
-    // Slot of the active node's variable without a death, an interaction or a heavy landing.
+    // Slot of the active node's variable without a death, an interaction, a knockback or a heavy landing.
     private int MovementActiveSlot => BlendingSlot ?? (RollEntrySlot >= 0 ? RollEntrySlot
         : RollSlot >= 0 ? RollSlot : VaultJump is { } jump ? jump.Node : VaultSlot >= 0 ? VaultSlot
         : WallRun is { Leaving: 0 } wall ? wall.Node
@@ -235,7 +239,7 @@ public readonly partial record struct NodeLayout
             VaultClipSlot = -1,
         };
         layout = ReadVault(layout, frame, tick, Logical, graph);
-        layout = ReadHeavyLanding(layout, frame, tick, Logical, graph);
+        layout = ReadKnockback(ReadHeavyLanding(layout, frame, tick, Logical, graph), frame, Logical, graph);
         if (layout.RollSlot >= 0)
         {
             PendulumSlot roll = frame.Values.First(slot => slot.DescriptorId == PawnDodgeRollState.DescriptorId);
@@ -248,7 +252,8 @@ public readonly partial record struct NodeLayout
         {
             int from = Logical((int)PendulumCodec.Integer(fields[PawnTransitionState.FromSlotField], transition.Value));
             int to = Logical((int)PendulumCodec.Integer(fields[PawnTransitionState.ToSlotField], transition.Value));
-            if (Logical(transition.Slot) == layout.VaultEntrySlot || layout.HoldsHeavyLanding(Logical(transition.Slot)))
+            if (Logical(transition.Slot) == layout.VaultEntrySlot || layout.HoldsHeavyLanding(Logical(transition.Slot))
+                || layout.HoldsKnockback(Logical(transition.Slot)))
             {
                 continue;
             }
@@ -304,7 +309,7 @@ public readonly partial record struct NodeLayout
         descriptor is PawnGroundNodeState.DescriptorId or PawnSlideState.DescriptorId or PawnTransitionState.DescriptorId
             or PawnDodgeRollState.DescriptorId or PawnDodgeRollState.ClipDescriptorId or PawnVaultState.DescriptorId or PawnVaultState.ClipDescriptorId
             or PawnVaultJumpState.DescriptorId or PawnVaultJumpState.ClipDescriptorId or PawnWallRunState.DescriptorId
-            or PawnHeavyLandingState.DescriptorId or PawnHeavyLandingState.ClipDescriptorId
+            or PawnHeavyLandingState.DescriptorId or PawnHeavyLandingState.ClipDescriptorId or PawnKnockbackState.DescriptorId
             or PawnInteractNodeState.DescriptorId or PawnInteractNodeState.ClipDescriptorId
             or PawnDownedNodeState.DescriptorId or PawnDeathNodeState.DescriptorId or PawnDeathClipState.DescriptorId or PawnDiedAgainState.DescriptorId;
 
@@ -329,9 +334,15 @@ public readonly partial record struct NodeLayout
     /// <returns>The next layout.</returns>
     public NodeLayout Next(uint frame, SlideState? slide, int exitTicks, RollNodeStep roll = RollNodeStep.None, DodgeRollState? rolled = null,
         VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null, HeavyLandingNodeStep landing = default, DeathNodeStep death = default,
-        WallRunNodeStep wallRun = WallRunNodeStep.None, WallRunNode? ran = null, VaultJumpNode? jumped = null) =>
-        NextNodes(frame, slide, exitTicks, roll, rolled).StepWallRun(frame, wallRun, ran, vault).StepVault(frame, vault, vaulted, jumped).StepHeavyLanding(frame, landing)
-            .StepDeath(frame, death);
+        WallRunNodeStep wallRun = WallRunNodeStep.None, WallRunNode? ran = null, VaultJumpNode? jumped = null)
+    {
+        // Any tick another move runs ends a knockback: with the ground node back first, unless a heavy landing takes over.
+        NodeLayout left = landing.Action == HeavyLandingNodeAction.Landing ? this : ExitKnockback(frame);
+        bool restarted = left.GroundAdded && KnockbackRunning;
+        NodeLayout next = left.NextNodes(frame, slide, exitTicks, roll, rolled).StepWallRun(frame, wallRun, ran, vault).StepVault(frame, vault, vaulted, jumped)
+            .StepHeavyLanding(frame, landing).StepDeath(frame, death).StepKnockbackExit(frame);
+        return restarted ? next with { GroundAdded = true } : next;
+    }
 
     /// <summary>The layout after a tick of the death or downed node, which no other movement node shares.</summary>
     /// <param name="frame">The tick's input frame.</param>
@@ -525,5 +536,5 @@ public readonly partial record struct NodeLayout
     private bool Unheld(int slot) =>
         slot != GroundSlot && slot != SlideSlot && slot != TransitionSlot && slot != RollSlot && slot != RollClipSlot && slot != RollEntrySlot
         && slot != VaultEntrySlot && slot != VaultSlot && slot != VaultClipSlot && !HoldsVaultEntrySource(slot) && !HoldsVaultJump(slot)
-        && !HoldsWallRun(slot) && !HoldsHeavyLanding(slot) && !HoldsInteract(slot) && !HoldsDeath(slot);
+        && !HoldsWallRun(slot) && !HoldsHeavyLanding(slot) && !HoldsKnockback(slot) && !HoldsInteract(slot) && !HoldsDeath(slot);
 }

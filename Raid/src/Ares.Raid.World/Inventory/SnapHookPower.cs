@@ -71,6 +71,33 @@ internal sealed class SnapHookPower(GameDataSet data)
         return changed;
     }
 
+    /// <summary>Calls a hook that is out back, whatever the client did since. One still in its flight gives its power back.</summary>
+    /// <param name="frame">The input frame from which it is no longer out.</param>
+    /// <returns>Whether a hook was out.</returns>
+    internal bool CallBack(uint frame)
+    {
+        if (_hookOut is not { Released: null } hook)
+        {
+            return false;
+        }
+
+        uint released = Math.Max(frame, hook.Thrown);
+        if (released - hook.Thrown <= s_flightFrames)
+        {
+            Power = Refunded(Power);
+            foreach (uint known in _powerByFrame.Keys.Where(known => known >= released).ToList())
+            {
+                _powerByFrame[known] = Refunded(_powerByFrame[known]);
+            }
+        }
+
+        _unpausedPower = Power;
+        _hookOut = hook with { Released = released };
+        return true;
+
+        double Refunded(double power) => Math.Min(SnapHookParameters.PowerMaximum, power + data.Movement.SnapHookItem.ActivationCost);
+    }
+
     /// <summary>One frame of gadget power recharge, paused for a thrown hook from the pause time on.</summary>
     internal void Recharge(uint frame)
     {

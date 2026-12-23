@@ -4,6 +4,7 @@ using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World.Movement;
@@ -173,6 +174,37 @@ public sealed class ReportedMovesTests
             Assert.Null(moves.Follow(input, movement));
         }
 
+        Assert.Null(moves.OverLimit);
+    }
+
+    /// <summary>A client that learns late of a push makes its steps at once; anywhere else, such a step is a jump.</summary>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(300, 1)]
+    public void Catching_up_with_a_push_is_no_jump(double aside, int counted)
+    {
+        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        const uint Pushed = Start + 70;
+        const uint Seen = Pushed + 12;
+        Push push = new(ForceMagnitude.VeryHeavy, new Vector3D(-1, 0, 0));
+        Dictionary<uint, Vector3D> moved = [];
+        InputHistory still = new();
+        PlayerMovement alone = new(TestGameData.Data, TestGameData.Dam, Start, default, 0, s_floor, double.PositiveInfinity);
+        alone.KnockBack(Pushed, push);
+        for (uint latest = Start + 3; latest <= Last; latest++)
+        {
+            Advance(still, alone, _ => new ScriptedFrame(default), latest);
+            moved[alone.Frame] = alone.Latest.Position;
+        }
+
+        Assert.True(moved[Seen].X < -MoveLimit.LeastJump, $"pushed {-moved[Seen].X:0.0} cm");
+        (ReportedMoves moves, List<ReportedJump> jumps, _) = Follow(frame => frame <= Seen ? default : moved[frame - 1] with { Y = moved[frame - 1].Y + aside }, s_floor, movement =>
+        {
+            movement.KnockBack(Pushed, push);
+            movement.AnswerPush(Pushed, Seen);
+        });
+
+        Assert.Equal(counted, jumps.Count);
         Assert.Null(moves.OverLimit);
     }
 

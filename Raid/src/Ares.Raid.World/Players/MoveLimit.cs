@@ -24,8 +24,8 @@ internal enum MoveKind
 /// <param name="Up">Height won in a second, in centimetres.</param>
 internal readonly record struct MoveLimit(double Along, double Up)
 {
-    // A step this long is no motion on foot, where a sprint makes some 25 centimetres a frame.
-    private const double LeastJump = 60;
+    /// <summary>A step this long is no motion on foot, where a sprint makes some 25 centimetres a frame.</summary>
+    public const double LeastJump = 60;
 
     private static readonly MoveLimit[] s_limits =
     [

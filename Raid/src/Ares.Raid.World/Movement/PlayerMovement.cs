@@ -58,6 +58,14 @@ public sealed class PlayerMovement
     // is busy with something else.
     private const int MostFollowedTicks = 60;
 
+    // Most ticks a push sets the client's reports aside for, and the furthest the body may get from them meanwhile. The client
+    // plays a push only once a frame shows it, so its reports until then leave it out; the simulation moves the body.
+    private const uint MostTicksAside = 30;
+    private const double FurthestAside = 2000;
+
+    // Ticks after the client's input at which it is known to have a push until its reports are sure to show it.
+    private const uint TicksToAnswer = 2;
+
     // Ticks into a climb at which the character is on the ladder's line, past getting onto it.
     private static readonly int s_attachedLadderTicks = (int)Math.Ceiling(LadderParameters.AlignmentSeconds / PawnBlackboard.TickSeconds) + 1;
 
@@ -72,6 +80,7 @@ public sealed class PlayerMovement
     private FrameChanges<StaminaProfile> _stamina = new(StaminaProfile.Default);
     private Dictionary<uint, float> _staminaGiven = [];
     private HashSet<uint> _hits = [];
+    private Dictionary<uint, PushedTick> _pushes = [];
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
     private readonly MapData _map;
@@ -142,6 +151,7 @@ public sealed class PlayerMovement
         (_start, Frame, _yaw, _air, _revisedFrom) = (frame, frame, yaw, default, null);
         _ladderStarts.Clear();
         _rideStarts.Clear();
+        _pushes.Clear();
         _ticks = new Dictionary<uint, Tick>
         {
             [frame] = new(_simulation.Copy(), default, default, default, yaw, false, false, false, Inputs.None)
@@ -260,6 +270,7 @@ public sealed class PlayerMovement
         copy._stamina = _stamina.Copy();
         copy._staminaGiven = new Dictionary<uint, float>(_staminaGiven);
         copy._hits = [.. _hits];
+        copy._pushes = new Dictionary<uint, PushedTick>(_pushes);
         return copy;
     }
 
@@ -365,6 +376,42 @@ public sealed class PlayerMovement
     }
 
     /// <summary>
+    /// Something pushes the character on a frame, which knocks it back (<see cref="CharacterSimulation.StepKnockback"/>) unless
+    /// it is down, being pushed already or landing heavily. Of several pushes on a frame the hardest counts. The client learns
+    /// of it from a frame: until its reports show the push they are set aside (<see cref="AnswerPush"/>). A tick that has run
+    /// already runs again on the next revision.
+    /// </summary>
+    /// <param name="frame">Input frame.</param>
+    /// <param name="push">The push.</param>
+    public void KnockBack(uint frame, Push push)
+    {
+        if (!push.HasLevel)
+        {
+            return;
+        }
+
+        _pushes[frame] = _pushes.TryGetValue(frame, out PushedTick known) ? known with { Push = known.Push.Or(push) } : new PushedTick(push, frame + MostTicksAside);
+        RunAgainFrom(frame);
+    }
+
+    /// <summary>
+    /// The client has a frame that shows a knockback: its reports count again from shortly after its latest input, or from
+    /// where they would have anyway if that is earlier.
+    /// </summary>
+    /// <param name="start">The knockback's first tick (<see cref="KnockbackState.StartFrame"/>).</param>
+    /// <param name="latest">The client's latest input frame.</param>
+    public void AnswerPush(uint start, uint latest)
+    {
+        if (!_pushes.TryGetValue(start, out PushedTick pushed) || latest + TicksToAnswer >= pushed.BelievedFrom)
+        {
+            return;
+        }
+
+        _pushes[start] = pushed with { BelievedFrom = latest + TicksToAnswer };
+        RunAgainFrom(latest + TicksToAnswer);
+    }
+
+    /// <summary>
     /// The client pressed a ladder's climb interaction with the input frame: from that tick the character climbs the
     /// ladder (<see cref="CharacterSimulation.StepOnLadder"/>) until it leaves it.
     /// </summary>
@@ -420,6 +467,11 @@ public sealed class PlayerMovement
         if (_hits.Any(hit => hit > Frame && hit <= frame))
         {
             _hits.Add(frame + 1);
+        }
+
+        foreach ((_, PushedTick missed) in _pushes.Where(entry => entry.Key > Frame && entry.Key <= frame).ToList())
+        {
+            KnockBack(frame + 1, missed.Push);
         }
 
         MissingFrames += checked((int)(frame - Frame));
@@ -578,8 +630,10 @@ public sealed class PlayerMovement
         bool locked = _air.Unsettled || (input.Weapon(frame + 1)?.FireBlocked ?? false);
         VitalInput vitals = VitalsAt(frame);
         bool down = vitals.Status != VitalStatus.Alive || previous.Downed is { Exited: false };
-        // A character that is down or standing up starts no climb.
-        LadderState? start = !down && _ladderStarts.TryGetValue(frame, out LadderStart begun)
+        KnockbackState? knockback = down ? null : _simulation.KnockbackOn(frame, _yaw, _pushes.TryGetValue(frame, out PushedTick pushed) ? pushed.Push : Push.None);
+        bool leavesKnockback = knockback is null && _simulation.LeaveKnockback(frame);
+        // A character that is down, standing up or being pushed starts no climb.
+        LadderState? start = !down && knockback is null && _ladderStarts.TryGetValue(frame, out LadderStart begun)
             ? LadderMovement.Begin(LadderLine.From(_map.Ladders[begun.Ladder]), begun.TopEntry) with { Ticks = begun.Attached ? s_attachedLadderTicks : 0 }
             : null;
         bool followingLadder = start is null && previous.Ladder is null && previous.LadderFollowedTicks is > 0 and < MostFollowedTicks && locked;
@@ -607,6 +661,7 @@ public sealed class PlayerMovement
         _simulation.Carry(modifiers.GraphTags(_data.Names.GraphTags));
         CharacterState state = landingFatally switch
         {
+            _ when knockback is { } knocked => _simulation.StepKnockback(_claims, _yaw, PawnBlackboard.TickSeconds, knocked, input.Position(frame), electrified),
             // A character that is down, or stands up, is held by the death and downed nodes.
             false when down => _simulation.StepDowned(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, vitals, SteerAboveMaximum, FixBrakingOvershoot,
                 input.Position(frame)),
@@ -623,14 +678,14 @@ public sealed class PlayerMovement
                 input.Position(frame), electrified, modifiers.Sprint(armed) with { DurationBonus = _skills.SprintBurstSeconds },
                 slide: slide with { FrictionMultiplier = slide.FrictionMultiplier * _skills.SlideFrictionMultiplier },
                 crouched: GroundMovementParameters.Crouched with { MaximumSpeed = modifiers.CrouchSpeed }, unsettled: _air.Unsettled,
-                vaults: _data.Movement.Vaults(armed, exhausted: modifiers.ExhaustedVaults), pitch: input.Pitch(frame) ?? 0,
+                vaults: leavesKnockback ? null : _data.Movement.Vaults(armed, exhausted: modifiers.ExhaustedVaults), pitch: input.Pitch(frame) ?? 0,
                 heldItem: HeldControls(heldItem, input.Weapon(frame), aimBlocked), fatalFall: landingFatally, aimingSpeed: modifiers.AimingSpeed,
                 loaded: modifiers),
         };
 
         VaultState? vaulted = state.Vault;
         bool reseeded = false;
-        if (_collision is not null && state.Body is { } body && input.Position(frame + 1) is { } reported)
+        if (_collision is not null && state.Body is { } body && input.Position(frame + 1) is { } reported && !SetAside(frame, body.Position, reported))
         {
             double distance = Math.Sqrt(Square(body.Position.X - reported.X) + Square(body.Position.Y - reported.Y) + Square(body.Position.Z - reported.Z));
             LastError = new Vector3D(body.Position.X - reported.X, body.Position.Y - reported.Y, body.Position.Z - reported.Z);
@@ -654,10 +709,11 @@ public sealed class PlayerMovement
                 state = _simulation.FollowVault(PawnBlackboard.TickSeconds, reported, input.Position(frame), _air.Unsettled);
                 reseeded = previous.VaultFollowedTicks == 0 && Count(frame, body, input.Position(frame), reported);
             }
-            else if ((state.Ladder is not null && distance > _tolerance) || (state.Landing is not null && (state.LandingFollowed || distance > _tolerance)))
+            else if ((state.Ladder is not null && distance > _tolerance) || (state.Landing is not null && (state.LandingFollowed || distance > _tolerance))
+                || (state.Knockback is { Running: true, Followed: var strays } && (strays || distance > _tolerance)))
             {
-                // A climb or a heavy landing whose path left the client's continues from the reports; that counts once.
-                bool counted = state.Ladder is not null ? state.LadderDiverged : state.LandingFollowed;
+                // A climb, a heavy landing or a knockback whose path left the client's continues from the reports; that counts once.
+                bool counted = state.Ladder is not null ? state.LadderDiverged : state.LandingFollowed || state.Knockback is { Running: true, Followed: true };
                 state = _simulation.FollowReport(BodyMotion.Start(_collision, reported, body.Velocity with { Z = vertical }) with { Jumping = false });
                 reseeded = !counted && Count(frame, body, input.Position(frame), reported);
             }
@@ -696,7 +752,7 @@ public sealed class PlayerMovement
             if (state is
                 {
                     Body: { } unsupported, Vault: null, VaultFollowedTicks: 0, Ladder: null, LadderFollowedTicks: 0, WallRun: null, WallRunExitTicks: 0,
-                    Landing: null, Zipline: null, SnapHook.Busy: false,
+                    Landing: null, Zipline: null, SnapHook.Busy: false, Pushed: false,
                 }
                 && !BodyMotion.Supported(unsupported) && StandsByReports(input, frame))
             {
@@ -739,12 +795,41 @@ public sealed class PlayerMovement
         _rideStarts.Remove(frame - KeptTicks);
         _staminaGiven.Remove(frame - KeptTicks);
         _hits.Remove(frame - KeptTicks);
+        _pushes.Remove(frame - KeptTicks);
         uint oldest = frame > KeptTicks ? frame - KeptTicks : 0;
         _vitals.ForgetBefore(oldest);
         _loads.ForgetBefore(oldest);
         _shields.ForgetBefore(oldest);
         _stamina.ForgetBefore(oldest);
         return state;
+    }
+
+    /// <summary>
+    /// Whether a simulated tick moved a pushed character without the client's reports, which do not show the push yet: a frame
+    /// of that tick would put the client where only the simulation has it.
+    /// </summary>
+    /// <param name="frame">The tick's input frame.</param>
+    /// <returns>True until the reports count again.</returns>
+    public bool WithoutReports(uint frame) => double.IsFinite(_tolerance) && State(frame) is { Knockback: { Strayed: false } knockback }
+        && _pushes.TryGetValue(knockback.StartFrame, out PushedTick pushed) && frame < pushed.BelievedFrom;
+
+    // Whether the client's report after a tick leaves out a push the client does not know of yet. A body that gets too far from
+    // the reports goes back to them for good.
+    private bool SetAside(uint frame, Vector3D body, Vector3D reported)
+    {
+        if (!double.IsFinite(_tolerance) || _simulation.State.Knockback is not { Strayed: false } knockback
+            || !_pushes.TryGetValue(knockback.StartFrame, out PushedTick pushed) || frame >= pushed.BelievedFrom)
+        {
+            return false;
+        }
+
+        if (Square(body.X - reported.X) + Square(body.Y - reported.Y) + Square(body.Z - reported.Z) <= Square(FurthestAside))
+        {
+            return true;
+        }
+
+        _simulation.Stray();
+        return false;
     }
 
     // Whether the reports around a tick show no fall: over two equal spans the reported height changes alike, where a
@@ -810,6 +895,9 @@ public sealed class PlayerMovement
 
         public double WorstReseed { get; init; }
     }
+
+    // A push on a tick, and the first tick from which the client's reports count again.
+    private readonly record struct PushedTick(Push Push, uint BelievedFrom);
 
     // A climb the client asked for: the ladder, whether from its top, and whether already on its line.
     private readonly record struct LadderStart(int Ladder, bool TopEntry, bool Attached);

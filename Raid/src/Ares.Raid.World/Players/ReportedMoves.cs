@@ -193,7 +193,7 @@ internal sealed class ReportedMoves
         // Down is a fall, which has no limit, unless the character stood on something.
         double down = left is { Body.Airborne: false } ? -up : 0;
         double height = Math.Max(up, down);
-        if (along <= limit.AlongStep && height <= limit.UpStep)
+        if ((along <= limit.AlongStep && height <= limit.UpStep) || CatchesUpWithPush(movement.State(_frame - 1), place))
         {
             return null;
         }
@@ -209,6 +209,10 @@ internal sealed class ReportedMoves
             ? new ReportedJump(_frame, before, place, left, movement.State(_frame - 1))
             : null;
     }
+
+    // A client learns late of a push and then makes its steps at once, to about where the raid has the character by then.
+    private static bool CatchesUpWithPush(CharacterState? after, Vector3D place) => after is { Knockback: { Running: true, Followed: false } } pushed
+        && Along(pushed.Position, place) <= MoveLimit.LeastJump && Math.Abs(pushed.Position.Z - place.Z) <= MoveLimit.LeastJump;
 
     private static double Along(Vector3D from, Vector3D to) => Math.Sqrt(((to.X - from.X) * (to.X - from.X)) + ((to.Y - from.Y) * (to.Y - from.Y)));
 }

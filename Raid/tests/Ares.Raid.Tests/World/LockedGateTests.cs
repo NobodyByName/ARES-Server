@@ -178,8 +178,11 @@ public sealed class LockedGateTests
         }
     }
 
-    [Fact]
-    public void A_downed_player_lets_go_of_the_console()
+    [Theory]
+    [InlineData("downed")]
+    [InlineData("stunned")]
+    [InlineData("pushed")]
+    public void A_downed_stunned_or_pushed_player_lets_go_of_the_console(string what)
     {
         ScriptedRaiders raid = new(Player(codes: true));
         ScriptedPlayer player = raid.First;
@@ -187,7 +190,7 @@ public sealed class LockedGateTests
         raid.Press(player, console);
         raid.Run(0.3);
         Assert.NotNull(player.Raid.Circuits!.Get(1).Hold);
-        Assert.True(player.Member.Vitals.Down());
+        player.Suffer(what);
         raid.Run(0.3);
         Assert.Equal(default, player.Raid.Circuits.Get(1));
     }

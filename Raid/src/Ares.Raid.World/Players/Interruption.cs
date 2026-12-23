@@ -6,6 +6,9 @@ internal enum Interruption
     /// <summary>A shock stuns it.</summary>
     Stunned,
 
+    /// <summary>A push knocks it back.</summary>
+    Pushed,
+
     /// <summary>It goes down.</summary>
     Downed,
 

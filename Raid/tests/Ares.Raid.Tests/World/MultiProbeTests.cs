@@ -3,11 +3,13 @@ using Ares.Common.Game.Players;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
@@ -145,6 +147,32 @@ public sealed class MultiProbeTests
     }
 
     [Fact]
+    public void A_push_stops_getting_into_a_pod_and_does_not_reach_a_player_in_one()
+    {
+        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        Raiders raid = new(players: 1);
+        ScriptedPlayer player = raid.Players[0];
+        MultiProbeCapsule capsule = raid.Call(player, 0);
+        ulong enter = Interaction(capsule, MultiProbeRole.Enter, 0);
+        raid.Press(player, enter);
+        raid.Run(1);
+        Assert.Equal(MultiProbePodPhase.Holding, raid.Capsule(capsule.Number).Pods[0].Phase);
+        player.Member.Shove(new Push(ForceMagnitude.Medium, new Vector3D(0, 1, 0)));
+        raid.Run(0.5);
+        Assert.True(player.Channels.SimulatedCharacter is { Knockback.Running: true });
+        Assert.Equal("calls=1 entries=1 cancelled=0 boardings=0 exits=0", player.Channels.ProbeUse);
+        Assert.Equal(CurrentInteractionState.Idle, raid.Capsule(capsule.Number).Enter(0));
+
+        raid.Run(3);
+        raid.Press(player, enter);
+        raid.Run(Raiders.Model.Enter.EndsAt(0) + 0.5);
+        player.Member.Shove(new Push(ForceMagnitude.Medium, new Vector3D(0, 1, 0)));
+        raid.Run(0.5);
+        Assert.Equal("calls=1 entries=2 cancelled=0 boardings=1 exits=0", player.Channels.ProbeUse);
+        Assert.False(player.Channels.SimulatedCharacter is { Knockback.Running: true });
+    }
+
+    [Fact]
     public void Moving_stops_getting_into_a_pod_and_a_closed_connection_frees_it()
     {
         Raiders raid = new(players: 1);
@@ -168,9 +196,10 @@ public sealed class MultiProbeTests
 
     [Theory]
     [InlineData("stunned", false, 0)]
+    [InlineData("pushed", false, 0)]
     [InlineData("downed", true, 0)]
     [InlineData("dead", false, 1)]
-    public void A_raider_who_goes_down_still_gets_into_the_pod_but_not_one_who_is_stunned_or_dies(string what, bool goesOn, int clientTold)
+    public void A_raider_who_goes_down_still_gets_into_the_pod_but_not_one_who_is_stunned_pushed_or_dies(string what, bool goesOn, int clientTold)
     {
         Raiders raid = new(players: 1);
         ScriptedPlayer player = raid.Players[0];

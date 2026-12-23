@@ -43,11 +43,12 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
 
     /// <summary>
     /// The highest horizontal speed the client's reports can give the character, or null while its move sets the speed itself
-    /// (a dodge roll, a heavy landing, a wall run, a pull or a ride). A slide only gets faster than at its start downhill.
+    /// (a dodge roll, a heavy landing, a knockback, a wall run, a pull or a ride). A slide only gets faster than at its start
+    /// downhill.
     /// </summary>
     public double? ReachableSpeed => this switch
     {
-        { Rolling: true } or { Landing: not null } or { WallRun: not null } or { WallRunExitTicks: > 0 } or { Zipline: not null }
+        { Rolling: true } or { Landing: not null } or { Pushed: true } or { WallRun: not null } or { WallRunExitTicks: > 0 } or { Zipline: not null }
             or { SnapHook.Busy: true } or { Downed: not null } => null,
         { Slide: { Ticks: > 0 } slide } => SlidesDownhill
             ? slide.MaximumSpeed
@@ -81,6 +82,12 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
 
     /// <summary>Whether the landing's position follows the client's reports because the simulated path left them.</summary>
     public bool LandingFollowed { get; init; }
+
+    /// <summary>The character's latest knockback, which stays known after its end; null before the first and once the character goes down.</summary>
+    public KnockbackState? Knockback { get; init; }
+
+    /// <summary>Whether a push moves the character: from a knockback's first tick to the end of the blend out of it.</summary>
+    public bool Pushed => Knockback is { } knockback && (knockback.LeftAt is not { } left || Frame - left < KnockbackParameters.ExitTicks);
 
     /// <summary>When a press that can turn a heavy landing into a recovery roll was last counted, in simulation seconds.</summary>
     public double? RecoveryPressedAt { get; init; }
@@ -208,6 +215,7 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
 
         flags |= Rolling ? groups.DodgeRolling : 0;
         flags |= HeavyLandingTicks > 0 ? groups.HeavyLandingRecovery : 0;
+        flags |= Knockback is { Running: true } ? groups.KnockedBack : 0;
         flags |= Vaulting ? groups.Vaulting : 0;
         flags |= WallRun is not null ? groups.WallRunning : 0;
         flags |= LandingRecoveryTag ? tags.AbilityLandingRecovery.Mask : 0;

@@ -438,6 +438,11 @@ public static class PawnBlackboardFrames
             return landing;
         }
 
+        if (KnockbackNodeValues.Slot(layout, node, slot, position, nodeSlots, data.Movement.Graph) is { } pushed)
+        {
+            return pushed;
+        }
+
         if (node == layout.SlideSlot && (character.Slide ?? layout.Slide) is { } slide)
         {
             return new PendulumSlot(slot, position, 1, PawnSlideState.DescriptorId,

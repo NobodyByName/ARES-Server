@@ -105,6 +105,28 @@ public sealed class KnockoutTests
             FunctionNames.ClientEndInteractionUnsuccessfullyImplementation, knockout, DownedProtocol.InteractionClass).Write)));
     }
 
+    [Theory]
+    [InlineData("downed")]
+    [InlineData("stunned")]
+    [InlineData("pushed")]
+    public void An_attacker_who_goes_down_or_is_stunned_or_pushed_lets_go_of_the_downed_player(string what)
+    {
+        (ScriptedPlayer victim, ScriptedPlayer attacker, double at) = Downed();
+        ulong knockout = victim.Raid.State.DownedInteractionsOf(victim.Player).Knockout;
+        uint frame = attacker.Channels.InputFrame!.Value;
+        attacker.Input(frame, frame + 1, knockout, knockout, victim.Member.Motion!.Motion.Position);
+        frame++;
+        at = Hold(victim, attacker, ref frame, at, 2);
+        Assert.NotNull(victim.Member.Vitals.Knockout);
+
+        attacker.Suffer(what);
+        Hold(victim, attacker, ref frame, at, 2);
+
+        Assert.Null(victim.Member.Vitals.Knockout);
+        Assert.True(victim.Member.Vitals.IsDbno);
+        Assert.Equal((0, 1), (attacker.Channels.Knockouts, attacker.Channels.InterruptedKnockouts));
+    }
+
     [Fact]
     public void A_dropped_attacker_stops_the_knockout()
     {

@@ -58,25 +58,6 @@ public sealed partial class CharacterSimulation
     /// <returns>The copy.</returns>
     public CharacterSimulation Copy() => (CharacterSimulation)MemberwiseClone();
 
-    /// <summary>
-    /// Continues the running ladder climb or heavy landing from a body the client reported, for the rest of that climb or
-    /// landing: its path has left the client's.
-    /// </summary>
-    /// <param name="body">The body at the reported position.</param>
-    /// <returns>The resulting character state.</returns>
-    public CharacterState FollowReport(BodyState body)
-    {
-        State = State with
-        {
-            Body = State.Ladder is not null ? body with { Airborne = false } : body,
-            Position = body.Position,
-            Velocity = body.Velocity,
-            LadderDiverged = State.Ladder is not null || State.LadderDiverged,
-            LandingFollowed = State.Landing is not null,
-        };
-        return State;
-    }
-
     /// <summary>Ends the character's aim on the coming tick, which the movement of the last one blocks.</summary>
     public void EndAim()
     {
@@ -84,36 +65,6 @@ public sealed partial class CharacterSimulation
         {
             State = State with { HeldItem = HeldItemMovement.EndAim(held, State.SimulationSeconds + PawnBlackboard.TickSeconds) };
         }
-    }
-
-    /// <summary>Replaces the body, keeping the rest of the state.</summary>
-    /// <param name="body">The body to continue from.</param>
-    /// <returns>The resulting character state.</returns>
-    public CharacterState Reseat(BodyState body)
-    {
-        // A body in the air put down on the ground has landed, heavily when it fell far enough: this tick counts as the
-        // landing's first, and its animation moves the character from the next one.
-        HeavyLandingState? landing = State.Landing;
-        int ticks = State.HeavyLandingTicks;
-        if (landing is null && State is { Downed: null, Body: { Airborne: true } falling } && !body.Airborne && MeasuresLandings && LandsHeavily(falling))
-        {
-            bool pressed = State.RecoveryPressedAt is { } at && State.SimulationSeconds - at <= HeavyLandingParameters.RecoveryRollPressSeconds;
-            landing = BeginLanding(falling, State.Yaw, pressed, blocked: false, State.Frame) with { Ticks = 1 };
-            ticks = 1;
-        }
-
-        State = State with
-        {
-            Body = body,
-            Position = body.Position,
-            Velocity = body.Velocity,
-            Landing = landing,
-            HeavyLandingTicks = ticks,
-            LandingRecoveryTag = ticks == 1 && landing is { } started ? started.Recovery : State.LandingRecoveryTag,
-            // The re-seated body decides as well: in the air, landing or about to jump, frames wait.
-            Unsettled = State.Unsettled || landing is not null || body.Airborne || body.Landing || body.JumpRequestedAt is not null,
-        };
-        return State;
     }
 
     /// <summary>Applies one input; the caller supplies frames in simulation order, once each.</summary>
@@ -410,6 +361,7 @@ public sealed partial class CharacterSimulation
             landing = landingBlend.Total > 0 ? ending with { Ticks = ending.Ticks + 1 } : null;
         }
 
+        velocity = landing is null ? AfterKnockback(velocity, input.Frame, seconds) : velocity;
         // A slide leaves the character crouched, and so does a roll it did not start crouched; that crouch lasts until the
         // character stands up.
         bool crouchLatched = actionStance == CharacterStance.Slide || (rollRunning
@@ -418,7 +370,7 @@ public sealed partial class CharacterSimulation
 
         // A wall slows a walk along it. Slides, dodge rolls, heavy landings, wall runs and the ticks that blend out of them keep their speed.
         bool walks = actionStance is CharacterStance.Stand or CharacterStance.Crouch;
-        walks = walks && exitTicks == 0 && !rollRunning && rollExit == 0 && landing is null && WallRunExitTicks == 0;
+        walks = walks && exitTicks == 0 && !rollRunning && rollExit == 0 && landing is null && WallRunExitTicks == 0 && !BlendsOutOfKnockback(input.Frame);
         double standingLoss = stance == CharacterStance.Crouch ? GroundContactParameters.CrouchedWallSpeedLossFactor : 1;
         if (_world is not null && body is { } begun)
         {
@@ -428,7 +380,7 @@ public sealed partial class CharacterSimulation
             unsettled = unsettled || moved.Airborne || moved.Landing || moved.JumpRequestedAt is not null;
         }
 
-        unsettled = unsettled || landing is not null;
+        unsettled = unsettled || landing is not null || BlendsOutOfKnockback(input.Frame);
         NodeLayout nodes = State.Nodes.Next(input.Frame, slideState, exitTicks, rollNode, rollNode == RollNodeStep.None ? null : roll,
             landing: HeavyLandingNodeStep.Of(_data, State, heavyLanding > 0 ? landing : null), death: DeathNodeStep.Of(State));
         double? sprintedFor = nodes.GroundAdded ? SprintedFor(movement, runScale) : null;

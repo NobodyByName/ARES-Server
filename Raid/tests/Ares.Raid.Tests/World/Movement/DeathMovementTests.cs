@@ -2,6 +2,7 @@ using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Physics;
 
 namespace Ares.Raid.Tests.World.Movement;
 
@@ -197,6 +198,50 @@ public sealed class DeathMovementTests
 
         Assert.Null(standing.Nodes.Death);
         Assert.Equal(standing.Nodes.GroundSlot, standing.Nodes.ActiveSlot);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(13)]
+    [InlineData(14)]
+    public void A_push_as_a_revived_character_has_stood_up_leaves_nothing_of_the_downed_node(int after)
+    {
+        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        (CharacterSimulation simulation, uint frame) = Lying();
+        while (simulation.State.Downed is not { Exited: true })
+        {
+            Step(simulation, ++frame, VitalInput.Alive, 0, 0);
+            Assert.True(frame < 100_000);
+        }
+
+        for (int tick = 0; tick < after; tick++)
+        {
+            Walk(++frame);
+        }
+
+        List<CharacterState> states = [];
+        Push push = new(ForceMagnitude.Medium, new Vector3D(0, 1, 0));
+        while (simulation.KnockbackOn(++frame, 0, states.Count == 0 ? push : Push.None) is { } knockback)
+        {
+            states.Add(simulation.StepKnockback(new CharacterInput(frame, 0), 0, Tick, knockback));
+        }
+
+        Assert.True(states.Count > DeathMovementParameters.RevivedTicks);
+        ObservedNodes.AllHaveValues(states);
+        Assert.All(states.Skip(KnockbackParameters.EntryTicks), state => Assert.Equal((null, state.Nodes.Knockback!.Value.Node), (state.Nodes.Death, state.Nodes.ActiveSlot)));
+
+        Assert.True(simulation.LeaveKnockback(frame));
+        for (int tick = 0; tick <= KnockbackParameters.ExitTicks; tick++)
+        {
+            Walk(frame++);
+        }
+
+        Assert.Equal((null, null, simulation.State.Nodes.GroundSlot), (simulation.State.Nodes.Death, simulation.State.Nodes.Knockback, simulation.State.Nodes.ActiveSlot));
+        return;
+
+        void Walk(uint tick) =>
+            simulation.StepOnGround(new CharacterInput(tick, 0), new MovementInput(tick, 0, 0, MovementButtons.None), 0, Tick, GroundMovementParameters.Unarmed, true, true);
     }
 
     [Fact]

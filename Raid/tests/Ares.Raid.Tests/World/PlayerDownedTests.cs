@@ -486,8 +486,11 @@ public sealed class PlayerDownedTests
         Assert.Null(session.Member.Inventory.OpenLoot);
     }
 
-    [Fact]
-    public void Going_down_ends_a_breach_and_the_door_can_be_breached_again()
+    [Theory]
+    [InlineData("downed")]
+    [InlineData("stunned")]
+    [InlineData("pushed")]
+    public void Whoever_goes_down_or_is_stunned_or_pushed_ends_their_breach_and_the_door_can_be_breached_again(string what)
     {
         (ScriptedPlayer session, double at, uint frame) = Ready();
         Door barricaded = session.Raid.Doors.Doors.First(door => TestGameData.Dam.Doors[door.Index].StartAsSealed);
@@ -497,11 +500,15 @@ public sealed class PlayerDownedTests
             session.Service(at = Math.Max(at + 0.1, later));
         }
 
-        session.Input(frame, frame + 3, barricaded.Breach, position: session.Raid.Doors.PlaceOf(barricaded.Breach));
+        Vector3D? place = session.Raid.Doors.PlaceOf(barricaded.Breach);
+        session.Input(frame, frame + 3, barricaded.Breach, position: place);
+        session.Service(at += 0.1);
+        session.Input(frame + 3, frame + 6, position: place);
         session.Service(at += 0.1);
         Assert.True(session.Raid.DoorStates.Breaching(barricaded.Index));
 
-        Assert.True(session.Member.Vitals.Down());
+        session.Suffer(what);
+        session.Input(frame + 6, frame + 9, position: place);
         session.Service(at + 0.1);
         Assert.False(session.Raid.DoorStates.Breaching(barricaded.Index));
         Assert.Equal(new DoorButtons(CurrentInteractionState.Disabled, CurrentInteractionState.Idle, CurrentInteractionState.Disabled),

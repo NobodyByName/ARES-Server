@@ -23,6 +23,16 @@ public sealed partial class RaidWeapons
     /// <param name="frame">The frame's tick.</param>
     public bool HoldsFrames(uint frame) => _hookPower.HookOut(frame) || !Describable(frame);
 
+    /// <summary>Something calls a thrown Snap Hook back without the client: the character is pushed.</summary>
+    /// <param name="frame">Input frame from which no hook is out.</param>
+    public void CallHookBack(uint frame)
+    {
+        if (_hookPower.CallBack(frame))
+        {
+            Version++;
+        }
+    }
+
     /// <summary>
     /// Whether a frame can describe the tick: the inventory node names only items whose nodes the character state has.
     /// Frames for other clients need only this.

@@ -113,6 +113,22 @@ public sealed class RaidPlayer
     /// <summary>What the player's clients reported of the character's place that no motion explains, over the whole raid.</summary>
     internal ReportedMoves ReportedMoves { get; } = new();
 
+    // The hardest push since the character's movement last took one.
+    private Push _push = Push.None;
+
+    /// <summary>Something pushes the character: an ARC's blast or charge, another player's ability. The hardest push of a tick counts.</summary>
+    /// <param name="push">The push.</param>
+    public void Shove(Push push) => _push = _push.Or(push);
+
+    /// <summary>Takes the push the character got since the last time.</summary>
+    /// <returns>The push, or <see cref="Push.None"/>.</returns>
+    internal Push TakePush()
+    {
+        Push push = _push;
+        _push = Push.None;
+        return push;
+    }
+
     /// <summary>The electric shock running on the character: its stun and slow, then its immunity.</summary>
     public PlayerElectrification Electrification { get; }
 
@@ -288,10 +304,11 @@ public sealed class RaidPlayer
     internal int Client { get; private set; }
 
     // Called before the player's channels start. A client that connects again starts its character anew, with the first gun in
-    // hand, so what the last client had in hand (a thrown Snap Hook, a reload) ended with it.
+    // hand, so what the last client had in hand (a thrown Snap Hook, a reload) ended with it, and so did a push it never took.
     internal void NewClient()
     {
         Client++;
+        _push = Push.None;
         if (!Connected)
         {
             return;

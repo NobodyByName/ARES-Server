@@ -240,6 +240,33 @@ public sealed class PlayerDeathTests
         Assert.Equal(TestGameData.RubberDuck.UsableIndex, (int?)inventory.Containers[inventory.Backpack].Items[free]?.AssetIndex);
     }
 
+    [Theory]
+    [InlineData("downed")]
+    [InlineData("stunned")]
+    [InlineData("pushed")]
+    public void A_body_closes_when_the_player_who_searches_it_goes_down_or_is_stunned_or_pushed(string what)
+    {
+        (ScriptedPlayer first, ScriptedPlayer second, double at) = Two();
+        Assert.True(first.Member.Vitals.Kill());
+        at = Run(first, second, at);
+        OpenBody(first, second, ref at);
+        Stay();
+        Assert.NotNull(second.Member.Inventory.OpenLoot);
+
+        second.Suffer(what);
+        Stay();
+
+        Assert.Null(second.Member.Inventory.OpenLoot);
+        return;
+
+        void Stay()
+        {
+            uint frame = second.Channels.InputFrame!.Value;
+            second.Input(frame, frame + 3, focus: first.Raid.State.DownedInteractionsOf(first.Player).Loot, position: first.Member.Motion!.Motion.Position);
+            second.Service(at += 0.1);
+        }
+    }
+
     [Fact]
     public void A_quieter_search_of_a_body_is_sent_with_its_volume()
     {

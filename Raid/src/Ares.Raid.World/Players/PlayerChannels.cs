@@ -232,6 +232,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         if (!ServiceTeleport(io.Sender, now))
         {
             using LoopProfile.Timer frames = _raid.FramesSection.Time();
+            ServiceKnockback(io.Sender, now);
             _frames.Service(this, _input, io.Sender, now);
         }
 
@@ -374,6 +375,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             // an ARC that holds on blocks reloading and firing.
             FeedVitals();
             FeedStamina();
+            FeedPush();
             _frames.Movement?.Revise(_input);
             if (latest > InputHistory.MostSkippedFrames)
             {
@@ -413,6 +415,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         else
         {
             _weaponRequests.Clear();
+            // A push ends for a character whose client does not play it yet, rather than waiting for it to.
+            _member.TakePush();
         }
 
         // After the weapon inputs, which fire the shots the hits come from. Bullets already in the air when the player died
@@ -539,13 +543,14 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         bool stunned = Stunned(now);
-        if (stunned || !LifeAllows(request.Target))
+        bool knockedBack = KnockedBack;
+        if (stunned || knockedBack || !LifeAllows(request.Target))
         {
             // Nothing starts: no family takes the request. Without the life state for it the character's frames keep no focus
-            // on the interaction, which ends the client's own attempt; a stunned client ends it by itself.
+            // on the interaction, which ends the client's own attempt; a stunned or knocked back client ends it by itself.
             if (!repeated)
             {
-                _refusedRequests.Add($"{(stunned ? nameof(ElectrifiedPhase.Stunned) : _member.Vitals.Status.ToString())} 0x{request.Target:x} {request.Request}@{request.Frame}");
+                _refusedRequests.Add($"{(stunned ? nameof(ElectrifiedPhase.Stunned) : knockedBack ? nameof(KnockedBack) : _member.Vitals.Status.ToString())} 0x{request.Target:x} {request.Request}@{request.Frame}");
             }
 
             return;

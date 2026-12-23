@@ -84,21 +84,35 @@ public readonly partial record struct NodeLayout
     };
 
     /// <summary>
-    /// The movement node a character that dies or goes down leaves, and the transition from it into the death node: the node
-    /// that runs, even while the transition into it still blends. A node whose transition back to ground movement blends has
-    /// given way to the ground node.
+    /// The movement node a character that dies, goes down or is pushed leaves: the one that runs, even while the transition
+    /// into it still blends. A node whose transition back to ground movement blends has given way to the ground node.
     /// </summary>
-    public (int Slot, CharacterGraphTransitionKind IntoDeath) LeftNode => this switch
+    private (int Slot, CharacterGraphNode Node) LeftMove => this switch
     {
-        { Interact: { Exit: < 0 } interact } => (interact.NodeSlot, CharacterGraphTransitionKind.InteractToDeath),
-        { HeavyLanding: { Exit: < 0 } landing } => (landing.Node, CharacterGraphTransitionKind.HeavyLandingToDeath),
-        { RollSlot: >= 0, LeavingRoll: false } => (RollSlot, CharacterGraphTransitionKind.DodgeRollToDeath),
-        { VaultRunning: true, VaultJump: { } jump } => (jump.Node, CharacterGraphTransitionKind.VaultJumpToDeath),
-        { VaultRunning: true } => (VaultSlot, CharacterGraphTransitionKind.VaultToDeath),
-        { WallRun: { Leaving: 0 } run } => (run.Node, CharacterGraphTransitionKind.WallRunToDeath),
-        { SlideSlot: >= 0 } and not { TransitionSlot: >= 0, TransitionOut: true } => (SlideSlot, CharacterGraphTransitionKind.SlideToDeath),
-        _ => (GroundSlot >= 0 ? GroundSlot : ActiveSlot, CharacterGraphTransitionKind.GroundToDeath),
+        { Interact: { Exit: < 0 } interact } => (interact.NodeSlot, CharacterGraphNode.Interact),
+        { KnockbackRunning: true, Knockback: { } knockback } => (knockback.Node, CharacterGraphNode.Knockback),
+        { HeavyLanding: { Exit: < 0 } landing } => (landing.Node, CharacterGraphNode.HeavyLanding),
+        { RollSlot: >= 0, LeavingRoll: false } => (RollSlot, CharacterGraphNode.DodgeRoll),
+        { VaultRunning: true, VaultJump: { } jump } => (jump.Node, CharacterGraphNode.VaultJumpOff),
+        { VaultRunning: true } => (VaultSlot, CharacterGraphNode.Vault),
+        { WallRun: { Leaving: 0 } run } => (run.Node, CharacterGraphNode.WallClimb),
+        { SlideSlot: >= 0 } and not { TransitionSlot: >= 0, TransitionOut: true } => (SlideSlot, CharacterGraphNode.Slide),
+        _ => (GroundSlot >= 0 ? GroundSlot : ActiveSlot, CharacterGraphNode.Ground),
     };
+
+    /// <summary>The movement node a character that dies or goes down leaves, and the transition from it into the death node.</summary>
+    public (int Slot, CharacterGraphTransitionKind IntoDeath) LeftNode => (LeftMove.Slot, LeftMove.Node switch
+    {
+        CharacterGraphNode.Interact => CharacterGraphTransitionKind.InteractToDeath,
+        CharacterGraphNode.Knockback => CharacterGraphTransitionKind.KnockbackToDeath,
+        CharacterGraphNode.HeavyLanding => CharacterGraphTransitionKind.HeavyLandingToDeath,
+        CharacterGraphNode.DodgeRoll => CharacterGraphTransitionKind.DodgeRollToDeath,
+        CharacterGraphNode.VaultJumpOff => CharacterGraphTransitionKind.VaultJumpToDeath,
+        CharacterGraphNode.Vault => CharacterGraphTransitionKind.VaultToDeath,
+        CharacterGraphNode.WallClimb => CharacterGraphTransitionKind.WallRunToDeath,
+        CharacterGraphNode.Slide => CharacterGraphTransitionKind.SlideToDeath,
+        _ => CharacterGraphTransitionKind.GroundToDeath,
+    });
 
     // Whether a slot holds one of the death and downed nodes' variables, or the node a transition of theirs leaves.
     private bool HoldsDeath(int slot) =>
@@ -162,6 +176,7 @@ public readonly partial record struct NodeLayout
             Vault = Kept(VaultSlot) >= 0 ? Vault : null,
             VaultJump = VaultJump is { } jump && jump.Node == node ? jump with { Entry = -1 } : null,
             WallRun = WallRun is { } run && run.Node == node ? run with { Entry = -1, Ground = -1 } : null,
+            Knockback = Knockback is { } knockback && knockback.Node == node ? knockback with { Entry = -1, Exit = -1 } : null,
             HeavyLanding = HeavyLanding is { } landing && landing.Node == node ? landing with { Entry = -1, Exit = -1 } : null,
             Interact = Interact is { } interact && interact.NodeSlot == node ? interact with { Entry = -1, Inner = -1, InnerFrom = null, Exit = -1 } : null,
         };

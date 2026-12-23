@@ -35,6 +35,9 @@ public sealed class HiddenBunkerTests
 
         /// <summary>They are stunned.</summary>
         Stun,
+
+        /// <summary>They are pushed.</summary>
+        Push,
     }
 
     [Fact]
@@ -143,6 +146,7 @@ public sealed class HiddenBunkerTests
     [InlineData(HoldEnding.Death)]
     [InlineData(HoldEnding.Knockdown)]
     [InlineData(HoldEnding.Stun)]
+    [InlineData(HoldEnding.Push)]
     public void A_player_who_is_stopped_lets_go(HoldEnding ending)
     {
         Raiders raid = new();
@@ -350,6 +354,28 @@ public sealed class HiddenBunkerTests
         Assert.Empty(problems);
     }
 
+    [Theory]
+    [InlineData(HoldEnding.Death)]
+    [InlineData(HoldEnding.Knockdown)]
+    [InlineData(HoldEnding.Stun)]
+    [InlineData(HoldEnding.Push)]
+    public void A_player_who_is_stopped_lets_go_of_the_console(HoldEnding ending)
+    {
+        Raiders raid = new();
+        ScriptedPlayer player = raid.First;
+        RaidWorld world = player.Raid;
+        AtConsole(raid, player);
+        raid.Press(player, world.DownloadCatalog!.Interaction(0, BunkerDownloadRole.Start));
+        raid.Run(0.3);
+        Assert.NotNull(world.Downloads!.Consoles[0].Hold);
+
+        raid.Stop(player, ending);
+        raid.Run(0.5);
+
+        Assert.Equal((BunkerDownloadState.Idle, (BunkerDownloadHold?)null), (world.Downloads.Consoles[0].State, world.Downloads.Consoles[0].Hold));
+        Assert.Equal(LastInteractionEvent.Failed, player.Member.Motion!.Interaction?.Event);
+    }
+
     [Fact]
     public void A_download_fails_once_nobody_is_near()
     {
@@ -453,12 +479,21 @@ public sealed class HiddenBunkerTests
         private static MapCollision Collision(string map) => MapCollisionLoader.Load(RealGameData.Directory, map, out string? problem) ?? throw new InvalidOperationException(problem);
 
         // Has something happen to a player that ends what they do.
-        public void Stop(ScriptedPlayer player, HoldEnding ending) => Assert.True(ending switch
+        public void Stop(ScriptedPlayer player, HoldEnding ending)
         {
-            HoldEnding.Death => player.Member.Vitals.Kill(),
-            HoldEnding.Knockdown => player.Member.Vitals.Down(),
-            _ => player.Member.Electrification.Electrify(World),
-        });
+            if (ending == HoldEnding.Push)
+            {
+                player.Suffer("pushed");
+                return;
+            }
+
+            Assert.True(ending switch
+            {
+                HoldEnding.Death => player.Member.Vitals.Kill(),
+                HoldEnding.Knockdown => player.Member.Vitals.Down(),
+                _ => player.Member.Electrification.Electrify(World),
+            });
+        }
 
         // Requests an antenna's connection, waits for it and activates the antenna.
         public void Activate(ScriptedPlayer player, int antenna)

@@ -64,6 +64,7 @@ public readonly record struct HeavyLandingNodeStep(HeavyLandingNodeAction Action
 /// <param name="ExitStart">First tick of the transition out of the landing.</param>
 /// <param name="ExitTicks">Ticks the transition out of the landing has lasted after its first one.</param>
 /// <param name="QuickExit">Whether the transition out of the landing leaves one that ended early.</param>
+/// <param name="OutOfKnockback">Whether the transition into the landing leaves a knockback instead of ground movement.</param>
 public readonly record struct HeavyLandingSlots(
     int Entry,
     int EntryFrom,
@@ -76,7 +77,8 @@ public readonly record struct HeavyLandingSlots(
     int ExitTo = -1,
     uint ExitStart = 0,
     int ExitTicks = 0,
-    bool QuickExit = false);
+    bool QuickExit = false,
+    bool OutOfKnockback = false);
 
 /// <summary>
 /// The heavy landing's node slots. A landing's first tick adds the transition into it from the ground node, its node
@@ -144,16 +146,19 @@ public readonly partial record struct NodeLayout
     // The landing's first tick. A landing that starts while the last one's exit still blends ends that one's variables first.
     private NodeLayout StartHeavyLanding(uint frame, HeavyLandingNode node)
     {
-        NodeLayout next = this with { HeavyLanding = null };
+        // One out of a knockback ends what that one still blended out of.
+        bool pushed = KnockbackRunning;
+        NodeLayout next = pushed ? EndKnockbackEntry() : this with { HeavyLanding = null };
         int entry = next.Free();
         int landing = next.Free(entry);
         int clip = next.Free(entry, landing);
-        int from = next.GroundSlot >= 0 ? next.GroundSlot : next.ActiveSlot;
+        int from = pushed ? next.Knockback!.Value.Node : next.GroundSlot >= 0 ? next.GroundSlot : next.ActiveSlot;
         bool retarget = next.TransitionSlot >= 0 && next.TransitionSlots.To == from;
         return next with
         {
             LaidOut = next.LaidOut | (1UL << entry) | (1UL << landing) | (1UL << clip),
-            HeavyLanding = new HeavyLandingSlots(entry, from, 0, landing, clip, frame, node),
+            HeavyLanding = new HeavyLandingSlots(entry, from, 0, landing, clip, frame, node, OutOfKnockback: pushed),
+            Knockback = pushed ? next.Knockback!.Value with { Landed = true } : next.Knockback,
             TransitionSlots = retarget ? (next.TransitionSlots.From, entry) : next.TransitionSlots,
         };
     }
@@ -166,6 +171,7 @@ public readonly partial record struct NodeLayout
         return this with
         {
             HeavyLanding = landing with { Entry = -1, EntryTicks = 0 },
+            Knockback = landing.OutOfKnockback ? null : Knockback,
             GroundSlot = GroundSlot == landing.EntryFrom ? -1 : GroundSlot,
             TransitionSlots = TransitionSlot >= 0 && TransitionSlots.To == landing.Entry ? (TransitionSlots.From, landing.Node) : TransitionSlots,
         };
@@ -211,9 +217,10 @@ public readonly partial record struct NodeLayout
             int from = logical((int)PendulumCodec.Integer(transitionFields[PawnTransitionState.FromSlotField], transition.Value));
             int to = logical((int)PendulumCodec.Integer(transitionFields[PawnTransitionState.ToSlotField], transition.Value));
             ulong quickExit = graph.Transition(CharacterGraphTransitionKind.HeavyLandingQuickExit);
-            if (kind == graph.Transition(CharacterGraphTransitionKind.HeavyLandingEntry))
+            bool pushed = kind == graph.Transition(CharacterGraphTransitionKind.KnockbackToHeavyLanding);
+            if (pushed || kind == graph.Transition(CharacterGraphTransitionKind.HeavyLandingEntry))
             {
-                landing = landing with { Entry = logical(transition.Slot), EntryFrom = from, EntryTicks = (int)(tick - start) };
+                landing = landing with { Entry = logical(transition.Slot), EntryFrom = from, EntryTicks = (int)(tick - start), OutOfKnockback = pushed };
             }
             else if (kind == quickExit || kind == graph.Transition(CharacterGraphTransitionKind.HeavyLandingFinishedExit))
             {

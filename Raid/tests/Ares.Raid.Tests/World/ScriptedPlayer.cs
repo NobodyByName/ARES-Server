@@ -16,6 +16,7 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Control;
@@ -136,11 +137,15 @@ internal sealed class ScriptedPlayer
 
     public bool HoldAcknowledgements { get; set; }
 
-    /// <summary>Something happens to the character that ends what it is using, at the raid's present time.</summary>
-    /// <param name="what">stunned, downed or dead.</param>
+    /// <summary>
+    /// Something happens to the character that ends what it is using, at the raid's present time. A push starts with the next
+    /// input the raid gets.
+    /// </summary>
+    /// <param name="what">stunned, pushed, downed or dead.</param>
     public void Suffer(string what) => Assert.True(what switch
     {
         "stunned" => Member.Electrification.Electrify(Raid.WorldSeconds(Now)),
+        "pushed" => Shove(),
         "downed" => Member.Vitals.Down(),
         "dead" => Member.Vitals.Kill(PlayerDeathCause.Surrendered),
         _ => throw new ArgumentOutOfRangeException(nameof(what), what, null),
@@ -154,6 +159,13 @@ internal sealed class ScriptedPlayer
             ChannelBunch ended = Bunches.Actor(ChannelLayout.Pawn, Raid.State.InteractorCall(Player, FunctionNames.ClientEndInteractionUnsuccessfullyImplementation).Write);
             return Sent.Count(bunch => bunch.Channel == ended.Channel && bunch.PayloadBits == ended.PayloadBits && bunch.Payload.AsSpan().SequenceEqual(ended.Payload));
         }
+    }
+
+    private bool Shove()
+    {
+        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        Member.Shove(new Push(ForceMagnitude.Medium, new Vector3D(0, 1, 0)));
+        return true;
     }
 
     public void AcknowledgeSent(bool received = true) =>

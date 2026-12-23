@@ -30,7 +30,8 @@ internal static class HeavyLandingNodeValues
 
         if (node == landing.Entry)
         {
-            return Transition(slot, position, graph.Transition(CharacterGraphTransitionKind.HeavyLandingEntry), landing.Start, nodeSlots.Slot(landing.EntryFrom), nodeSlots.Slot(landing.Node));
+            return Transition(slot, position, graph.Transition(landing.OutOfKnockback ? CharacterGraphTransitionKind.KnockbackToHeavyLanding : CharacterGraphTransitionKind.HeavyLandingEntry),
+                landing.Start, nodeSlots.Slot(landing.EntryFrom), nodeSlots.Slot(landing.Node));
         }
 
         if (node == landing.Exit)

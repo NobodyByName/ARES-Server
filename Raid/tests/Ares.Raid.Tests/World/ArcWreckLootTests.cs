@@ -240,6 +240,33 @@ public sealed class ArcWreckLootTests
         Assert.Null(scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
     }
 
+    [Theory]
+    [InlineData("downed", false)]
+    [InlineData("downed", true)]
+    [InlineData("stunned", false)]
+    [InlineData("stunned", true)]
+    [InlineData("pushed", false)]
+    [InlineData("pushed", true)]
+    public void A_wreck_is_free_again_once_its_searcher_goes_down_or_is_stunned_or_pushed(string what, bool opened)
+    {
+        Scene scene = new(Arcs.Wasp);
+        ScriptedPlayer first = scene.First;
+        scene.Press(first);
+        if (opened)
+        {
+            scene.RunUntil(() => first.Member.Inventory.OpenLoot is not null, 2);
+        }
+
+        scene.Run(Tick);
+        Assert.Equal(42, scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
+
+        first.Suffer(what);
+        scene.Run(2 * Tick);
+
+        Assert.Null(scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
+        Assert.Null(first.Member.Inventory.OpenLoot);
+    }
+
     [Fact]
     public void A_client_that_missed_many_sounds_of_a_wreck_gets_only_the_latest()
     {
