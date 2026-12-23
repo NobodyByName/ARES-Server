@@ -31,6 +31,19 @@ public sealed class WorkshopRouteTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_refused_upgrade_call_is_logged_with_its_item_and_the_reason()
+    {
+        Inventory.AddItem(ItemTechnicalNames.RubberDuck, DateTimeOffset.UnixEpoch);
+        long duck = SyntheticHost.Asset(ItemTechnicalNames.RubberDuck);
+        string id = Inventory.Snapshot.Items.First(item => item.GameAssetId == duck).InstanceId;
+
+        await Post(ProgressionPaths.UpgradeInventoryItem, new { instanceId = id, etag = "", itemsToConsume = Array.Empty<object>(), requestId = "", targetItemGameAssetId = 0 }, HttpStatusCode.BadRequest);
+
+        Assert.Contains($$"""{"refused_upgrade":{{duck}},"target":0,"error":"item_not_upgradable"}""", _host.Log, StringComparison.Ordinal);
+        Assert.Contains($$"""{"response":"POST {{ProgressionPaths.UpgradeInventoryItem}}","status":400,"error":"item_not_upgradable"}""", _host.Log, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_station_call_builds_the_station_in_the_named_slot()
     {
         Inventory.AddItem(ItemTechnicalNames.Coins, DateTimeOffset.UnixEpoch, 10);

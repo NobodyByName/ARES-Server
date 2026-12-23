@@ -86,7 +86,13 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
 
         if (reply is not RawReply)
         {
-            log.Write(new JsonObject { ["response"] = $"{method} {path}", ["status"] = status });
+            JsonObject answered = new() { ["response"] = $"{method} {path}", ["status"] = status };
+            if (reply is ErrorResponse { Error: var reason })
+            {
+                answered["error"] = reason;
+            }
+
+            log.Write(answered);
         }
 
         await WriteAsync(context, status, reply).ConfigureAwait(false);

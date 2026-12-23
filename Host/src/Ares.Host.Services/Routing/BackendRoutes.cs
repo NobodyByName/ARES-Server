@@ -185,6 +185,7 @@ public sealed class BackendRoutes
             UpgradeInventoryItemRequest upgrade = request.Read<UpgradeInventoryItemRequest>();
             ServiceReply reply = await player.Matchmaking.CommitInventoryAsync(InventoryStore.UpgradeOperations(upgrade), time.GetUtcNow(), token)
                 .ConfigureAwait(false);
+            LogRefusedUpgrade(upgrade, player.Inventory, reply, log);
             return InventoryStore.UpgradeReply(reply, upgrade.InstanceId ?? "");
         });
         Player(Post, ProgressionPaths.AcceptOffer, async (request, player, token) =>
@@ -333,6 +334,23 @@ public sealed class BackendRoutes
         if (reply.Body is ErrorResponse error)
         {
             log.Write(new JsonObject { ["refused_offer"] = offerId, ["error"] = error.Error });
+        }
+    }
+
+    /// <summary>
+    /// Logs a direct upgrade call Host refused, with the item it names and the reason. The game shows its upgrade screen
+    /// before Host answers and says nothing about a refusal, so only the log tells that nothing was upgraded.
+    /// </summary>
+    private static void LogRefusedUpgrade(UpgradeInventoryItemRequest upgrade, InventoryStore inventory, ServiceReply reply, JsonEventLog log)
+    {
+        if (reply.Body is ErrorResponse error)
+        {
+            log.Write(new JsonObject
+            {
+                ["refused_upgrade"] = inventory.Snapshot.Items.FirstOrDefault(item => item.InstanceId == upgrade.InstanceId)?.GameAssetId,
+                ["target"] = upgrade.TargetItemGameAssetId,
+                ["error"] = error.Error,
+            });
         }
     }
 
