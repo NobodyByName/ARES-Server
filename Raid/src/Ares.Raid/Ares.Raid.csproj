@@ -7,6 +7,22 @@
     <Description>ARES-Raid is the game-session server that runs ARC Raiders raids.</Description>
   </PropertyGroup>
 
+  <!--
+    Every raid is a new process, so its players would meet the compiler each time: a published Raid is compiled ahead.
+    Only for a publish: the setting makes every restore fetch the ahead-of-time compiler.
+  -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <!--
+    The code a raid runs most is optimized from its first calls on, instead of once no new code has run for 100 ms.
+    Development builds get this too: it needs no publish.
+  -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.Runtime.TieredCompilation.CallCountingDelayMs" Value="0" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Ares.Raid.Tests" />
   </ItemGroup>
