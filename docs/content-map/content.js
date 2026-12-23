@@ -83,7 +83,7 @@ globalThis.AresContent = {
               "name": "Disconnects",
               "id": "disconnects",
               "status": "working",
-              "note": "Other players still see the leaver's animations running. A player dropped by an error in the server's own update of them (not in handling a packet they sent, nor for something that cannot be sent to them) keeps what they still carry of the items they brought in and everything in the Safe Pocket, unless they are downed or had connected to the raid again; not yet shown in a live run. A second client of a player who is in the raid is refused until the first one has been silent for 5 seconds."
+              "note": "Other players still see the leaver's animations running. A player dropped by an error in the server's own update of them (not in handling a packet they sent, nor for something that cannot be sent to them) keeps what they still carry of the items they brought in and everything in the Safe Pocket, unless they are downed; not yet shown in a live run. A second client of a player who is in the raid is refused until the first one has been silent for 5 seconds."
             },
             {
               "name": "Rejoining a raid",

@@ -103,23 +103,27 @@ public sealed class RaidEndTests
         Assert.False(first.Raid.Ended);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void A_server_error_does_not_bring_the_kit_of_a_player_back_who_connected_again(bool onTheNewConnection)
+    [Fact]
+    public void A_server_error_also_brings_the_kit_of_a_player_back_who_got_back_in_after_a_crash()
     {
-        ScriptedPlayer first = new(loadout: InventoryTests.StandardLoadout());
+        PlayerLoadout loadout = InventoryTests.StandardLoadout();
+        InventoryItem ducks = loadout.Items.Single(item => item.GameAssetId == TestGameData.RubberDuck.AssetId);
+        ScriptedPlayer first = new(loadout: loadout);
         first.Possess();
         first.Settle(30, 101, first.Member.Spawn.Location);
+
+        // The crash itself brings nothing back: they may come back until their reservation runs out.
+        first.Channels.Closed();
+        Assert.Equal((false, null), (first.Member.Left, first.Member.End));
         ScriptedPlayer again = new(first, 42, reserved: true);
         Assert.Same(first.Member, again.Member);
 
-        (onTheNewConnection ? again : first).Channels.Closed(serverError: true);
+        again.Channels.Closed(serverError: true);
 
-        // As when their connection drops: they may come back until their reservation runs out, then the raid is lost.
-        Assert.Equal((false, null), (first.Member.Left, first.Member.End));
-        first.Worlds.Leave(first.Raid.MatchId, [42]);
-        Assert.Equal(RaidOutcomes.Lost, first.Worlds.Result(first.Raid.MatchId, 42)?.Outcome);
+        PlayerRaidEnd result = Assert.IsType<PlayerRaidEnd>(first.Worlds.Result(first.Raid.MatchId, 42));
+        Assert.Equal(RaidOutcomes.Returned, result.Outcome);
+        Assert.Equal([(ducks.InstanceId, ducks.Amount)], result.Items.Select(item => (item.Item.InstanceId, item.Item.Amount)));
+        Assert.True(first.Worlds.HasLeft(first.Raid.MatchId, 42));
     }
 
     [Fact]
