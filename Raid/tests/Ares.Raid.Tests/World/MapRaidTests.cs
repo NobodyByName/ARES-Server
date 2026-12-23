@@ -1,3 +1,4 @@
+using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Common.Testing;
@@ -209,6 +210,28 @@ public sealed class MapRaidTests
             }
 
             return session.Member.Departed;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void A_player_who_quits_in_a_closing_extraction_point_of_any_kind_is_out(string name)
+    {
+        foreach (int index in Load(name).Map.ExtractionPoints.Index().DistinctBy(point => point.Item.Kind).Select(point => point.Index))
+        {
+            ScriptedPlayer session = Playing(name, raid => Inside(raid.Extraction.Points[index]));
+            ExtractionPoint point = session.Raid.Extraction.Points[index];
+            int button = point.Model.Buttons.ToList().FindIndex(candidate => candidate.Role == ExtractionButtonRole.Summon);
+            double called = session.Raid.Clock();
+            Assert.NotNull(session.Raid.ExtractionStates.Call(index, button, session.Principal.UserId, session.Raid.WorldSeconds(called)));
+            for (double at = called; at < called + LongestExtraction && session.Raid.ExtractionStates.Get(index).State != ExtractionState.Closing; at += 0.5)
+            {
+                session.Service(at);
+            }
+
+            Assert.Equal((ExtractionState.Closing, false), (session.Raid.ExtractionStates.Get(index).State, session.Member.Departed));
+            session.Channels.Closed();
+            Assert.Equal((true, RaidOutcomes.Extracted), (session.Member.Departed, session.Member.End?.Outcome));
         }
     }
 

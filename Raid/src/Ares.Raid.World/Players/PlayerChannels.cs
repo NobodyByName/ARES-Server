@@ -440,9 +440,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _bodyLoot.Release(this);
         _arcs.ReleaseWreck(this);
         _knockouts.Interrupt(this);
-        if (!_departure.Departed && PlayerMultiProbes.TakenAlong(this, _raid.Clock()))
+        if (!_departure.Departed && _raid.TakenAlong(_member, _raid.Clock()))
         {
-            // The capsule is on its way: it takes the player out of the raid without waiting for their client.
+            // The way out takes the player out of the raid without waiting for their client.
             _member.Depart();
         }
         else

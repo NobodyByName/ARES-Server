@@ -167,6 +167,44 @@ public sealed class DepartureTests
     }
 
     [Fact]
+    public void A_player_who_quits_while_the_doors_close_on_them_is_out()
+    {
+        (ScriptedPlayer session, double leaves) = Departing();
+
+        session.Channels.Closed();
+        Assert.Equal((true, true), (session.Member.Departed, session.Member.Left));
+        session.Raid.Tick(leaves + 1);
+        Assert.False(session.Member.Vitals.IsDead);
+        Assert.Equal(RaidOutcomes.Extracted, session.Member.End?.Outcome);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_player_who_quits_outside_a_closing_elevator_or_before_it_closes_is_not_out(bool outside)
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        (_, double at) = session.Settle(30, 101, outside ? session.Member.Spawn.Location : Inside(session.Raid));
+        double closed = LeavesAt(session, at);
+        session.Service(closed - (outside ? 0.1 : TestGameData.Elevator.DoorsSeconds + 0.1));
+        Assert.Equal(outside ? ExtractionState.Closing : ExtractionState.Ready, session.Raid.ExtractionStates.Get(0).State);
+
+        session.Channels.Closed();
+        Assert.False(session.Member.Departed);
+    }
+
+    [Fact]
+    public void A_player_who_died_in_a_closing_elevator_and_quits_has_lost()
+    {
+        (ScriptedPlayer session, _) = Departing();
+        session.Member.Vitals.Kill(PlayerDeathCause.Abandoned);
+
+        session.Channels.Closed();
+        Assert.Equal((false, RaidOutcomes.Lost), (session.Member.Departed, session.Member.End?.Outcome));
+    }
+
+    [Fact]
     public void An_operator_extraction_ends_the_round_without_an_elevator()
     {
         ScriptedPlayer session = new();

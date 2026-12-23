@@ -234,20 +234,6 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
     }
 
-    /// <summary>
-    /// Whether a capsule takes the player along whatever their client still does: it has lifted off with them alive in a pod.
-    /// Guess 14 (docs/content-files/extraction-capsules.md).
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="now">Raid clock.</param>
-    /// <returns>True for a player on their way out of the raid.</returns>
-    public static bool TakenAlong(IPlayerChannelsContext player, double now)
-    {
-        MultiProbeStates states = player.Raid.MultiProbeStates;
-        states.Advance(player.Raid.WorldSeconds(now));
-        return !player.Member.Vitals.IsDead && states.Leaving(player.Member.Id);
-    }
-
     /// <summary>The character died, or the player left the raid or its connection closed: their pod is free for the others.</summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="now">Raid clock.</param>

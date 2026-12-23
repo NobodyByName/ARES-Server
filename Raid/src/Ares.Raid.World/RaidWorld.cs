@@ -841,9 +841,29 @@ public sealed class RaidWorld
         }
     }
 
-    // Whether a player is on their way out of the raid: inside an extraction point or a MultiProbe capsule that left, or through a hatch.
+    /// <summary>
+    /// Whether a way out takes a player along whatever their client still does: they are alive inside an extraction point
+    /// whose doors are closing or closed, in a pod of a MultiProbe capsule that has lifted off (guess 14,
+    /// docs/content-files/extraction-capsules.md), or through a hatch.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="now">Clock reading.</param>
+    /// <returns>True for a player on their way out of the raid.</returns>
+    public bool TakenAlong(RaidPlayer player, double now)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        double world = WorldSeconds(now);
+        ExtractionStates.Advance(world, PlayersInside);
+        HatchStates.Advance(world);
+        MultiProbeStates.Advance(world);
+        return !player.Vitals.IsDead && Leaving(player.Id);
+    }
+
+    // Whether a player is on their way out of the raid: inside an extraction point that is closing or has left, in a
+    // MultiProbe capsule that left, or through a hatch.
     private bool Leaving(long player) => HatchStates.Departure(player) is not null || MultiProbeStates.Leaving(player)
-        || Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true);
+        || Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true
+            || (ExtractionStates.Get(point.Index).State == ExtractionState.Closing && PlayersInside(point.Index).Contains(player)));
 
     // The players still in the raid whose capsule touches the sphere around a leaving MultiProbe capsule: whoever rides on
     // its outside. The sphere is where the capsule's flight has taken it by the time it extracts them.
