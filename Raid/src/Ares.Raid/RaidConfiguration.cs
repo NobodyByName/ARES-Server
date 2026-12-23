@@ -102,7 +102,7 @@ public sealed record RaidConfiguration
     /// <summary>Folder with the game data, or null when none is configured.</summary>
     public string? GameDataDirectory { get; private init; }
 
-    /// <summary>Folder with the operator's ARES content files, or null for the built-in defaults alone.</summary>
+    /// <summary>Folder with the operator's ARES content files, or null when none is configured; a raid needs one.</summary>
     public string? ContentDirectory { get; private init; }
 
     /// <summary>Optional structured log file, independent of terminal output.</summary>

@@ -35,7 +35,7 @@ internal sealed record HostOption(string Key, string Argument, string Help, stri
 /// <summary>Every Host option, in help order: the single definition of keys, defaults and help.</summary>
 internal static class HostOptions
 {
-    internal static HostOption Config { get; } = new("config", "<path>", "Existing configuration file (default ares-host.conf; auto-created)");
+    internal static HostOption Config { get; } = new("config", "<path>", "Configuration file, which must exist (default ares-host.conf; copy it from ares-host.conf.dist)");
     internal static HostOption Port { get; } = new("port", "<n>", "Listen port", "18080");
     internal static HostOption Bind { get; } = new("bind", "<ip>", "Listen address; non-loopback requires --allow-network-clients", "127.0.0.1");
     internal static HostOption PublicOrigin { get; } = new("public-origin", "<http://host:port>", "Origin players configure; also the token issuer",
@@ -106,7 +106,7 @@ internal static class HostOptions
         "Seconds party members have to confirm the ticket their leader started", Text(HostSettings.DefaultPartyConfirmSeconds));
     internal static HostOption MaxBlockedPlayers { get; } = new("max-blocked-players", "<n>", "Most players one player can block",
         Text(HostSettings.DefaultMaxBlockedPlayers));
-    internal static HostOption AuthKeyFile { get; } = new("auth-key-file", "<f>", "Identity signing key, 32-4096 bytes", DefaultNote: "none; tokens are not checked");
+    internal static HostOption AuthKeyFile { get; } = new("auth-key-file", "<f>", "Identity signing key, 32-4096 bytes", DefaultNote: "none; a new random key at each start");
     internal static HostOption ArchiveKeysFile { get; } = new("archive-keys-file", "<list>",
         "Game archive keys for ARES-Launcher, required: keys files, URLs or ipfs://<cid>, comma-separated, first usable wins", "archive-keys.txt");
     internal static HostOption ServerName { get; } = new("server-name", "<text>", "Shown in launcher server lists", HostSettings.DefaultServerName);

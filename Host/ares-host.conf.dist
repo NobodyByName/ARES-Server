@@ -37,7 +37,8 @@ mongodb-database = ares_host
 # Required: the game archive keys. Use the ipfs:// address posted for your game build in the ARES Fluxer
 # server (docs/game-data.md, "Archive keys"); keys files and http(s):// URLs work too, comma-separated.
 archive-keys-file = "archive-keys.txt"
-# Optional identity signing key file (32-4096 bytes). Empty: identity tokens are unchecked.
+# Optional identity signing key file (32-4096 bytes). Empty: Host makes a new random key at each start, so sign-ins from
+# before a restart are no longer valid.
 auth-key-file =
 
 # RAIDS
