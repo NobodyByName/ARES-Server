@@ -79,11 +79,13 @@ public sealed class ReportedSpeedTests
     public void Reports_of_a_faster_character_never_make_it_faster_than_its_movement_is(Move move)
     {
         // The same moves, once by themselves and once with a client that reports going two and a half times as far.
-        Dictionary<uint, CharacterState> honest = Deliver(move, double.PositiveInfinity, _ => default, out _);
+        Dictionary<uint, CharacterState> honest = Deliver(move, double.PositiveInfinity, _ => From(move), out _);
         Dictionary<uint, CharacterState> claimed = Deliver(move, PlayerMovement.PositionTolerance, frame => Reported(honest, frame, 2.5), out int reseeds);
 
         Assert.True(reseeds > 20, $"{reseeds} re-seeds");
-        double fastest = honest.Values.Max(Speed);
+        Assert.All(claimed.Values.Where(state => state.Frame > Start + 1), state => Assert.Equal(move == Move.Fall, state.Body!.Value.Airborne));
+        // The fall is over before the character reaches its top speed by itself; the reports take it there sooner, but no further.
+        double fastest = move == Move.Fall ? GroundMovementParameters.Unarmed.MaximumSpeed : honest.Values.Max(Speed);
         Assert.All(claimed.Values.Select(Speed), speed => Assert.InRange(speed, 0, fastest + 0.5));
     }
 
@@ -113,8 +115,8 @@ public sealed class ReportedSpeedTests
             new IndoorSpaces([], []), 1);
         Vector3D push = wind.On(default, false, 0).Push;
         (sbyte forward, sbyte right) = ((sbyte)Math.Round(126 * along * push.X), (sbyte)Math.Round(126 * along * push.Y));
-        Dictionary<uint, CharacterState> calm = Blown(null, double.PositiveInfinity, _ => default, out _);
-        Dictionary<uint, CharacterState> blown = Blown(wind, double.PositiveInfinity, _ => default, out _);
+        Dictionary<uint, CharacterState> calm = Blown(null, double.PositiveInfinity, _ => From(move), out _);
+        Dictionary<uint, CharacterState> blown = Blown(wind, double.PositiveInfinity, _ => From(move), out _);
 
         // The client's character is in the same wind, but something pushes it slowly aside, for four of every twelve ticks.
         Dictionary<uint, CharacterState> followed = Blown(wind, PlayerMovement.PositionTolerance, frame =>
@@ -127,10 +129,16 @@ public sealed class ReportedSpeedTests
         }, out int reseeds);
 
         Assert.True(reseeds >= 3, $"{reseeds} re-seeds");
-        Assert.True(along * (Speed(blown[Last - 5]) - Speed(calm[Last - 5])) > 50, $"{Speed(blown[Last - 5])} against {Speed(calm[Last - 5])}");
+        Assert.All(followed.Values.Where(state => state.Frame > Start + 1), state => Assert.Equal(move == Move.Fall, state.Body!.Value.Airborne));
+        double downwind = Downwind(blown[Last - 5]);
+        Assert.True(downwind - Downwind(calm[Last - 5]) > 50, $"{downwind} against {Downwind(calm[Last - 5])}");
         Assert.All(followed.Values.Select(state => Speed(state) - Speed(blown[state.Frame])), off => Assert.InRange(off, -1.5 * Rounding, 1.5 * Rounding));
-        Assert.True(along * (blown[Last - 5].ReachableSpeed - calm[Last - 5].ReachableSpeed) > 50, $"{blown[Last - 5].ReachableSpeed} against {calm[Last - 5].ReachableSpeed}");
+        // On the ground the wind changes the top speed; in the air it only pushes.
+        double reach = Math.Sign(downwind) * (blown[Last - 5].ReachableSpeed!.Value - calm[Last - 5].ReachableSpeed!.Value);
+        Assert.True(move == Move.Fall || reach > 50, $"{reach}");
         return;
+
+        double Downwind(CharacterState state) => (state.Velocity.X * push.X) + (state.Velocity.Y * push.Y);
 
         Dictionary<uint, CharacterState> Blown(StormWind? storm, double tolerance, Func<uint, Vector3D> reported, out int corrections)
         {
@@ -142,7 +150,7 @@ public sealed class ReportedSpeedTests
         }
     }
 
-    private static Vector3D From(Move move) => new(0, 0, move == Move.Fall ? 3000 : 0);
+    private static Vector3D From(Move move) => new(0, 0, move == Move.Fall ? 10000 : 0);
 
     private static CollisionWorld Floor() => ScriptedClient.World((new Vector3D(0, 0, -10), new Vector3(20000, 20000, 10)));
 
