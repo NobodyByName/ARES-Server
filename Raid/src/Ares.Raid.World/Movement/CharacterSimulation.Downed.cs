@@ -159,6 +159,8 @@ public sealed partial class CharacterSimulation
             VaultFinished = false,
             VaultMissed = false,
             VaultFollowedTicks = 0,
+            WallRun = null,
+            WallRunExitTicks = 0,
             Unsettled = body is { Airborne: true },
             SnapHook = SnapHookUse.None,
             Downed = down,

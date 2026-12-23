@@ -165,10 +165,15 @@ public sealed partial class CharacterSimulation
             throw new ArgumentException("Movement and character claims must belong to the same frame", nameof(movement));
         }
 
-        // A vault the client asks for is searched before the jump rule; a vault found or under way replaces this tick's movement.
-        if (StepVault(input, movement, yaw, pitch, seconds, vaults, electrified, loaded?.RunScale ?? 1, out bool vaultMissed) is { } vaulted)
+        // A vault the client asks for is searched before the jump rule; a vault found or under way replaces this tick's
+        // movement. So does a wall run, which goes on before the search and starts where that found no vault.
+        double runScale = loaded?.RunScale ?? 1;
+        bool vaultMissed = false;
+        if ((StepWallRun(input, movement, yaw, pitch, seconds, vaults, electrified, runScale)
+            ?? StepVault(input, movement, yaw, pitch, seconds, vaults, electrified, runScale, out vaultMissed)
+            ?? StartWallRun(input, movement, yaw, pitch, seconds, vaults, electrified, runScale)) is { } replaced)
         {
-            return vaulted;
+            return replaced;
         }
 
         double strength = Math.Min(1, Math.Sqrt((movement.Forward * movement.Forward) + (movement.Right * movement.Right)) / PendulumInput.MovementAxisMaximum);
@@ -205,7 +210,7 @@ public sealed partial class CharacterSimulation
         double? slideStarted = State.SlideStartedAt;
         SlideState? slideState = null;
         if (slideStarted is null && slide is not null && sprint is not null && !airborne && heavyLanding == 0 && !rollRunning
-            && SlideMovement.CanStart(movement, current, loaded?.RunScale ?? 1))
+            && SlideMovement.CanStart(movement, current, runScale))
         {
             slideStarted = time;
             slideState = new SlideState(default, 0) { StartFrame = input.Frame };
@@ -394,6 +399,7 @@ public sealed partial class CharacterSimulation
         bool crouchLatched = actionStance == CharacterStance.Slide || (crouching && State.CrouchLatched);
         if (_world is not null && body is { } begun)
         {
+            (begun, velocity) = LeaveWall(begun, velocity, seconds);
             BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds);
             (body, position, velocity) = (moved, moved.Position, moved.Velocity);
             unsettled = unsettled || moved.Airborne || moved.Landing || moved.JumpRequestedAt is not null;
@@ -402,7 +408,7 @@ public sealed partial class CharacterSimulation
         unsettled = unsettled || landing is not null;
         NodeLayout nodes = State.Nodes.Next(input.Frame, slideState, exitTicks, rollNode, rollNode == RollNodeStep.None ? null : roll,
             landing: HeavyLandingNodeStep.Of(_data, State, heavyLanding > 0 ? landing : null), death: DeathNodeStep.Of(State));
-        double? sprintedFor = nodes.GroundAdded ? SprintedFor(movement, loaded?.RunScale ?? 1) : null;
+        double? sprintedFor = nodes.GroundAdded ? SprintedFor(movement, runScale) : null;
 
         Step(input, position, electrified);
         State = State with
@@ -441,6 +447,8 @@ public sealed partial class CharacterSimulation
             VaultFinished = false,
             VaultMissed = vaultMissed,
             VaultFollowedTicks = 0,
+            WallRun = null,
+            WallRunExitTicks = WallRunExitTicks,
             Unsettled = unsettled,
             HeldItem = held ?? State.HeldItem,
             Downed = null,
@@ -557,6 +565,8 @@ public sealed partial class CharacterSimulation
             VaultFinished = false,
             VaultMissed = false,
             VaultFollowedTicks = 0,
+            WallRun = null,
+            WallRunExitTicks = 0,
             Unsettled = unsettled,
         };
         return State;
@@ -659,6 +669,8 @@ public sealed partial class CharacterSimulation
             VaultFinished = false,
             VaultMissed = false,
             VaultFollowedTicks = 0,
+            WallRun = null,
+            WallRunExitTicks = 0,
             Unsettled = unsettled,
             SnapHook = use,
         };
@@ -691,9 +703,10 @@ public sealed partial class CharacterSimulation
     // A tick, ending at a simulation time, the ground movement does not run: running transitions go on, a slide it cut short
     // ends, and the ground node starts again where that left it without one, going on with a sprint (SprintedFor) unless a
     // vault takes over at once; a vault's node takes the tick's vault step. Returns whether a sprint goes on.
-    private bool AdvanceNodes(MovementInput movement, double time, double runScale, VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null)
+    private bool AdvanceNodes(MovementInput movement, double time, double runScale, VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null,
+        WallRunNodeStep wallRun = WallRunNodeStep.None)
     {
-        NodeLayout nodes = State.Nodes.Next(movement.Frame, null, 0, vault: vault, vaulted: vaulted);
+        NodeLayout nodes = State.Nodes.Next(movement.Frame, null, 0, vault: vault, vaulted: vaulted, wallRun: wallRun);
         double? sprintedFor = nodes.GroundAdded && vault != VaultNodeStep.Start ? SprintedFor(movement, runScale) : null;
         State = State with
         {
@@ -758,6 +771,8 @@ public sealed partial class CharacterSimulation
             VaultFinished = false,
             VaultMissed = false,
             VaultFollowedTicks = vaultTicks,
+            WallRun = null,
+            WallRunExitTicks = 0,
             Unsettled = unsettled,
         };
         return State;
@@ -773,40 +788,50 @@ public sealed partial class CharacterSimulation
             return null;
         }
 
-        VaultState? vault = State is { Vault: { } running, VaultFinished: false } ? running : null;
-        VaultNode? started = null;
-        if (vault is null)
+        if (State is { Vault: { } running, VaultFinished: false })
         {
-            if (vaults is null || State.Vault is not null || State.Roll is not null || State.Slide is not null || State.HeavyLandingTicks > 0
-                || !VaultDetection.Requested(input) || !VaultDetection.FallSlowEnough(State.Velocity))
-            {
-                return null;
-            }
-
-            VaultQuery query = new(body.Position with { Z = body.Position.Z + _vaultCapsule.HalfHeight }, yaw, yaw, pitch, DodgeRollMovement.Direction(movement),
-                State.Velocity, body.Ground.Supported ? body.Ground.Normal : Vector3.UnitZ, body.Ground.Carries, body.Airborne, _vaultCapsule);
-            if (VaultDetection.FallCatch(body.Airborne, State.Velocity) || VaultDetection.Trace(_world, query) is not { } trace
-                || VaultDetection.Select(vaults, trace, body.Airborne, State.Velocity) is not { } clip || !VaultMovement.CanPlay(clip))
-            {
-                missed = true;
-                return null;
-            }
-
-            vault = VaultMovement.Begin(clip, vaults, trace, body.Position, State.Velocity, !body.Airborne, _skills.ClimbSpeedMultiplier);
-            started = VaultNode.Of(_data, _world, vault.Value, vaults);
+            return JumpsOffVault(running, yaw)
+                ? StepVaultJump(input, movement, running, body, yaw, seconds, electrified, runScale)
+                : StepVaultPath(input, movement, running, null, body, yaw, seconds, electrified, runScale);
         }
 
-        if (JumpsOffVault(vault.Value, yaw))
+        if (vaults is null || State.Vault is not null || State.Roll is not null || State.Slide is not null || State.HeavyLandingTicks > 0
+            || !VaultDetection.Requested(input) || !VaultDetection.FallSlowEnough(State.Velocity))
         {
-            return StepVaultJump(input, movement, vault.Value, body, yaw, seconds, electrified, runScale);
+            return null;
         }
 
-        // The vault places the feet along its path; over an obstacle the character is in the air, onto one on the ground.
+        if (FindVault(vaults, body, DodgeRollMovement.Direction(movement), yaw, pitch) is not { } found)
+        {
+            missed = true;
+            return null;
+        }
+
+        return StepVaultPath(input, movement, found, VaultNode.Of(_data, _world, found, vaults), body, yaw, seconds, electrified, runScale);
+    }
+
+    // The vault a body at an obstacle would play, before its first step.
+    private VaultState? FindVault(VaultDefinitionSet vaults, BodyState body, InputDirection direction, double yaw, double pitch)
+    {
+        VaultQuery query = new(body.Position with { Z = body.Position.Z + _vaultCapsule.HalfHeight }, yaw, yaw, pitch, direction,
+            State.Velocity, body.Ground.Supported ? body.Ground.Normal : Vector3.UnitZ, body.Ground.Carries, body.Airborne, _vaultCapsule);
+        return _world is null || VaultDetection.FallCatch(body.Airborne, State.Velocity) || VaultDetection.Trace(_world, query) is not { } trace
+            || VaultDetection.Select(vaults, trace, body.Airborne, State.Velocity) is not { } clip || !VaultMovement.CanPlay(clip)
+                ? null
+                : VaultMovement.Begin(clip, vaults, trace, body.Position, State.Velocity, !body.Airborne, _skills.ClimbSpeedMultiplier);
+    }
+
+    // A tick of a vault, the first one with the node it starts: it places the feet along its path; over an obstacle the
+    // character is in the air, onto one on the ground.
+    private CharacterState StepVaultPath(CharacterInput input, MovementInput movement, VaultState vault, VaultNode? started, BodyState body, double yaw,
+        double seconds, bool electrified, double runScale)
+    {
+        CollisionWorld world = _world ?? throw new InvalidOperationException("A vault needs the level's collision.");
         double flow = FlowState.Drained(State);
         flow = started is not null && _skills.KeepsFlow ? FlowState.Chained(flow) : flow;
-        VaultStep step = VaultMovement.Step(vault.Value with { FlowMultiplier = FlowState.SpeedMultiplier(flow) }, body.Position, seconds);
+        VaultStep step = VaultMovement.Step(vault with { FlowMultiplier = FlowState.SpeedMultiplier(flow) }, body.Position, seconds);
         bool over = step.Mode == RoughMovementMode.Air;
-        BodyState moved = BodyMotion.Start(_world, step.Position, step.Velocity) with { Airborne = over, Jumping = false, JumpRequestedAt = null, Landing = false };
+        BodyState moved = BodyMotion.Start(world, step.Position, step.Velocity) with { Airborne = over, Jumping = false, JumpRequestedAt = null, Landing = false };
         Step(input, step.Position, electrified);
         bool sprintsOn = AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale,
             started is not null ? VaultNodeStep.Start : step.Finished ? VaultNodeStep.Exit : VaultNodeStep.Vaulting, started);
@@ -821,7 +846,7 @@ public sealed partial class CharacterSimulation
             Locomotion = step.ActionLocomotion,
             MovementStance = over ? CharacterStance.InAir : CharacterStance.Crouch,
             MovementLocomotion = sprintsOn ? LocoMode.Sprinting : over ? VaultParameters.ActionLocomotion : State.MovementLocomotion,
-            CrouchBlockTicks = vault.Value.Asked is null && asked is { Drops: true } ? s_dropBlockTicks : Math.Max(0, State.CrouchBlockTicks - 1),
+            CrouchBlockTicks = vault.Asked is null && asked is { Drops: true } ? s_dropBlockTicks : Math.Max(0, State.CrouchBlockTicks - 1),
             CrouchLatched = !over,
             Vault = step.State with { Asked = asked },
             VaultFinished = step.Finished,

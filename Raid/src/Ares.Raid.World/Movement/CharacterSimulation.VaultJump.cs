@@ -80,6 +80,8 @@ public sealed partial class CharacterSimulation
         LadderFollowedTicks = 0,
         VaultMissed = false,
         VaultFollowedTicks = 0,
+        WallRun = null,
+        WallRunExitTicks = 0,
         Unsettled = false,
     };
 }

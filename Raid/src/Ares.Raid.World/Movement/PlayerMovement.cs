@@ -654,7 +654,12 @@ public sealed class PlayerMovement
 
             // The client stands on something the level's collision does not hold (an actor the raid spawns, such as a raider
             // hatch): a body left falling there would keep the character's frames back for as long as it stands on it.
-            if (state is { Body: { } unsupported, Vault: null, VaultFollowedTicks: 0, Ladder: null, LadderFollowedTicks: 0, Landing: null, Zipline: null, SnapHook.Busy: false }
+            // A run up a wall climbs almost as evenly, but holds itself.
+            if (state is
+                {
+                    Body: { } unsupported, Vault: null, VaultFollowedTicks: 0, Ladder: null, LadderFollowedTicks: 0, WallRun: null, WallRunExitTicks: 0,
+                    Landing: null, Zipline: null, SnapHook.Busy: false,
+                }
                 && !BodyMotion.Supported(unsupported) && StandsByReports(input, frame))
             {
                 state = _simulation.Reseat(BodyMotion.StandAt(unsupported, reported));

@@ -122,6 +122,12 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     /// <summary>Whether the character vaults this tick, along a simulated path or a followed one.</summary>
     public bool Vaulting => Vault is not null || VaultFollowedTicks > 0;
 
+    /// <summary>The run up a wall this tick stepped, from its first tick to its last.</summary>
+    public WallRunState? WallRun { get; init; }
+
+    /// <summary>Ticks of the blend from a wall run into ground movement taken so far; 0 when none runs.</summary>
+    public int WallRunExitTicks { get; init; }
+
     /// <summary>The Snap Hook's hook, its move target and the pull it gives the character.</summary>
     public SnapHookUse SnapHook { get; init; } = SnapHookUse.None;
 
@@ -166,6 +172,7 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
         flags |= Rolling ? groups.DodgeRolling : 0;
         flags |= HeavyLandingTicks > 0 ? groups.HeavyLandingRecovery : 0;
         flags |= Vaulting ? groups.Vaulting : 0;
+        flags |= WallRun is not null ? groups.WallRunning : 0;
         flags |= LandingRecoveryTag ? tags.AbilityLandingRecovery.Mask : 0;
         flags |= CrouchBlockTicks > 0 ? tags.AbilityBlockInputCrouchPendulumMove.Mask : 0;
         flags |= HeldItem is { } held

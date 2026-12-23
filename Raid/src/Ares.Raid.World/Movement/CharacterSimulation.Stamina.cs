@@ -46,6 +46,7 @@ public sealed partial class CharacterSimulation
     private StaminaDrainSource? Drain(CharacterState before) => State switch
     {
         { Ladder: not null } => State.LadderSprinting ? StaminaDrainSource.LadderSprint : null,
+        { WallRun.Finished: false } => StaminaDrainSource.WallRun,
         { LadderFollowedTicks: > 0 } or { VaultFollowedTicks: > 0 } => null,
         // Also on the tick these end, which they still moved; the ground movement already moves the one after a followed move.
         _ when HeldElsewhere(State) || HeldElsewhere(before) => null,

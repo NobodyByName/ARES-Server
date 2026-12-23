@@ -159,6 +159,7 @@ public sealed class PlayerSkillTests
                 FastLandingRecovery = true,
                 KeepsFlow = true,
                 VaultSpring = true,
+                WallRun = true,
                 WallLeapSpeedMultiplier = HighestValue(GameNames.SkillTags.WallLeapSpeed),
             },
             SkilledCharacter.Movement(skills));

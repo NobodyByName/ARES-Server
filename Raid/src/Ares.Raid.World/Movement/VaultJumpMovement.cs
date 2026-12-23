@@ -9,6 +9,9 @@ namespace Ares.Raid.World.Movement;
 /// <param name="Spring">Whether the character leaves from the top of the obstacle, else off the wall.</param>
 public readonly record struct VaultJumpRequest(Vector3D Direction, bool Spring)
 {
+    /// <summary>Whether the character leaves a wall run instead of a vault.</summary>
+    public bool OffWallRun { get; init; }
+
     /// <summary>Whether the character lets go instead of jumping.</summary>
     public bool Drops => Direction.Z < 0;
 }
@@ -159,7 +162,8 @@ public static class VaultJumpMovement
             _ => Double3.From(jump.Launch) * makeUp,
         };
         double share = Math.Min(1, elapsed / Blend);
-        Double3 blended = share < 1 ? (own * share) + (PathVelocity(vault, tick, seconds) * (1 - share)) : own;
+        Double3 left = share >= 1 ? own : vault.Asked is { OffWallRun: true } ? before * WallRunParameters.HandOverShare : PathVelocity(vault, tick, seconds);
+        Double3 blended = (own * share) + (left * (1 - share));
         return new VaultJumpStep(jump with { Path = along.State, Launched = true }, blended.ToVector3D(), null, finished);
     }
 

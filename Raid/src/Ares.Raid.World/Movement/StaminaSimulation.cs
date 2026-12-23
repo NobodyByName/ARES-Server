@@ -10,6 +10,9 @@ public enum StaminaDrainSource : byte
 
     /// <summary>Sprinting up a ladder (the ladder node's sprint drain).</summary>
     LadderSprint = 1,
+
+    /// <summary>Running up a wall (the wall climb node's drain).</summary>
+    WallRun = 2,
 }
 
 /// <summary>The active stamina drain effect.</summary>
@@ -223,6 +226,10 @@ public static class StaminaSimulation
         && before.Stamina <= StaminaParameters.FumesStamina;
 
     // What one execution of a drain removes.
-    private static double DrainCost(StaminaDrainSource source) =>
-        source == StaminaDrainSource.LadderSprint ? -LadderParameters.SprintStaminaMagnitude : -StaminaParameters.SprintDrainMagnitude;
+    private static double DrainCost(StaminaDrainSource source) => -(source switch
+    {
+        StaminaDrainSource.LadderSprint => LadderParameters.SprintStaminaMagnitude,
+        StaminaDrainSource.WallRun => WallRunParameters.DrainMagnitude,
+        _ => StaminaParameters.SprintDrainMagnitude,
+    });
 }

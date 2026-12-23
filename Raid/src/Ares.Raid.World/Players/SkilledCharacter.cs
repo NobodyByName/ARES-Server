@@ -50,6 +50,7 @@ public static class SkilledCharacter
             FastLandingRecovery = skills.Has(GameNames.SkillTags.FallRecoveryDuration),
             KeepsFlow = skills.Has(GameNames.SkillTags.FlowState),
             VaultSpring = skills.Has(GameNames.SkillTags.VaultSpring),
+            WallRun = skills.Has(GameNames.SkillTags.WallRun),
             WallLeapSpeedMultiplier = skills.Value(GameNames.SkillTags.WallLeapSpeed) ?? none.WallLeapSpeedMultiplier,
         };
     }

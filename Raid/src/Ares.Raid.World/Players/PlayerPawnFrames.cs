@@ -298,11 +298,12 @@ internal sealed partial class PlayerPawnFrames
             if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !exhaustedChanged) || frame <= Frame
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
-                || character.Roll is not null || character.Vaulting || character.Nodes.VaultJump is not null || character is { Unsettled: true, Landing: not { Fatal: true } } || character.SnapHook.Busy)
+                || character.Roll is not null || character.Vaulting || character.Nodes is not { VaultJump: null, WallRun: null }
+                || character is { Unsettled: true, Landing: not { Fatal: true } } || character.SnapHook.Busy)
             {
-                // A frame lacks the state of the client's own slide, roll, vault, landing and Snap Hook nodes: it would end a
-                // slide, a roll, a vault, a landing recovery or a hook's flight and pull, and drop a jumping or falling character
-                // to the ground. Wait until the character is back in ordinary ground movement.
+                // A frame lacks the state of the client's own slide, roll, vault, wall run, landing and Snap Hook nodes: it would
+                // end a slide, a roll, a vault, a wall run, a landing recovery or a hook's flight and pull, and drop a jumping or
+                // falling character to the ground. Wait until the character is back in ordinary ground movement.
                 return false;
             }
 

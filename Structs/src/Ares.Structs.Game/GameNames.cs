@@ -286,6 +286,9 @@ public static partial class GameNames
         /// <summary>The skill that makes jumps off a wall go further (Off The Wall).</summary>
         public const string WallLeapSpeed = "CharacterSkillData.WallLeapSpeedMultiplier";
 
+        /// <summary>The skill that lets a character run up walls (Wall Run).</summary>
+        public const string WallRun = "CharacterSkillEffect.WallClimb";
+
         /// <summary>The skill that gives stamina to a character that is hurt (Fight Or Flight).</summary>
         public const string DamageStaminaBoost = "CharacterSkillData.DamageStaminaBoostMagnitude";
 

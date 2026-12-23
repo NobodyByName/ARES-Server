@@ -32,6 +32,9 @@ public readonly record struct VaultState(
     /// </summary>
     public double FlowMultiplier { get; init; } = 1;
 
+    /// <summary>Seconds <see cref="Offset"/> fades out over: the blend into the vault, which depends on the move it starts from.</summary>
+    public double EntryBlendSeconds { get; init; } = VaultParameters.EntryBlendSeconds;
+
     /// <summary>The way off the vault a press asked for, which waits until the animation lets the character leave.</summary>
     public VaultJumpRequest? Asked { get; init; }
 
@@ -146,7 +149,7 @@ public static class VaultMovement
         }
 
         int tick = state.Ticks + 1;
-        Double3 position = Double3.From(Position(state, AnimationSeconds(state, tick))) + (Double3.From(state.Offset) * Fade(tick));
+        Double3 position = Double3.From(Position(state, AnimationSeconds(state, tick))) + (Double3.From(state.Offset) * Fade(state, tick));
         Double3 velocity = (position - Double3.From(previous)) * (1 / seconds);
         RoughMovementMode mode = state.Kind == VaultKind.Over ? RoughMovementMode.Air : RoughMovementMode.Ground;
         return new VaultStep(state with { Ticks = tick }, position.ToVector3D(), velocity.ToVector3D(), CharacterStance.Uncontrolled, LocoMode.Running,
@@ -165,7 +168,7 @@ public static class VaultMovement
     }
 
     // What is left of the offset the path started with.
-    private static double Fade(int tick) => Math.Max(0, 1 - (tick * PawnBlackboard.TickSeconds / VaultParameters.EntryBlendSeconds));
+    private static double Fade(VaultState state, int tick) => Math.Max(0, 1 - (tick * PawnBlackboard.TickSeconds / state.EntryBlendSeconds));
 
     /// <summary>
     /// The animation time after a number of steps: it advances by the time units of the ticks, scaled by its play rate and

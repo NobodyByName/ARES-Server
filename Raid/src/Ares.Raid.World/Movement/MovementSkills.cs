@@ -45,8 +45,11 @@ public sealed record MovementSkills
     /// <summary>Skill effect <c>FlowState</c>: chained moves fill the character's flow meter (<see cref="FlowState"/>).</summary>
     public bool KeepsFlow { get; init; }
 
-    /// <summary>Skill effect <c>VaultSpring</c>: the character can jump on from the top of what it vaults.</summary>
+    /// <summary>Skill effect <c>VaultSpring</c>: the character can jump on from the top of what it vaults, and off a wall it runs up.</summary>
     public bool VaultSpring { get; init; }
+
+    /// <summary>Skill effect <c>WallClimb</c>: the character can run up walls (<see cref="WallRunMovement"/>).</summary>
+    public bool WallRun { get; init; }
 
     /// <summary>Skill value <c>WallLeapSpeedMultiplier</c>: scales the horizontal speed of a jump off a wall.</summary>
     public double WallLeapSpeedMultiplier { get; init; } = 1;

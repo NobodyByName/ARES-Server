@@ -146,6 +146,7 @@ public readonly partial record struct NodeLayout
             VaultClipSlot = -1,
             Vault = null,
             VaultJump = null,
+            WallRun = null,
             HeavyLanding = null,
             Interact = null,
         };

@@ -32,6 +32,7 @@ public sealed class GraphStateFlags
         DodgeRolling = BlockedActions | Lower(tags.AbilityBlockContextInteractPendulumMove, tags.AnimationPendulumDisplaySyncedPose, tags.AbilityDodgeRollActive);
         Vaulting = BlockedActions | Lower(tags.AbilityBlockContextInteractPendulumMove, tags.AbilityBlockCrouchPendulumMove,
             tags.AnimationPendulumDisplaySyncedPose, tags.AbilityVault);
+        WallRunning = Lower(tags.AbilityBlockFirePrimaryPendulumMove, tags.AbilityBlockFireSecondaryPendulumMove, tags.AbilityBlockEquipItemPendulumMove);
         LadderState = BlockedActions | Lower(tags.AbilityBlockContextInteractPendulumMove, tags.GameplayEffectAttachedTraversalLadder);
         LadderCrouchInputBlocked = Lower(tags.AbilityBlockInputCrouchPendulumMove);
         LadderSliding = Lower(tags.GameplayCueAbilityLadderSlide);
@@ -100,6 +101,9 @@ public sealed class GraphStateFlags
 
     /// <summary>Tags held while a vault runs.</summary>
     public ulong Vaulting { get; }
+
+    /// <summary>Tags of a run up a wall: fire primary, fire secondary and equip blocked.</summary>
+    public ulong WallRunning { get; }
 
     /// <summary>
     /// Tags of the ladder state: fire primary, fire secondary, equip, reload and context interaction blocked, and the
