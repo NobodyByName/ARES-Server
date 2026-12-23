@@ -108,9 +108,10 @@ public sealed class PendulumCodec
                     break;
                 case (PendulumArrayField field, PendulumArrayValue array):
                     byte[] empty = PendulumLayout.ElementDefault(field);
+                    byte[] item = new byte[empty.Length];
                     foreach (PendulumArrayElement element in array.Elements)
                     {
-                        byte[] item = [.. empty];
+                        empty.CopyTo(item, 0);
                         Apply(field.ElementFields, item, element.Values);
                         item.CopyTo(buffer, field.Offset + (element.Index * field.Stride));
                     }

@@ -44,6 +44,14 @@ public static class PawnBlackboardFrames
     // The slide tick from which the action state's clock stops.
     private const int SlideClockStopTicks = 3;
 
+    // Room for the values a movement adds to a variable's own, so that their list does not have to grow.
+    private const int AddedValues = 8;
+
+    // The initial variables as slots, for every character whose movement leaves them as they are. The inventory's alone takes
+    // several kilobytes. A frame's slots are never changed once made.
+    private static readonly Dictionary<PendulumVariable, PendulumSlot> s_initialSlots = PawnBlackboard.InitialState.ToDictionary(variable => variable,
+        variable => Slot(variable, variable.Values));
+
     // Horizontal normal components below this are float noise of the ground plane fit.
     private const double LevelNormalTolerance = 1e-5;
 
@@ -107,7 +115,7 @@ public static class PawnBlackboardFrames
             throw new InvalidPacketException("Blackboard tick outside its range");
         }
 
-        Dictionary<int, PendulumSlot> slots = [];
+        Dictionary<int, PendulumSlot> slots = new(PendulumCodec.SlotCount / 2);
         NodeSlots nodeSlots = NodeSlots.After(PawnBlackboard.InitialState.Where(initial => initial.Slot != PawnGroundNodeState.InitialSlot)
             .Select(initial => inventory is not null && initial.Slot == inventory.Slot ? inventory : initial).Concat(weapons ?? []), emptySlots ?? []);
         foreach (PendulumSlot empty in emptySlots ?? [])
@@ -119,7 +127,8 @@ public static class PawnBlackboardFrames
             .Concat(weapons ?? []))
         {
             PendulumVariable variable = inventory is not null && initial.Slot == inventory.Slot ? inventory : initial;
-            List<PendulumValue> values = [.. variable.Values];
+            List<PendulumValue> values = new(variable.Values.Count + AddedValues);
+            values.AddRange(variable.Values);
             switch (variable.Slot)
             {
                 case PawnBlackboard.GraphStateSlot:
@@ -129,10 +138,10 @@ public static class PawnBlackboardFrames
                     if (motion.Character is { } graph)
                     {
                         // The simulation decides its own flags; the others keep their initial values.
-                        ulong flags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.GraphTagsField)?.Value ?? 0;
+                        ulong flags = IntegerOf(values, PawnBlackboard.GraphTagsField) ?? 0;
                         ulong simulated = graphFlags.Simulated | (graph.HeldItem is not null ? graphFlags.HeldItem : 0);
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphTagsField, (flags & ~simulated) | graph.GraphFlags(data)));
-                        ulong upper = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.GraphUpperTagsField)?.Value ?? 0;
+                        ulong upper = IntegerOf(values, PawnBlackboard.GraphUpperTagsField) ?? 0;
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphUpperTagsField, (upper & ~graphFlags.SimulatedUpper) | graph.UpperGraphFlags(data)));
 
                         // Raid's frames differ from the client's prediction, so each one resyncs the client, and a resync
@@ -183,7 +192,7 @@ public static class PawnBlackboardFrames
 
                     // Without it the client's prediction differs from every frame of a weapon switch, and resyncing drops
                     // client-kept state such as the camera's shoulder side.
-                    ulong actionFlags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.ActionFlagsField)?.Value ?? 0;
+                    ulong actionFlags = IntegerOf(values, PawnBlackboard.ActionFlagsField) ?? 0;
                     actionFlags = equipPending ? actionFlags | PawnBlackboard.EquipPendingActionFlag : actionFlags & ~PawnBlackboard.EquipPendingActionFlag;
                     if (motion.Character is { } tired)
                     {
@@ -240,7 +249,7 @@ public static class PawnBlackboardFrames
                             Replace(values, new PendulumIntegerValue(PawnBlackboard.UnknownMovementVectorXField + 2, vector.Z));
                         }
 
-                        ulong movementFlags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.MovementFlagsField)?.Value ?? 0;
+                        ulong movementFlags = IntegerOf(values, PawnBlackboard.MovementFlagsField) ?? 0;
                         DownedCharacter? down = character.Downed is { Exited: false } lying ? lying : null;
                         movementFlags = character.OnCrouchedCapsule ? movementFlags | PawnBlackboard.CrouchedMovementFlag : movementFlags & ~PawnBlackboard.CrouchedMovementFlag;
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.MovementFlagsField, down is { ClipFlag: true }
@@ -255,7 +264,7 @@ public static class PawnBlackboardFrames
                             if (!body.Airborne)
                             {
                                 Replace(values, GroundDistance(body.GroundDistance));
-                                ulong traced = values.OfType<PendulumIntegerValue>().Last(value => value.Field == PawnBlackboard.MovementFlagsField).Value;
+                                ulong traced = IntegerOf(values, PawnBlackboard.MovementFlagsField)!.Value;
                                 Replace(values, new PendulumIntegerValue(PawnBlackboard.MovementFlagsField, body.FeetUnderGround
                                     ? traced | PawnBlackboard.FeetUnderGroundMovementFlag
                                     : traced & ~PawnBlackboard.FeetUnderGroundMovementFlag));
@@ -266,8 +275,7 @@ public static class PawnBlackboardFrames
                     if (motion.Yaw is { } yaw)
                     {
                         PendulumQuaternionField facing = (PendulumQuaternionField)s_movementFields[PawnBlackboard.FacingField];
-                        values.RemoveAll(value => value.Field == PawnBlackboard.FacingField);
-                        values.Add(new PendulumQuaternionValue(PawnBlackboard.FacingField, PendulumRotations.FromYaw(yaw, facing)));
+                        Replace(values, new PendulumQuaternionValue(PawnBlackboard.FacingField, PendulumRotations.FromYaw(yaw, facing)));
                     }
 
                     break;
@@ -303,7 +311,7 @@ public static class PawnBlackboardFrames
                     break;
                 // The held item's forced walk and sprint block, which the inventory state keeps.
                 case WeaponProtocol.InventorySlot when motion.Character is { HeldItem: { } held } holder:
-                    ulong inventoryFlags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == InventoryStateFields.FlagsField)?.Value
+                    ulong inventoryFlags = IntegerOf(values, InventoryStateFields.FlagsField)
                         ?? s_inventoryFlags.Default;
                     Replace(values, new PendulumIntegerValue(InventoryStateFields.FlagsField,
                         (inventoryFlags & ~(InventoryStateFields.ItemForceWalkFlag | InventoryStateFields.ZoomFlag))
@@ -325,7 +333,7 @@ public static class PawnBlackboardFrames
                     break;
             }
 
-            slots[variable.Slot] = new PendulumSlot(variable.Slot, variable.Position, variable.Size, variable.DescriptorId, PendulumCodec.Default.Value(variable.DescriptorId, values));
+            slots[variable.Slot] = s_initialSlots.TryGetValue(variable, out PendulumSlot? unchanged) && values.SequenceEqual(variable.Values, ReferenceEqualityComparer.Instance) ? unchanged : Slot(variable, values);
         }
 
         // The movement nodes' own variables in the slots the simulation laid out for them; a slot whose node ended stays empty.
@@ -347,6 +355,9 @@ public static class PawnBlackboardFrames
 
         return slots;
     }
+
+    private static PendulumSlot Slot(PendulumVariable variable, IReadOnlyList<PendulumValue> values) =>
+        new(variable.Slot, variable.Position, variable.Size, variable.DescriptorId, PendulumCodec.Default.Value(variable.DescriptorId, values));
 
     // A node variable in the slot the client numbers it with (see NodeSlots).
     private static PendulumSlot NodeSlot(GameDataSet data, uint tick, int node, CharacterState character, NodeSlots nodeSlots, ulong interaction)
@@ -448,14 +459,14 @@ public static class PawnBlackboardFrames
             return;
         }
 
-        ulong flags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.GraphTagsField)?.Value ?? 0;
+        ulong flags = IntegerOf(values, PawnBlackboard.GraphTagsField) ?? 0;
         Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphTagsField, flags | nodeTags | (immobilized ? graphFlags.InteractionTags : 0)));
         if (!immobilized)
         {
             return;
         }
 
-        ulong upper = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.GraphUpperTagsField)?.Value ?? 0;
+        ulong upper = IntegerOf(values, PawnBlackboard.GraphUpperTagsField) ?? 0;
         Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphUpperTagsField, upper | graphFlags.InteractionUpperTags));
     }
 
@@ -606,13 +617,34 @@ public static class PawnBlackboardFrames
 
     private static void Replace(List<PendulumValue> values, PendulumValue value)
     {
-        values.RemoveAll(existing => existing.Field == value.Field);
+        for (int index = values.Count - 1; index >= 0; index--)
+        {
+            if (values[index].Field == value.Field)
+            {
+                values.RemoveAt(index);
+            }
+        }
+
         values.Add(value);
+    }
+
+    // The integer a field has been given last; null for none.
+    private static ulong? IntegerOf(List<PendulumValue> values, int field)
+    {
+        for (int index = values.Count - 1; index >= 0; index--)
+        {
+            if (values[index] is PendulumIntegerValue integer && integer.Field == field)
+            {
+                return integer.Value;
+            }
+        }
+
+        return null;
     }
 
     private static void AddBits(List<PendulumValue> values, int field, ulong bits)
     {
-        ulong set = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == field)?.Value ?? 0;
+        ulong set = IntegerOf(values, field) ?? 0;
         Replace(values, new PendulumIntegerValue(field, set | bits));
     }
 

@@ -330,6 +330,23 @@ public sealed class PawnBlackboardFramesTests
     }
 
     [Fact]
+    public void An_item_in_hand_changes_only_its_own_characters_inventory_state()
+    {
+        IReadOnlyDictionary<int, PendulumSlot> before = PawnBlackboardFrames.State(TestGameData.Data, 30, new PawnMotion(s_spawn), 0);
+        byte[] unchanged = [.. before[WeaponProtocol.InventorySlot].Value];
+        CharacterState holding = new(30, s_spawn, false) { HeldItem = new HeldItemState { ForceWalk = true } };
+
+        IReadOnlyDictionary<int, PendulumSlot> held = PawnBlackboardFrames.State(TestGameData.Data, 30, new PawnMotion(s_spawn, Character: holding), 0);
+        IReadOnlyDictionary<int, PendulumSlot> after = PawnBlackboardFrames.State(TestGameData.Data, 31, new PawnMotion(s_spawn), 0);
+
+        Assert.Equal(InventoryStateFields.ItemForceWalkFlag, Field(held, WeaponProtocol.InventorySlot, InventoryStateFields.FlagsField) & InventoryStateFields.ItemForceWalkFlag);
+        Assert.Equal(0UL, Field(after, WeaponProtocol.InventorySlot, InventoryStateFields.FlagsField) & InventoryStateFields.ItemForceWalkFlag);
+        Assert.Equal(unchanged, after[WeaponProtocol.InventorySlot].Value);
+        Assert.Equal(PendulumCodec.Default.Value(after[WeaponProtocol.InventorySlot].DescriptorId!.Value,
+            PawnBlackboard.InitialState.First(variable => variable.Slot == WeaponProtocol.InventorySlot).Values), after[WeaponProtocol.InventorySlot].Value);
+    }
+
+    [Fact]
     public void Ticks_outside_the_simulation_range_are_rejected() =>
         Assert.Throws<InvalidPacketException>(() => PawnBlackboardFrames.State(TestGameData.Data, PawnBlackboardFrames.FirstTick - 1, new PawnMotion(s_spawn), 0));
 
