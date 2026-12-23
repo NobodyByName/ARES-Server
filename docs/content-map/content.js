@@ -71,7 +71,7 @@ globalThis.AresContent = {
               "name": "Extraction",
               "id": "extraction",
               "status": "working",
-              "note": "Elevators and Raider Hatches. Broken elevators and other extraction types are missing."
+              "note": "Elevators and Raider Hatches. Metros, airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing."
             },
             {
               "name": "Surrender",
@@ -111,7 +111,7 @@ globalThis.AresContent = {
               "name": "Raid timer",
               "id": "raid-timer",
               "status": "working",
-              "note": "Counts the raid down with its voice lines, shuts the elevators down one by one and ends the raid. How long a called elevator holds off the end is a setting, not the game's own value."
+              "note": "Counts the raid down with its voice lines, shuts the ways out down one by one and ends the raid. How long a called elevator holds off the end is a setting, not the game's own value."
             },
             {
               "name": "Distant landings",
@@ -1034,8 +1034,16 @@ globalThis.AresContent = {
             {
               "name": "Pendola Pass",
               "technical": "DA_Level_FrozenTrail_01",
-              "status": "unassessed",
+              "status": "present",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
               "id": "pendola-pass"
+            },
+            {
+              "name": "Ice blockers",
+              "technical": "IceBlockerActor",
+              "status": "missing",
+              "note": "Fourteen walls of ice close doorways until players break or melt them. The server doesn't run them: they can't be broken, and they don't stop ARCs or bullets on the server.",
+              "id": "ice-blockers"
             },
             {
               "name": "Lighting scenes",
@@ -1081,6 +1089,35 @@ globalThis.AresContent = {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_Thunderstorm",
                   "status": "unassessed"
+                }
+              ]
+            },
+            {
+              "name": "Extraction points",
+              "children": [
+                {
+                  "name": "River",
+                  "technical": "DA_ExtractionPoint_FZT_River",
+                  "status": "present",
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                },
+                {
+                  "name": "Supermarket",
+                  "technical": "DA_ExtractionPoint_FZT_Supermarket",
+                  "status": "present",
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                },
+                {
+                  "name": "Tracks",
+                  "technical": "DA_ExtractionPoint_FZT_Tracks",
+                  "status": "present",
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                },
+                {
+                  "name": "Village",
+                  "technical": "DA_ExtractionPoint_FZT_Village",
+                  "status": "present",
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 }
               ]
             }
@@ -1191,26 +1228,6 @@ globalThis.AresContent = {
         {
           "name": "Extraction points, map not resolved",
           "children": [
-            {
-              "name": "FZT River",
-              "technical": "DA_ExtractionPoint_FZT_River",
-              "status": "missing"
-            },
-            {
-              "name": "FZT Supermarket",
-              "technical": "DA_ExtractionPoint_FZT_Supermarket",
-              "status": "missing"
-            },
-            {
-              "name": "FZT Tracks",
-              "technical": "DA_ExtractionPoint_FZT_Tracks",
-              "status": "missing"
-            },
-            {
-              "name": "FZT Village",
-              "technical": "DA_ExtractionPoint_FZT_Village",
-              "status": "missing"
-            },
             {
               "name": "Generic",
               "technical": "DA_ExtractionPoint_Generic",

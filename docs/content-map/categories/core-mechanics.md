@@ -28,14 +28,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-1-0"></a>Matchmaking | Working | Only the Dam was played in live runs so far. |
 | <a id="content-root-0-1-1"></a>Spawning in | Working | Party spawns need more testing. |
 | <a id="content-root-0-1-2"></a>Map bounds | Working | The snap hook and ziplines at the edge are untested, and nothing happens to a player who gets past the walls. |
-| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators and Raider Hatches. Broken elevators and other extraction types are missing. |
+| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators and Raider Hatches. Metros, airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing. |
 | <a id="content-root-0-1-4"></a>Surrender | Working | The character is killed where it stands and leaves a body. |
 | <a id="content-root-0-1-5"></a>Disconnects | Working | Other players still see the leaver's animations running. |
 | <a id="content-root-0-1-6"></a>Rejoining a raid | Not implemented |  |
 | <a id="content-root-0-1-7"></a>Downed state and revives | Working | Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Only operators revive; revives by squadmates and defibrillators are missing. |
 | <a id="content-root-0-1-8"></a>Death | Working | The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet. |
 | <a id="content-root-0-1-9"></a>End-of-raid results | Not implemented |  |
-| <a id="content-root-0-1-10"></a>Raid timer | Working | Counts the raid down with its voice lines, shuts the elevators down one by one and ends the raid. How long a called elevator holds off the end is a setting, not the game's own value. |
+| <a id="content-root-0-1-10"></a>Raid timer | Working | Counts the raid down with its voice lines, shuts the ways out down one by one and ends the raid. How long a called elevator holds off the end is a setting, not the game's own value. |
 | <a id="content-root-0-1-11"></a>Distant landings | Working | The three big ARC landings of the last minutes and the smoke column on the horizon. The lights that cross the sky at the start and a few minutes later are in but not yet seen in a live run. |
 | <a id="content-root-0-1-12"></a>Weather | Present | Raids draw one of their map's weathers; not yet checked in a live run. |
 | <a id="content-root-0-1-13"></a>Map conditions | Not implemented |  |

@@ -205,22 +205,34 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-5-0"></a>Pendola Pass | Not assessed |  |
+| <a id="content-root-1-5-0"></a>Pendola Pass | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
+| <a id="content-root-1-5-1"></a>Ice blockers | Not implemented | Fourteen walls of ice close doorways until players break or melt them. The server doesn't run them: they can't be broken, and they don't stop ARCs or bullets on the server. |
 
-<a id="content-root-1-5-1"></a>
+<a id="content-root-1-5-2"></a>
 
 ### Lighting scenes
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-5-1-0"></a>Blizzard Day | Not assessed |  |
-| <a id="content-root-1-5-1-1"></a>Cloudy Morning | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-1-2"></a>Default Day | Not assessed |  |
-| <a id="content-root-1-5-1-3"></a>Frigate Overcast | Not assessed |  |
-| <a id="content-root-1-5-1-4"></a>Frozen Day | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-1-5"></a>Night | Not assessed |  |
-| <a id="content-root-1-5-1-6"></a>Redirection | Not assessed |  |
-| <a id="content-root-1-5-1-7"></a>Thunderstorm | Not assessed |  |
+| <a id="content-root-1-5-2-0"></a>Blizzard Day | Not assessed |  |
+| <a id="content-root-1-5-2-1"></a>Cloudy Morning | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-2-2"></a>Default Day | Not assessed |  |
+| <a id="content-root-1-5-2-3"></a>Frigate Overcast | Not assessed |  |
+| <a id="content-root-1-5-2-4"></a>Frozen Day | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-2-5"></a>Night | Not assessed |  |
+| <a id="content-root-1-5-2-6"></a>Redirection | Not assessed |  |
+| <a id="content-root-1-5-2-7"></a>Thunderstorm | Not assessed |  |
+
+<a id="content-root-1-5-3"></a>
+
+### Extraction points
+
+| Content | Status | Details |
+| --- | --- | --- |
+| <a id="content-root-1-5-3-0"></a>River | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-3-1"></a>Supermarket | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-3-2"></a>Tracks | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-3-3"></a>Village | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
 
 <a id="content-root-1-6"></a>
 
@@ -276,10 +288,6 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-9-0"></a>FZT River | Not implemented |  |
-| <a id="content-root-1-9-1"></a>FZT Supermarket | Not implemented |  |
-| <a id="content-root-1-9-2"></a>FZT Tracks | Not implemented |  |
-| <a id="content-root-1-9-3"></a>FZT Village | Not implemented |  |
-| <a id="content-root-1-9-4"></a>Generic | Not implemented |  |
-| <a id="content-root-1-9-5"></a>Onboarding Level | Not implemented |  |
-| <a id="content-root-1-9-6"></a>Practice Range | Not implemented |  |
+| <a id="content-root-1-9-0"></a>Generic | Not implemented |  |
+| <a id="content-root-1-9-1"></a>Onboarding Level | Not implemented |  |
+| <a id="content-root-1-9-2"></a>Practice Range | Not implemented |  |
