@@ -28,6 +28,52 @@ public sealed class PlayerHealingTests
     private const string TargetKey = PropertyNames.OngoingHealOverTimeTargetValue;
     private const string RepairActiveKey = $"{PropertyNames.RepairOverTimeState}.{PropertyNames.IsActive}";
 
+    /// <summary>A new client counts its frames from anywhere: a running heal goes on where it was, neither stuck nor all at once.</summary>
+    [Theory]
+    [InlineData(5U)]
+    [InlineData(9000U)]
+    public void A_heal_over_time_goes_on_where_it_was_when_the_player_connects_again(uint from)
+    {
+        HealingItemDefinition item = Bandage();
+        ScriptedPlayer session = Session(item).Session;
+        PlayerVitals vitals = session.Member.Vitals;
+        PlayerHealing healing = session.Member.Healing;
+        double health = vitals.MaxHealth - 50;
+        vitals.SetHealth(health);
+        healing.Complete(new CompletedUse(item, Guid.NewGuid(), 500), 100, DateTime.UnixEpoch);
+        healing.Advance(500 + Frames(2.5));
+        HealOverTimeRun run = Assert.Single(healing.HealsOverTime);
+        Assert.Equal(3, run.Executed);
+
+        healing.Rebase();
+        healing.Advance(from);
+        Assert.Equal(3, run.Executed);
+        healing.Advance(from + Frames(1));
+        Assert.Equal(4, run.Executed);
+        healing.Advance(from + Frames(10));
+        Assert.Empty(healing.HealsOverTime);
+        Assert.Equal(health + item.Amount, vitals.Health, 9);
+    }
+
+    [Fact]
+    public void A_new_clients_first_item_use_starts_at_its_own_frame_beside_a_heal_that_goes_on()
+    {
+        HealingItemDefinition item = Bandage();
+        ScriptedPlayer session = Session(item).Session;
+        PlayerHealing healing = session.Member.Healing;
+        session.Member.Vitals.SetHealth(session.Member.Vitals.MaxHealth - 50);
+        healing.Complete(new CompletedUse(item, Guid.NewGuid(), 500), 100, DateTime.UnixEpoch);
+        healing.Advance(500 + Frames(2.5));
+
+        healing.Rebase();
+        healing.Complete(new CompletedUse(item, Guid.NewGuid(), 60), 110, DateTime.UnixEpoch);
+        healing.Advance(60 + Frames(1));
+
+        Assert.Equal(2, healing.HealsOverTime.Count);
+        Assert.Equal(4, healing.HealsOverTime[0].Executed);
+        Assert.InRange(healing.HealsOverTime[1].Executed, 1, 2);
+    }
+
     [Fact]
     public void A_bandage_heals_its_amount_in_eleven_heals_and_shows_its_effect_and_target_until_done()
     {

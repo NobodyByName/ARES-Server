@@ -5,6 +5,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Raid.Tests.World;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core;
 using Ares.Structs.Core.Geometry;
@@ -195,6 +196,7 @@ public sealed class RaidIntegrationTests
         (RaidWorlds worlds, RaidConnections connections, Client client, string matchId) = InRaid();
         RaidWorld raid = worlds.Current!;
         RaidPlayer member = raid.Player(42)!;
+        RaidWeapons weapons = member.Weapons;
         ContainerItem?[] items = [.. member.Inventory.Containers.SelectMany(held => held.Items)];
         int container = raid.Loot.Containers[0].Index;
         Assert.True(raid.LootStates.TryHold(container, 42, _now[0]));
@@ -207,6 +209,7 @@ public sealed class RaidIntegrationTests
         Join(again);
 
         Assert.True(raid.LootStates.TryHold(container, 43, _now[0]));
+        Assert.NotSame(weapons, member.Weapons);
         Assert.Equal(items, member.Inventory.Containers.SelectMany(held => held.Items));
         Assert.Equal((false, null), (member.Left, member.End));
         Assert.Equal(1, connections.Count);

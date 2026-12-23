@@ -249,6 +249,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         (RaidWorld raid, RaidPlayer member) = Raid(principal) ?? throw new InvalidPacketException("The player has left the raid");
         SpawnPlacement spawn = member.Spawn;
         PlayerChannels channels = new(raid, member, raid.State.PlayerFor(principal, login.UniqueId, spawn.Location, new Rotator(0, spawn.Yaw, 0), member.Inventory, member.Party), login);
+        member.NewClient();
         channels.Start(io);
         member.Connect();
         return channels;

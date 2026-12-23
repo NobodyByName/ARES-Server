@@ -341,6 +341,48 @@ public sealed class GadgetTests
         Assert.True(weapons.Armed);
     }
 
+    /// <summary>
+    /// A new client starts its character anew, with the first gun in hand: what the last one had in hand, a thrown Snap Hook
+    /// for one, ended with that client, whichever input frames the new one starts at.
+    /// </summary>
+    [Theory]
+    [InlineData(30U)]
+    [InlineData(90U)]
+    public void A_player_who_connects_again_with_the_snap_hook_out_starts_with_their_gun_in_hand(uint from)
+    {
+        ScriptedPlayer first = new(loadout: AddSnapHook(WeaponTests.WithWeapons(), 0));
+        first.Possess();
+        first.Settle(30, 101, first.Member.Spawn.Location);
+        RaidWeapons weapons = first.Member.Weapons;
+        string gun = Assert.IsType<string>(weapons.Firearm);
+        RaidInventory inventory = first.Member.Inventory;
+        Dictionary<Guid, ulong> objects = new() { [inventory.Containers[inventory.Belt].Items[0]!.Id] = Hook };
+        const ulong Allowed = 1UL << WeaponProtocol.AllowPrimaryBit;
+        for (uint frame = 50; frame <= 75; frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, Allowed, Hook, 1), objects);
+        }
+
+        weapons.Apply(new WeaponInput(76, Allowed | (1UL << WeaponProtocol.FireDownBit) | (1UL << WeaponProtocol.FirePressedBit), Hook, 1), objects);
+        weapons.Apply(new WeaponInput(77, 0, Hook, 1), objects);
+        Assert.True(weapons.HoldsFrames(77));
+        first.Channels.Closed();
+
+        ScriptedPlayer again = new(first, 42, reserved: true);
+        again.Possess(from);
+        (uint next, _) = again.Settle(from, 110, again.Member.Spawn.Location);
+
+        RaidWeapons fresh = again.Member.Weapons;
+        Assert.False(fresh.HoldsFrames(next));
+        Assert.Equal(gun, fresh.Firearm);
+        Assert.Equal((true, true, true), (fresh.Fired is not null, fresh.Launched is not null, fresh.Struck is not null));
+
+        // The client's equip requests count from the start again.
+        objects = new Dictionary<Guid, ulong> { [inventory.Containers[inventory.Belt].Items[0]!.Id] = Hook };
+        fresh.Apply(new WeaponInput(next + 10, Allowed, Hook, 1), objects);
+        Assert.Equal(1, fresh.QuickItemRequests);
+    }
+
     [Fact]
     public void Pawn_frames_go_out_while_the_snap_hook_is_drawn_and_carry_its_linked_item_node()
     {

@@ -96,6 +96,20 @@ public sealed class HealingItemUseTests
     }
 
     [Fact]
+    public void A_client_that_goes_right_after_its_use_completed_still_pays_the_item()
+    {
+        (RaidInventory inventory, RaidWeapons weapons, Dictionary<Guid, ulong> objects, HealingItemDefinition item, Guid id) = Prepare(Bandage, 3);
+        Draw(weapons, objects);
+        weapons.Apply(new WeaponInput(Start, Press, Healing, 1), objects);
+        Run(weapons, objects, Start + 1, Start + Frames(item.HoldDuration), Hold);
+        Assert.Single(weapons.TakeCompletedUses());
+        Assert.Equal(3, Belt(inventory, id)!.Amount);
+
+        weapons.Close();
+        Assert.Equal(2, Belt(inventory, id)!.Amount);
+    }
+
+    [Fact]
     public void The_item_node_shows_the_stack_from_its_first_frame()
     {
         (_, RaidWeapons weapons, Dictionary<Guid, ulong> objects, _, _) = Prepare(Bandage, 3);

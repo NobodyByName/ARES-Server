@@ -626,7 +626,7 @@ internal sealed partial class PlayerPawnFrames
 
         RaidPlayer member = player.Member;
         uint tick = latest - 1;
-        if ((member.Motion is { } published && published.Tick >= tick) || !member.Weapons.Describable(tick) || input.Position(latest) is not { } position
+        if ((member.Motion is { } published && published.Client == member.Client && published.Tick >= tick) || !member.Weapons.Describable(tick) || input.Position(latest) is not { } position
             || input.Position(tick) is not { } before || input.Yaw(tick) is not { } yaw || Movement?.State(tick) is not { } character
             || input.Pitch(tick) is not { } pitch)
         {
@@ -639,7 +639,10 @@ internal sealed partial class PlayerPawnFrames
         PawnInteraction? shown = _shown is { } interaction ? OnCharacterClock(interaction.At(world)) : null;
         (_observedNodes, character) = _observedNodes.Apply(character, tick, shown, _shown?.Node, _shown is { } lining && world >= lining.Interaction.AlignedAt);
         member.Publish(new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)),
-            [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, timeOffset, shown));
+            [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, timeOffset, shown)
+        {
+            Client = member.Client,
+        });
     }
 
     // While a thrown Snap Hook is out (its flight and pull, until the client may use it again) the client keeps its own

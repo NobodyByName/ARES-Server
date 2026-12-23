@@ -451,7 +451,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         // what it still holds for them.
         // A new connection finds the character as the last one left it, which can fail in ways the player chooses. So once they
         // connected again, an error counts as their connection's.
-        bool returned = serverError && !_member.Reconnected;
+        bool returned = serverError && _member.Client == 1;
         Action[] steps =
         [
             () => LogLife(PlayerLifeLog.ConnectionClosed),

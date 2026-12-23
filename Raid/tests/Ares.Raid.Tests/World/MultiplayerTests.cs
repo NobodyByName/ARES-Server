@@ -156,6 +156,60 @@ public sealed class MultiplayerTests
         Assert.DoesNotContain(first.Sent, bunch => OpenedActor(bunch) == second.Player.PlayerState);
     }
 
+    /// <summary>A new client counts its frames from anywhere, also below the last one's: the others see its character move all the same.</summary>
+    [Theory]
+    [InlineData(30U)]
+    [InlineData(900U)]
+    public void A_player_who_connects_again_moves_for_the_others_from_their_new_clients_first_frames(uint from)
+    {
+        ScriptedPlayer first = new();
+        ScriptedPlayer second = new(first, 43, WeaponTests.WithWeapons() with { UserId = 43 });
+        first.Possess();
+        second.Possess();
+        (_, double at) = first.Settle(30, 101);
+        (uint frame, at) = second.Settle(30, at);
+        Vector3D spawn = second.Member.Spawn.Location;
+        for (; frame < 600; frame += 3)
+        {
+            second.Input(frame, frame + 3, position: spawn with { X = spawn.X + 50 });
+        }
+
+        at += 20;
+        for (int step = 0; step < 5; step++)
+        {
+            first.Service(at += 0.1);
+        }
+
+        int channel = Assert.Single(first.Sent, bunch => OpenedActor(bunch) == second.Player.Pawn).Channel;
+        second.Channels.Closed();
+        first.Sent.Clear();
+        ScriptedPlayer again = new(second, 43, reserved: true);
+        // Until the new client moves the character, it stays where it was. A client reports it in steps of 0.76 cm.
+        Assert.Equal(spawn.X + 50, again.Member.Motion!.Motion.Position.X, 0.4);
+        again.Possess(from);
+        (frame, at) = again.Settle(from, at);
+        first.Service(at += 0.1);
+
+        Vector3D moved = spawn with { X = spawn.X + 80 };
+        again.Input(frame, frame + 3, position: moved);
+        again.Input(frame + 3, frame + 6, position: moved);
+        Assert.Equal(frame + 5, again.Member.Motion!.Tick);
+        Assert.Equal(moved.X, again.Member.Motion.Motion.Position.X, 0.4);
+
+        // The last client's frame numbers are of no use any more, so the others get the character anew.
+        for (int step = 0; step < 5; step++)
+        {
+            first.Service(at += 0.1);
+        }
+
+        Assert.Equal(Bunches.Relevancy, Assert.Single(first.Sent, bunch => bunch.Channel == channel && bunch.CloseReason is not null).CloseReason);
+        Assert.Equal(channel, Assert.Single(first.Sent, bunch => OpenedActor(bunch) == again.Player.Pawn).Channel);
+        first.Sent.Clear();
+        again.Input(frame + 6, frame + 9, position: moved);
+        first.Service(at + 0.1);
+        Assert.Contains(first.Sent, bunch => bunch.Channel == channel && bunch.CloseReason is null);
+    }
+
     [Fact]
     public void Each_player_sees_the_other_as_a_simulated_character_that_moves_holds_its_gun_and_stays_as_a_body_when_they_leave()
     {

@@ -30,7 +30,7 @@ public sealed class HealOverTimeRun
     public HealOverTime Heal { get; }
 
     /// <summary>Input frame of its application; its first heal falls on the frame after, the next ones a heal period apart from it.</summary>
-    public uint StartFrame { get; }
+    public uint StartFrame { get; internal set; }
 
     /// <summary>Raid world time of its application, in seconds.</summary>
     public double StartedAt { get; }
@@ -67,7 +67,7 @@ public sealed class ShieldRepairRun
     public ShieldRepair Repair { get; }
 
     /// <summary>Input frame it started on.</summary>
-    public uint StartFrame { get; }
+    public uint StartFrame { get; internal set; }
 
     /// <summary>Inventory identity of the shield it repairs.</summary>
     public Guid Shield { get; }
@@ -108,6 +108,8 @@ public sealed class PlayerHealing
     private readonly Queue<HealTick> _ticks = new();
     private readonly Queue<HealingItemDefinition> _finished = new();
     private int _healCount;
+    private uint _frame;
+    private bool _rebase;
 
     /// <summary>Starts with no healing running.</summary>
     /// <param name="player">The player's user id, for the log.</param>
@@ -186,6 +188,7 @@ public sealed class PlayerHealing
     public void Complete(CompletedUse use, double startedAt, DateTime startedAtUtc)
     {
         ArgumentNullException.ThrowIfNull(use);
+        GoOnFrom(use.Frame);
         HealingItemDefinition item = use.Item;
         (double Health, double Shield) before = (_vitals.Health, _vitals.Shield.Health);
         if (item.FinishUseEffect is not null)
@@ -250,6 +253,8 @@ public sealed class PlayerHealing
     /// <param name="frame">The newest input frame the character's simulation reached.</param>
     public void Advance(uint frame)
     {
+        GoOnFrom(frame);
+        _frame = frame;
         foreach (HealOverTimeRun run in _heals.ToArray())
         {
             if (Step(run, frame) is { } ended)
@@ -262,6 +267,24 @@ public sealed class PlayerHealing
         {
             EndRepair(reason);
         }
+    }
+
+    /// <summary>The player's next client counts its input frames anew: what runs goes on from its first one.</summary>
+    public void Rebase() => _rebase = true;
+
+    // The first frame of a new client: what runs is as far into its effect as at the last client's newest frame. A start before
+    // the new client's frame 0 wraps around.
+    private void GoOnFrom(uint frame)
+    {
+        if (!_rebase)
+        {
+            return;
+        }
+
+        _rebase = false;
+        _heals.ForEach(run => run.StartFrame += frame - _frame);
+        ShieldRepair?.StartFrame += frame - _frame;
+        _frame = frame;
     }
 
     // Every running heal over time is cancelled by damage (its effect carries GameplayEffect.CancelOnDamage).
@@ -288,7 +311,8 @@ public sealed class PlayerHealing
     // ended, if it did.
     private string? Step(HealOverTimeRun run, uint frame)
     {
-        int due = frame <= run.StartFrame ? 0 : run.Heal.ExecutionsDueBy((frame - run.StartFrame) * PawnBlackboard.TickSeconds);
+        double elapsed = Seconds(run.StartFrame, frame);
+        int due = elapsed <= 0 ? 0 : run.Heal.ExecutionsDueBy(elapsed);
         while (run.Executed < due && !_vitals.IsFullHealth)
         {
             double previous = _vitals.Health;
@@ -312,7 +336,7 @@ public sealed class PlayerHealing
             return Removed;
         }
 
-        int due = frame < run.StartFrame ? 0 : run.Repair.StepsDueBy((frame - run.StartFrame) * PawnBlackboard.TickSeconds);
+        int due = run.Repair.StepsDueBy(Seconds(run.StartFrame, frame));
         if (due <= run.Steps)
         {
             return RepairEnd(run);
@@ -324,6 +348,9 @@ public sealed class PlayerHealing
         run.Steps = due;
         return RepairEnd(run);
     }
+
+    // Seconds from an effect's start to a frame, negative before it; right also for a start that wrapped around (Advance).
+    private static double Seconds(uint start, uint frame) => unchecked((int)(frame - start)) * PawnBlackboard.TickSeconds;
 
     // Why the repair ended after its steps so far, or null when it goes on.
     private string? RepairEnd(ShieldRepairRun run) => run.Steps >= run.Repair.Steps ? Done : _vitals.ShieldIsFull ? Full : null;

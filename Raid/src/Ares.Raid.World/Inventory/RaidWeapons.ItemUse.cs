@@ -188,6 +188,9 @@ public sealed partial class RaidWeapons
         Version++;
     }
 
+    /// <summary>The client these weapons belong to is gone: the item of a finished use leaves its stack although the next frame never came.</summary>
+    public void Close() => TakeFinishedUses(uint.MaxValue);
+
     /// <summary>
     /// Ends whose node frame came: a finished use that consumes its item takes it from the stack now, and the node's
     /// change gets a frame.

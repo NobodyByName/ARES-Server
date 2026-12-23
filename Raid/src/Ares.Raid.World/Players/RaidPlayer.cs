@@ -20,6 +20,8 @@ public sealed class RaidPlayer
     private PlayerRaidEnd? _end;
     private double _spawnedAt = double.NegativeInfinity;
     private readonly Func<double> _clock;
+    // Makes the weapon simulation of a new client, which tells the raid of its shots as the last one's did.
+    private readonly Func<RaidWeapons, RaidWeapons> _newWeapons;
 
     internal RaidPlayer(RaidGameData gameData, long id, PlayerLoadout loadout, IReadOnlyList<CompactPlayerProfile> profiles, SpawnPlacement spawn,
         PlayerHealingLog healingLog, Func<double> worldTime, Func<double> clock)
@@ -40,6 +42,12 @@ public sealed class RaidPlayer
         Burning = new PlayerBurning(Vitals);
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals);
+        _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals)
+        {
+            Fired = last.Fired,
+            Struck = last.Struck,
+            Launched = last.Launched,
+        };
         Experience = new PlayerExperience(gameData.Experience);
         Vitals.Died += death => Die(gameData, death);
     }
@@ -75,8 +83,8 @@ public sealed class RaidPlayer
     /// <summary>The skills the player brought into the raid.</summary>
     public CharacterSkills Skills { get; }
 
-    /// <summary>The player's weapon simulation.</summary>
-    public RaidWeapons Weapons { get; }
+    /// <summary>The player's weapon simulation; each client that connects starts a new one.</summary>
+    public RaidWeapons Weapons { get; private set; }
 
     /// <summary>The character's health and shield.</summary>
     public PlayerVitals Vitals { get; }
@@ -226,14 +234,26 @@ public sealed class RaidPlayer
         Volatile.Write(ref _departed, true);
     }
 
-    // Whether the player connected to the raid more than once, over a new connection or a second one beside the first.
-    internal bool Reconnected { get; private set; }
+    // Number of the player's client: each one that connects to the raid counts its input frames anew.
+    internal int Client { get; private set; }
 
-    internal void Connect()
+    // Called before the player's channels start. A client that connects again starts its character anew, with the first gun in
+    // hand, so what the last client had in hand (a thrown Snap Hook, a reload) ended with it.
+    internal void NewClient()
     {
-        Reconnected |= Connected;
-        Volatile.Write(ref _connected, true);
+        Client++;
+        if (!Connected)
+        {
+            return;
+        }
+
+        Weapons.Close();
+        Weapons = _newWeapons(Weapons);
+        Healing.Rebase();
     }
+
+    // Called once the player's channels have started.
+    internal void Connect() => Volatile.Write(ref _connected, true);
 
     // The death loses the raid at once (a later leave keeps it) and leaves the body: the Safe Pocket items go home when
     // the settings keep them, or when the player already left and took them; otherwise they drop with the rest.
@@ -292,7 +312,11 @@ public sealed class RaidPlayer
 /// <param name="TimeOffset">Time units from the tick's simulation time to the raid's server time.</param>
 /// <param name="Interaction">The character's latest interaction as other players see it (times on the character's clock), or null for none.</param>
 public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<PendulumVariable> Weapons, double Pitch, long TimeOffset,
-    PawnInteraction? Interaction = null);
+    PawnInteraction? Interaction = null)
+{
+    /// <summary>Number of the player's client the tick belongs to: each one that connects to the raid counts its ticks anew.</summary>
+    public int Client { get; init; }
+}
 
 /// <summary>How a player's raid ended and what they carry home.</summary>
 /// <param name="Outcome">See <see cref="RaidOutcomes"/>.</param>

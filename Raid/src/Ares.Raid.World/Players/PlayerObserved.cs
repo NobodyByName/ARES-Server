@@ -139,6 +139,14 @@ internal sealed class PlayerObserved : IPlayerFamily
                 continue;
             }
 
+            // The character of a player who connected again counts its ticks anew: this client drops what it has of the last one
+            // and gets the character opened again.
+            if (observed.Stage >= ObservedStage.PawnOpening && observed.Client != motion.Client)
+            {
+                _observed[member.Id] = new ObservedPlayer(ObservedStage.Vanished) { Keys = [sender.Queue(Bunches.Close(pawnChannel, Bunches.Relevancy))] };
+                continue;
+            }
+
             PlayerAppearance? look = member.Appearance;
             if (observed.Stage == ObservedStage.Visible)
             {
@@ -185,6 +193,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             [WorldState.Merge(raid.State.ObservedPawnProperties(other, pitch), raid.State.BlackboardFrame(0, motion.Tick, state, new Dictionary<int, PendulumSlot>(), PendulumCodec.Others))]);
         return new ObservedPlayer(ObservedStage.PawnOpening, motion.Tick, state, now, pitch, motion.Tick)
         {
+            Client = motion.Client,
             Keys = [sender.Queue(open.ToBunch(channel, sender.NextSequence(channel), []))],
         };
     }
@@ -401,12 +410,14 @@ internal sealed class PlayerObserved : IPlayerFamily
     // for, the newest movement frame it confirmed (tick, state, aim pitch), when and which tick was last sent, the
     // unreliable frames whose delivery is not known yet, the look its character was last sent, the position in the
     // player's hit log up to which it was shown their hits, the bunch naming their character's health component and the
-    // emote it was last shown, the life state and the stamina it was shown and whether it was shown lying on the crouched
-    // capsule.
+    // emote it was last shown, the life state and the stamina it was shown, whether it was shown lying on the crouched
+    // capsule and which of the player's clients moves the character it has.
     private readonly record struct ObservedPlayer(ObservedStage Stage, uint Tick = 0,
         IReadOnlyDictionary<int, PendulumSlot>? State = null, double SentAt = 0, ushort Pitch = 0, uint SentTick = 0)
     {
         public ReliableKey[] Keys { get; init; } = [];
+
+        public int Client { get; init; }
 
         public ObservedLife Life { get; init; }
 

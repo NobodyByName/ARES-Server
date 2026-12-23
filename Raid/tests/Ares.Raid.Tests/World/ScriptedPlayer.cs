@@ -441,8 +441,8 @@ internal sealed class ScriptedPlayer
         return new PendulumIntegerValue(field, (ulong)Math.Round((world + PawnBlackboard.PositionRange) * (scalar.Maximum - 1) / (2 * PawnBlackboard.PositionRange)));
     }
 
-    // Join, possession, the map and the usable door's cell visible, and the first input frames.
-    public void Possess()
+    // Join, possession, the map and the usable door's cell visible, and the first input frames, up to the given one.
+    public void Possess(uint latest = 30)
     {
         Flush("start");
         Call(FunctionNames.ServerNotifyHasLoadedInitialLevels, []);
@@ -450,7 +450,7 @@ internal sealed class ScriptedPlayer
         Call(FunctionNames.ServerAcknowledgePossession, new Dictionary<string, object?> { [PropertyNames.P] = Player.Pawn });
         ReportVisible((Raid.GameData.Map.MapPackage, true, true), (Door.Cell, true, false));
         Flush("possession and visibility");
-        Input(0, 30);
+        Input(0, latest);
     }
 
     /// <summary>Frames sent until the held items are linked: spawn, first input, filled containers, item links.</summary>
