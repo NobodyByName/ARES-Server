@@ -35,6 +35,7 @@ public sealed partial class WorldArcs
     // Moves on the ram of every ARC that has one, and hits whom a charge runs into.
     private void Ram(double now)
     {
+        IReadOnlyList<ArcSensedPlayer>? players = null;
         for (int index = 0; index < _arcs.Count; index++)
         {
             ArcMotion motion = _motions[index];
@@ -49,7 +50,7 @@ public sealed partial class WorldArcs
             bool charged = ramming.Charging;
             ramming.Update(now, new ArcRamSituation(health.Life == ArcLife.Dead, motion.SelfDestruct is not { HoldsStill: true } && Works(ramming.Ram, health.Health), perception.Alertness,
                 target is null ? 0 : perception.Target, perception.TargetVisible, target ?? default));
-            int hit = ramming.Hits ? RunInto(arc, ramming) : 0;
+            int hit = ramming.Hits ? RunInto(arc, ramming, players ??= Players?.Invoke() ?? []) : 0;
             if (charged && !ramming.Charging)
             {
                 DamageEvents.Add(new ArcDamageLogEntry(RamEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} charged, hitting {hit} players (clock {now:0.00})")));
@@ -58,9 +59,9 @@ public sealed partial class WorldArcs
     }
 
     // Hits every player a charge runs into, which ends it; how many those are.
-    private int RunInto(WorldArc arc, ArcRamming ramming)
+    private int RunInto(WorldArc arc, ArcRamming ramming, IReadOnlyList<ArcSensedPlayer> players)
     {
-        if (Players is null || Blast is null)
+        if (Blast is null)
         {
             return 0;
         }
@@ -69,7 +70,7 @@ public sealed partial class WorldArcs
         double ahead = ramming.Ram.LookAheadSeconds;
         Vector3D to = new(pose.Location.X + (pose.Velocity.X * ahead), pose.Location.Y + (pose.Velocity.Y * ahead), pose.Location.Z + (pose.Velocity.Z * ahead));
         _rammed.Clear();
-        Blast.Ram(pose.Location, to, ramming.Ram.Reach, Players(), _rammed);
+        Blast.Ram(pose.Location, to, ramming.Ram.Reach, players, _rammed);
         if (_rammed.Count == 0)
         {
             return 0;
@@ -87,14 +88,6 @@ public sealed partial class WorldArcs
     }
 
     // Whether enough of the parts of a ram are unbroken for it to work.
-    private static bool Works(ArcRam ram, IReadOnlyList<double> health)
-    {
-        int whole = 0;
-        foreach (int part in ram.PartIds)
-        {
-            whole += health[part] > 0 ? 1 : 0;
-        }
-
-        return whole >= Math.Max(Math.Floor(ram.PartIds.Count * ram.RequiredIntactness), 1);
-    }
+    private static bool Works(ArcRam ram, IReadOnlyList<double> health) =>
+        ram.PartIds.Count(part => health[part] > 0) >= Math.Max(Math.Floor(ram.PartIds.Count * ram.RequiredIntactness), 1);
 }

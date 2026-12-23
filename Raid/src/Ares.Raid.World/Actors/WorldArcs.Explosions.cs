@@ -34,7 +34,7 @@ public sealed partial class WorldArcs
         {
             ArcMotion motion = _motions[index];
             WorldArc arc = _arcs[index];
-            if (arc.Destroyed || motion is not { SelfDestruct: { } selfDestruct, Health: { } health })
+            if (arc.Destroyed || motion is not { SelfDestruct: { } selfDestruct, Health: { } health } || (motion.Dormant && selfDestruct.Phase == ArcSelfDestructPhase.Idle))
             {
                 continue;
             }
@@ -80,11 +80,13 @@ public sealed partial class WorldArcs
     // A ball in the air stops at whom it runs into.
     private void BumpInto(ArcLeap leap)
     {
-        if (leap.Ball.Leaping && Players is not null && Blast?.Touched(leap.Ball.Location, leap.Ball.Radius, Players()) is { } touch)
+        if (!leap.Ball.Leaping || Players is null || Blast?.Touched(leap.Ball.Location, leap.Ball.Radius, Players()) is not { } touch)
         {
-            leap.Ball.Strike(touch.Way, touch.Depth);
-            leap.Bump();
+            return;
         }
+
+        leap.Ball.Strike(touch.Way, touch.Depth);
+        leap.Bump();
     }
 
     // An ARC's explosion: it reaches players and ARCs, then the ARC breaks. One that another's explosion broke a moment

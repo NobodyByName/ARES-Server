@@ -205,6 +205,11 @@ public sealed partial class WorldArcs
                 continue;
             }
 
+            if (motion.Dormant && control is { Phase: ArcFirePhase.Idle, ForcePending: false, Hold: null })
+            {
+                continue;
+            }
+
             Gunner gunner = new(this, arc, motion, control, () => players ??= Players?.Invoke() ?? []);
             if (control.Update(now, gunner.Situation(), gunner) is { } summary)
             {
