@@ -128,6 +128,11 @@
     },
     "aim": { "height": 90, "turnRate": 90, "stampPerSecond": 32 },
     "target": { "radius": 35, "halfHeight": 90 },
-    "burn": { "shieldBypass": 0 }
+    "burn": { "shieldBypass": 0 },
+    "groundFire": {
+      "ballRadius": 25,
+      "pitchDegrees": { "min": 0, "max": 60 },
+      "bounciness": 0.2
+    }
   }
 }

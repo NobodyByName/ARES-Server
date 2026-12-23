@@ -9,7 +9,8 @@ internal sealed record ArcFlameDocument(
     [property: JsonPropertyName("timing")] ArcFlameTimingDocument Timing,
     [property: JsonPropertyName("aim")] ArcFlameAimDocument Aim,
     [property: JsonPropertyName("target")] ArcShootingTargetDocument Target,
-    [property: JsonPropertyName("burn")] ArcFlameBurnDocument Burn);
+    [property: JsonPropertyName("burn")] ArcFlameBurnDocument Burn,
+    [property: JsonPropertyName("groundFire")] ArcGroundFireDocument? GroundFire = null);
 
 /// <summary>When an ARC starts a pattern of flames.</summary>
 internal sealed record ArcFlameStartDocument(
@@ -36,10 +37,17 @@ internal sealed record ArcFlameAimDocument(
 internal sealed record ArcFlameBurnDocument(
     [property: JsonPropertyName("shieldBypass")] double ShieldBypass);
 
+/// <summary>How the fire of a dead ARC spreads (see <see cref="ArcGroundFireProfile"/>).</summary>
+internal sealed record ArcGroundFireDocument(
+    [property: JsonPropertyName("ballRadius")] double BallRadius,
+    [property: JsonPropertyName("pitchDegrees")] ArcShootingRangeDocument PitchDegrees,
+    [property: JsonPropertyName("bounciness")] double Bounciness);
+
 /// <summary>Turns the <c>flame</c> of an ARC's file into its flame profile.</summary>
 internal static class ArcFlameContent
 {
     private const double MaxAngle = 180;
+    private const double StraightUp = 90;
 
     /// <summary>
     /// Checks an ARC's flame: ranges whose minimum is at most their maximum, a tilt up to 180 degrees, and every number
@@ -72,6 +80,15 @@ internal static class ArcFlameContent
             timing.WindDownExtraSeconds, timing.HitDelaySeconds, aim.Height, aim.TurnRate, aim.StampPerSecond, target.Radius, target.HalfHeight, burn.ShieldBypass)
         {
             SightLossSeconds = timing.SightLossSeconds,
+            GroundFire = row.GroundFire is { } fire ? GroundFire(name, fire, invalid) : null,
         };
+    }
+
+    private static ArcGroundFireProfile GroundFire(string name, ArcGroundFireDocument row, Func<string, AresContentException> invalid)
+    {
+        ArcShootingRangeDocument pitch = row.PitchDegrees ?? throw invalid($"{name} needs flame.groundFire.pitchDegrees");
+        return row.BallRadius > 0 && double.IsFinite(row.BallRadius) && pitch.Min >= 0 && pitch.Min <= pitch.Max && pitch.Max <= StraightUp && row.Bounciness is >= 0 and <= 1
+            ? new ArcGroundFireProfile(row.BallRadius, pitch.Min, pitch.Max, row.Bounciness)
+            : throw invalid($"{name}: flame.groundFire needs a positive ballRadius, pitchDegrees from 0 to {StraightUp} with min at most max, and a bounciness from 0 to 1");
     }
 }

@@ -40,4 +40,17 @@ public sealed record ArcFlameProfile(
 {
     /// <summary>How long its target must be out of sight to cut a pattern short, in seconds; null when that never does.</summary>
     public double? SightLossSeconds { get; init; }
+
+    /// <summary>How its fire spreads over the ground when it dies; null for an ARC that leaves none.</summary>
+    public ArcGroundFireProfile? GroundFire { get; init; }
 }
+
+/// <summary>
+/// How the balls a dead ARC throws its fire with fly (their number, speeds and flames come from the game,
+/// <see cref="Ares.Structs.Game.Enemies.ArcFirePatches"/>).
+/// </summary>
+/// <param name="BallRadius">Radius of a ball, in centimetres.</param>
+/// <param name="MinPitchDegrees">Flattest a ball is thrown, in degrees above the horizon.</param>
+/// <param name="MaxPitchDegrees">Steepest a ball is thrown, in degrees above the horizon.</param>
+/// <param name="Bounciness">Share of its speed into a surface a ball keeps away from it, from 0 to 1.</param>
+public sealed record ArcGroundFireProfile(double BallRadius, double MinPitchDegrees, double MaxPitchDegrees, double Bounciness);

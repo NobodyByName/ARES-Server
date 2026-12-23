@@ -71,6 +71,22 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"ballRadius\": 25", "\"ballRadius\": 0", "ballRadius")]
+    [InlineData("\"max\": 60 }", "\"max\": 95 }", "pitchDegrees")]
+    [InlineData("\"bounciness\": 0.2", "\"bounciness\": 1.2", "bounciness")]
+    public void A_ground_fire_out_of_range_is_refused(string shipped, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Fireball));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        string message = Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message;
+        Assert.Contains("fireball: flame.groundFire", message, StringComparison.Ordinal);
+        Assert.Contains(named, message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("\"maxDistance\": 1800", "\"maxDistance\": 400", "comet ram")]
     [InlineData("\"speed\": 1400", "\"speed\": 0", "comet ram")]
     [InlineData("\"ram\": {", "\"charge\": {", "charge")]

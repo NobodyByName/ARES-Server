@@ -1,3 +1,4 @@
+using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
@@ -30,6 +31,15 @@ public sealed class ArcFlameTests
         Assert.Equal((1.0, 1.5, 4.0), (flame.WindUpSeconds, flame.WindDownSeconds, flame.DurationSeconds));
         Assert.Equal((1200.0, 45.0, 1.0, 0.25), (flame.Range, flame.Radius, flame.StartRadius, flame.GravityScale));
         Assert.Equal(data.ArcSpawnCosts[Arcs.Wasp.Class.Class], data.ArcSpawnCosts[Arcs.Firefly.Class.Class]);
+    }
+
+    [Fact]
+    public void Only_the_fireball_leaves_fire_on_the_ground()
+    {
+        AresContent content = ShippedContent.Value;
+        ArcGroundFireProfile fire = Assert.IsType<ArcGroundFireProfile>(content.ArcProfiles[Arcs.Fireball].Flame!.GroundFire);
+        Assert.True(fire.BallRadius > 0 && fire.MinPitchDegrees < fire.MaxPitchDegrees);
+        Assert.Null(content.ArcProfiles[Arcs.Firefly].Flame!.GroundFire);
     }
 
     [RealDataFact]

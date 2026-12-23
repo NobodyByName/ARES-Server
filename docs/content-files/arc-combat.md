@@ -77,6 +77,9 @@ after they get out of it. Walls stop flames.
 
 A Fireball stops beside its target, opens its armor and throws one long flame, which ends when its target gets out of range.
 
+A dead Fireball leaves fire on the ground: small balls roll away from it, each becomes a flame, and whoever stands in one
+burns. How many there are and how long they burn is fixed.
+
 **To make Fireflies easier to fight:** lower `aim.turnRate`, or raise `start.reengageSeconds`.
 
 | Field | Meaning |
@@ -94,6 +97,9 @@ A Fireball stops beside its target, opens its armor and throws one long flame, w
 | `aim.stampPerSecond` | Technical: rate of the turret aim's time stamp. Leave it. |
 | `target.radius`, `target.halfHeight` | Size of the capsule around a player that a flame must touch. |
 | `burn.shieldBypass` | Extra damage each tick of the burn deals past the shield, ten times a second. An estimate, off at 0. |
+| `groundFire.ballRadius` | Radius of the balls that spread the fire a dead Fireball leaves, in centimetres. An estimate. |
+| `groundFire.pitchDegrees` | How steeply they are thrown up, in degrees, from `min` to `max`. An estimate. |
+| `groundFire.bounciness` | Share of its speed a ball keeps when it bounces, from 0 to 1. An estimate. |
 
 ## Self-destruct
 
