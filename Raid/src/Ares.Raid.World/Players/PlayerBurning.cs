@@ -5,12 +5,15 @@ using Ares.Structs.Game.Enemies;
 namespace Ares.Raid.World.Players;
 
 /// <summary>What burns a character.</summary>
-/// <param name="Name">What dealt it, for the damage log: an ARC or a closed room.</param>
+/// <param name="Name">What dealt it, for the damage log: an ARC, a player's round or a closed room.</param>
 /// <param name="Shown">
 /// Where it comes from as clients are shown it, with the thermal damage tag. Each execution lands where the character is then.
 /// </param>
 public sealed record BurnSource(string Name, PlayerHitSource Shown)
 {
+    /// <summary>User id of the player whose round set the character on fire; null for any other fire.</summary>
+    public long? Attacker { get; init; }
+
     /// <summary>Damage each execution deals besides the effect's own; none by default.</summary>
     public IReadOnlyList<PlayerDamagePart> ExtraDamage { get; init; } = [];
 }

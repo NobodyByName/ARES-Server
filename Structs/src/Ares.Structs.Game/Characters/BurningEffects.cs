@@ -6,7 +6,7 @@ namespace Ares.Structs.Game.Characters;
 public sealed record BurningEffect(GameplayEffectDefinition Definition, double Damage);
 
 /// <summary>
-/// The effects that burn a raider, as their classes define them. Each executes every tenth of a second, first one period
+/// The effects that burn a raider or an ARC, as their classes define them. Each executes every tenth of a second, first one period
 /// after it is applied, and grants <see cref="GameNames.BurningTags.Burning"/>.
 /// </summary>
 public static class BurningEffects
@@ -17,11 +17,14 @@ public static class BurningEffects
     /// <summary>The common burn: fire on the ground.</summary>
     public static BurningEffect Fire { get; } = Burn(GameNames.BurningEffects.Fire, 1.5, 1.125);
 
+    /// <summary>The burn of incendiary rounds, on raiders and ARCs alike.</summary>
+    public static BurningEffect IncendiaryRounds { get; } = Burn(GameNames.BurningEffects.IncendiaryRounds, 2, 0.5);
+
     /// <summary>The burn of a closed room, which lasts until it is removed.</summary>
     public static BurningEffect ExploitArea { get; } = Burn(GameNames.BurningEffects.ExploitArea, null, 3);
 
     /// <summary>Every burning effect.</summary>
-    public static IReadOnlyList<BurningEffect> All { get; } = [FireflyFlame, Fire, ExploitArea];
+    public static IReadOnlyList<BurningEffect> All { get; } = [FireflyFlame, Fire, IncendiaryRounds, ExploitArea];
 
     private static BurningEffect Burn(string effectClass, double? seconds, double damage) => new(
         new GameplayEffectDefinition(effectClass, seconds is null ? GameplayEffectDurationPolicy.Infinite : GameplayEffectDurationPolicy.HasDuration, seconds, 0.1, false,

@@ -324,6 +324,16 @@ public sealed class RaidWorld
         double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage.Rules, damage, distance);
         PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
         PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
+        if (shot.Burn is { } burn)
+        {
+            string fire = string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm} fire)");
+            BurnSource source = new(fire, shown with { DamageTag = GameData.Data.Names.ThermalDamageTag })
+            {
+                Attacker = hit.Shooter,
+            };
+            _ = victim.Burning.Apply(burn, source, WorldSeconds(Clock()));
+        }
+
         return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
@@ -372,6 +382,15 @@ public sealed class RaidWorld
             {
                 Pellets = target.Pellets,
             });
+        }
+    }
+
+    // The ARCs around hear a player's shot, from as far as the gun carries. Nobody hears a vanished player.
+    private void HearShot(RaidPlayer player, FiredShot shot)
+    {
+        if (player is { Vanished: false, Motion.Motion.Position: var from } && State.FindPlayer(player.Id) is { } world)
+        {
+            Arcs.HearShot(world.AiTarget, from, shot.Reach, Clock());
         }
     }
 
@@ -587,6 +606,7 @@ public sealed class RaidWorld
             })];
             foreach (RaidPlayer player in added)
             {
+                player.Weapons.Fired = shot => HearShot(player, shot);
                 player.Weapons.Launched = (shot, aim) => Launch(player, shot, aim);
                 player.Weapons.Struck = strike => Strike(player, strike);
                 player.Vitals.StatusChanged += status => FireFlare(player, status);
@@ -759,7 +779,7 @@ public sealed class RaidWorld
 
     // One execution of a burn: it lands where the character is.
     private void Burn(RaidPlayer player, PlayerHit hit, BurnSource source) => PlayerDamage.Apply(player, hit, source.Name,
-        source.Shown with { ImpactLocation = player.Motion?.Motion.Position ?? source.Shown.ImpactLocation });
+        source.Shown with { ImpactLocation = player.Motion?.Motion.Position ?? source.Shown.ImpactLocation }, attacker: source.Attacker);
 
     // Who can see a landing: the players whose movement is known and who are still in the raid, dead ones included.
     private IEnumerable<LandingWitness> LandingWitnesses()

@@ -53,7 +53,7 @@ public readonly record struct ArcAlertnessLogEntry(int Arc, ArcClass Class, ArcA
 /// <summary>
 /// What ARCs perceive and show of it. Each ARC with an awareness profile looks at and listens to the raid's players
 /// (<see cref="Players"/>) every sight interval through the raid's sight lines (collision and <see cref="SightBlockers"/>),
-/// hears shots (<see cref="HearShot"/>) and loud things the world does (<see cref="HearWorldNoise"/>), is provoked by hits
+/// hears shots (<see cref="HearShot"/>), bullets that fly past (<see cref="HearBullet"/>) and loud things the world does (<see cref="HearWorldNoise"/>), is provoked by hits
 /// and answers hits on ARCs near it (<see cref="Provoke"/>), and passes alerts to the other ARCs of its spawner
 /// (<see cref="ArcAwareness"/>). It shows its AI state (<see cref="ArcAiState"/>) and combat record
 /// (<see cref="ArcCombatRecord"/>); the operator can hold it at any alertness, toward a target (<see cref="ForceAlertness"/>),
@@ -236,15 +236,30 @@ public sealed partial class WorldArcs
     }
 
     /// <summary>
-    /// A player fired a shot: every ARC within its gunshot range of the shooter, or whose body the bullet passed within its
-    /// near-miss radius of, hears it from the shooter's location.
+    /// A player fired a shot: every ARC within its gunshot range of the shooter, times how far the gun carries, hears it from
+    /// the shooter's location.
     /// </summary>
     /// <param name="shooter">The shooter's <see cref="ArcAiState.TargetComponentName"/> component; 0 for an unknown shooter, whom no ARC hears.</param>
     /// <param name="from">Where the shooter was, in world centimetres.</param>
+    /// <param name="reach">How far the gun carries, against one of ordinary loudness (<see cref="GunshotLoudness"/>).</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    public void HearShot(ulong shooter, Vector3D from, double reach, double now) => Hear(shooter, from, reach, null, now);
+
+    /// <summary>
+    /// A player's bullet flew past: every ARC whose body it passed within its near-miss radius of hears it from the shooter's
+    /// location, unless it was close enough to hear the shot itself.
+    /// </summary>
+    /// <param name="shooter">The shooter's <see cref="ArcAiState.TargetComponentName"/> component; 0 for an unknown shooter, whom no ARC hears.</param>
+    /// <param name="from">Where the shooter was, in world centimetres.</param>
+    /// <param name="reach">How far the gun carries, against one of ordinary loudness (<see cref="GunshotLoudness"/>).</param>
     /// <param name="traceStart">Where the bullet's flight started, in world centimetres.</param>
     /// <param name="impact">Where the bullet hit, in world centimetres.</param>
     /// <param name="now">Raid clock, in seconds.</param>
-    public void HearShot(ulong shooter, Vector3D from, Vector3D traceStart, Vector3D impact, double now)
+    public void HearBullet(ulong shooter, Vector3D from, double reach, Vector3D traceStart, Vector3D impact, double now) =>
+        Hear(shooter, from, reach, (traceStart, impact), now);
+
+    // The ARCs that hear a shot, or without hearing it the bullet that passes them.
+    private void Hear(ulong shooter, Vector3D from, double reach, (Vector3D Start, Vector3D End)? bullet, double now)
     {
         if (shooter == 0)
         {
@@ -261,11 +276,12 @@ public sealed partial class WorldArcs
 
             ArcHearingProfile hearing = senses.Profile.Hearing;
             ArcPose pose = Pose(arc);
-            if (ArcRoutes.Distance(pose.Location, from) <= hearing.GunshotRange)
+            bool heard = ArcRoutes.Distance(pose.Location, from) <= hearing.GunshotRange * reach;
+            if (heard && bullet is null)
             {
                 senses.Hear(shooter, from, pose, ArcSense.Gunshot, now);
             }
-            else if (PassDistance(traceStart, impact, pose.Location) <= hearing.NearMissRadius)
+            else if (!heard && bullet is { } path && PassDistance(path.Start, path.End, pose.Location) <= hearing.NearMissRadius)
             {
                 senses.Hear(shooter, from, pose, ArcSense.NearMiss, now);
             }

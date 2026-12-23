@@ -22,7 +22,7 @@ public sealed class ArcAlarmTests
         WorldArc near = arcs.Spawn(Arcs.Wasp, at, default)!;
         WorldArc far = arcs.Spawn(Arcs.Wasp, at with { X = 4000 }, default)!;
         Vector3D shooter = new(-4000, 0, 0);
-        arcs.HearShot(Player, shooter, shooter, shooter with { Y = 2000 }, 1);
+        arcs.HearShot(Player, shooter, GunshotLoudness.Ordinary, 1);
         Assert.Equal((ArcAiState.Alert, Player), (arcs.AiState(near).Alertness, arcs.AiState(near).Target));
         Assert.Equal((ArcAiState.Idle, 0UL), (arcs.AiState(far).Alertness, arcs.AiState(far).Target));
         Assert.Equal(shooter, arcs.Perception(far).Stimulus);

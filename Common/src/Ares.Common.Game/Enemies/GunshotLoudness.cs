@@ -1,0 +1,33 @@
+using System.Collections.Frozen;
+
+namespace Ares.Common.Game.Enemies;
+
+/// <summary>
+/// How far ARCs hear a gun, against one of ordinary loudness: each gun is tagged with how loud it is, and mods such as a
+/// silencer change that by some decibels.
+/// </summary>
+public static class GunshotLoudness
+{
+    /// <summary>The reach of a gun of ordinary loudness: an ARC hears it from its own range for shots.</summary>
+    public const double Ordinary = 1;
+
+    // How far the ordinary gun carries, in centimetres, and the decibels that make a noise carry ten times as far.
+    private const double OrdinaryRange = 25000;
+    private const double DecibelsPerDecade = 30;
+
+    // How far each loudness carries, in centimetres.
+    private static readonly FrozenDictionary<string, double> s_ranges = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        ["AI.Audio.Gunshot.Muffled"] = 6300,
+        ["AI.Audio.Gunshot.Light"] = 20000,
+        ["AI.Audio.Gunshot.Medium"] = OrdinaryRange,
+        ["AI.Audio.Gunshot.Heavy"] = 31500,
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    /// <summary>How far a gun carries against one of ordinary loudness.</summary>
+    /// <param name="tag">The gun's loudness tag; an unknown one counts as ordinary.</param>
+    /// <param name="decibels">What its mods add to its loudness, negative for a silencer.</param>
+    /// <returns>The factor on an ARC's hearing range for shots.</returns>
+    public static double Reach(string tag, double decibels) =>
+        s_ranges.GetValueOrDefault(tag, OrdinaryRange) / OrdinaryRange * Math.Pow(10, decibels / DecibelsPerDecade);
+}

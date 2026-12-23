@@ -28,6 +28,9 @@ public enum ArcDeathCause
     /// <summary>The explosion of a player's round broke its frame.</summary>
     Blasted,
 
+    /// <summary>The fire a player's round set to it broke its frame.</summary>
+    Burned,
+
     /// <summary>An operator destroyed it.</summary>
     Operator,
 }

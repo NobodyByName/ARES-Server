@@ -143,7 +143,7 @@ public sealed record ArcVisibilityProfile(double Still, double Moving, double St
 /// <param name="SprintRange">How far sprinting steps carry.</param>
 /// <param name="SlideRange">How far a slide carries.</param>
 /// <param name="LandingRange">How far a landing from the air carries.</param>
-/// <param name="GunshotRange">How far a shot carries, from the shooter.</param>
+/// <param name="GunshotRange">How far a shot of a gun of ordinary loudness carries, from the shooter (<see cref="GunshotLoudness"/>).</param>
 /// <param name="NearMissRadius">A shot whose bullet passes within this distance of the ARC is heard wherever the shooter is, in centimetres.</param>
 /// <param name="GunshotTargetRange">Distance from the shooter, in centimetres, out to which a shot (or near miss) it hears tells it of the shooter; farther, it only looks at the source.</param>
 /// <param name="StepInterval">Seconds between the step noises of a moving player.</param>

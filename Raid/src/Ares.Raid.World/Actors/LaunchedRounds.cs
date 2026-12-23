@@ -93,10 +93,6 @@ public sealed class LaunchedRounds(WorldArcs arcs, CollisionWorld? collision, Pl
 
         _flying.Add(new Round(shooter, shot, projectile, launched, aim.From, now, new BulletPath(aim.From, velocity, range, gravity, impact)));
         Feed.Add(new PlayerShotMessage(now, shooter.Id, shooter.Pawn, new ArcShotMessage(now, aim.From, velocity, range, gravity, projectile.ProjectileClass)));
-        if (!shooter.Vanished)
-        {
-            arcs.HearShot(shooter.Target, shooter.Location, aim.From, aim.From, now);
-        }
     }
 
     /// <summary>Flies the rounds on; those that meet something end there.</summary>

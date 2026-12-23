@@ -1,4 +1,6 @@
+using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Inventory;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Inventory;
@@ -23,6 +25,13 @@ public sealed record FiredShot(int Number, string Firearm, FirearmStats Stats, S
     /// <param name="projectile">The projectile's number, as the client reports its hits.</param>
     /// <returns>Whether it does.</returns>
     public bool Fired(int projectile) => Number == (Stats.Firearm.ProjectilesPerShot > 1 ? projectile >> ProjectileBits : projectile);
+
+    /// <summary>How far ARCs hear the shot, against one of ordinary loudness (<see cref="GunshotLoudness"/>).</summary>
+    public double Reach => GunshotLoudness.Reach(Stats.Firearm.AiLoudness, Stats.AiNoise);
+
+    /// <summary>The effect that burns what its projectiles hit; null for ordinary rounds.</summary>
+    public BurningEffect? Burn => Stats.Firearm.Projectile is not { Effects: { Count: > 0 } effects } ? null
+        : BurningEffects.All.FirstOrDefault(burn => effects.Any(effect => effect.EffectClass == burn.Definition.EffectClass));
 
     /// <summary>The number of the shot's first projectile, as a client would report its hits.</summary>
     public int FirstProjectile => Stats.Firearm.ProjectilesPerShot > 1 ? Number << ProjectileBits : Number;

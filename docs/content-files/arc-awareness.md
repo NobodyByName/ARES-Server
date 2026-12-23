@@ -58,7 +58,7 @@ them. Walls and other solid objects block sight completely.
 
 | Field in `hearing` | Meaning |
 | --- | --- |
-| `ranges` | How far each noise carries: `crouchWalk`, `walk`, `run`, `sprint`, `slide`, `landing`, `gunshot`. |
+| `ranges` | How far each noise carries: `crouchWalk`, `walk`, `run`, `sprint`, `slide`, `landing`, `gunshot`. `gunshot` is for a gun of ordinary loudness. Louder guns carry farther, silenced ones less far. |
 | `stepInterval` | Time between a moving player's steps. |
 | `bump` | Awareness each noise adds. |
 | `maxAwareness` | Noise can't raise awareness past this. Keep it below 255, or noise alone can start combat. |

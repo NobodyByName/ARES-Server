@@ -148,21 +148,23 @@ public sealed class ArcAlertTests
         Vector3D at = arcs.Pose(arc).Location;
         IBulletHitSink sink = session.Raid.BulletHits.Sink!;
 
-        // Fired 250 m away into the ground: too far to hear. Before its movement is known, the shooter is where the bullet started.
+        // Fired 250 m away: too far to hear, and so is where its bullet hits the ground there. Before its movement is known,
+        // the shooter is where the bullet started.
         Vector3D far = at with { X = at.X + 25000 };
+        arcs.HearShot(session.Player.AiTarget, far, GunshotLoudness.Ordinary, 1000);
         sink.Hit(WorldShot(session.Member.Id, far, far with { Z = far.Z - 1000 }));
         Assert.Equal(ArcPerception.None, arcs.Perception(arc));
 
         // From 150 m: heard, the shot's source to look at, too far to fly to; too far to tell it who shot or from where.
         Vector3D distant = at with { X = at.X + 15000 };
-        sink.Hit(WorldShot(session.Member.Id, distant, distant with { Z = distant.Z - 1000 }));
+        arcs.HearShot(session.Player.AiTarget, distant, GunshotLoudness.Ordinary, 1000);
         ArcPerception heard = arcs.Perception(arc);
         Assert.Equal((ArcAiState.Idle, 0UL, distant, false, null), (heard.Alertness, heard.Target, heard.Stimulus!.Value, heard.Investigate, heard.LastKnownLocation));
         Assert.Empty(arcs.AlertnessEvents);
 
         // From 50 m: alert at once, the shooter its target, last known where they shot from, close enough to fly to.
         Vector3D near = at with { X = at.X + 5000 };
-        sink.Hit(WorldShot(session.Member.Id, near, near with { Z = near.Z - 1000 }));
+        arcs.HearShot(session.Player.AiTarget, near, GunshotLoudness.Ordinary, 1000);
         heard = arcs.Perception(arc);
         Assert.Equal((ArcAiState.Alert, session.Player.AiTarget, near, true, near), (heard.Alertness, heard.Target, heard.Stimulus!.Value, heard.Investigate, heard.LastKnownLocation!.Value));
         ArcAlertnessLogEntry logged = Assert.Single(arcs.AlertnessEvents);

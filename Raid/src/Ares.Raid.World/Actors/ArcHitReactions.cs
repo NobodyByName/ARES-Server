@@ -20,13 +20,13 @@ public sealed record ArcShooter(FiredShot? Shot, ulong Pawn, Vector3D? Location,
 
 /// <summary>
 /// Turns the raid's accepted bullet hits on ARCs into their physical reactions (<see cref="WorldArcs.ApplyBulletHit"/>)
-/// and their damage (<see cref="WorldArcs.Shoot"/>). A hit's force class is that of the bullets of the gun that
+/// and their damage (<see cref="WorldArcs.Shoot"/>), and the fire of incendiary rounds (<see cref="WorldArcs.Ignite"/>). A hit's force class is that of the bullets of the gun that
 /// fired it (<see cref="BulletImpacts"/>) and its direction the bullet's trace. Its impact point is moved by the way the ARC
 /// moved since the shooter's client saw it there, so the hit lands where it struck the ARC. Its damage is that of
 /// its shot on the hit bone's part over the distance from the shooter's character (the bullet's trace start while
 /// the character's position is unknown), credited to the shooter's character. The hit ARC identifies the shooter and goes
-/// into combat on them (<see cref="WorldArcs.Provoke"/>), and every hit, on an ARC or not, is a shot the ARCs around may
-/// hear (<see cref="WorldArcs.HearShot"/>). A hit on another player's character is handed on to the raid, which applies its
+/// into combat on them (<see cref="WorldArcs.Provoke"/>), and every hit, on an ARC or not, is a bullet the ARCs it flew past
+/// hear (<see cref="WorldArcs.HearBullet"/>). A hit on another player's character is handed on to the raid, which applies its
 /// damage. It runs on the raid's network thread, like the ARCs' advance.
 /// </summary>
 /// <param name="arcs">The raid's ARCs.</param>
@@ -71,7 +71,7 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
 
         if (who is not { Vanished: true })
         {
-            _arcs.HearShot(target, from, hit.TraceStart, hit.ImpactPoint, hit.At);
+            _arcs.HearBullet(target, from, who?.Shot?.Reach ?? GunshotLoudness.Ordinary, hit.TraceStart, hit.ImpactPoint, hit.At);
         }
     }
 
@@ -96,6 +96,11 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
         }
 
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(who?.Location ?? hit.TraceStart)).Length();
-        _arcs.Shoot(arc, hit.Hit.BoneName.Text, who?.Shot, distance, point.ToVector3D(), checked((uint)(who?.Pawn ?? 0)));
+        uint pawn = checked((uint)(who?.Pawn ?? 0));
+        _arcs.Shoot(arc, hit.Hit.BoneName.Text, who?.Shot, distance, point.ToVector3D(), pawn);
+        if (who?.Shot?.Burn is { } burn)
+        {
+            _ = _arcs.Ignite(arc, hit.Hit.BoneName.Text, burn, pawn, hit.At);
+        }
     }
 }

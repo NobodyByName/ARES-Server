@@ -334,6 +334,7 @@ public sealed partial class WorldArcs
 
         Fire(now);
         Burn(now);
+        BurnOn(now);
         SelfDestruct(now);
         EndArrivals(now);
         CallReinforcements(now);
@@ -654,6 +655,9 @@ public sealed partial class WorldArcs
         public int Seed { get; } = seed;
 
         public ArcHitFlight? Hit { get; set; }
+
+        // The fire an incendiary round set to it; null while it does not burn.
+        public ArcBurn? Burn { get; set; }
 
         // The hits that pushed it lately.
         public ArcHitLimiter Pushes { get; } = new();

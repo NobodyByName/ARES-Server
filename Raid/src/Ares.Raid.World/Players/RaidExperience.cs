@@ -47,7 +47,7 @@ public sealed class RaidExperience(ExperienceRules rules, Func<long, RaidPlayer?
         ArgumentNullException.ThrowIfNull(damage);
         int arc = damage.Arc.Index;
         ArcAttackers? attackers = _arcs.GetValueOrDefault(arc);
-        if (damage.Cause is ArcDeathCause.Shot or ArcDeathCause.Blasted && shooter is { } id)
+        if (damage.Cause is ArcDeathCause.Shot or ArcDeathCause.Blasted or ArcDeathCause.Burned && shooter is { } id)
         {
             attackers ??= _arcs[arc] = new ArcAttackers();
             attackers.All.Add(id);
@@ -68,7 +68,7 @@ public sealed class RaidExperience(ExperienceRules rules, Func<long, RaidPlayer?
         double age = damage.At - attackers.LastAt;
         bool dealt = damage.Cause switch
         {
-            ArcDeathCause.Shot or ArcDeathCause.Blasted => shooter is not null,
+            ArcDeathCause.Shot or ArcDeathCause.Blasted or ArcDeathCause.Burned => shooter is not null,
             ArcDeathCause.Collision => age <= PushCreditSeconds,
             _ => false,
         };

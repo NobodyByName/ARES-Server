@@ -27,6 +27,7 @@ public sealed partial class RaidWeapons : IFirearmMagazine
         _shots.Add(shot);
         _firedFrame = tick.Frame;
         ShotsFired++;
+        Fired?.Invoke(shot);
         if (tick is { Aim: { } aim, Stats.Firearm.Projectile.Launched: not null })
         {
             Launched?.Invoke(shot, aim);
@@ -41,6 +42,9 @@ public sealed partial class RaidWeapons : IFirearmMagazine
             Struck?.Invoke(new PelletStrike(shot, aim, pellets, range));
         }
     }
+
+    /// <summary>Called for each shot, whatever it hits.</summary>
+    public Action<FiredShot>? Fired { get; set; }
 
     /// <summary>Called for each shot of an energy shotgun, once its client said what the pellets hit.</summary>
     public Action<PelletStrike>? Struck { get; set; }
