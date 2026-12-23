@@ -70,7 +70,7 @@ internal static class HostOptions
     internal static HostOption HatchOpenSeconds { get; } = new("hatch-open-seconds", "<n>", "Seconds an unlocked raider hatch stays open",
         Text(RaidSettings.DefaultHatchOpenSeconds));
     internal static HostOption OverweightSlowdownPercent { get; } = new("overweight-slowdown-percent", "<n>",
-        "Speed lost at 30 over the carrying limit, in percent; the slower stamina recharge there is the same from 1 to 90, 0 turns all effects of carrying too much off", Text(RaidSettings.DefaultOverweightSlowdownPercent));
+        "Speed lost from the carrying limit on, in percent; the slower stamina recharge there is the same from 1 to 90, 0 turns all effects of carrying too much off", Text(RaidSettings.DefaultOverweightSlowdownPercent));
     internal static HostOption RaidStartElapsedSeconds { get; } = new("raid-start-elapsed-seconds", "<n>",
         "Seconds every raid has already run when it starts, its sky and elevators included, 0 to 1800; for trying out the end of a raid", "0");
     internal static HostOption GameDataDirectory { get; } = new("game-data-dir", "<dir>",

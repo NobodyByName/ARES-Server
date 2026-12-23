@@ -35,14 +35,13 @@ public sealed record RaidSettings(int LootCullDistance, int ExtractionSeconds, i
     /// <summary>Default of <see cref="HatchOpenSeconds"/>: the hatch settings' own extraction time (<c>DefaultExtractionTime</c>).</summary>
     public const int DefaultHatchOpenSeconds = 15;
 
-    /// <summary>Default of <see cref="OverweightSlowdownPercent"/>: a guess, since only the official servers hold the value.</summary>
+    /// <summary>Default of <see cref="OverweightSlowdownPercent"/>: the slowdown of the official servers.</summary>
     public const int DefaultOverweightSlowdownPercent = 25;
 
     /// <summary>
-    /// Speed a raider has lost once they carry 30 above their carrying limit, in percent; between the limit and there the
-    /// loss grows evenly with the weight. From there on they can only walk and not jump. Stamina also
-    /// recharges more slowly above the limit, by the same amount for every value from 1 to 90. 0 turns all effects of
-    /// carrying too much off, the slower recharge included.
+    /// Speed a raider loses from their carrying limit on, in percent, however far above it they are. From 30 above it they
+    /// can also only walk and not jump. Stamina recharges more slowly above the limit too, by the same amount for every
+    /// value from 1 to 90. 0 turns all effects of carrying too much off, the slower recharge included.
     /// </summary>
     public int OverweightSlowdownPercent { get; init; } = DefaultOverweightSlowdownPercent;
 

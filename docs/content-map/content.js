@@ -36,7 +36,7 @@ globalThis.AresContent = {
               "name": "Slowdown when over the weight limit",
               "id": "encumbrance",
               "status": "working",
-              "note": "How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. The weight skills are applied, but not yet shown in a live run."
+              "note": "How much it slows is a setting; the default is the official servers' value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. The weight skills are applied, but not yet shown in a live run."
             },
             {
               "name": "Fall damage",

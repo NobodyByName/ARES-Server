@@ -84,10 +84,9 @@ extraction-ready-seconds = 45
 exploit-trap-reset-seconds = 10
 # Seconds an unlocked raider hatch stays open before it closes and needs a key again: at least 1.
 hatch-open-seconds = 15
-# Speed a raider has lost once they carry 30 above their carrying limit, in percent: 0 to 90. It grows evenly from the
-# limit up to there; from there on they can only walk and not jump. Stamina also
-# recharges more slowly above the limit, by the same amount for every value from 1 to 90. 0 turns all effects of carrying
-# too much off, the slower recharge included.
+# Speed a raider loses from their carrying limit on, in percent: 0 to 90. It is the same however far above the limit they
+# are; from 30 above it they can also only walk and not jump. Stamina recharges more slowly above the limit too, by the
+# same amount for every value from 1 to 90. 0 turns all effects of carrying too much off, the slower recharge included.
 overweight-slowdown-percent = 25
 # Seconds every raid has already run when it starts: 0 to 1800. For trying out the end of a raid: with 1200, raids start
 # with 10 minutes left, and with the sky and the elevators of that time. 0: raids start at their full time.

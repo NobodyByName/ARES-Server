@@ -1,5 +1,3 @@
-using Ares.Structs.Game.Movement;
-
 namespace Ares.Raid.World.Movement;
 
 /// <summary>What a carried load does to its character's movement.</summary>
@@ -11,18 +9,17 @@ public readonly record struct CarriedMovement(CarriedLoad Load, float SpeedMulti
     public static CarriedMovement None { get; } = new(CarriedLoad.Normal, 1);
 
     /// <summary>
-    /// The effect of a carried weight. From the carrying limit on the load is heavy and the speed falls evenly with the
-    /// weight above it, by up to the given slowdown where the load becomes super heavy.
+    /// The effect of a carried weight: from the carrying limit on the load is heavy and takes the whole slowdown, however
+    /// far above the limit the weight is.
     /// </summary>
     /// <param name="weight">The <c>Weight</c> attribute.</param>
     /// <param name="maximum">The <c>MaxWeight</c> attribute.</param>
-    /// <param name="slowdownPercent">Speed lost where the load becomes super heavy, in percent.</param>
+    /// <param name="slowdownPercent">Speed lost from the carrying limit on, in percent.</param>
     /// <returns>The effect.</returns>
     public static CarriedMovement Of(float weight, float maximum, int slowdownPercent)
     {
         CarriedLoad load = MovementModifiers.Classify(weight, maximum);
-        double excess = Math.Clamp((weight - maximum) / MovementModifierParameters.SuperHeavyWeightMargin, 0, 1);
-        return load == CarriedLoad.Normal ? None : new CarriedMovement(load, (float)(1 - (excess * slowdownPercent / 100)));
+        return load == CarriedLoad.Normal ? None : new CarriedMovement(load, (float)(1 - (slowdownPercent / 100.0)));
     }
 
     /// <summary>The movement input of a character with this load.</summary>

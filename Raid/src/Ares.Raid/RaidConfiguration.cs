@@ -40,7 +40,7 @@ public sealed record RaidConfiguration
                                       0 turns the trap off (default {RaidSettings.DefaultExploitTrapResetSeconds})
           --hatch-open-seconds <n>    Seconds an unlocked raider hatch stays open (default {RaidSettings.DefaultHatchOpenSeconds})
           --overweight-slowdown-percent <n>
-                                      Speed lost at 30 over the carrying limit, in percent; the slower stamina
+                                      Speed lost from the carrying limit on, in percent; the slower stamina
                                       recharge there is the same from 1 to 90, 0 turns all effects of carrying too
                                       much off (default {RaidSettings.DefaultOverweightSlowdownPercent})
           --start-elapsed-seconds <n>

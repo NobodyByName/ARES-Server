@@ -27,7 +27,7 @@ public sealed class PlayerCarriedLoadTests
         Run(session, ref frame, ref at);
         CarriedMovement expected = CarriedMovement.Of((float)session.Member.Inventory.Weight, Limit, RaidSettings.DefaultOverweightSlowdownPercent);
         Assert.Equal(CarriedLoad.OverEncumbered, expected.Load);
-        Assert.True(expected.SpeedMultiplier < 1);
+        Assert.Equal(0.75f, expected.SpeedMultiplier);
         Assert.Equal(expected, session.Channels.MovementLoad);
         Assert.Equal(expected.SpeedMultiplier, Speeds(session)[^1]);
 

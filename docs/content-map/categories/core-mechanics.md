@@ -16,7 +16,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-0-1"></a>Climbing ladders | Done | Sprinting up a ladder now uses up stamina, which is untested in a live raid. |
 | <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid. A vault the server does not find itself costs no stamina, which is an assumption. |
 | <a id="content-root-0-0-3"></a>Riding ziplines | Working | Only the map's own ziplines; players can't place ziplines yet. |
-| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Working | How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. The weight skills are applied, but not yet shown in a live run. |
+| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Working | How much it slows is a setting; the default is the official servers' value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. The weight skills are applied, but not yet shown in a live run. |
 | <a id="content-root-0-0-5"></a>Fall damage | Working | Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run. |
 
 <a id="content-root-0-1"></a>

@@ -10,11 +10,11 @@ public sealed class CarriedMovementTests
 
     [Theory]
     [InlineData(29.9f, CarriedLoad.Normal, 1f)]
-    [InlineData(30f, CarriedLoad.OverEncumbered, 1f)]
-    [InlineData(45f, CarriedLoad.OverEncumbered, 0.875f)]
+    [InlineData(30f, CarriedLoad.OverEncumbered, 0.75f)]
+    [InlineData(59.9f, CarriedLoad.OverEncumbered, 0.75f)]
     [InlineData(60f, CarriedLoad.SuperHeavy, 0.75f)]
     [InlineData(200f, CarriedLoad.SuperHeavy, 0.75f)]
-    public void The_speed_falls_evenly_from_the_limit_to_where_the_load_is_super_heavy(float weight, CarriedLoad load, float multiplier) =>
+    public void The_whole_slowdown_starts_at_the_limit_and_stays_the_same_above_it(float weight, CarriedLoad load, float multiplier) =>
         Assert.Equal(new CarriedMovement(load, multiplier), CarriedMovement.Of(weight, 30, 25));
 
     [Fact]
