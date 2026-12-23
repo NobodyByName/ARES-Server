@@ -101,10 +101,12 @@ public readonly partial record struct NodeLayout
         };
     }
 
-    // The run's first tick. A transition still blending into the ground node blends into the new one instead.
+    // The run's first tick. A transition still blending into the ground node blends into the new one instead, but the one out
+    // of an earlier run ends with that run's variables.
     private NodeLayout StartWallRun(uint frame, WallRunNode shown)
     {
-        NodeLayout next = this with { WallRun = null };
+        bool leaving = TransitionSlot >= 0 && Transition == NodeTransition.WallRunExit;
+        NodeLayout next = this with { WallRun = null, TransitionSlot = leaving ? -1 : TransitionSlot, TransitionTicks = leaving ? 0 : TransitionTicks };
         int entry = next.Free();
         int node = next.Free(entry);
         bool retarget = next.TransitionSlot >= 0 && next.TransitionSlots.To == next.GroundSlot;

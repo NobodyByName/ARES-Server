@@ -266,6 +266,29 @@ public sealed class WallRunMovementTests
     }
 
     [Fact]
+    public void A_run_that_starts_while_the_last_one_still_blends_out_names_only_nodes_others_see()
+    {
+        for (uint pause = 1; pause <= 12; pause++)
+        {
+            NodeLayout layout = NodeLayout.Initial;
+            List<CharacterState> states = [];
+            for (uint tick = 0; tick < 60; tick++)
+            {
+                uint second = 20 + pause;
+                WallRunNodeStep step = tick == 0 || tick == second ? WallRunNodeStep.Start
+                    : tick == 20 || tick == second + 15 ? WallRunNodeStep.Exit
+                    : tick < 20 || (tick > second && tick < second + 15) ? WallRunNodeStep.Running : WallRunNodeStep.None;
+                layout = layout.Next(Start + tick, null, 0, wallRun: step);
+                states.Add(ObservedNodes.With(layout));
+                Assert.True(layout.TransitionSlot < 0 || layout.TransitionSlots.From != layout.TransitionSlots.To);
+            }
+
+            ObservedNodes.AllHaveValues(states);
+            Assert.Equal((null, layout.GroundSlot), (layout.WallRun, layout.ActiveSlot));
+        }
+    }
+
+    [Fact]
     public void A_jump_off_a_run_started_out_of_a_vaults_exit_keeps_its_own_slots()
     {
         NodeLayout layout = NodeLayout.Initial.Next(Start, null, 0, vault: VaultNodeStep.Start,
