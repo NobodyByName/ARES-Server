@@ -117,6 +117,13 @@ public sealed class RaidPlayer
     /// <summary>What the wind of the raid's map condition does to the character's shield; null in a raid without it.</summary>
     public WindShieldDrain? WindDrain { get; internal set; }
 
+    /// <summary>World time lightning last struck close to the character; negative infinity before it did.</summary>
+    public double StruckAt
+    {
+        get => Volatile.Read(ref field);
+        internal set => Volatile.Write(ref field, value);
+    } = double.NegativeInfinity;
+
     /// <summary>The healing items' effects running on the character.</summary>
     public PlayerHealing Healing { get; }
 

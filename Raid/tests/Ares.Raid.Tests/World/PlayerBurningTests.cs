@@ -149,7 +149,7 @@ public sealed class PlayerBurningTests
     }
 
     // The class default the client was given for an effect.
-    private static ulong EffectDefault(ScriptedPlayer session, GameplayEffectDefinition effect)
+    internal static ulong EffectDefault(ScriptedPlayer session, GameplayEffectDefinition effect)
     {
         AbilityGrant grant = WorldState.EffectClass(effect.EffectClass);
         return session.Sent.Where(bunch => bunch.PackageExports)
@@ -157,8 +157,9 @@ public sealed class PlayerBurningTests
             .First(record => record.Path == $"Default__{grant.ClassName}").Guid;
     }
 
-    private static int Count(ScriptedPlayer session, StableSubobjectContent content) => Count(session, Bunches.Actor(ChannelLayout.Pawn, content.Write));
+    // How often the client was sent a content of its character.
+    internal static int Count(ScriptedPlayer session, StableSubobjectContent content) => Count(session, Bunches.Actor(ChannelLayout.Pawn, content.Write));
 
-    private static int Count(ScriptedPlayer session, ChannelBunch expected) => session.Sent.Count(bunch => !bunch.PackageExports
+    internal static int Count(ScriptedPlayer session, ChannelBunch expected) => session.Sent.Count(bunch => !bunch.PackageExports
         && bunch.PayloadBits == expected.PayloadBits && bunch.Payload.AsSpan(0, expected.Payload.Length).SequenceEqual(expected.Payload));
 }

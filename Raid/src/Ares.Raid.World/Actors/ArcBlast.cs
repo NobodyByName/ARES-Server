@@ -108,6 +108,27 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
                 : null;
     }
 
+    /// <summary>The players a shock reaches: those whose body its sphere touches, unless the world stands between.</summary>
+    /// <param name="origin">The sphere's middle, in world centimetres.</param>
+    /// <param name="radius">Its radius, in centimetres.</param>
+    /// <param name="players">The players in the raid; it spares the dead.</param>
+    /// <returns>Their target components (see <see cref="ArcSensedPlayer"/>).</returns>
+    public IEnumerable<ulong> Shocked(Vector3D origin, double radius, IEnumerable<ArcSensedPlayer> players)
+    {
+        ArgumentNullException.ThrowIfNull(players);
+        Double3 from = Double3.From(origin);
+        foreach (ArcSensedPlayer player in players.Where(player => player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
+        {
+            double halfHeight = HalfHeight(player);
+            Double3 centre = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
+            if (Nearest(from, centre, standing.Radius, halfHeight) <= radius
+                && Reaches(from, centre, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex))
+            {
+                yield return player.Target;
+            }
+        }
+    }
+
     /// <summary>The player a ball is inside of, if any; it passes through the dead.</summary>
     /// <param name="centre">The ball's middle, in world centimetres.</param>
     /// <param name="radius">Its radius, in centimetres.</param>

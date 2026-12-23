@@ -189,6 +189,7 @@ public sealed partial class RaidWorld
                 [replication.Encode(actor.Actor.Class, new Dictionary<string, object?> { [PropertyNames.Role] = (ulong)NetRole.Authority, [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy })])),
         ];
         SpawnedActors = [State.GameStateActor(ChannelLayout.GameState, Loot.WorldItemClassBits), .. State.RoundActors(worlds.Condition, ChannelLayout.RoundActor)];
+        Lightning = round.Lightning is { } lightning ? new RoundLightning(this, lightning) : null;
     }
 
     /// <summary>Match id of the reservation.</summary>
@@ -515,6 +516,9 @@ public sealed partial class RaidWorld
     /// <summary>What the round's map condition does to the players. Advanced on the game loop only.</summary>
     internal RoundHazards Hazards { get; }
 
+    /// <summary>The lightning of the round's map condition, null without any. Advanced on the game loop only.</summary>
+    public RoundLightning? Lightning { get; }
+
     /// <summary>Loot container contents of this raid.</summary>
     public LootStates LootStates { get; }
 
@@ -783,6 +787,7 @@ public sealed partial class RaidWorld
         if (Timer.Started && !over)
         {
             Landings.Advance(Timer.DisplayedTimeLeft(now), world, LandingWitnesses());
+            Lightning?.Advance(now, world);
         }
 
         foreach (RaidPlayer player in Players)

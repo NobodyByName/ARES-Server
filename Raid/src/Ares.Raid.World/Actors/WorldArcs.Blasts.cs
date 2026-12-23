@@ -42,22 +42,50 @@ public sealed partial class WorldArcs
         ArcBlastHits? hits = Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], Bodies);
         foreach (ArcBlastArcHit hit in hits?.Arcs ?? [])
         {
-            WorldArc arc = _arcs[hit.Index];
-            if (_damage is null || _motions[hit.Index].Health is not { Life: not ArcLife.Dead } health)
+            if (Reached(hit, explosion, shooter.Pawn, string.Create(CultureInfo.InvariantCulture, $"blasted by 0x{shooter.Pawn:x} ({explosion.Name})"),
+                    ArcDeathCause.Blasted, now) && !shooter.Vanished)
             {
-                continue;
-            }
-
-            bool whole = _motions[hit.Index].Movement!.BodyRadius <= explosion.Area.Radius;
-            Hurt(arc, explosion, ArcExplosionRules.Reached(_damage.Rules, health.Model, health.Health, hit.Share, whole), shooter.Pawn,
-                string.Create(CultureInfo.InvariantCulture, $"blasted by 0x{shooter.Pawn:x} ({explosion.Name})"), ArcDeathCause.Blasted, now);
-            if (!shooter.Vanished)
-            {
-                Provoke(arc, shooter.Target, shooter.Location, now);
+                Provoke(_arcs[hit.Index], shooter.Target, shooter.Location, now);
             }
         }
 
         return hits;
+    }
+
+    /// <summary>Lightning strikes: the ARCs it reaches take its damage, and blame nobody.</summary>
+    /// <param name="impact">What the strike does, as an explosion.</param>
+    /// <param name="origin">Where it strikes, in world centimetres.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>Whom it reaches; the players among them are the caller's to hurt. Null when explosions reach no one.</returns>
+    public ArcBlastHits? Strike(ArcExplosion impact, Vector3D origin, double now)
+    {
+        ArgumentNullException.ThrowIfNull(impact);
+        ArcBlastHits? hits = Blast?.Resolve(impact, origin, Players?.Invoke() ?? [], Bodies);
+        foreach (ArcBlastArcHit hit in hits?.Arcs ?? [])
+        {
+            _ = Reached(hit, impact, 0, "struck by lightning", ArcDeathCause.Lightning, now);
+        }
+
+        return hits;
+    }
+
+    /// <summary>The players a shock reaches (see <see cref="ArcBlast.Shocked"/>).</summary>
+    /// <param name="origin">Where it goes off, in world centimetres.</param>
+    /// <param name="radius">How far it reaches, in centimetres.</param>
+    /// <returns>Their target components; empty when explosions reach no one.</returns>
+    public IReadOnlyList<ulong> Shocked(Vector3D origin, double radius) => [.. Blast?.Shocked(origin, radius, Players?.Invoke() ?? []) ?? []];
+
+    // Deals the damage of an explosion that is no ARC's own to an ARC it reaches; false when the ARC takes none anymore.
+    private bool Reached(ArcBlastArcHit hit, ArcExplosion explosion, uint instigator, string what, ArcDeathCause cause, double now)
+    {
+        if (_damage is null || _motions[hit.Index].Health is not { Life: not ArcLife.Dead } health)
+        {
+            return false;
+        }
+
+        bool whole = _motions[hit.Index].Movement!.BodyRadius <= explosion.Area.Radius;
+        Hurt(_arcs[hit.Index], explosion, ArcExplosionRules.Reached(_damage.Rules, health.Model, health.Health, hit.Share, whole), instigator, what, cause, now);
+        return true;
     }
 
     // The players and the other ARCs an ARC's explosion reaches.

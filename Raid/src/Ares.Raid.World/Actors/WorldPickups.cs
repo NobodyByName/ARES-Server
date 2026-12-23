@@ -105,6 +105,9 @@ public sealed class WorldPickups
     // The pickups that fall now, by index; empty while every pickup rests.
     private readonly Dictionary<int, PickupFall> _falls = [];
 
+    // The pickups that do not lie there for ever, by index, with the world time they vanish.
+    private readonly List<(int Index, double At)> _vanishing = [];
+
     /// <summary>Creates the raid's empty set of pickups.</summary>
     /// <param name="replication">Replication context.</param>
     /// <param name="state">The raid's actors (the characters that pick items up).</param>
@@ -205,8 +208,9 @@ public sealed class WorldPickups
     /// <param name="item">The stack.</param>
     /// <param name="location">Where the pickup stands.</param>
     /// <param name="rotation">The pickup's rotation.</param>
+    /// <param name="vanishesAt">Raid world time what is left of it vanishes, or null for never.</param>
     /// <returns>The pickup.</returns>
-    public WorldPickup Place(ContainerItem item, Vector3D location, Rotator rotation)
+    public WorldPickup Place(ContainerItem item, Vector3D location, Rotator rotation, double? vanishesAt = null)
     {
         ArgumentNullException.ThrowIfNull(item);
         if (!_dataAssets.TryGetValue(item.AssetIndex, out ulong dataAsset))
@@ -216,6 +220,11 @@ public sealed class WorldPickups
 
         WorldPickup placed = new(_pickups.Count, _firstGuid + (GuidStride * (ulong)_pickups.Count), dataAsset, item, location, rotation, 0, 0, 0) { FromMap = true };
         _pickups.Add(placed);
+        if (vanishesAt is { } at)
+        {
+            _vanishing.Add((placed.Index, at));
+        }
+
         return placed;
     }
 
@@ -238,12 +247,32 @@ public sealed class WorldPickups
     }
 
     /// <summary>
-    /// Moves the falling pickups to where they are at a time. One that comes to rest is a changed pickup and costs nothing
-    /// from then on.
+    /// Moves the falling pickups to where they are at a time, and destroys those whose time is up. One that comes to rest is
+    /// a changed pickup and costs nothing from then on.
     /// </summary>
     /// <param name="worldSeconds">Raid world time.</param>
     public void Advance(double worldSeconds)
     {
+        for (int index = _vanishing.Count - 1; index >= 0; index--)
+        {
+            (int pickup, double at) = _vanishing[index];
+            if (worldSeconds < at)
+            {
+                continue;
+            }
+
+            _vanishing.RemoveAt(index);
+
+            // One that floats to its picker goes the usual way.
+            if (_pickups[pickup] is not { PickedUpBy: null, Destroyed: false })
+            {
+                continue;
+            }
+
+            _pickups[pickup] = _pickups[pickup] with { Destroyed = true };
+            _events.Add($"vanish #{pickup} guid 0x{_pickups[pickup].Guid:x}");
+        }
+
         if (_falls.Count == 0)
         {
             return;

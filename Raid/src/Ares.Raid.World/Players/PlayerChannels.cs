@@ -100,6 +100,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerShots _shots = new();
     private PlayerArrivals _arrivals;
     private PlayerLandings _landings = new();
+    private PlayerLightning _lightning = new();
     private PlayerExtractionPoints _extraction;
     private PlayerHatches _hatches;
     private PlayerMultiProbes _probes;
@@ -143,7 +144,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // The families of world actors on this connection, in the order they are serviced. The flares come after the other
     // players, whose characters their launchers attach to.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _landings];
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _landings, _lightning];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
     private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _probes, _doors];
@@ -194,6 +195,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._shots = _shots.Copy();
         copy._arrivals = _arrivals.Copy();
         copy._landings = _landings.Copy();
+        copy._lightning = _lightning.Copy();
         copy._extraction = _extraction.Copy();
         copy._hatches = _hatches.Copy();
         copy._probes = _probes.Copy();
@@ -265,11 +267,12 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_departure.Departed)
         {
-            // The departure ended the character's shock, holds, burns and freezing, which its client still has to be shown.
+            // The departure ended the character's shock, holds, burns, freezing and lightning, which its client still has to be shown.
             ServiceElectrified(io.Sender, now);
             ServiceGrabbed(io.Sender, now);
             ServiceBurning(io.Sender);
             ServiceFreezing(io.Sender);
+            ServiceLightningEffect(io.Sender, now);
             _departure.Service(this, _extraction, _hatches, _probes, io.Sender, now);
             return;
         }
@@ -293,6 +296,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceStamina(io.Sender, now);
         ServiceBurning(io.Sender);
         ServiceFreezing(io.Sender);
+        ServiceLightningEffect(io.Sender, now);
         ServiceDowned(io.Sender, now);
         ServiceEmote(io.Sender);
         ServiceFieldWork(io.Sender);
@@ -757,11 +761,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
             .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
         int abilities = DefaultAbilities.Raider.Count;
-        string[] freezing = _member.Cold is null ? [] : [FreezingEffect.Definition.EffectClass];
         string[] statuses =
         [
             .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
-            .. freezing, .. SkillEffectClasses, .. GrabbedEffectClasses,
+            .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses,
         ];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
             .Concat(statuses.Select(WorldState.EffectClass)))
