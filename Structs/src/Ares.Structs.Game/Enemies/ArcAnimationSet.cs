@@ -33,6 +33,9 @@ public sealed record ArcAnimationSet(int Slot, int Count, IReadOnlyList<ArcAlert
 
     /// <summary>The animations that play from the moment it spawned.</summary>
     public IReadOnlyList<int> FromSpawn { get; init; } = [];
+
+    /// <summary>The animation that raises its gun while it shoots, and played backward lowers it again; null for an ARC that has none.</summary>
+    public int? Shooting { get; init; }
 }
 
 /// <summary>A side of a rolling ARC's ball that opens while the ball lies on it.</summary>

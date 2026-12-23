@@ -100,10 +100,12 @@ public readonly record struct ArcPatternSummary(ulong Target, double Distance, b
 internal sealed class ArcFireControl
 {
     private readonly ArcFireLog _log;
-    private readonly ProceduralPatternSettings? _settings;
     private readonly double _worldStart;
     private readonly byte _capability;
-    private readonly TurretStates _states;
+
+    // How it fires by the distance to its target, the nearest first; most weapons have the one way.
+    private readonly Mode[] _modes;
+    private Mode _mode;
     private double _lastUpdate = double.NegativeInfinity;
     private byte _sequence;
     private double _phaseAt;
@@ -129,22 +131,24 @@ internal sealed class ArcFireControl
     /// <param name="seed">Seed of its delays, patterns and spread.</param>
     public ArcFireControl(ArcWeapon weapon, TurretStates states, ArcShootingProfile profile, ArcFireLog log, IReadOnlyList<double>? fullHealth, double worldStart, int seed)
     {
+        IReadOnlyList<ArcRangeMode> nearer = weapon.Nearer ?? [];
+        if (nearer.Count != states.Nearer.Count)
+        {
+            throw new ArgumentException($"{weapon.StateMachineClass} fires in {nearer.Count + 1} ways by distance, but has the states of {states.Nearer.Count + 1}", nameof(states));
+        }
+
+        _modes =
+        [
+            .. nearer.Select((mode, index) => new Mode(mode.Within, states.Nearer[index], mode.WindUpSeconds, mode.WindDownSeconds, Settings(mode.Pattern))),
+            new Mode(double.PositiveInfinity, states, weapon.WindUpSeconds, weapon.WindDownSeconds, Settings(weapon.Pattern)),
+        ];
+        _mode = _modes[^1];
         Weapon = weapon;
-        _states = states;
         Profile = profile;
         _log = log;
         FullHealth = fullHealth;
         _worldStart = worldStart;
         _capability = checked((byte)weapon.CapabilityId);
-        ArcActivationPattern pattern = weapon.Pattern;
-        _settings = pattern.Kind != ArcActivationPatternKind.Procedural ? null
-            : new ProceduralPatternSettings(pattern.TimeBetweenActivations, pattern.TimeBetweenActivationsRandomness, pattern.DesiredPatternDuration,
-                pattern.AddImmediateInitialBurst, pattern.BurstType switch
-                {
-                    ArcProceduralBurstType.Short => ProceduralBurstType.Short,
-                    ArcProceduralBurstType.Long => ProceduralBurstType.Long,
-                    _ => ProceduralBurstType.Mixed,
-                });
         Random = new Random(seed);
     }
 
@@ -218,14 +222,14 @@ internal sealed class ArcFireControl
                     return Interrupt(now, early);
                 }
 
-                States(now, State(_states.Windup));
+                States(now, State(_mode.States.Windup));
                 Phase = ArcFirePhase.WindingUp;
                 return null;
             case ArcFirePhase.WindingUp:
                 return WindUp(now, situation, gunner);
             case ArcFirePhase.Firing:
                 return Fire(now, situation, gunner);
-            case ArcFirePhase.PatternEnded when _states.Loops:
+            case ArcFirePhase.PatternEnded when _mode.States.Loops:
                 // The operator asked for one pattern.
                 if (!Forced && Interruption(now, situation, Profile.InterruptOnSightLossInBurst) is null)
                 {
@@ -234,18 +238,18 @@ internal sealed class ArcFireControl
                 }
                 else
                 {
-                    Stop(now, _states.PatternEnd);
+                    Stop(now, _mode.States.PatternEnd);
                 }
 
                 return null;
             case ArcFirePhase.PatternEnded:
-                States(now, State(_states.Cooldown));
+                States(now, State(_mode.States.Cooldown));
                 (Phase, _phaseAt) = (ArcFirePhase.CoolingDown, now);
                 return null;
             default:
-                if (now - _phaseAt >= Weapon.WindDownSeconds + Profile.WindDownExtraSeconds)
+                if (now - _phaseAt >= _mode.WindDownSeconds + Profile.WindDownExtraSeconds)
                 {
-                    Stop(now, Phase == ArcFirePhase.CoolingDown ? _states.Cooldown : _states.Interrupted);
+                    Stop(now, Phase == ArcFirePhase.CoolingDown ? _mode.States.Cooldown : _mode.States.Interrupted);
                 }
 
                 return null;
@@ -298,6 +302,7 @@ internal sealed class ArcFireControl
         (Target, Forced, Locked, Phase, _phaseAt, _startedAt) = (situation.Target, forced, false, ArcFirePhase.Starting, now, now);
         (_delays, _activation, _shot, _reached, _waitDue, _sightLostAt) = (null, null, 0, 0, false, null);
         _distance = distance;
+        _mode = Array.Find(_modes, mode => distance <= mode.Within)!;
         StartLocation = feet with { Z = feet.Z + Profile.AimHeight };
         Restamp(now);
         Events(now, Event(CapabilityEventType.Start, Target, StartLocation));
@@ -311,7 +316,7 @@ internal sealed class ArcFireControl
             return Interrupt(now, interruption);
         }
 
-        if (now - _phaseAt < Weapon.WindUpSeconds + Profile.WindUpExtraSeconds)
+        if (now - _phaseAt < _mode.WindUpSeconds + Profile.WindUpExtraSeconds)
         {
             return null;
         }
@@ -327,7 +332,7 @@ internal sealed class ArcFireControl
         }
 
         Restamp(now);
-        States(now, State(_states.Ready));
+        States(now, State(_mode.States.Ready));
         LoadPattern(now);
         return null;
     }
@@ -335,10 +340,10 @@ internal sealed class ArcFireControl
     // Draws the pattern it fires next (a single shot comes at once) and starts on it.
     private void LoadPattern(double now)
     {
-        if (_settings is not null)
+        if (_mode.Pattern is { } settings)
         {
             ProceduralActivation activation = ProceduralActivation.Pick(Random);
-            _delays = ProceduralPattern.Generate(_settings, activation).Delays;
+            _delays = ProceduralPattern.Generate(settings, activation).Delays;
             _activation = new ProceduralActivationCall(_capability, activation.CalculationData, activation.Seed);
         }
         else
@@ -362,12 +367,12 @@ internal sealed class ArcFireControl
         List<CapabilityStateChange> states = [];
         if (_waitDue)
         {
-            states.Add(State(_states.Wait));
+            states.Add(State(_mode.States.Wait));
             _waitDue = false;
         }
         else if (_shot >= delays.Count)
         {
-            States(now, State(_states.PatternEnd));
+            States(now, State(_mode.States.PatternEnd));
             Phase = ArcFirePhase.PatternEnded;
             return Summary(now, null);
         }
@@ -392,7 +397,7 @@ internal sealed class ArcFireControl
             AimPoint = gunner.AimAt(Target) ?? AimPoint;
         }
 
-        states.Add(State(_states.Shot));
+        states.Add(State(_mode.States.Shot));
         States(now, [.. states]);
         (ArcShotMessage? shot, bool reaches) = gunner.Fire(now, AimPoint, Target);
         if (shot is not null)
@@ -426,7 +431,7 @@ internal sealed class ArcFireControl
     // Cut short: the reset event and the interrupted state, then the wind-down. A looping weapon stops at once.
     private ArcPatternSummary Interrupt(double now, string interruption)
     {
-        if (_states.Loops)
+        if (_mode.States.Loops)
         {
             ArcPatternSummary cut = Summary(now, interruption);
             Events(now, Event(CapabilityEventType.Reset, 0, StartLocation), Event(CapabilityEventType.Stop, 0, StartLocation));
@@ -435,7 +440,7 @@ internal sealed class ArcFireControl
         }
 
         CapabilityEvent reset = Event(CapabilityEventType.Reset, 0, StartLocation);
-        States(now, State(_states.Interrupted));
+        States(now, State(_mode.States.Interrupted));
         Events(now, reset);
         (Phase, _phaseAt) = (ArcFirePhase.WindingDown, now);
         return Summary(now, interruption);
@@ -446,21 +451,21 @@ internal sealed class ArcFireControl
     {
         if (Phase is ArcFirePhase.Starting or ArcFirePhase.WindingUp or ArcFirePhase.Firing)
         {
-            if (_states.Loops)
+            if (_mode.States.Loops)
             {
                 return Interrupt(now, "death");
             }
 
             CapabilityEvent reset = Event(CapabilityEventType.Reset, 0, StartLocation);
-            CapabilityStateChange interrupted = State(_states.Interrupted);
+            CapabilityStateChange interrupted = State(_mode.States.Interrupted);
             CapabilityEvent stop = Event(CapabilityEventType.Stop, 0, StartLocation);
-            States(now, interrupted, State(_states.Idle));
+            States(now, interrupted, State(_mode.States.Idle));
             Events(now, reset, stop);
             Idle(now);
             return Summary(now, "death");
         }
 
-        Stop(now, Phase == ArcFirePhase.WindingDown ? _states.Interrupted : _states.Cooldown);
+        Stop(now, Phase == ArcFirePhase.WindingDown ? _mode.States.Interrupted : _mode.States.Cooldown);
         return null;
     }
 
@@ -468,7 +473,7 @@ internal sealed class ArcFireControl
     // A looping weapon has no such states: it only says that it stopped.
     private void Stop(double now, CapabilityStatePath current)
     {
-        if (_states.Loops)
+        if (_mode.States.Loops)
         {
             Events(now, Event(CapabilityEventType.Stop, 0, StartLocation));
             Idle(now);
@@ -477,7 +482,7 @@ internal sealed class ArcFireControl
 
         CapabilityStateChange state = State(current);
         CapabilityEvent stop = Event(CapabilityEventType.Stop, 0, StartLocation);
-        States(now, state, State(_states.Idle));
+        States(now, state, State(_mode.States.Idle));
         Events(now, stop);
         Idle(now);
     }
@@ -512,4 +517,17 @@ internal sealed class ArcFireControl
             _log.Add(new ArcCapabilityEventMessage(now, element));
         }
     }
+
+    // What a procedural pattern is drawn from; null for any other pattern.
+    private static ProceduralPatternSettings? Settings(ArcActivationPattern pattern) => pattern.Kind != ArcActivationPatternKind.Procedural ? null
+        : new ProceduralPatternSettings(pattern.TimeBetweenActivations, pattern.TimeBetweenActivationsRandomness, pattern.DesiredPatternDuration,
+            pattern.AddImmediateInitialBurst, pattern.BurstType switch
+            {
+                ArcProceduralBurstType.Short => ProceduralBurstType.Short,
+                ArcProceduralBurstType.Long => ProceduralBurstType.Long,
+                _ => ProceduralBurstType.Mixed,
+            });
+
+    // How it fires at a target up to a distance, in centimetres.
+    private sealed record Mode(double Within, TurretStates States, double WindUpSeconds, double WindDownSeconds, ProceduralPatternSettings? Pattern);
 }

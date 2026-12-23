@@ -196,6 +196,20 @@
         { "item": "DA_Item_Salvage_Sensors" }
       ]
     },
+    "DA_EnemyType_Meerkat": {
+      "guaranteed": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Core" },
+        { "item": "DA_Item_Salvage_Meerkat_Part" },
+        { "item": "DA_Item_Salvage_Meerkat_Part_Turret" }
+      ],
+      "extraStacks": { "min": 1, "max": 3 },
+      "extra": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Metal", "amount": { "min": 1, "max": 3 } },
+        { "item": "DA_Item_Salvage_AdvancedARCPowercell" },
+        { "item": "DA_Item_Salvage_Mat_ArcCircuitBoard" },
+        { "item": "DA_Item_Salvage_Sensors" }
+      ]
+    },
     "DA_EnemyType_TurretEnemy": {
       "guaranteed": [
         { "item": "DA_Item_Salvage_Mat_ARC_Core" }

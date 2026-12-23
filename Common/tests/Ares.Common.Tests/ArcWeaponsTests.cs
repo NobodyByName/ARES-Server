@@ -86,6 +86,7 @@ public sealed class ArcWeaponsTests
     [InlineData("intactness")]
     [InlineData("pattern")]
     [InlineData("speed")]
+    [InlineData("nearer")]
     [InlineData("missile")]
     [InlineData("damage")]
     public void Weapons_that_do_not_fit_their_model_or_hold_values_out_of_range_are_refused(string fault)
@@ -100,6 +101,7 @@ public sealed class ArcWeaponsTests
             "intactness" => With(weapon with { RequiredIntactness = 1.5 }),
             "pattern" => With(weapon with { Pattern = weapon.Pattern with { TimeBetweenActivations = 0 } }),
             "speed" => With(weapon with { Ability = weapon.Ability with { MuzzleSpeed = double.NaN } }),
+            "nearer" => With(weapon with { Nearer = [new ArcRangeMode(2000, 1, 1, weapon.Pattern), new ArcRangeMode(1200, 1, 1, weapon.Pattern)] }),
             "missile" => With(weapon with { Missile = new ArcMissile(new BlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 0, [], true)) }),
             _ => With(weapon with { Damage = new ArcAttackDamage(ArcDamageType.Blunt, -1) }),
         };
@@ -132,6 +134,23 @@ public sealed class ArcWeaponsTests
         Assert.Equal([9, 10], muzzles.Select(muzzle => muzzle.PartId));
         Assert.All(muzzles, muzzle => Assert.True(muzzle.Transform.Translation.X > 0, "a muzzle is in front of the frame"));
         Assert.Equal(-muzzles[0].Transform.Translation.Y, muzzles[1].Transform.Translation.Y, 1e-3);
+    }
+
+    [RealDataFact]
+    public void The_extracted_skulker_gun_fires_slower_at_farther_targets()
+    {
+        ArcWeapon gun = Assert.Single(RealGameData.Data.ArcWeapons.ByClass[Arcs.Skulker.Class.Class].Weapons);
+        ArcDamageModel skulker = RealGameData.Data.ArcDamage.ByClass[Arcs.Skulker.Class.Class];
+        Assert.Equal((SkulkerGun.CapabilityId, SkulkerGun.StateMachineClass), (gun.CapabilityId, gun.StateMachineClass));
+        Assert.Equal((SkulkerArc.GunPartId, "Barrel_01"), (Assert.Single(gun.PartIds), skulker.Parts[SkulkerArc.GunPartId].Bone));
+        Assert.Equal([(1200.0, 0.32, 2.4), (2000.0, 0.48, 2.95)], gun.Nearer!.Select(mode => (mode.Within, mode.Pattern.TimeBetweenActivations, mode.Pattern.DesiredPatternDuration)));
+        Assert.Equal((0.64, 3.45, ArcProceduralBurstType.Short), (gun.Pattern.TimeBetweenActivations, gun.Pattern.DesiredPatternDuration, gun.Pattern.BurstType));
+        Assert.Equal((0.7, 0.4), (gun.WindUpSeconds, gun.WindDownSeconds));
+        Assert.All(gun.Nearer!, mode => Assert.Equal((0.7, 0.4), (mode.WindUpSeconds, mode.WindDownSeconds)));
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 12), gun.Damage);
+        Assert.Equal("Arm_01", skulker.Parts[SkulkerArc.ArmPartId].Bone);
+        Assert.Matches("^Frame", skulker.Parts[SkulkerArc.FramePartId].Bone);
+        Assert.All(Arcs.Skulker.Pieces.Where(piece => piece.Body is null), piece => Assert.Matches("^(Hatch|BodyArmor|LegLower|LegArmor|Thruster)_", skulker.Parts[piece.PartId].Bone));
     }
 
     private static ArcWeaponSet With(ArcWeapon weapon) => s_set with { Weapons = [weapon] };

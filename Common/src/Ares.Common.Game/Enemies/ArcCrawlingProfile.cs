@@ -38,6 +38,9 @@ public sealed record ArcCrawlingProfile(double BodyRadius, double Mass, double H
     /// <summary>How far above its middle it sees from, in centimetres.</summary>
     public double EyeHeight { get; init; }
 
+    /// <summary>How it fights with its gun, or null for an ARC that goes straight for its target.</summary>
+    public ArcSkirmishProfile? Skirmish { get; init; }
+
     double? IArcMovement.GroundHeight => Height;
 }
 

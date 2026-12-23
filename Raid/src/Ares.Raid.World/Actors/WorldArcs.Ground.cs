@@ -79,6 +79,7 @@ public sealed partial class WorldArcs
         if (!dead)
         {
             animator.Update(now, perception.Alertness);
+            animator.Shoot(motion.Fire is { Phase: not ArcFirePhase.Idle });
         }
 
         if (arc.Class.Animations is { Sides: { Count: > 0 } sides } && ground is ArcRolling ball)

@@ -33,6 +33,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
     private readonly ArcBlueprints _blueprints;
     private readonly ArcBalancing _balancing;
     private readonly TurretStateMachineReader _stateMachines;
+    private readonly TurretModeReader _modes;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public TraceProjectileReader(ItemSources sources)
@@ -41,6 +42,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
         _blueprints = new ArcBlueprints(sources);
         _balancing = new ArcBalancing(sources);
         _stateMachines = new TurretStateMachineReader(sources);
+        _modes = new TurretModeReader(sources);
     }
 
     /// <inheritdoc/>
@@ -51,7 +53,8 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
     {
         ExportRef abilityClass = capability.Ability ?? throw new ArgumentException("The capability grants no ability", nameof(capability));
         ExportRef machineClass = capability.StateMachine ?? throw new UnsupportedCapabilityException("it has no Blueprint state machine");
-        PropertyBag turret = _stateMachines.Read(machineClass);
+        IReadOnlyList<TurretMode> modes = _modes.Read(machineClass);
+        PropertyBag turret = modes.Count > 0 ? modes[^1].Values : _stateMachines.Read(machineClass);
         ArcProjectileAbility projectile = Ability(abilityClass);
         (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style = Style(_blueprints.Export(capability.ArcClass));
         return new ArcWeapon(
@@ -61,14 +64,25 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             capability.RequiredIntactness,
             capability.RequireTargetToStart,
             machineClass.Path,
-            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindUpTime, 0),
-            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindDownTime, 0),
+            WindUp(turret),
+            WindDown(turret),
             turret.Get(TurretStateMachineReader.LockBeforeActivation, false),
             Pattern(turret.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null)),
             projectile,
             AttackDamage([.. capability.PartIds.Select(part => model.Parts[part].Tags)], DamageSections(_balancing.Entry(capability.ArcClass))),
-            [.. capability.PartIds.Select(part => Muzzle(model, part, projectile.MuzzleSocketName, style))]);
+            [.. capability.PartIds.Select(part => Muzzle(model, part, projectile.MuzzleSocketName, style))])
+        {
+            Nearer = modes.Count > 1 ? [.. modes.SkipLast(1).Select(Nearer)] : null,
+        };
     }
+
+    private static ArcRangeMode Nearer(TurretMode mode) =>
+        new(mode.Within ?? 0, WindUp(mode.Values), WindDown(mode.Values), Pattern(mode.Values.Get<PropertyBag>(TurretStateMachineReader.ActivationPatternData)));
+
+    // A turret names its wind-up and wind-down times one way or the other.
+    private static double WindUp(PropertyBag turret) => ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindUpTime, ArcDamageModelReader.Number(turret, TurretModeReader.PreparingTime, 0));
+
+    private static double WindDown(PropertyBag turret) => ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindDownTime, ArcDamageModelReader.Number(turret, TurretModeReader.CoolingDownTime, 0));
 
     /// <summary>An activation pattern from a turret's <c>ActivationPatternData</c>, else <see cref="ArcWeaponDefaults"/>.</summary>
     internal static ArcActivationPattern Pattern(PropertyBag? data)

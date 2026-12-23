@@ -95,6 +95,18 @@ public sealed class ArcAnimator(ArcAnimationSet set)
         Play(opening.Weapons, ArcAnimationPlayMode.Backward, false);
     }
 
+    /// <summary>Raises its gun while it shoots, and lowers it afterwards.</summary>
+    /// <param name="shoots">Whether it shoots, from its wind-up until it has wound down.</param>
+    public void Shoot(bool shoots)
+    {
+        if (set.Shooting is not { } gun || (!shoots && _animations[gun].PlayMode == ArcAnimationPlayMode.Stopped))
+        {
+            return;
+        }
+
+        Play(gun, shoots ? ArcAnimationPlayMode.Forward : ArcAnimationPlayMode.Backward, false);
+    }
+
     /// <summary>When it opened the side of its ball that is open, on the raid clock; null while none is.</summary>
     public double? SideOpenedAt { get; private set; }
 

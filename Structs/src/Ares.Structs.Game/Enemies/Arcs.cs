@@ -114,8 +114,12 @@ public static class Arcs
     /// <summary>The Spotter, a small unarmed scanner that tells the ARCs around it where the players are.</summary>
     public static ArcClass Spotter => SpotterArc.Class;
 
+    /// <summary>The Skulker, a low glider with a gatling gun that slips out of sight between its bursts.</summary>
+    public static ArcClass Skulker => SkulkerArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
-    public static IReadOnlyList<ArcClass> All { get; } = [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter];
+    public static IReadOnlyList<ArcClass> All { get; } =
+        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

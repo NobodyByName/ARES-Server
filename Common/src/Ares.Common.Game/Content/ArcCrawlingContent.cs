@@ -23,7 +23,8 @@ internal sealed record ArcCrawlingDocument(
     [property: JsonPropertyName("roam")] ArcRoamDocument Roam,
     [property: JsonPropertyName("perch")] ArcPerchDocument? Perch = null,
     [property: JsonPropertyName("hovers")] bool Hovers = false,
-    [property: JsonPropertyName("eyeHeight")] double EyeHeight = 0);
+    [property: JsonPropertyName("eyeHeight")] double EyeHeight = 0,
+    [property: JsonPropertyName("skirmish")] ArcSkirmishDocument? Skirmish = null);
 
 /// <summary>Where a crawling ARC waits (see <see cref="ArcPerchProfile"/>).</summary>
 internal sealed record ArcPerchDocument(
@@ -96,6 +97,7 @@ internal static class ArcCrawlingContent
         {
             Hovers = row.Hovers,
             EyeHeight = row.EyeHeight,
+            Skirmish = row.Skirmish is { } skirmish ? ArcSkirmishContent.Skirmish(name, skirmish, invalid) : null,
         };
     }
 

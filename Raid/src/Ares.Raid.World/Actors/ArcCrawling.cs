@@ -1,6 +1,7 @@
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Navigation;
+using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
@@ -21,10 +22,9 @@ internal sealed class ArcCrawling : ArcGround
     // Most steps one advance makes up for.
     private const int MaxSteps = 15;
 
-    // Places it draws for a perch and for a way to roam, and how far from a place it drew the ground may be (centimetres).
+    // Places it draws for a perch and for a way to roam.
     private const int PerchDraws = 24;
     private const int RoamDraws = 6;
-    private const double GroundDistance = 300;
 
     // It is at a corner or at its goal this near to it, in centimetres.
     private const double ArriveDistance = 15;
@@ -46,6 +46,10 @@ internal sealed class ArcCrawling : ArcGround
     private readonly IGroundPaths? _paths;
     private readonly Random _random;
     private readonly Double3 _home;
+    private readonly ArcGroundPlaces _places;
+
+    // Where it goes in combat, for one with a gun.
+    private readonly ArcSkirmish? _skirmish;
     private ArcPerch? _perch;
     private double? _perchBy;
     private double? _clock;
@@ -56,6 +60,9 @@ internal sealed class ArcCrawling : ArcGround
     private IReadOnlyList<Vector3D> _corners = [];
     private int _corner;
     private double _planAt;
+
+    // Whether its latest step on its way got it no further.
+    private bool _stuck;
 
     // Where it roams to, and until when it goes there or pauses.
     private Double3? _roam;
@@ -73,6 +80,8 @@ internal sealed class ArcCrawling : ArcGround
     {
         (_profile, _wreckBody, _collision, _paths, _random) = (profile, wreckBody, collision, paths, new Random(seed));
         Crawler = new ArcCrawlerBody(profile, collision);
+        _places = new ArcGroundPlaces(Crawler, paths, _random);
+        _skirmish = profile.Skirmish is { } fight ? new ArcSkirmish(fight, profile.Height + profile.EyeHeight, _places, new SightLines(collision, null), _random) : null;
         Crawler.Place(Double3.From(location), yaw);
         _home = Crawler.Foot;
         _perch = ChoosePerch();
@@ -158,6 +167,21 @@ internal sealed class ArcCrawling : ArcGround
     /// <returns>False.</returns>
     public override bool Hit(Vector3D direction, ForceMagnitude magnitude) => false;
 
+    /// <summary>Whether its gun may start on a point: one that fights from places does so only while it stands and faces it.</summary>
+    /// <param name="point">The point, in world centimetres.</param>
+    /// <param name="within">How far off its gun may point, in degrees; its own profile says how far off it may face.</param>
+    /// <returns>True for an ARC that does not fight from places.</returns>
+    public override bool PointsAt(Vector3D point, double within)
+    {
+        if (_skirmish is not { } skirmish || _profile.Skirmish is not { } fight)
+        {
+            return true;
+        }
+
+        Double3 way = ArcHoverMath.SafeNormal2D(Double3.From(point) - Crawler.At);
+        return skirmish.Shoots && Double3.Dot(way, ArcHoverMath.SafeNormal2D(Crawler.Ahead)) >= Math.Cos(fight.FacingAngle * Math.PI / 180);
+    }
+
     /// <inheritdoc/>
     public override PendulumQuaternion Rotation(PendulumQuaternionField field)
     {
@@ -196,12 +220,21 @@ internal sealed class ArcCrawling : ArcGround
 
         if (holdsStill)
         {
+            _skirmish?.Fires();
             Stand();
             return;
         }
 
+        if (perception.Alertness != ArcAiState.Combat)
+        {
+            _skirmish?.Calm();
+        }
+
         switch (perception.Alertness)
         {
+            case ArcAiState.Combat when target is { } prey && _skirmish is { } skirmish:
+                Fight(clock, skirmish, prey, perception.TargetVisible);
+                break;
             case ArcAiState.Combat when target is { } prey:
                 _perchBy = null;
                 Go(clock, prey, _profile.ChaseSpeed, _profile.StopDistance);
@@ -221,6 +254,23 @@ internal sealed class ArcCrawling : ArcGround
                 }
 
                 break;
+        }
+    }
+
+    // In combat with a gun: to the place it chose, or facing its target.
+    private void Fight(double clock, ArcSkirmish skirmish, Double3 target, bool seen)
+    {
+        if (skirmish.Next(clock, Crawler.Foot, target, seen, _stuck) is { } place)
+        {
+            Go(clock, place, _profile.ChaseSpeed, 0);
+            _stuck = Crawler.Blocked || _corner >= _corners.Count;
+            return;
+        }
+
+        Stand();
+        if (skirmish.Shoots)
+        {
+            Crawler.Face(target - Crawler.At, StepSeconds);
         }
     }
 
@@ -277,7 +327,7 @@ internal sealed class ArcCrawling : ArcGround
         {
             for (int draw = 0; draw < RoamDraws && _roam is null; draw++)
             {
-                _roam = Draw(_home, _profile.Roam.Radius) is { } drawn && Level(drawn - Crawler.Foot) >= _profile.Roam.MinDistance ? drawn : null;
+                _roam = _places.Draw(_home, 0, _profile.Roam.Radius) is { } drawn && Level(drawn - Crawler.Foot) >= _profile.Roam.MinDistance ? drawn : null;
             }
 
             _roamUntil = clock + (_roam is null ? _profile.Roam.MinPauseSeconds : _profile.Roam.MaxSeconds);
@@ -286,7 +336,7 @@ internal sealed class ArcCrawling : ArcGround
 
     private void Stand()
     {
-        (_goal, _corners) = (null, []);
+        (_goal, _corners, _stuck) = (null, [], false);
         Crawler.Walk(StepSeconds, null, 0, 0);
     }
 
@@ -338,28 +388,11 @@ internal sealed class ArcCrawling : ArcGround
         ArcPerch? perch = Crawler.PerchAbove(_home);
         for (int draw = 0; draw < PerchDraws && perch is null; draw++)
         {
-            perch = Draw(_home, _profile.Perch.Radius) is { } ground ? Crawler.PerchAbove(ground) : null;
+            perch = _places.Draw(_home, 0, _profile.Perch.Radius) is { } ground ? Crawler.PerchAbove(ground) : null;
         }
 
         return perch;
     }
-
-    // A random place on the ground within a radius of another, or null when there is no ground there.
-    private Double3? Draw(Double3 center, double radius)
-    {
-        double angle = 2 * Math.PI * _random.NextDouble();
-        double distance = radius * Math.Sqrt(_random.NextDouble());
-        Double3 place = center + new Double3(distance * Math.Cos(angle), distance * Math.Sin(angle), 0);
-        if (_paths is null)
-        {
-            return Ground(place);
-        }
-
-        return _paths.Nearest(place.ToVector3D(), GroundDistance) is { } near ? Ground(Double3.From(near)) : null;
-    }
-
-    // The ground at a place, or null when there is none near it.
-    private Double3? Ground(Double3 place) => Crawler.Floor(place with { Z = place.Z + (GroundDistance / 2) }, GroundDistance, out _);
 
     private static Double3? Known(Vector3D? place) => place is { } known ? Double3.From(known) : null;
 

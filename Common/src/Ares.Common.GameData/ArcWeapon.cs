@@ -58,7 +58,21 @@ public sealed record ArcWeapon(
     /// <summary>What it fires when that is a missile, an actor that explodes where it hits; null for a weapon that fires bullets.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ArcMissile? Missile { get; init; }
+
+    /// <summary>
+    /// How it fires at nearer targets, the nearest first, for a weapon whose state machine chooses by the target's distance;
+    /// its own timing and pattern then are for a target farther than all of them. Null for any other weapon.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ArcRangeMode>? Nearer { get; init; }
 }
+
+/// <summary>How a weapon fires at a target up to a distance (see <see cref="ArcWeapon.Nearer"/>).</summary>
+/// <param name="Within">Level distance up to which it fires like this, in centimetres.</param>
+/// <param name="WindUpSeconds">Time the turret tracks its target before it fires.</param>
+/// <param name="WindDownSeconds">Time the turret stays on after firing.</param>
+/// <param name="Pattern">The activation pattern of one firing.</param>
+public sealed record ArcRangeMode(double Within, double WindUpSeconds, double WindDownSeconds, ArcActivationPattern Pattern);
 
 /// <summary>What a weapon's missile does besides flying like its bullet would (see <see cref="ArcProjectileAbility"/>).</summary>
 /// <param name="Area">Where its explosion reaches, and how the weapon's damage weakens there.</param>

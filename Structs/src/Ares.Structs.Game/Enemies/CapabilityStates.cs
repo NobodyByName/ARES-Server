@@ -136,4 +136,10 @@ public sealed record TurretStates(
 
     /// <summary>Whether the weapon starts its next pattern right after the last (<see cref="Looping"/>).</summary>
     public bool Loops { get; private init; }
+
+    /// <summary>
+    /// The states of a pattern at a nearer target, for a weapon whose state machine chooses by the target's distance: the
+    /// nearest first, one per distance. Empty for any other weapon.
+    /// </summary>
+    public IReadOnlyList<TurretStates> Nearer { get; init; } = [];
 }

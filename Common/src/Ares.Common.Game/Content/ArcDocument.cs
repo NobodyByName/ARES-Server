@@ -40,7 +40,10 @@ internal sealed record ArcDocument(
     {
         _ when Ways != 1 => "needs exactly one of movement, rolling, standing and crawling",
         { Pounce: not null, Crawling: null } => "has pounce, which needs crawling",
-        { Crawling: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null } or { Reinforcement: not null }) => "has crawling, which goes with no weapon but pounce and shrapnel",
+        { Crawling: not null } and ({ Flame: not null } or { SelfDestruct: not null } or { Reinforcement: not null }) => "has crawling, which goes with no weapon but pounce, shrapnel and shooting",
+        { Crawling.Skirmish: null, Shooting: not null } => "has crawling with shooting, which needs a skirmish",
+        { Crawling.Skirmish: not null, Shooting: null } => "has a skirmish, which needs shooting",
+        { Crawling: not null, Shooting: not null } and ({ Pounce: not null } or { Shrapnel: not null }) => "has shooting and another weapon, but an ARC uses one",
         { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null, Shrapnel: null } => "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
         { Shrapnel: not null, Crawling: null } => "has shrapnel, which needs crawling",

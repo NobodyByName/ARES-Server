@@ -22,6 +22,18 @@ internal static class StateMachineStructs
     /// </summary>
     public const string ReferencedTemplateName = "ReferencedTemplateName";
 
+    /// <summary>The member of a node or transition that names it.</summary>
+    public const string Guid = "Guid";
+
+    /// <summary>The member of a node or transition that names its template, like <see cref="ReferencedTemplateName"/>.</summary>
+    public const string TemplateName = "TemplateName";
+
+    /// <summary>The member of a transition that names the node it leaves.</summary>
+    public const string FromGuid = "FromGuid";
+
+    /// <summary>The member of a transition that names the node it enters.</summary>
+    public const string ToGuid = "ToGuid";
+
     private const string ScriptPackage = "/Script/SMSystem.";
 
     private static readonly StructSchema s_graphProperty = new("SMGraphProperty_Runtime",
@@ -44,11 +56,11 @@ internal static class StateMachineStructs
         new PropertyField("UnknownNodeFlag2", PropertyType.Byte),
         new PropertyField("UnknownNodeFlag3", PropertyType.Byte),
         new PropertyField("UnknownNodeFlag4", PropertyType.Byte),
-        new PropertyField("Guid", PropertyType.StructOf(EngineStructs.Guid)),
+        new PropertyField(Guid, PropertyType.StructOf(EngineStructs.Guid)),
         new PropertyField("OwnerGuid", PropertyType.StructOf(EngineStructs.Guid)),
         null,
         new PropertyField("NodeName", PropertyType.String),
-        new PropertyField("TemplateName", PropertyType.Name),
+        new PropertyField(TemplateName, PropertyType.Name),
         new PropertyField("StackTemplateNames", PropertyType.ArrayOf(PropertyType.Name)),
         new PropertyField("UnknownNodeArray", PropertyType.ArrayOf(PropertyType.Object)),
         null,
@@ -82,8 +94,8 @@ internal static class StateMachineStructs
     [
         new PropertyField("UnknownTransitionNumber", PropertyType.Int32),
         .. Enumerable.Range(1, 11).Select(i => new PropertyField($"UnknownTransitionFlag{i}", PropertyType.Byte)),
-        new PropertyField("FromGuid", PropertyType.StructOf(EngineStructs.Guid)),
-        new PropertyField("ToGuid", PropertyType.StructOf(EngineStructs.Guid)),
+        new PropertyField(FromGuid, PropertyType.StructOf(EngineStructs.Guid)),
+        new PropertyField(ToGuid, PropertyType.StructOf(EngineStructs.Guid)),
     ], s_node);
 
     private static readonly StructSchema s_stateMachine = new("SMStateMachine",

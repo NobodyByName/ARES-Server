@@ -58,12 +58,9 @@ public sealed class ArcWeapons
             throw Invalid($"{where} needs a capability id of zero or more, parts among its ARC's parts and a muzzle per part, in part order");
         }
 
-        ArcActivationPattern pattern = weapon.Pattern;
         ArcProjectileAbility ability = weapon.Ability;
         bool valid = weapon.RequiredIntactness is >= 0 and <= 1
-            && Positive(pattern.TimeBetweenActivations) && Positive(pattern.DesiredPatternDuration) && NonNegative(pattern.TimeBetweenActivationsRandomness)
-            && pattern.NumberOfActivations >= 0 && Enum.IsDefined(pattern.Kind) && Enum.IsDefined(pattern.BurstType)
-            && NonNegative(weapon.WindUpSeconds) && NonNegative(weapon.WindDownSeconds)
+            && Valid(weapon.Pattern) && NonNegative(weapon.WindUpSeconds) && NonNegative(weapon.WindDownSeconds)
             && Positive(ability.MuzzleSpeed) && Positive(ability.BulletRangeMultiplier) && double.IsFinite(ability.GravityScale)
             && double.IsFinite(ability.PredictionWeight) && NonNegative(ability.MaxMuzzleDeviationDegrees) && double.IsFinite(ability.SpawnLocationOutOffset)
             && weapon.Muzzles.All(muzzle => Finite(muzzle.Transform.Translation) && Finite(muzzle.Transform.Scale3D))
@@ -73,11 +70,22 @@ public sealed class ArcWeapons
             throw Invalid($"{where} needs a missile blast with a radius and falloff keys in order");
         }
 
+        double within = 0;
+        foreach (ArcRangeMode nearer in weapon.Nearer ?? [])
+        {
+            valid &= nearer.Within > within && Positive(nearer.Within) && Valid(nearer.Pattern) && NonNegative(nearer.WindUpSeconds) && NonNegative(nearer.WindDownSeconds);
+            within = nearer.Within;
+        }
+
         if (!valid)
         {
             throw Invalid($"{where} needs an intactness share from 0 to 1, positive pattern times, muzzle speed and range, finite timings, angles and muzzles, and a known damage type with a damage of zero or more");
         }
     }
+
+    private static bool Valid(ArcActivationPattern pattern) =>
+        Positive(pattern.TimeBetweenActivations) && Positive(pattern.DesiredPatternDuration) && NonNegative(pattern.TimeBetweenActivationsRandomness)
+        && pattern.NumberOfActivations >= 0 && Enum.IsDefined(pattern.Kind) && Enum.IsDefined(pattern.BurstType);
 
     private static bool Positive(double value) => double.IsFinite(value) && value > 0;
 
