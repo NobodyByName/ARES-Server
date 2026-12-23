@@ -388,6 +388,33 @@ public sealed class StaminaMovementTests
     }
 
     [Fact]
+    public void Given_stamina_counts_once_when_its_tick_runs_again_and_a_copy_keeps_its_own()
+    {
+        PlayerMovement movement = Character(s_noRecharge, 50);
+        InputHistory history = new();
+        PlayerMovementTests.Send(history, 0, Start + 3, _ => (Ahead, MovementButtons.None, 0));
+        movement.Advance(history, armed: false);
+        PlayerMovement untouched = movement.Copy();
+        movement.GiveStamina(Start + 2, 20);
+        PlayerMovement copy = movement.Copy();
+        movement.Advance(history, armed: false);
+        Assert.Equal(70f, movement.Latest.Stamina.Stamina);
+        untouched.Advance(history, armed: false);
+        Assert.Equal(50f, untouched.Latest.Stamina.Stamina);
+        copy.Advance(history, armed: false);
+        Assert.Equal(70f, copy.Latest.Stamina.Stamina);
+
+        // The tick runs again, for a change it did not know of and after a teleport back.
+        movement.SetStamina(Start + 1, StaminaProfile.Default with { RechargeMultiplier = 0, Maximum = 90 });
+        Assert.NotNull(movement.Revise(history));
+        Assert.Equal(70f, movement.Latest.Stamina.Stamina);
+        movement.Restart(Start + 1, default, 0);
+        Assert.Equal(50f, movement.Latest.Stamina.Stamina);
+        movement.Advance(history, armed: false);
+        Assert.Equal(70f, movement.Latest.Stamina.Stamina);
+    }
+
+    [Fact]
     public void Late_input_that_ends_a_sprint_takes_back_the_exhaustion_guessed_without_it()
     {
         uint ranOut = Run(Tired(), Start + 60, _ => new ScriptedFrame(default, Ahead, Buttons: MovementButtons.Sprint)).Values.First(state => state.Exhausted).Frame;

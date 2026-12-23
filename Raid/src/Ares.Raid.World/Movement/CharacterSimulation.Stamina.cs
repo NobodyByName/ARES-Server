@@ -13,8 +13,9 @@ public sealed partial class CharacterSimulation
     /// <param name="movement">The tick's movement input.</param>
     /// <param name="vaulted">The vault the simulation moved the character by, also when the client's reports then took over from it.</param>
     /// <param name="profile">The character's stamina profile.</param>
+    /// <param name="given">Stamina the character is given on the tick, apart from its recharge.</param>
     /// <returns>The resulting character state.</returns>
-    public CharacterState StepStamina(CharacterState before, MovementInput movement, VaultState? vaulted, StaminaProfile profile)
+    public CharacterState StepStamina(CharacterState before, MovementInput movement, VaultState? vaulted, StaminaProfile profile, float given = 0)
     {
         ArgumentNullException.ThrowIfNull(profile);
         // A zipline's rider holds on to the line: neither falling nor hanging on a rope, it recharges nothing.
@@ -23,7 +24,8 @@ public sealed partial class CharacterSimulation
         StaminaInput input = new(stance, State.Locomotion, Drain(before), Costs(before, vaulted, profile),
             AimMoving: State.HeldItem is { } held && (held.ForceWalk || held.Zoom),
             Hanging: stance == CharacterStance.Ladder && !climbing,
-            RechargeBlocked: (State.GraphFlags(_data) & _data.Names.GraphTags.AttributeStaminaBlockRechargePendulumMove.Mask) != 0);
+            RechargeBlocked: (State.GraphFlags(_data) & _data.Names.GraphTags.AttributeStaminaBlockRechargePendulumMove.Mask) != 0,
+            Given: given);
         State = State with { Stamina = StaminaSimulation.Step(State.Stamina, input, profile) };
         return State;
     }

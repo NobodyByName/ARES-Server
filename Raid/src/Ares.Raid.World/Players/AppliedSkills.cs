@@ -73,6 +73,10 @@ public sealed class AppliedSkills
         GameNames.SkillTags.DownedDamage,
         GameNames.SkillTags.DownedBleedRate,
         GameNames.SkillTags.ReducedWeaponEncumbrance,
+
+        // Hurt characters.
+        GameNames.SkillTags.DamageStaminaBoost,
+        GameNames.SkillTags.HealthRegeneration,
     ];
 
     /// <summary>Whether Raid acts on <paramref name="skill"/>.</summary>

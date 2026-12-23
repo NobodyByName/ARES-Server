@@ -270,6 +270,12 @@ public static partial class GameNames
 
         /// <summary>The skill that halves the weight of the weapons in the weapon slots (Loaded Arms).</summary>
         public const string ReducedWeaponEncumbrance = "CharacterSkillEffect.ReducedWeaponEncumbrance";
+
+        /// <summary>The skill that gives stamina to a character that is hurt (Fight Or Flight).</summary>
+        public const string DamageStaminaBoost = "CharacterSkillData.DamageStaminaBoostMagnitude";
+
+        /// <summary>The skill that brings back a little health of a badly hurt character (Back On Your Feet).</summary>
+        public const string HealthRegeneration = "CharacterSkillData.HealthRegenCeiling";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

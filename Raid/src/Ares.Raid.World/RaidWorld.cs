@@ -846,6 +846,7 @@ public sealed class RaidWorld
                     player.Vitals.Advance(world);
                     ExploitAreaFire.Advance(player, world);
                     player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));
+                    player.Regeneration?.Advance(world);
                     break;
                 case { Left: true, LeavesBody: true, Vitals.IsDead: false }:
                     player.Vitals.Kill(PlayerDeathCause.Abandoned);

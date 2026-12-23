@@ -16,11 +16,22 @@ public sealed partial class PlayerChannels
     // The player's profile and the weight the simulation was last given.
     private (StaminaProfile Profile, WeightAttributes Weight)? _staminaFed;
 
-    // Gives the simulation the player's stamina profile, slowed down by the load, from its next frame on when either changed.
+    // Gives the simulation the player's stamina profile, slowed down by the load, from its next frame on when either changed,
+    // and the stamina that hits gave the character.
     private void FeedStamina()
     {
+        if (_frames.Movement is not { } movement)
+        {
+            return;
+        }
+
+        if (_member.StaminaBoost?.Take() is > 0 and { } boost)
+        {
+            movement.GiveStamina(movement.Frame + 1, boost);
+        }
+
         (StaminaProfile Profile, WeightAttributes Weight) current = (_member.Stamina, _frames.ShownWeight);
-        if (_frames.Movement is not { } movement || current == _staminaFed)
+        if (current == _staminaFed)
         {
             return;
         }

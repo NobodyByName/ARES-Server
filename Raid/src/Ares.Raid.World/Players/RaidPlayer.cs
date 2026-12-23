@@ -40,6 +40,8 @@ public sealed class RaidPlayer
             SkilledCharacter.Downed(Skills));
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
+        StaminaBoost = Skills.Value(GameNames.SkillTags.DamageStaminaBoost) is { } boost ? new DamageStaminaBoost(Vitals, boost) : null;
+        Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals);
         _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals)
@@ -100,6 +102,12 @@ public sealed class RaidPlayer
 
     /// <summary>The healing items' effects running on the character.</summary>
     public PlayerHealing Healing { get; }
+
+    /// <summary>The stamina hits give the character; null without the skill for it.</summary>
+    public DamageStaminaBoost? StaminaBoost { get; }
+
+    /// <summary>The health that comes back to the badly hurt character on its own; null without the skill for it.</summary>
+    public HealthRegeneration? Regeneration { get; }
 
     /// <summary>The experience the player earns in the raid, until their raid ends (<see cref="End"/>).</summary>
     public PlayerExperience Experience { get; }

@@ -81,6 +81,9 @@ public static class StaminaParameters
     /// <summary>Maximum stamina with the skill that raises it: the skill only marks the character, its server sets the maximum.</summary>
     public const double IncreasedMaximumStamina = 125;
 
+    /// <summary>Seconds without damage before a hit gives stamina again (<c>APioneerPlayerCharacter.DamageStaminaBoostCooldown</c>).</summary>
+    public const double DamageBoostCooldownSeconds = 15;
+
     /// <summary>Maximum stamina of a new character.</summary>
     public static double MaximumStamina => Attribute(PropertyNames.MaxStamina);
 

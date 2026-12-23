@@ -74,6 +74,9 @@ public sealed partial class PlayerVitals
     /// <summary>Whether the character is dead.</summary>
     public bool IsDead => Status == PlayerStateStatus.Dead;
 
+    /// <summary>The raid's world time the vitals reached, in seconds: that of a hit, while <see cref="Damaged"/> is raised.</summary>
+    public double Time => _time;
+
     /// <summary>Counts the life state changes, so readers can tell a change they have not seen yet.</summary>
     public int StatusVersion { get; private set; }
 

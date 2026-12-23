@@ -69,6 +69,7 @@ public sealed class PlayerMovement
     private FrameChanges<VitalInput> _vitals = new(VitalInput.Alive);
     private FrameChanges<CarriedMovement> _loads = new(CarriedMovement.None);
     private FrameChanges<StaminaProfile> _stamina = new(StaminaProfile.Default);
+    private Dictionary<uint, float> _staminaGiven = [];
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
     private readonly MapData _map;
@@ -237,6 +238,7 @@ public sealed class PlayerMovement
         copy._vitals = _vitals.Copy();
         copy._loads = _loads.Copy();
         copy._stamina = _stamina.Copy();
+        copy._staminaGiven = new Dictionary<uint, float>(_staminaGiven);
         return copy;
     }
 
@@ -299,6 +301,19 @@ public sealed class PlayerMovement
     /// <param name="frame">Input frame.</param>
     /// <returns>The profile; the one the simulation started with before the first change.</returns>
     public StaminaProfile StaminaAt(uint frame) => _stamina.At(frame);
+
+    /// <summary>
+    /// Something other than its movement gives the character stamina on a frame. A tick that has run already runs again on
+    /// the next revision.
+    /// </summary>
+    /// <param name="frame">Input frame.</param>
+    /// <param name="amount">The stamina; what would pass the maximum is lost.</param>
+    public void GiveStamina(uint frame, float amount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        _staminaGiven[frame] = _staminaGiven.GetValueOrDefault(frame) + amount;
+        RunAgainFrom(frame);
+    }
 
     /// <summary>
     /// The client pressed a ladder's climb interaction with the input frame: from that tick the character climbs the
@@ -626,7 +641,7 @@ public sealed class PlayerMovement
         }
 
         // A dead character's stamina is assumed to stay as it was.
-        state = vitals.Status == VitalStatus.Dead ? _simulation.State : _simulation.StepStamina(previous, _movement, vaulted, stamina);
+        state = vitals.Status == VitalStatus.Dead ? _simulation.State : _simulation.StepStamina(previous, _movement, vaulted, stamina, _staminaGiven.GetValueOrDefault(frame));
         Frame = frame;
         Inputs missing = (input.Received(frame - 1) ? Inputs.None : Inputs.Previous)
             | (input.Received(frame) ? Inputs.None : Inputs.Own)
@@ -640,6 +655,7 @@ public sealed class PlayerMovement
         _ticks.Remove(frame - KeptTicks);
         _ladderStarts.Remove(frame - KeptTicks);
         _rideStarts.Remove(frame - KeptTicks);
+        _staminaGiven.Remove(frame - KeptTicks);
         uint oldest = frame > KeptTicks ? frame - KeptTicks : 0;
         _vitals.ForgetBefore(oldest);
         _loads.ForgetBefore(oldest);

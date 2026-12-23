@@ -70,6 +70,7 @@ public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRol
 /// <param name="AimMoving">Whether the held item makes the character walk or aim (lower walking recharge).</param>
 /// <param name="Hanging">Whether the character holds still on a ladder or hangs on a rope.</param>
 /// <param name="RechargeBlocked">Whether a tag below <c>Attribute.Stamina.BlockRecharge</c> is present for another reason than the drain (for example the slide's).</param>
+/// <param name="Given">Stamina the character is given at once, before the tick's costs.</param>
 public readonly record struct StaminaInput(
     CharacterStance Stance,
     LocoMode Locomotion,
@@ -77,7 +78,8 @@ public readonly record struct StaminaInput(
     StaminaCosts Costs = default,
     bool AimMoving = false,
     bool Hanging = false,
-    bool RechargeBlocked = false);
+    bool RechargeBlocked = false,
+    float Given = 0);
 
 /// <summary>
 /// Stamina as the server's gameplay effects change it: instant costs, the periodic drain while sprinting and the
@@ -138,8 +140,8 @@ public static class StaminaSimulation
     }
 
     /// <summary>
-    /// Advances stamina by one tick: the exhausted state from the tick before, then the costs, the drain, the recharge
-    /// rate and the recharge.
+    /// Advances stamina by one tick: the exhausted state from the tick before, then the stamina it is given, the
+    /// costs, the drain, the recharge rate and the recharge.
     /// </summary>
     /// <param name="state">State before the tick.</param>
     /// <param name="input">What the movement did this tick.</param>
@@ -151,7 +153,7 @@ public static class StaminaSimulation
         StaminaDrain? drain = input.Drain is not { } source ? null
             : state.Drain is { } active && active.Source == source ? active with { Ticks = active.Ticks + 1 }
             : new StaminaDrain(source, 0);
-        float stamina = Math.Min(state.Stamina, profile.Maximum);
+        float stamina = Math.Min(state.Stamina + input.Given, profile.Maximum);
         if (!profile.CostsBlocked)
         {
             stamina = Math.Max(0, stamina - (float)input.Costs.For(profile));
