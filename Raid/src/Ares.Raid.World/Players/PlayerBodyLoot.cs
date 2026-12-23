@@ -94,18 +94,18 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
         double world = raid.WorldSeconds(now);
         if (_press is { } pressed)
         {
-            if (raid.Player(pressed) is not { Body: { } body } owner || raid.State.FindPlayer(pressed) is not { } dead || !body.Present(world)
-                || player.Member.Inventory.OpenLoot is not null)
+            if (raid.Player(pressed) is not { Body: { } body } owner || raid.State.FindPlayer(pressed) is not { } dead || !body.Present(world))
             {
                 _press = null;
             }
             else if (Named(player, sender, owner, dead))
             {
-                // Another player looting the body keeps it closed to this one.
+                // Another player looting the body keeps it closed to this one, and so does an inventory without room for any of it.
                 bool first = body.OpenedAt is null;
-                if (body.TryOpen(player.Member.Id, world))
+                IReadOnlyList<ContainerItem?> items = [.. body.Items.Take(player.Member.Inventory.RoomFor(body.Items))];
+                if (items.Count != 0 && body.TryOpen(player.Member.Id, world, items.Count))
                 {
-                    Open(player, sender, owner, dead, body, now);
+                    Open(player, sender, owner, dead, items, now);
                     raid.Experience.Interacted(player.Member, raid.State.DownedInteractionsOf(dead).Loot, [GameNames.Interactions.LootRaider], first);
                 }
 
@@ -167,12 +167,12 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
 
     // Opens the body's items among the player's containers, those the player has not seen in it hidden, shows the body's
     // item container naming them with its sound and its loot as used, and opens the client's loot screen on it.
-    private void Open(IPlayerChannelsContext player, ReliableSender sender, RaidPlayer owner, WorldPlayer dead, PlayerBody body, double now)
+    private void Open(IPlayerChannelsContext player, ReliableSender sender, RaidPlayer owner, WorldPlayer dead, IReadOnlyList<ContainerItem?> items, double now)
     {
         RaidWorld raid = player.Raid;
-        IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(owner.Id, body.Items, now, LootInteractionDefaults.OpenDelaySeconds,
+        IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(owner.Id, items, now, LootInteractionDefaults.OpenDelaySeconds,
             player.Member.LootReveal.DurationMultiplier);
-        int id = player.Member.Inventory.OpenWorldContainer(body.Items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval);
+        int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval);
         _open = (owner.Id, id);
         _sound = _reveal.Sound(now);
         Opens++;

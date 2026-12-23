@@ -137,7 +137,7 @@ public sealed class WeaponModHandoffTests
             Assert.Empty(ModsIn(owner));
             if (onBody)
             {
-                Assert.True(body.TryOpen(42, 1));
+                Assert.True(body.TryOpen(42, 1, 1));
                 body.Close(42, left);
                 left = body.Items;
             }

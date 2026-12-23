@@ -363,7 +363,7 @@ internal sealed class PlayerLoot : IPlayerFamily
         RaidWorld raid = player.Raid;
         LootStates states = raid.LootStates;
         player.ExportInteractor(sender);
-        if (_press is { } press && _search is null && _open is null && player.Member.Inventory.OpenLoot is null)
+        if (_press is { } press && _search is null && _open is null && player.Member.Inventory.CanOpen(states.Items(press.Container.Index)))
         {
             (LootContainer pressed, bool drawsTool) = press;
             LootContainerClass type = pressed.Class;
@@ -395,8 +395,9 @@ internal sealed class PlayerLoot : IPlayerFamily
         if (_search is { } search)
         {
             (LootContainer container, uint frame, double requestedAt, double holdStartsAt, double opensAt) = search;
-            // A body opens at once, also during the hold: one container at a time.
-            if (player.MovedSince(frame) || player.Member.Inventory.OpenLoot is not null)
+            // A body opens at once, also during the hold: one container at a time. What the player took up since the press can
+            // also leave no room for this one.
+            if (player.MovedSince(frame) || !player.Member.Inventory.CanOpen(states.Items(container.Index)))
             {
                 _search = null;
                 states.Release(container.Index, player.Member.Id);

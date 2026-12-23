@@ -100,8 +100,8 @@ internal sealed class PlayerWreckLoot
         if (_press is { } press)
         {
             _press = null;
-            if (player is { InteractionRunning: false, Member.Inventory.OpenLoot: null } && DistanceTo(player, press.Arc) <= MaxPressDistance
-                && raid.Arcs.WreckSearchable(press.Arc) && loot.TryHold(press.Arc.Index, player.Member.Id, player.Member.LootReveal.Volume))
+            if (!player.InteractionRunning && DistanceTo(player, press.Arc) <= MaxPressDistance && raid.Arcs.WreckSearchable(press.Arc)
+                && player.Member.Inventory.CanOpen(loot.Items(press.Arc.Index)) && loot.TryHold(press.Arc.Index, player.Member.Id, player.Member.LootReveal.Volume))
             {
                 double requested = raid.WorldSeconds(now);
                 _search = (press.Arc, press.Frame, requested, now + loot.Settings.OpenSeconds);
@@ -118,7 +118,7 @@ internal sealed class PlayerWreckLoot
 
         if (_search is { } search)
         {
-            if (player.MovedSince(search.Frame) || Gone(raid, search.Arc) || player.Member.Inventory.OpenLoot is not null)
+            if (player.MovedSince(search.Frame) || Gone(raid, search.Arc) || !player.Member.Inventory.CanOpen(loot.Items(search.Arc.Index)))
             {
                 _search = null;
                 loot.Release(search.Arc.Index, player.Member.Id);

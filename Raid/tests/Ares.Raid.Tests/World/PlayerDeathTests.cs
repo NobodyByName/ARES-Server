@@ -457,11 +457,11 @@ public sealed class PlayerDeathTests
         return InventoryTests.StandardLoadout(augment, augment);
     }
 
-    // Two settled players, each seeing the other; the first carries the loadout given, else the standard one.
-    internal static (ScriptedPlayer First, ScriptedPlayer Second, double At) Two(PlayerLoadout? loadout = null, RaidGameData? gameData = null)
+    // Two settled players, each seeing the other, with the loadouts given; the first carries the standard one without.
+    internal static (ScriptedPlayer First, ScriptedPlayer Second, double At) Two(PlayerLoadout? loadout = null, RaidGameData? gameData = null, PlayerLoadout? secondLoadout = null)
     {
         ScriptedPlayer first = new(loadout: loadout ?? InventoryTests.StandardLoadout(), gameData: gameData);
-        ScriptedPlayer second = new(first, 43);
+        ScriptedPlayer second = new(first, 43, secondLoadout);
         first.Possess();
         second.Possess();
         (_, double at) = first.Settle(30, 101);
@@ -487,7 +487,7 @@ public sealed class PlayerDeathTests
     // The looter presses the loot of the dead first player's body anew (a frame without the press first, so an earlier
     // press does not count as held) and is serviced until the body opens, for at most a second. Returns whether it
     // opened; at is then the time it did.
-    private static bool PressBody(ScriptedPlayer first, ScriptedPlayer looter, ref double at)
+    internal static bool PressBody(ScriptedPlayer first, ScriptedPlayer looter, ref double at)
     {
         ulong loot = first.Raid.State.DownedInteractionsOf(first.Player).Loot;
         Vector3D there = first.Member.Motion!.Motion.Position;

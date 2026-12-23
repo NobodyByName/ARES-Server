@@ -51,6 +51,22 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
     /// </summary>
     public IReadOnlyList<ItemSearchStatus>? SearchStatuses { get; init; }
 
+    // The set's fields in the pawn blackboard.
+    private static IReadOnlyList<PendulumField> Fields => PendulumRegistry.Descriptors[InventoryBlackboard.Descriptor].Fields;
+
+    /// <summary>
+    /// Whether a character has room for a set: the client keeps the containers and all of their slots, the mod slots of
+    /// every weapon and armor item included, in two arrays of fixed size.
+    /// </summary>
+    /// <param name="containers">The set.</param>
+    /// <returns>Whether it can be sent.</returns>
+    public static bool Fit(IReadOnlyCollection<ItemContainerState> containers)
+    {
+        ArgumentNullException.ThrowIfNull(containers);
+        return containers.Count <= ((PendulumArrayField)Fields[InventoryBlackboard.ContainersField]).Capacity
+            && containers.Sum(container => container.Items.Count) <= ((PendulumArrayField)Fields[InventoryBlackboard.SlotsField]).Capacity;
+    }
+
     /// <summary>Encodes the complete container set into its pawn blackboard variable.</summary>
     /// <param name="containers">Containers in order.</param>
     /// <param name="mutation">Modification counter shared by these containers.</param>
@@ -66,12 +82,9 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
     {
         ArgumentNullException.ThrowIfNull(containers);
         PendulumVariable template = PawnBlackboard.InitialState.Single(variable => variable.Slot == InventoryBlackboard.Slot);
-        IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[template.DescriptorId].Fields;
-        PendulumArrayField containerArray = (PendulumArrayField)fields[InventoryBlackboard.ContainersField];
-        PendulumArrayField itemArray = (PendulumArrayField)fields[InventoryBlackboard.SlotsField];
+        PendulumArrayField itemArray = (PendulumArrayField)Fields[InventoryBlackboard.SlotsField];
         int slotCount = containers.Sum(container => container.Items.Count);
-        if (containers.Count > containerArray.Capacity || slotCount > itemArray.Capacity
-            || containers.Any(container => container.Id < 0) || containers.Select(container => container.Id).Distinct().Count() != containers.Count
+        if (!Fit(containers) || containers.Any(container => container.Id < 0) || containers.Select(container => container.Id).Distinct().Count() != containers.Count
             || (open is { } openId && containers.All(container => container.Id != openId))
             || !containers.All(HasValidSearchStatuses))
         {
