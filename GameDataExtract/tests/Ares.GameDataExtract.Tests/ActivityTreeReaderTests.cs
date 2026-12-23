@@ -15,7 +15,7 @@ public sealed class ActivityTreeReaderTests
     private const string Cell = "/Game/Map/_Generated_/Cell";
     private const string Standard = "RoundConfiguration.Standard";
     private const string Blizzard = "RoundConfiguration.Blizzard";
-    private const string Weather = "Weather.Blizzard";
+    private const string NoRound = "GameMode.Location.TheDam";
     private const string Shelf = "PersistentLevel.Shelf";
     private const string Crate = "PersistentLevel.Crate";
     private const string Town = "PersistentLevel.Town";
@@ -30,7 +30,7 @@ public sealed class ActivityTreeReaderTests
     private const int Activities = 13;
 
     private static readonly string[] s_exports = ["Map", "PersistentLevel", "Area", "Root", "Loot", "Values", "Pick", "Set"];
-    private static readonly string[] s_names = [Cell, .. s_exports, Standard, Blizzard, Weather, Map];
+    private static readonly string[] s_names = [Cell, .. s_exports, Standard, Blizzard, NoRound, Map];
     private static readonly byte[] s_bothRounds = [.. BitConverter.GetBytes(2), .. Name(Standard), .. Name(Blizzard)];
 
     private static readonly DynamicLootSpawner[] s_spawners = [Spawner("Crate"), Spawner("Shelf")];
@@ -79,8 +79,8 @@ public sealed class ActivityTreeReaderTests
         Refused("waits for a session event", () => Read(loot: Node((ActivationEvent, [4]), (Activities, References("Pick")))));
         Refused("no round configuration applies", () => Read(root: Node((ContentTags, Tags(Standard)), (Subnodes, References("Values")))));
         Refused("is not a round configuration", () => Read(
-            root: Node((ContentTags, Tags(Weather)), (Subnodes, References("Loot"))),
-            loot: Node((ContentTags, Tags(Weather)), (Activities, References("Pick")))));
+            root: Node((ContentTags, Tags(NoRound)), (Subnodes, References("Loot"))),
+            loot: Node((ContentTags, Tags(NoRound)), (Activities, References("Pick")))));
         Refused("is not an activity node", () => Read(root: Node((Subnodes, References("Pick")))));
         Refused("is below itself", () => Read(loot: Node((Subnodes, References("Root")))));
     }

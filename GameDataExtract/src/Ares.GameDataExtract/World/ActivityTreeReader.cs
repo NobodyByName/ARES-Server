@@ -25,23 +25,17 @@ internal sealed record ActivityTreeLoot(ImmutableArray<DynamicLootGroupEntry> Sp
 /// </summary>
 internal sealed class ActivityTreeReader
 {
-    private const string AreaClass = "AActivityArea";
-    private const string RootMember = "Activities";
     private const string SpawnerContainerClass = "UActorSpawnerActivityContainer";
     private const string SpawnerConfigStruct = "FActorSpawnerContainerConfig";
     private const string SimpleContainerClass = "USimpleActivityContainer";
     private const string LevelPrefix = ExportChains.PersistentLevel + ".";
 
-    // Names of an export's chain down to its activity area: the world, its level and the area.
-    private const int AreaDepth = 3;
-
-    private static readonly PackageObjectIndex s_area = PackageObjectIndex.FromScriptPath("/Script/Angelscript.ActivityArea");
     private static readonly PackageObjectIndex s_spawnerContainer = PackageObjectIndex.FromScriptPath("/Script/Angelscript.ActorSpawnerActivityContainer");
     private static readonly PackageObjectIndex s_simpleContainer = PackageObjectIndex.FromScriptPath("/Script/Angelscript.SimpleActivityContainer");
 
     private readonly string _mapPackage;
     private readonly ActivityNodeReader _nodes;
-    private readonly StructSchema _area;
+    private readonly ActivityAreaReader _areas;
     private readonly StructSchema _spawnerContainer;
     private readonly StructSchema _simpleContainer;
 
@@ -51,12 +45,11 @@ internal sealed class ActivityTreeReader
     {
         _mapPackage = mapPackage;
         _nodes = new ActivityNodeReader(layouts);
-        ScriptMemberChain.ExpectReflected(layouts, AreaClass, "Root", "GameplayTags", RootMember);
+        _areas = new ActivityAreaReader(layouts);
         ScriptMemberChain.ExpectReflected(layouts, SpawnerContainerClass, "SpawnersMin", "SpawnersMax", "SpawnerConfigs");
         ScriptMemberChain.ExpectReflected(layouts, SpawnerConfigStruct, "Spawner");
         ScriptMemberChain.ExpectReflected(layouts, SimpleContainerClass, "ActivityMin", "ActivityMax", "Actors", "Value");
         ScriptTypeSchemas schemas = layouts.Schemas();
-        _area = schemas.Of(AreaClass);
         _spawnerContainer = schemas.Of(SpawnerContainerClass);
         _simpleContainer = schemas.Of(SimpleContainerClass);
     }
@@ -116,13 +109,9 @@ internal sealed class ActivityTreeReader
     private IEnumerable<Activity> Activities(CookedPackage level)
     {
         SortedDictionary<int, Activity> activities = [];
-        foreach (ZenExport area in level.Exports.Where(export => export.Class == s_area))
+        foreach (int root in _areas.Roots(level))
         {
-            ObjectReference root = SchemaPrefix.Read(level, area, _area, [RootMember]).Get(RootMember, default(ObjectReference));
-            if (!root.IsNull)
-            {
-                Collect(root.Value - 1, []);
-            }
+            Collect(root, []);
         }
 
         return activities.Values;
@@ -132,8 +121,8 @@ internal sealed class ActivityTreeReader
             ZenExport export = index >= 0 && index < level.Exports.Count && level.Exports[index].Class == ActivityNodeReader.ScriptClass
                 ? level.Exports[index]
                 : throw new InvalidDataException($"{level.Name}: an activity area or node lists an object that is not an activity node");
-            string name = string.Join('.', ExportChains.Chain(level, export).Skip(AreaDepth));
-            if (above.Any(node => node.Name == name))
+            string name = ActivityAreaReader.NameInArea(level, export);
+            if (above.Select(node => node.Name).Contains(name, StringComparer.Ordinal))
             {
                 throw new InvalidDataException($"{level.Name}: the activity node {name} is below itself");
             }
@@ -173,20 +162,13 @@ internal sealed class ActivityTreeReader
             throw new InvalidDataException($"{activity.Id}: a node on its path waits for a session event, which a loot group cannot");
         }
 
-        if (known.Length != members.Length)
-        {
-            // Only a container that takes everything it lists may drop its actors of other kinds.
-            if (min != members.Length || max != members.Length)
-            {
-                throw new InvalidDataException($"{activity.Id}: a container that lists loot and other actors picks only some of them");
-            }
-
-            min = max = known.Length;
-        }
-
-        return min >= 0 && min <= max && max <= known.Length
-            ? (min, max, known)
-            : throw new InvalidDataException($"{activity.Id}: container range {min}-{max} of {known.Length}");
+        // Only a container that takes everything it lists may drop its actors of other kinds.
+        (int fewest, int most) = known.Length == members.Length ? (min, max)
+            : min == members.Length && max == members.Length ? (known.Length, known.Length)
+            : throw new InvalidDataException($"{activity.Id}: a container that lists loot and other actors picks only some of them");
+        return fewest >= 0 && fewest <= most && most <= known.Length
+            ? (fewest, most, known)
+            : throw new InvalidDataException($"{activity.Id}: container range {fewest}-{most} of {known.Length}");
     }
 
     /// <summary>The name of the map's actor <paramref name="path"/> leads to, or <see langword="null"/> for none.</summary>
@@ -198,13 +180,9 @@ internal sealed class ActivityTreeReader
     /// <summary>The rounds every node of the path applies to; a node whose content tags are emptied applies to all of them.</summary>
     private static string[] Rounds(Activity activity)
     {
-        HashSet<string>? rounds = null;
-        foreach (IReadOnlyList<string> tags in activity.Path.Select(entry => entry.Node.ContentTags).Where(tags => tags.Count > 0))
-        {
-            rounds = rounds is null ? new HashSet<string>(tags, StringComparer.Ordinal) : [.. rounds.Intersect(tags, StringComparer.Ordinal)];
-        }
-
-        return rounds is { Count: > 0 }
+        string[]? rounds = activity.Path.Select(entry => entry.Node.ContentTags).Where(tags => tags.Count > 0)
+            .Aggregate((string[]?)null, (common, tags) => [.. common?.Intersect(tags, StringComparer.Ordinal) ?? tags]);
+        return rounds is { Length: > 0 }
             ? [.. RoundNames(rounds).Order(StringComparer.Ordinal)]
             : throw new InvalidDataException($"{activity.Id}: no round configuration applies to every node of its path");
     }

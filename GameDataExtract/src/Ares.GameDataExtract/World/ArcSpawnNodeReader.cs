@@ -3,7 +3,6 @@ using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
-using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
@@ -17,18 +16,12 @@ namespace Ares.GameDataExtract.World;
 internal sealed class ArcSpawnNodeReader
 {
     private const string ContainerClass = "UStaticSpawnActivityContainer";
-    private const string AreaClass = "AActivityArea";
-    private const string RootMember = "Activities";
-
-    // Names of an export's chain down to its activity area: the world, its level and the area.
-    private const int AreaDepth = 3;
 
     private static readonly PackageObjectIndex s_container = PackageObjectIndex.FromScriptPath("/Script/Angelscript.StaticSpawnActivityContainer");
-    private static readonly PackageObjectIndex s_area = PackageObjectIndex.FromScriptPath("/Script/Angelscript.ActivityArea");
 
     private readonly ActivityNodeReader _nodes;
+    private readonly ActivityAreaReader _areas;
     private readonly StructSchema _container;
-    private readonly StructSchema _area;
 
     /// <summary>A reader with the member chains of <paramref name="layouts"/>.</summary>
     /// <exception cref="InvalidDataException">A class the reader needs changed.</exception>
@@ -36,10 +29,8 @@ internal sealed class ArcSpawnNodeReader
     {
         _nodes = new ActivityNodeReader(layouts);
         ScriptMemberChain.ExpectReflected(layouts, ContainerClass, "StaticSpawnersMin", "StaticSpawnersMax", "StaticSpawners");
-        ScriptMemberChain.ExpectReflected(layouts, AreaClass, "Root", "GameplayTags", RootMember);
-        ScriptTypeSchemas schemas = layouts.Schemas();
-        _container = schemas.Of(ContainerClass);
-        _area = schemas.Of(AreaClass);
+        _areas = new ActivityAreaReader(layouts);
+        _container = layouts.Schemas().Of(ContainerClass);
     }
 
     /// <summary>
@@ -76,24 +67,20 @@ internal sealed class ArcSpawnNodeReader
     {
         Dictionary<int, ActivityNode> nodes = [];
         Dictionary<int, ArcSpawnContainer> containers = [];
-        List<int> roots = [];
+        int[] roots = [.. _areas.Roots(level)];
         foreach (ZenExport export in level.Exports)
         {
             if (export.Class == ActivityNodeReader.ScriptClass)
             {
-                nodes[export.Index] = _nodes.Read(level, export) with { Name = NameInArea(level, export) };
+                nodes[export.Index] = _nodes.Read(level, export) with { Name = ActivityAreaReader.NameInArea(level, export) };
             }
             else if (export.Class == s_container && Container(level, export, map) is { Spawners.Count: > 0 } container)
             {
                 containers[export.Index] = container;
             }
-            else if (export.Class == s_area && Root(level, export) is { } root)
-            {
-                roots.Add(root);
-            }
         }
 
-        if (nodes.Count > 0 && roots.Count == 0)
+        if (nodes.Count > 0 && roots.Length == 0)
         {
             throw new InvalidDataException($"{level.Name} has activity nodes, but no activity area names a root node");
         }
@@ -160,28 +147,14 @@ internal sealed class ArcSpawnNodeReader
         return reached;
     }
 
-    /// <summary>A node's object path below its area (world, level, area, then nodes): nodes can be the objects of other nodes, whose names repeat.</summary>
-    private static string NameInArea(CookedPackage level, ZenExport export) => string.Join('.', ExportChains.Chain(level, export).Skip(AreaDepth));
-
     /// <summary>The spawner range and the spawner actor names of a container; entries that name no spawner are left out.</summary>
     private ArcSpawnContainer Container(CookedPackage level, ZenExport export, string map)
     {
         const string LevelPrefix = ExportChains.PersistentLevel + ".";
         PropertyBag values = ActivityNodeReader.Properties(level, export, _container);
         SoftObjectPath[] spawners = [.. values.Get<object[]>("StaticSpawners", []).Cast<SoftObjectPath>().Where(path => !path.IsNull)];
-        return spawners.FirstOrDefault(path => !IsOfMap(path.PackageName) || !path.SubPath.StartsWith(LevelPrefix, StringComparison.Ordinal)) is { } outside
+        return spawners.FirstOrDefault(path => !MapCells.IsLevel(path.PackageName, map) || !path.SubPath.StartsWith(LevelPrefix, StringComparison.Ordinal)) is { } outside
             ? throw new InvalidDataException($"{level.Header.ExportPath(export.Index)}: {outside.Path} is not an actor of the map")
             : new ArcSpawnContainer(values.Get("StaticSpawnersMin", 0), values.Get("StaticSpawnersMax", 0), [.. spawners.Select(path => path.SubPath[LevelPrefix.Length..])]);
-
-        // A spawner is in the map package or in one of the cells generated under it.
-        bool IsOfMap(string package) => package == map || package.StartsWith(map + "/", StringComparison.Ordinal);
-    }
-
-    /// <summary>The export index of an activity area's root node, or null when it has none.</summary>
-    private int? Root(CookedPackage level, ZenExport export)
-    {
-        PropertyBag values = PropertyReader.ReadPrefix(level, CookedPackage.StartOf(export), _area, out _);
-        ObjectReference root = values.Get(RootMember, new ObjectReference(0));
-        return root.IsNull ? null : root.Value - 1;
     }
 }
