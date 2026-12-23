@@ -45,6 +45,7 @@ change your server.
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
 | How a Pop, a Fireball, a Comet or a Surveyor rolls | `arcs/<name>.json`, `rolling` | [ARC movement](arc-movement.md#rolling) |
 | How a Tick, a Shredder or a Skulker moves over the ground | `arcs/<name>.json`, `crawling` | [ARC movement](arc-movement.md#crawling) |
+| How a Leaper walks | `arcs/leaper.json`, `walking` | [ARC movement](arc-movement.md#walking) |
 | Where a Skulker shoots from and hides | `arcs/skulker.json`, `crawling.skirmish` | [ARC movement](arc-movement.md#shooting-and-hiding) |
 | How a Turret or a Sentinel looks around | `arcs/<name>.json`, `standing` | [ARC movement](arc-movement.md#standing) |
 | When and how an ARC shoots | `arcs/<name>.json`, `shooting` | [ARC combat](arc-combat.md#shooting) |
@@ -54,13 +55,14 @@ change your server.
 | When a Shredder throws shrapnel | `arcs/shredder.json`, `shrapnel` | [ARC combat](arc-combat.md#shrapnel) |
 | How a Snitch or a Spotter alerts others | `arcs/snitch.json`, `arcs/spotter.json`, `reinforcement` | [ARC combat](arc-combat.md#calling-others-in) |
 | When a Tick jumps, and how it holds on | `arcs/tick.json`, `pounce` | [ARC combat](arc-combat.md#jumping-at-players) |
+| When a Leaper jumps or lets out a shockwave | `arcs/leaper.json`, `jump` and `shockwaves` | [ARC combat](arc-combat.md#shockwaves-and-long-jumps) |
 | What a crash does to an ARC | `arcs/<name>.json`, `damage` | [ARC combat](arc-combat.md#damage-to-arcs) |
 | How ARC parts resist damage | `arc-damage.json` | [ARC combat](arc-combat.md#damage-to-arcs) |
 | How hard bullets push ARCs | `bullet-impacts.json` | [ARC combat](arc-combat.md#bullet-force) |
 
 Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `pop.json`, `firefly.json`,
 `rocketeer.json`, `snitch.json`, `turret.json`, `sentinel.json`, `fireball.json`, `tick.json`, `comet.json`, `surveyor.json`,
-`shredder.json`, `spotter.json` and `skulker.json`.
+`shredder.json`, `spotter.json`, `skulker.json` and `leaper.json`.
 
 Each map has its own folder in `content/maps/`, by its world name:
 

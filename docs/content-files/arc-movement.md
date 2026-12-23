@@ -389,7 +389,7 @@ for a place to shoot from again.
 
 `walking` in `arcs/leaper.json`: how an ARC walks on its legs. Each foot stands on the ground, then steps to where the body
 will need it, and the body follows the ground under its feet. It roams along its spawner's `routes`, without the parts of them
-that it can't reach.
+that it can't reach, and turns back where a long part is missing. The slower it turns, the more it slows down before a corner.
 
 How the Leaper steps, stands and sways at a walk is measured on the original game's. Its steps at a run, how high it lifts its
 feet, slopes over 30 degrees and how it limps are guesses.
