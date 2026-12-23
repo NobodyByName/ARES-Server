@@ -123,7 +123,7 @@ public sealed class PlayerMovement
     {
         // Ticks after the restart frame run again from it; what they counted no longer holds.
         MissingFrames -= _ticks.Count(entry => entry.Key > frame && entry.Value.Guessed);
-        Reseeds -= _ticks.Count(entry => entry.Key > frame && entry.Value.Reseeded);
+        ForgetReseeds(frame + 1);
         if (_ticks.TryGetValue(frame, out Tick kept))
         {
             (LastReseed, WorstReseed) = (kept.LastReseed, kept.WorstReseed);
@@ -182,10 +182,13 @@ public sealed class PlayerMovement
     public int ShoulderSwapRequests { get; private set; }
 
     /// <summary>Simulated frames after which the body continued from the reported position.</summary>
-    public int Reseeds { get; private set; }
+    public int Reseeds => ReseedCounts.Total;
 
-    /// <summary>The latest such frame: its number, how far the simulation was off and whether it had the body in the air.</summary>
-    public (uint Frame, double Distance, bool Airborne)? LastReseed { get; private set; }
+    /// <summary>The same frames by what they were like.</summary>
+    public PositionReseedCounts ReseedCounts { get; private set; }
+
+    /// <summary>The latest such frame.</summary>
+    public PositionReseed? LastReseed { get; private set; }
 
     /// <summary>Simulated minus reported position after the latest simulated frame, before any following.</summary>
     public Vector3D LastError { get; private set; }
@@ -383,7 +386,7 @@ public sealed class PlayerMovement
         uint last = Frame;
         Tick before = _ticks[first - 1];
         MissingFrames -= _ticks.Count(entry => entry.Key >= first && entry.Value.Guessed);
-        Reseeds -= _ticks.Count(entry => entry.Key >= first && entry.Value.Reseeded);
+        ForgetReseeds(first);
         (LastReseed, WorstReseed) = (before.LastReseed, before.WorstReseed);
         (_simulation, _movement, _claims, _air, _yaw) = (before.Simulation.Copy(), before.Movement, before.Claims, before.Air, before.Yaw);
         Frame = first - 1;
@@ -551,21 +554,21 @@ public sealed class PlayerMovement
             else if (start is { TopEntry: true } || (state.LadderFollowedTicks == 1 && previous.LadderFollowedTicks == 0))
             {
                 // A ladder phase the game animates starts: it follows the reports, which counts once.
-                reseeded = Count(frame, distance, body.Airborne);
+                reseeded = Count(frame, body, input.Position(frame), reported);
             }
             else if (state.VaultMissed || (state.Vault is not null && distance > _tolerance))
             {
                 // The client vaults where the simulation found no vault, or off the simulated path: the body follows its
                 // reports for the rest of that vault, which counts once.
                 state = _simulation.FollowVault(PawnBlackboard.TickSeconds, reported, input.Position(frame), _air.Unsettled);
-                reseeded = previous.VaultFollowedTicks == 0 && Count(frame, distance, body.Airborne);
+                reseeded = previous.VaultFollowedTicks == 0 && Count(frame, body, input.Position(frame), reported);
             }
             else if ((state.Ladder is not null && distance > _tolerance) || (state.Landing is not null && (state.LandingFollowed || distance > _tolerance)))
             {
                 // A climb or a heavy landing whose path left the client's continues from the reports; that counts once.
                 bool counted = state.Ladder is not null ? state.LadderDiverged : state.LandingFollowed;
                 state = _simulation.FollowReport(BodyMotion.Start(_collision, reported, body.Velocity with { Z = vertical }) with { Jumping = false });
-                reseeded = !counted && Count(frame, distance, body.Airborne);
+                reseeded = !counted && Count(frame, body, input.Position(frame), reported);
             }
             else
             {
@@ -577,7 +580,7 @@ public sealed class PlayerMovement
                         BodyState placed = BodyMotion.Start(_collision, reported, body.Velocity with { Z = vertical });
                         placed = placed.Airborne ? placed : placed with { Velocity = body.Velocity };
                         state = _simulation.Reseat(placed with { Jumping = placed.Airborne && (body.Jumping || placed.Jumping), JumpRequestedAt = body.JumpRequestedAt });
-                        reseeded = Count(frame, distance, body.Airborne);
+                        reseeded = Count(frame, body, input.Position(frame), reported);
                         break;
                     case { Vault: null, Ladder: null } when double.IsFinite(_tolerance):
                         // Paths of their own (a vault, a climb) keep to them; ordinary movement closes a share of the distance.
@@ -669,12 +672,27 @@ public sealed class PlayerMovement
     }
 
     // Counts a tick after which the body continued from the reported position.
-    private bool Count(uint frame, double distance, bool airborne)
+    private bool Count(uint frame, BodyState body, Vector3D? before, Vector3D reported)
     {
-        Reseeds++;
-        LastReseed = (frame, distance, airborne);
-        WorstReseed = Math.Max(WorstReseed, distance);
+        double speed = Math.Sqrt(Square(body.Velocity.X) + Square(body.Velocity.Y));
+        double? reportedSpeed = before is { } from ? Math.Sqrt(Square(reported.X - from.X) + Square(reported.Y - from.Y)) / PawnBlackboard.TickSeconds : null;
+        PositionReseed reseed = new(frame, LastError, body.Airborne, _movement, _yaw, speed, reportedSpeed, body.Ground.Supported ? body.Ground.Normal : default);
+        ReseedCounts = ReseedCounts.Add(reseed.Kind, 1);
+        LastReseed = reseed;
+        WorstReseed = Math.Max(WorstReseed, reseed.Distance);
         return true;
+    }
+
+    // Takes back what the ticks from a frame on counted, before they run again.
+    private void ForgetReseeds(uint from)
+    {
+        foreach ((uint frame, Tick tick) in _ticks)
+        {
+            if (frame >= from && tick is { Reseeded: true, LastReseed: { } reseed })
+            {
+                ReseedCounts = ReseedCounts.Add(reseed.Kind, -1);
+            }
+        }
     }
 
     // A simulated tick: the simulation after it, the input and motion the next tick continues from, the weapon state
@@ -685,7 +703,7 @@ public sealed class PlayerMovement
     {
         public HeldItemInput? HeldItem { get; init; }
 
-        public (uint Frame, double Distance, bool Airborne)? LastReseed { get; init; }
+        public PositionReseed? LastReseed { get; init; }
 
         public double WorstReseed { get; init; }
     }

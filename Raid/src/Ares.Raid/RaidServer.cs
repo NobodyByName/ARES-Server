@@ -7,6 +7,7 @@ using Ares.Raid.Transport;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
+using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game.World;
 
@@ -430,6 +431,29 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
 
     private static long Milliseconds(double seconds) => (long)Math.Round(seconds * 1000);
 
+    private static JsonObject ReseedKinds(PositionReseedCounts counts) => new()
+    {
+        ["air"] = counts.Air,
+        ["slope"] = counts.Slope,
+        ["height"] = counts.Height,
+        ["held_back"] = counts.HeldBack,
+        ["sideways"] = counts.Sideways,
+    };
+
+    // The latest tick the simulation was off on: which way, what the player pressed, and how fast the simulation and the
+    // client's character went.
+    private static JsonObject ReseedDetail(PositionReseed reseed) => new()
+    {
+        ["kind"] = reseed.Kind.ToString(),
+        ["off"] = new JsonArray(Math.Round(reseed.Error.X, 1), Math.Round(reseed.Error.Y, 1), Math.Round(reseed.Error.Z, 1)),
+        ["input"] = new JsonArray((int)reseed.Input.Forward, (int)reseed.Input.Right),
+        ["buttons"] = $"0x{(int)reseed.Input.Buttons:x}",
+        ["yaw_degrees"] = Math.Round(reseed.Yaw * 180 / Math.PI, 1),
+        ["speed"] = Math.Round(reseed.Speed),
+        ["reported_speed"] = reseed.ReportedSpeed is { } reported ? Math.Round(reported) : null,
+        ["slope_degrees"] = Math.Round(reseed.SlopeDegrees, 1),
+    };
+
     private static JsonObject PlayerTraffic(PlayerChannels channels)
     {
         JsonObject calls = [];
@@ -467,6 +491,8 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             ["position_reseed_last"] = channels.LastPositionReseed is { } reseed
                 ? new JsonArray(reseed.Frame, Math.Round(reseed.Distance, 1), reseed.Airborne ? "air" : "ground")
                 : null,
+            ["position_reseed_kinds"] = ReseedKinds(channels.PositionReseedCounts),
+            ["position_reseed_detail"] = channels.LastPositionReseed is { } latest ? ReseedDetail(latest) : null,
             ["door_presses"] = channels.DoorPresses,
             ["ignored_door_requests"] = channels.IgnoredDoorRequests,
             ["door_breaches"] = channels.DoorBreaches,

@@ -37,11 +37,36 @@ public sealed class PositionFollowingTests
 
         // Every simulated tick after the first, which places the body where the client reports it.
         Assert.Equal((int)(Last - Start - 2), movement.Reseeds);
+        Assert.Equal(new PositionReseedCounts(0, 0, 0, 0, movement.Reseeds), movement.ReseedCounts);
         Assert.Equal(movement.Frame, movement.LastReseed!.Value.Frame);
+        Assert.Equal(300, movement.LastReseed.Value.ReportedSpeed!.Value, 30.0);
+        Assert.Equal(0, movement.LastReseed.Value.Speed, 1.0);
         // Reported positions are coarse, so the distances are ten units give or take a position step.
         Assert.InRange(movement.LastReseed.Value.Distance, 9, 11);
         Assert.InRange(movement.WorstReseed, 9, 11);
         Assert.Equal(100 + (10.0 * (movement.Frame + 1 - Start)), movement.Latest.Position.X, 0);
+    }
+
+    [Theory]
+    [InlineData(PositionReseedKind.Air, true, 0, 5, 127, 300, 300, 0)]
+    [InlineData(PositionReseedKind.Slope, false, 1, 4, 127, 300, 300, 20)]
+    [InlineData(PositionReseedKind.Height, false, 1, 4, 127, 300, 300, 0)]
+    [InlineData(PositionReseedKind.HeldBack, false, 5, 1, 127, 150, 25, 20)]
+    [InlineData(PositionReseedKind.HeldBack, false, 7, 0, 127, 216, 0, 0)]
+    [InlineData(PositionReseedKind.Sideways, false, 5, 1, 127, 150, 140, 0)]
+    [InlineData(PositionReseedKind.Sideways, false, 5, 1, 0, 150, 25, 0)]
+    public void A_tick_the_body_followed_the_report_after_tells_what_it_was_like(PositionReseedKind kind, bool airborne, double sideways, double height, int forward,
+        double speed, double reported, double slope)
+    {
+        double steepness = slope * Math.PI / 180;
+        PositionReseed reseed = new(1, new Vector3D(0, -sideways, -height), airborne, new MovementInput(1, (sbyte)forward, 0, MovementButtons.None), 0, speed, reported,
+            new Vector3((float)Math.Sin(steepness), 0, (float)Math.Cos(steepness)));
+
+        Assert.Equal(kind, reseed.Kind);
+        Assert.Equal(slope, reseed.SlopeDegrees, 0.1);
+        PositionReseedCounts counted = default(PositionReseedCounts).Add(kind, 1);
+        Assert.Equal(1, counted.Total);
+        Assert.Equal(default, counted.Add(kind, -1));
     }
 
     [Fact]

@@ -52,8 +52,11 @@ public sealed partial class PlayerChannels
     /// <summary>Simulated frames after which the character continued from the position its client reported.</summary>
     public int PositionReseeds => _frames.Movement?.Reseeds ?? 0;
 
-    /// <summary>The latest such frame: its number, how far the simulation was off and whether it had the character in the air.</summary>
-    public (uint Frame, double Distance, bool Airborne)? LastPositionReseed => _frames.Movement?.LastReseed;
+    /// <summary>The same frames by what they were like.</summary>
+    public PositionReseedCounts PositionReseedCounts => _frames.Movement?.ReseedCounts ?? default;
+
+    /// <summary>The latest such frame.</summary>
+    public PositionReseed? LastPositionReseed => _frames.Movement?.LastReseed;
 
     /// <summary>Largest distance the simulation was off on such a frame.</summary>
     public double WorstPositionReseed => _frames.Movement?.WorstReseed ?? 0;
