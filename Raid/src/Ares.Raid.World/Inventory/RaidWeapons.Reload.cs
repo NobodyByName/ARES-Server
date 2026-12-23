@@ -218,7 +218,7 @@ public sealed partial class RaidWeapons
         gun.PutAwayAt = null;
         switch (gun.State)
         {
-            case WeaponProtocol.ReloadingState when Equipped().Any(item => item?.Id == gun.Id) && Stats(gun).Firearm.PartialReload:
+            case WeaponProtocol.ReloadingState when InSlot(gun.Id) is { } item && Stats(item).Firearm.PartialReload:
                 Interrupt(gun, frame, left);
                 gun.ResumeReload = gun.ReloadStep != NoReloadStep;
                 break;
@@ -238,7 +238,7 @@ public sealed partial class RaidWeapons
         gun.ReadyAt = Math.Min(gun.ReadyAt, frame);
     }
 
-    private ContainerItem Loaded(HeldFirearm gun) => Equipped().First(item => item?.Id == gun.Id)!;
+    private ContainerItem Loaded(HeldFirearm gun) => InSlot(gun.Id) ?? throw new InvalidOperationException("The gun is in no weapon slot");
 
     /// <summary>The values a gun in the loadout fires and reloads with.</summary>
     private FirearmStats Stats(HeldFirearm gun) => Stats(Loaded(gun));

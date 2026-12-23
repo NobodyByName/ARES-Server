@@ -37,24 +37,33 @@ public sealed record FiredShot(int Number, string Firearm, FirearmStats Stats, S
     public int FirstProjectile => Stats.Firearm.ProjectilesPerShot > 1 ? Number << ProjectileBits : Number;
 
     /// <summary>
+    /// Whether the client's bullet reports say what the shot hit. The raid flies a launcher's rounds itself, and an energy
+    /// shotgun's hits come with the client's input.
+    /// </summary>
+    public bool HitsReported => Stats.Firearm is { Projectile: not { Launched: not null }, Mechanism: not EnergyShotgunMechanism };
+
+    /// <summary>
     /// The shot as it hits what lies behind its first target: a railgun's shot goes through up to so many, each taking less
-    /// than the one before it.
+    /// than the one before it. Any other projectile stops at the first.
     /// </summary>
     /// <param name="order">How many things the projectile hit before.</param>
     /// <returns>The shot with the damage it deals there; null when it does not get that far.</returns>
-    public FiredShot? Behind(int order) => order == 0 || Stats.Firearm.Mechanism is not RailgunMechanism railgun ? this
-        : order < railgun.MaxHits ? this with { Damage = Damage.Times(Math.Pow(railgun.DamagePerHit, order)) }
+    public FiredShot? Behind(int order) => order == 0 ? this
+        : Stats.Firearm.Mechanism is RailgunMechanism railgun && order < railgun.MaxHits ? this with { Damage = Damage.Times(Math.Pow(railgun.DamagePerHit, order)) }
         : null;
 
     /// <summary>
-    /// The shot as several of its pellets hit one target together: an energy shotgun's deal their damage once each, up to
-    /// the number that deals its full damage.
+    /// The shot as some of its pellets hit one target together: each deals an energy shotgun's damage once, up to the
+    /// number that deals its full damage.
     /// </summary>
-    /// <param name="pellets">How many of the pellets hit the target.</param>
-    /// <returns>The shot with the damage they deal together.</returns>
-    public FiredShot Together(int pellets) => Stats.Firearm.Mechanism is EnergyShotgunMechanism shotgun
-        ? this with { Damage = Damage.Times(Math.Min(pellets, shotgun.HitsForFullDamage)) }
-        : this;
+    /// <param name="pellets">How many of the pellets hit this part of the target.</param>
+    /// <param name="before">How many hit other parts of it.</param>
+    /// <returns>The shot with the damage they add; null when the target already takes the full damage.</returns>
+    public FiredShot? Together(int pellets, int before)
+    {
+        int counted = Stats.Firearm.Mechanism is EnergyShotgunMechanism shotgun ? Math.Min(pellets, shotgun.HitsForFullDamage - before) : 0;
+        return counted > 0 ? this with { Damage = Damage.Times(counted) } : null;
+    }
 }
 
 /// <summary>What the pellets of an energy shotgun's shot hit.</summary>
@@ -70,27 +79,51 @@ internal sealed class FiredShots
     /// <summary>Shots kept: more than any gun fires while a projectile is in flight.</summary>
     private const int Kept = 128;
 
-    private readonly Queue<FiredShot> _shots = new(Kept);
+    /// <summary>The ticks after a shot in which its hits are accepted: longer than a bullet flies, with a slow connection's delay.</summary>
+    private const uint MostTicks = 150;
+
+    private readonly Queue<Entry> _shots = new(Kept);
 
     /// <summary>Remembers a shot, forgetting the oldest beyond those kept.</summary>
     /// <param name="shot">The shot.</param>
-    internal void Add(FiredShot shot)
+    /// <param name="frame">The input frame it was fired on.</param>
+    internal void Add(FiredShot shot, uint frame)
     {
         if (_shots.Count == Kept)
         {
             _shots.Dequeue();
         }
 
-        _shots.Enqueue(shot);
+        _shots.Enqueue(new Entry(shot, frame));
     }
 
-    /// <summary>The shot a projectile comes from: the latest one with its number, as each gun counts its own shots.</summary>
+    /// <summary>
+    /// Takes the report of what a projectile hit, which its client sends once. Each gun counts its own shots, so several
+    /// may have the number: the projectile is of the latest shot fired by the time of the report that still has it in
+    /// flight. When none has, the input that fired it came after the report, and it is of the first one since.
+    /// </summary>
     /// <param name="projectile">The projectile's number.</param>
-    /// <returns>The shot, or null when none kept has it.</returns>
-    internal FiredShot? Of(int projectile) => _shots.LastOrDefault(shot => shot.Fired(projectile));
+    /// <param name="received">The newest input frame that had arrived with the report.</param>
+    /// <returns>The shot, or null when no shot has the projectile in flight.</returns>
+    internal FiredShot? Report(int projectile, uint received)
+    {
+        Entry? entry = _shots.LastOrDefault(entry => entry.Frame <= received && received - entry.Frame <= MostTicks && entry.Flies(projectile))
+            ?? _shots.FirstOrDefault(entry => entry.Frame > received && entry.Flies(projectile));
+        entry?.Reported.Add(projectile);
+        return entry?.Shot;
+    }
 
     /// <summary>The latest shot of a gun.</summary>
     /// <param name="gun">Inventory identity of the gun.</param>
     /// <returns>The shot, or null when none is kept.</returns>
-    internal FiredShot? Latest(Guid gun) => _shots.LastOrDefault(shot => shot.Gun == gun);
+    internal FiredShot? Latest(Guid gun) => _shots.LastOrDefault(entry => entry.Shot.Gun == gun)?.Shot;
+
+    /// <summary>A shot, the input frame it was fired on, and which of its projectiles the client reported.</summary>
+    private sealed record Entry(FiredShot Shot, uint Frame)
+    {
+        internal List<int> Reported { get; } = [];
+
+        internal bool Flies(int projectile) =>
+            Shot.HitsReported && Shot.Fired(projectile) && Reported.Count < Shot.Stats.Firearm.ProjectilesPerShot && !Reported.Contains(projectile);
+    }
 }

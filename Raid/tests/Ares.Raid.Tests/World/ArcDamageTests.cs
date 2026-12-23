@@ -38,7 +38,7 @@ public sealed class ArcDamageTests
         arcs.Advance(1000);
         ArcHealth health = Assert.IsType<ArcHealth>(arcs.Health(arc));
 
-        session.Raid.BulletHits.Sink!.Hit(Shot(session.Member.Id, arc, at, 3000, FrontLeft));
+        session.Raid.BulletHits.Sink!.Hit(Shot(session.Member.Id, arc, at, 3000, FrontLeft).FromHand(session.Raid));
 
         ArcHitFlight flight = Assert.IsType<ArcHitFlight>(arcs.HitFlight(arc));
         Assert.Equal((1, true), (flight.BrokenThrusters, flight.Powered));
@@ -76,8 +76,8 @@ public sealed class ArcDamageTests
         arcs.Advance(1000);
         IBulletHitSink sink = session.Raid.BulletHits.Sink!;
 
-        sink.Hit(Shot(session.Member.Id, arc, at, 300, FrontLeft));
-        sink.Hit(Shot(session.Member.Id, arc, at, 300, RearLeft));
+        sink.Hit(Shot(session.Member.Id, arc, at, 300, FrontLeft).FromHand(session.Raid));
+        sink.Hit(Shot(session.Member.Id, arc, at, 300, RearLeft).FromHand(session.Raid));
 
         ArcHealth health = arcs.Health(arc)!;
         Assert.Equal(ArcLife.Dead, health.Life);
@@ -92,7 +92,7 @@ public sealed class ArcDamageTests
 
         int applied = Assert.IsType<ArcHitReactions>(sink).Applied;
         int events = arcs.DamageEvents.Count;
-        sink.Hit(Shot(session.Member.Id, arc, at, 300, FrontRight));
+        sink.Hit(Shot(session.Member.Id, arc, at, 300, FrontRight).FromHand(session.Raid));
         Assert.Equal((applied + 1, events), (((ArcHitReactions)sink).Applied, arcs.DamageEvents.Count));
     }
 

@@ -37,7 +37,7 @@ public sealed class PlayerVsPlayerTests
         (_, ScriptedPlayer victim) = Pair();
         RaidWorld raid = victim.Raid;
         PlayerHitZones zones = raid.GameData.PlayerHitZones;
-        ShotDamage gun = raid.Player(ShooterId)!.Weapons.Shot(0)!.Damage;
+        ShotDamage gun = FirearmRig.InHand(raid.Player(ShooterId)!.Inventory)!.Damage;
         ArcDamageRules rules = raid.GameData.ArcDamage.Rules;
         double falloff = ArcDamageCalculator.Falloff(rules, gun, distance);
         Assert.True(ArcDamageCalculator.Falloff(rules, gun, Far) < ArcDamageCalculator.Falloff(rules, gun, Near));
@@ -137,7 +137,7 @@ public sealed class PlayerVsPlayerTests
 
         ScriptedPlayer unarmed = new(victim, 44, InventoryTests.StandardLoadout() with { UserId = 44 });
         Assert.Null(unarmed.Member.Weapons.Firearm);
-        AssertUnhurtBy(Shot(victim, Body) with { Shooter = 44 }, victim);
+        AssertUnhurtBy((Shot(victim, Body) with { Shooter = 44 }).FromHand(victim.Raid), victim);
     }
 
     [Fact]
@@ -183,6 +183,7 @@ public sealed class PlayerVsPlayerTests
             TraceEnd = at with { X = at.X + 1000 },
             BoneName = new NetworkName(bone, 0),
         };
-        return new BulletHit(ShooterId, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Player, victim.Player.Pawn, null, result, 19000, at, 0, VictimId);
+        return new BulletHit(ShooterId, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Player, victim.Player.Pawn, null, result, 19000, at, 0, VictimId)
+            .FromHand(victim.Raid);
     }
 }

@@ -1,4 +1,5 @@
 using Ares.Common.Game.Healing;
+using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Raid.World.Inventory.Firing;
 using Ares.Raid.World.Movement;
@@ -60,14 +61,11 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <summary>Technical name of the gun in hand after the latest applied input, or null when no gun is.</summary>
     public string? Firearm => Active(Equipped(), _selected) is { } gun ? Name(gun) : null;
 
-    /// <summary>
-    /// The shot a projectile the client reports a hit of was fired with: the one with its number, else, for a hit that
-    /// arrives before its shot is known, a shot of the gun in hand.
-    /// </summary>
+    /// <summary>Takes the client's report of what a projectile hit: each projectile of a shot is reported once.</summary>
     /// <param name="projectile">The projectile's number.</param>
-    /// <returns>The shot, or null when none is known and no gun is in hand.</returns>
-    public FiredShot? Shot(int projectile) => _shots.Of(projectile)
-        ?? (Active(Equipped(), _selected) is { } gun ? new FiredShot(0, Name(gun), Stats(gun), Stats(gun).Damage, gun.Id) : null);
+    /// <param name="received">The newest input frame that had arrived with the report.</param>
+    /// <returns>The shot it was fired with, or null when no shot has it in flight yet or that input is still to be applied.</returns>
+    public FiredShot? Report(int projectile, uint received) => _frame < received ? null : _shots.Report(projectile, received);
 
     /// <summary>Seconds to put away the item in hand after the latest applied input: its authored put-away time.</summary>
     public double PutAwaySeconds => State(_frame).Current is { Node: { } node } ? QuickUse(node.Asset).UnequipSeconds
@@ -91,12 +89,13 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 PrimaryUseBuffered = _buffer.Buffered,
                 UseDecidesWalk = HealingItemInHand(hand) is not null,
             };
-            if (_active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun))
+            // The gun may have left its slot since the latest input: nothing is in hand then.
+            if (_active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun) || InSlot(active) is not { } item)
             {
                 return held;
             }
 
-            return Aimed(held, gun) with
+            return Aimed(held, gun, Stats(item)) with
             {
                 Weapon = true,
                 Fired = _firedFrame != 0 && _firedFrame == _frame,
@@ -178,9 +177,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     }
 
     /// <summary>The item in hand with what the gun in it says about aiming: every gun aims, and its holder walks meanwhile.</summary>
-    private HeldItemInput Aimed(HeldItemInput held, HeldFirearm gun) => held with
+    private static HeldItemInput Aimed(HeldItemInput held, HeldFirearm gun, FirearmStats stats) => held with
     {
-        Item = held.Item with { WalkOnSecondaryUse = true, ZoomRetriggerDelaySeconds = Stats(gun).Firearm.ZoomRetriggerSeconds },
+        Item = held.Item with { WalkOnSecondaryUse = true, ZoomRetriggerDelaySeconds = stats.Firearm.ZoomRetriggerSeconds },
         EnablesZoom = true,
         ZoomAllowed = gun.AimAllowed,
     };
@@ -189,6 +188,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private void UpdateFirearm(WeaponInput input, HandState hand, bool reloadBlocked, MoodInput mood, WeaponAim? aim, PelletHits? pellets)
     {
         uint frame = input.Frame;
+        LandPellets(aim, pellets, frame);
         foreach (HeldFirearm putAway in _guns.Values.Where(gun => gun.PutAwayAt <= frame))
         {
             PutAway(putAway, putAway.PutAwayAt!.Value);
@@ -231,11 +231,13 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         }
 
         HeldFirearm gun = Get(equipped);
+        FirearmStats stats = Stats(equipped);
         gun.AimAllowed = gun.AllowsAim(mood.Zoom);
-        bool zoomed = !mood.AimBlocked && HeldItemMovement.Aims(mood.Zoom, mood.SecondsSinceAim, Aimed(new HeldItemInput(HeldItemMovementParameters.Default), gun).With(input));
+        HeldItemInput aimed = Aimed(new HeldItemInput(HeldItemMovementParameters.Default), gun, stats).With(input);
+        bool zoomed = !mood.AimBlocked && HeldItemMovement.Aims(mood.Zoom, mood.SecondsSinceAim, aimed);
         Reload(gun, input, frame, reloadBlocked || interacting);
         (int, uint, int, int, int, double, Vector3D?, int) shown = gun.Shown;
-        FiringTick tick = new(frame, gun, Stats(equipped), input, zoomed, _mood.Combat, aim, this) { Pellets = pellets };
+        FiringTick tick = new(frame, gun, stats, input, zoomed, _mood.Combat, aim, this);
         if (frame >= gun.ReadyAt)
         {
             Dispatch(gun, tick, TakeBufferedFireForGun(gun, input, frame, hand));
@@ -249,6 +251,21 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         if (gun.Shown != shown)
         {
             Version++;
+        }
+    }
+
+    /// <summary>The pellets of the latest shot of the gun in hand hit what its client says, even when the gun is on its way out of it.</summary>
+    private void LandPellets(WeaponAim? aim, PelletHits? pellets, uint frame)
+    {
+        if (pellets is null || _active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun) || gun.Firing.Land(pellets, frame) is not { } range)
+        {
+            return;
+        }
+
+        Version++;
+        if (aim is { } from && _shots.Latest(active) is { } shot)
+        {
+            Struck?.Invoke(new PelletStrike(shot, from, pellets, range));
         }
     }
 
@@ -288,6 +305,12 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <summary>The loadout's two weapon slots, each holding a firearm a character can draw (one with a held class), or null.</summary>
     private ContainerItem?[] Equipped() => [.. inventory.Containers[inventory.Loadout].Items.Take(2)
         .Select(item => item is not null && _items.Firearms.ContainsKey(item.AssetIndex) && _items.HeldItemClasses.ContainsKey(item.AssetIndex) ? item : null)];
+
+    /// <summary>The item with an identity in one of the loadout's two weapon slots, or null.</summary>
+    private ContainerItem? InSlot(Guid id) =>
+        Hand(InventoryBlackboard.Firearm1Slot) is { } first && first.Id == id ? first
+        : Hand(InventoryBlackboard.Firearm2Slot) is { } second && second.Id == id ? second
+        : null;
 
     private HeldFirearm Get(ContainerItem item)
     {

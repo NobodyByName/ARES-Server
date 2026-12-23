@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Net.Replication;
 
@@ -45,11 +46,8 @@ public sealed record BulletHit(
     double At,
     long Victim = 0)
 {
-    /// <summary>How many things the bullet hit before this one: a bullet that goes through its targets reports them in order.</summary>
-    public int Order { get; init; }
-
-    /// <summary>How many pellets of one shot this hit stands for: the client reports an energy shotgun's together.</summary>
-    public int Pellets { get; init; } = 1;
+    /// <summary>The shot the bullet comes from, with the damage it deals here; null for a hit that deals none.</summary>
+    public FiredShot? Shot { get; init; }
 
     /// <summary>Name of the hit component: its path inside its outer when the client named it by path, else its id.</summary>
     public string Component => Hit.Component.ByPath ? Hit.Component.Path ?? "" : $"0x{Hit.Component.Guid:x}";

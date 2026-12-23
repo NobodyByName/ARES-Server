@@ -17,9 +17,6 @@ namespace Ares.Raid.World.Inventory.Firing;
 internal readonly record struct FiringTick(uint Frame, HeldFirearm Gun, FirearmStats Stats, WeaponInput Input, bool Zoomed, bool InCombat, WeaponAim? Aim,
     IFirearmMagazine Magazine)
 {
-    /// <summary>What the client says the pellets of its energy shotgun's shot hit; null on a frame that says nothing.</summary>
-    internal PelletHits? Pellets { get; init; }
-
     /// <summary>Whether the trigger is held and allowed to fire.</summary>
     internal bool TriggerHeld => Input is { FireDown: true, FireBlocked: false };
 
@@ -46,12 +43,6 @@ internal interface IFirearmMagazine
     /// <param name="tick">The input frame, with the firearm, the values it fired with and its aim.</param>
     /// <param name="charge">The charge it was fired with, 0 to 1 (<see cref="ShotDamage.At"/>).</param>
     void Fired(in FiringTick tick, double charge);
-
-    /// <summary>The pellets of the firearm's latest shot hit what its client says.</summary>
-    /// <param name="tick">The input frame, with the firearm and its aim.</param>
-    /// <param name="pellets">What they hit.</param>
-    /// <param name="range">How far the shot reaches, in centimetres.</param>
-    void Struck(in FiringTick tick, PelletHits pellets, double range);
 }
 
 /// <summary>
@@ -102,6 +93,12 @@ internal abstract class FirearmFiring
     internal virtual void Update(in FiringTick tick)
     {
     }
+
+    /// <summary>The client says what the pellets of the firearm's latest shot hit.</summary>
+    /// <param name="pellets">What they hit.</param>
+    /// <param name="frame">The input frame that says it.</param>
+    /// <returns>How far the shot reaches, in centimetres; null when no shot waits for its hits.</returns>
+    internal virtual double? Land(PelletHits pellets, uint frame) => null;
 
     /// <summary>Whether the kind lets the character aim in the state the firearm is in.</summary>
     /// <param name="state">The firearm's state (<c>EFireState</c>).</param>

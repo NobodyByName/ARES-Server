@@ -80,7 +80,7 @@ public sealed class ArcHitTests
         ArcPose before = arcs.Pose(arc);
         Assert.True(before.Flying);
         Assert.Equal(default, before.AngularVelocity);
-        session.Raid.BulletHits.Sink!.Hit(Shot(session.Member.Id, arc, before.Location, new Vector3D(0, 1, 0)));
+        session.Raid.BulletHits.Sink!.Hit(Shot(session.Member.Id, arc, before.Location, new Vector3D(0, 1, 0)).FromHand(session.Raid));
 
         ArcHitFlight reaction = Assert.IsType<ArcHitFlight>(arcs.HitFlight(arc));
         Assert.Equal(1, Assert.IsType<ArcHitReactions>(session.Raid.BulletHits.Sink).Applied);

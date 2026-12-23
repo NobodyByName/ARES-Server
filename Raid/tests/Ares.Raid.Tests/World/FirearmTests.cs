@@ -410,8 +410,22 @@ public sealed class FirearmTests
         }
 
         Assert.Null(weapons.Firearm);
-        FiredShot shot = weapons.Shot(1)!;
+        FiredShot shot = weapons.Report(1, 120)!;
         Assert.Equal((LightRifle, 1), (shot.Firearm, shot.Number));
         Assert.Equal(Stats(inventory, gun).Damage.Damage.Physical, shot.Damage.Damage.Physical);
+    }
+
+    [Fact]
+    public void A_gun_moved_out_of_its_slot_is_no_longer_in_hand_before_the_next_input()
+    {
+        (RaidInventory inventory, RaidWeapons weapons, _) = Armed(LightRifle, 30);
+        Assert.True(weapons.HeldItem.Weapon);
+
+        int free = inventory.Containers[inventory.Backpack].Items.ToList().IndexOf(null);
+        Assert.True(inventory.Apply(ShieldTests.Swap(inventory.Loadout, InventoryBlackboard.Firearm1Slot, inventory.Backpack, free), out string? rejection), rejection);
+
+        Assert.False(weapons.HeldItem.Weapon);
+        weapons.Apply(new WeaponInput(Drawn + 1, Fire, 0, 0));
+        Assert.Equal(0, weapons.ShotsFired);
     }
 }

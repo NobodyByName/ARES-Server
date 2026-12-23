@@ -1,4 +1,5 @@
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;
@@ -12,14 +13,15 @@ public sealed class BulletHitTests
 {
     private const int ControllerChannel = 2;
     private const string ComponentPath = "SkeletalMeshStyleComponent_GEN_VARIABLE";
+    private const string Rattler = "DA_Item_AssaultRifle_LowTier_01";
+    private const string Railgun = "DA_Item_Special_Railgun_01";
 
     private static readonly NetFieldTable s_table = new(GameReplication.Catalog, BulletProxyCall.ComponentClass);
 
     [Fact]
     public void A_pawn_hit_on_an_arc_reaches_the_raid_sink_once_committed()
     {
-        ScriptedPlayer session = new();
-        session.Possess();
+        ScriptedPlayer session = Shooting(Rattler, 1);
         WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Wasp, session.Member.Spawn.Location, default)!;
         RecordingSink sink = new();
         session.Raid.BulletHits.Sink = sink;
@@ -29,13 +31,14 @@ public sealed class BulletHitTests
             Component = new NetObjectReference(NetObjectReference.PathGuid, new NetObjectReference(arc.Guid), ComponentPath, 0x1234U),
             BoneName = new NetworkName("Head_01", 0),
         };
-        BulletHitReport report = new(FunctionNames.ServerHandleClientHitOnPawn, 7, 19000f, [hit], [new BulletHitActor(hit.HitObject.Actor, arc.Location, 12.5f)]);
+        BulletHitReport report = new(FunctionNames.ServerHandleClientHitOnPawn, 1, 19000f, [hit], [new BulletHitActor(hit.HitObject.Actor, arc.Location, 12.5f)]);
 
         session.ComponentCall(ControllerChannel, session.Player.Controller, BulletProxyCall.ComponentName, Block(report));
 
         BulletHit landed = Assert.Single(sink.Hits);
-        Assert.Equal((session.Member.Id, FunctionNames.ServerHandleClientHitOnPawn, 7, BulletHitTarget.Arc, arc.Guid, 19000f),
+        Assert.Equal((session.Member.Id, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Arc, arc.Guid, 19000f),
             (landed.Shooter, landed.Function, landed.BulletId, landed.Target, landed.Actor, landed.RangeLeft));
+        Assert.Equal((Rattler, 1), (landed.Shot!.Firearm, landed.Shot.Number));
         Assert.Same(arc, landed.Arc);
         Assert.Equal((ComponentPath, at, (Vector3D?)arc.Location), (landed.Component, landed.ImpactPoint, landed.ActorLocation));
         Assert.Equal((1, 0, 0, 0, 0), session.Channels.BulletHitCounts);
@@ -47,8 +50,7 @@ public sealed class BulletHitTests
     [Fact]
     public void Hits_off_the_arcs_are_sorted_and_undecoded_calls_are_counted_not_rejected()
     {
-        ScriptedPlayer session = new();
-        session.Possess();
+        ScriptedPlayer session = Shooting(Rattler, 2);
         RecordingSink sink = new();
         session.Raid.BulletHits.Sink = sink;
         Vector3D at = session.Member.Spawn.Location;
@@ -63,10 +65,9 @@ public sealed class BulletHitTests
     }
 
     [Fact]
-    public void Each_hit_of_a_report_on_another_players_pawn_damages_that_player_and_one_on_the_shooters_own_pawn_nobody()
+    public void Each_hit_of_a_railguns_shot_on_another_players_pawn_damages_that_player_and_one_on_the_shooters_own_pawn_nobody()
     {
-        ScriptedPlayer shooter = new(loadout: WeaponTests.WithWeapons());
-        shooter.Possess();
+        ScriptedPlayer shooter = Shooting(Railgun, 1);
         ScriptedPlayer victim = new(shooter, 43);
         victim.Possess();
         Vector3D at = victim.Member.Spawn.Location;
@@ -87,18 +88,105 @@ public sealed class BulletHitTests
     }
 
     [Fact]
+    public void A_hit_reported_before_its_shot_is_known_waits_for_it()
+    {
+        ScriptedPlayer session = Shooting(Rattler, 0);
+        RecordingSink sink = new();
+        session.Raid.BulletHits.Sink = sink;
+
+        Report(session, 1, session.Member.Spawn.Location);
+        Assert.Empty(sink.Hits);
+
+        Shoot(session, 1);
+        session.Channels.Commit();
+        Assert.Equal(1, Assert.Single(sink.Hits).Shot!.Number);
+        session.Channels.Commit();
+        Assert.Single(sink.Hits);
+    }
+
+    [Fact]
+    public void A_hit_no_shot_explains_is_dropped()
+    {
+        ScriptedPlayer session = Shooting(Rattler, 0);
+        RecordingSink sink = new();
+        session.Raid.BulletHits.Sink = sink;
+        double now = session.Raid.Clock();
+
+        Report(session, 1, session.Member.Spawn.Location);
+        session.Service(now + 2);
+        session.Channels.Commit();
+        Assert.Contains("no shot fired it", Assert.Single(session.Raid.BulletHits.Events), StringComparison.Ordinal);
+
+        Shoot(session, 1);
+        session.Channels.Commit();
+        Assert.Empty(sink.Hits);
+    }
+
+    [Fact]
+    public void A_plain_bullet_hits_one_thing_once()
+    {
+        ScriptedPlayer session = Shooting(Rattler, 1);
+        RecordingSink sink = new();
+        session.Raid.BulletHits.Sink = sink;
+        Vector3D at = session.Member.Spawn.Location;
+
+        Report(session, 1, at, at);
+        Assert.Single(sink.Hits);
+        Report(session, 1, at);
+        Assert.Single(sink.Hits);
+    }
+
+    [Fact]
+    public void The_raid_flies_a_launchers_rounds_itself_whatever_the_client_reports()
+    {
+        ScriptedPlayer session = Shooting("DA_Item_Launcher_AntiArc_Medium_01", 1);
+        RecordingSink sink = new();
+        session.Raid.BulletHits.Sink = sink;
+
+        Report(session, 1, session.Member.Spawn.Location);
+
+        Assert.Empty(sink.Hits);
+        Assert.Empty(session.Raid.BulletHits.Events);
+    }
+
+    [Fact]
     public void Only_the_first_bullet_calls_keep_their_raw_content()
     {
         ScriptedPlayer session = new();
         session.Possess();
         for (int index = 0; index < BulletHits.RawPayloadLimit + 3; index++)
         {
-            session.ComponentCall(ControllerChannel, session.Player.Controller, BulletProxyCall.ComponentName, Block(new BulletHitReport(FunctionNames.ServerHandleClientHit, index + 1, 5f, [Hit(0, default)], [])));
+            Report(session, index + 1, default(Vector3D));
         }
 
         Assert.Equal(BulletHits.RawPayloadLimit, session.Raid.BulletHits.RawPayloads.Count);
-        Assert.Equal(BulletHits.RawPayloadLimit + 3, session.Raid.BulletHits.Events.Count);
+        Assert.Equal(BulletHits.RawPayloadLimit + 3, session.Channels.BulletHitCounts.World);
     }
+
+    // A player whose gun has fired so many shots.
+    private static ScriptedPlayer Shooting(string gun, int shots)
+    {
+        ScriptedPlayer session = new(loadout: FirearmRig.Loadout(gun, 20));
+        session.Possess();
+        session.Member.Weapons.Apply(new WeaponInput(FirearmRig.Drawn, 0, 0, 0));
+        Shoot(session, shots);
+        return session;
+    }
+
+    // Holds the trigger, aiming, until the gun has fired so many shots.
+    private static void Shoot(ScriptedPlayer session, int shots)
+    {
+        RaidWeapons weapons = session.Member.Weapons;
+        for (uint frame = FirearmRig.Drawn + 1; weapons.ShotsFired < shots; frame++)
+        {
+            Assert.True(frame < FirearmRig.Drawn + 300);
+            weapons.Apply(new WeaponInput(frame, FirearmRig.Fire | FirearmRig.Aim, 0, 0));
+        }
+    }
+
+    private static void Report(ScriptedPlayer session, int projectile, params Vector3D[] hits) =>
+        session.ComponentCall(ControllerChannel, session.Player.Controller, BulletProxyCall.ComponentName,
+            Block(new BulletHitReport(hits.Length > 1 ? FunctionNames.ServerHandleClientPenetrationHits : FunctionNames.ServerHandleClientHit, projectile, 5f, [.. hits.Select(at => Hit(0, at))], [])));
 
     private static HitResult Hit(ulong actor, Vector3D at) => new()
     {

@@ -317,7 +317,6 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             _possessionToCommit = false;
         }
 
-        _bullets.Commit(_raid.BulletHits);
         double now = _raid.Clock();
         _emotes.Commit(_member, _raid.GameData.Emotes, now, _raid.WorldSeconds(now));
         _raid.Pickups.Expire(now);
@@ -421,6 +420,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             _weaponRequests.Clear();
         }
 
+        // After the weapon inputs, which fire the shots the hits come from. Bullets already in the air when the player died
+        // still land.
+        _bullets.Commit(_raid.BulletHits, _member.Weapons, InputFrame ?? 0, now);
         _frames.PublishMotion(this, _input, now);
     }
 

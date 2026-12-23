@@ -189,8 +189,8 @@ public sealed class RaidWorld
         }
     }
 
-    // What the bullet hits' reactions know of the shooter: the shot the bullet comes from, the character's id, where the
-    // character is and the component ARCs target.
+    // What the bullet hits' reactions know of the shooter: the character's id, where the character is and the component
+    // ARCs target.
     private ArcShooter? Shooter(BulletHit hit)
     {
         if (Player(hit.Shooter) is not { } player)
@@ -199,7 +199,7 @@ public sealed class RaidWorld
         }
 
         WorldPlayer? world = State.FindPlayer(player.Id);
-        return new ArcShooter(player.Weapons.Shot(hit.BulletId)?.Behind(hit.Order)?.Together(hit.Pellets), world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished)
+        return new ArcShooter(world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished)
         {
             Weapons = player.Weapons,
         };
@@ -314,7 +314,7 @@ public sealed class RaidWorld
     {
         ArgumentNullException.ThrowIfNull(hit);
         if (Player(hit.Victim) is not { Left: false, Departed: false, Vanished: false } victim || Shooter(hit) is not { } who
-            || who.Shot is not { Damage: { Damage.Physical: > 0 } damage } shot)
+            || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage } shot)
         {
             return null;
         }
@@ -324,18 +324,25 @@ public sealed class RaidWorld
         double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage.Rules, damage, distance);
         PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
         PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
-        if (shot.Burn is { } burn)
-        {
-            string fire = string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm} fire)");
-            BurnSource source = new(fire, shown with { DamageTag = GameData.Data.Names.ThermalDamageTag })
-            {
-                Attacker = hit.Shooter,
-            };
-            _ = victim.Burning.Apply(burn, source, WorldSeconds(Clock()));
-        }
-
+        Ignite(victim, hit.Shooter, shot, shown);
         return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
+    }
+
+    // Sets a player on fire when the shot that hit them does.
+    private void Ignite(RaidPlayer victim, long shooter, FiredShot shot, PlayerHitSource shown)
+    {
+        if (shot.Burn is not { } burn)
+        {
+            return;
+        }
+
+        string fire = string.Create(CultureInfo.InvariantCulture, $"player {shooter} ({shot.Firearm} fire)");
+        BurnSource source = new(fire, shown with { DamageTag = GameData.Data.Names.ThermalDamageTag })
+        {
+            Attacker = shooter,
+        };
+        _ = victim.Burning.Apply(burn, source, WorldSeconds(Clock()));
     }
 
     /// <summary>What a client's hit on an object landed on.</summary>
@@ -349,17 +356,21 @@ public sealed class RaidWorld
     }
 
     // The pellets of a player's energy shotgun hit ARCs and players: a bullet hit for each of them. The client says how
-    // far the pellets went, not their directions, so a hit lies on the shot's middle line.
+    // far the pellets went, not their directions, so a hit lies on the shot's middle line. The parts of one body it names
+    // share the full damage of the shot.
     private void Strike(RaidPlayer player, PelletStrike strike)
     {
+        Dictionary<ulong, int> landed = [];
         foreach (PelletTarget target in strike.Hits.Targets)
         {
             (WorldArc? arc, long victim) = HitBody(player.Id, target.Actor);
-            if (arc is null && victim == 0)
+            int before = landed.GetValueOrDefault(target.Actor);
+            if ((arc is null && victim == 0) || strike.Shot.Together(target.Pellets, before) is not { } shot)
             {
                 continue;
             }
 
+            landed[target.Actor] = before + target.Pellets;
             string? bone = target.Part is not { } part ? null
                 : arc is not null ? Arcs.Health(arc)?.Model.Parts.ElementAtOrDefault(part)?.Bone
                 : GameData.PlayerHitZones.BoneName(part);
@@ -380,7 +391,7 @@ public sealed class RaidWorld
             BulletHits.Add(new BulletHit(player.Id, nameof(PelletHits), strike.Shot.FirstProjectile, arc is not null ? BulletHitTarget.Arc : BulletHitTarget.Player,
                 target.Actor, arc, hit, (float)((1 - target.Distance) * strike.Range), null, Clock(), victim)
             {
-                Pellets = target.Pellets,
+                Shot = shot,
             });
         }
     }

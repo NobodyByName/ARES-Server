@@ -24,22 +24,13 @@ public sealed partial class RaidWeapons : IFirearmMagazine
         HeldFirearm gun = tick.Gun;
         FiredShot shot = new(gun.Shots, Name(Loaded(gun)), tick.Stats, tick.Stats.Damage.At(charge), gun.Id);
         inventory.Fire(gun.Id, tick.Stats.BurnRate);
-        _shots.Add(shot);
+        _shots.Add(shot, tick.Frame);
         _firedFrame = tick.Frame;
         ShotsFired++;
         Fired?.Invoke(shot);
         if (tick is { Aim: { } aim, Stats.Firearm.Projectile.Launched: not null })
         {
             Launched?.Invoke(shot, aim);
-        }
-    }
-
-    /// <inheritdoc/>
-    void IFirearmMagazine.Struck(in FiringTick tick, PelletHits pellets, double range)
-    {
-        if (tick.Aim is { } aim && _shots.Latest(tick.Gun.Id) is { } shot)
-        {
-            Struck?.Invoke(new PelletStrike(shot, aim, pellets, range));
         }
     }
 
@@ -53,10 +44,11 @@ public sealed partial class RaidWeapons : IFirearmMagazine
     public Action<FiredShot, WeaponAim>? Launched { get; set; }
 
     /// <summary>A projectile hit something that takes damage: a beam's damage grows with each hit.</summary>
-    /// <param name="projectile">The projectile's number.</param>
-    public void Landed(int projectile)
+    /// <param name="shot">The shot it was fired with.</param>
+    public void Landed(FiredShot shot)
     {
-        if (_shots.Of(projectile) is { } shot && _guns.TryGetValue(shot.Gun, out HeldFirearm? gun))
+        ArgumentNullException.ThrowIfNull(shot);
+        if (_guns.TryGetValue(shot.Gun, out HeldFirearm? gun))
         {
             gun.Firing.Landed();
         }

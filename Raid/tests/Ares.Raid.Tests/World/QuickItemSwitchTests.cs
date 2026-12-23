@@ -112,6 +112,25 @@ public sealed class QuickItemSwitchTests
         Assert.True(shot is null || shot >= idle, $"A shot on frame {shot} before the Ferro is idle on frame {idle}");
     }
 
+    [Fact]
+    public void The_gun_behind_a_quick_use_item_keeps_its_cooldown()
+    {
+        HealingItemDefinition bandage = HealingItemUseTests.Bandage();
+        (RaidWeapons weapons, Dictionary<Guid, ulong> objects) = Prepare(bandage, bandage);
+        weapons.Apply(new WeaponInput(30, 0, 0, 0), objects);
+        weapons.Apply(new WeaponInput(31, Press, 0, 0), objects);
+        ulong cooldown = FirearmRig.Read(weapons, WeaponProtocol.WeaponFireCooldownField, 31);
+
+        uint frame = 32;
+        for (; weapons.Firearm is not null; frame++)
+        {
+            Assert.True(frame < 31 + Ticks(cooldown));
+            weapons.Apply(new WeaponInput(frame, 0, First, 1), objects);
+        }
+
+        Assert.Equal(cooldown - Elapsed(frame - 1 - 31), FirearmRig.Read(weapons, WeaponProtocol.WeaponFireCooldownField, frame - 1));
+    }
+
     private static (RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) Prepare(HealingItemDefinition first, HealingItemDefinition second)
     {
         RaidInventory inventory = new(TestGameData.Items,

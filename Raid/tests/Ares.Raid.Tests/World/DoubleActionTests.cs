@@ -25,7 +25,7 @@ public sealed class DoubleActionTests
         Assert.Equal(1, weapons.ShotsFired);
         Assert.Equal(Stats(inventory, gun).ClipSize - 1, Loaded(inventory, gun).AmmoInClip);
         Assert.Equal((ulong)WeaponProtocol.FiringState, Read(weapons, WeaponProtocol.WeaponStateField, shot));
-        Assert.Equal(Stats(inventory, gun).Firearm.Damage.Physical, weapons.Shot(1)!.Damage.Damage.Physical);
+        Assert.Equal(Stats(inventory, gun).Firearm.Damage.Physical, weapons.Report(1, shot)!.Damage.Damage.Physical);
     }
 
     [Fact]

@@ -7,12 +7,11 @@ using Ares.Structs.Game.Enemies;
 namespace Ares.Raid.World.Actors;
 
 /// <summary>What the raid knows of a shooter when its bullet hits something.</summary>
-/// <param name="Shot">The shot the bullet was fired with; null when it is unknown and the shooter holds no gun.</param>
 /// <param name="Pawn">Network id of its character, 0 when unknown.</param>
 /// <param name="Location">Where its character is, in world centimetres; null before its movement is known.</param>
 /// <param name="Target">Its character's component ARCs target (<see cref="ArcAiState.TargetComponentName"/>), 0 when unknown.</param>
 /// <param name="Vanished">The shooter vanished (an operator hid them): their hits still push ARCs and damage what they hit, but no ARC is provoked by or hears them.</param>
-public sealed record ArcShooter(FiredShot? Shot, ulong Pawn, Vector3D? Location, ulong Target = 0, bool Vanished = false)
+public sealed record ArcShooter(ulong Pawn, Vector3D? Location, ulong Target = 0, bool Vanished = false)
 {
     /// <summary>Its weapons, which learn of the hits their projectiles land; null when unknown.</summary>
     public RaidWeapons? Weapons { get; init; }
@@ -64,14 +63,14 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
             _playerHit(hit);
         }
 
-        if (hit.Target is BulletHitTarget.Arc or BulletHitTarget.Player)
+        if (hit is { Target: BulletHitTarget.Arc or BulletHitTarget.Player, Shot: { } shot })
         {
-            who?.Weapons?.Landed(hit.BulletId);
+            who?.Weapons?.Landed(shot);
         }
 
         if (who is not { Vanished: true })
         {
-            _arcs.HearBullet(target, from, who?.Shot?.Reach ?? GunshotLoudness.Ordinary, hit.TraceStart, hit.ImpactPoint, hit.At);
+            _arcs.HearBullet(target, from, hit.Shot?.Reach ?? GunshotLoudness.Ordinary, hit.TraceStart, hit.ImpactPoint, hit.At);
         }
     }
 
@@ -90,15 +89,15 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
             point += Double3.From(_arcs.Pose(arc).Location) - Double3.From(seen);
         }
 
-        if (_arcs.ApplyBulletHit(arc, point.ToVector3D(), direction.ToVector3D(), _impacts.Of(who?.Shot?.Firearm)))
+        if (_arcs.ApplyBulletHit(arc, point.ToVector3D(), direction.ToVector3D(), _impacts.Of(hit.Shot?.Firearm)))
         {
             Applied++;
         }
 
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(who?.Location ?? hit.TraceStart)).Length();
         uint pawn = checked((uint)(who?.Pawn ?? 0));
-        _arcs.Shoot(arc, hit.Hit.BoneName.Text, who?.Shot, distance, point.ToVector3D(), pawn);
-        if (who?.Shot?.Burn is { } burn)
+        _arcs.Shoot(arc, hit.Hit.BoneName.Text, hit.Shot, distance, point.ToVector3D(), pawn);
+        if (hit.Shot?.Burn is { } burn)
         {
             _ = _arcs.Ignite(arc, hit.Hit.BoneName.Text, burn, pawn, hit.At);
         }

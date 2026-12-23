@@ -70,7 +70,7 @@ internal sealed class ChargedBurstFiring(ChargedBurstMechanism mechanism) : Wind
     {
         double charged = (ChargeProgress * FullChargeSeconds(longest)) - mechanism.FirstChargeSeconds;
         int extra = (int)Math.Floor((charged / Math.Max(mechanism.SecondsPerExtraShot, Tolerance)) + Tolerance);
-        return Math.Clamp(mechanism.MinBurst + extra, mechanism.MinBurst, longest);
+        return Math.Clamp(mechanism.MinBurst + extra, mechanism.MinBurst, Math.Max(mechanism.MinBurst, longest));
     }
 
     private double FullChargeSeconds(int longest) => mechanism.FirstChargeSeconds + (Math.Max(longest - mechanism.MinBurst, 0) * mechanism.SecondsPerExtraShot);

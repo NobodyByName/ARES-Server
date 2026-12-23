@@ -373,7 +373,7 @@ public sealed class ExperienceTests
         return (arcs, arc, at);
     }
 
-    private static void Hit(ScriptedPlayer session, BulletHit hit) => session.Raid.BulletHits.Sink!.Hit(hit);
+    private static void Hit(ScriptedPlayer session, BulletHit hit) => session.Raid.BulletHits.Sink!.Hit(hit.FromHand(session.Raid));
 
     // The player shoots the ARC's thrusters until it is destroyed.
     private static void KillWith(ScriptedPlayer session, long shooter, WorldArc arc, Vector3D at)

@@ -92,6 +92,50 @@ public sealed class EnergyShotgunTests
     }
 
     [Fact]
+    public void The_parts_of_one_player_share_the_full_damage()
+    {
+        (ScriptedPlayer shooter, ScriptedPlayer victim) = Pair();
+        ulong pawn = victim.Player.Pawn;
+
+        FiredShot shot = Fired(shooter, new PelletTarget(pawn, 4, 1, 0.03), new PelletTarget(pawn, 5, 6, 0.03), new PelletTarget(pawn, 6, 6, 0.03));
+
+        double falloff = ArcDamageCalculator.Falloff(TestGameData.Raid.ArcDamage.Rules, shot.Damage, 300);
+        double[] damage = [.. victim.Member.Hits.Since(0).Select(hit => hit.Outcome.RawDamage)];
+        Assert.Equal(2, damage.Length);
+        Assert.Equal(shot.Damage.Damage.Physical * 2 * falloff, damage.Sum(), 1e-3);
+    }
+
+    [Fact]
+    public void The_hits_of_a_shot_count_when_the_gun_leaves_the_hand_right_after_it()
+    {
+        (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(Shotgun, Rounds);
+        ContainerItem unarmed = inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.UnarmedSlot]!;
+        Dictionary<Guid, ulong> objects = new() { [gun.Id] = 30, [unarmed.Id] = 34 };
+        List<PelletStrike> strikes = [];
+        weapons.Struck = strikes.Add;
+
+        weapons.Apply(new WeaponInput(Press, Fire, 0, 0), objects, aim: s_aim);
+        weapons.Apply(new WeaponInput(Press + 1, 0, 34, 1), objects, aim: s_aim, pellets: new PelletHits(0, [], []));
+
+        Assert.Single(strikes);
+    }
+
+    [Fact]
+    public void A_shot_whose_hits_never_come_stops_waiting_for_them()
+    {
+        (_, RaidWeapons weapons, _) = Armed(Shotgun, Rounds);
+        List<PelletStrike> strikes = [];
+        weapons.Struck = strikes.Add;
+
+        weapons.Apply(new WeaponInput(Press, Fire, 0, 0), aim: s_aim);
+        Run(weapons, Press + 1, Press + 20, 0);
+        Assert.Equal(0UL, Read(weapons, WeaponProtocol.WeaponFlagsField, Press + 20) & PelletHits.AwaitedMask);
+        weapons.Apply(new WeaponInput(Press + 21, 0, 0, 0), aim: s_aim, pellets: new PelletHits(0, [], []));
+
+        Assert.Empty(strikes);
+    }
+
+    [Fact]
     public void The_pellets_on_an_arc_hit_the_part_the_client_names()
     {
         (ScriptedPlayer shooter, _) = Pair();
@@ -118,11 +162,13 @@ public sealed class EnergyShotgunTests
     private static FiredShot Fired(ScriptedPlayer shooter, params PelletTarget[] targets)
     {
         RaidWeapons weapons = shooter.Member.Weapons;
+        FiredShot? fired = null;
+        weapons.Fired += shot => fired = shot;
         WeaponAim aim = s_aim with { From = s_aim.From };
         weapons.Apply(new WeaponInput(Press + 100, 0, 0, 0), aim: aim);
         weapons.Apply(new WeaponInput(Press + 101, Fire, 0, 0), aim: aim);
         weapons.Apply(new WeaponInput(Press + 102, 0, 0, 0), aim: aim, pellets: new PelletHits(0, targets, []));
         Assert.Equal(1, weapons.ShotsFired);
-        return weapons.Shot(1 << 8)!;
+        return fired!;
     }
 }

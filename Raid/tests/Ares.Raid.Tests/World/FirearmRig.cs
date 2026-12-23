@@ -1,4 +1,6 @@
 using Ares.Common.Game.Inventory;
+using Ares.Raid.World;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Inventory;
@@ -72,6 +74,15 @@ internal static class FirearmRig
         };
         return mods.Aggregate(loadout, (current, mod) => WithMod(current, asset, Item(mod).AssetId));
     }
+
+    /// <summary>A shot of the gun in the first weapon slot, or null when there is none.</summary>
+    internal static FiredShot? InHand(RaidInventory inventory) =>
+        inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot] is { } gun && inventory.Firearm(gun) is { } stats
+            ? new FiredShot(1, TestGameData.Items.Carried[gun.AssetIndex].TechnicalName, stats, stats.Damage, gun.Id)
+            : null;
+
+    /// <summary>The hit as one of a shot of the gun its shooter carries.</summary>
+    internal static BulletHit FromHand(this BulletHit hit, RaidWorld raid) => hit with { Shot = raid.Player(hit.Shooter) is { } shooter ? InHand(shooter.Inventory) : null };
 
     /// <summary>Applies one input per frame from <paramref name="from"/> to <paramref name="to"/>, as the client sends them.</summary>
     internal static void Run(RaidWeapons weapons, uint from, uint to, ulong flags)

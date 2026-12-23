@@ -8,7 +8,6 @@ using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Replication;
-using Ares.Structs.Net.Session;
 using static Ares.Raid.Tests.World.FirearmRig;
 
 namespace Ares.Raid.Tests.World;
@@ -89,12 +88,12 @@ public sealed class LauncherTests
     {
         ScriptedPlayer session = Raid();
         FiredShot shot = Shot(Hullcracker);
-        Vector3D from = High(session);
-        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Rocketeer, @from with { X = @from.X + 3000 }, default)!;
+        Vector3D muzzle = High(session);
+        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Rocketeer, muzzle with { X = muzzle.X + 3000 }, default)!;
         ArcHealth health = session.Raid.Arcs.Health(arc)!;
         double full = health.Health[health.Model.FramePartId];
 
-        Land(session, shot, from);
+        Land(session, shot, muzzle);
 
         ProjectileEffect effect = Assert.Single(shot.Stats.Firearm.Projectile!.Effects);
         ArcDamageRules rules = TestGameData.Raid.ArcDamage.Rules;
@@ -111,10 +110,10 @@ public sealed class LauncherTests
     public void One_round_breaks_every_part_of_a_wasp_in_its_blast()
     {
         ScriptedPlayer session = Raid();
-        Vector3D from = High(session);
-        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Wasp, @from with { X = @from.X + 2000 }, default)!;
+        Vector3D muzzle = High(session);
+        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Wasp, muzzle with { X = muzzle.X + 2000 }, default)!;
 
-        Land(session, Shot(Hullcracker), from);
+        Land(session, Shot(Hullcracker), muzzle);
 
         Assert.True(session.Raid.Arcs.IsWreck(arc));
     }
@@ -123,14 +122,14 @@ public sealed class LauncherTests
     public void A_round_is_a_dud_on_a_player_and_passes_the_shooter()
     {
         ScriptedPlayer shooter = Raid();
-        Vector3D from = High(shooter);
+        Vector3D muzzle = High(shooter);
         ScriptedPlayer victim = new(shooter, 43);
         victim.Possess();
-        victim.Settle(30, 100, @from with { X = @from.X + 500, Z = from.Z - 100 });
-        shooter.Settle(30, 100, @from with { X = @from.X + 100, Z = from.Z - 100 });
+        victim.Settle(30, 100, muzzle with { X = muzzle.X + 500, Z = muzzle.Z - 100 });
+        shooter.Settle(30, 100, muzzle with { X = muzzle.X + 100, Z = muzzle.Z - 100 });
         FiredShot shot = Shot(Hullcracker);
 
-        Land(shooter, shot, from);
+        Land(shooter, shot, muzzle);
 
         Assert.Contains("player 0x", Assert.Single(shooter.Raid.Rounds.Events), StringComparison.Ordinal);
         Assert.Equal(0, shooter.Member.Hits.End);
@@ -141,16 +140,16 @@ public sealed class LauncherTests
     public void A_round_shows_the_others_its_flight_and_everyone_where_it_hit()
     {
         ScriptedPlayer shooter = Raid();
-        Vector3D from = High(shooter);
+        Vector3D muzzle = High(shooter);
         ScriptedPlayer other = new(shooter, 43);
         other.Possess();
-        shooter.Settle(30, 100, @from with { Y = @from.Y + 1000 });
-        (_, double at) = other.Settle(30, 100, @from with { Y = @from.Y - 1000 });
+        shooter.Settle(30, 100, muzzle with { Y = muzzle.Y + 1000 });
+        (_, double at) = other.Settle(30, 100, muzzle with { Y = muzzle.Y - 1000 });
         shooter.Service(at);
-        shooter.Raid.Arcs.Spawn(Arcs.Rocketeer, @from with { X = @from.X + 2000 }, default);
+        shooter.Raid.Arcs.Spawn(Arcs.Rocketeer, muzzle with { X = muzzle.X + 2000 }, default);
         FiredShot shot = Shot(Rascal);
 
-        shooter.Raid.Rounds.Launch(Shooter(shooter), shot, new WeaponAim(from, from, new Vector3D(1, 0, 0)), at);
+        shooter.Raid.Rounds.Launch(Shooter(shooter), shot, new WeaponAim(muzzle, muzzle, new Vector3D(1, 0, 0)), at);
         for (int step = 0; step < 20; step++)
         {
             at += 0.03;
@@ -189,8 +188,10 @@ public sealed class LauncherTests
     private static FiredShot Shot(string name)
     {
         (_, RaidWeapons weapons, _) = Armed(name, Rounds);
+        FiredShot? shot = null;
+        weapons.Fired = fired => shot = fired;
         Run(weapons, Press, Press, Fire);
-        return weapons.Shot(1)!;
+        return shot!;
     }
 
     // Launches a round along +X and flies it for a second.
@@ -207,30 +208,12 @@ public sealed class LauncherTests
     }
 
     // The calls of a function on the player's bullet proxy, sent unreliably on its controller's channel.
-    private static List<ActorFieldPayload> Calls(ScriptedPlayer session, string function)
-    {
-        List<ActorFieldPayload> calls = [];
-        foreach (ChannelBunch bunch in session.Sent.Where(bunch => bunch is { Channel: ControllerChannel, Sequence: null }))
-        {
-            BitReader reader = new(bunch.Payload, bunch.PayloadBits);
-            if (reader.ReadBit())
-            {
-                continue;
-            }
-
-            StableSubobjectContent content = StableSubobjectContent.Read(new BitReader(bunch.Payload, bunch.PayloadBits));
-            if (content.Guid != session.Player.BulletProxy)
-            {
-                continue;
-            }
-
-            ActorFieldPayload payload = ActorFieldPayload.Read(new BitReader(content.Content.Payload, content.Content.PayloadBits), s_proxy.Count);
-            if (payload.Index == s_proxy.Field(function).Index)
-            {
-                calls.Add(payload);
-            }
-        }
-
-        return calls;
-    }
+    private static List<ActorFieldPayload> Calls(ScriptedPlayer session, string function) =>
+    [
+        .. session.Sent.Where(bunch => bunch is { Channel: ControllerChannel, Sequence: null } && !new BitReader(bunch.Payload, bunch.PayloadBits).ReadBit())
+            .Select(bunch => StableSubobjectContent.Read(new BitReader(bunch.Payload, bunch.PayloadBits)))
+            .Where(content => content.Guid == session.Player.BulletProxy)
+            .Select(content => ActorFieldPayload.Read(new BitReader(content.Content.Payload, content.Content.PayloadBits), s_proxy.Count))
+            .Where(payload => payload.Index == s_proxy.Field(function).Index),
+    ];
 }

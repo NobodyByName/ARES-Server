@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Inventory;
@@ -10,11 +11,18 @@ namespace Ares.Raid.World.Players;
 /// <summary>
 /// The bullet hits one player's client reports on its bullet proxy component. Calls are decoded and their hits resolved
 /// against the raid's ARCs and the objects this client knows when received; they reach the raid's
-/// <see cref="BulletHits"/> when the packet is committed. A call that does not decode is counted, never rejected.
+/// <see cref="BulletHits"/> once the shot they come from is known, which its input may only tell a little later. A hit no
+/// shot explains does nothing, and a call that does not decode is counted, never rejected.
 /// </summary>
 internal sealed class PlayerBullets
 {
-    private List<BulletHit> _hits = [];
+    /// <summary>Seconds a report waits for its shot.</summary>
+    private const double MostWaited = 1;
+
+    /// <summary>Reports that wait for their shot at most: more than a gun fires meanwhile.</summary>
+    private const int MostWaiting = 128;
+
+    private List<Report> _reports = [];
     private List<string> _notes = [];
     private List<string> _raw = [];
 
@@ -38,7 +46,7 @@ internal sealed class PlayerBullets
     public PlayerBullets Copy()
     {
         PlayerBullets copy = (PlayerBullets)MemberwiseClone();
-        copy._hits = [.. _hits];
+        copy._reports = [.. _reports];
         copy._notes = [.. _notes];
         copy._raw = [.. _raw];
         return copy;
@@ -87,11 +95,13 @@ internal sealed class PlayerBullets
             switch (call)
             {
                 case BulletHitReport report:
-                    for (int order = 0; order < report.Hits.Count; order++)
+                    BulletHit[] hits = [.. report.Hits.Select(hit => Resolve(raid, shooter, report, hit, known, now))];
+                    foreach (BulletHit hit in hits)
                     {
-                        Add(Resolve(raid, shooter, report, report.Hits[order], known, now) with { Order = order });
+                        Count(hit);
                     }
 
+                    _reports.Add(new Report(shooter, report.Id, hits, now));
                     break;
                 case BulletBreakReport broken:
                     WorldHits++;
@@ -102,9 +112,15 @@ internal sealed class PlayerBullets
         }
     }
 
-    /// <summary>Hands the received hits to the raid (the packet was accepted).</summary>
+    /// <summary>
+    /// Hands the hits of the shots the raid knows to it (the packet was accepted, its weapon inputs applied); the others
+    /// wait.
+    /// </summary>
     /// <param name="hits">The raid's bullet hits.</param>
-    public void Commit(BulletHits hits)
+    /// <param name="weapons">The player's weapons, which know the shots.</param>
+    /// <param name="received">The newest input frame that has arrived, which the weapons may only reach with a later packet.</param>
+    /// <param name="now">The raid clock, in seconds.</param>
+    public void Commit(BulletHits hits, RaidWeapons weapons, uint received, double now)
     {
         foreach (string raw in _raw)
         {
@@ -116,14 +132,40 @@ internal sealed class PlayerBullets
             hits.AddNote(note);
         }
 
-        foreach (BulletHit hit in _hits)
-        {
-            hits.Add(hit);
-        }
-
         _raw.Clear();
         _notes.Clear();
-        _hits.Clear();
+        if (_reports.Count == 0)
+        {
+            return;
+        }
+
+        List<Report> waiting = [];
+        foreach (Report report in _reports.Select(arrived => arrived with { Received = arrived.Received ?? received }))
+        {
+            if (weapons.Report(report.Projectile, report.Received ?? received) is { } shot)
+            {
+                Land(hits, report, shot);
+            }
+            else if (now - report.At < MostWaited && waiting.Count < MostWaiting)
+            {
+                waiting.Add(report);
+            }
+            else
+            {
+                hits.AddNote(string.Create(CultureInfo.InvariantCulture, $"{report.Shooter} bullet {report.Projectile}: no shot fired it"));
+            }
+        }
+
+        _reports = waiting;
+    }
+
+    // The hits of one projectile, in the order it went through them.
+    private static void Land(BulletHits hits, Report report, FiredShot shot)
+    {
+        for (int order = 0; order < report.Hits.Count && shot.Behind(order) is { } dealt; order++)
+        {
+            hits.Add(report.Hits[order] with { Shot = dealt });
+        }
     }
 
     private static BulletHit Resolve(RaidWorld raid, long shooter, BulletHitReport report, HitResult hit, IReadOnlySet<ulong> known, double now)
@@ -139,7 +181,7 @@ internal sealed class PlayerBullets
         return new BulletHit(shooter, report.Function, report.Id, target, guid, arc, hit, report.RangeLeft, location, now, victim);
     }
 
-    private void Add(BulletHit hit)
+    private void Count(BulletHit hit)
     {
         switch (hit.Target)
         {
@@ -156,8 +198,6 @@ internal sealed class PlayerBullets
                 UnresolvedHits++;
                 break;
         }
-
-        _hits.Add(hit);
     }
 
     private void Fail(long shooter, string function, InvalidPacketException error)
@@ -167,4 +207,15 @@ internal sealed class PlayerBullets
     }
 
     private static string Describe(Vector3D location) => string.Create(CultureInfo.InvariantCulture, $"({location.X:0},{location.Y:0},{location.Z:0})");
+
+    /// <summary>What one projectile hit.</summary>
+    /// <param name="Shooter">The shooting player's id.</param>
+    /// <param name="Projectile">The projectile's number.</param>
+    /// <param name="Hits">Its hits, in the order it went through them.</param>
+    /// <param name="At">Raid clock at which the report arrived, in seconds.</param>
+    private sealed record Report(long Shooter, int Projectile, IReadOnlyList<BulletHit> Hits, double At)
+    {
+        /// <summary>The newest input frame that had arrived with its packet; null until the packet is accepted.</summary>
+        public uint? Received { get; init; }
+    }
 }

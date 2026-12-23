@@ -75,13 +75,14 @@ public sealed class BeamRifleTests
         BeamMechanism mechanism = Mechanism(inventory, gun);
         uint start = Press + (uint)Ceiling(Units(mechanism.ChargeSeconds));
         Run(weapons, Press, start, Fire);
-        double cold = weapons.Shot(1)!.Damage.Damage.Physical;
+        FiredShot first = weapons.Report(1, start)!;
+        double cold = first.Damage.Damage.Physical;
         Assert.Equal(stats.Damage.At(0).Damage.Physical, cold, 1e-9);
 
         // Enough hits fill the ramp; the next shot deals the most.
         for (int hit = 0; hit < 20; hit++)
         {
-            weapons.Landed(1);
+            weapons.Landed(first);
         }
 
         uint next = start + 1;
@@ -92,7 +93,7 @@ public sealed class BeamRifleTests
         }
 
         double most = stats.Damage.At(1).Damage.Physical;
-        Assert.InRange(weapons.Shot(2)!.Damage.Damage.Physical, most * 0.98, most);
+        Assert.InRange(weapons.Report(2, next - 1)!.Damage.Damage.Physical, most * 0.98, most);
         Assert.True(most > cold);
         Assert.InRange(ReadOwn(weapons, FirearmNodes.BeamRampField, next - 1), 245UL, 255UL);
         Assert.Equal(PawnSlideState.TimeBias + ((next - 1) * (ulong)Tick), ReadOwn(weapons, FirearmNodes.BeamRampTimeField, next - 1));
@@ -108,11 +109,11 @@ public sealed class BeamRifleTests
         (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(BeamRifle, Rounds);
         uint start = Press + (uint)Ceiling(Units(Mechanism(inventory, gun).ChargeSeconds));
         Run(weapons, Press, start, Fire);
-        weapons.Landed(1);
+        weapons.Landed(weapons.Report(1, start)!);
         Run(weapons, start + 1, start + 30, Fire);
 
         Assert.True(weapons.ShotsFired > 1);
-        Assert.Equal(Stats(inventory, gun).Damage.Damage.Physical, weapons.Shot(2)!.Damage.Damage.Physical);
+        Assert.Equal(Stats(inventory, gun).Damage.Damage.Physical, weapons.Report(2, start + 30)!.Damage.Damage.Physical);
     }
 
     private static BeamMechanism Mechanism(RaidInventory inventory, ContainerItem gun) => Assert.IsType<BeamMechanism>(Stats(inventory, gun).Firearm.Mechanism);

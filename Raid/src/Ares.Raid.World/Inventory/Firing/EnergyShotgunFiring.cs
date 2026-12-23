@@ -13,11 +13,16 @@ internal sealed class EnergyShotgunFiring(EnergyShotgunMechanism mechanism) : Tr
     /// <summary>How the range falls from the narrowest to the widest spread: the client's own exponent.</summary>
     private const double RangeExponent = 0.25;
 
+    /// <summary>The ticks a shot waits for its hits; the input that says them may be lost.</summary>
+    private const uint MostTicks = 10;
+
     private IReadOnlyList<PendulumValue> _latest = [];
-    private bool _awaited;
+
+    /// <summary>The frame of a shot whose hits are not known yet.</summary>
+    private uint? _awaited;
 
     /// <inheritdoc/>
-    internal override ulong NodeFlags => _awaited ? PelletHits.AwaitedMask : 0;
+    internal override ulong NodeFlags => _awaited is not null ? PelletHits.AwaitedMask : 0;
 
     /// <inheritdoc/>
     internal override IEnumerable<PendulumValue> NodeValues() => _latest;
@@ -26,19 +31,32 @@ internal sealed class EnergyShotgunFiring(EnergyShotgunMechanism mechanism) : Tr
     internal override void Update(in FiringTick tick)
     {
         base.Update(tick);
-        if (_awaited && tick.Pellets is { } pellets)
+        if (_awaited is not { } shot || tick.Frame - shot <= MostTicks)
         {
-            _awaited = false;
-            _latest = pellets.NodeValues;
-            Revision++;
-            tick.Magazine.Struck(tick, pellets, double.Lerp(mechanism.NarrowRange, mechanism.WideRange, Math.Pow(pellets.Spread, RangeExponent)));
+            return;
         }
+
+        _awaited = null;
+        Revision++;
+    }
+
+    /// <inheritdoc/>
+    internal override double? Land(PelletHits pellets, uint frame)
+    {
+        if (_awaited is not { } shot || frame - shot > MostTicks)
+        {
+            return null;
+        }
+
+        _awaited = null;
+        _latest = pellets.NodeValues;
+        return double.Lerp(mechanism.NarrowRange, mechanism.WideRange, Math.Pow(pellets.Spread, RangeExponent));
     }
 
     /// <inheritdoc/>
     private protected override void Shoot(in FiringTick tick)
     {
         base.Shoot(tick);
-        _awaited = true;
+        _awaited = tick.Frame;
     }
 }

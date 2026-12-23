@@ -92,8 +92,10 @@ public sealed class RailgunTests
     {
         (RaidInventory inventory, RaidWeapons weapons, ContainerItem gun) = Armed(Railgun, Rounds);
         RailgunMechanism mechanism = Mechanism(inventory, gun);
+        FiredShot? fired = null;
+        weapons.Fired = first => fired ??= first;
         Run(weapons, Press, Press + 200, Fire | Aim);
-        FiredShot shot = weapons.Shot(1)!;
+        FiredShot shot = fired!;
 
         Assert.Equal(Stats(inventory, gun).Damage.Damage.Physical, shot.Damage.Damage.Physical);
         Assert.Equal(shot.Damage.Damage.Physical, shot.Behind(0)!.Damage.Damage.Physical);

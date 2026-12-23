@@ -156,8 +156,7 @@ public sealed class ShotEffectsTests
         return session;
     }
 
-    // The shot a gun fires, whatever state it is in.
-    private static FiredShot Shot(string name, params string[] mods) => FirearmRig.Armed(name, 20, 0, mods).Weapons.Shot(1)!;
+    private static FiredShot Shot(string name, params string[] mods) => InHand(FirearmRig.Armed(name, 20, 0, mods).Inventory)!;
 
     private static BulletHit Hit(BulletHitTarget target, Vector3D at, string bone)
     {
@@ -170,6 +169,6 @@ public sealed class ShotEffectsTests
             TraceEnd = at with { X = at.X + 1000 },
             BoneName = new NetworkName(bone, 0),
         };
-        return new BulletHit(ShooterId, FunctionNames.ServerHandleClientHitOnPawn, 1, target, 0, null, result, 19000, at, 0);
+        return new BulletHit(ShooterId, FunctionNames.ServerHandleClientHitOnPawn, 1, target, 0, null, result, 19000, at, 0) { Shot = Shot(Incendiary) };
     }
 }
