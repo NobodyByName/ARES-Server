@@ -64,6 +64,9 @@ public sealed class InputHistory
     /// <returns>The copy.</returns>
     public InputHistory Copy() => new() { _frames = new Dictionary<uint, Dictionary<int, PendulumSlot>>(_frames), Latest = Latest, Focus = Focus, Weapons = Weapons };
 
+    /// <summary>Frames kept.</summary>
+    public int Count => _frames.Count;
+
     /// <summary>Whether a frame has arrived and is still kept; frame 0, the defaults a first payload is coded against, always is.</summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>True when the frame is known.</returns>
@@ -229,8 +232,9 @@ public sealed class InputHistory
 
     /// <summary>Reads a payload.</summary>
     /// <param name="payload">The payload.</param>
+    /// <param name="needed">Whether input not read yet is coded against a frame, which then stays known however old it is.</param>
     /// <returns>Its latest frame (null when it carries none), new interaction requests and new inventory requests.</returns>
-    public (uint? Latest, IReadOnlyList<InteractionRequest> Requests, IReadOnlyList<InventoryRequest> Inventory) Read(byte[] payload)
+    public (uint? Latest, IReadOnlyList<InteractionRequest> Requests, IReadOnlyList<InventoryRequest> Inventory) Read(byte[] payload, Func<uint, bool>? needed = null)
     {
         ArgumentNullException.ThrowIfNull(payload);
         BitReader reader = new(payload);
@@ -293,7 +297,7 @@ public sealed class InputHistory
             _frames[number] = frame;
         }
 
-        _frames = _frames.Where(entry => entry.Key == 0 || entry.Key + KeptFrames >= Latest).ToDictionary();
+        _frames = _frames.Where(entry => entry.Key == 0 || entry.Key + KeptFrames >= Latest || needed?.Invoke(entry.Key) == true).ToDictionary();
         return (header.Latest, requests, inventory);
     }
 

@@ -756,7 +756,7 @@ public sealed class WeaponTests
     }
 
     /// <summary>Spends the round a raid starts with, so a test can reload from an empty gun.</summary>
-    private static void Empty(RaidInventory inventory) =>
+    internal static void Empty(RaidInventory inventory) =>
         Assert.True(inventory.SetChamber(inventory.Containers[inventory.Loadout].Items[0]!.Id, 0));
 
     private static InventoryCommand Swap(int from, int fromSlot, int to, int toSlot) => new(InventoryCommandType.SwapItems,

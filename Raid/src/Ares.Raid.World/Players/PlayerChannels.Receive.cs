@@ -103,12 +103,40 @@ public sealed partial class PlayerChannels
             return false;
         }
 
+        // What waited comes first: read after newer input, its requests would count as old.
+        double now = _raid.Clock();
+        ReadDueInput(now);
+        ReadInput(payload, now);
+        return true;
+    }
+
+    // Reads the waiting input that the raid's clock has reached.
+    private void ReadDueInput(double now)
+    {
+        while (_pace.TakeDue(ClientTime(now)) is { } due)
+        {
+            ReadInput(due, now);
+        }
+    }
+
+    // The raid's clock as the clients saw it: theirs went on whenever it stood still.
+    private double ClientTime(double now) => now + _raid.ClockPauses.Missed;
+
+    // Reads an input payload, or lets it wait while its frames are ahead of the raid's clock.
+    private void ReadInput(byte[] payload, double now)
+    {
         try
         {
-            (uint? latest, IReadOnlyList<InteractionRequest> requests, IReadOnlyList<InventoryRequest> inventory) = _input.Read(payload);
+            if (_pace.Holds(payload, _input, ClientTime(now)))
+            {
+                return;
+            }
+
+            (uint? latest, IReadOnlyList<InteractionRequest> requests, IReadOnlyList<InventoryRequest> inventory) = _input.Read(payload, _pace.Needs);
             if (latest is { } frame && (InputFrame is null || frame > InputFrame))
             {
                 InputFrame = frame;
+                _pace.Start(frame, ClientTime(Phase < DeliveryPhase.PawnOpenPending ? now : _pawnSpawnedAt));
             }
 
             _requests.AddRange(requests);
@@ -128,8 +156,6 @@ public sealed partial class PlayerChannels
             InputDecodeFailures++;
             LastInputDecodeError = error.Message;
         }
-
-        return true;
     }
 
     [GeneratedRegex("^/Game/[A-Za-z_0-9/]+$")]

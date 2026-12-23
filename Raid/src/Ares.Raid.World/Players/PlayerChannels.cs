@@ -66,6 +66,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private Dictionary<string, int> _ignoredCalls = new(StringComparer.Ordinal);
 
     private InputHistory _input = new();
+    private InputPace _pace = new();
     private ReliableKey[] _inputAckKeys = [];
     private bool _correctionExported;
     private uint? _inputAckSent;
@@ -154,7 +155,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _popupsSent = member.Experience.PopupsEnd;
     }
 
-    /// <summary>Latest client input frame received.</summary>
+    /// <summary>Latest client input frame read; input ahead of the raid's clock is not (<see cref="InputPace"/>).</summary>
     public uint? InputFrame { get; private set; }
 
     // The families of world actors on this connection, in the order they are serviced. The flares come after the other
@@ -192,6 +193,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._visibleLevels = new HashSet<string>(_visibleLevels, StringComparer.Ordinal);
         copy._ignoredCalls = new Dictionary<string, int>(_ignoredCalls, StringComparer.Ordinal);
         copy._input = _input.Copy();
+        copy._pace = _pace.Copy();
         copy._requests = [.. _requests];
         copy._inventoryRequests = [.. _inventoryRequests];
         copy._weaponRequests = [.. _weaponRequests];
@@ -373,6 +375,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         double now = _raid.Clock();
+        ReadDueInput(now);
         _emotes.Commit(_member, _raid.GameData.Emotes, now, _raid.WorldSeconds(now));
         _raid.Pickups.Expire(now);
         if (_departure.Departed)

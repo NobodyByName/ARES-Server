@@ -41,6 +41,7 @@ internal sealed class ScriptedPlayer
     private int _pawnSequence = ReceiverSeed & (ChannelBunch.SequenceCount - 1);
     private ulong _focus;
     private Vector3D? _position;
+    private (uint Frame, double At)? _firstInput;
     private readonly Dictionary<uint, (sbyte Forward, MovementButtons Buttons)> _movementInputs = [];
     private readonly Dictionary<uint, InventoryCommand> _inventoryInputs = [];
     private readonly Dictionary<(int Channel, int Sequence), ChannelBunch> _pieces = [];
@@ -55,7 +56,7 @@ internal sealed class ScriptedPlayer
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
         gameData ??= TestGameData.Raid;
         Worlds = new RaidWorlds(gameData, () => _now[0], gameData.Map.WorldName == GameNames.Maps.Dam ? Lighting : null, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision,
-            condition: condition);
+            condition: condition, wallClock: () => _now[0] + ClockStoodStill);
         Principal = new SessionPrincipal(42, MatchId);
         // The rest of the party brings nothing.
         IReadOnlyList<PlayerLoadout>? loadouts = loadout is null ? null
@@ -80,6 +81,9 @@ internal sealed class ScriptedPlayer
         Io = new ChannelIo(new ReliableSender(SenderSeed), new ReliableReceiver(ReceiverSeed));
         Channels = Start();
     }
+
+    // How far the time of day is ahead of the raid's clock, which stood still while the machine slept.
+    public double ClockStoodStill { get; set; }
 
     public SessionPrincipal Principal { get; }
 
@@ -408,16 +412,33 @@ internal sealed class ScriptedPlayer
         }
 
         _weaponInputs[latest] = weaponFlags;
+        double now = Now;
+        if (!CountsFramesTooFast)
+        {
+            _firstInput ??= (latest, now);
+            Now = Math.Max(now, _firstInput.Value.At + ((latest - (double)_firstInput.Value.Frame - InputPace.SlackFrames) * PawnBlackboard.TickSeconds));
+        }
+
         Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw));
         (_focus, _position) = (focus, position);
         Channels.Commit();
+        Now = now;
     }
+
+    /// <summary>
+    /// Whether the client's frames may run ahead of the raid's clock. A test that plays many frames at once means the time they
+    /// take to have passed: by default the clock is that far while the raid takes them.
+    /// </summary>
+    public bool CountsFramesTooFast { get; init; }
 
     /// <summary>From <paramref name="frame"/> on, the input names <paramref name="target"/> as the item wanted in hand, like the client's equip requests.</summary>
     public void Equip(uint frame, ulong target, byte change) => _equipInputs[frame] = (target, change);
 
     public static byte[] InventoryPayload(uint baseline, uint latest, InventoryCommand command) =>
         InputPayload(baseline, latest, null, (0, 0), (null, null), new Dictionary<uint, InventoryCommand> { [latest] = command });
+
+    // Frames that ask for nothing.
+    public static byte[] StandingPayload(uint baseline, uint latest) => InputPayload(baseline, latest, null, (0, 0), (null, null), []);
 
     // The client's input history: a header and the last frames, every slot at its descriptor default
     // (the new frames optionally report a position and focus a button, and the latest frame optionally presses one).
@@ -430,7 +451,7 @@ internal sealed class ScriptedPlayer
         writer.WriteBounded(baseline, PendulumFrames.BaselineRange);
         PendulumFrames.WriteRelative(writer, latest, baseline);
         Dictionary<int, PendulumSlot> previous = baseline == 0 ? [] : Slots(baseline);
-        for (uint frame = Math.Max(baseline + 1, latest - 2); frame <= latest; frame++)
+        for (uint frame = Math.Max(baseline + 1, Math.Max(latest, 2) - 2); frame <= latest; frame++)
         {
             Dictionary<int, PendulumSlot> current = Slots(frame);
             PendulumCodec.Input.WriteFrame(writer, current.Values, previous);
@@ -554,7 +575,8 @@ internal sealed class ScriptedPlayer
     }
 
     // Join, possession, the map and the usable door's cell visible, and the first input frames, up to the given one.
-    public void Possess(uint latest = 30)
+    // Joins up to the first input, which arrives some seconds after the client got its character.
+    public void Possess(uint latest = 30, double after = 0)
     {
         Flush("start");
         Call(FunctionNames.ServerNotifyHasLoadedInitialLevels, []);
@@ -562,6 +584,7 @@ internal sealed class ScriptedPlayer
         Call(FunctionNames.ServerAcknowledgePossession, new Dictionary<string, object?> { [PropertyNames.P] = Player.Pawn });
         ReportVisible((Raid.GameData.Map.MapPackage, true, true), (Door.Cell, true, false));
         Flush("possession and visibility");
+        Now += after;
         Input(0, latest);
     }
 

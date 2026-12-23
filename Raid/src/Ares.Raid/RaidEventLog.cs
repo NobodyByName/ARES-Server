@@ -34,6 +34,12 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
             LogMissingSwitchItems(raid);
         }
 
+        // The machine slept or was paused.
+        foreach (string entry in raid.ClockPauses.Events.Take())
+        {
+            log.Write("raid_clock_pause", entry);
+        }
+
         foreach (string entry in raid.Pickups.Events.Skip(_raid.Pickups))
         {
             log.Write("raid_pickup", entry);

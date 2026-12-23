@@ -103,6 +103,7 @@ public sealed partial class RaidWorld
             Downed = player => Player(player)?.Vitals.IsDbno == true,
         };
         Clock = worlds.Clock;
+        ClockPauses = new ClockPauses(worlds.WallClock);
         FramesSection = worlds.Profile.Section(PlayerProfileGroup, "frames");
         FamilySections = worlds.Profile.Sections(PlayerProfileGroup);
         Timer = new RaidTimer(round);
@@ -694,6 +695,9 @@ public sealed partial class RaidWorld
     /// <summary>Monotonic clock in seconds.</summary>
     public Func<double> Clock { get; }
 
+    /// <summary>The time <see cref="Clock"/> stood still. Used on the game loop only.</summary>
+    public ClockPauses ClockPauses { get; }
+
     /// <summary>The raid's session timer: the time left before it ends. Used on the game loop only.</summary>
     public RaidTimer Timer { get; }
 
@@ -707,6 +711,7 @@ public sealed partial class RaidWorld
     public void Tick(double now)
     {
         _ticked = true;
+        ClockPauses.Advance(now);
         AdvanceShared(now);
         Populate(now);
     }

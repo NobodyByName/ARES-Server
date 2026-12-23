@@ -25,7 +25,7 @@ internal interface IPlayerChannelsContext
     /// <summary>Where the actor delivery stands.</summary>
     DeliveryPhase Phase { get; }
 
-    /// <summary>Latest client input frame received.</summary>
+    /// <summary>Latest client input frame read; input ahead of the raid's clock is not (<see cref="InputPace"/>).</summary>
     uint? InputFrame { get; }
 
     /// <summary>The object the client focuses in its latest input frame (its prompt shows), or 0.</summary>

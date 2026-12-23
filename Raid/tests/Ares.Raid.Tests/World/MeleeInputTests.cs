@@ -5,6 +5,7 @@ using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 
 namespace Ares.Raid.Tests.World;
 
@@ -273,11 +274,12 @@ public sealed class MeleeInputTests
         // A packet, which carries at most the last three frames: the ones before them are lost.
         public void Step(uint lost = 0) => Send(_frame + (lost == 0 ? 1 : lost + 3), Allowed);
 
+        // The raid's clock goes on by at least the time the frames take.
         private void Send(uint latest, ulong flags)
         {
             Session.AcknowledgeSent();
             Session.Input(_frame, latest, position: Feet, weaponFlags: flags);
-            Session.Service(Now += 0.05);
+            Session.Service(Now += Math.Max(0.05, (latest - _frame) * PawnBlackboard.TickSeconds));
             _frame = latest;
         }
     }

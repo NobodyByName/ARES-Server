@@ -34,7 +34,8 @@ collects each player's result when they leave. The process stops once its raid i
 3. Every server tick, `RaidWorld.Tick` advances what the players share, then each player's `PlayerChannels.Service` sends
    what changed for them.
 4. A client's packet is worked out on a copy of its connection (`Receive`), which replaces the original once the whole
-   packet was good. Nothing outside the copy may change before `Commit`.
+   packet was good. Nothing outside the copy may change before `Commit`. Input ahead of the raid's clock waits there, as
+   if it had arrived later (`InputPace`).
 5. A player who gets out or dies leaves the raid. `RaidAllocations` keeps their result until Host confirms it,
    for ten minutes at most.
 

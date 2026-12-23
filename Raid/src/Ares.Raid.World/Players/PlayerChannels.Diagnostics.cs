@@ -19,6 +19,9 @@ public sealed partial class PlayerChannels
     /// <summary>Reason the latest undecoded input payload was rejected, if any.</summary>
     public string? LastInputDecodeError { get; private set; }
 
+    /// <summary>How far the client's input frames ran ahead of the raid's clock, once some had to wait for it (<see cref="InputPace"/>).</summary>
+    public string? InputAhead => _pace.Ahead;
+
     /// <summary>The newest weapon controls the client sent: what it holds or wants to equip.</summary>
     public WeaponInput? LatestWeaponInput { get; private set; }
 

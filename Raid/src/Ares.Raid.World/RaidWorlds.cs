@@ -44,9 +44,11 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     /// <param name="collision">The map's static collision, or null when the operator has none; each raid indexes it.</param>
     /// <param name="profile">Where the game loop's section times go; a private one by default.</param>
     /// <param name="condition">The map condition every raid is under, one of the game data's (<see cref="GameDataSet.MapConditions"/>); null for regular raids.</param>
+    /// <param name="wallClock">The time of day in seconds, which goes on while the machine sleeps; the system's by default.</param>
     public RaidWorlds(RaidGameData gameData, Func<double> clock, string? lighting = null, Func<int>? random = null, LootSpawnRules? lootRules = null,
-        MapCollision? collision = null, LoopProfile? profile = null, RoundConfiguration? condition = null)
+        MapCollision? collision = null, LoopProfile? profile = null, RoundConfiguration? condition = null, Func<double>? wallClock = null)
     {
+        WallClock = wallClock ?? (() => (DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds);
         Profile = profile ?? new LoopProfile();
         GameData = gameData ?? throw new ArgumentNullException(nameof(gameData));
         Clock = clock ?? throw new ArgumentNullException(nameof(clock));
@@ -107,6 +109,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     internal RoundConfiguration? Condition { get; }
 
     internal Func<double> Clock { get; }
+
+    internal Func<double> WallClock { get; }
 
     internal WorldImports Imports { get; }
 
