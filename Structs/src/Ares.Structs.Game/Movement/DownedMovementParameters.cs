@@ -150,7 +150,11 @@ public static class PawnDownedNodeState
     /// <returns>The stored value.</returns>
     public static ulong MaxMoveSpeed(double speed) => (ulong)Math.Clamp(Math.Round(speed * LargestStoredScalar / MaxMoveSpeedRange), 0, LargestStoredScalar);
 
-    /// <summary>Field holding the node time of the first tick without the downed status, zero before.</summary>
+    /// <summary>
+    /// Field holding when the character began to stand up: <see cref="PawnSlideState.TimeBias"/> plus the time from the node's
+    /// start to the first tick without the downed status, zero before. The client holds the character for
+    /// <see cref="DownedMovementParameters.OutOfDownedSeconds"/> from then on.
+    /// </summary>
     public const int OutOfDownedTimeField = 7;
 
     /// <summary>Field holding the node's flags, the knocked-out flag among them.</summary>

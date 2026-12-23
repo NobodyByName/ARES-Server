@@ -200,6 +200,24 @@ public sealed class DeathMovementTests
     }
 
     [Fact]
+    public void A_frame_while_a_character_stands_up_tells_when_that_began_in_the_downed_nodes_own_time()
+    {
+        (CharacterSimulation simulation, uint frame) = Lying();
+        int steps = simulation.State.Downed!.Node.Ticks;
+        PendulumSlot lying = Frame(simulation.State, frame)[simulation.State.Nodes.Death!.Value.Downed];
+        Assert.Equal(PawnSlideState.TimeBias, Integer(lying, PawnDownedNodeState.DescriptorId, PawnDownedNodeState.OutOfDownedTimeField));
+
+        // The client holds the character until two seconds of the node's time after this one: a time of the raid instead
+        // would hold it for minutes.
+        for (uint tick = frame + 1; tick <= frame + 20; tick++)
+        {
+            CharacterState standing = Step(simulation, tick, VitalInput.Alive, 0, 0);
+            PendulumSlot node = Frame(standing, tick)[standing.Nodes.Death!.Value.Downed];
+            Assert.Equal(PawnSlideState.TimeBias + ((ulong)(steps + 1) * 20), Integer(node, PawnDownedNodeState.DescriptorId, PawnDownedNodeState.OutOfDownedTimeField));
+        }
+    }
+
+    [Fact]
     public void A_character_revived_during_its_death_animation_finishes_it_then_stands_up_through_the_downed_node()
     {
         (CharacterSimulation simulation, uint frame) = Walking();

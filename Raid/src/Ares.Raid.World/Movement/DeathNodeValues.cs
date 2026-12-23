@@ -77,8 +77,8 @@ internal static class DeathNodeValues
             ];
             if (down is { Node.OutOfDownedTick: > 0 })
             {
-                values.Add(new PendulumIntegerValue(PawnDownedNodeState.OutOfDownedTimeField,
-                    Time(death.DownedStart + (uint)down.Node.OutOfDownedTick)));
+                // Counted from the node's start, unlike the start itself.
+                values.Add(new PendulumIntegerValue(PawnDownedNodeState.OutOfDownedTimeField, Time((uint)down.Node.OutOfDownedTick)));
             }
 
             return new PendulumSlot(slot, position, 1, PawnDownedNodeState.DescriptorId, PendulumCodec.Default.Value(PawnDownedNodeState.DescriptorId, values));
