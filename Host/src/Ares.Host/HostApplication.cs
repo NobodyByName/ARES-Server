@@ -1,6 +1,5 @@
 using System.Net.WebSockets;
 using System.Security.Cryptography;
-using Ares.Common.CommandLine;
 using Ares.Common.Game.Content;
 using Ares.Common.GameData;
 using Ares.Common.Logging;
@@ -70,10 +69,9 @@ public static class HostApplication
 
         HostDatabase database = new(settings.MongoDbUri, settings.MongoDbDatabase);
         RaidScenarios scenarios = RaidScenarios.Of(gameData, settings.RaidMaps);
-        if (configuration.Raids?.Lighting is { } lighting && !scenarios.All.Any(scenario => scenario.Lightings.Contains(lighting)))
+        if (configuration.Raids?.Lighting is { } lighting)
         {
-            throw new CommandLineException($"--raid-lighting: no offered map has {lighting}; they have "
-                + string.Join(", ", scenarios.All.SelectMany(scenario => scenario.Lightings).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)));
+            scenarios.RequireLighting(lighting);
         }
 
         raidStarter ??= configuration.Raids is { } launch ? new RaidProcesses(launch, scenarios, log) : null;

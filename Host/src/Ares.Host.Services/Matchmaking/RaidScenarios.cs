@@ -60,6 +60,18 @@ public sealed class RaidScenarios
     /// <returns>The scenario, or null when Host does not offer it.</returns>
     public RaidScenario? Find(string? name) => name is null ? null : _byName.GetValueOrDefault(name);
 
+    /// <summary>Refuses a lighting for the raids that none of the scenarios could have.</summary>
+    /// <param name="lighting">Tag of the lighting.</param>
+    /// <exception cref="CommandLineException">No scenario's map has it.</exception>
+    public void RequireLighting(string lighting)
+    {
+        if (!All.Any(scenario => scenario.Lightings.Contains(lighting)))
+        {
+            throw new CommandLineException($"--raid-lighting: no offered map has {lighting}; they have "
+                + string.Join(", ", All.SelectMany(scenario => scenario.Lightings).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)));
+        }
+    }
+
     // The map selection places a scenario on the map by its location's asset id.
     private static RaidScenario Regular(RaidMap map, MapData data) => new(
         new MatchmakingScenario(

@@ -1,8 +1,11 @@
+using System.Net;
 using System.Text.Json;
 using Ares.Common.CommandLine;
+using Ares.Common.Game;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Host.Services.Matchmaking;
+using Ares.Structs.Backend.Matchmaking;
 using Ares.Structs.Game;
 using Ares.Structs.Game.World;
 
@@ -55,12 +58,34 @@ public sealed class RaidScenariosTests
         {
             LightingScenarios =
             [
-                new("Lighting.Day", 2, [map.GameMode.LocationTag], "/Game/Day", 1),
-                new("Lighting.Night", 0, [map.GameMode.LocationTag], "/Game/Night", 2),
-                new("Lighting.Elsewhere", 1, ["GameMode.Location.Elsewhere"], "/Game/Elsewhere", 3),
+                new LightingScenario("Lighting.Day", 2, [map.GameMode.LocationTag], "/Game/Day", 1),
+                new LightingScenario("Lighting.Night", 0, [map.GameMode.LocationTag], "/Game/Night", 2),
+                new LightingScenario("Lighting.Elsewhere", 1, ["GameMode.Location.Elsewhere"], "/Game/Elsewhere", 3),
             ],
         }).Build();
 
-        Assert.Equal(["Lighting.Day"], RaidScenarios.Of(data).Find("TheDam")!.Lightings);
+        RaidScenarios scenarios = RaidScenarios.Of(data);
+        Assert.Equal(["Lighting.Day", "Lighting.Elsewhere"], scenarios.Find("TheDam")!.Lightings);
+
+        scenarios.RequireLighting("Lighting.Day");
+        CommandLineException error = Assert.Throws<CommandLineException>(() => scenarios.RequireLighting("Lighting.Night"));
+        Assert.Contains("no offered map has Lighting.Night; they have Lighting.Day, Lighting.Elsewhere", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_raid_starts_on_the_map_of_its_scenario_with_the_set_lighting_only_where_the_map_has_it()
+    {
+        RaidLaunch launch = new("ARES-Raid", "token", "secret", IPAddress.Loopback, "host", 7777, 17778, 16, 60, "Lighting.Day", RaidSettings.Default, null, "content");
+        MatchmakingScenario menu = RaidScenarios.Of(SyntheticGameData.Create()).All[0].Menu;
+
+        IReadOnlyList<string> port = RaidProcesses.Arguments(launch, new RaidScenario(menu with { Name = "Port" }, GameNames.Maps.Spaceport, ["Lighting.Dusk"]), 7778, 17779);
+        IReadOnlyList<string> dam = RaidProcesses.Arguments(launch, new RaidScenario(menu, GameNames.Maps.Dam, ["Lighting.Dusk", "Lighting.Day"]), 7777, 17778);
+
+        Assert.Equal((GameNames.Maps.Spaceport, "Port", "7778", "17779"), (After(port, "--map"), After(port, "--scenario"), After(port, "--port"), After(port, "--control-port")));
+        Assert.DoesNotContain("--lighting", port);
+        Assert.Equal((GameNames.Maps.Dam, "TheDam", "Lighting.Day"), (After(dam, "--map"), After(dam, "--scenario"), After(dam, "--lighting")));
+        return;
+
+        static string After(IReadOnlyList<string> arguments, string option) => arguments[arguments.ToList().IndexOf(option) + 1];
     }
 }

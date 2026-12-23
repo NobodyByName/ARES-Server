@@ -58,39 +58,10 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        string[] arguments =
-        [
-            "--map", offered.Map, "--scenario", offered.Name,"--port", Text(gamePort), "--bind", launch.Bind.ToString(), "--advertise-host", launch.AdvertiseHost,
-            "--control-port", Text(controlPort), "--control-token-file", launch.TokenFile, "--max-players", Text(launch.Players),
-            "--fill-seconds", Text(launch.FillSeconds),
-            "--loot-cull-distance", Text(launch.Settings.LootCullDistance), "--extraction-seconds", Text(launch.Settings.ExtractionSeconds),
-            "--extraction-ready-seconds", Text(launch.Settings.ExtractionReadySeconds),
-            "--exploit-trap-reset-seconds", Text(launch.Settings.ExploitTrapResetSeconds),
-            "--hatch-open-seconds", Text(launch.Settings.HatchOpenSeconds),
-            "--overweight-slowdown-percent", Text(launch.Settings.OverweightSlowdownPercent),
-            "--start-elapsed-seconds", Text(launch.Settings.StartElapsedSeconds),
-            "--console", "json", "--stop-on-input-close",
-        ];
-        foreach (string argument in arguments)
+        foreach (string argument in Arguments(launch, offered, gamePort, controlPort))
         {
             info.ArgumentList.Add(argument);
         }
-
-        // Maps differ in their lightings: a map without this one keeps its own pick.
-        if (launch.Lighting is not null && offered.Lightings.Contains(launch.Lighting))
-        {
-            info.ArgumentList.Add("--lighting");
-            info.ArgumentList.Add(launch.Lighting);
-        }
-
-        if (launch.GameDataDirectory is not null)
-        {
-            info.ArgumentList.Add("--game-data-dir");
-            info.ArgumentList.Add(launch.GameDataDirectory);
-        }
-
-        info.ArgumentList.Add("--content-dir");
-        info.ArgumentList.Add(launch.ContentDirectory);
 
         Process process = new() { StartInfo = info, EnableRaisingEvents = true };
         string? lastError = null;
@@ -122,6 +93,30 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
         return new RaidProcess(process, new SessionAllocatorClient(new Uri($"http://127.0.0.1:{Text(controlPort)}"), launch.OperatorToken),
             () => Volatile.Read(ref lastError));
     }
+
+    /// <summary>The command line of an ARES-Raid.</summary>
+    /// <param name="launch">How Host starts them.</param>
+    /// <param name="scenario">The scenario of its raids.</param>
+    /// <param name="gamePort">Its UDP game port.</param>
+    /// <param name="controlPort">Its loopback allocation API port.</param>
+    /// <returns>The arguments.</returns>
+    internal static IReadOnlyList<string> Arguments(RaidLaunch launch, RaidScenario scenario, int gamePort, int controlPort) =>
+    [
+        "--map", scenario.Map, "--scenario", scenario.Name, "--port", Text(gamePort), "--bind", launch.Bind.ToString(), "--advertise-host", launch.AdvertiseHost,
+        "--control-port", Text(controlPort), "--control-token-file", launch.TokenFile, "--max-players", Text(launch.Players),
+        "--fill-seconds", Text(launch.FillSeconds),
+        "--loot-cull-distance", Text(launch.Settings.LootCullDistance), "--extraction-seconds", Text(launch.Settings.ExtractionSeconds),
+        "--extraction-ready-seconds", Text(launch.Settings.ExtractionReadySeconds),
+        "--exploit-trap-reset-seconds", Text(launch.Settings.ExploitTrapResetSeconds),
+        "--hatch-open-seconds", Text(launch.Settings.HatchOpenSeconds),
+        "--overweight-slowdown-percent", Text(launch.Settings.OverweightSlowdownPercent),
+        "--start-elapsed-seconds", Text(launch.Settings.StartElapsedSeconds),
+        "--console", "json", "--stop-on-input-close",
+        // Maps differ in their lightings: a map without this one keeps its own pick.
+        .. launch.Lighting is not null && scenario.Lightings.Contains(launch.Lighting) ? ["--lighting", launch.Lighting] : Array.Empty<string>(),
+        .. launch.GameDataDirectory is not null ? ["--game-data-dir", launch.GameDataDirectory] : Array.Empty<string>(),
+        "--content-dir", launch.ContentDirectory,
+    ];
 
     private static string Text(double value) => value.ToString(CultureInfo.InvariantCulture);
 
