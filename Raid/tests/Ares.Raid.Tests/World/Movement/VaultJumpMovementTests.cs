@@ -1,11 +1,13 @@
 using System.Numerics;
 using Ares.Common.Game.Skills;
+using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.Tests.World.Movement;
 
@@ -46,11 +48,31 @@ public sealed class VaultJumpMovementTests
     }
 
     [Fact]
-    public void Other_players_see_nodes_with_values_all_through_a_jump()
+    public void Other_players_see_the_nodes_of_a_jump()
     {
         Dictionary<uint, CharacterState> spring = Run(s_wall, s_spring, Full, 0, MovementButtons.Jump, spring: true);
         ObservedNodes.AllHaveValues(spring.Values);
-        Assert.Contains(spring.Values, state => ObservedNodes.Missing(state).Count > 0);
+        CharacterState[] jump = Jump(spring);
+        CharacterGraph graph = TestGameData.Data.Movement.Graph;
+        Assert.Contains(graph.Transition(CharacterGraphTransitionKind.VaultToVaultJump), ObservedNodes.Transitions(ObservedNodes.Seen(jump[0])));
+        Assert.All(jump, state =>
+        {
+            Dictionary<int, PendulumSlot> frame = ObservedNodes.Seen(state);
+            VaultJumpState shown = state.Vault!.Value.Jump!;
+            PendulumSlot node = ObservedNodes.Only(frame, PawnVaultJumpState.DescriptorId);
+            PendulumSlot clip = ObservedNodes.Only(frame, PawnVaultJumpState.ClipDescriptorId);
+            Assert.Equal((PawnVaultJumpState.NodeDataValue, PawnSlideState.TimeBias + ((ulong)jump[0].Frame * PawnBlackboard.TimePerTick), (ulong)clip.Slot),
+                (ObservedNodes.Field(node, PawnVaultJumpState.NodeDataField), ObservedNodes.Field(node, PawnVaultJumpState.StartTimeField),
+                    ObservedNodes.Field(node, PawnVaultJumpState.ClipSlotField)));
+            Assert.Equal(1, ObservedNodes.Vector(node, PawnVaultJumpState.DirectionXField).X, 0.1);
+            Assert.Equal((graph.FirstClip(CharacterGraphClips.VaultJumpOff) + (ulong)VaultJumpOffClip.SpringForwards, shown.Launched ? PawnVaultJumpState.LaunchedFlag : 0),
+                (ObservedNodes.Field(clip, PawnVaultJumpState.ClipIdField), ObservedNodes.Field(clip, PawnVaultJumpState.ClipFlagsField)));
+            Vector3D velocity = ObservedNodes.Vector(clip, PawnVaultJumpState.ClipVelocityXField);
+            Assert.Equal((VaultJumpParameters.SpringSpeed, 0.0, VaultJumpParameters.SpringRise), (Math.Round(velocity.X), Math.Round(velocity.Y), Math.Round(velocity.Z)));
+            Vector3D place = ObservedNodes.Vector(clip, PawnVaultJumpState.ClipLocationXField, PawnBlackboard.PositionRange);
+            Assert.Equal(shown.Path.Anchor.X, place.X, 0.1);
+            Assert.Equal(shown.Path.Anchor.Z, place.Z, 0.1);
+        });
         ObservedNodes.AllHaveValues(Run(s_block, MovementSkills.None, Back, 0, MovementButtons.Jump, spring: false).Values);
         ObservedNodes.AllHaveValues(Run(s_block, MovementSkills.None, 0, 0, MovementButtons.Crouch, spring: false).Values);
     }
@@ -171,7 +193,8 @@ public sealed class VaultJumpMovementTests
 
         // Ground 8 and the vault's 12, 13 and 14 are taken; the transition into the vault blends into the new one.
         NodeLayout jump = layout.Next(Start + 10, null, 0, vault: VaultNodeStep.JumpOff);
-        Assert.Equal((new VaultJumpSlots(15, 16, 17), (8, 15), 12), (jump.VaultJump, jump.VaultEntrySlots, jump.ActiveSlot));
+        Assert.Equal((new VaultJumpSlots(15, 16, 17) { EntrySlots = (13, 16), Start = Start + 10 }, (8, 15), 12),
+            (jump.VaultJump, jump.VaultEntrySlots, jump.ActiveSlot));
         layout = jump;
         for (uint tick = Start + 11; tick < Start + 19; tick++)
         {
@@ -193,6 +216,25 @@ public sealed class VaultJumpMovementTests
 
         layout = layout.Next(Start + 41, null, 0);
         Assert.Equal((null, -1, exit.GroundSlot), (layout.VaultJump, layout.TransitionSlot, layout.ActiveSlot));
+    }
+
+    [Fact]
+    public void A_jump_that_lands_before_it_took_over_blends_on_into_its_landing()
+    {
+        NodeLayout layout = NodeLayout.Initial.Next(Start, null, 0, vault: VaultNodeStep.Start, vaulted: s_vault).Next(Start + 1, null, 0, vault: VaultNodeStep.JumpOff);
+        VaultJumpSlots jump = layout.VaultJump!.Value;
+        NodeLayout landed = layout.Next(Start + 2, null, 0, vault: VaultNodeStep.Land);
+        Assert.Equal((NodeTransition.VaultJumpLanding, (jump.Node, landed.GroundSlot), (layout.VaultSlot, landed.TransitionSlot), layout.VaultEntrySlot),
+            (landed.Transition, landed.TransitionSlots, landed.VaultJump!.Value.EntrySlots, landed.ActiveSlot));
+        CharacterState[] states = new CharacterState[25];
+        for (uint tick = 0; tick < states.Length; tick++)
+        {
+            states[tick] = ObservedNodes.With(landed);
+            landed = landed.Next(Start + 3 + tick, null, 0);
+        }
+
+        ObservedNodes.AllHaveValues(states);
+        Assert.Equal((null, -1), (landed.VaultJump, landed.TransitionSlot));
     }
 
     [Theory]

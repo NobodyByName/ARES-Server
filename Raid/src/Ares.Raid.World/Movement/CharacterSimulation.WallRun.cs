@@ -101,7 +101,7 @@ public sealed partial class CharacterSimulation
                 Landing = false,
             }, moving, seconds);
             Step(input, moved.Position, electrified);
-            bool sprintsOn = AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale, wallRun: node);
+            bool sprintsOn = AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale, wallRun: node, ran: WallRunNode.Of(stepped));
             State = WithoutOtherMoves(State) with
             {
                 Body = moved,

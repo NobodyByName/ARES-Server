@@ -220,7 +220,9 @@ public sealed partial class CharacterSimulation
         { Nodes.Interact: not null } => CharacterGraphTransitionKind.InteractToDeath,
         { Nodes.HeavyLandingRunning: true } => CharacterGraphTransitionKind.HeavyLandingToDeath,
         { Nodes.RollSlot: >= 0 } => CharacterGraphTransitionKind.DodgeRollToDeath,
+        { Nodes: { VaultJump: not null, GroundSlot: < 0 } } => CharacterGraphTransitionKind.VaultJumpToDeath,
         { Nodes.VaultSlot: >= 0 } => CharacterGraphTransitionKind.VaultToDeath,
+        { Nodes.WallRun.Leaving: 0 } => CharacterGraphTransitionKind.WallRunToDeath,
         { Nodes: { SlideSlot: >= 0, GroundSlot: < 0 } } => CharacterGraphTransitionKind.SlideToDeath,
         _ => CharacterGraphTransitionKind.GroundToDeath,
     };

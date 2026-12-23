@@ -23,6 +23,9 @@ public readonly record struct VaultJumpRequest(Vector3D Direction, bool Spring)
 /// <param name="Launched">Whether the character flies.</param>
 public sealed record VaultJumpState(VaultJumpOff JumpOff, VaultState Path, Vector3D Launch, bool Launched = false)
 {
+    /// <summary>Which of the jumps it is.</summary>
+    public VaultJumpOffClip Kind { get; init; }
+
     /// <summary>Whether the last step was the jump's first.</summary>
     public bool Started => Path.Ticks == 1;
 }
@@ -122,14 +125,15 @@ public static class VaultJumpMovement
         ArgumentNullException.ThrowIfNull(jumpOffs);
         VaultJumpRequest asked = vault.Asked ?? throw new ArgumentException("The vault was not asked for a jump.", nameof(vault));
         (double forward, double right) = Local(asked.Direction, yaw);
-        VaultJumpOff jumpOff = jumpOffs[(int)Clip(asked, forward, right)];
+        VaultJumpOffClip kind = Clip(asked, forward, right);
+        VaultJumpOff jumpOff = jumpOffs[(int)kind];
         double heading = asked is { Spring: true, Drops: false }
             ? Math.Atan2(asked.Direction.Y, asked.Direction.X) + (forward < 0 ? Math.PI : 0)
             : vault.ObstacleHeading;
         // The game looks for the start of the animation before it turns it to the jump.
         VaultState path = VaultMovement.Enter(new VaultState(jumpOff.Clip, vault.Kind, vault.Anchor, heading, 1, 0, default), vault.ObstacleHeading, feet,
             velocity, VaultJumpParameters.MatchingLeadTicks, jumpOff.Clip.MaxEntrySeconds);
-        return new VaultJumpState(jumpOff, path, Launch(asked, wallLeapMultiplier));
+        return new VaultJumpState(jumpOff, path, Launch(asked, wallLeapMultiplier)) { Kind = kind };
     }
 
     /// <summary>Advances a jump by one simulation tick.</summary>

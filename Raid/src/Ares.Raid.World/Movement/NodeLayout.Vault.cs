@@ -24,6 +24,9 @@ public enum VaultNodeStep : byte
 
     /// <summary>The last tick of the vault, or of the jump off it: the transition back to ground movement and a new ground node start.</summary>
     Exit,
+
+    /// <summary>The last tick of a jump off the vault whose feet landed: like <see cref="Exit"/>, with the transition for a landing.</summary>
+    Land,
 }
 
 /// <summary>The slots of a jump off a vault.</summary>
@@ -33,8 +36,42 @@ public enum VaultNodeStep : byte
 /// <param name="EntryTicks">Ticks the transition into it has lasted after its first one.</param>
 public readonly record struct VaultJumpSlots(int Entry, int Node, int Clip, int EntryTicks = 0)
 {
-    /// <summary>Slot of the active node: the transition while it runs, else the jump's node.</summary>
-    public int ActiveSlot => Entry >= 0 ? Entry : Node;
+    /// <summary>Slots of the node variables the transition into it blends from (the vault's or the wall run's) and to.</summary>
+    public (int From, int To) EntrySlots { get; init; }
+
+    /// <summary>Whether it leaves a wall run instead of a vault.</summary>
+    public bool OffWallRun { get; init; }
+
+    /// <summary>The jump's first tick, which its node and the transition into it count from.</summary>
+    public uint Start { get; init; }
+
+    /// <summary>What its node and its clip node show.</summary>
+    public VaultJumpNode Shown { get; init; }
+}
+
+/// <summary>What the nodes of a jump off a vault show.</summary>
+/// <param name="ClipId">Id of the clip node it plays (see <see cref="PawnVaultJumpState.ClipIdField"/>).</param>
+/// <param name="TimeOffset">Animation time the clip starts at, in time units.</param>
+/// <param name="Location">World position the clip's root path is placed at.</param>
+/// <param name="Heading">Heading of the root path's forward axis, in radians.</param>
+/// <param name="Direction">World direction of the jump.</param>
+/// <param name="Velocity">The velocity the character flies off with.</param>
+/// <param name="Launched">Whether the character flies.</param>
+public readonly record struct VaultJumpNode(ulong ClipId, ulong TimeOffset, Vector3D Location, double Heading, Vector3D Direction, Vector3D Velocity, bool Launched)
+{
+    /// <summary>What the nodes of a jump show after a tick.</summary>
+    /// <param name="graph">The character graph's node ids.</param>
+    /// <param name="asked">The way off the vault.</param>
+    /// <param name="jump">The jump.</param>
+    /// <returns>The nodes.</returns>
+    public static VaultJumpNode Of(CharacterGraph graph, VaultJumpRequest asked, VaultJumpState jump)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(jump);
+        return new VaultJumpNode(graph.FirstClip(CharacterGraphClips.VaultJumpOff) + (ulong)jump.Kind,
+            (ulong)Math.Round(jump.Path.StartTime * PawnBlackboard.TimePerSecond), jump.Path.Anchor, jump.Path.Heading,
+            Double3.From(asked.Direction).Normalized().ToVector3D(), jump.Launch, jump.Launched);
+    }
 }
 
 /// <summary>The vault a vault node shows.</summary>
@@ -80,7 +117,7 @@ public readonly partial record struct NodeLayout
     public bool VaultRunning => (VaultSlot >= 0 || VaultJump is not null) && !LeavingVault;
 
     // Whether the running transition blends out of the vault or the jump off it.
-    private bool LeavingVault => TransitionSlot >= 0 && Transition is NodeTransition.VaultExit or NodeTransition.VaultJumpExit;
+    private bool LeavingVault => TransitionSlot >= 0 && Transition is NodeTransition.VaultExit or NodeTransition.VaultJumpExit or NodeTransition.VaultJumpLanding;
 
     // Whether a slot holds one of the variables of a jump off a vault.
     private bool HoldsVaultJump(int slot) => VaultJump is { } jump && (slot == jump.Entry || slot == jump.Node || slot == jump.Clip);
@@ -90,14 +127,15 @@ public readonly partial record struct NodeLayout
 
     // The vault's step on a tick, after the other nodes' steps: slots taken this tick are taken before the transition into
     // the vault ends, so a slot that transition frees stays empty for a tick.
-    private NodeLayout StepVault(uint frame, VaultNodeStep step, VaultNode? vaulted)
+    private NodeLayout StepVault(uint frame, VaultNodeStep step, VaultNode? vaulted, VaultJumpNode? jumped)
     {
+        NodeLayout layout = VaultJump is { } running && jumped is { } now ? this with { VaultJump = running with { Shown = now } } : this;
         NodeLayout next = step switch
         {
-            VaultNodeStep.Start when vaulted is { } node => StartVault(frame, node),
-            VaultNodeStep.JumpOff when VaultRunning || WallRun is not null => StartVaultJump(),
-            VaultNodeStep.Exit or VaultNodeStep.None when VaultRunning => ExitVault(frame).StepVaultJump(),
-            _ => StepVaultJump(),
+            VaultNodeStep.Start when vaulted is { } node => layout.StartVault(frame, node),
+            VaultNodeStep.JumpOff when VaultRunning || WallRun is not null => layout.StartVaultJump(frame, jumped ?? default),
+            VaultNodeStep.Exit or VaultNodeStep.Land or VaultNodeStep.None when VaultRunning => layout.ExitVault(frame, step == VaultNodeStep.Land).StepVaultJump(),
+            _ => layout.StepVaultJump(),
         };
         if (step == VaultNodeStep.Start || next.VaultEntrySlot < 0)
         {
@@ -112,15 +150,16 @@ public readonly partial record struct NodeLayout
     // The vault's first tick. A vault that starts while the last one's exit still blends ends that one's variables first.
     private NodeLayout StartVault(uint frame, VaultNode node)
     {
-        NodeLayout next = LeavingVault ? EndVault() with { TransitionSlot = -1, TransitionTicks = 0 } : this;
+        NodeLayout next = LeavingVault ? EndVault().EndTransition() : this;
         next = next with { VaultEntrySlot = -1, VaultEntryTicks = 0 };
         int entry = next.Free();
         int vaulting = next.Free(entry);
         int clip = next.Free(entry, vaulting);
-        int from = next.GroundSlot >= 0 ? next.GroundSlot : next.WallRun?.ActiveSlot ?? next.ActiveSlot;
-        bool retarget = next.TransitionSlot >= 0 && next.TransitionSlots.To == from;
-        return next with
+        bool offWallRun = next is { GroundSlot: < 0, WallRun: not null };
+        int from = next.GroundSlot >= 0 ? next.GroundSlot : next.WallRun?.Node ?? next.ActiveSlot;
+        return next.Redirect(from, entry) with
         {
+            VaultOffWallRun = offWallRun,
             LaidOut = next.LaidOut | (1UL << entry) | (1UL << vaulting) | (1UL << clip),
             VaultEntrySlot = entry,
             VaultEntrySlots = (from, vaulting),
@@ -128,23 +167,29 @@ public readonly partial record struct NodeLayout
             VaultClipSlot = clip,
             VaultStart = frame,
             Vault = node,
-            TransitionSlots = retarget ? (next.TransitionSlots.From, entry) : next.TransitionSlots,
         };
     }
 
     // The first tick of a jump off the vault or a wall run: a transition into the vault still running blends into the new
     // one. Out of a wall run, the exit of the vault before it may still blend; it ends that one's variables first.
-    private NodeLayout StartVaultJump()
+    private NodeLayout StartVaultJump(uint frame, VaultJumpNode shown)
     {
-        NodeLayout next = LeavingVault ? EndVault() with { TransitionSlot = -1, TransitionTicks = 0 } : this;
+        NodeLayout next = LeavingVault ? EndVault().EndTransition() : this;
         int entry = next.Free();
         int node = next.Free(entry);
         int clip = next.Free(entry, node);
-        return next with
+        bool offWallRun = !VaultRunning && next.WallRun is not null;
+        int from = offWallRun ? next.WallRun!.Value.Node : next.VaultSlot;
+        return next.Redirect(from, entry) with
         {
             LaidOut = next.LaidOut | (1UL << entry) | (1UL << node) | (1UL << clip),
-            VaultJump = new VaultJumpSlots(entry, node, clip),
-            VaultEntrySlots = next.VaultEntrySlot >= 0 ? (next.VaultEntrySlots.From, entry) : next.VaultEntrySlots,
+            VaultJump = new VaultJumpSlots(entry, node, clip)
+            {
+                EntrySlots = (from, node),
+                OffWallRun = offWallRun,
+                Start = frame,
+                Shown = shown,
+            },
         };
     }
 
@@ -152,16 +197,14 @@ public readonly partial record struct NodeLayout
     private NodeLayout StepVaultJump() => VaultJump switch
     {
         { Entry: >= 0 } jump when jump.EntryTicks + 1 < s_jumpEntryTicks => this with { VaultJump = jump with { EntryTicks = jump.EntryTicks + 1 } },
-        { Entry: >= 0 } jump => EndVault() with { VaultJump = jump with { Entry = -1 } },
+        { Entry: >= 0 } jump => EndVault().Redirect(jump.Entry, jump.EntrySlots.To) with { VaultJump = jump with { Entry = -1 } },
         _ => this,
     };
 
     // The last tick of the vault or of the jump off it: the transition out of it and a new ground node.
-    private NodeLayout ExitVault(uint frame)
-    {
-        NodeLayout next = ExitTo(frame, VaultJump?.Node ?? VaultSlot, VaultJump is null ? NodeTransition.VaultExit : NodeTransition.VaultJumpExit);
-        return next.VaultEntrySlot >= 0 ? next with { VaultEntrySlots = (next.VaultEntrySlots.From, next.TransitionSlot) } : next;
-    }
+    private NodeLayout ExitVault(uint frame, bool landed) =>
+        ExitTo(frame, VaultJump?.Node ?? VaultSlot,
+            VaultJump is null ? NodeTransition.VaultExit : landed ? NodeTransition.VaultJumpLanding : NodeTransition.VaultJumpExit);
 
     // The transition from a node to a new ground node, which the last tick of a vault, a jump off it or a wall run starts.
     private NodeLayout ExitTo(uint frame, int from, NodeTransition transition)
@@ -171,12 +214,12 @@ public readonly partial record struct NodeLayout
             // A transition into the ground node still blending ends with the node it left.
             NodeTransition.SlideExit => this with { TransitionSlot = -1, TransitionTicks = 0, SlideSlot = -1, Slide = null },
             NodeTransition.DodgeRollExit => EndRoll() with { TransitionSlot = -1, TransitionTicks = 0 },
-            NodeTransition.VaultExit or NodeTransition.VaultJumpExit => EndVault() with { TransitionSlot = -1, TransitionTicks = 0 },
-            _ => this with { TransitionSlot = -1, TransitionTicks = 0 },
+            NodeTransition.VaultExit or NodeTransition.VaultJumpExit or NodeTransition.VaultJumpLanding => EndVault().EndTransition(),
+            _ => EndTransition(),
         };
         int exit = next.Free();
         int ground = next.Free(exit);
-        return next with
+        return next.Redirect(from, exit) with
         {
             LaidOut = next.LaidOut | (1UL << exit) | (1UL << ground),
             TransitionSlot = exit,
@@ -188,6 +231,20 @@ public readonly partial record struct NodeLayout
             GroundAdded = true,
         };
     }
+
+    // Ends the running transition early: the one into the vault, if it blends into it, blends into what that one led to.
+    private NodeLayout EndTransition() =>
+        (TransitionSlot >= 0 ? Redirect(TransitionSlot, TransitionSlots.To) : this) with { TransitionSlot = -1, TransitionTicks = 0 };
+
+    // Lets the transitions that blend into a slot blend into another one: the transition that leaves its node, or what an
+    // ended transition led to.
+    private NodeLayout Redirect(int slot, int to) => this with
+    {
+        TransitionSlots = TransitionSlot >= 0 && TransitionSlots.To == slot ? (TransitionSlots.From, to) : TransitionSlots,
+        VaultEntrySlots = VaultEntrySlot >= 0 && VaultEntrySlots.To == slot ? (VaultEntrySlots.From, to) : VaultEntrySlots,
+        VaultJump = VaultJump is { Entry: >= 0 } jump && jump.EntrySlots.To == slot ? jump with { EntrySlots = (jump.EntrySlots.From, to) } : VaultJump,
+        WallRun = WallRun is { Entry: >= 0 } run && run.EntryTo == slot ? run with { EntryTo = to } : WallRun,
+    };
 
     // The layout without the variables of the vault and of a jump off it (their slots stay laid out, empty).
     private NodeLayout EndVault() => this with { VaultSlot = -1, VaultClipSlot = -1, Vault = null, VaultJump = null };

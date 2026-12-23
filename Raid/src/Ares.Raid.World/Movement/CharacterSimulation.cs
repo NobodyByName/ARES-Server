@@ -709,9 +709,9 @@ public sealed partial class CharacterSimulation
     // ends, and the ground node starts again where that left it without one, going on with a sprint (SprintedFor) unless a
     // vault takes over at once; a vault's node takes the tick's vault step. Returns whether a sprint goes on.
     private bool AdvanceNodes(MovementInput movement, double time, double runScale, VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null,
-        WallRunNodeStep wallRun = WallRunNodeStep.None)
+        WallRunNodeStep wallRun = WallRunNodeStep.None, WallRunNode? ran = null, VaultJumpNode? jumped = null)
     {
-        NodeLayout nodes = State.Nodes.Next(movement.Frame, null, 0, vault: vault, vaulted: vaulted, wallRun: wallRun);
+        NodeLayout nodes = State.Nodes.Next(movement.Frame, null, 0, vault: vault, vaulted: vaulted, wallRun: wallRun, ran: ran, jumped: jumped);
         double? sprintedFor = nodes.GroundAdded && vault != VaultNodeStep.Start ? SprintedFor(movement, runScale) : null;
         State = State with
         {

@@ -1,8 +1,10 @@
 using System.Numerics;
+using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.Tests.World.Movement;
 
@@ -45,7 +47,19 @@ public sealed class WallRunMovementTests
         CharacterState last = states[Last - 2];
         Assert.Equal((false, 0.0), (last.Body!.Value.Airborne, Math.Round(last.Position.Z)));
         ObservedNodes.AllHaveValues(states.Values);
-        Assert.Contains(run, state => ObservedNodes.Missing(state).Count > 0);
+        Assert.All(run, state =>
+        {
+            Dictionary<int, PendulumSlot> frame = ObservedNodes.Seen(state);
+            PendulumSlot node = ObservedNodes.Only(frame, PawnWallRunState.DescriptorId);
+            Assert.Equal((PawnWallRunState.NodeDataValue, PawnSlideState.TimeBias + ((ulong)run[0].Frame * PawnBlackboard.TimePerTick), (ulong)state.WallRun!.Value.LostTicks),
+                (ObservedNodes.Field(node, PawnWallRunState.NodeDataField), ObservedNodes.Field(node, PawnWallRunState.StartTimeField),
+                    ObservedNodes.Field(node, PawnWallRunState.LostTicksField)));
+            Assert.Equal(-1, ObservedNodes.Vector(node, PawnWallRunState.NormalXField).X, 0.1);
+            Assert.Equal(run[0].WallRun!.Value.EntryClimb, ObservedNodes.Field(node, PawnWallRunState.EntryClimbField) * WallRunParameters.FastestClimb / 1023, 0.5);
+        });
+        CharacterGraph graph = TestGameData.Data.Movement.Graph;
+        Assert.Equal([graph.Transition(CharacterGraphTransitionKind.WallRunEntry)], ObservedNodes.Transitions(ObservedNodes.Seen(run[0])));
+        Assert.Equal([graph.Transition(CharacterGraphTransitionKind.WallRunExit)], ObservedNodes.Transitions(ObservedNodes.Seen(run[^1])));
     }
 
     [Theory]
@@ -142,6 +156,7 @@ public sealed class WallRunMovementTests
         Assert.True(last.Position.X > WallFace);
         Assert.Equal(last.Nodes.GroundSlot, last.Nodes.ActiveSlot);
         ObservedNodes.AllHaveValues(states.Values);
+        Assert.Contains(TestGameData.Data.Movement.Graph.Transition(CharacterGraphTransitionKind.WallRunToVault), ObservedNodes.Transitions(ObservedNodes.Seen(vault)));
     }
 
     [Fact]
@@ -189,6 +204,10 @@ public sealed class WallRunMovementTests
         Assert.True(last.Position.X < WallFace - 300);
         Assert.Equal(last.Nodes.GroundSlot, last.Nodes.ActiveSlot);
         ObservedNodes.AllHaveValues(states.Values);
+        Dictionary<int, PendulumSlot> first = ObservedNodes.Seen(jump[0]);
+        Assert.Contains(TestGameData.Data.Movement.Graph.Transition(CharacterGraphTransitionKind.WallRunToVaultJump), ObservedNodes.Transitions(first));
+        Assert.Equal(PawnSlideState.TimeBias + ((ulong)press * PawnBlackboard.TimePerTick),
+            ObservedNodes.Field(ObservedNodes.Only(first, PawnWallRunState.DescriptorId), PawnWallRunState.JumpTimeField));
     }
 
     [Theory]
@@ -207,7 +226,7 @@ public sealed class WallRunMovementTests
     {
         int ground = NodeLayout.Initial.GroundSlot;
         NodeLayout layout = NodeLayout.Initial.Next(Start, null, 0, wallRun: WallRunNodeStep.Start);
-        Assert.Equal((new WallRunSlots(12, ground, 13), 12, -1), (layout.WallRun, layout.ActiveSlot, layout.GroundSlot));
+        Assert.Equal((new WallRunSlots(12, ground, 13) { Start = Start }, 12, -1), (layout.WallRun, layout.ActiveSlot, layout.GroundSlot));
         for (uint tick = Start + 1; tick < Start + 9; tick++)
         {
             layout = layout.Next(tick, null, 0, wallRun: WallRunNodeStep.Running);
@@ -237,13 +256,17 @@ public sealed class WallRunMovementTests
             vaulted: new VaultNode(CharacterGraphLayout.IdBias + 11, 180, default, 0, Over: true, StepUp: false, default));
         layout = layout.Next(Start + 1, null, 0, vault: VaultNodeStep.Exit);
         layout = layout.Next(Start + 2, null, 0, wallRun: WallRunNodeStep.Start);
+        WallRunSlots run = layout.WallRun!.Value;
         layout = layout.Next(Start + 3, null, 0, vault: VaultNodeStep.JumpOff);
+        Assert.Equal((layout.VaultEntrySlot, run.Entry, layout.VaultJump!.Value.Entry, (run.Node, layout.VaultJump.Value.Node)),
+            (layout.ActiveSlot, layout.VaultEntrySlots.To, layout.WallRun!.Value.EntryTo, layout.VaultJump.Value.EntrySlots));
+        List<CharacterState> states = [ObservedNodes.With(layout)];
         uint tick = Start + 4;
         for (; tick < Start + 30; tick++)
         {
             layout = layout.Next(tick, null, 0, vault: VaultNodeStep.Vaulting);
             Assert.NotNull(layout.VaultJump);
-            Assert.Equal(layout.VaultJump.Value.Node, layout.Observed.ActiveSlot);
+            states.Add(ObservedNodes.With(layout));
         }
 
         layout = layout.Next(tick++, null, 0, vault: VaultNodeStep.Exit);
@@ -251,8 +274,10 @@ public sealed class WallRunMovementTests
         for (int step = 0; step < 15; step++)
         {
             layout = layout.Next(tick++, null, 0);
+            states.Add(ObservedNodes.With(layout));
         }
 
+        ObservedNodes.AllHaveValues(states);
         Assert.Equal((null, null, -1, -1), (layout.VaultJump, layout.WallRun, layout.VaultSlot, layout.TransitionSlot));
         Assert.Equal(layout.GroundSlot, layout.ActiveSlot);
     }

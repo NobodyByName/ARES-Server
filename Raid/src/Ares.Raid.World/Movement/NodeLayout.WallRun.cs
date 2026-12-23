@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
 
 namespace Ares.Raid.World.Movement;
@@ -18,6 +19,20 @@ public enum WallRunNodeStep : byte
     Exit,
 }
 
+/// <summary>What the node of a wall run shows.</summary>
+/// <param name="Normal">Direction out of the wall.</param>
+/// <param name="EntryClimb">Speed up the wall the run started with.</param>
+/// <param name="LostTicks">Ticks in a row that found no wall.</param>
+/// <param name="JumpTime">Simulation time of the jump off the wall, or <see cref="PawnWallRunState.JumpHeld"/> or <see cref="PawnWallRunState.JumpReleased"/>.</param>
+public readonly record struct WallRunNode(Vector3D Normal, double EntryClimb, int LostTicks, long JumpTime)
+{
+    /// <summary>What the node of a run shows after a tick.</summary>
+    /// <param name="run">The run.</param>
+    /// <returns>The node.</returns>
+    public static WallRunNode Of(WallRunState run) =>
+        new(run.Normal, run.EntryClimb, run.LostTicks, run.JumpReleased ? PawnWallRunState.JumpReleased : PawnWallRunState.JumpHeld);
+}
+
 /// <summary>The slots of a wall run.</summary>
 /// <param name="Entry">Slot of the transition from the ground node into it, or -1 once it is over.</param>
 /// <param name="Ground">Slot of the ground node that transition blends from, or -1 once it is over.</param>
@@ -26,8 +41,14 @@ public enum WallRunNodeStep : byte
 /// <param name="Leaving">Ticks until its variables end, once another node has taken over; 0 while it runs.</param>
 public readonly record struct WallRunSlots(int Entry, int Ground, int Node, int EntryTicks = 0, int Leaving = 0)
 {
-    /// <summary>Slot of the active node: the transition while it runs, else the run's node.</summary>
-    public int ActiveSlot => Entry >= 0 ? Entry : Node;
+    /// <summary>The slot the transition into it blends to: its node, or the transition that leaves it.</summary>
+    public int EntryTo { get; init; } = Node;
+
+    /// <summary>The run's first tick, which its node and the transition into it count from.</summary>
+    public uint Start { get; init; }
+
+    /// <summary>What its node shows.</summary>
+    public WallRunNode Shown { get; init; }
 }
 
 /// <summary>
@@ -44,11 +65,11 @@ public readonly partial record struct NodeLayout
     private bool HoldsWallRun(int slot) => WallRun is { } run && (slot == run.Entry || slot == run.Ground || slot == run.Node);
 
     // The run's step on a tick, before the vault's: a vault or a jump that starts on the tick takes over from the run.
-    private NodeLayout StepWallRun(uint frame, WallRunNodeStep step, VaultNodeStep vault)
+    private NodeLayout StepWallRun(uint frame, WallRunNodeStep step, WallRunNode? shown, VaultNodeStep vault)
     {
         if (step == WallRunNodeStep.Start)
         {
-            return StartWallRun();
+            return StartWallRun(frame, shown ?? default);
         }
 
         if (WallRun is not { } run)
@@ -56,22 +77,32 @@ public readonly partial record struct NodeLayout
             return this;
         }
 
-        run = run.Entry < 0 ? run
-            : run.EntryTicks + 1 < s_wallRunTicks ? run with { EntryTicks = run.EntryTicks + 1 }
-            : run with { Entry = -1, Ground = -1 };
+        // When the transition into the run is over, an older one that blends into it blends into what follows it.
+        bool entered = run.Entry >= 0 && run.EntryTicks + 1 >= s_wallRunTicks;
+        NodeLayout next = entered ? Redirect(run.Entry, run.EntryTo) : this;
+        run = run with
+        {
+            Shown = shown ?? run.Shown,
+            Entry = entered ? -1 : run.Entry,
+            Ground = entered ? -1 : run.Ground,
+            EntryTicks = run.EntryTicks + 1,
+        };
         return run.Leaving switch
         {
-            1 => this with { WallRun = null },
-            > 1 => this with { WallRun = run with { Leaving = run.Leaving - 1 } },
-            _ when vault == VaultNodeStep.Start => this with { WallRun = run with { Leaving = PawnTransitionState.Ticks } },
-            _ when vault == VaultNodeStep.JumpOff => this with { WallRun = run with { Leaving = s_jumpEntryTicks } },
-            _ when step == WallRunNodeStep.Running => this with { WallRun = run },
-            _ => (this with { WallRun = run with { Leaving = s_wallRunTicks } }).ExitTo(frame, run.Node, NodeTransition.WallRunExit),
+            1 => next with { WallRun = null },
+            > 1 => next with { WallRun = run with { Leaving = run.Leaving - 1 } },
+            _ when vault == VaultNodeStep.Start => next with { WallRun = run with { Leaving = PawnTransitionState.Ticks } },
+            _ when vault == VaultNodeStep.JumpOff => next with
+            {
+                WallRun = run with { Leaving = s_jumpEntryTicks, Shown = run.Shown with { JumpTime = (long)frame * PawnBlackboard.TimePerTick } },
+            },
+            _ when step == WallRunNodeStep.Running => next with { WallRun = run },
+            _ => (next with { WallRun = run with { Leaving = s_wallRunTicks } }).ExitTo(frame, run.Node, NodeTransition.WallRunExit),
         };
     }
 
     // The run's first tick. A transition still blending into the ground node blends into the new one instead.
-    private NodeLayout StartWallRun()
+    private NodeLayout StartWallRun(uint frame, WallRunNode shown)
     {
         NodeLayout next = this with { WallRun = null };
         int entry = next.Free();
@@ -80,7 +111,7 @@ public readonly partial record struct NodeLayout
         return next with
         {
             LaidOut = next.LaidOut | (1UL << entry) | (1UL << node),
-            WallRun = new WallRunSlots(entry, next.GroundSlot, node),
+            WallRun = new WallRunSlots(entry, next.GroundSlot, node) { Start = frame, Shown = shown },
             GroundSlot = -1,
             TransitionSlots = retarget ? (next.TransitionSlots.From, entry) : next.TransitionSlots,
         };

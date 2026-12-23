@@ -28,7 +28,9 @@ internal static class VaultNodeValues
         {
             List<PendulumValue> entry =
             [
-                new PendulumIntegerValue(PawnTransitionState.UnknownField0, graph.Transition(CharacterGraphTransitionKind.VaultEntry)),
+                new PendulumIntegerValue(PawnTransitionState.UnknownField0, graph.Transition(layout.VaultOffWallRun
+                    ? CharacterGraphTransitionKind.WallRunToVault
+                    : CharacterGraphTransitionKind.VaultEntry)),
                 new PendulumIntegerValue(PawnTransitionState.StartTimeField, PawnSlideState.TimeBias + ((ulong)layout.VaultStart * PawnBlackboard.TimePerTick)),
                 new PendulumIntegerValue(PawnTransitionState.FromSlotField, (ulong)nodeSlots.Slot(layout.VaultEntrySlots.From)),
                 new PendulumIntegerValue(PawnTransitionState.ToSlotField, (ulong)nodeSlots.Slot(layout.VaultEntrySlots.To)),
@@ -86,7 +88,11 @@ internal static class VaultNodeValues
         new(World(PendulumCodec.Integer(fields[xField], value)), World(PendulumCodec.Integer(fields[xField + 1], value)),
             World(PendulumCodec.Integer(fields[xField + 2], value)));
 
-    private static IEnumerable<PendulumValue> Location(int xField, Vector3D location) =>
+    /// <summary>A world position in three fields, from the given X field on.</summary>
+    /// <param name="xField">The X field.</param>
+    /// <param name="location">The position.</param>
+    /// <returns>The values.</returns>
+    public static IEnumerable<PendulumValue> Location(int xField, Vector3D location) =>
     [
         new PendulumIntegerValue(xField, Quantize(location.X)),
         new PendulumIntegerValue(xField + 1, Quantize(location.Y)),

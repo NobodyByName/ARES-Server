@@ -42,6 +42,9 @@ public enum CharacterGraphClips
     /// <summary>One clip per animation of each vault definition set, in <see cref="PawnVaultState.ClipPackageOrder"/>.</summary>
     Vault,
 
+    /// <summary>One clip per jump off a vault, in <see cref="Movement.VaultJumpOffClip"/> order.</summary>
+    VaultJumpOff,
+
     /// <summary>One clip per direction of each heavy, recovery and crash-pad landing level.</summary>
     HeavyLanding,
 
@@ -69,6 +72,27 @@ public enum CharacterGraphTransitionKind
 
     /// <summary>The vault back to ground movement.</summary>
     VaultExit,
+
+    /// <summary>The vault into a jump off it.</summary>
+    VaultToVaultJump,
+
+    /// <summary>A jump off a vault back to ground movement once its animation is over.</summary>
+    VaultJumpExit,
+
+    /// <summary>A jump off a vault back to ground movement when the feet land.</summary>
+    VaultJumpLanding,
+
+    /// <summary>Ground movement into the wall run.</summary>
+    WallRunEntry,
+
+    /// <summary>The wall run back to ground movement.</summary>
+    WallRunExit,
+
+    /// <summary>The wall run into the vault node.</summary>
+    WallRunToVault,
+
+    /// <summary>The wall run into a jump off the wall.</summary>
+    WallRunToVaultJump,
 
     /// <summary>The zipline ride back to ground movement.</summary>
     ZiplineExit,
@@ -108,6 +132,12 @@ public enum CharacterGraphTransitionKind
 
     /// <summary>The vault into the death node.</summary>
     VaultToDeath,
+
+    /// <summary>A jump off a vault into the death node.</summary>
+    VaultJumpToDeath,
+
+    /// <summary>The wall run into the death node.</summary>
+    WallRunToDeath,
 
     /// <summary>The ladder into the death node.</summary>
     LadderToDeath,
@@ -286,6 +316,7 @@ public static class CharacterGraphLayout
     {
         CharacterGraphClips.Interact => "PendulumInteractClipNodeData",
         CharacterGraphClips.Vault => "PendulumVaultClipNodeData",
+        CharacterGraphClips.VaultJumpOff => "PendulumVaultJumpOffClipNodeData",
         CharacterGraphClips.HeavyLanding => "PendulumHeavyLandingClipNodeData",
         CharacterGraphClips.DodgeRoll => "PendulumDodgeRollClipNodeData",
         _ => throw new ArgumentOutOfRangeException(nameof(clips)),
@@ -304,6 +335,13 @@ public static class CharacterGraphLayout
             CharacterGraphTransitionKind.SlideEntry => (CharacterGraphNode.Ground, CharacterGraphNode.Slide, "PendulumToSlideTransitionNodeData", 0),
             CharacterGraphTransitionKind.InteractEntry => (CharacterGraphNode.Ground, CharacterGraphNode.Interact, "PendulumToInteractionTransitionNodeData", 0),
             CharacterGraphTransitionKind.VaultExit => (CharacterGraphNode.Vault, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.VaultToVaultJump => (CharacterGraphNode.Vault, CharacterGraphNode.VaultJumpOff, "PendulumVaultJumpOffTransitionNodeData", 0),
+            CharacterGraphTransitionKind.VaultJumpExit => (CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.VaultJumpLanding => (CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Ground, "PendulumVaultJumpOffToLandOnGroundTransitionNodeData", 0),
+            CharacterGraphTransitionKind.WallRunEntry => (CharacterGraphNode.Ground, CharacterGraphNode.WallClimb, "PendulumToWallClimbTransitionNodeData", 0),
+            CharacterGraphTransitionKind.WallRunExit => (CharacterGraphNode.WallClimb, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.WallRunToVault => (CharacterGraphNode.WallClimb, CharacterGraphNode.Vault, "PendulumOnGroundToVaultTransitionNodeData", 0),
+            CharacterGraphTransitionKind.WallRunToVaultJump => (CharacterGraphNode.WallClimb, CharacterGraphNode.VaultJumpOff, "PendulumVaultJumpOffTransitionNodeData", 0),
             CharacterGraphTransitionKind.ZiplineExit => (CharacterGraphNode.Zipline, CharacterGraphNode.Ground, TransitionClass, 0),
             CharacterGraphTransitionKind.HeavyLandingFinishedExit => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Ground, TransitionClass, 0),
             CharacterGraphTransitionKind.HeavyLandingQuickExit => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Ground, TransitionClass, 1),
@@ -317,6 +355,8 @@ public static class CharacterGraphLayout
             CharacterGraphTransitionKind.DodgeRollToDeath => (CharacterGraphNode.DodgeRoll, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.HeavyLandingToDeath => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.VaultToDeath => (CharacterGraphNode.Vault, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.VaultJumpToDeath => (CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.WallRunToDeath => (CharacterGraphNode.WallClimb, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.LadderToDeath => (CharacterGraphNode.Ladder, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.ZiplineToDeath => (CharacterGraphNode.Zipline, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.InteractToDeath => (CharacterGraphNode.Interact, CharacterGraphNode.Death, "PendulumDeathTransitionNodeData", 0),

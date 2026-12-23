@@ -329,7 +329,12 @@ public static class PawnBlackboardFrames
         NodeLayout layout = character.Nodes;
         int slot = nodeSlots.Slot(node);
         int position = nodeSlots.Position(slot);
-        if (node == layout.GroundSlot || (layout.VaultEntrySlot >= 0 && node == layout.VaultEntrySlots.From))
+        if (WallNodeValues.Slot(layout, node, slot, position, nodeSlots, data.Movement.Graph) is { } wall)
+        {
+            return wall;
+        }
+
+        if (node == layout.GroundSlot || node == (layout.WallRun?.Ground ?? -1) || (layout.VaultEntrySlot >= 0 && node == layout.VaultEntrySlots.From))
         {
             return new PendulumSlot(slot, position, 1, PawnGroundNodeState.DescriptorId,
                 PendulumCodec.Default.Value(PawnGroundNodeState.DescriptorId, character.GroundNode.Values()));
@@ -344,6 +349,9 @@ public static class PawnBlackboardFrames
                     NodeTransition.SlideExit => CharacterGraphTransitionKind.SlideExit,
                     NodeTransition.DodgeRollExit => CharacterGraphTransitionKind.DodgeRollExit,
                     NodeTransition.VaultExit => CharacterGraphTransitionKind.VaultExit,
+                    NodeTransition.VaultJumpExit => CharacterGraphTransitionKind.VaultJumpExit,
+                    NodeTransition.VaultJumpLanding => CharacterGraphTransitionKind.VaultJumpLanding,
+                    NodeTransition.WallRunExit => CharacterGraphTransitionKind.WallRunExit,
                     _ => CharacterGraphTransitionKind.SlideEntry,
                 })),
                 new PendulumIntegerValue(PawnTransitionState.StartTimeField, PawnSlideState.TimeBias + ((ulong)layout.TransitionStart * PawnBlackboard.TimePerTick)),
@@ -467,9 +475,9 @@ public static class PawnBlackboardFrames
         return
         [
             .. start,
-            Centered(PawnSlideState.InitialDirectionXField, slide.InitialVelocity.X),
-            Centered(PawnSlideState.InitialDirectionXField + 1, slide.InitialVelocity.Y),
-            Centered(PawnSlideState.InitialDirectionXField + 2, slide.InitialVelocity.Z),
+            Centered(s_slideFields, PawnSlideState.InitialDirectionXField, slide.InitialVelocity.X),
+            Centered(s_slideFields, PawnSlideState.InitialDirectionXField + 1, slide.InitialVelocity.Y),
+            Centered(s_slideFields, PawnSlideState.InitialDirectionXField + 2, slide.InitialVelocity.Z),
             Scaled(PawnSlideState.CurrentMaxMoveSpeedField, slide.MaximumSpeed / PawnSlideState.MaxMoveSpeedRange),
             Scaled(PawnSlideState.SlowDownAmountField, slide.Slowdown),
             new PendulumIntegerValue(PawnSlideState.FlagsField, (tick - slide.StartFrame >= PawnSlideState.ConsumedSprintInputTicks ? PawnSlideState.ConsumedSprintInputFlag : 0)
@@ -496,10 +504,14 @@ public static class PawnBlackboardFrames
         return elapsed < PawnBlackboard.ActionBlockTimerValue ? PawnBlackboard.ActionBlockTimerValue - elapsed : 0;
     }
 
-    // A slide-state value spread over its field's whole range around zero.
-    private static PendulumIntegerValue Centered(int field, double value)
+    /// <summary>A component of a vector on the scale the game gives vectors without one of their own, around zero.</summary>
+    /// <param name="fields">The descriptor's fields.</param>
+    /// <param name="field">The component's field.</param>
+    /// <param name="value">The component.</param>
+    /// <returns>The value.</returns>
+    internal static PendulumIntegerValue Centered(IReadOnlyList<PendulumField> fields, int field, double value)
     {
-        PendulumScalarField scalar = (PendulumScalarField)s_slideFields[field];
+        PendulumScalarField scalar = (PendulumScalarField)fields[field];
         double quantized = Math.Round((value + PawnSlideState.InitialDirectionRange) * (scalar.Maximum - 1) / (2 * PawnSlideState.InitialDirectionRange), MidpointRounding.ToEven);
         return new PendulumIntegerValue(field, (ulong)Math.Clamp(quantized, 0, scalar.Maximum - 1));
     }

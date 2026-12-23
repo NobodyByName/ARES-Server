@@ -1,5 +1,6 @@
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 
@@ -8,23 +9,78 @@ namespace Ares.Raid.Tests.World.Movement;
 /// <summary>Checks the nodes other players see a character in.</summary>
 internal static class ObservedNodes
 {
-    /// <summary>Every tick shows other players an active node with values, and transitions between nodes with values.</summary>
-    /// <param name="states">The character's states.</param>
-    public static void AllHaveValues(IEnumerable<CharacterState> states) =>
-        Assert.All(states, state => Assert.Empty(Missing(state with { Nodes = state.Nodes.Observed })));
+    private const uint Tick = 1000;
 
-    /// <summary>The slots a frame of the state names as active or blending although they hold no node.</summary>
-    /// <param name="state">The character's state.</param>
-    /// <returns>The slots.</returns>
-    public static IReadOnlyList<int> Missing(CharacterState state)
+    /// <summary>
+    /// Every tick shows an active node with values, transitions between nodes with values, and a chain of transitions from
+    /// the active one that ends at a node.
+    /// </summary>
+    /// <param name="states">The character's states.</param>
+    public static void AllHaveValues(IEnumerable<CharacterState> states) => Assert.All(states, state =>
     {
-        IReadOnlyDictionary<int, PendulumSlot> frame = PawnBlackboardFrames.State(TestGameData.Data, 1000, new PawnMotion(new Vector3D(0, 0, 0), Character: state), 0);
+        Dictionary<int, PendulumSlot> frame = Seen(state);
         IEnumerable<ulong> blending = frame.Values.Where(slot => slot.DescriptorId == PawnTransitionState.DescriptorId)
             .SelectMany(slot => new[] { Field(slot, PawnTransitionState.FromSlotField), Field(slot, PawnTransitionState.ToSlotField) });
-        return [.. blending.Append(Field(frame[PawnBlackboard.MovementStateSlot], PawnBlackboard.ActiveNodeSlotField)).Select(slot => (int)slot)
-            .Where(slot => !frame.TryGetValue(slot, out PendulumSlot? node) || node.DescriptorId is null).Distinct()];
+        int active = (int)Field(frame[PawnBlackboard.MovementStateSlot], PawnBlackboard.ActiveNodeSlotField);
+        Assert.All(blending.Append((ulong)active), slot => Assert.NotNull(frame.GetValueOrDefault((int)slot)?.DescriptorId));
+        int transitions = frame.Values.Count(slot => slot.DescriptorId == PawnTransitionState.DescriptorId);
+        for (; frame[active].DescriptorId == PawnTransitionState.DescriptorId; transitions--)
+        {
+            Assert.True(transitions > 0, "The transitions blend in a circle.");
+            active = (int)Field(frame[active], PawnTransitionState.ToSlotField);
+        }
+
+        Assert.Equal(0, transitions);
+    });
+
+    /// <summary>A character at rest with a node layout.</summary>
+    /// <param name="layout">The layout.</param>
+    /// <returns>The character's state.</returns>
+    public static CharacterState With(NodeLayout layout) => new(Tick, default, false) { Nodes = layout };
+
+    /// <summary>The frame of a state as another client decodes it.</summary>
+    /// <param name="state">The character's state.</param>
+    /// <returns>The slots by index.</returns>
+    public static Dictionary<int, PendulumSlot> Seen(CharacterState state)
+    {
+        BitWriter writer = new();
+        PawnBlackboardFrames.Write(writer, PawnBlackboardFrames.State(TestGameData.Data, Tick, new PawnMotion(new Vector3D(0, 0, 0), Character: state), 0),
+            new Dictionary<int, PendulumSlot>(), PendulumCodec.Others);
+        return PendulumCodec.Others.ReadFrame(new BitReader(writer.ToArray(), writer.Length), new Dictionary<int, PendulumSlot>());
     }
 
-    private static ulong Field(PendulumSlot slot, int field) =>
+    /// <summary>The only variable of a kind in a frame.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="descriptor">The kind's descriptor.</param>
+    /// <returns>The variable.</returns>
+    public static PendulumSlot Only(Dictionary<int, PendulumSlot> frame, int descriptor) => Assert.Single(frame.Values, slot => slot.DescriptorId == descriptor);
+
+    /// <summary>The kinds of the transitions in a frame.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <returns>The stored ids.</returns>
+    public static IEnumerable<ulong> Transitions(Dictionary<int, PendulumSlot> frame) =>
+        frame.Values.Where(slot => slot.DescriptorId == PawnTransitionState.DescriptorId).Select(slot => Field(slot, PawnTransitionState.UnknownField0));
+
+    /// <summary>An integer field of a variable.</summary>
+    /// <param name="slot">The variable.</param>
+    /// <param name="field">The field.</param>
+    /// <returns>Its stored value.</returns>
+    public static ulong Field(PendulumSlot slot, int field) =>
         PendulumCodec.Integer(PendulumRegistry.Descriptors[slot.DescriptorId!.Value].Fields[field], slot.Value);
+
+    /// <summary>Three fields of a variable that hold a vector.</summary>
+    /// <param name="slot">The variable.</param>
+    /// <param name="field">The X field.</param>
+    /// <param name="range">What the fields span either way from zero; without a scale of their own, that of a slide's velocity.</param>
+    /// <returns>The vector.</returns>
+    public static Vector3D Vector(PendulumSlot slot, int field, double range = PawnSlideState.InitialDirectionRange)
+    {
+        return new Vector3D(Component(0), Component(1), Component(2));
+
+        double Component(int axis)
+        {
+            uint maximum = ((PendulumScalarField)PendulumRegistry.Descriptors[slot.DescriptorId!.Value].Fields[field + axis]).Maximum;
+            return (Field(slot, field + axis) * 2 * range / (maximum - 1.0)) - range;
+        }
+    }
 }

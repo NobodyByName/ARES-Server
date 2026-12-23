@@ -39,10 +39,12 @@ public sealed partial class CharacterSimulation
             }, step.Velocity, seconds);
         moved = moved with { Airborne = true, Jumping = false };
         bool flying = step.State.Launched;
-        bool finished = step.Finished || (flying && moved is { Touching: true, FallVelocity.Z: < -VaultJumpParameters.DropSpeed });
+        bool landed = flying && moved is { Touching: true, FallVelocity.Z: < -VaultJumpParameters.DropSpeed };
+        bool finished = step.Finished || landed;
         Step(input, moved.Position, electrified);
         bool sprintsOn = AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale,
-            jump.Path.Ticks == 0 ? VaultNodeStep.JumpOff : finished ? VaultNodeStep.Exit : VaultNodeStep.Vaulting);
+            jump.Path.Ticks == 0 ? VaultNodeStep.JumpOff : landed ? VaultNodeStep.Land : finished ? VaultNodeStep.Exit : VaultNodeStep.Vaulting,
+            jumped: vault.Asked is { } asked ? VaultJumpNode.Of(_data.Movement.Graph, asked, step.State) : null);
         State = WithoutOtherMoves(State) with
         {
             Body = moved,
