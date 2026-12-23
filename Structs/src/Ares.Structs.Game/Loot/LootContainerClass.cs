@@ -25,6 +25,8 @@ public sealed record LootContainerComponent(string Name, string Class, string? A
 /// <param name="PromptDistance">Prompt distance while the character searches.</param>
 /// <param name="OpenedPromptDistance">Prompt distance once the container has been opened (no hold).</param>
 /// <param name="SlotCount">Slots of the container's item container.</param>
+/// <param name="RequiredSkill">Asset name of the character skill a raider needs to use the container, or null when anyone may.</param>
+/// <param name="BreachItems">Asset name of the <see cref="BreachItemList"/> a breach of the container draws from, or null.</param>
 /// <param name="Interactions">Asset names of the interactions a search counts as for quests and experience, in the order the class lists them.</param>
 public sealed record LootContainerClass(
     ArchetypeClass Container,
@@ -40,4 +42,6 @@ public sealed record LootContainerClass(
     double PromptDistance,
     double OpenedPromptDistance,
     int SlotCount,
+    string? RequiredSkill,
+    string? BreachItems,
     IReadOnlyList<string> Interactions);

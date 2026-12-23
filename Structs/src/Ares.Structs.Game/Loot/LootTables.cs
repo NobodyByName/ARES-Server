@@ -99,3 +99,15 @@ public sealed record SkillLoot(string Skill, IReadOnlyList<SkillLootGroup> Group
 /// <param name="Path">Package path of the asset.</param>
 /// <param name="Skills">Bonus loot per skill.</param>
 public sealed record SkillLootTable(string Name, string Path, IReadOnlyList<SkillLoot> Skills);
+
+/// <summary>One item a breach may give.</summary>
+/// <param name="Weight">Relative weight.</param>
+/// <param name="Item">Item asset name (<c>DA_Item_*</c>).</param>
+/// <param name="Amount">Items in the stack.</param>
+public sealed record BreachItem(double Weight, string Item, int Amount);
+
+/// <summary>The items a breach draws from by weight (<c>DA_BreachItemSelection_*</c>), for a raider with the skill for it.</summary>
+/// <param name="Name">Asset name.</param>
+/// <param name="Path">Package path of the asset.</param>
+/// <param name="Items">Items in authored order.</param>
+public sealed record BreachItemList(string Name, string Path, IReadOnlyList<BreachItem> Items);

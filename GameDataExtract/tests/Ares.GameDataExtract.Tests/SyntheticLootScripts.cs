@@ -24,6 +24,7 @@ internal static class SyntheticLootScripts
         Enum(enums, LootContainerDataAssetMembers.AvailabilityEnum, LootContainerDataAssetMembers.RegisteredAvailability, "Development");
         Class(types, "UStaticValueLootTableDataAsset", "UPrimaryDataAsset", (StaticValueLootTableMembers.Entries, ScriptMemberType.Int32));
         Class(types, "UPlayerSkillLootTableDataAsset", "UPrimaryDataAsset", (SkillLootTableMembers.Entries, ScriptMemberType.Int32));
+        Class(types, "UBreachItemSelectionDataAsset", "UPrimaryDataAsset", (BreachItemListMembers.Entries, ScriptMemberType.Int32));
         Class(types, B.QuestScriptClass, "UQuestComponentBase", ("Unused", ScriptMemberType.Bool));
         Class(types, "UQuestComponentBase", "UActorComponent", (B.Quests, ScriptMemberType.ArrayOf(ScriptMemberType.Object)));
         Class(types, B.AnimationScriptClass, "UEmbarkActorComponent", (B.AnimationTracks, ScriptMemberType.ArrayOf(ScriptMemberType.Int32)));
@@ -36,6 +37,8 @@ internal static class SyntheticLootScripts
             (B.InteractionType, ScriptMemberType.Int32),
             (B.HoldDuration, ScriptMemberType.Float),
             (B.EquipRaiderTool, ScriptMemberType.Bool),
+            (B.RequiredSkill, ScriptMemberType.Object),
+            (B.BreachItems, ScriptMemberType.Object),
             (B.AlignmentTime, ScriptMemberType.Float));
         Class(types, "UBaseInteractionComponent", "USceneComponent", (B.ForceImmobilize, ScriptMemberType.Bool), (B.PromptDistancePreset, ScriptMemberType.Int32));
         Enum(enums, B.InteractionTypeEnum, "Press", "Hold", B.ContinuousInteraction);

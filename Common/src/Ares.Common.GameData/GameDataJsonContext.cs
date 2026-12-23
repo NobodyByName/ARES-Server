@@ -66,6 +66,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(LootContainerClass))]
 [JsonSerializable(typeof(StaticValueLootTable))]
 [JsonSerializable(typeof(SkillLootTable))]
+[JsonSerializable(typeof(BreachItemList))]
 [JsonSerializable(typeof(PointOfInterest))]
 [JsonSerializable(typeof(LootLimiter))]
 [JsonSerializable(typeof(DynamicLootSpawner))]

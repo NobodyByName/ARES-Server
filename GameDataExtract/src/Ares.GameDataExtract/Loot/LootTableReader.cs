@@ -6,14 +6,15 @@ using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Scripts;
 using Ares.Structs.Net.GameplayTags;
+using I = Ares.Structs.Game.Loot.BreachItemListMembers;
 using M = Ares.Structs.Game.Loot.StaticValueLootTableMembers;
 using S = Ares.Structs.Game.Loot.SkillLootTableMembers;
 
 namespace Ares.GameDataExtract.Loot;
 
 /// <summary>
-/// Reads the value loot tables (<see cref="StaticValueLootTable"/>) and the skill loot tables
-/// (<see cref="SkillLootTable"/>) the asset registry lists, ordered by package (ordinal). Every cooked entry stores all
+/// Reads the value loot tables (<see cref="StaticValueLootTable"/>), the skill loot tables
+/// (<see cref="SkillLootTable"/>) and the breach item lists (<see cref="BreachItemList"/>) the asset registry lists, ordered by package (ordinal). Every cooked entry stores all
 /// its members, so no default is assumed: a missing member fails the read. Item references must name the asset of an
 /// item package the registry lists (<see cref="LootItemAssetClasses"/>).
 /// </summary>
@@ -143,6 +144,34 @@ internal sealed class LootTableReader
         }
 
         return tables;
+    }
+
+    /// <summary>Reads the lists of the items breaches give.</summary>
+    /// <exception cref="InvalidDataException">A list does not decode or names no item.</exception>
+    public IReadOnlyList<BreachItemList> BreachItemLists()
+    {
+        StructSchema schema = Schema(I.ClassPath);
+        List<BreachItemList> lists = [];
+        foreach (RegistryAsset asset in LootAssets.OfClass(_registry, I.ClassPath, I.AssetPrefix))
+        {
+            (CookedPackage package, PropertyBag bag) = LootAssets.Read(_packages, asset, schema);
+            string where = asset.PackageName;
+            List<BreachItem> items = [];
+            foreach (object element in Elements(bag, I.Entries, where))
+            {
+                PropertyBag entry = LootAssets.Complete(element, where, I.Item, I.StackSize, I.Weight);
+                object item = entry.Get<object>(I.Item);
+                if (!IsUnshipped(package, item))
+                {
+                    items.Add(new BreachItem(Number(entry.Get<object>(I.Weight), where),
+                        LootAssets.Item(_packages, package, item, _items) ?? throw new InvalidDataException($"{where}: an entry without its item"), entry.Get<int>(I.StackSize)));
+                }
+            }
+
+            lists.Add(items.Count > 0 ? new BreachItemList(asset.AssetName, asset.PackageName, items) : throw new InvalidDataException($"{where}: no items"));
+        }
+
+        return lists;
     }
 
     /// <summary>Whether an item reference points into a package the install does not ship; such entries are left out.</summary>

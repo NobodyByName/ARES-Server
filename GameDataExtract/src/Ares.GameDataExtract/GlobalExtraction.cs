@@ -76,6 +76,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.LootContainerClasses, Loot.ContainerClasses, json.LootContainerClass);
         writer.WriteTable(GameTables.StaticValueLootTables, Loot.ValueTables, json.StaticValueLootTable);
         writer.WriteTable(GameTables.SkillLootTables, Loot.SkillTables, json.SkillLootTable);
+        writer.WriteTable(GameTables.BreachItemLists, Loot.BreachItemLists, json.BreachItemList);
         if (Assets is not null)
         {
             WriteAssets(writer, Assets);

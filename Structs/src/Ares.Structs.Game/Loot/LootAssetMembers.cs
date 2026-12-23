@@ -105,6 +105,28 @@ public static class StaticValueLootTableMembers
     public const string DistributionEnum = "ELootDistributionMethod";
 }
 
+/// <summary>The lists a breach draws an item from (<c>UBreachItemSelectionDataAsset</c>) and the struct they are made of.</summary>
+public static class BreachItemListMembers
+{
+    /// <summary>Script path of the list class.</summary>
+    public const string ClassPath = "/Script/Angelscript.BreachItemSelectionDataAsset";
+
+    /// <summary>Asset name prefix of the lists.</summary>
+    public const string AssetPrefix = "DA_BreachItemSelection_";
+
+    /// <summary>The list's entries (<c>FBreachItemSelectionEntry</c>).</summary>
+    public const string Entries = "Entries";
+
+    /// <summary><c>FBreachItemSelectionEntry.Item</c>.</summary>
+    public const string Item = "Item";
+
+    /// <summary><c>FBreachItemSelectionEntry.StackSize</c>.</summary>
+    public const string StackSize = "StackSize";
+
+    /// <summary><c>FBreachItemSelectionEntry.ProbabilityWeight</c>.</summary>
+    public const string Weight = "ProbabilityWeight";
+}
+
 /// <summary>Skill loot tables (<c>UPlayerSkillLootTableDataAsset</c>) and the structs they are made of.</summary>
 public static class SkillLootTableMembers
 {

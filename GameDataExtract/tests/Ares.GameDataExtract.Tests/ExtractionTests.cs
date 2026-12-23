@@ -73,6 +73,7 @@ public sealed class ExtractionTests : IDisposable
             GameTables.DodgeRolls, GameTables.VaultDefinitions, GameTables.HeavyLandingLevels, GameTables.RecoveryLandingLevels,
             GameTables.GraphStateTags, GameTables.CharacterGraph, GameTables.SnapHookItem, GameTables.SprintBurstCurve, GameTables.GameplayTags,
             GameTables.LootContainerTypes, GameTables.LootContainerClasses, GameTables.StaticValueLootTables, GameTables.SkillLootTables,
+            GameTables.BreachItemLists,
         ];
         Assert.Equal(
             tables.Append(collision).Append(GameDataFiles.AirNavigationPath(GameNames.Maps.Dam)).Append(GameDataFiles.GroundNavigationPath(GameNames.Maps.Dam)).Append(GameDataFiles.VisibilityBlockersPath(GameNames.Maps.Dam))

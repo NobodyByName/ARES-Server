@@ -124,6 +124,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.SkillLootTables"/>.</summary>
     public ImmutableArray<SkillLootTable> SkillLootTables { get; init; } = [];
 
+    /// <summary><see cref="GameTables.BreachItemLists"/>.</summary>
+    public ImmutableArray<BreachItemList> BreachItemLists { get; init; } = [];
+
     /// <summary><see cref="GameTables.InteractionAnimationContainers"/>.</summary>
     public ImmutableArray<InteractionAnimationContainer> InteractionAnimationContainers { get; init; } = [];
 

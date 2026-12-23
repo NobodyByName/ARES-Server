@@ -3,11 +3,12 @@ using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Loot;
 using B = Ares.Structs.Game.Loot.LootContainerBlueprintMembers;
 
 namespace Ares.GameDataExtract.Tests;
 
-/// <summary>The interactions a container class lists, read from made-up container Blueprints.</summary>
+/// <summary>The interactions a container class lists and what its breach needs and gives, read from made-up container Blueprints.</summary>
 public sealed class LootContainerClassReaderTests
 {
     private const string Child = "/Game/Synthetic/BP_SalvageContainer_Child";
@@ -15,6 +16,8 @@ public sealed class LootContainerClassReaderTests
     private const string SearchContainer = "DA_InteractQuest_SearchContainer";
     private const string LootCars = "DA_InteractQuest_LootCars";
     private const string SearchNature = "DA_InteractQuest_SearchNature";
+    private const string Skill = "DA_CharacterSkill_Synthetic";
+    private const string AnyBreachItems = "DA_BreachItemSelection_Synthetic";
     private const ulong ClassHash = 1;
 
     // Exports of a synthetic container Blueprint: the class, its class default, then the component templates.
@@ -40,6 +43,21 @@ public sealed class LootContainerClassReaderTests
         Assert.Equal([SearchContainer, LootCars], reader.Read(ClassPath(Child)).Interactions);
     }
 
+    [Fact]
+    public void A_class_names_the_skill_it_needs_and_the_items_its_breach_draws_from()
+    {
+        LootContainerClassReader reader = Reader(
+            Blueprint(B.BaseBlueprint, null, null, breachItems: AnyBreachItems),
+            Blueprint(Child, B.BaseBlueprint, null, Skill),
+            Asset(Skill),
+            Asset(AnyBreachItems));
+
+        Assert.Equal((null, AnyBreachItems), Breach(reader.Read(ClassPath(B.BaseBlueprint))));
+        Assert.Equal((Skill, AnyBreachItems), Breach(reader.Read(ClassPath(Child))));
+    }
+
+    private static (string? Skill, string? Items) Breach(LootContainerClass type) => (type.RequiredSkill, type.BreachItems);
+
     private static LootContainerClassReader Reader(params CookedPackage[] packages)
     {
         ScriptLayouts layouts = SyntheticLootScripts.Layouts();
@@ -59,18 +77,38 @@ public sealed class LootContainerClassReaderTests
 
     /// <summary>
     /// A container Blueprint below <paramref name="parent"/> (the script actor when <see langword="null"/>), whose quest
-    /// component stores <paramref name="interactions"/> (nothing when <see langword="null"/>).
+    /// component stores <paramref name="interactions"/> and whose interaction stores the asset <paramref name="skill"/> it needs
+    /// and the list <paramref name="breachItems"/> (nothing for each that is <see langword="null"/>).
     /// </summary>
-    private static CookedPackage Blueprint(string path, string? parent, string[]? interactions)
+    private static CookedPackage Blueprint(string path, string? parent, string[]? interactions, string? skill = null, string? breachItems = null)
     {
-        string[] quests = [.. (interactions ?? []).Select(name => $"/Game/Synthetic/{name}")];
-        PackageObjectIndex super = parent is null ? PackageObjectIndex.FromScriptPath(s_scriptActor) : Import(quests.Length);
+        string[] quests = [.. (interactions ?? []).Select(AssetPath)];
+        string[] assets = [.. quests, .. new[] { skill, breachItems }.OfType<string>().Select(AssetPath)];
+        PackageObjectIndex super = parent is null ? PackageObjectIndex.FromScriptPath(s_scriptActor) : Import(assets.Length);
         PackageObjectIndex classDefault = PackageObjectIndex.FromExport(ClassDefaultExport);
 
-        // The interaction is attached to the root: member 7 on are the scene component's.
-        byte[] interaction = parent is null
-            ? [.. PropertyBlocks.Header(7 + SceneComponentMembers.AttachParent), .. BitConverter.GetBytes(MeshExport + 1), .. new byte[B.ScriptComponentTrailer]]
-            : Empty();
+        // The interaction is attached to the root. Its members 4 and 5 are the skill and the list, and 9 on are the scene component's.
+        List<(int Member, int Reference)> references = [];
+        if (skill is not null)
+        {
+            references.Add((4, -(quests.Length + 2)));
+        }
+
+        if (breachItems is not null)
+        {
+            references.Add((5, -(assets.Length + 1)));
+        }
+
+        if (parent is null)
+        {
+            references.Add((9 + SceneComponentMembers.AttachParent, MeshExport + 1));
+        }
+
+        byte[] interaction =
+        [
+            .. PropertyBlocks.Header([.. references.Select(reference => reference.Member)]), .. references.SelectMany(reference => BitConverter.GetBytes(reference.Reference)),
+            .. new byte[B.ScriptComponentTrailer],
+        ];
         byte[] quest = interactions is null
             ? Empty()
             :
@@ -89,11 +127,17 @@ public sealed class LootContainerClassReaderTests
                 (B.ItemContainerComponent, classDefault, PackageObjectIndex.FromScriptPath(B.ItemContainerClassPath), 0, Empty()),
                 (B.QuestComponent, classDefault, PackageObjectIndex.FromScriptPath(B.QuestClassPath), 0, quest),
             ],
-            importedPackages: [.. quests, .. parent is null ? Array.Empty<string>() : [parent]],
+            importedPackages: [.. assets, .. parent is null ? Array.Empty<string>() : [parent]],
             importedHashes: [ClassHash],
-            imports: [super, .. Enumerable.Range(0, quests.Length).Select(Import)],
+            imports: [super, .. Enumerable.Range(0, assets.Length).Select(Import)],
             supers: new Dictionary<int, PackageObjectIndex> { [0] = super }));
     }
+
+    private static string AssetPath(string name) => $"/Game/Synthetic/{name}";
+
+    /// <summary>A package with one data asset.</summary>
+    private static CookedPackage Asset(string name) =>
+        CookedPackage.Parse(SyntheticArchives.Package(AssetPath(name), [(name, PackageObjectIndex.Null, PackageObjectIndex.FromScriptPath(GeneratedClass), ClassHash, [])]));
 
     /// <summary>A component template that stores no member.</summary>
     private static byte[] Empty() => [.. PropertyBlocks.Header(), .. new byte[B.ScriptComponentTrailer]];

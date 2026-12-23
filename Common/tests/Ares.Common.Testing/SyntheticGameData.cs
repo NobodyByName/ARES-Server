@@ -210,8 +210,9 @@ public sealed class SyntheticGameData
             LootContainerClasses =
             [
                 new LootContainerClass(new ArchetypeClass(ContainerClass, "/Game/Synthetic/BP_Container.Default__BP_Container_C"), "/Script/Angelscript.LootContainer",
-                    [], new Vector3D(0, 0, 50), new Vector3D(0, 0, 50), null, 0.5, 1.0, 0.4, false, 200, 150, 8, [ContainerInteraction]),
+                    [], new Vector3D(0, 0, 50), new Vector3D(0, 0, 50), null, 0.5, 1.0, 0.4, false, 200, 150, 8, null, null, [ContainerInteraction]),
             ],
+            BreachItemLists = [new BreachItemList(GameNames.BreachItemLists.Door, "/Game/Synthetic/" + GameNames.BreachItemLists.Door, [new BreachItem(1, ItemTechnicalNames.MetalParts, 1)])],
             InteractionAnimationContainers =
             [
                 new InteractionAnimationContainer(GameNames.InteractionAnimations.DoorBreach, InteractionAlignment.LookAtMatrixComponentUp, true, false, false, 50, false, false),

@@ -3,6 +3,7 @@ using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Cosmetics;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Net.GameplayTags;
 
@@ -46,6 +47,7 @@ public sealed class ResolvedGameNames
             items.LoadoutFrames.Where(frame => frame.TechnicalName == GameNames.ItemStructures.StandardLoadoutFrame));
         DoorBreachAnimation = resolver.One("interaction animation container", GameNames.InteractionAnimations.DoorBreach,
             data.Movement.InteractionAnimationContainers.Where(container => container.Path == GameNames.InteractionAnimations.DoorBreach));
+        DoorBreachItems = resolver.One("breach item list", GameNames.BreachItemLists.Door, data.Loot.BreachItemLists.Where(list => list.Name == GameNames.BreachItemLists.Door));
         KnockoutAnimation = resolver.One("interaction animation container", GameNames.InteractionAnimations.Knockout,
             data.Movement.InteractionAnimationContainers.Where(container => container.Path == GameNames.InteractionAnimations.Knockout));
         CharacterCosmetics = resolver.One("cosmetic archetype", GameNames.CosmeticRoots.Character, Archetype(data.Cosmetics, GameNames.CosmeticRoots.Character));
@@ -138,6 +140,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The door breach animation.</summary>
     public InteractionAnimationContainer DoorBreachAnimation { get; }
+
+    /// <summary>The items a door breach draws from.</summary>
+    public BreachItemList DoorBreachItems { get; }
 
     /// <summary>The default knockout animation of a downed raider.</summary>
     public InteractionAnimationContainer KnockoutAnimation { get; }

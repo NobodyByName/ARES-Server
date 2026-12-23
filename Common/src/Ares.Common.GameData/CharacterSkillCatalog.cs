@@ -11,6 +11,7 @@ namespace Ares.Common.GameData;
 public sealed class CharacterSkillCatalog
 {
     private readonly Dictionary<long, CharacterSkillDefinition> _byAssetId;
+    private readonly Dictionary<string, CharacterSkillDefinition> _byName;
 
     internal CharacterSkillCatalog(GameDataContent content)
     {
@@ -21,6 +22,7 @@ public sealed class CharacterSkillCatalog
         }
 
         _byAssetId = GameDataIndex.Unique(All.Select(skill => (skill.AssetId, skill)), "character skill of asset id");
+        _byName = All.DistinctBy(skill => skill.Name).ToDictionary(skill => skill.Name, StringComparer.Ordinal);
         try
         {
             Registry = new CharacterSkillRegistry(All);
@@ -39,6 +41,9 @@ public sealed class CharacterSkillCatalog
 
     /// <summary>The skill with asset id <paramref name="assetId"/>, or null when there is none.</summary>
     public CharacterSkillDefinition? Find(long assetId) => _byAssetId.GetValueOrDefault(assetId);
+
+    /// <summary>The first skill with asset name <paramref name="name"/>, or null when there is none.</summary>
+    public CharacterSkillDefinition? Find(string name) => _byName.GetValueOrDefault(name);
 
     private static bool Valid(CharacterSkillDefinition skill) =>
         skill is { Name.Length: > 0, AssetId: not 0, MaxLevel: >= 1, Effect.DurationPolicy: GameplayEffectDurationPolicy.Infinite } && Enum.IsDefined(skill.Category)

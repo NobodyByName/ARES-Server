@@ -217,6 +217,8 @@ internal sealed class LootContainerClassReader
             immobilized || hold > 0 ? InteractionMovementParameters.StationaryPromptDistance : InteractionMovementParameters.StandardPromptDistance,
             immobilized ? InteractionMovementParameters.StationaryPromptDistance : InteractionMovementParameters.StandardPromptDistance,
             Value(templates.Container, ItemContainerComponentMembers.ItemLimit, LootInteractionDefaults.SlotCount),
+            interaction.GetValueOrDefault(B.RequiredSkill) as string,
+            interaction.GetValueOrDefault(B.BreachItems) as string,
             templates.Interactions);
     }
 
@@ -331,7 +333,7 @@ internal sealed class LootContainerClassReader
         }
     }
 
-    /// <summary>Applies a template's own values; references become the attach parent's name and the animation set's path.</summary>
+    /// <summary>Applies a template's own values; references become the attach parent's name, the animation set's path and the names of the other assets.</summary>
     private void Merge(Dictionary<string, object?> values, CookedPackage package, PropertyBag own)
     {
         foreach (string name in own.Names)
@@ -341,6 +343,7 @@ internal sealed class LootContainerClassReader
             {
                 ScriptTypeSchemas.AttachParent => AttachName(package, (ObjectReference)value),
                 B.AnimationContainer => _packages.Reference(package, ((ObjectReference)value).Value)?.Path,
+                B.RequiredSkill or B.BreachItems => _packages.Reference(package, ((ObjectReference)value).Value)?.Export.Name,
                 _ => value,
             };
         }

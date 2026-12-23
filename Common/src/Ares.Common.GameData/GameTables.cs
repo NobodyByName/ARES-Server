@@ -150,6 +150,9 @@ public static class GameTables
     /// <summary>The skill loot tables (<see cref="SkillLootTable"/>), ordered by package (ordinal).</summary>
     public const string SkillLootTables = "skill-loot-tables.json";
 
+    /// <summary>The lists of the items breaches give (<see cref="BreachItemList"/>), ordered by package (ordinal).</summary>
+    public const string BreachItemLists = "breach-item-lists.json";
+
     /// <summary>
     /// The interaction animation containers that change character movement (<see cref="InteractionAnimationContainer"/>):
     /// those of the character's fallback list and knockout, the door breaches, the elevator buttons and the search

@@ -115,6 +115,13 @@ public static partial class GameNames
         public const string Knockout = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_KnockOut.DA_InteractionAnimation_KnockOut";
     }
 
+    /// <summary>The lists of the items breaches give, by asset name; the containers' own are in the game data.</summary>
+    public static class BreachItemLists
+    {
+        /// <summary>What a door gives.</summary>
+        public const string Door = "DA_BreachItemSelection_Door";
+    }
+
     /// <summary>Roots of the customization trees (cosmetic archetypes), by technical name (the item data asset's name).</summary>
     public static class CosmeticRoots
     {
@@ -270,6 +277,12 @@ public static partial class GameNames
 
         /// <summary>The skill that makes breaches quieter for the players around (Gentle Pressure).</summary>
         public const string BreachVolume = "CharacterSkillData.BreachVolumeMultiplier";
+
+        /// <summary>The skill that opens security lockers (Security Breach).</summary>
+        public const string LevelTwoBreach = "CharacterSkillEffect.LevelTwoBreach";
+
+        /// <summary>The skill that makes breaches give items (A Little Extra).</summary>
+        public const string BreachGeneratesResources = "CharacterSkillEffect.BreachGeneratesResources";
 
         /// <summary>The skill that lowers the damage a downed character takes (Turtle Crawl).</summary>
         public const string DownedDamage = "CharacterSkillData.DBNODamageMultiplier";

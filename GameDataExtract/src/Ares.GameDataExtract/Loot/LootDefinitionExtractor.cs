@@ -14,16 +14,18 @@ namespace Ares.GameDataExtract.Loot;
 /// <param name="UndecodedClasses">The container classes that do not decode, by class path, with the reason.</param>
 /// <param name="ValueTables">The value loot tables, by package.</param>
 /// <param name="SkillTables">The skill loot tables, by package.</param>
+/// <param name="BreachItemLists">The lists of the items breaches give, by package.</param>
 internal sealed record LootDefinitionData(
     ImmutableArray<LootContainerType> ContainerTypes,
     ImmutableArray<LootContainerClass> ContainerClasses,
     ImmutableSortedDictionary<string, string> UndecodedClasses,
     ImmutableArray<StaticValueLootTable> ValueTables,
-    ImmutableArray<SkillLootTable> SkillTables);
+    ImmutableArray<SkillLootTable> SkillTables,
+    ImmutableArray<BreachItemList> BreachItemLists);
 
 /// <summary>
 /// Extracts the loot definitions from the installed game: the container types of the registered loot container data
-/// assets, the container classes those types and the maps name, and the value and skill loot tables.
+/// assets, the container classes those types and the maps name, the value and skill loot tables, and the lists of the items breaches give.
 /// </summary>
 internal static class LootDefinitionExtractor
 {
@@ -63,7 +65,8 @@ internal static class LootDefinitionExtractor
             [.. classes],
             undecoded.ToImmutableSortedDictionary(StringComparer.Ordinal),
             [.. tables.ValueTables()],
-            [.. tables.SkillTables()]);
+            [.. tables.SkillTables()],
+            [.. tables.BreachItemLists()]);
     }
 
     /// <summary>The container Blueprint classes (<see cref="LootContainerBlueprintMembers.BlueprintPrefixes"/>) a map's packages import.</summary>

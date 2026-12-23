@@ -71,6 +71,7 @@ internal static class GameDataReader
         LootContainerClasses = directory.ReadTable(GameTables.LootContainerClasses, s_json.LootContainerClass),
         StaticValueLootTables = directory.ReadTable(GameTables.StaticValueLootTables, s_json.StaticValueLootTable),
         SkillLootTables = directory.ReadTable(GameTables.SkillLootTables, s_json.SkillLootTable),
+        BreachItemLists = directory.ReadTable(GameTables.BreachItemLists, s_json.BreachItemList),
         InteractionAnimationContainers = directory.ReadTable(GameTables.InteractionAnimationContainers, s_json.InteractionAnimationContainer),
         TaggedInteractionAnimationContainers = directory.ReadTable(GameTables.TaggedInteractionAnimationContainers, s_json.TaggedInteractionAnimationContainer),
         InteractNodeContainers = directory.ReadTable(GameTables.InteractNodeContainers, s_json.InteractNodeContainer),

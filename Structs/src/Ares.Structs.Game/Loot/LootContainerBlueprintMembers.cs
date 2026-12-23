@@ -103,6 +103,12 @@ public static class LootContainerBlueprintMembers
     /// <summary>Interaction member: whether a first search draws the raider tool.</summary>
     public const string EquipRaiderTool = "bEquipRaiderToolDuringInitialization";
 
+    /// <summary>Interaction member: the character skill a raider needs to use the container (a skill data asset).</summary>
+    public const string RequiredSkill = "RequiredSkill";
+
+    /// <summary>Interaction member: the items a breach draws from (a <see cref="BreachItemListMembers.ClassPath"/>).</summary>
+    public const string BreachItems = "BreachItemSelectionDataAsset";
+
     /// <summary>Interaction member: time to line up with the container before the hold, in seconds (float).</summary>
     public const string AlignmentTime = "AlignmentTime";
 
