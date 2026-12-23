@@ -446,7 +446,7 @@ public sealed class ArcFireControlTests
 
     /// <summary>The ARCs with a gun, by name.</summary>
     public static TheoryData<string> Shooters =>
-        [.. new[] { Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Skulker, Arcs.Turret, Arcs.Sentinel }.Select(static arc => arc.Name)];
+        [.. new[] { Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Skulker, Arcs.Turret, Arcs.Sentinel, Arcs.Bastion }.Select(static arc => arc.Name)];
 
     // Guns have a lot of health: a hit that leaves one whole changes nothing.
     [Theory]

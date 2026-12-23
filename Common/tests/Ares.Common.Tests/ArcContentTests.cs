@@ -31,13 +31,14 @@ public sealed class ArcContentTests : IDisposable
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
-        // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves.
+        // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves, and the
+        // Bastion walks and shoots.
         Assert.Equal(Arcs.All, content.ArcProfiles.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], With(arc => arc.Flight));
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker], With(arc => arc.Shooting));
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion], With(arc => arc.Shooting));
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], With(arc => arc.Flame));
         Assert.Equal([Arcs.Snitch, Arcs.Spotter], With(arc => arc.Reinforcement));
-        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper],
+        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper, Arcs.Bastion],
             With(arc => arc.Flight is null ? arc.Movement : null));
         Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
@@ -205,6 +206,20 @@ public sealed class ArcContentTests : IDisposable
         Assert.Contains(shipped, text, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
         Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("\"bone\": \"Head_01\"", "\"bone\": \"\"")]
+    [InlineData("\"turnRate\": 130,", "\"turnRate\": 0,")]
+    [InlineData("\"gunTilt\": 45 }", "\"gunTilt\": 91 }")]
+    public void A_head_without_a_bone_or_that_never_turns_is_refused(string shipped, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Bastion));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains("bastion walking.head", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
     [Theory]

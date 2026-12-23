@@ -41,6 +41,9 @@ public sealed class ArcLargeFrameTests
         { nameof(Arcs.Leaper), 0 },
         { nameof(Arcs.Leaper), 1 },
         { nameof(Arcs.Leaper), 3 },
+        { nameof(Arcs.Bastion), 0 },
+        { nameof(Arcs.Bastion), 1 },
+        { nameof(Arcs.Bastion), 3 },
         { nameof(Arcs.Rocketeer), 0 },
         { nameof(Arcs.Rocketeer), 1 },
     };
@@ -49,9 +52,9 @@ public sealed class ArcLargeFrameTests
     [MemberData(nameof(Blasts))]
     public void A_blast_on_all_parts_reaches_the_client_within_a_few_ticks(string kind, int lost)
     {
-        // The damage of a Rocketeer's 37 parts just fits into a packet, that of a Leaper's 64 does not.
+        // The damage of a Rocketeer's 37 parts or a Bastion's 52 just fits into a packet, that of a Leaper's 64 does not.
         bool large = kind == nameof(Arcs.Leaper);
-        WorldArc arc = Assert.Single(Spawn(large ? Arcs.Leaper : Arcs.Rocketeer, 1));
+        WorldArc arc = Assert.Single(Spawn(Arcs.All.Single(arc => arc.Name.Equals(kind, StringComparison.OrdinalIgnoreCase)), 1));
         ArcHealth health = _player.Raid.Arcs.Health(arc)!;
         Assert.Empty(health.Table.Entries);
 

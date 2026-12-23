@@ -298,10 +298,124 @@ public sealed class ArcWreckLootTests
     }
 
     [Fact]
+    public void Two_players_search_different_parts_of_a_bastion_s_wreck_and_an_emptied_part_leaves_the_others()
+    {
+        if (!TestGameData.Data.ArcWalkers.ByClass.ContainsKey(Arcs.Bastion.Class.Class))
+        {
+            Assert.Skip("The game data was extracted before it had the Bastion");
+        }
+
+        Scene scene = new(Arcs.Bastion);
+        WorldArc arc = scene.Arc;
+        ArcDebrisContainers service = Service(scene.Arcs, arc);
+        Assert.Equal([2, 4, 5, 6, 7, 16, 17, 22, 23, 28, 29, 34, 35, 40, 41, 46, 47], service.Containers.Select(container => container.PartId));
+        Assert.Equal(17, service.Containers.Select(container => container.ContainerId).Distinct().Count());
+
+        const int Leg = 5;
+        scene.Press(scene.First);
+        scene.Press(scene.Second, arc.PartInteraction(Leg));
+        scene.RunUntil(() => Array.TrueForAll(scene.Players, player => player.Member.Inventory.OpenLoot is not null), 2);
+        Assert.Equal(42, scene.Loot.HolderOf(new WreckPart(arc.Index, 0)));
+        Assert.Equal(43, scene.Loot.HolderOf(new WreckPart(arc.Index, Leg)));
+        RaidInventory inventory = scene.Second.Member.Inventory;
+        int id = ArcWreckLoot.ContainerId(arc.Index, 16);
+        Assert.Equal((uint)id ^ 0x80000000UL, OpenContainerId(inventory));
+
+        int stacks = inventory.LootItems.Count(item => item is not null);
+        scene.RunUntil(() => Shown(inventory) == stacks, 20);
+        for (ushort slot = 0; slot < stacks; slot++)
+        {
+            scene.Input(scene.Second, inventory: RaidEndTests.Move(id, slot, inventory.Backpack, Free(inventory)));
+            scene.Run(Tick);
+        }
+
+        scene.Input(scene.Second, request: MenuClosed);
+        scene.Run(4 * Tick);
+        Assert.Equal([16], Service(scene.Arcs, arc).RemovedParts);
+        Assert.Equal(17, Service(scene.Arcs, arc).Containers.Count);
+        Assert.Equal([16], ArcPartPoses.FromValue(scene.Arcs.State(arc)[BastionArc.PartPosesSlot].Value).Parts.Where(part => part.State == ArcPartPose.Gone).Select(part => part.PartId));
+        Assert.Null(scene.Arcs.ByWreckInteraction(arc.PartInteraction(Leg)));
+        Assert.Equal((arc, 0), scene.Arcs.ByWreckInteraction(arc.PartInteraction(0)));
+        Assert.True(scene.Arcs.WreckSearchable(arc));
+
+        // The other player still has the head open, and keeps it when this one goes on to another part and then disconnects.
+        Assert.Equal(42, scene.Loot.HolderOf(new WreckPart(arc.Index, 0)));
+        scene.Press(scene.Second, arc.PartInteraction(Leg + 1));
+        scene.RunUntil(() => inventory.OpenLoot is not null, 2);
+        Assert.Equal(43, scene.Loot.HolderOf(new WreckPart(arc.Index, Leg + 1)));
+        scene.Second.Channels.Closed();
+        Assert.Equal(42, scene.Loot.HolderOf(new WreckPart(arc.Index, 0)));
+        Assert.Null(scene.Loot.HolderOf(new WreckPart(arc.Index, Leg + 1)));
+        Assert.NotNull(scene.First.Member.Inventory.OpenLoot);
+        Assert.False(scene.Arcs.All[arc.Index].Destroyed);
+    }
+
+    [Fact]
+    public void Each_part_of_a_bastion_s_wreck_is_searched_where_it_lies()
+    {
+        if (!TestGameData.Data.ArcWalkers.ByClass.ContainsKey(Arcs.Bastion.Class.Class))
+        {
+            Assert.Skip("The game data was extracted before it had the Bastion");
+        }
+
+        Scene scene = new(Arcs.Bastion);
+        Vector3D[] places = [.. Enumerable.Range(0, WorldArcs.SearchedParts(scene.Arc)).Select(index => scene.Arcs.WreckLocation(scene.Arc, index))];
+        Vector3D middle = scene.Arcs.Pose(scene.Arc).Location;
+        Assert.All(places, place => Assert.InRange(ArcRoutes.Distance(place, middle), 0, 500));
+
+        // Every prompt has a place of its own.
+        Assert.All(places, (place, index) => Assert.All(places[..index], other => Assert.True(ArcRoutes.Distance(place, other) > 20)));
+
+        // The lower parts of its first legs, on the left and on the right.
+        Assert.True(ArcRoutes.Distance(places[6], places[12]) > 200);
+        IReadOnlyList<ArcPartPose> parts = ArcPartPoses.FromValue(scene.Arcs.State(scene.Arc)[BastionArc.PartPosesSlot].Value).Parts;
+        Assert.All(parts, part => Assert.InRange(ArcRoutes.Distance(part.Location, places[Index(part.PartId)]), 0, 2));
+        return;
+
+        int Index(int partId) => Enumerable.Range(0, places.Length).Single(index => scene.Arcs.SearchedPartId(scene.Arc, index) == partId);
+    }
+
+    [Fact]
+    public void Armor_shot_off_a_bastion_is_searched_on_the_ground_where_it_fell()
+    {
+        WalkerYard yard = new(Arcs.Bastion, shutIn: false);
+        yard.Run(1);
+        Vector3D sat = yard.Arcs.WreckLocation(yard.Arc, 1);
+        Assert.InRange(sat.Z - WalkerYard.FloorHeight, 100, 400);
+        Assert.NotNull(yard.Arcs.Break(yard.Arc, "4"));
+        yard.Run(4);
+        Vector3D fell = yard.Arcs.WreckLocation(yard.Arc, 1);
+        Assert.InRange(fell.Z - WalkerYard.FloorHeight, 0, 40);
+        Assert.InRange(double.Hypot(fell.X - sat.X, fell.Y - sat.Y), 0, 150);
+
+        // It stays there when the Bastion walks on and dies; the piece on the other side stays on its head.
+        Assert.True(yard.Arcs.Kill(yard.Arc));
+        yard.Run(8);
+        Assert.Equal(fell, yard.Arcs.WreckLocation(yard.Arc, 1));
+        Assert.True(yard.Arcs.WreckLocation(yard.Arc, 2).Z > fell.Z);
+    }
+
+    [Fact]
+    public void A_sound_that_plays_already_changes_nothing_for_the_clients()
+    {
+        ArcWreckLoot loot = new(Settings, 7);
+        loot.Died(0, Arcs.Bastion.EnemyType, 10, 2);
+        WreckPart part = new(0, 1);
+        Assert.True(loot.TryHold(part, 42));
+        loot.Open(part, 0);
+        loot.SetSound(part, ItemContainerSoundState.OpenedSearching);
+        int changes = loot.Changes(0);
+        loot.SetSound(part, ItemContainerSoundState.OpenedSearching);
+        Assert.Equal(changes, loot.Changes(0));
+        loot.SetSound(part, ItemContainerSoundState.Opened);
+        Assert.Equal(changes + 1, loot.Changes(0));
+    }
+
+    [Fact]
     public void A_wreck_goes_once_its_last_part_is_left_empty()
     {
         ArcWreckLoot loot = new(Settings, 7);
-        loot.Died(0, Arcs.Leaper.EnemyType, 10, 2);
+        loot.Died(0, Arcs.Bastion.EnemyType, 10, 2);
         foreach (int part in (int[])[1, 0])
         {
             Assert.False(loot.Emptied(0));

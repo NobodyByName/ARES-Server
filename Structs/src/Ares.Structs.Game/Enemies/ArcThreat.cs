@@ -21,6 +21,7 @@ public static class ArcThreat
         [Arcs.Spotter] = 5,
         [Arcs.Skulker] = 8,
         [Arcs.Leaper] = 50,
+        [Arcs.Bastion] = 55,
     };
 
     /// <summary>The threat level of an ARC.</summary>

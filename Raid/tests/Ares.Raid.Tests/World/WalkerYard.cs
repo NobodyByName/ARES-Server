@@ -27,7 +27,7 @@ internal sealed class WalkerYard
     private const double Step = 1.0 / 30;
 
     private static readonly PlacementFlags s_solid = CollisionChannelMask.Of(GameCollisionChannels.Minion) | CollisionChannelMask.Of(GameCollisionChannels.AiVisibility)
-        | CollisionChannelMask.Of(GameCollisionChannels.Projectile);
+        | CollisionChannelMask.Of(GameCollisionChannels.Projectile) | CollisionChannelMask.Of(GameCollisionChannels.AiTraceProjectile);
 
     private readonly List<CapabilityStatePath> _states = [];
     private long _logged;
@@ -48,12 +48,13 @@ internal sealed class WalkerYard
             Assert.Skip($"The game data was extracted before it had the {type.Name} or jumps");
         }
 
-        CollisionWorld floor = Floor(walls);
+        CollisionWorld floor = Collision = Floor(walls);
         Arcs = new ArcYard
         {
             Collision = floor,
             Ways = shutIn ? new Dictionary<string, IGroundPaths> { [type.GroundAgent!] = new NoWay() } : null,
             Players = () => Players,
+            BulletLanded = Bullets.Add,
             BlastLanded = Blasts.Add,
         }.Build();
         Arc = shutIn
@@ -66,9 +67,13 @@ internal sealed class WalkerYard
 
     public WorldArc Arc { get; }
 
+    public CollisionWorld Collision { get; }
+
     public List<ArcSensedPlayer> Players { get; } = [];
 
     public List<ArcBlastLanding> Blasts { get; } = [];
+
+    public List<ArcBulletHit> Bullets { get; } = [];
 
     public double Now => _frame * Step;
 
@@ -120,7 +125,7 @@ internal sealed class WalkerYard
         for (int index = 0; index < walls.Length; index++)
         {
             (Vector3D at, Vector3 half) = walls[index];
-            builder.AddPlacement(builder.AddBody(SyntheticMaps.Body($"/Game/Test/SM_Wall{index}.SM_Wall{index}", boxes: [SyntheticMaps.Box(half)])), cell,
+            builder.AddPlacement(builder.AddBody(SyntheticMaps.Body($"/Game/Test/SM_Wall{index}.SM_Wall{index}", boxes: [SyntheticMaps.Box(half)]) with { TraceFlag = CollisionTraceFlag.SimpleAsComplex }), cell,
                 SyntheticMaps.At((float)at.X, (float)at.Y, (float)at.Z), s_solid);
         }
 

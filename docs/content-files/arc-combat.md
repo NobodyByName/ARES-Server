@@ -13,8 +13,8 @@
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
-Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels
-and Skulkers shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
+Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels,
+Skulkers and Bastions shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
 a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
 [jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
 [calls others in](#calling-others-in) and a Spotter alerts them.
@@ -61,6 +61,12 @@ on for it. `start.reengageSeconds` is then its wait after it was stopped.
 
 A Skulker fires slower the farther its target is, which comes from the game data. Where it shoots from is in
 [Shooting and hiding](arc-movement.md#shooting-and-hiding).
+
+A Bastion walks on toward its target while it fires, up to `walking.stopDistance`. It stands while its gun winds down, and
+starts the next burst `start.reengageSeconds` later. Its gun follows its [head](arc-movement.md#walking), and it fires only
+while that points at its target. Its barrel ends three meters ahead of its middle, so it can't hit anyone under it or right
+beside it. Once its target is out of sight, or its gun couldn't point at it, for `interrupt.sightLossGraceSeconds`, it stops at
+once, without winding down. How far its bullets stray and how fast it notices players are guesses.
 
 Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
 only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,

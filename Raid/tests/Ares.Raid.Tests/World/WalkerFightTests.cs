@@ -12,8 +12,8 @@ using Ares.Structs.Game.Movement;
 
 namespace Ares.Raid.Tests.World;
 
-/// <summary>Leapers fight a player at their own spawners, on the ground of every map.</summary>
-public sealed class LeaperMapTests
+/// <summary>The walking ARCs fight a player at their own spawners, on the ground of every map.</summary>
+public sealed class WalkerFightTests
 {
     private const double Step = 1.0 / 30;
     private const ulong Player = 0x5151;
@@ -22,6 +22,9 @@ public sealed class LeaperMapTests
     private const double Near = 1200;
     private const double Far = 2000;
     private const double Eyes = 150;
+
+    // Each of them and the lower part of one of its legs.
+    private static readonly (ArcClass Type, string LowerLeg)[] s_walkers = [(Arcs.Leaper, "LowerLeg_L_01"), (Arcs.Bastion, "LowerLeg_01_L_01")];
 
     // The ground is within this distance below the middle of one that stands and of a wreck, in centimetres.
     private const double StandingReach = 250;
@@ -33,49 +36,70 @@ public sealed class LeaperMapTests
     {
         RaidGameData game = new(RealGameData.Require(), RealGameData.Data.Map(name), ShippedContent.Value);
         ScriptedPlayer session = new(gameData: game, collision: MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem));
-        ArcSpawner[] spawners = [.. game.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Leaper.EnemyType))];
-        if (spawners.Length == 0)
-        {
-            Assert.Skip("No Leaper comes to this map");
-        }
-
-        Assert.NotNull(game.ArcBuilds[Arcs.Leaper].Profile.Movement);
         List<string> wrong = [];
-        int fought = 0;
-        for (int index = 0; index < spawners.Length; index++)
+        int walkers = 0;
+        foreach ((ArcClass type, string leg) in s_walkers)
         {
-            if (Fight(session, game, spawners[index], index) is not { } result)
+            ArcSpawner[] spawners = [.. game.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(type.EnemyType))];
+            if (spawners.Length == 0)
             {
                 continue;
             }
 
-            fought++;
-            if (result.Length > 0)
+            walkers++;
+            Assert.NotNull(game.ArcBuilds[type].Profile.Movement);
+            int fought = 0;
+            for (int index = 0; index < spawners.Length; index++)
             {
-                wrong.Add($"{spawners[index].Label}: {result}");
+                if (Fight(session, game, type, leg, spawners[index], index) is not { } result)
+                {
+                    continue;
+                }
+
+                fought++;
+                if (result.Length > 0)
+                {
+                    wrong.Add($"{type.Name} {spawners[index].Label}: {result}");
+                }
+            }
+
+            TestContext.Current.TestOutputHelper?.WriteLine($"{name}: {fought} of {spawners.Length} {type.Name} spawners fought at");
+            if (fought < (spawners.Length + 1) / 2)
+            {
+                wrong.Add($"only {fought} of {spawners.Length} {type.Name} spawners have a place in sight for a player");
             }
         }
 
-        TestContext.Current.TestOutputHelper?.WriteLine($"{name}: {fought} of {spawners.Length} fought");
         Assert.True(wrong.Count == 0, string.Join('\n', wrong));
-        Assert.True(fought >= (spawners.Length + 1) / 2, $"only {fought} of {spawners.Length} spawners have a place in sight for a player");
+        if (walkers == 0)
+        {
+            Assert.Skip("No walking ARC comes to this map");
+        }
     }
 
     // What went wrong in a fight, empty when nothing did; null when no player can stand in its sight there.
-    private static string? Fight(ScriptedPlayer session, RaidGameData game, ArcSpawner spawner, int seed)
+    private static string? Fight(ScriptedPlayer session, RaidGameData game, ArcClass type, string leg, ArcSpawner spawner, int seed)
     {
         CollisionWorld world = session.Raid.Collision!;
         List<ArcSensedPlayer> players = [];
-        List<ArcBlastLanding> landed = [];
-        WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => players, BlastLanded = landed.Add }.Build(session);
-        if (arcs.Spawn(Arcs.Leaper, spawner, game.Map.SplinePaths, game.ArcPopulation.MovementOf(Arcs.Leaper)!, world, seed) is not { } arc)
+        bool hurt = false;
+        WorldArcs arcs = new ArcYard
+        {
+            Game = game,
+            Collision = world,
+            Ways = game.GroundPaths(),
+            Players = () => players,
+            BlastLanded = _ => hurt = true,
+            BulletLanded = hit => hurt |= hit.Target == Player,
+        }.Build(session);
+        if (arcs.Spawn(type, spawner, game.Map.SplinePaths, game.ArcPopulation.MovementOf(type)!, world, seed) is not { } arc)
         {
             return "it has no place";
         }
 
         double now = 0;
         Until(() => false, 2);
-        if (InSight(world, new GroundNavigation(game.GroundMeshes[Arcs.Leaper.GroundAgent!]), arcs.Pose(arc)) is not { } place)
+        if (InSight(world, new GroundNavigation(game.GroundMeshes[type.GroundAgent!]), arcs.Pose(arc)) is not { } place)
         {
             return null;
         }
@@ -86,13 +110,13 @@ public sealed class LeaperMapTests
             return $"it did not notice the player at {place}, from {arcs.Pose(arc).Location}";
         }
 
-        if (!Until(() => landed.Count > 0, 60))
+        if (!Until(() => hurt, 60))
         {
             return $"it did not hurt the player at {place}, from {arcs.Pose(arc).Location}";
         }
 
         players.Clear();
-        if (arcs.Break(arc, "LowerLeg_L_01") is null)
+        if (arcs.Break(arc, leg) is null)
         {
             return "its leg did not break";
         }

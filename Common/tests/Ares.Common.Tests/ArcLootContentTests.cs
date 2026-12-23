@@ -41,6 +41,8 @@ public sealed class ArcLootContentTests : IDisposable
         }
 
         Assert.Same(settings.Default, settings.Of("DA_EnemyType_Unlisted"));
+        Assert.Same(settings.Of(Arcs.Bastion.EnemyType).OtherParts, settings.Of(Arcs.Bastion.EnemyType, 3));
+        Assert.Equal(1, settings.Of(Arcs.Bastion.EnemyType, 3).ExtraStacks.Max);
         Assert.All(settings.Arcs.Values.Append(settings.Default), list => Assert.Equal(PowerCell, list.Guaranteed[0].Item.TechnicalName));
     }
 

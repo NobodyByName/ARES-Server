@@ -1,0 +1,51 @@
+using Ares.Common.GameData;
+using Ares.Common.Testing;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Common.Tests;
+
+/// <summary>The walking ARCs' bodies as the game data has them.</summary>
+public sealed class WalkerBodyTests
+{
+    [RealDataFact]
+    public void The_Leaper_stands_on_four_legs_of_two_parts()
+    {
+        if (!RealGameData.Data.ArcWalkers.ByClass.TryGetValue(LeaperArc.Class.Class.Class, out ArcWalker? leaper))
+        {
+            Assert.Skip("The game data was extracted before it had walkers");
+        }
+
+        ArcWalkerBody[] uppers = [.. leaper.Bodies.Where(body => body.Joint?.ParentPartId == LeaperArc.FramePartId)];
+        ArcWalkerBody[] lowers = [.. leaper.Bodies.Where(body => body.Foot is not null)];
+
+        Assert.Equal(9, leaper.Bodies.Count);
+        Assert.Equal((4, 4), (uppers.Length, lowers.Length));
+        Assert.All(uppers, upper => Assert.True(upper.Joint is { Swing1: > 0, Swing2: > 0, Twist: > 0 }));
+        Assert.Equal(uppers.Select(upper => upper.PartId).Order(), lowers.Select(lower => lower.Joint!.ParentPartId).Order());
+        Assert.All(lowers, lower => Assert.True(lower is { Joint: { Swing1: 0, Swing2: 0, Twist: > 0 }, Foot.X: >= 300 and <= 400 }));
+    }
+
+    [RealDataFact]
+    public void The_Bastion_stands_on_six_legs_and_its_head_turns_on_a_pivot_that_nothing_holds()
+    {
+        if (!RealGameData.Data.ArcWalkers.ByClass.TryGetValue(BastionArc.Class.Class.Class, out ArcWalker? bastion))
+        {
+            Assert.Skip("The game data was extracted before it had the Bastion");
+        }
+
+        Assert.Equal(15, bastion.Bodies.Count);
+        Assert.Equal(6, bastion.Bodies.Count(body => body.Foot is not null));
+        ArcWalkerJoint pivot = bastion.Bodies.Single(body => body.PartId == BastionArc.HeadPivotPartId).Joint!;
+        ArcWalkerJoint head = bastion.Bodies.Single(body => body.PartId == BastionArc.HeadPartId).Joint!;
+        Assert.Equal((BastionArc.FramePartId, 180, 180, 180), (pivot.ParentPartId, pivot.Swing1, pivot.Swing2, pivot.Twist));
+        Assert.Equal((BastionArc.HeadPivotPartId, 0, 0, 180), (head.ParentPartId, head.Swing1, head.Swing2, head.Twist));
+
+        // The head's armor, two pieces on each side of it.
+        Assert.Equal([4, 5, 6, 7], bastion.Carried.Select(part => part.PartId));
+        Assert.All(bastion.Carried, part => Assert.Equal(BastionArc.HeadPartId, part.BodyPartId));
+        Assert.All(bastion.Carried, part => Assert.Equal(part.PartId % 2 == 0, part.Location.Y < 0));
+
+        ArcWeapon gun = Assert.Single(RealGameData.Data.ArcWeapons.ByClass[BastionArc.Class.Class.Class].Weapons);
+        Assert.Equal((BastionGun.StateMachineClass, BastionGun.PartId), (gun.StateMachineClass, Assert.Single(gun.PartIds)));
+    }
+}

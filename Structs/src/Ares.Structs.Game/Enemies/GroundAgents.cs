@@ -17,4 +17,7 @@ public static class GroundAgents
 
     /// <summary>Six metres wide: the Leaper.</summary>
     public const string Medium = "M";
+
+    /// <summary>Eight metres wide: the Bastion.</summary>
+    public const string Large = "L";
 }

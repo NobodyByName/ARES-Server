@@ -135,9 +135,12 @@ public static class Arcs
     /// <summary>The Leaper, a heavy body on four legs that jumps at its target.</summary>
     public static ArcClass Leaper => LeaperArc.Class;
 
+    /// <summary>The Bastion, a heavy body on six legs with a gatling gun on its turning head.</summary>
+    public static ArcClass Bastion => BastionArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
-        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper];
+        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

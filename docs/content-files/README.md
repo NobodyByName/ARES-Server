@@ -45,7 +45,7 @@ change your server.
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
 | How a Pop, a Fireball, a Comet or a Surveyor rolls | `arcs/<name>.json`, `rolling` | [ARC movement](arc-movement.md#rolling) |
 | How a Tick, a Shredder or a Skulker moves over the ground | `arcs/<name>.json`, `crawling` | [ARC movement](arc-movement.md#crawling) |
-| How a Leaper walks | `arcs/leaper.json`, `walking` | [ARC movement](arc-movement.md#walking) |
+| How a Leaper or a Bastion walks | `arcs/leaper.json`, `arcs/bastion.json`, `walking` | [ARC movement](arc-movement.md#walking) |
 | Where a Skulker shoots from and hides | `arcs/skulker.json`, `crawling.skirmish` | [ARC movement](arc-movement.md#shooting-and-hiding) |
 | How a Turret or a Sentinel looks around | `arcs/<name>.json`, `standing` | [ARC movement](arc-movement.md#standing) |
 | When and how an ARC shoots | `arcs/<name>.json`, `shooting` | [ARC combat](arc-combat.md#shooting) |
@@ -62,7 +62,7 @@ change your server.
 
 Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `pop.json`, `firefly.json`,
 `rocketeer.json`, `snitch.json`, `turret.json`, `sentinel.json`, `fireball.json`, `tick.json`, `comet.json`, `surveyor.json`,
-`shredder.json`, `spotter.json`, `skulker.json` and `leaper.json`.
+`shredder.json`, `spotter.json`, `skulker.json`, `leaper.json` and `bastion.json`.
 
 Each map has its own folder in `content/maps/`, by its world name:
 
@@ -90,7 +90,7 @@ every Raid it starts.
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem. The usual causes:
 
-- A file is missing: all 52 must be there, the 15 in `arcs/` and the seven in `maps/` included.
+- A file is missing: all 57 must be there, the 17 in `arcs/` and the seven in `maps/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

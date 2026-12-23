@@ -1460,7 +1460,8 @@ globalThis.AresContent = {
             {
               "name": "Bastion",
               "technical": "DA_EnemyType_Chonk",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, or hurt who it walks into."
             },
             {
               "name": "Bombardier",
