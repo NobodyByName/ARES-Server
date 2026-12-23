@@ -471,6 +471,7 @@ public sealed class PlayerMovement
             ? carried.Input(electrified) with { Exhausted = previous.Exhausted, DisableExhaustedVault = stamina.ExhaustedVaultsDisabled }
             : null;
         MovementModifiers? slowed = load is { } limits ? MovementModifiers.From(limits) : null;
+        double runScale = slowed?.RunScale ?? 1;
         _simulation.Carry(slowed?.GraphTags(_data.Names.GraphTags) ?? 0);
         CharacterState state = landingFatally switch
         {
@@ -479,11 +480,12 @@ public sealed class PlayerMovement
                 input.Position(frame)),
             false when start is null && (previous.SnapHook.Pull is not null || _simulation.PullStarts(frame)) => _simulation.StepPulled(_claims, _movement,
                 _yaw, PawnBlackboard.TickSeconds, input.Weapon(frame)?.SecondaryPressed ?? false, input.Position(frame + 1), input.Position(frame),
-                _air.Unsettled),
+                _air.Unsettled, runScale),
             false when start is not null || previous.Ladder is not null || (followingLadder && input.Position(frame + 1) is not null) => _simulation.StepOnLadder(
-                _claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start, _air.Unsettled, electrified),
-            false when followingVault && input.Position(frame + 1) is { } vaulting => _simulation.StepFollowingVault(_claims, PawnBlackboard.TickSeconds,
-                vaulting, input.Position(frame), _yaw, _air.Unsettled, electrified),
+                _claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start, _air.Unsettled, electrified,
+                runScale),
+            false when followingVault && input.Position(frame + 1) is { } vaulting => _simulation.StepFollowingVault(_claims, _movement, PawnBlackboard.TickSeconds,
+                vaulting, input.Position(frame), _yaw, _air.Unsettled, electrified, runScale),
             _ => _simulation.StepOnGround(_claims, _movement, _yaw, PawnBlackboard.TickSeconds,
                 slowed?.Run(armed) ?? (armed ? GroundMovementParameters.Armed : GroundMovementParameters.Unarmed), SteerAboveMaximum, FixBrakingOvershoot,
                 input.Position(frame), electrified, slowed?.Sprint(armed) ?? (armed ? SprintMovementParameters.Armed : SprintMovementParameters.Unarmed),

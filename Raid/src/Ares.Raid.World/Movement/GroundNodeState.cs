@@ -50,6 +50,9 @@ public readonly record struct GroundNodeState(IReadOnlyList<PendulumIntegerValue
     /// <summary>The time since the node's start of the tick the latest sprint started, as stored.</summary>
     private ulong StartSprintTime { get; init; } = Default(PawnGroundNodeState.StartSprintTimeField);
 
+    /// <summary>Whether the latest sprint started before the node did: the character was sprinting speed when it started.</summary>
+    public bool SprintGoesOn => StartSprintTime < Default(PawnGroundNodeState.StartSprintTimeField);
+
     /// <summary>The ground movement's maximum speed in world units per second.</summary>
     private double MaxMoveSpeed { get; init; }
 
@@ -115,12 +118,16 @@ public readonly record struct GroundNodeState(IReadOnlyList<PendulumIntegerValue
 
     /// <summary>The variable the node adds when it starts again, at a tick: initial field values apart from its start.</summary>
     /// <param name="frame">The tick it starts on.</param>
-    /// <returns>The node state.</returns>
     /// <param name="movement">The tick's movement input; input held then does not count as an input start.</param>
-    public static GroundNodeState Fresh(uint frame, MovementInput movement) =>
+    /// <param name="sprintedFor">Seconds the sprint the node goes on with counts as having lasted, or null without one.</param>
+    /// <returns>The node state.</returns>
+    public static GroundNodeState Fresh(uint frame, MovementInput movement, double? sprintedFor = null) =>
         new(s_freshKept)
         {
             StartFrame = frame,
+            StartSprintTime = sprintedFor is { } seconds
+                ? PawnSlideState.TimeBias - (ulong)Math.Round(seconds / PawnBlackboard.TickSeconds * PawnBlackboard.TimePerTick)
+                : Default(PawnGroundNodeState.StartSprintTimeField),
             InputHeld = movement.Forward != 0 || movement.Right != 0,
             InputStrength = Strength(movement),
             MaxMoveSpeed = Default(PawnGroundNodeState.CurrentMaxMoveSpeedField) * PawnSlideState.MaxMoveSpeedRange

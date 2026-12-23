@@ -204,6 +204,31 @@ public sealed class CharacterSimulationTests
         Assert.Equal((int)Math.Round(SlideMovementParameters.MinimumCancelSeconds * 30), ticks);
     }
 
+    [Theory]
+    [InlineData(400, false)]
+    [InlineData(200, true)]
+    public void A_sprint_right_out_of_a_slide_bursts_only_when_the_slide_ended_slow(double speed, bool bursts)
+    {
+        CharacterSimulation simulation = Sprinting(out uint frame);
+        SlideStep(simulation, frame++, 126, MovementButtons.Sprint | MovementButtons.Crouch);
+        while (simulation.State.SlideStartedAt is { } started && simulation.State.SimulationSeconds - started < SlideMovementParameters.MinimumCancelSeconds - (1.5 / 30))
+        {
+            SlideStep(simulation, frame++, 126, MovementButtons.Sprint);
+        }
+
+        simulation = CharacterSimulation.From(TestGameData.Data, simulation.State with { Velocity = new Vector3D(speed, 0, 0) });
+        Assert.Null(SlideStep(simulation, frame++, 126, MovementButtons.Sprint).SlideStartedAt);
+        double fastest = 0;
+        for (int tick = 0; tick < 30; tick++)
+        {
+            CharacterState state = SlideStep(simulation, frame++, 126, MovementButtons.Sprint);
+            Assert.Equal(LocoMode.Sprinting, state.Locomotion);
+            fastest = Math.Max(fastest, state.Velocity.X);
+        }
+
+        Assert.Equal(bursts, fastest > SprintMovementParameters.Armed.BaseSpeed + 1);
+    }
+
     [Fact]
     public void Slide_braking_blends_into_crouch_braking_over_the_exit_ticks()
     {

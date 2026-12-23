@@ -155,7 +155,7 @@ public sealed partial class CharacterSimulation
         }
 
         // A vault the client asks for is searched before the jump rule; a vault found or under way replaces this tick's movement.
-        if (StepVault(input, movement, yaw, pitch, seconds, vaults, electrified, out bool vaultMissed) is { } vaulted)
+        if (StepVault(input, movement, yaw, pitch, seconds, vaults, electrified, loaded?.RunScale ?? 1, out bool vaultMissed) is { } vaulted)
         {
             return vaulted;
         }
@@ -239,7 +239,7 @@ public sealed partial class CharacterSimulation
         }
         else if (sprinting && sprint is { } sprintParameters)
         {
-            if (State.Locomotion != LocoMode.Sprinting || sprintStarted is null)
+            if (sprintStarted is null || (State.Locomotion != LocoMode.Sprinting && State is not { Nodes.GroundAdded: true, GroundNode.SprintGoesOn: true }))
             {
                 sprintStarted = time;
             }
@@ -393,6 +393,7 @@ public sealed partial class CharacterSimulation
         unsettled = unsettled || landing is not null;
         NodeLayout nodes = State.Nodes.Next(input.Frame, slideState, exitTicks, rollNode, rollNode == RollNodeStep.None ? null : roll,
             landing: HeavyLandingNodeStep.Of(_data, State, heavyLanding > 0 ? landing : null), death: DeathNodeStep.Of(State));
+        double? sprintedFor = nodes.GroundAdded ? SprintedFor(movement, loaded?.RunScale ?? 1) : null;
 
         Step(input, position, electrified);
         State = State with
@@ -402,11 +403,11 @@ public sealed partial class CharacterSimulation
             Yaw = yaw,
             SimulationSeconds = time,
             MovementStartedAt = started,
-            SprintStartedAt = sprintStarted,
+            SprintStartedAt = sprintedFor is { } sprinted ? time - sprinted : sprintStarted,
             Stance = actionStance,
             Locomotion = actionLocomotion,
             MovementStance = stance,
-            MovementLocomotion = locomotion,
+            MovementLocomotion = sprintedFor is null ? locomotion : LocoMode.Sprinting,
             Shuffling = shuffling,
             SlideStartedAt = slideStarted,
             Slide = slideState,
@@ -436,13 +437,24 @@ public sealed partial class CharacterSimulation
             Downed = null,
             Nodes = nodes,
             GroundNode = nodes.GroundAdded
-                ? GroundNodeState.Fresh(input.Frame, movement)
+                ? GroundNodeState.Fresh(input.Frame, movement, sprintedFor)
                 : State.GroundNode.Next(input.Frame, movement, slideState is { Ticks: > 0 } && shuffling ? parameters.MaximumSpeed : actual.MaximumSpeed, sprinting,
                     sprinting && Nullable.Equals(sprintStarted, time), sprinting && sprint is { } sustained && slideStarted is null && actual.MaximumSpeed > sustained.BaseSpeed,
                     locomotion, stance, shuffling && slideState is not { Ticks: > 0 }, slideState is { Ticks: > 0 },
                     slideState is { Ticks: > 0 } ? null : slopeScalar),
         };
         return State;
+    }
+
+    // Ground movement that starts on this tick (after a slide, a roll, a landing or a vault) with the sprint button held and
+    // the character already faster than a run goes on with a sprint: how long that one counts as having lasted, its burst
+    // over. Null when it goes on with none.
+    private double? SprintedFor(MovementInput movement, double runScale)
+    {
+        double speed = Math.Sqrt((State.Velocity.X * State.Velocity.X) + (State.Velocity.Y * State.Velocity.Y));
+        return movement.Buttons.HasFlag(MovementButtons.Sprint) && speed > SprintMovementParameters.ResumeSpeed * runScale
+            ? _data.Movement.SprintBurstCurve[^1].Time
+            : null;
     }
 
     /// <summary>Sets the graph-state tags of the character's carried load, which every later step keeps.</summary>
@@ -470,9 +482,10 @@ public sealed partial class CharacterSimulation
     /// <param name="start">The climb this tick's input starts (<see cref="LadderMovement.Begin"/>); null to go on.</param>
     /// <param name="unsettled">Whether the reported positions show the character jumping, falling or landing.</param>
     /// <param name="electrified">Whether electrification disables the flashlight.</param>
+    /// <param name="runScale">The character's running speed multiplier (<see cref="MovementModifiers.RunScale"/>).</param>
     /// <returns>The next character state.</returns>
     public CharacterState StepOnLadder(CharacterInput input, MovementInput movement, double yaw, double seconds, Vector3D? reported, Vector3D? before,
-        LadderState? start = null, bool unsettled = false, bool electrified = false)
+        LadderState? start = null, bool unsettled = false, bool electrified = false, double runScale = 1)
     {
         double time = State.SimulationSeconds + seconds;
         if ((start ?? State.Ladder) is not { } climbing)
@@ -500,7 +513,7 @@ public sealed partial class CharacterSimulation
         }
 
         Step(input, position, electrified);
-        AdvanceNodes(input.Frame);
+        AdvanceNodes(movement, time, runScale);
         State = State with
         {
             Body = body,
@@ -568,9 +581,10 @@ public sealed partial class CharacterSimulation
     /// <param name="reported">Position the client reports after the tick, if known.</param>
     /// <param name="before">Position the client reported before the tick, if known.</param>
     /// <param name="unsettled">Whether the reported positions show the character jumping, falling or landing.</param>
+    /// <param name="runScale">The character's running speed multiplier (<see cref="MovementModifiers.RunScale"/>).</param>
     /// <returns>The next character state.</returns>
     public CharacterState StepPulled(CharacterInput input, MovementInput movement, double yaw, double seconds, bool secondaryPressed, Vector3D? reported,
-        Vector3D? before, bool unsettled = false)
+        Vector3D? before, bool unsettled = false, double runScale = 1)
     {
         Vector3D feet = State.Body?.Position ?? State.Position;
         Vector3D location = feet with { Z = feet.Z + _data.Names.Dam.PlayerStartCapsule.HalfHeight };
@@ -602,7 +616,7 @@ public sealed partial class CharacterSimulation
         }
 
         Step(input, position);
-        AdvanceNodes(input.Frame);
+        AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale);
         State = State with
         {
             Position = position,
@@ -646,32 +660,39 @@ public sealed partial class CharacterSimulation
     /// reports. The action layer shows the vault; the movement state under it is left as it was.
     /// </summary>
     /// <param name="input">Character button claims.</param>
+    /// <param name="movement">Movement axes and buttons from the same frame.</param>
     /// <param name="seconds">Simulation step duration in seconds.</param>
     /// <param name="reported">Position the client reports after the tick.</param>
     /// <param name="before">Position the client reported before the tick, if known.</param>
     /// <param name="yaw">Control heading in radians.</param>
     /// <param name="unsettled">Whether the reported positions show the character jumping, falling or landing.</param>
     /// <param name="electrified">Whether electrification disables the flashlight.</param>
+    /// <param name="runScale">The character's running speed multiplier (<see cref="MovementModifiers.RunScale"/>).</param>
     /// <returns>The next character state.</returns>
-    public CharacterState StepFollowingVault(CharacterInput input, double seconds, Vector3D reported, Vector3D? before, double yaw,
-        bool unsettled = false, bool electrified = false)
+    public CharacterState StepFollowingVault(CharacterInput input, MovementInput movement, double seconds, Vector3D reported, Vector3D? before, double yaw,
+        bool unsettled = false, bool electrified = false, double runScale = 1)
     {
         int followed = State.VaultFollowedTicks + 1;
         Step(input, reported, electrified);
-        AdvanceNodes(input.Frame, State.Nodes.VaultRunning ? VaultNodeStep.Vaulting : VaultNodeStep.None);
+        AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale, State.Nodes.VaultRunning ? VaultNodeStep.Vaulting : VaultNodeStep.None);
         return Follow(seconds, reported, before, yaw, unsettled, State.SimulationSeconds + seconds, followed, 0);
     }
 
-    // A tick the ground movement does not run: running transitions go on, a slide it cut short ends, and the ground node
-    // starts again where that left it without one; a vault's node takes the tick's vault step.
-    private void AdvanceNodes(uint frame, VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null)
+    // A tick, ending at a simulation time, the ground movement does not run: running transitions go on, a slide it cut short
+    // ends, and the ground node starts again where that left it without one, going on with a sprint (SprintedFor) unless a
+    // vault takes over at once; a vault's node takes the tick's vault step. Returns whether a sprint goes on.
+    private bool AdvanceNodes(MovementInput movement, double time, double runScale, VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null)
     {
-        NodeLayout nodes = State.Nodes.Next(frame, null, 0, vault: vault, vaulted: vaulted);
+        NodeLayout nodes = State.Nodes.Next(movement.Frame, null, 0, vault: vault, vaulted: vaulted);
+        double? sprintedFor = nodes.GroundAdded && vault != VaultNodeStep.Start ? SprintedFor(movement, runScale) : null;
         State = State with
         {
             Nodes = nodes,
-            GroundNode = nodes.GroundAdded ? GroundNodeState.Fresh(frame, new MovementInput(frame, 0, 0, default)) : State.GroundNode,
+            GroundNode = nodes.GroundAdded ? GroundNodeState.Fresh(movement.Frame, new MovementInput(movement.Frame, 0, 0, default), sprintedFor) : State.GroundNode,
+            SprintStartedAt = sprintedFor is { } sprinted ? time - sprinted : State.SprintStartedAt,
+            MovementLocomotion = sprintedFor is null ? State.MovementLocomotion : LocoMode.Sprinting,
         };
+        return sprintedFor is not null;
     }
 
     /// <summary>
@@ -734,7 +755,7 @@ public sealed partial class CharacterSimulation
 
     // A vault step: the search on the tick the client asks for a vault, then the vault's path until its last step.
     private CharacterState? StepVault(CharacterInput input, MovementInput movement, double yaw, double pitch, double seconds,
-        VaultDefinitionSet? vaults, bool electrified, out bool missed)
+        VaultDefinitionSet? vaults, bool electrified, double runScale, out bool missed)
     {
         missed = false;
         if (_world is null || State.Body is not { } body)
@@ -770,7 +791,8 @@ public sealed partial class CharacterSimulation
         bool over = step.Mode == RoughMovementMode.Air;
         BodyState moved = BodyMotion.Start(_world, step.Position, step.Velocity) with { Airborne = over, Jumping = false, JumpRequestedAt = null, Landing = false };
         Step(input, step.Position, electrified);
-        AdvanceNodes(input.Frame, started is not null ? VaultNodeStep.Start : step.Finished ? VaultNodeStep.Exit : VaultNodeStep.Vaulting, started);
+        bool sprintsOn = AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale,
+            started is not null ? VaultNodeStep.Start : step.Finished ? VaultNodeStep.Exit : VaultNodeStep.Vaulting, started);
         State = State with
         {
             Body = moved,
@@ -780,7 +802,7 @@ public sealed partial class CharacterSimulation
             Stance = step.ActionStance,
             Locomotion = step.ActionLocomotion,
             MovementStance = over ? CharacterStance.InAir : CharacterStance.Crouch,
-            MovementLocomotion = over ? VaultParameters.ActionLocomotion : State.MovementLocomotion,
+            MovementLocomotion = sprintsOn ? LocoMode.Sprinting : over ? VaultParameters.ActionLocomotion : State.MovementLocomotion,
             Shuffling = false,
             SlideStartedAt = null,
             Slide = null,

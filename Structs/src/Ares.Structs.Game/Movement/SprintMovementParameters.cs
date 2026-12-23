@@ -14,4 +14,10 @@ public readonly record struct SprintMovementParameters(double BaseSpeed, double 
 
     /// <summary>Upper burst speed relative to the sustained sprint speed.</summary>
     public const double BurstSpeedMultiplier = 2;
+
+    /// <summary>
+    /// Horizontal speed, scaled by the speed attributes of a run, above which ground movement that starts with the sprint
+    /// button held goes on with a sprint whose burst is over.
+    /// </summary>
+    public const double ResumeSpeed = 300;
 }

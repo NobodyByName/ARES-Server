@@ -172,7 +172,8 @@ public sealed class NodeLayoutTests
                 }
                 else
                 {
-                    simulation.StepFollowingVault(new CharacterInput(frame, 0), Tick, new Vector3D(frame, 0, 0), new Vector3D(frame - 1, 0, 0), 0);
+                    simulation.StepFollowingVault(new CharacterInput(frame, 0), new MovementInput(frame, 126, 0, MovementButtons.None), Tick,
+                        new Vector3D(frame, 0, 0), new Vector3D(frame - 1, 0, 0), 0);
                 }
             }
 
@@ -182,6 +183,34 @@ public sealed class NodeLayoutTests
             }
 
             AssertGround(simulation.State);
+        }
+    }
+
+    [Theory]
+    [InlineData(400, 1, MovementButtons.Sprint, true)]
+    [InlineData(200, 1, MovementButtons.Sprint, false)]
+    [InlineData(200, 0.5, MovementButtons.Sprint, true)]
+    [InlineData(400, 1, MovementButtons.None, false)]
+    public void A_slide_cut_short_goes_on_with_a_fast_sprint_whatever_cuts_it_short(double speed, double runScale, MovementButtons buttons, bool goesOn)
+    {
+        Func<CharacterSimulation, CharacterInput, MovementInput, CharacterState>[] cuts =
+        [
+            (simulation, input, movement) => simulation.StepOnLadder(input, movement, 0, Tick, null, null,
+                LadderMovement.Begin(LadderLine.From(TestGameData.Dam.Ladders[0]), topEntry: false), runScale: runScale),
+            (simulation, input, movement) => simulation.StepPulled(input, movement, 0, Tick, false, null, null, runScale: runScale),
+            (simulation, input, movement) => simulation.StepFollowingVault(input, movement, Tick, new Vector3D(1, 0, 0), new Vector3D(0, 0, 0), 0, runScale: runScale),
+        ];
+        foreach (Func<CharacterSimulation, CharacterInput, MovementInput, CharacterState> cut in cuts)
+        {
+            CharacterState sliding = Sliding(out uint frame, 20).State;
+            Assert.True(sliding.Nodes.SlideSlot >= 0);
+            CharacterSimulation simulation = CharacterSimulation.From(TestGameData.Data, sliding with { Velocity = new Vector3D(speed, 0, 0) });
+            CharacterState state = cut(simulation, new CharacterInput(frame, 0), new MovementInput(frame, 126, 0, buttons));
+            Assert.True(state.Nodes.GroundAdded);
+            Assert.Equal(goesOn, state.GroundNode.SprintGoesOn);
+
+            // The sprint counts as past its burst.
+            Assert.Equal(goesOn, state.SprintStartedAt < sliding.SprintStartedAt);
         }
     }
 
