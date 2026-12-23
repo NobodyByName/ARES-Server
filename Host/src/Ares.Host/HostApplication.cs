@@ -1,5 +1,6 @@
 using System.Net.WebSockets;
 using System.Security.Cryptography;
+using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
 using Ares.Common.GameData;
 using Ares.Common.Logging;
@@ -73,6 +74,16 @@ public static class HostApplication
         if (configuration.Raids?.Lighting is { } lighting)
         {
             scenarios.RequireLighting(lighting);
+        }
+
+        if (scenarios.WithoutMap(settings.MapConditions ?? []) is { Count: > 0 } withoutMap)
+        {
+            log.Write(new JsonObject
+            {
+                ["level"] = "WARNING",
+                ["map_conditions_without_map"] = string.Join(", ", withoutMap),
+                ["action"] = "no map of raid-maps has them; offer one that does, or take them out of map-conditions",
+            });
         }
 
         raidStarter ??= configuration.Raids is { } launch ? new RaidProcesses(launch, scenarios, log) : null;

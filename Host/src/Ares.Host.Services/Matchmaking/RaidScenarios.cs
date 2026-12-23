@@ -99,6 +99,14 @@ public sealed class RaidScenarios
         }
     }
 
+    /// <summary>The map conditions of a list that no scenario ever has.</summary>
+    /// <param name="conditions">Names of map conditions.</param>
+    /// <returns>Those names.</returns>
+    public IReadOnlyList<string> WithoutMap(IReadOnlyList<string> conditions) =>
+    [
+        .. conditions.Except(All.SelectMany(scenario => scenario.Conditions?.Conditions ?? []).Select(condition => condition.Key), StringComparer.OrdinalIgnoreCase),
+    ];
+
     // The map selection places a scenario on the map by its location's asset id.
     private static RaidScenario Scenario(RaidMap map, MapData data, string name, bool isOptional, MapConditionTurns? conditions) => new(
         new MatchmakingScenario(

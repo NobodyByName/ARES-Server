@@ -172,6 +172,18 @@ public sealed class MapConditionTests
     }
 
     [RealDataFact]
+    public void A_chosen_condition_none_of_the_offered_maps_has_is_found()
+    {
+        // The Hidden Bunker is on Spaceport.
+        GameDataSet data = RealGameData.Require();
+        string[] chosen = ["hiddenbunker", Night];
+        MapConditionPlan plan = MapConditionPlan.Of(data, ShippedContent.Value.MapConditions, chosen);
+
+        Assert.Equal(["hiddenbunker"], RaidScenarios.Of(data, plan, Dam).WithoutMap(chosen));
+        Assert.Empty(RaidScenarios.Of(data, plan).WithoutMap(chosen));
+    }
+
+    [RealDataFact]
     public void Every_map_offers_the_conditions_of_the_shipped_schedule()
     {
         GameDataSet data = RealGameData.Require();
