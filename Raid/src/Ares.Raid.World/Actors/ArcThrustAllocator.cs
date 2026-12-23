@@ -30,6 +30,9 @@ internal sealed class ArcThrustAllocator
     private readonly double _leverScale;
     private readonly double[] _perThrust;
 
+    // It depends only on which thrusters work, so it stays until one stops.
+    private double[,]? _inverse;
+
     /// <summary>Starts with every thruster working.</summary>
     /// <param name="offsets">Each thruster's position in the body's axes, relative to its centre of mass (centimetres).</param>
     public ArcThrustAllocator(IReadOnlyList<Double3> offsets)
@@ -44,6 +47,7 @@ internal sealed class ArcThrustAllocator
         _leverScale = Math.Max(Math.Sqrt(squares / _offsets.Length), 1);
         Working = _offsets.Length;
         YawLever = squares;
+        _inverse = Inverse();
     }
 
     /// <summary>How many thrusters still work.</summary>
@@ -68,6 +72,7 @@ internal sealed class ArcThrustAllocator
         Working--;
         Double3 offset = _offsets[index];
         YawLever -= (offset.X * offset.X) + (offset.Y * offset.Y);
+        _inverse = Inverse();
         return true;
     }
 
@@ -91,7 +96,7 @@ internal sealed class ArcThrustAllocator
             return false;
         }
 
-        if (Working == 1 || Inverse() is not { } inverse)
+        if (Working == 1 || _inverse is not { } inverse)
         {
             double each = Math.Clamp(thrust / Working, least, most);
             for (int i = 0; i < _offsets.Length; i++)

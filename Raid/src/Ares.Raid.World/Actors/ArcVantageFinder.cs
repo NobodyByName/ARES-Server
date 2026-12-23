@@ -179,12 +179,15 @@ internal sealed class ArcVantageFinder
         double score = (standing + (crouched >= _settings.SightClearness ? crouched : 0)) / 2;
         if (_also.Count > 0)
         {
-            score += _also.Count(spot => _sight.Clearness(point, spot, _sight.CrouchedHeight) >= _settings.SightClearness) / (double)_also.Count;
+            score += AlsoSeen(point) / (double)_also.Count;
         }
 
         _found.Add((score - candidate.Loss, point));
         return 4 + _also.Count;
     }
+
+    // How many of the other spots a point sees. Apart from Try, where the predicate would allocate for every point.
+    private int AlsoSeen(Double3 point) => _also.Count(spot => _sight.Clearness(point, spot, _sight.CrouchedHeight) >= _settings.SightClearness);
 
     // A point to try: where it is, its ring, the score it loses for where it lies, and its cost as a fallback.
     private readonly record struct Candidate(Double3 Point, int Ring, double Loss, double Fallback);
