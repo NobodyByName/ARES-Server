@@ -21,7 +21,7 @@ public sealed class ArcCapabilityReaderTests
     private const string Sensor = "Part.Decorator.ID.Sensor";
 
     private static readonly ArcDamagePart[] s_parts = [Part(0, Frame), Part(1, Gun), Part(2, "Part.Decorator.ID.Thruster"), Part(3, Gun)];
-    private static readonly ArcDamageModel s_model = new(ArcClass, 0, s_parts, [], []);
+    private static readonly ArcDamageModel s_model = new(ArcClass, 0, s_parts, [], [], CanFly: false);
 
     [Fact]
     public void Capabilities_are_numbered_as_they_are_made()

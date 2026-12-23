@@ -12,12 +12,14 @@ namespace Ares.Structs.Game.Enemies;
 /// <see cref="ArcHealthGroup.ParentGroupId"/>.
 /// </param>
 /// <param name="Collisions">The collision classes the ARC reacts to, lowest threshold first.</param>
+/// <param name="CanFly">Whether the game counts it as a flying ARC, which a skill makes melee hits stronger against.</param>
 public sealed record ArcDamageModel(
     string ArcClass,
     int FramePartId,
     IReadOnlyList<ArcDamagePart> Parts,
     IReadOnlyList<ArcHealthGroup> HealthGroups,
-    IReadOnlyList<ArcCollisionClass> Collisions);
+    IReadOnlyList<ArcCollisionClass> Collisions,
+    bool CanFly);
 
 /// <summary>A part of an ARC: a bone of its skeletal mesh.</summary>
 /// <param name="PartId">The part id, which is the bone's index in the mesh's reference skeleton.</param>

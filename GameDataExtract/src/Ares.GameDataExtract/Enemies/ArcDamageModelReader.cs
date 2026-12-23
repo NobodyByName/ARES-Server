@@ -16,7 +16,7 @@ namespace Ares.GameDataExtract.Enemies;
 /// ARC whose style has no such mesh has its static mesh parts instead, with their own tags and no parent. A part's health is the health of the last attribute section of the class's balancing entry (the balancing asset whose
 /// entry name is the class name) whose query matches the part's tags, else the attribute's class default. The health
 /// groups and collision classes come from the class default's health group and collision services, resolved over their
-/// archetypes, else the services' class defaults.
+/// archetypes, else the services' class defaults. Whether it flies comes from the enemy type its class names.
 /// </summary>
 internal sealed class ArcDamageModelReader
 {
@@ -28,6 +28,8 @@ internal sealed class ArcDamageModelReader
 
     private const string ResistanceGroupPrefix = "EPartResistanceGroup::";
     private const string CollisionTypePrefix = "EConstructableCollisionType::";
+    private const string EnemyTypeMember = "EnemyTypeDataAsset";
+    private const string EnemyTypeScript = "UEnemyTypeDataAsset";
 
     /// <summary>The collision thresholds of a collision service that stores none (its class default).</summary>
     private static readonly (ArcCollisionType Type, double Threshold)[] s_defaultThresholds =
@@ -80,7 +82,20 @@ internal sealed class ArcDamageModelReader
 
         int[] frames = [.. parts.Where(part => Holds(part.Tags, GameNames.ArcPartTags.Frame)).Select(part => part.PartId)];
         int frame = frames.Length == 1 ? frames[0] : throw new InvalidDataException($"{arc.Class}: {frames.Length} parts are tagged {GameNames.ArcPartTags.Frame}");
-        return new ArcDamageModel(arc.Class, frame, parts, HealthGroups(classExport, parts, frame), Collisions(classExport));
+        return new ArcDamageModel(arc.Class, frame, parts, HealthGroups(classExport, parts, frame), Collisions(classExport), CanFly(classExport));
+    }
+
+    /// <summary>Whether the enemy type the class default names counts as a flying one.</summary>
+    /// <exception cref="InvalidDataException">The class names no enemy type in the game files.</exception>
+    private bool CanFly(ExportRef classExport)
+    {
+        if (_blueprints.ScriptHolder(ArcBlueprints.ClassDefault(classExport), EnemyTypeMember) is not ({ } own, { } package)
+            || _sources.Packages.Reference(package, own.Get<ObjectReference>(EnemyTypeMember).Value) is not { } enemyType)
+        {
+            throw new InvalidDataException($"{classExport.Path}: {EnemyTypeMember} names no enemy type in the game files");
+        }
+
+        return _sources.Flag(_sources.Defaults.Resolve(enemyType), EnemyTypeScript, "bCanFly", fallback: true);
     }
 
     /// <summary>The parts of a style: the bones of its skeletal mesh, else its static mesh parts, which name no resistance group.</summary>

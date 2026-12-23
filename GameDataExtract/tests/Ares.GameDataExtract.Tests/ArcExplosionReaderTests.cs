@@ -340,7 +340,7 @@ public sealed class ArcExplosionReaderTests
         return new ArcExplosionReader(sources).Explosion(capability, model);
     }
 
-    private static ArcDamageModel Model() => new($"{Arc}.Arc_C", 1, [Part(0, "Root"), Part(1, "Frame", FrameTag), Part(2, "Hull", "Part.Decorator.ID.Hull")], [], []);
+    private static ArcDamageModel Model() => new($"{Arc}.Arc_C", 1, [Part(0, "Root"), Part(1, "Frame", FrameTag), Part(2, "Hull", "Part.Decorator.ID.Hull")], [], [], CanFly: false);
 
     private static (ItemSources Sources, Dictionary<string, CookedPackage> Packages) Sources(string attribute, GameplayModifierOperation operation, bool checksTeam, bool fromBall,
         bool plain, bool bySpeed, bool freeInPitch = true, byte? scatters = null, ShellEffect effect = ShellEffect.Own, string shellScript = ShellScript)

@@ -57,6 +57,13 @@ public sealed class ArcDamageContentTests : IDisposable
         Refused(AresContent.ArcFile(Arcs.Wasp), original, replacement, "wasp");
 
     [RealDataFact]
+    public void The_extracted_wasp_flies_and_the_pop_does_not()
+    {
+        Assert.True(RealGameData.Data.ArcDamage.ByClass[Arcs.Wasp.Class.Class].CanFly);
+        Assert.False(RealGameData.Data.ArcDamage.ByClass[Arcs.Pop.Class.Class].CanFly);
+    }
+
+    [RealDataFact]
     public void The_extracted_wasp_model_has_its_parts_health_and_groups()
     {
         ArcDamageModel wasp = RealGameData.Data.ArcDamage.ByClass[Arcs.Wasp.Class.Class];

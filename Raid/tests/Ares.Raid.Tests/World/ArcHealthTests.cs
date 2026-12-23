@@ -51,7 +51,7 @@ internal static class ArcDamageSamples
         new ArcCollisionClass(ArcCollisionType.Small, 100, null, true),
         new ArcCollisionClass(ArcCollisionType.Medium, 300, null, true),
         new ArcCollisionClass(ArcCollisionType.VeryHeavy, 800, null, true),
-    ]);
+    ], CanFly: true);
 
     private static ArcDamageRules Rules => ShippedContent.Value.ArcDamage;
 

@@ -41,7 +41,7 @@ public sealed class ArcWalkersTests
 
     private static Dictionary<string, ArcDamageModel> Damage()
     {
-        return new Dictionary<string, ArcDamageModel>(StringComparer.Ordinal) { [Arc] = new(Arc, 0, [Part(0, "Body", -1), Part(1, "Leg", 0)], [new ArcHealthGroup([0], -1, 1)], []) };
+        return new Dictionary<string, ArcDamageModel>(StringComparer.Ordinal) { [Arc] = new(Arc, 0, [Part(0, "Body", -1), Part(1, "Leg", 0)], [new ArcHealthGroup([0], -1, 1)], [], CanFly: false) };
 
         static ArcDamagePart Part(int id, string bone, int parent) => new(id, bone, [], ArcResistanceGroup.Normal, parent, 100, false, false, false, false);
     }

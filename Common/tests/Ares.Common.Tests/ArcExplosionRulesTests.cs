@@ -44,7 +44,7 @@ public sealed class ArcExplosionRulesTests
     [
         new ArcHealthGroup([Root], -1, 1),
         new ArcHealthGroup([Frame], Root, 0.5),
-    ], []);
+    ], [], CanFly: false);
 
     [Theory]
     [InlineData(0, 1)]
