@@ -56,6 +56,23 @@ public sealed class RaidResultTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_returned_loadout_that_holds_too_much_is_lost_confirmed_to_Raid_and_named_in_the_log()
+    {
+        (string bearer, InventoryStore store, string ticket, _) = await _host.ReserveLootingAugment();
+        // Two rubber ducks, of which the player brought one.
+        _host.Raid.Results = [ExtractedResult(store, ticket, TestDatabase.UserId) with { Outcome = RaidOutcomes.Returned }];
+
+        Assert.Equal(HttpStatusCode.OK, (await _host.Get("/v1/pioneer/inventory", bearer)).StatusCode);
+
+        Assert.Null(store.ReservedTicketId);
+        Assert.Null(store.Inventory.Loadout.Augment);
+        Assert.Empty(store.Inventory.Loadout.Backpack.Items);
+        Assert.Equal([TestDatabase.UserId], _host.Raid.Settled[0].UserIds);
+        Assert.Contains("returned_loadout_held_too_much_settled_as_lost", _host.Log, StringComparison.Ordinal);
+        Assert.DoesNotContain("returned_loadout_after_server_error", _host.Log, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Scrappys_find_of_a_finished_raid_is_in_the_first_transactions_read_after_it()
     {
         (string bearer, InventoryStore store, string ticket, _) = await _host.ReserveLootingAugment();

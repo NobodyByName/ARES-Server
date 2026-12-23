@@ -436,19 +436,21 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
                 continue;
             }
 
-            await fleet.SettleAsync(allocation, [userId], cancellationToken).ConfigureAwait(false);
-            if (settlement == RaidSettlement.Saved)
+            // Logged before the confirmation, which can fail: the result is saved then, and a repeated one finds nothing to settle.
+            if (settlement != RaidSettlement.NotReserved)
             {
                 // A returned loadout stands out: a player who gets it again and again may have found an error they can cause.
                 log.Write(new JsonObject
                 {
-                    ["inventory_reservation"] = result.Outcome == RaidOutcomes.Returned ? "returned_loadout_after_server_error" : "settled_raid_result",
+                    ["inventory_reservation"] = settlement == RaidSettlement.SavedAsLost ? "returned_loadout_held_too_much_settled_as_lost"
+                        : result.Outcome == RaidOutcomes.Returned ? "returned_loadout_after_server_error" : "settled_raid_result",
                     ["player"] = userId,
                     ["outcome"] = result.Outcome,
                     ["experience"] = result.Experience,
                 });
             }
 
+            await fleet.SettleAsync(allocation, [userId], cancellationToken).ConfigureAwait(false);
             if (_assignment?.TicketId == allocation.TicketId)
             {
                 _assignmentExpired = true;

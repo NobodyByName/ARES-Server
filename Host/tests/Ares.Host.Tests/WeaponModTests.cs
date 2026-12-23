@@ -279,7 +279,8 @@ public sealed class WeaponModTests : IDisposable
 
         if (twice)
         {
-            Assert.Throws<InvalidDataException>(() => store.Settle(result, DateTimeOffset.UnixEpoch));
+            Assert.Equal(RaidSettlement.SavedAsLost, store.Settle(result, DateTimeOffset.UnixEpoch));
+            Assert.Null(store.Inventory.Loadout.MainWeapon);
             return;
         }
 

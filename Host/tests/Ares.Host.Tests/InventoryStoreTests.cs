@@ -342,7 +342,7 @@ public sealed class InventoryStoreTests : IDisposable
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Settle_refuses_a_returned_loadout_with_more_than_the_player_brought(bool found)
+    public void Settle_takes_a_returned_loadout_with_more_than_the_player_brought_as_a_lost_raid(bool found)
     {
         InventoryStore store = Equipped();
         string ticket = Guid.NewGuid().ToString("D");
@@ -351,13 +351,18 @@ public sealed class InventoryStoreTests : IDisposable
         CarriedItem[] more = found
             ? [Carried(CarriedPlaces.SafePockets, 0, pocketDuck), NewDuck(CarriedPlaces.Backpack, 0)]
             : [Carried(CarriedPlaces.Backpack, 0, pocketDuck with { Quantity = pocketDuck.Quantity + 1 })];
-        string saved = _database.InventoryJson;
 
+        // Refused, it would keep the reservation, which gives back everything they brought once it runs out.
         RaidResult result = new(ticket, TestDatabase.UserId, reserved.Revision, RaidOutcomes.Returned, more);
-        Assert.Throws<InvalidDataException>(() => store.Settle(result, DateTimeOffset.UnixEpoch));
+        Assert.Equal(RaidSettlement.SavedAsLost, store.Settle(result, DateTimeOffset.UnixEpoch.AddDays(3)));
 
-        Assert.Equal(saved, _database.InventoryJson);
-        Assert.Equal(ticket, store.ReservedTicketId);
+        InventoryStore restarted = new(_database.Store, TestDatabase.UserId, TestCatalog.Real);
+        Assert.Null(restarted.ReservedTicketId);
+        PlayerLoadoutState loadout = restarted.Inventory.Loadout;
+        Assert.Null(loadout.Augment);
+        Assert.Empty(loadout.Backpack.Items);
+        Assert.Equal(found ? [pocketDuck] : [], loadout.SafePockets.Items);
+        Assert.Equal(RaidSettlement.NotReserved, restarted.Settle(result, DateTimeOffset.UnixEpoch.AddDays(3)));
     }
 
     [Theory]

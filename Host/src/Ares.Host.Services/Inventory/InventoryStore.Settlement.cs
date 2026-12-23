@@ -10,6 +10,12 @@ public enum RaidSettlement
     /// <summary>The carried items replaced the reserved loadout and the reservation was released.</summary>
     Saved,
 
+    /// <summary>
+    /// A returned loadout held more than the player brought, so it was settled as a lost raid: only the Safe Pocket items
+    /// replaced the reserved loadout. The reservation was released.
+    /// </summary>
+    SavedAsLost,
+
     /// <summary>The inventory is not reserved for the result's ticket, because it was settled or released before. Nothing changed.</summary>
     NotReserved,
 }
@@ -22,7 +28,9 @@ public sealed partial class InventoryStore
     /// to <see cref="LevelTracks.MaximumAmount"/> in total), gives Scrappy what he found meanwhile, keeps the stash and releases
     /// the reservation in one save. Brought items that are unchanged and in the same place keep their version, and so do
     /// mods still in the same slot of the same weapon; changed, moved and new items are stamped with the new revision.
-    /// Releasing the reservation in the same save makes a repeated result a no-op.
+    /// Releasing the reservation in the same save makes a repeated result a no-op. A returned loadout that holds more than the
+    /// player brought settles as a lost raid: refused, it would keep the reservation until that runs out, which gives back
+    /// everything they brought.
     /// </summary>
     /// <exception cref="InvalidDataException">
     /// The result is malformed, stale, belongs to another player or does not fit the inventory. Nothing is
@@ -54,16 +62,13 @@ public sealed partial class InventoryStore
                 .Where(area => area is not (InventoryArea.Stash or InventoryArea.Wallet))
                 .SelectMany(area => InventoryAreas.Items(_state, area).Select(item => (Area: area, Item: item)))
                 .ToDictionary(entry => entry.Item.InstanceId, StringComparer.Ordinal);
-            if (result.Outcome == RaidOutcomes.Returned && HoldsMore(result.Items, brought.Values.Select(entry => entry.Item)))
-            {
-                throw new InvalidDataException("A returned loadout holds more than the player brought");
-            }
+            bool lost = result.Outcome == RaidOutcomes.Returned && HoldsMore(result.Items, brought.Values.Select(entry => entry.Item));
 
             long revision = checked(_state.Revision + 1);
             string etag = ItemETag(revision);
             long updatedAt = now.ToUnixTimeMilliseconds();
             Dictionary<InventoryArea, List<OwnedItem>> placed = [];
-            foreach (CarriedItem carried in result.Items)
+            foreach (CarriedItem carried in result.Items.Where(item => !lost || item.Place == CarriedPlaces.SafePockets))
             {
                 if (stashIds.Contains(carried.Item.InstanceId))
                 {
@@ -98,7 +103,7 @@ public sealed partial class InventoryStore
             }
 
             Save(candidate);
-            return RaidSettlement.Saved;
+            return lost ? RaidSettlement.SavedAsLost : RaidSettlement.Saved;
 
             // A record that came home, in its slot and without mods; it keeps the version of the brought item it equals.
             OwnedItem Settled(InventoryItem record, int? slot, OwnedItem? before)
