@@ -12,8 +12,8 @@ namespace Ares.Raid.World.Replication;
 /// <param name="mappedClasses">Exported class ids with the class they name.</param>
 public sealed class ReplicationContext(ReplicationCatalog catalog, IReadOnlyList<EnumDefinition> enums, IReadOnlyDictionary<ulong, string> mappedClasses)
 {
-    private static readonly Dictionary<ulong, string> s_none = [];
-
+    // The codec for no mapped objects; every other one shares its schemas, enums and classes.
+    private readonly ValueCodec _values = new(catalog, enums, mappedClasses: mappedClasses);
     private readonly ConcurrentDictionary<string, PropertyLayout> _layouts = new(StringComparer.Ordinal);
 
     /// <summary>The replication schemas.</summary>
@@ -42,5 +42,5 @@ public sealed class ReplicationContext(ReplicationCatalog catalog, IReadOnlyList
     public ActorContentBlock Encode(string classPath, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<ulong, string>? objects = null) =>
         Properties(objects).Encode(Layout(classPath), values);
 
-    private ValueCodec Values(IReadOnlyDictionary<ulong, string>? objects) => new(Catalog, enums, objects ?? s_none, mappedClasses);
+    private ValueCodec Values(IReadOnlyDictionary<ulong, string>? objects) => objects is null ? _values : _values.WithObjects(objects);
 }

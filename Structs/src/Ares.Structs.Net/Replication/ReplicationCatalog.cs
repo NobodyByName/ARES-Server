@@ -1,9 +1,13 @@
+using System.Collections.Concurrent;
+
 namespace Ares.Structs.Net.Replication;
 
 /// <summary>Lookup over a game build's replication schemas.</summary>
 public sealed class ReplicationCatalog
 {
     private const int MaxAncestry = 64;
+
+    private readonly ConcurrentDictionary<string, NetFieldTable> _fieldTables = new(StringComparer.Ordinal);
 
     /// <summary>Creates a catalog. Paths must be unique.</summary>
     public ReplicationCatalog(
@@ -49,6 +53,13 @@ public sealed class ReplicationCatalog
         Properties.TryGetValue(path, out PropertyDefinition? property)
             ? property
             : throw new KeyNotFoundException($"Unknown property {path}.");
+
+    /// <summary>The field table of a class, built once.</summary>
+    /// <param name="classPath">Class path.</param>
+    /// <returns>The table.</returns>
+    /// <exception cref="KeyNotFoundException">The class has no replication schema.</exception>
+    public NetFieldTable FieldTable(string classPath) =>
+        _fieldTables.GetOrAdd(classPath, static (path, catalog) => new NetFieldTable(catalog, path), this);
 
     /// <summary>The parent class path of a schema or reference class.</summary>
     /// <exception cref="KeyNotFoundException">The class is unknown.</exception>

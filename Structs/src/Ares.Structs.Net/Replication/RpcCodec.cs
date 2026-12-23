@@ -39,22 +39,11 @@ public sealed class RpcCodec(ValueCodec values)
     };
 
     private readonly ValueCodec _values = values ?? throw new ArgumentNullException(nameof(values));
-    private readonly Dictionary<string, NetFieldTable> _tables = new(StringComparer.Ordinal);
 
     /// <summary>The field table of a class.</summary>
     /// <param name="classPath">Class path.</param>
     /// <returns>The table.</returns>
-    public NetFieldTable Fields(string classPath)
-    {
-        if (_tables.TryGetValue(classPath, out NetFieldTable? table))
-        {
-            return table;
-        }
-
-        table = new NetFieldTable(_values.Catalog, classPath);
-        _tables[classPath] = table;
-        return table;
-    }
+    public NetFieldTable Fields(string classPath) => _values.Catalog.FieldTable(classPath);
 
     /// <summary>Encodes a call as a content block.</summary>
     /// <param name="classPath">Class of the target object.</param>

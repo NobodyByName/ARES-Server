@@ -73,7 +73,7 @@ public sealed partial class ValueCodec
     /// <summary>Most elements of an array value.</summary>
     internal const int MaxArrayElements = 128;
 
-    private readonly Dictionary<string, ulong> _enumMaxima = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ulong> _enumMaxima;
     private readonly Dictionary<ulong, string> _mappedObjects;
     private readonly Dictionary<ulong, string> _mappedClasses;
 
@@ -93,18 +93,13 @@ public sealed partial class ValueCodec
     {
         ArgumentNullException.ThrowIfNull(enums);
         Catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+        _enumMaxima = new Dictionary<string, ulong>(StringComparer.Ordinal);
         foreach (EnumDefinition definition in enums)
         {
             _enumMaxima[definition.Path] = (ulong)definition.MaxValue;
         }
 
-        _mappedObjects = new Dictionary<ulong, string>(mappedObjects ?? new Dictionary<ulong, string>());
         _mappedClasses = new Dictionary<ulong, string>(mappedClasses ?? new Dictionary<ulong, string>());
-        if (_mappedObjects.Keys.Intersect(_mappedClasses.Keys).Any())
-        {
-            throw new InvalidPacketException("Class and object ids cannot overlap");
-        }
-
         foreach ((ulong guid, string path) in _mappedClasses)
         {
             if (guid < 3 || !NetGuid.IsStatic(guid) || !catalog.IsA(path, ObjectClass))
@@ -113,17 +108,50 @@ public sealed partial class ValueCodec
             }
         }
 
-        foreach ((ulong guid, string path) in _mappedObjects)
-        {
-            if (guid < 2 || (!catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path)))
-            {
-                throw new InvalidPacketException("Invalid mapped object");
-            }
-        }
+        _mappedObjects = CheckedObjects(mappedObjects);
+    }
+
+    // The same schemas, enums and classes for a client that knows other objects.
+    private ValueCodec(ValueCodec other, IReadOnlyDictionary<ulong, string> mappedObjects)
+    {
+        Catalog = other.Catalog;
+        _enumMaxima = other._enumMaxima;
+        _mappedClasses = other._mappedClasses;
+        _mappedObjects = CheckedObjects(mappedObjects);
     }
 
     /// <summary>The replication schemas.</summary>
     public ReplicationCatalog Catalog { get; }
+
+    /// <summary>This codec for other mapped objects; it shares the schemas, the enums and the mapped classes.</summary>
+    /// <param name="mappedObjects">Object ids the client knows, with their classes.</param>
+    /// <returns>The codec.</returns>
+    public ValueCodec WithObjects(IReadOnlyDictionary<ulong, string> mappedObjects)
+    {
+        ArgumentNullException.ThrowIfNull(mappedObjects);
+        return new ValueCodec(this, mappedObjects);
+    }
+
+    private Dictionary<ulong, string> CheckedObjects(IReadOnlyDictionary<ulong, string>? mappedObjects)
+    {
+        Dictionary<ulong, string> objects = new(mappedObjects?.Count ?? 0);
+        foreach ((ulong guid, string path) in mappedObjects ?? new Dictionary<ulong, string>())
+        {
+            if (_mappedClasses.ContainsKey(guid))
+            {
+                throw new InvalidPacketException("Class and object ids cannot overlap");
+            }
+
+            if (guid < 2 || (!Catalog.Classes.ContainsKey(path) && !Catalog.ReferenceClasses.ContainsKey(path)))
+            {
+                throw new InvalidPacketException("Invalid mapped object");
+            }
+
+            objects[guid] = path;
+        }
+
+        return objects;
+    }
 
     /// <summary>Writes a value of a property.</summary>
     /// <param name="writer">Destination.</param>
