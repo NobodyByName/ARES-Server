@@ -31,7 +31,7 @@ change your server.
 | Skill points and the skill tree | `skill-tree.json` | [Players](players.md#skill-tree) |
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
-| Where ARCs spawn | `arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
+| Where ARCs spawn on a map | `maps/<map>/arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
 | How many ARCs a raid has, and whether they come back | `arc-population.json` | [ARC population](arc-population.md) |
 | The big landings of a raid's last minutes, the lights and the smoke | `distant-landings.json` | [Distant landings](distant-landings.md) |
 | How an ARC flies, idle and in combat | `arcs/<name>.json`, `movement` | [ARC movement](arc-movement.md#movement) |
@@ -47,6 +47,18 @@ change your server.
 
 Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `pop.json`, `firefly.json`,
 `rocketeer.json` and `snitch.json`.
+
+Each map has its own folder in `content/maps/`, by its world name:
+
+| Folder | Map |
+| --- | --- |
+| `TheDam_02_P` | Dam Battlegrounds |
+| `BuriedCity_01_P` | Buried City |
+| `Spaceport_01_P` | Spaceport |
+| `TheBlueGate_01_P` | Blue Gate |
+| `RivenTides_01_P` | Riven Tides |
+| `FrozenTrail_01_P` | Pendola Pass |
+| `MountainCompound_P` | Stella Montis |
 
 ## Making a change
 

@@ -8,19 +8,31 @@
 
 ## Spawners
 
-`arc-spawners.json` lists the ARC spawners of each map, by the map's world name (such as `TheDam_02_P`). Which of them a
-raid uses, and when their ARCs come back, is in [ARC population](arc-population.md).
+`maps/<map>/arc-spawners.json` lists the ARC spawners of one map, in a folder by the
+[map's world name](README.md) (such as `TheDam_02_P`). Which of them a raid uses, and when their ARCs come back, is in
+[ARC population](arc-population.md).
 
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique on its map. |
 | `label`, `class` | The spawner's name and class in the game. |
 | `location`, `yaw` | Position (`[x, y, z]`) and heading. |
-| `enemyTable` | The game's enemy table for this spawner. |
-| `enemyTypes` | The ARCs it can spawn. |
+| `enemyTable` | The game's enemy table for this spawner: the ARCs it can spawn. |
 | `routes` | The map paths its ARCs follow while idle. They must exist on the map. |
 | `groupSearchRadius` | How far they wander from each home point along their route. |
 | `spawnAreaRadius` | Radius of the area they spawn in. ARES doesn't use it yet. |
+
+The positions on every map but the Dam come from an older build of the game, so some ARCs can appear a little off from
+where they do in the supported one. Fifteen spawners the game names are left out because their position isn't known: nine
+on Pendola Pass, three on Buried City, two on Spaceport and one on Blue Gate. A raid that picks one of them has no ARC
+there.
+
+| Map | Left out |
+| --- | --- |
+| Pendola Pass | `BP_SplineStaticSpawner_Large_C_UAID_ECE7A707B1813F1803_1420979986`, `…_1557467989`, `…_1602882991`, `…_1616647993`, `…_1669101995`; `BP_SplineStaticSpawner_Large_C_UAID_ECE7A707B181401803_1200798173`; `BP_SplineStaticSpawner_Large_C_UAID_ECE7A707B181810903_2078054604`, `…_2134540606`; `StaticSpawner_UAID_30C5995BDFEEA90C03_1968441896` |
+| Buried City | `BP_SplineStaticSpawner_Large_C_UAID_ECE7A707B1813B1803_1641920281`, `…_1737822283`; `BP_SplineStaticSpawner_Large_C_UAID_ECE7A707B1813C1803_1154642461` |
+| Spaceport | `BP_SplineStaticSpawner_Large_C_UAID_BCFCE753915F3C1803_1826968323`; `BP_SplineStaticSpawner_Large_C_UAID_BCFCE753915F431803_1717828479` |
+| Blue Gate | `SplineStaticSpawner_UAID_BCFCE753915F4A1803_1729519940` |
 
 ## Movement
 

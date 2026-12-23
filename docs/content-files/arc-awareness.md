@@ -71,8 +71,8 @@ them. Walls and other solid objects block sight completely.
 
 | Field | Event |
 | --- | --- |
-| `elevatorCall` | An extraction elevator, from its call until its doors open. |
-| `elevatorDeparture` | An elevator closing its doors to leave. |
+| `elevatorCall` | An extraction elevator, metro or airshaft, from its call until players can enter. |
+| `elevatorDeparture` | One of them closing to leave. |
 | `doorBreach` | A player breaching a door. |
 
 ## Staying alert and picking a target

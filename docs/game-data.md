@@ -73,21 +73,25 @@ dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
 | `--game <dir>` | Game folder, the one holding `PioneerGame/`. |
 | `--keys <list>` | Archive keys sources (keys files, URLs or `ipfs://<cid>`, comma-separated), like Host's `archive-keys-file`. |
 | `--toc-key <file>` | Optional TOC key file; takes precedence over the keys' `toc-key` line. |
+| `--maps <list>` | Optional: the maps to extract, comma-separated, for example `TheDam_02_P,Spaceport_01_P`. The game data then holds only these. Default: every raid map. |
 | `--out <dir>` | Folder for the game data; created when missing; must not be inside the game folder. |
 | `--help`, `--version` | Show the usage, or the ARES version and supported game build. |
 
-`--game`, `--keys` and `--out` are required. The run takes up to a minute and about 2 GB of memory. It writes the global
+`--game`, `--keys` and `--out` are required. The seven raid maps take a minute or two, about 3.2 GB of memory
+and about 770 MB of disk; the Dam alone takes about 20 seconds and 150 MB of disk. It writes the global
 tables at the top of the output folder (items, firearms with what each tier, built-in upgrade and projectile does, weapon
 mods, menu item tables, item values, loot container types and classes with the
-interactions a search counts as, loot tables, movement tables, the experience item and categories, the character skills,
-the raid maps; JSON, one file per table), each supported map's files under `maps/<map>/` (currently
-`TheDam_02_P`: the collision `TheDam_02_P.collision`, about 115 MB, the air navigation octrees flying ARCs path through
-`TheDam_02_P.airnav`, about 5 MB, the places where bushes and tree canopies block AI sight `TheDam_02_P.blockers`, about
-1 MB, and its JSON world tables, about 7 MB), then
+interactions a search counts as, loot tables, movement tables, the experience item and categories, the character
+skills, the raid maps; JSON, one file per table), each raid map's files under `maps/<map>/` (`TheDam_02_P`, `BuriedCity_01_P`, `Spaceport_01_P`,
+`TheBlueGate_01_P`, `RivenTides_01_P`, `FrozenTrail_01_P` for Pendola Pass and `MountainCompound_P` for Stella Montis: the
+collision `<map>.collision`, 30 to 115 MB, the navigation of flying ARCs `<map>.airnav` and of rolling ones
+`<map>.groundnav`, the places where bushes and tree canopies block AI sight `<map>.blockers`, and JSON world tables, 3 to
+12 MB), then
 `manifest.json`, which records the game build, the ARES version and the SHA-256 of every file. Each file replaces an
 earlier one only once it is complete. It prints what it wrote. Exit code 0 means success, 1 that the game's files
-could not be read, and 2 invalid options or inputs: a missing folder or file, no key source holding the supported
-build's keys, or a TOC key that does not decrypt the game's archive index. The keys are never printed.
+could not be read, 2 invalid options or inputs: a missing folder or file, no key source holding the supported
+build's keys, or a TOC key that does not decrypt the game's archive index, and 3 that a map could not be read: the game
+data is written without it, and the message names the map and the reason. The keys are never printed.
 
 **Point Host at it:** set `game-data-dir` in `ares-host.conf` to the output folder (relative paths are
 relative to the configuration file) and restart Host. It is required: Host loads the game data when it
@@ -95,8 +99,9 @@ starts and refuses to start (exit code 2, with the reason on standard error) whe
 the folder or its `manifest.json` is missing, it was extracted from another game build, a file is missing,
 malformed or changed after extraction, or a game name ARES needs (an item, a map, a gameplay tag…) is missing.
 Extract again after updating ARES too, with the ARES-GameDataExtract of the same version. Host passes the folder
-to every Raid it starts, and each Raid loads it the same way when it starts, so raids started after a new extraction
-use the new data.
+to every Raid it starts, and each Raid loads the global tables and its own map when it starts, so raids started after a
+new extraction use the new data. Players can choose every map in the game data, unless `raid-maps` in `ares-host.conf`
+lists fewer.
 
 **Servers without the game:** the server that runs Host and Raid does not need the game. Run
 ARES-GameDataExtract on any machine with the supported game build installed, copy the output folder to the
