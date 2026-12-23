@@ -30,6 +30,7 @@ public sealed class RaidPlayer
         Profiles = profiles;
         Spawn = spawn;
         Skills = new CharacterSkills(gameData.Data, gameData.Skills, loadout.Skills);
+        Observed = new ObservedStates(Skills.InFrames);
         Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance));
         Stamina = SkilledCharacter.Stamina(Skills);
         LootReveal = SkilledCharacter.Searches(Skills);
@@ -127,6 +128,9 @@ public sealed class RaidPlayer
 
     /// <summary>The character's latest simulated movement, which other players see; null before its simulation starts.</summary>
     public PlayerMotion? Motion => Volatile.Read(ref _motion);
+
+    /// <summary>The character's frame states as the other players' clients get them.</summary>
+    internal ObservedStates Observed { get; }
 
     /// <summary>The character's latest emote, which other players see; null before its first.</summary>
     public PlayerEmote? Emote => Volatile.Read(ref _emote);

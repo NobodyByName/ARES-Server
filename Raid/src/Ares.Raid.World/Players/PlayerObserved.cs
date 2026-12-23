@@ -371,10 +371,8 @@ internal sealed class PlayerObserved : IPlayerFamily
     // attacker's character (by its network id, 0 for none) in its downed node, and every character its skills.
     private static IReadOnlyDictionary<int, PendulumSlot> ObservedState(IPlayerChannelsContext player, RaidPlayer member, PlayerMotion motion)
     {
-        PawnInteraction? interaction = motion.Interaction is { } shown && !player.HasInteraction(shown.Current) ? shown with { Current = 0, Animation = 0 } : motion.Interaction;
-        IReadOnlyDictionary<int, PendulumSlot> state = PawnBlackboardFrames.State(player.Raid.GameData.Data, motion.Tick, motion.Motion, 0, weapons: motion.Weapons,
-            timeOffset: motion.TimeOffset, interaction: interaction, skills: member.Skills.InFrames);
-        return KnockoutNodeValues.With(state, KnockoutNodeValues.Attacker(player.Raid, member));
+        bool interactionKnown = motion.Interaction is not { } shown || player.HasInteraction(shown.Current);
+        return member.Observed.At(player.Raid.GameData.Data, motion, interactionKnown, KnockoutNodeValues.Attacker(player.Raid, member));
     }
 
     // The observed player with its baseline moved to the newest frame the client confirmed; lost or forgotten

@@ -667,6 +667,54 @@ public sealed class MultiplayerTests
     }
 
     [Fact]
+    public void One_door_press_names_its_button_only_to_the_player_who_has_the_door()
+    {
+        ScriptedPlayer far = new();
+        ScriptedPlayer presser = new(far, 43);
+        ScriptedPlayer near = new(far, 44);
+        double at = 101;
+        foreach (ScriptedPlayer player in (ScriptedPlayer[])[far, near, presser])
+        {
+            player.Possess();
+        }
+
+        (_, at) = far.Settle(30, at);
+        (_, at) = near.Settle(30, at);
+        (uint frame, at) = presser.Settle(30, at);
+        Vector3D start = presser.Member.Spawn.Location;
+        (int farChannel, Dictionary<int, PendulumSlot> farSeen) = Watch(far, presser, ref frame, ref at, start);
+        (int nearChannel, Dictionary<int, PendulumSlot> nearSeen) = Watch(near, presser, ref frame, ref at, start);
+        Door door = presser.HiddenDoor;
+        presser.ReportVisible((door.Cell, true, false));
+        near.ReportVisible((door.Cell, true, false));
+        for (int step = 0; step < 10; step++)
+        {
+            presser.Input(frame, frame + 1, position: start);
+            frame++;
+            presser.Service(at += 0.1);
+            near.Service(at);
+        }
+
+        presser.Input(frame, frame + 1, door.Buttons[0], door.Buttons[0], start);
+        frame++;
+        List<(ulong Far, ulong Near)> named = [];
+        for (int step = 0; step < 10; step++)
+        {
+            presser.Service(at += 0.1);
+            presser.Input(frame, frame + 1, position: start);
+            frame++;
+            farSeen = WatchedFrame(far, farChannel, at, farSeen) ?? farSeen;
+            nearSeen = WatchedFrame(near, nearChannel, at, nearSeen) ?? nearSeen;
+            named.Add((Interactor(farSeen).Current, Interactor(nearSeen).Current));
+        }
+
+        Assert.Equal(1, presser.Channels.DoorPresses);
+        Assert.Equal((0UL, door.Buttons[0]), named[^1]);
+        Assert.All(named, item => Assert.Equal(0UL, item.Far));
+        Assert.Equal(Interactor(farSeen).Sequence, Interactor(nearSeen).Sequence);
+    }
+
+    [Fact]
     public void Other_players_see_a_pried_container_search_as_the_interact_node_playing_its_clips()
     {
         ScriptedPlayer searcher = new();
