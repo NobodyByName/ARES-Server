@@ -1,4 +1,4 @@
-namespace Ares.Common.Game.Enemies;
+namespace Ares.Raid.World.Actors;
 
 /// <summary>
 /// What the server sends to start a capability's procedural activation pattern; the client builds the same pattern from

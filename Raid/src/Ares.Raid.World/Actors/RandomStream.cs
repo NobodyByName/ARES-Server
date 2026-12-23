@@ -1,4 +1,4 @@
-namespace Ares.Common.Game.Enemies;
+namespace Ares.Raid.World.Actors;
 
 /// <summary>
 /// The engine's seeded random stream (Unreal's <c>FRandomStream</c>), bit for bit: a 32-bit linear congruential

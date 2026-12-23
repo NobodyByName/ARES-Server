@@ -1,6 +1,6 @@
-using Ares.Common.Game.Enemies;
+using Ares.Raid.World.Actors;
 
-namespace Ares.Common.Tests;
+namespace Ares.Raid.Tests.World;
 
 /// <summary><see cref="RandomStream"/> against sequences worked out from the engine's algorithm.</summary>
 public sealed class RandomStreamTests

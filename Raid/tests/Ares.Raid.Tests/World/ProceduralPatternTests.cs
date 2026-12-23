@@ -1,6 +1,7 @@
-using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Raid.World.Actors;
 
-namespace Ares.Common.Tests;
+namespace Ares.Raid.Tests.World;
 
 /// <summary>
 /// <see cref="ProceduralPattern"/> with a Wasp rifle's settings (0.06 s between shots, no spread, a planned 2 s, no
@@ -13,7 +14,7 @@ public sealed class ProceduralPatternTests
     /// <summary>One server tick: official shots and pauses land on the first tick after their delay.</summary>
     private const double Tick = 1.0 / 30;
 
-    private static readonly ProceduralPatternSettings s_rifle = new(TimeBetweenShots, 0, 2.0, false, ProceduralBurstType.Mixed);
+    private static readonly ArcActivationPattern s_rifle = new(ArcActivationPatternKind.Procedural, 1, TimeBetweenShots, 0, 2.0, false, ArcProceduralBurstType.Mixed);
 
     /// <summary>
     /// Calculation data, seed, shots fired, shots per burst and the pause before each burst after the first, as official
@@ -68,7 +69,7 @@ public sealed class ProceduralPatternTests
     [Fact]
     public void An_immediate_first_shot_adds_one_shot_with_no_delay()
     {
-        ProceduralPatternSettings settings = s_rifle with { AddImmediateInitialBurst = true };
+        ArcActivationPattern settings = s_rifle with { AddImmediateInitialBurst = true };
 
         ProceduralPattern pattern = ProceduralPattern.Generate(settings, new ProceduralActivation(122, 1621));
 

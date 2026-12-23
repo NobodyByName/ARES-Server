@@ -54,7 +54,7 @@ public sealed class ArcFireControlTests
         // As many shots as the pattern the activation describes; each a shot state and its bullet, then a wait on the next
         // update, each at least its delay after the previous one.
         ProceduralActivationCall call = log[activation].Activation!;
-        ProceduralPattern pattern = ProceduralPattern.Generate(Settings(), new ProceduralActivation(call.CalculationData, call.Seed));
+        ProceduralPattern pattern = ProceduralPattern.Generate(Rifle.Pattern, new ProceduralActivation(call.CalculationData, call.Seed));
         Entry stop = log.First(entry => entry.Label == "Stop");
         List<Entry> shots = [.. log.Where(entry => entry.Label == "Shot" && entry.Time < stop.Time)];
         Assert.Equal(pattern.Delays.Count, shots.Count);
@@ -414,13 +414,6 @@ public sealed class ArcFireControlTests
     }
 
     private static double Distance(Vector3D a, Vector3D b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2) + Math.Pow(a.Z - b.Z, 2));
-
-    private static ProceduralPatternSettings Settings()
-    {
-        ArcActivationPattern pattern = Rifle.Pattern;
-        return new ProceduralPatternSettings(pattern.TimeBetweenActivations, pattern.TimeBetweenActivationsRandomness, pattern.DesiredPatternDuration,
-            pattern.AddImmediateInitialBurst, (ProceduralBurstType)(int)pattern.BurstType);
-    }
 
     private static IEnumerable<byte> Sequences(ArcFireMessage message) => message switch
     {

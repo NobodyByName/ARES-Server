@@ -271,15 +271,8 @@ internal sealed class ArcFlameControl
         }
 
         ArcActivationPattern pattern = Flame.Patterns[_pattern];
-        ProceduralPatternSettings settings = new(pattern.TimeBetweenActivations, pattern.TimeBetweenActivationsRandomness, pattern.DesiredPatternDuration,
-            pattern.AddImmediateInitialBurst, pattern.BurstType switch
-            {
-                ArcProceduralBurstType.Short => ProceduralBurstType.Short,
-                ArcProceduralBurstType.Long => ProceduralBurstType.Long,
-                _ => ProceduralBurstType.Mixed,
-            });
         ProceduralActivation activation = ProceduralActivation.Pick(Random);
-        _delays = ProceduralPattern.Generate(settings, activation).Delays;
+        _delays = ProceduralPattern.Generate(pattern, activation).Delays;
         _activation = new ProceduralActivationCall(_capability, activation.CalculationData, activation.Seed);
         Restamp(now);
         States(now, State(states.Ready));

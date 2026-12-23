@@ -1,8 +1,10 @@
-namespace Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+
+namespace Ares.Raid.World.Actors;
 
 /// <summary>
 /// A capability's procedural activation pattern: when it activates (fires, for a weapon) after the pattern starts, in
-/// bursts. Built from the capability's <see cref="ProceduralPatternSettings"/> and a <see cref="ProceduralActivation"/>
+/// bursts. Built from the capability's <see cref="ArcActivationPattern"/> and a <see cref="ProceduralActivation"/>
 /// exactly as the client builds it, so both sides agree on every activation.
 /// </summary>
 /// <remarks>
@@ -85,17 +87,18 @@ public sealed record ProceduralPattern(int NumberOfActivations, IReadOnlyList<by
     }
 
     /// <summary>Builds the pattern the client builds for <paramref name="activation"/>.</summary>
-    /// <param name="settings">The capability's procedural activation settings.</param>
+    /// <param name="settings">The capability's activation pattern, of the kind <see cref="ArcActivationPatternKind.Procedural"/>.</param>
     /// <param name="activation">The calculation data and seed the server sends.</param>
     /// <returns>The pattern.</returns>
-    public static ProceduralPattern Generate(ProceduralPatternSettings settings, ProceduralActivation activation)
+    public static ProceduralPattern Generate(ArcActivationPattern settings, ProceduralActivation activation)
     {
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.TimeBetweenActivations);
         RandomStream random = new(activation.Seed);
         double durationScale = settings.BurstType switch
         {
-            ProceduralBurstType.Short => ShortDurationScale,
-            ProceduralBurstType.Long => LongDurationScale,
+            ArcProceduralBurstType.Short => ShortDurationScale,
+            ArcProceduralBurstType.Long => LongDurationScale,
             _ => MixedDurationScale,
         };
         double duration = settings.DesiredPatternDuration * durationScale;
@@ -103,8 +106,8 @@ public sealed record ProceduralPattern(int NumberOfActivations, IReadOnlyList<by
         int count = Math.Max(RoundToInt(duration * lengthScale / settings.TimeBetweenActivations), 1);
         (int minBurst, int maxBurst) = settings.BurstType switch
         {
-            ProceduralBurstType.Short => (Math.Max(RoundToInt(count * ShortMinBurst), MinBurstFloor), RoundToInt(count * ShortMaxBurst)),
-            ProceduralBurstType.Long => (Math.Max(RoundToInt(count * LongMinBurst), MinBurstFloor), RoundToInt(count * LongMaxBurst)),
+            ArcProceduralBurstType.Short => (Math.Max(RoundToInt(count * ShortMinBurst), MinBurstFloor), RoundToInt(count * ShortMaxBurst)),
+            ArcProceduralBurstType.Long => (Math.Max(RoundToInt(count * LongMinBurst), MinBurstFloor), RoundToInt(count * LongMaxBurst)),
             _ => (Math.Max(RoundToInt(count * MixedMinBurst), MinBurstFloor), RoundToInt(count * MixedMaxBurst)),
         };
 

@@ -1,4 +1,3 @@
-using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Actors;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;

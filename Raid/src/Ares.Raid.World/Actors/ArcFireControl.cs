@@ -139,8 +139,8 @@ internal sealed class ArcFireControl
 
         _modes =
         [
-            .. nearer.Select((mode, index) => new Mode(mode.Within, states.Nearer[index], mode.WindUpSeconds, mode.WindDownSeconds, Settings(mode.Pattern))),
-            new Mode(double.PositiveInfinity, states, weapon.WindUpSeconds, weapon.WindDownSeconds, Settings(weapon.Pattern)),
+            .. nearer.Select((mode, index) => new Mode(mode.Within, states.Nearer[index], mode.WindUpSeconds, mode.WindDownSeconds, Procedural(mode.Pattern))),
+            new Mode(double.PositiveInfinity, states, weapon.WindUpSeconds, weapon.WindDownSeconds, Procedural(weapon.Pattern)),
         ];
         _mode = _modes[^1];
         Weapon = weapon;
@@ -340,10 +340,10 @@ internal sealed class ArcFireControl
     // Draws the pattern it fires next (a single shot comes at once) and starts on it.
     private void LoadPattern(double now)
     {
-        if (_mode.Pattern is { } settings)
+        if (_mode.Pattern is { } pattern)
         {
             ProceduralActivation activation = ProceduralActivation.Pick(Random);
-            _delays = ProceduralPattern.Generate(settings, activation).Delays;
+            _delays = ProceduralPattern.Generate(pattern, activation).Delays;
             _activation = new ProceduralActivationCall(_capability, activation.CalculationData, activation.Seed);
         }
         else
@@ -518,16 +518,9 @@ internal sealed class ArcFireControl
         }
     }
 
-    // What a procedural pattern is drawn from; null for any other pattern.
-    private static ProceduralPatternSettings? Settings(ArcActivationPattern pattern) => pattern.Kind != ArcActivationPatternKind.Procedural ? null
-        : new ProceduralPatternSettings(pattern.TimeBetweenActivations, pattern.TimeBetweenActivationsRandomness, pattern.DesiredPatternDuration,
-            pattern.AddImmediateInitialBurst, pattern.BurstType switch
-            {
-                ArcProceduralBurstType.Short => ProceduralBurstType.Short,
-                ArcProceduralBurstType.Long => ProceduralBurstType.Long,
-                _ => ProceduralBurstType.Mixed,
-            });
+    // The pattern when its bursts are drawn; null for any other.
+    private static ArcActivationPattern? Procedural(ArcActivationPattern pattern) => pattern.Kind == ArcActivationPatternKind.Procedural ? pattern : null;
 
     // How it fires at a target up to a distance, in centimetres.
-    private sealed record Mode(double Within, TurretStates States, double WindUpSeconds, double WindDownSeconds, ProceduralPatternSettings? Pattern);
+    private sealed record Mode(double Within, TurretStates States, double WindUpSeconds, double WindDownSeconds, ArcActivationPattern? Pattern);
 }
