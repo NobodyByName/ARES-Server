@@ -168,6 +168,9 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     /// <summary>The graph-state tags of the character's carried load (<see cref="MovementModifiers.GraphTags"/>).</summary>
     public ulong LoadTags { get; init; }
 
+    /// <summary>Whether a melee attack winds up or hits, which keeps the character from rolling, vaulting, interacting and equipping.</summary>
+    public bool MeleeAttacking { get; init; }
+
     /// <summary>The graph-state flags the simulation decides (<see cref="GraphStateFlags.Simulated"/>).</summary>
     /// <param name="data">The game data: the graph state tag bits.</param>
     /// <returns>The flags.</returns>
@@ -207,6 +210,7 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
             ? (held.Zoom ? tags.AbilityZooming.Mask : 0) | (held.PrimaryUseTag ? tags.AbilityFirePrimaryPendulumWep.Mask : 0)
                 | (held.ReloadBlocked ? tags.AbilityBlockReloadPendulumMove.Mask : 0)
             : 0;
+        flags |= MeleeAttacking ? groups.MeleeAttacking : 0;
         flags |= SnapHook.Pull is not null ? groups.SnapHookPulling : 0;
         return flags | (Ladder is not null ? LadderFlags : LadderFollowedTicks > 0 ? groups.LadderState : 0);
     }

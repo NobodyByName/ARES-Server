@@ -86,7 +86,8 @@ public readonly record struct StaminaState(float Stamina, float Maximum, float R
 /// <param name="Traversal">Cost of a jump and a vault.</param>
 /// <param name="DodgeRoll">Cost of a dodge roll.</param>
 /// <param name="Slide">Cost of a slide, which nothing scales.</param>
-public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRoll = 0, double Slide = 0)
+/// <param name="Melee">Cost of a melee attack, which only the flow meter scales.</param>
+public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRoll = 0, double Slide = 0, double Melee = 0)
 {
     /// <summary>What the moves cost a character.</summary>
     /// <param name="profile">The character's stamina profile.</param>
@@ -95,7 +96,7 @@ public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRol
     public double For(StaminaProfile profile, double flow = 1)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        return (((Traversal * profile.TraversalCostMultiplier) + (DodgeRoll * profile.DodgeRollCostMultiplier)) * flow) + Slide;
+        return (((Traversal * profile.TraversalCostMultiplier) + (DodgeRoll * profile.DodgeRollCostMultiplier) + Melee) * flow) + Slide;
     }
 }
 

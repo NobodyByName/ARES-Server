@@ -202,11 +202,12 @@ public sealed partial class RaidWeapons
 
     /// <summary>
     /// The held item's movement members, with a healing item's own walk and sprint rules, or a gun's sprint rule, while it
-    /// is in hand.
+    /// is in hand. The Raider Tool's attack, not its control, blocks sprinting.
     /// </summary>
     private HeldItemMovementParameters ItemMovement(HeldItemMovementParameters parameters, HandState hand) =>
         HealingItemInHand(hand) is { } item
             ? parameters with { WalkOnPrimaryUse = item.WalkOnPrimaryUse, BlockSprintDuringPrimaryUse = item.BlockSprintDuringPrimaryUse }
+            : ToolInHand(hand) ? parameters with { BlockSprintDuringPrimaryUse = false }
             : hand.Current.Node is null && Active(Equipped(), hand.Current.Item) is { } gun ? parameters with { BlockSprintDuringPrimaryUse = Stats(gun).BlocksSprint }
             : parameters;
 

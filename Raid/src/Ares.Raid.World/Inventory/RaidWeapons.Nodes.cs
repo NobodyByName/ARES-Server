@@ -65,17 +65,27 @@ public sealed partial class RaidWeapons
     {
         ContainerItem?[] equipped = Equipped();
         List<PendulumVariable> result = [InventoryNode(frame, equipped, itemObjects, owned: hook is null)];
-        // The Raider Tool and empty hands nodes link their item objects once the client knows them.
+        // The Raider Tool and empty hands nodes link their item objects once the client knows them; the tool's also has its attack.
         foreach ((int slot, int handle, int field) in ((int, int, int)[])[(InventoryBlackboard.MeleeSlot, HandItemFields.RaiderToolHandle, HandItemFields.RaiderToolItemInstanceField),
             (InventoryBlackboard.UnarmedSlot, WeaponProtocol.UnarmedHandle, HandItemFields.UnarmedItemInstanceField)])
         {
-            if (Hand(slot) is not { } item || itemObjects?.GetValueOrDefault(item.Id) is not { } link || link == 0)
+            if (Hand(slot) is not { } item)
+            {
+                continue;
+            }
+
+            PendulumValue[] own =
+            [
+                .. itemObjects?.GetValueOrDefault(item.Id) is { } link and not 0 ? [new PendulumIntegerValue(field, link)] : Array.Empty<PendulumValue>(),
+                .. handle == HandItemFields.RaiderToolHandle ? SwingValues(frame) : [],
+            ];
+            if (own.Length == 0)
             {
                 continue;
             }
 
             PendulumVariable node = PawnBlackboard.InitialState.Single(variable => variable.Slot == handle);
-            result.Add(node with { Values = [.. node.Values.Where(value => value.Field != field), new PendulumIntegerValue(field, link)] });
+            result.Add(node with { Values = [.. node.Values.Where(value => own.All(changed => changed.Field != value.Field)), .. own] });
         }
 
         InventorySlots slots = Slots();

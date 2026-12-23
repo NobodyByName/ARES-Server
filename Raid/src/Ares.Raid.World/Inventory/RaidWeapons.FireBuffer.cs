@@ -54,12 +54,14 @@ public sealed partial class RaidWeapons
     private bool ItemUpdates(uint frame, HandState hand) => hand.Phase == WeaponProtocol.EquipPhaseIdle && State(frame - 1).Left == 0;
 
     /// <summary>
-    /// A buffered press a hand item or a quick-use item other than a healing item takes: such items start their primary use
-    /// whenever it is allowed (their own rules are the client's).
+    /// A buffered press empty hands or a quick-use item other than a healing item take: such items start their primary use
+    /// whenever it is allowed (their own rules are the client's). The Raider Tool attacks on the press itself and never
+    /// takes the buffer, which runs out.
     /// </summary>
     private void TakeBufferedFireForHandItem(WeaponInput input, uint frame, HandState hand)
     {
-        bool plainItem = hand.Current.Node is { } node ? _items.Traits.Of(node.Asset).Healing is null : Active(Equipped(), hand.Current.Item) is null;
+        bool plainItem = hand.Current.Node is { } node ? _items.Traits.Of(node.Asset).Healing is null
+            : !ToolInHand(hand) && Active(Equipped(), hand.Current.Item) is null;
         if (_buffer.Buffered && plainItem && ItemUpdates(frame, hand) && input is { AllowPrimary: true, FireBlocked: false })
         {
             TakeBufferedFire();

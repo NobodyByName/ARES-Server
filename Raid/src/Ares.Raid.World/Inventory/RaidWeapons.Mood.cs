@@ -24,6 +24,12 @@ public readonly record struct MoodInput(bool Zoom, bool Sprinting, bool PrimaryU
 
     /// <summary>How fast the character moved, in cm/s.</summary>
     public double Speed { get; init; }
+
+    /// <summary>Whether the character's movement keeps it from a primary use (heavy landing, roll, vault, ladder, zipline, down).</summary>
+    public bool FireBlocked { get; init; }
+
+    /// <summary>Whether the character was exhausted, which its melee attacks show.</summary>
+    public bool Exhausted { get; init; }
 }
 
 /// <summary>
@@ -99,8 +105,8 @@ public sealed partial class RaidWeapons
         }
         else if (current == Hand(InventoryBlackboard.MeleeSlot)?.Id)
         {
-            // The Raider Tool's melee attack is not simulated: it never attacks.
-            (fired, reloaded) = (false, false);
+            (fired, reloaded) = (_swing.Phase != MeleeAttackPhase.Idle, false);
+            cooldown = fired ? Arm(cooldown, MoodStateParameters.MeleeCombatSeconds) : cooldown;
         }
         else if (current != DefaultUnarmed())
         {

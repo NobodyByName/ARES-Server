@@ -72,8 +72,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
     /// <summary>
     /// The item in hand after the latest applied input, as the movement rules read it: its movement members and the
-    /// weapon's state. A firearm, the Raider Tool and empty hands keep the item defaults their classes leave; empty hands
-    /// do not block sprinting.
+    /// weapon's state. A firearm, the Raider Tool and empty hands keep the item defaults their classes leave; a press of the
+    /// Raider Tool's or empty hands' control does not block sprinting.
     /// </summary>
     public HeldItemInput HeldItem
     {
@@ -87,6 +87,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 BeingUsed = _latestUse is { } latest && latest.Use.Running(_frame),
                 PrimaryUseBuffered = _buffer.Buffered,
                 UseDecidesWalk = HealingItemInHand(hand) is not null,
+                Melee = SwingMovement,
             };
             // The gun may have left its slot since the latest input: nothing is in hand then.
             if (_active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun) || InSlot(active) is not { } item)
@@ -158,6 +159,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         }
 
         UseItem(input, frame, hand);
+        UpdateSwing(input, frame, hand, mood);
         TakeBufferedFireForHandItem(input, frame, hand);
         UpdateFirearm(input, hand, reloadBlocked, mood, aim, pellets);
         AdvanceHandling(input, previous == 0 ? frame : first, mood);

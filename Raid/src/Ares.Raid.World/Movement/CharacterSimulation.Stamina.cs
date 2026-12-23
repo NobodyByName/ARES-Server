@@ -14,15 +14,17 @@ public sealed partial class CharacterSimulation
     /// <param name="vaulted">The vault the simulation moved the character by, also when the client's reports then took over from it.</param>
     /// <param name="profile">The character's stamina profile.</param>
     /// <param name="given">Stamina the character is given on the tick, apart from its recharge.</param>
+    /// <param name="melee">The attack of the melee item in hand, or null; what it blocks, it blocks from the next tick on.</param>
     /// <returns>The resulting character state.</returns>
-    public CharacterState StepStamina(CharacterState before, MovementInput movement, VaultState? vaulted, StaminaProfile profile, float given = 0)
+    public CharacterState StepStamina(CharacterState before, MovementInput movement, VaultState? vaulted, StaminaProfile profile, float given = 0,
+        MeleeMovement? melee = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
         double flow = FlowState.Drained(before);
         // A zipline's rider holds on to the line: neither falling nor hanging on a rope, it recharges nothing.
         CharacterStance stance = State.Zipline is not null ? CharacterStance.Uncontrolled : State.Stance;
         bool climbing = DodgeRollMovement.Direction(movement) is not (InputDirection.None or InputDirection.Left or InputDirection.Right);
-        StaminaInput input = new(stance, State.Locomotion, Drain(before), Costs(before, vaulted, profile),
+        StaminaInput input = new(stance, State.Locomotion, Drain(before), Costs(before, vaulted, profile) with { Melee = melee?.StaminaCost ?? 0 },
             AimMoving: State.HeldItem is { } held && (held.ForceWalk || held.Zoom),
             Hanging: stance == CharacterStance.Ladder && !climbing,
             RechargeBlocked: (State.GraphFlags(_data) & _data.Names.GraphTags.AttributeStaminaBlockRechargePendulumMove.Mask) != 0,
@@ -33,6 +35,7 @@ public sealed partial class CharacterSimulation
         {
             Stamina = StaminaSimulation.Step(State.Stamina, input, profile),
             FlowMeter = chained ? FlowState.Chained(flow) : flow,
+            MeleeAttacking = melee is { BlocksActions: true },
         };
         return State;
     }

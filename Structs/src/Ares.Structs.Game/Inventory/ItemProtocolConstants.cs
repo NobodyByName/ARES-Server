@@ -21,6 +21,52 @@ public static class HandItemFields
 
     /// <summary>Raider Tool item node field linking the held item object.</summary>
     public const int RaiderToolItemInstanceField = 18;
+
+    /// <summary>
+    /// Raider Tool item node field holding the simulation time (biased, time units) at the end of the tick its latest attack
+    /// started on (<c>LastAttackTimeStamp</c>).
+    /// </summary>
+    public const int RaiderToolAttackTimeField = 10;
+
+    /// <summary>Raider Tool item node field holding how far into its animation that attack started (biased, time units; <c>StartTickOffset</c>).</summary>
+    public const int RaiderToolAttackOffsetField = 11;
+
+    /// <summary>Raider Tool item node field holding the node's booleans as flags.</summary>
+    public const int RaiderToolFlagsField = 12;
+
+    /// <summary>Raider Tool item node field holding the <see cref="MeleeAttackPhase"/> of the attack (<c>AttackPhase</c>).</summary>
+    public const int RaiderToolAttackPhaseField = 17;
+
+    /// <summary>Raider Tool item node field holding the name of the latest attack's tag (<c>CurrentActiveAttack</c>).</summary>
+    public const int RaiderToolAttackField = 19;
+
+    // The two bits follow from the order in which the client's node class declares its booleans, after the five of every item
+    // node; no node that sets them has confirmed them.
+
+    /// <summary>Flag set while a primary attack waits for the running one (<c>bBufferedNewPrimaryAttack</c>); derived.</summary>
+    public const ulong RaiderToolBufferedPrimaryFlag = 1UL << 5;
+
+    /// <summary>Flag set while a secondary attack waits for the running one (<c>bBufferedNewSecondaryAttack</c>); derived.</summary>
+    public const ulong RaiderToolBufferedSecondaryFlag = 1UL << 6;
+}
+
+/// <summary>What a melee attack is doing (<c>EMeleeWeaponAttackPhase</c>).</summary>
+public enum MeleeAttackPhase : byte
+{
+    /// <summary>A heavy attack charges up; no attack of the Raider Tool does.</summary>
+    ChargeUp = 0,
+
+    /// <summary>The weapon is drawn back; it does not hit yet.</summary>
+    WindUp = 1,
+
+    /// <summary>The weapon hits what it passes.</summary>
+    Damage = 2,
+
+    /// <summary>The weapon is brought back.</summary>
+    Recovery = 3,
+
+    /// <summary>No attack runs.</summary>
+    Idle = 4,
 }
 
 /// <summary>

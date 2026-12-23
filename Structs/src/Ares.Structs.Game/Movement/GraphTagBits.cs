@@ -26,9 +26,13 @@ public sealed class GraphTagBits
     public GraphTagBits(Func<string, GraphTagBit> bitOf)
     {
         ArgumentNullException.ThrowIfNull(bitOf);
+        AbilityBlockContextInteractPendulumMelee = bitOf(GameNames.GraphTags.AbilityBlockContextInteractPendulumMelee);
         AbilityBlockContextInteractPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockContextInteractPendulumMove);
         AbilityBlockCrouchPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockCrouchPendulumMove);
+        AbilityBlockDodgeRollPendulumMelee = bitOf(GameNames.GraphTags.AbilityBlockDodgeRollPendulumMelee);
         AbilityBlockEquipItemInteract = bitOf(GameNames.GraphTags.AbilityBlockEquipItemInteract);
+        AbilityBlockEquipItemPendulumMelee = bitOf(GameNames.GraphTags.AbilityBlockEquipItemPendulumMelee);
+        AbilityBlockVaultPendulumItem = bitOf(GameNames.GraphTags.AbilityBlockVaultPendulumItem);
         AbilityBlockEquipItemPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockEquipItemPendulumMove);
         AbilityBlockFirePrimaryInteract = bitOf(GameNames.GraphTags.AbilityBlockFirePrimaryInteract);
         AbilityBlockFirePrimaryPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockFirePrimaryPendulumMove);
@@ -77,14 +81,26 @@ public sealed class GraphTagBits
         UiSkillStateActiveSprintBoost = bitOf(GameNames.GraphTags.UiSkillStateActiveSprintBoost);
     }
 
+    /// <summary>Tag <c>Ability.Block.ContextInteract.PendulumMelee</c>.</summary>
+    public GraphTagBit AbilityBlockContextInteractPendulumMelee { get; }
+
     /// <summary>Tag <c>Ability.Block.ContextInteract.PendulumMove</c>.</summary>
     public GraphTagBit AbilityBlockContextInteractPendulumMove { get; }
 
     /// <summary>Tag <c>Ability.Block.Crouch.PendulumMove</c>.</summary>
     public GraphTagBit AbilityBlockCrouchPendulumMove { get; }
 
+    /// <summary>Tag <c>Ability.Block.DodgeRoll.PendulumMelee</c>.</summary>
+    public GraphTagBit AbilityBlockDodgeRollPendulumMelee { get; }
+
     /// <summary>Tag <c>Ability.Block.EquipItem.Interact</c>.</summary>
     public GraphTagBit AbilityBlockEquipItemInteract { get; }
+
+    /// <summary>Tag <c>Ability.Block.EquipItem.PendulumMelee</c>.</summary>
+    public GraphTagBit AbilityBlockEquipItemPendulumMelee { get; }
+
+    /// <summary>Tag <c>Ability.Block.Vault.PendulumItem</c>.</summary>
+    public GraphTagBit AbilityBlockVaultPendulumItem { get; }
 
     /// <summary>Tag <c>Ability.Block.EquipItem.PendulumMove</c>.</summary>
     public GraphTagBit AbilityBlockEquipItemPendulumMove { get; }

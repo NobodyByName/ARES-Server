@@ -106,6 +106,16 @@ public sealed class HeldItemMovementTests
     }
 
     [Fact]
+    public void A_melee_item_blocks_sprinting_by_its_attack_alone()
+    {
+        HeldItemInput tool = new(HeldItemMovementParameters.Default) { Melee = new MeleeMovement(BlocksActions: true, BlocksSprint: false, StaminaCost: 0) };
+        // The block is set anew on each tick, which then counts one tick of it down.
+        Assert.Equal(30, HeldItemMovement.NextUseSprintBlockTimer(0, tool with { Melee = new MeleeMovement(false, BlocksSprint: true, 0) }, Tick));
+        Assert.Equal(0, HeldItemMovement.NextUseSprintBlockTimer(30, tool, Tick));
+        Assert.Equal(0, HeldItemMovement.NextUseSprintBlockTimer(0, tool with { BeingUsed = true }, Tick));
+    }
+
+    [Fact]
     public void A_running_reload_blocks_sprinting_unless_the_sprint_came_after_its_press()
     {
         HeldItemState reloading = new() { Reloading = true, ReloadBlocksSprint = true, ReloadPressedAt = 2 };

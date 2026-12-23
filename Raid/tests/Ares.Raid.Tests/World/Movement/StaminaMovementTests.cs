@@ -84,6 +84,38 @@ public sealed class StaminaMovementTests
     }
 
     [Fact]
+    public void A_melee_attack_costs_its_stamina_and_keeps_the_character_from_rolling_vaulting_and_equipping()
+    {
+        const uint Press = Start + 12;
+        CollisionWorld wall = ScriptedClient.World((new Vector3D(0, 0, -10), new Vector3(4000, 4000, 10)), (new Vector3D(100, 0, 57.5), new Vector3(10, 500, 57.5f)));
+        Vector3D before = new(-100, 0, 0);
+        PlayerMovement movement = Character(s_noRecharge, world: wall, position: before);
+        Dictionary<uint, CharacterState> states = Run(movement, Press + 4,
+            frame => new ScriptedFrame(before, Ahead, Buttons: frame == Press ? MovementButtons.DodgeRoll : MovementButtons.None, Claims: frame == Press ? 1UL << VaultParameters.RequestBit : 0),
+            new HeldItemInput(HeldItemMovementParameters.Default) { Melee = new MeleeMovement(BlocksActions: true, BlocksSprint: true, StaminaCost: 2) });
+
+        Assert.Equal(2, states[Press - 1].Stamina.Stamina - states[Press].Stamina.Stamina, Precision);
+        Assert.All(Range(states, Press, Press + 4), state => Assert.True(state is { Roll: null, Vault: null, VaultFollowedTicks: 0 }));
+        ulong blocks = TestGameData.Flags.MeleeAttacking;
+        Assert.Equal(blocks, states[Press].GraphFlags(TestGameData.Data) & blocks);
+        Assert.True(movement.EquipBlocked);
+    }
+
+    [Fact]
+    public void A_melee_attack_on_the_way_back_keeps_a_character_from_sprinting_only()
+    {
+        const uint Roll = Start + 12;
+        PlayerMovement movement = Character(s_noRecharge);
+        Dictionary<uint, CharacterState> states = Run(movement, Roll + 2,
+            frame => new ScriptedFrame(default, Ahead, Buttons: MovementButtons.Sprint | (frame == Roll ? MovementButtons.DodgeRoll : MovementButtons.None)),
+            new HeldItemInput(HeldItemMovementParameters.Default) { Melee = new MeleeMovement(BlocksActions: false, BlocksSprint: true, StaminaCost: 0) });
+
+        Assert.Equal(LocoMode.Running, states[Roll - 1].Locomotion);
+        Assert.False(states[Roll - 1].MeleeAttacking);
+        Assert.NotNull(states[Roll].Roll);
+    }
+
+    [Fact]
     public void An_exhausted_character_rolls_shorter_and_vaults_slower()
     {
         const uint Move = Start + 12;

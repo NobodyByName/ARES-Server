@@ -3,10 +3,19 @@ using Ares.Structs.Game.Movement;
 
 namespace Ares.Raid.World.Movement;
 
+/// <summary>What a melee item's attack does to its holder's movement on a tick the item runs.</summary>
+/// <param name="BlocksActions">Whether the character can neither roll nor vault on the next tick.</param>
+/// <param name="BlocksSprint">Whether the character cannot sprint.</param>
+/// <param name="StaminaCost">Stamina of the attack that started with the tick, or 0.</param>
+public readonly record struct MeleeMovement(bool BlocksActions, bool BlocksSprint, double StaminaCost);
+
 /// <summary>The held item and the weapon controls in one tick, as the movement rules read them.</summary>
 /// <param name="Item">The held item's movement members.</param>
 public readonly record struct HeldItemInput(HeldItemMovementParameters Item)
 {
+    /// <summary>The attack of the melee item in hand, or null when none is in hand or it does not run.</summary>
+    public MeleeMovement? Melee { get; init; }
+
     /// <summary>Whether the held item is a weapon (its fire state drives the fire tag).</summary>
     public bool Weapon { get; init; }
 
@@ -228,7 +237,7 @@ public static class HeldItemMovement
 
     /// <summary>
     /// The use-sprint block timer: set when a use starts or lasts (if the item blocks sprinting during use), cleared when
-    /// no primary action may start, and counted down on ticks without a shot.
+    /// no primary action may start, and counted down on ticks without a shot. A melee item sets it by its attack alone.
     /// </summary>
     /// <param name="timer">The timer after the previous tick, in simulation time units.</param>
     /// <param name="input">The held item of this tick.</param>
@@ -236,7 +245,11 @@ public static class HeldItemMovement
     /// <returns>The timer after this tick.</returns>
     public static int NextUseSprintBlockTimer(int timer, HeldItemInput input, double seconds)
     {
-        if (!input.PrimaryStartAllowed)
+        if (input.Melee is { } melee)
+        {
+            timer = melee.BlocksSprint ? HeldItemMovementParameters.MeleeSprintBlockUnits : 0;
+        }
+        else if (!input.PrimaryStartAllowed)
         {
             timer = 0;
         }

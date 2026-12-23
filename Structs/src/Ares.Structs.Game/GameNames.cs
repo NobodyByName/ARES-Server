@@ -321,14 +321,26 @@ public static partial class GameNames
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>
     public static class GraphTags
     {
+        /// <summary>Tag <c>Ability.Block.ContextInteract.PendulumMelee</c>.</summary>
+        public const string AbilityBlockContextInteractPendulumMelee = "Ability.Block.ContextInteract.PendulumMelee";
+
         /// <summary>Tag <c>Ability.Block.ContextInteract.PendulumMove</c>.</summary>
         public const string AbilityBlockContextInteractPendulumMove = "Ability.Block.ContextInteract.PendulumMove";
 
         /// <summary>Tag <c>Ability.Block.Crouch.PendulumMove</c>.</summary>
         public const string AbilityBlockCrouchPendulumMove = "Ability.Block.Crouch.PendulumMove";
 
+        /// <summary>Tag <c>Ability.Block.DodgeRoll.PendulumMelee</c>.</summary>
+        public const string AbilityBlockDodgeRollPendulumMelee = "Ability.Block.DodgeRoll.PendulumMelee";
+
         /// <summary>Tag <c>Ability.Block.EquipItem.Interact</c>.</summary>
         public const string AbilityBlockEquipItemInteract = "Ability.Block.EquipItem.Interact";
+
+        /// <summary>Tag <c>Ability.Block.EquipItem.PendulumMelee</c>.</summary>
+        public const string AbilityBlockEquipItemPendulumMelee = "Ability.Block.EquipItem.PendulumMelee";
+
+        /// <summary>Tag <c>Ability.Block.Vault.PendulumItem</c>.</summary>
+        public const string AbilityBlockVaultPendulumItem = "Ability.Block.Vault.PendulumItem";
 
         /// <summary>Tag <c>Ability.Block.EquipItem.PendulumMove</c>.</summary>
         public const string AbilityBlockEquipItemPendulumMove = "Ability.Block.EquipItem.PendulumMove";

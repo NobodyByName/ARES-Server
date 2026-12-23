@@ -280,7 +280,8 @@ globalThis.AresContent = {
             {
               "name": "Melee",
               "id": "melee",
-              "status": "missing"
+              "status": "present",
+              "note": "The Raider Tool swings, uses up stamina and is shown to other players, but hits nothing yet; untested in a live raid."
             },
             {
               "name": "Throwables",

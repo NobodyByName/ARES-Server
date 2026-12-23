@@ -377,7 +377,7 @@ public sealed partial class CharacterSimulation
                 rollExit = State.RollExitTicks + 1 < DodgeRollParameters.ExitBlendTicks ? State.RollExitTicks + 1 : 0;
                 roll = rollExit > 0 ? ending : null;
                 break;
-            case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified, againstWall: body is { AgainstWall: true }):
+            case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified || State.MeleeAttacking, againstWall: body is { AgainstWall: true }):
                 // The tick of the press keeps its ground or slide movement; the roll steps from the next tick and ends a slide.
                 roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting, State.Exhausted, loaded is { HeavyRoll: true }, _skills.QuickRoll), movement, yaw, velocity, yaw);
                 rollNode = RollNodeStep.Start;
@@ -827,7 +827,7 @@ public sealed partial class CharacterSimulation
         }
 
         if (vaults is null || State.Vault is not null || State.Roll is not null || State.Slide is not null || State.HeavyLandingTicks > 0
-            || !VaultDetection.Requested(input) || !VaultDetection.FallSlowEnough(State.Velocity))
+            || State.MeleeAttacking || !VaultDetection.Requested(input) || !VaultDetection.FallSlowEnough(State.Velocity))
         {
             return null;
         }

@@ -28,6 +28,7 @@ public sealed class RaidItems
         Traits = new ItemTraitsTable(data, Definitions);
         Unarmed = names.Unarmed;
         RaiderTool = names.RaiderTool;
+        RaiderToolAttacks = data.Items.MeleeAttacksByClass.GetValueOrDefault(RaiderTool.ItemClass, []);
         FerroI = names.FerroI;
         FerroIFirearm = names.FerroIFirearm;
         HeavyAmmo = names.HeavyAmmo;
@@ -77,6 +78,9 @@ public sealed class RaidItems
 
     /// <summary>The Raider Tool.</summary>
     public ItemDefinition RaiderTool { get; }
+
+    /// <summary>The Raider Tool's attacks.</summary>
+    public IReadOnlyList<MeleeAttackDefinition> RaiderToolAttacks { get; }
 
     /// <summary>The Ferro I.</summary>
     public ItemDefinition FerroI { get; }

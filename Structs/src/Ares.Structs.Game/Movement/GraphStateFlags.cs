@@ -42,6 +42,8 @@ public sealed class GraphStateFlags
                 tags.AnimationAbilityJumpStarted, tags.AbilityJumpPending, tags.AbilityFlashlightActive, tags.AbilityShoulderSwap, tags.AbilityJump,
                 tags.AbilityLandingRecovery, tags.AttributeStaminaBlockDrainForrestRun, tags.AttributeStaminaBlockRechargeForrestRun);
         HeldItem = Lower(tags.AbilityZooming, tags.AbilityFirePrimaryPendulumWep);
+        MeleeAttacking = Lower(tags.AbilityBlockDodgeRollPendulumMelee, tags.AbilityBlockVaultPendulumItem, tags.AbilityBlockEquipItemPendulumMelee,
+            tags.AbilityBlockContextInteractPendulumMelee);
         SimulatedUpper = Upper(tags.UiSkillStateActiveSprintBoost, tags.StatusExhausted);
         Swinging = Lower(tags.AbilityBlockEquipItemPendulumMove);
         SwingStaminaBlock = Lower(tags.AttributeStaminaBlockRechargePendulumMove);
@@ -62,7 +64,7 @@ public sealed class GraphStateFlags
             tags.AbilityFirePrimaryPendulumWep, tags.AbilityShoulderSwap);
         Scrambling = Lower(tags.StatusScrambling);
         Tumbling = Lower(tags.StatusTumbling);
-        Simulated |= DownedNodeTags | DownedKnockbackBlock | DeathNodeTags | DeathClipTags | Scrambling | Tumbling
+        Simulated |= DownedNodeTags | DownedKnockbackBlock | DeathNodeTags | DeathClipTags | Scrambling | Tumbling | MeleeAttacking
             | Lower(tags.AnimationPendulumStateDeathToDbno, tags.AnimationPendulumStateDbnoToBaseMove, tags.AttributeMovementHeavy, tags.AttributeMovementSuperHeavy);
     }
 
@@ -125,6 +127,9 @@ public sealed class GraphStateFlags
 
     /// <summary>Tags the held item decides (aiming and its primary use), when the character simulation runs the held item.</summary>
     public ulong HeldItem { get; }
+
+    /// <summary>Tags of a melee attack until its damage is dealt: rolling, vaulting, equipping and context interactions blocked.</summary>
+    public ulong MeleeAttacking { get; }
 
     /// <summary>Every tag of the upper tag word the character simulation decides; the others keep their initial values.</summary>
     public ulong SimulatedUpper { get; }

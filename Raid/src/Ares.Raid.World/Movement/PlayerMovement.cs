@@ -213,9 +213,11 @@ public sealed class PlayerMovement
     public CharacterState Latest => _simulation.State;
 
     /// <summary>
-    /// Whether the latest simulated frame holds the movement's equip block, which the next frame's equip request reads.
+    /// Whether the latest simulated frame holds the movement's or a melee attack's equip block, which the next frame's equip
+    /// request reads.
     /// </summary>
-    public bool EquipBlocked => (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockEquipItemPendulumMove.Mask) != 0;
+    public bool EquipBlocked => (Latest.GraphFlags(_data)
+        & (_data.Names.GraphTags.AbilityBlockEquipItemPendulumMove.Mask | _data.Names.GraphTags.AbilityBlockEquipItemPendulumMelee.Mask)) != 0;
 
     /// <summary>
     /// Whether the latest simulated frame holds the movement's reload block (heavy landing, roll, vault, ladder), which the
@@ -223,13 +225,19 @@ public sealed class PlayerMovement
     /// </summary>
     public bool ReloadBlocked => (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockReloadPendulumMove.Mask) != 0;
 
-    /// <summary>What the next frame's mood reads from the latest simulated frame: aiming, sprinting, a gadget's use.</summary>
+    /// <summary>
+    /// What the next frame's mood and melee attack read from the latest simulated frame: aiming, sprinting, a gadget's use,
+    /// what blocks a primary use, exhaustion.
+    /// </summary>
     public MoodInput MoodInput => new(Latest.HeldItem?.Zoom ?? false, Latest.Locomotion == LocoMode.Sprinting, Latest.HeldItem?.PrimaryUseTag ?? false)
     {
         SecondsSinceAim = Latest.SimulationSeconds + PawnBlackboard.TickSeconds - Latest.HeldItem?.ZoomEndedAt,
         AimBlocked = AimBlocked,
         Carriage = WeaponSpread.Carriage(Latest.Stance, Latest.Locomotion),
         Speed = Math.Sqrt((Latest.Velocity.X * Latest.Velocity.X) + (Latest.Velocity.Y * Latest.Velocity.Y) + (Latest.Velocity.Z * Latest.Velocity.Z)),
+        FireBlocked = Latest is { Zipline: not null } or { Downed.Exited: false }
+            || (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockFirePrimaryPendulumMove.Mask) != 0,
+        Exhausted = Latest.Exhausted,
     };
 
     /// <summary>
@@ -714,7 +722,8 @@ public sealed class PlayerMovement
         }
 
         // A dead character's stamina is assumed to stay as it was.
-        state = vitals.Status == VitalStatus.Dead ? _simulation.State : _simulation.StepStamina(previous, _movement, vaulted, stamina, _staminaGiven.GetValueOrDefault(frame));
+        state = vitals.Status == VitalStatus.Dead ? _simulation.State : _simulation.StepStamina(previous, _movement, vaulted, stamina, _staminaGiven.GetValueOrDefault(frame),
+            heldItem?.Melee);
         Frame = frame;
         Inputs missing = (input.Received(frame - 1) ? Inputs.None : Inputs.Previous)
             | (input.Received(frame) ? Inputs.None : Inputs.Own)

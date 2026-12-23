@@ -27,6 +27,9 @@ public readonly record struct HeldItemMovementParameters(
     /// <summary>Seconds added to <see cref="BlockPrimaryUseAfterSprintSeconds"/> when a use starts the sprint block.</summary>
     public const double SprintBlockAfterUseExtraSeconds = 0.33;
 
+    /// <summary>The sprint block a melee attack sets on every tick from its hit to its end, in simulation time units.</summary>
+    public const int MeleeSprintBlockUnits = 50;
+
     /// <summary>Seconds of sprinting after which a running reload is blocked.</summary>
     public const double ReloadBlockedAfterSprintSeconds = 0.5;
 }

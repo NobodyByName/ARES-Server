@@ -41,6 +41,9 @@ public static class MoodStateParameters
     /// <summary>Seconds in combat after a shot fired while sprinting.</summary>
     public const double SprintingShotCombatSeconds = 1.0;
 
+    /// <summary>Seconds in combat after a tick of a melee attack.</summary>
+    public const double MeleeCombatSeconds = 0.1;
+
     /// <summary>Cooldown above which the character stays in combat alertness, in seconds.</summary>
     public const float CombatThresholdSeconds = 1e-4f;
 
