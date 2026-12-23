@@ -40,7 +40,8 @@ public sealed record ArcBlastHits(IReadOnlyList<ArcBlastPlayerHit> Players, IRea
 /// or an ARC whose body the sphere touches, unless the world's collision stands between it and every point of the body it
 /// looks at. A player takes the share for the distance to the middle of the body, an ARC the one for the distance to its
 /// surface. A blast that starts from a ball (<see cref="BlastSource"/>) reaches a player who is only half covered with
-/// less.
+/// less, and so does one that goes by how much of them is exposed (<see cref="BlastArea.ByExposure"/>), which nothing
+/// shields an ARC from.
 /// </summary>
 /// <param name="collision">The raid's collision; without, nothing shields from a blast.</param>
 /// <param name="standing">The capsule of a standing character.</param>
@@ -82,6 +83,7 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
             {
                 share *= explosion.Area.Source is { } source
                     ? Uncovered(from, source, centre, standing.Radius, halfHeight)
+                    : explosion.Area.ByExposure ? Exposed(from, centre, standing.Radius, halfHeight)
                     : Reaches(from, centre, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex) ? 1 : 0;
             }
 
@@ -101,7 +103,7 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
         double nearest = Nearest(from, centre, arc.Radius, arc.Radius);
         double share = ArcExplosionRules.Share(explosion.Area, nearest, nearest);
         return share > 0
-            && (!explosion.Area.Occluded || Reaches(from, centre, arc.Radius, arc.Radius, ArcExplosionDefaults.PartOcclusionTraceChannel, CollisionComplexity.Simple))
+            && (!explosion.Area.Occluded || explosion.Area.ByExposure || Reaches(from, centre, arc.Radius, arc.Radius, ArcExplosionDefaults.PartOcclusionTraceChannel, CollisionComplexity.Simple))
                 ? new ArcBlastArcHit(arc.Index, share, Direction(from, centre))
                 : null;
     }
@@ -210,18 +212,32 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
     // Whether a line from the blast to any of the body's points is clear.
     private bool Reaches(Double3 from, Double3 centre, double radius, double halfHeight, CollisionChannel channel, CollisionComplexity complexity)
     {
-        if (collision is null || Clear(from, centre, channel, complexity))
+        return collision is null || Clear(from, centre, channel, complexity)
+            || Looks(from, centre, radius, halfHeight).Any(point => Clear(from, point, channel, complexity));
+    }
+
+    // The share of the lines from the blast to a character, to the middle and to each other point, that are clear.
+    private double Exposed(Double3 from, Double3 centre, double radius, double halfHeight)
+    {
+        if (collision is null)
         {
-            return true;
+            return 1;
         }
 
+        Double3[] points = [centre, .. Looks(from, centre, radius, halfHeight)];
+        return (double)points.Count(point => Clear(from, point, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex)) / points.Length;
+    }
+
+    // The points of a body a blast looks at besides its middle.
+    private static IEnumerable<Double3> Looks(Double3 from, Double3 centre, double radius, double halfHeight)
+    {
         Double3 toward = centre - from;
         double flat = Math.Sqrt((toward.X * toward.X) + (toward.Y * toward.Y));
         bool steep = Math.Abs(toward.Z) > halfHeight && Math.Atan2(Math.Abs(toward.Z), flat) * 180 / Math.PI > SteepDegrees;
         Double3 away = flat > 0 ? new Double3(toward.X / flat, toward.Y / flat, 0) : new Double3(1, 0, 0);
         Double3 side = new(-away.Y, away.X, 0);
-        return (steep ? s_steepPoints : s_points).Any(point =>
-            Clear(from, centre + (side * (point.X * radius)) + (away * (point.Y * radius)) + new Double3(0, 0, point.Z * halfHeight), channel, complexity));
+        return (steep ? s_steepPoints : s_points).Select(point =>
+            centre + (side * (point.X * radius)) + (away * (point.Y * radius)) + new Double3(0, 0, point.Z * halfHeight));
     }
 
     private bool Clear(Double3 from, Double3 to, CollisionChannel channel, CollisionComplexity complexity)

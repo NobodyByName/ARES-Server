@@ -95,6 +95,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ArcExplosionSet))]
 [JsonSerializable(typeof(ArcFlameSet))]
 [JsonSerializable(typeof(ArcRamSet))]
+[JsonSerializable(typeof(ArcShrapnelSet))]
 [JsonSerializable(typeof(ArcSpawnNode))]
 [JsonSerializable(typeof(EnemyTable))]
 [JsonSerializable(typeof(ArcSpawnCost))]

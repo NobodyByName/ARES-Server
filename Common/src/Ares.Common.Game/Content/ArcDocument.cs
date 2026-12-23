@@ -12,12 +12,13 @@ namespace Ares.Common.Game.Content;
 /// <param name="Shooting">When and how it fires its weapon, for an ARC with a gun.</param>
 /// <param name="Rolling">How it rolls, for a rolling ARC.</param>
 /// <param name="Standing">How it turns its gun, for an ARC that stands where it spawned.</param>
-/// <param name="Crawling">How it crawls, for an ARC that waits under ceilings.</param>
+/// <param name="Crawling">How it crawls or hovers over the ground, for an ARC that does; one that crawls can wait under ceilings.</param>
 /// <param name="Pounce">How it jumps at its target and holds on to it, for a crawling ARC.</param>
 /// <param name="Ram">When and how fast it charges at its target, for a rolling ARC that does.</param>
 /// <param name="SelfDestruct">When it blows itself up, for an ARC that does.</param>
 /// <param name="Flame">When and how it uses its flamethrower, for an ARC that has one instead of a gun.</param>
 /// <param name="Reinforcement">How it scans, alerts and calls others in, for a flying ARC without a weapon.</param>
+/// <param name="Shrapnel">When it throws shrapnel around itself, for an ARC that does.</param>
 internal sealed record ArcDocument(
     [property: JsonPropertyName("awareness")] ArcAwarenessDocument Awareness,
     [property: JsonPropertyName("damage")] ArcDamageProfileDocument Damage,
@@ -30,17 +31,20 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("ram")] ArcRamDocument? Ram = null,
     [property: JsonPropertyName("selfDestruct")] ArcSelfDestructDocument? SelfDestruct = null,
     [property: JsonPropertyName("flame")] ArcFlameDocument? Flame = null,
-    [property: JsonPropertyName("reinforcement")] ArcReinforcementDocument? Reinforcement = null)
+    [property: JsonPropertyName("reinforcement")] ArcReinforcementDocument? Reinforcement = null,
+    [property: JsonPropertyName("shrapnel")] ArcShrapnelDocument? Shrapnel = null)
 {
     /// <summary>What is wrong with the sections it has, or null when they go together.</summary>
     [JsonIgnore]
     public string? Problem => this switch
     {
         _ when Ways != 1 => "needs exactly one of movement, rolling, standing and crawling",
-        _ when Crawling is null != Pounce is null => "needs both crawling and pounce, or neither",
-        { Crawling: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null } or { Reinforcement: not null }) => "has crawling, which goes with no weapon but pounce",
-        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null } => "needs shooting, flame, ram, selfDestruct, reinforcement or pounce",
+        { Pounce: not null, Crawling: null } => "has pounce, which needs crawling",
+        { Crawling: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null } or { Reinforcement: not null }) => "has crawling, which goes with no weapon but pounce and shrapnel",
+        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null, Shrapnel: null } => "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
+        { Shrapnel: not null, Crawling: null } => "has shrapnel, which needs crawling",
+        { Shrapnel: not null, Pounce: not null } => "has both pounce and shrapnel, but an ARC uses one weapon",
         { Reinforcement: not null, Movement: null } => "has reinforcement, which needs movement",
         { Reinforcement: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null }) => "has reinforcement, which goes with no weapon",
         { SelfDestruct.Leap: not null, Rolling: null } => "has a selfDestruct with a leap, which needs rolling",

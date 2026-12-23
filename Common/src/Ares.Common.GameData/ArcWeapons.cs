@@ -45,7 +45,12 @@ public sealed class ArcWeapons
         }
     }
 
-    private static void Check(string where, ArcWeapon weapon, int parts)
+    /// <summary>Checks a weapon, or a fragment described as one.</summary>
+    /// <param name="where">What it is, for the message.</param>
+    /// <param name="weapon">The weapon.</param>
+    /// <param name="parts">How many parts its ARC has.</param>
+    /// <exception cref="GameDataException">It cannot belong to its ARC or has a value out of range.</exception>
+    internal static void Check(string where, ArcWeapon weapon, int parts)
     {
         if (weapon.CapabilityId < 0 || weapon.PartIds.Count == 0 || weapon.PartIds.Any(part => part < 0 || part >= parts)
             || !weapon.Muzzles.Select(muzzle => muzzle.PartId).SequenceEqual(weapon.PartIds))

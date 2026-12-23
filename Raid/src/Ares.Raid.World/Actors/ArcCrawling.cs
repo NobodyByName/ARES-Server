@@ -27,8 +27,11 @@ internal sealed class ArcCrawling : ArcGround
     private const double GroundDistance = 300;
 
     // It is at a corner or at its goal this near to it, in centimetres.
-    private const double CornerDistance = 50;
     private const double ArriveDistance = 15;
+
+    // The force levels of the thrusters of a hovering ARC, two bits each: at its height, and pushing up to it.
+    private const ulong HoverForces = 0b01001100;
+    private const ulong RisingForces = 0b11111111;
 
     // A goal this far from the one before needs a new way, in centimetres.
     private const double MovedDistance = 100;
@@ -88,7 +91,8 @@ internal sealed class ArcCrawling : ArcGround
         {
             Rotator turn = ArcHoverMath.ToRotator(_fall?.Turned ?? Crawler.Turn);
             return new ArcPose(_fall?.Location ?? Crawler.At.ToVector3D(), _fall is null ? Crawler.Velocity.ToVector3D() : default, turn.Yaw * Math.PI / 180,
-                turn.Pitch * Math.PI / 180, true, turn.Roll * Math.PI / 180, _fall is null ? Crawler.Spin.ToVector3D() : default);
+                turn.Pitch * Math.PI / 180, !(_profile.Hovers && Dead), turn.Roll * Math.PI / 180, _fall is null ? Crawler.Spin.ToVector3D() : default,
+                _profile.Hovers ? Crawler.Sinks || Crawler.Stance != ArcCrawlerStance.Walking ? RisingForces : HoverForces : null);
         }
     }
 
@@ -106,7 +110,14 @@ internal sealed class ArcCrawling : ArcGround
         || (_perch is null && Crawler.Stands && Crawler.Velocity.LengthSquared() < StillSpeed * StillSpeed && Crawler.Spin.LengthSquared() < StillSpin * StillSpin);
 
     /// <inheritdoc/>
-    public override (Vector3D Eye, Vector3D Gaze)? Sight => (Crawler.At.ToVector3D(), (Crawler.At + Crawler.Ahead).ToVector3D());
+    public override (Vector3D Eye, Vector3D Gaze)? Sight
+    {
+        get
+        {
+            Double3 eye = Crawler.At + (Crawler.Up * _profile.EyeHeight);
+            return (eye.ToVector3D(), (eye + Crawler.Ahead).ToVector3D());
+        }
+    }
 
     /// <inheritdoc/>
     public override void Advance(double now, ArcPerception perception, bool holdsStill)
@@ -154,9 +165,16 @@ internal sealed class ArcCrawling : ArcGround
         return PendulumRotations.FromComponents(turn.X, turn.Y, turn.Z, turn.W, field);
     }
 
-    /// <inheritdoc/>
-    public override IReadOnlyList<PendulumValue> Transform(int index)
+    /// <summary>The values of its blackboard's transform variable.</summary>
+    /// <param name="index">Its number in the raid.</param>
+    /// <returns>The values; null for one that hovers, whose variable is a flying ARC's.</returns>
+    public override IReadOnlyList<PendulumValue>? Transform(int index)
     {
+        if (_profile.Hovers)
+        {
+            return null;
+        }
+
         ArcPose pose = Pose;
         return new ArcSurfaceTransform(Rotation(ArcSurfaceTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, Crawler.Pull.ToVector3D()).Values();
     }
@@ -287,7 +305,7 @@ internal sealed class ArcCrawling : ArcGround
             _corners = _paths is null ? [place.ToVector3D()] : _paths.Find(Crawler.Foot.ToVector3D(), place.ToVector3D());
         }
 
-        while (_corner < _corners.Count - 1 && Level(Double3.From(_corners[_corner]) - Crawler.Foot) <= CornerDistance)
+        while (_corner < _corners.Count - 1 && Level(Double3.From(_corners[_corner]) - Crawler.Foot) <= ArriveDistance)
         {
             _corner++;
         }

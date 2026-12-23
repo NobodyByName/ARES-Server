@@ -94,21 +94,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             throw new UnsupportedCapabilityException($"{where} randomizes its muzzle speed, fires in its weapon's direction or overrides its muzzle sockets");
         }
 
-        string projectile = _blueprints.ScriptHolder(defaults, "ProjectileClass") is ({ } own, { } package)
-            && own.Get<ObjectReference>("ProjectileClass") is { Value: not 0 } reference
-            ? Resolve(package, reference, "projectile class").Path
-            : throw new UnsupportedCapabilityException($"{where} has no projectile class");
-        string[] effects = _blueprints.ScriptHolder(defaults, "ImpactEffects") is ({ } holder, { } effectPackage)
-            ?
-            [
-                .. holder.Get<object[]>("ImpactEffects").Cast<PropertyBag>()
-                    .Select(effect => effect.Get<ObjectReference?>("DamageEffect", null))
-                    .OfType<ObjectReference>()
-                    .Where(damage => damage.Value != 0)
-                    .Select(damage => Resolve(effectPackage, damage, "damage effect").Path),
-            ]
-            : [];
-
+        (string projectile, IReadOnlyList<string> effects) = Projectile(abilityClass);
         return new ArcProjectileAbility(
             where,
             projectile,
@@ -125,8 +111,30 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             values.Get("bUseComplexBallistic", ArcWeaponDefaults.UseComplexBallistics));
     }
 
+    /// <summary>The projectile class an ability fires, and the effects it applies on impact, in stored order.</summary>
+    /// <exception cref="UnsupportedCapabilityException">The ability has no projectile class.</exception>
+    internal (string Class, IReadOnlyList<string> DamageEffects) Projectile(ExportRef abilityClass)
+    {
+        ExportRef defaults = ArcBlueprints.ClassDefault(abilityClass);
+        string projectile = _blueprints.ScriptHolder(defaults, "ProjectileClass") is ({ } own, { } package)
+            && own.Get<ObjectReference>("ProjectileClass") is { Value: not 0 } reference
+            ? Resolve(package, reference, "projectile class").Path
+            : throw new UnsupportedCapabilityException($"{abilityClass.Path} has no projectile class");
+        string[] effects = _blueprints.ScriptHolder(defaults, "ImpactEffects") is ({ } holder, { } effectPackage)
+            ?
+            [
+                .. holder.Get<object[]>("ImpactEffects").Cast<PropertyBag>()
+                    .Select(effect => effect.Get<ObjectReference?>("DamageEffect", null))
+                    .OfType<ObjectReference>()
+                    .Where(damage => damage.Value != 0)
+                    .Select(damage => Resolve(effectPackage, damage, "damage effect").Path),
+            ]
+            : [];
+        return (projectile, effects);
+    }
+
     /// <summary>The damage sections (<c>DamageData</c>) of a balancing entry, in stored order.</summary>
-    private static (GameplayTagQuery Query, ArcAttackDamage Damage)[] DamageSections(PropertyBag entry) =>
+    internal static (GameplayTagQuery Query, ArcAttackDamage Damage)[] DamageSections(PropertyBag entry) =>
     [
         .. entry.Get<object[]>("DamageData", []).Cast<PropertyBag>().Select(section => (
             GameplayTagQuery.Of(section.Get<PropertyBag>("IdentifierQuery")),
@@ -173,12 +181,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
     internal static ArcMuzzle Muzzle(ArcDamageModel model, int partId, string socketName, (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style)
     {
         ArcDamagePart part = model.Parts[partId];
-        IReadOnlyList<SkeletonBone> bones = ReferenceSkeletonReader.Read(style.Mesh.Package, style.Mesh.Export);
-        if (part.PartId >= bones.Count || bones[part.PartId].Name != part.Bone)
-        {
-            throw new InvalidDataException($"Part {part.PartId} is not bone {part.Bone} of {style.Mesh.Path}");
-        }
-
+        IReadOnlyList<SkeletonBone> bones = Bones(part, style.Mesh);
         SkeletalSocket[] sockets = [.. style.Sockets.Where(socket => socket.Bone == part.Bone && socket.Name.Contains(socketName, StringComparison.OrdinalIgnoreCase))];
         ArcDamagePart[] muzzles = [.. model.Parts.Where(child => child.ParentPartId == partId && child.Tags.Contains(GameNames.ArcPartTags.Muzzle, StringComparer.Ordinal))];
         return sockets.Length > 1 || (sockets.Length == 0 && muzzles.Length > 1)
@@ -186,6 +189,18 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             : sockets.Length == 1 ? new ArcMuzzle(partId, sockets[0].Name, TransformMath.Compose(sockets[0].Transform, Pose(bones, partId)))
             : muzzles.Length == 1 ? new ArcMuzzle(partId, muzzles[0].Bone, Pose(bones, muzzles[0].PartId))
             : new ArcMuzzle(partId, part.Bone, Pose(bones, partId));
+    }
+
+    /// <summary>A part itself as the place it fires from, with every bone in its reference pose.</summary>
+    internal static ArcMuzzle Middle(ArcDamagePart part, ExportRef mesh) => new(part.PartId, part.Bone, Pose(Bones(part, mesh), part.PartId));
+
+    // The bones of a mesh, checked to have a part's bone in its place.
+    private static IReadOnlyList<SkeletonBone> Bones(ArcDamagePart part, ExportRef mesh)
+    {
+        IReadOnlyList<SkeletonBone> bones = ReferenceSkeletonReader.Read(mesh.Package, mesh.Export);
+        return part.PartId < bones.Count && bones[part.PartId].Name == part.Bone
+            ? bones
+            : throw new InvalidDataException($"Part {part.PartId} is not bone {part.Bone} of {mesh.Path}");
     }
 
     /// <summary>A bone in the mesh's space with every bone in its reference pose.</summary>

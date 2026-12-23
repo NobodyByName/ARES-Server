@@ -48,6 +48,7 @@ public sealed class RaidGameData
         ArcSelfDestruct = content.ArcSelfDestruct;
         ArcPounce = content.ArcPounce;
         ArcRam = content.ArcRam;
+        ArcShrapnel = content.ArcShrapnel;
         ArcReinforcement = content.ArcReinforcement;
         ArcPopulation = new ArcPopulationData(content.ArcPopulation, ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement)
         {
@@ -136,6 +137,9 @@ public sealed class RaidGameData
 
     /// <summary>When and how fast each ARC that charges at its target does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcRamProfile> ArcRam { get; }
+
+    /// <summary>When each ARC that throws shrapnel around itself does so.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcShrapnelProfile> ArcShrapnel { get; }
 
     /// <summary>How each unarmed ARC that calls others in scans, alerts and calls.</summary>
     public IReadOnlyDictionary<ArcClass, ArcReinforcementProfile> ArcReinforcement { get; }

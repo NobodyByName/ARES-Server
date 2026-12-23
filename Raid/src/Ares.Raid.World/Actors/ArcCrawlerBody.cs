@@ -34,7 +34,8 @@ internal readonly record struct ArcPerch(Double3 Ground, Double3 Ceiling, Double
 /// <summary>
 /// The body of a crawling ARC, moved a step at a time: it walks along the ground it stands on and turns with its slope,
 /// climbs a straight line to a ceiling, flies on a ballistic path until it lands on ground it can walk on, or is carried by
-/// the player it holds on to. It does not decide where to go.
+/// the player it holds on to. One that hovers (<see cref="ArcCrawlingProfile.Hovers"/>) walks upright, and springs back to
+/// its height after a step or a fall. It does not decide where to go.
 /// </summary>
 /// <param name="profile">How it moves.</param>
 /// <param name="collision">The map's collision, or null for a level plane without obstacles.</param>
@@ -48,6 +49,9 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
     // It looks for the ground from this far above it at least, in centimetres.
     private const double LeastRise = 10;
 
+    // The least share of a move that has to be left along a wall for it to slide on.
+    private const double LeastSlide = 0.1;
+
     // The share of its speed into a wall it bounces off with.
     private const double Bounce = 0.2;
 
@@ -56,6 +60,10 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
 
     // How fast its body turns with the slope of the ground, in degrees per second.
     private const double SlopeRate = 360;
+
+    // The share of the way to its height a hovering body makes good per second, and how far below it counts as sunk (centimetres).
+    private const double HoverRate = 8;
+    private const double HoverSlack = 5;
 
     // How far below the place it spawns at the ground may be, in centimetres: some spawners hang metres above it.
     private const double PlaceDepth = 2000;
@@ -94,6 +102,9 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
     /// <summary>Whether something stopped it on its latest step on the ground.</summary>
     public bool Blocked { get; private set; }
 
+    /// <summary>Whether it hovers well below its height and pushes up again.</summary>
+    public bool Sinks { get; private set; }
+
     /// <summary>Whether it fell out of the map.</summary>
     public bool Lost => _flown > MostFlight;
 
@@ -118,7 +129,7 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
         double rise = Math.Max(profile.StepHeight, LeastRise);
         Double3? floor = Floor(place with { Z = place.Z + rise }, rise + profile.Height + PlaceDepth, out Double3 normal);
         _foot = floor ?? place with { Z = place.Z - profile.Height };
-        (Up, Ahead) = (floor is null ? ArcHoverMath.Up : normal, new Double3(Math.Cos(yaw), Math.Sin(yaw), 0));
+        (Up, Ahead) = (floor is null || profile.Hovers ? ArcHoverMath.Up : normal, new Double3(Math.Cos(yaw), Math.Sin(yaw), 0));
         Ahead = Square(Ahead);
         (At, _plane) = (_foot + (Up * profile.Height), _foot.Z);
     }
@@ -155,10 +166,26 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
 
         if (Stance == ArcCrawlerStance.Walking)
         {
-            At = _foot + (Up * profile.Height);
+            Rest(step);
         }
 
         Turned(before, step);
+    }
+
+    // Puts its middle above where it stands; one that hovers gets to its height a share at a time.
+    private void Rest(double step)
+    {
+        Double3 at = _foot + (Up * profile.Height);
+        if (!profile.Hovers)
+        {
+            At = at;
+            return;
+        }
+
+        double rise = (at.Z - At.Z) * Math.Min(1, HoverRate * step);
+        Sinks = at.Z - At.Z > HoverSlack;
+        Velocity = Velocity with { Z = rise / step };
+        At = at with { Z = At.Z + rise };
     }
 
     /// <summary>Turns on the spot toward a way.</summary>
@@ -271,13 +298,25 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
             return point with { Z = _plane };
         }
 
-        if (collision.Raycast(point.ToVector3D(), -Vector3.UnitZ, depth, Channel, CollisionComplexity.Simple) is not { } hit || hit.Normal.Z < _leastFloor)
+        if (Below(point, depth) is not { } ground || ground.Normal.Z < _leastFloor)
         {
             return null;
         }
 
-        normal = Double3.From(hit.Normal).Normalized();
-        return Double3.From(hit.Point);
+        normal = ground.Normal;
+        return ground.Point;
+    }
+
+    // What is below a point, as seen from there: some surfaces of the map face down.
+    private (Double3 Point, Double3 Normal)? Below(Double3 point, double depth)
+    {
+        if (collision?.Raycast(point.ToVector3D(), -Vector3.UnitZ, depth, Channel, CollisionComplexity.Simple) is not { } hit)
+        {
+            return null;
+        }
+
+        Double3 normal = Double3.From(hit.Normal).Normalized();
+        return (Double3.From(hit.Point), normal.Z < 0 ? normal * -1 : normal);
     }
 
     // The sphere it collides with fits between its middle and the surface it clings to.
@@ -285,12 +324,12 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
 
     private Double3 Hang(ArcPerch perch) => perch.Ceiling + (perch.Normal * profile.Height);
 
-    // Goes along the ground, unless a wall, a slope too steep or a hole is in the way; off a ledge it falls.
+    // Goes along the ground and along walls, unless a wall, a slope too steep or a hole is in the way; off a ledge it falls.
     private void Move(Double3 move, double step)
     {
         Double3 lifted = _foot with { Z = _foot.Z + profile.StepHeight + profile.Height };
-        if (collision?.SweepSphere(lifted.ToVector3D(), (lifted + move).ToVector3D(), Girth, Channel, CollisionComplexity.Simple) is not null
-            || Floor(lifted + move, profile.StepHeight + profile.Height + profile.MaxDrop, out Double3 normal) is not { } floor)
+        move = Past(lifted, move);
+        if (move == default || Ground(lifted, move, out Double3 normal) is not { } floor)
         {
             Stop();
             return;
@@ -306,8 +345,48 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
 
         Velocity = (floor - _foot) * (1 / step);
         _foot = floor;
-        Up = Toward(Up, normal, SlopeRate * step);
+        Up = profile.Hovers ? ArcHoverMath.Up : Toward(Up, normal, SlopeRate * step);
         Ahead = Square(Ahead);
+    }
+
+    // A move, or what is left of it along the wall it runs into; none when that is blocked too.
+    private Double3 Past(Double3 from, Double3 move)
+    {
+        if (Wall(from, move) is not { } wall)
+        {
+            return move;
+        }
+
+        double into = Double3.Dot(move, wall);
+        Double3 along = into < 0 ? move - (wall * into) : move;
+        return along.Length() > move.Length() * LeastSlide && (Wall(from, along) is not { } other || Double3.Dot(along, other) >= -LeastSlide) ? along : default;
+    }
+
+    // The way out of the wall a move runs into, seen from above, or null for none.
+    private Double3? Wall(Double3 from, Double3 move) =>
+        collision?.SweepSphere(from.ToVector3D(), (from + move).ToVector3D(), Girth, Channel, CollisionComplexity.Simple) is { } hit
+            ? ArcHoverMath.SafeNormal2D(Double3.From(hit.Normal))
+            : null;
+
+    // The ground a move ends on, or null when there is none or it is too steep. It goes over what is smaller than itself, such
+    // as the side of a stone or a crack between two floors, when the ground beyond is about as high.
+    private Double3? Ground(Double3 from, Double3 move, out Double3 normal)
+    {
+        double depth = profile.StepHeight + profile.Height + profile.MaxDrop;
+        Double3? floor = Floor(from + move, depth, out normal);
+        if (floor is { } found && _foot.Z - found.Z <= profile.StepHeight)
+        {
+            return found;
+        }
+
+        if (Below(from + (move.Normalized() * profile.BodyRadius), depth) is not { } beyond
+            || Math.Abs(beyond.Point.Z - _foot.Z) > profile.BodyRadius * Math.Tan(profile.MaxSlope * Math.PI / 180))
+        {
+            return floor;
+        }
+
+        normal = Up;
+        return Below(from + move, depth) is { } bit && _foot.Z - bit.Point.Z <= profile.StepHeight ? bit.Point : _foot + move;
     }
 
     private void Stop() => (_speed, Blocked) = (0, true);
@@ -384,7 +463,7 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
     private void Land(Double3 foot)
     {
         (Stance, _foot, _plane, _flown, Velocity, Perch) = (ArcCrawlerStance.Walking, foot, foot.Z, 0, default, null);
-        (_speed, At) = (0, foot + (Up * profile.Height));
+        (_speed, At) = (0, profile.Hovers ? At with { X = foot.X, Y = foot.Y } : foot + (Up * profile.Height));
     }
 
     // How fast it turned over a step.

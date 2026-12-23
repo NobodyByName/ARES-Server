@@ -32,6 +32,9 @@ public static class CapabilityService
     /// <summary>Field of the native multicast carrying capability state machine states.</summary>
     public const int StatesField = 3;
 
+    /// <summary>Field of <c>Multicast_CustomCapabilityActivationEvent(uint8 CapabilityId)</c>, the first of the script multicasts by name.</summary>
+    public const int CustomActivationField = 4;
+
     /// <summary>Field of <c>Multicast_ProceduralActivation(int8 CapabilityID, uint8 CalculationData, int16 Seed)</c>.</summary>
     public const int ProceduralActivationField = 9;
 
@@ -129,6 +132,31 @@ public static class CapabilityService
         BitReader reader = Reader(payload, ProceduralActivationField);
         ProceduralActivationCall activation = ProceduralActivationCall.Read(reader);
         return reader.Remaining == 0 ? activation : throw new InvalidPacketException("Trailing procedural activation bits");
+    }
+
+    /// <summary>The custom activation call: a capability whose ability spaces its activations itself activates once more.</summary>
+    /// <param name="capability">The capability; its presence bit is off for capability 0.</param>
+    /// <returns>The call.</returns>
+    public static ActorFieldPayload CustomActivation(byte capability)
+    {
+        BitWriter writer = new();
+        writer.WriteBit(capability != 0);
+        if (capability != 0)
+        {
+            writer.WriteByte(capability);
+        }
+
+        return new ActorFieldPayload(CustomActivationField, writer.ToArray(), writer.Length);
+    }
+
+    /// <summary>Reads a custom activation call.</summary>
+    /// <param name="payload">The call.</param>
+    /// <returns>The capability.</returns>
+    public static byte ReadCustomActivation(ActorFieldPayload payload)
+    {
+        BitReader reader = Reader(payload, CustomActivationField);
+        byte capability = reader.ReadBit() ? reader.ReadByte() : (byte)0;
+        return reader.Remaining == 0 ? capability : throw new InvalidPacketException("Trailing custom activation bits");
     }
 
     private static ActorFieldPayload WriteList(int field, int count, Action<BitWriter> elements)

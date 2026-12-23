@@ -284,6 +284,7 @@ public sealed partial class WorldArcs
             Flame = FlamerOf(arc.Class, log, health, ~seed),
             SelfDestruct = SelfDestructOf(arc.Class, sequence, log),
             Ram = RammingOf(arc.Class, ground, sequence, log),
+            Shrapnel = ShrapnelOf(arc.Class, sequence, log, ~seed),
             Pounce = PounceOf(arc.Class, ground, movement, log),
             Caller = CallerOf(arc.Class, log, ~seed),
             Scanner = ScannerOf(arc.Class, profile),
@@ -343,6 +344,7 @@ public sealed partial class WorldArcs
         Burn(now);
         BurnOn(now);
         Ram(now);
+        Shrapnel(now);
         SelfDestruct(now);
         Pounce(now);
         EndArrivals(now);
@@ -712,6 +714,9 @@ public sealed partial class WorldArcs
 
         // Its charge at its target; none for an ARC that does not charge.
         public ArcRamming? Ram { get; init; }
+
+        // Its shrapnel blast; none for an ARC that throws none.
+        public ArcShrapnelBlast? Shrapnel { get; init; }
 
         // Its jumps, climbs and grabs; none for an ARC that does not crawl.
         public ArcPounce? Pounce { get; init; }

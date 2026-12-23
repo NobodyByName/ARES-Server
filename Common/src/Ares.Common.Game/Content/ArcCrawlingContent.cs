@@ -21,7 +21,9 @@ internal sealed record ArcCrawlingDocument(
     [property: JsonPropertyName("gravity")] double Gravity,
     [property: JsonPropertyName("uprightSeconds")] double UprightSeconds,
     [property: JsonPropertyName("roam")] ArcRoamDocument Roam,
-    [property: JsonPropertyName("perch")] ArcPerchDocument Perch);
+    [property: JsonPropertyName("perch")] ArcPerchDocument? Perch = null,
+    [property: JsonPropertyName("hovers")] bool Hovers = false,
+    [property: JsonPropertyName("eyeHeight")] double EyeHeight = 0);
 
 /// <summary>Where a crawling ARC waits (see <see cref="ArcPerchProfile"/>).</summary>
 internal sealed record ArcPerchDocument(
@@ -70,17 +72,16 @@ internal static class ArcCrawlingContent
     public static ArcCrawlingProfile Crawling(string name, ArcCrawlingDocument row, Func<string, AresContentException> invalid)
     {
         ArcRoamDocument roam = row.Roam ?? throw invalid($"{name} needs crawling.roam");
-        ArcPerchDocument perch = row.Perch ?? throw invalid($"{name} needs crawling.perch");
         double[] positive =
         [
             row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.ReplanSeconds, row.Gravity,
-            row.UprightSeconds, roam.Radius, roam.MaxSeconds, perch.MinHeight, perch.ClimbSpeed, perch.TurnSeconds, perch.GiveUpSeconds,
+            row.UprightSeconds, roam.Radius, roam.MaxSeconds,
         ];
-        double[] zeroOrMore = [row.StepHeight, row.MaxDrop, row.StopDistance, roam.MinDistance, roam.MinPauseSeconds, roam.MaxPauseSeconds, perch.Radius, perch.MaxHeight];
-        if (!Positive(positive) || !ZeroOrMore(zeroOrMore) || row.MaxSlope is not (> 0 and < 90) || perch.MaxTilt is not (>= 0 and < 90))
+        double[] zeroOrMore = [row.StepHeight, row.MaxDrop, row.StopDistance, row.EyeHeight, roam.MinDistance, roam.MinPauseSeconds, roam.MaxPauseSeconds];
+        if (!Positive(positive) || !ZeroOrMore(zeroOrMore) || row.MaxSlope is not (> 0 and < 90))
         {
-            throw invalid($"{name} crawling: speeds, acceleration, turnRate, sizes, mass, gravity and times must be positive, steps, drops, distances and pauses zero or more, "
-                + "maxSlope between 0 and 90 and the perch's maxTilt from 0 to below 90");
+            throw invalid($"{name} crawling: speeds, acceleration, turnRate, sizes, mass, gravity and times must be positive, steps, drops, distances, eyeHeight and pauses zero or more, "
+                + "and maxSlope between 0 and 90");
         }
 
         if (roam.MinDistance >= roam.Radius || roam.MaxPauseSeconds < roam.MinPauseSeconds)
@@ -88,11 +89,26 @@ internal static class ArcCrawlingContent
             throw invalid($"{name} roam: minDistance must be below radius, and maxPauseSeconds at least minPauseSeconds");
         }
 
-        return perch.MaxHeight >= perch.MinHeight && perch.MinHeight > 2 * row.Height
-            ? new ArcCrawlingProfile(row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.MaxSlope,
-                row.StepHeight, row.MaxDrop, row.StopDistance, row.ReplanSeconds, row.Gravity, row.UprightSeconds,
-                new ArcRoamProfile(roam.Radius, roam.MinDistance, roam.MaxSeconds, roam.MinPauseSeconds, roam.MaxPauseSeconds),
-                new ArcPerchProfile(perch.Radius, perch.MinHeight, perch.MaxHeight, perch.MaxTilt, perch.ClimbSpeed, perch.TurnSeconds, perch.GiveUpSeconds))
+        return new ArcCrawlingProfile(row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.MaxSlope,
+            row.StepHeight, row.MaxDrop, row.StopDistance, row.ReplanSeconds, row.Gravity, row.UprightSeconds,
+            new ArcRoamProfile(roam.Radius, roam.MinDistance, roam.MaxSeconds, roam.MinPauseSeconds, roam.MaxPauseSeconds),
+            row.Perch is { } perch ? Perch(name, perch, row.Height, invalid) : ArcPerchProfile.None)
+        {
+            Hovers = row.Hovers,
+            EyeHeight = row.EyeHeight,
+        };
+    }
+
+    private static ArcPerchProfile Perch(string name, ArcPerchDocument perch, double height, Func<string, AresContentException> invalid)
+    {
+        if (!Positive([perch.MinHeight, perch.ClimbSpeed, perch.TurnSeconds, perch.GiveUpSeconds]) || !ZeroOrMore([perch.Radius, perch.MaxHeight])
+            || perch.MaxTilt is not (>= 0 and < 90))
+        {
+            throw invalid($"{name} perch: minHeight, climbSpeed and times must be positive, radius and maxHeight zero or more and maxTilt from 0 to below 90");
+        }
+
+        return perch.MaxHeight >= perch.MinHeight && perch.MinHeight > 2 * height
+            ? new ArcPerchProfile(perch.Radius, perch.MinHeight, perch.MaxHeight, perch.MaxTilt, perch.ClimbSpeed, perch.TurnSeconds, perch.GiveUpSeconds)
             : throw invalid($"{name} perch: maxHeight must be at least minHeight, and minHeight more than twice height");
     }
 

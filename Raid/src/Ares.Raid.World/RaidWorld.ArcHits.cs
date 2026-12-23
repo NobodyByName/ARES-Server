@@ -74,7 +74,9 @@ public sealed partial class RaidWorld
         }
 
         Vector3D toward = hit.Player.Direction;
-        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Origin, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag);
+        bool blunt = hit.Player.Hit.Damage.All(part => part.Type == ArcDamageType.Blunt);
+        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Origin, new Vector3D(-toward.X, -toward.Y, -toward.Z),
+            blunt ? GameData.Data.Names.BluntDamageTag : GameData.Data.Names.ExplosiveDamageTag);
         return PlayerDamage.Apply(player, hit.Player.Hit, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} explosion"), shown);
     }
 

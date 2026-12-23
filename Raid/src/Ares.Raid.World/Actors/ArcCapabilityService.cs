@@ -57,13 +57,15 @@ public static class ArcCapabilityService
     /// <summary>Whether a message is a call on the capability service (the shots go as bullet effects instead).</summary>
     /// <param name="message">The message.</param>
     /// <returns>True for events, states and activations.</returns>
-    public static bool IsCall(ArcFireMessage message) => message is ArcCapabilityEventMessage or ArcCapabilityStatesMessage or ArcActivationMessage;
+    public static bool IsCall(ArcFireMessage message) =>
+        message is ArcCapabilityEventMessage or ArcCapabilityStatesMessage or ArcActivationMessage or ArcCustomActivationMessage;
 
     private static ActorFieldPayload Call(ArcFireMessage message) => message switch
     {
         ArcCapabilityEventMessage capabilityEvent => CapabilityService.Events([capabilityEvent.Event]),
         ArcCapabilityStatesMessage states => CapabilityService.States(states.States),
         ArcActivationMessage activation => CapabilityService.Activation(activation.Activation),
+        ArcCustomActivationMessage activation => CapabilityService.CustomActivation(activation.CapabilityId),
         _ => throw new ArgumentException("Not a capability service call", nameof(message)),
     };
 }

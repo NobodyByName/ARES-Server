@@ -23,6 +23,11 @@ public sealed record ArcCapabilityStatesMessage(double Time, IReadOnlyList<Capab
 /// <param name="Activation">The call.</param>
 public sealed record ArcActivationMessage(double Time, ProceduralActivationCall Activation) : ArcFireMessage(Time);
 
+/// <summary>One activation of a capability that has a pattern of its own, such as a wave of shrapnel.</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+/// <param name="CapabilityId">The capability.</param>
+public sealed record ArcCustomActivationMessage(double Time, byte CapabilityId) : ArcFireMessage(Time);
+
 /// <summary>One bullet the ARC fires.</summary>
 /// <param name="Time">Raid clock, in seconds.</param>
 /// <param name="Start">Muzzle position, world centimetres.</param>

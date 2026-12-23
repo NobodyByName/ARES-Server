@@ -98,20 +98,7 @@ internal sealed class DamageEffectReader
     /// <exception cref="InvalidDataException">The class derives from another effect, or its executions cannot be read.</exception>
     public (ArcAttackDamage[] Damage, bool BySpeed) ReadAtSpeed(ExportRef effectClass)
     {
-        if (effectClass.Export.Super.Kind != PackageObjectKind.ScriptImport
-            || _sources.Packages.ScriptPath(effectClass.Export.Super) is not (GameplayEffectSchemas.GameplayEffectClass or DefaultDamageEffect))
-        {
-            throw new InvalidDataException($"{effectClass.Path} does not derive from {GameplayEffectSchemas.GameplayEffectClass} or {DefaultDamageEffect} itself");
-        }
-
-        ExportRef defaults = ArcBlueprints.ClassDefault(effectClass);
-        PropertyBag values = SchemaPrefix.Read(defaults.Package, defaults.Export, _classes.ForObject(defaults), [Executions]);
-        (ArcAttackDamage Damage, bool BySpeed)[] read =
-        [
-            .. values.Get<object[]>(Executions, []).Cast<PropertyBag>()
-                .SelectMany(execution => execution.Get<object[]>(CalculationModifiers, []).Cast<PropertyBag>())
-                .Select(modifier => Damage(effectClass, defaults.Package, modifier)),
-        ];
+        (ArcAttackDamage Damage, bool BySpeed)[] read = [.. Modifiers(effectClass).Select(modifier => Damage(effectClass, ArcBlueprints.ClassDefault(effectClass).Package, modifier))];
         return read.Select(damage => damage.BySpeed).Distinct().Count() switch
         {
             0 => throw new UnsupportedCapabilityException($"{effectClass.Path} deals no damage"),
@@ -120,18 +107,76 @@ internal sealed class DamageEffectReader
         };
     }
 
-    private (ArcAttackDamage Damage, bool BySpeed) Damage(ExportRef effectClass, CookedPackage package, PropertyBag modifier)
+    /// <summary>
+    /// What the effect class <paramref name="effectClass"/> makes of the damage <paramref name="own"/> that the attacking
+    /// part has itself: its modifiers may only multiply the damage of a type.
+    /// </summary>
+    /// <exception cref="UnsupportedCapabilityException">A modifier does something else.</exception>
+    /// <exception cref="InvalidDataException">The class derives from another effect, or its executions cannot be read.</exception>
+    public ArcAttackDamage Scale(ExportRef effectClass, ArcAttackDamage own)
     {
-        string attribute = modifier.Get<PropertyBag?>(CapturedAttribute, null)?.Get<PropertyBag?>("AttributeToCapture", null)?.Get("AttributeName", "") ?? "";
-        if (!s_types.TryGetValue(attribute, out ArcDamageType type))
+        double amount = own.Amount;
+        foreach (PropertyBag modifier in Modifiers(effectClass))
         {
-            throw new UnsupportedCapabilityException($"{effectClass.Path} changes {(attribute.Length > 0 ? attribute : "no attribute")}, which is no known damage");
+            PropertyBag? magnitude = modifier.Get<PropertyBag?>("ModifierMagnitude", null);
+            if (Operation(modifier) != GameplayModifierOperation.MultiplyAdditive || Kind(magnitude) != GameplayMagnitudeKind.ScalableFloat
+                || Fixed(magnitude?.Get<PropertyBag?>("ScalableFloatMagnitude", null), 0) is not { } factor)
+            {
+                throw new UnsupportedCapabilityException($"{effectClass.Path} does more than multiply its part's damage");
+            }
+
+            if (Type(effectClass, modifier) == own.Type)
+            {
+                amount *= factor;
+            }
         }
 
+        return own with { Amount = amount };
+    }
+
+    // The modifiers of an effect's executions, in stored order.
+    private PropertyBag[] Modifiers(ExportRef effectClass)
+    {
+        if (effectClass.Export.Super.Kind != PackageObjectKind.ScriptImport
+            || _sources.Packages.ScriptPath(effectClass.Export.Super) is not (GameplayEffectSchemas.GameplayEffectClass or DefaultDamageEffect))
+        {
+            throw new InvalidDataException($"{effectClass.Path} does not derive from {GameplayEffectSchemas.GameplayEffectClass} or {DefaultDamageEffect} itself");
+        }
+
+        ExportRef defaults = ArcBlueprints.ClassDefault(effectClass);
+        PropertyBag values = SchemaPrefix.Read(defaults.Package, defaults.Export, _classes.ForObject(defaults), [Executions]);
+        return
+        [
+            .. values.Get<object[]>(Executions, []).Cast<PropertyBag>()
+                .SelectMany(execution => execution.Get<object[]>(CalculationModifiers, []).Cast<PropertyBag>()),
+        ];
+    }
+
+    private static ArcDamageType Type(ExportRef effectClass, PropertyBag modifier)
+    {
+        string attribute = Attribute(modifier);
+        return s_types.TryGetValue(attribute, out ArcDamageType type)
+            ? type
+            : throw new UnsupportedCapabilityException($"{effectClass.Path} changes {(attribute.Length > 0 ? attribute : "no attribute")}, which is no known damage");
+    }
+
+    private static string Attribute(PropertyBag modifier) =>
+        modifier.Get<PropertyBag?>(CapturedAttribute, null)?.Get<PropertyBag?>("AttributeToCapture", null)?.Get("AttributeName", "") ?? "";
+
+    private static GameplayModifierOperation Operation(PropertyBag modifier) =>
+        (GameplayModifierOperation)modifier.Get("ModifierOp", (byte)GameplayModifierOperation.AddBase);
+
+    private static GameplayMagnitudeKind Kind(PropertyBag? magnitude) =>
+        (GameplayMagnitudeKind)(magnitude?.Get("MagnitudeCalculationType", (byte)GameplayMagnitudeKind.ScalableFloat) ?? (byte)GameplayMagnitudeKind.ScalableFloat);
+
+    private (ArcAttackDamage Damage, bool BySpeed) Damage(ExportRef effectClass, CookedPackage package, PropertyBag modifier)
+    {
+        ArcDamageType type = Type(effectClass, modifier);
+
         // An ARC's attributes hold no damage of their own, so replacing one and adding to it come to the same.
-        bool sets = (GameplayModifierOperation)modifier.Get("ModifierOp", (byte)GameplayModifierOperation.AddBase) is GameplayModifierOperation.AddBase or GameplayModifierOperation.Override;
+        bool sets = Operation(modifier) is GameplayModifierOperation.AddBase or GameplayModifierOperation.Override;
         PropertyBag? magnitude = modifier.Get<PropertyBag?>("ModifierMagnitude", null);
-        GameplayMagnitudeKind kind = (GameplayMagnitudeKind)(magnitude?.Get("MagnitudeCalculationType", (byte)GameplayMagnitudeKind.ScalableFloat) ?? (byte)GameplayMagnitudeKind.ScalableFloat);
+        GameplayMagnitudeKind kind = Kind(magnitude);
         double? amount = kind switch
         {
             GameplayMagnitudeKind.ScalableFloat => Fixed(magnitude?.Get<PropertyBag?>("ScalableFloatMagnitude", null), 0),
@@ -140,7 +185,7 @@ internal sealed class DamageEffectReader
         };
         return sets && amount is { } dealt
             ? (new ArcAttackDamage(type, dealt), kind == GameplayMagnitudeKind.CustomCalculationClass)
-            : throw new UnsupportedCapabilityException($"{effectClass.Path} does not set {attribute} to a fixed amount");
+            : throw new UnsupportedCapabilityException($"{effectClass.Path} does not set {Attribute(modifier)} to a fixed amount");
     }
 
     // What a magnitude that depends on speed is at full speed: its calculation gives the share of that speed and its

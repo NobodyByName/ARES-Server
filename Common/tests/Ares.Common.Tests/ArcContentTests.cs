@@ -31,13 +31,14 @@ public sealed class ArcContentTests : IDisposable
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
-        // or crawls and pounces.
+        // or crawls and pounces, or hovers and throws shrapnel.
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch], content.ArcMovement.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Snitch], content.ArcReinforcement.Keys);
-        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor], content.ArcGround.Keys);
+        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder], content.ArcGround.Keys);
         Assert.Equal([Arcs.Tick], content.ArcPounce.Keys);
+        Assert.Equal([Arcs.Shredder], content.ArcShrapnel.Keys);
         Assert.Equal([Arcs.Comet, Arcs.Surveyor], content.ArcRam.Keys);
         Assert.Equal([Arcs.Pop, Arcs.Comet], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
@@ -159,11 +160,13 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
-    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement or pounce")]
+    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel")]
     [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing and crawling")]
     [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing and crawling")]
-    [InlineData("tick", "pounce", null, null, "needs both crawling and pounce, or neither")]
-    [InlineData("pop", null, "tick", "pounce", "needs both crawling and pounce, or neither")]
+    [InlineData("tick", "pounce", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel")]
+    [InlineData("pop", null, "tick", "pounce", "has pounce, which needs crawling")]
+    [InlineData("pop", null, "shredder", "shrapnel", "has shrapnel, which needs crawling")]
+    [InlineData("tick", null, "shredder", "shrapnel", "both pounce and shrapnel")]
     [InlineData("tick", null, "pop", "selfDestruct", "goes with no weapon but pounce")]
     [InlineData("wasp", null, "firefly", "flame", "both shooting and flame")]
     [InlineData("wasp", null, "snitch", "reinforcement", "goes with no weapon")]

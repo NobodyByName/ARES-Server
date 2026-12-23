@@ -17,7 +17,8 @@ namespace Ares.GameDataExtract.Tests;
 /// <summary>
 /// The explosion of an ARC whose parts are a root, a frame and a hull: a turret state machine winds it up, its ability has
 /// a timer, and the explode service of its parent class names the damage effect, the sphere and the part it breaks. The
-/// same ARC can ram instead: a state machine that is no turret winds it up, and its damage goes by its speed.
+/// same ARC can ram instead: a state machine that is no turret winds it up, and its damage goes by its speed. Or it throws
+/// shrapnel, whose damage is its part's.
 /// </summary>
 public sealed class ArcExplosionReaderTests
 {
@@ -28,6 +29,7 @@ public sealed class ArcExplosionReaderTests
     private const string SphereScript = Script + "PioneerSphereTargetType";
     private const string ArcScript = Script + "NuConstructable";
     private const string RamScript = Script + "MoveToAbilityAsRam";
+    private const string ShrapnelScript = Script + "PioneerShrapnelBlastProjectileAbility";
     private const string EffectScript = GameplayEffectSchemas.GameplayEffectClass;
     private const string SpeedScript = Script + "PioneerVelocityDamageModMagnitudeCalculation";
     private const string CurveScript = "/Script/Engine.CurveFloat";
@@ -44,6 +46,7 @@ public sealed class ArcExplosionReaderTests
     private const string ArcBase = "/Game/ArcBase";
     private const string Ability = "/Game/GA_Explode";
     private const string Ram = "/Game/GA_Ram";
+    private const string Shrapnel = "/Game/GA_Shrapnel";
     private const string Effect = "/Game/GE_Blast";
     private const string Sphere = "/Game/GETT_Blast";
     private const string Curve = "/Game/Curve_Blast";
@@ -134,6 +137,41 @@ public sealed class ArcExplosionReaderTests
     public void A_ram_that_starts_in_a_turret_is_not_supported() =>
         Assert.Contains("turret", Assert.Throws<UnsupportedCapabilityException>(() => ReadRam(plain: false, turretPattern: true)).Message, StringComparison.Ordinal);
 
+    [Fact]
+    public void A_shrapnel_blast_takes_its_values_from_the_state_machine_and_the_ability_and_its_damage_from_its_part()
+    {
+        ArcShrapnel blast = ReadShrapnel(ArcDamageType.Blunt);
+
+        ArcWeapon fragment = blast.Weapon;
+        Assert.Equal((3, "Shrapnel", 0.5, 0.75), (fragment.CapabilityId, fragment.Name, fragment.WindUpSeconds, blast.ReadySeconds));
+        Assert.Equal((ArcActivationPatternKind.Burst, 4, 0.2), (fragment.Pattern.Kind, fragment.Pattern.NumberOfActivations, fragment.Pattern.TimeBetweenActivations));
+        Assert.Equal((8, 1000.0, 1500.0, 1.5, 26.0, 3, 20.0),
+            (blast.FragmentsPerWave, blast.MinRange, blast.MaxRange, blast.TravelFactor, blast.DegreesPerFragment, blast.AimedPerTarget, blast.TargetShrinkage));
+        Assert.Equal((15000.0, 2250.0), (fragment.Ability.MuzzleSpeed, fragment.Ability.Range));
+        Assert.Equal((300.0, true, true), (blast.Shockwave.Radius, blast.Shockwave.Occluded, blast.Shockwave.ByExposure));
+        Assert.Equal($"{Effect}.GE_Blast_C", blast.ShockwaveEffect);
+        Assert.Equal((new ArcAttackDamage(ArcDamageType.Blunt, 25), new ArcAttackDamage(ArcDamageType.Blunt, 25)), (fragment.Damage, blast.ShockwaveDamage));
+    }
+
+    [Fact]
+    public void The_shockwave_of_a_blast_can_multiply_the_damage_of_its_part()
+    {
+        ArcShrapnel blast = ReadShrapnel(ArcDamageType.Explosive);
+        Assert.Equal((25.0, 1500.0), (blast.Weapon.Damage.Amount, blast.ShockwaveDamage.Amount));
+    }
+
+    [Fact]
+    public void A_shockwave_that_deals_damage_of_its_own_is_not_supported() =>
+        Assert.Contains("multiply", Assert.Throws<UnsupportedCapabilityException>(() => ReadShrapnel(ArcDamageType.Blunt, GameplayModifierOperation.Override)).Message,
+            StringComparison.Ordinal);
+
+    private static ArcShrapnel ReadShrapnel(ArcDamageType type, GameplayModifierOperation operation = GameplayModifierOperation.MultiplyAdditive)
+    {
+        (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("ExplosiveDamage", operation, false, false, true, false);
+        ArcCapability capability = new($"{Arc}.Arc_C", 3, "Shrapnel", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Shrapnel]), "UPioneerShrapnelBlastProjectileAbility");
+        return new ArcShrapnelReader(sources).Blast(capability, new ArcAttackDamage(type, 25), []);
+    }
+
     private static ArcRam ReadRam(bool plain = true, bool bySpeed = false, bool turretPattern = false)
     {
         (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("PhysicalDamage", GameplayModifierOperation.Override, false, false, plain, bySpeed);
@@ -164,6 +202,11 @@ public sealed class ArcExplosionReaderTests
                     .. Header(RamScript, "ExtrapolateTargetLocationByMeters", "Effects"), .. BitConverter.GetBytes(20.0),
                     .. BitConverter.GetBytes(2), .. BitConverter.GetBytes(-1), .. BitConverter.GetBytes(-2), .. Trailer(),
                 ], [Effect]),
+            [Shrapnel] = Blueprint(Shrapnel, "GA_Shrapnel", Native(ShrapnelScript),
+                [
+                    .. Header(ShrapnelScript, "MuzzleSpeed", "ProjectileClass", "ShockwaveDamageEffect", "ShockwaveRadius"), .. BitConverter.GetBytes(15000.0),
+                    .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(300.0), .. Trailer(),
+                ], [Effect]),
             [Effect] = DamageEffect(attribute, operation, bySpeed),
             [Sphere] = Blueprint(Sphere, "GETT_Blast", Native(SphereScript),
                 [
@@ -174,7 +217,7 @@ public sealed class ArcExplosionReaderTests
             [Turret] = Machine(plain),
             [Graph] = GraphMachine(),
         };
-        string[] scripts = [MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, SpeedScript, RamScript, GeneratedClass, GraphStruct];
+        string[] scripts = [MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, SpeedScript, RamScript, ShrapnelScript, GeneratedClass, GraphStruct];
         PackageCache cache = new(packages.GetValueOrDefault, scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
         return (new ItemSources(cache, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current), packages);
     }

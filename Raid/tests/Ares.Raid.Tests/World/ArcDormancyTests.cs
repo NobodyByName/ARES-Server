@@ -1,8 +1,16 @@
+using System.Numerics;
 using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Common.Maps;
+using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -92,16 +100,101 @@ public sealed class ArcDormancyTests
         Assert.False(arcs.Sleeps(wasp));
     }
 
+    // Clients still have it in its sleep, so it must not freeze on the move there, nor jump when it wakes up.
+    [Theory]
+    [InlineData(nameof(Arcs.Comet), false)]
+    [InlineData(nameof(Arcs.Comet), true)]
+    [InlineData(nameof(Arcs.Tick), false)]
+    [InlineData(nameof(Arcs.Tick), true)]
+    [InlineData(nameof(Arcs.Shredder), false)]
+    [InlineData(nameof(Arcs.Shredder), true)]
+    public void One_on_the_ground_stops_before_it_sleeps_and_goes_on_from_there(string name, bool shot)
+    {
+        WorldArcs arcs = Raid(profile => profile with { DormantDistance = 8000 }, Floor());
+        ArcClass type = Arcs.All.Single(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        WorldArc arc = arcs.Spawn(type, s_arc with { Z = 60 }, default)!;
+        _player = s_arc with { X = 7000 };
+        double time = Until(arcs, 0, 120, () => Speed(arcs.Pose(arc)) > 50);
+        Assert.Equal(ArcAiState.Idle, arcs.Perception(arc).Alertness);
+
+        _player = s_far;
+        time = Until(arcs, time, 30, () => arcs.Sleeps(arc));
+        ArcPose asleep = arcs.Pose(arc);
+        Assert.InRange(Speed(asleep), 0, 1);
+        time = Run(arcs, time, 60);
+        Assert.True(arcs.Sleeps(arc));
+        Assert.Equal(asleep, arcs.Pose(arc));
+
+        if (shot)
+        {
+            arcs.Provoke(arc, Player, s_arc with { X = 50000 }, time);
+        }
+        else
+        {
+            _player = s_arc with { X = 7000 };
+        }
+
+        time = Until(arcs, time, 1, () => !arcs.Sleeps(arc));
+        Run(arcs, time, Step);
+        Assert.InRange(ArcRoutes.Distance(asleep.Location, arcs.Pose(arc).Location), 0, 50);
+    }
+
+    [Fact]
+    public void A_rocket_or_fire_reaches_a_sleeping_arc()
+    {
+        WorldArcs arcs = Raid(collision: Floor());
+        WorldArc tick = arcs.Spawn(Arcs.Tick, s_arc with { Z = 60 }, default)!;
+        WorldArc turret = arcs.Spawn(Arcs.Turret, s_arc with { X = 5000, Z = 60 }, default)!;
+        double time = Until(arcs, 0, 30, () => arcs.Sleeps(tick) && arcs.Sleeps(turret));
+        ArcHealth health = arcs.Health(turret)!;
+        double whole = health.FrameHealth;
+        Assert.True(arcs.Ignite(turret, health.Model.Parts[health.Model.FramePartId].Bone, BurningEffects.IncendiaryRounds, 7, time));
+        time = Run(arcs, time, 1);
+        Assert.InRange(health.FrameHealth, 0, whole - 0.1);
+
+        ArcExplosion explosion = TestGameData.Raid.Data.ArcExplosions.ByClass[Arcs.Pop.Class.Class].Explosions[0];
+        Assert.NotNull(arcs.Explode(explosion, arcs.Pose(tick).Location, new RoundShooter(1, 7, Player, s_far, false), time));
+        arcs.Advance(time);
+        Assert.False(arcs.Sleeps(tick));
+        Assert.True(arcs.IsWreck(tick));
+    }
+
+    private static double Speed(ArcPose pose) => ArcRoutes.Distance(default, pose.Velocity);
+
+    private static CollisionWorld Floor()
+    {
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int body = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))]));
+        builder.AddPlacement(body, builder.AddCell("/Game/Cell", []), SyntheticMaps.At(0, 0, -10), CollisionChannelMask.Of(GameCollisionChannels.Minion));
+        return new CollisionWorld(builder.Build());
+    }
+
     // The raid's ARCs, with one player wherever the test puts them.
-    private WorldArcs Raid(Func<ArcAwarenessProfile, ArcAwarenessProfile>? change = null)
+    private WorldArcs Raid(Func<ArcAwarenessProfile, ArcAwarenessProfile>? change = null, CollisionWorld? collision = null)
     {
         ScriptedPlayer session = new();
         Dictionary<ArcClass, ArcAwarenessProfile> awareness = TestGameData.Raid.ArcAwareness.ToDictionary(pair => pair.Key, pair => change?.Invoke(pair.Value) ?? pair.Value);
-        return new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, null, TestGameData.Raid.ArcDamage, 0, awareness)
+        return new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, collision, TestGameData.Raid.ArcDamage, 0, awareness)
         {
             Dormancy = true,
+            Blast = new ArcBlast(collision, PlayerStartCapsule.Group),
+            GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
             Players = () => [new ArcSensedPlayer(Player, _player, default, CharacterStance.Stand, false, LocoMode.Still, null)],
         };
+    }
+
+    private static double Until(WorldArcs arcs, double time, double seconds, Func<bool> done)
+    {
+        for (double end = time + seconds; time < end; time += Step)
+        {
+            arcs.Advance(time);
+            if (done())
+            {
+                return time + Step;
+            }
+        }
+
+        throw new InvalidOperationException($"not reached within {seconds} s");
     }
 
     private static double Run(WorldArcs arcs, double time, double seconds)

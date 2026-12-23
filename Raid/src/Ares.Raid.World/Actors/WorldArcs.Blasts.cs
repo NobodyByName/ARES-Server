@@ -65,7 +65,7 @@ public sealed partial class WorldArcs
         Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], Bodies.Where(other => other.Index != arc.Index));
 
     // Reports the players an ARC's explosion hits and deals its damage to the ARCs it hits.
-    private void Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now)
+    private void Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now, ArcDamageType type = ArcDamageType.Explosive)
     {
         foreach (ArcBlastPlayerHit player in hits?.Players ?? [])
         {
@@ -77,13 +77,14 @@ public sealed partial class WorldArcs
             if (_motions[hit.Index].Health is { Life: not ArcLife.Dead } reached)
             {
                 Hurt(_arcs[hit.Index], explosion, ArcExplosionRules.Spread(reached.Health, hit.Share), OwnInstigator(arc), $"in the explosion of {Describe(arc)}",
-                    ArcDeathCause.Exploded, now);
+                    ArcDeathCause.Exploded, now, type);
             }
         }
     }
 
     // Deals an explosion's damage to one ARC, by the share each of its parts takes.
-    private void Hurt(WorldArc arc, ArcExplosion explosion, IReadOnlyList<double> shares, uint instigator, string what, ArcDeathCause cause, double now)
+    private void Hurt(WorldArc arc, ArcExplosion explosion, IReadOnlyList<double> shares, uint instigator, string what, ArcDeathCause cause, double now,
+        ArcDamageType type = ArcDamageType.Explosive)
     {
         ArcMotion motion = _motions[arc.Index];
         if (_damage is null || motion.Health is not { } health)
@@ -93,6 +94,6 @@ public sealed partial class WorldArcs
 
         ArcDamageOutcome outcome = ArcExplosionRules.Damage(_damage.Rules, health.Model, health.Health, explosion.Damage, shares);
         Apply(arc, motion, health, outcome, Pose(arc).Location, instigator, now, string.Create(CultureInfo.InvariantCulture, $"{what}: taken {outcome.TakenDamage:0.0}"),
-            cause, ArcDamageType.Explosive);
+            cause, type);
     }
 }

@@ -24,8 +24,10 @@ public sealed class ProjectileClasses
     /// <summary>Exports the projectile classes of the ARC weapons.</summary>
     /// <param name="weapons">The ARC weapons.</param>
     /// <param name="imports">The world's static exports.</param>
-    public ProjectileClasses(ArcWeapons weapons, WorldImports imports)
-        : this((weapons ?? throw new ArgumentNullException(nameof(weapons))).All.SelectMany(set => set.Weapons).Select(weapon => weapon.Ability.ProjectileClass), imports, FirstArcGuid)
+    /// <param name="shrapnel">The ARCs' shrapnel blasts, whose fragments are projectiles too.</param>
+    public ProjectileClasses(ArcWeapons weapons, WorldImports imports, ArcShrapnelSets? shrapnel = null)
+        : this((weapons ?? throw new ArgumentNullException(nameof(weapons))).All.SelectMany(set => set.Weapons)
+            .Concat(shrapnel?.All.SelectMany(set => set.Blasts).Select(blast => blast.Weapon) ?? []).Select(weapon => weapon.Ability.ProjectileClass), imports, FirstArcGuid)
     {
     }
 

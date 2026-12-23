@@ -176,7 +176,7 @@ internal sealed class ArcExplosionReader
             throw new UnsupportedCapabilityException($"{targetClass.Path} spares targets by team or by the way they face");
         }
 
-        return new BlastArea(targetClass.Path, ArcDamageModelReader.Number(values, "Radius", ArcExplosionDefaults.Radius), Falloff(defaults),
+        return new BlastArea(targetClass.Path, ArcDamageModelReader.Number(values, "Radius", ArcExplosionDefaults.Radius), Falloff(defaults, FalloffCurve),
             values.Get("bAffectedByOcclusion", ArcExplosionDefaults.Occluded),
             values.Get("bUseSphericOcclusionSource", ArcExplosionDefaults.SphericOcclusionSource) ? Source(targetClass, values) : null);
     }
@@ -193,15 +193,15 @@ internal sealed class ArcExplosionReader
         return new BlastSource(ArcDamageModelReader.Number(values, "SphereSourceRadius", ArcExplosionDefaults.SourceRadius), margins.X, margins.Y, margins.Z);
     }
 
-    // The falloff curve of a target type's defaults; no keys when it has none.
-    private IReadOnlyList<FloatCurveKey> Falloff(ExportRef defaults)
+    /// <summary>The falloff curve the member <paramref name="member"/> of a class's defaults names; no keys when it names none.</summary>
+    internal IReadOnlyList<FloatCurveKey> Falloff(ExportRef defaults, string member)
     {
-        if (_blueprints.ScriptHolder(defaults, FalloffCurve) is not ({ } own, { } package) || own.Get<ObjectReference>(FalloffCurve).Value == 0)
+        if (_blueprints.ScriptHolder(defaults, member) is not ({ } own, { } package) || own.Get<ObjectReference>(member).Value == 0)
         {
             return [];
         }
 
-        ExportRef curve = Reference(own, FalloffCurve, package);
+        ExportRef curve = Reference(own, member, package);
         return CurveKeyReader.ReadUnweighted(curve.Package, curve.Export);
     }
 

@@ -20,7 +20,15 @@ public sealed record BlastArea(
     double Radius,
     IReadOnlyList<FloatCurveKey> Falloff,
     bool Occluded,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BlastSource? Source = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BlastSource? Source = null)
+{
+    /// <summary>
+    /// Whether a character who is only partly covered takes a share of it, by how many of the lines that look at them are
+    /// clear; else one clear line is as good as all. A blast that starts from a ball has its own shares.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ByExposure { get; init; }
+}
 
 /// <summary>The ball a blast starts from, and how far out on it the lines that look at a character start.</summary>
 /// <param name="Radius">Its radius, in centimetres (<c>SphereSourceRadius</c>).</param>

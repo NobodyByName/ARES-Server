@@ -17,7 +17,7 @@ public readonly record struct ArcBulletContact(ulong Target, ArcCapsuleEntry Ent
 /// </summary>
 public sealed class ArcBulletFlight
 {
-    private readonly ArcShootingProfile _profile;
+    private readonly ArcTargetBody _body;
     private readonly BulletPath _path;
 
     /// <summary>A bullet leaving its muzzle.</summary>
@@ -28,8 +28,20 @@ public sealed class ArcBulletFlight
     /// <param name="impact">Where it hits the world if it meets no player before (<see cref="ArcBulletTrace"/>).</param>
     /// <param name="profile">The ARC's shooting profile: the size of a player's capsule.</param>
     public ArcBulletFlight(Vector3D start, Vector3 velocity, double range, double gravityScale, ArcBulletImpact? impact, ArcShootingProfile profile)
+        : this(start, velocity, range, gravityScale, impact, BodyOf(profile))
     {
-        _profile = profile ?? throw new ArgumentNullException(nameof(profile));
+    }
+
+    /// <summary>A bullet leaving its muzzle.</summary>
+    /// <param name="start">Muzzle position, in world centimetres.</param>
+    /// <param name="velocity">Initial velocity, in centimetres per second.</param>
+    /// <param name="range">Range, in centimetres travelled.</param>
+    /// <param name="gravityScale">Gravity scale (1 = world gravity).</param>
+    /// <param name="impact">Where it hits the world if it meets no player before (<see cref="ArcBulletTrace"/>).</param>
+    /// <param name="body">The size of a player's capsule.</param>
+    public ArcBulletFlight(Vector3D start, Vector3 velocity, double range, double gravityScale, ArcBulletImpact? impact, ArcTargetBody body)
+    {
+        _body = body;
         _path = new BulletPath(start, velocity, range, gravityScale, impact);
     }
 
@@ -66,6 +78,12 @@ public sealed class ArcBulletFlight
         return null;
     }
 
+    private static ArcTargetBody BodyOf(ArcShootingProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        return new ArcTargetBody(profile.AimHeight, profile.TargetRadius, profile.TargetHalfHeight);
+    }
+
     // The first player on a straight stretch of the path.
     private (ulong Target, ArcCapsuleEntry Entry)? Nearest(Vector3D from, Vector3D to, IReadOnlyList<ArcSensedPlayer> players)
     {
@@ -73,8 +91,8 @@ public sealed class ArcBulletFlight
         double distance = double.PositiveInfinity;
         foreach (ArcSensedPlayer player in players)
         {
-            if (!player.Perceivable || ArcGunnery.CapsuleEntry(from, to, player.Location with { Z = player.Location.Z + _profile.AimHeight }, _profile.TargetRadius,
-                    _profile.TargetHalfHeight) is not { } entry || !(ArcRoutes.Distance(from, entry.Point) < distance))
+            if (!player.Perceivable || ArcGunnery.CapsuleEntry(from, to, player.Location with { Z = player.Location.Z + _body.MiddleHeight }, _body.Radius,
+                    _body.HalfHeight) is not { } entry || !(ArcRoutes.Distance(from, entry.Point) < distance))
             {
                 continue;
             }

@@ -30,6 +30,9 @@ public sealed record ArcAnimationSet(int Slot, int Count, IReadOnlyList<ArcAlert
 
     /// <summary>The sides of a rolling ARC's ball that open while it rests, none for one that stays closed; it comes to rest on one of them.</summary>
     public IReadOnlyList<ArcSide> Sides { get; init; } = [];
+
+    /// <summary>The animations that play from the moment it spawned.</summary>
+    public IReadOnlyList<int> FromSpawn { get; init; } = [];
 }
 
 /// <summary>A side of a rolling ARC's ball that opens while the ball lies on it.</summary>

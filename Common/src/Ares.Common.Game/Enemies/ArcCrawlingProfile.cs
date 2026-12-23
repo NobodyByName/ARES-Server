@@ -2,7 +2,8 @@ namespace Ares.Common.Game.Enemies;
 
 /// <summary>
 /// How an ARC crawls: over the ground, and up to a perch under a ceiling, where it waits. Idle it goes to its perch, or
-/// roams when it has none; alert it goes where it last noticed something, in combat after its target.
+/// roams when it has none; alert it goes where it last noticed something, in combat after its target. One that hovers just
+/// above the ground (<see cref="Hovers"/>) goes about it the same way.
 /// </summary>
 /// <param name="BodyRadius">Radius of the sphere that collides with the world, in centimetres.</param>
 /// <param name="Mass">Its mass, in kilograms.</param>
@@ -28,6 +29,15 @@ public sealed record ArcCrawlingProfile(double BodyRadius, double Mass, double H
     /// <summary>How it meets other ARCs: its sphere pushes them away, and nothing moves it.</summary>
     public ArcContactProfile Contact { get; } = ArcContactProfile.For(BodyRadius);
 
+    /// <summary>
+    /// Whether it hovers above the ground on thrusters: it stays upright whatever the slope, and rises and sinks smoothly
+    /// where the ground does so in steps.
+    /// </summary>
+    public bool Hovers { get; init; }
+
+    /// <summary>How far above its middle it sees from, in centimetres.</summary>
+    public double EyeHeight { get; init; }
+
     double? IArcMovement.GroundHeight => Height;
 }
 
@@ -39,7 +49,11 @@ public sealed record ArcCrawlingProfile(double BodyRadius, double Mass, double H
 /// <param name="ClimbSpeed">How fast it climbs, in centimetres per second.</param>
 /// <param name="TurnSeconds">How long before the end of its climb it starts to turn upside down.</param>
 /// <param name="GiveUpSeconds">It gives up on a perch it does not get below in this many seconds.</param>
-public sealed record ArcPerchProfile(double Radius, double MinHeight, double MaxHeight, double MaxTilt, double ClimbSpeed, double TurnSeconds, double GiveUpSeconds);
+public sealed record ArcPerchProfile(double Radius, double MinHeight, double MaxHeight, double MaxTilt, double ClimbSpeed, double TurnSeconds, double GiveUpSeconds)
+{
+    /// <summary>For an ARC that never climbs.</summary>
+    public static ArcPerchProfile None { get; } = new(0, 0, 0, 0, 0, 0, 0);
+}
 
 /// <summary>
 /// When and how a crawling ARC jumps at its target and holds on to it. The jump is aimed so that it reaches the target in

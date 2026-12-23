@@ -91,6 +91,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.ArcExplosions, assets.ArcExplosions.Sets, json.ArcExplosionSet);
         writer.WriteTable(GameTables.ArcFlames, assets.ArcFlames.Sets, json.ArcFlameSet);
         writer.WriteTable(GameTables.ArcRams, assets.ArcRams.Sets, json.ArcRamSet);
+        writer.WriteTable(GameTables.ArcShrapnel, assets.ArcShrapnel.Sets, json.ArcShrapnelSet);
         writer.WriteTable(GameTables.EnemyTables, assets.EnemyTables, json.EnemyTable);
         writer.WriteTable(GameTables.ArcSpawnCosts, assets.ArcSpawnCosts, json.ArcSpawnCost);
         writer.WriteTable(GameTables.Cosmetics, assets.Cosmetics, json.CosmeticItem);
@@ -120,7 +121,7 @@ internal sealed record GlobalExtraction
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"ARC tables: {Assets.ArcDamage.Length:N0} damage models, {Assets.ArcWeapons.Sets.Length:N0} weapon sets, {Assets.EnemyTables.Length:N0} enemy tables, {Assets.ArcSpawnCosts.Length:N0} spawn costs"));
             foreach (SkippedArcCapability skipped in Assets.ArcWeapons.Skipped.Concat(Assets.ArcExplosions.Skipped).Concat(Assets.ArcFlames.Skipped)
-                .Concat(Assets.ArcRams.Skipped))
+                .Concat(Assets.ArcRams.Skipped).Concat(Assets.ArcShrapnel.Skipped))
             {
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"ARC capability not extracted: {skipped.ArcClass} capability {skipped.Id} ({skipped.Name}): {skipped.Reason}"));
             }
@@ -157,6 +158,7 @@ internal sealed record GlobalExtraction
             new ArcExplosionReader(sources).Read(arcs, damageByArc),
             new ArcFlameReader(sources).Read(arcs, damageByArc),
             new ArcRamReader(sources).Read(arcs, damageByArc),
+            new ArcShrapnelReader(sources).Read(arcs, damageByArc),
             EnemyTableReader.Read(sources),
             ArcSpawnCostReader.Read(new ArcBlueprints(sources), arcs),
             CosmeticReader.Read(sources),
@@ -218,6 +220,7 @@ internal sealed record GlobalExtraction
         ArcExplosionData ArcExplosions,
         ArcFlameData ArcFlames,
         ArcRamData ArcRams,
+        ArcShrapnelData ArcShrapnel,
         ImmutableArray<EnemyTable> EnemyTables,
         ImmutableArray<ArcSpawnCost> ArcSpawnCosts,
         ImmutableArray<CosmeticItem> Cosmetics,

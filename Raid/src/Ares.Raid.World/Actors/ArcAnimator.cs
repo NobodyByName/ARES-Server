@@ -14,7 +14,10 @@ public sealed class ArcAnimator(ArcAnimationSet set)
     // How long after it was alerted, or calmed down, a ball folds or unfolds (seconds).
     private const double FoldSeconds = 0.5;
 
-    private readonly ArcAnimation[] _animations = [.. ArcAnimations.Unplayed(set.Count).Animations];
+    private readonly ArcAnimation[] _animations =
+    [
+        .. ArcAnimations.Unplayed(set.Count).Animations.Select((animation, index) => set.FromSpawn.Contains(index) ? animation with { PlayMode = ArcAnimationPlayMode.Forward } : animation),
+    ];
     private int _alertness = ArcAiState.Idle;
     private double _changedAt = double.NegativeInfinity;
 
