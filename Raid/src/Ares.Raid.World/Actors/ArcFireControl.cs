@@ -67,6 +67,11 @@ internal interface IArcGunner
     /// <param name="location">The location.</param>
     /// <returns>The distance.</returns>
     double DistanceTo(Vector3D location);
+
+    /// <summary>Whether the ARC's weapon has a way to the target. Only a mortar looks for one before it starts.</summary>
+    /// <param name="target">The target.</param>
+    /// <returns>Whether it has.</returns>
+    bool Reaches(ulong target);
 }
 
 /// <summary>How a pattern went, once its firing is over.</summary>
@@ -99,6 +104,9 @@ public readonly record struct ArcPatternSummary(ulong Target, double Distance, b
 /// </summary>
 internal sealed class ArcFireControl
 {
+    // Seconds until a weapon that found no way to its target looks for one again.
+    private const double NoWaySeconds = 0.5;
+
     private readonly ArcFireLog _log;
     private readonly double _worldStart;
     private readonly byte _capability;
@@ -296,6 +304,12 @@ internal sealed class ArcFireControl
         double distance = gunner.DistanceTo(feet);
         if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || !situation.Steady || distance > Profile.MaxDistance))
         {
+            return;
+        }
+
+        if (!gunner.Reaches(situation.Target))
+        {
+            _nextStartAt = Math.Max(_nextStartAt, now + NoWaySeconds);
             return;
         }
 

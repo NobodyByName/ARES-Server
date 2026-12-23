@@ -4,6 +4,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.World.Players;
 
@@ -11,12 +12,16 @@ namespace Ares.Raid.World.Players;
 /// The ARCs' missiles as one player sees them (<see cref="WorldArcs.Missiles"/>). A missile near enough opens on a channel
 /// of its own as soon as it is fired; its class default is named beforehand, once an ARC that fires it is in the raid. Its
 /// movement follows unreliably while it flies. When it ends, its last movement goes reliably, since that one makes the
-/// client show the explosion, and the channel closes a moment later.
+/// client show the explosion, and the channel closes a moment later. The shell of a mortar goes the same way, but as the
+/// world item it is (<see cref="ArcShells"/>), and its explosion is a call.
 /// </summary>
 internal sealed class PlayerMissiles : IPlayerFamily
 {
     // Seconds between two movements of a missile: thirty a second, with room for an update that comes a little early.
     private const double UpdateInterval = 0.9 / 30;
+
+    // Seconds between two movements of a shell, with the same room.
+    private const double ShellUpdateInterval = 0.9 * ArcShells.MovementInterval;
 
     // Seconds between a missile's end and the close of its channel, for the client to show its explosion.
     private const double CloseDelay = 0.5;
@@ -149,12 +154,15 @@ internal sealed class PlayerMissiles : IPlayerFamily
         public MissileLink Spawn(ReliableSender sender, int index, MissileLink link)
         {
             WorldMissile missile = Missile(index)!;
-            sender.Queue(ArcMissileBunches.ComponentExportBunch(missile));
+            bool shell = IsShell(missile);
+            bool named = player.HasArc(missile.Arc.Index);
+            sender.Queue(shell ? ArcShellBunches.ComponentExportBunch(missile) : ArcMissileBunches.ComponentExportBunch(missile));
+            int sequence = sender.NextSequence(link.Channel);
             return link with
             {
                 Stage = ActorChannelStage.Spawning,
-                Key = sender.Queue(ArcMissileBunches.OpenBunch(Raid.State.Replication, missile, Archetype(missile), link.Channel, sender.NextSequence(link.Channel),
-                    player.HasArc(missile.Arc.Index))),
+                Key = sender.Queue(shell ? ArcShellBunches.OpenBunch(Raid.State.Replication, missile, Archetype(missile), link.Channel, sequence, named)
+                    : ArcMissileBunches.OpenBunch(Raid.State.Replication, missile, Archetype(missile), link.Channel, sequence, named)),
                 SentAt = now,
             };
         }
@@ -181,7 +189,7 @@ internal sealed class PlayerMissiles : IPlayerFamily
                 return link with
                 {
                     StoppedAt = now,
-                    Key = missile.Exploded ? sender.Queue(ArcMissileBunches.MovementBunch(Raid.State.Replication, missile, link.Channel)) : link.Key,
+                    Key = missile.Exploded ? sender.Queue(Explosion(missile, link.Channel)) : link.Key,
                 };
             }
 
@@ -190,18 +198,25 @@ internal sealed class PlayerMissiles : IPlayerFamily
                 return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, Bunches.Relevancy)) };
             }
 
-            if (now - link.SentAt < UpdateInterval)
+            if (now - link.SentAt < (IsShell(missile) ? ShellUpdateInterval : UpdateInterval))
             {
                 return link;
             }
 
-            sender.QueueUnreliable(ArcMissileBunches.MovementBunch(Raid.State.Replication, missile, link.Channel));
+            sender.QueueUnreliable(IsShell(missile) ? ArcShellBunches.MovementBunch(Raid.State.Replication, missile, link.Channel)
+                : ArcMissileBunches.MovementBunch(Raid.State.Replication, missile, link.Channel));
             return link with { SentAt = now };
         }
 
         public void Closed(int index, MissileLink link)
         {
         }
+
+        private static bool IsShell(WorldMissile missile) => missile.Weapon.Mortar is not null;
+
+        // What shows a missile's explosion: its last movement, without speed, and for a shell the call that it hit.
+        private ChannelBunch Explosion(WorldMissile missile, int channel) =>
+            IsShell(missile) ? ArcShellBunches.HitBunch(Raid.State.Replication, missile, channel) : ArcMissileBunches.MovementBunch(Raid.State.Replication, missile, channel);
 
         private ulong Archetype(WorldMissile missile) => Raid.ArcProjectiles.Default(missile.Weapon.Ability.ProjectileClass);
 

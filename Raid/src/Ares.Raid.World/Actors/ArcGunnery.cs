@@ -1,3 +1,4 @@
+using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Raid.World.Actors;
@@ -26,6 +27,13 @@ public static class ArcGunnery
         Vector3D turned = new Rotator(pose.Pitch / ToRadians, pose.Yaw / ToRadians, pose.Roll / ToRadians).Rotate(local);
         return Add(pose.Location, turned, 1);
     }
+
+    /// <summary>Which way a muzzle points in the world, for the ARC's pose.</summary>
+    /// <param name="pose">The ARC's pose.</param>
+    /// <param name="socket">The muzzle in the ARC's frame.</param>
+    /// <returns>The direction, of unit length.</returns>
+    public static Vector3D MuzzleDirection(ArcPose pose, Transform socket) =>
+        new Rotator(pose.Pitch / ToRadians, pose.Yaw / ToRadians, pose.Roll / ToRadians).Rotate(ArcHoverMath.Rotate(socket.Rotation, new Double3(1, 0, 0)).ToVector3D());
 
     /// <summary>
     /// Where to aim to meet a moving target: its centre moved along its velocity for the bullet's flight time (refined once

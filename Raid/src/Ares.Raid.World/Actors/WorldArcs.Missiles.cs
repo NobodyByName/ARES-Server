@@ -57,6 +57,9 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
     /// <summary>Whether it exploded.</summary>
     public bool Exploded { get; private set; }
 
+    /// <summary>The normal of what it hit (unit), away from it; none before it exploded.</summary>
+    public Vector3D HitNormal { get; private set; }
+
     /// <summary>Where it is, in world centimetres; once it ended, where it did.</summary>
     public Vector3D Location => _stoppedAt ?? flight.Location;
 
@@ -103,14 +106,16 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
     private Vector3D End(double at, Vector3D point, Vector3D normal)
     {
         const double Clearance = 5;
-        (EndedAt, _stoppedAt, Exploded) = (at, point, true);
+        (EndedAt, _stoppedAt, Exploded, HitNormal) = (at, point, true, normal);
         return new Vector3D(point.X + (normal.X * Clearance), point.Y + (normal.Y * Clearance), point.Z + (normal.Z * Clearance));
     }
 }
 
 /// <summary>
-/// The missiles of ARCs whose weapon fires them (<see cref="ArcWeapon.Missile"/>). A missile outlives the ARC that fired it.
-/// Its explosion reaches players and ARCs like that of an ARC that blows itself up, but not the ARC that fired it. Clients
+/// The missiles of ARCs whose weapon fires them (<see cref="ArcWeapon.Missile"/>), and the shells of those with a mortar
+/// (<see cref="ArcWeapon.Mortar"/>). A missile outlives the ARC that fired it.
+/// Its explosion reaches players and ARCs like that of an ARC that blows itself up, but the ARC that fired it only when it is
+/// a shell whose mortar hurts its owner. Clients
 /// get each missile as an actor of its own (<see cref="Missiles"/>), not as a bullet of the ARC's fire log.
 /// </summary>
 public sealed partial class WorldArcs
@@ -139,7 +144,7 @@ public sealed partial class WorldArcs
             for (; _launchersLookedAt < _arcs.Count; _launchersLookedAt++)
             {
                 ArcClass arc = _arcs[_launchersLookedAt].Class;
-                if (_builds[arc].Weapon is { Missile: not null } weapon && _launchers.TrueForAll(launcher => launcher.Class != arc))
+                if (_builds[arc].Weapon is { FiresMissiles: true } weapon && _launchers.TrueForAll(launcher => launcher.Class != arc))
                 {
                     _launchers.Add((arc, weapon));
                 }
@@ -154,7 +159,7 @@ public sealed partial class WorldArcs
 
     /// <summary>Fires a missile.</summary>
     /// <param name="arc">The ARC that fires it.</param>
-    /// <param name="weapon">Its weapon, whose <see cref="ArcWeapon.Missile"/> is set.</param>
+    /// <param name="weapon">Its weapon, which fires missiles (<see cref="ArcWeapon.FiresMissiles"/>).</param>
     /// <param name="muzzle">Where from, in world centimetres.</param>
     /// <param name="velocity">Its velocity, in centimetres per second.</param>
     /// <param name="now">Raid clock.</param>
@@ -166,7 +171,7 @@ public sealed partial class WorldArcs
         ArgumentNullException.ThrowIfNull(arc);
         ArgumentNullException.ThrowIfNull(weapon);
         ArgumentNullException.ThrowIfNull(flight);
-        if (weapon.Missile is null)
+        if (!weapon.FiresMissiles)
         {
             throw new ArgumentException($"{weapon.Name} fires no missiles.", nameof(weapon));
         }
@@ -197,8 +202,8 @@ public sealed partial class WorldArcs
 
         foreach ((WorldMissile missile, Vector3D origin) in exploding)
         {
-            ArcExplosion explosion = Explosion(missile.Weapon, missile.Weapon.Missile!);
-            ArcBlastHits? hits = Reach(missile.Arc, explosion, origin);
+            ArcExplosion explosion = Explosion(missile.Weapon);
+            ArcBlastHits? hits = Reach(missile.Arc, explosion, origin, missile.Weapon.Mortar?.HurtsOwner ?? false);
             DamageEvents.Add(new ArcDamageLogEntry(MissileEventName, string.Create(CultureInfo.InvariantCulture,
                 $"{Describe(missile.Arc)} missile {missile.Number} exploded at ({origin.X:0}, {origin.Y:0}, {origin.Z:0}) after {missile.EndedAt - missile.FiredAt:0.00} s, reaching {hits?.Players.Count ?? 0} players and {hits?.Arcs.Count ?? 0} ARCs")));
             Hurt(missile.Arc, explosion, origin, hits, now);
@@ -206,7 +211,7 @@ public sealed partial class WorldArcs
     }
 
     // The explosion of a weapon's missile: the weapon's damage in the missile's sphere, at once and breaking no part outright.
-    private static ArcExplosion Explosion(ArcWeapon weapon, ArcMissile missile) =>
+    private static ArcExplosion Explosion(ArcWeapon weapon) =>
         new(weapon.CapabilityId, weapon.Name, weapon.PartIds, weapon.RequiredIntactness, weapon.RequireTargetToStart, weapon.StateMachineClass, 0, 0,
-            weapon.Ability.AbilityClass, 0, weapon.Ability.DamageEffects is [var effect, ..] ? effect : "", [weapon.Damage], missile.Area, []);
+            weapon.Ability.AbilityClass, 0, weapon.Ability.DamageEffects is [var effect, ..] ? effect : "", [weapon.Damage], weapon.Mortar?.Area ?? weapon.Missile!.Area, []);
 }

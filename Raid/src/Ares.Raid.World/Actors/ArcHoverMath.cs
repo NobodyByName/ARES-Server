@@ -186,6 +186,21 @@ internal static class ArcHoverMath
             (to.W * share) + (from.W * keep)));
     }
 
+    /// <summary>The rotation a share of the way from one to another along the shorter way, at an even pace (the engine's <c>FQuat::Slerp</c>).</summary>
+    public static Quaternion Slerp(Quaternion from, Quaternion to, double share)
+    {
+        double cosine = (from.X * to.X) + (from.Y * to.Y) + (from.Z * to.Z) + (from.W * to.W);
+        double near = Math.Abs(cosine);
+        double angle = Math.Acos(Math.Min(near, 1));
+        (double keep, double take) = near < 0.9999 ? (Math.Sin((1 - share) * angle) / Math.Sin(angle), Math.Sin(share * angle) / Math.Sin(angle)) : (1 - share, share);
+        take = cosine < 0 ? -take : take;
+        return Normalize(new Quaternion(
+            (from.X * keep) + (to.X * take),
+            (from.Y * keep) + (to.Y * take),
+            (from.Z * keep) + (to.Z * take),
+            (from.W * keep) + (to.W * take)));
+    }
+
     /// <summary>The horizontal part of a vector scaled to unit length, or zero (the engine's <c>GetSafeNormal2D</c>).</summary>
     public static Double3 SafeNormal2D(Double3 value) => SafeNormal(value with { Z = 0 });
 

@@ -317,10 +317,23 @@ public sealed partial class WorldArcs
         public Vector3D? AimAt(ulong target) =>
             Wanted(target) is not { } aim ? null : motion.Ground?.AimPoint(aim, control.Weapon.Ability.MaxMuzzleDeviationDegrees) ?? aim;
 
-        // The target with lead, as far as the ARC knows.
+        public bool Reaches(ulong target) => control.Weapon.Mortar is null || Shot(control.Weapon.Mortar, target) is not null;
+
+        // The target with lead, as far as the ARC knows; for a mortar, along the way its shell leaves.
         private Vector3D? Wanted(ulong target)
         {
             ArcProjectileAbility ability = control.Weapon.Ability;
+            if (control.Weapon.Mortar is { } mortar)
+            {
+                if (Shot(mortar, target) is not { } shot)
+                {
+                    return null;
+                }
+
+                double ahead = MinBlindAimDistance / ArcRoutes.Distance(default, shot.Velocity);
+                return new Vector3D(shot.Muzzle.X + (shot.Velocity.X * ahead), shot.Muzzle.Y + (shot.Velocity.Y * ahead), shot.Muzzle.Z + (shot.Velocity.Z * ahead));
+            }
+
             (Vector3D? feet, Vector3D? velocity) = control.Forced && Live(target) is { } player
                 ? (player.Location, player.Velocity)
                 : (_perception.TargetVisible ? _perception.TargetLocation : _perception.LastKnownLocation,
@@ -356,8 +369,49 @@ public sealed partial class WorldArcs
             return motion.Ground?.AimPoint(known ?? blind, 0) ?? blind;
         }
 
+        // The way of a mortar's shell to its target's feet: where the ARC knows them to be, or where they are when its mortar
+        // knows without seeing them.
+        private ArcMortarShot? Shot(ArcMortar mortar, ulong target)
+        {
+            ArcProjectileAbility ability = control.Weapon.Ability;
+            ArcSensedPlayer? player = control.Forced || control.ForcePending || !mortar.UsesLastKnown ? Live(target) : null;
+            if ((player?.Location ?? (_perception.TargetVisible ? _perception.TargetLocation : _perception.LastKnownLocation)) is not { } feet)
+            {
+                return null;
+            }
+
+            Vector3D? velocity = control.Forced && player is { } forced ? forced.Velocity
+                : _perception.TargetVisible || !ability.OnlyPredictMovementWithSight ? _perception.LastSeenVelocity
+                : null;
+            return ArcMortarAim.Lead(mortar, ability, Muzzle(), feet, velocity, arcs._collision);
+        }
+
+        // Fires a shell the way there is now; none leaves when there is none.
+        private bool FireShell(ArcMortar mortar, double now, ulong target)
+        {
+            if (Shot(mortar, target) is not { } shot)
+            {
+                return false;
+            }
+
+            ArcProjectileAbility ability = control.Weapon.Ability;
+            Vector3D leaving = mortar.AimsGun ? shot.Velocity
+                : ArcMortarAim.Within(shot.Velocity, ArcGunnery.MuzzleDirection(GunPose, GunMuzzle().Transform), ability.MaxMuzzleDeviationDegrees);
+            Vector3 velocity = new((float)leaving.X, (float)leaving.Y, (float)leaving.Z);
+            float range = (float)ability.Range;
+            float gravity = (float)ability.GravityScale;
+            ArcBulletImpact? impact = arcs._collision is { } collision ? ArcBulletTrace.Trace(collision, shot.Muzzle, velocity, range, gravity) : null;
+            arcs.LaunchMissile(arc, control.Weapon, shot.Muzzle, velocity, now, new ArcBulletFlight(shot.Muzzle, velocity, range, gravity, impact, control.Profile));
+            return true;
+        }
+
         public (ArcShotMessage? Shot, bool ReachesTarget) Fire(double now, Vector3D aimPoint, ulong target)
         {
+            if (control.Weapon.Mortar is { } mortar)
+            {
+                return (null, FireShell(mortar, now, target));
+            }
+
             ArcProjectileAbility ability = control.Weapon.Ability;
             Vector3D start = Muzzle();
             Vector3D direction = ArcGunnery.Spread(ArcGunnery.Direction(start, aimPoint, arcs.Pose(arc), ability.MuzzleSpeed, ability.GravityScale),
@@ -381,12 +435,15 @@ public sealed partial class WorldArcs
 
         public double DistanceTo(Vector3D location) => ArcRoutes.Distance(arcs.Pose(arc).Location, location);
 
-        // The muzzle of the first intact gun part, by the ARC's pose.
-        private Vector3D Muzzle()
+        private ArcPose GunPose => motion.Ground?.GunPose ?? arcs.Pose(arc);
+
+        // Where the muzzle of the first intact gun part is, by the ARC's pose.
+        private Vector3D Muzzle() => ArcGunnery.Muzzle(GunPose, GunMuzzle().Transform);
+
+        private ArcMuzzle GunMuzzle()
         {
             int part = IntactPart(motion, control) ?? control.Weapon.PartIds[0];
-            ArcMuzzle muzzle = control.Weapon.Muzzles.First(candidate => candidate.PartId == part);
-            return ArcGunnery.Muzzle(motion.Ground?.GunPose ?? arcs.Pose(arc), muzzle.Transform);
+            return control.Weapon.Muzzles.First(candidate => candidate.PartId == part);
         }
 
         // The target while it is in the raid and up: a downed or dead player is out of the fight, and no bullet reaches it.

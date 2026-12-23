@@ -89,8 +89,8 @@ public sealed partial class WorldArcs
     }
 
     // The players and the other ARCs an ARC's explosion reaches.
-    private ArcBlastHits? Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin) =>
-        Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], Bodies.Where(other => other.Index != arc.Index));
+    private ArcBlastHits? Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin, bool itself = false) =>
+        Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], Bodies.Where(other => itself || other.Index != arc.Index));
 
     // Reports the players an ARC's explosion hits and deals its damage to the ARCs it hits.
     private void Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now, ArcDamageType type = ArcDamageType.Explosive)
