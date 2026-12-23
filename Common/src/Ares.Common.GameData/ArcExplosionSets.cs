@@ -60,7 +60,7 @@ public sealed class ArcExplosionSets
 
         bool valid = explosion.RequiredIntactness is >= 0 and <= 1
             && NonNegative(explosion.WindUpSeconds) && NonNegative(explosion.WindDownSeconds) && NonNegative(explosion.TimerSeconds)
-            && NonNegative(explosion.ReadySeconds)
+            && NonNegative(explosion.ReadySeconds) && double.IsFinite(explosion.RaisedBy)
             && explosion.Damage.Count > 0 && explosion.Damage.All(damage => Enum.IsDefined(damage.Type) && NonNegative(damage.Amount))
             && Valid(explosion.Area);
         if (!valid)

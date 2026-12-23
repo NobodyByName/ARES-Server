@@ -33,6 +33,7 @@ public sealed class GameDataSet
         ArcExplosions = new ArcExplosionSets(content.ArcExplosions, ArcDamage);
         ArcFlames = new ArcFlameSets(content.ArcFlames, ArcDamage);
         ArcRams = new ArcRamSets(content.ArcRams, ArcDamage);
+        ArcJumps = new ArcJumpSets(content.ArcJumps, ArcDamage);
         ArcShrapnel = new ArcShrapnelSets(content.ArcShrapnel, ArcDamage);
         ArcWalkers = new ArcWalkers(content.ArcWalkers, ArcDamage.ByClass);
         EnemyTables = ArcSpawnTables.EnemyTables(content);
@@ -91,6 +92,9 @@ public sealed class GameDataSet
 
     /// <summary>The rams of the ARCs.</summary>
     public ArcRamSets ArcRams { get; }
+
+    /// <summary>The jumps of the ARCs.</summary>
+    public ArcJumpSets ArcJumps { get; }
 
     /// <summary>The shrapnel blasts of the ARCs.</summary>
     public ArcShrapnelSets ArcShrapnel { get; }

@@ -44,7 +44,11 @@ public sealed record ArcExplosion(
     IReadOnlyList<ArcAttackDamage> Damage,
     BlastArea Area,
     IReadOnlyList<int> DestroyedPartIds,
-    double ReadySeconds = 0);
+    double ReadySeconds = 0)
+{
+    /// <summary>How far above the ARC's middle what shields from the blast is looked for, in centimetres (<c>OcclusionCheckZOffset</c> of a shockwave).</summary>
+    public double RaisedBy { get; init; }
+}
 
 /// <summary>The class defaults of the explosion scripts, which an ARC's explosion takes where its cooked objects set none.</summary>
 public static class ArcExplosionDefaults

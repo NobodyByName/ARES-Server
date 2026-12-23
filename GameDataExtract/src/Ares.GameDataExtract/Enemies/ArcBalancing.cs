@@ -1,6 +1,8 @@
+using Ares.GameDataExtract.Enemies.Abilities;
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Registry;
+using Ares.Structs.Game.Enemies;
 
 namespace Ares.GameDataExtract.Enemies;
 
@@ -30,6 +32,14 @@ internal sealed class ArcBalancing
         string entryName = className.EndsWith("_C", StringComparison.Ordinal) ? className[..^2] : className;
         return _entries.Value.GetValueOrDefault(entryName) ?? throw new InvalidDataException($"{arcClass}: no balancing entry is named {entryName}");
     }
+
+    /// <summary>The damage the parts of a capability have themselves.</summary>
+    /// <param name="capability">The capability.</param>
+    /// <param name="model">The damage model of its ARC.</param>
+    /// <returns>The damage.</returns>
+    /// <exception cref="UnsupportedCapabilityException">Its parts have more than one.</exception>
+    public ArcAttackDamage Damage(ArcCapability capability, ArcDamageModel model) => TraceProjectileReader.AttackDamage(
+        [.. capability.PartIds.Select(part => model.Parts[part].Tags)], TraceProjectileReader.DamageSections(Entry(capability.ArcClass)));
 
     private Dictionary<string, PropertyBag> Read()
     {

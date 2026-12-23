@@ -88,6 +88,47 @@ internal sealed class DamageEffectReader
     }
 
     /// <summary>
+    /// The effect classes a list member of an ability names and the damage they deal together; those that deal none, such as
+    /// one that only pushes, are among the classes.
+    /// </summary>
+    /// <param name="blueprints">Finds the member.</param>
+    /// <param name="defaults">The ability's class default object.</param>
+    /// <param name="member">The list of effects.</param>
+    /// <param name="own">The damage the attacking part has itself, which an effect may multiply.</param>
+    /// <returns>The class paths and the damage.</returns>
+    /// <exception cref="UnsupportedCapabilityException">No effect deals any damage.</exception>
+    public (string[] Effects, ArcAttackDamage[] Damage) ReadAll(ArcBlueprints blueprints, ExportRef defaults, string member, Func<ArcAttackDamage> own) =>
+        blueprints.ScriptHolder(defaults, member) is ({ } holder, { } package) ? ReadAll(defaults.Path, holder, package, member, own)
+            : throw new UnsupportedCapabilityException($"{defaults.Path} has no {member}");
+
+    /// <summary>The effect classes a list of <paramref name="holder"/>, stored in <paramref name="package"/>, names and the damage they deal together.</summary>
+    /// <exception cref="UnsupportedCapabilityException">No effect deals any damage.</exception>
+    public (string[] Effects, ArcAttackDamage[] Damage) ReadAll(string owner, PropertyBag holder, CookedPackage package, string member, Func<ArcAttackDamage> own)
+    {
+        ExportRef[] effects = [.. holder.Get<object[]>(member, []).Cast<ObjectReference>().Select(reference => _sources.Packages.Reference(package, reference.Value)).OfType<ExportRef>()];
+        List<ArcAttackDamage> damage = [];
+        foreach (ExportRef effect in effects)
+        {
+            PropertyBag[] modifiers = Modifiers(effect);
+            if (modifiers.Length == 0)
+            {
+                continue;
+            }
+
+            if (Array.TrueForAll(modifiers, modifier => Operation(modifier) == GameplayModifierOperation.MultiplyAdditive))
+            {
+                damage.Add(Scale(effect, own()));
+            }
+            else
+            {
+                damage.AddRange(Read(effect));
+            }
+        }
+
+        return damage.Count > 0 ? ([.. effects.Select(effect => effect.Path)], [.. damage]) : throw new UnsupportedCapabilityException($"{owner} has no {member} that deal damage");
+    }
+
+    /// <summary>
     /// The damage of each type the effect class <paramref name="effectClass"/> deals, as <see cref="Read"/>, and whether that
     /// is what it deals at the full speed of who deals it: a share of it at a lower speed.
     /// </summary>

@@ -204,6 +204,11 @@ public static class GameTables
     public const string ArcRams = "arc-rams.json";
 
     /// <summary>
+    /// The jumps of the ARCs the servers spawn that jump at their target (<see cref="ArcJumpSet"/>), ordered by ARC class path (ordinal).
+    /// </summary>
+    public const string ArcJumps = "arc-jumps.json";
+
+    /// <summary>
     /// The shrapnel blasts of the ARCs the servers spawn that have any (<see cref="ArcShrapnelSet"/>), ordered by ARC class path (ordinal).
     /// </summary>
     public const string ArcShrapnel = "arc-shrapnel.json";

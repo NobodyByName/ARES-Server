@@ -157,6 +157,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.ArcRams"/>.</summary>
     public ImmutableArray<ArcRamSet> ArcRams { get; init; } = [];
 
+    /// <summary><see cref="GameTables.ArcJumps"/>.</summary>
+    public ImmutableArray<ArcJumpSet> ArcJumps { get; init; } = [];
+
     /// <summary><see cref="GameTables.ArcShrapnel"/>.</summary>
     public ImmutableArray<ArcShrapnelSet> ArcShrapnel { get; init; } = [];
 

@@ -63,8 +63,7 @@ internal sealed class ArcShrapnelReader
             {
                 try
                 {
-                    ArcAttackDamage damage = TraceProjectileReader.AttackDamage([.. capability.PartIds.Select(part => model.Parts[part].Tags)],
-                        TraceProjectileReader.DamageSections(_balancing.Entry(capability.ArcClass)));
+                    ArcAttackDamage damage = _balancing.Damage(capability, model);
                     ExportRef mesh = _weapons.Style(_blueprints.Export(capability.ArcClass)).Mesh;
                     blasts.Add(Blast(capability, damage, [.. capability.PartIds.Select(part => TraceProjectileReader.Middle(model.Parts[part], mesh))]));
                 }

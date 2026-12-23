@@ -18,7 +18,7 @@ namespace Ares.GameDataExtract.Tests;
 /// The explosion of an ARC whose parts are a root, a frame and a hull: a turret state machine winds it up, its ability has
 /// a timer, and the explode service of its parent class names the damage effect, the sphere and the part it breaks. The
 /// same ARC can ram instead: a state machine that is no turret winds it up, and its damage goes by its speed. Or it throws
-/// shrapnel, whose damage is its part's.
+/// shrapnel, whose damage is its part's. Or it lets out a shockwave or jumps, whose ability holds all of it.
 /// </summary>
 public sealed class ArcExplosionReaderTests
 {
@@ -30,6 +30,8 @@ public sealed class ArcExplosionReaderTests
     private const string ArcScript = Script + "NuConstructable";
     private const string RamScript = Script + "MoveToAbilityAsRam";
     private const string ShrapnelScript = Script + "PioneerShrapnelBlastProjectileAbility";
+    private const string ShockwaveScript = Script + "ShockwaveAbility";
+    private const string JumpScript = Script + "MultiStagedRocketJumpAbility";
     private const string EffectScript = GameplayEffectSchemas.GameplayEffectClass;
     private const string SpeedScript = Script + "PioneerVelocityDamageModMagnitudeCalculation";
     private const string CurveScript = "/Script/Engine.CurveFloat";
@@ -47,6 +49,8 @@ public sealed class ArcExplosionReaderTests
     private const string Ability = "/Game/GA_Explode";
     private const string Ram = "/Game/GA_Ram";
     private const string Shrapnel = "/Game/GA_Shrapnel";
+    private const string Shockwave = "/Game/GA_Shockwave";
+    private const string Jump = "/Game/GA_Jump";
     private const string Effect = "/Game/GE_Blast";
     private const string Sphere = "/Game/GETT_Blast";
     private const string Curve = "/Game/Curve_Blast";
@@ -165,6 +169,45 @@ public sealed class ArcExplosionReaderTests
         Assert.Contains("multiply", Assert.Throws<UnsupportedCapabilityException>(() => ReadShrapnel(ArcDamageType.Blunt, GameplayModifierOperation.Override)).Message,
             StringComparison.Ordinal);
 
+    [Fact]
+    public void A_shockwave_takes_its_values_from_the_state_machine_and_the_ability()
+    {
+        (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("ExplosiveDamage", GameplayModifierOperation.Override, false, false, true, false);
+        ArcCapability capability = new($"{Arc}.Arc_C", 2, "Self Destruct", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Shockwave]), "UShockwaveAbility");
+        ArcExplosion wave = new ArcExplosionReader(sources).Explosion(capability, Model());
+
+        Assert.Equal((2, 0.5, 0.75, 0.0), (wave.CapabilityId, wave.WindUpSeconds, wave.ReadySeconds, wave.TimerSeconds));
+        Assert.Equal((2500.0, true, 150.0), (wave.Area.Radius, wave.Area.Occluded, wave.RaisedBy));
+        Assert.All(wave.Area.Falloff, key => Assert.Equal(1, key.Value));
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Explosive, 60), Assert.Single(wave.Damage));
+        Assert.Equal([1], wave.DestroyedPartIds);
+    }
+
+    [Fact]
+    public void A_jump_takes_its_values_from_the_state_machine_and_the_ability_and_the_rest_from_its_script()
+    {
+        ArcJump jump = ReadJump(GameplayModifierOperation.Override);
+
+        Assert.Equal((0, "Jump", 0.5, 0.75, false), (jump.CapabilityId, jump.Name, jump.WindUpSeconds, jump.ReadySeconds, jump.Frees));
+        Assert.Equal((350.0, 6.2, 450.0), (jump.HeightAboveTarget, jump.FallFactor, jump.Area.Radius));
+        Assert.Equal((ArcJumpDefaults.MaxLaunchAngle, ArcJumpDefaults.MaxLaunchSpeed, ArcJumpDefaults.Contacts), (jump.MaxLaunchAngle, jump.MaxLaunchSpeed, jump.Contacts));
+        Assert.Equal([new FloatCurveKey(500, 1.25f, CurveInterpolation.Linear, 0, 0), new FloatCurveKey(4000, 2.5f, CurveInterpolation.Cubic, 0.5f, 0.5f)], jump.Airtime);
+        Assert.Empty(jump.Prediction);
+        Assert.Equal([$"{Effect}.GE_Blast_C"], jump.HitEffects);
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 60), Assert.Single(jump.Damage));
+    }
+
+    [Fact]
+    public void A_jump_whose_effect_multiplies_damage_deals_that_much_of_its_parts_own() =>
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 85 * 60), Assert.Single(ReadJump(GameplayModifierOperation.MultiplyAdditive).Damage));
+
+    private static ArcJump ReadJump(GameplayModifierOperation operation)
+    {
+        (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("PhysicalDamage", operation, false, false, true, false);
+        ArcCapability capability = new($"{Arc}.Arc_C", 0, "Jump", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Jump]), "UMultiStagedRocketJumpAbility");
+        return new ArcJumpReader(sources).Jump(capability, () => new ArcAttackDamage(ArcDamageType.Blunt, 85));
+    }
+
     private static ArcShrapnel ReadShrapnel(ArcDamageType type, GameplayModifierOperation operation = GameplayModifierOperation.MultiplyAdditive)
     {
         (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("ExplosiveDamage", operation, false, false, true, false);
@@ -183,10 +226,12 @@ public sealed class ArcExplosionReaderTests
         bool fromBall = false, bool plain = false, bool bySpeed = false)
     {
         (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources(attribute, operation, checksTeam, fromBall, plain, bySpeed);
-        ArcDamageModel model = new($"{Arc}.Arc_C", 1, [Part(0, "Root"), Part(1, "Frame", FrameTag), Part(2, "Hull", "Part.Decorator.ID.Hull")], [], []);
+        ArcDamageModel model = Model();
         ArcCapability capability = new(model.ArcClass, 0, "Explode", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Ability]), "UExplodeAbility");
         return new ArcExplosionReader(sources).Explosion(capability, model);
     }
+
+    private static ArcDamageModel Model() => new($"{Arc}.Arc_C", 1, [Part(0, "Root"), Part(1, "Frame", FrameTag), Part(2, "Hull", "Part.Decorator.ID.Hull")], [], []);
 
     private static (ItemSources Sources, Dictionary<string, CookedPackage> Packages) Sources(string attribute, GameplayModifierOperation operation, bool checksTeam, bool fromBall,
         bool plain, bool bySpeed)
@@ -207,6 +252,13 @@ public sealed class ArcExplosionReaderTests
                     .. Header(ShrapnelScript, "MuzzleSpeed", "ProjectileClass", "ShockwaveDamageEffect", "ShockwaveRadius"), .. BitConverter.GetBytes(15000.0),
                     .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(300.0), .. Trailer(),
                 ], [Effect]),
+            [Shockwave] = Blueprint(Shockwave, "GA_Shockwave", Native(ShockwaveScript), Wave(), [Effect], extraNames: [FrameTag]),
+            [Jump] = Blueprint(Jump, "GA_Jump", Native(JumpScript),
+                [
+                    .. Header(JumpScript, "Stage1_HeightAboveTarget", "DistToTargetToStage1_Airtime", "Stage2_GFactor", "LandingSphereTraceRadius", "HitEffects"),
+                    .. BitConverter.GetBytes(350.0), .. OwnCurve(), .. BitConverter.GetBytes(6.2), .. BitConverter.GetBytes(450.0),
+                    .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(-2), .. Trailer(),
+                ], [Effect]),
             [Effect] = DamageEffect(attribute, operation, bySpeed),
             [Sphere] = Blueprint(Sphere, "GETT_Blast", Native(SphereScript),
                 [
@@ -217,7 +269,8 @@ public sealed class ArcExplosionReaderTests
             [Turret] = Machine(plain),
             [Graph] = GraphMachine(),
         };
-        string[] scripts = [MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, SpeedScript, RamScript, ShrapnelScript, GeneratedClass, GraphStruct];
+        string[] scripts = [MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, SpeedScript, RamScript, ShrapnelScript, ShockwaveScript, JumpScript,
+            GeneratedClass, GraphStruct];
         PackageCache cache = new(packages.GetValueOrDefault, scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
         return (new ItemSources(cache, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current), packages);
     }
@@ -254,6 +307,39 @@ public sealed class ArcExplosionReaderTests
             supers: new Dictionary<int, PackageObjectIndex> { [0] = Native(ArcScript) }));
     }
 
+    /// <summary>A shockwave of 25 m that destroys the ARC's frame at its end; the name after the package's own is the frame's tag.</summary>
+    private static byte[] Wave()
+    {
+        StructSchema wave = Schema(ShockwaveScript).At(IndexOf(Schema(ShockwaveScript), "Parameters")).Field!.Type.Struct!;
+        (string Name, byte[] Value)[] members =
+        [
+            ("EndRadius", BitConverter.GetBytes(2500.0)),
+            ("OcclusionCheckZOffset", BitConverter.GetBytes(150.0)),
+            ("HitEffects", [.. BitConverter.GetBytes(1), .. BitConverter.GetBytes(-2)]),
+            ("bSelfDestructOnEnd", [1]),
+            ("SelfDestructPartQuery", FrameQuery(3)),
+        ];
+        (int Index, byte[] Value)[] stored = [.. members.Select(member => (IndexOf(wave, member.Name), member.Value)).OrderBy(member => member.Item1)];
+        return
+        [
+            .. Header(ShockwaveScript, "Parameters"),
+            .. PropertyBlocks.Header([.. stored.Select(member => member.Index)]), .. stored.SelectMany(member => member.Value), .. Trailer(),
+        ];
+    }
+
+    /// <summary>A curve an object keeps itself: a linear key, then a cubic one, and no handles.</summary>
+    private static byte[] OwnCurve() =>
+    [
+        .. PropertyBlocks.Header(0), .. PropertyBlocks.Header(0, 4), .. BitConverter.GetBytes(2),
+        .. CurveKey(0, 500, 1.25f, 0), .. CurveKey(2, 4000, 2.5f, 0.5f),
+    ];
+
+    private static byte[] CurveKey(byte interpolation, float time, float value, float tangent) =>
+    [
+        interpolation, 0, 0, .. BitConverter.GetBytes(time), .. BitConverter.GetBytes(value), .. BitConverter.GetBytes(tangent), .. BitConverter.GetBytes(0f),
+        .. BitConverter.GetBytes(tangent), .. BitConverter.GetBytes(0f),
+    ];
+
     /// <summary>A tag query that matches the tag at <paramref name="name"/> of the name map.</summary>
     private static byte[] FrameQuery(int name)
     {
@@ -286,20 +372,11 @@ public sealed class ArcExplosionReaderTests
     }
 
     /// <summary>A falloff curve: full up to 0.8 of the radius, then down to 0.8 of the damage.</summary>
-    private static byte[] FalloffCurve()
-    {
-        return
-        [
-            .. PropertyBlocks.Header(0), .. PropertyBlocks.Header(0), .. BitConverter.GetBytes(3),
-            .. Key(0, 0, 1, 0), .. Key(2, 0.8f, 1, 0.5f), .. Key(2, 1, 0.8f, -2), .. Trailer(),
-        ];
-
-        static byte[] Key(byte interpolation, float time, float value, float tangent) =>
-        [
-            interpolation, 0, 0, .. BitConverter.GetBytes(time), .. BitConverter.GetBytes(value), .. BitConverter.GetBytes(tangent), .. BitConverter.GetBytes(0f),
-            .. BitConverter.GetBytes(tangent), .. BitConverter.GetBytes(0f),
-        ];
-    }
+    private static byte[] FalloffCurve() =>
+    [
+        .. PropertyBlocks.Header(0), .. PropertyBlocks.Header(0), .. BitConverter.GetBytes(3),
+        .. CurveKey(0, 0, 1, 0), .. CurveKey(2, 0.8f, 1, 0.5f), .. CurveKey(2, 1, 0.8f, -2), .. Trailer(),
+    ];
 
     /// <summary>A turret state machine, or a plain one that waits before it activates.</summary>
     private static CookedPackage Machine(bool plain)

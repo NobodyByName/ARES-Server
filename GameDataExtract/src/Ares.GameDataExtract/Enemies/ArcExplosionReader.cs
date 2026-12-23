@@ -18,24 +18,29 @@ namespace Ares.GameDataExtract.Enemies;
 internal sealed record ArcExplosionData(ImmutableArray<ArcExplosionSet> Sets, ImmutableArray<SkippedArcCapability> Skipped);
 
 /// <summary>
-/// Reads the explosions of ARC classes: the capabilities whose ability derives from the explode ability script. The wind-up
+/// Reads the explosions of ARC classes: the capabilities whose ability derives from the explode or the shockwave ability script. The wind-up
 /// comes from the capability's state machine (see <see cref="TurretStateMachineReader"/>) and the timer from the ability.
 /// What the blast does is in the ARC's explode service, a component of its class: the damage effect (see
 /// <see cref="DamageEffectReader"/>), the sphere it reaches and the parts it breaks. Values no object stores take
-/// <see cref="ArcExplosionDefaults"/>. An explosion with settings that change who it damages or how, and that this reader
+/// <see cref="ArcExplosionDefaults"/>. A shockwave has all of that in its ability. An explosion with settings that change who it damages or how, and that this reader
 /// does not read, is left out and listed with the reason.
 /// </summary>
 internal sealed class ArcExplosionReader
 {
     private const string ExplodeAbility = "UExplodeAbility";
+    private const string ShockwaveAbility = "UShockwaveAbility";
     private const string ExplodeService = "UPioneerConstructableExplodeService";
     private const string SphereTargetType = "UPioneerSphereTargetType";
     private const string Settings = "DefaultPartExplosionSettings";
     private const string FalloffCurve = "DamageFalloffCurve";
     private const string ActivationPattern = "ActivationPattern";
 
+    /// <summary>The falloff of a blast that does not weaken.</summary>
+    internal static IReadOnlyList<FloatCurveKey> EvenFalloff { get; } = [new(0, 1, CurveInterpolation.Linear, 0, 0), new(1, 1, CurveInterpolation.Linear, 0, 0)];
+
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
+    private readonly ArcBalancing _balancing;
     private readonly ArcCapabilityReader _capabilities;
     private readonly TurretStateMachineReader _stateMachines;
     private readonly DamageEffectReader _effects;
@@ -45,6 +50,7 @@ internal sealed class ArcExplosionReader
     {
         _sources = sources;
         _blueprints = new ArcBlueprints(sources);
+        _balancing = new ArcBalancing(sources);
         _capabilities = new ArcCapabilityReader(sources);
         _stateMachines = new TurretStateMachineReader(sources);
         _effects = new DamageEffectReader(sources);
@@ -81,7 +87,7 @@ internal sealed class ArcExplosionReader
         return new ArcExplosionData([.. sets], [.. skipped]);
     }
 
-    private bool Explodes(ArcCapability capability) => capability.AbilityScript is { } script && _sources.Derives(script, ExplodeAbility);
+    private bool Explodes(ArcCapability capability) => capability.AbilityScript is { } script && (_sources.Derives(script, ExplodeAbility) || _sources.Derives(script, ShockwaveAbility));
 
     /// <summary>The explosion of <paramref name="capability"/>, whose ability explodes, of the ARC of <paramref name="model"/>.</summary>
     /// <exception cref="UnsupportedCapabilityException">It has settings this reader does not read.</exception>
@@ -99,6 +105,11 @@ internal sealed class ArcExplosionReader
         if (isTurret && machine.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null) is { } pattern && !ActivatesOnce(pattern))
         {
             throw new UnsupportedCapabilityException($"{machineClass.Path} activates its ability more than once");
+        }
+
+        if (capability.AbilityScript is { } script && _sources.Derives(script, ShockwaveAbility))
+        {
+            return Shockwave(capability, model, abilityClass, machineClass, machine);
         }
 
         ExportRef service = Service(_blueprints.Export(capability.ArcClass));
@@ -134,6 +145,41 @@ internal sealed class ArcExplosionReader
             Area(Reference(settings, "TargetType", package)),
             [.. model.Parts.Where(part => destroyed?.Matches(part.Tags) ?? false).Select(part => part.PartId)],
             isTurret ? 0 : ArcDamageModelReader.Number(machine, TurretStateMachineReader.ReadyTime, 0));
+    }
+
+    // A shockwave around the ARC, whose ability holds all of it; one that destroys the ARC at its end breaks the parts it names.
+    private ArcExplosion Shockwave(ArcCapability capability, ArcDamageModel model, ExportRef abilityClass, ExportRef machineClass, PropertyBag machine)
+    {
+        ExportRef defaults = ArcBlueprints.ClassDefault(abilityClass);
+        if (_blueprints.ScriptHolder(defaults, "Parameters") is not ({ } holder, { } package))
+        {
+            throw new UnsupportedCapabilityException($"{abilityClass.Path} has no parameters");
+        }
+
+        PropertyBag wave = holder.Get<PropertyBag>("Parameters");
+        (string[] effects, ArcAttackDamage[] damage) = _effects.ReadAll(abilityClass.Path, wave, package, "HitEffects", () => _balancing.Damage(capability, model));
+        GameplayTagQuery? destroyed = wave.Get("bSelfDestructOnEnd", false) && wave.Get<PropertyBag?>("SelfDestructPartQuery", null) is { } query ? GameplayTagQuery.Of(query) : null;
+        ExportRef? curve = wave.Get("bHasDamageFalloff", false) ? Reference(wave, "DamageFalloff", package) : null;
+        return new ArcExplosion(
+            capability.Id,
+            capability.Name,
+            capability.PartIds,
+            capability.RequiredIntactness,
+            capability.RequireTargetToStart,
+            machineClass.Path,
+            ArcDamageModelReader.Number(machine, TurretStateMachineReader.WindUpTime, 0),
+            ArcDamageModelReader.Number(machine, TurretStateMachineReader.WindDownTime, 0),
+            abilityClass.Path,
+            0,
+            effects[0],
+            damage,
+            new BlastArea(abilityClass.Path, ArcDamageModelReader.Number(wave, "EndRadius", 0), curve is { } keys ? CurveKeyReader.ReadUnweighted(keys.Package, keys.Export) : EvenFalloff,
+                Occluded: true),
+            [.. model.Parts.Where(part => destroyed?.Matches(part.Tags) ?? false).Select(part => part.PartId)],
+            ArcDamageModelReader.Number(machine, TurretStateMachineReader.ReadyTime, 0))
+        {
+            RaisedBy = ArcDamageModelReader.Number(wave, "OcclusionCheckZOffset", 0),
+        };
     }
 
     /// <summary>The explode service of the class <paramref name="classExport"/> or of its nearest parent Blueprint class that has one.</summary>
