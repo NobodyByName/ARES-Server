@@ -56,41 +56,7 @@ public static class ArcDamageCalculator
     /// A float curve's value at <paramref name="time"/>: the first key's value before it, the last key's after it, else
     /// as the earlier key of the segment interpolates; <paramref name="fallback"/> without keys.
     /// </summary>
-    public static double Evaluate(IReadOnlyList<FloatCurveKey> keys, double time, double fallback)
-    {
-        ArgumentNullException.ThrowIfNull(keys);
-        if (keys.Count == 0)
-        {
-            return fallback;
-        }
-
-        if (time <= keys[0].Time)
-        {
-            return keys[0].Value;
-        }
-
-        if (time >= keys[^1].Time)
-        {
-            return keys[^1].Value;
-        }
-
-        int next = 1;
-        while (keys[next].Time <= time)
-        {
-            next++;
-        }
-
-        FloatCurveKey from = keys[next - 1];
-        FloatCurveKey to = keys[next];
-        double span = to.Time - from.Time;
-        double alpha = (time - from.Time) / span;
-        return from.Interpolation switch
-        {
-            CurveInterpolation.Linear => from.Value + ((to.Value - from.Value) * alpha),
-            CurveInterpolation.Cubic => Bezier(from.Value, from.Value + (from.LeaveTangent * span / 3), to.Value - (to.ArriveTangent * span / 3), to.Value, alpha),
-            _ => from.Value,
-        };
-    }
+    public static double Evaluate(IReadOnlyList<FloatCurveKey> keys, double time, double fallback) => FloatCurve.Evaluate(keys, time, fallback);
 
     /// <summary>
     /// The collision class of a collision whose impulse per kilogram of the ARC is <paramref name="impulsePerMass"/>: the
@@ -197,12 +163,6 @@ public static class ArcDamageCalculator
 
         application.Destroy(partId);
         return application.Outcome(before, before, ArcDamageSeverity.Normal);
-    }
-
-    private static double Bezier(double p0, double p1, double p2, double p3, double alpha)
-    {
-        double inverse = 1 - alpha;
-        return (inverse * inverse * inverse * p0) + (3 * inverse * inverse * alpha * p1) + (3 * inverse * alpha * alpha * p2) + (alpha * alpha * alpha * p3);
     }
 
     /// <summary>
