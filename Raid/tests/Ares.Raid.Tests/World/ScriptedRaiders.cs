@@ -1,3 +1,4 @@
+using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 
@@ -28,9 +29,9 @@ internal class ScriptedRaiders
 
     public double World => First.Raid.WorldSeconds(_now);
 
-    public ScriptedPlayer Join(long id)
+    public ScriptedPlayer Join(long id, PlayerLoadout? loadout = null)
     {
-        ScriptedPlayer player = new(First, id);
+        ScriptedPlayer player = new(First, id, loadout);
         Enter(player);
         return player;
     }

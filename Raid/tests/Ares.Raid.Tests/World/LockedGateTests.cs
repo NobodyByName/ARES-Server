@@ -1,8 +1,10 @@
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Loot;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
@@ -17,6 +19,7 @@ public sealed class LockedGateTests
 {
     private const string Condition = "LockedGate";
     private const string PrinterTag = "Loot.Container.CodePrinter";
+    private const string ExpiredCode = "DA_Item_Salvage_ExpiredSecurityCode";
     private const int Consoles = 4;
 
     // The first free slot of the standard backpack.
@@ -79,6 +82,9 @@ public sealed class LockedGateTests
         LootStates states = player.Raid.LootStates;
         LootContainer printer = Printers(player)[0];
         Assert.True(printer.Class.HoldsEverySearch);
+
+        // Nobody can put something in, so an emptied printer stays empty until it prints.
+        Assert.True(printer.Class.TakeOnly);
         double reset = printer.Class.ResetSeconds!.Value;
         ContainerItem code = Assert.Single(states.Items(printer.Index).OfType<ContainerItem>());
 
@@ -186,22 +192,129 @@ public sealed class LockedGateTests
         Assert.Equal(default, player.Raid.Circuits.Get(1));
     }
 
-    // A player who has not possessed their character yet, with every code when asked.
-    private static ScriptedPlayer Player(bool condition = true, bool codes = false)
+    [Fact]
+    public void Two_players_use_two_consoles_at_once_but_never_the_same_one()
+    {
+        ScriptedRaiders raid = new(Player(codes: true));
+        ScriptedPlayer player = raid.First;
+        ScriptedPlayer other = raid.Join(43, WithCodes(43));
+        PowerCircuitStates circuits = player.Raid.Circuits!;
+        ulong shared = AtConsole(raid, player, 0);
+        AtConsole(raid, other, 0);
+        raid.Press(player, shared);
+        raid.Press(other, shared);
+        raid.Run(0.3);
+        Assert.Equal(player.Member.Id, circuits.Get(0).Hold?.Player);
+        raid.Run(circuits.Switch(0).Interaction.EndsAt(0) + PlayerChannels.BreachEndingSeconds + 0.5);
+        Assert.True(circuits.Get(0).Engaged);
+        Assert.Equal((0, 1), (Codes(player, 0), Codes(other, 0)));
+
+        ulong first = AtConsole(raid, player, 1);
+        ulong second = AtConsole(raid, other, 2);
+        raid.Press(player, first);
+        raid.Press(other, second);
+        raid.Run(0.3);
+        Assert.Equal(player.Member.Id, circuits.Get(1).Hold?.Player);
+        Assert.Equal(43, circuits.Get(2).Hold?.Player);
+        raid.Run(Math.Max(circuits.Switch(1).Interaction.EndsAt(0), circuits.Switch(2).Interaction.EndsAt(0)) + 0.5);
+        Assert.Equal((true, true, 3), (circuits.Get(1).Engaged, circuits.Get(2).Engaged, circuits.Get(Consoles).Activations));
+        Assert.Equal((0, 1, 1, 0), (Codes(player, 1), Codes(player, 2), Codes(other, 1), Codes(other, 2)));
+        Assert.Equal($"ready={Consoles + 1} on=3 own=2 missingItems=0", player.Channels.Circuits);
+    }
+
+    [Fact]
+    public void A_player_who_disconnects_leaves_the_console_to_the_others_and_keeps_the_code()
+    {
+        ScriptedRaiders raid = new(Player(codes: true));
+        ScriptedPlayer player = raid.First;
+        ScriptedPlayer other = raid.Join(43, WithCodes(43));
+        PowerCircuitStates circuits = player.Raid.Circuits!;
+        ulong console = AtConsole(raid, other, 0);
+        AtConsole(raid, player, 0);
+        raid.Press(other, console);
+        raid.Run(0.3);
+        Assert.Equal(43, circuits.Get(0).Hold?.Player);
+        raid.Disconnect(other);
+        raid.Run(circuits.Switch(0).Interaction.EndsAt(0) + 0.5);
+        Assert.Equal((default, 1), (circuits.Get(0), Codes(other, 0)));
+
+        raid.Press(player, console);
+        raid.Run(circuits.Switch(0).Interaction.EndsAt(0) + 0.5);
+        Assert.Equal((true, 0), (circuits.Get(0).Engaged, Codes(player, 0)));
+    }
+
+    [Fact]
+    public void A_code_expires_when_its_owner_extracts()
+    {
+        ScriptedPlayer player = Player(codes: true);
+        RaidInventory inventory = player.Member.Inventory;
+        Assert.All(Enumerable.Range(0, Consoles), console => Assert.Equal(1, Codes(player, console)));
+
+        IReadOnlyList<CarriedItem> home = inventory.CarriedHome(RaidOutcomes.Extracted);
+        long expired = RealGameData.Data.Items.ByTechnicalName[ExpiredCode].AssetId;
+        Assert.Equal(Enumerable.Range(FreeSlot, Consoles), home.Where(item => item.Item.GameAssetId == expired).Select(item => item.Slot).Order());
+        long[] codes = [.. s_raid.Value!.Map.PowerCircuits[0].Switches.Select(console => Item(console).AssetId)];
+        Assert.DoesNotContain(home, item => codes.Contains(item.Item.GameAssetId));
+
+        // The rest comes home as it is.
+        Assert.Equal(inventory.CarriedHome(RaidOutcomes.Returned).Where(item => !codes.Contains(item.Item.GameAssetId)).Select(item => item.Item.InstanceId).Order(StringComparer.Ordinal),
+            home.Where(item => item.Item.GameAssetId != expired).Select(item => item.Item.InstanceId).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Every_printer_stands_whatever_the_loot_value_of_its_area()
+    {
+        LootSpawnSettings poor = Settings with { AreaMultipliers = Enum.GetValues<PointOfInterestLootValue>().ToDictionary(value => value, _ => 0.0) };
+        ScriptedPlayer player = Player(spawn: poor);
+        Assert.Equal(2 * Consoles, Printers(player).Length);
+        Assert.Empty(player.Raid.MissingSwitchItems());
+    }
+
+    [Fact]
+    public void A_raid_names_the_codes_its_loot_settings_leave_out()
+    {
+        ScriptedPlayer player = Player(spawn: Settings with { Chances = new Dictionary<string, double>() });
+        Assert.Empty(Printers(player));
+        Assert.Equal([.. s_raid.Value!.Map.PowerCircuits[0].Switches.Select(console => Item(console).TechnicalName)], player.Raid.MissingSwitchItems());
+        Assert.Empty(Player(condition: false).Raid.MissingSwitchItems());
+    }
+
+    private static LootSpawnSettings Settings
+    {
+        get
+        {
+            Require();
+            return s_raid.Value!.LootSpawn;
+        }
+    }
+
+    private static void Require()
     {
         RealGameData.Require();
         Assert.SkipWhen(s_raid.Value is null, "the game data has no map with a power circuit");
-        PlayerLoadout loadout = InventoryTests.StandardLoadout();
-        if (codes)
-        {
-            string[] classes = [.. s_raid.Value.Map.PowerCircuits[0].Switches.Select(console => Assert.Single(console.RequiredItems).ItemClass)];
-            loadout = classes.Index().Aggregate(loadout, (filled, item) => DoorUnlockTests.WithBackpackItem(filled,
-                RealGameData.Data.Items.All.First(candidate => candidate.ItemClass == item.Item).AssetId, FreeSlot + item.Index));
-        }
+    }
+
+    // A player who has not possessed their character yet, with every code when asked.
+    private static ScriptedPlayer Player(bool condition = true, bool codes = false, LootSpawnSettings? spawn = null)
+    {
+        Require();
+        RaidGameData raid = s_raid.Value!;
 
         // The rules of real raids: those of the tests leave out the containers the map places.
-        return new ScriptedPlayer(loadout: loadout, lootRules: LootSpawnRules.Of(s_raid.Value.Map, s_raid.Value.LootSpawn), gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
+        return new ScriptedPlayer(loadout: codes ? WithCodes(42) : InventoryTests.StandardLoadout(), lootRules: LootSpawnRules.Of(raid.Map, spawn ?? raid.LootSpawn),
+            gameData: raid, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
     }
+
+    // The standard loadout of a player with the code of every console in the backpack.
+    private static PlayerLoadout WithCodes(long player) => s_raid.Value!.Map.PowerCircuits[0].Switches.Index()
+        .Aggregate(InventoryTests.StandardLoadout() with { UserId = player }, (filled, console) => DoorUnlockTests.WithBackpackItem(filled, Item(console.Item).AssetId, FreeSlot + console.Index));
+
+    // The item a console asks for.
+    private static ItemDefinition Item(PowerSwitchPlacement console) =>
+        RealGameData.Data.Items.All.First(candidate => candidate.ItemClass == Assert.Single(console.RequiredItems).ItemClass);
+
+    // How many codes of a console a player carries.
+    private static int Codes(ScriptedPlayer player, int console) => player.Member.Inventory.Carrying(player.Raid.CircuitCatalog!.Keys(console)[0].AssetIndexes);
 
     private static LootContainer[] Printers(ScriptedPlayer player) =>
         [.. player.Raid.Loot.Containers.Where(container => container.Tag?.StartsWith(PrinterTag, StringComparison.Ordinal) == true)];
