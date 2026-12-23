@@ -85,6 +85,9 @@ internal sealed partial class PlayerPawnFrames
     private ObservedInteractNodes _observedNodes;
     private uint _shownCount;
 
+    // The latest movement this connection published for the other players.
+    private PlayerMotion? _published;
+
     /// <summary>Pawn blackboard frames sent (the first frame and focus updates).</summary>
     public int BlackboardFrames { get; private set; }
 
@@ -679,11 +682,43 @@ internal sealed partial class PlayerPawnFrames
         member.Grabs.Moves(character.Rolling, world);
         PawnInteraction? shown = _shown is { } interaction ? OnCharacterClock(interaction.At(world)) : null;
         (_observedNodes, character) = _observedNodes.Apply(character, tick, shown, _shown?.Node, _shown is { } lining && world >= lining.Interaction.AlignedAt);
-        member.Publish(new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)) with { Cold = member.Cold?.Levels },
+        _published = new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)) with { Cold = member.Cold?.Levels },
             [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, timeOffset, shown)
         {
             Client = member.Client,
-        });
+        };
+        member.Publish(_published);
+    }
+
+    /// <summary>
+    /// The player's connection closed, so no input publishes their character any more: the interaction the others still see it
+    /// in ends, with its interact node, and the character stands where it was.
+    /// </summary>
+    /// <param name="member">The player.</param>
+    public void EndShownInteraction(RaidPlayer member)
+    {
+        ArgumentNullException.ThrowIfNull(member);
+        // A client that connected again publishes the character itself.
+        if (_published is not { } last || !ReferenceEquals(member.Motion, last)
+            || (_observedNodes.Layout is null && last.Interaction is not { Event: not (LastInteractionEvent.None or LastInteractionEvent.Succeeded or LastInteractionEvent.Failed) }))
+        {
+            return;
+        }
+
+        // A press ends by itself; a hold ends without its player.
+        LastInteractionEvent end = _shown switch
+        {
+            { Interaction.Event: LastInteractionEvent.Succeeded } or { SucceedsAt: not null } => LastInteractionEvent.Succeeded,
+            _ => LastInteractionEvent.Failed,
+        };
+        CharacterState? character = last.Motion.Character is { } seen && Movement?.State(last.Tick) is { } simulated ? seen with { Nodes = simulated.Nodes } : last.Motion.Character;
+        _published = last with
+        {
+            Tick = last.Tick + 1,
+            Motion = last.Motion with { Character = character },
+            Interaction = last.Interaction is { } interaction ? interaction with { Event = end } : null,
+        };
+        member.Publish(_published);
     }
 
     // Whether the character's cold is worth a frame: it went in or out, or its temperature moved and the last frame is a

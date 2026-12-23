@@ -218,9 +218,12 @@ internal sealed class PlayerDoors : IPlayerFamily
         _breach = breach with { Checked = Math.Max(breach.Checked, player.InputFrame ?? breach.Checked) };
     }
 
-    /// <summary>The character went down: its breach ends unsuccessfully, and the door can be breached again.</summary>
+    /// <summary>
+    /// The character was stunned or went down, or its player's connection closed: its breach ends unsuccessfully, and the door can
+    /// be breached again, unless its barricade had gone already.
+    /// </summary>
     /// <param name="player">The player's channels.</param>
-    /// <returns>Whether a breach ended.</returns>
+    /// <returns>Whether a breach ended unsuccessfully.</returns>
     public bool Interrupt(IPlayerChannelsContext player)
     {
         if (_breach is not { } breach)
@@ -228,14 +231,15 @@ internal sealed class PlayerDoors : IPlayerFamily
             return false;
         }
 
-        if (player.Raid.DoorStates.Breaching(breach.Door))
+        bool unfinished = player.Raid.DoorStates.Breaching(breach.Door);
+        if (unfinished)
         {
             player.Raid.DoorStates.CancelBreach(breach.Door);
         }
 
         _breach = null;
-        player.ShownInteractionEvent(LastInteractionEvent.Failed);
-        return true;
+        player.ShownInteractionEvent(unfinished ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
+        return unfinished;
     }
 
     /// <inheritdoc />

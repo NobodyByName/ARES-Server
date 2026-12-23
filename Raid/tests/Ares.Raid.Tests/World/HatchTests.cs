@@ -258,7 +258,7 @@ public sealed class HatchTests
     }
 
     // A possessed player whose client has every hatch, with or without a hatch key in the backpack.
-    private static (ScriptedPlayer Session, uint Frame, double At) AtHatches(bool withKey, MapCollision? collision = null)
+    internal static (ScriptedPlayer Session, uint Frame, double At) AtHatches(bool withKey, MapCollision? collision = null)
     {
         PlayerLoadout loadout = InventoryTests.StandardLoadout();
         if (withKey)

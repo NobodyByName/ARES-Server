@@ -503,8 +503,12 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             () => _bodyLoot.Release(this),
             () => _arcs.ReleaseWreck(this),
             () => _knockouts.Interrupt(this),
+            () => _doors.Interrupt(this),
             () => PlayerFieldWork.Stop(_member),
             DepartOrLeavePod,
+            () => _extraction.Interrupt(this),
+            () => _hatches.Interrupt(this),
+            () => _frames.EndShownInteraction(_member),
             () => _raid.ReleaseHolds(_member.Id),
             serverError ? LeaveAfterError : LeaveOnceOver,
         ];
