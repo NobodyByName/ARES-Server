@@ -77,6 +77,15 @@ public sealed partial class CharacterSimulation
         return State;
     }
 
+    /// <summary>Ends the character's aim on the coming tick, which the movement of the last one blocks.</summary>
+    public void EndAim()
+    {
+        if (State.HeldItem is { Zoom: true } held)
+        {
+            State = State with { HeldItem = HeldItemMovement.EndAim(held, State.SimulationSeconds + PawnBlackboard.TickSeconds) };
+        }
+    }
+
     /// <summary>Replaces the body, keeping the rest of the state.</summary>
     /// <param name="body">The body to continue from.</param>
     /// <returns>The resulting character state.</returns>

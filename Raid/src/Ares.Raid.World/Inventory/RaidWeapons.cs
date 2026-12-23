@@ -96,7 +96,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 return held;
             }
 
-            return held with
+            return Aimed(held, gun) with
             {
                 Weapon = true,
                 Fired = _firedFrame != 0 && _firedFrame == _frame,
@@ -160,7 +160,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         UseItem(input, frame, hand);
         TakeBufferedFireForHandItem(input, frame, hand);
-        UpdateFirearm(input, hand, reloadBlocked, mood.Zoom || input.SecondaryDown, aim, pellets);
+        UpdateFirearm(input, hand, reloadBlocked, mood, aim, pellets);
 
         // Each change of the switch fields (a phase, an item in hand, a node) gets a frame.
         (int, int, int, int, int, int, int) signature = Signature(frame, hand);
@@ -177,8 +177,16 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         _reloadDown = input.ReloadDown;
     }
 
+    /// <summary>The item in hand with what the gun in it says about aiming: every gun aims, and its holder walks meanwhile.</summary>
+    private HeldItemInput Aimed(HeldItemInput held, HeldFirearm gun) => held with
+    {
+        Item = held.Item with { WalkOnSecondaryUse = true, ZoomRetriggerDelaySeconds = Stats(gun).Firearm.ZoomRetriggerSeconds },
+        EnablesZoom = true,
+        ZoomAllowed = gun.AimAllowed,
+    };
+
     /// <summary>Puts away the guns that left the hand, then runs the reload and trigger of the one in it.</summary>
-    private void UpdateFirearm(WeaponInput input, HandState hand, bool reloadBlocked, bool zoomed, WeaponAim? aim, PelletHits? pellets)
+    private void UpdateFirearm(WeaponInput input, HandState hand, bool reloadBlocked, MoodInput mood, WeaponAim? aim, PelletHits? pellets)
     {
         uint frame = input.Frame;
         foreach (HeldFirearm putAway in _guns.Values.Where(gun => gun.PutAwayAt <= frame))
@@ -223,6 +231,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         }
 
         HeldFirearm gun = Get(equipped);
+        gun.AimAllowed = gun.AllowsAim(mood.Zoom);
+        bool zoomed = !mood.AimBlocked && HeldItemMovement.Aims(mood.Zoom, mood.SecondsSinceAim, Aimed(new HeldItemInput(HeldItemMovementParameters.Default), gun).With(input));
         Reload(gun, input, frame, reloadBlocked || interacting);
         (int, uint, int, int, int, double, Vector3D?, int) shown = gun.Shown;
         FiringTick tick = new(frame, gun, Stats(equipped), input, zoomed, _mood.Combat, aim, this) { Pellets = pellets };

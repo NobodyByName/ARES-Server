@@ -72,6 +72,7 @@ internal sealed class FirearmReader
             Number("BaseFireRate", WeaponItemDefaults.FireRate),
             Number("BaseReloadTime", WeaponItemDefaults.BaseReloadSeconds),
             Number("BaseCameraZoomTime", WeaponItemDefaults.ZoomSeconds),
+            Number("ZoomRetriggerDelay", WeaponItemDefaults.ZoomRetriggerSeconds),
             Number("PartialReloadDuration", WeaponItemDefaults.PartialReloadSeconds),
             Number("ReloadGraceTime", WeaponItemDefaults.ReloadGraceSeconds),
             Number("AutoReloadDelay", WeaponItemDefaults.AutoReloadDelaySeconds),

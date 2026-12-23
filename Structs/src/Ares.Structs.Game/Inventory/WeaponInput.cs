@@ -15,6 +15,16 @@ public readonly record struct WeaponInput(uint Frame, ulong Flags, ulong EquipTa
     public bool SecondaryDown => (Flags & (1UL << WeaponProtocol.SecondaryDownBit)) != 0;
     public bool SecondaryDownBefore => (Flags & (1UL << WeaponProtocol.SecondaryOldBit)) != 0;
 
+    public bool AllowSecondary => (Flags & (1UL << FirearmProtocol.AllowSecondaryBit)) != 0;
+    public bool ToggleAimDown => (Flags & (1UL << FirearmProtocol.ToggleAimDownBit)) != 0;
+    public bool ToggleAimDownBefore => (Flags & (1UL << FirearmProtocol.ToggleAimOldBit)) != 0;
+
+    /// <summary>Whether secondary use is held, by its own control or the one that toggles the aim.</summary>
+    public bool AnySecondaryDown => SecondaryDown || ToggleAimDown;
+
+    /// <summary>Whether secondary use went down with this frame, by either control.</summary>
+    public bool AnySecondaryPressed => AnySecondaryDown && !(SecondaryDownBefore || ToggleAimDownBefore);
+
     /// <summary>Whether secondary use went down with this frame.</summary>
     public bool SecondaryPressed => SecondaryDown && !SecondaryDownBefore;
 

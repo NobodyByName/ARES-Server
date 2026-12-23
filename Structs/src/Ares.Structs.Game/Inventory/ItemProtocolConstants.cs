@@ -35,6 +35,18 @@ public static class FirearmProtocol
     /// <summary>Weapon state flag set while a shot or aim press asks a looping reload to stop (<c>bWantExitReload</c>).</summary>
     public const ulong WantExitReloadMask = WeaponProtocol.ConsumeAmmoMask >> 1;
 
+    // The bits of the secondary use and of the aim toggle follow from the order in which the client's input class declares
+    // its flags, next to the known ones; no input that sets them has confirmed them.
+
+    /// <summary>Weapon input flag: the client allows the held item's secondary use (<c>bAllowSecondaryUseItem</c>); derived.</summary>
+    public const int AllowSecondaryBit = WeaponProtocol.AllowPrimaryBit + 1;
+
+    /// <summary>Weapon input flag: the control that toggles the aim is held (<c>bToggleZoomDown</c>); derived.</summary>
+    public const int ToggleAimDownBit = WeaponProtocol.ReloadOldBit + 3;
+
+    /// <summary>Weapon input flag: that control was held on the previous input (<c>bToggleZoomDownOld</c>); derived.</summary>
+    public const int ToggleAimOldBit = ToggleAimDownBit + 1;
+
     /// <summary>Weapon state (<c>EFireState</c>) waiting for the bolt cycle of a bolt-action firearm.</summary>
     public const int WaitForBoltActionState = 2;
 
@@ -105,6 +117,12 @@ public static class InventoryStateFields
     /// <summary>Flag set while a press of the primary control waits for the held item to start its use (<c>bBufferedPrimaryFire</c>).</summary>
     public const ulong BufferedPrimaryFireFlag = 1UL << 3;
 
+    /// <summary>Flag set while a press of the secondary control is held (<c>bBufferedSecondaryFire</c>).</summary>
+    public const ulong BufferedSecondaryFireFlag = 1UL << 4;
+
+    /// <summary>Flag set while the character aims (<c>bZoom</c>).</summary>
+    public const ulong ZoomFlag = 1UL << 5;
+
     /// <summary>Flag set while the held item forces its holder to walk (<c>bItemForceWalk</c>).</summary>
     public const ulong ItemForceWalkFlag = 1UL << 6;
 
@@ -113,6 +131,15 @@ public static class InventoryStateFields
     /// control (<c>BufferedFireStartTick</c>); it keeps its value once the buffer is taken.
     /// </summary>
     public const int BufferedFireStartTickField = 40;
+
+    /// <summary>Field holding the same time for the secondary control (<c>BufferedSecondaryFireStartTick</c>).</summary>
+    public const int BufferedSecondaryFireStartTickField = 41;
+
+    /// <summary>
+    /// Field holding the simulation time (biased, time units) at the end of the tick the latest aim ended on
+    /// (<c>ZoomCancelledTick</c>).
+    /// </summary>
+    public const int ZoomCancelledTickField = 42;
 
     /// <summary>
     /// Time units a buffered press of the primary control lasts after its latest buffering tick once the control is

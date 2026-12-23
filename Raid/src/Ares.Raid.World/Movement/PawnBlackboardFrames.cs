@@ -271,11 +271,18 @@ public static class PawnBlackboardFrames
 
                     break;
                 // The held item's forced walk and sprint block, which the inventory state keeps.
-                case WeaponProtocol.InventorySlot when motion.Character?.HeldItem is { } held:
+                case WeaponProtocol.InventorySlot when motion.Character is { HeldItem: { } held } holder:
                     ulong inventoryFlags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == InventoryStateFields.FlagsField)?.Value
                         ?? s_inventoryFlags.Default;
                     Replace(values, new PendulumIntegerValue(InventoryStateFields.FlagsField,
-                        held.ForceWalk ? inventoryFlags | InventoryStateFields.ItemForceWalkFlag : inventoryFlags & ~InventoryStateFields.ItemForceWalkFlag));
+                        (inventoryFlags & ~(InventoryStateFields.ItemForceWalkFlag | InventoryStateFields.ZoomFlag))
+                        | (held.ForceWalk ? InventoryStateFields.ItemForceWalkFlag : 0) | (held.Zoom ? InventoryStateFields.ZoomFlag : 0)));
+                    if (held.ZoomEndedAt is { } aimEnded)
+                    {
+                        uint ended = tick - (uint)Math.Round((holder.SimulationSeconds - aimEnded) / PawnBlackboard.TickSeconds);
+                        Replace(values, new PendulumIntegerValue(InventoryStateFields.ZoomCancelledTickField, PawnSlideState.TimeBias + (ulong)SnapHookUse.Time(ended + 1)));
+                    }
+
                     Replace(values, new PendulumIntegerValue(InventoryStateFields.BlockSprintFromFireTimerField, (ulong)held.UseSprintBlockTimer));
                     break;
                 // The hand item nodes name their items by the installed build's usable index.

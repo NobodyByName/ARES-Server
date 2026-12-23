@@ -16,6 +16,7 @@ public static class SyntheticFirearms
         FireRate: 50,
         BaseReloadSeconds: 2.5,
         ZoomSeconds: 1,
+        ZoomRetriggerSeconds: 0,
         PartialReloadSeconds: 1.5,
         ReloadGraceSeconds: 0.2,
         AutoReloadDelaySeconds: 0,

@@ -204,7 +204,16 @@ public sealed class PlayerMovement
     public bool ReloadBlocked => (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockReloadPendulumMove.Mask) != 0;
 
     /// <summary>What the next frame's mood reads from the latest simulated frame: aiming, sprinting, a gadget's use.</summary>
-    public MoodInput MoodInput => new(Latest.HeldItem?.Zoom ?? false, Latest.Locomotion == LocoMode.Sprinting, Latest.HeldItem?.PrimaryUseTag ?? false);
+    public MoodInput MoodInput => new(Latest.HeldItem?.Zoom ?? false, Latest.Locomotion == LocoMode.Sprinting, Latest.HeldItem?.PrimaryUseTag ?? false)
+    {
+        SecondsSinceAim = Latest.SimulationSeconds + PawnBlackboard.TickSeconds - Latest.HeldItem?.ZoomEndedAt,
+        AimBlocked = AimBlocked,
+    };
+
+    /// <summary>
+    /// Whether the latest simulated frame holds the movement's block of the secondary use, which the next frame's aim reads.
+    /// </summary>
+    public bool AimBlocked => (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockFireSecondaryPendulumMove.Mask) != 0;
 
     /// <summary>An independent copy for speculative packet processing.</summary>
     /// <returns>The copy.</returns>
@@ -413,18 +422,10 @@ public sealed class PlayerMovement
         return input with { Buttons = buttons };
     }
 
-    // The held item with the weapon controls of its frame; without a weapon input the controls stay released.
-    private static HeldItemInput? HeldControls(HeldItemInput? heldItem, WeaponInput? weapon) =>
+    // The held item with the weapon controls of its frame.
+    private static HeldItemInput? HeldControls(HeldItemInput? heldItem, WeaponInput? weapon, bool aimBlocked) =>
         heldItem is { } item
-            ? item with
-            {
-                FireDown = weapon?.FireDown ?? false,
-                FireBlocked = weapon?.FireBlocked ?? false,
-                AllowPrimary = weapon?.AllowPrimary ?? false,
-                ReloadDown = weapon?.ReloadDown ?? false,
-                ReloadDownBefore = weapon?.ReloadDownBefore ?? false,
-                ReloadBlocksSprint = ReloadBlocksSprint,
-            }
+            ? item.With(weapon) with { ReloadBlocksSprint = ReloadBlocksSprint, ZoomAllowed = item.ZoomAllowed && !aimBlocked }
             : null;
 
     // A repeated input holds the flashlight button rather than pressing it, and does not repeat a shoulder swap request.
@@ -467,6 +468,12 @@ public sealed class PlayerMovement
 
         // A ladder climb starts with the client's press on the ladder's interaction; after its animated phases and a
         // followed vault the body follows the reports while the client is in the air or locked in the action.
+        bool aimBlocked = AimBlocked;
+        if (aimBlocked)
+        {
+            _simulation.EndAim();
+        }
+
         CharacterState previous = _simulation.State;
         // The Snap Hook item ticks before the movement node; its move target may start a pull this tick.
         _simulation.StepSnapHookItem(SnapHookControls.From(heldItem?.SnapHookReady ?? false, input.Weapon(frame), _yaw, input.Pitch(frame) ?? 0,
@@ -519,7 +526,7 @@ public sealed class PlayerMovement
                 slide: slide with { FrictionMultiplier = slide.FrictionMultiplier * _skills.SlideFrictionMultiplier },
                 crouched: GroundMovementParameters.Crouched with { MaximumSpeed = modifiers.CrouchSpeed }, unsettled: _air.Unsettled,
                 vaults: _data.Movement.Vaults(armed, exhausted: modifiers.ExhaustedVaults), pitch: input.Pitch(frame) ?? 0,
-                heldItem: HeldControls(heldItem, input.Weapon(frame)), fatalFall: landingFatally, aimingSpeed: modifiers.AimingSpeed,
+                heldItem: HeldControls(heldItem, input.Weapon(frame), aimBlocked), fatalFall: landingFatally, aimingSpeed: modifiers.AimingSpeed,
                 loaded: modifiers),
         };
 

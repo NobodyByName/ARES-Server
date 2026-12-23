@@ -10,6 +10,7 @@ namespace Ares.Structs.Game.Inventory;
 /// <param name="FireRate">Shots per minute (<c>BaseFireRate</c>); the time between shots is 60 / FireRate seconds.</param>
 /// <param name="BaseReloadSeconds">Full reload time, in seconds (<c>BaseReloadTime</c>).</param>
 /// <param name="ZoomSeconds">Zoom time, in seconds (<c>BaseCameraZoomTime</c>).</param>
+/// <param name="ZoomRetriggerSeconds">Time after an aim before the next one can start, in seconds (<c>ZoomRetriggerDelay</c>); 0 for none.</param>
 /// <param name="PartialReloadSeconds">Authored partial reload time, in seconds (<c>PartialReloadDuration</c>).</param>
 /// <param name="ReloadGraceSeconds">
 /// A reload interrupted with less than this left completes instead (<c>ReloadGraceTime</c>), in seconds.
@@ -55,6 +56,7 @@ public sealed record FirearmDefinition(
     double FireRate,
     double BaseReloadSeconds,
     double ZoomSeconds,
+    double ZoomRetriggerSeconds,
     double PartialReloadSeconds,
     double ReloadGraceSeconds,
     double AutoReloadDelaySeconds,
@@ -138,6 +140,9 @@ public static class WeaponItemDefaults
 
     /// <summary><c>BaseCameraZoomTime</c>, in seconds.</summary>
     public const double ZoomSeconds = 0.35;
+
+    /// <summary><c>ZoomRetriggerDelay</c>, in seconds.</summary>
+    public const double ZoomRetriggerSeconds = 0;
 
     /// <summary><c>PartialReloadDuration</c>, in seconds.</summary>
     public const double PartialReloadSeconds = 1;

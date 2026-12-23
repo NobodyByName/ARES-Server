@@ -80,7 +80,7 @@ public sealed partial class RaidWeapons
 
         // A shot or aim press during a looping reload's entry or loads stops it after its current load.
         if (gun.State is not (WeaponProtocol.ReloadingState or FirearmProtocol.ReloadEnterState) || Stats(gun).Firearm.LoopingReload is null
-            || gun.WantExitReload || !((input is { FireDown: true, FireBlocked: false } && (!_fireDown || input.FirePressed)) || input.SecondaryPressed))
+            || gun.WantExitReload || !((input is { FireDown: true, FireBlocked: false } && (!_fireDown || input.FirePressed)) || input.AnySecondaryPressed))
         {
             return;
         }

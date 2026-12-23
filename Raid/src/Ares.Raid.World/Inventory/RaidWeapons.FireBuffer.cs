@@ -23,19 +23,25 @@ public sealed partial class RaidWeapons
     /// <summary>The fire buffer after a frame's item update.</summary>
     /// <param name="Buffered">Whether a press waits for the item in hand.</param>
     /// <param name="Start">The latest frame that buffered the control, or null before any.</param>
-    private readonly record struct FireBuffer(bool Buffered, uint? Start);
+    /// <param name="Secondary">Whether a press of the secondary control is held; no gun takes it, and its release ends it.</param>
+    /// <param name="SecondaryStart">The latest frame that held such a press, or null before any.</param>
+    private readonly record struct FireBuffer(bool Buffered, uint? Start, bool Secondary = false, uint? SecondaryStart = null);
 
     /// <summary>Buffers a press, keeps a held one, or lets a released one run out (the inventory state's update, before the item's).</summary>
     private void BufferFire(WeaponInput input, uint frame)
     {
         if (input.FirePressed || (_buffer.Buffered && input.FireDown))
         {
-            _buffer = new FireBuffer(true, frame);
+            _buffer = _buffer with { Buffered = true, Start = frame };
         }
         else if (_buffer is { Buffered: true, Start: { } start } && (ulong)(frame - start) * PawnBlackboard.TimePerTick > InventoryStateFields.MaxFireBufferTime)
         {
             _buffer = _buffer with { Buffered = false };
         }
+
+        // Only the guns' aim presses are kept: what the other items do with theirs is not simulated.
+        bool aimHeld = input.AnySecondaryDown && (input.AnySecondaryPressed || _buffer.Secondary) && Active(Equipped(), _selected) is not null;
+        _buffer = _buffer with { Secondary = aimHeld, SecondaryStart = aimHeld ? frame : _buffer.SecondaryStart };
     }
 
     /// <summary>The item in hand starts its primary use from the buffered press.</summary>
@@ -109,13 +115,19 @@ public sealed partial class RaidWeapons
         FireBuffer buffer = _bufferByFrame.GetValueOrDefault(frame, _buffer);
         List<PendulumIntegerValue> values =
         [
-            new(InventoryStateFields.FlagsField, buffer.Buffered ? flags | InventoryStateFields.BufferedPrimaryFireFlag : flags & ~InventoryStateFields.BufferedPrimaryFireFlag),
+            new(InventoryStateFields.FlagsField, (flags & ~(InventoryStateFields.BufferedPrimaryFireFlag | InventoryStateFields.BufferedSecondaryFireFlag))
+                | (buffer.Buffered ? InventoryStateFields.BufferedPrimaryFireFlag : 0) | (buffer.Secondary ? InventoryStateFields.BufferedSecondaryFireFlag : 0)),
         ];
-        if (buffer.Start is { } start)
-        {
-            values.Add(new PendulumIntegerValue(InventoryStateFields.BufferedFireStartTickField, PawnSlideState.TimeBias + (ulong)SnapHookUse.Time(start + 1)));
-        }
-
+        Add(InventoryStateFields.BufferedFireStartTickField, buffer.Start);
+        Add(InventoryStateFields.BufferedSecondaryFireStartTickField, buffer.SecondaryStart);
         return values;
+
+        void Add(int field, uint? start)
+        {
+            if (start is { } latest)
+            {
+                values.Add(new PendulumIntegerValue(field, PawnSlideState.TimeBias + (ulong)SnapHookUse.Time(latest + 1)));
+            }
+        }
     }
 }

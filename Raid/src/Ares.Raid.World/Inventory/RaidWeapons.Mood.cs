@@ -8,7 +8,14 @@ namespace Ares.Raid.World.Inventory;
 /// <param name="Zoom">Whether the character aimed.</param>
 /// <param name="Sprinting">Whether the action state's locomotion was sprinting.</param>
 /// <param name="PrimaryUse">Whether a gadget in hand was used (its primary-use tag).</param>
-public readonly record struct MoodInput(bool Zoom, bool Sprinting, bool PrimaryUse);
+public readonly record struct MoodInput(bool Zoom, bool Sprinting, bool PrimaryUse)
+{
+    /// <summary>Seconds since the character's latest aim ended; null when none has.</summary>
+    public double? SecondsSinceAim { get; init; }
+
+    /// <summary>Whether the character's movement blocks aiming (heavy landing, roll, vault, ladder).</summary>
+    public bool AimBlocked { get; init; }
+}
 
 /// <summary>
 /// The character's mood (<c>FPendulumMoodState.Update</c>), simulated each tick from the item in hand and the inventory as

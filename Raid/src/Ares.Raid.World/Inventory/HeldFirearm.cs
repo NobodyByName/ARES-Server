@@ -90,6 +90,16 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
     /// <summary>Whether the state is part of a reload: a magazine reload, or a looping reload's entry, loads or exit.</summary>
     internal bool Reloading => State is WeaponProtocol.ReloadingState or FirearmProtocol.ReloadEnterState or FirearmProtocol.ReloadExitState;
 
+    /// <summary>Whether the gun allowed its holder to aim on the latest input frame, before its own update.</summary>
+    internal bool AimAllowed { get; set; }
+
+    /// <summary>Whether the gun allows its holder to aim now: not while it reloads, dry fires or works its bolt.</summary>
+    /// <param name="aiming">Whether the holder already aims.</param>
+    internal bool AllowsAim(bool aiming) =>
+        State is WeaponProtocol.IdleState or WeaponProtocol.FiringState or FirearmProtocol.WaitForBoltActionState or FirearmProtocol.ChargeEnterState
+            or FirearmProtocol.ChargeState
+        && Firing.AllowsAim(State, aiming);
+
     /// <summary>
     /// Sets the timer to <paramref name="units"/> on <paramref name="frame"/>. A timer set before the tick's timer step
     /// (a press, an interruption) counts that tick down too and may run out on it; one set after runs out on a later tick.

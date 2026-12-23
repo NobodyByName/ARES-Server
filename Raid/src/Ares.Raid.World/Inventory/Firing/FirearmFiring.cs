@@ -103,6 +103,11 @@ internal abstract class FirearmFiring
     {
     }
 
+    /// <summary>Whether the kind lets the character aim in the state the firearm is in.</summary>
+    /// <param name="state">The firearm's state (<c>EFireState</c>).</param>
+    /// <param name="aiming">Whether the character already aims.</param>
+    internal virtual bool AllowsAim(int state, bool aiming) => true;
+
     /// <summary>One of the firearm's projectiles hit something that takes damage.</summary>
     internal virtual void Landed()
     {

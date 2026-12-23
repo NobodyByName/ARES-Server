@@ -1,3 +1,4 @@
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 
 namespace Ares.Raid.World.Movement;
@@ -95,6 +96,27 @@ public readonly record struct HeldItemInput(HeldItemMovementParameters Item)
 
     /// <summary>Whether the secondary control is held, by the aim or the toggle-aim control.</summary>
     public bool SecondaryHeld => SecondaryDown || ToggleZoomDown;
+
+    /// <summary>The held item with the weapon controls of a frame; without a weapon input the controls stay released.</summary>
+    /// <param name="input">The frame's weapon controls, or null when none arrived.</param>
+    /// <returns>The held item with those controls.</returns>
+    public HeldItemInput With(WeaponInput? input)
+    {
+        WeaponInput controls = input ?? default;
+        return this with
+        {
+            FireDown = controls.FireDown,
+            FireBlocked = controls.FireBlocked,
+            AllowPrimary = controls.AllowPrimary,
+            SecondaryDown = controls.SecondaryDown,
+            SecondaryDownBefore = controls.SecondaryDownBefore,
+            ToggleZoomDown = controls.ToggleAimDown,
+            ToggleZoomDownBefore = controls.ToggleAimDownBefore,
+            AllowSecondary = controls.AllowSecondary,
+            ReloadDown = controls.ReloadDown,
+            ReloadDownBefore = controls.ReloadDownBefore,
+        };
+    }
 }
 
 /// <summary>What the held item leaves for the movement after a tick.</summary>
@@ -145,8 +167,7 @@ public static class HeldItemMovement
     /// <returns>The state after this tick.</returns>
     public static HeldItemState Step(HeldItemState previous, HeldItemInput input, double time, double seconds)
     {
-        bool zoom = !input.Changing && WantsZoom(previous.Zoom, input) && input is { EnablesZoom: true, ZoomAllowed: true }
-            && !ZoomRetriggerBlocked(previous, input.Item, time);
+        bool zoom = Aims(previous.Zoom, time - previous.ZoomEndedAt, input);
         bool secondaryUse = zoom || (input.SecondaryHeld && (input.SecondaryBeingUsed || input.AllowSecondary));
         bool primaryWalk = input.Item.WalkOnPrimaryUse
             && (input.UseDecidesWalk ? input.BeingUsed : input.PrimaryHeld && (input.BeingUsed || input.AllowPrimary));
@@ -165,6 +186,22 @@ public static class HeldItemMovement
             PrimaryUseTag = primaryTag,
         };
     }
+
+    /// <summary>Whether the character aims on a tick: the controls ask for it and the item allows it.</summary>
+    /// <param name="aimed">Whether the character aimed after the previous tick.</param>
+    /// <param name="secondsSinceAim">Seconds since the latest aim ended; null when none has.</param>
+    /// <param name="input">The held item and controls of the tick.</param>
+    /// <returns>Whether the character aims.</returns>
+    public static bool Aims(bool aimed, double? secondsSinceAim, in HeldItemInput input) =>
+        input is { Changing: false, EnablesZoom: true, ZoomAllowed: true } && WantsZoom(aimed, input)
+        && (aimed || secondsSinceAim is not { } since || since >= input.Item.ZoomRetriggerDelaySeconds);
+
+    /// <summary>The held item's state on a tick the movement blocks aiming (a ladder, a roll, a vault, a heavy landing).</summary>
+    /// <param name="held">The state after the previous tick.</param>
+    /// <param name="time">Simulation time of the tick, in seconds.</param>
+    /// <returns>The state without the aim and the walk it forced.</returns>
+    public static HeldItemState EndAim(HeldItemState held, double time) =>
+        held.Zoom ? held with { Zoom = false, ZoomStarted = false, ZoomEndedAt = time, ForceWalk = false } : held;
 
     /// <summary>The aim the controls ask for: held aim, release, toggle press, or an item that forces it.</summary>
     /// <param name="zoom">Whether the character aimed after the previous tick.</param>
@@ -242,7 +279,4 @@ public static class HeldItemMovement
     /// <param name="seconds">Duration in seconds.</param>
     /// <returns>The duration in simulation time units.</returns>
     private static int TimeUnits(double seconds) => (int)Math.Round(seconds * PawnBlackboard.TimePerSecond);
-
-    private static bool ZoomRetriggerBlocked(HeldItemState previous, HeldItemMovementParameters item, double time) =>
-        !previous.Zoom && item.ZoomRetriggerDelaySeconds > 0 && previous.ZoomEndedAt is { } ended && time - ended < item.ZoomRetriggerDelaySeconds;
 }

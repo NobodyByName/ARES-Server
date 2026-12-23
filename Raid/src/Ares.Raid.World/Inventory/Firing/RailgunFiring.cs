@@ -26,6 +26,10 @@ internal sealed class RailgunFiring(RailgunMechanism mechanism) : WindupFiring(m
         }
     }
 
+    /// <summary>An aim does not start during the charge (<c>bBlockEnterAdsOnCharge</c>); one that runs goes on.</summary>
+    internal override bool AllowsAim(int state, bool aiming) =>
+        aiming || state is not (FirearmProtocol.ChargeEnterState or FirearmProtocol.ChargeState);
+
     /// <inheritdoc/>
     private protected override void StartCharge(in FiringTick tick)
     {
