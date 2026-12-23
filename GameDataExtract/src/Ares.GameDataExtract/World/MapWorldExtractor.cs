@@ -67,7 +67,7 @@ internal static partial class MapWorldExtractor
             placed.ReadCell(cell, package);
             ladders.ReadCell(cell, package);
             ziplines.ReadCell(cell, package);
-            starts.AddRange(PlayerStartReader.Read(package, components.Scenes));
+            starts.AddRange(PlayerStartReader.Read(cell, package, components.Scenes));
         }
 
         (ImmutableArray<LootSocketMesh> meshes, ImmutableArray<LootSocket> socketRows, ImmutableArray<LooseItemSocket> looseRows) = sockets.Build();

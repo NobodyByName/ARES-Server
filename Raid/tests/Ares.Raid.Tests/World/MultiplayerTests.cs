@@ -93,7 +93,7 @@ public sealed class MultiplayerTests
         RaidWorlds worlds = new(TestGameData.Raid, () => 0, null, () => 7);
         worlds.Prepare("a", [1, 2]);
         RaidWorld raid = worlds.Current!;
-        IReadOnlyList<PlayerStart> starts = Spawns.Eligible(TestGameData.Dam, TestGameData.Dam.Rounds[raid.Seed % TestGameData.Dam.Rounds.Length]);
+        IReadOnlyList<PlayerStart> starts = Spawns.Eligible(TestGameData.Dam, TestGameData.Dam.Rounds[raid.Seed % TestGameData.Dam.Rounds.Length], raid.ActiveDataLayers);
         Assert.Equal(starts[raid.Seed % starts.Count].Actor, raid.Players[0].Spawn.Start);
         Assert.Equal([0, 1], raid.Players.Select(player => player.Spawn.Slot));
         Assert.Single(raid.Players.Select(player => player.Spawn.Start).Distinct());

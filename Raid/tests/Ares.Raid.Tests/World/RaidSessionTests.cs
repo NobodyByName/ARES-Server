@@ -1,5 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
+using Ares.Common.GameData;
+using Ares.Common.Testing;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
@@ -497,7 +499,7 @@ public sealed class RaidSessionTests
     public void Spawn_points_are_lifted_to_the_capsule_center()
     {
         RoundConfiguration round = TestGameData.Dam.Rounds[0];
-        IReadOnlyList<PlayerStart> starts = Spawns.Eligible(TestGameData.Dam, round);
+        IReadOnlyList<PlayerStart> starts = Spawns.Eligible(TestGameData.Dam, round, []);
         Assert.NotEmpty(starts);
         Assert.All(starts, start => Assert.Contains(RaidProtocol.GameModeTag, start.Tags));
         PlayerStart first = starts[0];
@@ -507,10 +509,27 @@ public sealed class RaidSessionTests
     }
 
     [Fact]
+    public void A_start_of_a_data_layer_is_for_the_raids_that_have_the_layer()
+    {
+        MapData map = new SyntheticGameData().WithMap(content => content with
+        {
+            PlayerStarts =
+            [
+                new PlayerStart("Start_1", PlayerStartClassNames.Group, [RaidProtocol.GameModeTag], "Root", default, default, [], null),
+                new PlayerStart("Start_2", PlayerStartClassNames.Group, [RaidProtocol.GameModeTag], "Root", default, default, [], "DataLayer_A"),
+            ],
+        }).Build().Maps[0];
+        RoundConfiguration round = TestGameData.Dam.Rounds[0] with { FilterPlayerStarts = false };
+
+        Assert.Equal(["Start_1"], Spawns.Eligible(map, round, ["DataLayer_B"]).Select(start => start.Actor));
+        Assert.Equal(["Start_1", "Start_2"], Spawns.Eligible(map, round, ["DataLayer_A"]).Select(start => start.Actor));
+    }
+
+    [Fact]
     public void Spawn_points_of_a_leaning_start_follow_its_whole_rotation()
     {
         Rotator lean = new(5, 90, 0);
-        PlayerStart start = new("Start_1", PlayerStartClassNames.Group, [], "CollisionCapsule", new Vector3D(10, 20, 30), lean, [new Transform(Quaternion.Identity, new Vector3D(100, 0, 0), Vector3D.One)]);
+        PlayerStart start = new("Start_1", PlayerStartClassNames.Group, [], "CollisionCapsule", new Vector3D(10, 20, 30), lean, [new Transform(Quaternion.Identity, new Vector3D(100, 0, 0), Vector3D.One)], null);
 
         SpawnPlacement placement = Spawns.Place(start, 0);
 

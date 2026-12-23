@@ -296,7 +296,7 @@ public sealed class SyntheticGameData
             LootSockets = [new LootSocket(Cell, "Shelf_1", "StaticMeshComponent0", "LootSocket_1", ContainerTag, new Vector3D(100, 0, 0), new Rotator(0, 0, 0), Vector3D.One, 0, [], null)],
             LooseItemSockets = [new LooseItemSocket(Cell, "Table_1", "StaticMeshComponent0", "LootSocket_1", LooseItemTag, new Vector3D(150, 0, 80), new Rotator(0, 45, 0), LooseItemOptions.None, null)],
             PlacedLoot = [new PlacedLootContainer(Cell, "Container_1", ContainerClass, new Vector3D(200, 0, 0), new Rotator(0, 90, 0), Vector3D.One, null)],
-            PlayerStarts = [new PlayerStart("PlayerStart_1", "PlayerStart", [], "CollisionCapsule", new Vector3D(0, 0, 100), new Rotator(0, 0, 0), [])],
+            PlayerStarts = [new PlayerStart("PlayerStart_1", "PlayerStart", [], "CollisionCapsule", new Vector3D(0, 0, 100), new Rotator(0, 0, 0), [], null)],
             Ladders = [new LadderPlacement(Cell, "Ladder_1", 400, new Vector3D(300, 0, 0), 180)],
             LadderLogic = new ArchetypeClass("/Game/Synthetic/BP_Ladder_Logic.BP_Ladder_Logic_C", "/Game/Synthetic/BP_Ladder_Logic.Default__BP_Ladder_Logic_C"),
             Doors = [new DoorPlacement(Cell, "Door_1")],

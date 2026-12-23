@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Ares.Common.Maps;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
 using Ares.Structs.Core.Geometry;
@@ -22,9 +23,11 @@ internal static class PlayerStartReader
     private static readonly PackageObjectIndex s_group = PackageObjectIndex.FromScriptPath(PioneerPlayerStartMembers.ClassPath);
     private static readonly PackageObjectIndex s_capsule = PackageObjectIndex.FromScriptPath(CapsuleComponentMembers.ClassPath);
 
-    /// <summary>The player starts placed in <paramref name="level"/>, the persistent level or a cell.</summary>
-    /// <exception cref="InvalidDataException">A start stores a member this reader does not know, or its root does not decode.</exception>
-    public static ImmutableArray<PlayerStart> Read(CookedPackage level, SceneResolver scenes)
+    /// <summary>The player starts placed in <paramref name="level"/>, the package of <paramref name="cell"/> (the persistent level or a cell).</summary>
+    /// <exception cref="InvalidDataException">
+    /// A start stores a member this reader does not know, its root does not decode, or it is in a cell of several data layers.
+    /// </exception>
+    public static ImmutableArray<PlayerStart> Read(MapCell cell, CookedPackage level, SceneResolver scenes)
     {
         ImmutableArray<PlayerStart>.Builder starts = ImmutableArray.CreateBuilder<PlayerStart>();
         foreach (ZenExport actor in PlacedActors.Actors(level))
@@ -37,7 +40,7 @@ internal static class PlayerStartReader
 
             try
             {
-                starts.Add(ReadStart(level, actor, group, scenes));
+                starts.Add(ReadStart(level, actor, group, scenes, MapCells.DataLayer(cell)));
             }
             catch (InvalidDataException error)
             {
@@ -48,7 +51,7 @@ internal static class PlayerStartReader
         return starts.ToImmutable();
     }
 
-    private static PlayerStart ReadStart(CookedPackage level, ZenExport actor, bool group, SceneResolver scenes)
+    private static PlayerStart ReadStart(CookedPackage level, ZenExport actor, bool group, SceneResolver scenes, string? dataLayer)
     {
         UnversionedHeader header = UnversionedHeader.Read(level.Data, CookedPackage.StartOf(actor));
         PlacedActorValues values = new(level, actor, header);
@@ -115,7 +118,8 @@ internal static class PlayerStartReader
             component.Name,
             scene.Location ?? default,
             scene.Rotation ?? default,
-            points);
+            points,
+            dataLayer);
     }
 
     /// <summary>The group start's local spawn points: each stores its whole transform, unscaled, with a unit rotation.</summary>

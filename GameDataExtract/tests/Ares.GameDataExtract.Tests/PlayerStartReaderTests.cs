@@ -1,3 +1,4 @@
+using Ares.Common.Maps;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.World;
@@ -15,7 +16,7 @@ public sealed class PlayerStartReaderTests
     private const string MapPath = "/Game/Synthetic/Maps/Test";
 
     [Fact]
-    public void A_leaning_start_keeps_its_whole_rotation()
+    public void A_leaning_start_keeps_its_whole_rotation_and_its_data_layer()
     {
         byte[] start =
         [
@@ -30,8 +31,9 @@ public sealed class PlayerStartReaderTests
                 SceneBlock(CapsuleComponentMembers.ScenePart, Vector(100, 200, 300), Vector(3.786, -83.5, 0.332))),
         ]));
 
-        PlayerStart read = Assert.Single(PlayerStartReader.Read(level, new ComponentReader(new PackageCache(_ => null, _ => null)).Scenes));
+        PlayerStart read = Assert.Single(PlayerStartReader.Read(new MapCell(MapPath, ["DataLayer_A"]), level, new ComponentReader(new PackageCache(_ => null, _ => null)).Scenes));
 
         Assert.Equal((new Vector3D(100, 200, 300), new Rotator(3.786, -83.5, 0.332)), (read.RootLocation, read.RootRotation));
+        Assert.Equal("DataLayer_A", read.DataLayer);
     }
 }

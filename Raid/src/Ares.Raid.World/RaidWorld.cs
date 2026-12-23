@@ -27,7 +27,7 @@ using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World;
 
-/// <summary>A prepared raid on the server's map: its seed, round, lighting, players, actors, doors, ladders, loot, loose items and elevators.</summary>
+/// <summary>A prepared raid on the server's map: its seed, round, lighting, players, actors, doors, ladders, loot, loose items and ways out.</summary>
 public sealed class RaidWorld
 {
     // The player services' group in the loop profile.
@@ -64,7 +64,8 @@ public sealed class RaidWorld
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells], StringComparer.Ordinal);
         DoorStates = new DoorStates(map.Doors);
-        _starts = Spawns.Eligible(map, round);
+        (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
+        _starts = Spawns.Eligible(map, round, ActiveDataLayers);
         if (_starts.Count == 0)
         {
             throw new WorldPreparationException("The round has no eligible player start");
@@ -97,7 +98,6 @@ public sealed class RaidWorld
         ShutdownSound = round.ExtractionShutdownSound is { } sound ? Imports.Sounds[sound] : 0;
         State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer);
         ReplicationContext replication = worlds.Replication;
-        (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
         Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers };
         LootSpawnRules lootRules = worlds.LootRules.ForRaid(round.ContentQuery, seed);
@@ -777,7 +777,7 @@ public sealed class RaidWorld
 
     // Runs the bleed of the players still in the raid up to the time. The character of a player who left the raid without
     // extracting is killed where it stands: it stays as their body. So is every character still in the raid once it is
-    // over: when its elevators are all shut down and gone, or at the end of its grace period.
+    // over: when its extraction points are all shut down, or at the end of its grace period.
     private void AdvancePlayers(double now)
     {
         double world = WorldSeconds(now);
@@ -828,7 +828,7 @@ public sealed class RaidWorld
         }
     }
 
-    // Whether a player is on their way out of the raid: inside an elevator that left, or through a hatch.
+    // Whether a player is on their way out of the raid: inside an extraction point that left, or through a hatch.
     private bool Leaving(long player) => HatchStates.Departure(player) is not null
         || Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true);
 

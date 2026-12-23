@@ -23,17 +23,20 @@ public static class Spawns
     /// <summary>Group starts the Salvage game mode may use in a round.</summary>
     /// <param name="map">The map's data.</param>
     /// <param name="round">The round.</param>
+    /// <param name="activeDataLayers">Names of the raid's active data layers.</param>
     /// <param name="pve">Whether the round is player-versus-environment only.</param>
     /// <returns>The starts, in map order.</returns>
-    public static IReadOnlyList<PlayerStart> Eligible(MapData map, RoundConfiguration round, bool pve = false)
+    public static IReadOnlyList<PlayerStart> Eligible(MapData map, RoundConfiguration round, IReadOnlyList<string> activeDataLayers, bool pve = false)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(round);
+        ArgumentNullException.ThrowIfNull(activeDataLayers);
         GameplayTagQuery query = pve ? round.ContentQueryPvE : round.ContentQuery;
         return
         [
             .. map.PlayerStarts.Where(start => start.ClassName == PlayerStartClassNames.Group
                 && start.Tags.Contains(RaidProtocol.GameModeTag)
+                && (start.DataLayer is null || activeDataLayers.Contains(start.DataLayer))
                 && (!round.FilterPlayerStarts || query.Matches(start.Tags))),
         ];
     }
