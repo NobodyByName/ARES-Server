@@ -837,6 +837,24 @@ public sealed class InventoryTests
         Assert.Equal((kept.Id.ToString("D"), 2L), (pocket.Item.InstanceId, pocket.Item.Amount));
     }
 
+    [Fact]
+    public void A_container_that_only_gives_takes_nothing_neither_moved_split_nor_swapped()
+    {
+        RaidInventory inventory = new(TestGameData.Items, StandardLoadout());
+        int container = inventory.OpenWorldContainer([LootDuck(1), null], TestGameData.Items.UnitWeights, takeOnly: true);
+        Assert.False(inventory.Apply(Swap(inventory.Backpack, 3, container, 1)));
+        Assert.False(inventory.Apply(Swap(inventory.Backpack, 3, container, 0)));
+        Assert.False(inventory.Apply(Swap(container, 0, inventory.Backpack, 3)));
+        Assert.False(inventory.Apply(Split(inventory.Backpack, 3, container, 1, 1)));
+        Assert.True(inventory.Apply(Swap(container, 0, inventory.Backpack, 4)));
+        Assert.All(inventory.Containers[container].Items, Assert.Null);
+
+        // The next container takes items again.
+        inventory.CloseWorldContainer();
+        container = inventory.OpenWorldContainer([null], TestGameData.Items.UnitWeights);
+        Assert.True(inventory.Apply(Swap(inventory.Backpack, 4, container, 0)));
+    }
+
     private static ContainerItem LootAmmo(int amount) => new(TestGameData.Items.HeavyAmmoIndex, Guid.NewGuid(), amount, 1);
 
     private static IEnumerable<CarriedItem> Ammo(IReadOnlyList<CarriedItem> carried) =>

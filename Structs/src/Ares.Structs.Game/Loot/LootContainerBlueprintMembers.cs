@@ -23,6 +23,9 @@ public static class LootContainerBlueprintMembers
     /// <summary>Variable of a container Blueprint: seconds until an emptied container can be searched like new. Few Blueprints have it.</summary>
     public const string InteractionReset = "Interaction Reset";
 
+    /// <summary><c>ALootContainer.bPlayersCanDepositItems</c>.</summary>
+    public const string PlayersCanDepositItems = "bPlayersCanDepositItems";
+
     /// <summary>Script name of the native component selection struct, <see cref="ComponentSelection"/>.</summary>
     public const string ComponentSelectionStruct = "FEmbarkComponentSelection";
 

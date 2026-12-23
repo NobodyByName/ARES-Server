@@ -54,6 +54,9 @@ public static class LootInteractionDefaults
     /// <summary><c>bUseLidAnimDurationForOpenDelay</c>.</summary>
     public const bool UsesLidAnimationForOpenDelay = true;
 
+    /// <summary><c>ALootContainer.bPlayersCanDepositItems</c>.</summary>
+    public const bool PlayersCanDepositItems = true;
+
     /// <summary><c>MinOpenDelay</c>, in seconds.</summary>
     public const double MinOpenDelaySeconds = 0.4;
 }

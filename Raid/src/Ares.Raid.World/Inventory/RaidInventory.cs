@@ -301,8 +301,8 @@ public sealed partial class RaidInventory
     public IReadOnlyList<ContainerItem?> LootItems => OpenLoot is { } id ? Containers[id].Items : throw new InvalidOperationException("No open container");
 
     /// <summary>
-    /// Opens a searched world container that <see cref="CanOpen"/> allows: its slots join the player's containers, any item
-    /// may go in them.
+    /// Opens a searched world container that <see cref="CanOpen"/> allows: its slots join the player's containers, and any item
+    /// may go in them unless it only gives.
     /// </summary>
     /// <param name="items">Its slots.</param>
     /// <param name="unitWeights">Unit weight of each item type it may hold, for when the player takes one.</param>
@@ -313,9 +313,10 @@ public sealed partial class RaidInventory
     /// The id the world names the container by, past the ids of the player's own; its place among them when omitted.
     /// </param>
     /// <param name="revealTime">Time each hidden slot takes to show; <see cref="ItemRevealTime.Default"/> when omitted.</param>
+    /// <param name="takeOnly">Whether items can only be taken out of it; a request that would put one in is refused.</param>
     /// <returns>The container id the player sees.</returns>
     public int OpenWorldContainer(IReadOnlyList<ContainerItem?> items, IReadOnlyDictionary<ushort, double> unitWeights,
-        IReadOnlyList<ItemSearchStatus>? searchStatuses = null, int? fixedId = null, ItemRevealTime? revealTime = null)
+        IReadOnlyList<ItemSearchStatus>? searchStatuses = null, int? fixedId = null, ItemRevealTime? revealTime = null, bool takeOnly = false)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(unitWeights);
@@ -336,6 +337,7 @@ public sealed partial class RaidInventory
         Containers = containers.AsReadOnly();
         OpenLoot = id;
         _worldContainerId = fixedId;
+        _takeOnly = takeOnly;
         _revealTime = revealTime ?? ItemRevealTime.Default;
         Version++;
         Blackboard = EncodeContainers(Version);
@@ -867,6 +869,7 @@ public sealed partial class RaidInventory
     private bool Valid(ItemContainerSlot slot) => slot.Parent is { Revision: 0, Id: >= 0 }
         && slot.Parent.Id < Containers.Count && slot.Index < Containers[slot.Parent.Id].Items.Count;
 
-    private bool Allows(ItemContainerSlot slot, ContainerItem item) => slot.Parent.Id == OpenLoot || _allowedSlots.TryGetValue((slot.Parent.Id, slot.Index), out HashSet<int>? allowed)
-        && allowed.Contains(item.AssetIndex);
+    private bool Allows(ItemContainerSlot slot, ContainerItem item) => slot.Parent.Id == OpenLoot
+        ? !_takeOnly
+        : _allowedSlots.TryGetValue((slot.Parent.Id, slot.Index), out HashSet<int>? allowed) && allowed.Contains(item.AssetIndex);
 }

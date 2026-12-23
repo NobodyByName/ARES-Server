@@ -56,6 +56,15 @@ public sealed class LootContainerClassReaderTests
         Assert.Equal((Skill, AnyBreachItems), Breach(reader.Read(ClassPath(Child))));
     }
 
+    [Fact]
+    public void A_class_takes_no_items_when_its_actor_says_so()
+    {
+        LootContainerClassReader reader = Reader(Blueprint(B.BaseBlueprint, null, null), Blueprint(Child, B.BaseBlueprint, null, takeOnly: true));
+
+        Assert.False(reader.Read(ClassPath(B.BaseBlueprint)).TakeOnly);
+        Assert.True(reader.Read(ClassPath(Child)).TakeOnly);
+    }
+
     private static (string? Skill, string? Items) Breach(LootContainerClass type) => (type.RequiredSkill, type.BreachItems);
 
     private static LootContainerClassReader Reader(params CookedPackage[] packages)
@@ -78,10 +87,13 @@ public sealed class LootContainerClassReaderTests
     /// <summary>
     /// A container Blueprint below <paramref name="parent"/> (the script actor when <see langword="null"/>), whose quest
     /// component stores <paramref name="interactions"/> and whose interaction stores the asset <paramref name="skill"/> it needs
-    /// and the list <paramref name="breachItems"/> (nothing for each that is <see langword="null"/>).
+    /// and the list <paramref name="breachItems"/> (nothing for each that is <see langword="null"/>). Its actor stores that
+    /// players cannot put items in when <paramref name="takeOnly"/> is set.
     /// </summary>
-    private static CookedPackage Blueprint(string path, string? parent, string[]? interactions, string? skill = null, string? breachItems = null)
+    private static CookedPackage Blueprint(string path, string? parent, string[]? interactions, string? skill = null, string? breachItems = null, bool takeOnly = false)
     {
+        // The switch is member 4 of the actor, after those of the two classes below the one that declares it. A false has only its zero bit.
+        byte[] actor = takeOnly ? [.. PropertyBlocks.Fragment(4, 1, zeroes: true, last: true), 1] : PropertyBlocks.Header();
         string[] quests = [.. (interactions ?? []).Select(AssetPath)];
         string[] assets = [.. quests, .. new[] { skill, breachItems }.OfType<string>().Select(AssetPath)];
         PackageObjectIndex super = parent is null ? PackageObjectIndex.FromScriptPath(s_scriptActor) : Import(assets.Length);
@@ -120,7 +132,7 @@ public sealed class LootContainerClassReaderTests
         return CookedPackage.Parse(SyntheticArchives.Package(path,
             [
                 ($"{Leaf(path)}_C", PackageObjectIndex.Null, PackageObjectIndex.FromScriptPath(GeneratedClass), ClassHash, blueprintClass),
-                ($"Default__{Leaf(path)}_C", PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 0, [.. PropertyBlocks.Header(), 0, 0, 0, 0]),
+                ($"Default__{Leaf(path)}_C", PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 0, [.. actor, 0, 0, 0, 0]),
                 (B.RootComponent, classDefault, PackageObjectIndex.FromScriptPath(StaticMeshComponentMembers.ClassPath), 0, []),
                 (B.SocketMeshComponent, classDefault, PackageObjectIndex.FromScriptPath(StaticMeshComponentMembers.ClassPath), 0, []),
                 (B.InteractionComponent, classDefault, PackageObjectIndex.FromScriptPath(B.InteractionClassPath), 0, interaction),

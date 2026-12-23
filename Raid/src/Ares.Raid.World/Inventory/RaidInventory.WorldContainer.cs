@@ -14,6 +14,9 @@ public sealed partial class RaidInventory
 
     private int? _worldContainerId;
 
+    // Whether the open container takes no items.
+    private bool _takeOnly;
+
     // How long each reveal takes in the container opened last.
     private ItemRevealTime _revealTime = ItemRevealTime.Default;
 

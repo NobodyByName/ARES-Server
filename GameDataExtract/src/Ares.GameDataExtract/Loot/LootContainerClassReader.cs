@@ -224,6 +224,7 @@ internal sealed class LootContainerClassReader
         {
             HoldsEverySearch = !Value(interaction, B.DisableHoldAfterFirstOpen, LootInteractionDefaults.DisablesHoldAfterFirstOpen),
             ResetSeconds = templates.Actor.GetValueOrDefault(B.InteractionReset) is { } reset ? Convert.ToDouble(reset, CultureInfo.InvariantCulture) : null,
+            TakeOnly = !Value(templates.Actor, B.PlayersCanDepositItems, LootInteractionDefaults.PlayersCanDepositItems),
         };
     }
 
@@ -287,13 +288,14 @@ internal sealed class LootContainerClassReader
             ?? throw new InvalidDataException($"{package.Name}: no class default {name}");
     }
 
-    /// <summary>Applies the lid settings and the reset time a Blueprint's class default stores.</summary>
+    /// <summary>Applies the lid settings, the reset time and whether players can put items in, as a Blueprint's class default stores them.</summary>
     private void MergeActor(Dictionary<string, object?> values, CookedPackage package, ZenExport archetype)
     {
         StructSchema schema = _classes.ForObject(new ExportRef(package, archetype));
 
         // Only a few Blueprints declare the reset time.
-        string[] names = [.. new[] { B.UseLidAnimationForOpenDelay, B.MinOpenDelay, B.InteractionReset }.Where(name => name != B.InteractionReset || schema.Declares(name))];
+        string[] names = [.. new[] { B.UseLidAnimationForOpenDelay, B.MinOpenDelay, B.PlayersCanDepositItems, B.InteractionReset }
+            .Where(name => name != B.InteractionReset || schema.Declares(name))];
         PropertyBag own = SchemaPrefix.Read(package, archetype, schema, names);
         foreach (string name in names)
         {

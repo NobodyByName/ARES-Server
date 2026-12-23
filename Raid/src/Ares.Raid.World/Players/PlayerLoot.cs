@@ -455,7 +455,7 @@ internal sealed class PlayerLoot : IPlayerFamily
         IReadOnlyList<ContainerItem?> items = raid.LootStates.Items(container.Index);
         IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(container.Index, items, now, container.RevealDelaySeconds(raid.GameData.LootRules),
             player.Member.LootReveal.DurationMultiplier);
-        int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval);
+        int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval, takeOnly: container.Class.TakeOnly);
         bool first = raid.LootStates.OpenedAt(container.Index) is null;
         raid.Experience.Interacted(player.Member, container.Interaction, container.Class.Interactions, first);
         raid.LootStates.Open(container.Index, raid.WorldSeconds(now));
