@@ -44,6 +44,7 @@ public sealed class ArcDamageContentTests : IDisposable
     [InlineData("\"frame\": 0.5", "\"frame\": -1", "preferParentPropagation")]
     [InlineData("\"ineffectiveShare\": 0.3", "\"ineffectiveShare\": 2", "ineffectiveShare")]
     [InlineData("\"maxFalloff\": 2", "\"maxFalloff\": 0", "maxFalloff")]
+    [InlineData("\"largeArcBlastShare\": 0.7", "\"largeArcBlastShare\": 1.1", "largeArcBlastShare")]
     public void Rules_out_of_range_are_refused(string original, string replacement, string named) =>
         Refused(AresContent.ArcDamageFile, original, replacement, named);
 

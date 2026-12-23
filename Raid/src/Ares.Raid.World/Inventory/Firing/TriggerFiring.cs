@@ -88,7 +88,7 @@ internal class TriggerFiring : FirearmFiring
         gun.Shots++;
         gun.ConsecutiveShots = Math.Min(MaximumConsecutiveShots, gun.ConsecutiveShots + 1);
         gun.State = WeaponProtocol.FiringState;
-        tick.Magazine.Fired(gun, tick.Stats, Charge(tick.Frame), tick.Frame);
+        tick.Magazine.Fired(tick, Charge(tick.Frame));
     }
 
     /// <summary>The charge a shot is fired with, 0 to 1 (<see cref="Common.Game.Inventory.ShotDamage.At"/>).</summary>

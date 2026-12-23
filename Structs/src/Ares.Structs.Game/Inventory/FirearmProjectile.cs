@@ -50,7 +50,8 @@ public sealed record FirearmProjectile(string ProjectileClass, IReadOnlyList<Pro
 /// <param name="Radius">Radius of the projectile in cm (<c>BulletRadius</c>).</param>
 /// <param name="MaxRange">Distance it flies at most, in cm (<c>BulletMaxRange</c>).</param>
 /// <param name="DudDamage">Its damage to anything but an ARC, where it does not explode (<c>NonArcImpactDamage</c>).</param>
-public sealed record LaunchedProjectile(double Speed, double GravityScale, double Radius, double MaxRange, double DudDamage);
+/// <param name="DudClass">Class path of the projectile whose effect shows there (<c>NonArcImpactProjectile</c>); null for its own.</param>
+public sealed record LaunchedProjectile(double Speed, double GravityScale, double Radius, double MaxRange, double DudDamage, string? DudClass);
 
 /// <summary>An effect of a projectile where it hits (<c>FPioneerTargetedWithByCallerEffect</c>).</summary>
 /// <param name="EffectClass">Class path of the gameplay effect.</param>

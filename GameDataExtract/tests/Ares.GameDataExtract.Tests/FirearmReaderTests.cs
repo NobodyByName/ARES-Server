@@ -142,10 +142,10 @@ public sealed class FirearmReaderTests
         FirearmDefinition launcher = Read(
             Blueprint(Weapon, LauncherScript, Block("UAntiArcLauncher",
                 ("BaseFirePower", BitConverter.GetBytes(6000.0)), ("BulletRadius", BitConverter.GetBytes(12.0)), ("NonArcImpactDamage", BitConverter.GetBytes(35.0)),
-                ("ProjectileOverride", BitConverter.GetBytes(FirstReference))), [Projectile]),
+                ("NonArcImpactProjectile", BitConverter.GetBytes(FirstReference)), ("ProjectileOverride", BitConverter.GetBytes(FirstReference))), [Projectile]),
             Blueprint(Projectile, ProjectileScript, child: ("ProjectileMovement", 1, ItemAssetSchemas.ProjectileMovementClass, movement)));
 
-        Assert.Equal(new LaunchedProjectile(6000, 0.25, 12, WeaponItemDefaults.LaunchedMaxRange, 35), launcher.Projectile!.Launched);
+        Assert.Equal(new LaunchedProjectile(6000, 0.25, 12, WeaponItemDefaults.LaunchedMaxRange, 35, $"{Projectile}.BP_Projectile_C"), launcher.Projectile!.Launched);
         Assert.Equal(1, launcher.Damage.CriticalMultiplier);
     }
 

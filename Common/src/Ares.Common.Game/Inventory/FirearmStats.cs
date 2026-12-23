@@ -27,6 +27,7 @@ public sealed class FirearmStats
             ? Math.Max(1, checked((int)Math.Round(modifiers.Apply(WeaponStat.LoopingReloadAmount, looping.BaseAmount), MidpointRounding.AwayFromZero)))
             : ClipSize;
         ZoomSeconds = firearm.ZoomSeconds > 0 ? firearm.ZoomSeconds * firearm.ZoomSeconds / modifiers.Apply(WeaponStat.ZoomSpeed, firearm.ZoomSeconds) : 0;
+        LaunchSpeed = modifiers.Apply(WeaponStat.LaunchSpeed, firearm.Projectile?.Launched?.Speed ?? 0);
         TaggingSeconds = modifiers.Apply(WeaponStat.TaggingTime, firearm.Projectile?.TaggingSeconds ?? 0);
         Damage = new ShotDamage(firearm.Damage with
         {
@@ -73,6 +74,9 @@ public sealed class FirearmStats
 
     /// <summary>Time to aim down the sights, in seconds.</summary>
     public double ZoomSeconds { get; }
+
+    /// <summary>Speed a launcher fires its projectile with, in cm/s; 0 for a gun that fires bullets.</summary>
+    public double LaunchSpeed { get; }
 
     /// <summary>Time a hit marks its target, in seconds; 0 for a gun that marks none.</summary>
     public double TaggingSeconds { get; }

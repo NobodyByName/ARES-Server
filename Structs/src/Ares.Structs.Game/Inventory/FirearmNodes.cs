@@ -55,6 +55,9 @@ public static class FirearmNodes
     /// <summary>The script class of the beam rifles.</summary>
     public const string BeamScriptClass = "UBeamFirearm";
 
+    /// <summary>Script class of the launchers whose rounds explode on ARCs.</summary>
+    public const string LauncherScriptClass = "UAntiArcLauncher";
+
     /// <summary>
     /// First of the three railgun and beam node fields holding what the beam points at
     /// (<c>BeamAimTarget</c>, <see cref="AimProtocol.BeamTarget"/>).
@@ -91,5 +94,6 @@ public static class FirearmNodes
         [ChargedBurstScriptClass] = ChargedBurst,
         [RailgunScriptClass] = Railgun,
         [BeamScriptClass] = Beam,
+        [LauncherScriptClass] = Plain,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 }

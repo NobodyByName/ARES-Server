@@ -1,17 +1,19 @@
 using Ares.Common.GameData;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Actors;
 
 /// <summary>
-/// The projectile classes the ARCs' weapons fire and their class default objects, exported by name so that bullet and
-/// impact effects can name the classes and hits on players the default objects (what dealt the damage). A class the world
-/// already exports keeps its id.
+/// The projectile classes the weapons of the ARCs or of the players fire and their class default objects, exported by name
+/// so that bullet and impact effects can name the classes and hits on players the default objects (what dealt the damage).
+/// A class the world already exports keeps its id.
 /// </summary>
-public sealed class ArcProjectiles
+public sealed class ProjectileClasses
 {
     // Static ids of the projectile classes, their default objects and their packages: clear of the other static ranges.
-    private const ulong FirstExportGuid = 0x3D0001;
+    private const ulong FirstArcGuid = 0x3D0001;
+    private const ulong FirstFirearmGuid = 0x3D4001;
 
     // Name prefix of a class's default object, in the class's package.
     private const string DefaultObjectPrefix = "Default__";
@@ -22,15 +24,24 @@ public sealed class ArcProjectiles
     /// <summary>Exports the projectile classes of the ARC weapons.</summary>
     /// <param name="weapons">The ARC weapons.</param>
     /// <param name="imports">The world's static exports.</param>
-    public ArcProjectiles(ArcWeapons weapons, WorldImports imports)
+    public ProjectileClasses(ArcWeapons weapons, WorldImports imports)
+        : this((weapons ?? throw new ArgumentNullException(nameof(weapons))).All.SelectMany(set => set.Weapons).Select(weapon => weapon.Ability.ProjectileClass), imports, FirstArcGuid)
     {
-        ArgumentNullException.ThrowIfNull(weapons);
+    }
+
+    /// <summary>Exports the projectile classes of the players' firearms.</summary>
+    /// <param name="projectiles">The firearms' projectiles.</param>
+    /// <param name="imports">The world's static exports.</param>
+    public ProjectileClasses(IEnumerable<FirearmProjectile> projectiles, WorldImports imports)
+        : this(projectiles.SelectMany(projectile => (string?[])[projectile.ProjectileClass, projectile.Launched?.DudClass]).OfType<string>(), imports, FirstFirearmGuid)
+    {
+    }
+
+    private ProjectileClasses(IEnumerable<string> paths, WorldImports imports, ulong next)
+    {
         ArgumentNullException.ThrowIfNull(imports);
         Dictionary<ulong, ObjectExport> records = [];
-        ulong next = FirstExportGuid;
-        IEnumerable<string> paths = weapons.All.SelectMany(set => set.Weapons).Select(weapon => weapon.Ability.ProjectileClass).Distinct(StringComparer.Ordinal)
-            .Order(StringComparer.Ordinal);
-        foreach (string path in paths)
+        foreach (string path in paths.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
         {
             int dot = path.LastIndexOf('.');
             if (imports.Classes.TryGetValue(path, out ulong exported))

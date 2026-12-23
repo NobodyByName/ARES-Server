@@ -12,7 +12,8 @@ internal sealed record ArcDamageDocument(
     [property: JsonPropertyName("propagation")] ResistanceGroupsDocument<ArcPropagationDocument> Propagation,
     [property: JsonPropertyName("preferParentPropagation")] ArcPropagationDocument PreferParentPropagation,
     [property: JsonPropertyName("ineffectiveShare")] double IneffectiveShare,
-    [property: JsonPropertyName("maxFalloff")] double MaxFalloff);
+    [property: JsonPropertyName("maxFalloff")] double MaxFalloff,
+    [property: JsonPropertyName("largeArcBlastShare")] double LargeArcBlastShare);
 
 /// <summary>A value for each resistance group.</summary>
 internal sealed record ResistanceGroupsDocument<T>(
@@ -105,9 +106,14 @@ internal static class ArcDamageContent
             throw invalid("ineffectiveShare must be from 0 to 1 and maxFalloff finite and positive");
         }
 
+        if (document.LargeArcBlastShare is not (>= 0 and <= 1))
+        {
+            throw invalid("largeArcBlastShare must be from 0 to 1");
+        }
+
         return new ArcDamageRules(resistances.ToFrozenDictionary(), propagation.ToFrozenDictionary(),
             Propagation(document.PreferParentPropagation, "preferParentPropagation", invalid), explosive.Factor, explosive.Scale, document.IneffectiveShare,
-            document.MaxFalloff, profiles.ToFrozenDictionary());
+            document.MaxFalloff, document.LargeArcBlastShare, profiles.ToFrozenDictionary());
     }
 
     /// <summary>Checks an ARC's damage profile: finite collision damage of zero or more, positive self-destruct times.</summary>

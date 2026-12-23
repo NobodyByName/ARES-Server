@@ -39,6 +39,10 @@ public sealed record ArcDamageProfile(
 /// <param name="ExplosiveScale">Scale of the explosive resistance's complement.</param>
 /// <param name="IneffectiveShare">A hit whose damage after resistance is at most this share of the raw damage is ineffective.</param>
 /// <param name="MaxFalloff">Highest damage falloff multiplier a firearm's curve can give.</param>
+/// <param name="LargeArcBlastShare">
+/// Share of a launcher round's damage the frame of an ARC larger than the blast takes. The game damages only the parts in
+/// the blast's reach, each by its distance; this estimate stands for them.
+/// </param>
 /// <param name="Arcs">Each ARC's profile.</param>
 public sealed record ArcDamageRules(
     FrozenDictionary<ArcResistanceGroup, ArcResistances> Resistances,
@@ -48,6 +52,7 @@ public sealed record ArcDamageRules(
     double ExplosiveScale,
     double IneffectiveShare,
     double MaxFalloff,
+    double LargeArcBlastShare,
     FrozenDictionary<ArcClass, ArcDamageProfile> Arcs)
 {
     private static readonly ArcResistances s_none = new(0, 0, 0, 0);

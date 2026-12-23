@@ -21,6 +21,7 @@ internal sealed class FirearmProjectileReader
     private const string EffectsMember = "ImpactEffects";
     private const string ImpactItemMember = "ImpactWorldItem";
     private const string EffectMember = "GameplayEffect";
+    private const string DudMember = "NonArcImpactProjectile";
 
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
@@ -61,7 +62,8 @@ internal sealed class FirearmProjectileReader
             ArcDamageModelReader.Number(_blueprints.ScriptMembers(movement), ItemAssetSchemas.ProjectileGravityScale, WeaponItemDefaults.ProjectileGravityScale),
             Number("BulletRadius", WeaponItemDefaults.LaunchedRadius),
             Number("BulletMaxRange", WeaponItemDefaults.LaunchedMaxRange),
-            Number("NonArcImpactDamage", WeaponItemDefaults.DudDamage));
+            Number("NonArcImpactDamage", WeaponItemDefaults.DudDamage),
+            _sources.Holder(type.DefaultObject, DudMember) is ({ } own, { } package) ? ClassPath(own.Get<ObjectReference>(DudMember), package) : null);
 
         double Number(string member, double fallback) => _sources.Number(values, type.ScriptClass, member, fallback);
     }

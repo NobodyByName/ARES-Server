@@ -1,0 +1,222 @@
+using System.Globalization;
+using System.Numerics;
+using Ares.Common.Game.Players;
+using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Players;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.World;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>Who fired a launcher's round, as they were when they fired it.</summary>
+/// <param name="Id">The player.</param>
+/// <param name="Pawn">Network id of their character.</param>
+/// <param name="Target">Its component ARCs target (<see cref="ArcAiState.TargetComponentName"/>), 0 when unknown.</param>
+/// <param name="Location">Where it was, in world centimetres.</param>
+/// <param name="Vanished">An operator hid them: no ARC is provoked by or hears them.</param>
+public sealed record RoundShooter(long Id, uint Pawn, ulong Target, Vector3D Location, bool Vanished);
+
+/// <summary>A launcher's round that hit a player, straight or with its explosion.</summary>
+/// <param name="Shooter">Who fired it.</param>
+/// <param name="Shot">The shot it comes from.</param>
+/// <param name="ProjectileClass">Class path of the projectile.</param>
+/// <param name="Target">The hit character's component ARCs target.</param>
+/// <param name="Hit">What it deals.</param>
+/// <param name="Exploded">Whether it hit them with its explosion.</param>
+/// <param name="Origin">Where the shot or the explosion came from, in world centimetres.</param>
+/// <param name="Impact">Where it hit, in world centimetres.</param>
+/// <param name="Normal">The surface normal there (unit).</param>
+public sealed record RoundPlayerHit(RoundShooter Shooter, FiredShot Shot, string ProjectileClass, ulong Target, PlayerHit Hit, bool Exploded, Vector3D Origin, Vector3D Impact, Vector3D Normal);
+
+/// <summary>
+/// The rounds of the players' launchers (<see cref="LaunchedProjectile"/>). Clients report no hits of them, so the raid
+/// flies them itself: along their curved path until they meet an ARC, a player other than the shooter, or the world. On an
+/// ARC a round explodes; on anything else it is a dud, which only hurts the player it hits. Clients are told of each round
+/// and of where it hit through <see cref="Feed"/>.
+/// </summary>
+/// <param name="arcs">The raid's ARCs.</param>
+/// <param name="collision">The raid's collision; without, rounds fly through the world.</param>
+/// <param name="standing">The capsule of a standing character.</param>
+/// <param name="zones">What a hit at a height of a player's capsule does.</param>
+/// <param name="players">The players in the raid.</param>
+/// <param name="playerHit">Applies a hit on a player.</param>
+public sealed class LaunchedRounds(WorldArcs arcs, CollisionWorld? collision, PlayerStartCapsule standing, PlayerHitZones zones, Func<IReadOnlyList<ArcSensedPlayer>> players,
+    Action<RoundPlayerHit> playerHit)
+{
+    // Most rounds in flight; the oldest are dropped.
+    private const int MaxFlying = 128;
+
+    // An explosion goes off this far off what the round hit, so that the surface does not shield from it, in centimetres.
+    private const double Clearance = 5;
+
+    private readonly List<Round> _flying = [];
+    private readonly BoundedLog _events = new(256);
+
+    /// <summary>What clients are told of the rounds.</summary>
+    public ArcFireLog Feed { get; } = new();
+
+    /// <summary>Rounds in flight.</summary>
+    public int Flying => _flying.Count;
+
+    /// <summary>Where each round ended, oldest first.</summary>
+    public IReadOnlyList<string> Events => _events;
+
+    /// <summary>A launcher fires a round.</summary>
+    /// <param name="shooter">Who fires it.</param>
+    /// <param name="shot">The shot, of a gun whose projectile is launched (<see cref="FirearmProjectile.Launched"/>).</param>
+    /// <param name="aim">Where it starts and its direction.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <exception cref="ArgumentException">The gun fires bullets.</exception>
+    public void Launch(RoundShooter shooter, FiredShot shot, WeaponAim aim, double now)
+    {
+        ArgumentNullException.ThrowIfNull(shooter);
+        ArgumentNullException.ThrowIfNull(shot);
+        if (shot.Stats.Firearm.Projectile is not { Launched: { } launched } projectile)
+        {
+            throw new ArgumentException($"{shot.Firearm} launches no projectile.", nameof(shot));
+        }
+
+        double speed = shot.Stats.LaunchSpeed;
+        Vector3 velocity = new((float)(aim.Direction.X * speed), (float)(aim.Direction.Y * speed), (float)(aim.Direction.Z * speed));
+        float range = (float)launched.MaxRange;
+        float gravity = (float)launched.GravityScale;
+        ArcBulletImpact? impact = collision is null ? null : ArcBulletTrace.Trace(collision, aim.From, velocity, range, gravity);
+        if (_flying.Count == MaxFlying)
+        {
+            _flying.RemoveAt(0);
+        }
+
+        _flying.Add(new Round(shooter, shot, projectile, launched, aim.From, now, new BulletPath(aim.From, velocity, range, gravity, impact)));
+        Feed.Add(new PlayerShotMessage(now, shooter.Id, shooter.Pawn, new ArcShotMessage(now, aim.From, velocity, range, gravity, projectile.ProjectileClass)));
+        if (!shooter.Vanished)
+        {
+            arcs.HearShot(shooter.Target, shooter.Location, aim.From, aim.From, now);
+        }
+    }
+
+    /// <summary>Flies the rounds on; those that meet something end there.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    public void Advance(double now)
+    {
+        if (_flying.Count == 0)
+        {
+            return;
+        }
+
+        IReadOnlyList<ArcSensedPlayer> targets = players();
+        ArcBlastBody[] bodies = [.. arcs.Bodies];
+        foreach (Round round in _flying)
+        {
+            Fly(round, targets, bodies, now);
+        }
+
+        _flying.RemoveAll(round => round.Path.Ended);
+    }
+
+    private void Fly(Round round, IReadOnlyList<ArcSensedPlayer> targets, ArcBlastBody[] bodies, double now)
+    {
+        while (round.Path.Fly(now - round.FiredAt, out (Vector3D From, Vector3D To) stretch))
+        {
+            if (Met(round, stretch, targets, bodies) is not { } met)
+            {
+                continue;
+            }
+
+            Vector3D direction = round.Path.Velocity;
+            double at = round.FiredAt + round.Path.Stop(met.Entry.Point);
+            End(round, at, new RoundEnd(met.Entry.Point, met.Entry.Normal, direction, met.Arc, met.Player, met.Entry.HeightFraction), now);
+            return;
+        }
+
+        if (round.Path is { HitWorld: true, Impact: { } impact })
+        {
+            End(round, round.FiredAt + impact.Seconds, new RoundEnd(impact.Point, Double3.From(impact.Normal).ToVector3D(), Double3.From(impact.Direction).ToVector3D(), null, null, 0), now);
+        }
+    }
+
+    // The first ARC or player a round meets on a stretch of its path.
+    private (int? Arc, ulong? Player, ArcCapsuleEntry Entry)? Met(Round round, (Vector3D From, Vector3D To) stretch, IReadOnlyList<ArcSensedPlayer> targets, ArcBlastBody[] bodies)
+    {
+        (int? Arc, ulong? Player, ArcCapsuleEntry Entry)? nearest = null;
+        double distance = double.PositiveInfinity;
+        foreach (ArcBlastBody body in bodies)
+        {
+            Take(body.Index, null, body.Centre, body.Radius + round.Launched.Radius, body.Radius + round.Launched.Radius);
+        }
+
+        foreach (ArcSensedPlayer player in targets)
+        {
+            if (player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno && player.Target != round.Shooter.Target)
+            {
+                double halfHeight = ArcBlast.HalfHeight(standing, player);
+                Take(null, player.Target, player.Location with { Z = player.Location.Z + halfHeight }, standing.Radius + round.Launched.Radius, halfHeight + round.Launched.Radius);
+            }
+        }
+
+        return nearest;
+
+        void Take(int? arc, ulong? player, Vector3D centre, double radius, double halfHeight)
+        {
+            if (ArcGunnery.CapsuleEntry(stretch.From, stretch.To, centre, radius, halfHeight) is { } entry && ArcRoutes.Distance(stretch.From, entry.Point) is var along && along < distance)
+            {
+                (nearest, distance) = ((arc, player, entry), along);
+            }
+        }
+    }
+
+    private void End(Round round, double at, RoundEnd end, double now)
+    {
+        bool explodes = end.Arc is not null;
+        string shown = explodes ? round.Projectile.ProjectileClass : round.Launched.DudClass ?? round.Projectile.ProjectileClass;
+        Double3 direction = Double3.From(end.Direction);
+        Vector3 unit = direction.LengthSquared() > 0 ? direction.Normalized().ToVector3() : default;
+        Feed.Add(new ArcImpactMessage(at, new ArcBulletImpact(end.Point, Double3.From(end.Normal).ToVector3(), unit, at - round.FiredAt), shown));
+        string struck = end.Arc is { } arc ? $"arc #{arc}" : end.Player is { } player ? $"player 0x{player:x}" : "the world";
+        _events.Add(string.Create(CultureInfo.InvariantCulture,
+            $"{round.Shot.Firearm} of {round.Shooter.Id} hit {struck} at ({end.Point.X:0}, {end.Point.Y:0}, {end.Point.Z:0}) after {at - round.FiredAt:0.00} s"));
+        if (explodes)
+        {
+            Explode(round, end, now);
+        }
+        else if (end.Player is { } target && round.Launched.DudDamage > 0)
+        {
+            PlayerHit hit = zones.CapsuleHit(ArcDamageType.Blunt, round.Launched.DudDamage, end.HeightFraction);
+            playerHit(new RoundPlayerHit(round.Shooter, round.Shot, shown, target, hit, false, round.From, end.Point, end.Normal));
+        }
+    }
+
+    private void Explode(Round round, RoundEnd end, double now)
+    {
+        Vector3D origin = new(end.Point.X + (end.Normal.X * Clearance), end.Point.Y + (end.Normal.Y * Clearance), end.Point.Z + (end.Normal.Z * Clearance));
+        foreach (ProjectileEffect effect in round.Projectile.Effects)
+        {
+            if (effect is not { ExplosiveDamage: > 0, Area: { } area })
+            {
+                continue;
+            }
+
+            ArcBlastHits? hits = arcs.Explode(Explosion(round, effect, area), origin, round.Shooter, now);
+            foreach (ArcBlastPlayerHit player in hits?.Players ?? [])
+            {
+                Vector3D toward = player.Direction;
+                playerHit(new RoundPlayerHit(round.Shooter, round.Shot, round.Projectile.ProjectileClass, player.Target, player.Hit, true, origin, origin,
+                    new Vector3D(-toward.X, -toward.Y, -toward.Z)));
+            }
+        }
+    }
+
+    // The explosion of a round: its damage in its sphere, at once and breaking no part outright.
+    private static ArcExplosion Explosion(Round round, ProjectileEffect effect, BlastArea area) =>
+        new(0, round.Shot.Firearm, [], 0, false, "", 0, 0, "", 0, effect.EffectClass, [new ArcAttackDamage(ArcDamageType.Explosive, effect.ExplosiveDamage)], area, []);
+
+    // A round in flight.
+    private sealed record Round(RoundShooter Shooter, FiredShot Shot, FirearmProjectile Projectile, LaunchedProjectile Launched, Vector3D From, double FiredAt, BulletPath Path);
+
+    // Where a round ended: on an ARC (its index), a player (their target component) or the world.
+    private readonly record struct RoundEnd(Vector3D Point, Vector3D Normal, Vector3D Direction, int? Arc, ulong? Player, double HeightFraction);
+}

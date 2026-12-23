@@ -7,6 +7,7 @@ using Ares.Common.GameData;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Navigation;
@@ -16,6 +17,7 @@ using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -119,7 +121,9 @@ public sealed class RaidWorld
         Population = new ArcPopulation(GameData.ArcPopulation, round.ContentQuery, seed, Arcs, Collision,
             (place, player) => sight.Clearness(player with { Z = player.Z + EyeHeight }, place, 0) > 0);
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
-        ArcProjectiles = new ArcProjectiles(GameData.Data.ArcWeapons, Imports);
+        ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports);
+        FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
+        Rounds = new LaunchedRounds(Arcs, Collision, GameData.Map.PlayerStartCapsule, GameData.PlayerHitZones, SensedPlayers, ApplyRound);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit));
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
             GameData.Items.PickupBodies);
@@ -324,6 +328,30 @@ public sealed class RaidWorld
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
 
+    // A player's launcher fires a round, which flies from where their client aims it.
+    private void Launch(RaidPlayer player, FiredShot shot, WeaponAim aim)
+    {
+        WorldPlayer? world = State.FindPlayer(player.Id);
+        Vector3D from = player.Motion?.Motion.Position ?? aim.From;
+        Rounds.Launch(new RoundShooter(player.Id, checked((uint)(world?.Pawn ?? 0)), world?.AiTarget ?? 0, from, player.Vanished), shot, aim, Clock());
+    }
+
+    // Lands a launcher's round on the player it hit, straight or with its explosion, through the player damage rules. The
+    // shooter's own explosion hurts them like anyone else, without counting as an attack.
+    private void ApplyRound(RoundPlayerHit hit)
+    {
+        RaidPlayer? player = Players.FirstOrDefault(candidate => State.FindPlayer(candidate.Id) is { } world && world.AiTarget == hit.Target);
+        if (player is not { Left: false, Departed: false, Vanished: false })
+        {
+            return;
+        }
+
+        PlayerHitSource shown = new(hit.Shooter.Pawn, null, null, hit.Origin, hit.Impact, hit.Normal,
+            hit.Exploded ? GameData.Data.Names.ExplosiveDamageTag : GameData.Data.Names.BulletDamageTag);
+        PlayerDamage.Apply(player, hit.Hit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter.Id} ({hit.Shot.Firearm}{(hit.Exploded ? " explosion" : "")})"), shown,
+            attacker: hit.Shooter.Id == player.Id ? null : hit.Shooter.Id);
+    }
+
     /// <summary>A player of the raid.</summary>
     /// <param name="id">User id.</param>
     /// <returns>The player, or null when not in this raid.</returns>
@@ -435,7 +463,13 @@ public sealed class RaidWorld
     public WorldFlares Flares { get; }
 
     /// <summary>The projectile classes the ARCs' bullets name.</summary>
-    public ArcProjectiles ArcProjectiles { get; }
+    public ProjectileClasses ArcProjectiles { get; }
+
+    /// <summary>The projectile classes the players' shots name.</summary>
+    public ProjectileClasses FirearmProjectiles { get; }
+
+    /// <summary>The rounds the players' launchers fired. Called on the game loop only.</summary>
+    public LaunchedRounds Rounds { get; }
 
     /// <summary>The bullet hits the raid's players reported.</summary>
     public BulletHits BulletHits { get; } = new();
@@ -506,6 +540,7 @@ public sealed class RaidWorld
             })];
             foreach (RaidPlayer player in added)
             {
+                player.Weapons.Launched = (shot, aim) => Launch(player, shot, aim);
                 player.Vitals.StatusChanged += status => FireFlare(player, status);
                 LifeLog.Watch(player, () => WorldSeconds(Clock()));
             }
@@ -578,6 +613,7 @@ public sealed class RaidWorld
     {
         _ticked = true;
         Arcs.Advance(now);
+        Rounds.Advance(now);
         AdvancePlayers(now);
         Flares.Advance(now);
         Pickups.Advance(WorldSeconds(now));
@@ -635,6 +671,7 @@ public sealed class RaidWorld
         }
 
         Arcs.Advance(now);
+        Rounds.Advance(now);
         AdvancePlayers(now);
         Flares.Advance(now);
         Pickups.Advance(WorldSeconds(now));

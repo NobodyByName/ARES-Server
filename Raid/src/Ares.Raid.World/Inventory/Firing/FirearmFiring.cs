@@ -40,11 +40,9 @@ internal interface IFirearmMagazine
     /// The firearm fired one shot on a frame, which its shot counter counts already: it spends a round and wears the
     /// firearm.
     /// </summary>
-    /// <param name="gun">The firearm.</param>
-    /// <param name="stats">The values it fired with.</param>
+    /// <param name="tick">The input frame, with the firearm, the values it fired with and its aim.</param>
     /// <param name="charge">The charge it was fired with, 0 to 1 (<see cref="ShotDamage.At"/>).</param>
-    /// <param name="frame">The input frame.</param>
-    void Fired(HeldFirearm gun, FirearmStats stats, double charge, uint frame);
+    void Fired(in FiringTick tick, double charge);
 }
 
 /// <summary>

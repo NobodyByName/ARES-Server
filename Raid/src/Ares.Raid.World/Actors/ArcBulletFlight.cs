@@ -1,6 +1,5 @@
 using System.Numerics;
 using Ares.Common.Game.Enemies;
-using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Raid.World.Actors;
@@ -18,15 +17,8 @@ public readonly record struct ArcBulletContact(ulong Target, ArcCapsuleEntry Ent
 /// </summary>
 public sealed class ArcBulletFlight
 {
-    // Distance left (cm) at which it counts as at its range.
-    private const double RangeEnd = 0.01;
-
     private readonly ArcShootingProfile _profile;
-    private readonly double _gravityZ;
-    private readonly double _step;
-    private Double3 _position;
-    private Double3 _velocity;
-    private double _left;
+    private readonly BulletPath _path;
 
     /// <summary>A bullet leaving its muzzle.</summary>
     /// <param name="start">Muzzle position, in world centimetres.</param>
@@ -38,28 +30,23 @@ public sealed class ArcBulletFlight
     public ArcBulletFlight(Vector3D start, Vector3 velocity, double range, double gravityScale, ArcBulletImpact? impact, ArcShootingProfile profile)
     {
         _profile = profile ?? throw new ArgumentNullException(nameof(profile));
-        _position = Double3.From(start);
-        _velocity = Double3.From(velocity);
-        _left = range;
-        _gravityZ = ArcHoverTuning.GravityZ * gravityScale;
-        _step = ArcBulletTrace.StepSeconds(_gravityZ);
-        Impact = impact;
+        _path = new BulletPath(start, velocity, range, gravityScale, impact);
     }
 
     /// <summary>Where it hits the world if it meets no player before.</summary>
-    public ArcBulletImpact? Impact { get; }
+    public ArcBulletImpact? Impact => _path.Impact;
 
     /// <summary>Where it is, in world centimetres.</summary>
-    public Vector3D Location => _position.ToVector3D();
+    public Vector3D Location => _path.Location;
 
     /// <summary>Its velocity, in centimetres per second.</summary>
-    public Vector3D Velocity => _velocity.ToVector3D();
+    public Vector3D Velocity => _path.Velocity;
 
     /// <summary>How long it has flown, in seconds.</summary>
-    public double Seconds { get; private set; }
+    public double Seconds => _path.Seconds;
 
     /// <summary>Whether it has ended: in a player, at its world impact or at its range.</summary>
-    public bool Ended { get; private set; }
+    public bool Ended => _path.Ended;
 
     /// <summary>Flies it on to a time after its shot; an ended bullet stays where it is.</summary>
     /// <param name="until">Seconds since its shot; infinite to fly it to its end.</param>
@@ -68,35 +55,14 @@ public sealed class ArcBulletFlight
     public ArcBulletContact? Advance(double until, IReadOnlyList<ArcSensedPlayer> players)
     {
         ArgumentNullException.ThrowIfNull(players);
-        double end = Math.Min(until, Impact?.Seconds ?? double.PositiveInfinity);
-        while (!Ended && Seconds < end)
+        while (_path.Fly(until, out (Vector3D From, Vector3D To) stretch))
         {
-            double speed = _velocity.Length();
-            double step = Math.Min(Math.Min(_step, end - Seconds), _left / speed);
-            if (!double.IsFinite(step))
+            if (Nearest(stretch.From, stretch.To, players) is { } met)
             {
-                Ended = true;
-                return null;
+                return new ArcBulletContact(met.Target, met.Entry, _path.Stop(met.Entry.Point));
             }
-
-            Double3 chord = (_velocity * step) + new Double3(0, 0, _gravityZ * step * step / 2);
-            Vector3D from = _position.ToVector3D();
-            _position += chord;
-            if (Nearest(from, _position.ToVector3D(), players) is { } met)
-            {
-                Ended = true;
-                double length = chord.Length();
-                double share = length > 0 ? ArcRoutes.Distance(from, met.Entry.Point) / length : 0;
-                return new ArcBulletContact(met.Target, met.Entry, Seconds + (step * share));
-            }
-
-            _velocity += new Double3(0, 0, _gravityZ * step);
-            _left -= chord.Length();
-            Seconds = step < end - Seconds ? Seconds + step : end;
-            Ended = _left <= RangeEnd;
         }
 
-        Ended |= Impact is { } impact && Seconds >= impact.Seconds;
         return null;
     }
 

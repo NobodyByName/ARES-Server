@@ -18,5 +18,6 @@
   },
   "preferParentPropagation": { "frame": 0.5, "parent": 1 },
   "ineffectiveShare": 0.3,
-  "maxFalloff": 2
+  "maxFalloff": 2,
+  "largeArcBlastShare": 0.7
 }

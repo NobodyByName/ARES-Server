@@ -33,6 +33,13 @@ public sealed record ArcActivationMessage(double Time, ProceduralActivationCall 
 public sealed record ArcShotMessage(double Time, Vector3D Start, Vector3 Velocity, float Range, float GravityScale, string ProjectileClass)
     : ArcFireMessage(Time);
 
+/// <summary>One projectile a player's weapon fires.</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+/// <param name="Shooter">The player.</param>
+/// <param name="Pawn">Network id of their character.</param>
+/// <param name="Shot">The projectile.</param>
+public sealed record PlayerShotMessage(double Time, long Shooter, ulong Pawn, ArcShotMessage Shot) : ArcFireMessage(Time);
+
 /// <summary>A bullet of the ARC arriving where it hits the world, having met no player on its way.</summary>
 /// <param name="Time">Raid clock when it arrives, in seconds.</param>
 /// <param name="Impact">The impact.</param>
@@ -55,6 +62,9 @@ public sealed class ArcFireLog
     private const int Capacity = 256;
     private readonly Queue<ArcFireMessage> _messages = new();
     private long _start;
+
+    /// <summary>Position of the oldest message still kept.</summary>
+    public long Start => _start;
 
     /// <summary>Position after the newest message.</summary>
     public long End => _start + _messages.Count;

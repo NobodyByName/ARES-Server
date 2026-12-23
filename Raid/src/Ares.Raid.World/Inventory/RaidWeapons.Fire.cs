@@ -1,4 +1,3 @@
-using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Inventory.Firing;
 using Ares.Structs.Game.Inventory;
 using static Ares.Raid.World.Inventory.SimulationUnits;
@@ -20,14 +19,22 @@ public sealed partial class RaidWeapons : IFirearmMagazine
     bool IFirearmMagazine.Broken(HeldFirearm gun) => Loaded(gun).Durability <= 0;
 
     /// <inheritdoc/>
-    void IFirearmMagazine.Fired(HeldFirearm gun, FirearmStats stats, double charge, uint frame)
+    void IFirearmMagazine.Fired(in FiringTick tick, double charge)
     {
-        ContainerItem item = Loaded(gun);
-        inventory.Fire(gun.Id, stats.BurnRate);
-        _shots.Add(new FiredShot(gun.Shots, Name(item), stats, stats.Damage.At(charge), gun.Id));
-        _firedFrame = frame;
+        HeldFirearm gun = tick.Gun;
+        FiredShot shot = new(gun.Shots, Name(Loaded(gun)), tick.Stats, tick.Stats.Damage.At(charge), gun.Id);
+        inventory.Fire(gun.Id, tick.Stats.BurnRate);
+        _shots.Add(shot);
+        _firedFrame = tick.Frame;
         ShotsFired++;
+        if (tick is { Aim: { } aim, Stats.Firearm.Projectile.Launched: not null })
+        {
+            Launched?.Invoke(shot, aim);
+        }
     }
+
+    /// <summary>Called for each round a launcher fires, which the raid flies itself, with where it starts and its direction.</summary>
+    public Action<FiredShot, WeaponAim>? Launched { get; set; }
 
     /// <summary>A projectile hit something that takes damage: a beam's damage grows with each hit.</summary>
     /// <param name="projectile">The projectile's number.</param>

@@ -150,7 +150,7 @@ public sealed class ArcShotDeliveryTests
         WorldPlayer player = session.Player;
         ChannelBunch naming = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(player.BulletProxy));
         (ObjectExports exports, IReadOnlyList<ulong> roots) = Exports(naming);
-        ArcProjectiles projectiles = session.Raid.ArcProjectiles;
+        ProjectileClasses projectiles = session.Raid.ArcProjectiles;
         Assert.Equal([player.BulletProxy, .. projectiles.Classes, .. projectiles.Defaults], roots);
         StableSubobjectExport proxy = Assert.IsType<StableSubobjectExport>(exports.Records[player.BulletProxy]);
         Assert.Equal((player.Controller, BulletProxyCall.ComponentName), (proxy.OuterGuid, proxy.Path));

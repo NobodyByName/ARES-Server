@@ -1,18 +1,11 @@
 using System.Globalization;
 using Ares.Common.Game.Enemies;
-using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.World.Actors;
-
-/// <summary>An ARC's explosion that hits a player.</summary>
-/// <param name="Arc">The ARC.</param>
-/// <param name="Origin">Where it went off, in world centimetres.</param>
-/// <param name="Player">The player, and what they take.</param>
-public sealed record ArcBlastLanding(WorldArc Arc, Vector3D Origin, ArcBlastPlayerHit Player);
 
 /// <summary>
 /// The raid's rolling ARCs (<see cref="ArcRolling"/>). They roll instead of flying: no idle flight, hit reaction or engaged
@@ -29,12 +22,6 @@ public sealed partial class WorldArcs
 
     /// <summary>What the raid's rolling ARCs run on; without, none can spawn.</summary>
     public ArcRollingData? RollingData { get; init; }
-
-    /// <summary>Works out whom an explosion reaches; without, explosions reach no one.</summary>
-    public ArcBlast? Blast { get; init; }
-
-    /// <summary>Called for each player an ARC's explosion hits.</summary>
-    public Action<ArcBlastLanding>? BlastLanded { get; init; }
 
     // Adds a rolling ARC at its place.
     private WorldArc Roll(WorldArc arc, ArcRollingProfile profile, double yaw, CollisionWorld? collision, int seed)
@@ -141,34 +128,6 @@ public sealed partial class WorldArcs
         Apply(arc, motion, health, own, origin, OwnInstigator(arc), now,
             string.Create(CultureInfo.InvariantCulture, $"exploded, reaching {hits?.Players.Count ?? 0} players and {hits?.Arcs.Count ?? 0} ARCs"), ArcDeathCause.Exploded);
         Hurt(arc, explosion, origin, hits, now);
-    }
-
-    // The players and the other ARCs an ARC's explosion reaches.
-    private ArcBlastHits? Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin) =>
-        Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], _arcs
-            .Where(other => other.Index != arc.Index && !other.Destroyed && !IsWreck(other) && _motions[other.Index] is { Health: not null, Movement: not null })
-            .Select(other => new ArcBlastBody(other.Index, Pose(other).Location, _motions[other.Index].Movement!.BodyRadius)));
-
-    // Reports the players an ARC's explosion hits and deals its damage to the ARCs it hits.
-    private void Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now)
-    {
-        foreach (ArcBlastPlayerHit player in hits?.Players ?? [])
-        {
-            BlastLanded?.Invoke(new ArcBlastLanding(arc, origin, player));
-        }
-
-        foreach (ArcBlastArcHit hit in hits?.Arcs ?? [])
-        {
-            ArcMotion other = _motions[hit.Index];
-            if (other.Health is not { Life: not ArcLife.Dead } reached || _damage is null)
-            {
-                continue;
-            }
-
-            ArcDamageOutcome outcome = ArcExplosionRules.Damage(_damage.Rules, reached.Model, reached.Health, explosion.Damage, ArcExplosionRules.Spread(reached.Health, hit.Share));
-            Apply(_arcs[hit.Index], other, reached, outcome, Pose(_arcs[hit.Index]).Location, OwnInstigator(arc), now,
-                string.Create(CultureInfo.InvariantCulture, $"in the explosion of {Describe(arc)}: taken {outcome.TakenDamage:0.0}"), ArcDeathCause.Exploded, ArcDamageType.Explosive);
-        }
     }
 
     // The variables only a rolling ARC has, or null for any other ARC.

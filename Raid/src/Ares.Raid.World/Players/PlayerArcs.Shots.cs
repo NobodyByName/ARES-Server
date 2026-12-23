@@ -127,7 +127,7 @@ internal sealed partial class PlayerArcs
         }
 
         WorldPlayer named = player.Player;
-        ArcProjectiles projectiles = player.Raid.ArcProjectiles;
+        ProjectileClasses projectiles = player.Raid.ArcProjectiles;
         ObjectExports exports = new([.. player.Raid.State.BulletProxyExports(named).Records.Values, .. projectiles.Exports.Records.Values]);
         _proxyKey = sender.Queue(Bunches.Exports(exports, [named.BulletProxy, .. projectiles.Classes, .. projectiles.Defaults]));
         return false;

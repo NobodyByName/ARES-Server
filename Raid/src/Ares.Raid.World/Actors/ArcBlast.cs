@@ -118,7 +118,13 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
         return null;
     }
 
-    private double HalfHeight(ArcSensedPlayer player)
+    private double HalfHeight(ArcSensedPlayer player) => HalfHeight(standing, player);
+
+    /// <summary>Half the height of a player's capsule in their stance.</summary>
+    /// <param name="standing">The capsule of a standing character.</param>
+    /// <param name="player">The player.</param>
+    /// <returns>Half its height, in centimetres.</returns>
+    public static double HalfHeight(PlayerStartCapsule standing, ArcSensedPlayer player)
     {
         bool low = player.Crouched || player.Status == PlayerStateStatus.Dbno || player.Stance is CharacterStance.Crouch or CharacterStance.Slide or CharacterStance.Dbno;
         return low ? Math.Min(GroundContactParameters.CrouchedHalfHeight, standing.HalfHeight) : standing.HalfHeight;
