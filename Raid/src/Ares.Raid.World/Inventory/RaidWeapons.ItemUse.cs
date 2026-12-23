@@ -1,4 +1,4 @@
-using Ares.Common.Game.Healing;
+using Ares.Raid.World.Healing;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;

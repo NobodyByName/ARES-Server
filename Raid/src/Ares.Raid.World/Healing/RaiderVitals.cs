@@ -1,4 +1,4 @@
-namespace Ares.Common.Game.Healing;
+namespace Ares.Raid.World.Healing;
 
 /// <summary>What the healing rules read of a raider: health, shield and the healing already running on them.</summary>
 /// <param name="Health">Current health (<c>Health</c>).</param>

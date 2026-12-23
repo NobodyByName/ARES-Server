@@ -1,4 +1,4 @@
-namespace Ares.Common.Game.Healing;
+namespace Ares.Raid.World.Healing;
 
 /// <summary>
 /// A shield repair over time (<c>RepairOverTimeState</c>): after <see cref="InitialDelay"/> seconds, one step of

@@ -1,7 +1,7 @@
-using Ares.Common.Game.Healing;
+using Ares.Raid.World.Healing;
 using Ares.Structs.Game.Inventory;
 
-namespace Ares.Common.Tests;
+namespace Ares.Raid.Tests.World;
 
 /// <summary><see cref="HealingRules"/> on bandage-, shield-recharger- and defibrillator-shaped items.</summary>
 public sealed class HealingRulesTests

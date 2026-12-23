@@ -1,4 +1,4 @@
-namespace Ares.Common.Game.Healing;
+namespace Ares.Raid.World.Healing;
 
 /// <summary>Why a healing item cannot be used on a raider (<see cref="HealingRules.CanUse"/>).</summary>
 public enum HealingRefusal

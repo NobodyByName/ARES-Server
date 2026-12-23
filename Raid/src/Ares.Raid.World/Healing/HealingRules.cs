@@ -1,6 +1,6 @@
 using Ares.Structs.Game.Inventory;
 
-namespace Ares.Common.Game.Healing;
+namespace Ares.Raid.World.Healing;
 
 /// <summary>
 /// Decides whether a healing item can be used on a raider and works out what it restores, without keeping any state:

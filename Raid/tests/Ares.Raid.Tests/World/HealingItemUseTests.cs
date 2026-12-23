@@ -1,5 +1,5 @@
-using Ares.Common.Game.Healing;
 using Ares.Common.Game.Inventory;
+using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;

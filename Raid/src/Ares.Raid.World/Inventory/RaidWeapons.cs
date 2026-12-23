@@ -1,6 +1,6 @@
-using Ares.Common.Game.Healing;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
+using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory.Firing;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game.Inventory;

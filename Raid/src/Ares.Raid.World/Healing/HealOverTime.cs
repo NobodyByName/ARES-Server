@@ -1,4 +1,4 @@
-namespace Ares.Common.Game.Healing;
+namespace Ares.Raid.World.Healing;
 
 /// <summary>
 /// A heal over time (<c>UHealOverTimeEffectByCaller</c>): <see cref="Executions"/> equal heals, the first when it is
