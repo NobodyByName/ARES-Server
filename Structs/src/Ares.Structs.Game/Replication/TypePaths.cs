@@ -75,6 +75,7 @@ public static class ClassPaths
     public const string MeleeWeaponItem = "/Script/Angelscript.MeleeWeaponItem";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
     public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
+    public const string PhysicsSpreadEffectWorldItem = "/Script/Angelscript.PhysicsSpreadEffectWorldItem";
     public const string Pickup = "/Script/Angelscript.Pickup";
     public const string PingManager = "/Script/Angelscript.PingManager";
     public const string PioPendulumQueryGlobalActor = "/Script/Angelscript.PioPendulumQueryGlobalActor";
@@ -271,6 +272,7 @@ public static class StructPaths
     public const string MultiProbeContainerStateData = "/Script/Angelscript.MultiProbeContainerStateData";
     public const string MultiStageSpawnOrchestratorInfo = "/Script/Angelscript.MultiStageSpawnOrchestratorInfo";
     public const string NetLightningRequest = "/Script/Angelscript.NetLightningRequest";
+    public const string PhysicsSpreadRepData = "/Script/Angelscript.PhysicsSpreadRepData";
     public const string PingBackupPositionUpdate = "/Script/Angelscript.PingBackupPositionUpdate";
     public const string PingBackupPositionUpdates = "/Script/Angelscript.PingBackupPositionUpdates";
     public const string PingInformation = "/Script/Angelscript.PingInformation";

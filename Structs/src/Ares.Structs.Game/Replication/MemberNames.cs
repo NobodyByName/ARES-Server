@@ -85,6 +85,7 @@ public static class PropertyNames
     public const string AttachParent = "AttachParent";
     public const string AttachSocket = "AttachSocket";
     public const string AttachSocketIndex = "AttachSocketIndex";
+    public const string AttachTo = "AttachTo";
     public const string AttachToComponent = "AttachToComponent";
     public const string AttachedTime = "AttachedTime";
     public const string AttachedToComponentOrStyle = "AttachedToComponentOrStyle";
@@ -627,6 +628,7 @@ public static class PropertyNames
     public const string NewVel = "NewVel";
     public const string NextSectionId = "NextSectionID";
     public const string NextSectionName = "NextSectionName";
+    public const string NiagaraIndex = "NiagaraIndex";
     public const string NiagaraSystem = "NiagaraSystem";
     public const string NonReplicatedInstances = "NonReplicatedInstances";
     public const string Normal = "Normal";
@@ -906,6 +908,8 @@ public static class PropertyNames
     public const string SessionInfo = "SessionInfo";
     public const string SessionSeed = "SessionSeed";
     public const string SessionTags = "SessionTags";
+    public const string SettledSpreadData = "SettledSpreadData";
+    public const string SettledSpreadDataInner = "SettledSpreadData_Inner";
     public const string Shake = "Shake";
     public const string Shots = "Shots";
     public const string SimulatedTasks = "SimulatedTasks";
@@ -1404,6 +1408,8 @@ public static class FunctionNames
     public const string MulticastResetToWorld = "MulticastResetToWorld";
     public const string MulticastSendAnimEventNetworkedNonPredicted = "MulticastSendAnimEventNetworked_NonPredicted";
     public const string MulticastSendAnimEventNetworkedPredicted = "MulticastSendAnimEventNetworked_Predicted";
+    public const string MulticastAddFire = "Multicast_AddFire";
+    public const string MulticastAddFireAttached = "Multicast_AddFireAttached";
     public const string MulticastArmorBreak = "Multicast_ArmorBreak";
     public const string MulticastBeginPredictiveDrop = "Multicast_BeginPredictiveDrop";
     public const string MulticastBroadcastServerError = "Multicast_BroadcastServerError";

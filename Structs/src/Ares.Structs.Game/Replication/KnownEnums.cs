@@ -160,6 +160,13 @@ public static class KnownEnums
             "ItemCouldNotBeUsed", "BulletFlyby", "ReceivedNewRootMotionData", "Ping", "ThrewItemFromInventory"]);
 
     /// <summary>
+    /// What sets off a thrown or fired item. The script enum's largest value is NUM_TYPES (5), which stands for nothing; it and
+    /// the appended native maximum (6) both need three bits.
+    /// </summary>
+    public static EnumDefinition WorldItemTrigger { get; } =
+        new(EnumPaths.EWorldItemTriggerTypes, 5, ["Start", "Impact", "Manual", "GameplayTag", "End", "NUM_TYPES"]);
+
+    /// <summary>
     /// Who a ping or quick reply goes to (<see cref="Characters.PingBroadcastType"/>). The script enum's largest value is
     /// Global (1); the appended native maximum (2) sets the wire width of two bits.
     /// </summary>
