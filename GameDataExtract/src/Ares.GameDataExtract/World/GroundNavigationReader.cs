@@ -49,11 +49,12 @@ internal static class GroundNavigationReader
     /// <param name="mapPackage">The map package.</param>
     /// <param name="cellPackages">The map's generated cell packages.</param>
     /// <param name="agents">The names of the agent sizes to read; those the map has no mesh for are left out.</param>
-    /// <exception cref="InvalidDataException">A level is missing, an agent size has several meshes, or a mesh does not decode.</exception>
+    /// <exception cref="InvalidDataException">A level is missing, an agent size has several meshes, an outdated one only, or a mesh does not decode.</exception>
     public static MapGroundNavigation Read(PackageCache packages, int gameBuildId, string mapPackage, IReadOnlyList<string> cellPackages, IReadOnlyCollection<string> agents)
     {
         Dictionary<PackageObjectIndex, string> classes = agents.ToDictionary(agent => PackageObjectIndex.FromScriptPath(ClassPrefix + agent));
         Dictionary<string, GroundNavigationMesh> meshes = new(StringComparer.Ordinal);
+        HashSet<string> outdated = new(StringComparer.Ordinal);
         foreach (string path in (IEnumerable<string>)[mapPackage, .. cellPackages])
         {
             CookedPackage level = packages.Load(path) ?? throw new InvalidDataException($"{path} is not in the game archives");
@@ -66,7 +67,12 @@ internal static class GroundNavigationReader
 
                 try
                 {
-                    if (!meshes.TryAdd(agent, ReadMesh(level, actor, agent)))
+                    GroundNavigationMesh? mesh = ReadMesh(level, actor, agent);
+                    if (mesh is null)
+                    {
+                        outdated.Add(agent);
+                    }
+                    else if (!meshes.TryAdd(agent, mesh))
                     {
                         throw new InvalidDataException($"a second mesh for {agent}");
                     }
@@ -78,15 +84,20 @@ internal static class GroundNavigationReader
             }
         }
 
+        if (outdated.FirstOrDefault(agent => !meshes.ContainsKey(agent)) is { } missing)
+        {
+            throw new InvalidDataException($"{mapPackage}: the only mesh for {missing} is an outdated one");
+        }
+
         return new MapGroundNavigation(gameBuildId, mapPackage[(mapPackage.LastIndexOf('/') + 1)..], meshes.Values);
     }
 
-    /// <summary>Reads the mesh of one placed actor.</summary>
+    /// <summary>Reads the mesh of one placed actor, null for one an earlier build of the map left.</summary>
     /// <param name="level">The package the actor is in.</param>
     /// <param name="actor">The actor.</param>
     /// <param name="agent">The name of the agent size it is for.</param>
     /// <exception cref="InvalidDataException">The actor stores a member this reader does not know, or its mesh does not decode.</exception>
-    private static GroundNavigationMesh ReadMesh(CookedPackage level, ZenExport actor, string agent)
+    private static GroundNavigationMesh? ReadMesh(CookedPackage level, ZenExport actor, string agent)
     {
         UnversionedHeader header = UnversionedHeader.Read(level.Data, CookedPackage.StartOf(actor));
         PlacedActorValues values = new(level, actor, header);
@@ -123,7 +134,13 @@ internal static class GroundNavigationReader
 
         values.String();
         values.Skip(PlacedActorNativeData.TailSize);
-        RecastMeshData mesh = RecastMeshData.Read(level.Data.AsSpan(values.Offset, values.Remaining));
+        ReadOnlySpan<byte> data = level.Data.AsSpan(values.Offset, values.Remaining);
+        if (RecastMeshData.IsOutdated(data))
+        {
+            return null;
+        }
+
+        RecastMeshData mesh = RecastMeshData.Read(data);
         return size is { } expected && Same(expected.Radius, mesh.AgentRadius) && Same(expected.Height, mesh.AgentHeight) && Same(expected.StepHeight, mesh.StepHeight)
             ? mesh.ToMesh(agent)
             : throw new InvalidDataException($"the mesh is built for a radius of {mesh.AgentRadius}, a height of {mesh.AgentHeight} and steps of {mesh.StepHeight}, not for its agent {size}");

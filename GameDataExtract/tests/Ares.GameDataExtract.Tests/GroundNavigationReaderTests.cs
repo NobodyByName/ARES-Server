@@ -55,6 +55,14 @@ public sealed class GroundNavigationReaderTests
     }
 
     [Fact]
+    public void A_mesh_left_from_an_earlier_build_of_the_map_is_passed_over()
+    {
+        byte[] outdated = Actor(Mesh(Tiles(), version: 26));
+        Assert.Equal(4, Assert.Single(Read(Actor(Mesh(Tiles())), ["XS"], inMap: outdated).Meshes).Polygons.Length);
+        Assert.Contains("only mesh for XS", Assert.Throws<InvalidDataException>(() => Read(outdated, ["XS"])).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void An_unexpected_format_is_refused()
     {
         byte[] mesh = Mesh(Tiles());
@@ -69,7 +77,7 @@ public sealed class GroundNavigationReaderTests
         // An actor for another size, with a member that is not known, or twice in one map.
         Assert.Contains("not for its agent", Assert.Throws<InvalidDataException>(() => Read(Actor(mesh, radius: 80), ["XS"])).Message, StringComparison.Ordinal);
         Assert.Contains("unexpected member 90", Assert.Throws<InvalidDataException>(() => Read(Actor(mesh, extraMember: true), ["XS"])).Message, StringComparison.Ordinal);
-        Assert.Contains("a second mesh", Assert.Throws<InvalidDataException>(() => Read(Actor(mesh), ["XS"], inMapToo: true)).Message, StringComparison.Ordinal);
+        Assert.Contains("a second mesh", Assert.Throws<InvalidDataException>(() => Read(Actor(mesh), ["XS"], inMap: Actor(mesh))).Message, StringComparison.Ordinal);
         return;
 
         static string Error(byte[][] tiles) => Assert.Throws<InvalidDataException>(() => RecastMeshData.Read(Mesh(tiles))).Message;
@@ -252,9 +260,9 @@ public sealed class GroundNavigationReaderTests
     }
 
     // Reads a map whose one cell holds the actor.
-    private static MapGroundNavigation Read(byte[] actor, string[] agents, bool inMapToo = false)
+    private static MapGroundNavigation Read(byte[] actor, string[] agents, byte[]? inMap = null)
     {
-        Dictionary<string, CookedPackage> packages = new() { [MapPackage] = Level(MapPackage, inMapToo ? actor : null), [CellPackage] = Level(CellPackage, actor) };
+        Dictionary<string, CookedPackage> packages = new() { [MapPackage] = Level(MapPackage, inMap), [CellPackage] = Level(CellPackage, actor) };
         return GroundNavigationReader.Read(new PackageCache(packages.GetValueOrDefault, _ => null), 1, MapPackage, [CellPackage], agents);
     }
 

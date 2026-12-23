@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Common.GameData;
@@ -5,7 +6,18 @@ namespace Ares.Common.GameData;
 /// <summary>The moving bodies of an ARC that walks on legs, and the joints between them.</summary>
 /// <param name="ArcClass">The ARC's Blueprint class path.</param>
 /// <param name="Bodies">Its moving bodies: the one the legs hang from first, then every other after its parent.</param>
-public sealed record ArcWalker(string ArcClass, IReadOnlyList<ArcWalkerBody> Bodies);
+public sealed record ArcWalker(string ArcClass, IReadOnlyList<ArcWalkerBody> Bodies)
+{
+    /// <summary>The parts searched on its wreck that sit on a moving body without being one, such as armor; none in game data extracted before there were any.</summary>
+    [AllowNull]
+    public IReadOnlyList<ArcWalkerPart> Carried { get; init => field = value ?? []; } = [];
+}
+
+/// <summary>A part that sits on a moving body of a walking ARC.</summary>
+/// <param name="PartId">The part.</param>
+/// <param name="BodyPartId">The part whose body it sits on.</param>
+/// <param name="Location">Where it is at rest in the space of the first body, in centimetres.</param>
+public sealed record ArcWalkerPart(int PartId, int BodyPartId, Vector3D Location);
 
 /// <summary>One moving body of a walking ARC. Places are in centimetres in the body's own space unless said otherwise.</summary>
 /// <param name="PartId">The part it moves (<see cref="Ares.Structs.Game.Enemies.ArcDamagePart.PartId"/>).</param>
@@ -22,9 +34,9 @@ public sealed record ArcWalkerBody(int PartId, string Bone, ArcWalkerJoint? Join
 /// <param name="ParentPartId">The parent's part.</param>
 /// <param name="Child">The frame at the body.</param>
 /// <param name="Parent">The frame at the parent.</param>
-/// <param name="Swing1">Farthest swing 1, in degrees; 0 when it cannot.</param>
-/// <param name="Swing2">Farthest swing 2, in degrees; 0 when it cannot.</param>
-/// <param name="Twist">Farthest twist, in degrees; 0 when it cannot.</param>
+/// <param name="Swing1">Farthest swing 1, in degrees; 0 when it cannot, 180 when nothing limits it.</param>
+/// <param name="Swing2">Farthest swing 2, in degrees; 0 when it cannot, 180 when nothing limits it.</param>
+/// <param name="Twist">Farthest twist, in degrees; 0 when it cannot, 180 when nothing limits it.</param>
 public sealed record ArcWalkerJoint(int ParentPartId, ArcJointFrame Child, ArcJointFrame Parent, double Swing1, double Swing2, double Twist);
 
 /// <summary>One end of a joint, in its body's space.</summary>

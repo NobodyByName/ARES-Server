@@ -20,8 +20,26 @@ internal static class PhysicsAssetStructs
         .. s_shape,
     ]);
 
-    // The other kinds of shapes are not read: a body that has any is refused.
-    private static readonly StructSchema s_aggregate = new("KAggregateGeom", [null, null, null, Field("ConvexElems", PropertyType.ArrayOf(PropertyType.StructOf(s_convexElement)))]);
+    private static readonly StructSchema s_sphereElement = new("KSphereElem", [Field("Center", PropertyType.StructOf(EngineStructs.Vector)), Field("Radius", PropertyType.Float), .. s_shape]);
+
+    private static readonly StructSchema s_boxElement = new("KBoxElem",
+    [
+        Field("Center", PropertyType.StructOf(EngineStructs.Vector)), Field("Rotation", PropertyType.StructOf(EngineStructs.Rotator)), Field("X", PropertyType.Float), Field("Y", PropertyType.Float),
+        Field("Z", PropertyType.Float), .. s_shape,
+    ]);
+
+    private static readonly StructSchema s_capsuleElement = new("KSphylElem",
+    [
+        Field("Center", PropertyType.StructOf(EngineStructs.Vector)), Field("Rotation", PropertyType.StructOf(EngineStructs.Rotator)), Field("Radius", PropertyType.Float),
+        Field("Length", PropertyType.Float), .. s_shape,
+    ]);
+
+    // The other kinds of shapes are not known: a body that has any is refused.
+    private static readonly StructSchema s_aggregate = new("KAggregateGeom",
+    [
+        Field("SphereElems", PropertyType.ArrayOf(PropertyType.StructOf(s_sphereElement))), Field("BoxElems", PropertyType.ArrayOf(PropertyType.StructOf(s_boxElement))),
+        Field("SphylElems", PropertyType.ArrayOf(PropertyType.StructOf(s_capsuleElement))), Field("ConvexElems", PropertyType.ArrayOf(PropertyType.StructOf(s_convexElement))),
+    ]);
 
     private static readonly StructSchema s_responseChannel = new("ResponseChannel", [Field("Channel", PropertyType.Name), Field("Response", PropertyType.ByteEnum)]);
 

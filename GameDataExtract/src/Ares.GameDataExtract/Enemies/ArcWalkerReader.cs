@@ -12,7 +12,7 @@ namespace Ares.GameDataExtract.Enemies;
 /// <summary>
 /// Reads the bodies of the ARCs that walk on legs, which are the classes with the component that chooses a gait. Its bodies
 /// are the ones of its mesh's physics asset that are not kinematic, with the joints between them; its feet are the bones the
-/// tag config marks as feet. Any other class gets no walker.
+/// tag config marks as feet, and what they carry the other bones it marks as searched. Any other class gets no walker.
 /// </summary>
 internal sealed class ArcWalkerReader
 {
@@ -21,12 +21,19 @@ internal sealed class ArcWalkerReader
     private const string BodyClass = "/Script/Engine.SkeletalBodySetup";
     private const string JointClass = "/Script/Engine.PhysicsConstraintTemplate";
     private const string FootTag = "ML.Observed.Foot";
+    private const string SearchedTag = "Part.Decorator.Group.Scavenge";
 
     // Engine values: a body that physics does not move, and the ways a joint's axis can move.
     private const byte Kinematic = 1;
+    private const byte Free = 0;
     private const byte Limited = 1;
     private const byte Locked = 2;
     private const double DefaultLimit = 45;
+    private const double FreeLimit = 180;
+
+    // The first two axes of a joint's end that stores none.
+    private static readonly Vector3D s_primary = new(1, 0, 0);
+    private static readonly Vector3D s_secondary = new(0, 1, 0);
 
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
@@ -45,10 +52,10 @@ internal sealed class ArcWalkerReader
         .. from arc in arcs.Select(arc => arc.Class).Order(StringComparer.Ordinal)
            let classExport = _blueprints.Export(arc)
            where _blueprints.Template(classExport, GaitsClass) is not null
-           select new ArcWalker(arc, Bodies(arc, classExport)),
+           select Walker(arc, classExport),
     ];
 
-    private List<ArcWalkerBody> Bodies(string arc, ExportRef classExport)
+    private ArcWalker Walker(string arc, ExportRef classExport)
     {
         (ExportRef tagConfig, ExportRef mesh) = _blueprints.StyleAssets(_blueprints.StyleClass(classExport)) ?? throw new InvalidDataException($"{arc} walks but has no skeletal mesh");
         IReadOnlyList<SkeletonBone> skeleton = ReferenceSkeletonReader.Read(mesh.Package, mesh.Export);
@@ -77,16 +84,28 @@ internal sealed class ArcWalkerReader
         {
             if (simulated.Contains(skeleton[bone].Name))
             {
-                bodies.Add(Body(asset, skeleton, tags, bone, joints.GetValueOrDefault(skeleton[bone].Name)));
+                bodies.Add(Body(asset, skeleton, tags, bone, joints.GetValueOrDefault(skeleton[bone].Name), simulated));
             }
         }
 
-        return bodies.Count == simulated.Count && bodies.Count(body => body.Joint is null) == 1
-            ? bodies
-            : throw new InvalidDataException($"{asset.Name}: the bodies do not hang together");
+        if (bodies.Count != simulated.Count || bodies.Count(body => body.Joint is null) != 1)
+        {
+            throw new InvalidDataException($"{asset.Name}: the bodies do not hang together");
+        }
+
+        return new ArcWalker(arc, bodies)
+        {
+            Carried =
+            [
+                .. from bone in Enumerable.Range(0, skeleton.Count)
+                   where !simulated.Contains(skeleton[bone].Name) && tags[skeleton[bone].Name].Contains(SearchedTag)
+                   let body = Above(skeleton, simulated, bone) ?? throw new InvalidDataException($"{asset.Name}: {skeleton[bone].Name} sits on no body")
+                   select new ArcWalkerPart(bone, body, Relative(skeleton, bone, bodies[0].PartId).Translation),
+            ],
+        };
     }
 
-    private static ArcWalkerBody Body(CookedPackage asset, IReadOnlyList<SkeletonBone> skeleton, ILookup<string, string> tags, int bone, PropertyBag? joint)
+    private static ArcWalkerBody Body(CookedPackage asset, IReadOnlyList<SkeletonBone> skeleton, ILookup<string, string> tags, int bone, PropertyBag? joint, HashSet<string> simulated)
     {
         string name = skeleton[bone].Name;
         int[] feet = [.. Enumerable.Range(0, skeleton.Count).Where(index => skeleton[index].Parent == bone && tags[skeleton[index].Name].Contains(FootTag))];
@@ -96,30 +115,59 @@ internal sealed class ArcWalkerReader
         }
 
         Vector3D? foot = feet.Length == 1 ? skeleton[feet[0]].Pose.Translation : null;
-        if (joint is null)
+        if (joint is not null)
+        {
+            int parent = Enumerable.Range(0, skeleton.Count).First(index => skeleton[index].Name == joint.Get<string>("ConstraintBone2"));
+            return new ArcWalkerBody(bone, name, Joint(asset, joint, parent), Relative(skeleton, bone, parent).Rotation, foot);
+        }
+
+        if (Above(skeleton, simulated, bone) is not { } above)
         {
             return new ArcWalkerBody(bone, name, null, Quaternion.Identity, foot);
         }
 
-        int parent = Enumerable.Range(0, skeleton.Count).First(index => skeleton[index].Name == joint.Get<string>("ConstraintBone2"));
-        return new ArcWalkerBody(bone, name, Joint(asset, joint, parent), Relative(skeleton, bone, parent).Rotation, foot);
+        // It hangs from a bone that physics does not move, and keeps its place on the body above that.
+        Transform pose = Relative(skeleton, bone, above);
+        ArcJointFrame place = new(pose.Translation, TransformMath.Rotate(pose.Rotation, s_primary), TransformMath.Rotate(pose.Rotation, s_secondary));
+        return new ArcWalkerBody(bone, name, new ArcWalkerJoint(above, new ArcJointFrame(default, s_primary, s_secondary), place, 0, 0, 0), pose.Rotation, foot);
     }
 
     private static ArcWalkerJoint Joint(CookedPackage asset, PropertyBag joint, int parent)
     {
-        PropertyBag profile = joint.Get<PropertyBag>("ProfileInstance");
-        PropertyBag cone = profile.Get<PropertyBag>("ConeLimit");
-        PropertyBag twist = profile.Get<PropertyBag>("TwistLimit");
+        PropertyBag? profile = joint.Get<PropertyBag?>("ProfileInstance", null);
+        PropertyBag? cone = profile?.Get<PropertyBag?>("ConeLimit", null);
+        PropertyBag? twist = profile?.Get<PropertyBag?>("TwistLimit", null);
+
         return new ArcWalkerJoint(parent, Frame(1), Frame(2), Limit(cone, "Swing1"), Limit(cone, "Swing2"), Limit(twist, "Twist"));
 
-        double Limit(PropertyBag limits, string axis) => limits.Get<byte>($"{axis}Motion", 0) switch
+        // A joint that stores no limits moves freely.
+        double Limit(PropertyBag? limits, string axis)
         {
-            Limited => ArcDamageModelReader.Number(limits, $"{axis}LimitDegrees", DefaultLimit),
-            Locked => 0,
-            _ => throw new InvalidDataException($"{asset.Name}: the joint {joint.Get<string>("JointName")} moves freely"),
-        };
+            byte motion = limits?.Get($"{axis}Motion", Free) ?? Free;
+            return motion switch
+            {
+                Free => FreeLimit,
+                Limited => ArcDamageModelReader.Number(limits!, $"{axis}LimitDegrees", DefaultLimit),
+                Locked => 0,
+                _ => throw new InvalidDataException($"{asset.Name}: the joint {joint.Get<string>("JointName")} moves in an unknown way ({motion})"),
+            };
+        }
 
-        ArcJointFrame Frame(int end) => new(joint.Get($"Pos{end}", default(Vector3D)), joint.Get($"PriAxis{end}", new Vector3D(1, 0, 0)), joint.Get($"SecAxis{end}", new Vector3D(0, 1, 0)));
+        ArcJointFrame Frame(int end) => new(joint.Get($"Pos{end}", default(Vector3D)), joint.Get($"PriAxis{end}", s_primary), joint.Get($"SecAxis{end}", s_secondary));
+    }
+
+    // The nearest moving body above a bone, or null for the first one.
+    private static int? Above(IReadOnlyList<SkeletonBone> skeleton, HashSet<string> simulated, int bone)
+    {
+        for (int parent = skeleton[bone].Parent; parent >= 0; parent = skeleton[parent].Parent)
+        {
+            if (simulated.Contains(skeleton[parent].Name))
+            {
+                return parent;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Where a bone is in the space of a bone above it, in the reference pose.</summary>

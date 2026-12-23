@@ -19,6 +19,9 @@ namespace Ares.GameDataExtract.World;
 internal sealed class RecastMeshData
 {
     private const uint FormatVersion = 27;
+
+    // A map can still hold a mesh as an earlier build of it left it, beside the one built since.
+    private const uint OutdatedFormatVersion = 26;
     private const int MaxTiles = 1 << 20;
     private const int MaxPolygonCorners = 6;
     private const int VectorSize = 3 * sizeof(double);
@@ -77,6 +80,10 @@ internal sealed class RecastMeshData
 
     /// <summary>How many links its tiles hold, counting each time one is repeated.</summary>
     public int StoredLinkCount => _tiles.Sum(tile => tile.Links.Count);
+
+    /// <summary>Whether the native data is a mesh left from an earlier build of its map, which the game has another one instead of.</summary>
+    /// <param name="data">The data from the format version to the export's end.</param>
+    public static bool IsOutdated(ReadOnlySpan<byte> data) => data.Length >= sizeof(uint) && BinaryPrimitives.ReadUInt32LittleEndian(data) == OutdatedFormatVersion;
 
     /// <summary>Reads the native data, which must be consumed exactly.</summary>
     /// <param name="data">The data from the format version to the export's end.</param>

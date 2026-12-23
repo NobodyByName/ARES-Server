@@ -29,6 +29,21 @@ public sealed class ArcWalkersTests
         Assert.Throws<GameDataException>(() => new ArcWalkers([walker with { Bodies = [body, leg with { Foot = null }] }], Damage()));
     }
 
+    [Fact]
+    public void A_walker_that_carries_a_part_it_does_not_have_is_refused()
+    {
+        ArcWalker walker = Walker();
+        Dictionary<string, ArcDamageModel> damage = Damage();
+        damage[Arc] = damage[Arc] with { Parts = [.. damage[Arc].Parts, Part(2, "Armor", 0)] };
+        ArcWalkerPart armor = new(2, 0, new Vector3D(50, 20, 10));
+
+        Assert.Empty(new ArcWalkers([walker with { Carried = null }], damage).ByClass[Arc].Carried);
+        Assert.Equal([armor], new ArcWalkers([walker with { Carried = [armor] }], damage).ByClass[Arc].Carried);
+        Assert.Throws<GameDataException>(() => new ArcWalkers([walker with { Carried = [armor with { PartId = 3 }] }], damage));
+        Assert.Throws<GameDataException>(() => new ArcWalkers([walker with { Carried = [armor with { PartId = 1 }] }], damage));
+        Assert.Throws<GameDataException>(() => new ArcWalkers([walker with { Carried = [armor with { BodyPartId = 2 }] }], damage));
+    }
+
     private static ArcWalker Walker()
     {
         ArcJointFrame frame = new(default, new Vector3D(1, 0, 0), new Vector3D(0, 1, 0));
@@ -39,10 +54,8 @@ public sealed class ArcWalkersTests
         ]);
     }
 
-    private static Dictionary<string, ArcDamageModel> Damage()
-    {
-        return new Dictionary<string, ArcDamageModel>(StringComparer.Ordinal) { [Arc] = new(Arc, 0, [Part(0, "Body", -1), Part(1, "Leg", 0)], [new ArcHealthGroup([0], -1, 1)], [], CanFly: false) };
+    private static Dictionary<string, ArcDamageModel> Damage() =>
+        new(StringComparer.Ordinal) { [Arc] = new ArcDamageModel(Arc, 0, [Part(0, "Body", -1), Part(1, "Leg", 0)], [new ArcHealthGroup([0], -1, 1)], [], CanFly: false) };
 
-        static ArcDamagePart Part(int id, string bone, int parent) => new(id, bone, [], ArcResistanceGroup.Normal, parent, 100, false, false, false, false);
-    }
+    private static ArcDamagePart Part(int id, string bone, int parent) => new(id, bone, [], ArcResistanceGroup.Normal, parent, 100, false, false, false, false);
 }

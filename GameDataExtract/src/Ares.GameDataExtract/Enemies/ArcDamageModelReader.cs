@@ -41,6 +41,8 @@ internal sealed class ArcDamageModelReader
         (ArcCollisionType.VeryHeavy, 1500),
     ];
 
+    private const string NoCollisionType = CollisionTypePrefix + "None";
+
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
     private readonly ArcBalancing _balancing;
@@ -219,7 +221,8 @@ internal sealed class ArcDamageModelReader
             return effects;
         }
 
-        foreach ((object key, object value) in own.Get<KeyValuePair<object, object>[]>("CollisionEffects"))
+        // What is stored for no class at all is never applied: every collision that counts is above a threshold.
+        foreach ((object key, object value) in own.Get<KeyValuePair<object, object>[]>("CollisionEffects").Where(entry => entry.Key is not ((byte)0 or NoCollisionType)))
         {
             PropertyBag effect = (PropertyBag)value;
             effects[CollisionType(key)] = effect.Get<ObjectReference?>("Effect", null) is { Value: not 0 } reference

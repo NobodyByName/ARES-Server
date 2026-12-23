@@ -46,6 +46,11 @@ public sealed class ArcWalkers
             }
         }
 
+        if (walker.Carried.FirstOrDefault(part => part.PartId < 0 || part.PartId >= model.Parts.Count || known.Contains(part.PartId) || !known.Contains(part.BodyPartId)) is { } stray)
+        {
+            throw new GameDataException($"The part {stray.PartId} of the ARC walker {walker.ArcClass} is not a part of it, or sits on no body");
+        }
+
         if (walker.Bodies.All(body => body.Foot is null))
         {
             throw new GameDataException($"The ARC walker {walker.ArcClass} has no feet");
