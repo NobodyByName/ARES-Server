@@ -50,10 +50,30 @@ Doors, containers, hatches and the like follow one pattern:
 - a type in `Players` holds what one client knows of it and implements `IPlayerFamily`, such as `PlayerDoors`: it sends the
   actors and takes the client's requests.
 
-`PlayerChannels` lists the families. A new one needs its field, its line in `Copy` (a family left out of it is shared with
-the copy of step 4, so a refused packet would still change it), and its place in `Families` and, if it takes requests, in
-`RequestOrder`, before the doors, which take whatever is left. `KnownInteraction` needs to know it too, and if using it takes
-time, so do `HasInteraction` and `InteractionRunning`.
+`PlayerChannels` holds each family in a field, and names it in several other places. The compiler does not notice one that is
+forgotten:
+
+| Place in `PlayerChannels` | Needed by | Forgotten, it means |
+| --- | --- | --- |
+| `Families` | every family | The client never gets the actors, and cannot use them. |
+| `Copy` | every family | A refused packet still changes it (see step 4). `PlayerChannelsCopyTests` fails. |
+| `Receive` | actors the client sends something on the channel of | Its packets are refused. |
+| `RequestOrder` | what players can use | Using it does nothing. The doors come last: they take whatever is left. |
+| `KnownInteraction` | what players can use | Requests nobody took are logged as unknown. |
+| `LifeAllows` | what a downed raider can use | Only raiders who are up can use it. |
+| `HasInteraction` | what others see a raider use | They see the raider stand there without the animation. |
+| `InteractionRunning` | what takes time to use | The client's own progress breaks off. |
+| `InterruptInteractions` | what a stunned or downed raider must stop using | They go on using it. |
+| `ServiceElectrified`, `EndInteractions` | what a downed raider may go on using, such as an elevator | A stunned or dead raider goes on using it, or going down stops it. |
+| `Commit` | what stops when the raider walks away, unless its `Service` sees to that | Walking away does not stop it. |
+| `HandleRequest` | what opens the looting menu | Closing the menu does not end it: the raid goes on counting it as open. |
+| `ReleaseLoot` | what a raider can have open | It stays open to a player who died. |
+
+Two places are outside it. `RaidWorld.ReleaseHolds` frees what a player holds when their connection is lost; without a line
+there, nobody else can use it any more. `PlayerDeparture` ends what must not go on once the player has left the raid.
+
+A status effect the player's own client shows goes through `ShownEffects`, which keeps the client's list of them in step. Its
+class belongs in the list in `ClassDefaultExports`; showing an effect that is not in it drops the player.
 
 What the wire looks like (classes, fields, calls) belongs in [Structs](../Structs/), numbers read from the game in the game
 data, and numbers an operator may want to change in a [content file](../docs/content-files/README.md) or a Host option.
