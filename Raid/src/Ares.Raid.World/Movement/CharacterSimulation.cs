@@ -211,9 +211,10 @@ public sealed partial class CharacterSimulation
 
         int heavyLanding = landing is not null ? 1 : 0;
 
+        // A crouch press in the air starts a slide as well.
         double? slideStarted = State.SlideStartedAt;
         SlideState? slideState = null;
-        if (slideStarted is null && slide is not null && sprint is not null && !airborne && heavyLanding == 0 && !rollRunning
+        if (slideStarted is null && slide is not null && sprint is not null && heavyLanding == 0 && !rollRunning
             && SlideMovement.CanStart(movement, current, runScale))
         {
             slideStarted = time;
@@ -290,7 +291,13 @@ public sealed partial class CharacterSimulation
         (Vector3D slopeInput, double? slopeScalar) = FlatGroundMovement.SlopeInput(FlatGroundMovement.Direction(movement, yaw), underfoot);
         Vector3D wind = State.Wind?.Push ?? default;
         GroundMovementParameters blown = wind == default ? actual : actual with { MaximumSpeed = StormWind.GroundSpeed(actual.MaximumSpeed, State.Velocity, wind) };
-        Vector3D velocity = FlatGroundMovement.StepVelocity(State.Velocity, slopeInput, underfoot, seconds, blown, steerAboveMaximum, fixBrakingOvershoot);
+        Vector3D aloft = airborne
+            ? StormWind.InAir(FlatGroundMovement.CalculateVelocity(State.Velocity, FlatGroundMovement.Direction(movement, yaw), seconds,
+                AirMovementParameters.Horizontal(actual.MaximumSpeed), steerAboveMaximum, fixBrakingOvershoot), wind, seconds)
+            : default;
+        Vector3D velocity = airborne
+            ? aloft
+            : FlatGroundMovement.StepVelocity(State.Velocity, slopeInput, underfoot, seconds, blown, steerAboveMaximum, fixBrakingOvershoot);
         int exitTicks = 0;
         CharacterStance stance = crouching ? CharacterStance.Crouch : CharacterStance.Stand;
         (CharacterStance actionStance, LocoMode actionLocomotion) = (stance, locomotion);
@@ -300,7 +307,8 @@ public sealed partial class CharacterSimulation
                 ? new Vector3D(onGround.Ground.Normal.X, onGround.Ground.Normal.Y, onGround.Ground.Normal.Z)
                 : default;
             SlideStep step = FlatSlideMovement.Step(State.Slide ?? default, State.Velocity, movement, yaw, time - slideStart, (float)seconds,
-                slideParameters, steerAboveMaximum, fixBrakingOvershoot, groundNormal: groundNormal, falling: airborne, wind: wind);
+                slideParameters, steerAboveMaximum, fixBrakingOvershoot, airborne && State.Velocity.Z < -current * SlideMovementParameters.CancelFallRatio,
+                groundNormal, airborne, wind);
 
             // For its first ticks the slide's velocity only gradually replaces that of the ground movement it leaves.
             velocity = step.State.Ticks < SlideMovementParameters.BlendTicks
@@ -337,15 +345,9 @@ public sealed partial class CharacterSimulation
             }
         }
 
-        if (airborne && slideStarted is null)
+        if (airborne && (slideStarted is null || slideState is { Ticks: 0 }))
         {
-            velocity = FlatGroundMovement.CalculateVelocity(State.Velocity, FlatGroundMovement.Direction(movement, yaw), seconds,
-                AirMovementParameters.Horizontal(actual.MaximumSpeed), steerAboveMaximum, fixBrakingOvershoot);
-            if (wind != default)
-            {
-                velocity = StormWind.InAir(velocity, wind, seconds);
-            }
-
+            velocity = aloft;
             (stance, actionStance) = (CharacterStance.InAir, CharacterStance.InAir);
         }
 
@@ -395,6 +397,8 @@ public sealed partial class CharacterSimulation
             (actionStance, actionLocomotion) = (landingState.Fatal ? CharacterStance.Dbno : step.ActionStance, step.ActionLocomotion);
             (stance, locomotion) = (landingState.Ticks == 0 ? State.MovementStance : CharacterStance.Stand, State.MovementLocomotion);
             (landing, landingFinished, heavyLanding) = (step.State, step.Finished, step.State.Ticks);
+            // A heavy landing ends the slide the character fell in.
+            (slideStarted, slideState, exitTicks) = (null, null, 0);
             landingBlend = step.Finished ? (0, step.ExitBlendTicks) : default;
         }
         else if (State is { Landing: { } ending, LandingBlend: { Total: > 0 } blend })

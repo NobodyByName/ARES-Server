@@ -129,6 +129,9 @@ public readonly record struct SlideMovementParameters(double MaximumSpeed, doubl
     /// <summary>Speed at or below which a cancelling slide ends immediately.</summary>
     public const double CancelSpeed = 412.5;
 
+    /// <summary>A slide in the air ends at once when the character falls more than this many times as fast as it moves ahead.</summary>
+    public const double CancelFallRatio = 3;
+
     /// <summary>Minimum velocity-relative forward input for full slide input strength.</summary>
     public const double ForwardInputThreshold = 0.2;
 
