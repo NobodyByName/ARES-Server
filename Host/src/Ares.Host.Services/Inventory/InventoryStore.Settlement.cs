@@ -115,22 +115,34 @@ public sealed partial class InventoryStore
     }
 
     // Whether carried items hold more of any item type than the brought ones, mods included on both sides: a mod may have
-    // left its gun and a stack may have been split, so the types are counted and not the single items.
-    private bool HoldsMore(IEnumerable<CarriedItem> carried, IEnumerable<OwnedItem> brought)
+    // left its gun and a stack may have been split, so the types are counted and not the single items. Safe Pocket items may be
+    // found ones, as after a lost raid: there only the brought ones count, and none is too many.
+    private bool HoldsMore(IReadOnlyList<CarriedItem> carried, IEnumerable<OwnedItem> brought)
     {
         Dictionary<string, long> left = new(StringComparer.Ordinal);
+        HashSet<string> broughtIds = new(StringComparer.Ordinal);
         foreach (OwnedItem item in brought.SelectMany(item => (IEnumerable<OwnedItem>)[item, .. item.Mods ?? []]))
         {
             left[item.Type] = left.GetValueOrDefault(item.Type) + item.Quantity;
+            broughtIds.Add(item.InstanceId);
         }
 
-        foreach (InventoryItem item in carried.SelectMany(item => (IEnumerable<InventoryItem>)[item.Item, .. item.Mods.Select(mod => mod.Item)]))
+        foreach (InventoryItem item in Records(safe: true).Where(item => broughtIds.Contains(item.InstanceId)))
+        {
+            string name = Catalog.TechnicalName(item.GameAssetId);
+            left[name] = Math.Max(0, left.GetValueOrDefault(name) - item.Amount);
+        }
+
+        foreach (InventoryItem item in Records(safe: false))
         {
             string name = Catalog.TechnicalName(item.GameAssetId);
             left[name] = left.GetValueOrDefault(name) - item.Amount;
         }
 
         return left.Values.Any(amount => amount < 0);
+
+        IEnumerable<InventoryItem> Records(bool safe) => carried.Where(item => item.Place == CarriedPlaces.SafePockets == safe)
+            .SelectMany(item => (IEnumerable<InventoryItem>)[item.Item, .. item.Mods.Select(mod => mod.Item)]);
     }
 
     private static InventoryArea CarriedArea(string place) => place switch

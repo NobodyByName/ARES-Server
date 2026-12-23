@@ -53,7 +53,8 @@ public static class RaidOutcomes
 
     /// <summary>
     /// A server error dropped the player: what they still carried of the items they brought in comes home, stackable items
-    /// counted by their type. Nothing beyond what they brought does, nor what they used up, dropped or gave away.
+    /// counted by their type, and their Safe Pocket items, found ones too. Nothing else beyond what they brought does, nor what
+    /// they used up, dropped or gave away.
     /// </summary>
     public const string Returned = "RETURNED";
 }

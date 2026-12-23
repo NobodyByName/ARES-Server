@@ -298,7 +298,7 @@ public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<Pe
 /// <param name="Outcome">See <see cref="RaidOutcomes"/>.</param>
 /// <param name="Items">
 /// The carried items: the whole loadout after an extraction, only the Safe Pocket items after a lost raid (none after a
-/// death whose body keeps them), what is left of the brought loadout after a server error.
+/// death whose body keeps them), what is left of the brought loadout and the Safe Pocket items after a server error.
 /// </param>
 public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> Items)
 {

@@ -350,7 +350,7 @@ public sealed class InventoryStoreTests : IDisposable
         OwnedItem pocketDuck = Assert.Single(store.Inventory.Loadout.SafePockets.Items);
         CarriedItem[] more = found
             ? [Carried(CarriedPlaces.SafePockets, 0, pocketDuck), NewDuck(CarriedPlaces.Backpack, 0)]
-            : [Carried(CarriedPlaces.SafePockets, 0, pocketDuck with { Quantity = pocketDuck.Quantity + 1 })];
+            : [Carried(CarriedPlaces.Backpack, 0, pocketDuck with { Quantity = pocketDuck.Quantity + 1 })];
         string saved = _database.InventoryJson;
 
         RaidResult result = new(ticket, TestDatabase.UserId, reserved.Revision, RaidOutcomes.Returned, more);
@@ -358,6 +358,29 @@ public sealed class InventoryStoreTests : IDisposable
 
         Assert.Equal(saved, _database.InventoryJson);
         Assert.Equal(ticket, store.ReservedTicketId);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Settle_takes_the_found_items_in_the_safe_pocket_of_a_returned_loadout(bool onTopOfABroughtStack)
+    {
+        InventoryStore store = Equipped();
+        string ticket = Guid.NewGuid().ToString("D");
+        PlayerLoadout reserved = store.Reserve(ticket);
+        OwnedItem pocketDuck = Assert.Single(store.Inventory.Loadout.SafePockets.Items);
+        CarriedItem[] held = onTopOfABroughtStack
+            ? [Carried(CarriedPlaces.SafePockets, 0, pocketDuck with { Quantity = pocketDuck.Quantity + 1 })]
+            : [Carried(CarriedPlaces.Backpack, 0, pocketDuck), NewDuck(CarriedPlaces.SafePockets, 0)];
+
+        RaidResult result = new(ticket, TestDatabase.UserId, reserved.Revision, RaidOutcomes.Returned, held);
+        Assert.Equal(RaidSettlement.Saved, store.Settle(result, DateTimeOffset.UnixEpoch.AddDays(3)));
+
+        PlayerLoadoutState loadout = new InventoryStore(_database.Store, TestDatabase.UserId, TestCatalog.Real).Inventory.Loadout;
+        CarriedItem pocket = held.Single(item => item.Place == CarriedPlaces.SafePockets);
+        OwnedItem kept = Assert.Single(loadout.SafePockets.Items);
+        Assert.Equal((pocket.Item.InstanceId, pocket.Item.Amount), (kept.InstanceId, kept.Quantity));
+        Assert.Equal(held.Length - 1, loadout.Backpack.Items.Count);
     }
 
     [Fact]

@@ -465,11 +465,11 @@ public sealed partial class RaidInventory
     /// of that ammunition (backpack, quick-use, then safe pocket slots), then into new stacks in empty backpack and
     /// quick-use slots. A magazine that one round fills cannot be unloaded. A returned loadout is what an extraction would
     /// bring home, without the items and mods the player did not bring, and with no more of a stackable type than they
-    /// brought. The live inventory does not change.
+    /// brought; the safe pocket items stay as they are, as after a lost raid. The live inventory does not change.
     /// </remarks>
     /// <param name="outcome">
     /// See <see cref="RaidOutcomes"/>: an extraction keeps the whole loadout, a lost raid only the safe pocket items, a returned
-    /// loadout what is left of the brought items.
+    /// loadout what is left of the brought items and the safe pocket items.
     /// </param>
     /// <param name="lostRounds">Unloaded rounds that found no room and stay behind.</param>
     /// <returns>The carried items; brought items keep their identity, new items have new identities.</returns>
@@ -508,7 +508,7 @@ public sealed partial class RaidInventory
         lostRounds = 0;
         foreach ((ushort ammo, int rounds) in unloaded)
         {
-            lostRounds += Unload(carried, ammo, rounds);
+            lostRounds += Unload(carried, ammo, rounds, intoSafePockets: outcome != RaidOutcomes.Returned);
         }
 
         return outcome == RaidOutcomes.Returned ? Brought(carried).AsReadOnly() : carried.AsReadOnly();
@@ -551,6 +551,7 @@ public sealed partial class RaidInventory
 
     // What carried items hold of what the player brought: the brought guns, equipment and mods themselves, and as much of each
     // stackable type as they brought. Splitting, merging and loading stacks changes which stack holds what, so those are counted.
+    // The Safe Pocket items come home whole, found ones too, as they do from a lost raid; only the brought ones among them count.
     private List<CarriedItem> Brought(List<CarriedItem> carried)
     {
         Dictionary<long, long> left = [];
@@ -559,9 +560,20 @@ public sealed partial class RaidInventory
             left[record.GameAssetId] = left.GetValueOrDefault(record.GameAssetId) + record.Amount;
         }
 
+        foreach (CarriedItem item in carried.Where(item => item.Place == CarriedPlaces.SafePockets && IsBrought(item.Item)))
+        {
+            left[item.Item.GameAssetId] = Math.Max(0, left[item.Item.GameAssetId] - item.Item.Amount);
+        }
+
         List<CarriedItem> brought = [];
         foreach (CarriedItem item in carried)
         {
+            if (item.Place == CarriedPlaces.SafePockets)
+            {
+                brought.Add(item);
+                continue;
+            }
+
             long amount = Math.Min(item.Item.Amount, left.GetValueOrDefault(item.Item.GameAssetId));
             if (amount == 0 || !(IsBrought(item.Item) || Items.MaxAmount(checked((ushort)Items.Definitions.UsableIndex(item.Item.GameAssetId))) > 1))
             {
@@ -731,11 +743,11 @@ public sealed partial class RaidInventory
 
     // Adds unloaded rounds to carried items: tops up carried stacks of the ammunition, then fills empty backpack and
     // quick-use slots that allow it with new stacks. Returns the rounds that found no room.
-    private int Unload(List<CarriedItem> carried, ushort ammo, int rounds)
+    private int Unload(List<CarriedItem> carried, ushort ammo, int rounds, bool intoSafePockets)
     {
         long asset = Items.AssetIds[ammo];
         int maximum = Items.MaxAmounts[ammo];
-        foreach (string place in (string[])[CarriedPlaces.Backpack, CarriedPlaces.QuickUse, CarriedPlaces.SafePockets])
+        foreach (string place in (string[])[CarriedPlaces.Backpack, CarriedPlaces.QuickUse, .. intoSafePockets ? (string[])[CarriedPlaces.SafePockets] : []])
         {
             for (int index = 0; index < carried.Count && rounds > 0; index++)
             {

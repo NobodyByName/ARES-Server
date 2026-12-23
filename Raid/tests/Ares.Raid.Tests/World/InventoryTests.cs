@@ -743,6 +743,8 @@ public sealed class InventoryTests
         carried = CarriedHome(inventory, RaidOutcomes.Extracted, out lost);
         Assert.Equal(0, lost);
         Assert.Equal(2, Ammo(carried).Single(item => item.Place == CarriedPlaces.SafePockets).Item.Amount);
+        // A returned loadout has the Safe Pocket as it is.
+        Assert.Equal(1, Ammo(CarriedHome(inventory, RaidOutcomes.Returned)).Single(item => item.Place == CarriedPlaces.SafePockets).Item.Amount);
     }
 
     [Fact]
@@ -804,6 +806,35 @@ public sealed class InventoryTests
 
         IReadOnlyList<CarriedItem> home = CarriedHome(inventory, RaidOutcomes.Returned);
         Assert.Equal([(0, 1L), (3, brought - 1)], home.Select(item => (item.Slot, item.Item.Amount)));
+    }
+
+    [Fact]
+    public void A_returned_loadout_holds_all_safe_pocket_items_found_ones_too()
+    {
+        // A found duck in the Safe Pocket comes home on top of all the brought ones; one in the backpack does not.
+        PlayerLoadout loadout = StandardLoadout();
+        long brought = loadout.Items.Single(item => item.InstanceId == s_duckId.ToString("D")).Amount;
+        RaidInventory inventory = new(TestGameData.Items, loadout);
+        ContainerItem kept = LootDuck(2);
+        int container = inventory.OpenWorldContainer([kept, LootDuck(1)], TestGameData.Items.UnitWeights);
+        Assert.True(inventory.Apply(Swap(container, 0, inventory.SafePouch, 0)));
+        Assert.True(inventory.Apply(Swap(container, 1, inventory.Backpack, 4)));
+        inventory.CloseWorldContainer();
+        CarriedItem pocket = Assert.Single(CarriedHome(inventory, RaidOutcomes.Lost));
+
+        Assert.Equal([(CarriedPlaces.Backpack, 3, brought), (CarriedPlaces.SafePockets, 0, 2L)],
+            CarriedHome(inventory, RaidOutcomes.Returned).Select(item => (item.Place, item.Slot, item.Item.Amount)));
+
+        // A brought stack stays whole in there too, with what was found on top of it, and counts for the rest.
+        inventory = new RaidInventory(TestGameData.Items, loadout);
+        Assert.True(inventory.Apply(Swap(inventory.Backpack, 3, inventory.SafePouch, 0)));
+        container = inventory.OpenWorldContainer([LootDuck(1), LootDuck(1)], TestGameData.Items.UnitWeights);
+        Assert.True(inventory.Apply(Split(container, 0, inventory.SafePouch, 0, 1)));
+        Assert.True(inventory.Apply(Swap(container, 1, inventory.Backpack, 4)));
+        inventory.CloseWorldContainer();
+        CarriedItem whole = Assert.Single(CarriedHome(inventory, RaidOutcomes.Returned));
+        Assert.Equal((s_duckId.ToString("D"), brought + 1), (whole.Item.InstanceId, whole.Item.Amount));
+        Assert.Equal((kept.Id.ToString("D"), 2L), (pocket.Item.InstanceId, pocket.Item.Amount));
     }
 
     private static ContainerItem LootAmmo(int amount) => new(TestGameData.Items.HeavyAmmoIndex, Guid.NewGuid(), amount, 1);
