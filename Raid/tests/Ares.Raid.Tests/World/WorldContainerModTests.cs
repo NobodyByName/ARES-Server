@@ -81,11 +81,11 @@ public sealed class WorldContainerModTests
         InventoryCommand drop = swap with { Type = InventoryCommandType.DropItem };
         Assert.True(dropper.Apply(drop));
         Assert.True(dropper.TryTakeDropped(out ContainerItem dropped));
-        Assert.NotNull(dropped.ModContainerId);
+        Assert.Null(dropped.ModContainerId);
+        Assert.Null(dropped.Mods);
 
         RaidInventory picker = new(TestGameData.Items, InventoryTests.StandardLoadout());
         int own = picker.Containers.Count;
-        Assert.True(own <= dropped.ModContainerId);
 
         // With a world container open, the set has no room for a new mod container.
         int loot = picker.OpenWorldContainer([null], TestGameData.Items.UnitWeights);

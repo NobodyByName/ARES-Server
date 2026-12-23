@@ -204,7 +204,7 @@ globalThis.AresContent = {
               "name": "Fitting weapon mods",
               "id": "weapon-mods",
               "status": "present",
-              "note": "Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid, and a dropped weapon loses its mods."
+              "note": "Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground."
             },
             {
               "name": "Durability and repair",

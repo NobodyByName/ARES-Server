@@ -349,13 +349,14 @@ public sealed partial class RaidInventory
     /// <summary>Closes the open world container.</summary>
     /// <remarks>
     /// The mod containers its opening added for items that stay behind go with it when they end the set; the returned
-    /// items still name their mod containers in this set.
+    /// items take their mods along (<see cref="ContainerItem.Mods"/>).
     /// </remarks>
     /// <returns>Its slots as the player left them.</returns>
     public IReadOnlyList<ContainerItem?> CloseWorldContainer()
     {
-        IReadOnlyList<ContainerItem?> items = LootItems;
-        Containers = [.. Containers.Take(Containers.Count - 1)];
+        ItemContainerState[] containers = [.. Containers];
+        IReadOnlyList<ContainerItem?> items = [.. LootItems.Select(item => item is null ? null : WithMods(item, containers))];
+        Containers = [.. containers.Take(containers.Length - 1)];
         OpenLoot = null;
         _worldContainerId = null;
         List<int> free = FreeModContainers();
@@ -387,8 +388,12 @@ public sealed partial class RaidInventory
             return 0;
         }
 
-        // A world pickup can be an item type this inventory never held (loose loot, another player's drop).
-        _unitWeights.TryAdd(item.AssetIndex, Items.UnitWeights.GetValueOrDefault(item.AssetIndex));
+        // A world pickup can be an item type this inventory never held (loose loot, another player's drop), and so can its mods.
+        foreach (ContainerItem held in (item.Mods ?? []).OfType<ContainerItem>().Prepend(item))
+        {
+            _unitWeights.TryAdd(held.AssetIndex, Items.UnitWeights.GetValueOrDefault(held.AssetIndex));
+        }
+
         int remaining = item.Amount;
         int maximum = Items.MaxAmounts.GetValueOrDefault(item.AssetIndex);
         List<ItemContainerState> updated = [.. Containers];
@@ -650,8 +655,8 @@ public sealed partial class RaidInventory
         contents[from.Index] = whole ? null : source with { Amount = source.Amount - command.Amount };
         ItemContainerState[] containers = [.. Containers];
         containers[from.Parent.Id] = ShowingLootSlot(containers[from.Parent.Id] with { Items = Array.AsReadOnly(contents) }, from.Index);
+        _dropped.Enqueue(whole ? WithMods(source, containers) : source with { Id = Guid.NewGuid(), Amount = command.Amount });
         Containers = Array.AsReadOnly(containers);
-        _dropped.Enqueue(whole ? source : source with { Id = Guid.NewGuid(), Amount = command.Amount });
         return null;
     }
 
@@ -786,10 +791,9 @@ public sealed partial class RaidInventory
     private static double DurabilityFraction(InventoryItem item) => item.MaxDurability == 0 ? 1 : item.Durability / item.MaxDurability;
 
     // The client indexes the container list with every weapon's and armor item's mod container and stops its whole
-    // character tick when the index is invalid. An item entering the set with mod slots gets an empty mod container of
-    // its own, which no move can fill: a free empty one of its slot count (taken from the list), else a new one at the
-    // end of the set. A weapon that leaves the set leaves its mods in its container, which is then never reused. Other
-    // items name none.
+    // character tick when the index is invalid. An item entering the set with mod slots gets a mod container of its own
+    // for the mods it brings, which no move can fill: a free empty one of its slot count (taken from the list), else a
+    // new one at the end of the set. Other items name none.
     private ContainerItem WithModContainer(ContainerItem item, List<ItemContainerState> containers, List<int> free)
     {
         if (Items.Traits.Of(item.AssetIndex).ModSlotCount is not { } modSlots)
@@ -802,11 +806,30 @@ public sealed partial class RaidInventory
         {
             int id = free[reused];
             free.RemoveAt(reused);
-            return item with { ModContainerId = id };
+            containers[id] = containers[id] with { Items = Slots() };
+            return item with { ModContainerId = id, Mods = null };
         }
 
-        containers.Add(new ItemContainerState(containers.Count, Array.AsReadOnly(new ContainerItem?[modSlots])));
-        return item with { ModContainerId = containers.Count - 1 };
+        containers.Add(new ItemContainerState(containers.Count, Slots()));
+        return item with { ModContainerId = containers.Count - 1, Mods = null };
+
+        IReadOnlyList<ContainerItem?> Slots() => item.Mods is { } mods && mods.Count == modSlots
+            ? mods
+            : Array.AsReadOnly(new ContainerItem?[modSlots]);
+    }
+
+    // An item as it leaves the set, with the mods of its mod container, which is empty from then on. That the mods go
+    // along is read from the client: it hands over a dropped item whole and has a field to draw a pickup's mods.
+    private static ContainerItem WithMods(ContainerItem item, ItemContainerState[] containers)
+    {
+        if (item.ModContainerId is not { } id || id >= containers.Length)
+        {
+            return item with { ModContainerId = null };
+        }
+
+        IReadOnlyList<ContainerItem?> mods = containers[id].Items;
+        containers[id] = containers[id] with { Items = Array.AsReadOnly(new ContainerItem?[mods.Count]) };
+        return item with { ModContainerId = null, Mods = mods.Any(mod => mod is not null) ? mods : null };
     }
 
     // Mod containers no item of the set names, in id order.

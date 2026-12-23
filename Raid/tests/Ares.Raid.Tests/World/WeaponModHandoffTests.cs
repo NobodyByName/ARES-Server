@@ -1,7 +1,11 @@
 using Ares.Common.Game.Inventory;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Loot;
+using Ares.Raid.World.Players;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -49,30 +53,131 @@ public sealed class WeaponModHandoffTests
         Assert.Equal(1, reported.Item.MaxDurability);
     }
 
-    [Fact]
-    public void A_dropped_modded_weapon_takes_its_mods_weight_along_and_comes_back_without_them()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_dropped_modded_weapon_keeps_its_mods_for_whoever_picks_it_up(bool samePlayer)
     {
-        RaidInventory inventory = new(TestGameData.Items, ModdedLoadout().Loadout);
-        ContainerItem gun = inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!;
-        double gunWeight = TestGameData.Items.UnitWeights[gun.AssetIndex] + (gun.AmmoInClip * TestGameData.Items.HeavyAmmo.Weight);
+        (PlayerLoadout loadout, string weaponId, string modId, long modAsset, int modSlot) = ModdedLoadout();
+        ScriptedPlayer session = new(loadout: loadout);
+        RaidInventory dropper = session.Member.Inventory;
+        double full = dropper.Weight;
         RaidInventory bare = new(TestGameData.Items, WeaponTests.WithWeapons());
-        InventoryCommand swap = ShieldTests.Swap(inventory.Loadout, InventoryBlackboard.Firearm1Slot, inventory.Loadout, InventoryBlackboard.Firearm1Slot);
-        InventoryCommand drop = swap with { Type = InventoryCommandType.DropItem };
+        FirearmStats stats = dropper.Firearm(dropper.Containers[dropper.Loadout].Items[InventoryBlackboard.Firearm1Slot]!)!;
 
-        Assert.True(inventory.Apply(drop));
-        Assert.True(inventory.TryTakeDropped(out ContainerItem dropped));
+        WorldPickup pickup = Drop(session, dropper);
+        Assert.True(bare.Apply(DropOf(bare)));
+        Assert.Equal(bare.Weight, dropper.Weight, precision: 9);
+        Assert.Empty(ModsIn(dropper));
+        Assert.Equal(modId, Assert.Single(pickup.Item.Mods!.OfType<ContainerItem>()).Id.ToString("D"));
 
-        Assert.True(bare.Apply(drop));
-        Assert.Equal(bare.Weight, inventory.Weight, precision: 9);
-        Assert.DoesNotContain(inventory.CarriedHome(RaidOutcomes.Extracted), item => item.Mods.Count > 0);
+        RaidInventory picker = samePlayer ? dropper : new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout());
+        double before = picker.Weight;
+        int containers = picker.Containers.Count;
+        Assert.Equal(1, session.Raid.Pickups.PickUp(pickup.Index, 42, picker, 1, 1));
+        Assert.Equal(0, session.Raid.Pickups.PickUp(pickup.Index, 43, picker, 1, 1));
+        Assert.Equal(before + full - bare.Weight, picker.Weight, precision: 9);
+        Assert.Equal(samePlayer ? containers : containers + 1, picker.Containers.Count);
+        ContainerItem held = Assert.Single(picker.Containers[picker.Backpack].Items.OfType<ContainerItem>(), item => item.Id.ToString("D") == weaponId);
+        Assert.Null(held.Mods);
+        Assert.Equal(Values(stats), Values(picker.Firearm(held)!));
+        _ = ItemContainerState.Encode(picker.Containers);
 
-        // Its old mod container still holds the mods and is not given out again.
-        Assert.Equal(1, inventory.PickUp(dropped));
-        ContainerItem held = Assert.Single(inventory.Containers[inventory.Backpack].Items.OfType<ContainerItem>(), item => item.Id == gun.Id);
-        Assert.NotEqual(gun.ModContainerId, held.ModContainerId);
-        Assert.All(inventory.Containers[held.ModContainerId!.Value].Items, Assert.Null);
-        Assert.Equal(bare.Weight + gunWeight, inventory.Weight, precision: 9);
-        Assert.Empty(Assert.Single(inventory.CarriedHome(RaidOutcomes.Extracted), item => item.Item.InstanceId == gun.Id.ToString("D")).Mods);
+        CarriedMod mod = Assert.Single(ModsIn(picker));
+        Assert.Equal((modSlot, modId, modAsset), (mod.Slot, mod.Item.InstanceId, mod.Item.GameAssetId));
+        Assert.Equal(0.8, mod.Item.Durability / mod.Item.MaxDurability, precision: 9);
+        if (!samePlayer)
+        {
+            Assert.Empty(ModsIn(dropper));
+        }
+    }
+
+    [Fact]
+    public void Two_weapons_that_change_places_with_the_ground_keep_their_own_mods()
+    {
+        (PlayerLoadout loadout, string weaponId, string modId, _, _) = ModdedLoadout();
+        ScriptedPlayer session = new(loadout: loadout);
+        RaidInventory first = session.Member.Inventory;
+        (PlayerLoadout otherLoadout, string otherWeapon, string otherMod, _, _) = ModdedLoadout();
+        RaidInventory second = new(TestGameData.Items, otherLoadout);
+        Assert.NotEqual(modId, otherMod);
+
+        for (int round = 0; round < 3; round++)
+        {
+            RaidInventory holder = round % 2 == 0 ? first : second;
+            RaidInventory other = round % 2 == 0 ? second : first;
+            WorldPickup mine = Drop(session, holder);
+            WorldPickup theirs = Drop(session, other);
+            Assert.Equal(1, session.Raid.Pickups.PickUp(mine.Index, 42, other, 1, 1));
+            Assert.Equal(1, session.Raid.Pickups.PickUp(theirs.Index, 43, holder, 1, 1));
+            foreach ((RaidInventory inventory, Guid weapon) in ((RaidInventory Inventory, Guid Weapon)[])[(holder, theirs.Item.Id), (other, mine.Item.Id)])
+            {
+                int slot = inventory.Containers[inventory.Backpack].Items.ToList().FindIndex(item => item?.Id == weapon);
+                Assert.True(inventory.Apply(ShieldTests.Swap(inventory.Backpack, slot, inventory.Loadout, InventoryBlackboard.Firearm1Slot)));
+            }
+        }
+
+        // Three exchanges: each holds the other's weapon, with the mod that came on it.
+        Assert.Equal((otherWeapon, otherMod), MainWeapon(first));
+        Assert.Equal((weaponId, modId), MainWeapon(second));
+    }
+
+    [Fact]
+    public void A_modded_weapon_left_in_a_container_keeps_its_mods_for_the_next_player()
+    {
+        (PlayerLoadout loadout, string weaponId, string modId, _, _) = ModdedLoadout();
+        RaidInventory owner = new(TestGameData.Items, loadout);
+        LootStates states = new ScriptedPlayer().Raid.LootStates;
+        PlayerBody body = new(0, [], 0);
+        foreach (bool onBody in (bool[])[false, true])
+        {
+            int loot = owner.OpenWorldContainer([null], TestGameData.Items.UnitWeights);
+            Assert.True(owner.Apply(ShieldTests.Swap(owner.Loadout, InventoryBlackboard.Firearm1Slot, loot, 0)));
+            IReadOnlyList<ContainerItem?> left = owner.CloseWorldContainer();
+            Assert.Empty(ModsIn(owner));
+            if (onBody)
+            {
+                Assert.True(body.TryOpen(42, 1));
+                body.Close(42, left);
+                left = body.Items;
+            }
+            else
+            {
+                states.Store(0, left);
+                left = states.Items(0);
+            }
+
+            // Looked at and left there by one player, then taken by another.
+            RaidInventory passer = new(TestGameData.Items, InventoryTests.StandardLoadout());
+            passer.OpenWorldContainer(left, TestGameData.Items.UnitWeights);
+            left = passer.CloseWorldContainer();
+            Assert.Empty(ModsIn(passer));
+            RaidInventory next = new(TestGameData.Items, InventoryTests.StandardLoadout());
+            loot = next.OpenWorldContainer(left, TestGameData.Items.UnitWeights);
+            int free = next.Containers[next.Backpack].Items.ToList().FindIndex(item => item is null);
+            Assert.True(next.Apply(ShieldTests.Swap(loot, 0, next.Backpack, free)));
+            Assert.Null(Assert.Single(next.CloseWorldContainer()));
+            Assert.Equal(modId, Assert.Single(ModsIn(next)).Item.InstanceId);
+            Assert.Equal(weaponId, Assert.Single(next.CarriedHome(RaidOutcomes.Extracted), item => item.Mods.Count > 0).Item.InstanceId);
+            owner = new RaidInventory(TestGameData.Items, loadout);
+        }
+    }
+
+    [Fact]
+    public void A_dead_raiders_body_holds_each_mod_of_a_picked_up_weapon_once()
+    {
+        (PlayerLoadout loadout, string weaponId, string modId, _, _) = ModdedLoadout();
+        ScriptedPlayer session = new(loadout: loadout);
+        WorldPickup pickup = Drop(session, session.Member.Inventory);
+        RaidInventory dead = new(TestGameData.Items, InventoryTests.StandardLoadout());
+        Assert.Equal(1, session.Raid.Pickups.PickUp(pickup.Index, 42, dead, 1, 1));
+
+        IReadOnlyList<ContainerItem> body = dead.DeathDrops(TestGameData.Data.PlayerDowned, TestGameData.Data.Items, keepSafePocket: true);
+
+        // The mods lie on the body as items of their own, so the weapon carries none.
+        Assert.Null(Assert.Single(body, item => item.Id.ToString("D") == weaponId).Mods);
+        Assert.Single(body, item => item.Id.ToString("D") == modId);
+        Assert.Empty(dead.CarriedHome(RaidOutcomes.Lost));
     }
 
     [Fact]
@@ -100,6 +205,33 @@ public sealed class WeaponModHandoffTests
         LoadoutDefinitions definitions = TestGameData.Items.Definitions;
         Assert.All(definitions.All.Where(item => item.SlotConfig is StructuralItemSlots && definitions.SupportsCarriedItem(item.GameAssetId)), item =>
             Assert.Equal(((StructuralItemSlots)item.SlotConfig!).SlotAssetIds.Count, TestGameData.Items.Traits.Of(definitions.UsableIndex(item.GameAssetId)).ModSlotCount));
+    }
+
+    // Drops the main weapon where the player stands.
+    private static WorldPickup Drop(ScriptedPlayer session, RaidInventory inventory)
+    {
+        Assert.True(inventory.Apply(DropOf(inventory)));
+        Assert.True(inventory.TryTakeDropped(out ContainerItem dropped));
+        return session.Raid.Pickups.Drop(42, 1, dropped, new PickupRelease(session.Member.Spawn.Location, PlayerStartCapsule.Group.HalfHeight, 0), 0);
+    }
+
+    private static InventoryCommand DropOf(RaidInventory inventory) =>
+        ShieldTests.Swap(inventory.Loadout, InventoryBlackboard.Firearm1Slot, inventory.Loadout, InventoryBlackboard.Firearm1Slot) with { Type = InventoryCommandType.DropItem };
+
+    // The mods an extraction reports, in a report Host accepts.
+    private static IReadOnlyList<CarriedMod> ModsIn(RaidInventory inventory)
+    {
+        IReadOnlyList<CarriedItem> home = inventory.CarriedHome(RaidOutcomes.Extracted);
+        RaidResults.Validate(new RaidResult(Guid.NewGuid().ToString("D"), 42, 7, RaidOutcomes.Extracted, home));
+        return [.. home.SelectMany(item => item.Mods)];
+    }
+
+    private static (string Weapon, string Mod) MainWeapon(RaidInventory inventory)
+    {
+        CarriedMod mod = Assert.Single(ModsIn(inventory));
+        CarriedItem weapon = Assert.Single(inventory.CarriedHome(RaidOutcomes.Extracted), item => item.Place == CarriedPlaces.MainWeapon);
+        Assert.Equal(mod.Item.InstanceId, Assert.Single(weapon.Mods).Item.InstanceId);
+        return (weapon.Item.InstanceId, mod.Item.InstanceId);
     }
 
     // The loadout WeaponTests.WithWeapons builds, with a stat-changing mod installed in the first slot that accepts one.

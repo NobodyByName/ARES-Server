@@ -57,7 +57,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-8"></a>Deployables and traps | Not implemented |  |
 | <a id="content-root-0-2-9"></a>Gadgets | Working | Snap Hook only. |
 | <a id="content-root-0-2-10"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
-| <a id="content-root-0-2-11"></a>Fitting weapon mods | Present | Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid, and a dropped weapon loses its mods. |
+| <a id="content-root-0-2-11"></a>Fitting weapon mods | Present | Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground. |
 | <a id="content-root-0-2-12"></a>Durability and repair | Present | Shields lose durability from hits, weapons from their shots, and the Workshop repairs gear; none of it is shown in a live run yet. |
 | <a id="content-root-0-2-13"></a>Augment skills | Not implemented |  |
 

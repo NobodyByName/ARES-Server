@@ -21,6 +21,12 @@ public sealed record ContainerItem(ushort AssetIndex, Guid Id, int Amount, doubl
     /// <summary>Id of the container in the same set that holds this item's mods; weapons and armor need one.</summary>
     public int? ModContainerId { get; init; }
 
+    /// <summary>
+    /// The contents of this item's mod slots while it lies in the world, outside any container set; <see langword="null"/>
+    /// without mods, and for an item in a set, whose mods are in <see cref="ModContainerId"/>.
+    /// </summary>
+    public IReadOnlyList<ContainerItem?>? Mods { get; init; }
+
     /// <summary>Where the item came from; <see langword="null"/> leaves it unsent.</summary>
     public ItemSource? Source { get; init; }
 
