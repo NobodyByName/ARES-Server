@@ -200,6 +200,7 @@ public static class PropertyNames
     public const string CrouchSpeedModifier = "CrouchSpeedModifier";
     public const string Current = "Current";
     public const string CurrentArmorData = "CurrentArmorData";
+    public const string CurrentExtractionContainer = "CurrentExtractionContainer";
     public const string CurrentHealth = "CurrentHealth";
     public const string CurrentInteractionState = "CurrentInteractionState";
     public const string CurrentMaxArmor = "CurrentMaxArmor";
@@ -250,6 +251,9 @@ public static class PropertyNames
     public const string Distance = "Distance";
     public const string DistantLightsData = "DistantLightsData";
     public const string DodgeRollStack = "DodgeRollStack";
+    public const string DoorAnimation01 = "DoorAnimation_01";
+    public const string DoorAnimation02 = "DoorAnimation_02";
+    public const string DoorAnimation03 = "DoorAnimation_03";
     public const string DoorState = "DoorState";
     public const string DropServerWorldTime = "DropServerWorldTime";
     public const string DroppingPlayerId = "DroppingPlayerId";
@@ -285,6 +289,7 @@ public static class PropertyNames
     public const string EndUseReason = "EndUseReason";
     public const string Ended = "Ended";
     public const string EnemyCount = "EnemyCount";
+    public const string EngagedProbes = "EngagedProbes";
     public const string Enter = "Enter";
     public const string Entries = "Entries";
     public const string EntriesInner = "Entries_Inner";
@@ -312,6 +317,7 @@ public static class PropertyNames
     public const string ExtractedPlayerIds = "ExtractedPlayerIds";
     public const string ExtractedPlayerIdsInner = "ExtractedPlayerIds_Inner";
     public const string ExtractionDataAsset = "ExtractionDataAsset";
+    public const string ExtractionDirection = "ExtractionDirection";
     public const string ExtractionInfo = "ExtractionInfo";
     public const string ExtractionInfoCount = "ExtractionInfoCount";
     public const string ExtractionInfoInner = "ExtractionInfo_Inner";
@@ -929,6 +935,7 @@ public static class PropertyNames
     public const string StartingArmorHealth = "StartingArmorHealth";
     public const string State = "State";
     public const string StateChangeTimestamp = "StateChangeTimestamp";
+    public const string StateData = "StateData";
     public const string StaticMesh = "StaticMesh";
     public const string Strings = "Strings";
     public const string SubItemContainer = "SubItemContainer";

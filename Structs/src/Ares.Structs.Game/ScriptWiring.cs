@@ -20,4 +20,7 @@ public static class ScriptWiring
 
     /// <summary>Extraction type tag of the raider hatches (<c>ASalvageExtractionPoint_Hatch</c>).</summary>
     public const string HatchExtractionType = "GameMode.Salvage.ExtractionPoint.Hatch";
+
+    /// <summary>Extraction type tag of the MultiProbe points (<c>ASalvageExtractionPointMultiProbe</c>).</summary>
+    public const string MultiProbeExtractionType = "GameMode.Salvage.ExtractionPoint.MultiProbe";
 }

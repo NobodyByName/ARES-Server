@@ -107,12 +107,15 @@ public static class ClassPaths
     public const string PlayableAreaLimiter = "/Script/Angelscript.PlayableAreaLimiter";
     public const string RemoteEffectPlayerProxy = "/Script/Angelscript.RemoteEffectPlayerProxy";
     public const string RepairInteractionComponent = "/Script/Angelscript.RepairInteractionComponent";
+    public const string SalvageExtractionMultiProbeContainer = "/Script/Angelscript.SalvageExtractionMultiProbeContainer";
     public const string SalvageExtractionPoint = "/Script/Angelscript.SalvageExtractionPoint";
     public const string SalvageExtractionPointBase = "/Script/Angelscript.SalvageExtractionPointBase";
+    public const string SalvageExtractionPointMultiProbe = "/Script/Angelscript.SalvageExtractionPointMultiProbe";
     public const string SalvageExtractionPointElevator = "/Script/Angelscript.SalvageExtractionPoint_Elevator";
     public const string SalvageExtractionPointFan = "/Script/Angelscript.SalvageExtractionPoint_Fan";
     public const string SalvageExtractionPointMajor = "/Script/Angelscript.SalvageExtractionPoint_Major";
     public const string SalvageExtractionPointMetro = "/Script/Angelscript.SalvageExtractionPoint_Metro";
+    public const string SalvageExtractionPointMinor = "/Script/Angelscript.SalvageExtractionPoint_Minor";
     public const string SimpleDoorActor = "/Script/Angelscript.SimpleDoorActor";
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
     public const string StandardInteractionComponent = "/Script/Angelscript.StandardInteractionComponent";
@@ -247,6 +250,7 @@ public static class StructPaths
     public const string ItemLootedEventEord = "/Script/Angelscript.ItemLootedEventEORD";
     public const string MainMissionAnnouncement = "/Script/Angelscript.MainMissionAnnouncement";
     public const string MasteryObjectiveAnnouncementInfoData = "/Script/Angelscript.MasteryObjectiveAnnouncementInfoData";
+    public const string MultiProbeContainerStateData = "/Script/Angelscript.MultiProbeContainerStateData";
     public const string PingBackupPositionUpdate = "/Script/Angelscript.PingBackupPositionUpdate";
     public const string PingBackupPositionUpdates = "/Script/Angelscript.PingBackupPositionUpdates";
     public const string PingInformation = "/Script/Angelscript.PingInformation";
@@ -374,6 +378,7 @@ public static class EnumPaths
     public const string EBodyLocation = "/Script/Angelscript.EBodyLocation";
     public const string ECountingMethod = "/Script/Angelscript.ECountingMethod";
     public const string ECurrentInteractionState = "/Script/Angelscript.ECurrentInteractionState";
+    public const string EDialogueLocationProperty = "/Script/Angelscript.EDialogueLocationProperty";
     public const string EEmoteHighestAllowedLocoMode = "/Script/Angelscript.EEmoteHighestAllowedLocoMode";
     public const string EEmoteQuickReplyDialogueState = "/Script/Angelscript.EEmoteQuickReplyDialogueState";
     public const string EExtractionPointEventType = "/Script/Angelscript.EExtractionPointEventType";
@@ -391,6 +396,8 @@ public static class EnumPaths
     public const string ELoadoutSlot = "/Script/Angelscript.ELoadoutSlot";
     public const string ELockedRoomExploitPreventionAreaState = "/Script/Angelscript.ELockedRoomExploitPreventionAreaState";
     public const string EMasteryObjectiveAnnouncementType = "/Script/Angelscript.EMasteryObjectiveAnnouncementType";
+    public const string EMultiProbeContainerState = "/Script/Angelscript.EMultiProbeContainerState";
+    public const string EMultiProbeDoorAnimation = "/Script/Angelscript.EMultiProbeDoorAnimation";
     public const string EPioneerPingBroadcastType = "/Script/Angelscript.EPioneerPingBroadcastType";
     public const string EPioneerPingIntent = "/Script/Angelscript.EPioneerPingIntent";
     public const string EPlayerAnimEvents = "/Script/Angelscript.EPlayerAnimEvents";
