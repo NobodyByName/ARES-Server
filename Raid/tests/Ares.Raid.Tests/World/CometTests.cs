@@ -1,9 +1,13 @@
 using System.Numerics;
+using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Players;
 using Ares.Common.Maps;
+using Ares.Common.Testing;
 using Ares.Raid.Tests.World.Collision;
+using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
@@ -169,6 +173,65 @@ public sealed class CometTests
         Assert.NotNull(session.Raid.ApplyArcRam(new ArcRamLanding(comet, session.Player.AiTarget, s_place, s_feet, hit)));
         Assert.True(session.Member.Vitals.Health + session.Member.Vitals.Shield.Health < before);
         Assert.Null(session.Raid.ApplyArcRam(new ArcRamLanding(comet, 0xdead, s_place, s_feet, hit)));
+    }
+
+    [RealDataFact]
+    public void At_its_spawners_on_the_dam_it_gets_to_a_player_and_goes_off_there()
+    {
+        RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
+        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        GroundNavigation ways = new(game.GroundMesh!);
+        ScriptedPlayer session = new();
+        List<ArcSensedPlayer> players = [];
+        List<ArcBlastLanding> blasts = [];
+        List<ArcRamLanding> rams = [];
+        WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
+        {
+            Players = () => players,
+            GroundData = new ArcGroundData(game.ArcGround, ways),
+            SelfDestructs = new ArcSelfDestructData(game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass),
+            Rams = new ArcRamData(game.ArcRam, game.Data.ArcRams.ByClass),
+            Blast = new ArcBlast(world, PlayerStartCapsule.Group),
+            BlastLanded = blasts.Add,
+            RamLanded = rams.Add,
+        };
+
+        (int frame, int chased, int exploded) = (0, 0, 0);
+        foreach (ArcSpawner spawner in game.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Comet.EnemyType)))
+        {
+            // Someone stands on the ground some way from it.
+            if (chased == 8 || ways.Nearest(spawner.Location, 300) is not { } home)
+            {
+                continue;
+            }
+
+            Vector3D[] near = [.. new Vector3D[] { new(1200, 0, 0), new(0, 1200, 0), new(-1200, 0, 0), new(0, -1200, 0) }
+                .Select(offset => ways.Nearest(new Vector3D(home.X + offset.X, home.Y + offset.Y, home.Z), 300)).OfType<Vector3D>()
+                .Where(place => ways.Find(home, place) is [.., var last] && ArcRoutes.Distance(last, place) < 50)];
+            if (near.Length == 0)
+            {
+                continue;
+            }
+
+            WorldArc comet = arcs.Spawn(Arcs.Comet, home with { Z = home.Z + 60 }, default)!;
+            players.Add(new ArcSensedPlayer(Target, near[0], default, CharacterStance.Stand, false, LocoMode.Still, null) { Status = PlayerStateStatus.Alive });
+            Assert.True(arcs.ForceAlertness(comet, new ArcForcedAlertness(ArcAiState.Combat, Target)));
+            int rammed = rams.Count;
+            for (int end = frame + (int)(25 / Step); frame < end && !arcs.IsWreck(comet); frame++)
+            {
+                arcs.Advance(frame * Step);
+            }
+
+            players.Clear();
+            chased++;
+            exploded += arcs.IsWreck(comet) ? 1 : 0;
+            TestContext.Current.TestOutputHelper?.WriteLine($"{spawner.Label}: rammed {rams.Count - rammed}, exploded {arcs.IsWreck(comet)}, "
+                + $"{ArcRoutes.Distance(arcs.Pose(comet).Location, near[0]) / 100:0.0} m from the player");
+        }
+
+        TestContext.Current.TestOutputHelper?.WriteLine($"{chased} chases, {exploded} explosions, {rams.Count} rams, {blasts.Count} hits");
+        Assert.Equal(8, chased);
+        Assert.True(exploded >= 7 && blasts.Count >= 6 && rams.Count >= 3);
     }
 
     private static double Speed(Vector3D velocity) => ArcRoutes.Distance(default, velocity);
