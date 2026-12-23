@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Ares.Host.Services.Inventory;
@@ -50,13 +51,37 @@ public sealed class WorkshopRouteTests : IAsyncLifetime
         Inventory.Import(saved with { Scrappy = saved.Scrappy! with { Finds = [new ScrappyFind(SyntheticHost.ScrappyFindId, 1, 0)] } }, saved.Revision);
 
         TimedOfferTransactionsResponse listed = (await _host.Client.GetFromJsonAsync<TimedOfferTransactionsResponse>(ProgressionPaths.TimedOfferTransactions, TestContext.Current.CancellationToken))!;
-        JsonElement collected = await Post(ProgressionPaths.ClaimRoundCraftingOffers, new { }, HttpStatusCode.OK);
+        JsonElement collected = await Claim();
         GameSettingsResponse settings = (await _host.Client.GetFromJsonAsync<GameSettingsResponse>(PlatformPaths.GameSettings, TestContext.Current.CancellationToken))!;
 
         Assert.Equal((SyntheticHost.ScrappyFindId, 1L), (Assert.Single(listed.TimedOfferTransactions).OfferId, listed.TimedOfferTransactions[0].Amount));
         Assert.Equal(5, collected.GetProperty("changeset").GetProperty("items").GetProperty("created")[0].GetProperty("amount").GetInt64());
         Assert.Contains(new GameSetting(GameSettingKeys.ScrappyStoredRounds, "2"), settings.Entries);
         Assert.Contains(new GameSetting(GameSettingKeys.ScrappyFoodQueue, "3"), settings.Entries);
+    }
+
+    [Fact]
+    public async Task Scrappys_finds_can_be_collected_again_without_getting_them_twice()
+    {
+        PlayerInventory saved = Inventory.Inventory;
+        Inventory.Import(saved with { Scrappy = saved.Scrappy! with { Finds = [new ScrappyFind(SyntheticHost.ScrappyFindId, 1, 0)] } }, saved.Revision);
+
+        await Claim();
+        JsonElement again = await Claim();
+
+        Assert.Equal(0, again.GetProperty("changeset").GetProperty("items").GetProperty("created").GetArrayLength());
+        Assert.Empty(Inventory.Inventory.Scrappy!.Finds);
+    }
+
+    // Collects like the game does: its exact path, no body, and the content type it gives a request without one.
+    private async Task<JsonElement> Claim()
+    {
+        using ByteArrayContent nothing = new([]);
+        nothing.Headers.ContentType = new MediaTypeHeaderValue("application/x-www-form-urlencoded");
+        using HttpResponseMessage response = await _host.Client.PostAsync(new Uri("/v1/pioneer/stateful-offers/claim-round-crafting-offers", UriKind.Relative), nothing,
+            TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await HostHarness.Json(response);
     }
 
     private InventoryStore Inventory => _host.Players.Find(TestDatabase.UserId)!.Inventory;

@@ -189,6 +189,28 @@ public sealed class ScrappyTests : IDisposable
     }
 
     [RealDataFact]
+    public void A_raids_find_and_the_eaten_food_are_collected_together_and_waiting_food_stays()
+    {
+        InventoryStore store = Create();
+        OfferDescription fruitMix = Content.Offers.Single(offer => offer.Title == "ScrappyFruitMix");
+        PlayerInventory held = store.Inventory;
+        ScrappyFood[] fed = [.. Enumerable.Range(0, 2).Select(_ => new ScrappyFood(Guid.NewGuid().ToString("D"), fruitMix.OfferId, 0, Eaten: false))];
+        store.Import(held with { Stash = held.Stash with { Items = [] }, Scrappy = held.Scrappy! with { Food = fed } }, held.Revision);
+        Raid(store, 740, RaidOutcomes.Extracted);
+
+        ServiceReply first = store.CollectScrappy(DateTimeOffset.UnixEpoch);
+        PlayerInventory collected = store.Inventory;
+        ServiceReply again = store.CollectScrappy(DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(200, first.StatusCode);
+        Assert.Equal(fruitMix.RewardPackage.RewardedItems.Select(item => (item.GameAssetId, 9L)).Order(),
+            collected.Stash.Items.GroupBy(item => TestCatalog.Real.AssetId(item.Type)).Select(stacks => (stacks.Key, stacks.Sum(item => item.Quantity))).Order());
+        Assert.Equal([fed[1]], collected.Scrappy!.Food);
+        Assert.Empty(Assert.IsType<ClaimRoundCraftingOffersResponse>(again.Body).Changeset.Items.Created);
+        Assert.Equal(collected.Revision, store.Inventory.Revision);
+    }
+
+    [RealDataFact]
     public void Nothing_is_collected_while_a_raid_holds_the_inventory()
     {
         InventoryStore store = Create();

@@ -34,10 +34,10 @@ public static class ProgressionPaths
     public const string AcceptBuildOffer = "/v1/pioneer/offers/accept-build";
 
     /// <summary>
-    /// <c>POST</c> when the player collects what Scrappy gathered; reply <see cref="ClaimRoundCraftingOffersResponse"/>. Assumed
-    /// from the names of the other offer paths; unconfirmed.
+    /// <c>POST</c> without a body when the player collects what Scrappy gathered; reply
+    /// <see cref="ClaimRoundCraftingOffersResponse"/>.
     /// </summary>
-    public const string ClaimRoundCraftingOffers = "/v1/pioneer/round-crafting-offers/claim-all";
+    public const string ClaimRoundCraftingOffers = "/v1/pioneer/stateful-offers/claim-round-crafting-offers";
 
     /// <summary><c>POST</c> <see cref="UpgradeSkillRequest"/>; reply <see cref="InventoryOperationsResponse"/>.</summary>
     public const string UpgradeSkill = "/v1/pioneer/skill-tree/upgrade-skill";

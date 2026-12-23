@@ -22,8 +22,8 @@ public sealed record OfferTransaction(
     [property: JsonPropertyName("transactionId")] string TransactionId);
 
 /// <summary>
-/// Reply of the call that collects Scrappy's finds. The client's reply has a second member whose name is not decoded; after a
-/// successful call it reads the transactions again.
+/// Reply of the call that collects Scrappy's finds. The member name is assumed from the other inventory calls; the client's
+/// reply has a second member whose name is not decoded. After a successful call the client reads the transactions again.
 /// </summary>
 /// <param name="Changeset">Every change the call made.</param>
 public sealed record ClaimRoundCraftingOffersResponse([property: JsonPropertyName("changeset")] Changeset Changeset);
