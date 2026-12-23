@@ -195,6 +195,11 @@ public static class GameTables
     /// </summary>
     public const string ArcFlames = "arc-flames.json";
 
+    /// <summary>
+    /// The rams of the ARCs the servers spawn that charge at their target (<see cref="ArcRamSet"/>), ordered by ARC class path (ordinal).
+    /// </summary>
+    public const string ArcRams = "arc-rams.json";
+
     /// <summary>What the game's ARC spawners can spawn (<see cref="EnemyTable"/>), ordered by name (ordinal).</summary>
     public const string EnemyTables = "enemy-tables.json";
 

@@ -6,6 +6,7 @@ using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
 
@@ -94,8 +95,8 @@ internal sealed class ArcExplosionReader
             throw new UnsupportedCapabilityException("whether it works depends on parts other than its own");
         }
 
-        PropertyBag turret = _stateMachines.Read(machineClass);
-        if (turret.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null) is { } pattern && !ActivatesOnce(pattern))
+        PropertyBag machine = _stateMachines.ReadStart(machineClass).Values;
+        if (machine.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null) is { } pattern && !ActivatesOnce(pattern))
         {
             throw new UnsupportedCapabilityException($"{machineClass.Path} activates its ability more than once");
         }
@@ -124,14 +125,15 @@ internal sealed class ArcExplosionReader
             capability.RequiredIntactness,
             capability.RequireTargetToStart,
             machineClass.Path,
-            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindUpTime, 0),
-            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindDownTime, 0),
+            ArcDamageModelReader.Number(machine, TurretStateMachineReader.WindUpTime, 0),
+            ArcDamageModelReader.Number(machine, TurretStateMachineReader.WindDownTime, 0),
             abilityClass.Path,
             ArcDamageModelReader.Number(ability, "ExplosionTimer", ArcExplosionDefaults.TimerSeconds),
             effect.Path,
             _effects.Read(effect),
             Area(Reference(settings, "TargetType", package)),
-            [.. model.Parts.Where(part => destroyed?.Matches(part.Tags) ?? false).Select(part => part.PartId)]);
+            [.. model.Parts.Where(part => destroyed?.Matches(part.Tags) ?? false).Select(part => part.PartId)],
+            ArcDamageModelReader.Number(machine, TurretStateMachineReader.ReadyTime, 0));
     }
 
     /// <summary>The explode service of the class <paramref name="classExport"/> or of its nearest parent Blueprint class that has one.</summary>
@@ -169,14 +171,26 @@ internal sealed class ArcExplosionReader
 
         ExportRef defaults = ArcBlueprints.ClassDefault(targetClass);
         PropertyBag values = _blueprints.ScriptMembers(defaults);
-        if (values.Get("bUseSphericOcclusionSource", ArcExplosionDefaults.SphericOcclusionSource) || values.Get("bCheckTeam", ArcExplosionDefaults.ChecksTeam)
-            || values.Get("bAffectedByFacingDirection", false))
+        if (values.Get("bCheckTeam", ArcExplosionDefaults.ChecksTeam) || values.Get("bAffectedByFacingDirection", false))
         {
-            throw new UnsupportedCapabilityException($"{targetClass.Path} spares targets by team, by the way they face or by a source of some size");
+            throw new UnsupportedCapabilityException($"{targetClass.Path} spares targets by team or by the way they face");
         }
 
         return new BlastArea(targetClass.Path, ArcDamageModelReader.Number(values, "Radius", ArcExplosionDefaults.Radius), Falloff(defaults),
-            values.Get("bAffectedByOcclusion", ArcExplosionDefaults.Occluded));
+            values.Get("bAffectedByOcclusion", ArcExplosionDefaults.Occluded),
+            values.Get("bUseSphericOcclusionSource", ArcExplosionDefaults.SphericOcclusionSource) ? Source(targetClass, values) : null);
+    }
+
+    // The ball a blast starts from as a wide source.
+    private static BlastSource Source(ExportRef targetClass, PropertyBag values)
+    {
+        if (values.Contains("OcclusionEffectContribution"))
+        {
+            throw new UnsupportedCapabilityException($"{targetClass.Path} weighs the points of its targets in its own way");
+        }
+
+        Vector3D margins = values.Get("SphereSourceRadiusTraceMarginFraction", ArcExplosionDefaults.SourceMargins);
+        return new BlastSource(ArcDamageModelReader.Number(values, "SphereSourceRadius", ArcExplosionDefaults.SourceRadius), margins.X, margins.Y, margins.Z);
     }
 
     // The falloff curve of a target type's defaults; no keys when it has none.

@@ -30,10 +30,16 @@ internal sealed class TurretStateMachineReader
     /// <summary>How the activations of one firing are spaced.</summary>
     public const string ActivationPatternData = "ActivationPatternData";
 
+    /// <summary>Time a state machine that is no turret waits between its wind-up and its activation, in seconds.</summary>
+    public const string ReadyTime = "ReadyTime";
+
     private const string CapabilityStateMachine = "UCapabilityStateMachine";
 
     /// <summary>The members a turret state machine declares; one that lacks any of them runs a firing cycle of its own.</summary>
     private static readonly string[] s_members = [WindUpTime, WindDownTime, LockBeforeActivation, ActivationPatternData];
+
+    /// <summary>The members every state machine that winds up and down declares.</summary>
+    private static readonly string[] s_timedMembers = [WindUpTime, WindDownTime];
 
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
@@ -51,7 +57,17 @@ internal sealed class TurretStateMachineReader
     /// </summary>
     /// <exception cref="UnsupportedCapabilityException">The class does not start in one turret state machine.</exception>
     /// <exception cref="InvalidDataException">The state machine's data is malformed.</exception>
-    public PropertyBag Read(ExportRef machineClass)
+    public PropertyBag Read(ExportRef machineClass) => Start(machineClass, s_members).Values;
+
+    /// <summary>
+    /// The state machine <paramref name="machineClass"/> starts in, turret or not, with the values <see cref="Read"/> gives.
+    /// </summary>
+    /// <exception cref="UnsupportedCapabilityException">The class does not start in one state machine that winds up and down.</exception>
+    /// <exception cref="InvalidDataException">The state machine's data is malformed.</exception>
+    public TimedStateMachine ReadStart(ExportRef machineClass) => Start(machineClass, s_timedMembers);
+
+    // The state machine a class starts in, which must declare all of some members.
+    private TimedStateMachine Start(ExportRef machineClass, string[] required)
     {
         ExportRef template = StartingTemplate(machineClass);
         if (_sources.Packages.Resolve(template.Package, template.Export.Class) is not { } type
@@ -62,9 +78,9 @@ internal sealed class TurretStateMachineReader
 
         StructSchema schema = _sources.ChainOf(template);
         HashSet<string?> declared = [.. Enumerable.Range(0, schema.ChainLength).Select(i => schema.At(i).Field?.Name)];
-        return s_members.FirstOrDefault(member => !declared.Contains(member)) is { } missing
+        return required.FirstOrDefault(member => !declared.Contains(member)) is { } missing
             ? throw new UnsupportedCapabilityException($"{type.Path}, which {machineClass.Path} starts in, has no {missing}")
-            : _blueprints.ScriptMembers(template);
+            : new TimedStateMachine(_blueprints.ScriptMembers(template), s_members.All(declared.Contains));
     }
 
     /// <summary>
@@ -92,7 +108,7 @@ internal sealed class TurretStateMachineReader
 
         StructSchema schema = _sources.ChainOf(template);
         HashSet<string?> declared = [.. Enumerable.Range(0, schema.ChainLength).Select(i => schema.At(i).Field?.Name)];
-        return declared.Contains(WindUpTime) && declared.Contains(WindDownTime)
+        return s_timedMembers.All(declared.Contains)
             ? new TimedStateMachine(_blueprints.ScriptMembers(template), s_members.All(declared.Contains))
             : null;
     }

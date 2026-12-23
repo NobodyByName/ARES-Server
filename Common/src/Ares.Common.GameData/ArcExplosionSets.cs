@@ -60,6 +60,7 @@ public sealed class ArcExplosionSets
 
         bool valid = explosion.RequiredIntactness is >= 0 and <= 1
             && NonNegative(explosion.WindUpSeconds) && NonNegative(explosion.WindDownSeconds) && NonNegative(explosion.TimerSeconds)
+            && NonNegative(explosion.ReadySeconds)
             && explosion.Damage.Count > 0 && explosion.Damage.All(damage => Enum.IsDefined(damage.Type) && NonNegative(damage.Amount))
             && Valid(explosion.Area);
         if (!valid)
@@ -73,6 +74,7 @@ public sealed class ArcExplosionSets
     /// <returns>True when it can be used.</returns>
     internal static bool Valid(BlastArea area) =>
         NonNegative(area.Radius) && area.Radius > 0
+        && (area.Source is not { } source || (NonNegative(source.Radius) && NonNegative(source.Top) && NonNegative(source.Side) && NonNegative(source.Bottom)))
         && area.Falloff.All(key => float.IsFinite(key.Time) && float.IsFinite(key.Value))
         && area.Falloff.Zip(area.Falloff.Skip(1)).All(pair => pair.First.Time <= pair.Second.Time);
 

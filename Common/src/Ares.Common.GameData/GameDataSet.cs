@@ -32,6 +32,7 @@ public sealed class GameDataSet
         ArcWeapons = new ArcWeapons(content, ArcDamage);
         ArcExplosions = new ArcExplosionSets(content.ArcExplosions, ArcDamage);
         ArcFlames = new ArcFlameSets(content.ArcFlames, ArcDamage);
+        ArcRams = new ArcRamSets(content.ArcRams, ArcDamage);
         EnemyTables = ArcSpawnTables.EnemyTables(content);
         ArcSpawnCosts = ArcSpawnTables.Costs(content);
         PlayerHealth = Checked(content.PlayerHealth);
@@ -84,6 +85,9 @@ public sealed class GameDataSet
 
     /// <summary>The flamethrowers of the ARCs.</summary>
     public ArcFlameSets ArcFlames { get; }
+
+    /// <summary>The rams of the ARCs.</summary>
+    public ArcRamSets ArcRams { get; }
 
     /// <summary>What the ARC spawners can spawn, by the table's name.</summary>
     public IReadOnlyDictionary<string, EnemyTable> EnemyTables { get; }

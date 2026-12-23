@@ -9,12 +9,15 @@ using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Physics;
+using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Tests;
 
 /// <summary>
 /// The explosion of an ARC whose parts are a root, a frame and a hull: a turret state machine winds it up, its ability has
-/// a timer, and the explode service of its parent class names the damage effect, the sphere and the part it breaks.
+/// a timer, and the explode service of its parent class names the damage effect, the sphere and the part it breaks. The
+/// same ARC can ram instead: a state machine that is no turret winds it up, and its damage goes by its speed.
 /// </summary>
 public sealed class ArcExplosionReaderTests
 {
@@ -24,7 +27,9 @@ public sealed class ArcExplosionReaderTests
     private const string ServiceScript = Script + "PioneerConstructableExplodeService";
     private const string SphereScript = Script + "PioneerSphereTargetType";
     private const string ArcScript = Script + "NuConstructable";
+    private const string RamScript = Script + "MoveToAbilityAsRam";
     private const string EffectScript = GameplayEffectSchemas.GameplayEffectClass;
+    private const string SpeedScript = Script + "PioneerVelocityDamageModMagnitudeCalculation";
     private const string CurveScript = "/Script/Engine.CurveFloat";
     private const string CalculationScript = Script + "PioneerDamageCalculation";
     private const string GeneratedClass = "/Script/SMSystem.SMBlueprintGeneratedClass";
@@ -38,6 +43,7 @@ public sealed class ArcExplosionReaderTests
     private const string Arc = "/Game/Arc";
     private const string ArcBase = "/Game/ArcBase";
     private const string Ability = "/Game/GA_Explode";
+    private const string Ram = "/Game/GA_Ram";
     private const string Effect = "/Game/GE_Blast";
     private const string Sphere = "/Game/GETT_Blast";
     private const string Curve = "/Game/Curve_Blast";
@@ -50,6 +56,7 @@ public sealed class ArcExplosionReaderTests
     private const int ExecutionsMember = 7;
 
     private static readonly string[] s_turretMembers = [TurretStateMachineReader.WindUpTime, TurretStateMachineReader.WindDownTime, TurretStateMachineReader.LockBeforeActivation];
+    private static readonly string[] s_plainMembers = [TurretStateMachineReader.WindUpTime, TurretStateMachineReader.WindDownTime, TurretStateMachineReader.ReadyTime];
 
     [Fact]
     public void An_explosion_takes_its_values_from_the_state_machine_the_ability_and_the_explode_service()
@@ -61,6 +68,8 @@ public sealed class ArcExplosionReaderTests
         Assert.Equal(new ArcAttackDamage(ArcDamageType.Explosive, 60), Assert.Single(explosion.Damage));
         Assert.Equal($"{Effect}.GE_Blast_C", explosion.DamageEffect);
         Assert.Equal((300.0, true), (explosion.Area.Radius, explosion.Area.Occluded));
+        Assert.Null(explosion.Area.Source);
+        Assert.Equal(0, explosion.ReadySeconds);
         Assert.Equal([1], explosion.DestroyedPartIds);
         Assert.Equal(
             [new FloatCurveKey(0, 1, CurveInterpolation.Linear, 0, 0), new FloatCurveKey(0.8f, 1, CurveInterpolation.Cubic, 0.5f, 0.5f), new FloatCurveKey(1, 0.8f, CurveInterpolation.Cubic, -2, -2)],
@@ -86,29 +95,88 @@ public sealed class ArcExplosionReaderTests
     public void A_sphere_that_spares_a_team_is_not_supported() =>
         Assert.Contains("team", Assert.Throws<UnsupportedCapabilityException>(() => Read(checksTeam: true)).Message, StringComparison.Ordinal);
 
-    private static ArcExplosion Read(string attribute = "ExplosiveDamage", GameplayModifierOperation operation = GameplayModifierOperation.Override, bool checksTeam = false)
+    [Fact]
+    public void A_state_machine_that_is_no_turret_can_wait_before_it_activates()
     {
+        ArcExplosion explosion = Read(plain: true);
+        Assert.Equal((0.5, 0.75), (explosion.WindUpSeconds, explosion.ReadySeconds));
+    }
+
+    [Fact]
+    public void A_blast_can_start_from_a_ball() => Assert.Equal(new BlastSource(100, 1, 1, 1), Read(fromBall: true).Area.Source);
+
+    [Fact]
+    public void A_ram_takes_its_values_from_the_state_machine_and_the_ability()
+    {
+        ArcRam ram = ReadRam();
+
+        Assert.Equal((0, "Ram", 0.5, 0.75), (ram.CapabilityId, ram.Name, ram.WindUpSeconds, ram.ReadySeconds));
+        Assert.Equal([1], ram.PartIds);
+        Assert.Equal((2000.0, 5.0, 1000.0, 45.0), (ram.Overshoot, ram.MaxSeconds, ram.TrackingSpeed, ram.MaxTurnDegrees));
+        Assert.Equal((false, 100.0, 0.035, ForceMagnitude.Medium, 420.0), (ram.Hits, ram.Reach, ram.LookAheadSeconds, ram.Force, ram.MinSpeed));
+        Assert.Equal($"{Effect}.GE_Blast_C", ram.DamageEffect);
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 60), Assert.Single(ram.Damage));
+        Assert.False(ram.DamageBySpeed);
+    }
+
+    [Fact]
+    public void The_damage_of_a_ram_can_go_by_its_speed()
+    {
+        ArcRam ram = ReadRam(bySpeed: true);
+        Assert.Equal((new ArcAttackDamage(ArcDamageType.Blunt, 40), true), (Assert.Single(ram.Damage), ram.DamageBySpeed));
+    }
+
+    [Fact]
+    public void An_explosion_whose_damage_goes_by_speed_is_not_supported() =>
+        Assert.Contains("speed", Assert.Throws<UnsupportedCapabilityException>(() => Read(bySpeed: true)).Message, StringComparison.Ordinal);
+
+    [Fact]
+    public void A_ram_that_starts_in_a_turret_is_not_supported() =>
+        Assert.Contains("turret", Assert.Throws<UnsupportedCapabilityException>(() => ReadRam(plain: false, turretPattern: true)).Message, StringComparison.Ordinal);
+
+    private static ArcRam ReadRam(bool plain = true, bool bySpeed = false, bool turretPattern = false)
+    {
+        (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("PhysicalDamage", GameplayModifierOperation.Override, false, false, plain, bySpeed);
+        Assert.Equal(turretPattern, !plain);
+        return new ArcRamReader(sources).Ram(new ArcCapability($"{Arc}.Arc_C", 0, "Ram", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Ram]), "UMoveToAbilityAsRam"));
+    }
+
+    private static ArcExplosion Read(string attribute = "ExplosiveDamage", GameplayModifierOperation operation = GameplayModifierOperation.Override, bool checksTeam = false,
+        bool fromBall = false, bool plain = false, bool bySpeed = false)
+    {
+        (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources(attribute, operation, checksTeam, fromBall, plain, bySpeed);
+        ArcDamageModel model = new($"{Arc}.Arc_C", 1, [Part(0, "Root"), Part(1, "Frame", FrameTag), Part(2, "Hull", "Part.Decorator.ID.Hull")], [], []);
+        ArcCapability capability = new(model.ArcClass, 0, "Explode", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Ability]), "UExplodeAbility");
+        return new ArcExplosionReader(sources).Explosion(capability, model);
+    }
+
+    private static (ItemSources Sources, Dictionary<string, CookedPackage> Packages) Sources(string attribute, GameplayModifierOperation operation, bool checksTeam, bool fromBall,
+        bool plain, bool bySpeed)
+    {
+        string[] sphere = ["Radius", .. fromBall ? new[] { "bUseSphericOcclusionSource" } : [], "DamageFalloffCurve", .. checksTeam ? new[] { "bCheckTeam" } : []];
         Dictionary<string, CookedPackage> packages = new(StringComparer.Ordinal)
         {
             [Arc] = Blueprint(Arc, "Arc", Import(0, 0), [], [ArcBase]),
             [ArcBase] = Service(),
             [Ability] = Blueprint(Ability, "GA_Explode", Native(AbilityScript), [.. Header(AbilityScript, "ExplosionTimer"), .. BitConverter.GetBytes(0.25), .. Trailer()]),
-            [Effect] = DamageEffect(attribute, operation),
+            [Ram] = Blueprint(Ram, "GA_Ram", Native(RamScript),
+                [
+                    .. Header(RamScript, "ExtrapolateTargetLocationByMeters", "Effects"), .. BitConverter.GetBytes(20.0),
+                    .. BitConverter.GetBytes(2), .. BitConverter.GetBytes(-1), .. BitConverter.GetBytes(-2), .. Trailer(),
+                ], [Effect]),
+            [Effect] = DamageEffect(attribute, operation, bySpeed),
             [Sphere] = Blueprint(Sphere, "GETT_Blast", Native(SphereScript),
                 [
-                    .. checksTeam ? Header(SphereScript, "Radius", "DamageFalloffCurve", "bCheckTeam") : Header(SphereScript, "Radius", "DamageFalloffCurve"),
-                    .. BitConverter.GetBytes(300f), .. BitConverter.GetBytes(-2), .. checksTeam ? new byte[] { 1 } : [], .. Trailer(),
+                    .. Header(SphereScript, sphere), .. BitConverter.GetBytes(300f), .. fromBall ? new byte[] { 1 } : [], .. BitConverter.GetBytes(-2),
+                    .. checksTeam ? new byte[] { 1 } : [], .. Trailer(),
                 ], [Curve]),
             [Curve] = CookedPackage.Parse(SyntheticArchives.Package(Curve, [("Curve_Blast", PackageObjectIndex.Null, Native(CurveScript), 1, FalloffCurve())])),
-            [Turret] = TurretMachine(),
+            [Turret] = Machine(plain),
             [Graph] = GraphMachine(),
         };
-        string[] scripts = [MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, GeneratedClass, GraphStruct];
+        string[] scripts = [MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, SpeedScript, RamScript, GeneratedClass, GraphStruct];
         PackageCache cache = new(packages.GetValueOrDefault, scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
-        ItemSources sources = new(cache, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current);
-        ArcDamageModel model = new($"{Arc}.Arc_C", 1, [Part(0, "Root"), Part(1, "Frame", FrameTag), Part(2, "Hull", "Part.Decorator.ID.Hull")], [], []);
-        ArcCapability capability = new(model.ArcClass, 0, "Explode", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Ability]), "UExplodeAbility");
-        return new ArcExplosionReader(sources).Explosion(capability, model);
+        return (new ItemSources(cache, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current), packages);
     }
 
     private static ExportRef Class(CookedPackage package) => new(package, package.Exports[0]);
@@ -156,15 +224,18 @@ public sealed class ArcExplosionReaderTests
         ];
     }
 
-    /// <summary>An effect whose one execution sets <paramref name="attribute"/> to 60.</summary>
-    private static CookedPackage DamageEffect(string attribute, GameplayModifierOperation operation)
+    /// <summary>An effect whose one execution sets <paramref name="attribute"/> to 60, or to 40 at full speed.</summary>
+    private static CookedPackage DamageEffect(string attribute, GameplayModifierOperation operation, bool bySpeed)
     {
+        byte[] magnitude = bySpeed
+            ? [.. PropertyBlocks.Header(0, 3), (byte)GameplayMagnitudeKind.CustomCalculationClass, .. PropertyBlocks.Header(0, 1), .. BitConverter.GetBytes(-3), .. PropertyBlocks.Header(0), .. BitConverter.GetBytes(40f)]
+            : [.. PropertyBlocks.Header(1), .. PropertyBlocks.Header(0), .. BitConverter.GetBytes(60f)];
         byte[] modifier =
         [
             .. PropertyBlocks.Header(0, 3, 4),
             .. PropertyBlocks.Header(0), .. PropertyBlocks.Header(0), .. PropertyBlocks.String(attribute),
             (byte)operation,
-            .. PropertyBlocks.Header(1), .. PropertyBlocks.Header(0), .. BitConverter.GetBytes(60f),
+            .. magnitude,
         ];
         byte[] execution = [.. PropertyBlocks.Header(0, 2), .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(1), .. modifier];
         return Blueprint(Effect, "GE_Blast", Native(EffectScript),
@@ -187,18 +258,22 @@ public sealed class ArcExplosionReaderTests
         ];
     }
 
-    private static CookedPackage TurretMachine()
+    /// <summary>A turret state machine, or a plain one that waits before it activates.</summary>
+    private static CookedPackage Machine(bool plain)
     {
-        string[] extra = [DoubleProperty, BoolProperty, None, .. s_turretMembers];
+        string[] declares = plain ? s_plainMembers : s_turretMembers;
+        string[] extra = [DoubleProperty, BoolProperty, None, .. declares];
         string[] names = [Turret, "SM_Turret_C", "Default__SM_Turret_C", .. extra];
         byte[] members =
         [
-            .. s_turretMembers.SelectMany(member => member == TurretStateMachineReader.LockBeforeActivation
+            .. declares.SelectMany(member => member == TurretStateMachineReader.LockBeforeActivation
                 ? [.. Member(names, BoolProperty, member, 1), .. new byte[6]]
                 : Member(names, DoubleProperty, member, sizeof(double))),
         ];
-        return Blueprint(Turret, "SM_Turret", Native(MachineScript), [.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(0.5), .. Trailer()],
-            declared: (s_turretMembers.Length, members), extraNames: extra);
+        byte[] defaults = plain
+            ? [.. PropertyBlocks.Header(0, 2), .. BitConverter.GetBytes(0.5), .. BitConverter.GetBytes(0.75), .. Trailer()]
+            : [.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(0.5), .. Trailer()];
+        return Blueprint(Turret, "SM_Turret", Native(MachineScript), defaults, declared: (declares.Length, members), extraNames: extra);
     }
 
     /// <summary>The capability's state machine, which starts in the turret.</summary>
@@ -239,7 +314,7 @@ public sealed class ArcExplosionReaderTests
             ],
             importedPackages: imported,
             importedHashes: imported is null ? null : [1],
-            imports: calculation ? [super, Native(CalculationScript)] : imported is null ? [super] : [super, Import(0, 0)],
+            imports: calculation ? [super, Native(CalculationScript), Native(SpeedScript)] : imported is null ? [super] : [super, Import(0, 0)],
             extraNames: extraNames,
             supers: new Dictionary<int, PackageObjectIndex> { [0] = super }));
     }

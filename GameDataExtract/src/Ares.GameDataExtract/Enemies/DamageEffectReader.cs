@@ -11,11 +11,17 @@ namespace Ares.GameDataExtract.Enemies;
 
 /// <summary>
 /// Reads the damage a gameplay effect Blueprint deals through its damage calculation: its class default's executions
-/// (<c>UGameplayEffect.Executions</c>), whose modifiers each set one captured damage attribute to a fixed amount.
-/// Modifiers of another kind are refused rather than misread.
+/// (<c>UGameplayEffect.Executions</c>), whose modifiers each set one captured damage attribute to a fixed amount, or to an
+/// amount for the speed of the ARC that deals it. Modifiers of another kind are refused rather than misread.
 /// </summary>
 internal sealed class DamageEffectReader
 {
+    /// <summary>The script effect that runs the damage calculation; it stores no more than the effect it derives from.</summary>
+    public const string DefaultDamageEffect = "/Script/Angelscript.PioneerDefaultDamageEffect";
+
+    // The magnitude calculation that gives the share of its wanted speed an ARC has, 1 at most.
+    private const string SpeedCalculation = "/Script/Angelscript.PioneerVelocityDamageModMagnitudeCalculation";
+
     private const string Executions = "Executions";
     private const string CalculationModifiers = "CalculationModifiers";
     private const string CapturedAttribute = "CapturedAttribute";
@@ -70,32 +76,51 @@ internal sealed class DamageEffectReader
     public DamageEffectReader(ItemSources sources)
     {
         _sources = sources;
-        _classes = new ClassSchemas(sources.Packages, path => path == GameplayEffectSchemas.GameplayEffectClass ? s_effect : null);
+        _classes = new ClassSchemas(sources.Packages, path => path is GameplayEffectSchemas.GameplayEffectClass or DefaultDamageEffect ? s_effect : null);
     }
 
     /// <summary>The damage of each type the effect class <paramref name="effectClass"/> (a Blueprint class export) deals, in stored order.</summary>
     /// <exception cref="UnsupportedCapabilityException">The effect deals no damage, or damage that is no fixed amount of a damage attribute.</exception>
-    /// <exception cref="InvalidDataException">The class does not derive from <c>UGameplayEffect</c> itself, or its executions cannot be read.</exception>
+    /// <exception cref="InvalidDataException">The class derives from another effect, or its executions cannot be read.</exception>
     public IReadOnlyList<ArcAttackDamage> Read(ExportRef effectClass)
     {
+        (ArcAttackDamage[] damage, bool bySpeed) = ReadAtSpeed(effectClass);
+        return bySpeed ? throw new UnsupportedCapabilityException($"{effectClass.Path} deals its damage by the speed of who deals it") : damage;
+    }
+
+    /// <summary>
+    /// The damage of each type the effect class <paramref name="effectClass"/> deals, as <see cref="Read"/>, and whether that
+    /// is what it deals at the full speed of who deals it: a share of it at a lower speed.
+    /// </summary>
+    /// <exception cref="UnsupportedCapabilityException">
+    /// The effect deals no damage, or damage of one type by speed and of another as a fixed amount, or neither of these.
+    /// </exception>
+    /// <exception cref="InvalidDataException">The class derives from another effect, or its executions cannot be read.</exception>
+    public (ArcAttackDamage[] Damage, bool BySpeed) ReadAtSpeed(ExportRef effectClass)
+    {
         if (effectClass.Export.Super.Kind != PackageObjectKind.ScriptImport
-            || _sources.Packages.ScriptPath(effectClass.Export.Super) != GameplayEffectSchemas.GameplayEffectClass)
+            || _sources.Packages.ScriptPath(effectClass.Export.Super) is not (GameplayEffectSchemas.GameplayEffectClass or DefaultDamageEffect))
         {
-            throw new InvalidDataException($"{effectClass.Path} does not derive from {GameplayEffectSchemas.GameplayEffectClass} itself");
+            throw new InvalidDataException($"{effectClass.Path} does not derive from {GameplayEffectSchemas.GameplayEffectClass} or {DefaultDamageEffect} itself");
         }
 
         ExportRef defaults = ArcBlueprints.ClassDefault(effectClass);
         PropertyBag values = SchemaPrefix.Read(defaults.Package, defaults.Export, _classes.ForObject(defaults), [Executions]);
-        ArcAttackDamage[] damage =
+        (ArcAttackDamage Damage, bool BySpeed)[] read =
         [
             .. values.Get<object[]>(Executions, []).Cast<PropertyBag>()
                 .SelectMany(execution => execution.Get<object[]>(CalculationModifiers, []).Cast<PropertyBag>())
-                .Select(modifier => Damage(effectClass, modifier)),
+                .Select(modifier => Damage(effectClass, defaults.Package, modifier)),
         ];
-        return damage.Length > 0 ? damage : throw new UnsupportedCapabilityException($"{effectClass.Path} deals no damage");
+        return read.Select(damage => damage.BySpeed).Distinct().Count() switch
+        {
+            0 => throw new UnsupportedCapabilityException($"{effectClass.Path} deals no damage"),
+            1 => ([.. read.Select(damage => damage.Damage)], read[0].BySpeed),
+            _ => throw new UnsupportedCapabilityException($"{effectClass.Path} deals only some of its damage by speed"),
+        };
     }
 
-    private static ArcAttackDamage Damage(ExportRef effectClass, PropertyBag modifier)
+    private (ArcAttackDamage Damage, bool BySpeed) Damage(ExportRef effectClass, CookedPackage package, PropertyBag modifier)
     {
         string attribute = modifier.Get<PropertyBag?>(CapturedAttribute, null)?.Get<PropertyBag?>("AttributeToCapture", null)?.Get("AttributeName", "") ?? "";
         if (!s_types.TryGetValue(attribute, out ArcDamageType type))
@@ -106,11 +131,32 @@ internal sealed class DamageEffectReader
         // An ARC's attributes hold no damage of their own, so replacing one and adding to it come to the same.
         bool sets = (GameplayModifierOperation)modifier.Get("ModifierOp", (byte)GameplayModifierOperation.AddBase) is GameplayModifierOperation.AddBase or GameplayModifierOperation.Override;
         PropertyBag? magnitude = modifier.Get<PropertyBag?>("ModifierMagnitude", null);
-        bool fixedAmount = (magnitude?.Get("MagnitudeCalculationType", (byte)GameplayMagnitudeKind.ScalableFloat) ?? 0) == (byte)GameplayMagnitudeKind.ScalableFloat;
-        PropertyBag? amount = magnitude?.Get<PropertyBag?>("ScalableFloatMagnitude", null);
-        bool scaled = amount?.Get<PropertyBag?>("Curve", null)?.Get("CurveTable", new ObjectReference(0)).Value is not (null or 0);
-        return sets && fixedAmount && !scaled
-            ? new ArcAttackDamage(type, amount is null ? 0 : ArcDamageModelReader.Number(amount, "Value", 0))
+        GameplayMagnitudeKind kind = (GameplayMagnitudeKind)(magnitude?.Get("MagnitudeCalculationType", (byte)GameplayMagnitudeKind.ScalableFloat) ?? (byte)GameplayMagnitudeKind.ScalableFloat);
+        double? amount = kind switch
+        {
+            GameplayMagnitudeKind.ScalableFloat => Fixed(magnitude?.Get<PropertyBag?>("ScalableFloatMagnitude", null), 0),
+            GameplayMagnitudeKind.CustomCalculationClass => AtSpeed(package, magnitude?.Get<PropertyBag?>("CustomMagnitude", null)),
+            _ => null,
+        };
+        return sets && amount is { } dealt
+            ? (new ArcAttackDamage(type, dealt), kind == GameplayMagnitudeKind.CustomCalculationClass)
             : throw new UnsupportedCapabilityException($"{effectClass.Path} does not set {attribute} to a fixed amount");
     }
+
+    // What a magnitude that depends on speed is at full speed: its calculation gives the share of that speed and its
+    // coefficient the rest. Null for one of another calculation or with more to it.
+    private double? AtSpeed(CookedPackage package, PropertyBag? custom)
+    {
+        int calculation = custom?.Get("CalculationClassMagnitude", new ObjectReference(0)).Value ?? 0;
+        bool bySpeed = package.IsImportReference(calculation) && _sources.Packages.ScriptPath(package.Header.Imports[-calculation - 1]) == SpeedCalculation;
+        bool plain = Fixed(custom?.Get<PropertyBag?>("PreMultiplyAdditiveValue", null), 0) is 0 && Fixed(custom?.Get<PropertyBag?>("PostMultiplyAdditiveValue", null), 0) is 0
+            && !Scaled(custom?.Get<PropertyBag?>("FinalLookupCurve", null));
+        return bySpeed && plain ? Fixed(custom?.Get<PropertyBag?>("Coefficient", null), 1) : null;
+    }
+
+    // The value of a scalable float, or null when a curve scales it.
+    private static double? Fixed(PropertyBag? number, double otherwise) =>
+        number is null ? otherwise : Scaled(number.Get<PropertyBag?>("Curve", null)) ? null : ArcDamageModelReader.Number(number, "Value", otherwise);
+
+    private static bool Scaled(PropertyBag? curve) => curve?.Get("CurveTable", new ObjectReference(0)).Value is not (null or 0);
 }

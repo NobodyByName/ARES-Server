@@ -59,11 +59,28 @@ public sealed class ArcTurretStateMachineTests
         Assert.Contains(reason, error.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_graph_that_chooses_gives_every_machine_that_winds_up_and_down_and_which_are_turrets()
+    {
+        (TurretStateMachineReader reader, ExportRef graph) = Machines(false, false, [TurretStateMachineReader.WindUpTime, TurretStateMachineReader.WindDownTime]);
+        Assert.Equal([(1.5, true), (0.0, false)], reader.ReadAll(graph).Select(machine => (machine.Values.Get(TurretStateMachineReader.WindUpTime, 0.0), machine.IsTurret)));
+
+        // One that does neither is left out.
+        (reader, graph) = Machines(false, false, []);
+        Assert.True(Assert.Single(reader.ReadAll(graph)).IsTurret);
+    }
+
     private static PropertyBag Read(bool turretStarts, bool otherStarts)
+    {
+        (TurretStateMachineReader reader, ExportRef graph) = Machines(turretStarts, otherStarts, []);
+        return reader.Read(graph);
+    }
+
+    private static (TurretStateMachineReader Reader, ExportRef Graph) Machines(bool turretStarts, bool otherStarts, string[] otherMembers)
     {
         CookedPackage turret = Machine(TurretPackage, "SM_Turret", s_turretMembers,
             [.. PropertyBlocks.Header(1, s_turretMembers.Length + PatternMember()), .. BitConverter.GetBytes(0.5), .. Pattern(DurationPattern, 1.25), 0, 0, 0, 0]);
-        CookedPackage other = Machine(OtherPackage, "SM_Other", [], [.. PropertyBlocks.Header(), 0, 0, 0, 0]);
+        CookedPackage other = Machine(OtherPackage, "SM_Other", otherMembers, [.. PropertyBlocks.Header(), 0, 0, 0, 0]);
         CookedPackage graph = Graph(turretStarts, otherStarts);
         Dictionary<PackageObjectIndex, string> scripts = new[] { MachineScript, GeneratedClass, GraphMachine }.ToDictionary(PackageObjectIndex.FromScriptPath);
         PackageCache packages = new(path => path switch
@@ -73,7 +90,7 @@ public sealed class ArcTurretStateMachineTests
             _ => null,
         }, scripts.GetValueOrDefault);
         ItemSources sources = new(packages, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current);
-        return new TurretStateMachineReader(sources).Read(new ExportRef(graph, graph.Exports[0]));
+        return (new TurretStateMachineReader(sources), new ExportRef(graph, graph.Exports[0]));
     }
 
     /// <summary>A Blueprint state machine declaring <paramref name="members"/>, with class default block <paramref name="defaults"/>.</summary>

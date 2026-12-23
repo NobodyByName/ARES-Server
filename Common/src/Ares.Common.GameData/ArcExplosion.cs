@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
@@ -10,8 +11,8 @@ namespace Ares.Common.GameData;
 public sealed record ArcExplosionSet(string ArcClass, IReadOnlyList<ArcExplosion> Explosions);
 
 /// <summary>
-/// A capability of an ARC that blows it up: its parts, the turret state machine that winds it up, the ability's timer and
-/// what the blast does. Times are in seconds.
+/// A capability of an ARC that blows it up: its parts, the state machine that winds it up, the ability's timer and what the
+/// blast does. Times are in seconds.
 /// </summary>
 /// <param name="CapabilityId">The capability id (see <see cref="ArcWeapon"/>).</param>
 /// <param name="Name">The capability's name (<c>OptionalName</c>), for example <c>Explode</c>.</param>
@@ -27,6 +28,7 @@ public sealed record ArcExplosionSet(string ArcClass, IReadOnlyList<ArcExplosion
 /// <param name="Damage">The damage of each type at the full share, before the target's modifiers.</param>
 /// <param name="Area">Where the blast reaches and how it weakens.</param>
 /// <param name="DestroyedPartIds">The ARC's own parts the blast breaks outright once it has dealt its damage (<c>ForceDestroyPartQuery</c>).</param>
+/// <param name="ReadySeconds">Time a state machine that is no turret waits between its wind-up and its activation (<c>ReadyTime</c>); 0 for a turret.</param>
 public sealed record ArcExplosion(
     int CapabilityId,
     string Name,
@@ -41,7 +43,8 @@ public sealed record ArcExplosion(
     string DamageEffect,
     IReadOnlyList<ArcAttackDamage> Damage,
     BlastArea Area,
-    IReadOnlyList<int> DestroyedPartIds);
+    IReadOnlyList<int> DestroyedPartIds,
+    double ReadySeconds = 0);
 
 /// <summary>The class defaults of the explosion scripts, which an ARC's explosion takes where its cooked objects set none.</summary>
 public static class ArcExplosionDefaults
@@ -57,6 +60,12 @@ public static class ArcExplosionDefaults
 
     /// <summary><c>bUseSphericOcclusionSource</c> of a sphere target type.</summary>
     public const bool SphericOcclusionSource = false;
+
+    /// <summary><c>SphereSourceRadius</c> of a sphere target type, in centimetres.</summary>
+    public const double SourceRadius = 100;
+
+    /// <summary><c>SphereSourceRadiusTraceMarginFraction</c> of a sphere target type.</summary>
+    public static Vector3D SourceMargins => Vector3D.One;
 
     /// <summary><c>bCheckTeam</c> of a sphere target type.</summary>
     public const bool ChecksTeam = false;
