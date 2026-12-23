@@ -149,7 +149,7 @@ globalThis.AresContent = {
             {
               "name": "Snowblind",
               "status": "present",
-              "note": "The cold of the storm and the Storm Huts with their loot, which open with their key. The snow piles can't be searched yet. The wind and the Queen are missing."
+              "note": "The cold of the storm, the sight and sound of its wind, and the Storm Huts with their loot, which open with their key. The snow piles can't be searched yet. The wind's push on raiders and the Queen are missing."
             },
             {
               "name": "Lush Blooms",
@@ -179,12 +179,12 @@ globalThis.AresContent = {
             {
               "name": "Hurricane",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid. The wind that pushes raiders and wears down shields is missing."
+              "note": "Its ARCs, with the loot of a regular raid, and the wind, which comes and goes, pushes raiders outdoors and wears down their shields. ARCs do not see or hear less in it, and it does not push what is thrown."
             },
             {
               "name": "Electromagnetic Storm",
               "status": "present",
-              "note": "Three extraction points, no Raider Hatches and its ARCs. The loot is that of a regular raid, on the Dam without its raider containers. The lightning strikes are missing."
+              "note": "Three extraction points, no Raider Hatches and its ARCs. The loot is that of a regular raid, on the Dam without its raider containers. Lightning strikes raiders and ARCs and leaves Fossilized Lightning, whose glow is missing. ARCs are not stunned by a strike near them. Where a storm stands and whom its strikes go for are partly guesses."
             },
             {
               "name": "Launch Tower Loot",
