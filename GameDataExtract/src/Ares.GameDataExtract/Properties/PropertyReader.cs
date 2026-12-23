@@ -242,6 +242,8 @@ internal static class PropertyReader
                 return tags;
             case NativeLayout.RichCurveKey:
                 return ReadCurveKey(ref reader);
+            case NativeLayout.Nothing:
+                return Array.Empty<byte>();
             case NativeLayout.Unknown:
                 throw new InvalidDataException($"Struct {schema.Name} has no known layout");
             case NativeLayout.None:
@@ -296,6 +298,7 @@ internal static class PropertyReader
             NativeLayout.SoftObjectPath => SoftObjectPath.Null,
             NativeLayout.GameplayTagContainer => Array.Empty<string>(),
             NativeLayout.RichCurveKey => new FloatCurveKey(0, 0, CurveInterpolation.Linear, 0, 0),
+            NativeLayout.Nothing => Array.Empty<byte>(),
             _ => throw new InvalidDataException($"Struct {schema.Name} has no known layout"),
         };
     }

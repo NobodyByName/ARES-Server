@@ -83,7 +83,8 @@ internal static class RoundReader
             actors.Length == 0 ? null : [.. actors.Select(actor => actor.Actor)],
             components.Length == 0 ? null : [.. components.Select(component => sources.ClassPath(asset.Package, component))],
             Cold(sources, Defaults(sources, asset, actors, ColdExposureMembers.ActorClass)),
-            Wind(sources, Defaults(sources, asset, actors, WindExposureMembers.ActorClass)));
+            Wind(sources, Defaults(sources, asset, actors, WindExposureMembers.ActorClass)),
+            Frigate: FrigateReader.Arrival(sources, Defaults(sources, asset, actors, FrigateMembers.ActorClass)));
     }
 
     // The Blueprint class of an actor the round adds to the raid.

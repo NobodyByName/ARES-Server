@@ -36,6 +36,9 @@ public enum NativeLayout
     /// <summary>A key of a rich curve: three mode bytes, then six floats (<see cref="AnimationFormats.RichCurveKeySize"/> bytes).</summary>
     RichCurveKey,
 
+    /// <summary>No bytes at all: a stored value of it holds nothing.</summary>
+    Nothing,
+
     /// <summary>A struct whose layout is not known: a stored value of it cannot be read.</summary>
     Unknown,
 }

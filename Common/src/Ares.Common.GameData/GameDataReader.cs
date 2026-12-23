@@ -142,6 +142,7 @@ internal static class GameDataReader
                 ? directory.ReadTable(MapTables.IndoorVolumes(map), s_json.IndoorVolumePlacement)
                 : [],
             StormPoints = directory.Contains(MapTables.StormPoints(map)) ? directory.ReadTable(MapTables.StormPoints(map), s_json.StormPoint) : [],
+            FrigatePoses = directory.Contains(MapTables.FrigatePoses(map)) ? directory.ReadTable(MapTables.FrigatePoses(map), s_json.FrigatePose) : [],
             DistantLandings = directory.Contains(MapTables.DistantLandings(map))
                 ? directory.ReadTable(MapTables.DistantLandings(map), s_json.DistantLandingsPlacement)
                 : [],

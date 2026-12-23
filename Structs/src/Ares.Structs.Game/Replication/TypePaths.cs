@@ -51,6 +51,7 @@ public static class ClassPaths
     public const string FieldRepairComponent = "/Script/Angelscript.FieldRepairComponent";
     public const string FieldSalvagingComponent = "/Script/Angelscript.FieldSalvagingComponent";
     public const string FirearmItem = "/Script/Angelscript.FirearmItem";
+    public const string FrigateRoundManager = "/Script/Angelscript.FrigateRoundManager";
     public const string GadgetItem = "/Script/Angelscript.GadgetItem";
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
     public const string GameplayAbilityItem = "/Script/Angelscript.GameplayAbilityItem";
@@ -71,6 +72,7 @@ public static class ClassPaths
     public const string LootInteractionComponent = "/Script/Angelscript.LootInteractionComponent";
     public const string MeleeWeaponItem = "/Script/Angelscript.MeleeWeaponItem";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
+    public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
     public const string Pickup = "/Script/Angelscript.Pickup";
     public const string PingManager = "/Script/Angelscript.PingManager";
     public const string PioPendulumQueryGlobalActor = "/Script/Angelscript.PioPendulumQueryGlobalActor";
@@ -126,6 +128,7 @@ public static class ClassPaths
     public const string SalvageExtractionPointMinor = "/Script/Angelscript.SalvageExtractionPoint_Minor";
     public const string SimpleDoorActor = "/Script/Angelscript.SimpleDoorActor";
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
+    public const string SpawnOrchestrator = "/Script/Angelscript.SpawnOrchestrator";
     public const string StandardInteractionComponent = "/Script/Angelscript.StandardInteractionComponent";
     public const string SyncedEmoteInteraction = "/Script/Angelscript.SyncedEmoteInteraction";
     public const string TetherSystem = "/Script/Angelscript.TetherSystem";
@@ -258,9 +261,11 @@ public static class StructPaths
     public const string InteractionMinigameRunStart = "/Script/Angelscript.InteractionMinigameRunStart";
     public const string ItemContainerComponentSoundData = "/Script/Angelscript.ItemContainerComponentSoundData";
     public const string ItemLootedEventEord = "/Script/Angelscript.ItemLootedEventEORD";
+    public const string MlLevelInstanceReplicatedData = "/Script/Angelscript.MLLevelInstanceReplicatedData";
     public const string MainMissionAnnouncement = "/Script/Angelscript.MainMissionAnnouncement";
     public const string MasteryObjectiveAnnouncementInfoData = "/Script/Angelscript.MasteryObjectiveAnnouncementInfoData";
     public const string MultiProbeContainerStateData = "/Script/Angelscript.MultiProbeContainerStateData";
+    public const string MultiStageSpawnOrchestratorInfo = "/Script/Angelscript.MultiStageSpawnOrchestratorInfo";
     public const string NetLightningRequest = "/Script/Angelscript.NetLightningRequest";
     public const string PingBackupPositionUpdate = "/Script/Angelscript.PingBackupPositionUpdate";
     public const string PingBackupPositionUpdates = "/Script/Angelscript.PingBackupPositionUpdates";

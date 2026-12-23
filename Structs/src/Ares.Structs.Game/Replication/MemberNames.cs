@@ -29,12 +29,14 @@ public static class PropertyNames
     public const string ActiveCount = "ActiveCount";
     public const string ActiveGameplayCues = "ActiveGameplayCues";
     public const string ActiveGameplayEffects = "ActiveGameplayEffects";
+    public const string ActiveNavigationIndex = "ActiveNavigationIndex";
     public const string ActiveSessionModifiers = "ActiveSessionModifiers";
     public const string ActiveSessionModifiersInner = "ActiveSessionModifiers_Inner";
     public const string Actor = "Actor";
     public const string ActorClass = "ActorClass";
     public const string ActorData = "ActorData";
     public const string ActorDataInner = "ActorData_Inner";
+    public const string ActorOrchestratedAround = "ActorOrchestratedAround";
     public const string AdditionalTag = "AdditionalTag";
     public const string AffectedPartId = "AffectedPartID";
     public const string AffectedPartIDs = "AffectedPartIDs";
@@ -140,6 +142,7 @@ public static class PropertyNames
     public const string CapturedSourceTags = "CapturedSourceTags";
     public const string CapturedSpecTags = "CapturedSpecTags";
     public const string CapturedTargetTags = "CapturedTargetTags";
+    public const string Cargo = "Cargo";
     public const string CategoryId = "CategoryId";
     public const string CausedBy = "CausedBy";
     public const string ChanceToApplyToTarget = "ChanceToApplyToTarget";
@@ -167,6 +170,7 @@ public static class PropertyNames
     public const string CodexSectionVirtualUnlockValuesInner = "CodexSectionVirtualUnlockValues_Inner";
     public const string CollisionDamageMultiplier = "CollisionDamageMultiplier";
     public const string Color = "Color";
+    public const string CompleteTime = "CompleteTime";
     public const string Component = "Component";
     public const string CompressedMoveFlags = "CompressedMoveFlags";
     public const string CompressedPing = "CompressedPing";
@@ -299,6 +303,7 @@ public static class PropertyNames
     public const string Enter = "Enter";
     public const string Entries = "Entries";
     public const string EntriesInner = "Entries_Inner";
+    public const string EntryLandingTransform = "EntryLandingTransform";
     public const string EntryTitle = "EntryTitle";
     public const string EnvironmentalDamageSourceId = "EnvironmentalDamageSourceID";
     public const string EquipChargeUpState = "EquipChargeUpState";
@@ -344,12 +349,14 @@ public static class PropertyNames
     public const string FadeTime = "FadeTime";
     public const string FanAnimationSyncTimestamp = "FanAnimationSyncTimestamp";
     public const string Filename = "Filename";
+    public const string FinalSpawnRotation = "FinalSpawnRotation";
     public const string FireDamage = "FireDamage";
     public const string FireResistance = "FireResistance";
     public const string FiredBy = "FiredBy";
     public const string FirstOpenedServerTime = "FirstOpenedServerTime";
     public const string FizzleOutValue = "FizzleOutValue";
     public const string Flags = "Flags";
+    public const string FollowTarget = "FollowTarget";
     public const string Force = "Force";
     public const string ForceDuration = "ForceDuration";
     public const string ForceFeedbackEffect = "ForceFeedbackEffect";
@@ -358,6 +365,10 @@ public static class PropertyNames
     public const string ForcedExitInteraction = "ForcedExitInteraction";
     public const string Format = "Format";
     public const string ForwardVector = "ForwardVector";
+    public const string FrigateActorStates = "FrigateActorStates";
+    public const string FrigateActorStatesInner = "FrigateActorStates_Inner";
+    public const string FrigateDoorStates = "FrigateDoorStates";
+    public const string FrigateDoorStatesInner = "FrigateDoorStates_Inner";
     public const string FullPlayerList = "FullPlayerList";
     public const string FullPlayerListCount = "FullPlayerListCount";
     public const string FullPlayerListInner = "FullPlayerList_Inner";
@@ -509,6 +520,9 @@ public static class PropertyNames
     public const string LevelName = "LevelName";
     public const string LevelScalableFloat = "LevelScalableFloat";
     public const string LevelStatuses = "LevelStatuses";
+    public const string LevelStreamLocation = "LevelStreamLocation";
+    public const string LevelStreamRotation = "LevelStreamRotation";
+    public const string LevelStreamingData = "LevelStreamingData";
     public const string LevelTransform = "LevelTransform";
     public const string LevelVisibilities = "LevelVisibilities";
     public const string LevelVisibility = "LevelVisibility";
@@ -637,6 +651,7 @@ public static class PropertyNames
     public const string OptionalMagnitude = "OptionalMagnitude";
     public const string OptionalObject = "OptionalObject";
     public const string OptionalObject2 = "OptionalObject2";
+    public const string OrchestrationInfo = "OrchestrationInfo";
     public const string Origin = "Origin";
     public const string OriginalTag = "OriginalTag";
     public const string OtherPlayer = "OtherPlayer";
@@ -868,6 +883,8 @@ public static class PropertyNames
     public const string ServerBoneName = "ServerBoneName";
     public const string ServerDebugStrings = "ServerDebugStrings";
     public const string ServerFrame = "ServerFrame";
+    public const string ServerFrigateEntryTime = "ServerFrigateEntryTime";
+    public const string ServerFrigateSpawnDuration = "ServerFrigateSpawnDuration";
     public const string ServerLightingStrikeTimestampsOffsetsInFrames = "ServerLightingStrikeTimestampsOffsetsInFrames";
     public const string ServerLightingStrikeTimestampsOffsetsInFramesInner = "ServerLightingStrikeTimestampsOffsetsInFrames_Inner";
     public const string ServerLoc = "ServerLoc";
@@ -1116,6 +1133,8 @@ public static class PropertyNames
     public const string HasAnimRootMotion = "bHasAnimRootMotion";
     public const string HasBase = "bHasBase";
     public const string HasBeenOpened = "bHasBeenOpened";
+    public const string HasEntryLandingTransform = "bHasEntryLandingTransform";
+    public const string HasFinishedEntryServer = "bHasFinishedEntry_Server";
     public const string HasNonSnapshottedAttributes = "bHasNonSnapshottedAttributes";
     public const string HasOverrideSources = "bHasOverrideSources";
     public const string HasOverrideSourcesWithIgnoreZAccumulate = "bHasOverrideSourcesWithIgnoreZAccumulate";
@@ -1154,6 +1173,7 @@ public static class PropertyNames
     public const string IsReply = "bIsReply";
     public const string IsServerInitiated = "bIsServerInitiated";
     public const string IsServerReady = "bIsServerReady";
+    public const string IsSpawning = "bIsSpawning";
     public const string IsSpectator = "bIsSpectator";
     public const string IsSyncedEmote = "bIsSyncedEmote";
     public const string IsUnderground = "bIsUnderground";
@@ -1176,6 +1196,7 @@ public static class PropertyNames
     public const string NoHealthDamageWhileArmored = "bNoHealthDamageWhileArmored";
     public const string OnlySpectator = "bOnlySpectator";
     public const string OverrideLocation = "bOverrideLocation";
+    public const string OwnsActor = "bOwnsActor";
     public const string PartDestroyed = "bPartDestroyed";
     public const string PassedFiltersAndWasExecuted = "bPassedFiltersAndWasExecuted";
     public const string PersistHoldProgress = "bPersistHoldProgress";

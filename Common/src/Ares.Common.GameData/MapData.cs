@@ -62,6 +62,7 @@ public sealed class MapData
         PlayableAreas = content.PlayableAreas;
         IndoorVolumes = content.IndoorVolumes;
         StormPoints = content.StormPoints;
+        FrigatePoses = content.FrigatePoses;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -193,6 +194,9 @@ public sealed class MapData
 
     /// <summary>The places a lightning storm stands over in rounds that have lightning; empty on most maps.</summary>
     public ImmutableArray<StormPoint> StormPoints { get; }
+
+    /// <summary>The places the Frigate can stay over in rounds that bring it; empty on a map it does not come to.</summary>
+    public ImmutableArray<FrigatePose> FrigatePoses { get; }
 
     /// <summary>The distant ARC activity actors: the raid's big landings, sky lights and smoke column.</summary>
     public ImmutableArray<DistantLandingsPlacement> DistantLandings { get; }

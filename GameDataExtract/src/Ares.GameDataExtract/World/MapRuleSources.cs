@@ -34,6 +34,7 @@ internal sealed class MapRuleSources
             [DoorClasses.NativeBase] = ActorMembers.Schema(DoorClasses.NativeBase, DoorClasses.NativeBaseMembers),
             [NavAgentPropertiesMembers.Name] = NavAgentPropertiesMembers.Schema,
             [DistantLandingClasses.RandomStreamName] = DistantLandingClasses.RandomStream,
+            [FrigateMembers.EffectHandleName] = FrigateMembers.EffectHandle,
         });
         _classes = new ClassSchemas(packages, path => path switch
         {
@@ -174,12 +175,25 @@ internal sealed class MapRuleSources
     /// <exception cref="InvalidDataException">The chain reaches no script class.</exception>
     public (string Path, string Name) ScriptClassOf(CookedPackage package, PackageObjectIndex index, string what)
     {
+        string path = NativeClassOf(package, index, what);
+        return (path, ScriptName(path));
+    }
+
+    /// <summary>
+    /// The path of the first class of the class chain from <paramref name="index"/> that is no Blueprint (the class itself, or
+    /// a Blueprint's first such super class): a script class or one of the engine's.
+    /// </summary>
+    /// <param name="package">The package <paramref name="index"/> belongs to.</param>
+    /// <param name="index">The class.</param>
+    /// <param name="what">What the class belongs to, for errors.</param>
+    /// <exception cref="InvalidDataException">The chain reaches no such class.</exception>
+    public string NativeClassOf(CookedPackage package, PackageObjectIndex index, string what)
+    {
         for (int depth = 0; depth < MaxClassDepth; depth++)
         {
             if (index.Kind == PackageObjectKind.ScriptImport)
             {
-                string path = Packages.ScriptPath(index) ?? throw new InvalidDataException($"{what}: script class {index} is unknown");
-                return (path, ScriptName(path));
+                return Packages.ScriptPath(index) ?? throw new InvalidDataException($"{what}: script class {index} is unknown");
             }
 
             ExportRef type = Packages.Resolve(package, index) ?? throw new InvalidDataException($"{what}: a class reference is null");

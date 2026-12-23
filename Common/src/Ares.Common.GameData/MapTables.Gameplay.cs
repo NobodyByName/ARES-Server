@@ -52,6 +52,13 @@ public static partial class MapTables
     public static string StormPoints(string mapName) => GameDataFiles.MapFile(mapName, "storm-points.json");
 
     /// <summary>
+    /// The places of the map the Frigate can stay over in rounds that bring it (<see cref="FrigatePose"/>), ordered by level
+    /// and actor name (ordinal); missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string FrigatePoses(string mapName) => GameDataFiles.MapFile(mapName, "frigate-poses.json");
+
+    /// <summary>
     /// The distant ARC activity actors the map's persistent level and cells place (<see cref="DistantLandingsPlacement"/>),
     /// ordered by cell and actor name (ordinal).
     /// </summary>

@@ -272,6 +272,28 @@ public sealed class PropertyReaderTests
     }
 
     [Fact]
+    public void Runtime_curves_are_stepped_over_to_the_members_after_them()
+    {
+        StructSchema schema = new("Holder", [new PropertyField("Curve", PropertyType.StructOf(EngineStructs.RuntimeFloatCurve)), new PropertyField("After", PropertyType.Int32)]);
+        byte[] block =
+        [
+            .. PropertyBlocks.Header(0, 1),
+            .. PropertyBlocks.Header(0, 1),
+            .. PropertyBlocks.Header(0, 4),
+            .. BitConverter.GetBytes(2), .. new byte[2 * AnimationFormats.RichCurveKeySize],
+            .. BitConverter.GetBytes(-3),
+            .. BitConverter.GetBytes(7),
+        ];
+
+        PropertyBag bag = Read(block, schema, out int end);
+
+        PropertyBag curve = bag.Get<PropertyBag>("Curve");
+        Assert.Equal(2, curve.Get<PropertyBag>("EditorCurveData").Get<object[]>("Keys").Length);
+        Assert.Equal(-3, curve.Get<ObjectReference>("ExternalCurve").Value);
+        Assert.Equal((7, block.Length), (bag.Get<int>("After"), end));
+    }
+
+    [Fact]
     public void A_struct_without_a_known_layout_fails_when_stored()
     {
         StructSchema schema = new("Holder", [new PropertyField("Mystery", PropertyType.StructOf(StructSchema.UnknownStruct("Mystery")))]);

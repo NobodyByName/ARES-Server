@@ -29,6 +29,7 @@ namespace Ares.Structs.Game.World;
 /// <param name="Cold">How the cold works on the players; null for a round without it.</param>
 /// <param name="Wind">The wind storm that pushes the players; null for a round without one.</param>
 /// <param name="Lightning">The lightning storms that strike the players and ARCs; null for a round without them.</param>
+/// <param name="Frigate">The Frigate that comes down to the map; null for a round without it.</param>
 public sealed record RoundConfiguration(
     string Name,
     string Package,
@@ -52,7 +53,8 @@ public sealed record RoundConfiguration(
     IReadOnlyList<string>? PlayerComponents = null,
     ColdExposure? Cold = null,
     WindExposure? Wind = null,
-    LightningStorm? Lightning = null)
+    LightningStorm? Lightning = null,
+    FrigateArrival? Frigate = null)
 {
     private const string IdentifierPrefix = "Online.RoundConfiguration.";
 

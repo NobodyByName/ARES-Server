@@ -32,6 +32,19 @@ public sealed class WorldDataTests
         Assert.Equal(loose, LooseItemTags.IsLooseItemTag(tag));
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(22.4, 0)]
+    [InlineData(22.5, 22.5)]
+    [InlineData(165.99, 157.5)]
+    [InlineData(-13, 337.5)]
+    [InlineData(-360, 0)]
+    [InlineData(725, 0)]
+    public void The_Frigate_takes_the_last_of_its_headings_up_to_the_places(double yaw, double heading)
+    {
+        Assert.Equal(heading, FrigatePose.Heading(yaw, FrigatePose.DefaultHeadings));
+    }
+
     [Fact]
     public void Ladders_climb_whole_cycles_and_end_below_their_top()
     {

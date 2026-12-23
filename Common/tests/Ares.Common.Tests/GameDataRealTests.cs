@@ -312,6 +312,18 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_Frigate_comes_down_over_one_of_a_maps_places()
+    {
+        FrigateArrival frigate = Data.MapConditions["Frigate"].Frigate!;
+        Assert.Single(Data.MapConditions.Values, condition => condition.Frigate is not null);
+        Assert.Equal(("/Game/Pioneer/Interactables/Frigate/LI_FrigateBlockout_Packed", "BP_FrigateBlockout_C_0"), (frigate.Level, frigate.Ship));
+        Assert.Equal((30, 60, 90), (frigate.DescentSeconds, frigate.ArrivesAfterSeconds, frigate.LandedAtSeconds));
+
+        Assert.Equal([1, 1, 2, 3, 3, 3], Data.Maps.Select(map => map.FrigatePoses.Length).Where(count => count > 0).Order());
+        Assert.Equal([0, 0, 157.5], Data.Maps.Single(map => map.WorldName == GameNames.Maps.Dam).FrigatePoses.Select(pose => pose.Yaw).Order());
+    }
+
+    [RealDataFact]
     public void Every_map_locks_doors_with_known_keys_and_areas()
     {
         HashSet<string> items = [.. Data.Items.All.Select(item => item.ItemClass)];
