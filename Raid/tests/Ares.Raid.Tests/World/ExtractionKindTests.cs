@@ -63,6 +63,22 @@ public sealed class ExtractionKindTests
     }
 
     [Fact]
+    public void A_metro_barrier_is_a_door_only_while_it_is_down()
+    {
+        DoorStates doors = new([new DoorPlacement("/Game/Map", "Barrier") { MetroTag = "Eastern" }]);
+        Assert.False(doors.Press(0, Pressed));
+        Assert.Equal(CurrentInteractionState.Disabled, doors.Buttons(0).OpenClose);
+
+        int revision = doors.Get(0).Revision;
+        doors.SetRaised(0, raised: true);
+        Assert.Equal(revision, doors.Get(0).Revision);
+        doors.SetRaised(0, raised: false);
+        Assert.NotEqual(revision, doors.Get(0).Revision);
+        Assert.Equal(CurrentInteractionState.Idle, doors.Buttons(0).OpenClose);
+        Assert.True(doors.Press(0, Pressed));
+    }
+
+    [Fact]
     public void A_fan_finishes_its_turn_after_the_call_and_starts_again_when_the_airshaft_closes()
     {
         ExtractionStates states = States(Airshaft);

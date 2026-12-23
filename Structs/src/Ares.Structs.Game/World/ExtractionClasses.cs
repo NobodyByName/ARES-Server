@@ -112,6 +112,9 @@ public static class ExtractionMembers
     /// <summary><c>ASalvageExtractionPointBase.ExtractionDataAsset</c>: the placed extraction point's data asset.</summary>
     public const string ExtractionDataAsset = "ExtractionDataAsset";
 
+    /// <summary><c>ASalvageExtractionPointMetro.MetroTag</c>: the actor tag of the station's shutdown barriers.</summary>
+    public const string MetroTag = "MetroTag";
+
     /// <summary><c>SettingsDataAsset</c>: the settings asset an extraction point's Blueprint default names.</summary>
     public const string SettingsDataAsset = "SettingsDataAsset";
 

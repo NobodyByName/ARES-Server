@@ -12,6 +12,12 @@ public static class DoorClasses
     /// <summary>Script class of the regular doors, whose replication layout their Blueprints use.</summary>
     public const string ActorClass = "/Script/Angelscript.BreachableDoorActor";
 
+    /// <summary>Script class of the metro stations' shutdown barriers, doors that replicate like the regular ones.</summary>
+    public const string MetroBarrierClass = "/Script/Angelscript.MetroShutdownDoor";
+
+    /// <summary>Name of the native class the door scripts derive from; it adds no stored member to <c>AActor</c>.</summary>
+    public const string NativeBase = "APreloadableEmbarkActor";
+
     /// <summary>Blueprints of <see cref="ActorClass"/> that only a puzzle opens: not regular doors.</summary>
     public static IReadOnlyList<string> PuzzleBlueprints { get; } =
     [

@@ -138,7 +138,12 @@ internal sealed class ExtractionReader
             TableKey(texts, ExtractionMembers.DescriptiveText, asset),
             MapRuleSources.Tag(texts.Get<PropertyBag>(ExtractionMembers.DialogueTag)),
             location,
-            rotation);
+            rotation)
+        {
+            MetroTag = type.Kind == ExtractionPointKind.Metro
+                ? _sources.Nearest(placed, ExtractionMembers.MetroTag)?.Values.Get<string>(ExtractionMembers.MetroTag)
+                : null,
+        };
     }
 
     /// <summary>

@@ -48,6 +48,9 @@ public sealed class RaidWorld
     private readonly IReadOnlyList<PlayerStart> _starts;
     private readonly List<RaidPlayer> _players = [];
     private readonly List<ArcSpawnObserver> _observers = [];
+
+    // The doors that are a metro station's shutdown barrier, each with its station.
+    private readonly (int Door, int Station)[] _barriers;
     private bool _ticked;
 
     internal RaidWorld(RaidWorlds worlds, string matchId, int seed, string lighting)
@@ -75,6 +78,12 @@ public sealed class RaidWorld
         Ziplines = worlds.Ziplines;
         Extraction = worlds.Extraction;
         ExtractionStates = new ExtractionStates(Extraction.Points, GameData.Settings);
+        _barriers = [.. from door in Doors.Doors
+                        let tag = map.Doors[door.Index].MetroTag
+                        where tag is not null
+                        from point in Extraction.Points
+                        where point.Placement.MetroTag == tag
+                        select (door.Index, point.Index)];
         Hatches = worlds.Hatches;
         HatchStates = new HatchStates(map.ExtractionHatch, GameData.Settings.HatchOpenSeconds, Hatches.Hatches.Count);
         Clock = worlds.Clock;
@@ -772,6 +781,11 @@ public sealed class RaidWorld
     {
         double world = WorldSeconds(now);
         Shutdowns.Advance(Timer.DisplayedTimeLeft(now), world);
+        foreach ((int door, int station) in _barriers)
+        {
+            DoorStates.SetRaised(door, ExtractionStates.Get(station).State != ExtractionState.Disabled);
+        }
+
         bool over = Shutdowns.OverFor(world) >= GameData.DistantLandings.DeathDelaySeconds || Timer.Expired(now);
         if (Timer.Started && !over)
         {

@@ -7,7 +7,8 @@ namespace Ares.GameDataExtract.World;
 
 /// <summary>
 /// Reads the regular doors placed in a map's persistent level and generated cells (<see cref="DoorPlacement"/>): actors
-/// of a Blueprint made directly of the door script class (<see cref="DoorClasses.ActorClass"/>), other than the puzzles'
+/// of a Blueprint made directly of the door script class (<see cref="DoorClasses.ActorClass"/>) or of the metro stations'
+/// shutdown barriers (<see cref="DoorClasses.MetroBarrierClass"/>), other than the puzzles'
 /// (<see cref="DoorClasses.PuzzleBlueprints"/>, <see cref="DoorClasses.PuzzleActorPrefix"/>), each with both
 /// <see cref="DoorClasses.InteractionComponents"/>. A door's
 /// start flags (<see cref="DoorStartFlagMembers"/>) are the ones its header or its Blueprint defaults' headers list,
@@ -25,7 +26,7 @@ internal sealed class DoorReader
     private static readonly Dictionary<string, bool> s_defaults = DoorStartFlagMembers.Defaults.ToDictionary(flag => flag.Member, flag => flag.Default, StringComparer.Ordinal);
 
     private readonly MapRuleSources _sources;
-    private readonly Dictionary<string, bool> _regular = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string?> _scriptClasses = new(StringComparer.Ordinal);
     private readonly List<DoorPlacement> _doors = [];
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
@@ -42,7 +43,9 @@ internal sealed class DoorReader
     {
         foreach (ZenExport actor in PlacedActors.Actors(package))
         {
-            if (actor.Name.StartsWith(DoorClasses.PuzzleActorPrefix, StringComparison.Ordinal) || !IsRegularDoor(package, actor.Class))
+            string? scriptClass = ScriptClass(package, actor.Class);
+            bool barrier = scriptClass == DoorClasses.MetroBarrierClass;
+            if (actor.Name.StartsWith(DoorClasses.PuzzleActorPrefix, StringComparison.Ordinal) || !(barrier || scriptClass == DoorClasses.ActorClass))
             {
                 continue;
             }
@@ -56,8 +59,10 @@ internal sealed class DoorReader
             IReadOnlyDictionary<string, bool> flags;
             ImmutableArray<DoorUnlockItem> unlockItems;
             (string Cell, string Actor)? area;
+            string? metro;
             try
             {
+                metro = barrier ? MetroTag(new ExportRef(package, actor)) : null;
                 flags = _sources.Flags(new ExportRef(package, actor), s_flags);
                 unlockItems = UnlockItems(package, actor);
                 area = ExploitPreventionArea(package, actor);
@@ -77,6 +82,7 @@ internal sealed class DoorReader
                 UnlockItems = unlockItems,
                 ExploitPreventionArea = area?.Actor,
                 ExploitPreventionAreaCell = area is { } other && other.Cell != level ? other.Cell : null,
+                MetroTag = metro,
             });
         }
     }
@@ -149,21 +155,28 @@ internal sealed class DoorReader
 
     private static bool Flag(IReadOnlyDictionary<string, bool> flags, string name) => flags.GetValueOrDefault(name, s_defaults[name]);
 
-    /// <summary>Whether <paramref name="index"/> is a Blueprint of the door script class itself, other than the puzzles'.</summary>
-    private bool IsRegularDoor(CookedPackage package, PackageObjectIndex index)
+    /// <summary>The name a metro station finds its barrier <paramref name="door"/> by: its only actor tag.</summary>
+    /// <exception cref="InvalidDataException">The door has no tag, or several.</exception>
+    private string MetroTag(ExportRef door) =>
+        _sources.Own(door, [ActorMembers.Tags]).Get<object[]>(ActorMembers.Tags, []) is [string tag]
+            ? tag
+            : throw new InvalidDataException("A metro shutdown barrier without a single tag");
+
+    /// <summary>The script class <paramref name="index"/> is a Blueprint of; none for a puzzle's Blueprint and for anything else.</summary>
+    private string? ScriptClass(CookedPackage package, PackageObjectIndex index)
     {
         if (_sources.Packages.Resolve(package, index) is not { } type)
         {
-            return false;
+            return null;
         }
 
-        if (!_regular.TryGetValue(type.Path, out bool regular))
+        if (!_scriptClasses.TryGetValue(type.Path, out string? scriptClass))
         {
-            regular = !DoorClasses.PuzzleBlueprints.Contains(type.Path, StringComparer.Ordinal) && FirstScriptClass(type) == DoorClasses.ActorClass;
-            _regular[type.Path] = regular;
+            scriptClass = DoorClasses.PuzzleBlueprints.Contains(type.Path, StringComparer.Ordinal) ? null : FirstScriptClass(type);
+            _scriptClasses[type.Path] = scriptClass;
         }
 
-        return regular;
+        return scriptClass;
     }
 
     /// <summary>The path of the first class of <paramref name="blueprint"/>'s super chain that is not a Blueprint.</summary>

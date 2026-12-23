@@ -1,3 +1,5 @@
+using Ares.Structs.Core.Assets;
+
 namespace Ares.Structs.Game.World;
 
 /// <summary>A class and its class-default object (archetype).</summary>
@@ -74,4 +76,20 @@ public static class ActorMembers
 {
     /// <summary><c>RootComponent</c>: object reference (4 bytes).</summary>
     public const int RootComponent = 58;
+
+    /// <summary><c>Tags</c>: the actor's plain names (not gameplay tags), an array of names.</summary>
+    public const string Tags = "Tags";
+
+    /// <summary>Members between <see cref="RootComponent"/> and <see cref="Tags"/> that placed actors do not store.</summary>
+    private const int UnnamedBeforeTags = 3;
+
+    /// <summary>The members up to <see cref="Tags"/>, as the chain of the native class <paramref name="nativeBase"/>.</summary>
+    /// <param name="nativeBase">A native class that declares no stored member of its own over <c>AActor</c>.</param>
+    public static StructSchema Schema(string nativeBase) => new(nativeBase,
+    [
+        .. new PropertyField?[RootComponent],
+        new PropertyField("RootComponent", PropertyType.Object),
+        .. new PropertyField?[UnnamedBeforeTags],
+        new PropertyField(Tags, PropertyType.ArrayOf(PropertyType.Name)),
+    ]);
 }

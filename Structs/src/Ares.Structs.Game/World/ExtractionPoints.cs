@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Structs.Game.World;
@@ -113,7 +114,15 @@ public readonly record struct ExtractionPointPlacement(
     string DescriptionKey,
     string DialogueTag,
     Vector3D Location,
-    Rotator Rotation);
+    Rotator Rotation)
+{
+    /// <summary>
+    /// The name a metro station finds its shutdown barriers by (<see cref="DoorPlacement.MetroTag"/>); <see langword="null"/>
+    /// (left out of the table) for a station that sets none and for the other kinds.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MetroTag { get; init; }
+}
 
 /// <summary>Times of an extraction point settings asset, in seconds.</summary>
 /// <param name="SummonHoldSeconds">Hold time of the call button.</param>

@@ -31,6 +31,7 @@ internal sealed class MapRuleSources
         {
             [RoundConfigurationMembers.NativeBase] = RoundConfigurationMembers.PersistenceDataAsset,
             [WorldSettingsMembers.NativeBase] = WorldSettingsMembers.Schema,
+            [DoorClasses.NativeBase] = ActorMembers.Schema(DoorClasses.NativeBase),
             [NavAgentPropertiesMembers.Name] = NavAgentPropertiesMembers.Schema,
             [DistantLandingClasses.RandomStreamName] = DistantLandingClasses.RandomStream,
         });

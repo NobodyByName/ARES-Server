@@ -299,8 +299,9 @@ public sealed class DoorStates
     private readonly Dictionary<int, (DoorState State, int Revision, double? Until)> _states = [];
     private readonly Dictionary<int, double> _breaches = [];
     private readonly HashSet<int> _guarded = [];
+    private readonly HashSet<int> _raised = [];
 
-    /// <summary>Sets each door to its start state.</summary>
+    /// <summary>Sets each door to its start state; the barriers of metro stations start raised.</summary>
     /// <param name="placements">The doors, by index.</param>
     public DoorStates(IReadOnlyList<DoorPlacement> placements)
     {
@@ -308,6 +309,10 @@ public sealed class DoorStates
         for (int index = 0; index < placements.Count; index++)
         {
             _states[index] = (StartState(placements[index]), 0, null);
+            if (placements[index].MetroTag is not null)
+            {
+                _raised.Add(index);
+            }
         }
     }
 
@@ -316,11 +321,11 @@ public sealed class DoorStates
     /// <returns>The state.</returns>
     public (DoorState State, int Revision, double? Until) Get(int index) => _states[index];
 
-    /// <summary>Whether a door's open/close buttons work: not barricaded, locked or without power.</summary>
+    /// <summary>Whether a door's open/close buttons work: not barricaded, locked, without power or a raised barrier.</summary>
     /// <param name="index">Door index.</param>
     /// <returns>True when a press can open or close it.</returns>
     public bool Usable(int index) =>
-        _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
+        !_raised.Contains(index) && _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
 
     /// <summary>Whether a door's breach button works: the door is barricaded by the map.</summary>
     /// <param name="index">Door index.</param>
@@ -340,9 +345,19 @@ public sealed class DoorStates
     /// <summary>Marks whether a door's room fires its exploit prevention area, which keeps the door from being unlocked.</summary>
     /// <param name="index">Door index.</param>
     /// <param name="firing">Whether the area fires.</param>
-    public void SetRoomFiring(int index, bool firing)
+    public void SetRoomFiring(int index, bool firing) => Mark(_guarded, index, firing);
+
+    /// <summary>
+    /// Raises or lowers a metro station's barrier. Clients move it themselves with the station's state; it is a door only
+    /// while it is down.
+    /// </summary>
+    /// <param name="index">Door index.</param>
+    /// <param name="raised">Whether the barrier is up.</param>
+    public void SetRaised(int index, bool raised) => Mark(_raised, index, raised);
+
+    private void Mark(HashSet<int> marked, int index, bool mark)
     {
-        if (firing ? !_guarded.Add(index) : !_guarded.Remove(index))
+        if (mark ? !marked.Add(index) : !marked.Remove(index))
         {
             return;
         }

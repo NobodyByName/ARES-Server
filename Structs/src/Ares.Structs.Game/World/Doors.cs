@@ -38,6 +38,14 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     /// <summary>The generated cell package that places the area; <see langword="null"/> (left out of the table) when it is the door's own.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ExploitPreventionAreaCell { get; init; }
+
+    /// <summary>
+    /// The metro station whose shutdown barrier the door is, as its <see cref="ExtractionPointPlacement.MetroTag"/>;
+    /// <see langword="null"/> (left out of the table) for any other door. Clients lower the barrier when the station shuts
+    /// down; only then can players open the door.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MetroTag { get; init; }
 }
 
 /// <summary>An item a locked door's unlock button asks for (<c>FRequiredItemInfo</c>).</summary>
