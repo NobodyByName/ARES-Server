@@ -63,4 +63,28 @@ public sealed class InputJumpTests
         movement.Advance(new InputHistory(), armed: true);
         Assert.Equal(5001u, movement.Frame);
     }
+
+    [Fact]
+    public void What_a_hit_did_on_a_frame_left_out_happens_on_the_next_one()
+    {
+        CharacterState running = new(0, new Vector3D(10, 20, 30), false) { FlowMeter = 1, Stamina = StaminaState.Full(StaminaProfile.Default) with { Stamina = 20 } };
+        CharacterState plain = After(_ => { });
+        CharacterState hit = After(movement =>
+        {
+            movement.TakeHit(31);
+            movement.GiveStamina(31, 15);
+        });
+
+        Assert.True(plain.FlowMeter > 0.9);
+        Assert.Equal((0, plain.Stamina.Stamina + 15), (hit.FlowMeter, hit.Stamina.Stamina));
+        return;
+
+        CharacterState After(Action<PlayerMovement> change)
+        {
+            PlayerMovement movement = PlayerMovement.From(TestGameData.Data, TestGameData.Dam, 30, running, 1);
+            change(movement);
+            movement.SkipTo(5000);
+            return movement.Advance(new InputHistory(), armed: true);
+        }
+    }
 }

@@ -393,6 +393,18 @@ public sealed class PlayerMovement
             return;
         }
 
+        // What a hit did on a frame left out happens on the next one instead.
+        float given = _staminaGiven.Where(entry => entry.Key > Frame && entry.Key <= frame).Sum(entry => entry.Value);
+        if (given > 0)
+        {
+            _staminaGiven[frame + 1] = _staminaGiven.GetValueOrDefault(frame + 1) + given;
+        }
+
+        if (_hits.Any(hit => hit > Frame && hit <= frame))
+        {
+            _hits.Add(frame + 1);
+        }
+
         MissingFrames += checked((int)(frame - Frame));
         Tick kept = _ticks[Frame] with { Guessed = false, Reseeded = false, Missing = Inputs.None };
         _ticks = new Dictionary<uint, Tick> { [frame] = kept };
