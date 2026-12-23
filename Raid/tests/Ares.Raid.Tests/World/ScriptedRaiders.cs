@@ -1,0 +1,102 @@
+using Ares.Raid.World.Players;
+using Ares.Structs.Core.Geometry;
+
+namespace Ares.Raid.Tests.World;
+
+/// <summary>Scripted players of one raid whose inputs and services go on together, tick by tick, each standing where it was put.</summary>
+internal class ScriptedRaiders
+{
+    private const double Tick = 0.1;
+
+    // What a client takes to get what is always there, tick by tick.
+    private const double DeliverySeconds = 2;
+
+    private readonly Dictionary<ScriptedPlayer, uint> _frames = [];
+    private readonly Dictionary<ScriptedPlayer, Vector3D> _places = [];
+    private readonly List<ScriptedPlayer> _players = [];
+    private double _now = 100;
+
+    /// <summary>Has the first player enter its raid.</summary>
+    /// <param name="first">A player whose client has not possessed its character yet.</param>
+    public ScriptedRaiders(ScriptedPlayer first)
+    {
+        First = first;
+        Enter(first);
+    }
+
+    public ScriptedPlayer First { get; }
+
+    public double World => First.Raid.WorldSeconds(_now);
+
+    public ScriptedPlayer Join(long id)
+    {
+        ScriptedPlayer player = new(First, id);
+        Enter(player);
+        return player;
+    }
+
+    public void Press(ScriptedPlayer player, ulong target)
+    {
+        uint frame = _frames[player];
+        player.Input(frame, frame + 3, target, focus: target, position: _places[player]);
+        player.Input(frame, frame + 6, position: _places[player]);
+        _frames[player] = frame + 6;
+    }
+
+    public void Move(ScriptedPlayer player)
+    {
+        uint frame = _frames[player];
+        player.Input(frame, frame + 3, position: _places[player], forward: 127);
+        _frames[player] = frame + 3;
+    }
+
+    public void StandAt(ScriptedPlayer player, Vector3D place)
+    {
+        Assert.Equal(AdminRefusal.None, player.Channels.Teleport(place, 0));
+        Run(0.2);
+        _places[player] = place;
+        Run(0.5);
+        Assert.False(player.Channels.TeleportPending);
+    }
+
+    /// <summary>One tick in which nothing arrives from the player.</summary>
+    public void ServeWithoutInput(ScriptedPlayer player)
+    {
+        _now += Tick;
+        player.Service(_now);
+    }
+
+    /// <summary>Ends a player's connection; their character stays where it is.</summary>
+    public void Disconnect(ScriptedPlayer player)
+    {
+        _players.Remove(player);
+        player.Channels.Closed();
+    }
+
+    public void Run(double seconds) => RunTo(World + seconds);
+
+    public void RunTo(double world)
+    {
+        while (World < world)
+        {
+            _now += Tick;
+            foreach (ScriptedPlayer player in _players)
+            {
+                uint frame = _frames[player];
+                player.Input(frame, frame + 3, position: _places[player]);
+                _frames[player] = frame + 3;
+                player.Service(_now);
+            }
+        }
+    }
+
+    private void Enter(ScriptedPlayer player)
+    {
+        player.Possess();
+        (uint frame, _now) = player.Settle(30, _now);
+        _players.Add(player);
+        _places[player] = player.Member.Spawn.Location;
+        _frames[player] = frame;
+        Run(DeliverySeconds);
+    }
+}

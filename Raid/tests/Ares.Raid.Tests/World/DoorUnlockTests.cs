@@ -244,12 +244,12 @@ public sealed class DoorUnlockTests
     private static int AreaChannel(ScriptedPlayer session, Door door) =>
         session.Raid.Channels.ExploitAreas.Channel(session.Raid.Doors.Areas.Single(area => area.Doors.Contains(door)).Index);
 
-    // Places one item of asset assetId in the standard backpack's sixth slot.
-    internal static PlayerLoadout WithBackpackItem(PlayerLoadout loadout, long assetId)
+    // Places one item of asset assetId in a slot of the standard backpack; the sixth one and those after it are free.
+    internal static PlayerLoadout WithBackpackItem(PlayerLoadout loadout, long assetId, int slot = 5)
     {
         InventoryItem branch = loadout.Items.Single(item => TestGameData.Items.Definitions.StandardBranch(item.GameAssetId) == TestGameData.Loadout.Branches.Backpack);
         InventoryItem backpack = loadout.Items.Single(item => item.InstanceId == branch.Slots[0]);
-        string target = backpack.Slots[5];
+        string target = backpack.Slots[slot];
         InventoryItem added = new(Guid.NewGuid().ToString("D"), assetId, 1, [], 0, 0, "", "key", 0);
         return loadout with { Items = [.. loadout.Items.Select(item => item.InstanceId == target ? item with { Slots = [added.InstanceId] } : item), added] };
     }

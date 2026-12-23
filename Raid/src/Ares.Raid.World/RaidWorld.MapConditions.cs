@@ -29,6 +29,24 @@ public sealed partial class RaidWorld
     /// <summary>How clients get the consoles of the Hidden Bunker, or null on a map without them.</summary>
     public BunkerDownloadCatalog? DownloadCatalog { get; }
 
+    /// <summary>The switches, relays and powered doors of the raid, such as the Locked Gate's, or null in a raid without any.</summary>
+    public PowerCircuitStates? Circuits { get; }
+
+    /// <summary>How clients get the switches and relays, or null on a map without any.</summary>
+    public PowerCircuitCatalog? CircuitCatalog { get; }
+
+    // Takes the items a switch asks for from the player who used it, unless one is missing by now.
+    private bool PayForSwitch(long player, int device)
+    {
+        if (Player(player)?.Inventory is not { } inventory || !UnlockKeys.Carried(inventory, CircuitCatalog!.Keys(device)))
+        {
+            return false;
+        }
+
+        UnlockKeys.Consume(inventory, CircuitCatalog.Keys(device));
+        return true;
+    }
+
     // Whether the capsule of a player who is alive and still in the raid touches a sphere.
     private static bool Touches(RaidPlayer player, Double3 centre, double radius)
     {

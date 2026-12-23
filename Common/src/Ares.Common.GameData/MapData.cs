@@ -64,6 +64,7 @@ public sealed class MapData
         StormPoints = content.StormPoints;
         FrigatePoses = content.FrigatePoses;
         HiddenBunker = content.HiddenBunker;
+        PowerCircuits = content.PowerCircuits;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -243,6 +244,9 @@ public sealed class MapData
 
     /// <summary>The devices of the Hidden Bunker in rounds that open it; null on a map without one.</summary>
     public HiddenBunker? HiddenBunker { get; }
+
+    /// <summary>The switches players turn on and the doors they power together; most belong to one map condition.</summary>
+    public ImmutableArray<PowerCircuit> PowerCircuits { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }

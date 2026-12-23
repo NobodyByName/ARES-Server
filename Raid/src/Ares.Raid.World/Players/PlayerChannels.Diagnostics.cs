@@ -326,6 +326,14 @@ public sealed partial class PlayerChannels
             + $" consoles={_downloads.Ready} retrieved={_raid.Downloads?.Retrieved.Count}"
         : "";
 
+    /// <summary>
+    /// The map's power circuits, such as the Locked Gate's: the switches and relays this client has, the switches turned on in
+    /// the raid and by this player, and uses refused for want of an item; empty in a raid without any.
+    /// </summary>
+    public string Circuits => _raid.Circuits is { } circuits
+        ? $"ready={_circuits.Ready} on={circuits.Engaged} own={_circuits.Engaged} missingItems={_circuits.MissingItems}"
+        : "";
+
     /// <summary>Antennas of the Hidden Bunker whose state this client has.</summary>
     public int AntennasReady => _bunker.Ready;
 

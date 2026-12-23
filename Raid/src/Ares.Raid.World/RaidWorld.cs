@@ -72,6 +72,8 @@ public sealed partial class RaidWorld
         BunkerCatalog = worlds.HiddenBunker;
         Downloads = BunkerDownloadStates.Of(map.HiddenBunker, ActiveDataLayers, Attended);
         DownloadCatalog = worlds.BunkerDownloads;
+        CircuitCatalog = worlds.PowerCircuits;
+        Circuits = PowerCircuitStates.Of(map.PowerCircuits, map.Doors, DoorStates, ActiveDataLayers, PayForSwitch);
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);
         if (_starts.Count == 0)
         {
@@ -158,7 +160,7 @@ public sealed partial class RaidWorld
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
-            Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0);
+            Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0);
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -219,6 +221,7 @@ public sealed partial class RaidWorld
         Arcs.WreckLoot?.ReleaseAll(player);
         Bunker?.Release(player);
         Downloads?.Release(player);
+        Circuits?.Release(player);
 
         // A capsule that is leaving takes its players along, whose pods stay theirs.
         if (!Leaving(player))
@@ -716,10 +719,10 @@ public sealed partial class RaidWorld
         AdvancePlayers(now);
         Flares.Advance(now);
         Pickups.Advance(world);
+        LootStates.Advance(world);
         DoorStates.Advance(now);
         ExploitAreas.Advance(now, PlayerLocations());
         HatchStates.Advance(world);
-        LootStates.Advance(world);
         ExtractionStates.Advance(world, PlayersInside);
     }
 
@@ -798,6 +801,7 @@ public sealed partial class RaidWorld
             Frigate?.Advance(world, Timer.Elapsed(now));
             AdvanceBunker(now, world);
             AdvanceDownloads(now, world);
+            Circuits?.Advance(world);
         }
 
         foreach (RaidPlayer player in Players)

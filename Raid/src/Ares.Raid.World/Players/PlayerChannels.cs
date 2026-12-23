@@ -110,6 +110,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerMultiProbes _probes;
     private PlayerHiddenBunker _bunker;
     private PlayerBunkerDownloads _downloads;
+    private PlayerPowerCircuits _circuits;
     private PlayerObserved _observed = new();
     private PlayerSquad _squad = new();
     private PlayerBullets _bullets = new();
@@ -146,6 +147,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _probes = new PlayerMultiProbes(raid.Channels.ProbeConsoles, raid.Channels.ProbeCapsules);
         _bunker = new PlayerHiddenBunker(raid.Channels.BunkerDevices);
         _downloads = new PlayerBunkerDownloads(raid.Channels.BunkerConsoles);
+        _circuits = new PlayerPowerCircuits(raid.Channels.PowerDevices);
         _popupsSent = member.Experience.PopupsEnd;
     }
 
@@ -154,10 +156,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // The families of world actors on this connection, in the order they are serviced. The flares come after the other
     // players, whose characters their launchers attach to.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _bunker, _downloads, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _firePatches, _landings, _lightning, _frigate];
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _bunker, _downloads, _circuits, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _firePatches, _landings, _lightning, _frigate];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _probes, _bunker, _downloads, _doors];
+    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _probes, _bunker, _downloads, _circuits, _doors];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -214,6 +216,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._probes = _probes.Copy();
         copy._bunker = _bunker.Copy();
         copy._downloads = _downloads.Copy();
+        copy._circuits = _circuits.Copy();
         copy._observed = _observed.Copy();
         copy._squad = _squad.Copy();
         copy._bullets = _bullets.Copy();
@@ -399,6 +402,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _probes.CancelEntryOnMovement(this, now);
         _bunker.CancelHoldOnMovement(this, now);
         _downloads.CancelHoldOnMovement(this, now);
+        _circuits.CancelHoldOnMovement(this, now);
         List<InventoryRequest> inventoryRequests = Taken(ref _inventoryRequests);
         if (Phase == DeliveryPhase.Possessed)
         {
@@ -833,7 +837,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         || _raid.Extraction.ByButton(target) is not null || _raid.Ladders.Ladders.Any(ladder => ladder.Interactions.Contains(target))
         || _raid.Ziplines.ByInteraction(target) is not null || _raid.MultiProbes.Find(target, _raid.MultiProbeStates) is not null
         || HiddenBunkerCatalog.Find(target, _raid.Bunker) is not null || (_raid.Downloads is not null && _raid.DownloadCatalog?.Find(target) is not null)
-        || _raid.Pickups.ByTarget(target) is not null || _raid.Arcs.ByWreckInteraction(target) is not null;
+        || (_raid.Circuits is not null && _raid.CircuitCatalog?.Find(target) is not null) || _raid.Pickups.ByTarget(target) is not null || _raid.Arcs.ByWreckInteraction(target) is not null;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.InventoryChangedAt(uint frame) => _frames.InventoryChangedAt(frame);
@@ -890,7 +894,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _extraction.Descending || _hatches.Leaving || _probes.HoldsFrames(this)
-        || _knockouts.Holding || _arcs.SearchingWreck || _bunker.Holding || _downloads.Holding;
+        || _knockouts.Holding || _arcs.SearchingWreck || _bunker.Holding || _downloads.Holding || _circuits.Holding;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.LogUnhandled(InteractionRequest request)

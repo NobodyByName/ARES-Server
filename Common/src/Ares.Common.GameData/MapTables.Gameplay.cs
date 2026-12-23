@@ -97,6 +97,13 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string HiddenBunker(string mapName) => GameDataFiles.MapFile(mapName, "hidden-bunker.json");
 
+    /// <summary>
+    /// The map's switches and the doors they power together (<see cref="PowerCircuit"/>), ordered by the level and actor name of
+    /// their relay (ordinal); missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string PowerCircuits(string mapName) => GameDataFiles.MapFile(mapName, "power-circuits.json");
+
     /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string MultiProbeModel(string mapName) => GameDataFiles.MapFile(mapName, "multi-probe-model.json");

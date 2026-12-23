@@ -92,6 +92,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(StormPoint))]
 [JsonSerializable(typeof(FrigatePose))]
 [JsonSerializable(typeof(HiddenBunker))]
+[JsonSerializable(typeof(PowerCircuit))]
 [JsonSerializable(typeof(MultiProbeModel))]
 [JsonSerializable(typeof(MultiProbePlacement))]
 [JsonSerializable(typeof(ZiplineLineDefaults))]

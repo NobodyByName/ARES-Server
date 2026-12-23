@@ -78,8 +78,9 @@ public sealed class ChannelLayout
     /// <param name="probeCapsules">Most MultiProbe capsules there can be at once.</param>
     /// <param name="bunkerDevices">Number of devices of the Hidden Bunker: its antennas and its relay.</param>
     /// <param name="bunkerConsoles">Number of consoles in the Hidden Bunker.</param>
+    /// <param name="powerDevices">Number of switches and relays of the map's power circuits.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
-        int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0)
+        int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -100,6 +101,7 @@ public sealed class ChannelLayout
         BunkerDevices = new ChannelRange(ProbeCapsules.End, bunkerDevices);
         BunkerConsoles = new ChannelRange(BunkerDevices.End, bunkerConsoles);
         FirePatches = new ChannelRange(BunkerConsoles.End, FirePatchChannels);
+        PowerDevices = new ChannelRange(FirePatches.End, powerDevices);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -167,6 +169,9 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the burning ground of dead ARCs shares.</summary>
     public ChannelRange FirePatches { get; }
+
+    /// <summary>The switches of the map's power circuits, one channel each, then their relays.</summary>
+    public ChannelRange PowerDevices { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

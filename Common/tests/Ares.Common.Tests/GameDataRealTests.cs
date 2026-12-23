@@ -284,6 +284,24 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_locked_gate_opens_with_the_codes_of_four_consoles()
+    {
+        MapData map = Assert.Single(Data.Maps, map => !map.PowerCircuits.IsEmpty);
+        PowerCircuit gate = Assert.Single(map.PowerCircuits);
+
+        Assert.Equal((4, 4), (gate.Relay.ActivationsRequired, gate.Switches.Length));
+        Assert.All(gate.Switches, console => Assert.True(Assert.Single(console.RequiredItems) is { Amount: 1, Consume: true }));
+        string[] codes = [.. gate.Switches.Select(console => console.RequiredItems[0].ItemClass).Distinct(StringComparer.Ordinal)];
+        Assert.Equal(4, codes.Length);
+        Assert.All(codes, code => Assert.Contains(Data.Items.All, item => item.ItemClass == code));
+
+        DoorPlacement[] doors = [.. gate.Doors.Select(door => Assert.Single(map.Doors, placed => placed.Cell == door.Cell && placed.Actor == door.Actor))];
+        Assert.Equal(7, doors.Length);
+        Assert.All(doors, door => Assert.Equal((false, gate.DataLayer), (door.StartAsPowered, door.DataLayer)));
+        Assert.Single(doors, door => door.StartAsLocked);
+    }
+
+    [RealDataFact]
     public void The_hidden_bunker_has_consoles_to_download_data_from()
     {
         BunkerDownloads downloads = Assert.Single(Data.Maps, map => map.HiddenBunker is not null).HiddenBunker!.Downloads;

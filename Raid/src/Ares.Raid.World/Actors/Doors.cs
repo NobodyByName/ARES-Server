@@ -501,10 +501,33 @@ public sealed class DoorStates
 
         foreach (int index in _entrances[main].Secondary.Prepend(main))
         {
-            Power(index);
-            Unlocked(index);
-            _opening.Enqueue(index);
+            PowerOpen(index);
         }
+    }
+
+    /// <summary>
+    /// Gives a door power from a relay. One that opens with it is unlocked too, and opens at the next <see cref="Advance"/>;
+    /// a locked one that does not stays locked.
+    /// </summary>
+    /// <param name="index">Door index.</param>
+    /// <param name="opens">Whether the door opens by itself when it gets power.</param>
+    public void PowerFromRelay(int index, bool opens)
+    {
+        if (opens)
+        {
+            PowerOpen(index);
+        }
+        else
+        {
+            Power(index);
+        }
+    }
+
+    private void PowerOpen(int index)
+    {
+        Power(index);
+        Unlocked(index);
+        _opening.Enqueue(index);
     }
 
     // A door stays unlocked; it keeps its other states.

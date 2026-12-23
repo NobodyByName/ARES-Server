@@ -83,6 +83,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         MultiProbes = new MultiProbeCatalog(Replication, paths, gameData.Map);
         HiddenBunker = HiddenBunkerCatalog.Of(Replication, paths, gameData.Map);
         BunkerDownloads = BunkerDownloadCatalog.Of(Replication, paths, gameData.Map);
+        PowerCircuits = PowerCircuitCatalog.Of(Replication, paths, gameData.Map, keys);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
     }
@@ -123,6 +124,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the consoles in the Hidden Bunker, or null on a map without them.</summary>
     internal BunkerDownloadCatalog? BunkerDownloads { get; }
+
+    /// <summary>How clients get the devices of the map's power circuits, or null on a map without any.</summary>
+    internal PowerCircuitCatalog? PowerCircuits { get; }
 
     internal ZiplineCatalog Ziplines { get; }
 

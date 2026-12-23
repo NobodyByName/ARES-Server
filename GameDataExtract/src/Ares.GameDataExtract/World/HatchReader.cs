@@ -69,7 +69,7 @@ internal sealed class HatchReader(MapRuleSources sources, SceneResolver scenes)
         PropertyBag holds = sources.Members(settings, HatchMembers.UnlockHoldDuration, HatchMembers.ExtractionHoldDuration);
         ExportRef unlock = sources.Export(HatchClasses.Package, $".{archetype}:{HatchClasses.UnlockComponent}");
         ExportRef extract = sources.Export(HatchClasses.Package, $".{archetype}:{HatchClasses.ExtractionComponent}");
-        ImmutableArray<DoorUnlockItem> items = UnlockItems(sources, unlock);
+        ImmutableArray<DoorUnlockItem> items = InteractionItems.Read(sources, unlock);
         return new ExtractionHatch(
             ScriptWiring.HatchExtractionType,
             Interaction(sources, unlock, Hold(holds, HatchMembers.UnlockHoldDuration, settings)),
@@ -102,23 +102,6 @@ internal sealed class HatchReader(MapRuleSources sources, SceneResolver scenes)
                 ?? throw new InvalidDataException($"{template.Path}: the animation container is a script object")).Package.Name
             : null;
         return new HatchInteraction(holdSeconds, alignment, container);
-    }
-
-    /// <summary>The items the unlock interaction asks for.</summary>
-    private static ImmutableArray<DoorUnlockItem> UnlockItems(MapRuleSources sources, ExportRef unlock)
-    {
-        ImmutableArray<DoorUnlockItem>.Builder items = ImmutableArray.CreateBuilder<DoorUnlockItem>();
-        foreach (PropertyBag item in sources.Members(unlock, HatchMembers.RequiredItems).Get<object[]>(HatchMembers.RequiredItems, []).Cast<PropertyBag>())
-        {
-            ObjectReference reference = item.Get(DoorUnlockMembers.RequiredItem, new ObjectReference(0));
-            ExportRef type = sources.Packages.Reference(unlock.Package, reference.Value) ?? throw new InvalidDataException($"{unlock.Path}: an unlock item names no item class");
-            int amount = item.Get(DoorUnlockMembers.RequiredAmount, 0);
-            items.Add(amount >= 1
-                ? new DoorUnlockItem(type.Path, amount, item.Get(DoorUnlockMembers.ConsumeItemOnInteract, false))
-                : throw new InvalidDataException($"{unlock.Path}: an unlock item asks for {amount} items"));
-        }
-
-        return items.ToImmutable();
     }
 
     private bool IsHatch(CookedPackage package, PackageObjectIndex index)

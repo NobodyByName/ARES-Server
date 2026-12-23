@@ -19,10 +19,6 @@ namespace Ares.Raid.Tests.World;
 public sealed class HiddenBunkerTests
 {
     private const string Condition = "HiddenBunker";
-    private const double Tick = 0.1;
-
-    // What a client takes to get the antennas, tick by tick.
-    private const double DeliverySeconds = 2;
 
     private static readonly Lazy<RaidGameData?> s_raid = new(() => RealGameData.Data.Maps.FirstOrDefault(candidate => candidate.HiddenBunker is not null) is { } map
         ? new RaidGameData(RealGameData.Data, map, ShippedContent.Value)
@@ -314,15 +310,15 @@ public sealed class HiddenBunkerTests
         Assert.Equal(BunkerDownloadState.Download, downloading.State);
         raid.RunTo(downloading.ChangedAt + downloads.DownloadSeconds + 0.5);
         BunkerConsole done = world.Downloads.Consoles[0];
-        int popups = player.Member.Experience.PopupsEnd;
         Assert.Equal(BunkerDownloadState.RetrieveData, done.State);
         Assert.All([player, other], one => Assert.Equal(1, Count(one, world.DownloadCatalog.UpdateBunch(0, channel, downloading, done)!)));
 
-        Assert.Equal(popups + 1, player.Member.Experience.PopupsEnd);
         ulong[] interactions = [.. Enum.GetValues<BunkerDownloadRole>().Select(role => world.DownloadCatalog.Interaction(0, role))];
+        int popups = player.Member.Experience.PopupsEnd;
         raid.Press(player, interactions[(int)BunkerDownloadRole.Retrieve]);
         raid.Run(downloads.Retrieve.EndsAt(0) + 0.5);
         Assert.True(world.Downloads.Consoles[0].Retrieved);
+        Assert.Equal(popups + 1, player.Member.Experience.PopupsEnd);
         Assert.Equal((1, 0), (Count(player, Barred(player, interactions)), Count(other, Barred(other, interactions))));
         Assert.EndsWith("consoles=8 retrieved=1", player.Channels.Bunker, StringComparison.Ordinal);
     }
@@ -444,58 +440,17 @@ public sealed class HiddenBunkerTests
     private static int Count(ScriptedPlayer player, ChannelBunch expected) => player.Sent.Count(bunch =>
         bunch.Channel == expected.Channel && bunch.PayloadBits == expected.PayloadBits && bunch.Payload.AsSpan().SequenceEqual(expected.Payload));
 
-    // Players of one raid on the map with the bunker, whose inputs and services go on together.
-    private sealed class Raiders
+    // Players of one raid on the map with the bunker.
+    private sealed class Raiders(bool condition = true, bool solid = false) : ScriptedRaiders(Start(condition, solid))
     {
-        private readonly Dictionary<ScriptedPlayer, uint> _frames = [];
-        private readonly Dictionary<ScriptedPlayer, Vector3D> _places = [];
-        private readonly List<ScriptedPlayer> _players = [];
-        private double _now = 100;
-
-        public Raiders(bool condition = true, bool solid = false)
+        private static ScriptedPlayer Start(bool condition, bool solid)
         {
             RealGameData.Require();
             Assert.SkipWhen(s_raid.Value is null, "the game data has no map with a Hidden Bunker");
-            First = new ScriptedPlayer(gameData: s_raid.Value, collision: solid ? Collision(s_raid.Value.Map.WorldName) : null, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
-            Enter(First);
+            return new ScriptedPlayer(gameData: s_raid.Value, collision: solid ? Collision(s_raid.Value.Map.WorldName) : null, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
         }
-
-        public ScriptedPlayer First { get; }
 
         private static MapCollision Collision(string map) => MapCollisionLoader.Load(RealGameData.Directory, map, out string? problem) ?? throw new InvalidOperationException(problem);
-
-        public double World => First.Raid.WorldSeconds(_now);
-
-        public ScriptedPlayer Join(long id)
-        {
-            ScriptedPlayer player = new(First, id);
-            Enter(player);
-            return player;
-        }
-
-        public void Press(ScriptedPlayer player, ulong target)
-        {
-            uint frame = _frames[player];
-            player.Input(frame, frame + 3, target, focus: target, position: _places[player]);
-            player.Input(frame, frame + 6, position: _places[player]);
-            _frames[player] = frame + 6;
-        }
-
-        public void Move(ScriptedPlayer player)
-        {
-            uint frame = _frames[player];
-            player.Input(frame, frame + 3, position: _places[player], forward: 127);
-            _frames[player] = frame + 3;
-        }
-
-        public void StandAt(ScriptedPlayer player, Vector3D place)
-        {
-            Assert.Equal(AdminRefusal.None, player.Channels.Teleport(place, 0));
-            Run(0.2);
-            _places[player] = place;
-            Run(0.5);
-            Assert.False(player.Channels.TeleportPending);
-        }
 
         // Has something happen to a player that ends what they do.
         public void Stop(ScriptedPlayer player, HoldEnding ending) => Assert.True(ending switch
@@ -504,20 +459,6 @@ public sealed class HiddenBunkerTests
             HoldEnding.Knockdown => player.Member.Vitals.Down(),
             _ => player.Member.Electrification.Electrify(World),
         });
-
-        // One tick in which nothing arrives from the player.
-        public void ServeWithoutInput(ScriptedPlayer player)
-        {
-            _now += Tick;
-            player.Service(_now);
-        }
-
-        // Ends a player's connection; their character stays where it is.
-        public void Disconnect(ScriptedPlayer player)
-        {
-            _players.Remove(player);
-            player.Channels.Closed();
-        }
 
         // Requests an antenna's connection, waits for it and activates the antenna.
         public void Activate(ScriptedPlayer player, int antenna)
@@ -530,33 +471,6 @@ public sealed class HiddenBunkerTests
             // The character has to have finished before it can be moved to the next antenna.
             Run(bunker.Activation.EndsAt(0) + PlayerChannels.BreachEndingSeconds + 0.5);
             Assert.Equal(BunkerAntennaState.Activated, player.Raid.Bunker.Antennas[antenna].State);
-        }
-
-        public void Run(double seconds) => RunTo(World + seconds);
-
-        public void RunTo(double world)
-        {
-            while (World < world)
-            {
-                _now += Tick;
-                foreach (ScriptedPlayer player in _players)
-                {
-                    uint frame = _frames[player];
-                    player.Input(frame, frame + 3, position: _places[player]);
-                    _frames[player] = frame + 3;
-                    player.Service(_now);
-                }
-            }
-        }
-
-        private void Enter(ScriptedPlayer player)
-        {
-            player.Possess();
-            (uint frame, _now) = player.Settle(30, _now);
-            _players.Add(player);
-            _places[player] = player.Member.Spawn.Location;
-            _frames[player] = frame;
-            Run(DeliverySeconds);
         }
     }
 }

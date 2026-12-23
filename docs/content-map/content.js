@@ -194,12 +194,12 @@ globalThis.AresContent = {
             {
               "name": "Hidden Bunker",
               "status": "present",
-              "note": "A longer raid. Each raid has one antenna per direction, and once all four are activated the bunker opens and everyone is told. ARCs come for whoever requests a connection, and Fireballs for whoever starts a download at one of the eight consoles inside. Retrieving the data counts for nothing yet. When the ARCs come, that the doors open by themselves all together, when a download fails and who may use a console again are inferred."
+              "note": "A longer raid. Each raid has one antenna per direction, and once all four are activated the bunker opens and everyone is told. ARCs come for whoever requests a connection, and Fireballs for whoever starts a download at one of the eight consoles inside. Retrieving the data gives a little experience, and counts for no quest yet. The amount, when the ARCs come, that the doors open by themselves all together, when a download fails and who may use a console again are inferred."
             },
             {
               "name": "Locked Gate",
               "status": "present",
-              "note": "A longer raid with the gate closed and the loot behind it. The key cards and the consoles that open the gate are missing."
+              "note": "A longer raid with the gate closed and the loot behind it. Eight printers give the codes of four places, and once all four are entered at the consoles the gate opens. That a printer gives the code of its own place, when a console takes it and when a printer works again are inferred. The mines are missing."
             },
             {
               "name": "Close Scrutiny",

@@ -64,3 +64,19 @@ To try one out, set `map-conditions` in `ares-host.conf`: with `NightRaid`, ever
 and no other condition comes. `none` turns them all off.
 
 They need game data extracted with this version of ARES. With older game data, there are only plain raids.
+
+## Locked Gate
+
+The gate of the Blue Gate is shut. Four places have two [code printers](loot.md#code-printers) each. A printer gives the
+code of its place, and gives another one 90 seconds after someone took it. Four consoles stand at the gate, one for each
+code. A player holds a console to enter the code, which uses it up. Once all four codes are in, in any order and from any
+squad, the gate and the elevator doors behind it get power.
+
+The game files hold the printers, the consoles and the doors, but not the server's rules. These are ARES's guesses:
+
+- A printer gives the code that is named after the place it stands in.
+- The code is taken once it is entered. Who moves, goes down or is stunned before that keeps it, and starts over.
+- A printer's 90 seconds start when the player closes it. Someone who searches it at the end of them finds it empty, and it
+  prints once they are done.
+
+The mines of this condition are missing.
