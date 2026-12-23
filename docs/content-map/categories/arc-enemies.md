@@ -29,7 +29,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-2-1-0"></a>Tick | Present | Built, but not yet seen in a live run: waits on ceilings, jumps at players, holds on and bites. Players can't pull it off themselves yet. |
+| <a id="content-root-2-1-0"></a>Tick | Present | Built, but not yet seen in a live run: waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off; pulling it off with the interact button isn't in yet. |
 | <a id="content-root-2-1-1"></a>Leaper | Not implemented |  |
 | <a id="content-root-2-1-2"></a>Shredder | Not implemented |  |
 | <a id="content-root-2-1-3"></a>Skulker | Not implemented |  |

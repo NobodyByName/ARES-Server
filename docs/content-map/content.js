@@ -1317,7 +1317,7 @@ globalThis.AresContent = {
               "name": "Tick",
               "technical": "DA_EnemyType_Tick",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: waits on ceilings, jumps at players, holds on and bites. Players can't pull it off themselves yet."
+              "note": "Built, but not yet seen in a live run: waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off; pulling it off with the interact button isn't in yet."
             },
             {
               "name": "Leaper",

@@ -127,8 +127,9 @@ Raid logs each charge as a `raid_arc_ram` event, with how many players it hit.
 ## Jumping at players
 
 `pounce` in `arcs/tick.json` sets when a Tick jumps at its target, from its ceiling or from the ground, and how it holds on to
-the player it lands on. It can't steer in the air. Holding on, it slows the player down and bites them, until it is destroyed
-or its time is up. The bites and the slowing come from the game data.
+the player it lands on. It can't steer in the air. Holding on, it slows the player down and bites them, until it is destroyed,
+the player does a dodge roll or goes down, or its time is up. The bites and the slowing are the original game's, and can't be
+changed here.
 
 **To make Ticks easier to fight:** lower `maxDistance` or `grab.maxSeconds`, or raise `windUpSeconds`.
 
