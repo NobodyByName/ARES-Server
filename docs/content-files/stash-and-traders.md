@@ -2,7 +2,8 @@
 
 [All content files](README.md)
 
-These files use the game backend's own format, so items appear as numeric asset ids (`gameAssetId`).
+These files use the game backend's own format, so items appear as numeric asset ids (`gameAssetId`,
+[how to find them](README.md#item-ids)).
 
 ## Stash
 

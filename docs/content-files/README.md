@@ -116,3 +116,16 @@ Unless a guide says otherwise:
 
 **Technical names** (`DA_Item_…`) are the game's own item names. **Tags** (`Socket.LootContainer.Tech`) form a tree: a tag
 also covers everything below it, such as `Socket.LootContainer.Tech.Server`.
+
+## Item ids
+
+Some files name items by a number, `gameAssetId`. The [game data](../game-data.md) you extracted tells which item it is:
+
+| To find | Look in |
+| --- | --- |
+| An item's id | `usable-items.json`: `assetId` next to its `technicalName`. An item with quality levels has one id for each in `qualityAssetIds`, from the lowest |
+| The name players see | `item-display-names.json`, by `assetId` |
+| Cosmetics | `cosmetics.json`, by `assetId` |
+
+An id in none of them is not an item a player holds, such as a container of the loadout or the unlock item of a trader tier.
+Keep those as they are.
