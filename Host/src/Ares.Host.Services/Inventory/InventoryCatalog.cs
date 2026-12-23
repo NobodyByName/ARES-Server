@@ -36,6 +36,7 @@ public sealed class InventoryCatalog
     private readonly Dictionary<string, string> _itemDisplayNames;
     private readonly IReadOnlyList<OfferDescription> _permanentOffers;
     private readonly HashSet<long> _permanentOfferIds;
+    private readonly double _fieldRepairMultiplier;
     private readonly IReadOnlyList<EnvoyWeek> _envoyWeeks;
     private readonly IReadOnlyList<ItemDescription> _servedItems;
     private readonly LoadoutBranches _carried;
@@ -142,9 +143,10 @@ public sealed class InventoryCatalog
         CosmeticRules = new CosmeticRules(data, content);
         _cosmeticRewards = CosmeticRules.Grantable.ToDictionary(item => item.AssetId);
         _displayTags = data.Items.DisplayTags;
-        _permanentOffers = [.. content.TraderOffers, .. content.WorkshopOffers, .. Scrappy.Offers];
-        // What Scrappy finds is served as an offer but never sold.
-        _permanentOfferIds = [.. _permanentOffers.Select(offer => offer.OfferId).Where(offer => !Scrappy.IsFind(offer))];
+        // What Scrappy finds, and what a raider crafts and salvages during a raid, are served as offers but never sold.
+        _permanentOfferIds = [.. content.TraderOffers.Concat(content.WorkshopOffers).Concat(Scrappy.Offers).Select(offer => offer.OfferId).Where(offer => !Scrappy.IsFind(offer))];
+        _permanentOffers = [.. content.TraderOffers, .. content.WorkshopOffers, .. Scrappy.Offers, .. content.FieldCrafting.Recipes, .. content.FieldCrafting.Salvages];
+        _fieldRepairMultiplier = content.FieldCrafting.RepairMultiplier;
         _envoyWeeks = content.EnvoyWeeks;
         Skills = new SkillCatalog(content.SkillTree(data), data, skillResetCoins);
         _servedItems =
@@ -194,12 +196,18 @@ public sealed class InventoryCatalog
         }
 
         _offers = [];
+        HashSet<long> fieldRequirements = [.. Skills.Descriptions.Select(item => item.GameAssetId).Concat(RecipeUnlocks)];
         foreach ((OfferDescription offer, string file) in content.TraderOffers.Select(offer => (offer, AresContent.TraderOffersFile))
                      .Concat(content.WorkshopOffers.Select(offer => (offer, AresContent.WorkshopOffersFile)))
                      .Concat(Scrappy.Offers.Select(offer => (offer, AresContent.ScrappyFile)))
+                     .Concat(content.FieldCrafting.Recipes.Select(offer => (offer, AresContent.FieldCraftingFile)))
+                     .Concat(content.FieldCrafting.Salvages.Select(offer => (offer, AresContent.FieldSalvageFile)))
                      .Concat(content.EnvoyWeeks.SelectMany(week => week.Offers).Select(offer => (offer, AresContent.EnvoyOffersFile))))
         {
-            if (offer.RequiredItems.Any(required => !served.Contains(required.ItemGameAssetId)))
+            // A raid knows the skills and recipe unlocks of its players, not what else they own.
+            if (offer.RequiredItems.Any(required => file == AresContent.FieldCraftingFile
+                    ? !fieldRequirements.Contains(required.ItemGameAssetId)
+                    : !served.Contains(required.ItemGameAssetId)))
             {
                 throw new AresContentException($"Offer {offer.OfferId} of {file} requires an item that is not served.");
             }
@@ -276,14 +284,15 @@ public sealed class InventoryCatalog
     internal long? ScrappyLevel(string technicalName) => _scrappyLevels.TryGetValue(technicalName, out long level) ? level : null;
 
     /// <summary>
-    /// The settings Host gives the menus: how much Scrappy stores, how much food can wait for him, and what a skill tree reset
-    /// costs per point.
+    /// The settings Host gives the client: how much Scrappy stores, how much food can wait for him, what a skill tree reset
+    /// costs per point, and what share of a workshop repair one in a raid restores.
     /// </summary>
     public GameSettingsResponse GameSettings => new(
     [
         new GameSetting(GameSettingKeys.ScrappyStoredRounds, Scrappy.StoredRounds.ToString(CultureInfo.InvariantCulture)),
         new GameSetting(GameSettingKeys.ScrappyFoodQueue, Scrappy.FoodQueue.ToString(CultureInfo.InvariantCulture)),
         new GameSetting(GameSettingKeys.SkillRefundCoinCost, Skills.ResetCoins.ToString(CultureInfo.InvariantCulture)),
+        new GameSetting(GameSettingKeys.FieldRepairMultiplier, _fieldRepairMultiplier.ToString(CultureInfo.InvariantCulture)),
     ]);
 
     /// <summary>The display name of supported item <paramref name="technicalName"/>; null when it is not one or has no display name.</summary>

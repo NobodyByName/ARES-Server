@@ -215,9 +215,10 @@ public sealed partial class HostDatabase : IDisposable
 
         PlayerLoadoutState loadout = Decode<PlayerLoadoutState>(record["loadout"], InventoryStore.SerializationOptions);
         PlayerInventory inventory = new(record["inventoryRevision"].AsInt64, new PlayerStash(0, []), loadout);
-        // A player without skills has none in the record either.
+        // A player without skills or recipe unlocks has none in the record either.
         IReadOnlyList<SkillRank> skills = record.TryGetValue("skills", out BsonValue? ranks) ? Decode<ReservedSkills>(ranks, InventoryStore.SerializationOptions).Ranks : [];
-        return InventorySnapshots.Loadout(InventoryProjection.Create(catalog, userId, inventory).Snapshot, skills);
+        IReadOnlyList<long> unlocks = record.TryGetValue("recipeUnlocks", out BsonValue? recipes) ? [.. recipes.AsBsonArray.Select(recipe => recipe.AsInt64)] : [];
+        return InventorySnapshots.Loadout(InventoryProjection.Create(catalog, userId, inventory).Snapshot, skills, unlocks);
     }
 
     internal void SaveInventory(InventoryCatalog catalog, long userId, PlayerInventory inventory, long version, InventoryReservation? reservation, string? previousTicket)
@@ -285,6 +286,11 @@ public sealed partial class HostDatabase : IDisposable
         if (reservation.Loadout.Skills is [_, ..] skills)
         {
             document["skills"] = Encode(new ReservedSkills(skills), InventoryStore.SerializationOptions);
+        }
+
+        if (reservation.Loadout.RecipeUnlocks is [_, ..] unlocks)
+        {
+            document["recipeUnlocks"] = new BsonArray(unlocks);
         }
 
         _reservations.InsertOne(session, document, cancellationToken: cancellationToken);

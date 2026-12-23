@@ -57,6 +57,12 @@ public sealed class AresContent
     /// <summary>What Scrappy gathers in raids, what he eats and what his upgrades cost.</summary>
     public const string ScrappyFile = "scrappy.json";
 
+    /// <summary>What a raider can craft during a raid, and how crafting and repairs work there.</summary>
+    public const string FieldCraftingFile = "field-crafting.json";
+
+    /// <summary>What salvaging each item during a raid gives.</summary>
+    public const string FieldSalvageFile = "field-salvage.json";
+
     /// <summary>What upgrading an item into its next level costs.</summary>
     public const string ItemUpgradesFile = "item-upgrades.json";
 
@@ -141,6 +147,7 @@ public sealed class AresContent
         WorkshopOffers = [.. Read<IReadOnlyList<WorkshopOfferGroup>>(WorkshopOffersFile).SelectMany(group => group.Descriptions())];
         RecipeUnlocks = Read<IReadOnlyList<ItemDescription>>(RecipeUnlocksFile);
         Scrappy = new ScrappyContent(Read<ScrappyDocument>(ScrappyFile), problem => Invalid(ScrappyFile, problem));
+        FieldCrafting = new FieldCraftingContent(Read<FieldCraftingDocument>(FieldCraftingFile), Read<FieldSalvageDocument>(FieldSalvageFile), Invalid);
         IReadOnlyList<ItemUpgradeRow> itemUpgrades = Read<IReadOnlyList<ItemUpgradeRow>>(ItemUpgradesFile);
         IReadOnlyList<ItemRepairRow> itemRepairs = Read<IReadOnlyList<ItemRepairRow>>(ItemRepairsFile);
         QualityLevels = Read<IReadOnlyDictionary<string, long>>(QualityLevelsFile);
@@ -292,6 +299,17 @@ public sealed class AresContent
             throw Invalid(ScrappyFile, $"lists offer {found.OfferId}, which another offer file lists too");
         }
 
+        CheckOffers(FieldCrafting.Recipes, FieldCraftingFile);
+        CheckOffers(FieldCrafting.Salvages, FieldSalvageFile);
+        HashSet<long> others = [.. TraderOffers.Concat(WorkshopOffers).Concat(Scrappy.Offers).Concat(EnvoyWeeks.SelectMany(week => week.Offers)).Select(offer => offer.OfferId)];
+        foreach ((IReadOnlyList<OfferDescription> offers, string file) in new[] { (FieldCrafting.Recipes, FieldCraftingFile), (FieldCrafting.Salvages, FieldSalvageFile) })
+        {
+            if (offers.FirstOrDefault(offer => !others.Add(offer.OfferId)) is { } listed)
+            {
+                throw Invalid(file, $"lists offer {listed.OfferId}, which another offer file lists too");
+            }
+        }
+
         _ = Unique(RecipeUnlocks.Select(item => (item.GameAssetId, item)), RecipeUnlocksFile, "defines item");
         if (RecipeUnlocks.FirstOrDefault(item => item is not { Stackable: false, MaxAmount: 1, SlotConfig: null }) is { } unlock)
         {
@@ -370,7 +388,7 @@ public sealed class AresContent
     }
 
     /// <summary>Every content file, by its path in the content folder.</summary>
-    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, ItemUpgradesFile, ItemRepairsFile,
+    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, ExtractionCapsulesFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, .. Arcs.All.Select(ArcFile),
@@ -432,6 +450,9 @@ public sealed class AresContent
 
     /// <summary>Scrappy: his levels, what he gathers and what he eats.</summary>
     public ScrappyContent Scrappy { get; }
+
+    /// <summary>What a raider can craft and salvage during a raid, and how repairs work there.</summary>
+    public FieldCraftingContent FieldCrafting { get; }
 
     /// <summary>The upgrades of each item that has any, by item asset id.</summary>
     public IReadOnlyDictionary<long, ItemUpgradeRow> ItemUpgrades { get; }

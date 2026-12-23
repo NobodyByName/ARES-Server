@@ -90,9 +90,9 @@ public sealed class IdentityService(HostSettings settings, AccountDirectory acco
         long now = time.GetUtcNow().ToUnixTimeSeconds();
         long id = request.ManifestId is { } manifestId and not 0 ? manifestId : BackendContent.Manifest.DefaultId;
         string buildId = request.BuildId ?? GameBuild.BuildIdentifier;
-        // Host serves skill resets, so their button shows unless the operator turns it off. The raids number the skills as the
+        // Host serves skill resets and the raids repair items, so both show unless the operator turns them off. The raids number the skills as the
         // revamped tree does, so that flag is not the operator's to change.
-        Dictionary<string, bool> flags = new(StringComparer.Ordinal) { [ClientFeatureFlagNames.SkillTreeResets] = true };
+        Dictionary<string, bool> flags = new(StringComparer.Ordinal) { [ClientFeatureFlagNames.SkillTreeResets] = true, [ClientFeatureFlagNames.FieldRepair] = true };
         foreach ((string flag, bool enabled) in settings.ClientFeatureFlags)
         {
             flags[flag] = enabled;

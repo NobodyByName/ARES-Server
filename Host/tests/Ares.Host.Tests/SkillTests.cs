@@ -280,27 +280,30 @@ public sealed class SkillTests : IDisposable
     }
 
     [Fact]
-    public async Task The_client_is_told_the_reset_price()
+    public async Task The_client_is_told_the_reset_price_and_what_a_field_repair_restores()
     {
         await using HostHarness host = HostHarness.Synthetic();
         await host.InitializeAsync();
 
-        JsonElement setting = Assert.Single((await host.GetJson("/v1/shared/game-settings")).GetProperty("entries").EnumerateArray(),
-            entry => entry.GetProperty("key").GetString() == "skill_refund_coin_cost");
+        Dictionary<string, string?> settings = (await host.GetJson("/v1/shared/game-settings")).GetProperty("entries").EnumerateArray()
+            .ToDictionary(entry => entry.GetProperty("key").GetString()!, entry => entry.GetProperty("value").GetString());
 
-        Assert.Equal("50", setting.GetProperty("value").GetString());
+        Assert.Equal("50", settings["skill_refund_coin_cost"]);
+        Assert.Equal("0.5", settings["in_round_repair_durability_reward_multiplier"]);
     }
 
     [Fact]
-    public void The_manifest_turns_the_revamped_tree_on_and_lets_the_operator_hide_the_reset_button()
+    public void The_manifest_turns_the_revamped_tree_on_and_lets_the_operator_turn_resets_and_field_repairs_off()
     {
         const string Revamp = "gameflags.enable_skilltree_revamp";
         const string Resets = "gameflags.enable_skilltree_reset_ui";
-        Assert.Equal(("true", "true"), Flags([]));
-        Assert.Equal(("true", "false"), Flags(new Dictionary<string, bool> { ["enable_skilltree_revamp"] = false, ["enable_skilltree_reset_ui"] = false }));
+        const string Repairs = "gameflags.field_repair";
+        Assert.Equal(("true", "true", "true"), Flags([]));
+        Assert.Equal(("true", "false", "false"),
+            Flags(new Dictionary<string, bool> { ["enable_skilltree_revamp"] = false, ["enable_skilltree_reset_ui"] = false, ["field_repair"] = false }));
         return;
 
-        (string Revamp, string Resets) Flags(Dictionary<string, bool> operatorFlags)
+        (string Revamp, string Resets, string Repairs) Flags(Dictionary<string, bool> operatorFlags)
         {
             HostSettings settings = new()
             {
@@ -313,7 +316,7 @@ public sealed class SkillTests : IDisposable
             };
             IdentityService identity = new(settings, new AccountDirectory(_database.Store, TimeProvider.System), TimeProvider.System);
             IReadOnlyDictionary<string, string> body = identity.Manifest(new ManifestRequest(null, null, null, null, null, null), "").NonPartitioningBody;
-            return (body[Revamp], body[Resets]);
+            return (body[Revamp], body[Resets], body[Repairs]);
         }
     }
 

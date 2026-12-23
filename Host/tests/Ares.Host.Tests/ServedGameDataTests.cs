@@ -23,7 +23,8 @@ public sealed class ServedGameDataTests
             CostPackage = new OfferCostPackage([new OfferCostItem(TestCatalog.Data.Names.Coins.AssetId, pair.Second, 1.0)]),
             Cost = new ItemAmountsOfferCost([new ItemAssetAmount(TestCatalog.Data.Names.Coins.AssetId, pair.Second)]),
         });
-        GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.TraderOffers, .. ShippedContent.Value.WorkshopOffers, .. ShippedContent.Value.Scrappy.Offers, .. catalog.EnvoyOffers(DateTimeOffset.UnixEpoch)],
+        GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.TraderOffers, .. ShippedContent.Value.WorkshopOffers, .. ShippedContent.Value.Scrappy.Offers,
+                .. ShippedContent.Value.FieldCrafting.Recipes, .. ShippedContent.Value.FieldCrafting.Salvages, .. catalog.EnvoyOffers(DateTimeOffset.UnixEpoch)],
             ShippedContent.Value.ItemDefinitions(TestCatalog.Data).All.Select(definition =>
                 upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
             .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)).Concat(ShippedContent.Value.UnlockItems).Concat(ShippedContent.Value.RecipeUnlocks)

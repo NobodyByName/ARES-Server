@@ -24,7 +24,7 @@ public sealed class HostContentTests : IDisposable
         IReadOnlyDictionary<long, ItemDescription> served = catalog.Items.ByAsset;
         long duck = SyntheticHost.Asset(ItemTechnicalNames.RubberDuck);
 
-        Assert.Equal([SyntheticHost.OfferId, SyntheticHost.StationOfferId, SyntheticHost.ScrappyFindId, SyntheticHost.ScrappyFoodId],
+        Assert.Equal([SyntheticHost.OfferId, SyntheticHost.StationOfferId, SyntheticHost.ScrappyFindId, SyntheticHost.ScrappyFoodId, SyntheticHost.FieldRecipeId, SyntheticHost.FieldSalvageId],
             catalog.GameData(DateTimeOffset.UnixEpoch).OfferDescriptions.OfferDescriptions.Select(offer => offer.OfferId));
         Assert.Equal(1, served[duck].QualityLevel);
         Assert.Equal(0, served[SyntheticHost.Asset(ItemTechnicalNames.Wires)].QualityLevel);
@@ -46,6 +46,28 @@ public sealed class HostContentTests : IDisposable
             """);
 
         Assert.Contains("cannot go to the stash", Assert.Throws<AresContentException>(() => SyntheticHost.CatalogOf(AresContent.Load(_directory))).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Raids_can_only_craft_and_salvage_what_raiders_carry_and_not_too_much_of_it()
+    {
+        AresContent content = SyntheticHost.Content(_directory);
+        content.FieldCrafting.Check(SyntheticHost.CatalogOf(content).Items);
+        long duck = SyntheticHost.Asset(ItemTechnicalNames.RubberDuck);
+        long parts = SyntheticHost.Asset(ItemTechnicalNames.MetalParts);
+
+        Assert.Contains($"item {duck} gives an item raiders cannot carry", Refused(SyntheticHost.OfferedStation, 1), StringComparison.Ordinal);
+        Assert.Contains($"more than {FieldCraftingContent.MostStacks} stacks", Refused(parts, FieldCraftingContent.MostItems), StringComparison.Ordinal);
+        return;
+
+        string Refused(long output, long amount)
+        {
+            Write(AresContent.FieldSalvageFile, $$"""
+                {"owner": 511, "items": [{"offerId": {{SyntheticHost.FieldSalvageId}}, "title": "Duck", "gameAssetId": {{duck}}, "outputs": [{"gameAssetId": {{output}}, "amount": {{amount}}}]}]}
+                """);
+            AresContent changed = AresContent.Load(_directory);
+            return Assert.Throws<AresContentException>(() => changed.FieldCrafting.Check(SyntheticHost.CatalogOf(changed).Items)).Message;
+        }
     }
 
     [Fact]

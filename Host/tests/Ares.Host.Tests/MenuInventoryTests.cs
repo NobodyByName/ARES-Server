@@ -23,8 +23,9 @@ public sealed class MenuInventoryTests : IAsyncLifetime
         Assert.Equal(TestCatalog.Content.TraderOffers.Select(offer => offer.OfferId), offers.EnumerateArray().Take(traders).Select(offer => offer.GetProperty("offerId").GetInt64()));
         Assert.Equal(TestCatalog.Content.TraderOffers.Select(offer => offer.OwnerGameAssetId),
             offers.EnumerateArray().Take(traders).Select(offer => offer.GetProperty("ownerGameAssetId").GetInt64()));
-        // The workshop's and Scrappy's offers follow, then the Nomadic Envoys' offers of this week and the next.
-        long[] workshopAndScrappy = [.. TestCatalog.Content.WorkshopOffers.Concat(TestCatalog.Content.Scrappy.Offers).Select(offer => offer.OfferId)];
+        // The workshop's and Scrappy's offers and the recipes and salvage yields of a raid follow, then the Nomadic Envoys' offers of this week and the next.
+        long[] workshopAndScrappy = [.. TestCatalog.Content.WorkshopOffers.Concat(TestCatalog.Content.Scrappy.Offers)
+            .Concat(TestCatalog.Content.FieldCrafting.Recipes).Concat(TestCatalog.Content.FieldCrafting.Salvages).Select(offer => offer.OfferId)];
         int workshop = workshopAndScrappy.Length;
         Assert.Equal(workshopAndScrappy, offers.EnumerateArray().Skip(traders).Take(workshop).Select(offer => offer.GetProperty("offerId").GetInt64()));
         long[] envoy = [.. TestCatalog.Content.EnvoyWeeks.SelectMany(week => week.Offers).Select(offer => offer.OfferId)];

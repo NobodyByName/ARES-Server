@@ -21,8 +21,23 @@ public sealed class OfferTests : IDisposable
         Assert.All(TestCatalog.Content.TraderOffers.SelectMany(offer => Assert.IsType<ItemAmountsOfferCost>(offer.Cost).ItemAmounts.Select(price => price.GameAssetId)
                 .Concat(offer.RewardPackage.RewardedItems.Select(reward => reward.GameAssetId))),
             asset => Assert.Contains(asset, supported.Values));
-        Assert.Equal([.. TestCatalog.Content.TraderOffers, .. TestCatalog.Content.WorkshopOffers, .. TestCatalog.Content.Scrappy.Offers, .. TestCatalog.Real.EnvoyOffers(DateTimeOffset.UnixEpoch)],
+        Assert.Equal([.. TestCatalog.Content.TraderOffers, .. TestCatalog.Content.WorkshopOffers, .. TestCatalog.Content.Scrappy.Offers,
+                .. TestCatalog.Content.FieldCrafting.Recipes, .. TestCatalog.Content.FieldCrafting.Salvages, .. TestCatalog.Real.EnvoyOffers(DateTimeOffset.UnixEpoch)],
             new InventoryStore(_database.Store, TestDatabase.UserId, TestCatalog.Real).GameData(DateTimeOffset.UnixEpoch).OfferDescriptions.OfferDescriptions);
+    }
+
+    [Fact]
+    public void What_a_raider_crafts_or_salvages_in_a_raid_is_not_for_sale()
+    {
+        InventoryStore store = Create();
+        OfferDescription recipe = TestCatalog.Content.FieldCrafting.Recipes[0];
+        OfferDescription salvage = TestCatalog.Content.FieldCrafting.Salvages[0];
+
+        Assert.All((OfferDescription[])[recipe, salvage], offer =>
+        {
+            ServiceReply reply = store.Commit(Buy(offer, 1), DateTimeOffset.UnixEpoch);
+            Assert.Equal((400, "offer_not_available"), (reply.StatusCode, Assert.IsType<ErrorResponse>(reply.Body).Error));
+        });
     }
 
     [Fact]

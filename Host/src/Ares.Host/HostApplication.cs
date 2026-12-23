@@ -40,12 +40,13 @@ public static class HostApplication
         HostSettings settings = configuration.Settings;
         InventoryCatalog catalog = new(gameData, configuration.Content, settings.StashUpgrades, settings.EnvoyRotation, settings.SkillResetCoins);
 
-        // Every Raid reads the loot content and the ARC spawners; checking them here stops a bad file before the first raid.
+        // Every Raid reads the loot content, its recipes and the ARC spawners; checking them here stops a bad file before the first raid.
         _ = configuration.Content.LootSpawn(gameData);
         _ = configuration.Content.LootContents(gameData);
         _ = configuration.Content.LootRules(gameData, catalog.Items);
         _ = configuration.Content.ArcLoot(gameData, catalog.Items);
         _ = configuration.Content.ArcSpawners(gameData);
+        configuration.Content.FieldCrafting.Check(catalog.Items);
 
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });
         builder.Logging.ClearProviders();

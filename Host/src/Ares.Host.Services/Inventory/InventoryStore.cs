@@ -420,7 +420,7 @@ public sealed partial class InventoryStore
                     : throw new InvalidOperationException("The inventory is reserved for another ticket");
             }
 
-            PlayerLoadout loadout = InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills);
+            PlayerLoadout loadout = InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, [.. _state.Unlocks.Where(Catalog.RecipeUnlocks.Contains)]);
             Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, loadout));
             return loadout;
         }

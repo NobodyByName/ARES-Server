@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Testing;
 using Ares.Host.Services;
 using Ares.Host.Services.Inventory;
@@ -298,6 +299,12 @@ public sealed class WorkshopTests : IDisposable
         Assert.Contains(learned.Changeset.Items.Created, item => item.GameAssetId == unlock);
         Assert.Equal("already_owned", Error(store.Commit(store.OfferOperations(new AcceptOfferRequest(learning.OfferId, [], 1)), DateTimeOffset.UnixEpoch)));
         Assert.Equal(200, store.Commit(craft, DateTimeOffset.UnixEpoch).StatusCode);
+
+        // The raid gets the recipe unlock too, and a restarted Host names it again.
+        string ticket = Guid.NewGuid().ToString("D");
+        PlayerLoadout reserved = store.Reserve(ticket);
+        Assert.Contains(unlock, reserved.RecipeUnlocks);
+        Assert.True(InventorySnapshots.Same(reserved, new InventoryStore(_database.Store, TestDatabase.UserId, TestCatalog.Real).Reserve(ticket)));
     }
 
     [RealDataFact]

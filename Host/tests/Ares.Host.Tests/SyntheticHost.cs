@@ -68,6 +68,12 @@ internal static class SyntheticHost
     /// <summary>The one food he eats: Wires, for two Metal Parts.</summary>
     internal const long ScrappyFoodId = 5_000_004;
 
+    /// <summary>The offer id of the recipe a raider crafts during a raid.</summary>
+    internal const long FieldRecipeId = 5_000_005;
+
+    /// <summary>The offer id of what salvaging a rubber duck gives.</summary>
+    internal const long FieldSalvageId = 5_000_006;
+
     private const int BranchCount = 7;
 
     private static readonly Lazy<GameDataSet> s_data = new(BuildData, LazyThreadSafetyMode.ExecutionAndPublication);
@@ -197,6 +203,29 @@ internal static class SyntheticHost
             {
                 new { offerId = ScrappyFoodId, title = "Wires", minutes = 1, food = Asset(ItemTechnicalNames.Wires), items = new[] { new ItemAssetAmount(Asset(ItemTechnicalNames.MetalParts), 2) } },
             },
+        });
+        Write(directory, AresContent.FieldCraftingFile, new
+        {
+            owner = 6_000_003,
+            craftTimeoutSeconds = 10,
+            repairMultiplier = 0.5,
+            recipes = new[]
+            {
+                new
+                {
+                    offerId = FieldRecipeId,
+                    title = "Wires",
+                    orderIndex = 0,
+                    cost = new[] { new ItemAssetAmount(Asset(ItemTechnicalNames.MetalParts), 2) },
+                    rewards = new[] { new ItemAssetAmount(Asset(ItemTechnicalNames.Wires), 1) },
+                    requiredItems = new[] { new ItemAssetAmount(SyntheticSkills.Strength.AssetId, 1) },
+                },
+            },
+        });
+        Write(directory, AresContent.FieldSalvageFile, new
+        {
+            owner = 6_000_004,
+            items = new[] { new { offerId = FieldSalvageId, title = "Rubber duck", gameAssetId = Asset(ItemTechnicalNames.RubberDuck), outputs = new[] { new ItemAssetAmount(Asset(ItemTechnicalNames.MetalParts), 1) } } },
         });
         Write(directory, AresContent.ItemUpgradesFile, Array.Empty<ItemUpgradeRow>());
         Write(directory, AresContent.ItemRepairsFile, Array.Empty<ItemRepairRow>());

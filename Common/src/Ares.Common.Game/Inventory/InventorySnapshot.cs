@@ -9,11 +9,14 @@ namespace Ares.Common.Game.Inventory;
 /// <summary>A player's inventory at one revision, including the roots selected for a raid.</summary>
 public sealed record InventorySnapshot(long UserId, long Revision, IReadOnlyList<InventoryItem> Items, IReadOnlyList<string> LoadoutRoots);
 
-/// <summary>What one player enters a raid with: the immutable item tree, and the skills they have unlocked.</summary>
+/// <summary>What one player enters a raid with: the immutable item tree, and the skills and recipes they have unlocked.</summary>
 public sealed record PlayerLoadout(long UserId, long Revision, IReadOnlyList<InventoryItem> Items)
 {
     /// <summary>The unlocked skills.</summary>
     public IReadOnlyList<SkillRank> Skills { get; init; } = [];
+
+    /// <summary>The recipe unlocks the player owns, by item asset id, such as those of learned blueprints: some recipes need one.</summary>
+    public IReadOnlyList<long> RecipeUnlocks { get; init; } = [];
 }
 
 /// <summary>Acknowledges the exact player revision and item tree accepted by Raid.</summary>
@@ -31,6 +34,7 @@ public static class InventorySnapshots
     /// </summary>
     public const int MaximumSnapshotItems = 8192;
 
+    private const int MaximumRecipeUnlocks = 4096;
     private const int MaximumDepth = 32;
     private const int MaximumTextLength = 128;
 
@@ -108,8 +112,8 @@ public static class InventorySnapshots
         }
     }
 
-    /// <summary>Copies the selected trees, excluding items kept in the stash, with the player's unlocked <paramref name="skills"/>, if any.</summary>
-    public static PlayerLoadout Loadout(InventorySnapshot snapshot, IReadOnlyList<SkillRank>? skills = null)
+    /// <summary>Copies the selected trees, excluding items kept in the stash, with the player's unlocked <paramref name="skills"/> and <paramref name="recipeUnlocks"/>, if any.</summary>
+    public static PlayerLoadout Loadout(InventorySnapshot snapshot, IReadOnlyList<SkillRank>? skills = null, IReadOnlyList<long>? recipeUnlocks = null)
     {
         InventorySnapshot copy = Copy(snapshot);
         Dictionary<string, InventoryItem> items = copy.Items.ToDictionary(item => item.InstanceId, StringComparer.Ordinal);
@@ -119,7 +123,7 @@ public static class InventorySnapshots
             Add(root);
         }
 
-        return Copy(new PlayerLoadout(copy.UserId, copy.Revision, selected.AsReadOnly()) { Skills = skills ?? [] });
+        return Copy(new PlayerLoadout(copy.UserId, copy.Revision, selected.AsReadOnly()) { Skills = skills ?? [], RecipeUnlocks = recipeUnlocks ?? [] });
 
         void Add(string id)
         {
@@ -132,7 +136,7 @@ public static class InventorySnapshots
         }
     }
 
-    /// <summary>Validates and freezes the item tree and skills received by a raid.</summary>
+    /// <summary>Validates and freezes the item tree, skills and recipe unlocks received by a raid.</summary>
     public static PlayerLoadout Copy(PlayerLoadout loadout)
     {
         ArgumentNullException.ThrowIfNull(loadout);
@@ -141,14 +145,21 @@ public static class InventorySnapshots
             throw new InvalidDataException("Invalid player loadout size");
         }
 
+        ReadOnlyCollection<long> unlocks = Freeze(loadout.RecipeUnlocks);
+        if (unlocks.Count > MaximumRecipeUnlocks || unlocks.Contains(0) || unlocks.Distinct().Count() != unlocks.Count)
+        {
+            throw new InvalidDataException("Invalid recipe unlocks");
+        }
+
         InventorySnapshot copy = Copy(new InventorySnapshot(loadout.UserId, loadout.Revision, loadout.Items, []));
-        return new PlayerLoadout(copy.UserId, copy.Revision, copy.Items) { Skills = SkillRanks.Copy(loadout.Skills) };
+        return new PlayerLoadout(copy.UserId, copy.Revision, copy.Items) { Skills = SkillRanks.Copy(loadout.Skills), RecipeUnlocks = unlocks };
     }
 
-    /// <summary>Compares a retry with the original snapshot, including ordered slot references and skills.</summary>
+    /// <summary>Compares a retry with the original snapshot, including ordered slot references, skills and recipe unlocks.</summary>
     public static bool Same(PlayerLoadout left, PlayerLoadout right)
     {
-        if (left.UserId != right.UserId || left.Revision != right.Revision || left.Items.Count != right.Items.Count || !left.Skills.SequenceEqual(right.Skills))
+        if (left.UserId != right.UserId || left.Revision != right.Revision || left.Items.Count != right.Items.Count || !left.Skills.SequenceEqual(right.Skills)
+            || !left.RecipeUnlocks.SequenceEqual(right.RecipeUnlocks))
         {
             return false;
         }
