@@ -490,7 +490,7 @@ public sealed class PopTests
         new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
         {
             Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()),
+            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()) { Walkers = game.Data.ArcWalkers.ByClass },
             SelfDestructs = new ArcSelfDestructData(game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass),
             Blast = new ArcBlast(world, PlayerStartCapsule.Group),
             BlastLanded = blasts.Add,

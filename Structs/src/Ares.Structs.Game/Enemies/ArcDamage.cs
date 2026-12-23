@@ -197,6 +197,12 @@ public sealed record ArcDamageTable(IReadOnlyList<ArcDamageEntry> Entries, IRead
     /// <summary>Most entries the table of <see cref="LargeDescriptorId"/> holds.</summary>
     public const int LargeCapacity = 63;
 
+    /// <summary>Descriptor of the damage table variable of an ARC with more parts than <see cref="LargeCapacity"/>; its entries are the same.</summary>
+    public const int VeryLargeDescriptorId = 14;
+
+    /// <summary>Most entries the table of <see cref="VeryLargeDescriptorId"/> holds.</summary>
+    public const int VeryLargeCapacity = 100;
+
     /// <summary>Most values <see cref="UnknownValues"/> holds.</summary>
     public const int UnknownValuesCapacity = 4;
 
@@ -209,17 +215,18 @@ public sealed record ArcDamageTable(IReadOnlyList<ArcDamageEntry> Entries, IRead
     public static ArcDamageTable Empty { get; } = new([], []);
 
     /// <summary>Most entries a damage table variable holds.</summary>
-    /// <param name="descriptorId">The variable's descriptor: <see cref="DescriptorId"/> or <see cref="LargeDescriptorId"/>.</param>
+    /// <param name="descriptorId">The variable's descriptor: <see cref="DescriptorId"/>, <see cref="LargeDescriptorId"/> or <see cref="VeryLargeDescriptorId"/>.</param>
     /// <returns>The count.</returns>
     public static int CapacityOf(int descriptorId) => descriptorId switch
     {
         DescriptorId => Capacity,
         LargeDescriptorId => LargeCapacity,
+        VeryLargeDescriptorId => VeryLargeCapacity,
         _ => throw new ArgumentOutOfRangeException(nameof(descriptorId), descriptorId, "Not a damage table's descriptor"),
     };
 
     /// <summary>The table as the variable's field values: the fields that differ from their defaults.</summary>
-    /// <param name="descriptorId">The variable's descriptor: <see cref="DescriptorId"/> or <see cref="LargeDescriptorId"/>.</param>
+    /// <param name="descriptorId">The variable's descriptor: <see cref="DescriptorId"/>, <see cref="LargeDescriptorId"/> or <see cref="VeryLargeDescriptorId"/>.</param>
     /// <returns>The values.</returns>
     /// <exception cref="ArgumentException">A list holds more than its capacity.</exception>
     public IReadOnlyList<PendulumValue> Values(int descriptorId = DescriptorId)
@@ -228,7 +235,7 @@ public sealed record ArcDamageTable(IReadOnlyList<ArcDamageEntry> Entries, IRead
         ArgumentNullException.ThrowIfNull(UnknownValues);
         if (Entries.Count > CapacityOf(descriptorId) || UnknownValues.Count > UnknownValuesCapacity)
         {
-            throw new ArgumentException("A damage table holds at most 31 entries, a large one 63, and 4 unknown values");
+            throw new ArgumentException("A damage table holds at most 31 entries, a large one 63, a very large one 100, and 4 unknown values");
         }
 
         List<PendulumValue> values = [];
@@ -240,7 +247,7 @@ public sealed record ArcDamageTable(IReadOnlyList<ArcDamageEntry> Entries, IRead
 
     /// <summary>Reads a table from the variable's value bytes.</summary>
     /// <param name="value">The value bytes (the descriptor's size).</param>
-    /// <param name="descriptorId">The variable's descriptor: <see cref="DescriptorId"/> or <see cref="LargeDescriptorId"/>.</param>
+    /// <param name="descriptorId">The variable's descriptor: <see cref="DescriptorId"/>, <see cref="LargeDescriptorId"/> or <see cref="VeryLargeDescriptorId"/>.</param>
     /// <returns>The table.</returns>
     public static ArcDamageTable FromValue(byte[] value, int descriptorId = DescriptorId)
     {

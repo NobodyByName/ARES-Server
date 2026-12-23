@@ -31,12 +31,12 @@ public sealed class ArcContentTests : IDisposable
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
-        // or crawls and pounces, or hovers and throws shrapnel or shoots.
+        // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks and has no attack yet.
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], content.ArcMovement.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Snitch, Arcs.Spotter], content.ArcReinforcement.Keys);
-        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker], content.ArcGround.Keys);
+        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper], content.ArcGround.Keys);
         Assert.Equal([Arcs.Tick], content.ArcPounce.Keys);
         Assert.Equal([Arcs.Shredder], content.ArcShrapnel.Keys);
         Assert.Equal([Arcs.Comet, Arcs.Surveyor], content.ArcRam.Keys);
@@ -141,6 +141,25 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"height\": 145", "\"height\": 0", "leaper walking")]
+    [InlineData("\"phase\": 0.05", "\"phase\": 1", "walking.stance")]
+    [InlineData("LowerLeg_L_02", "LowerLeg_L_01", "walking.stance")]
+    [InlineData("\"standing\": 0.5", "\"standing\": 1", "walking.strides")]
+    [InlineData("\"speed\": 800, \"seconds\"", "\"speed\": 200, \"seconds\"", "walking.strides")]
+    [InlineData("\"slope\": -35", "\"slope\": 5", "walking.climbs")]
+    [InlineData("\"share\": 0.79", "\"share\": -0.79", "walking.climbs")]
+    [InlineData("\"walking\": {", "\"strolling\": {", "strolling")]
+    public void A_walker_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Leaper));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("\"coneAngle\": 23", "\"coneAngle\": 90", "snitch scan")]
     [InlineData("\"repeatSeconds\": { \"min\": 5.9, \"max\": 6.9 }", "\"repeatSeconds\": { \"min\": 5.9, \"max\": 1 }", "snitch alert")]
     [InlineData("\"callsPerArc\": 1", "\"callsPerArc\": -1", "snitch call")]
@@ -175,8 +194,8 @@ public sealed class ArcContentTests : IDisposable
 
     [Theory]
     [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel")]
-    [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing and crawling")]
-    [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing and crawling")]
+    [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing, crawling and walking")]
+    [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing, crawling and walking")]
     [InlineData("tick", "pounce", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel")]
     [InlineData("pop", null, "tick", "pounce", "has pounce, which needs crawling")]
     [InlineData("pop", null, "shredder", "shrapnel", "has shrapnel, which needs crawling")]
@@ -190,7 +209,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("spotter", null, "snitch", "reinforcement", "calls no other ARCs in")]
     [InlineData("snitch", null, "spotter", "reinforcement", "needs call and arrival")]
     [InlineData("wasp", null, "pop", "selfDestruct", "a leap, which needs rolling")]
-    [InlineData("pop", null, "turret", "standing", "needs exactly one of movement, rolling, standing and crawling")]
+    [InlineData("pop", null, "turret", "standing", "needs exactly one of movement, rolling, standing, crawling and walking")]
     public void Sections_that_do_not_go_together_are_refused(string arc, string? without, string? from, string? section, string problem)
     {
         ShippedContent.CopyTo(_directory);

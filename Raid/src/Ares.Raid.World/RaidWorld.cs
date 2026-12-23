@@ -137,7 +137,7 @@ public sealed partial class RaidWorld
             BulletLanded = hit => ApplyArcBullet(hit),
             Flames = GameData.ArcFlames,
             FlameLanded = ApplyArcFlame,
-            GroundData = new ArcGroundData(GameData.ArcGround, GameData.GroundPaths()),
+            GroundData = new ArcGroundData(GameData.ArcGround, GameData.GroundPaths()) { Walkers = GameData.Data.ArcWalkers.ByClass },
             SelfDestructs = new ArcSelfDestructData(GameData.ArcSelfDestruct, GameData.Data.ArcExplosions.ByClass),
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),

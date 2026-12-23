@@ -35,6 +35,7 @@ internal static class ArcMeetings
         return new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, ShippedContent.Value.ArcMovement, collision, TestGameData.Raid.ArcDamage, 0, TestGameData.Raid.ArcAwareness)
         {
             Players = () => players,
+            GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null) { Walkers = TestGameData.Data.ArcWalkers.ByClass },
         };
     }
 

@@ -40,7 +40,7 @@ public sealed class ArcMapTests
         {
             Dormancy = true,
             Players = () => [new ArcSensedPlayer(Player, player, default, CharacterStance.Stand, false, LocoMode.Still, null)],
-            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()),
+            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()) { Walkers = game.Data.ArcWalkers.ByClass },
             Pounces = game.ArcPounce,
         };
 

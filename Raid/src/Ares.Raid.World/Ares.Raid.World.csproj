@@ -13,6 +13,7 @@
     <ProjectReference Include="../../../Common/src/Ares.Common.Game/Ares.Common.Game.csproj" />
     <ProjectReference Include="../../../Common/src/Ares.Common.GameData/Ares.Common.GameData.csproj" />
     <ProjectReference Include="../../../Common/src/Ares.Common.Maps/Ares.Common.Maps.csproj" />
+    <InternalsVisibleTo Include="Ares.Raid.Tests" />
   </ItemGroup>
 
 </Project>

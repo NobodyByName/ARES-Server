@@ -1,4 +1,5 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
 using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
@@ -12,6 +13,9 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Paths">What finds ways over the map's ground, by body size (<see cref="ArcClass.GroundAgent"/>), or null for a map without ways.</param>
 public sealed record ArcGroundData(IReadOnlyDictionary<ArcClass, IArcMovement> Profiles, IReadOnlyDictionary<string, IGroundPaths>? Paths)
 {
+    /// <summary>The bodies and joints of the ARCs that walk on their legs, by class; one that is not here cannot walk.</summary>
+    public IReadOnlyDictionary<string, ArcWalker> Walkers { get; init; } = new Dictionary<string, ArcWalker>();
+
     /// <summary>What finds an ARC's ways: over the ground for its size, else over the one for the smallest.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The search, or null when the map has neither.</returns>
@@ -34,6 +38,10 @@ internal abstract class ArcGround
 
     /// <summary>What other ARCs push as they bump into it, or null for one they cannot push.</summary>
     public abstract IArcPushable? Body { get; }
+
+    /// <summary>The values of the blackboard variable that says where its legs are (<see cref="ArcClass.PartPosesSlot"/>), or null for an ARC without legs that the server moves.</summary>
+    /// <returns>The values.</returns>
+    public virtual IReadOnlyList<PendulumValue>? PartPoses() => null;
 
     /// <summary>Whether it lies still, for a wreck.</summary>
     public abstract bool AtRest { get; }

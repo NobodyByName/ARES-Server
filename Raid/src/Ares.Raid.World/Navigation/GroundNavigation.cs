@@ -94,6 +94,19 @@ public sealed class GroundNavigation : IGroundPaths
     /// <inheritdoc/>
     public Vector3D? Nearest(Vector3D point, double maxDistance) => _mesh.Nearest(point, maxDistance);
 
+    /// <inheritdoc/>
+    public Vector3D? Start(Vector3D near, IReadOnlyList<Vector3D> places, double maxDistance)
+    {
+        ArgumentNullException.ThrowIfNull(places);
+        if (places.Select(place => _mesh.Locate(Double3.From(place), maxDistance)).OfType<GroundPlace>().GroupBy(place => _mesh.RegionOf(place.Polygon)).MaxBy(region => region.Count()) is not { } most)
+        {
+            return null;
+        }
+
+        Double3 from = Double3.From(near);
+        return (_mesh.Locate(from, maxDistance, most.Key)?.Position ?? most.MinBy(place => (place.Position - from).LengthSquared()).Position).ToVector3D();
+    }
+
     // Distance seen from above.
     private static double Distance(Double3 from, Double3 to) => Math.Sqrt(((to.X - from.X) * (to.X - from.X)) + ((to.Y - from.Y) * (to.Y - from.Y)));
 

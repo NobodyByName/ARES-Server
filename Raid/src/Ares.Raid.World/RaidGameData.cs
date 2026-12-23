@@ -46,7 +46,7 @@ public sealed class RaidGameData
         BreachItems = content.BreachItems;
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
         ArcMovement = content.ArcMovement;
-        ArcGround = content.ArcGround;
+        ArcGround = content.ArcGround.Where(pair => pair.Value is not ArcWalkingProfile walking || CanWalk(data, map, pair.Key, walking)).ToDictionary();
         ArcSelfDestruct = content.ArcSelfDestruct;
         ArcPounce = content.ArcPounce;
         ArcRam = content.ArcRam;
@@ -135,7 +135,7 @@ public sealed class RaidGameData
     /// <summary>The map's air navigation octrees, which flying ARCs path through.</summary>
     public AirNavigation AirNavigation { get; }
 
-    /// <summary>How each ARC that does not fly moves.</summary>
+    /// <summary>How each ARC that does not fly moves; without those that walk on legs whose bodies the game data does not have, or that the map has no ways for.</summary>
     public IReadOnlyDictionary<ArcClass, IArcMovement> ArcGround { get; }
 
     /// <summary>When each ARC that blows itself up does so.</summary>
@@ -160,6 +160,19 @@ public sealed class RaidGameData
     /// <returns>The searches, by body size.</returns>
     public IReadOnlyDictionary<string, IGroundPaths> GroundPaths() =>
         GroundMeshes.ToDictionary(mesh => mesh.Key, IGroundPaths (mesh) => new GroundNavigation(mesh.Value), StringComparer.Ordinal);
+
+    // An ARC that walks on its legs is too wide for the ways of a smaller one.
+    private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)
+    {
+        if (data.ArcWalkers.ByClass.GetValueOrDefault(arc.Class.Class) is not { } walker || !map.GroundNavigation.Meshes.Any(mesh => mesh.Agent.Name == arc.GroundAgent))
+        {
+            return false;
+        }
+
+        // A walk that does not fit its legs is refused here, not when the first one spawns.
+        _ = new ArcStride(profile, walker, null);
+        return true;
+    }
 
     /// <summary>Where the map's bushes and tree canopies block AI sight (positions from the game data).</summary>
     public MapVisibilityBlockers VisibilityBlockers => Map.VisibilityBlockers;

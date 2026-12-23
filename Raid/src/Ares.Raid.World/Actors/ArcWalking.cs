@@ -1,0 +1,280 @@
+using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Navigation;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Physics;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>
+/// One ARC that walks on its legs: where its body (<see cref="ArcStride"/>) goes by what it perceives. Idle it walks along
+/// its spawner's route, to and fro or round and round, and stands where it has none. Alert it turns to what it noticed, or
+/// goes there when that is near enough; in combat it goes after its target and faces it once it is near. Dead, it stays as
+/// it was.
+/// </summary>
+internal sealed class ArcWalking : ArcGround
+{
+    /// <summary>Seconds a step of its body takes.</summary>
+    public const double StepSeconds = 1.0 / 30;
+
+    // Most steps one advance makes up for.
+    private const int MaxSteps = 15;
+
+    // It walks toward the place this far ahead on its way, in centimetres: near enough to keep to its way, and far enough not to cut to and fro.
+    private const double LookAhead = 200;
+
+    // The next stretch of its route is added when less than this is left of its way, and leads this far along the route (centimetres).
+    private const double RouteAhead = 1000;
+    private const double RouteStretch = 2500;
+
+    // How far from its route the ground it walks on may be, in centimetres.
+    private const double RouteReach = 2500;
+
+    // A goal this far from the one before needs a new way, and so does being this far off the way, in centimetres.
+    private const double MovedDistance = 150;
+    private const double OffDistance = 300;
+
+    // When it finds no way, it looks again after this many seconds.
+    private const double RetrySeconds = 5;
+
+    private readonly ArcWalkingProfile _profile;
+    private readonly IGroundPaths? _paths;
+    private readonly ArcHomePoints? _route;
+    private readonly ArcWay _way = new();
+    private double? _clock;
+
+    // The goal its way leads to, and when it may look for another way.
+    private Double3? _goal;
+    private double _planAt;
+
+    // How far along its route its way leads, and which way it goes along it; null when its way is not one along its route.
+    private double? _along;
+    private double _direction;
+
+    /// <summary>A walking ARC at a place.</summary>
+    /// <param name="profile">How it walks.</param>
+    /// <param name="walker">Its bodies and joints.</param>
+    /// <param name="location">Its middle, in world centimetres; it is put on the ground below, or on ground nearby that its route can be reached from.</param>
+    /// <param name="yaw">Where it faces, in radians.</param>
+    /// <param name="collision">The map's collision, or null.</param>
+    /// <param name="paths">Finds ways over the map's ground for its size, or null to go straight.</param>
+    /// <param name="route">The route it walks when idle, or null.</param>
+    /// <param name="seed">Seed of its choices.</param>
+    public ArcWalking(ArcWalkingProfile profile, ArcWalker walker, Vector3D location, double yaw, CollisionWorld? collision, IGroundPaths? paths, ArcHomePoints? route, int seed)
+    {
+        (_profile, _paths, _route) = (profile, paths, route is { Length: > 0 } ? route : null);
+        _direction = new Random(seed).Next(2) == 0 ? 1 : -1;
+        Stride = new ArcStride(profile, walker, collision);
+        Double3 ground = Double3.From(location) - (ArcHoverMath.Up * profile.Height);
+        if (_route is not null && _paths?.Start(ground.ToVector3D(), _route.Points, RouteReach) is { } start)
+        {
+            // Where most of its route can be reached.
+            ground = Double3.From(start);
+        }
+
+        Stride.Place(ground, yaw * 180 / Math.PI);
+    }
+
+    /// <summary>Its body.</summary>
+    public ArcStride Stride { get; }
+
+    /// <inheritdoc/>
+    public override ArcPose Pose
+    {
+        get
+        {
+            Rotator turn = ArcHoverMath.ToRotator(Stride.Turn);
+            return new ArcPose(Stride.Location.ToVector3D(), Dead ? default : Stride.Velocity.ToVector3D(), turn.Yaw * Math.PI / 180, turn.Pitch * Math.PI / 180, false,
+                turn.Roll * Math.PI / 180, Dead ? default : Stride.Spin.ToVector3D());
+        }
+    }
+
+    /// <inheritdoc/>
+    public override IArcPushable? Body => null;
+
+    /// <inheritdoc/>
+    public override bool AtRest => Dead;
+
+    /// <inheritdoc/>
+    public override bool Settled => Dead || Stride.Still;
+
+    /// <inheritdoc/>
+    public override void Advance(double now, ArcPerception perception, bool holdsStill)
+    {
+        double clock = Math.Max(_clock ?? now, now - (MaxSteps * StepSeconds));
+        if (Dead)
+        {
+            _clock = now;
+            return;
+        }
+
+        for (; clock + StepSeconds <= now + 1e-9; clock += StepSeconds)
+        {
+            Stride.Step(StepSeconds, Next(clock + StepSeconds, perception, holdsStill));
+        }
+
+        _clock = clock;
+    }
+
+    /// <inheritdoc/>
+    public override void Wake(double now) => _clock = now;
+
+    /// <summary>A bullet does not move it: it is too heavy.</summary>
+    /// <param name="direction">The way the bullet flew.</param>
+    /// <param name="magnitude">The bullet's force class.</param>
+    /// <returns>False.</returns>
+    public override bool Hit(Vector3D direction, ForceMagnitude magnitude) => false;
+
+    /// <inheritdoc/>
+    public override PendulumQuaternion Rotation(PendulumQuaternionField field) => Wire(Stride.Turn, field);
+
+    /// <inheritdoc/>
+    public override IReadOnlyList<PendulumValue>? PartPoses() =>
+        new ArcPartPoses([.. Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg)]).Values();
+
+    private IEnumerable<ArcPartPose> Leg(int leg)
+    {
+        (ArcLeg shape, ArcLegPose pose) = (Stride.Legs[leg], Stride.Poses[leg]);
+        yield return new ArcPartPose(shape.UpperPartId, Wire(pose.Upper, ArcPartPoses.RotationField), pose.Hip.ToVector3D());
+        yield return new ArcPartPose(shape.LowerPartId, Wire(pose.Lower, ArcPartPoses.RotationField), pose.Knee.ToVector3D());
+    }
+
+    private static PendulumQuaternion Wire(Quaternion turn, PendulumQuaternionField field) => PendulumRotations.FromComponents(turn.X, turn.Y, turn.Z, turn.W, field);
+
+    private static double Level(Double3 way) => Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
+
+    // Where it goes in its next step.
+    private ArcStrideOrder Next(double clock, ArcPerception perception, bool holdsStill)
+    {
+        Vector3D? known = perception.TargetLocation ?? perception.LastKnownLocation;
+        Double3? target = known is { } place ? Double3.From(place) : null;
+        if (holdsStill)
+        {
+            return Stand(target);
+        }
+
+        switch (perception.Alertness)
+        {
+            case ArcAiState.Combat when target is { } prey:
+                return Go(clock, prey, _profile.ChaseSpeed, _profile.StopDistance);
+            case ArcAiState.Idle:
+                return Settles ? Stand(null) : Patrol(clock);
+            default:
+                Double3? noticed = target ?? (perception.Stimulus is { } stimulus ? Double3.From(stimulus) : null);
+                return noticed is { } spot && (target is not null || perception.Investigate) ? Go(clock, spot, _profile.AlertSpeed, _profile.StopDistance) : Stand(noticed);
+        }
+    }
+
+    private ArcStrideOrder Stand(Double3? face)
+    {
+        _way.Clear();
+        (_goal, _along) = (null, null);
+        return ArcStrideOrder.Stand(face);
+    }
+
+    // To a place, up to some distance before it.
+    private ArcStrideOrder Go(double clock, Double3 place, double speed, double stop)
+    {
+        if (Level(place - Stride.Ground) <= stop)
+        {
+            return Stand(place);
+        }
+
+        if (clock >= _planAt && (_goal is not { } last || Level(place - last) > MovedDistance || !_way.Exists || Strayed()))
+        {
+            (_goal, _along) = (place, null);
+            _way.Begin(Stride.Ground, Find(Stride.Ground, place));
+            _planAt = clock + (_way.Exists ? _profile.ReplanSeconds : RetrySeconds);
+        }
+
+        return Follow(speed, stop) ?? ArcStrideOrder.Stand(place);
+    }
+
+    // Along its route: it always knows its way a good piece ahead, so it does not stop between two stretches.
+    private ArcStrideOrder Patrol(double clock)
+    {
+        if (_route is null)
+        {
+            return Stand(null);
+        }
+
+        if (_along is null || !_way.Exists || Strayed())
+        {
+            _way.Clear();
+            _along ??= _route.Distances[_route.Nearest(Stride.Ground.ToVector3D())];
+        }
+
+        if (clock >= _planAt && (!_way.Exists || _way.Follow(Stride.Ground, 0).Left < RouteAhead))
+        {
+            Lengthen(clock, _route, _along.Value);
+        }
+
+        return Follow(_profile.IdleSpeed, 0) ?? ArcStrideOrder.Stand();
+    }
+
+    // Adds the next stretch of its route to its way. It leaves out what it cannot reach, such as a part of the route it is
+    // too wide for, and goes on with the next stretch it can.
+    private void Lengthen(double clock, ArcHomePoints route, double from)
+    {
+        Double3 start = _way.Exists ? _way.End : Stride.Ground;
+        for (double tried = 0; tried <= 2 * route.Length; tried += RouteStretch)
+        {
+            from = NextStop(route, from);
+            if (Near(route.PointAt(from)) is not { } place || Level(place - start) < LookAhead || Find(start, place) is not { Count: > 0 } corners)
+            {
+                continue;
+            }
+
+            _along = from;
+            if (_way.Exists)
+            {
+                _way.Append(corners);
+            }
+            else
+            {
+                _way.Begin(start, corners);
+            }
+
+            return;
+        }
+
+        // It can reach none of it: it looks again later.
+        _planAt = clock + RetrySeconds;
+    }
+
+    // The next stop on its route; at the end of a route that is no loop it turns back.
+    private double NextStop(ArcHomePoints route, double from)
+    {
+        double to = from + (RouteStretch * _direction);
+        if (route.Closed || (to >= 0 && to <= route.Length))
+        {
+            return to;
+        }
+
+        double end = Math.Clamp(to, 0, route.Length);
+        _direction = -_direction;
+
+        // Not to the very end and straight back when it is nearly there already.
+        return Math.Abs(end - from) > LookAhead ? end : Math.Clamp(from + (RouteStretch * _direction), 0, route.Length);
+    }
+
+    private ArcStrideOrder? Follow(double speed, double stop)
+    {
+        if (!_way.Exists)
+        {
+            return null;
+        }
+
+        (Double3 place, double left, _) = _way.Follow(Stride.Ground, LookAhead);
+        return new ArcStrideOrder(place, speed, left - stop, null);
+    }
+
+    private bool Strayed() => _way.Exists && _way.Follow(Stride.Ground, 0).Off > OffDistance;
+
+    private Double3? Near(Vector3D place) => _paths is null ? Double3.From(place) : _paths.Nearest(place, RouteReach) is { } near ? Double3.From(near) : null;
+
+    private IReadOnlyList<Vector3D> Find(Double3 from, Double3 to) => _paths is null ? [to.ToVector3D()] : _paths.Find(from.ToVector3D(), to.ToVector3D());
+}

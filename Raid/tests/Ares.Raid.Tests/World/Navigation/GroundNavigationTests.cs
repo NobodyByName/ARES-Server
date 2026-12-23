@@ -162,6 +162,22 @@ public sealed class GroundNavigationTests
     }
 
     [Fact]
+    public void A_start_is_where_most_places_can_be_reached()
+    {
+        // A small floor beside a large one, with a gap between them.
+        GroundNavigation navigation = new(new GroundMesh(SyntheticGround.Build([SyntheticGround.Rectangle(0, 0, 500, 500), SyntheticGround.Rectangle(600, 0, 3000, 500)])));
+        Vector3D small = new(400, 250, 0);
+        Vector3D[] places = [new(300, 250, 0), new(1000, 250, 0), new(2500, 250, 0)];
+
+        Assert.Equal(new Vector3D(600, 250, 0), navigation.Start(small, places, 300));
+        Assert.Equal(small, navigation.Start(small, places[..1], 300));
+
+        // Too far from the large floor, it starts at the nearest of the places there.
+        Assert.Equal(places[1], navigation.Start(new Vector3D(100, 250, 0), places, 300));
+        Assert.Null(navigation.Start(small, [new Vector3D(9000, 250, 0)], 300));
+    }
+
+    [Fact]
     public void Heights_follow_the_floors_and_their_height_points()
     {
         // A slope of 1 in 5 under a level floor 4 m up.

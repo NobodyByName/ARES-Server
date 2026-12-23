@@ -20,7 +20,7 @@ public sealed partial class WorldArcs
     private IArcMovement? MovementOf(ArcClass arc) => _profiles?.GetValueOrDefault(arc) as IArcMovement ?? GroundData?.Profiles.GetValueOrDefault(arc);
 
     // Adds an ARC that does not fly at its place; one that stands takes its place at its post, or on the surface below it.
-    private WorldArc AddGround(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed, ArcPost? post = null)
+    private WorldArc AddGround(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed, ArcPost? post = null, ArcHomePoints? route = null)
     {
         if (movement is ArcStandingProfile)
         {
@@ -35,6 +35,8 @@ public sealed partial class WorldArcs
             ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, GroundData?.PathsOf(arc.Class), seed, _now, arc.Class.Animations?.Sides ?? []),
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
             ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, GroundData?.PathsOf(arc.Class), seed),
+            ArcWalkingProfile walking when GroundData?.Walkers.GetValueOrDefault(arc.Class.Class.Class) is { } walker =>
+                new ArcWalking(walking, walker, arc.Location, yaw, collision, GroundData.PathsOf(arc.Class), route, seed),
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);
@@ -120,6 +122,11 @@ public sealed partial class WorldArcs
         if (ground.Transform(arc.Index) is { } transform)
         {
             own[arc.Class.Blackboard.TransformSlot] = transform;
+        }
+
+        if (arc.Class.PartPosesSlot is { } legs && ground.PartPoses() is { } poses)
+        {
+            own[legs] = poses;
         }
 
         if (arc.Class.FacingPartId is { } head && ground.Facing is { } facing)

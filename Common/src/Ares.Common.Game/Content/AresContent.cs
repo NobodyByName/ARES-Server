@@ -207,6 +207,11 @@ public sealed class AresContent
                 ground[arc] = ArcCrawlingContent.Crawling(arc.Name, crawler, problem => Invalid(file, problem));
             }
 
+            if (document.Walking is { } walker)
+            {
+                ground[arc] = ArcWalkingContent.Profile(arc.Name, walker, problem => Invalid(file, problem));
+            }
+
             if (document.Pounce is { } jump)
             {
                 pounce[arc] = ArcCrawlingContent.Pounce(arc.Name, jump, problem => Invalid(file, problem));

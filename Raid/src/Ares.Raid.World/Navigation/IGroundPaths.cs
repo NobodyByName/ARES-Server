@@ -20,4 +20,14 @@ public interface IGroundPaths
     /// <param name="maxDistance">How far to look, in centimetres.</param>
     /// <returns>The place, or null when there is no ground that near.</returns>
     Vector3D? Nearest(Vector3D point, double maxDistance);
+
+    /// <summary>
+    /// Where to start among places to walk between: ground can be cut off from the rest of the map, such as the top of a rock,
+    /// and what starts there never gets away.
+    /// </summary>
+    /// <param name="near">Where the ARC would start, in world centimetres.</param>
+    /// <param name="places">The places it is to walk between.</param>
+    /// <param name="maxDistance">How far from a point its place on the ground may be, in centimetres.</param>
+    /// <returns>The place nearest to <paramref name="near"/> from which most of the places can be reached, or null when none of them is near the ground.</returns>
+    Vector3D? Start(Vector3D near, IReadOnlyList<Vector3D> places, double maxDistance);
 }

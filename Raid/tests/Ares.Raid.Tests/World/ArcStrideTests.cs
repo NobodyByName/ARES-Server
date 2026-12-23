@@ -1,0 +1,207 @@
+using System.Numerics;
+using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Common.Maps;
+using Ares.Common.Testing;
+using Ares.Raid.Tests.World.Collision;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Raid.Tests.World;
+
+/// <summary>The body of an ARC that walks on its legs, on made-up ground.</summary>
+public sealed class ArcStrideTests
+{
+    private const double Step = ArcWalking.StepSeconds;
+
+    // A foot on the ground is this near to it, in centimetres.
+    private const double FootRoom = 15;
+
+    private static ArcWalkingProfile Profile => (ArcWalkingProfile)ShippedContent.Value.ArcGround[Arcs.Leaper];
+
+    [Fact]
+    public void On_level_ground_it_walks_at_its_speed_and_each_standing_foot_stays_where_it_is()
+    {
+        ArcStride stride = Place(null, 0);
+        Double3[] before = Feet(stride);
+        int[] steps = new int[before.Length];
+        bool[] stood = [.. before.Select(_ => true)];
+        double from = 0;
+        for (int step = 0; step < 30 * 20; step++)
+        {
+            stride.Step(Step, Toward(new Double3(100000, 0, 0), 300));
+            Double3[] feet = Feet(stride);
+            for (int leg = 0; leg < feet.Length; leg++)
+            {
+                bool stands = stride.Stands(leg);
+                if (stands && stood[leg])
+                {
+                    Assert.InRange((feet[leg] - before[leg]).Length(), 0, 1);
+                    Assert.InRange(feet[leg].Z, -1, 1);
+                }
+
+                steps[leg] += stands && !stood[leg] ? 1 : 0;
+                stood[leg] = stands;
+            }
+
+            before = feet;
+            from = step == (30 * 5) - 1 ? stride.Location.X : from;
+        }
+
+        Assert.InRange((stride.Location.X - from) / 15, 285, 305);
+        Assert.InRange(stride.Location.Y, -5, 5);
+        Assert.InRange(stride.Location.Z, Profile.Height - 10, Profile.Height + 10);
+
+        // A stride takes 1.4 seconds.
+        Assert.All(steps, count => Assert.InRange(count, 13, 15));
+        Assert.All(steps, count => Assert.InRange(count, steps.Min(), steps.Min() + 1));
+    }
+
+    [Fact]
+    public void Told_to_stand_it_stops_with_its_feet_where_they_belong_and_then_nothing_moves()
+    {
+        ArcStride stride = Place(null, 0);
+        Run(stride, 5, Toward(new Double3(100000, 0, 0), 300));
+        Assert.False(stride.Still);
+
+        Run(stride, 6, ArcStrideOrder.Stand());
+
+        Assert.True(stride.Still);
+        (Double3 at, Double3[] feet) = (stride.Location, Feet(stride));
+        Run(stride, 3, ArcStrideOrder.Stand());
+        Assert.Equal(at, stride.Location);
+        Assert.Equal(feet, Feet(stride));
+        Assert.Equal(default, stride.Velocity);
+    }
+
+    [Theory]
+    [InlineData(120)]
+    [InlineData(-90)]
+    public void It_turns_on_the_spot_by_stepping(double degrees)
+    {
+        ArcStride stride = Place(null, 0);
+        (double sine, double cosine) = Math.SinCos(degrees * Math.PI / 180);
+
+        Run(stride, 8, ArcStrideOrder.Stand(new Double3(5000 * cosine, 5000 * sine, 0)));
+
+        Assert.True(stride.Still);
+        Assert.InRange(Double3.Dot(stride.Ahead, new Double3(cosine, sine, 0)), Math.Cos(3 * Math.PI / 180), 1);
+        Assert.InRange((stride.Location with { Z = 0 }).Length(), 0, 10);
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(10, 0.79)]
+    [InlineData(20, 0.61)]
+    [InlineData(25, 0.53)]
+    [InlineData(-20, 1.057)]
+    public void On_a_slope_it_walks_slower_or_faster_with_its_feet_on_the_ground(double slope, double share)
+    {
+        ArcStride stride = Place(Ramp(slope), 0);
+        double rise = Math.Tan(slope * Math.PI / 180);
+        Double3 start = default;
+        for (int step = 0; step < 30 * 12; step++)
+        {
+            stride.Step(Step, Toward(new Double3(100000, 0, 0), 300));
+            start = step == (30 * 6) - 1 ? stride.Location : start;
+            for (int leg = 0; leg < stride.Poses.Count; leg++)
+            {
+                Double3 foot = stride.Poses[leg].Foot;
+                double above = foot.Z - (foot.X * rise);
+                Assert.True(above > -FootRoom && (!stride.Stands(leg) || above < FootRoom), $"foot {leg} is {above:f0} cm above the ground after {step * Step:f1} s");
+            }
+        }
+
+        double level = (stride.Location.X - start.X) / 6;
+        Assert.InRange(level / 300, share - 0.06, share + 0.06);
+        Rotator turn = ArcHoverMath.ToRotator(stride.Turn);
+        Assert.InRange(turn.Pitch, slope - 5, slope + 5);
+    }
+
+    [Fact]
+    public void It_steps_onto_a_block_and_keeps_its_body_above_it()
+    {
+        ArcStride stride = Place(World(0, new Vector3(1500, 0, 40)), 0);
+        double lowest = double.PositiveInfinity;
+        double highest = 0;
+        for (int step = 0; step < 30 * 12; step++)
+        {
+            stride.Step(Step, Toward(new Double3(100000, 0, 0), 300));
+            for (int leg = 0; leg < stride.Poses.Count; leg++)
+            {
+                highest = stride.Stands(leg) ? Math.Max(highest, stride.Poses[leg].Foot.Z) : highest;
+            }
+
+            lowest = Math.Abs(stride.Location.X - 1500) < 200 ? Math.Min(lowest, stride.Location.Z) : lowest;
+        }
+
+        Assert.InRange(highest, 75, 85);
+        Assert.InRange(lowest, 80 + 60, 80 + Profile.Height + 20);
+        Assert.InRange(stride.Location.X, 2800, 3700);
+    }
+
+    [Fact]
+    public void The_same_orders_give_the_same_walk()
+    {
+        Assert.Equal(Walk(), Walk());
+        return;
+
+        static Double3[] Walk()
+        {
+            ArcStride stride = Place(Ramp(12), 30);
+            Run(stride, 7, Toward(new Double3(3000, 2000, 0), 300));
+            Run(stride, 1, ArcStrideOrder.Stand(new Double3(0, 9000, 0)));
+            return [stride.Location, .. Feet(stride)];
+        }
+    }
+
+    [Fact]
+    public void A_foot_its_walk_does_not_name_is_refused()
+    {
+        ArcWalkingProfile unnamed = Profile with { Stance = [.. Profile.Stance.Skip(1)] };
+
+        Assert.Throws<GameDataException>(() => new ArcStride(unnamed, WalkerShape.Walker, null));
+    }
+
+    private static ArcStrideOrder Toward(Double3 place, double speed) => new(place, speed, 100000, null);
+
+    private static ArcStride Place(CollisionWorld? world, double yaw)
+    {
+        ArcStride stride = new(Profile, WalkerShape.Walker, world);
+        stride.Place(default, yaw);
+        return stride;
+    }
+
+    private static Double3[] Feet(ArcStride stride) => [.. stride.Poses.Select(pose => pose.Foot)];
+
+    private static void Run(ArcStride stride, double seconds, ArcStrideOrder order)
+    {
+        for (int step = 0; step < seconds / Step; step++)
+        {
+            stride.Step(Step, order);
+        }
+    }
+
+    private static CollisionWorld Ramp(double slope) => World(slope, null);
+
+    // Ground that rises along X through the origin, with a block 80 cm high and 3 m long at a place, if any.
+    private static CollisionWorld World(double slope, Vector3? block)
+    {
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        PlacementFlags blocks = CollisionChannelMask.Of(GameCollisionChannels.Minion);
+        int slab = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Ramp.SM_Ramp", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))]));
+        builder.AddPlacement(slab, cell, SyntheticMaps.At(0, 0, -10 / Math.Cos(slope * Math.PI / 180), SyntheticMaps.Rotation(-slope, 0, 1, 0)), blocks);
+        if (block is not { } place)
+        {
+            return new CollisionWorld(builder.Build());
+        }
+
+        int body = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Block.SM_Block", boxes: [SyntheticMaps.Box(new Vector3(150, 2000, 40))]));
+        builder.AddPlacement(body, cell, SyntheticMaps.At(place.X, place.Y, place.Z), blocks);
+        return new CollisionWorld(builder.Build());
+    }
+}

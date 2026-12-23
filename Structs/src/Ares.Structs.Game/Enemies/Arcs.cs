@@ -61,6 +61,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The part whose <see cref="ArcPartFacing"/> tells where a rolling ARC faces, or null for an ARC whose body does.</summary>
     public int? FacingPartId { get; init; }
 
+    /// <summary>Slot of its legs (<see cref="ArcPartPoses"/>), or null for an ARC without legs that the server moves.</summary>
+    public int? PartPosesSlot { get; init; }
+
     /// <summary>The body size whose navigation mesh it finds its ways on (<see cref="GroundAgents"/>), or null for an ARC that does not walk or roll.</summary>
     public string? GroundAgent { get; init; }
 }
@@ -117,9 +120,12 @@ public static class Arcs
     /// <summary>The Skulker, a low glider with a gatling gun that slips out of sight between its bursts.</summary>
     public static ArcClass Skulker => SkulkerArc.Class;
 
+    /// <summary>The Leaper, a heavy body on four legs that jumps at its target.</summary>
+    public static ArcClass Leaper => LeaperArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
-        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker];
+        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

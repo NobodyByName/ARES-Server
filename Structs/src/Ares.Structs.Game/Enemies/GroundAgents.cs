@@ -14,4 +14,7 @@ public static class GroundAgents
 
     /// <summary>As wide and high as a player.</summary>
     public const string Humanoid = "Humanoid";
+
+    /// <summary>Six metres wide: the Leaper.</summary>
+    public const string Medium = "M";
 }

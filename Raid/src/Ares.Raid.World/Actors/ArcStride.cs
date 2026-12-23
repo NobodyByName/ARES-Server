@@ -1,0 +1,459 @@
+using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>Where a walking ARC is to go in a step.</summary>
+/// <param name="Place">The place to walk toward, or null to stand.</param>
+/// <param name="Speed">Its top speed, in centimetres per second.</param>
+/// <param name="Left">How far it still has to walk before it is to stand, in centimetres.</param>
+/// <param name="Face">Where it is to turn to while it stands, or null.</param>
+internal readonly record struct ArcStrideOrder(Double3? Place, double Speed, double Left, Double3? Face)
+{
+    /// <summary>To stand, turned toward a place or as it is.</summary>
+    /// <param name="face">The place, or null.</param>
+    /// <returns>The order.</returns>
+    public static ArcStrideOrder Stand(Double3? face = null) => new(null, 0, 0, face);
+}
+
+/// <summary>
+/// The body of an ARC that walks on its legs (<see cref="ArcWalkingProfile"/>), without any forces: it moves over the ground
+/// as it is told, a foot that stands stays where it is, and each foot in its turn swings to the ground where the body will
+/// need it. The body's height and tilt follow the ground its feet stand on, and how its legs are turned follows from
+/// where its feet are (<see cref="ArcLeg"/>). It gives the same walk for the same orders.
+/// </summary>
+internal sealed class ArcStride
+{
+    // Speeds the body turns up to its fastest turn within, in degrees per second squared, and how hard it turns toward a
+    // way: this many degrees per second for each degree it is off.
+    private const double TurnGain = 200;
+    private const double TurnPull = 3;
+
+    // Seconds in which its height and tilt come most of the way to those of the ground.
+    private const double SettleSeconds = 0.2;
+
+    // It turns before it walks when its way is farther off than this, in degrees.
+    private const double WalkAngle = 75;
+
+    // A foot steps again when it stands farther than this from where it belongs, once the ARC stands (centimetres).
+    private const double Untidy = 25;
+
+    // Below this speed (centimetres and degrees per second) it stands.
+    private const double StillSpeed = 1;
+
+    // Ground is looked for this far above (the highest step the ways over the ground take) and below where it is expected, in centimetres, and a foot stands on none
+    // steeper than this, in degrees.
+    private const double LookUp = 160;
+    private const double LookDown = 500;
+    private const double SteepestFoothold = 60;
+
+    // When there is no ground where a foot should land, it lands this much of the way there instead.
+    private static readonly double[] s_shorter = [1, 0.75, 0.5, 0.25];
+
+    // How much room a swinging foot keeps above what is in its way, and the body above the ground, in centimetres.
+    private const double FootRoom = 15;
+    private const double BodyRoom = 60;
+
+    // A foot steps out of its turn when its leg misses it by more than this, in centimetres, and never again before it stood
+    // for this share of a stride.
+    private const double Strain = 8;
+    private const double LeastStand = 0.25;
+
+    // Share of its swing after which a foot no longer changes where it lands.
+    private const double Decided = 0.7;
+
+    private static readonly double s_leastUp = Math.Cos(SteepestFoothold * Math.PI / 180);
+
+    private readonly ArcWalkingProfile _profile;
+    private readonly CollisionWorld? _collision;
+    private readonly ArcLeg[] _legs;
+    private readonly ArcFootStance[] _stances;
+    private readonly Foot[] _feet;
+    private readonly ArcLegPose[] _poses;
+
+    // Its middle on the ground (level), its turn about the vertical in degrees, and how fast both change.
+    private Double3 _at;
+    private double _yaw;
+    private Double3 _level;
+    private double _yawRate;
+
+    // The plane its feet stand on: its height below the middle, and how it rises ahead and to the right.
+    private double _floor;
+    private double _ahead;
+    private double _right;
+
+    // How far it is in its stride, from 0 to 1.
+    private double _stride;
+
+    /// <summary>A walking body.</summary>
+    /// <param name="profile">How it walks.</param>
+    /// <param name="walker">Its bodies and joints.</param>
+    /// <param name="collision">The map's collision, or null for level ground where it starts.</param>
+    /// <exception cref="GameDataException">The profile's feet are not the ARC's.</exception>
+    public ArcStride(ArcWalkingProfile profile, ArcWalker walker, CollisionWorld? collision)
+    {
+        (_profile, _collision) = (profile, collision);
+        ArcWalkerBody[] lowers = [.. walker.Bodies.Where(body => body.Foot is not null)];
+        _legs = [.. lowers.Select(lower => new ArcLeg(walker.Bodies.First(body => body.PartId == lower.Joint?.ParentPartId), lower))];
+        _stances = [.. lowers.Select(lower => profile.Stance.FirstOrDefault(stance => stance.Bone == lower.Bone)
+            ?? throw new GameDataException($"The ARC walker {walker.ArcClass} has a foot at {lower.Bone}, which its walk does not name"))];
+        (_feet, _poses) = (new Foot[_legs.Length], new ArcLegPose[_legs.Length]);
+    }
+
+    /// <summary>Its middle, in world centimetres.</summary>
+    public Double3 Location { get; private set; }
+
+    /// <summary>How its body is turned.</summary>
+    public Quaternion Turn { get; private set; } = Quaternion.Identity;
+
+    /// <summary>How fast its middle moves, in centimetres per second.</summary>
+    public Double3 Velocity { get; private set; }
+
+    /// <summary>How fast its body turns, in radians per second.</summary>
+    public Double3 Spin { get; private set; }
+
+    /// <summary>The ground below its middle.</summary>
+    public Double3 Ground => _at with { Z = _floor };
+
+    /// <summary>Where it faces, level.</summary>
+    public Double3 Ahead => Forward(_yaw);
+
+    /// <summary>Its legs.</summary>
+    public IReadOnlyList<ArcLeg> Legs => _legs;
+
+    /// <summary>How its legs are, in the order of <see cref="Legs"/>.</summary>
+    public IReadOnlyList<ArcLegPose> Poses => _poses;
+
+    /// <summary>Whether it stands still with each foot where it belongs.</summary>
+    public bool Still { get; private set; }
+
+    /// <summary>Whether a foot stands, not swings.</summary>
+    /// <param name="leg">The leg.</param>
+    /// <returns>False while it swings.</returns>
+    public bool Stands(int leg) => !_feet[leg].Swings;
+
+    /// <summary>How far a foot is from where its step puts it, because the leg does not reach there.</summary>
+    /// <param name="leg">The leg.</param>
+    /// <returns>The distance, in centimetres.</returns>
+    public double Misses(int leg) => (_poses[leg].Foot - _feet[leg].At).Length();
+
+    /// <summary>Puts it somewhere, standing.</summary>
+    /// <param name="ground">The ground below its middle, in world centimetres.</param>
+    /// <param name="yaw">Where it faces, in degrees.</param>
+    public void Place(Double3 ground, double yaw)
+    {
+        (_at, _yaw, _level, _yawRate, _stride) = (ground, yaw, default, 0, 0);
+        (_floor, _ahead, _right) = (ground.Z, 0, 0);
+        for (int leg = 0; leg < _legs.Length; leg++)
+        {
+            Double3 home = Home(leg, _at, _yaw);
+            _feet[leg] = new Foot(Foothold(Ground, home) ?? home) { Stood = double.PositiveInfinity };
+        }
+
+        (_floor, _ahead, _right) = Plane();
+        (Location, Turn) = Body(new ArcStrideStep(0, 1, 1, 0, 0, 0));
+        (Velocity, Spin, Still) = (default, default, true);
+        Pose();
+    }
+
+    /// <summary>Moves it on.</summary>
+    /// <param name="seconds">For how long.</param>
+    /// <param name="order">Where it is to go.</param>
+    public void Step(double seconds, ArcStrideOrder order)
+    {
+        if (Still && order.Place is null && (order.Face is not { } face || Math.Abs(Off(face)) < 1))
+        {
+            (Velocity, Spin) = (default, default);
+            return;
+        }
+
+        Drive(seconds, order);
+        double speed = _level.Length();
+        ArcStrideStep step = StepAt(speed);
+        Tread(seconds, step);
+
+        double share = 1 - Math.Exp(-seconds / SettleSeconds);
+        (double floor, double ahead, double right) = Plane();
+        // The floor below the middle moves on with the slope, and settles on what the feet say.
+        _floor += ((_ahead * Double3.Dot(_level, Forward(_yaw))) + (_right * Double3.Dot(_level, Forward(_yaw + 90)))) * seconds;
+        (_floor, _ahead, _right) = (_floor + ((floor - _floor) * share), _ahead + ((ahead - _ahead) * share), _right + ((right - _right) * share));
+
+        (Double3 location, Quaternion turn) = Body(step);
+        Velocity = (location - Location) * (1 / seconds);
+        Spin = Between(Turn, turn) * (1 / seconds);
+        (Location, Turn) = (location, turn);
+        Still = order.Place is null && speed < StillSpeed && Math.Abs(_yawRate) < StillSpeed && Array.TrueForAll(_feet, foot => !foot.Swings) && Tidy();
+        Pose();
+    }
+
+    private static Double3 Forward(double yaw)
+    {
+        (double sine, double cosine) = Math.SinCos(yaw * Math.PI / 180);
+        return new Double3(cosine, sine, 0);
+    }
+
+    // The way from one turn to another, as an axis times an angle in radians.
+    private static Double3 Between(Quaternion from, Quaternion to)
+    {
+        Quaternion way = ArcHoverMath.Multiply(to, new Quaternion(-from.X, -from.Y, -from.Z, from.W));
+        Double3 axis = new Double3(way.X, way.Y, way.Z) * (way.W < 0 ? -1 : 1);
+        double sine = axis.Length();
+        return sine < 1e-9 ? axis * 2 : axis * (2 * Math.Atan2(sine, Math.Abs(way.W)) / sine);
+    }
+
+    // How far to the right a place is off its heading, in degrees.
+    private double Off(Double3 place) =>
+        ArcHoverMath.NormalizeAxis((Math.Atan2(place.Y - _at.Y, place.X - _at.X) * 180 / Math.PI) - _yaw);
+
+    // Turns and moves the body as told.
+    private void Drive(double seconds, ArcStrideOrder order)
+    {
+        Double3? goal = order.Place ?? order.Face;
+        double off = goal is { } place && ((place - _at) with { Z = 0 }).Length() > 1 ? Off(place) : 0;
+        double rate = Math.Clamp(off * TurnPull, -_profile.TurnRate, _profile.TurnRate);
+        _yawRate += Math.Clamp(rate - _yawRate, -TurnGain * seconds, TurnGain * seconds);
+        _yaw = ArcHoverMath.NormalizeAxis(_yaw + (_yawRate * seconds));
+
+        Double3 wanted = default;
+        if (order.Place is { } next && Math.Abs(off) < WalkAngle)
+        {
+            Double3 way = ArcHoverMath.SafeNormal2D(next - _at);
+            double slope = Math.Atan((_ahead * Double3.Dot(way, Forward(_yaw))) + (_right * Double3.Dot(way, Forward(_yaw + 90)))) * 180 / Math.PI;
+            double top = order.Speed * Climb(slope) * Math.Cos(off * Math.PI / 180);
+            wanted = way * Math.Min(top, Math.Sqrt(2 * _profile.Acceleration * Math.Max(order.Left, 0)));
+        }
+
+        Double3 change = wanted - _level;
+        double most = _profile.Acceleration * seconds;
+        _level += change.Length() > most ? change * (most / change.Length()) : change;
+        _at += _level * seconds;
+    }
+
+    // Moves the stride and the feet on.
+    private void Tread(double seconds, ArcStrideStep step)
+    {
+        bool moves = _level.Length() >= StillSpeed || Math.Abs(_yawRate) >= StillSpeed;
+        if (!moves && Array.TrueForAll(_feet, foot => !foot.Swings) && Tidy())
+        {
+            _stride = 0;
+            return;
+        }
+
+        _stride = (_stride + (seconds / step.Seconds)) % 1;
+        double swing = 1 - step.Standing;
+        for (int leg = 0; leg < _feet.Length; leg++)
+        {
+            ref Foot foot = ref _feet[leg];
+            if (!foot.Swings)
+            {
+                foot = foot with { Stood = foot.Stood + seconds };
+                double turn = ((_stride - _stances[leg].Phase + 1) % 1) / swing;
+                bool due = turn <= 0.5 && foot.Stood >= LeastStand * step.Seconds && (moves || !Near(leg));
+                if (!due && !(Misses(leg) > Strain && Standing() > 2))
+                {
+                    continue;
+                }
+
+                foot = foot with { Swings = true, From = foot.At, To = foot.At, Through = 0, Lift = step.Lift };
+            }
+
+            foot = foot with { Through = foot.Through + (seconds / (swing * step.Seconds)) };
+            if (foot.Through >= 1)
+            {
+                foot = new Foot(foot.To);
+                continue;
+            }
+
+            Swing(leg, ref foot, step);
+        }
+    }
+
+    private int Standing()
+    {
+        int standing = 0;
+        foreach (ref readonly Foot foot in _feet.AsSpan())
+        {
+            standing += foot.Swings ? 0 : 1;
+        }
+
+        return standing;
+    }
+
+    private void Swing(int leg, ref Foot foot, ArcStrideStep step)
+    {
+        double done = foot.Through;
+        if (done < Decided)
+        {
+            // Where the foot belongs when the ARC is halfway through standing on it.
+            double landing = (1 - done) * (1 - step.Standing) * step.Seconds;
+            double middle = landing + (step.Standing * step.Seconds / 2);
+            Double3 home = Home(leg, _at + (_level * middle), _yaw + (_yawRate * middle));
+            Double3 under = Home(leg, _at, _yaw);
+            foreach (double share in s_shorter)
+            {
+                if (Foothold(Ground, under + ((home - under) * share)) is { } hold)
+                {
+                    foot = foot with { To = hold };
+                    break;
+                }
+            }
+
+            Double3 half = (foot.From + foot.To) * 0.5;
+            double rise = Floor(half, Math.Max(foot.From.Z, foot.To.Z)) is { } between ? between - half.Z + FootRoom : 0;
+            foot = foot with { Lift = Math.Max(step.Lift, rise) };
+        }
+
+        double eased = done * done * (3 - (2 * done));
+        foot = foot with { At = foot.From + ((foot.To - foot.From) * eased) + (ArcHoverMath.Up * (4 * foot.Lift * done * (1 - done))) };
+    }
+
+    // Where a foot belongs for a place and a turn of the ARC, on the plane it stands on.
+    private Double3 Home(int leg, Double3 at, double yaw)
+    {
+        ArcFootStance stance = _stances[leg];
+        return at + (Forward(yaw) * stance.Forward) + (Forward(yaw + 90) * stance.Right);
+    }
+
+    // Ground a foot can stand on at a place, looked for around the plane the ARC stands on.
+    private Double3? Foothold(Double3 ground, Double3 place)
+    {
+        Double3 way = place - ground;
+        double expected = ground.Z + (_ahead * Double3.Dot(way, Forward(_yaw))) + (_right * Double3.Dot(way, Forward(_yaw + 90)));
+        if (_collision is null)
+        {
+            return place with { Z = expected };
+        }
+
+        return Down(place, expected) is { } hit && hit.Normal.Z >= s_leastUp && !hit.StartPenetrating ? Double3.From(hit.Point) : null;
+    }
+
+    private double? Floor(Double3 place, double expected) => _collision is null ? null : Down(place, expected)?.Point.Z;
+
+    private CollisionHit? Down(Double3 place, double expected) => _collision?.Raycast(new Vector3D(place.X, place.Y, expected + LookUp), -System.Numerics.Vector3.UnitZ,
+        LookUp + LookDown, GameCollisionChannels.Minion, CollisionComplexity.Simple);
+
+    private bool Tidy()
+    {
+        for (int leg = 0; leg < _feet.Length; leg++)
+        {
+            if (!Near(leg))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool Near(int leg) => ((_feet[leg].At - Home(leg, _at, _yaw)) with { Z = 0 }).Length() <= Untidy;
+
+    // The plane through where the feet stand or will land, with the least squares off it: its height at the middle and its rise ahead and to the right.
+    private (double Floor, double Ahead, double Right) Plane()
+    {
+        (Double3 forward, Double3 right) = (Forward(_yaw), Forward(_yaw + 90));
+        Double3 middle = default;
+        foreach (ref readonly Foot foot in _feet.AsSpan())
+        {
+            middle += foot.To * (1.0 / _feet.Length);
+        }
+
+        (double xx, double xy, double yy, double xz, double yz) = (0, 0, 0, 0, 0);
+        foreach (ref readonly Foot foot in _feet.AsSpan())
+        {
+            Double3 way = foot.To - middle;
+            (double x, double y) = (Double3.Dot(way, forward), Double3.Dot(way, right));
+            (xx, xy, yy, xz, yz) = (xx + (x * x), xy + (x * y), yy + (y * y), xz + (x * way.Z), yz + (y * way.Z));
+        }
+
+        double size = (xx * yy) - (xy * xy);
+        (double ahead, double aside) = size > 1 ? (((xz * yy) - (yz * xy)) / size, ((yz * xx) - (xz * xy)) / size) : (0, 0);
+        Double3 back = _at - middle;
+        return (middle.Z + (ahead * Double3.Dot(back, forward)) + (aside * Double3.Dot(back, right)), ahead, aside);
+    }
+
+    // Where the body is above that plane, with the bob and the sway of its stride.
+    private (Double3 Location, Quaternion Turn) Body(ArcStrideStep step)
+    {
+        (Double3 forward, Double3 right) = (Forward(_yaw), Forward(_yaw + 90));
+        Double3 up = ArcHoverMath.SafeNormal(new Double3(0, 0, 1) - (forward * _ahead) - (right * _right));
+        (double sine, double cosine) = Math.SinCos(2 * Math.PI * _stride);
+        Double3 location = Ground + (up * (_profile.Height + (step.Bob * ((2 * cosine * cosine) - 1))));
+        if (Floor(location, _floor) is { } ground)
+        {
+            location = location with { Z = Math.Max(location.Z, ground + BodyRoom) };
+        }
+
+        Double3 tilted = ArcHoverMath.RotateAngleAxis(up, -step.Sway * sine, forward);
+        return (location, ArcHoverMath.FromZx(tilted, forward));
+    }
+
+    private void Pose()
+    {
+        for (int leg = 0; leg < _legs.Length; leg++)
+        {
+            _poses[leg] = _legs[leg].Reach(Location, Turn, _feet[leg].At);
+        }
+    }
+
+    // How it steps at a speed; slower than its slowest step it takes shorter ones of the same kind.
+    private ArcStrideStep StepAt(double speed)
+    {
+        IReadOnlyList<ArcStrideStep> strides = _profile.Strides;
+        int above = 0;
+        while (above < strides.Count && strides[above].Speed < speed)
+        {
+            above++;
+        }
+
+        if (above == 0)
+        {
+            double calm = speed / strides[0].Speed;
+            return strides[0] with { Bob = strides[0].Bob * calm, Sway = strides[0].Sway * calm };
+        }
+
+        if (above == strides.Count)
+        {
+            return strides[^1];
+        }
+
+        (ArcStrideStep a, ArcStrideStep b) = (strides[above - 1], strides[above]);
+        double share = (speed - a.Speed) / (b.Speed - a.Speed);
+        return new ArcStrideStep(speed, Mix(a.Seconds, b.Seconds), Mix(a.Standing, b.Standing), Mix(a.Lift, b.Lift), Mix(a.Bob, b.Bob), Mix(a.Sway, b.Sway));
+
+        double Mix(double from, double to) => ArcHoverMath.Lerp(from, to, share);
+    }
+
+    private double Climb(double slope)
+    {
+        IReadOnlyList<ArcClimb> climbs = _profile.Climbs;
+        for (int index = 0; index < climbs.Count; index++)
+        {
+            if (slope <= climbs[index].Slope)
+            {
+                return index == 0 ? climbs[0].Share
+                    : ArcHoverMath.Lerp(climbs[index - 1].Share, climbs[index].Share, (slope - climbs[index - 1].Slope) / (climbs[index].Slope - climbs[index - 1].Slope));
+            }
+        }
+
+        return climbs[^1].Share;
+    }
+
+    // One foot: where it is, where its latest step leads from and to, how much of that it did, how high it goes, and how long it has stood since.
+    private readonly record struct Foot(Double3 At)
+    {
+        public bool Swings { get; init; }
+
+        public Double3 From { get; init; } = At;
+
+        public Double3 To { get; init; } = At;
+
+        public double Through { get; init; }
+
+        public double Stood { get; init; }
+
+        public double Lift { get; init; }
+    }
+}

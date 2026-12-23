@@ -13,6 +13,7 @@ namespace Ares.Common.Game.Content;
 /// <param name="Rolling">How it rolls, for a rolling ARC.</param>
 /// <param name="Standing">How it turns its gun, for an ARC that stands where it spawned.</param>
 /// <param name="Crawling">How it crawls or hovers over the ground, for an ARC that does; one that crawls can wait under ceilings.</param>
+/// <param name="Walking">How it walks on its legs, for an ARC that does.</param>
 /// <param name="Pounce">How it jumps at its target and holds on to it, for a crawling ARC.</param>
 /// <param name="Ram">When and how fast it charges at its target, for a rolling ARC that does.</param>
 /// <param name="SelfDestruct">When it blows itself up, for an ARC that does.</param>
@@ -27,6 +28,7 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("rolling")] ArcRollingDocument? Rolling = null,
     [property: JsonPropertyName("standing")] ArcStandingDocument? Standing = null,
     [property: JsonPropertyName("crawling")] ArcCrawlingDocument? Crawling = null,
+    [property: JsonPropertyName("walking")] ArcWalkingDocument? Walking = null,
     [property: JsonPropertyName("pounce")] ArcPounceDocument? Pounce = null,
     [property: JsonPropertyName("ram")] ArcRamDocument? Ram = null,
     [property: JsonPropertyName("selfDestruct")] ArcSelfDestructDocument? SelfDestruct = null,
@@ -38,13 +40,13 @@ internal sealed record ArcDocument(
     [JsonIgnore]
     public string? Problem => this switch
     {
-        _ when Ways != 1 => "needs exactly one of movement, rolling, standing and crawling",
+        _ when Ways != 1 => "needs exactly one of movement, rolling, standing, crawling and walking",
         { Pounce: not null, Crawling: null } => "has pounce, which needs crawling",
         { Crawling: not null } and ({ Flame: not null } or { SelfDestruct: not null } or { Reinforcement: not null }) => "has crawling, which goes with no weapon but pounce, shrapnel and shooting",
         { Crawling.Skirmish: null, Shooting: not null } => "has crawling with shooting, which needs a skirmish",
         { Crawling.Skirmish: not null, Shooting: null } => "has a skirmish, which needs shooting",
         { Crawling: not null, Shooting: not null } and ({ Pounce: not null } or { Shrapnel: not null }) => "has shooting and another weapon, but an ARC uses one",
-        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null, Shrapnel: null } => "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel",
+        { Walking: null, Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null, Shrapnel: null } => "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
         { Shrapnel: not null, Crawling: null } => "has shrapnel, which needs crawling",
         { Shrapnel: not null, Pounce: not null } => "has both pounce and shrapnel, but an ARC uses one weapon",
@@ -57,5 +59,5 @@ internal sealed record ArcDocument(
     };
 
     // How many ways to move it names.
-    private int Ways => (Movement is null ? 0 : 1) + (Rolling is null ? 0 : 1) + (Standing is null ? 0 : 1) + (Crawling is null ? 0 : 1);
+    private int Ways => (Movement is null ? 0 : 1) + (Rolling is null ? 0 : 1) + (Standing is null ? 0 : 1) + (Crawling is null ? 0 : 1) + (Walking is null ? 0 : 1);
 }
