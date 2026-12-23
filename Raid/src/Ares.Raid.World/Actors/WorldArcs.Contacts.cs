@@ -128,7 +128,7 @@ public sealed partial class WorldArcs
                     double angle = 2 * Math.PI * point / RingPoints;
                     Vector3D place = new(location.X + (ring * spacing * Math.Cos(angle)), location.Y + (ring * spacing * Math.Sin(angle)), location.Z + (level * spacing));
                     if (Free(profile, place)
-                        && collision?.SweepSphere(location, place, profile.BodyRadius, GameCollisionChannels.Minion, CollisionComplexity.Simple) is null)
+                        && collision?.SweepSphere(location, place, profile.PassRadius, GameCollisionChannels.Minion, CollisionComplexity.Simple) is null)
                     {
                         return place;
                     }

@@ -17,4 +17,7 @@ public interface IArcMovement
 
     /// <summary>How high it is placed above the ground it moves on, in centimetres; null for an ARC that flies.</summary>
     double? GroundHeight { get; }
+
+    /// <summary>Radius of the sphere that must fit through the map between two places for it to be moved from one to the other, in centimetres.</summary>
+    double PassRadius => BodyRadius;
 }

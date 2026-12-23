@@ -356,7 +356,15 @@ internal sealed class ArcWheel
         return rise > Gap ? rise : null;
     }
 
-    // How much of a move the map lets it make.
-    private Double3 Swept(Double3 move) =>
-        _ground.Sweep(At, move) is { StartPenetrating: false } hit ? move * (Math.Max(0, hit.Distance - Gap) / move.Length()) : move;
+    // How much of a move the map lets it make. Already in something, it can go out of it and along it, but no deeper.
+    private Double3 Swept(Double3 move)
+    {
+        if (_ground.Sweep(At, move) is not { } hit)
+        {
+            return move;
+        }
+
+        Double3 normal = Double3.From(hit.Normal);
+        return hit.StartPenetrating ? move - (normal * Math.Min(0, Double3.Dot(move, normal))) : move * (Math.Max(0, hit.Distance - Gap) / move.Length());
+    }
 }
