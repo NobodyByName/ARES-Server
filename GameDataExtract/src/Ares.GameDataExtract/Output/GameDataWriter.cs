@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Ares.Common.GameData;
+using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Output;
 
@@ -16,9 +17,11 @@ namespace Ares.GameDataExtract.Output;
 /// JSON is UTF-8 without a byte order mark, indented by two spaces, with <c>\n</c> newlines and a final newline.
 /// <see cref="Utf8JsonWriter"/> formats numbers culture-invariantly, floating-point values in their shortest
 /// round-trip form. Rows are written in the order given and members in declaration order, so tables must come in a
-/// stable order and row types must not hold unordered collections. Null members are written as <c>null</c>
-/// (<see cref="GameDataJsonContext"/> never leaves a member out), so a nullable constructor parameter without a default
-/// (such as <c>PointOfInterest.Name</c>), which the reader requires, reads back. The manifest lists the files ordered by name.
+/// stable order and row types must not hold unordered collections. Null members are written as <c>null</c>, so a nullable
+/// constructor parameter without a default (such as <c>PointOfInterest.Name</c>), which the reader requires, reads back. The
+/// loot tables' long rows (<see cref="s_sparseRows"/>) leave out a member whose constructor parameter has a default (such
+/// as <c>PointOfInterest.DynamicLootValue</c>) while it has that value, which the reader then fills in: few of their rows
+/// use it. The manifest lists the files ordered by name.
 /// </para>
 /// <para>
 /// Each file is written to a temporary file and moved into place once complete. The first write removes an earlier
@@ -37,6 +40,15 @@ internal sealed class GameDataWriter
         IndentSize = 2,
         NewLine = "\n",
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    // The row types of large tables with members that few rows use.
+    private static readonly Type[] s_sparseRows = [typeof(DynamicLootSpawner), typeof(PointOfInterest)];
+
+    // Their metadata, with the optional members left out while they have their default.
+    private static readonly JsonSerializerOptions s_sparseOptions = new(GameDataJsonContext.Default.Options)
+    {
+        TypeInfoResolver = GameDataJsonContext.Default.WithAddedModifier(LeaveOutDefaults),
     };
 
     private readonly SortedDictionary<string, GameDataFileEntry> _files = new(StringComparer.Ordinal);
@@ -61,6 +73,7 @@ internal sealed class GameDataWriter
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(rowType);
+        JsonTypeInfo written = s_sparseRows.Contains(rowType.Type) ? s_sparseOptions.GetTypeInfo(rowType.Type) : rowType;
         int count = 0;
         Write(name, stream =>
         {
@@ -69,7 +82,7 @@ internal sealed class GameDataWriter
                 writer.WriteStartArray();
                 foreach (TRow row in rows)
                 {
-                    JsonSerializer.Serialize(writer, row, rowType);
+                    JsonSerializer.Serialize(writer, row, written);
                     count++;
                 }
 
@@ -110,6 +123,22 @@ internal sealed class GameDataWriter
             stream.Write("\n"u8);
         });
         return path;
+    }
+
+    private static void LeaveOutDefaults(JsonTypeInfo type)
+    {
+        if (!s_sparseRows.Contains(type.Type))
+        {
+            return;
+        }
+
+        foreach (JsonPropertyInfo property in type.Properties)
+        {
+            if (property.AssociatedParameter is { HasDefaultValue: true, DefaultValue: var fallback })
+            {
+                property.ShouldSerialize = (_, value) => !Equals(value, fallback);
+            }
+        }
     }
 
     private string Write(string name, Action<Stream> write, Func<int?> rowCount)

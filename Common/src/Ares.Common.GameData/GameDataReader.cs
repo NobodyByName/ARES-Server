@@ -109,6 +109,9 @@ internal static class GameDataReader
             LootLimiters = directory.ReadTable(MapTables.LootLimiters(map), s_json.LootLimiter),
             DynamicLootSpawners = directory.ReadTable(MapTables.DynamicLootSpawners(map), s_json.DynamicLootSpawner),
             DynamicLootGroups = directory.ReadTable(MapTables.DynamicLootGroups(map), s_json.DynamicLootGroupEntry),
+            DynamicLootValues = directory.Contains(MapTables.DynamicLootValues(map))
+                ? directory.ReadTable(MapTables.DynamicLootValues(map), s_json.DynamicLootValueGroup)
+                : [],
             ArcSpawnNodes = directory.ReadTable(MapTables.ArcSpawnNodes(map), s_json.ArcSpawnNode),
             Doors = directory.ReadTable(MapTables.Doors(map), s_json.DoorPlacement),
             ExploitPreventionAreas = directory.ReadTable(MapTables.ExploitPreventionAreas(map), s_json.ExploitPreventionAreaPlacement),

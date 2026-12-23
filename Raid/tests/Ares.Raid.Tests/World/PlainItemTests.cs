@@ -5,6 +5,7 @@ using Ares.Raid.World.Replication;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
+using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Raid.Tests.World;
 
@@ -60,7 +61,7 @@ public sealed class PlainItemTests
     {
         ScriptedPlayer session = new();
         ReplicationContext replication = session.Worlds.Current!.State.Replication;
-        string round = TestGameData.Dam.Rounds[0].Name;
+        GameplayTagQuery round = TestGameData.Dam.Rounds[0].ContentQuery;
         LootCatalog first = new(TestGameData.Raid, replication, round, [], 1234, LootSpawnRules.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn));
         LootCatalog second = new(TestGameData.Raid, replication, round, [], 1234, LootSpawnRules.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn));
         Assert.Equal(first.Containers.Select(Contents), second.Containers.Select(Contents));

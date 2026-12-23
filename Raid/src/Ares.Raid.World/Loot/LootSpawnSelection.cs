@@ -3,6 +3,7 @@ using Ares.Common.GameData;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Raid.World.Loot;
 
@@ -100,10 +101,22 @@ public static class LootLimiterRules
 /// Most containers per group of a type that does not set its own <see cref="LootContainerType.MaxPerGroup"/>
 /// (<see cref="LootSpawnSettings.MaxPerGroup"/>); no cap by default.
 /// </param>
+/// <param name="LootValueGroups">The map's groups that give some areas another loot value in a raid (<see cref="ForRaid"/>); null for none.</param>
 public sealed record LootSpawnRules(IReadOnlyList<LootLimiter> Limiters, IReadOnlyList<PointOfInterest> Areas, Func<string, PointOfInterestLootValue, double> Chance, bool Rolls,
     FreeStandingLoot? FreeStanding = null, bool GroupCaps = true, Func<string, PointOfInterestLootValue, double>? LooseChance = null,
-    Func<PointOfInterestLootValue, double>? AreaMultiplier = null, int MaxPerGroup = int.MaxValue)
+    Func<PointOfInterestLootValue, double>? AreaMultiplier = null, int MaxPerGroup = int.MaxValue, IReadOnlyList<DynamicLootValueGroup>? LootValueGroups = null)
 {
+    // Turns the raid's seed into the seed of the areas' loot values, so they draw apart from the spawn rolls.
+    private const int LootValueSeedSalt = 0x41524541;
+
+    /// <summary>The rules of one raid: <see cref="Areas"/> with the loot values the raid's groups give them.</summary>
+    /// <param name="round">The content query of the raid's round.</param>
+    /// <param name="seed">The raid's seed.</param>
+    /// <returns>The rules; these when no group gives an area another value.</returns>
+    public LootSpawnRules ForRaid(GameplayTagQuery round, int seed) => LootValueGroups is { Count: > 0 } groups
+        ? this with { Areas = DynamicLootRuns.WithLootValues(Areas, groups, round, new Random(seed ^ LootValueSeedSalt)) }
+        : this;
+
     /// <summary>The factor a group fill's weights get in an area of a loot value: <see cref="AreaMultiplier"/>'s, else 1.</summary>
     /// <param name="value">The loot value of the area around the group.</param>
     /// <returns>The factor.</returns>
@@ -121,7 +134,7 @@ public sealed record LootSpawnRules(IReadOnlyList<LootLimiter> Limiters, IReadOn
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(spawn);
         return new LootSpawnRules(spawn.Limiters ? [.. map.LootLimiters.Select(spawn.LimiterDefaults.Apply)] : [], map.PointsOfInterest, spawn.Chance, true,
-            FreeStandingLoot.Of(map, spawn), spawn.GroupCaps, spawn.LooseChance, spawn.Multiplier, spawn.MaxPerGroup);
+            FreeStandingLoot.Of(map, spawn), spawn.GroupCaps, spawn.LooseChance, spawn.Multiplier, spawn.MaxPerGroup, map.DynamicLootValues);
     }
 
     /// <summary>A container on every socket, none off the sockets, and no loose items.</summary>

@@ -2,52 +2,79 @@ using System.Collections.Immutable;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Loot;
+using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
 
 /// <summary>
 /// Reads a map's spawners of free-standing loot containers (<see cref="DynamicLootSpawner"/>): the
-/// <c>AActorSpawner</c> actors of the persistent level and the cells whose weighted classes are all
-/// <c>BP_SocketContainer_*</c> Blueprints. A spawner's points are its component's point list (each point composed over
-/// the root component's world transform), or the root's own transform without one; <c>RandomActorCount</c> stays unset
-/// when a block does not store it. Locations are rounded to 2 decimal places and rotations
-/// to 3. Read every cell with <see cref="ReadCell"/>, then <see cref="Build"/>.
+/// <c>AActorSpawner</c> actors of the persistent level and the cells whose weighted classes are all loot container
+/// Blueprints (<c>BP_SocketContainer_*</c>, <c>BP_SalvageContainer_*</c>). Read every cell with <see cref="ReadCell"/>,
+/// then <see cref="Build"/>.
 /// </summary>
+/// <remarks>
+/// <para>
+/// The spawner's component says where it places (<c>PlacementMethod</c>; the actor has a member of that name too, which
+/// nothing uses): at the actor's own place, at the points of its point list (each composed over the root component's world
+/// transform), or in the actor's <c>Volumes</c>. A point list or a volume the method does not ask for is left out. A
+/// point's <c>bIsLocked</c> only keeps the editor from moving it; the spawner draws locked points like the others.
+/// </para>
+/// <para>
+/// <c>RandomActorCount</c> stays unset when a block does not store it. The round options count when
+/// <c>bUseRoundConfiguration</c> is set. Locations are rounded to 2 decimal places and rotations to 3.
+/// </para>
+/// </remarks>
 internal sealed class DynamicLootSpawnerReader
 {
-    /// <summary>Name prefix of the socket container Blueprints a loot spawner places.</summary>
-    private const string ContainerBlueprintPrefix = "BP_SocketContainer_";
-
     private const string SpawnerClass = "AActorSpawner";
+    private const string PoweredSpawnerClass = "APoweredActorSpawner";
     private const string ComponentClass = "UActorSpawnerComponent";
-    private const string PointStruct = "FActorSpawnerPoint";
-    private const string WeightedStruct = "FActorSpawnerWeightedActorClass";
     private const string ComponentName = "ActorSpawnerComponent";
     private const string PlacementEnum = "EActorSpawnerPlacementMethod";
     private const string RotationEnum = "EActorSpawnerRotationMethod";
     private const string ModeEnum = "EActorSpawnerMode";
+    private const string VolumeEnum = "EActorSpawnerVolumeType";
     private const int LocationDigits = 2;
     private const int RotationDigits = 3;
     private const int PlacedActorChainLength = 3;
-    private const int MaxClasses = 64;
-    private const int MaxPoints = 1024;
+
+    // The script class defaults of members a block does not store.
+    private const int DefaultAttempts = 50;
+    private const double DefaultMaxTilt = 40;
+    private const double DefaultWeight = 1;
+
+    private static readonly Vector3D s_defaultHalfBounds = new(1000, 1000, 1000);
+    private static readonly Rotator s_fullTurn = new(0, 360, 0);
+
+    /// <summary>The placement method names in <c>EActorSpawnerPlacementMethod</c> order.</summary>
+    private static readonly string[] s_placements = [nameof(Placement.SpawnerLocation), nameof(Placement.PointList), nameof(Placement.Volumes)];
+
+    /// <summary>The members that tell which classes a spawner places.</summary>
+    private static readonly string[] s_classMembers = ["ActorType", "ActorTypes", "WeightedActorTypes", "RoundOptions"];
+
+    private static readonly string[] s_members =
+    [
+        "Root", "RotationMethod", "bSpawnOnBeginPlay", "bUseRoundConfiguration", "SpawnerMode", "RandomActorCount", "ActorType", "ActorTypes", "WeightedActorTypes",
+        "RoundOptions", "Volumes", "MaxSpawnAttempts", "MaxAllowedSurfaceTiltAngle", "bSpawnOnNavmeshInVolume", "bBoundingBoxOverlapCheck", "BoundingBoxOverlapLeeway",
+        "VolumeNavmeshToUse", "bRotateToSurfaceNormal", "RandomRotationRange",
+    ];
 
     private static readonly PackageObjectIndex s_spawner = PackageObjectIndex.FromScriptPath("/Script/Angelscript.ActorSpawner");
+    private static readonly PackageObjectIndex s_poweredSpawner = PackageObjectIndex.FromScriptPath("/Script/Angelscript.PoweredActorSpawner");
 
     private readonly SceneResolver _scenes;
     private readonly string _mapPackage;
-    private readonly ScriptMemberChain _spawner;
-    private readonly ScriptMemberChain _component;
-    private readonly ScriptMemberChain _point;
-    private readonly ScriptMemberChain _weighted;
-    private readonly int _pointListPlacement;
-    private readonly int _volumesPlacement;
-    private readonly int _randomRotation;
-    private readonly List<Row> _rows = [];
+    private readonly StructSchema _spawner;
+    private readonly StructSchema _poweredSpawner;
+    private readonly StructSchema _component;
+    private readonly List<DynamicLootSpawner> _rows = [];
 
     /// <summary>
     /// A reader for the cells of map package <paramref name="mapPackage"/>, with the member chains of <paramref name="layouts"/>.
@@ -57,19 +84,26 @@ internal sealed class DynamicLootSpawnerReader
     {
         _scenes = scenes;
         _mapPackage = mapPackage;
-        _spawner = ScriptMemberChain.OfLeading(layouts, SpawnerClass, "Root", ComponentName, "PlacementMethod", "RotationMethod", "bSpawnOnBeginPlay",
-            "bUseRoundConfiguration", "SpawnerMode", "RandomActorCount", "ActorType", "ActorTypes", "WeightedActorTypes");
-        _component = ScriptMemberChain.OfLeading(layouts, ComponentClass, "PlacementMethod", "PlacementPointList");
-        _point = ScriptMemberChain.OfLeading(layouts, PointStruct, "Transform", "Weight", "bIsLocked");
-        _weighted = ScriptMemberChain.OfLeading(layouts, WeightedStruct, "ActorType", "Weight");
-        string[] placements = ["SpawnerLocation", "PointList", "Volumes"];
-        string[] rotations = ["SpawnerRotation", "Random"];
-        ScriptMemberChain.ExpectEnum(layouts, PlacementEnum, placements);
-        ScriptMemberChain.ExpectEnum(layouts, RotationEnum, rotations);
+        ScriptMemberChain.ExpectEnum(layouts, PlacementEnum, s_placements);
+        ScriptMemberChain.ExpectEnum(layouts, RotationEnum, "SpawnerRotation", "Random");
         ScriptMemberChain.ExpectEnum(layouts, ModeEnum, "RandomActor", "AllActors", "AllActorsAtOneLocation");
-        _pointListPlacement = Array.IndexOf(placements, "PointList");
-        _volumesPlacement = Array.IndexOf(placements, "Volumes");
-        _randomRotation = Array.IndexOf(rotations, "Random");
+        ScriptMemberChain.ExpectEnum(layouts, VolumeEnum, nameof(DynamicLootVolumeShape.Cylinder), nameof(DynamicLootVolumeShape.Box));
+        ScriptTypeSchemas schemas = layouts.Schemas();
+        _spawner = schemas.Of(SpawnerClass);
+        _poweredSpawner = schemas.Of(PoweredSpawnerClass);
+        _component = schemas.Of(ComponentClass);
+        foreach (string member in s_members)
+        {
+            _ = SchemaPrefix.IndexOf(_spawner, member);
+        }
+    }
+
+    /// <summary>Where a spawner places its actors (<c>EActorSpawnerPlacementMethod</c>).</summary>
+    private enum Placement
+    {
+        SpawnerLocation,
+        PointList,
+        Volumes,
     }
 
     /// <summary>Reads the loot spawners placed in <paramref name="cell"/>.</summary>
@@ -77,8 +111,7 @@ internal sealed class DynamicLootSpawnerReader
     public void ReadCell(MapCell cell, CookedPackage package)
     {
         string cellName = MapCells.Name(cell, _mapPackage);
-        string? dataLayer = MapCells.DataLayer(cell);
-        foreach (ZenExport export in package.Exports.Where(export => export.Class == s_spawner))
+        foreach (ZenExport export in package.Exports.Where(export => export.Class == s_spawner || export.Class == s_poweredSpawner))
         {
             if (ExportChains.Chain(package, export).Count != PlacedActorChainLength)
             {
@@ -87,10 +120,14 @@ internal sealed class DynamicLootSpawnerReader
 
             try
             {
-                if (ReadSpawner(package, export, cellName, dataLayer) is { } row)
+                if (!PlacesContainers(package, export, export.Class == s_spawner ? _spawner : _poweredSpawner))
                 {
-                    _rows.Add(row);
+                    continue;
                 }
+
+                _rows.Add(export.Class == s_spawner
+                    ? ReadSpawner(package, export, cellName, MapCells.DataLayer(cell))
+                    : throw new InvalidDataException("a powered spawner places containers"));
             }
             catch (InvalidDataException error)
             {
@@ -103,205 +140,183 @@ internal sealed class DynamicLootSpawnerReader
     /// <exception cref="InvalidDataException">Two spawners share an actor name, or a stored count does not fit the points.</exception>
     public ImmutableArray<DynamicLootSpawner> Build()
     {
-        DynamicLootSpawner[] spawners = [.. _rows
-            .OrderBy(row => row.Cell, StringComparer.Ordinal)
-            .ThenBy(row => row.Actor, StringComparer.Ordinal)
-            .Select(row => new DynamicLootSpawner(row.Cell, row.Actor, row.DataLayer, row.Classes, row.Points, row.Count, row.RandomRotation))];
-        if (spawners.FirstOrDefault(spawner => spawner.Count is { } count && (count < 1 || count > spawner.Points.Count)) is { } wrong)
+        DynamicLootSpawner[] spawners = [.. _rows.OrderBy(row => row.Cell, StringComparer.Ordinal).ThenBy(row => row.Actor, StringComparer.Ordinal)];
+        foreach (DynamicLootSpawner spawner in spawners)
         {
-            throw new InvalidDataException($"{wrong.Actor}: {wrong.Count} actors from {wrong.Points.Count} points");
+            foreach (int count in (spawner.RoundOptions ?? []).Select(option => option.Count).Append(spawner.Count).OfType<int>())
+            {
+                if (count < 1 || (spawner.VolumePlacement is null && count > spawner.Points.Count))
+                {
+                    throw new InvalidDataException($"{spawner.Actor}: {count} actors from {spawner.Points.Count} points");
+                }
+            }
         }
 
-        // The activity containers refer to spawners by actor name (soft paths into the persistent level).
+        // The activity containers refer to spawners by actor name (soft paths into a level).
         return spawners.Select(spawner => spawner.Actor).Distinct(StringComparer.Ordinal).Count() == spawners.Length
             ? [.. spawners]
             : throw new InvalidDataException("Spawner actor names are not unique across cells");
     }
 
-    /// <summary>The spawner row, or <see langword="null"/> for a spawner of other classes than socket containers.</summary>
-    private Row? ReadSpawner(CookedPackage package, ZenExport export, string cell, string? dataLayer)
+    /// <summary>Whether the classes of a spawner are loot containers.</summary>
+    /// <exception cref="InvalidDataException">Only some of them are, or a member other than the weighted lists names one.</exception>
+    private static bool PlacesContainers(CookedPackage package, ZenExport export, StructSchema spawner)
     {
-        (Dictionary<int, int> values, (int Reference, double Weight)[] weighted) = ReadMembers(package, export);
-        (string? Class, double Weight)[] classes = [.. weighted.Select(entry => (ClassPath(package, entry.Reference), entry.Weight))];
-        bool[] kinds = [.. classes.Select(entry => entry.Class is { } path && path[(path.LastIndexOf('/') + 1)..].StartsWith(ContainerBlueprintPrefix, StringComparison.Ordinal)).Distinct()];
-        if (kinds is not [true])
+        PropertyBag values = SchemaPrefix.Read(package, export, spawner, s_classMembers);
+        IEnumerable<PropertyBag> weighted = values.Get<object[]>("RoundOptions", []).Cast<PropertyBag>().Append(values).SelectMany(Weighted);
+        bool[] kinds = [.. weighted.Select(entry => IsContainer(ClassPath(package, entry.Get("ActorType", default(ObjectReference))))).Distinct()];
+        if (values.Get<object[]>("ActorTypes", []).Cast<ObjectReference>().Append(values.Get("ActorType", default(ObjectReference))).Any(type => IsContainer(ClassPath(package, type))))
         {
-            return kinds.Contains(true) ? throw new InvalidDataException("container and other classes in one spawner") : null;
+            throw new InvalidDataException("a container class outside the weighted classes");
         }
 
-        if (Int(values, "SpawnerMode") != 0 || Int(values, "bSpawnOnBeginPlay") != 0)
+        return kinds.Contains(true) && (kinds is [true] ? true : throw new InvalidDataException("container and other classes in one spawner"));
+    }
+
+    private DynamicLootSpawner ReadSpawner(CookedPackage package, ZenExport export, string cell, string? dataLayer)
+    {
+        PropertyBag values = SchemaPrefix.Read(package, export, _spawner, s_members);
+        ExpectRandomActor(values);
+        if (values.Get<object[]>("ActorTypes", []).Length != 0 || !values.Get("ActorType", default(ObjectReference)).IsNull)
         {
-            throw new InvalidDataException("spawner mode or spawn on begin play set");
+            throw new InvalidDataException("other class lists");
         }
 
-        int? placement = values.TryGetValue(_spawner.Index("PlacementMethod"), out int stored) ? stored : null;
-        if (placement == _volumesPlacement || Int(values, "ActorType") != 0 || Int(values, "ActorTypes") != 0)
-        {
-            throw new InvalidDataException("volume placement or other class lists");
-        }
-
-        int rootValue = values.GetValueOrDefault(_spawner.Index("Root"));
-        ZenExport rootExport = rootValue > 0 && rootValue <= package.Exports.Count ? package.Exports[rootValue - 1] : throw new InvalidDataException("no Root export");
+        int root = values.Get("Root", default(ObjectReference)).Value;
+        ZenExport rootExport = root > 0 && root <= package.Exports.Count ? package.Exports[root - 1] : throw new InvalidDataException("no Root export");
         Transform world = _scenes.WorldTransform(package, rootExport);
-        (int? method, List<(Vector3D Location, Rotator Rotation, double Weight, bool Locked)> points) = ReadPoints(package, export, world);
-        if ((method is not null && method != 0 && method != _pointListPlacement) || (placement is not null && method is not null && method != 0 && method != placement))
-        {
-            throw new InvalidDataException($"placement methods {placement}/{method}");
-        }
-
-        if (placement == 0 || points.Count == 0)
-        {
-            points = [(world.Translation, TransformMath.ToRotator(world.Rotation), 1.0, false)];
-        }
-
-        if (points.Any(point => point.Weight <= 0 || point.Locked))
-        {
-            throw new InvalidDataException("a point with no weight or locked");
-        }
-
-        return new Row(
-            cell,
-            export.Name,
-            dataLayer,
-            [.. classes.Select(entry => new DynamicLootClass(entry.Class!, entry.Weight))],
-            [.. points.Select(point => new DynamicLootPoint(DecimalRounding.Round(point.Location, LocationDigits), DecimalRounding.Round(point.Rotation, RotationDigits), point.Weight))],
-            values.TryGetValue(_spawner.Index("RandomActorCount"), out int count) ? count : null,
-            Int(values, "RotationMethod") == _randomRotation);
-    }
-
-    /// <summary>
-    /// The spawner members before <c>WeightedActorTypes</c> by chain index (zero-masked ones as 0), and the weighted classes
-    /// (empty when not stored).
-    /// </summary>
-    private (Dictionary<int, int> Values, (int Reference, double Weight)[] Weighted) ReadMembers(CookedPackage package, ZenExport export)
-    {
-        UnversionedHeader header = UnversionedHeader.Read(package.Data, CookedPackage.StartOf(export));
-        PlacedActorValues reader = new(package, export, header);
-        HashSet<int> references = [_spawner.Index("Root"), _spawner.Index(ComponentName)];
-        HashSet<int> bytes = [_spawner.Index("PlacementMethod"), _spawner.Index("RotationMethod"), _spawner.Index("bSpawnOnBeginPlay"),
-            _spawner.Index("bUseRoundConfiguration"), _spawner.Index("SpawnerMode")];
-        int count = _spawner.Index("RandomActorCount");
-        int weighted = _spawner.Index("WeightedActorTypes");
-        Dictionary<int, int> values = [];
-        (int, double)[] classes = [];
-        foreach (UnversionedMember member in header.Members.TakeWhile(member => member.Index <= weighted))
-        {
-            if (!member.IsNonZero)
-            {
-                values[member.Index] = 0;
-            }
-            else if (references.Contains(member.Index) || member.Index == count)
-            {
-                values[member.Index] = reader.Int32();
-            }
-            else if (bytes.Contains(member.Index))
-            {
-                values[member.Index] = reader.Byte();
-            }
-            else if (member.Index == weighted)
-            {
-                classes = ReadWeightedClasses(package, reader);
-            }
-            else
-            {
-                throw new InvalidDataException($"{export.Name} sets member {member.Index} (not read)");
-            }
-        }
-
-        return (values, classes);
-    }
-
-    private (int Reference, double Weight)[] ReadWeightedClasses(CookedPackage package, PlacedActorValues reader)
-    {
-        int count = reader.Count(MaxClasses);
-        int typeIndex = _weighted.Index("ActorType");
-        int weightIndex = _weighted.Index("Weight");
-        (int, double)[] entries = new (int, double)[count];
-        for (int i = 0; i < count; i++)
-        {
-            UnversionedHeader entry = reader.StructHeader(_weighted.Count);
-            if (entry.Members.Count != 2 || !entry.IsNonZero(typeIndex) || !entry.IsNonZero(weightIndex))
-            {
-                throw new InvalidDataException("weighted class entry members");
-            }
-
-            int reference = reader.Int32();
-            entries[i] = (reference, RawDouble(package, reader));
-        }
-
-        return entries;
-    }
-
-    /// <summary>The component's placement method (<see langword="null"/> when not listed) and its point list in world space.</summary>
-    private (int? Method, List<(Vector3D Location, Rotator Rotation, double Weight, bool Locked)> Points) ReadPoints(CookedPackage package, ZenExport export, Transform world)
-    {
         ZenExport component = package.Child(export.Index, ComponentName) ?? throw new InvalidDataException($"no {ComponentName}");
-        UnversionedHeader header = UnversionedHeader.Read(package.Data, CookedPackage.StartOf(component));
-        PlacedActorValues reader = new(package, component, header);
-        int methodIndex = _component.Index("PlacementMethod");
-        int listIndex = _component.Index("PlacementPointList");
-        int? method = null;
-        List<(Vector3D, Rotator, double, bool)> points = [];
-        foreach (UnversionedMember member in header.Members)
+        PropertyBag placement = PropertyReader.ReadExport(package, component, _component, ComponentNativeData.HeadSize);
+        object[] list = placement.Get<object[]>("PlacementPointList", []);
+        bool random = values.Get<byte>("RotationMethod", 0) != 0;
+        IReadOnlyList<DynamicLootPoint> points = [];
+        DynamicLootVolumePlacement? volumes = null;
+        switch ((Placement)placement.Get<byte>("PlacementMethod", 0))
         {
-            if (member.Index == methodIndex)
-            {
-                method = member.IsNonZero ? reader.Byte() : 0;
-            }
-            else if (member.Index == listIndex)
-            {
-                if (!member.IsNonZero)
-                {
-                    continue;
-                }
+            case Placement.SpawnerLocation:
+                points = [Point(world, DefaultWeight)];
+                break;
+            case Placement.PointList when list.Length > 0:
+                points = [.. list.Cast<PropertyBag>().Select(point => ReadPoint(point, world))];
 
-                int count = reader.Count(MaxPoints);
-                for (int i = 0; i < count; i++)
-                {
-                    points.Add(ReadPoint(package, reader, world));
-                }
-            }
-            else
-            {
-                throw new InvalidDataException($"component member {member.Index}");
-            }
+                // Points keep their own rotation. With a single point the row would read like the spawner's own place.
+                random &= points.Count > 1;
+                break;
+            case Placement.Volumes:
+                volumes = ReadVolumes(values, world);
+                break;
+            default:
+                throw new InvalidDataException("a point list placement without points, or an unknown placement");
         }
 
-        return (method, points);
+        if (random && points.Count <= 1)
+        {
+            ExpectFullTurn(values);
+        }
+
+        return new DynamicLootSpawner(cell, export.Name, dataLayer, Classes(package, values), points, Count(values), random, values.Get("bSpawnOnBeginPlay", false),
+            values.Get("bUseRoundConfiguration", false) ? RoundOptions(package, values) : null, volumes);
     }
 
-    private (Vector3D, Rotator, double, bool) ReadPoint(CookedPackage package, PlacedActorValues reader, Transform world)
+    /// <summary>The classes and counts the spawner uses in some rounds, or <see langword="null"/> without any.</summary>
+    private static IReadOnlyList<DynamicLootRoundOption>? RoundOptions(CookedPackage package, PropertyBag values)
     {
-        int transformIndex = _point.Index("Transform");
-        int weightIndex = _point.Index("Weight");
-        int lockedIndex = _point.Index("bIsLocked");
-        UnversionedHeader point = reader.StructHeader(_point.Count);
-        if (point.Members.Count != 3 || !point.Contains(weightIndex) || !point.Contains(lockedIndex) || !point.IsNonZero(transformIndex))
+        List<DynamicLootRoundOption> options = [];
+        foreach (PropertyBag option in values.Get<object[]>("RoundOptions", []).Cast<PropertyBag>())
         {
-            throw new InvalidDataException("point members");
+            ExpectRandomActor(option);
+            string[] rounds = [.. ActivityTreeReader.RoundNames(option.Get<string[]>("ContentTags", []))];
+            if (rounds.Length == 0 || options.Any(other => other.Rounds.Intersect(rounds, StringComparer.Ordinal).Any()))
+            {
+                throw new InvalidDataException("a round option for every round, or two for one round");
+            }
+
+            options.Add(new DynamicLootRoundOption(rounds, Classes(package, option), Count(option)));
         }
 
-        UnversionedHeader transform = reader.StructHeader(TransformMembers.MemberCount);
-        if (transform.Members.Count != TransformMembers.MemberCount)
-        {
-            throw new InvalidDataException("point transform members");
-        }
-
-        Quaternion rotation = transform.IsNonZero(TransformMembers.Rotation) ? reader.Quaternion() : default;
-        Vector3D translation = transform.IsNonZero(TransformMembers.Translation) ? RawVector(package, reader) : default;
-        Vector3D scale = transform.IsNonZero(TransformMembers.Scale3D) ? RawVector(package, reader) : default;
-        double weight = point.IsNonZero(weightIndex) ? RawDouble(package, reader) : 0.0;
-        bool locked = point.IsNonZero(lockedIndex) && reader.Byte() != 0;
-        Transform placed = TransformMath.Compose(new Transform(rotation, translation, scale), world);
-        return (placed.Translation, TransformMath.ToRotator(placed.Rotation), weight, locked);
+        return options.Count == 0 ? null : options;
     }
 
-    private int Int(Dictionary<int, int> values, string member) => values.GetValueOrDefault(_spawner.Index(member));
+    private static DynamicLootClass[] Classes(CookedPackage package, PropertyBag values)
+    {
+        DynamicLootClass[] classes = [.. Weighted(values)
+            .Select(entry => new DynamicLootClass(ClassPath(package, entry.Get("ActorType", default(ObjectReference)))!, NotNegative(entry.Get("Weight", DefaultWeight))))];
+        return classes.Length > 0 ? classes : throw new InvalidDataException("no weighted class");
+    }
+
+    private static DynamicLootVolumePlacement ReadVolumes(PropertyBag values, Transform world)
+    {
+        DynamicLootVolume[] volumes = [.. values.Get<object[]>("Volumes", []).Cast<PropertyBag>().Select(volume => ReadVolume(volume, world))];
+        bool onNavigationMesh = values.Get("bSpawnOnNavmeshInVolume", false);
+        bool avoidOverlap = values.Get("bBoundingBoxOverlapCheck", true);
+        if (volumes.Length == 0 || (onNavigationMesh && Array.Exists(volumes, volume => volume.Shape != DynamicLootVolumeShape.Cylinder)))
+        {
+            throw new InvalidDataException("a volume placement without volumes, or on the navigation mesh in a box");
+        }
+
+        if (values.Contains("VolumeNavmeshToUse") || values.Contains("BoundingBoxOverlapLeeway"))
+        {
+            throw new InvalidDataException("a volume placement with its own navigation mesh or overlap leeway");
+        }
+
+        return new DynamicLootVolumePlacement(volumes, onNavigationMesh, values.Get("MaxAllowedSurfaceTiltAngle", DefaultMaxTilt),
+            values.Get("MaxSpawnAttempts", DefaultAttempts), avoidOverlap, values.Get("bRotateToSurfaceNormal", false));
+    }
+
+    /// <summary>A volume of the spawner at <paramref name="world"/>: moved by the spawner's location only, not turned by its rotation.</summary>
+    private static DynamicLootVolume ReadVolume(PropertyBag volume, Transform world)
+    {
+        byte shape = volume.Get<byte>("Type", 0);
+        Vector3D half = volume.Get("HalfBounds", s_defaultHalfBounds);
+        Transform own = volume.Contains("Transform") ? ReadTransform(volume.Get<PropertyBag>("Transform")) : new Transform(Quaternion.Identity, default, Vector3D.One);
+        Vector3D centre = new(world.Translation.X + own.Translation.X, world.Translation.Y + own.Translation.Y, world.Translation.Z + own.Translation.Z);
+        return shape <= (byte)DynamicLootVolumeShape.Box && half is { X: > 0, Y: > 0, Z: > 0 }
+            ? new DynamicLootVolume((DynamicLootVolumeShape)shape, DecimalRounding.Round(centre, LocationDigits),
+                DecimalRounding.Round(TransformMath.ToRotator(own.Rotation), RotationDigits).Yaw, DecimalRounding.Round(half, LocationDigits))
+            : throw new InvalidDataException($"a volume of type {shape} and half size {half}");
+    }
+
+    private static DynamicLootPoint ReadPoint(PropertyBag point, Transform world) =>
+        Point(TransformMath.Compose(ReadTransform(point.Get<PropertyBag>("Transform")), world), NotNegative(point.Get("Weight", DefaultWeight)));
+
+    private static DynamicLootPoint Point(Transform place, double weight) =>
+        new(DecimalRounding.Round(place.Translation, LocationDigits), DecimalRounding.Round(TransformMath.ToRotator(place.Rotation), RotationDigits), weight);
+
+    private static Transform ReadTransform(PropertyBag transform) =>
+        new(transform.Get("Rotation", Quaternion.Identity), transform.Get("Translation", default(Vector3D)), transform.Get("Scale3D", Vector3D.One));
+
+    private static int? Count(PropertyBag values) => values.Contains("RandomActorCount") ? values.Get<int>("RandomActorCount") : null;
+
+    private static double NotNegative(double weight) => weight >= 0 ? weight : throw new InvalidDataException($"a weight of {weight}");
+
+    // Every spawner of containers draws a number of random actors; what the other modes place is not known.
+    private static void ExpectRandomActor(PropertyBag values)
+    {
+        if (values.Get<byte>("SpawnerMode", 0) is not 0 and byte mode)
+        {
+            throw new InvalidDataException($"spawner mode {mode}");
+        }
+    }
+
+    // A random rotation is a random yaw over the full turn, the default range.
+    private static void ExpectFullTurn(PropertyBag values)
+    {
+        if (values.Contains("RandomRotationRange") && values.Get<PropertyBag>("RandomRotationRange") is { } range
+            && (range.Get("Minimum", default(Rotator)) != default || range.Get("Maximum", s_fullTurn) != s_fullTurn))
+        {
+            throw new InvalidDataException("a random rotation other than a full turn");
+        }
+    }
+
+    private static IEnumerable<PropertyBag> Weighted(PropertyBag values) => values.Get<object[]>("WeightedActorTypes", []).Cast<PropertyBag>();
+
+    private static bool IsContainer(string? path) =>
+        path is not null && LootContainerBlueprintMembers.BlueprintPrefixes.Any(prefix => path.AsSpan(path.LastIndexOf('/') + 1).StartsWith(prefix, StringComparison.Ordinal));
 
     /// <summary>The Blueprint class path (<c>Package.Name_C</c>) of an imported class reference, or <see langword="null"/> when it is not a package import.</summary>
-    private static string? ClassPath(CookedPackage package, int reference)
+    private static string? ClassPath(CookedPackage package, ObjectReference reference)
     {
-        if (!package.IsImportReference(reference) || package.Header.Imports[-reference - 1] is not { Kind: PackageObjectKind.PackageImport } import)
+        if (!package.IsImportReference(reference.Value) || package.Header.Imports[-reference.Value - 1] is not { Kind: PackageObjectKind.PackageImport } import)
         {
             return null;
         }
@@ -309,29 +324,4 @@ internal sealed class DynamicLootSpawnerReader
         string path = package.Header.ImportedPackageNames[import.ImportedPackageIndex];
         return $"{path}.{path[(path.LastIndexOf('/') + 1)..]}_C";
     }
-
-    /// <summary>A double as stored (a negative zero stays negative).</summary>
-    private static double RawDouble(CookedPackage package, PlacedActorValues reader)
-    {
-        int at = reader.Offset;
-        reader.Skip(sizeof(double));
-        return package.ReadDouble(at);
-    }
-
-    /// <summary>A vector as stored (negative zeros stay negative).</summary>
-    private static Vector3D RawVector(CookedPackage package, PlacedActorValues reader)
-    {
-        int at = reader.Offset;
-        reader.Skip(3 * sizeof(double));
-        return package.ReadVector(at);
-    }
-
-    private sealed record Row(
-        string Cell,
-        string Actor,
-        string? DataLayer,
-        DynamicLootClass[] Classes,
-        DynamicLootPoint[] Points,
-        int? Count,
-        bool RandomRotation);
 }

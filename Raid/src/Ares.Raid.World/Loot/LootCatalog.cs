@@ -6,20 +6,22 @@ using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.World.Loot;
 
 /// <summary>How a raid's dynamic loot spawners turned into containers.</summary>
-/// <param name="Spawners">Spawners of the map's groups.</param>
-/// <param name="Run">Spawners an active group picked.</param>
+/// <param name="Spawners">Spawners that can run (<see cref="FreeStandingLoot.Spawners"/>).</param>
+/// <param name="Run">Spawners that run in every raid or that an active group picked.</param>
 /// <param name="NotPicked">Spawners no active group picked (groups of other rounds, inactive groups, or not drawn).</param>
 /// <param name="InactiveLayer">Spawners that stream with a data layer the round leaves inactive.</param>
 /// <param name="Spawned">Containers the spawners that ran placed.</param>
 /// <param name="ClassDisabled">Containers not placed because the drawn class is not enabled for spawners.</param>
 /// <param name="ClassUnsupported">Containers not placed because the server cannot serve the drawn class yet.</param>
-public readonly record struct LootSpawnerCounts(int Spawners, int Run, int NotPicked, int InactiveLayer, int Spawned, int ClassDisabled, int ClassUnsupported);
+/// <param name="WithoutPlace">Containers not placed because their spawner's volumes had no place for them.</param>
+public readonly record struct LootSpawnerCounts(int Spawners, int Run, int NotPicked, int InactiveLayer, int Spawned, int ClassDisabled, int ClassUnsupported, int WithoutPlace);
 
 /// <summary>How a raid's placed (or observed) containers turned into containers.</summary>
 /// <param name="Containers">Containers the map data lists.</param>
@@ -87,13 +89,14 @@ public sealed class LootCatalog
     /// <summary>Spawns the containers of a raid of the game data's map.</summary>
     /// <param name="gameData">The game data: the map's sockets, the loot definitions and the content rolls.</param>
     /// <param name="replication">Replication context.</param>
-    /// <param name="round">Name of the raid's round configuration: it picks the dynamic loot groups.</param>
+    /// <param name="round">The content query of the raid's round: it picks the dynamic loot groups.</param>
     /// <param name="activeDataLayers">Names of the raid's active data layers.</param>
     /// <param name="seed">The raid's seed: it rolls the sockets and picks among a socket's classes when there are several.</param>
-    /// <param name="rules">Spawn chances, limiters and free-standing containers.</param>
-    public LootCatalog(RaidGameData gameData, ReplicationContext replication, string round, IReadOnlyCollection<string> activeDataLayers, int seed,
-        LootSpawnRules rules)
-        : this(gameData, replication, gameData.Map.LootSockets, gameData.Map.LootSocketMeshes, round, activeDataLayers, seed, rules)
+    /// <param name="rules">Spawn chances, limiters and free-standing containers, for this raid (<see cref="LootSpawnRules.ForRaid"/>).</param>
+    /// <param name="volumes">Finds the places of containers that spawners put in volumes; null places none there.</param>
+    public LootCatalog(RaidGameData gameData, ReplicationContext replication, GameplayTagQuery round, IReadOnlyCollection<string> activeDataLayers, int seed,
+        LootSpawnRules rules, LootVolumePlacer? volumes = null)
+        : this(gameData, replication, gameData.Map.LootSockets, gameData.Map.LootSocketMeshes, round, activeDataLayers, seed, rules, volumes)
     {
     }
 
@@ -102,15 +105,16 @@ public sealed class LootCatalog
     /// <param name="replication">Replication context.</param>
     /// <param name="sockets">The map's container sockets.</param>
     /// <param name="meshes">The meshes <see cref="LootSocket.Mesh"/> indexes.</param>
-    /// <param name="round">Name of the raid's round configuration: it picks the dynamic loot groups.</param>
+    /// <param name="round">The content query of the raid's round: it picks the dynamic loot groups.</param>
     /// <param name="activeDataLayers">Names of the raid's active data layers.</param>
     /// <param name="seed">
     /// The raid's seed: it rolls the sockets, picks among a socket's classes when there are several, picks the spawners
     /// and rolls the placed containers; a second stream drawn from it rolls every container's contents.
     /// </param>
-    /// <param name="rules">Spawn chances, limiters and free-standing containers.</param>
-    public LootCatalog(RaidGameData gameData, ReplicationContext replication, IReadOnlyList<LootSocket> sockets, IReadOnlyList<LootSocketMesh> meshes, string round,
-        IReadOnlyCollection<string> activeDataLayers, int seed, LootSpawnRules rules)
+    /// <param name="rules">Spawn chances, limiters and free-standing containers, for this raid (<see cref="LootSpawnRules.ForRaid"/>).</param>
+    /// <param name="volumes">Finds the places of containers that spawners put in volumes; null places none there.</param>
+    public LootCatalog(RaidGameData gameData, ReplicationContext replication, IReadOnlyList<LootSocket> sockets, IReadOnlyList<LootSocketMesh> meshes, GameplayTagQuery round,
+        IReadOnlyCollection<string> activeDataLayers, int seed, LootSpawnRules rules, LootVolumePlacer? volumes = null)
     {
         ArgumentNullException.ThrowIfNull(gameData);
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
@@ -211,26 +215,29 @@ public sealed class LootCatalog
             Place(source, location, rotation, socket, type, archetype, animation, id);
         }
 
-        // The round's spawners: picked by their groups from every listed spawner, then those of inactive data layers
-        // dropped; a drawn class that is not enabled or not servable places nothing (the other draws stay as they are).
-        // A spawner of the round's groups that an operator rule sets a chance for runs on that chance instead, with every
-        // servable class enabled.
+        // The round's spawners: those that run in every raid and those their groups pick from every listed spawner, then
+        // those of inactive data layers dropped; a drawn class that is not enabled or not servable places nothing (the
+        // other draws stay as they are). A spawner that can run in the round and that an operator rule sets a chance for
+        // runs on that chance instead, with every servable class enabled.
         LootSpawnerCounts Spawners()
         {
             IReadOnlyList<DynamicLootSpawner> all = free.Spawners;
-            IReadOnlyList<DynamicLootSpawner> picked = DynamicLootRuns.Pick(free.Groups, round, random);
+            IReadOnlyList<DynamicLootSpawner> atStart = free.AtStart ?? [];
+            IReadOnlyList<DynamicLootSpawner> picked = [.. atStart.Concat(DynamicLootRuns.Pick(free.Groups, round, random)).Distinct()];
             Dictionary<DynamicLootSpawner, double?> set = all.ToDictionary(spawner => spawner, spawner => lootRules.SpawnChance(LootContainerIds.Of(spawner),
                 [.. spawner.Classes.Select(entry => LootSocketClasses.ContainerTag(loot, entry.Class)).OfType<string>()]));
-            HashSet<DynamicLootSpawner> inRound = [.. free.Groups.Where(group => group.Rounds.Contains(round, StringComparer.Ordinal)).SelectMany(group => group.Spawners)];
+            HashSet<DynamicLootSpawner> inRound = [.. atStart, .. free.Groups.Where(group => DynamicLootRuns.InRound(group.Rounds, round)).SelectMany(group => group.Spawners)];
             List<DynamicLootSpawner> runs = [.. picked.Where(spawner => set.GetValueOrDefault(spawner) is null),
                 .. all.Where(spawner => inRound.Contains(spawner) && set[spawner] is { } chance && random.NextDouble() < chance)];
             int layer = all.Count(spawner => spawner.DataLayer is { } name && !active.Contains(name));
-            (int run, int spawned, int disabled, int unservable) = (0, 0, 0, 0);
+            (int run, int spawned, int disabled, int unservable, int withoutPlace) = (0, 0, 0, 0, 0);
             foreach (DynamicLootSpawner spawner in runs.Where(spawner => spawner.DataLayer is null || active.Contains(spawner.DataLayer)))
             {
                 run++;
                 bool operatorSet = set.GetValueOrDefault(spawner) is not null;
-                foreach (DynamicLootPlacement placement in DynamicLootRuns.Run(spawner, free.SpawnerCount, random))
+                IReadOnlyList<DynamicLootPlacement> placements = DynamicLootRuns.Run(spawner, round, free.SpawnerCount, volumes, random, out int missing);
+                withoutPlace += missing;
+                foreach (DynamicLootPlacement placement in placements)
                 {
                     if (!operatorSet && !free.SpawnerClassEnabled(placement.Class))
                     {
@@ -248,7 +255,7 @@ public sealed class LootCatalog
                 }
             }
 
-            return new LootSpawnerCounts(all.Count, run, all.Count - run - layer, layer, spawned, disabled, unservable);
+            return new LootSpawnerCounts(all.Count, run, all.Count - run - layer, layer, spawned, disabled, unservable, withoutPlace);
         }
 
         // Containers at fixed places: each rolls the chance an operator rule sets, else the chance of its class's

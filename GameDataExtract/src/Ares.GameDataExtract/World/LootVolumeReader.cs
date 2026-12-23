@@ -12,18 +12,15 @@ namespace Ares.GameDataExtract.World;
 internal sealed record LootVolumeHulls(ImmutableArray<LootVolumeHull> Hulls, int FlatElements);
 
 /// <summary>
-/// Reads volumes placed in a map's persistent level as world-space hulls: the volume actor's brush component, the
-/// convex elements of its body setup (<c>AggGeom.ConvexElems</c>), each element's vertices moved by the element
+/// Reads volumes placed in a map's persistent level or in a cell as world-space hulls: the volume actor's brush component,
+/// the convex elements of its body setup (<c>AggGeom.ConvexElems</c>), each element's vertices moved by the element
 /// transform and the brush's world transform, and the bounding planes of their convex hull. Plane normals are rounded to
 /// 9 decimal places and distances to 4.
 /// </summary>
 internal static class LootVolumeReader
 {
-    /// <summary>Most convex elements a limiter's volume may have.</summary>
-    public const int LimiterMaxElements = 16;
-
-    /// <summary>Most convex elements a point-of-interest volume may have.</summary>
-    public const int PointOfInterestMaxElements = 64;
+    /// <summary>Most convex elements a volume may have.</summary>
+    private const int MaxElements = 64;
 
     private const int MinVertices = 4;
     private const int MaxVertices = 256;
@@ -38,14 +35,13 @@ internal static class LootVolumeReader
     private static readonly PackageObjectIndex s_bodySetup = PackageObjectIndex.FromScriptPath(CollisionObjectClasses.BodySetup);
     private static readonly Transform s_identity = new(Quaternion.Identity, default, Vector3D.One);
 
-    /// <summary>The hulls of each named volume actor of <paramref name="level"/>'s persistent level.</summary>
+    /// <summary>The hulls of each named volume actor <paramref name="level"/> places.</summary>
     /// <param name="scenes">Resolves the brush components' world transforms.</param>
-    /// <param name="level">The map package.</param>
+    /// <param name="level">The map package or a generated cell package.</param>
     /// <param name="names">Names of the volume actors.</param>
-    /// <param name="maxElements">Most convex elements a volume may have.</param>
     /// <param name="skipFlat">Leave out elements whose vertices all lie in one plane instead of failing on them.</param>
     /// <exception cref="InvalidDataException">A volume is missing, or its brush or body setup is not as expected.</exception>
-    public static IReadOnlyDictionary<string, LootVolumeHulls> Read(SceneResolver scenes, CookedPackage level, IReadOnlySet<string> names, int maxElements, bool skipFlat)
+    public static IReadOnlyDictionary<string, LootVolumeHulls> Read(SceneResolver scenes, CookedPackage level, IReadOnlySet<string> names, bool skipFlat)
     {
         Dictionary<string, ZenExport> actors = new(StringComparer.Ordinal);
         foreach (ZenExport export in level.Exports)
@@ -58,7 +54,7 @@ internal static class LootVolumeReader
 
         if (names.FirstOrDefault(name => !actors.ContainsKey(name)) is { } missing)
         {
-            throw new InvalidDataException($"The volume {missing} is not in the persistent level");
+            throw new InvalidDataException($"The volume {missing} is not in {level.Name}");
         }
 
         Dictionary<string, LootVolumeHulls> volumes = new(StringComparer.Ordinal);
@@ -68,10 +64,10 @@ internal static class LootVolumeReader
             ZenExport body = Single(level.ChildrenOf(brush.Index).Where(export => export.Class == s_bodySetup), name, "body setups");
             Transform world = scenes.WorldTransform(level, brush);
             BodySetupContents contents = BodySetupReader.Read(level, body);
-            if (contents.Spheres.Length + contents.Boxes.Length + contents.Capsules.Length != 0
-                || contents.ConvexElements.Length is 0 || contents.ConvexElements.Length > maxElements)
+            int others = contents.Spheres.Length + contents.Boxes.Length + contents.Capsules.Length;
+            if (others != 0 || contents.ConvexElements.Length is 0 or > MaxElements)
             {
-                throw new InvalidDataException($"{name}: the body setup has {contents.ConvexElements.Length} convex elements and other shapes");
+                throw new InvalidDataException($"{name}: the body setup has {contents.ConvexElements.Length} convex elements and {others} other shapes");
             }
 
             ImmutableArray<LootVolumeHull>.Builder hulls = ImmutableArray.CreateBuilder<LootVolumeHull>();

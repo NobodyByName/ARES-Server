@@ -14,11 +14,12 @@ namespace Ares.Common.GameData;
 
 /// <summary>
 /// Source-generated JSON metadata of the game data files: camelCase members, every constructor parameter without a
-/// default required, nullable annotations enforced, unknown members rejected, nulls written (so a nullable member
-/// without a default, which is required, reads back), and members computed from the others (properties without a
-/// setter) left out. Table row types are listed here with their own <see cref="JsonSerializableAttribute"/>; their only
-/// JSON attributes are the <see cref="JsonIgnoreAttribute"/>s of members that few rows have, which the others leave out,
-/// and the names of the kinds of a member that has several (<see cref="FirearmMechanism"/>).
+/// default required (one with a default can be left out), nullable annotations enforced, unknown members rejected, nulls
+/// written (so a nullable member without a default, which is required, reads back), and members computed from the others
+/// (properties without a setter) left out. Table row types are listed here with their own
+/// <see cref="JsonSerializableAttribute"/>; their only JSON attributes are the <see cref="JsonIgnoreAttribute"/>s of
+/// members that few rows have, which the others leave out, and the names of the kinds of a member that has several
+/// (<see cref="FirearmMechanism"/>).
 /// </summary>
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
@@ -68,6 +69,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(LootLimiter))]
 [JsonSerializable(typeof(DynamicLootSpawner))]
 [JsonSerializable(typeof(DynamicLootGroupEntry))]
+[JsonSerializable(typeof(DynamicLootValueGroup))]
 [JsonSerializable(typeof(DataLayer))]
 [JsonSerializable(typeof(MapGameMode))]
 [JsonSerializable(typeof(DoorPlacement))]

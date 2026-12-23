@@ -2,6 +2,7 @@ using Ares.Raid.World.Loot;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Raid.Tests.World;
 
@@ -9,7 +10,10 @@ public sealed class FreeStandingLootTests
 {
     private const int Seeds = 200;
 
-    private static readonly Lazy<string> s_round = new(() => TestGameData.Dam.Rounds[0].Name);
+    // A round of the Dam's groups that the Dam's regular round takes the content of.
+    private static readonly Lazy<string> s_content = new(() => TestGameData.Dam.DynamicLootGroups.SelectMany(group => group.Rounds).First(name => DynamicLootRuns.InRound([name], s_round!.Value)));
+
+    private static readonly Lazy<GameplayTagQuery> s_round = new(() => TestGameData.Dam.Rounds[0].ContentQuery);
 
     private static readonly Lazy<ReplicationContext> s_replication = new(() => new ScriptedPlayer().Worlds.Current!.State.Replication);
 
@@ -42,11 +46,11 @@ public sealed class FreeStandingLootTests
     [Fact]
     public void Only_the_groups_listing_the_round_activate_in_the_dam()
     {
-        DynamicLootGroup[] inRound = [.. TestGameData.Dam.DynamicLootGroups.Where(group => group.Rounds.Contains(s_round.Value))];
+        DynamicLootGroup[] inRound = [.. TestGameData.Dam.DynamicLootGroups.Where(group => group.Rounds.Contains(s_content.Value))];
         Assert.NotEmpty(inRound);
         Assert.All(inRound, group => Assert.Empty(group.ParentSelections));
         Assert.Equal(inRound, DynamicLootRuns.ActiveGroups(TestGameData.Dam.DynamicLootGroups, s_round.Value, new Random(1)));
-        Assert.DoesNotContain(DynamicLootRuns.ActiveGroups(TestGameData.Dam.DynamicLootGroups, s_round.Value, new Random(1)), group => group.Rounds.Contains("Coldsnap") && !group.Rounds.Contains(s_round.Value));
+        Assert.DoesNotContain(DynamicLootRuns.ActiveGroups(TestGameData.Dam.DynamicLootGroups, s_round.Value, new Random(1)), group => group.Rounds.Contains("Coldsnap") && !group.Rounds.Contains(s_content.Value));
     }
 
     [Fact]
@@ -58,7 +62,7 @@ public sealed class FreeStandingLootTests
         double active = 0;
         for (int seed = 1; seed <= Seeds; seed++)
         {
-            int count = DynamicLootRuns.ActiveGroups(clusters, "Extractor", new Random(seed)).Count;
+            int count = DynamicLootRuns.ActiveGroups(clusters, DynamicLootTests.RoundOf("Extractor"), new Random(seed)).Count;
             Assert.InRange(count, Math.Max(0, selection.Min - (selection.Of - clusters.Length)), Math.Min(clusters.Length, selection.Max));
             active += count;
         }
@@ -83,19 +87,27 @@ public sealed class FreeStandingLootTests
     [Fact]
     public void A_spawner_places_its_count_without_repeating_a_point_and_turns_only_when_it_says_so()
     {
+        // A random turn is for the spawner's own place: the points of a list keep theirs.
         DynamicLootSpawner cluster = Spawner("Cluster", s_enabled.Value, points: 11, count: 5, randomRotation: true);
-        DynamicLootSpawner fixedTurn = Spawner("Fixed", s_enabled.Value, points: 3);
+        DynamicLootSpawner turned = Spawner("Turned", s_enabled.Value, randomRotation: true);
+        HashSet<double> yaws = [];
         for (int seed = 1; seed <= Seeds; seed++)
         {
-            IReadOnlyList<DynamicLootPlacement> placements = DynamicLootRuns.Run(cluster, TestGameData.Raid.LootSpawn.SpawnerCount, new Random(seed));
+            IReadOnlyList<DynamicLootPlacement> placements = Run(cluster, seed);
             Assert.Equal(5, placements.Count);
             Assert.Equal(5, placements.Select(placement => placement.Location).Distinct().Count());
-            Assert.All(placements, placement => Assert.InRange(placement.Rotation.Yaw, 0, 360));
-            Assert.All(placements, placement => Assert.Equal((0.0, 0.0), (placement.Rotation.Pitch, placement.Rotation.Roll)));
+            Assert.All(placements, placement => Assert.Contains(cluster.Points, point => point.Location == placement.Location && point.Rotation == placement.Rotation));
 
-            DynamicLootPlacement single = Assert.Single(DynamicLootRuns.Run(fixedTurn, TestGameData.Raid.LootSpawn.SpawnerCount, new Random(seed)));
-            Assert.Contains(fixedTurn.Points, point => point.Location == single.Location && point.Rotation == single.Rotation);
+            Rotator rotation = Assert.Single(Run(turned, seed)).Rotation;
+            Assert.InRange(rotation.Yaw, 0, 360);
+            Assert.Equal((0.0, 0.0), (rotation.Pitch, rotation.Roll));
+            yaws.Add(rotation.Yaw);
         }
+
+        Assert.Equal(Seeds, yaws.Count);
+
+        static IReadOnlyList<DynamicLootPlacement> Run(DynamicLootSpawner spawner, int seed) =>
+            DynamicLootRuns.Run(spawner, s_round.Value, TestGameData.Raid.LootSpawn.SpawnerCount, null, new Random(seed), out _);
     }
 
     [Fact]
@@ -106,7 +118,7 @@ public sealed class FreeStandingLootTests
         LootCatalog catalog = Catalog(new FreeStandingLoot(groups, [], TestGameData.Raid.LootSpawn.SpawnerClasses.Contains, TestGameData.Raid.LootSpawn.SpawnerCount), LootSpawnRules.EverySocket);
 
         LootSpawnerCounts counts = catalog.Counts.Spawners;
-        Assert.Equal(new LootSpawnerCounts(5, 3, 1, 1, 1, 1, 1), counts);
+        Assert.Equal(new LootSpawnerCounts(5, 3, 1, 1, 1, 1, 1, 0), counts);
         LootContainer container = Assert.Single(catalog.Containers);
         Assert.Equal((LootContainerSource.Spawner, s_enabled.Value, (LootSocket?)null), (container.Source, container.Class.Container.Class, container.Socket));
         Assert.Equal(spawners[0].Points[0].Location, container.Location);
@@ -219,5 +231,5 @@ public sealed class FreeStandingLootTests
             randomRotation);
 
     private static DynamicLootGroup Group(string id, IReadOnlyList<string> path, int min, int max, IReadOnlyList<DynamicLootSpawner> spawners, IReadOnlyList<DynamicLootSelection>? selections = null, IReadOnlyList<string>? rounds = null) =>
-        new(id, path, rounds ?? [s_round.Value], min, max, spawners, selections ?? []);
+        new(id, path, rounds ?? [s_content.Value], min, max, spawners, selections ?? []);
 }

@@ -22,6 +22,9 @@ internal static class MapCells
             : throw new InvalidDataException($"{cell.PackageName} is not a cell of {mapPackage}");
     }
 
+    /// <summary>Whether <paramref name="package"/> is a level of <paramref name="mapPackage"/>: the map package itself (its persistent level) or one of its generated cells.</summary>
+    public static bool IsLevel(string package, string mapPackage) => package == mapPackage || package.StartsWith(Prefix(mapPackage), StringComparison.Ordinal);
+
     /// <summary>
     /// The cell's data layer, or <see langword="null"/> for a base-map cell. A cell of several layers is loaded when any of
     /// them is active, which a single name cannot express: ask only when the cell places something a table lists.

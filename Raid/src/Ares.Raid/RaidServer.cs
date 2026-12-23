@@ -249,6 +249,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
                     ["skipped_inactive_layer"] = loot.Spawners.InactiveLayer,
                     ["skipped_class_disabled"] = loot.Spawners.ClassDisabled,
                     ["skipped_class_unsupported"] = loot.Spawners.ClassUnsupported,
+                    ["skipped_no_place"] = loot.Spawners.WithoutPlace,
                 },
                 ["placed"] = Placed(loot.Placed),
                 ["seed"] = raid.Loot.Seed,

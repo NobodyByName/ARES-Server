@@ -24,7 +24,13 @@ internal static class SyntheticLootAreaScripts
         Class(types, "ULootPlacementLimiterComponent", "USceneComponent", "SocketGatheringMethod", "SocketGatheringRadius", "Volumes");
         Class(types, "FLootContainerLimitConfig", null, "bUnlimited", "Limit", "NumSpawned");
         Class(types, "AActorSpawner", "AActor", "Root", "ActorSpawnerComponent", "PlacementMethod", "RotationMethod", "bSpawnOnBeginPlay", "bUseRoundConfiguration",
-            "SpawnerMode", "RandomActorCount", "ActorType", "ActorTypes", "WeightedActorTypes");
+            "SpawnerMode", "RandomActorCount", "ActorType", "ActorTypes", "WeightedActorTypes", "RoundOptions", "Volumes", "MaxSpawnAttempts",
+            "MaxAllowedSurfaceTiltAngle", "bSpawnOnNavmeshInVolume", "bBoundingBoxOverlapCheck", "BoundingBoxOverlapLeeway", "VolumeNavmeshToUse",
+            "bRotateToSurfaceNormal", "RandomRotationRange");
+        Class(types, "APoweredActorSpawner", "AActorSpawner", "PowerOutConnections");
+        Class(types, "AActivityArea", "AActor", "Root", "GameplayTags", "Activities");
+        Class(types, "USimpleActivityContainer", "UObject", "ActivityMin", "ActivityMax", "Actors", "Value");
+        Class(types, "UDynamicThreaLevelActivityComponent", "UActorComponent", "bUseDefaultMapping", "ThreatLevelMapping", "FallbackThreatLevel");
         Class(types, "UActorSpawnerComponent", "USceneComponent", "PlacementMethod", "PlacementPointList");
         Class(types, "FActorSpawnerPoint", null, "Transform", "Weight", "bIsLocked");
         Class(types, "FActorSpawnerWeightedActorClass", null, "ActorType", "Weight");
@@ -38,6 +44,7 @@ internal static class SyntheticLootAreaScripts
         SyntheticLootScripts.Enum(enums, "EActorSpawnerPlacementMethod", "SpawnerLocation", "PointList", "Volumes");
         SyntheticLootScripts.Enum(enums, "EActorSpawnerRotationMethod", "SpawnerRotation", "Random");
         SyntheticLootScripts.Enum(enums, "EActorSpawnerMode", "RandomActor", "AllActors", "AllActorsAtOneLocation");
+        SyntheticLootScripts.Enum(enums, "EActorSpawnerVolumeType", "Cylinder", "Box");
     }
 
     /// <summary>Adds a class with reflected int members.</summary>

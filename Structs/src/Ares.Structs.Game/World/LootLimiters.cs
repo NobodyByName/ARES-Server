@@ -44,7 +44,7 @@ public readonly record struct LootVolumePlane(Vector3D Normal, double Distance);
 /// <param name="Planes">The hull's bounding planes.</param>
 public sealed record LootVolumeHull(IReadOnlyList<LootVolumePlane> Planes);
 
-/// <summary>A volume placed in the map's persistent level that a limiter covers.</summary>
+/// <summary>A volume placed in the map that a limiter covers.</summary>
 /// <param name="Actor">The volume actor.</param>
 /// <param name="Hulls">Its collision parts in world space; a point inside any part is inside the volume.</param>
 public sealed record LootLimiterVolume(string Actor, IReadOnlyList<LootVolumeHull> Hulls);

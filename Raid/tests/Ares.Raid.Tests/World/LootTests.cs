@@ -59,7 +59,7 @@ public sealed class LootTests
             unsupported,
         ];
 
-        LootCatalog catalog = new(TestGameData.Raid, new ScriptedPlayer().Worlds.Current!.State.Replication, sockets, TestGameData.Dam.LootSocketMeshes, TestGameData.Dam.Rounds[0].Name, ["DataLayer_Active"], 7, LootSpawnRules.EverySocket);
+        LootCatalog catalog = new(TestGameData.Raid, new ScriptedPlayer().Worlds.Current!.State.Replication, sockets, TestGameData.Dam.LootSocketMeshes, TestGameData.Dam.Rounds[0].ContentQuery, ["DataLayer_Active"], 7, LootSpawnRules.EverySocket);
         LootSpawnCounts counts = catalog.Counts;
         Assert.Equal((5, 2, 1, 1, 1, 1, 0, 0, 0), (counts.Sockets, counts.Spawned, counts.InactiveLayer, counts.NoContainerType, counts.Unsupported, counts.Classes, counts.SkippedByRoll, counts.SkippedByGroupCap, counts.SkippedByLimiter));
         Assert.Equal(2, counts.SpawnedByLootValue[PointOfInterestLootValue.Unknown]);

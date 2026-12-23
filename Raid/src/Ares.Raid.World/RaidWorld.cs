@@ -98,11 +98,12 @@ public sealed class RaidWorld
         State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer);
         ReplicationContext replication = worlds.Replication;
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
-        Loot = new LootCatalog(GameData, replication, round.Name, ActiveDataLayers, seed, worlds.LootRules);
-        LootStates = new LootStates(Loot, GameData.Items);
-        ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
         Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers };
+        LootSpawnRules lootRules = worlds.LootRules.ForRaid(round.ContentQuery, seed);
+        Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules, Collision is null ? null : new LootVolumePlacer(Collision, GameData.GroundMesh));
+        LootStates = new LootStates(Loot, GameData.Items);
+        ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2, Collision);
 
         // ARCs fly against the world without foliage: built now, while the raid is prepared, instead of at the first ARC's
@@ -134,7 +135,7 @@ public sealed class RaidWorld
         FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
         Rounds = new LaunchedRounds(Arcs, Collision, PlayerStartCapsule.Group, GameData.PlayerHitZones, SensedPlayers, ApplyRound);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit));
-        LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, worlds.LootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
+        LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, lootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
             GameData.Items.PickupBodies);
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,

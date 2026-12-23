@@ -6,6 +6,7 @@ using Ares.Raid.World.Loot;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Raid.Tests.World;
 
@@ -245,7 +246,7 @@ public sealed class LootSpawnSelectionTests
     {
         // A raid also lets the shipped loot rules decide some sockets (server and locker racks fill by group), so the
         // share is measured on whole raids.
-        string round = TestGameData.Dam.Rounds[0].Name;
+        GameplayTagQuery round = TestGameData.Dam.Rounds[0].ContentQuery;
         ReplicationContext replication = new ScriptedPlayer().Worlds.Current!.State.Replication;
         LootSpawnCounts[] raids = [.. Enumerable.Range(1, Seeds).Select(seed => new LootCatalog(TestGameData.Raid, replication, round, [], seed, LootSpawnRules.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn)).Counts)];
         Assert.All(raids, counts => Assert.Equal(s_damSockets.Value.Length, counts.Spawned + counts.SkippedByRoll + counts.SkippedByGroupCap + counts.SkippedByLimiter));
@@ -264,7 +265,7 @@ public sealed class LootSpawnSelectionTests
         LootSpawnCounts counts = raid.Loot.Counts;
 
         // The same raid with the Dam's rules and the shipped spawn settings given explicitly picks the same sockets.
-        string round = TestGameData.Dam.Rounds[raid.Seed % TestGameData.Dam.Rounds.Length].Name;
+        GameplayTagQuery round = TestGameData.Dam.Rounds[raid.Seed % TestGameData.Dam.Rounds.Length].ContentQuery;
         LootSpawnCounts dam = new LootCatalog(TestGameData.Raid, raid.State.Replication, round, raid.ActiveDataLayers, raid.Seed, LootSpawnRules.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn)).Counts;
         Assert.Equal((dam.Spawned, dam.SkippedByRoll, dam.SkippedByGroupCap, dam.SkippedByLimiter), (counts.Spawned, counts.SkippedByRoll, counts.SkippedByGroupCap, counts.SkippedByLimiter));
         Assert.True(counts.Spawned > 0);

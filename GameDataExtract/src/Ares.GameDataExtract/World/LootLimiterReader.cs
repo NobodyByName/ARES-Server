@@ -15,9 +15,12 @@ namespace Ares.GameDataExtract.World;
 /// Reads a map's loot placement limiters (<see cref="LootLimiter"/>): the <c>ALootPlacementLimiter</c> actors of the
 /// persistent level and the cells. An actor gives its <c>Limits</c> (gameplay tag to <c>FLootContainerLimitConfig</c>)
 /// and its label; its gatherer component (<c>ULootPlacementLimiterComponent</c>, attached to the actor's <c>Root</c>)
-/// the gathering method, radius and volumes, and the world transform. A member a block does not store stays unset.
-/// The volumes are persistent-level actors read as hulls (see <see cref="LootVolumeReader"/>). Locations are rounded to
-/// 2 decimal places and rotations to 3. Read every cell with <see cref="ReadCell"/>, then <see cref="Build"/>.
+/// the gathering method, radius and volumes, and the world transform: the component gathers around its own place, which
+/// can be moved and turned from the actor's. The game tests a point against that place, rotation and radius only, so the
+/// actor's scale does not matter. A member a block does not store stays unset. The volumes are actors of the persistent
+/// level or of a cell, read as hulls (see <see cref="LootVolumeReader"/>); volumes stored with another gathering method
+/// play no part and are left out. Locations are rounded to 2 decimal places and rotations to 3. Read every cell with
+/// <see cref="ReadCell"/>, then <see cref="Build"/>.
 /// </summary>
 internal sealed partial class LootLimiterReader
 {
@@ -27,7 +30,6 @@ internal sealed partial class LootLimiterReader
     private const string MethodEnum = "EEnvironmentalLootSocketGatheringMethod";
     private const int LocationDigits = 2;
     private const int RotationDigits = 3;
-    private const double ScaleTolerance = 1e-9;
     private const int MaxLimits = 64;
     private const int MaxVolumes = 64;
     private const int GameplayTagMembers = 1;
@@ -44,6 +46,10 @@ internal sealed partial class LootLimiterReader
         ("WithinBox", LootLimiterShape.Box),
         ("WithinVolume", LootLimiterShape.Volumes),
     ];
+
+    // The scene members a gatherer component may store.
+    private static readonly HashSet<int> s_componentSceneMembers =
+        [SceneComponentMembers.AttachParent, SceneComponentMembers.RelativeLocation, SceneComponentMembers.RelativeRotation, SceneComponentMembers.RelativeScale3D];
 
     private readonly SceneResolver _scenes;
     private readonly string _mapPackage;
@@ -71,13 +77,12 @@ internal sealed partial class LootLimiterReader
     public void ReadCell(MapCell cell, CookedPackage package)
     {
         string cellName = MapCells.Name(cell, _mapPackage);
-        string? dataLayer = MapCells.DataLayer(cell);
         foreach (ZenExport export in package.Exports.Where(export => export.Class == s_limiter))
         {
             string actor = ExportChains.PlacedActorName(package, export) ?? throw new InvalidDataException($"{package.Header.ExportPath(export.Index)} is not a placed actor");
             try
             {
-                _rows.Add(ReadLimiter(package, export, cellName, actor, dataLayer));
+                _rows.Add(ReadLimiter(package, export, cellName, actor, MapCells.DataLayer(cell)));
             }
             catch (InvalidDataException error)
             {
@@ -86,12 +91,24 @@ internal sealed partial class LootLimiterReader
         }
     }
 
-    /// <summary>The limiters ordered by cell and actor name (ordinal), with the hulls of their volumes from the persistent level <paramref name="level"/>.</summary>
+    /// <summary>
+    /// The limiters ordered by cell and actor name (ordinal), with the hulls of their volumes from the levels of
+    /// <paramref name="packages"/> that place them.
+    /// </summary>
     /// <exception cref="InvalidDataException">A volume does not decode as expected.</exception>
-    public ImmutableArray<LootLimiter> Build(CookedPackage level)
+    public ImmutableArray<LootLimiter> Build(PackageCache packages)
     {
-        HashSet<string> names = [.. _rows.SelectMany(row => row.Volumes)];
-        IReadOnlyDictionary<string, LootVolumeHulls> volumes = LootVolumeReader.Read(_scenes, level, names, LootVolumeReader.LimiterMaxElements, skipFlat: false);
+        Dictionary<VolumeActor, LootVolumeHulls> volumes = [];
+        foreach (IGrouping<string, VolumeActor> level in _rows.SelectMany(row => row.Volumes).Distinct().GroupBy(volume => volume.Package, StringComparer.Ordinal))
+        {
+            CookedPackage package = packages.Load(level.Key) ?? throw new InvalidDataException($"{level.Key} is not in the game archives");
+            HashSet<string> names = [.. level.Select(volume => volume.Actor)];
+            foreach ((string name, LootVolumeHulls hulls) in LootVolumeReader.Read(_scenes, package, names, skipFlat: false))
+            {
+                volumes[new VolumeActor(level.Key, name)] = hulls;
+            }
+        }
+
         return [.. _rows
             .OrderBy(row => row.Cell, StringComparer.Ordinal)
             .ThenBy(row => row.Actor, StringComparer.Ordinal)
@@ -104,7 +121,7 @@ internal sealed partial class LootLimiterReader
                 row.Location,
                 row.Rotation,
                 row.Radius,
-                [.. row.Volumes.Select(volume => new LootLimiterVolume(volume, volumes[volume].Hulls))],
+                [.. row.Volumes.Select(volume => new LootLimiterVolume(volume.Actor, volumes[volume].Hulls))],
                 row.Limits))];
     }
 
@@ -134,8 +151,8 @@ internal sealed partial class LootLimiterReader
             throw new InvalidDataException($"unexpected components ({string.Join(", ", own)})");
         }
 
-        (byte? method, double? radius, string[] volumes, int? parent) = ReadComponent(package, component);
-        if (parent != rootValue)
+        (byte? method, double? radius, VolumeActor[] volumes, SceneMembers gatherer) = ReadComponent(package, component);
+        if (gatherer.Parent != rootValue)
         {
             throw new InvalidDataException("the gatherer component is not attached to Root");
         }
@@ -147,19 +164,15 @@ internal sealed partial class LootLimiterReader
             throw new InvalidDataException(rootParent != 0 ? "Root has an attach parent" : "a sphere or box limiter lost its attach parent in the cook");
         }
 
-        Transform world = TransformMath.Compose(TransformMath.FromParts(default, default, Vector3D.One), _scenes.WorldTransform(package, root));
-        if (Math.Abs(world.Scale3D.X - 1) > ScaleTolerance || Math.Abs(world.Scale3D.Y - 1) > ScaleTolerance || Math.Abs(world.Scale3D.Z - 1) > ScaleTolerance)
+        Transform place = TransformMath.FromParts(gatherer.Location ?? default, gatherer.Rotation ?? default, gatherer.Scale ?? Vector3D.One);
+        Transform world = TransformMath.Compose(place, _scenes.WorldTransform(package, root));
+        if (shape == LootLimiterShape.Volumes && volumes.Length == 0)
         {
-            throw new InvalidDataException("scaled limiter");
-        }
-
-        if ((shape == LootLimiterShape.Volumes) != (volumes.Length > 0))
-        {
-            throw new InvalidDataException($"method {method} with {volumes.Length} volumes");
+            throw new InvalidDataException("a volume limiter without volumes");
         }
 
         return new Row(cell, actor, label, dataLayer, shape, DecimalRounding.Round(world.Translation, LocationDigits),
-            DecimalRounding.Round(TransformMath.ToRotator(world.Rotation), RotationDigits), radius, volumes, limits);
+            DecimalRounding.Round(TransformMath.ToRotator(world.Rotation), RotationDigits), radius, shape == LootLimiterShape.Volumes ? volumes : [], limits);
     }
 
     /// <summary>The <c>Limits</c> map: per gameplay tag, the members the entry stores (the others unset).</summary>
@@ -199,15 +212,16 @@ internal sealed partial class LootLimiterReader
         return limits;
     }
 
-    /// <summary>Gathering method and radius (null when not stored), volume actor names and attach parent of a gatherer component.</summary>
-    private (byte? Method, double? Radius, string[] Volumes, int? Parent) ReadComponent(CookedPackage package, ZenExport export)
+    /// <summary>Gathering method and radius (null when not stored), volume actors and scene members of a gatherer component.</summary>
+    private (byte? Method, double? Radius, VolumeActor[] Volumes, SceneMembers Scene) ReadComponent(CookedPackage package, ZenExport export)
     {
-        UnversionedHeader header = UnversionedHeader.Read(package.Data, CookedPackage.StartOf(export));
+        SceneMembers scene = ScenePart.Read(package, export, _component.Count, NativeTail.None);
+        UnversionedHeader header = scene.Header;
         int methodIndex = _component.Index("SocketGatheringMethod");
         int radiusIndex = _component.Index("SocketGatheringRadius");
         int volumesIndex = _component.Index("Volumes");
-        int parentIndex = _component.Count + SceneComponentMembers.AttachParent;
-        if (header.Members.Any(member => member.Index != methodIndex && member.Index != radiusIndex && member.Index != volumesIndex && member.Index != parentIndex))
+        if (header.Members.Any(member => member.Index != methodIndex && member.Index != radiusIndex && member.Index != volumesIndex
+            && !s_componentSceneMembers.Contains(member.Index - _component.Count)))
         {
             throw new InvalidDataException($"component members ({string.Join(", ", header.Members.Select(member => member.Index))})");
         }
@@ -215,7 +229,7 @@ internal sealed partial class LootLimiterReader
         PlacedActorValues values = new(package, export, header);
         byte? method = header.Contains(methodIndex) ? header.IsNonZero(methodIndex) ? values.Byte() : (byte)0 : null;
         double? radius = header.Contains(radiusIndex) ? header.IsNonZero(radiusIndex) ? values.Double() : 0.0 : null;
-        List<string> volumes = [];
+        List<VolumeActor> volumes = [];
         if (header.IsNonZero(volumesIndex))
         {
             int count = values.Count(MaxVolumes);
@@ -225,18 +239,17 @@ internal sealed partial class LootLimiterReader
                 string asset = values.Name();
                 string subPath = SubPath(package, values);
                 Match match = VolumePath().Match(subPath);
-                if (volumePackage != _mapPackage || asset != _mapPackage[(_mapPackage.LastIndexOf('/') + 1)..] || !match.Success)
+                if (!MapCells.IsLevel(volumePackage, _mapPackage) || asset != _mapPackage[(_mapPackage.LastIndexOf('/') + 1)..] || !match.Success)
                 {
-                    throw new InvalidDataException($"volume {volumePackage} {asset} {subPath} is not a persistent level actor");
+                    throw new InvalidDataException($"volume {volumePackage} {asset} {subPath} is not an actor of the map");
                 }
 
-                volumes.Add(match.Groups[1].Value);
+                volumes.Add(new VolumeActor(volumePackage, match.Groups[1].Value));
             }
         }
 
-        int? parent = header.IsNonZero(parentIndex) ? values.Reference() : null;
-        return values.Remaining == ComponentNativeData.HeadSize && (method is null || method < s_methods.Length)
-            ? (method, radius, [.. volumes], parent)
+        return values.Offset == scene.ScenePartOffset && (method is null || method < s_methods.Length)
+            ? (method, radius, [.. volumes], scene)
             : throw new InvalidDataException("the component block does not end where expected");
     }
 
@@ -284,6 +297,9 @@ internal sealed partial class LootLimiterReader
         Vector3D Location,
         Rotator Rotation,
         double? Radius,
-        string[] Volumes,
+        VolumeActor[] Volumes,
         LootLimit[] Limits);
+
+    // A volume actor by the level package that places it.
+    private readonly record struct VolumeActor(string Package, string Actor);
 }

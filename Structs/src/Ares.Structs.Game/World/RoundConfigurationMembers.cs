@@ -5,6 +5,12 @@ namespace Ares.Structs.Game.World;
 /// <summary>The round configuration assets the map tables read for each map.</summary>
 public static class RoundConfigurationAssets
 {
+    /// <summary>
+    /// Gameplay tag family of the round configurations: activities list the rounds they are for as content tags of this
+    /// family, and a round's content query (<see cref="RoundConfiguration.ContentQuery"/>) says which of them it takes.
+    /// </summary>
+    public const string ContentTagFamily = "RoundConfiguration.";
+
     /// <summary>The Spearmint round configuration.</summary>
     public const string Spearmint = "/Game/Pioneer/GameMode/RoundConfiguration/DA_RoundConfiguration_Spearmint";
 

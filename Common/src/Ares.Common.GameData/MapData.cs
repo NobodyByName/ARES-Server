@@ -48,6 +48,13 @@ public sealed class MapData
         }
 
         DynamicLootGroups = [.. content.DynamicLootGroups.Select(group => group.Resolve(DynamicLootSpawners))];
+        HashSet<string> areas = [.. PointsOfInterest.Select(area => area.Actor)];
+        if (content.DynamicLootValues.FirstOrDefault(group => group.Areas.Any(area => !areas.Contains(area.Actor))) is { } groupWithoutArea)
+        {
+            throw Malformed($"dynamic loot value group {groupWithoutArea.Id} names an area that is no point of interest");
+        }
+
+        DynamicLootValues = content.DynamicLootValues;
         ArcSpawnNodes = ArcSpawnTables.Problem(content.ArcSpawnNodes) is { } spawnProblem ? throw Malformed(spawnProblem) : content.ArcSpawnNodes;
         Doors = content.Doors;
         ExploitPreventionAreas = content.ExploitPreventionAreas;
@@ -149,6 +156,9 @@ public sealed class MapData
 
     /// <summary>The groups that pick which dynamic loot spawners run, with their spawners resolved.</summary>
     public ImmutableArray<DynamicLootGroup> DynamicLootGroups { get; }
+
+    /// <summary>The groups that pick which points of interest get another loot value for a raid.</summary>
+    public ImmutableArray<DynamicLootValueGroup> DynamicLootValues { get; }
 
     /// <summary>
     /// The nodes of the activity tree that pick the ARC spawners, as trees: <see cref="ArcSpawnNode.Subnodes"/> indexes this

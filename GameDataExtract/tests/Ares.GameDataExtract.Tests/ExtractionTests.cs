@@ -69,7 +69,7 @@ public sealed class ExtractionTests : IDisposable
             MapTables.PlayerStarts(GameNames.Maps.Dam),
             MapTables.Ladders(GameNames.Maps.Dam), MapTables.LadderLogic(GameNames.Maps.Dam), MapTables.ZiplineLines(GameNames.Maps.Dam),
             MapTables.ZiplineLaunchers(GameNames.Maps.Dam), MapTables.PointsOfInterest(GameNames.Maps.Dam), MapTables.LootLimiters(GameNames.Maps.Dam),
-            MapTables.DynamicLootSpawners(GameNames.Maps.Dam), MapTables.DynamicLootGroups(GameNames.Maps.Dam),
+            MapTables.DynamicLootSpawners(GameNames.Maps.Dam), MapTables.DynamicLootGroups(GameNames.Maps.Dam), MapTables.DynamicLootValues(GameNames.Maps.Dam),
             GameTables.DodgeRolls, GameTables.VaultDefinitions, GameTables.HeavyLandingLevels, GameTables.RecoveryLandingLevels,
             GameTables.GraphStateTags, GameTables.CharacterGraph, GameTables.SnapHookItem, GameTables.SprintBurstCurve, GameTables.GameplayTags,
             GameTables.LootContainerTypes, GameTables.LootContainerClasses, GameTables.StaticValueLootTables, GameTables.SkillLootTables,
@@ -107,6 +107,7 @@ public sealed class ExtractionTests : IDisposable
         Assert.Empty(data.ReadTable(MapTables.LootLimiters(GameNames.Maps.Dam), GameDataJsonContext.Default.LootLimiter));
         Assert.Empty(data.ReadTable(MapTables.DynamicLootSpawners(GameNames.Maps.Dam), GameDataJsonContext.Default.DynamicLootSpawner));
         Assert.Empty(data.ReadTable(MapTables.DynamicLootGroups(GameNames.Maps.Dam), GameDataJsonContext.Default.DynamicLootGroupEntry));
+        Assert.Empty(data.ReadTable(MapTables.DynamicLootValues(GameNames.Maps.Dam), GameDataJsonContext.Default.DynamicLootValueGroup));
         MapCollision map;
         using (FileStream stream = data.OpenFile(collision))
         {

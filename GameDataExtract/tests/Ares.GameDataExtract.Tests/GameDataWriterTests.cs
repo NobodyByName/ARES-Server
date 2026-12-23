@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Ares.Common.GameData;
 using Ares.GameDataExtract.Output;
 using Ares.Structs.Core;
+using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Tests;
 
@@ -121,6 +122,23 @@ public sealed class GameDataWriterTests : IDisposable
         Assert.Contains("\"label\": null", File.ReadAllText(Path.Combine(output, Table)), StringComparison.Ordinal);
         Assert.Contains("\"note\": null", File.ReadAllText(Path.Combine(output, Table)), StringComparison.Ordinal);
         Assert.Equal(shelves, GameDataDirectory.Open(output).ReadTable(Table, WriterTestContext.Default.Shelf));
+    }
+
+    [Fact]
+    public void Loot_rows_leave_out_optional_members_with_their_default_and_read_back()
+    {
+        string output = Path.Combine(_directory, "out");
+        GameDataWriter writer = new(output);
+        PointOfInterest plain = new("Plain", null, null, PointOfInterestLootValue.Low, [], []);
+        PointOfInterest dynamic = plain with { Actor = "Dynamic", DynamicLootValue = true };
+
+        writer.WriteTable(Table, [plain, dynamic], GameDataJsonContext.Default.PointOfInterest);
+        writer.WriteManifest(GameBuild.GameDataBuildId, "2026110201");
+
+        string text = File.ReadAllText(Path.Combine(output, Table));
+        Assert.Equal(2, text.Split("\"name\": null").Length - 1);
+        Assert.Equal(1, text.Split("\"dynamicLootValue\"").Length - 1);
+        Assert.Equal([false, true], GameDataDirectory.Open(output).ReadTable(Table, GameDataJsonContext.Default.PointOfInterest).Select(area => area.DynamicLootValue));
     }
 
     [Theory]

@@ -9,6 +9,7 @@ using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Raid.Tests.World;
 
@@ -17,7 +18,7 @@ public sealed class LootRuleTests : IDisposable
 {
     private const int Seed = 7;
 
-    private static readonly Lazy<string> s_round = new(() => TestGameData.Dam.Rounds[0].Name);
+    private static readonly Lazy<GameplayTagQuery> s_round = new(() => TestGameData.Dam.Rounds[0].ContentQuery);
 
     private static readonly Lazy<ReplicationContext> s_replication = new(() => new ScriptedPlayer().Worlds.Current!.State.Replication);
 
@@ -221,7 +222,7 @@ public sealed class LootRuleTests : IDisposable
         HashSet<string> ran = [.. before.Containers.Where(container => container.Source == LootContainerSource.Spawner).Select(container => container.Id!)];
         Assert.NotEmpty(ran);
         // Only the round's groups can run a spawner, a set chance included.
-        HashSet<DynamicLootSpawner> inRound = [.. TestGameData.Dam.DynamicLootGroups.Where(group => group.Rounds.Contains(s_round.Value, StringComparer.Ordinal)).SelectMany(group => group.Spawners)];
+        HashSet<DynamicLootSpawner> inRound = [.. TestGameData.Dam.DynamicLootGroups.Where(group => DynamicLootRuns.InRound(group.Rounds, s_round.Value)).SelectMany(group => group.Spawners)];
         DynamicLootSpawner idle = inRound.First(spawner => spawner.DataLayer is null && (spawner.Count ?? TestGameData.Raid.LootSpawn.SpawnerCount) > 0
             && !ran.Contains(LootContainerIds.Of(spawner)) && spawner.Classes.All(entry => LootSocketClasses.Served(TestGameData.Loot, entry.Class) is not null));
         string idleId = LootContainerIds.Of(idle);

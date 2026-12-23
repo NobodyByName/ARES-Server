@@ -97,6 +97,13 @@ public static partial class MapTables
     public static string DynamicLootGroups(string mapName) => GameDataFiles.MapFile(mapName, "dynamic-loot-groups.json");
 
     /// <summary>
+    /// The groups that pick which of the map's points of interest get another loot value for a raid
+    /// (<see cref="DynamicLootValueGroup"/>), ordered by activity container; a directory without the table has none.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string DynamicLootValues(string mapName) => GameDataFiles.MapFile(mapName, "dynamic-loot-values.json");
+
+    /// <summary>
     /// The nodes of the map's activity tree that pick its ARC spawners (<see cref="ArcSpawnNode"/>), in the map's order;
     /// <see cref="ArcSpawnNode.Subnodes"/> indexes this table. Every subnode takes part in a node's draw, so those that lead
     /// to no spawner are listed too, without subnodes and containers.

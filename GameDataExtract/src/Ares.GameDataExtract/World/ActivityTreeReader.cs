@@ -1,208 +1,231 @@
 using System.Collections.Immutable;
 using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
+using Ares.Structs.Core.Assets;
+using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
 
+/// <summary>The loot groups of a map's activity trees.</summary>
+/// <param name="Spawners">The groups that pick which dynamic loot spawners run.</param>
+/// <param name="LootValues">The groups that pick which points of interest get another loot value.</param>
+internal sealed record ActivityTreeLoot(ImmutableArray<DynamicLootGroupEntry> Spawners, ImmutableArray<DynamicLootValueGroup> LootValues);
+
 /// <summary>
-/// Reads the groups that pick which dynamic loot spawners run (<see cref="DynamicLootGroupEntry"/>) from the world
-/// activity tree of a map's persistent level: the <c>UActivityNode</c> trees of the <c>ActivityArea</c> actors and
-/// their <c>UActorSpawnerActivityContainer</c> activities. A container that lists loot spawners is a group: its
-/// <c>SpawnersMin</c>/<c>SpawnersMax</c>, the spawners it lists (soft paths into the persistent level), the titles of
-/// the node path from the root, the round configurations every node of the path applies to (<c>ContentTags</c>), and
-/// the nodes above it that choose only some of their subnodes. Groups are ordered by container export.
+/// Reads the loot groups of a map's activity trees: the <c>UActivityNode</c> trees under the root each activity area
+/// names. An area's whole tree is in the area's own level, which can be the persistent level or a generated cell. An
+/// <c>UActorSpawnerActivityContainer</c> that lists loot spawners is a <see cref="DynamicLootGroupEntry"/>, an
+/// <c>USimpleActivityContainer</c> that lists points of interest whose loot value a raid sets a
+/// <see cref="DynamicLootValueGroup"/>. A group gets the range of its container, the actors it lists (soft paths into the
+/// map's levels), the titles of the node path from the root, the round configurations every node of the path applies to
+/// (<c>ContentTags</c>), and the nodes above it that choose only some of their subnodes. Groups are ordered by level, then
+/// by container export.
 /// </summary>
 internal sealed class ActivityTreeReader
 {
-    /// <summary>Gameplay tag family of the round configurations a node applies to.</summary>
-    private const string RoundPrefix = "RoundConfiguration.";
+    private const string AreaClass = "AActivityArea";
+    private const string RootMember = "Activities";
+    private const string SpawnerContainerClass = "UActorSpawnerActivityContainer";
+    private const string SpawnerConfigStruct = "FActorSpawnerContainerConfig";
+    private const string SimpleContainerClass = "USimpleActivityContainer";
+    private const string LevelPrefix = ExportChains.PersistentLevel + ".";
 
-    private const string ContainerClass = "UActorSpawnerActivityContainer";
-    private const string ConfigStruct = "FActorSpawnerContainerConfig";
-    private const string AreaPrefix = "ActivityArea";
-    private const int NodeChainLength = 4;
-    private const int ContainerChainLength = 5;
-    private const int MaxSpawnerConfigs = 1024;
-    private const int SoftPathNamesSize = 16;
-    private const int MaxContainerTail = 4;
+    // Names of an export's chain down to its activity area: the world, its level and the area.
+    private const int AreaDepth = 3;
 
-    private static readonly PackageObjectIndex s_container = PackageObjectIndex.FromScriptPath("/Script/Angelscript.ActorSpawnerActivityContainer");
+    private static readonly PackageObjectIndex s_area = PackageObjectIndex.FromScriptPath("/Script/Angelscript.ActivityArea");
+    private static readonly PackageObjectIndex s_spawnerContainer = PackageObjectIndex.FromScriptPath("/Script/Angelscript.ActorSpawnerActivityContainer");
+    private static readonly PackageObjectIndex s_simpleContainer = PackageObjectIndex.FromScriptPath("/Script/Angelscript.SimpleActivityContainer");
 
+    private readonly string _mapPackage;
     private readonly ActivityNodeReader _nodes;
-    private readonly ScriptMemberChain _container;
-    private readonly ScriptMemberChain _config;
+    private readonly StructSchema _area;
+    private readonly StructSchema _spawnerContainer;
+    private readonly StructSchema _simpleContainer;
 
-    /// <summary>A reader with the member chains of <paramref name="layouts"/>.</summary>
+    /// <summary>A reader for the levels of map package <paramref name="mapPackage"/>, with the member chains of <paramref name="layouts"/>.</summary>
     /// <exception cref="InvalidDataException">A class or struct the reader needs changed.</exception>
-    public ActivityTreeReader(ScriptLayouts layouts)
+    public ActivityTreeReader(ScriptLayouts layouts, string mapPackage)
     {
+        _mapPackage = mapPackage;
         _nodes = new ActivityNodeReader(layouts);
-        _container = ScriptMemberChain.OfLeading(layouts, ContainerClass, "SpawnersMin", "SpawnersMax", "SpawnerConfigs");
-        _config = ScriptMemberChain.OfLeading(layouts, ConfigStruct, "Spawner");
+        ScriptMemberChain.ExpectReflected(layouts, AreaClass, "Root", "GameplayTags", RootMember);
+        ScriptMemberChain.ExpectReflected(layouts, SpawnerContainerClass, "SpawnersMin", "SpawnersMax", "SpawnerConfigs");
+        ScriptMemberChain.ExpectReflected(layouts, SpawnerConfigStruct, "Spawner");
+        ScriptMemberChain.ExpectReflected(layouts, SimpleContainerClass, "ActivityMin", "ActivityMax", "Actors", "Value");
+        ScriptTypeSchemas schemas = layouts.Schemas();
+        _area = schemas.Of(AreaClass);
+        _spawnerContainer = schemas.Of(SpawnerContainerClass);
+        _simpleContainer = schemas.Of(SimpleContainerClass);
+    }
+
+    /// <summary>The names of the round configurations <paramref name="tags"/> are for.</summary>
+    /// <exception cref="InvalidDataException">A tag is no round configuration.</exception>
+    public static IEnumerable<string> RoundNames(IEnumerable<string> tags) => tags.Select(tag => tag.StartsWith(RoundConfigurationAssets.ContentTagFamily, StringComparison.Ordinal)
+        ? tag[RoundConfigurationAssets.ContentTagFamily.Length..]
+        : throw new InvalidDataException($"{tag} is not a round configuration"));
+
+    /// <summary>The loot groups of the activity trees in <paramref name="levels"/>.</summary>
+    /// <param name="levels">The map package and its generated cells.</param>
+    /// <param name="spawners">The map's loot spawner table (actor names must be unique).</param>
+    /// <param name="lootValue">
+    /// The loot value a point of interest gets when an activity sets a value on it, by actor name; null for an actor that is
+    /// no point of interest whose loot value a raid sets.
+    /// </param>
+    /// <exception cref="InvalidDataException">A node or container does not decode, or a group is not as the loot expects.</exception>
+    public ActivityTreeLoot Read(IEnumerable<CookedPackage> levels, IReadOnlyList<DynamicLootSpawner> spawners, Func<string, int, PointOfInterestLootValue?> lootValue)
+    {
+        Dictionary<string, int> spawnerIndex = spawners.Index().ToDictionary(entry => entry.Item.Actor, entry => entry.Index, StringComparer.Ordinal);
+        List<DynamicLootGroupEntry> groups = [];
+        List<DynamicLootValueGroup> values = [];
+        foreach (Activity activity in levels.SelectMany(Activities))
+        {
+            if (activity.Container.Class == s_spawnerContainer)
+            {
+                PropertyBag container = ActivityNodeReader.Properties(activity.Level, activity.Container, _spawnerContainer);
+                IEnumerable<object> listed = container.Get<object[]>("SpawnerConfigs", []).Cast<PropertyBag>().Select(config => config.Get<object>("Spawner", SoftObjectPath.Null));
+                if (Pick(activity, listed, container.Get("SpawnersMin", 0), container.Get("SpawnersMax", 0),
+                    name => spawnerIndex.TryGetValue(name, out int index) ? index : (int?)null) is { } pick)
+                {
+                    groups.Add(new DynamicLootGroupEntry(activity.Id, activity.Titles, Rounds(activity), pick.Min, pick.Max, [.. pick.Members.Distinct().Order()], Selections(activity)));
+                }
+            }
+            else if (activity.Container.Class == s_simpleContainer)
+            {
+                PropertyBag container = ActivityNodeReader.Properties(activity.Level, activity.Container, _simpleContainer);
+                int set = container.Get("Value", 0);
+                if (Pick(activity, container.Get<object[]>("Actors", []), container.Get("ActivityMin", 0), container.Get("ActivityMax", 0),
+                    name => lootValue(name, set) is { } value ? (Actor: name, Value: value) : ((string Actor, PointOfInterestLootValue Value)?)null) is { } pick)
+                {
+                    values.Add(new DynamicLootValueGroup(activity.Id, activity.Titles, Rounds(activity), pick.Min, pick.Max,
+                        [.. pick.Members.Select(member => new DynamicLootValueArea(member.Actor, member.Value))], Selections(activity)));
+                }
+            }
+        }
+
+        // The groups and the nodes above them are told apart by their names in the area.
+        IEnumerable<string> ids = groups.Select(group => group.Id).Concat(values.Select(group => group.Id));
+        return ids.GroupBy(id => id, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } repeated
+            ? throw new InvalidDataException($"Several loot groups are named {repeated.Key}")
+            : new ActivityTreeLoot([.. groups], [.. values]);
+    }
+
+    /// <summary>The activity containers under the roots of a level's activity areas, in export order.</summary>
+    private IEnumerable<Activity> Activities(CookedPackage level)
+    {
+        SortedDictionary<int, Activity> activities = [];
+        foreach (ZenExport area in level.Exports.Where(export => export.Class == s_area))
+        {
+            ObjectReference root = SchemaPrefix.Read(level, area, _area, [RootMember]).Get(RootMember, default(ObjectReference));
+            if (!root.IsNull)
+            {
+                Collect(root.Value - 1, []);
+            }
+        }
+
+        return activities.Values;
+
+        void Collect(int index, ImmutableArray<(string Name, ActivityNode Node)> above)
+        {
+            ZenExport export = index >= 0 && index < level.Exports.Count && level.Exports[index].Class == ActivityNodeReader.ScriptClass
+                ? level.Exports[index]
+                : throw new InvalidDataException($"{level.Name}: an activity area or node lists an object that is not an activity node");
+            string name = string.Join('.', ExportChains.Chain(level, export).Skip(AreaDepth));
+            if (above.Any(node => node.Name == name))
+            {
+                throw new InvalidDataException($"{level.Name}: the activity node {name} is below itself");
+            }
+
+            ImmutableArray<(string Name, ActivityNode Node)> path = above.Add((name, _nodes.Read(level, export)));
+            foreach ((int position, int container) in path[^1].Node.Activities.Index())
+            {
+                if (!activities.TryAdd(container, new Activity(level, level.Exports[container], position, path)))
+                {
+                    throw new InvalidDataException($"{level.Name}: the activity container {level.Exports[container].Name} of {name} is listed twice");
+                }
+            }
+
+            foreach (int subnode in path[^1].Node.Subnodes)
+            {
+                Collect(subnode, path);
+            }
+        }
     }
 
     /// <summary>
-    /// The groups of the activity tree in <paramref name="level"/> over the spawner table <paramref name="spawners"/>
-    /// (actor names must be unique), checking that no cell in <paramref name="cells"/> holds activity objects.
+    /// The range and members of a container among the actors it lists: those <paramref name="member"/> knows, or
+    /// <see langword="null"/> when it knows none.
     /// </summary>
-    /// <exception cref="InvalidDataException">A node or container does not decode, or a group is not as the spawners expect.</exception>
-    public ImmutableArray<DynamicLootGroupEntry> Read(CookedPackage level, IEnumerable<CookedPackage> cells, IReadOnlyList<DynamicLootSpawner> spawners)
+    private (int Min, int Max, T[] Members)? Pick<T>(Activity activity, IEnumerable<object> listed, int min, int max, Func<string, T?> member)
+        where T : struct
     {
-        if (cells.FirstOrDefault(cell => cell.Exports.Any(export => export.Class == ActivityNodeReader.ScriptClass || export.Class == s_container)) is { } outside)
+        T?[] members = [.. listed.Cast<SoftObjectPath>().Select(path => ActorName(activity, path) is { } name ? member(name) : null)];
+        T[] known = [.. members.OfType<T>()];
+        if (known.Length == 0)
         {
-            throw new InvalidDataException($"{outside.Name}: activity nodes or containers outside the persistent level");
+            return null;
         }
 
-        Dictionary<int, (string Area, ActivityNode Node)> nodes = [];
-        SortedDictionary<int, (string Area, string Node, int Min, int Max, string[] Spawners)> containers = [];
-        foreach (ZenExport export in level.Exports)
+        if (activity.Path.Any(entry => entry.Node.ActivationEvent is not null))
         {
-            IReadOnlyList<string> chain = ExportChains.Chain(level, export);
-            switch (chain.Count)
+            throw new InvalidDataException($"{activity.Id}: a node on its path waits for a session event, which a loot group cannot");
+        }
+
+        if (known.Length != members.Length)
+        {
+            // Only a container that takes everything it lists may drop its actors of other kinds.
+            if (min != members.Length || max != members.Length)
             {
-                case NodeChainLength when chain[2].StartsWith(AreaPrefix, StringComparison.Ordinal) && export.Class == ActivityNodeReader.ScriptClass:
-                    nodes[export.Index] = (chain[2], _nodes.Read(level, export));
-                    break;
-                case ContainerChainLength when chain[2].StartsWith(AreaPrefix, StringComparison.Ordinal) && export.Class == s_container:
-                    (int min, int max, string[] names) = ReadContainer(level, export);
-                    containers[export.Index] = (chain[2], chain[3], min, max, names);
-                    break;
+                throw new InvalidDataException($"{activity.Id}: a container that lists loot and other actors picks only some of them");
             }
+
+            min = max = known.Length;
         }
 
-        Dictionary<string, int> spawnerIndex = new(StringComparer.Ordinal);
-        for (int i = 0; i < spawners.Count; i++)
-        {
-            spawnerIndex[spawners[i].Actor] = i;
-        }
-
-        return [.. Groups(nodes, containers, spawnerIndex)];
+        return min >= 0 && min <= max && max <= known.Length
+            ? (min, max, known)
+            : throw new InvalidDataException($"{activity.Id}: container range {min}-{max} of {known.Length}");
     }
 
-    private static IEnumerable<DynamicLootGroupEntry> Groups(
-        Dictionary<int, (string Area, ActivityNode Node)> nodes,
-        SortedDictionary<int, (string Area, string Node, int Min, int Max, string[] Spawners)> containers,
-        Dictionary<string, int> spawnerIndex)
+    /// <summary>The name of the map's actor <paramref name="path"/> leads to, or <see langword="null"/> for none.</summary>
+    private string? ActorName(Activity activity, SoftObjectPath path) => path.IsNull ? null
+        : MapCells.IsLevel(path.PackageName, _mapPackage) && path.SubPath.Length > LevelPrefix.Length && path.SubPath.StartsWith(LevelPrefix, StringComparison.Ordinal)
+            ? path.SubPath[LevelPrefix.Length..]
+            : throw new InvalidDataException($"{activity.Id}: {path.Path} is not an actor of the map");
+
+    /// <summary>The rounds every node of the path applies to; a node without content tags applies to all of them.</summary>
+    private static string[] Rounds(Activity activity)
     {
-        Dictionary<int, int> parents = [];
-        foreach ((int index, (_, ActivityNode node)) in nodes)
+        HashSet<string>? rounds = null;
+        foreach (IReadOnlyList<string> tags in activity.Path.Select(entry => entry.Node.ContentTags).Where(tags => tags.Count > 0))
         {
-            foreach (int child in node.Subnodes)
-            {
-                parents[child] = index;
-            }
+            rounds = rounds is null ? new HashSet<string>(tags, StringComparer.Ordinal) : [.. rounds.Intersect(tags, StringComparer.Ordinal)];
         }
 
-        Dictionary<(string, string), int> byName = nodes.ToDictionary(pair => (pair.Value.Area, pair.Value.Node.Name), pair => pair.Key);
-        foreach ((int containerIndex, (string area, string nodeName, int spawnersMin, int spawnersMax, string[] names)) in containers)
-        {
-            int min = spawnersMin;
-            int max = spawnersMax;
-            int?[] listed = [.. names.Select(name => spawnerIndex.TryGetValue(name, out int index) ? index : (int?)null)];
-            if (listed.All(entry => entry is null))
-            {
-                continue;
-            }
-
-            int nodeIndex = byName.TryGetValue((area, nodeName), out int found) ? found : throw new InvalidDataException($"{nodeName}: the container's node is not an activity node");
-            int position = nodes[nodeIndex].Node.Activities.IndexOf(containerIndex);
-            if (position < 0)
-            {
-                throw new InvalidDataException($"{nodeName}: the container is not one of the node's activities");
-            }
-
-            List<int> path = [];
-            for (int? at = nodeIndex; at is { } current; at = parents.TryGetValue(current, out int parent) ? parent : null)
-            {
-                path.Add(current);
-            }
-
-            path.Reverse();
-            if (path.Any(index => nodes[index].Node.ActivationEvent is not null))
-            {
-                throw new InvalidDataException($"{nodeName}: a node on its path waits for a session event, which a loot group cannot");
-            }
-
-            HashSet<string> rounds = new(nodes[path[0]].Node.ContentTags, StringComparer.Ordinal);
-            foreach (int index in path.Skip(1))
-            {
-                rounds.IntersectWith(nodes[index].Node.ContentTags);
-            }
-
-            if (rounds.Count == 0 || rounds.Any(tag => !tag.StartsWith(RoundPrefix, StringComparison.Ordinal)))
-            {
-                throw new InvalidDataException($"{nodeName}: content tags ({string.Join(", ", rounds.Order(StringComparer.Ordinal))})");
-            }
-
-            int[] groupSpawners = [.. listed.OfType<int>()];
-            if (groupSpawners.Length != listed.Length)
-            {
-                // Only fully always-on groups may drop their spawners of other classes.
-                if (min != listed.Length || max != listed.Length)
-                {
-                    throw new InvalidDataException($"{nodeName}: partly container group with a random pick");
-                }
-
-                min = max = groupSpawners.Length;
-            }
-
-            List<DynamicLootSelection> selections =
-            [
-                .. path.SkipLast(1).Select(index => nodes[index].Node)
-                    .Where(node => node.SubnodesMin != node.Subnodes.Length || node.SubnodesMax != node.Subnodes.Length || node.Weighted)
-                    .Select(node => new DynamicLootSelection(node.Name, node.SubnodesMin, node.SubnodesMax, node.Subnodes.Length, node.Weighted)),
-            ];
-
-            if (groupSpawners.Length < max || min > max || min < 0)
-            {
-                throw new InvalidDataException($"{nodeName}: container range {min}-{max} of {groupSpawners.Length}");
-            }
-
-            yield return new DynamicLootGroupEntry(
-                $"{nodeName}/{position}",
-                [.. path.Select(index => nodes[index].Node.Title ?? nodes[index].Node.Name)],
-                [.. rounds.Select(tag => tag[RoundPrefix.Length..]).Order(StringComparer.Ordinal)],
-                min,
-                max,
-                [.. groupSpawners.Distinct().Order()],
-                selections);
-        }
+        return rounds is { Count: > 0 }
+            ? [.. RoundNames(rounds).Order(StringComparer.Ordinal)]
+            : throw new InvalidDataException($"{activity.Id}: no round configuration applies to every node of its path");
     }
 
-    /// <summary>SpawnersMin, SpawnersMax and the persistent-level actor names of a container's spawner configs.</summary>
-    private (int Min, int Max, string[] Spawners) ReadContainer(CookedPackage level, ZenExport export)
+    /// <summary>The nodes above the container's own that choose only some of their subnodes.</summary>
+    private static DynamicLootSelection[] Selections(Activity activity) =>
+    [
+        .. activity.Path.SkipLast(1)
+            .Where(entry => entry.Node.SubnodesMin != entry.Node.Subnodes.Length || entry.Node.SubnodesMax != entry.Node.Subnodes.Length || entry.Node.Weighted)
+            .Select(entry => new DynamicLootSelection(entry.Name, entry.Node.SubnodesMin, entry.Node.SubnodesMax, entry.Node.Subnodes.Length, entry.Node.Weighted)),
+    ];
+
+    /// <summary>An activity container and the node path from the root down to its node.</summary>
+    /// <param name="Level">The level that holds it.</param>
+    /// <param name="Container">The container.</param>
+    /// <param name="Position">Its position among its node's activities.</param>
+    /// <param name="Path">The nodes, each with its object path below its area: nodes can be the objects of other nodes, whose names repeat.</param>
+    private sealed record Activity(CookedPackage Level, ZenExport Container, int Position, ImmutableArray<(string Name, ActivityNode Node)> Path)
     {
-        UnversionedHeader header = UnversionedHeader.Read(level.Data, CookedPackage.StartOf(export));
-        int[] expected = [_container.Index("SpawnersMin"), _container.Index("SpawnersMax"), _container.Index("SpawnerConfigs")];
-        if (!header.Members.Select(member => member.Index).SequenceEqual(expected) || header.Members.Any(member => !member.IsNonZero))
-        {
-            throw new InvalidDataException($"{export.Name}: container members ({string.Join(", ", header.Members.Select(member => member.Index))})");
-        }
+        public string Id => $"{Path[^1].Name}/{Position}";
 
-        PlacedActorValues values = new(level, export, header);
-        int min = values.Int32();
-        int max = values.Int32();
-        int count = values.Count(MaxSpawnerConfigs);
-        string[] names = new string[count];
-        for (int i = 0; i < count; i++)
-        {
-            UnversionedHeader config = values.StructHeader(_config.Count);
-            if (config.Members is not [{ IsNonZero: true } spawner] || spawner.Index != _config.Index("Spawner"))
-            {
-                throw new InvalidDataException($"{export.Name}: spawner config members");
-            }
-
-            values.Skip(SoftPathNamesSize);
-            string path = LootLimiterReader.SubPath(level, values);
-            int dot = path.IndexOf('.', StringComparison.Ordinal);
-            names[i] = dot >= 0 && path[..dot] == ExportChains.PersistentLevel && dot + 1 < path.Length
-                ? path[(dot + 1)..]
-                : throw new InvalidDataException($"{export.Name}: unexpected spawner path {path}");
-        }
-
-        return values.Remaining <= MaxContainerTail && !level.Data.AsSpan(values.Offset, values.Remaining).ContainsAnyExcept((byte)0)
-            ? (min, max, names)
-            : throw new InvalidDataException($"{export.Name}: the container block has trailing data");
+        public IReadOnlyList<string> Titles => [.. Path.Select(entry => entry.Node.Title ?? entry.Node.Name)];
     }
 }
