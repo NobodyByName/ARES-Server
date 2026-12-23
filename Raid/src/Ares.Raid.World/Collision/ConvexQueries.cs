@@ -142,6 +142,14 @@ internal static class ConvexQueries
     /// separates them: a unit <paramref name="direction"/> and its <paramref name="depth"/>.
     /// </summary>
     public static bool Penetration<T>(in T target, double targetRadius, Double3 center, Double3 halfAxis, double radius, out Double3 direction, out double depth)
+        where T : struct, IConvexShape =>
+        Penetration(target, targetRadius, center, halfAxis, radius, out direction, out depth, out _);
+
+    /// <summary>
+    /// As <see cref="Penetration{T}(in T, double, Double3, Double3, double, out Double3, out double)"/>, with the place
+    /// on the shape's surface that the query is pushed away from in <paramref name="surface"/>.
+    /// </summary>
+    public static bool Penetration<T>(in T target, double targetRadius, Double3 center, Double3 halfAxis, double radius, out Double3 direction, out double depth, out Double3 surface)
         where T : struct, IConvexShape
     {
         double combined = radius + targetRadius;
@@ -150,11 +158,20 @@ internal static class ConvexQueries
         {
             direction = default;
             depth = 0;
+            surface = default;
             return false;
         }
 
         depth = Depth(target, center, halfAxis, combined, distance, queryPoint, targetPoint, out direction);
+        surface = distance > SeparationEpsilon ? targetPoint + (direction * targetRadius) : DeepSurface(center, halfAxis, direction, depth - radius);
         return depth > ContactTolerance;
+    }
+
+    /// <summary>The place on a shape's surface above the end of a segment that lies <paramref name="depth"/> deep in it.</summary>
+    private static Double3 DeepSurface(Double3 center, Double3 halfAxis, Double3 direction, double depth)
+    {
+        Double3 end = Double3.Dot(halfAxis, direction) > 0 ? center - halfAxis : center + halfAxis;
+        return end + (direction * depth);
     }
 
     /// <summary>
