@@ -36,9 +36,9 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Snitch], content.ArcReinforcement.Keys);
-        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet], content.ArcGround.Keys);
+        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor], content.ArcGround.Keys);
         Assert.Equal([Arcs.Tick], content.ArcPounce.Keys);
-        Assert.Equal([Arcs.Comet], content.ArcRam.Keys);
+        Assert.Equal([Arcs.Comet, Arcs.Surveyor], content.ArcRam.Keys);
         Assert.Equal([Arcs.Pop, Arcs.Comet], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
         Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), content.ArcDamage.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
@@ -74,6 +74,21 @@ public sealed class ArcContentTests : IDisposable
     {
         ShippedContent.CopyTo(_directory);
         string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Comet));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("\"openSeconds\": 10", "\"openSeconds\": 14", "surveyor roam")]
+    [InlineData("\"openSeconds\": 10", "\"openSeconds\": -1", "surveyor roam")]
+    [InlineData("\"awayDistance\": 2000", "\"awayDistance\": 3600", "surveyor ram")]
+    [InlineData("\"watchesFirst\": true", "\"watches\": true", "watches")]
+    public void An_arc_that_opens_and_keeps_away_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Surveyor));
         string text = File.ReadAllText(path);
         Assert.Contains(shipped, text, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
@@ -144,7 +159,7 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
-    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, selfDestruct, reinforcement or pounce")]
+    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement or pounce")]
     [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing and crawling")]
     [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing and crawling")]
     [InlineData("tick", "pounce", null, null, "needs both crawling and pounce, or neither")]

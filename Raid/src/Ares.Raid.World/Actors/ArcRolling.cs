@@ -28,10 +28,13 @@ internal sealed class ArcRolling : ArcGround
     /// <param name="paths">Finds ways over the map's ground, or null.</param>
     /// <param name="seed">Seed of its movement.</param>
     /// <param name="clock">Raid clock now, or null before the first tick.</param>
-    public ArcRolling(ArcRollingProfile profile, Vector3D location, double yaw, CollisionWorld? collision, IGroundPaths? paths, int seed, double? clock)
+    /// <param name="sides">The sides of its ball it comes to rest on, or none to rest however it lies.</param>
+    public ArcRolling(ArcRollingProfile profile, Vector3D location, double yaw, CollisionWorld? collision, IGroundPaths? paths, int seed, double? clock,
+        IReadOnlyList<ArcSide> sides)
     {
         _profile = profile;
         _pilot = new ArcRollerPilot(profile, location, yaw, collision, paths, seed, clock);
+        Ball.RestsOn = [.. sides.Select(side => Double3.From(side.Up))];
     }
 
     /// <summary>Its ball.</summary>
@@ -39,6 +42,9 @@ internal sealed class ArcRolling : ArcGround
 
     /// <summary>The charge it is on, which goes before anything else it would do; null for none.</summary>
     public ArcCharge? Charge { get; set; }
+
+    /// <summary>How far from its target it wants to be in combat, in centimetres; 0 to go after it.</summary>
+    public double KeepsAway { get; set; }
 
     /// <summary>How fast it goes after its target, in centimetres a second.</summary>
     public double ChaseSpeed => _profile.Chase.Speed;
@@ -88,11 +94,17 @@ internal sealed class ArcRolling : ArcGround
 
         switch (perception.Alertness)
         {
+            case ArcAiState.Combat when target is { } feared && KeepsAway > 0:
+                _pilot.KeepAway(now, feared, KeepsAway);
+                break;
             case ArcAiState.Combat when target is not null && perception.TargetVisible:
                 _pilot.Advance(now, ArcRollerMode.Chase, target);
                 break;
             case ArcAiState.Idle:
                 _pilot.Advance(now, Settles ? ArcRollerMode.Stop : ArcRollerMode.Roam);
+                break;
+            case ArcAiState.Alert when _profile.Search.WatchesFirst:
+                _pilot.Advance(now, ArcRollerMode.Stop, target ?? Centre(perception.Stimulus));
                 break;
             default:
                 _pilot.Advance(now, ArcRollerMode.Search, target ?? (perception.Investigate ? Centre(perception.Stimulus) : null),
@@ -100,6 +112,15 @@ internal sealed class ArcRolling : ArcGround
                 break;
         }
     }
+
+    /// <summary>Whether it lies still in a pause of its roaming that lasts at least this much longer.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="seconds">How much longer, in seconds.</param>
+    /// <returns>True while it does.</returns>
+    public bool Rests(double now, double seconds) => _pilot.RestsUntil is { } until && until - now >= seconds;
+
+    /// <summary>How long it keeps a side of its ball open in a pause, in seconds; 0 for one that stays closed.</summary>
+    public double OpenSeconds => _profile.Roam.OpenSeconds;
 
     /// <summary>Whether nothing is in its way straight to a place on the ground.</summary>
     /// <param name="place">The place, in world centimetres.</param>

@@ -25,6 +25,9 @@ public enum ArcRollerMode
 
     /// <summary>It charges straight at a place (<see cref="ArcRollerPilot.Charge"/>).</summary>
     Charge,
+
+    /// <summary>It keeps away from its target (<see cref="ArcRollerPilot.KeepAway"/>).</summary>
+    KeepAway,
 }
 
 /// <summary>A charge of a rolling ARC.</summary>
@@ -39,7 +42,7 @@ public sealed record ArcCharge(Vector3D Destination, ArcRollingGait Gait);
 /// was last known, looks around by turning on the spot, and goes on to places around there
 /// (<see cref="ArcRollingSearchProfile"/>). Chasing, it goes after the target as that moves, and holds when it is there or
 /// finds no way. A place it is stuck on the way to, it gives up. Charging, it goes straight on, and brakes only for a wall or
-/// a ledge. It is deterministic for its seed.
+/// a ledge. Keeping away, it goes to a place far enough from its target and faces it there. It is deterministic for its seed.
 /// </summary>
 public sealed class ArcRollerPilot
 {
@@ -64,6 +67,11 @@ public sealed class ArcRollerPilot
     // Charging, it looks ahead this often (seconds), at least this far (centimetres).
     private const double AheadSeconds = 0.1;
     private const double AheadDistance = 300;
+
+    // It goes farther away from its target once it is nearer than this share of the distance it keeps, to a place up to this
+    // far (radians) to either side of the way straight away from it.
+    private const double AwayShare = 0.7;
+    private const double AwaySpread = Math.PI / 3;
 
     // Where it looks for ledges around a place it drew.
     private static readonly Double3[] s_edges = [new(1, 0, 0), new(-1, 0, 0), new(0, 1, 0), new(0, -1, 0)];
@@ -99,6 +107,9 @@ public sealed class ArcRollerPilot
     private double _ahead;
     private bool _blockedAhead;
 
+    // How far it keeps from its target.
+    private double _away;
+
     /// <summary>Places a rolling ARC; its home is where it starts, and it drops to the ground below.</summary>
     /// <param name="profile">How it rolls.</param>
     /// <param name="location">The ball's centre, in world centimetres.</param>
@@ -128,6 +139,9 @@ public sealed class ArcRollerPilot
 
     /// <summary>Whether it holds because it finds no way to where it wants to go; chasing, it tries again after a while.</summary>
     public bool Blocked => _going && _route.Failed;
+
+    /// <summary>When it sets off again, on the raid clock, while it lies still in a pause of its roaming; null at any other time.</summary>
+    public double? RestsUntil => _started && Mode == ArcRollerMode.Roam && !_going && Body.Stopped ? _waitUntil : null;
 
     /// <summary>Moves it on to a time on the raid clock.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
@@ -163,6 +177,16 @@ public sealed class ArcRollerPilot
         Advance(now, ArcRollerMode.Charge, charge.Destination);
     }
 
+    /// <summary>Moves it on to a time on the raid clock, keeping away from its target.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="target">Where its target is, in world centimetres.</param>
+    /// <param name="distance">How far from it to keep, in centimetres.</param>
+    public void KeepAway(double now, Vector3D target, double distance)
+    {
+        _away = distance;
+        Advance(now, ArcRollerMode.KeepAway, target);
+    }
+
     private static bool Within(Double3 place, Double3 center, double radius) => ((place - center) with { Z = 0 }).LengthSquared() <= radius * radius;
 
     private double Between(double least, double most) => least + ((most - least) * _random.NextDouble());
@@ -177,6 +201,7 @@ public sealed class ArcRollerPilot
         ArcRollerMode.Chase => Chase(clock),
         ArcRollerMode.Stop => ArcRollerDrive.Hold(_profile.StopBraking, ToTarget()),
         ArcRollerMode.Charge when _charge is { } charge => StraightOn(clock, charge),
+        ArcRollerMode.KeepAway when _target is { } feared => Withdraw(clock, feared),
         _ => ArcRollerDrive.Hold(_profile.StopBraking),
     };
 
@@ -196,6 +221,39 @@ public sealed class ArcRollerPilot
         double most = _blockedAhead ? Math.Sqrt(2 * gait.Braking * Math.Max(0, _ahead - _profile.BodyRadius)) : gait.Speed;
         _ahead -= Body.Speed * ArcRoller.StepSeconds;
         return new ArcRollerDrive(way.ToVector3D(), Math.Min(gait.Speed, most), gait.Acceleration, gait.Braking);
+    }
+
+    // Goes to a place far enough from its target, and holds there, facing it, until the target comes near.
+    private ArcRollerDrive Withdraw(double clock, Double3 target)
+    {
+        if (_going)
+        {
+            ArcRollerDrive drive = _route.Steer(clock, _profile.Chase, _profile.MaxIdleDrop);
+            if (_route is { Arrived: false, Failed: false } && clock < _giveUpAt)
+            {
+                return drive;
+            }
+
+            (_going, _waitUntil) = (false, clock + RetrySeconds);
+        }
+
+        Double3 off = (Body.Center - target) with { Z = 0 };
+        if (clock >= _waitUntil && off.Length() < _away * AwayShare)
+        {
+            _waitUntil = clock + RetrySeconds;
+            double straight = off == default ? Body.Heading : Math.Atan2(off.Y, off.X);
+            for (int draw = 0; draw < Draws; draw++)
+            {
+                double angle = straight + Between(-AwaySpread, AwaySpread);
+                if (OnGround(target + new Double3(_away * Math.Cos(angle), _away * Math.Sin(angle), Body.Center.Z - target.Z)) is { } place)
+                {
+                    Head(clock, place, _profile.Chase);
+                    break;
+                }
+            }
+        }
+
+        return ArcRollerDrive.Hold(_profile.StopBraking, ToTarget());
     }
 
     private ArcRollerDrive Chase(double clock)

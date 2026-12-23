@@ -79,13 +79,15 @@ internal sealed record ArcRoamDocument(
     [property: JsonPropertyName("minDistance")] double MinDistance,
     [property: JsonPropertyName("maxSeconds")] double MaxSeconds,
     [property: JsonPropertyName("minPauseSeconds")] double MinPauseSeconds,
-    [property: JsonPropertyName("maxPauseSeconds")] double MaxPauseSeconds);
+    [property: JsonPropertyName("maxPauseSeconds")] double MaxPauseSeconds,
+    [property: JsonPropertyName("openSeconds")] double OpenSeconds = 0);
 
 /// <summary>How a rolling ARC looks for its target (see <see cref="ArcRollingSearchProfile"/>).</summary>
 internal sealed record ArcRollingSearchDocument(
     [property: JsonPropertyName("radius")] double Radius,
     [property: JsonPropertyName("lookSeconds")] double LookSeconds,
-    [property: JsonPropertyName("turnSeconds")] double TurnSeconds);
+    [property: JsonPropertyName("turnSeconds")] double TurnSeconds,
+    [property: JsonPropertyName("watchesFirst")] bool WatchesFirst = false);
 
 /// <summary>When an ARC blows itself up (see <see cref="ArcSelfDestructProfile"/>).</summary>
 internal sealed record ArcSelfDestructDocument(
@@ -105,7 +107,9 @@ internal sealed record ArcLeapDocument(
 internal sealed record ArcRamDocument(
     [property: JsonPropertyName("minDistance")] double MinDistance,
     [property: JsonPropertyName("maxDistance")] double MaxDistance,
-    [property: JsonPropertyName("gait")] ArcRollingGaitDocument Gait);
+    [property: JsonPropertyName("gait")] ArcRollingGaitDocument Gait,
+    [property: JsonPropertyName("repeats")] bool Repeats = false,
+    [property: JsonPropertyName("awayDistance")] double AwayDistance = 0);
 
 /// <summary>Turns the <c>rolling</c>, <c>ram</c> and <c>selfDestruct</c> of an ARC's file into profiles.</summary>
 internal static class ArcRollingContent
@@ -157,6 +161,11 @@ internal static class ArcRollingContent
             throw invalid($"{name} roam: minDistance must be below radius, and maxPauseSeconds at least minPauseSeconds");
         }
 
+        if (!(row.Roam.OpenSeconds >= 0 && row.Roam.OpenSeconds <= row.Roam.MaxPauseSeconds))
+        {
+            throw invalid($"{name} roam: openSeconds must be zero or more and at most maxPauseSeconds");
+        }
+
         if (row.SlopeFactors.Zip(row.SlopeFactors.Skip(1)).Any(pair => !(pair.First.Degrees < pair.Second.Degrees)))
         {
             throw invalid($"{name}: slopeFactors must go from the steepest way down to the steepest way up");
@@ -177,8 +186,8 @@ internal static class ArcRollingContent
             new ArcRollingHeadProfile(row.Head.TurnRate, row.Head.FlipAngle, row.Head.FlipSpeed, row.Head.EaseSeconds, row.Head.ForwardTip, row.Head.SwaySeconds,
                 row.Head.SwayDamping, row.Head.Tip, row.Head.TipSeconds),
             [.. row.SlopeFactors.Select(factor => new ArcSlopeFactor(factor.Degrees, factor.Factor))], Gait(row.Idle), Gait(row.Alert), Gait(row.Chase), row.StopBraking,
-            new ArcRoamProfile(row.Roam.Radius, row.Roam.MinDistance, row.Roam.MaxSeconds, row.Roam.MinPauseSeconds, row.Roam.MaxPauseSeconds),
-            new ArcRollingSearchProfile(row.Search.Radius, row.Search.LookSeconds, row.Search.TurnSeconds), row.MaxIdleDrop, row.MaxChaseDrop, row.StuckSeconds,
+            new ArcRoamProfile(row.Roam.Radius, row.Roam.MinDistance, row.Roam.MaxSeconds, row.Roam.MinPauseSeconds, row.Roam.MaxPauseSeconds) { OpenSeconds = row.Roam.OpenSeconds },
+            new ArcRollingSearchProfile(row.Search.Radius, row.Search.LookSeconds, row.Search.TurnSeconds) { WatchesFirst = row.Search.WatchesFirst }, row.MaxIdleDrop, row.MaxChaseDrop, row.StuckSeconds,
             row.ReplanSeconds, ArcContent.Contact(name, row.Contact, invalid));
     }
 
@@ -202,10 +211,10 @@ internal static class ArcRollingContent
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The profile.</returns>
     public static ArcRamProfile Ram(string name, ArcRamDocument row, Func<string, AresContentException> invalid) =>
-        row.MinDistance >= 0 && row.MaxDistance > row.MinDistance && double.IsFinite(row.MaxDistance)
+        row.MinDistance >= 0 && row.MaxDistance > row.MinDistance && double.IsFinite(row.MaxDistance) && row.AwayDistance >= 0 && row.AwayDistance <= row.MaxDistance
             && new[] { row.Gait.Speed, row.Gait.Acceleration, row.Gait.Braking }.All(value => value > 0 && double.IsFinite(value))
-            ? new ArcRamProfile(row.MinDistance, row.MaxDistance, Gait(row.Gait))
-            : throw invalid($"{name} ram: minDistance must be zero or more, maxDistance above it, and the gait's speed, acceleration and braking positive");
+            ? new ArcRamProfile(row.MinDistance, row.MaxDistance, Gait(row.Gait)) { Repeats = row.Repeats, AwayDistance = row.AwayDistance }
+            : throw invalid($"{name} ram: minDistance must be zero or more, maxDistance above it, awayDistance from zero to maxDistance, and the gait's speed, acceleration and braking positive");
 
     private static ArcRollingGait Gait(ArcRollingGaitDocument row) => new(row.Speed, row.Acceleration, row.Braking);
 }

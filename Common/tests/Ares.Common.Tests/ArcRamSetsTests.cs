@@ -32,6 +32,18 @@ public sealed class ArcRamSetsTests
     }
 
     [RealDataFact]
+    public void The_surveyor_charges_every_ten_seconds_as_long_as_its_core_is_whole()
+    {
+        ArcRam ram = Assert.Single(RealGameData.Data.ArcRams.ByClass[Arcs.Surveyor.Class.Class].Rams);
+        ArcDamageModel model = RealGameData.Data.ArcDamage.ByClass[Arcs.Surveyor.Class.Class];
+        Assert.Equal((Arcs.Surveyor.Ram!.CapabilityId, "Core"), (ram.CapabilityId, model.Parts[Assert.Single(ram.PartIds)].Bone));
+        Assert.Equal((1.5, 0.0, 10.0, 7.0), (ram.WindUpSeconds, ram.ReadySeconds, ram.WindDownSeconds, ram.MaxSeconds));
+        Assert.Equal((new ArcAttackDamage(ArcDamageType.Blunt, 40), true, ForceMagnitude.Medium), (Assert.Single(ram.Damage), ram.DamageBySpeed, ram.Force));
+        Assert.Equal((SurveyorArc.FramePartId, "CenterAxis"), (model.FramePartId, model.Parts[SurveyorArc.CenterAxisPartId].Bone));
+        Assert.All(Arcs.Surveyor.Pieces, piece => Assert.StartsWith("Armor_", model.Parts[piece.PartId].Bone, StringComparison.Ordinal));
+    }
+
+    [RealDataFact]
     public void The_blast_of_the_comet_starts_from_a_ball()
     {
         ArcExplosion explosion = Assert.Single(RealGameData.Data.ArcExplosions.ByClass[Arcs.Comet.Class.Class].Explosions);

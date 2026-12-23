@@ -39,7 +39,7 @@ internal sealed record ArcDocument(
         _ when Ways != 1 => "needs exactly one of movement, rolling, standing and crawling",
         _ when Crawling is null != Pounce is null => "needs both crawling and pounce, or neither",
         { Crawling: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null } or { Reinforcement: not null }) => "has crawling, which goes with no weapon but pounce",
-        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null } => "needs shooting, flame, selfDestruct, reinforcement or pounce",
+        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null } => "needs shooting, flame, ram, selfDestruct, reinforcement or pounce",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
         { Reinforcement: not null, Movement: null } => "has reinforcement, which needs movement",
         { Reinforcement: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null }) => "has reinforcement, which goes with no weapon",

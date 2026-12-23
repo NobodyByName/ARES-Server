@@ -5,7 +5,8 @@ namespace Ares.Raid.World.Actors;
 
 /// <summary>
 /// The animations one ARC's clients are told to play (<see cref="ArcAnimationSet"/>): those its alertness plays, and the
-/// ball of a rolling ARC, which folds while it is alerted or for a moment then, and may open for an attack.
+/// ball of a rolling ARC, which folds while it is alerted or for a moment then, and may open for an attack or, one side of
+/// it, while it rests.
 /// </summary>
 /// <param name="set">The animations of its class.</param>
 public sealed class ArcAnimator(ArcAnimationSet set)
@@ -19,6 +20,9 @@ public sealed class ArcAnimator(ArcAnimationSet set)
 
     // The animation that opened its ball, while it is open.
     private int? _opened;
+
+    // The animation of the side that opened last.
+    private int _side;
 
     /// <summary>The variable's slot in the ARC's blackboard.</summary>
     public int Slot => set.Slot;
@@ -86,6 +90,31 @@ public sealed class ArcAnimator(ArcAnimationSet set)
         _opened = null;
         Play(half, ArcAnimationPlayMode.Backward, false);
         Play(opening.Weapons, ArcAnimationPlayMode.Backward, false);
+    }
+
+    /// <summary>When it opened the side of its ball that is open, on the raid clock; null while none is.</summary>
+    public double? SideOpenedAt { get; private set; }
+
+    /// <summary>Opens a side of its ball (<see cref="ArcAnimationSet.Sides"/>), while none is open.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="animation">The side's animation.</param>
+    public void OpenSide(double now, int animation)
+    {
+        CloseSide();
+        (SideOpenedAt, _side) = (now, animation);
+        Play(animation, ArcAnimationPlayMode.Forward, false);
+    }
+
+    /// <summary>Closes the side of its ball that is open.</summary>
+    public void CloseSide()
+    {
+        if (SideOpenedAt is null)
+        {
+            return;
+        }
+
+        SideOpenedAt = null;
+        Play(_side, ArcAnimationPlayMode.Backward, false);
     }
 
     // An ARC that starts to fight at once was alert on its way there.

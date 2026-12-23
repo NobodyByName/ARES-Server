@@ -66,6 +66,9 @@ public sealed class ArcRoller : IArcPushable
     private const double SwingShare = 0.65;
     private const double SwingSettled = 0.5;
 
+    // Rolling on to one of its sides, it goes no faster than this share of the speed it begins to swing at.
+    private const double SideShare = 0.8;
+
     // The ground it balances on is evened out over this long (seconds).
     private const double FloorSeconds = 0.08;
 
@@ -128,6 +131,9 @@ public sealed class ArcRoller : IArcPushable
     // where it means to stop, in centimetres.
     private bool _drove;
     private double _swing;
+
+    // Whether it has chosen the side it comes to rest on since it began to stop.
+    private bool _sided;
 
     // The way up it balances to: the normal of the ground, evened out.
     private Double3 _up = ArcHoverMath.Up;
@@ -193,6 +199,9 @@ public sealed class ArcRoller : IArcPushable
 
     /// <summary>The ball's radius, in centimetres.</summary>
     public double Radius { get; }
+
+    /// <summary>What points up, in the ball's own axes, on each side it comes to rest on (unit vectors across its axle); empty to rest however it lies.</summary>
+    internal IReadOnlyList<Double3> RestsOn { get; set; } = [];
 
     /// <summary>Whether it is on ground that carries it.</summary>
     public bool OnGround => _body.OnGround;
@@ -496,7 +505,7 @@ public sealed class ArcRoller : IArcPushable
         }
 
         _body.Halt();
-        (_stillSeconds, _fallSeconds, _swing, _drove, Asleep) = (0, 0, 0, false, true);
+        (_stillSeconds, _fallSeconds, _swing, _sided, _drove, Asleep) = (0, 0, 0, false, false, true);
     }
 
     // Which heading it wants, or null to keep the one it has.
@@ -581,7 +590,7 @@ public sealed class ArcRoller : IArcPushable
 
         if (!drives || drive.Moves)
         {
-            _swing = 0;
+            (_swing, _sided) = (0, false);
             _drove |= drive.Moves;
         }
 
@@ -592,7 +601,7 @@ public sealed class ArcRoller : IArcPushable
 
         double speed = Double3.Dot(_body.Velocity, ahead);
         double slope = -ArcWheel.Gravity * ahead.Z;
-        double push = drive.Moves ? Driven(drive, speed, ahead) - (_handling.SlopeAssist * slope) : Held(drive, speed) - (OnGround ? slope : 0);
+        double push = drive.Moves ? Driven(drive, speed, ahead) - (_handling.SlopeAssist * slope) : Held(drive, speed, ahead) - (OnGround ? slope : 0);
         _body.Drive(ahead * push, axle * push, SubstepSeconds);
         double aside = (speed * turn) - (Double3.Dot(_body.Velocity, side) / SlipSeconds);
         _body.Push(side * Math.Clamp(aside, -_profile.Grip, _profile.Grip), _up, _handling.PushHeight, SubstepSeconds);
@@ -603,8 +612,9 @@ public sealed class ArcRoller : IArcPushable
         }
     }
 
-    // How hard it brakes. Its last bit of speed carries it a little past where it means to stop, and it rolls back there.
-    private double Held(ArcRollerDrive drive, double speed)
+    // How hard it brakes. Its last bit of speed carries it a little past where it means to stop, and it rolls back there. One
+    // that rests on its sides means to stop where it lies on the nearest of them, and rolls on or back to there.
+    private double Held(ArcRollerDrive drive, double speed, Double3 ahead)
     {
         double spring = _handling.StopSpring;
         if (spring <= 0 || !_drove)
@@ -616,13 +626,39 @@ public sealed class ArcRoller : IArcPushable
         double slow = SwingShare * braking / _handling.StopDamping;
         if (Math.Abs(speed) > slow)
         {
-            _swing = Math.Sign(speed) * (1 - SwingShare) * braking / spring;
+            (_swing, _sided) = (Math.Sign(speed) * (1 - SwingShare) * braking / spring, false);
             return -Math.Clamp((Math.Abs(speed) - slow) / SubstepSeconds, braking, drive.Braking) * Math.Sign(speed);
         }
 
-        double push = (-_handling.StopDamping * speed) - (spring * _swing);
+        if (!_sided && RestsOn.Count > 0)
+        {
+            (_swing, _sided) = (-ToSide(-_swing, ahead), true);
+        }
+
+        // Far from there it goes no faster than it began to swing at.
+        double most = SideShare * SwingShare * braking / spring;
+        double push = (-_handling.StopDamping * speed) - (spring * (_sided ? Math.Clamp(_swing, -most, most) : _swing));
         _swing += speed * SubstepSeconds;
         return Math.Clamp(push, -drive.Braking, drive.Braking);
+    }
+
+    // How far ahead it lies on one of its sides, in centimetres: the one nearest to where it would stop.
+    private double ToSide(double stop, Double3 ahead)
+    {
+        double best = stop;
+        double nearest = double.PositiveInfinity;
+        foreach (Double3 side in RestsOn)
+        {
+            Double3 up = ArcHoverMath.Rotate(_body.Rotation, side);
+            double tipped = Math.Atan2(Double3.Dot(up, ahead), Double3.Dot(up, _up));
+            double off = Math.IEEERemainder((stop / Radius) + tipped, 2 * Math.PI);
+            if (Math.Abs(off) < nearest)
+            {
+                (nearest, best) = (Math.Abs(off), stop - (off * Radius));
+            }
+        }
+
+        return best;
     }
 
     // How hard it is driven along its heading: harder the farther it is from the speed it wants, which is less while it does

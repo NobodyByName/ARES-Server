@@ -1,3 +1,5 @@
+using Ares.Structs.Core.Geometry;
+
 namespace Ares.Structs.Game.Enemies;
 
 /// <summary>An animation that plays when its ARC becomes idle, alert or fights.</summary>
@@ -25,7 +27,15 @@ public sealed record ArcAnimationSet(int Slot, int Count, IReadOnlyList<ArcAlert
 
     /// <summary>The animations that open its ball for an attack; null for an ARC that does not open.</summary>
     public ArcOpening? Opening { get; init; }
+
+    /// <summary>The sides of a rolling ARC's ball that open while it rests, none for one that stays closed; it comes to rest on one of them.</summary>
+    public IReadOnlyList<ArcSide> Sides { get; init; } = [];
 }
+
+/// <summary>A side of a rolling ARC's ball that opens while the ball lies on it.</summary>
+/// <param name="Up">What points up then, in the ball's own axes (a unit vector across its axle).</param>
+/// <param name="Animation">The animation that opens it, and played backward closes it.</param>
+public sealed record ArcSide(Vector3D Up, int Animation);
 
 /// <summary>
 /// The animations that open a rolling ARC's ball: the half of its armor that faces its target opens, by whether the ball

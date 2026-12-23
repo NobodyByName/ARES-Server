@@ -32,7 +32,7 @@ public sealed partial class WorldArcs
 
         ArcGround ground = movement switch
         {
-            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, GroundData?.Paths, seed, _now),
+            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, GroundData?.Paths, seed, _now, arc.Class.Animations?.Sides ?? []),
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
             ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, GroundData?.Paths, seed),
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
@@ -79,6 +79,12 @@ public sealed partial class WorldArcs
         if (!dead)
         {
             animator.Update(now, perception.Alertness);
+        }
+
+        if (arc.Class.Animations is { Sides: { Count: > 0 } sides } && ground is ArcRolling ball)
+        {
+            OpenSides(animator, sides, ball, !dead && perception.Alertness == ArcAiState.Idle, now);
+            return;
         }
 
         if (dead || motion.Flame is not { Control.Phase: not ArcFirePhase.Idle })

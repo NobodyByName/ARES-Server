@@ -19,13 +19,21 @@ public sealed record ArcSlopeFactor(double Degrees, double Factor);
 /// <param name="MaxSeconds">It gives up on a place it has not reached after this many seconds.</param>
 /// <param name="MinPauseSeconds">Shortest pause between two legs.</param>
 /// <param name="MaxPauseSeconds">Longest pause between two legs.</param>
-public sealed record ArcRoamProfile(double Radius, double MinDistance, double MaxSeconds, double MinPauseSeconds, double MaxPauseSeconds);
+public sealed record ArcRoamProfile(double Radius, double MinDistance, double MaxSeconds, double MinPauseSeconds, double MaxPauseSeconds)
+{
+    /// <summary>How long it keeps a side of its ball open in each pause, in seconds, for a ball that opens (0: it stays closed).</summary>
+    public double OpenSeconds { get; init; }
+}
 
 /// <summary>How a rolling ARC that lost its target looks for it: first where it last knew it to be, then at places around there.</summary>
 /// <param name="Radius">How far around the last known place it searches, in centimetres.</param>
 /// <param name="LookSeconds">How long it looks around at each place.</param>
 /// <param name="TurnSeconds">Seconds between the turns it makes, on the spot, while it looks around.</param>
-public sealed record ArcRollingSearchProfile(double Radius, double LookSeconds, double TurnSeconds);
+public sealed record ArcRollingSearchProfile(double Radius, double LookSeconds, double TurnSeconds)
+{
+    /// <summary>Whether it stops and looks at what alerted it while it is only alert, and goes to look for a target only once it fought it.</summary>
+    public bool WatchesFirst { get; init; }
+}
 
 /// <summary>
 /// How the head of a rolling ARC turns, and the ring around the ball with it. It faces where the ball goes, about level. To set off far to the side or

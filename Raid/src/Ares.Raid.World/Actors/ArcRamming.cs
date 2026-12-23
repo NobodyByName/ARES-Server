@@ -34,10 +34,11 @@ public sealed record ArcRamData(IReadOnlyDictionary<ArcClass, ArcRamProfile> Pro
 internal readonly record struct ArcRamSituation(bool Dead, bool Free, int Alertness, ulong Target, bool TargetVisible, Vector3D TargetLocation);
 
 /// <summary>
-/// One ARC's ram. Once each time it goes into combat it charges at its target, as soon as it sees it in range with the way
-/// clear: it stops, faces the target and winds up, which is its warning, and rolls straight at where the target is then and
-/// past it. The charge ends when it hits a player, when its time is up, or when it is stopped, turned away or past its end;
-/// then it winds down, going after its target as before.
+/// One ARC's ram. Once each time it goes into combat, or again and again (<see cref="ArcRamProfile.Repeats"/>), it charges at
+/// its target, as soon as it sees it in range with the way clear: it stops, faces the target and winds up, which is its
+/// warning, and rolls straight at where the target is then and past it. The charge ends when it hits a player, when its time
+/// is up, or when it is stopped, turned away or past its end; then it winds down, going after its target as before or keeping
+/// away from it (<see cref="ArcRamProfile.AwayDistance"/>).
 /// </summary>
 /// <param name="ram">The ram (game data).</param>
 /// <param name="ability">Its capability.</param>
@@ -104,12 +105,13 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
             return;
         }
 
+        ground.KeepsAway = _run.Idle || _run.Busy ? 0 : profile.AwayDistance;
         bool fights = situation.Alertness == ArcAiState.Combat;
         (_eager, _fighting) = (fights && (_eager || !_fighting), fights);
         _rushes = Charging || (_rushes && ground.Ball.Speed > ground.ChaseSpeed);
         if (_run.Idle)
         {
-            if (!_eager || !situation.Free || !Ready(now, situation))
+            if (!(_eager || (fights && profile.Repeats)) || !situation.Free || !Ready(now, situation))
             {
                 return;
             }
