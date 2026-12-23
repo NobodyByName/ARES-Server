@@ -238,6 +238,27 @@ public sealed class MapRaidTests
         IEnumerable<int> Usable() => barriers.Values.SelectMany(doors => doors).Where(raid.DoorStates.Usable).Order();
     }
 
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void Only_the_locked_rooms_of_the_raid_burn_who_stands_in_them(string name)
+    {
+        RaidWorld raid = new ScriptedPlayer(gameData: Load(name)).Raid;
+        MapData map = raid.GameData.Map;
+        Assert.NotEmpty(raid.Doors.Areas);
+
+        raid.ExploitAreas.Advance(1, raid.Doors.Areas.SelectMany(area => area.Placement.Triggers).Select(box => box.Center));
+
+        Assert.All(raid.Doors.Areas, area => Assert.Equal(
+            Used(area.Placement.DataLayer) && area.Doors.Any(door => Used(map.Doors[door.Index].DataLayer)) ? ExploitPreventionAreaState.Active : ExploitPreventionAreaState.Disabled,
+            raid.ExploitAreas.Get(area.Index)));
+        Assert.All(raid.Doors.Doors.Where(door => !Used(map.Doors[door.Index].DataLayer)), door =>
+            Assert.False(raid.DoorStates.Usable(door.Index) || raid.DoorStates.Breachable(door.Index) || raid.DoorStates.Unlockable(door.Index)));
+
+        return;
+
+        bool Used(string? layer) => layer is null || raid.ActiveDataLayers.Contains(layer);
+    }
+
     // A player of a raid on the map who has every level with a way out or the playable area, standing where they spawned or at a given place.
     private static ScriptedPlayer Playing(string name, Func<RaidWorld, Vector3D>? position = null)
     {

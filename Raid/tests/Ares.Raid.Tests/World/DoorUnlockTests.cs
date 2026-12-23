@@ -23,7 +23,7 @@ public sealed class DoorUnlockTests
         [
             new DoorPlacement("cell", "keyed") { StartAsLocked = true, UnlockItems = [new DoorUnlockItem("/Game/Key.Key_C", 1, true)] },
             new DoorPlacement("cell", "keyless") { StartAsLocked = true },
-        ]);
+        ], []);
         Assert.Equal(new DoorButtons(CurrentInteractionState.Disabled, CurrentInteractionState.Disabled, CurrentInteractionState.Idle), states.Buttons(0));
         Assert.False(states.Press(0, 1.0));
 
@@ -150,14 +150,42 @@ public sealed class DoorUnlockTests
         Assert.Equal(("other", paths.MapObject(paths.Level("other"), "area")), (area.Placement.Cell, area.Guid));
     }
 
-    // Locked doors whose area has a 4 m by 2 m box turned 90 degrees, centred 10 m along X.
-    private static (ExploitAreaStates Areas, DoorStates Doors) Trap(double resetSeconds, int doors = 1)
+    [Theory]
+    [InlineData("used", null, true)]
+    [InlineData("used", "used", true)]
+    [InlineData(null, "unused", false)]
+    [InlineData("unused", null, false)]
+    [InlineData("unused", "unused", false)]
+    public void A_locked_room_of_a_data_layer_the_raid_does_not_use_neither_fires_nor_opens(string? doorLayer, string? areaLayer, bool fires)
     {
-        DoorPlacement placement = new("cell", "keyed") { StartAsLocked = true, UnlockItems = [new DoorUnlockItem("/Game/Key.Key_C", 1, true)], ExploitPreventionArea = "area" };
-        DoorStates states = new([.. Enumerable.Repeat(placement, doors)]);
+        (ExploitAreaStates areas, DoorStates doors) = Trap(resetSeconds: 10, doorLayer: doorLayer, areaLayer: areaLayer);
+
+        areas.Advance(1.0, [new Vector3D(1050, 0, 100)]);
+
+        Assert.Equal(fires ? ExploitPreventionAreaState.Active : ExploitPreventionAreaState.Disabled, areas.Get(0));
+        areas.Advance(12.0, []);
+        Assert.Equal(doorLayer != "unused", doors.Unlock(0));
+    }
+
+    // Locked doors whose area has a 4 m by 2 m box turned 90 degrees, centred 10 m along X, in a raid with one active data layer.
+    private static (ExploitAreaStates Areas, DoorStates Doors) Trap(double resetSeconds, int doors = 1, string? doorLayer = null, string? areaLayer = null)
+    {
+        string[] active = ["used"];
+        DoorPlacement placement = new("cell", "keyed")
+        {
+            StartAsLocked = true,
+            UnlockItems = [new DoorUnlockItem("/Game/Key.Key_C", 1, true)],
+            ExploitPreventionArea = "area",
+            DataLayer = doorLayer,
+        };
+        DoorStates states = new([.. Enumerable.Repeat(placement, doors)], active);
         Door[] room = [.. Enumerable.Range(0, doors).Select(index => new Door(index, "cell", 1, [2, 3], 4, 5, [], 6))];
-        ExploitPreventionAreaPlacement area = new("cell", "area") { Triggers = [new ExploitTriggerBox(new Vector3D(1000, 0, 100), new Rotator(0, 90, 0), new Vector3D(200, 100, 200))] };
-        return (new ExploitAreaStates([new ExploitArea(0, room, 6, area)], states, resetSeconds), states);
+        ExploitPreventionAreaPlacement area = new("cell", "area")
+        {
+            Triggers = [new ExploitTriggerBox(new Vector3D(1000, 0, 100), new Rotator(0, 90, 0), new Vector3D(200, 100, 200))],
+            DataLayer = areaLayer,
+        };
+        return (new ExploitAreaStates([new ExploitArea(0, room, 6, area)], states, resetSeconds, active), states);
     }
 
     [Fact]

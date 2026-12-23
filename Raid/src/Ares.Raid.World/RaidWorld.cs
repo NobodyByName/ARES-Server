@@ -63,8 +63,8 @@ public sealed class RaidWorld
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells], StringComparer.Ordinal);
-        DoorStates = new DoorStates(map.Doors);
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
+        DoorStates = new DoorStates(map.Doors, ActiveDataLayers);
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);
         if (_starts.Count == 0)
         {
@@ -73,7 +73,7 @@ public sealed class RaidWorld
 
         Imports = worlds.Imports;
         Doors = worlds.Doors;
-        ExploitAreas = new ExploitAreaStates(Doors.Areas, DoorStates, GameData.Settings.ExploitTrapResetSeconds);
+        ExploitAreas = new ExploitAreaStates(Doors.Areas, DoorStates, GameData.Settings.ExploitTrapResetSeconds, ActiveDataLayers);
         ExploitAreaFire = new ExploitAreaFire(Doors.Areas, ExploitAreas, GameData.Data.Names.ThermalDamageTag);
         Ladders = worlds.Ladders;
         Ziplines = worlds.Ziplines;

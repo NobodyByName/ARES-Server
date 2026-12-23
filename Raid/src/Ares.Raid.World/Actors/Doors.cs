@@ -301,20 +301,35 @@ public sealed class DoorStates
     private readonly HashSet<int> _guarded = [];
     private readonly HashSet<int> _raised = [];
 
+    // The doors of a data layer the raid does not use: no client has them.
+    private readonly HashSet<int> _absent = [];
+
     /// <summary>Sets each door to its start state; the barriers of metro stations start raised.</summary>
     /// <param name="placements">The doors, by index.</param>
-    public DoorStates(IReadOnlyList<DoorPlacement> placements)
+    /// <param name="activeDataLayers">Names of the raid's active data layers; the buttons of a door of another layer never work.</param>
+    public DoorStates(IReadOnlyList<DoorPlacement> placements, IReadOnlyCollection<string> activeDataLayers)
     {
         _placements = placements ?? throw new ArgumentNullException(nameof(placements));
+        ArgumentNullException.ThrowIfNull(activeDataLayers);
         for (int index = 0; index < placements.Count; index++)
         {
             _states[index] = (StartState(placements[index]), 0, null);
+            if (placements[index].DataLayer is { } layer && !activeDataLayers.Contains(layer))
+            {
+                _absent.Add(index);
+            }
+
             if (placements[index].MetroTag is not null)
             {
                 _raised.Add(index);
             }
         }
     }
+
+    /// <summary>Whether a door is in this raid: the map always has it, or its data layer is active.</summary>
+    /// <param name="index">Door index.</param>
+    /// <returns>True when it is.</returns>
+    public bool Present(int index) => !_absent.Contains(index);
 
     /// <summary>A door's state, its revision and when its animation ends (null when idle).</summary>
     /// <param name="index">Door index.</param>
@@ -325,12 +340,12 @@ public sealed class DoorStates
     /// <param name="index">Door index.</param>
     /// <returns>True when a press can open or close it.</returns>
     public bool Usable(int index) =>
-        !_raised.Contains(index) && _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
+        Present(index) && !_raised.Contains(index) && _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
 
     /// <summary>Whether a door's breach button works: the door is barricaded by the map.</summary>
     /// <param name="index">Door index.</param>
     /// <returns>True while the barricade is up.</returns>
-    public bool Breachable(int index) => _states[index].State.Seal == DoorSealState.Sealed;
+    public bool Breachable(int index) => Present(index) && _states[index].State.Seal == DoorSealState.Sealed;
 
     /// <summary>Whether a breach of the door is under way.</summary>
     /// <param name="index">Door index.</param>
@@ -340,7 +355,7 @@ public sealed class DoorStates
     /// <summary>Whether a door's unlock button works: the door is locked, has unlock items and its room's area does not fire.</summary>
     /// <param name="index">Door index.</param>
     /// <returns>True while the door waits for its unlock items.</returns>
-    public bool Unlockable(int index) => _states[index].State.Lock == DoorLockState.Locked && HasUnlock(index) && !_guarded.Contains(index);
+    public bool Unlockable(int index) => Present(index) && _states[index].State.Lock == DoorLockState.Locked && HasUnlock(index) && !_guarded.Contains(index);
 
     /// <summary>Marks whether a door's room fires its exploit prevention area, which keeps the door from being unlocked.</summary>
     /// <param name="index">Door index.</param>

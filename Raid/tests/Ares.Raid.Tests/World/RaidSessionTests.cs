@@ -327,7 +327,7 @@ public sealed class RaidSessionTests
     [InlineData(false)]
     public void A_breach_is_started_once_and_a_door_breaches_open_when_its_map_flag_says_so(bool powered)
     {
-        DoorStates states = new([new DoorPlacement("cell", "door") { StartAsSealed = true, BreachOpensDoor = true, StartAsPowered = powered }]);
+        DoorStates states = new([new DoorPlacement("cell", "door") { StartAsSealed = true, BreachOpensDoor = true, StartAsPowered = powered }], []);
         Assert.True(states.StartBreach(0, 10.0));
         Assert.False(states.StartBreach(0, 10.5));
         Assert.False(states.Press(0, 10.5));

@@ -65,7 +65,7 @@ public sealed class ExtractionKindTests
     [Fact]
     public void A_metro_barrier_is_a_door_only_while_it_is_down()
     {
-        DoorStates doors = new([new DoorPlacement("/Game/Map", "Barrier") { MetroTag = "Eastern" }]);
+        DoorStates doors = new([new DoorPlacement("/Game/Map", "Barrier") { MetroTag = "Eastern" }], []);
         Assert.False(doors.Press(0, Pressed));
         Assert.Equal(CurrentInteractionState.Disabled, doors.Buttons(0).OpenClose);
 
