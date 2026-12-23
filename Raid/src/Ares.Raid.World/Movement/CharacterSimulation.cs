@@ -17,6 +17,7 @@ public sealed partial class CharacterSimulation
 {
     private readonly GameDataSet _data;
     private readonly CollisionWorld? _world;
+    private readonly MovementSkills _skills;
 
     // The capsule the vault search traces with.
     private readonly VaultCapsule _vaultCapsule;
@@ -27,14 +28,15 @@ public sealed partial class CharacterSimulation
     /// <param name="flashlight">Initial flashlight state.</param>
     /// <param name="world">The level's collision, or null to keep the reported position.</param>
     public CharacterSimulation(GameDataSet data, Vector3D position, bool flashlight = false, CollisionWorld? world = null)
-        : this(data, new CharacterState(0, position, flashlight), world)
+        : this(data, new CharacterState(0, position, flashlight), world, MovementSkills.None)
     {
     }
 
-    private CharacterSimulation(GameDataSet data, CharacterState state, CollisionWorld? world)
+    private CharacterSimulation(GameDataSet data, CharacterState state, CollisionWorld? world, MovementSkills skills)
     {
         _data = data ?? throw new ArgumentNullException(nameof(data));
         _world = world;
+        _skills = skills;
         PlayerStartCapsule capsule = data.Names.Dam.PlayerStartCapsule;
         _vaultCapsule = new VaultCapsule(capsule.Radius, capsule.HalfHeight, capsule.HalfHeight, GroundContactParameters.CrouchedHalfHeight);
         State = world is null || state.Body is not null ? state : state with { Body = BodyMotion.Start(world, state.Position, state.Velocity) };
@@ -44,8 +46,10 @@ public sealed partial class CharacterSimulation
     /// <param name="data">The game data the character moves by.</param>
     /// <param name="state">Initial state; its body is placed in the level when it has none.</param>
     /// <param name="world">The level's collision, or null to keep the reported position.</param>
+    /// <param name="skills">The character's movement skills, or null for none.</param>
     /// <returns>The simulation.</returns>
-    public static CharacterSimulation From(GameDataSet data, CharacterState state, CollisionWorld? world = null) => new(data, state, world);
+    public static CharacterSimulation From(GameDataSet data, CharacterState state, CollisionWorld? world = null, MovementSkills? skills = null) =>
+        new(data, state, world, skills ?? MovementSkills.None);
 
     /// <summary>State after the most recently applied input.</summary>
     public CharacterState State { get; private set; }
@@ -135,8 +139,8 @@ public sealed partial class CharacterSimulation
     /// <param name="heldItem">The held item and weapon controls of this tick, or null to leave the held item out.</param>
     /// <param name="fatalFall">Whether the heavy landing running or starting on this tick downed the character.</param>
     /// <param name="aimingSpeed">Speed while the held item forces a walk; defaults to that of <see cref="GroundMovementParameters.Aiming"/>.</param>
-    /// <param name="load">
-    /// The attributes and carried load the speeds given here come from, or null without any: a heavy load rolls differently
+    /// <param name="loaded">
+    /// The attributes and carried load the speeds given here come from, or null to move by the parameters alone: a heavy load rolls differently
     /// and moves the slide's entry speed, a super-heavy one walks and does not jump.
     /// </param>
     /// <returns>The next character state.</returns>
@@ -145,10 +149,8 @@ public sealed partial class CharacterSimulation
         Vector3D? position = null, bool electrified = false, SprintMovementParameters? sprint = null,
         SlideMovementParameters? slide = null, GroundMovementParameters? crouched = null, bool unsettled = false,
         VaultDefinitionSet? vaults = null, double pitch = 0, HeldItemInput? heldItem = null, bool fatalFall = false,
-        double? aimingSpeed = null, MovementModifierInput? load = null)
+        double? aimingSpeed = null, MovementModifiers? loaded = null)
     {
-        // Without a load the character moves by the parameters alone.
-        MovementModifiers? loaded = load is { } carried ? MovementModifiers.From(carried) : null;
         if (input.Frame != movement.Frame)
         {
             throw new ArgumentException("Movement and character claims must belong to the same frame", nameof(movement));
@@ -216,7 +218,7 @@ public sealed partial class CharacterSimulation
         bool shuffling = crouching && started is { } start && (input.WalkRequested
             || strength < GroundMovementParameters.WalkInputStrengthThreshold || time - start < GroundMovementParameters.CrouchShuffleSeconds);
         GroundMovementParameters actual = shuffling
-            ? parameters with { MaximumSpeed = parameters.MaximumSpeed * GroundMovementParameters.CrouchShuffleSpeedFactor }
+            ? parameters with { MaximumSpeed = loaded?.CrouchShuffleSpeed ?? parameters.MaximumSpeed * GroundMovementParameters.CrouchShuffleSpeedFactor }
             : parameters;
         bool sprintHeld = movement.Buttons.HasFlag(MovementButtons.Sprint);
         HeldItemState? held = heldItem is { } item
@@ -227,11 +229,11 @@ public sealed partial class CharacterSimulation
         // An exhausted character does not sprint, whatever its sprint button does.
         bool sprinting = sprint is not null && !State.Exhausted && (leavingSprint
             || (sprintHeld && strength > 0 && !crouching && !input.WalkRequested && itemAllowsSprint));
-        // A super-heavy load walks, whatever the sprint button and the held item ask for; crouching is not affected.
-        double? forcedWalk = loaded is { WalkForced: true } walking && load is { } limits && !crouching
-            ? walking.ForcedWalkSpeed(limits, armed: true, sprintClaimed: false, sprintAllowed: false)
+        // A super-heavy load walks, whatever the sprint button and the held item ask for, unless a skill lets it sprint slower;
+        // crouching is not affected. The character still counts as sprinting where that makes it faster than a walk.
+        double? forcedWalk = loaded is { WalkForced: true } walking && !crouching
+            ? walking.ForcedWalkSpeed(sprint?.BaseSpeed ?? 0, sprintClaimed: sprinting, sprintAllowed: sprinting)
             : null;
-        sprinting = sprinting && forcedWalk is null;
         double? sprintStarted = State.SprintStartedAt;
         if (forcedWalk is { } walk)
         {
@@ -257,14 +259,15 @@ public sealed partial class CharacterSimulation
             held = heldNow with
             {
                 ReloadBlocked = heldNow.ReloadBlocksSprint
-                    && HeldItemMovement.BlocksReload(sprinting && sprintStarted is { } since ? time - since : 0, heldNow.Reloading),
+                    && HeldItemMovement.BlocksReload(sprinting && forcedWalk is null && sprintStarted is { } since ? time - since : 0, heldNow.Reloading),
             };
         }
 
         double expectedStrength = Math.Abs(1 - strength) < GroundMovementParameters.InputStrengthSnapTolerance ? 1 : strength;
         double expected = actual.MaximumSpeed * expectedStrength;
         // Locomotion compares the whole speed, the vertical part included.
-        LocoMode locomotion = Locomotion(expected, Math.Sqrt((current * current) + (State.Velocity.Z * State.Velocity.Z)), sprinting, shuffling);
+        LocoMode locomotion = Locomotion(expected, Math.Sqrt((current * current) + (State.Velocity.Z * State.Velocity.Z)), sprinting, shuffling,
+            loaded?.WalkingSpeed ?? GroundMovementParameters.Walking.MaximumSpeed);
         // Ground movement runs along the ground the character stands on; uphill input on steep ground is weaker.
         Vector3D underfoot = body is { Airborne: false, Ground.Carries: true } standing
             ? new Vector3D(standing.Ground.Normal.X, standing.Ground.Normal.Y, standing.Ground.Normal.Z)
@@ -352,7 +355,7 @@ public sealed partial class CharacterSimulation
                 break;
             case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified):
                 // The tick of the press keeps its ground or slide movement; the roll steps from the next tick and ends a slide.
-                roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting, State.Exhausted, loaded is { HeavyRoll: true }), movement, yaw, velocity, yaw);
+                roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting, State.Exhausted, loaded is { HeavyRoll: true }, _skills.QuickRoll), movement, yaw, velocity, yaw);
                 rollNode = RollNodeStep.Start;
                 (slideStarted, exitTicks) = (null, 0);
                 break;
@@ -439,7 +442,8 @@ public sealed partial class CharacterSimulation
             GroundNode = nodes.GroundAdded
                 ? GroundNodeState.Fresh(input.Frame, movement, sprintedFor)
                 : State.GroundNode.Next(input.Frame, movement, slideState is { Ticks: > 0 } && shuffling ? parameters.MaximumSpeed : actual.MaximumSpeed, sprinting,
-                    sprinting && Nullable.Equals(sprintStarted, time), sprinting && sprint is { } sustained && slideStarted is null && actual.MaximumSpeed > sustained.BaseSpeed,
+                    sprinting && Nullable.Equals(sprintStarted, time),
+                    sprinting && forcedWalk is null && sprint is { } sustained && slideStarted is null && actual.MaximumSpeed > sustained.BaseSpeed,
                     locomotion, stance, shuffling && slideState is not { Ticks: > 0 }, slideState is { Ticks: > 0 },
                     slideState is { Ticks: > 0 } ? null : slopeScalar),
         };
@@ -453,7 +457,7 @@ public sealed partial class CharacterSimulation
     {
         double speed = Math.Sqrt((State.Velocity.X * State.Velocity.X) + (State.Velocity.Y * State.Velocity.Y));
         return movement.Buttons.HasFlag(MovementButtons.Sprint) && speed > SprintMovementParameters.ResumeSpeed * runScale
-            ? _data.Movement.SprintBurstCurve[^1].Time
+            ? _data.Movement.SprintBurstCurve[^1].Time + _skills.SprintBurstSeconds
             : null;
     }
 
@@ -497,7 +501,7 @@ public sealed partial class CharacterSimulation
         }
 
         Vector3D feet = State.Body?.Position ?? State.Position;
-        LadderStep step = LadderMovement.Step(_data, climbing, LadderInput.From(movement, input, yaw, State.Exhausted), feet, State.Velocity,
+        LadderStep step = LadderMovement.Step(_data, climbing, LadderInput.From(movement, input, yaw, State.Exhausted) with { ClimbSpeedMultiplier = _skills.ClimbSpeedMultiplier }, feet, State.Velocity,
             _data.Names.Dam.PlayerStartCapsule.HalfHeight, seconds, _world);
         bool animated = step.Exit is LadderExit.JumpOff or LadderExit.ClimbOffTop;
         (Vector3D position, Vector3D velocity) = (climbing.PlayingTopEntry || animated) && reported is { } client
@@ -782,7 +786,7 @@ public sealed partial class CharacterSimulation
                 return null;
             }
 
-            vault = VaultMovement.Begin(clip, vaults, trace, body.Position, State.Velocity, !body.Airborne);
+            vault = VaultMovement.Begin(clip, vaults, trace, body.Position, State.Velocity, !body.Airborne, _skills.ClimbSpeedMultiplier);
             started = VaultNode.Of(_data, _world, vault.Value, vaults);
         }
 
@@ -833,10 +837,11 @@ public sealed partial class CharacterSimulation
     {
         double height = HeavyLandingParameters.FallHeight(falling.Position.Z - falling.Ground.Height, falling.FallVelocity.Z, AirMovementParameters.FallAcceleration);
         Vector3D impact = new(Math.Round(falling.FallVelocity.X), Math.Round(falling.FallVelocity.Y), Math.Round(falling.FallVelocity.Z));
-        return HeavyLandingMovement.Begin(_data, height, impact, falling.Velocity, heading, HeavyLandingMovement.IsRecoveryRoll(height, pressed, blocked)) with
+        return HeavyLandingMovement.Begin(_data, height, impact, falling.Velocity, heading, HeavyLandingMovement.IsRecoveryRoll(height, pressed, blocked, _skills.RecoveryRollHeightAddend)) with
         {
             StartFrame = frame,
             Impact = impact,
+            FastRecovery = _skills.FastLandingRecovery,
         };
     }
 
@@ -888,6 +893,7 @@ public sealed partial class CharacterSimulation
             ImpactVerticalSpeed = landing.ImpactVerticalSpeed,
             StartFrame = landing.StartFrame,
             Impact = landing.Impact,
+            FastRecovery = landing.FastRecovery,
             Fatal = true,
         };
 
@@ -903,7 +909,8 @@ public sealed partial class CharacterSimulation
     // Whether the character, crouched where it is, has room to stand up.
     private bool CanStand() => _world is null || State.Body is not { } body || BodyMotion.CanStand(_data, _world, body.Position);
 
-    private LocoMode Locomotion(double expected, double current, bool sprinting, bool shuffling)
+    // A sprint only counts above the walking speed, which whatever slows the character down lowers too.
+    private LocoMode Locomotion(double expected, double current, bool sprinting, bool shuffling, double walkingSpeed)
     {
         bool expectingMovement = Math.Abs(expected) > GroundMovementParameters.NearlyZeroSpeed;
         if (!expectingMovement && Math.Abs(current) <= GroundMovementParameters.NearlyZeroSpeed)
@@ -911,7 +918,7 @@ public sealed partial class CharacterSimulation
             return LocoMode.Still;
         }
 
-        if (sprinting && expected > GroundMovementParameters.Walking.MaximumSpeed)
+        if (sprinting && expected > walkingSpeed)
         {
             return LocoMode.Sprinting;
         }

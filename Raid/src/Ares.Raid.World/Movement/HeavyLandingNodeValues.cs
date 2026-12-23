@@ -61,7 +61,7 @@ internal static class HeavyLandingNodeValues
         [
             new PendulumQuaternionValue(PawnHeavyLandingState.ClipOrientationField, PendulumRotations.FromYaw(landing.Landing.Heading, s_clipOrientation)),
             new PendulumIntegerValue(PawnHeavyLandingState.ClipIdField, landing.Landing.ClipId),
-            new PendulumIntegerValue(PawnHeavyLandingState.ClipSpeedScalingField, landing.Landing.Recovery ? 0UL : 1UL),
+            new PendulumIntegerValue(PawnHeavyLandingState.ClipSpeedScalingField, landing.Landing.Recovery || landing.Landing.KilledByFall ? 0UL : 1UL),
         ];
         return new PendulumSlot(slot, position, 1, PawnHeavyLandingState.ClipDescriptorId, PendulumCodec.Default.Value(PawnHeavyLandingState.ClipDescriptorId, clip));
     }

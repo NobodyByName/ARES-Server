@@ -192,6 +192,39 @@ public static partial class GameNames
 
         /// <summary>The skill that keeps vaults at their speed while exhausted (Vigorous Vaulter).</summary>
         public const string DisableExhaustedVault = "GameplayEffect.DisableExhaustedVault";
+
+        /// <summary>The skill that speeds up crouched movement (Agile Croucher).</summary>
+        public const string CrouchMovementSpeed = "CharacterSkillData.CrouchMovementSpeedMultiplier";
+
+        /// <summary>The skill that lets a character sprint far above its carrying limit (Mule's Gallop).</summary>
+        public const string EncumberedSprinting = "CharacterSkillEffect.EncumberedSprinting";
+
+        /// <summary>The skill that speeds up a character far above its carrying limit (Speedy Mule).</summary>
+        public const string EncumberedMoveSpeed = "CharacterSkillData.EncumberedMoveSpeedMultiplier";
+
+        /// <summary>The skill that lengthens the burst a sprint starts with (Swift Start).</summary>
+        public const string SprintBoostDuration = "CharacterSkillData.SprintBoostDurationIncrease";
+
+        /// <summary>The skill that slows slides down less (Slip and Slide).</summary>
+        public const string SlideFriction = "CharacterSkillData.SlideFrictionMultiplier";
+
+        /// <summary>The skill that speeds up vaults and ladders (Nimble Climber).</summary>
+        public const string ClimbSpeed = "CharacterSkillData.ClimbSpeedMultiplier";
+
+        /// <summary>The skill that speeds up a downed character's crawl (Crawl Before You Walk).</summary>
+        public const string DownedMovementSpeed = "CharacterSkillData.DBNOMovementSpeedMultiplier";
+
+        /// <summary>The skill that makes the ordinary dodge roll a quicker one (Quick Roll).</summary>
+        public const string NinjaRoll = "CharacterSkillEffect.NinjaRoll";
+
+        /// <summary>The skill that lowers the damage of falls (Sturdy Ankles).</summary>
+        public const string FallDamage = "CharacterSkillData.FallDamageMultiplier";
+
+        /// <summary>The skill that lets a character roll out of higher falls (Stylish Landing).</summary>
+        public const string RecoveryRollHeight = "CharacterSkillData.RecoveryRollHeightAddend";
+
+        /// <summary>The skill that shortens the recovery from a heavy landing (Right Back At It).</summary>
+        public const string FallRecoveryDuration = "CharacterSkillEffect.FallRecoveryDuration";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

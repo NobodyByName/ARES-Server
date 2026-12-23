@@ -78,6 +78,7 @@ public enum LadderExit : byte
 /// <param name="ControlYaw">Control heading in radians (the jump-off direction).</param>
 /// <param name="Exhausted">Whether the character is exhausted (no sprint climbing).</param>
 /// <param name="ClimberBelow">Whether another climbing character is close below (the climb does not go down into it).</param>
+/// <param name="ClimbSpeedMultiplier">Climb-speed skill multiplier of climbing up or down without sprint.</param>
 public readonly record struct LadderInput(
     InputDirection Direction,
     bool Sprint,
@@ -85,7 +86,8 @@ public readonly record struct LadderInput(
     bool CrouchHeld,
     double ControlYaw,
     bool Exhausted = false,
-    bool ClimberBelow = false)
+    bool ClimberBelow = false,
+    double ClimbSpeedMultiplier = 1)
 {
     /// <summary>The ladder input of a tick.</summary>
     /// <param name="movement">Movement axes and buttons.</param>
@@ -268,7 +270,7 @@ public static class LadderMovement
         switch (input.Direction)
         {
             case InputDirection.Forward or InputDirection.ForwardLeft or InputDirection.ForwardRight:
-                double speed = sprinting ? LadderParameters.SprintUpSpeed : LadderParameters.ClimbUpSpeed;
+                double speed = sprinting ? LadderParameters.SprintUpSpeed : LadderParameters.ClimbUpSpeed * input.ClimbSpeedMultiplier;
                 double top = LadderParameters.TopExitHeight(state.Line.Height);
                 if (state.Line.AutoClimbOffTop)
                 {
@@ -283,7 +285,7 @@ public static class LadderMovement
                 break;
             case InputDirection.Backward or InputDirection.BackwardLeft or InputDirection.BackwardRight:
                 sliding = input.Sprint;
-                travel -= (input.Sprint ? LadderParameters.SlideDownSpeed : LadderParameters.ClimbDownSpeed) * seconds;
+                travel -= (input.Sprint ? LadderParameters.SlideDownSpeed : LadderParameters.ClimbDownSpeed * input.ClimbSpeedMultiplier) * seconds;
                 break;
         }
 

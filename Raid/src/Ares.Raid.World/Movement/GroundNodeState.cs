@@ -74,9 +74,6 @@ public readonly record struct GroundNodeState(IReadOnlyList<PendulumIntegerValue
     /// <summary>The node's stance.</summary>
     private CharacterStance Stance { get; init; }
 
-    /// <summary>Whether the ground movement sprinted.</summary>
-    private bool Sprinting { get; init; }
-
     /// <summary>The action state's sprint timer (<see cref="PawnBlackboard.BlockItemFromSprintTimerField"/>), in simulation time units.</summary>
     public ulong SprintTimer { get; private init; }
 
@@ -166,8 +163,8 @@ public readonly record struct GroundNodeState(IReadOnlyList<PendulumIntegerValue
             InputDirection = direction,
             Locomotion = locomotion,
             Stance = stance,
-            Sprinting = sprinting,
-            SprintTimer = sprinting && Sprinting ? PawnBlackboard.ActionBlockTimerValue
+            // A sprint held at walking speed (a load that forces a walk) sets no timer.
+            SprintTimer = sprinting && Locomotion == LocoMode.Sprinting ? PawnBlackboard.ActionBlockTimerValue
                 : SprintTimer > PawnBlackboard.TimePerTick ? SprintTimer - PawnBlackboard.TimePerTick : 0,
             SprintBoosted = boosted,
             SlopeInputScalar = slopeScalar ?? SlopeInputScalar,

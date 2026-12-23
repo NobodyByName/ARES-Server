@@ -265,7 +265,8 @@ internal sealed partial class PlayerPawnFrames
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, new PawnMotion(pawn.Location, Yaw: yaw), focus,
                 member.Inventory.InitialBlackboard, member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
                 emptySlots: member.Weapons.EmptyItemSlots(frame), skills: member.Skills.InFrames);
-            Movement = new PlayerMovement(raid.GameData.Data, frame, pawn.Location, yaw, raid.Collision, stamina: member.Stamina, left: member.StaminaLeft);
+            Movement = new PlayerMovement(raid.GameData.Data, frame, pawn.Location, yaw, raid.Collision, stamina: member.Stamina, left: member.StaminaLeft,
+                skills: SkilledCharacter.Movement(member.Skills));
         }
         else
         {

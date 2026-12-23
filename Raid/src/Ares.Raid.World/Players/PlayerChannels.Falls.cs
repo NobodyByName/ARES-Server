@@ -43,7 +43,7 @@ public sealed partial class PlayerChannels
             return;
         }
 
-        FallDamageResult fall = FallDamage.Land(landing.FallHeight, landing.ImpactVerticalSpeed, vitals.Health, FallDamageModifiers.None);
+        FallDamageResult fall = FallDamage.Land(landing.FallHeight, landing.ImpactVerticalSpeed, vitals.Health, SkilledCharacter.Falls(_member.Skills));
         if (!(fall.Damage > 0))
         {
             return;

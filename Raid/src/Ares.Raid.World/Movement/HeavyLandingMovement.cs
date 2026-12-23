@@ -29,6 +29,12 @@ public readonly record struct HeavyLandingState(int Level, HeavyLandingClip Clip
     /// hands it to the downed node.
     /// </summary>
     public bool Fatal { get; init; }
+
+    /// <summary>Whether the character has the skill to recover faster, which neither a recovery roll nor a fatal landing uses.</summary>
+    public bool FastRecovery { get; init; }
+
+    /// <summary>How fast the landing plays its animation.</summary>
+    public double PlaySpeed => FastRecovery && !Recovery && !Fatal ? HeavyLandingParameters.FastRecoverySpeed : 1;
 }
 
 /// <summary>Result of one heavy-landing step.</summary>
@@ -64,9 +70,10 @@ public static class HeavyLandingMovement
     /// <param name="fallHeight">Fall height of the heavy landing.</param>
     /// <param name="pressed">Whether a dodge-roll or crouch press counted within <see cref="HeavyLandingParameters.RecoveryRollPressSeconds"/> before.</param>
     /// <param name="blocked">Whether recovery rolls are blocked (a landing detected during a landing).</param>
+    /// <param name="heightAddend">How much higher the character's skill lets it roll out of a fall.</param>
     /// <returns>True when the landing is softened by a roll.</returns>
-    public static bool IsRecoveryRoll(double fallHeight, bool pressed, bool blocked = false) =>
-        fallHeight < HeavyLandingParameters.RecoveryRollMaximumHeight && pressed && !blocked;
+    public static bool IsRecoveryRoll(double fallHeight, bool pressed, bool blocked = false, double heightAddend = 0) =>
+        fallHeight < HeavyLandingParameters.RecoveryRollMaximumHeight + heightAddend && pressed && !blocked;
 
     /// <summary>The landing level of a fall height: the last level whose height the fall exceeds, the first one otherwise.</summary>
     /// <param name="fallHeight">Fall height that picks the level.</param>
@@ -163,13 +170,14 @@ public static class HeavyLandingMovement
 
     /// <summary>Landing steps before the landing hands over to ground movement, when nothing ends it early.</summary>
     /// <param name="clip">The landing's animation.</param>
+    /// <param name="playSpeed">How fast the landing plays it (<see cref="HeavyLandingState.PlaySpeed"/>).</param>
     /// <returns>Number of landing steps.</returns>
-    public static int Duration(HeavyLandingClip clip)
+    public static int Duration(HeavyLandingClip clip, double playSpeed = 1)
     {
         int last = (int)Math.Ceiling(clip.Windows.Max(window => window.Start) * clip.SampleRate) + 1;
         for (int tick = 1; tick <= last; tick++)
         {
-            if (Raised(clip, tick) is not null)
+            if (Raised(clip, tick * playSpeed) is not null)
             {
                 return tick;
             }
@@ -181,7 +189,7 @@ public static class HeavyLandingMovement
     /// <summary>How a landing whose last step was taken hands over: the state its animation raised, else a finished landing.</summary>
     /// <param name="state">The landing after its last step.</param>
     /// <returns>The raised state.</returns>
-    public static HeavyLandingTransientState ExitOf(HeavyLandingState state) => Raised(state.Clip, state.Ticks) ?? HeavyLandingTransientState.Finished;
+    public static HeavyLandingTransientState ExitOf(HeavyLandingState state) => Raised(state.Clip, state.Ticks * state.PlaySpeed) ?? HeavyLandingTransientState.Finished;
 
     /// <summary>Advances a running heavy landing by one simulation tick.</summary>
     /// <param name="state">Landing state.</param>
@@ -198,8 +206,9 @@ public static class HeavyLandingMovement
         }
 
         int tick = state.Ticks + 1;
-        HeavyLandingRootPoint to = Root(state.Clip, tick);
-        HeavyLandingRootPoint from = Root(state.Clip, tick - 1);
+        // A faster landing plays more of its animation each tick, at positions between the animation's frames.
+        HeavyLandingRootPoint to = Root(state.Clip, tick * state.PlaySpeed);
+        HeavyLandingRootPoint from = Root(state.Clip, (tick - 1) * state.PlaySpeed);
         double right = (to.Right - (double)from.Right) / seconds;
         double forward = (to.Forward - (double)from.Forward) / seconds;
         double cos = Math.Cos(state.Heading);
@@ -207,7 +216,7 @@ public static class HeavyLandingMovement
         double vertical = previous.Z + (onGround ? 0 : gravity * seconds);
         Vector3D velocity = new((forward * cos) - (right * sin), (forward * sin) + (right * cos), vertical);
 
-        HeavyLandingTransientState? exit = Raised(state.Clip, tick);
+        HeavyLandingTransientState? exit = Raised(state.Clip, tick * state.PlaySpeed);
         // Falling fast off the ground ends a landing early, unless the fall downed the character.
         if (exit is null && !onGround && previous.Z < HeavyLandingParameters.FallingExitVerticalSpeed && !state.Fatal)
         {
@@ -225,9 +234,9 @@ public static class HeavyLandingMovement
     }
 
     // The quick exit takes precedence where both windows overlap: it is the earlier hand-over.
-    private static HeavyLandingTransientState? Raised(HeavyLandingClip clip, int tick)
+    private static HeavyLandingTransientState? Raised(HeavyLandingClip clip, double frame)
     {
-        double seconds = tick / clip.SampleRate;
+        double seconds = frame / clip.SampleRate;
         HeavyLandingTransientState? raised = null;
         foreach (HeavyLandingWindow window in clip.Windows)
         {
@@ -240,8 +249,25 @@ public static class HeavyLandingMovement
         return raised;
     }
 
-    private static HeavyLandingRootPoint Root(HeavyLandingClip clip, int frame) =>
-        clip.Root.Count == 0 ? default : clip.Root[Math.Clamp(frame, 0, clip.Root.Count - 1)];
+    private static HeavyLandingRootPoint Root(HeavyLandingClip clip, double frame)
+    {
+        if (clip.Root.Count == 0)
+        {
+            return default;
+        }
+
+        double at = Math.Clamp(frame, 0, clip.Root.Count - 1);
+        int before = (int)at;
+        HeavyLandingRootPoint from = clip.Root[before];
+        if (at <= before)
+        {
+            return from;
+        }
+
+        HeavyLandingRootPoint to = clip.Root[before + 1];
+        float share = (float)(at - before);
+        return new HeavyLandingRootPoint(from.Right + ((to.Right - from.Right) * share), from.Forward + ((to.Forward - from.Forward) * share));
+    }
 
     private static int Ticks(double blendSeconds, double seconds) => (int)Math.Round(blendSeconds / seconds);
 

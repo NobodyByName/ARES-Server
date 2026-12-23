@@ -8,6 +8,7 @@ using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.Skills;
@@ -92,6 +93,60 @@ public sealed class PlayerSkillTests
         Assert.True(stamina is { FreeVaults: true, ExhaustedVaultsDisabled: true });
 
         Assert.Equal(StaminaProfile.Default, Ready(out _, out _).Member.Stamina);
+    }
+
+    [Fact]
+    public void The_movement_and_fall_skills_change_how_the_character_moves_and_lands()
+    {
+        CharacterSkills skills = Ready(out _, out _, EverySkill).Member.Skills;
+        Assert.Equal(
+            new MovementSkills
+            {
+                CrouchSpeedMultiplier = Highest(GameNames.SkillTags.CrouchMovementSpeed),
+                EncumberedSprinting = true,
+                EncumberedMoveSpeedMultiplier = Highest(GameNames.SkillTags.EncumberedMoveSpeed),
+                SprintBurstSeconds = Highest(GameNames.SkillTags.SprintBoostDuration),
+                SlideFrictionMultiplier = Highest(GameNames.SkillTags.SlideFriction),
+                ClimbSpeedMultiplier = Highest(GameNames.SkillTags.ClimbSpeed),
+                CrawlSpeedMultiplier = Highest(GameNames.SkillTags.DownedMovementSpeed),
+                QuickRoll = true,
+                RecoveryRollHeightAddend = Highest(GameNames.SkillTags.RecoveryRollHeight),
+                FastLandingRecovery = true,
+            },
+            SkilledCharacter.Movement(skills));
+        Assert.Equal(FallDamageModifiers.None with { DamageMultiplier = Highest(GameNames.SkillTags.FallDamage) }, SkilledCharacter.Falls(skills));
+
+        CharacterSkills none = Ready(out _, out _).Member.Skills;
+        Assert.Equal(MovementSkills.None, SkilledCharacter.Movement(none));
+        Assert.Equal(FallDamageModifiers.None, SkilledCharacter.Falls(none));
+        return;
+
+        static double Highest(string tag) => Skill(tag).LevelValues[^1];
+    }
+
+    [Fact]
+    public void The_simulated_character_moves_with_its_players_skills()
+    {
+        double plain = Crouched([]);
+        double skilled = Crouched([Highest(Skill(GameNames.SkillTags.CrouchMovementSpeed))]);
+        Assert.Equal(plain * Skill(GameNames.SkillTags.CrouchMovementSpeed).LevelValues[^1], skilled, 1.0);
+        return;
+
+        static double Crouched(SkillRank[] skills)
+        {
+            ScriptedPlayer session = Ready(out uint frame, out double at, skills);
+            double fastest = 0;
+            for (int step = 0; step < 40; step++)
+            {
+                session.Input(frame, frame + 1, buttons: MovementButtons.Crouch, forward: 126);
+                frame++;
+                session.Service(at += PawnBlackboard.TickSeconds);
+                Vector3D velocity = session.Channels.SimulatedCharacter!.Value.Velocity;
+                fastest = Math.Max(fastest, Math.Sqrt((velocity.X * velocity.X) + (velocity.Y * velocity.Y)));
+            }
+
+            return fastest;
+        }
     }
 
     [Fact]

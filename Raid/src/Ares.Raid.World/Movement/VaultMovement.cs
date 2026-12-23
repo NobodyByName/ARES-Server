@@ -66,8 +66,10 @@ public static class VaultMovement
     /// <param name="feet">World position of the feet.</param>
     /// <param name="velocity">Velocity before the vault.</param>
     /// <param name="onGround">Whether the character is on the ground.</param>
+    /// <param name="speedMultiplier">Climb-speed skill multiplier, which the vault plays faster by.</param>
     /// <returns>The vault state before its first step.</returns>
-    public static VaultState Begin(VaultClip clip, VaultDefinitionSet definitions, VaultTrace trace, Vector3D feet, Vector3D velocity, bool onGround)
+    public static VaultState Begin(VaultClip clip, VaultDefinitionSet definitions, VaultTrace trace, Vector3D feet, Vector3D velocity, bool onGround,
+        double speedMultiplier = 1)
     {
         ArgumentNullException.ThrowIfNull(clip);
         ArgumentNullException.ThrowIfNull(definitions);
@@ -80,7 +82,7 @@ public static class VaultMovement
         double heading = clip.KeepDirection
             ? Math.Atan2(trace.Edge.Y - trace.SearchStart.Y, trace.Edge.X - trace.SearchStart.X)
             : Math.Atan2(-trace.WallNormal.Y, -trace.WallNormal.X);
-        VaultState state = new(clip, trace.Kind, trace.Edge, heading, clip.PlayRate * definitions.GlobalPlayRate, 0, default) { Height = trace.Height };
+        VaultState state = new(clip, trace.Kind, trace.Edge, heading, clip.PlayRate * definitions.GlobalPlayRate * speedMultiplier, 0, default) { Height = trace.Height };
         double start = 0;
         if (clip.DistanceMatching)
         {

@@ -72,6 +72,7 @@ public sealed class PlayerMovement
     private readonly GameDataSet _data;
     private readonly CollisionWorld? _collision;
     private readonly double _tolerance;
+    private readonly MovementSkills _skills;
     private CharacterSimulation _simulation;
     private Dictionary<uint, Tick> _ticks = [];
     private MovementInput _movement;
@@ -88,19 +89,21 @@ public sealed class PlayerMovement
     /// <param name="tolerance">See <see cref="PositionTolerance"/>; infinite never follows the reports.</param>
     /// <param name="stamina">The character's stamina profile, or null for that of a new character.</param>
     /// <param name="left">The stamina the character has left, or null for full stamina.</param>
+    /// <param name="skills">The character's movement skills, or null for none.</param>
     public PlayerMovement(GameDataSet data, uint frame, Vector3D position, double yaw, CollisionWorld? collision = null, double tolerance = PositionTolerance,
-        StaminaProfile? stamina = null, StaminaState? left = null)
-        : this(data, frame, new CharacterState(0, position, false) { Stamina = left ?? StaminaState.Full(stamina ?? StaminaProfile.Default) }, yaw, collision, tolerance)
+        StaminaProfile? stamina = null, StaminaState? left = null, MovementSkills? skills = null)
+        : this(data, frame, new CharacterState(0, position, false) { Stamina = left ?? StaminaState.Full(stamina ?? StaminaProfile.Default) }, yaw, collision, tolerance, skills)
     {
         _stamina = new FrameChanges<StaminaProfile>(stamina ?? StaminaProfile.Default);
     }
 
-    private PlayerMovement(GameDataSet data, uint frame, CharacterState state, double yaw, CollisionWorld? collision, double tolerance)
+    private PlayerMovement(GameDataSet data, uint frame, CharacterState state, double yaw, CollisionWorld? collision, double tolerance, MovementSkills? skills)
     {
         _data = data ?? throw new ArgumentNullException(nameof(data));
         _collision = collision;
         _tolerance = tolerance;
-        _simulation = CharacterSimulation.From(data, state, collision);
+        _skills = skills ?? MovementSkills.None;
+        _simulation = CharacterSimulation.From(data, state, collision, _skills);
         (_start, Frame, _yaw) = (frame, frame, yaw);
         _ticks[frame] = new Tick(_simulation.Copy(), default, default, default, yaw, false, false, false, Inputs.None);
     }
@@ -128,7 +131,7 @@ public sealed class PlayerMovement
             Yaw = yaw,
             ShoulderSwapped = _simulation.State.ShoulderSwapped,
             Stamina = (State(frame) ?? _simulation.State).Stamina,
-        }, _collision);
+        }, _collision, _skills);
         (_start, Frame, _yaw, _air, _revisedFrom) = (frame, frame, yaw, default, null);
         _ladderStarts.Clear();
         _rideStarts.Clear();
@@ -149,10 +152,11 @@ public sealed class PlayerMovement
     /// <param name="yaw">Facing in radians.</param>
     /// <param name="collision">The level's collision, or null to keep the reported positions.</param>
     /// <param name="tolerance">See <see cref="PositionTolerance"/>; infinite never follows the reports.</param>
+    /// <param name="skills">The character's movement skills, or null for none.</param>
     /// <returns>The simulation.</returns>
     public static PlayerMovement From(GameDataSet data, uint frame, CharacterState state, double yaw, CollisionWorld? collision = null,
-        double tolerance = PositionTolerance) =>
-        new(data, frame, state, yaw, collision, tolerance);
+        double tolerance = PositionTolerance, MovementSkills? skills = null) =>
+        new(data, frame, state, yaw, collision, tolerance, skills);
 
     // Input frames a tick reads besides its own: the reported positions around it and the next frame's weapon controls.
     [Flags]
@@ -467,12 +471,17 @@ public sealed class PlayerMovement
         bool electrified = _claims.Electrified;
         CarriedMovement carried = LoadAt(frame);
         StaminaProfile stamina = StaminaAt(frame);
-        MovementModifierInput? load = electrified || previous.Exhausted || carried.Load != CarriedLoad.Normal
-            ? carried.Input(electrified) with { Exhausted = previous.Exhausted, DisableExhaustedVault = stamina.ExhaustedVaultsDisabled }
-            : null;
-        MovementModifiers? slowed = load is { } limits ? MovementModifiers.From(limits) : null;
-        double runScale = slowed?.RunScale ?? 1;
-        _simulation.Carry(slowed?.GraphTags(_data.Names.GraphTags) ?? 0);
+        MovementModifierInput load = carried.Input(electrified) with
+        {
+            Exhausted = previous.Exhausted,
+            DisableExhaustedVault = stamina.ExhaustedVaultsDisabled,
+            EncumberedSprinting = _skills.EncumberedSprinting,
+            EncumberedMoveSpeedMultiplier = _skills.EncumberedMoveSpeedMultiplier,
+            CrouchSpeedMultiplier = _skills.CrouchSpeedMultiplier,
+        };
+        MovementModifiers modifiers = MovementModifiers.From(load);
+        SlideMovementParameters slide = SlideMovementParameters.ForSurface(_simulation.State.Body?.Ground.Surface ?? default);
+        _simulation.Carry(modifiers.GraphTags(_data.Names.GraphTags));
         CharacterState state = landingFatally switch
         {
             // A character that is down, or stands up, is held by the death and downed nodes.
@@ -480,20 +489,20 @@ public sealed class PlayerMovement
                 input.Position(frame)),
             false when start is null && (previous.SnapHook.Pull is not null || _simulation.PullStarts(frame)) => _simulation.StepPulled(_claims, _movement,
                 _yaw, PawnBlackboard.TickSeconds, input.Weapon(frame)?.SecondaryPressed ?? false, input.Position(frame + 1), input.Position(frame),
-                _air.Unsettled, runScale),
+                _air.Unsettled, modifiers.RunScale),
             false when start is not null || previous.Ladder is not null || (followingLadder && input.Position(frame + 1) is not null) => _simulation.StepOnLadder(
                 _claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start, _air.Unsettled, electrified,
-                runScale),
+                modifiers.RunScale),
             false when followingVault && input.Position(frame + 1) is { } vaulting => _simulation.StepFollowingVault(_claims, _movement, PawnBlackboard.TickSeconds,
-                vaulting, input.Position(frame), _yaw, _air.Unsettled, electrified, runScale),
+                vaulting, input.Position(frame), _yaw, _air.Unsettled, electrified, modifiers.RunScale),
             _ => _simulation.StepOnGround(_claims, _movement, _yaw, PawnBlackboard.TickSeconds,
-                slowed?.Run(armed) ?? (armed ? GroundMovementParameters.Armed : GroundMovementParameters.Unarmed), SteerAboveMaximum, FixBrakingOvershoot,
-                input.Position(frame), electrified, slowed?.Sprint(armed) ?? (armed ? SprintMovementParameters.Armed : SprintMovementParameters.Unarmed),
-                slide: SlideMovementParameters.ForSurface(_simulation.State.Body?.Ground.Surface ?? default),
-                crouched: slowed is { } slow ? GroundMovementParameters.Crouched with { MaximumSpeed = slow.CrouchSpeed } : null, unsettled: _air.Unsettled,
-                vaults: _data.Movement.Vaults(armed, exhausted: slowed is { ExhaustedVaults: true }), pitch: input.Pitch(frame) ?? 0,
-                heldItem: HeldControls(heldItem, input.Weapon(frame)), fatalFall: landingFatally, aimingSpeed: slowed?.AimingSpeed,
-                load: load),
+                modifiers.Run(armed), SteerAboveMaximum, FixBrakingOvershoot,
+                input.Position(frame), electrified, modifiers.Sprint(armed) with { DurationBonus = _skills.SprintBurstSeconds },
+                slide: slide with { FrictionMultiplier = slide.FrictionMultiplier * _skills.SlideFrictionMultiplier },
+                crouched: GroundMovementParameters.Crouched with { MaximumSpeed = modifiers.CrouchSpeed }, unsettled: _air.Unsettled,
+                vaults: _data.Movement.Vaults(armed, exhausted: modifiers.ExhaustedVaults), pitch: input.Pitch(frame) ?? 0,
+                heldItem: HeldControls(heldItem, input.Weapon(frame)), fatalFall: landingFatally, aimingSpeed: modifiers.AimingSpeed,
+                loaded: modifiers),
         };
 
         VaultState? vaulted = state.Vault;

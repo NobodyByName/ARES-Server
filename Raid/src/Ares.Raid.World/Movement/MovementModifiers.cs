@@ -111,6 +111,9 @@ public readonly record struct MovementModifiers(
     /// <summary>The modifiers of a new character: the unchanged base speeds, nothing blocked.</summary>
     public static MovementModifiers Default { get; } = From(MovementModifierInput.Default);
 
+    // The input the modifiers were computed from.
+    private MovementModifierInput Input { get; init; }
+
     /// <summary>Graph-state tag bits the load effects hold: the heavy and super-heavy movement attributes.</summary>
     /// <param name="tags">The graph state tag bits.</param>
     /// <returns>The bits.</returns>
@@ -166,7 +169,10 @@ public readonly record struct MovementModifiers(
             input.SuperHeavy || input.ForcedWalk,
             input.SuperHeavy,
             input.Heavy,
-            input is { Exhausted: true, DisableExhaustedVault: false } || input.Heavy);
+            input is { Exhausted: true, DisableExhaustedVault: false } || input.Heavy)
+        {
+            Input = input,
+        };
     }
 
     /// <summary>
@@ -175,12 +181,11 @@ public readonly record struct MovementModifiers(
     /// while it sprints and is not exhausted; otherwise it walks. A super-heavy load then multiplies the speed by the
     /// encumbered skill value. Crouching is not affected.
     /// </summary>
-    /// <param name="input">The input the modifiers were computed from.</param>
-    /// <param name="armed">Whether a weapon is equipped.</param>
+    /// <param name="sprintSpeed">Sustained sprint speed with the equipment.</param>
     /// <param name="sprintClaimed">Whether the sprint input is held.</param>
     /// <param name="sprintAllowed">Whether the sprint rule of the ground node would sprint this tick.</param>
     /// <returns>The maximum speed the ground node stores, or null when the walk is not forced.</returns>
-    public double? ForcedWalkSpeed(MovementModifierInput input, bool armed, bool sprintClaimed, bool sprintAllowed)
+    public double? ForcedWalkSpeed(double sprintSpeed, bool sprintClaimed, bool sprintAllowed)
     {
         if (!WalkForced)
         {
@@ -188,11 +193,11 @@ public readonly record struct MovementModifiers(
         }
 
         double speed;
-        if (input is { SuperHeavy: true, EncumberedSprinting: true } && sprintClaimed && sprintAllowed)
+        if (Input is { SuperHeavy: true, EncumberedSprinting: true } && sprintClaimed && sprintAllowed)
         {
-            speed = (armed ? ArmedSprintSpeed : UnarmedSprintSpeed) * MovementModifierParameters.EncumberedSprintSpeedShare;
+            speed = sprintSpeed * MovementModifierParameters.EncumberedSprintSpeedShare;
         }
-        else if (input.SlowedByCarryable && sprintClaimed && !input.Exhausted)
+        else if (Input.SlowedByCarryable && sprintClaimed && !Input.Exhausted)
         {
             speed = ArmedRunSpeed;
         }
@@ -202,7 +207,7 @@ public readonly record struct MovementModifiers(
         }
 
         float stored = (float)speed;
-        return input.SuperHeavy ? (float)(stored * input.EncumberedMoveSpeedMultiplier) : stored;
+        return Input.SuperHeavy ? (float)(stored * Input.EncumberedMoveSpeedMultiplier) : stored;
     }
 
     /// <summary>How a carried weight compares with the carrying limit (the thresholds the game's HUD shows).</summary>

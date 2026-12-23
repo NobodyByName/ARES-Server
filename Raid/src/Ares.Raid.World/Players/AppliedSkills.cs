@@ -48,6 +48,19 @@ public sealed class AppliedSkills
         GameNames.SkillTags.DodgeRollStaminaCost,
         GameNames.SkillTags.StaminaFreeVault,
         GameNames.SkillTags.DisableExhaustedVault,
+
+        // Movement and falls.
+        GameNames.SkillTags.CrouchMovementSpeed,
+        GameNames.SkillTags.EncumberedSprinting,
+        GameNames.SkillTags.EncumberedMoveSpeed,
+        GameNames.SkillTags.SprintBoostDuration,
+        GameNames.SkillTags.SlideFriction,
+        GameNames.SkillTags.ClimbSpeed,
+        GameNames.SkillTags.DownedMovementSpeed,
+        GameNames.SkillTags.NinjaRoll,
+        GameNames.SkillTags.FallDamage,
+        GameNames.SkillTags.RecoveryRollHeight,
+        GameNames.SkillTags.FallRecoveryDuration,
     ];
 
     /// <summary>Whether Raid acts on <paramref name="skill"/>.</summary>

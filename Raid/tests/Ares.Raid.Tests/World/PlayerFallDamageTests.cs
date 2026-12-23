@@ -1,11 +1,14 @@
 using System.Numerics;
+using Ares.Common.Game.Skills;
 using Ares.Raid.Tests.World.Movement;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Skills;
 
 namespace Ares.Raid.Tests.World;
 
@@ -27,6 +30,24 @@ public sealed class PlayerFallDamageTests
         Assert.InRange(damage, 5, 99);
         Assert.Equal(100 - damage, session.Member.Vitals.Health, 1e-9);
         Assert.Equal(PlayerStateStatus.Alive, session.Member.Vitals.Status);
+    }
+
+    [Fact]
+    public void The_fall_damage_skill_takes_its_share_off_the_same_fall()
+    {
+        CharacterSkillDefinition skill = PlayerSkillTests.Skill(GameNames.SkillTags.FallDamage);
+        double plain = Lost(Settled());
+        double skilled = Lost(Settled(PlayerSkillTests.Highest(skill)));
+        Assert.InRange(plain, 5, 99);
+        Assert.Equal(plain * skill.LevelValues[^1], skilled, 0.01);
+        return;
+
+        static double Lost((ScriptedPlayer Session, uint Frame, double At) player)
+        {
+            double before = player.Session.Member.Vitals.Health;
+            Drop(player.Session, player.Frame, player.At, 2000);
+            return before - player.Session.Member.Vitals.Health;
+        }
     }
 
     [Fact]
@@ -230,10 +251,11 @@ public sealed class PlayerFallDamageTests
     }
 
     // A possessed player standing on a wide floor.
-    private static (ScriptedPlayer Session, uint Frame, double At) Settled()
+    private static (ScriptedPlayer Session, uint Frame, double At) Settled(params SkillRank[] skills)
     {
         Vector3D spawn = new ScriptedPlayer().Member.Spawn.Location;
-        ScriptedPlayer session = new(collision: ScriptedClient.Map((spawn with { Z = spawn.Z - 11 }, new Vector3(5000, 5000, 10))));
+        ScriptedPlayer session = new(collision: ScriptedClient.Map((spawn with { Z = spawn.Z - 11 }, new Vector3(5000, 5000, 10))),
+            loadout: InventoryTests.StandardLoadout() with { Skills = skills });
         session.Possess();
         (uint frame, double at) = session.Settle(30, 100, spawn);
         return (session, frame, at);

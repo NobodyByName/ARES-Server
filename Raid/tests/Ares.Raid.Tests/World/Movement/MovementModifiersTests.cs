@@ -59,7 +59,7 @@ public sealed class MovementModifiersTests
         Assert.False(modifiers.WalkForced);
         Assert.False(modifiers.JumpBlocked);
         Assert.Equal(TestGameData.Tags.AttributeMovementHeavy.Mask, modifiers.GraphTags(TestGameData.Tags));
-        Assert.Null(modifiers.ForcedWalkSpeed(input, armed: false, sprintClaimed: true, sprintAllowed: true));
+        Assert.Null(modifiers.ForcedWalkSpeed(modifiers.UnarmedSprintSpeed, sprintClaimed: true, sprintAllowed: true));
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class MovementModifiersTests
         Assert.True(modifiers.JumpBlocked);
         Assert.False(modifiers.HeavyRoll);
         Assert.Equal(TestGameData.Tags.AttributeMovementSuperHeavy.Mask, modifiers.GraphTags(TestGameData.Tags));
-        Assert.Equal(200, modifiers.ForcedWalkSpeed(input, armed: false, sprintClaimed: true, sprintAllowed: true));
+        Assert.Equal(200, modifiers.ForcedWalkSpeed(modifiers.UnarmedSprintSpeed, sprintClaimed: true, sprintAllowed: true));
         Assert.Equal(150, modifiers.CrouchSpeed);
     }
 
@@ -80,9 +80,9 @@ public sealed class MovementModifiersTests
     {
         MovementModifierInput input = new(SpeedAttributes.Default, SuperHeavy: true, EncumberedSprinting: true, EncumberedMoveSpeedMultiplier: 1.5);
         MovementModifiers modifiers = MovementModifiers.From(input);
-        Assert.Equal((float)((float)(650 * 0.525) * 1.5), modifiers.ForcedWalkSpeed(input, armed: false, sprintClaimed: true, sprintAllowed: true));
-        Assert.Equal((float)((float)(550 * 0.525) * 1.5), modifiers.ForcedWalkSpeed(input, armed: true, sprintClaimed: true, sprintAllowed: true));
-        Assert.Equal(300, modifiers.ForcedWalkSpeed(input, armed: false, sprintClaimed: false, sprintAllowed: true));
+        Assert.Equal((float)((float)(650 * 0.525) * 1.5), modifiers.ForcedWalkSpeed(modifiers.UnarmedSprintSpeed, sprintClaimed: true, sprintAllowed: true));
+        Assert.Equal((float)((float)(550 * 0.525) * 1.5), modifiers.ForcedWalkSpeed(modifiers.ArmedSprintSpeed, sprintClaimed: true, sprintAllowed: true));
+        Assert.Equal(300, modifiers.ForcedWalkSpeed(modifiers.UnarmedSprintSpeed, sprintClaimed: false, sprintAllowed: true));
     }
 
     [Fact]
@@ -91,10 +91,10 @@ public sealed class MovementModifiersTests
         MovementModifierInput input = new(SpeedAttributes.Default, ForcedWalk: true, SlowedByCarryable: true);
         MovementModifiers modifiers = MovementModifiers.From(input);
         Assert.False(modifiers.JumpBlocked);
-        Assert.Equal(300, modifiers.ForcedWalkSpeed(input, armed: false, sprintClaimed: true, sprintAllowed: false));
-        Assert.Equal(200, modifiers.ForcedWalkSpeed(input, armed: false, sprintClaimed: false, sprintAllowed: false));
+        Assert.Equal(300, modifiers.ForcedWalkSpeed(modifiers.UnarmedSprintSpeed, sprintClaimed: true, sprintAllowed: false));
+        Assert.Equal(200, modifiers.ForcedWalkSpeed(modifiers.UnarmedSprintSpeed, sprintClaimed: false, sprintAllowed: false));
         MovementModifierInput exhausted = input with { Exhausted = true };
-        Assert.Equal(200, MovementModifiers.From(exhausted).ForcedWalkSpeed(exhausted, armed: false, sprintClaimed: true, sprintAllowed: false));
+        Assert.Equal(200, MovementModifiers.From(exhausted).ForcedWalkSpeed(modifiers.UnarmedSprintSpeed, sprintClaimed: true, sprintAllowed: false));
     }
 
     [Fact]

@@ -60,6 +60,9 @@ public static class HeavyLandingParameters
     /// <summary>Fall height from which a heavy landing can no longer be softened by a recovery roll, in world units.</summary>
     public const double RecoveryRollMaximumHeight = 1000;
 
+    /// <summary>How fast a landing plays its animation with the fall recovery skill (<c>CharacterSkillEffect.FallRecoveryDuration</c>).</summary>
+    public const double FastRecoverySpeed = 1.25;
+
     /// <summary>
     /// Seconds before the landing within which a dodge-roll or crouch press asks for a recovery roll. A press counts only
     /// when the previously counted one is older than <see cref="RecoveryRollPressRepeatSeconds"/>.
