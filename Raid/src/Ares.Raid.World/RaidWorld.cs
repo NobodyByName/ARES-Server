@@ -122,6 +122,7 @@ public sealed partial class RaidWorld
         _ = Collision?.WithoutFoliage;
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
         PlayerDamage = new PlayerDamageLog(Experience);
+        Cold = RoundCold.Of(round, GameData, ActiveDataLayers, PlayerDamage);
         Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt, GameData.ArcAwareness, worlds.Profile)
         {
             Players = SensedPlayers,
@@ -187,7 +188,7 @@ public sealed partial class RaidWorld
                 actor.Actor.Class,
                 [replication.Encode(actor.Actor.Class, new Dictionary<string, object?> { [PropertyNames.Role] = (ulong)NetRole.Authority, [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy })])),
         ];
-        SpawnedActors = [State.GameStateActor(ChannelLayout.GameState, Loot.WorldItemClassBits)];
+        SpawnedActors = [State.GameStateActor(ChannelLayout.GameState, Loot.WorldItemClassBits), .. State.RoundActors(worlds.Condition, ChannelLayout.RoundActor)];
     }
 
     /// <summary>Match id of the reservation.</summary>
@@ -511,6 +512,9 @@ public sealed partial class RaidWorld
     /// <summary>What burns the players in a firing exploit prevention area. Called on the game loop only.</summary>
     private ExploitAreaFire ExploitAreaFire { get; }
 
+    /// <summary>The cold of the round's map condition, null without one. Advanced on the game loop only.</summary>
+    private RoundCold? Cold { get; }
+
     /// <summary>Loot container contents of this raid.</summary>
     public LootStates LootStates { get; }
 
@@ -613,6 +617,7 @@ public sealed partial class RaidWorld
             })];
             foreach (RaidPlayer player in added)
             {
+                player.Cold = Cold?.StateOf(player.Vitals);
                 player.Weapons.Fired = shot => HearShot(player, shot);
                 player.Weapons.Launched = (shot, aim) => Launch(player, shot, aim);
                 player.Weapons.Struck = strike => Strike(player, strike);
@@ -792,6 +797,7 @@ public sealed partial class RaidWorld
                     ExploitAreaFire.Advance(player, world);
                     player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));
                     player.Regeneration?.Advance(world);
+                    Cold?.Advance(player, WorldSeconds(player.SpawnedAt ?? now), world);
                     break;
                 case { Left: true, LeavesBody: true, Vitals.IsDead: false }:
                     player.Vitals.Kill(PlayerDeathCause.Abandoned);

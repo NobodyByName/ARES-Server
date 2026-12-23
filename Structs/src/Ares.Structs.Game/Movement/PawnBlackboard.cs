@@ -144,8 +144,20 @@ public static class PawnBlackboard
     /// </summary>
     public const int ActionClockField = 22;
 
+    /// <summary>The character's temperature under a round's cold, from 0 to 1 (warm, the default).</summary>
+    public const int ActionTemperatureField = 12;
+
+    /// <summary>How wet the character is, from 0 (dry) to 1.</summary>
+    public const int ActionWetnessField = 13;
+
+    /// <summary>How much snow is on the character, from 0 to 1.</summary>
+    public const int ActionSnowField = 14;
+
     /// <summary>Packed flags of the action state (the persistent action layer's bools).</summary>
     public const int ActionFlagsField = 25;
+
+    /// <summary>Action flag (<see cref="ActionFlagsField"/>) <c>bIsIndoor</c>: the character is indoors, sheltered from a round's cold.</summary>
+    public const ulong IndoorsActionFlag = 1UL << 2;
 
     /// <summary>
     /// Action flag (<see cref="ActionFlagsField"/>) <c>bIsForrestRunning</c>: the character sprints on for free with next to

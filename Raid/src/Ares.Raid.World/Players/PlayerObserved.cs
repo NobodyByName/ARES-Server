@@ -246,6 +246,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             [
                 sender.Queue(Bunches.Actor(channel, raid.State.AppearanceContent(other, look).Write)),
                 sender.Queue(Bunches.Actor(channel, raid.State.ObservedAttributeSetCreation(other, health, weight, stamina).Write)),
+                .. raid.State.RoundComponentCreation(other).Select(component => sender.Queue(Bunches.Actor(channel, component.Write))),
             ],
         };
     }

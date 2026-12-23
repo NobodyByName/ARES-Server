@@ -265,10 +265,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_departure.Departed)
         {
-            // The departure ended the character's shock, holds and burns, which its client still has to be shown.
+            // The departure ended the character's shock, holds, burns and freezing, which its client still has to be shown.
             ServiceElectrified(io.Sender, now);
             ServiceGrabbed(io.Sender, now);
             ServiceBurning(io.Sender);
+            ServiceFreezing(io.Sender);
             _departure.Service(this, _extraction, _hatches, _probes, io.Sender, now);
             return;
         }
@@ -291,6 +292,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceShieldSlowdown(io.Sender, now);
         ServiceStamina(io.Sender, now);
         ServiceBurning(io.Sender);
+        ServiceFreezing(io.Sender);
         ServiceDowned(io.Sender, now);
         ServiceEmote(io.Sender);
         ServiceFieldWork(io.Sender);
@@ -755,10 +757,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
             .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
         int abilities = DefaultAbilities.Raider.Count;
+        string[] freezing = _member.Cold is null ? [] : [FreezingEffect.Definition.EffectClass];
         string[] statuses =
         [
             .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
-            .. SkillEffectClasses, .. GrabbedEffectClasses,
+            .. freezing, .. SkillEffectClasses, .. GrabbedEffectClasses,
         ];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
             .Concat(statuses.Select(WorldState.EffectClass)))

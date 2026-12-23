@@ -23,6 +23,9 @@ public sealed class WorldImports
     // The client does not check a map object named without a checksum, as those of MapPaths.
     private const uint MapObjectChecksum = 0;
 
+    // Nor does it check a class named without one: that of the map conditions' classes is not known for certain.
+    private const uint UncheckedChecksum = 0;
+
     private readonly List<StaticObjectExport> _records = [];
     private readonly Dictionary<string, ulong> _archetypes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ulong> _classes = new(StringComparer.Ordinal);
@@ -34,7 +37,8 @@ public sealed class WorldImports
     /// <summary>Builds the exports.</summary>
     /// <param name="catalog">Replication schemas.</param>
     /// <param name="gameData">The game data: the map and the items a character can hold.</param>
-    public WorldImports(ReplicationCatalog catalog, RaidGameData gameData)
+    /// <param name="condition">The map condition of the raids, whose actors and character components are exported too; null for none.</param>
+    public WorldImports(ReplicationCatalog catalog, RaidGameData gameData, RoundConfiguration? condition = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(gameData);
@@ -111,11 +115,26 @@ public sealed class WorldImports
             _animations[animation] = Add(outer, animationName, AssetChecksum);
         }
 
-        foreach (string sound in map.Rounds.Concat(gameData.Data.MapConditions.Values).Select(round => round.ExtractionShutdownSound).OfType<string>()
+        foreach (string sound in map.Rounds.Select(round => round.ExtractionShutdownSound).Append(condition?.ExtractionShutdownSound).OfType<string>()
             .Distinct(StringComparer.Ordinal))
         {
             (string soundPackage, string soundName) = Split(sound);
             _sounds[sound] = Add(Add(0, soundPackage, package), soundName, AssetChecksum);
+        }
+
+        foreach (RoundActor actor in WorldState.KnownActors(condition))
+        {
+            (string actorPackage, string actorName) = Split(actor.Class);
+            _archetypes[actor.Class] = Add(Add(0, actorPackage, package), $"Default__{actorName}", UncheckedChecksum);
+        }
+
+        // Components are created at runtime: their classes are imported, like the attribute sets'.
+        RoundComponents = WorldState.KnownComponents(condition);
+        foreach (string component in RoundComponents)
+        {
+            (string componentPackage, string componentName) = Split(component);
+            ulong outer = _records.FirstOrDefault(record => record.OuterGuid == 0 && record.Path == componentPackage)?.Guid ?? Add(0, componentPackage, package);
+            _classes[component] = Add(outer, componentName, UncheckedChecksum);
         }
 
         Exports = new ObjectExports(_records);
@@ -253,6 +272,9 @@ public sealed class WorldImports
 
     /// <summary>Class exports by class path.</summary>
     public IReadOnlyDictionary<string, ulong> Classes => _classes;
+
+    /// <summary>Class paths of the components the raids' map condition grants every character (<see cref="WorldState.KnownComponents"/>).</summary>
+    public IReadOnlyList<string> RoundComponents { get; }
 
     /// <summary>Exports of the effect data assets healing items play when a use completes, by object path.</summary>
     public IReadOnlyDictionary<string, ulong> ItemEffects => _itemEffects;

@@ -96,6 +96,12 @@ internal readonly record struct ObservedLife(
             GrabbedPhase.Released => [.. tags.Union(GrabbedEffects.Release.GrantedTags, StringComparer.Ordinal)],
             _ => tags,
         };
+
+        if (member.Cold?.FreezingSince is not null)
+        {
+            tags = [.. tags, GameNames.FreezingTags.Freezing];
+        }
+
         string[] removed = [.. life.Tags.Except(tags, StringComparer.Ordinal)];
         string[] added = [.. tags.Except(life.Tags, StringComparer.Ordinal)];
         HealthAttributes health = HealthAttributes.Of(vitals);

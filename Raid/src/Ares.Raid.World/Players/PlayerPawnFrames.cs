@@ -23,6 +23,9 @@ internal sealed partial class PlayerPawnFrames
     // Most hits shown in one bunch, which keeps their calls well inside a packet.
     private const int HitsPerBunch = 4;
 
+    // Least seconds between two frames that only show the character's temperature moving.
+    private const double ColdFrameInterval = 2;
+
     private ReliableKey[] _blackboardKeys = [];
     private IReadOnlyDictionary<int, PendulumSlot> _blackboardState = new Dictionary<int, PendulumSlot>();
     private ulong _blackboardFocus;
@@ -35,6 +38,9 @@ internal sealed partial class PlayerPawnFrames
 
     // Whether the newest frame showed the character exhausted.
     private bool _exhaustedShown;
+
+    // How cold the newest frame showed the character, and when (raid clock) it was sent.
+    private (ColdLevels Levels, double At) _coldShown = (ColdLevels.Warm, double.NegativeInfinity);
 
     // Whether the character's frame waits because its slots clash with ended ones the client still has.
     private bool _slotsClash;
@@ -278,12 +284,13 @@ internal sealed partial class PlayerPawnFrames
         ulong knockout = 0;
         uint fatalLandingShown = _fatalLandingShown;
         bool exhaustedShown = _exhaustedShown;
+        ColdLevels? cold = member.Cold?.Levels;
         bool initializingContainers = Frame == 0;
         if (Frame == 0)
         {
             WorldActor pawn = raid.State.Actor(actors.Pawn);
             double yaw = pawn.Rotation.Yaw * Math.PI / 180;
-            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, new PawnMotion(pawn.Location, Yaw: yaw), focus,
+            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, new PawnMotion(pawn.Location, Yaw: yaw) { Cold = cold }, focus,
                 member.Inventory.InitialBlackboard, member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
                 emptySlots: member.Weapons.EmptyItemSlots(frame), skills: member.Skills.InFrames);
             Movement = new PlayerMovement(raid.GameData.Data, raid.GameData.Map, frame, pawn.Location, yaw, raid.Collision, stamina: member.Stamina, left: member.StaminaLeft,
@@ -309,9 +316,10 @@ internal sealed partial class PlayerPawnFrames
             // The client predicts its landing with the health it had: a fatal one reaches it only in a frame, which must
             // come before the client learns the character is down, or its downed state cuts the landing short.
             bool fatalLanding = Movement?.State(frame) is { Landing: { Fatal: true } fatal } && fatal.StartFrame != _fatalLandingShown;
-            // A frame lacks the client's ladder and zipline nodes too, so the exhausted state waits until the character is off them.
-            bool exhaustedChanged = Movement?.State(frame) is { OnLadder: false, Zipline: null } tired && tired.Exhausted != _exhaustedShown;
-            if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !exhaustedChanged) || frame <= Frame
+            // A frame lacks the client's ladder and zipline nodes too, so the exhausted state and the cold wait until the
+            // character is off them.
+            bool stateChanged = Movement?.State(frame) is { OnLadder: false, Zipline: null } free && (free.Exhausted != _exhaustedShown || ColdDue(cold, now));
+            if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !stateChanged) || frame <= Frame
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
                 || character.Roll is not null || character.Vaulting || character.Nodes is not { VaultJump: null, WallRun: null }
@@ -327,7 +335,7 @@ internal sealed partial class PlayerPawnFrames
             exhaustedShown = character.Exhausted;
 
             // The character's interactor shows the server-run interaction (an open container is still its search).
-            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(character, position, before, yaw, input.ActionRotation(frame)), focus, member.Inventory.Blackboard,
+            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(character, position, before, yaw, input.ActionRotation(frame)) with { Cold = cold }, focus, member.Inventory.Blackboard,
                 member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
                 _interaction is { } interaction ? OnCharacterClock(interaction) : null, member.Weapons.EmptyItemSlots(frame),
                 member.Weapons.EquipTargetSet(frame - 1), member.Weapons.Mood(frame), member.Skills.InFrames);
@@ -347,6 +355,7 @@ internal sealed partial class PlayerPawnFrames
 
         _blackboardKeys = [.. keys];
         (_fatalLandingShown, _exhaustedShown) = (fatalLandingShown, exhaustedShown);
+        _coldShown = (cold ?? ColdLevels.Warm, now);
         (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout) = (frame, sent, focus, knockout);
         if (!initializingContainers && _inventoryVersion != member.Inventory.Version)
         {
@@ -594,7 +603,8 @@ internal sealed partial class PlayerPawnFrames
             ShoulderSwapped = Movement?.Latest.ShoulderSwapped ?? false,
             Stamina = Movement?.Latest.Stamina ?? StaminaState.Full(member.Stamina),
         };
-        IReadOnlyDictionary<int, PendulumSlot> resting = PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest), 0,
+        ColdLevels? cold = member.Cold?.Levels;
+        IReadOnlyDictionary<int, PendulumSlot> resting = PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest) { Cold = cold }, 0,
             member.Inventory.Blackboard, member.Weapons.Variables(latest, ItemObjects), TimeOffsetAt(raid, latest, now),
             emptySlots: member.Weapons.EmptyItemSlots(latest), equipPending: member.Weapons.EquipTargetSet(latest - 1), mood: member.Weapons.Mood(latest),
             skills: member.Skills.InFrames);
@@ -611,6 +621,7 @@ internal sealed partial class PlayerPawnFrames
         _blackboardKeys = [.. keys];
         (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout, _exhaustedShown) = (latest, state, 0, 0, rest.Exhausted);
         _containersSent = [.. member.Inventory.Reachable];
+        _coldShown = (cold ?? ColdLevels.Warm, now);
         _inventoryVersion = member.Inventory.Version;
         _weaponVersion = member.Weapons.Version;
         _populatedInventorySent = true;
@@ -662,12 +673,17 @@ internal sealed partial class PlayerPawnFrames
         member.Grabs.Moves(character.Rolling, world);
         PawnInteraction? shown = _shown is { } interaction ? OnCharacterClock(interaction.At(world)) : null;
         (_observedNodes, character) = _observedNodes.Apply(character, tick, shown, _shown?.Node, _shown is { } lining && world >= lining.Interaction.AlignedAt);
-        member.Publish(new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)),
+        member.Publish(new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)) with { Cold = member.Cold?.Levels },
             [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, timeOffset, shown)
         {
             Client = member.Client,
         });
     }
+
+    // Whether the character's cold is worth a frame: it went in or out, or its temperature moved and the last frame is a
+    // while ago (each frame makes the client take over the server's character state).
+    private bool ColdDue(ColdLevels? cold, double now) =>
+        cold is { } levels && (levels.Crossed(_coldShown.Levels) || (now >= _coldShown.At + ColdFrameInterval && levels.Moved(_coldShown.Levels)));
 
     // While a thrown Snap Hook is out (its flight and pull, until the client may use it again) the client keeps its own
     // character state: a frame would end them. Raid keeps following its movement reports.

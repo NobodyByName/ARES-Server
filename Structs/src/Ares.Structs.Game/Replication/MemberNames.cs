@@ -217,7 +217,9 @@ public static class PropertyNames
     public const string CurrentTransform = "CurrentTransform";
     public const string CurrentValue = "CurrentValue";
     public const string Curve = "Curve";
+    public const string CurvePlaySpeed = "CurvePlaySpeed";
     public const string CurveTable = "CurveTable";
+    public const string CurveTimeOffset = "CurveTimeOffset";
     public const string D = "D";
     public const string DbnoBleedRateHealthPerSecond = "DBNOBleedRateHealthPerSecond";
     public const string DbnoHealth = "DBNOHealth";

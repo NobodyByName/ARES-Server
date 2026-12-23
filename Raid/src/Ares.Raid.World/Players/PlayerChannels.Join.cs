@@ -266,7 +266,11 @@ public sealed partial class PlayerChannels
             case DeliveryPhase.AbilityComponentPending when delivered:
                 _staminaShown = new ShownStamina(SpawnStamina());
                 WeightAttributes weight = WeightAttributes.Of(_member.Inventory, _member.Skills);
-                IReadOnlyList<DynamicSubobjectContent> sets = _raid.State.AttributeSetCreation(_player, weight, _member.Vitals, _staminaShown.Attributes, _member.Skills);
+                IReadOnlyList<DynamicSubobjectContent> sets =
+                [
+                    .. _raid.State.AttributeSetCreation(_player, weight, _member.Vitals, _staminaShown.Attributes, _member.Skills),
+                    .. _raid.State.RoundComponentCreation(_player),
+                ];
                 _frames.AttributesSent(weight, _member.Vitals);
                 _keys = [sender.Queue(Bunches.Actor(ChannelLayout.Pawn, writer =>
                 {

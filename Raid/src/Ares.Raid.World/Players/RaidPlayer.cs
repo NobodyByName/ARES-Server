@@ -111,6 +111,9 @@ public sealed class RaidPlayer
     /// <summary>The ARCs that hold on to the player's character.</summary>
     public PlayerGrabs Grabs { get; }
 
+    /// <summary>What the cold of the raid's map condition does to the character; null in a raid without it.</summary>
+    public PlayerCold? Cold { get; internal set; }
+
     /// <summary>The healing items' effects running on the character.</summary>
     public PlayerHealing Healing { get; }
 
@@ -222,6 +225,7 @@ public sealed class RaidPlayer
         Electrification.Close();
         Burning.Close();
         Grabs.Close();
+        Cold?.Close();
         Volatile.Write(ref _left, true);
     }
 
@@ -255,6 +259,7 @@ public sealed class RaidPlayer
         Electrification.Close();
         Burning.Close();
         Grabs.Close();
+        Cold?.Close();
         Volatile.Write(ref _departed, true);
     }
 

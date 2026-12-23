@@ -38,6 +38,7 @@ public sealed class ChannelLayout
     public const int LootChannels = 32;
 
     private const int FirstGlobal = 8;
+    private const int FirstRoundActor = 51;
     private const int FirstDoor = 64;
 
     // Channels the pickups share; a pickup holds one only while it is delivered or changes.
@@ -90,6 +91,13 @@ public sealed class ChannelLayout
         ProbeConsoles = new ChannelRange(Arrivals.End, probeConsoles);
         ProbeCapsules = new ChannelRange(ProbeConsoles.End, probeCapsules);
     }
+
+    /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
+    /// <param name="index">The actor's index, below the few channels there are before the doors'.</param>
+    /// <returns>The channel.</returns>
+    public static int RoundActor(int index) => index is >= 0 and < FirstDoor - FirstRoundActor
+        ? FirstRoundActor + index
+        : throw new ArgumentOutOfRangeException(nameof(index));
 
     /// <summary>The map's global actors, one channel each.</summary>
     public ChannelRange Globals { get; }

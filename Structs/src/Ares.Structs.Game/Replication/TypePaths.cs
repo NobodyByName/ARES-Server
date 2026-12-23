@@ -22,10 +22,14 @@ public static class ClassPaths
     public const string AutobotModule = "/Script/Angelscript.AutobotModule";
     public const string AutobotModuleMovement = "/Script/Angelscript.AutobotModuleMovement";
     public const string BaseInteractionComponent = "/Script/Angelscript.BaseInteractionComponent";
+    public const string BlizzardWind = "/Script/Angelscript.BlizzardWind";
+    public const string BlizzardWindCharacterComponent = "/Script/Angelscript.BlizzardWindCharacterComponent";
     public const string BreachableDoorActor = "/Script/Angelscript.BreachableDoorActor";
     public const string BulletSubsystemPlayerProxy = "/Script/Angelscript.BulletSubsystemPlayerProxy";
     public const string CharacterCustomizationComponent = "/Script/Angelscript.CharacterCustomizationComponent";
     public const string ClimbableLadder = "/Script/Angelscript.ClimbableLadder";
+    public const string ColdSnapActor = "/Script/Angelscript.ColdSnapActor";
+    public const string ColdSnapCharacterComponent = "/Script/Angelscript.ColdSnapCharacterComponent";
     public const string ConstructableDamageModelAttributeSet = "/Script/Angelscript.ConstructableDamageModelAttributeSet";
     public const string ConstructableServiceComponentBaseAs = "/Script/Angelscript.ConstructableServiceComponentBaseAS";
     public const string ConstructableStyleDriverComponentAs = "/Script/Angelscript.ConstructableStyleDriverComponentAS";
@@ -126,6 +130,8 @@ public static class ClassPaths
     public const string TetherSystem = "/Script/Angelscript.TetherSystem";
     public const string TraversableLine = "/Script/Angelscript.TraversableLine";
     public const string TraversableLineInterface = "/Script/Angelscript.TraversableLineInterface";
+    public const string Turbulence = "/Script/Angelscript.Turbulence";
+    public const string TurbulenceCharacterComponent = "/Script/Angelscript.TurbulenceCharacterComponent";
     public const string UiInteractionComponent = "/Script/Angelscript.UIInteractionComponent";
     public const string UnarmedItem = "/Script/Angelscript.UnarmedItem";
     public const string WeaponItem = "/Script/Angelscript.WeaponItem";

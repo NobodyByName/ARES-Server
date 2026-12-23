@@ -63,7 +63,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn);
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
             WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData))), gameData.Map);
-        Imports = new WorldImports(catalog, gameData);
+        Imports = new WorldImports(catalog, gameData, condition);
         Replication = new ReplicationContext(
             catalog,
             [KnownEnums.NetRole, KnownEnums.GamePhase, KnownEnums.ViewTargetBlendFunction, DoorClasses.InteractionState,

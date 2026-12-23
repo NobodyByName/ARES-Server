@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Inventory;
@@ -14,7 +15,11 @@ namespace Ares.Raid.World.Movement;
 /// <param name="Character">Simulated stance, locomotion and flashlight, or null to keep the initial values.</param>
 /// <param name="ActionRotation">The coarse control rotation of the tick's input (<see cref="PendulumInput.ActionRotationField"/>), which the action state takes over; null to use <paramref name="Yaw"/>.</param>
 public readonly record struct PawnMotion(Vector3D Position, Vector3D Velocity = default, double? Yaw = null, CharacterState? Character = null,
-    PendulumQuaternion? ActionRotation = null);
+    PendulumQuaternion? ActionRotation = null)
+{
+    /// <summary>How cold the character is under a round's cold, or null to keep the initial values.</summary>
+    public ColdLevels? Cold { get; init; }
+}
 
 /// <summary>
 /// The pawn's blackboard frames. The first (reset) frame holds the initial state at the client's latest input
@@ -50,6 +55,9 @@ public static class PawnBlackboardFrames
 
     private static readonly PendulumScalarField s_inCombatCooldown = (PendulumScalarField)PendulumRegistry.Descriptors[
         PawnBlackboard.InitialState.First(variable => variable.Slot == PawnBlackboard.ActionStateSlot).DescriptorId].Fields[MoodStateParameters.InCombatCooldownField];
+
+    private static readonly IReadOnlyList<PendulumField> s_actionFields =
+        PendulumRegistry.Descriptors[PawnBlackboard.InitialState.First(variable => variable.Slot == PawnBlackboard.ActionStateSlot).DescriptorId].Fields;
 
     private static readonly PendulumScalarField s_timeOffset = (PendulumScalarField)PendulumRegistry.Descriptors[
         PawnBlackboard.InitialState.First(variable => variable.Slot == PawnBlackboard.GraphStateSlot).DescriptorId].Fields[PawnBlackboard.TimeOffsetField];
@@ -180,6 +188,14 @@ public static class PawnBlackboardFrames
                         actionFlags = tired.Stamina.Fumes is not null ? actionFlags | PawnBlackboard.FumesActionFlag : actionFlags & ~PawnBlackboard.FumesActionFlag;
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.FumesRechargeBlockField, (ulong)tired.Stamina.FumesRechargeBlock));
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.FlowMeterField, (ulong)Math.Round(tired.FlowMeter * (s_flowMeter.Maximum - 1))));
+                    }
+
+                    if (motion.Cold is { } cold)
+                    {
+                        actionFlags = cold.Indoors ? actionFlags | PawnBlackboard.IndoorsActionFlag : actionFlags & ~PawnBlackboard.IndoorsActionFlag;
+                        Replace(values, ActionShare(PawnBlackboard.ActionTemperatureField, cold.Temperature));
+                        Replace(values, ActionShare(PawnBlackboard.ActionWetnessField, cold.Wetness));
+                        Replace(values, ActionShare(PawnBlackboard.ActionSnowField, cold.Snow));
                     }
 
                     if (mood is { } feeling)
@@ -606,6 +622,13 @@ public static class PawnBlackboardFrames
         double share = (distance - GroundContactParameters.GroundDistanceMinimum)
             / (GroundContactParameters.GroundDistanceMaximum - GroundContactParameters.GroundDistanceMinimum);
         return new PendulumIntegerValue(PawnBlackboard.GroundDistanceField, (ulong)Math.Clamp(Math.Round(share * (scalar.Maximum - 1)), 0, scalar.Maximum - 1));
+    }
+
+    // A share from 0 to 1 as a field of the action state.
+    private static PendulumIntegerValue ActionShare(int field, double share)
+    {
+        ulong most = ((PendulumScalarField)s_actionFields[field]).Maximum - 1;
+        return new PendulumIntegerValue(field, (ulong)Math.Round(Math.Clamp(share, 0, 1) * most));
     }
 
     // A world coordinate on the blackboard's position scale. The simulation can carry a character at the edge of the range
