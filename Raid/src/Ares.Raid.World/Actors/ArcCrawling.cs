@@ -55,6 +55,9 @@ internal sealed class ArcCrawling : ArcGround
     private double? _clock;
     private ArcFallingPiece? _fall;
 
+    // The bits of its broken thrusters in the force levels.
+    private ulong _brokenForces;
+
     // Its way: the goal it was found for, its corners, the next of them, and when it may look for another.
     private Double3? _goal;
     private IReadOnlyList<Vector3D> _corners = [];
@@ -101,7 +104,7 @@ internal sealed class ArcCrawling : ArcGround
             Rotator turn = ArcHoverMath.ToRotator(_fall?.Turned ?? Crawler.Turn);
             return new ArcPose(_fall?.Location ?? Crawler.At.ToVector3D(), _fall is null ? Crawler.Velocity.ToVector3D() : default, turn.Yaw * Math.PI / 180,
                 turn.Pitch * Math.PI / 180, !(_profile.Hovers && Dead), turn.Roll * Math.PI / 180, _fall is null ? Crawler.Spin.ToVector3D() : default,
-                _profile.Hovers ? Crawler.Sinks || Crawler.Stance != ArcCrawlerStance.Walking ? RisingForces : HoverForces : null);
+                _profile.Hovers ? (Crawler.Sinks || Crawler.Stance != ArcCrawlerStance.Walking ? RisingForces : HoverForces) & ~_brokenForces : null);
         }
     }
 
@@ -166,6 +169,27 @@ internal sealed class ArcCrawling : ArcGround
     /// <param name="magnitude">The bullet's force class.</param>
     /// <returns>False.</returns>
     public override bool Hit(Vector3D direction, ForceMagnitude magnitude) => false;
+
+    /// <inheritdoc/>
+    public override bool KeepThrusters(IReadOnlyList<bool> working)
+    {
+        int broken = working.Count(works => !works);
+        if (!_profile.Hovers || broken == 0)
+        {
+            return false;
+        }
+
+        for (int thruster = 0; thruster < working.Count; thruster++)
+        {
+            _brokenForces |= working[thruster] ? 0 : (ulong)ArcTransform.MaxThrusterForceLevel << (thruster * ArcTransform.ThrusterForceLevelBits);
+        }
+
+        IReadOnlyList<ArcCrawlingMultipliers> slower = _profile.BrokenThrusterMultipliers;
+        ArcCrawlingMultipliers drive = slower.Count == 0 ? ArcCrawlingMultipliers.Unbroken : slower[Math.Min(broken, slower.Count) - 1];
+        bool slowed = drive != Crawler.Drive;
+        Crawler.Drive = drive;
+        return slowed;
+    }
 
     /// <summary>Whether its gun may start on a point: one that fights from places does so only while it stands and faces it.</summary>
     /// <param name="point">The point, in world centimetres.</param>

@@ -147,6 +147,51 @@ public sealed class SkulkerTests
         Assert.Contains(SkulkerArc.ArmPartId, ArcDebrisList.FromValue(yard.Arcs.State(yard.Arc)[SkulkerArc.Class.Blackboard.DebrisSlot].Value).Entries.Select(entry => entry.PartId));
     }
 
+    [Theory]
+    [InlineData(828, "Thruster_L_01")]
+    [InlineData(552, "Thruster_L_01", "Thruster_R_02")]
+    [InlineData(276, "Thruster_L_01", "Thruster_R_02", "Thruster_R_01")]
+    [InlineData(552, "LegLower_L_01")]
+    [InlineData(552, "LegUpper_L_01")]
+    [InlineData(552, "LegLower_L_01", "Thruster_L_01")]
+    [InlineData(1200, "LegArmor_L_01")]
+    public void It_slows_down_as_it_loses_thrusters(double fastest, params string[] parts)
+    {
+        Yard yard = new();
+        yard.Run(0.1);
+        Assert.All(parts, part => Assert.NotNull(yard.Arcs.Break(yard.Arc, part)));
+        yard.Player(new Vector3D(s_place.X + 6000, s_place.Y, FloorHeight));
+        yard.Fight();
+        double top = 0;
+        for (int step = 0; step < 4 / Step; step++)
+        {
+            yard.Run(Step);
+            top = Math.Max(top, ArcRoutes.Distance(default, yard.Pose.Velocity));
+        }
+
+        Assert.InRange(top, fastest * 0.98, fastest * 1.01);
+    }
+
+    [Fact]
+    public void Without_thrusters_it_stops_and_shows_none_pushing()
+    {
+        Yard yard = new();
+        yard.Run(0.1);
+        yard.Player(new Vector3D(s_place.X + 6000, s_place.Y, FloorHeight));
+        yard.Fight();
+        yard.Until(() => ArcRoutes.Distance(default, yard.Pose.Velocity) > 800, 4);
+        Assert.NotNull(yard.Arcs.Break(yard.Arc, "Thruster_L_02"));
+        Assert.Equal(0b01000000UL, yard.Pose.ThrusterForces);
+        Assert.NotNull(yard.Arcs.Break(yard.Arc, "Thruster_L_01"));
+        Assert.NotNull(yard.Arcs.Break(yard.Arc, "LegLower_R_01"));
+        Assert.Equal(0UL, yard.Pose.ThrusterForces);
+        yard.Run(1.5);
+        Vector3D at = yard.Pose.Location;
+        yard.Run(10);
+        Assert.Equal(at, yard.Pose.Location);
+        Assert.False(yard.Arcs.IsWreck(yard.Arc));
+    }
+
     [RealDataFact]
     public void On_the_dam_it_roams_and_shoots_from_places_it_can_reach()
     {

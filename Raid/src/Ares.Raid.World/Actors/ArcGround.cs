@@ -78,6 +78,11 @@ internal abstract class ArcGround
     /// <returns>Whether that moved it.</returns>
     public abstract bool Hit(Vector3D direction, ForceMagnitude magnitude);
 
+    /// <summary>Tells it which of its thrusters still push, after a part of it broke.</summary>
+    /// <param name="working">Whether each of them does, in the order of their parts.</param>
+    /// <returns>Whether that slows it down; false for an ARC that does not hover.</returns>
+    public virtual bool KeepThrusters(IReadOnlyList<bool> working) => false;
+
     /// <summary>Makes it a wreck: it no longer moves by itself.</summary>
     /// <param name="now">Raid clock, in seconds: it may have slept until then.</param>
     public virtual void Die(double now) => Dead = true;

@@ -23,8 +23,14 @@ internal sealed record ArcCrawlingDocument(
     [property: JsonPropertyName("roam")] ArcRoamDocument Roam,
     [property: JsonPropertyName("perch")] ArcPerchDocument? Perch = null,
     [property: JsonPropertyName("hovers")] bool Hovers = false,
+    [property: JsonPropertyName("brokenThrusterMultipliers")] IReadOnlyList<ArcCrawlingMultipliersDocument>? BrokenThrusterMultipliers = null,
     [property: JsonPropertyName("eyeHeight")] double EyeHeight = 0,
     [property: JsonPropertyName("skirmish")] ArcSkirmishDocument? Skirmish = null);
+
+/// <summary>How a hovering ARC slows down with broken thrusters (see <see cref="ArcCrawlingMultipliers"/>).</summary>
+internal sealed record ArcCrawlingMultipliersDocument(
+    [property: JsonPropertyName("speed")] double Speed,
+    [property: JsonPropertyName("turnRate")] double TurnRate);
 
 /// <summary>Where a crawling ARC waits (see <see cref="ArcPerchProfile"/>).</summary>
 internal sealed record ArcPerchDocument(
@@ -90,12 +96,19 @@ internal static class ArcCrawlingContent
             throw invalid($"{name} roam: minDistance must be below radius, and maxPauseSeconds at least minPauseSeconds");
         }
 
+        IReadOnlyList<ArcCrawlingMultipliersDocument> slower = row.BrokenThrusterMultipliers ?? [];
+        if (slower.Any(entry => entry.Speed is not (>= 0 and <= 1) || entry.TurnRate is not (>= 0 and <= 1)) || (slower.Count > 0 && !row.Hovers))
+        {
+            throw invalid($"{name} crawling: brokenThrusterMultipliers needs hovers, and a speed and turnRate from 0 to 1 in each entry");
+        }
+
         return new ArcCrawlingProfile(row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.MaxSlope,
             row.StepHeight, row.MaxDrop, row.StopDistance, row.ReplanSeconds, row.Gravity, row.UprightSeconds,
             new ArcRoamProfile(roam.Radius, roam.MinDistance, roam.MaxSeconds, roam.MinPauseSeconds, roam.MaxPauseSeconds),
             row.Perch is { } perch ? Perch(name, perch, row.Height, invalid) : ArcPerchProfile.None)
         {
             Hovers = row.Hovers,
+            BrokenThrusterMultipliers = [.. slower.Select(entry => new ArcCrawlingMultipliers(entry.Speed, entry.TurnRate))],
             EyeHeight = row.EyeHeight,
             Skirmish = row.Skirmish is { } skirmish ? ArcSkirmishContent.Skirmish(name, skirmish, invalid) : null,
         };

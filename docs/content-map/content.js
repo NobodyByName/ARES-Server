@@ -1329,7 +1329,7 @@ globalThis.AresContent = {
               "name": "Shredder",
               "technical": "DA_EnemyType_Runner",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: hovers up to players and throws shrapnel to all sides. Its shockwave doesn't knock players back, and losing thrusters doesn't slow it."
+              "note": "Built, but not yet seen in a live run: hovers up to players and throws shrapnel to all sides. Its shockwave doesn't knock players back."
             },
             {
               "name": "Skulker",

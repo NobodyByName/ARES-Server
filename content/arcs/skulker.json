@@ -5,6 +5,12 @@
     "height": 20,
     "eyeHeight": 30,
     "hovers": true,
+    "brokenThrusterMultipliers": [
+      { "speed": 0.69, "turnRate": 0.9 },
+      { "speed": 0.46, "turnRate": 0.6 },
+      { "speed": 0.23, "turnRate": 0.3 },
+      { "speed": 0, "turnRate": 0 }
+    ],
     "idleSpeed": 250,
     "alertSpeed": 500,
     "chaseSpeed": 1200,

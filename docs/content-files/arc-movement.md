@@ -361,6 +361,9 @@ these values are guesses.
 | `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is from the surface it moves on. |
 | `eyeHeight` | Optional: how far above its middle it sees from. |
 | `hovers` | Optional, `true`: it hovers and stays upright on slopes instead of walking on legs. |
+| `brokenThrusterMultipliers` | Optional, with `hovers`: slows it down as its thrusters are shot off, or a leg with thrusters. The first entry is for one thruster lost, the second for two, and so on. |
+| `brokenThrusterMultipliers[].speed` | Multiplies its top speeds and `acceleration`, 0 to 1. 0: it stays where it is. |
+| `brokenThrusterMultipliers[].turnRate` | Multiplies its `turnRate`, 0 to 1. |
 
 ### Shooting and hiding
 

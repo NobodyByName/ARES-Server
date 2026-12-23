@@ -165,6 +165,27 @@ public sealed class ShredderTests
         Assert.InRange(half / open, 0.1, 0.9);
     }
 
+    [Theory]
+    [InlineData(789, "Thruster_02_C_01")]
+    [InlineData(473, "Thruster_02_C_01", "Thruster_02_L_01")]
+    [InlineData(276, "Thruster_02_C_01", "Thruster_02_L_01", "Thruster_02_R_01")]
+    public void It_slows_down_once_it_lost_two_thrusters(double fastest, params string[] parts)
+    {
+        Yard yard = new();
+        yard.Run(1);
+        Assert.All(parts, part => Assert.NotNull(yard.Arcs.Break(yard.Arc, part)));
+        yard.Player(new Vector3D(s_place.X + 5000, s_place.Y, FloorHeight));
+        yard.Fight();
+        double top = 0;
+        for (int step = 0; step < 4 / Step; step++)
+        {
+            yard.Run(Step);
+            top = Math.Max(top, Speed(yard.Pose.Velocity));
+        }
+
+        Assert.InRange(top, fastest * 0.98, fastest * 1.01);
+    }
+
     [Fact]
     public void Without_its_weapon_or_destroyed_it_throws_nothing()
     {

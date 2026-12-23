@@ -35,6 +35,12 @@ public sealed record ArcCrawlingProfile(double BodyRadius, double Mass, double H
     /// </summary>
     public bool Hovers { get; init; }
 
+    /// <summary>
+    /// How it slows down as it loses thrusters: the first entry with one broken, the second with two, and so on; the last
+    /// one also with more. Empty for an ARC that does not slow down.
+    /// </summary>
+    public IReadOnlyList<ArcCrawlingMultipliers> BrokenThrusterMultipliers { get; init; } = [];
+
     /// <summary>How far above its middle it sees from, in centimetres.</summary>
     public double EyeHeight { get; init; }
 
@@ -42,6 +48,15 @@ public sealed record ArcCrawlingProfile(double BodyRadius, double Mass, double H
     public ArcSkirmishProfile? Skirmish { get; init; }
 
     double? IArcMovement.GroundHeight => Height;
+}
+
+/// <summary>What a hovering ARC's movement is multiplied by while some of its thrusters are broken, each from 0 to 1.</summary>
+/// <param name="Speed">Multiplier of its top speeds and of how fast it speeds up; 0: it stays where it is.</param>
+/// <param name="TurnRate">Multiplier of its fastest turn.</param>
+public sealed record ArcCrawlingMultipliers(double Speed, double TurnRate)
+{
+    /// <summary>For an ARC with all its thrusters.</summary>
+    public static ArcCrawlingMultipliers Unbroken { get; } = new(1, 1);
 }
 
 /// <summary>Where a crawling ARC waits: under a ceiling above ground near where it spawned.</summary>

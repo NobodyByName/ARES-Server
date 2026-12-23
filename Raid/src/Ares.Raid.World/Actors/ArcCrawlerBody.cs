@@ -96,6 +96,9 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
     /// <summary>Its angular velocity about the world axes, in radians per second.</summary>
     public Double3 Spin { get; private set; }
 
+    /// <summary>What its thrusters leave of its speed and its turns.</summary>
+    public ArcCrawlingMultipliers Drive { get; set; } = ArcCrawlingMultipliers.Unbroken;
+
     // The perch it climbs to or hangs on.
     private ArcPerch? Perch { get; set; }
 
@@ -152,11 +155,12 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
             Face(way, step);
             Double3 level = ArcHoverMath.SafeNormal2D(Ahead);
             double facing = Math.Max(0, Double3.Dot(level, way * (1 / distance)));
-            wanted = Math.Min(top * facing, Math.Sqrt(2 * profile.Acceleration * Math.Max(remaining, 0)));
+            wanted = Math.Min(top * Drive.Speed * facing, Math.Sqrt(2 * profile.Acceleration * Math.Max(remaining, 0)));
         }
 
+        // It brakes as hard without its thrusters.
         double change = profile.Acceleration * step;
-        _speed = wanted > _speed ? Math.Min(wanted, _speed + change) : Math.Max(wanted, _speed - change);
+        _speed = wanted > _speed ? Math.Min(wanted, _speed + (change * Drive.Speed)) : Math.Max(wanted, _speed - change);
         double gone = goal is null ? _speed * step : Math.Min(_speed * step, distance);
         Velocity = default;
         if (gone > 0)
@@ -201,7 +205,7 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
 
         wanted = wanted.Normalized();
         double off = Math.Atan2(Double3.Dot(Double3.Cross(Ahead, wanted), Up), Double3.Dot(Ahead, wanted)) * 180 / Math.PI;
-        double most = profile.TurnRate * step;
+        double most = profile.TurnRate * Drive.TurnRate * step;
         Ahead = Square(ArcHoverMath.RotateAngleAxis(Ahead, Math.Clamp(off, -most, most), Up));
     }
 

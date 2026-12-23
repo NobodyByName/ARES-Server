@@ -160,6 +160,20 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"speed\": 0.69", "\"speed\": 1.2")]
+    [InlineData("\"turnRate\": 0.6", "\"turnRate\": -0.1")]
+    [InlineData("\"hovers\": true", "\"hovers\": false")]
+    public void Broken_thrusters_that_do_not_slow_a_hovering_arc_are_refused(string shipped, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Skulker));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains("brokenThrusterMultipliers", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel")]
     [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing and crawling")]
     [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing and crawling")]

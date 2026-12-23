@@ -49,6 +49,22 @@ public sealed partial class WorldArcs
         }
     }
 
+    // Whether a part is still on its ARC: neither it nor anything it sits on, up to the frame, is broken.
+    private static bool Attached(ArcHealth health, int partId)
+    {
+        while (partId >= 0 && partId != health.Model.FramePartId)
+        {
+            if (health.IsBroken(partId))
+            {
+                return false;
+            }
+
+            partId = health.Model.Parts[partId].ParentPartId;
+        }
+
+        return true;
+    }
+
     // The part a hit on a part lands on: the part itself, or once that is broken off what it sat on, up to the frame. A
     // client may still name a part for a moment after it broke.
     private static int StandingPart(ArcHealth health, int partId)

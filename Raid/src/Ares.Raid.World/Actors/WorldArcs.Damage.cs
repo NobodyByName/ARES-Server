@@ -284,9 +284,20 @@ public sealed partial class WorldArcs
     private void Broke(WorldArc arc, ArcMotion motion, ArcDamagePart part, uint instigator)
     {
         DamageCounts = DamageCounts with { PartsDestroyed = DamageCounts.PartsDestroyed + 1 };
-        bool stopped = part.Thruster && HitFlight(arc, motion) is { } flight && flight.BreakThruster(part.Bone);
+        string effect = "";
+        if (motion is { Ground: { } ground, Health: { } health })
+        {
+            // A part that thrusters sit on takes them along.
+            bool[] working = [.. health.Model.Parts.Where(each => each.Thruster).Select(thruster => Attached(health, thruster.PartId))];
+            effect = ground.KeepThrusters(working) ? " (slower)" : "";
+        }
+        else if (part.Thruster)
+        {
+            effect = HitFlight(arc, motion)?.BreakThruster(part.Bone) == true ? " (thruster, stopped)" : " (thruster, no flight to stop)";
+        }
+
         DamageEvents.Add(new ArcDamageLogEntry(PartDestroyedEventName, string.Create(CultureInfo.InvariantCulture,
-            $"{Describe(arc)} part {part.PartId} {part.Bone}{(part.Thruster ? stopped ? " (thruster, stopped)" : " (thruster, no flight to stop)" : "")} by 0x{instigator:x}")));
+            $"{Describe(arc)} part {part.PartId} {part.Bone}{effect} by 0x{instigator:x}")));
     }
 
     // A dead ARC becomes a wreck: its power goes for good and it flies no engaged flight, so it falls and tumbles until it
