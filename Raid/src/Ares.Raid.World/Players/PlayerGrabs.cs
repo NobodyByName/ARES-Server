@@ -42,7 +42,7 @@ public sealed class PlayerGrabs
 
     /// <summary>World time the running hold or the last release started.</summary>
     /// <param name="phase">The phase that runs.</param>
-    /// <returns>The time; not finite without one.</returns>
+    /// <returns>The time; for any other phase, of the last hold or release, if there was one.</returns>
     public double StartOf(GrabbedPhase phase)
     {
         lock (_lock)

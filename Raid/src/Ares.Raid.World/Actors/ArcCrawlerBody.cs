@@ -52,6 +52,9 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
     // The least share of a move that has to be left along a wall for it to slide on.
     private const double LeastSlide = 0.1;
 
+    // How far into another wall such a slide may go, in centimetres.
+    private const double SlideInto = 0.1;
+
     // The share of its speed into a wall it bounces off with.
     private const double Bounce = 0.2;
 
@@ -170,14 +173,14 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
 
         if (Stance == ArcCrawlerStance.Walking)
         {
-            Rest(step);
+            FollowGround(step);
         }
 
         Turned(before, step);
     }
 
     // Puts its middle above where it stands; one that hovers gets to its height a share at a time.
-    private void Rest(double step)
+    private void FollowGround(double step)
     {
         Double3 at = _foot + (Up * profile.Height);
         if (!profile.Hovers)
@@ -363,7 +366,7 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
 
         double into = Double3.Dot(move, wall);
         Double3 along = into < 0 ? move - (wall * into) : move;
-        return along.Length() > move.Length() * LeastSlide && (Wall(from, along) is not { } other || Double3.Dot(along, other) >= -LeastSlide) ? along : default;
+        return along.Length() > move.Length() * LeastSlide && (Wall(from, along) is not { } other || Double3.Dot(along, other) >= -SlideInto) ? along : default;
     }
 
     // The way out of the wall a move runs into, seen from above, or null for none.

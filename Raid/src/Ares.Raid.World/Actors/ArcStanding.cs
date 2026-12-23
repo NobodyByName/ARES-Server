@@ -193,7 +193,7 @@ internal sealed class ArcStanding : ArcGround
     public override bool PointsAt(Vector3D point, double within) => Angle(_gaze, Toward(point)) <= within;
 
     /// <inheritdoc/>
-    public override Vector3D Reach(Vector3D point, double within)
+    public override Vector3D AimPoint(Vector3D point, double within)
     {
         double distance = (Double3.From(point) - Double3.From(Eye)).Length();
         return PointsAt(point, within) ? point : (Double3.From(Eye) + (_gaze * distance)).ToVector3D();

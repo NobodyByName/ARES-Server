@@ -12,7 +12,7 @@ namespace Ares.Raid.World.Actors;
 public sealed class ArcAnimator(ArcAnimationSet set)
 {
     // How long after it was alerted, or calmed down, a ball folds or unfolds (seconds).
-    private const double FoldSeconds = 0.5;
+    private const double FoldDelaySeconds = 0.5;
 
     private readonly ArcAnimation[] _animations =
     [
@@ -60,7 +60,7 @@ public sealed class ArcAnimator(ArcAnimationSet set)
             // It closes the moment it is alerted, and opens again after a while.
             Fold(fold, alertness != ArcAiState.Idle && now - _changedAt < folded);
         }
-        else if (now - _changedAt >= FoldSeconds)
+        else if (now - _changedAt >= FoldDelaySeconds)
         {
             Fold(fold, alertness != ArcAiState.Idle);
         }
@@ -110,7 +110,7 @@ public sealed class ArcAnimator(ArcAnimationSet set)
     /// <summary>When it opened the side of its ball that is open, on the raid clock; null while none is.</summary>
     public double? SideOpenedAt { get; private set; }
 
-    /// <summary>Opens a side of its ball (<see cref="ArcAnimationSet.Sides"/>), while none is open.</summary>
+    /// <summary>Opens a side of its ball (<see cref="ArcAnimationSet.Sides"/>), and closes the one that is open.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="animation">The side's animation.</param>
     public void OpenSide(double now, int animation)

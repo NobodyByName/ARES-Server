@@ -72,8 +72,8 @@ public sealed partial class WorldArcs
         return players.Any(player => ArcRoutes.Distance(at, player.Location) <= reach);
     }
 
-    // Whether an ARC sleeps on: one that noticed something, or that something pushed, wakes up.
-    private bool Asleep(WorldArc arc, ArcMotion motion, double now)
+    // Wakes an ARC that sleeps once it noticed something or something pushed it. Whether it sleeps on.
+    private bool UpdateSleep(WorldArc arc, ArcMotion motion, double now)
     {
         motion.Dormant = motion.Dormant && Dormancy && AtEase(arc, motion) && motion.Ground is not { Settled: false };
         if (motion is { Slept: true, Dormant: false })

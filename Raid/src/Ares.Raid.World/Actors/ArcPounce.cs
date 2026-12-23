@@ -220,7 +220,8 @@ internal sealed class ArcPounce
         }
     }
 
-    // Reaches for players while it flies; holds on to one it reached.
+    // While it flies, and shortly after, it reaches for players: once per run of the grab, as its ability starts. A run that
+    // got no one winds down, and the next one starts. Holds on to one it reached.
     private void Grab(double now, WorldArc arc, ArcPounceSituation situation, IReadOnlyList<ArcSensedPlayer> players, IArcGrabs? grabs)
     {
         if (Held != 0 && grabs is not null)

@@ -117,7 +117,7 @@ internal sealed class ArcRolling : ArcGround
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="seconds">How much longer, in seconds.</param>
     /// <returns>True while it does.</returns>
-    public bool Rests(double now, double seconds) => _pilot.RestsUntil is { } until && until - now >= seconds;
+    public bool PausesFor(double now, double seconds) => _pilot.RestsUntil is { } until && until - now >= seconds;
 
     /// <summary>How long it keeps a side of its ball open in a pause, in seconds; 0 for one that stays closed.</summary>
     public double OpenSeconds => _profile.Roam.OpenSeconds;

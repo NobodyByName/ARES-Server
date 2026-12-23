@@ -175,7 +175,7 @@ public sealed partial class WorldArcs
     {
         ArcPerception perception = Perception(arc);
         ulong target = perception.Alertness == ArcAiState.Idle || !perception.TargetVisible ? 0 : AiState(arc).Target;
-        Vector3D aim = perception.Alertness == ArcAiState.Idle ? standing.GuardPoint : standing.Reach(perception.LastKnownLocation ?? standing.GuardPoint, 0);
+        Vector3D aim = perception.Alertness == ArcAiState.Idle ? standing.GuardPoint : standing.AimPoint(perception.LastKnownLocation ?? standing.GuardPoint, 0);
         int stamp = (int)(Math.Floor(Math.Max(0, (_now ?? _worldStart) - _worldStart)) * control.Profile.AimStampPerSecond);
         return new ArcTurretAim([.. control.Weapon.PartIds.Select(part => new ArcGunAim(part, target == 0 ? ArcTurretAim.Locked : ArcTurretAim.Tracking, aim,
             (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), stamp, target, 0))]);
@@ -318,7 +318,7 @@ public sealed partial class WorldArcs
         }
 
         public Vector3D? AimAt(ulong target) =>
-            Wanted(target) is not { } aim ? null : motion.Ground?.Reach(aim, control.Weapon.Ability.MaxMuzzleDeviationDegrees) ?? aim;
+            Wanted(target) is not { } aim ? null : motion.Ground?.AimPoint(aim, control.Weapon.Ability.MaxMuzzleDeviationDegrees) ?? aim;
 
         // The target with lead, as far as the ARC knows.
         private Vector3D? Wanted(ulong target)
@@ -356,7 +356,7 @@ public sealed partial class WorldArcs
             double ahead = Math.Max(known is { } k ? Math.Sqrt(((k.X - muzzle.X) * (k.X - muzzle.X)) + ((k.Y - muzzle.Y) * (k.Y - muzzle.Y))) : 0, MinBlindAimDistance);
             double height = known?.Z ?? muzzle.Z;
             Vector3D blind = new(muzzle.X + (Math.Cos(pose.Yaw) * ahead), muzzle.Y + (Math.Sin(pose.Yaw) * ahead), height);
-            return motion.Ground?.Reach(known ?? blind, 0) ?? blind;
+            return motion.Ground?.AimPoint(known ?? blind, 0) ?? blind;
         }
 
         public (ArcShotMessage? Shot, bool ReachesTarget) Fire(double now, Vector3D aimPoint, ulong target)

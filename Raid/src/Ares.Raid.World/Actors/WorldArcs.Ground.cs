@@ -20,7 +20,7 @@ public sealed partial class WorldArcs
     private IArcMovement? MovementOf(ArcClass arc) => _profiles?.GetValueOrDefault(arc) as IArcMovement ?? GroundData?.Profiles.GetValueOrDefault(arc);
 
     // Adds an ARC that does not fly at its place; one that stands takes its place at its post, or on the surface below it.
-    private WorldArc Settle(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed, ArcPost? post = null)
+    private WorldArc AddGround(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed, ArcPost? post = null)
     {
         if (movement is ArcStandingProfile)
         {

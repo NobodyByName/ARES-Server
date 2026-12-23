@@ -142,7 +142,7 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
             Shuffle();
         }
 
-        // It aims at a point that far from the ARC's own middle, so that it comes in a little lower or higher than its tilt.
+        // It aims at a point as far as it goes at most from the ARC's own middle, whatever its range, so that it comes in a little lower or higher than its tilt.
         Double3 start = Double3.From(from);
         Double3 way = new Double3(Math.Cos(turn) * Math.Cos(tilt), Math.Sin(turn) * Math.Cos(tilt), Math.Sin(tilt)) * shrapnel.MaxRange;
         Double3 toward = Double3.From(pose.Location) + way - start;

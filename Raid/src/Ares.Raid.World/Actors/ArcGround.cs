@@ -32,7 +32,7 @@ internal abstract class ArcGround
     /// <summary>Where it is and how it moves.</summary>
     public abstract ArcPose Pose { get; }
 
-    /// <summary>What other ARCs push, or null for one that nothing moves.</summary>
+    /// <summary>What other ARCs push as they bump into it, or null for one they cannot push.</summary>
     public abstract IArcPushable? Body { get; }
 
     /// <summary>Whether it lies still, for a wreck.</summary>
@@ -106,7 +106,7 @@ internal abstract class ArcGround
     /// <param name="point">The point, in world centimetres.</param>
     /// <param name="within">How far off its guns a shot may go, in degrees.</param>
     /// <returns>The aim point, in world centimetres.</returns>
-    public virtual Vector3D Reach(Vector3D point, double within) => point;
+    public virtual Vector3D AimPoint(Vector3D point, double within) => point;
 
     /// <summary>The values of its blackboard's transform variable.</summary>
     /// <param name="index">Its number in the raid.</param>

@@ -69,16 +69,16 @@ internal sealed class ArcSkirmish(ArcSkirmishProfile profile, double eyeHeight, 
             MoveOn(now, foot, target);
         }
 
-        bool clear = seen && Level(target - foot) <= profile.MaxDistance;
+        bool clear = seen && LevelLength(target - foot) <= profile.MaxDistance;
         switch (_move)
         {
-            case Move.Slip when stuck || Level(_place - foot) <= Arrived || now >= _until:
+            case Move.Slip when stuck || LevelLength(_place - foot) <= Arrived || now >= _until:
                 (_move, _until) = (Move.Hide, now + profile.Hide.MinSeconds + ((profile.Hide.MaxSeconds - profile.Hide.MinSeconds) * random.NextDouble()));
                 break;
             case Move.Hide when now >= _until:
                 Seek(now, foot, target, true);
                 break;
-            case Move.Seek when stuck || (clear && _peeks) || Level(_place - foot) <= Arrived || now >= _until:
+            case Move.Seek when stuck || (clear && _peeks) || LevelLength(_place - foot) <= Arrived || now >= _until:
                 (_move, _until) = (Move.Shoot, null);
                 break;
             case Move.Shoot when _until is null:
@@ -132,7 +132,7 @@ internal sealed class ArcSkirmish(ArcSkirmishProfile profile, double eyeHeight, 
                 continue;
             }
 
-            double way = Level(place - foot);
+            double way = LevelLength(place - foot);
             if (way > Arrived && way < nearest && InSight(place, target))
             {
                 (_place, nearest) = (place, way);
@@ -145,5 +145,5 @@ internal sealed class ArcSkirmish(ArcSkirmishProfile profile, double eyeHeight, 
     private bool InSight(Double3 place, Double3 target) =>
         sight.Clearness((place with { Z = place.Z + eyeHeight }).ToVector3D(), (target with { Z = target.Z + profile.TargetHeight }).ToVector3D(), 0) > 0;
 
-    private static double Level(Double3 way) => Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
+    private static double LevelLength(Double3 way) => Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
 }

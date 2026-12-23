@@ -51,13 +51,16 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     // Seconds between two looks at whether the way to its target is clear.
     private const double LookSeconds = 0.25;
 
-    // A charge this old (seconds) ends early: slower than this share of the fastest it was, or this far (centimetres) past its end.
-    private const double SettledSeconds = 1.5;
+    // From this age (seconds) on a charge ends early: when it is slower than this share of the fastest it was, this far
+    // (centimetres) past its end, or turned away. Before, it is still gathering speed.
+    private const double LeastSeconds = 1.5;
     private const double StalledShare = 0.3;
     private const double PastEnd = 100;
 
     private readonly ArcAbilityRun _run = new(ability, ram.WindUpSeconds, ram.WindDownSeconds, sequence, log, ram.ReadySeconds);
     private bool _fighting;
+
+    // It went into combat and has not charged since.
     private bool _eager;
     private double _lookAt = double.NegativeInfinity;
 
@@ -82,7 +85,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     public bool HoldsStill => _run.Prepares;
 
     /// <summary>Whether it prepares, charges or still has the speed of its charge.</summary>
-    public bool Busy => _run.Prepares || _rushes;
+    public bool PreparesOrRushes => _run.Prepares || _rushes;
 
     /// <summary>Whether it neither runs nor winds down.</summary>
     public bool Idle => _run.Idle;
@@ -105,7 +108,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
             return;
         }
 
-        ground.KeepsAway = _run.Idle || _run.Busy ? 0 : profile.AwayDistance;
+        ground.KeepsAway = _run.WindsDown ? profile.AwayDistance : 0;
         bool fights = situation.Alertness == ArcAiState.Combat;
         (_eager, _fighting) = (fights && (_eager || !_fighting), fights);
         _rushes = Charging || (_rushes && ground.Ball.Speed > ground.ChaseSpeed);
@@ -194,7 +197,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
         double speed = ground.Ball.Speed;
         _fastest = Math.Max(_fastest, speed);
         double passed = now - _startedAt;
-        if (passed >= ram.MaxSeconds || (passed >= SettledSeconds && (speed < _fastest * StalledShare || (ground.Ball.Center - _from).Length() > _length + PastEnd || Turned())))
+        if (passed >= ram.MaxSeconds || (passed >= LeastSeconds && (speed < _fastest * StalledShare || (ground.Ball.Center - _from).Length() > _length + PastEnd || Turned())))
         {
             End();
         }

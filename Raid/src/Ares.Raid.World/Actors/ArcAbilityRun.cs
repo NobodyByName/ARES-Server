@@ -77,6 +77,9 @@ internal sealed class ArcAbilityRun(ArcAbility ability, double windUpSeconds, do
     /// <summary>Whether it runs and is not winding down.</summary>
     public bool Busy => Phase is not (ArcAbilityPhase.Idle or ArcAbilityPhase.WindingDown);
 
+    /// <summary>Whether its ability is over and it winds down.</summary>
+    public bool WindsDown => Phase == ArcAbilityPhase.WindingDown;
+
     /// <summary>Starts it.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="target">The target component, 0 for none.</param>

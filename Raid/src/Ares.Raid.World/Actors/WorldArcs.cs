@@ -228,7 +228,7 @@ public sealed partial class WorldArcs
         WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(movement, location, _collision), rotation);
         if (movement is { GroundHeight: not null })
         {
-            return Settle(spawned, movement, rotation.Yaw * Math.PI / 180, _collision, spawned.Index);
+            return AddGround(spawned, movement, rotation.Yaw * Math.PI / 180, _collision, spawned.Index);
         }
 
         _arcs.Add(spawned);
@@ -314,7 +314,7 @@ public sealed partial class WorldArcs
             LookOut();
             for (int index = 0; index < _arcs.Count; index++)
             {
-                if (_arcs[index].Destroyed || Asleep(_arcs[index], _motions[index], now))
+                if (_arcs[index].Destroyed || UpdateSleep(_arcs[index], _motions[index], now))
                 {
                     continue;
                 }

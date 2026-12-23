@@ -16,12 +16,12 @@ public sealed partial class WorldArcs
         }
         else if (animator.SideOpenedAt is { } opened)
         {
-            if (now - opened >= ball.OpenSeconds || !ball.Rests(now, double.NegativeInfinity))
+            if (now - opened >= ball.OpenSeconds || !ball.PausesFor(now, double.NegativeInfinity))
             {
                 animator.CloseSide();
             }
         }
-        else if (ball.Rests(now, ball.OpenSeconds))
+        else if (ball.PausesFor(now, ball.OpenSeconds))
         {
             animator.OpenSide(now, sides.MaxBy(side => ArcHoverMath.Rotate(ball.Ball.Rotation, Double3.From(side.Up)).Z)!.Animation);
         }

@@ -102,6 +102,8 @@ internal sealed class ArcCrawling : ArcGround
         get
         {
             Rotator turn = ArcHoverMath.ToRotator(_fall?.Turned ?? Crawler.Turn);
+
+            // It counts as flying, which clients get as moving, with its thrusters' forces; the wreck of one that hovers does not.
             return new ArcPose(_fall?.Location ?? Crawler.At.ToVector3D(), _fall is null ? Crawler.Velocity.ToVector3D() : default, turn.Yaw * Math.PI / 180,
                 turn.Pitch * Math.PI / 180, !(_profile.Hovers && Dead), turn.Roll * Math.PI / 180, _fall is null ? Crawler.Spin.ToVector3D() : default,
                 _profile.Hovers ? (Crawler.Sinks || Crawler.Stance != ArcCrawlerStance.Walking ? RisingForces : HoverForces) & ~_brokenForces : null);
@@ -264,7 +266,7 @@ internal sealed class ArcCrawling : ArcGround
                 Go(clock, prey, _profile.ChaseSpeed, _profile.StopDistance);
                 break;
             case ArcAiState.Idle:
-                Rest(clock);
+                Idle(clock);
                 break;
             default:
                 _perchBy = null;
@@ -299,7 +301,7 @@ internal sealed class ArcCrawling : ArcGround
     }
 
     // Idle: below its perch it waits to climb; it gives up on a perch it cannot get below in time.
-    private void Rest(double clock)
+    private void Idle(double clock)
     {
         if (_perch is not { } perch)
         {
@@ -316,7 +318,7 @@ internal sealed class ArcCrawling : ArcGround
         }
 
         _perchBy ??= clock + _profile.Perch.GiveUpSeconds;
-        if (Level(perch.Ground - Crawler.Foot) <= ArriveDistance)
+        if (LevelLength(perch.Ground - Crawler.Foot) <= ArriveDistance)
         {
             Stand();
             ClimbsTo = Crawler.Stands ? perch : null;
@@ -333,7 +335,7 @@ internal sealed class ArcCrawling : ArcGround
 
     private void Roam(double clock)
     {
-        if (_roam is { } place && clock < _roamUntil && Level(place - Crawler.Foot) > ArriveDistance)
+        if (_roam is { } place && clock < _roamUntil && LevelLength(place - Crawler.Foot) > ArriveDistance)
         {
             Go(clock, place, _profile.IdleSpeed, 0);
             if (!Crawler.Blocked && _corners.Count > 0)
@@ -351,7 +353,7 @@ internal sealed class ArcCrawling : ArcGround
         {
             for (int draw = 0; draw < RoamDraws && _roam is null; draw++)
             {
-                _roam = _places.Draw(_home, 0, _profile.Roam.Radius) is { } drawn && Level(drawn - Crawler.Foot) >= _profile.Roam.MinDistance ? drawn : null;
+                _roam = _places.Draw(_home, 0, _profile.Roam.Radius) is { } drawn && LevelLength(drawn - Crawler.Foot) >= _profile.Roam.MinDistance ? drawn : null;
             }
 
             _roamUntil = clock + (_roam is null ? _profile.Roam.MinPauseSeconds : _profile.Roam.MaxSeconds);
@@ -367,7 +369,7 @@ internal sealed class ArcCrawling : ArcGround
     // Walks toward a place along the way there, and stops some distance before it.
     private void Go(double clock, Double3 place, double top, double stop)
     {
-        if (Level(place - Crawler.Foot) <= stop)
+        if (LevelLength(place - Crawler.Foot) <= stop)
         {
             Stand();
             return;
@@ -379,7 +381,7 @@ internal sealed class ArcCrawling : ArcGround
             _corners = _paths is null ? [place.ToVector3D()] : _paths.Find(Crawler.Foot.ToVector3D(), place.ToVector3D());
         }
 
-        while (_corner < _corners.Count - 1 && Level(Double3.From(_corners[_corner]) - Crawler.Foot) <= ArriveDistance)
+        while (_corner < _corners.Count - 1 && LevelLength(Double3.From(_corners[_corner]) - Crawler.Foot) <= ArriveDistance)
         {
             _corner++;
         }
@@ -392,10 +394,10 @@ internal sealed class ArcCrawling : ArcGround
         }
 
         Double3 next = Double3.From(_corners[_corner]);
-        double remaining = Level(next - Crawler.Foot);
+        double remaining = LevelLength(next - Crawler.Foot);
         for (int corner = _corner + 1; corner < _corners.Count; corner++)
         {
-            remaining += Level(Double3.From(_corners[corner]) - Double3.From(_corners[corner - 1]));
+            remaining += LevelLength(Double3.From(_corners[corner]) - Double3.From(_corners[corner - 1]));
         }
 
         Crawler.Walk(StepSeconds, next, top, remaining - stop);
@@ -422,5 +424,5 @@ internal sealed class ArcCrawling : ArcGround
 
     private double Between(double least, double most) => least + ((most - least) * _random.NextDouble());
 
-    private static double Level(Double3 way) => Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
+    private static double LevelLength(Double3 way) => Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
 }
