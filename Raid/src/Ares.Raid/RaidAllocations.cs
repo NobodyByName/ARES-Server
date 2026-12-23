@@ -352,6 +352,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
         return new Reservation(request.TicketId, [.. request.PartyMemberIds], seats, loadouts, profiles, appearances);
     }
 
+    // Runs with every packet of every player, so it allocates nothing while the parties play.
     private void Maintain()
     {
         if (_matchId is not { } matchId)
@@ -359,39 +360,11 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
             return;
         }
 
-        // A player whose credential expired is taken out of the world; the party finishes once its players all left.
-        // Results are collected as players leave, and a finished party ends once Host settled them or the settle
-        // timeout passed.
         double now = _clock();
-        foreach (Reservation item in _parties.Where(item => item.Finished is null))
+        foreach (Reservation item in _parties)
         {
-            long[] expired = [.. item.Seats.Where(seat => !seat.Expired && now >= seat.Deadline && !_worlds.HasLeft(matchId, seat.UserId))
-                .Select(seat => seat.UserId)];
-            if (expired.Length > 0)
-            {
-                _worlds.Leave(matchId, expired);
-            }
-
-            foreach (Seat seat in item.Seats.Where(seat => !seat.Expired && now >= seat.Deadline))
-            {
-                seat.Expired = true;
-            }
-
-            Collect(matchId, item);
-            if (item.Seats.All(seat => seat.Expired || _worlds.HasLeft(matchId, seat.UserId)))
-            {
-                item.Finished = now;
-            }
-        }
-
-        foreach (Reservation item in _parties.Where(item => item.Results.Count > 0 && now >= item.Finished + _settleTimeout))
-        {
-            _log?.Write(new JsonObject
-            {
-                ["raid_results_unsettled"] = item.TicketId,
-                ["users"] = new JsonArray([.. item.Results.Select(result => JsonValue.Create(result.UserId))]),
-            });
-            item.Results.Clear();
+            Follow(matchId, item, now);
+            GiveUpResults(item, now);
         }
 
         _parties.RemoveAll(item => item.Finished is not null && item.Results.Count == 0);
@@ -406,25 +379,91 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
         _released = true;
     }
 
+    // Results are collected as players leave; the party finishes once its players all left or expired.
+    private void Follow(string matchId, Reservation item, double now)
+    {
+        if (item.Finished is not null)
+        {
+            return;
+        }
+
+        Expire(matchId, item, now);
+        Collect(matchId, item);
+        if (Array.TrueForAll(item.Seats, seat => seat.Expired || seat.Left))
+        {
+            item.Finished = now;
+        }
+    }
+
+    // A finished party ends once Host settled its results or the settle timeout passed.
+    private void GiveUpResults(Reservation item, double now)
+    {
+        if (item.Results.Count == 0 || !(now >= item.Finished + _settleTimeout))
+        {
+            return;
+        }
+
+        _log?.Write(new JsonObject
+        {
+            ["raid_results_unsettled"] = item.TicketId,
+            ["users"] = new JsonArray([.. item.Results.Select(result => JsonValue.Create(result.UserId))]),
+        });
+        item.Results.Clear();
+    }
+
+    // A player whose credential expired is taken out of the world.
+    private void Expire(string matchId, Reservation item, double now)
+    {
+        List<long>? expired = null;
+        foreach (Seat seat in item.Seats)
+        {
+            if (seat.Expired || now < seat.Deadline)
+            {
+                continue;
+            }
+
+            if (!_worlds.HasLeft(matchId, seat.UserId))
+            {
+                (expired ??= []).Add(seat.UserId);
+            }
+        }
+
+        if (expired is not null)
+        {
+            _worlds.Leave(matchId, expired);
+        }
+
+        foreach (Seat seat in item.Seats)
+        {
+            seat.Expired |= now >= seat.Deadline;
+        }
+    }
+
     // Each player's result is taken once, when the world reports them gone; one who never connected has none.
     private void Collect(string matchId, Reservation item)
     {
-        foreach (long player in item.Players)
+        foreach (Seat seat in item.Seats)
         {
-            if (item.Gone.Contains(player) || !_worlds.HasLeft(matchId, player))
+            if (seat.Left || !_worlds.HasLeft(matchId, seat.UserId))
             {
                 continue;
             }
 
-            item.Gone.Add(player);
-            if (_worlds.Result(matchId, player) is not { } end)
-            {
-                continue;
-            }
-
-            long revision = item.Loadouts.FirstOrDefault(loadout => loadout.UserId == player)?.Revision ?? 0;
-            item.Results.Add(new RaidResult(item.TicketId, player, revision, end.Outcome, end.Items) { Experience = end.Experience, Seconds = end.Seconds });
+            seat.Left = true;
+            AddResult(matchId, item, seat.UserId);
         }
+    }
+
+    // Apart from Collect, for its search by player allocates at the start of the method it is in.
+    private void AddResult(string matchId, Reservation item, long player)
+    {
+        if (_worlds.Result(matchId, player) is not { } end)
+        {
+            return;
+        }
+
+        long revision = item.Loadouts.FirstOrDefault(loadout => loadout.UserId == player)?.Revision ?? 0;
+        item.Results.Add(new RaidResult(item.TicketId, player, revision, end.Outcome, end.Items) { Experience = end.Experience, Seconds = end.Seconds });
     }
 
     // Settlement lists come from JSON, so a missing one must be rejected rather than trusted to be present.
@@ -454,9 +493,6 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
         /// <summary>When the last player left or the reservation expired; null while the party plays.</summary>
         public double? Finished { get; set; }
 
-        /// <summary>Players whose result was already taken.</summary>
-        public HashSet<long> Gone { get; } = [];
-
         /// <summary>Collected results Host has not settled yet.</summary>
         public List<RaidResult> Results { get; } = [];
     }
@@ -473,5 +509,8 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
 
         /// <summary>Whether the credential went unused past its deadline; the player cannot come back.</summary>
         public bool Expired { get; set; }
+
+        /// <summary>Whether the player left the raid; their result was taken then.</summary>
+        public bool Left { get; set; }
     }
 }

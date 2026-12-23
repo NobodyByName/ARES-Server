@@ -47,6 +47,9 @@ public sealed class RaidWorld
     private readonly Lock _lock = new();
     private readonly IReadOnlyList<PlayerStart> _starts;
     private readonly List<RaidPlayer> _players = [];
+
+    // Every packet looks its player up several times.
+    private readonly Dictionary<long, RaidPlayer> _playersById = [];
     private readonly List<ArcSpawnObserver> _observers = [];
 
     // The doors that are a metro station's shutdown barrier, each with its station.
@@ -475,7 +478,7 @@ public sealed class RaidWorld
     {
         lock (_lock)
         {
-            return _players.Find(player => player.Id == id);
+            return _playersById.GetValueOrDefault(id);
         }
     }
 
@@ -548,7 +551,7 @@ public sealed class RaidWorld
 
     /// <summary>The current world locations of the players still in the raid.</summary>
     /// <returns>Their last reported locations.</returns>
-    public IEnumerable<Vector3D> PlayerLocations() =>
+    private IEnumerable<Vector3D> PlayerLocations() =>
         Players.Where(player => player is { Left: false, Departed: false, Motion: not null }).Select(player => player.Motion!.Motion.Position);
 
     /// <summary>Door state of this raid.</summary>
@@ -670,6 +673,7 @@ public sealed class RaidWorld
                 player.Weapons.Struck = strike => Strike(player, strike);
                 player.Vitals.StatusChanged += status => FireFlare(player, status);
                 LifeLog.Watch(player, () => WorldSeconds(Clock()));
+                _playersById.TryAdd(player.Id, player);
             }
 
             _players.AddRange(added);
