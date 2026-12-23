@@ -1,4 +1,8 @@
+using System.Net;
+using Ares.Common.Archives;
 using Ares.Common.Game.Content;
+using Ares.Common.Logging;
+using Ares.Host.Services;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend.Progression;
 
@@ -80,10 +84,36 @@ public sealed class HostContentTests : IDisposable
             .Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(AresContent.VisibilityBlockersFile, """{"defaultRadius": 0, "radii": {}}""", "defaultRadius")]
+    public void Host_does_not_start_with_a_file_that_is_wrong_for_the_game_data(string file, string text, string named)
+    {
+        _ = SyntheticHost.Content(_directory);
+        Write(file, text);
+        AresContent content = AresContent.Load(_directory);
+        HostConfiguration configuration = new()
+        {
+            Settings = new HostSettings
+            {
+                PublicOrigin = "http://127.0.0.1:18080",
+                ArchiveKeys = ArchiveKeys.Parse(ArchiveKeysTests.DummyFile),
+                MongoDbUri = TestDatabase.ConnectionUri,
+                MongoDbDatabase = "unused",
+                StashUpgrades = StashUpgradePrices.Of(content.Stash),
+            },
+            Content = content,
+            Bind = IPAddress.Loopback,
+            Port = 18080,
+        };
+
+        string message = Assert.Throws<AresContentException>(() => HostApplication.Build(configuration, new JsonEventLog(TextWriter.Null), SyntheticHost.Data)).Message;
+        Assert.Contains(file, message, StringComparison.Ordinal);
+        Assert.Contains(named, message, StringComparison.Ordinal);
+    }
+
     private void Write(string file, string text)
     {
         Directory.CreateDirectory(_directory);
         File.WriteAllText(Path.Combine(_directory, file), text);
     }
-
 }
