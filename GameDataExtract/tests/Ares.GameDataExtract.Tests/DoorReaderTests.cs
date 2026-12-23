@@ -1,10 +1,13 @@
 using System.Collections.Immutable;
 using Ares.Common.Maps;
+using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
 using Ares.GameDataExtract.World;
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Tests;
@@ -26,6 +29,8 @@ public sealed class DoorReaderTests
     private static readonly string[] s_scripts =
         [DoorClasses.ActorClass, HarvesterClass, .. new[] { DoorClasses.ActorClass, HarvesterClass }.Select(path => path.Replace(".", ".Default__", StringComparison.Ordinal)), GeneratedClass];
 
+    private static readonly string[] s_buttons = [.. DoorClasses.InteractionComponents, DoorClasses.BreachInteractionComponent, DoorClasses.UnlockInteractionComponent];
+
     private static readonly StructSchema s_door = ScriptLayouts.Current.Schemas(new Dictionary<string, StructSchema>(StringComparer.Ordinal)).ForPath(DoorClasses.ActorClass)!;
 
     [Fact]
@@ -39,6 +44,15 @@ public sealed class DoorReaderTests
         DoorPlacement door = Assert.Single(doors);
         Assert.Equal((Cell, "StaticMeshActor_1", true, false, true), (door.Cell, door.Actor, door.StartAsOpened, door.StartAsLocked, door.StartAsPowered));
         Assert.Null(door.ExploitPreventionArea);
+    }
+
+    [Fact]
+    public void A_door_has_the_places_of_its_buttons()
+    {
+        DoorPlacement door = Assert.Single(Read([], Level(Cell, ("Door_1", Window, Block()))));
+
+        Assert.Equal(new DoorButtonPlaces(Exterior: new Vector3D(100, 20, 30), Interior: new Vector3D(200, 20, 30), Breach: new Vector3D(300, 20, 30),
+            Unlock: new Vector3D(400, 20, 30)), door.ButtonPlaces);
     }
 
     [Fact]
@@ -101,7 +115,8 @@ public sealed class DoorReaderTests
             [Harvester] = Blueprint(Harvester, HarvesterClass, Block()),
         };
         Dictionary<PackageObjectIndex, string> scripts = s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath);
-        DoorReader reader = new(new MapRuleSources(new PackageCache(packages.GetValueOrDefault, scripts.GetValueOrDefault), ScriptLayouts.Current));
+        PackageCache cache = new(packages.GetValueOrDefault, scripts.GetValueOrDefault);
+        DoorReader reader = new(new MapRuleSources(cache, ScriptLayouts.Current), new ComponentReader(cache).Scenes);
         foreach (CookedPackage level in levels)
         {
             reader.ReadLevel(new MapCell(level.Name, level.Name == LayeredCell ? [Layer] : []), level);
@@ -127,7 +142,15 @@ public sealed class DoorReaderTests
             supers: new Dictionary<int, PackageObjectIndex> { [0] = PackageObjectIndex.FromScriptPath(script) }));
     }
 
-    /// <summary>A level placing <paramref name="doors"/>, each with its two open/close buttons.</summary>
+    /// <summary>A button component that stores only where it is.</summary>
+    private static byte[] Button(double x)
+    {
+        // The members of the button's script class and of the one it derives from come before the scene component's.
+        const int ScriptMembers = 30 + 35;
+        return [.. PropertyBlocks.Header(ScriptMembers + SceneComponentMembers.RelativeLocation), .. PropertyBlocks.Vector(x, 20, 30), .. new byte[ComponentNativeData.HeadSize]];
+    }
+
+    /// <summary>A level placing <paramref name="doors"/>, each with its four buttons, 100 cm apart.</summary>
     private static CookedPackage Level(string package, params (string Name, string Blueprint, byte[] Block)[] doors)
     {
         List<(string, PackageObjectIndex, PackageObjectIndex, ulong, byte[])> exports =
@@ -141,8 +164,8 @@ public sealed class DoorReaderTests
             int actor = exports.Count;
             templates[actor] = Import(blueprint, 1);
             exports.Add((name, PackageObjectIndex.FromExport(1), Import(blueprint, 0), 0, block));
-            exports.AddRange(DoorClasses.InteractionComponents.Select(component =>
-                (component, PackageObjectIndex.FromExport(actor), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0UL, Array.Empty<byte>())));
+            exports.AddRange(s_buttons.Select((component, index) =>
+                (component, PackageObjectIndex.FromExport(actor), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0UL, Button(100 * (index + 1)))));
         }
 
         return CookedPackage.Parse(SyntheticArchives.Package(package, exports, importedPackages: [Window, Harvester], importedHashes: [1, 2],
@@ -165,6 +188,6 @@ public sealed class DoorReaderTests
         .. items.SelectMany(item => (byte[])[.. PropertyBlocks.Header(0, 1, 2), .. BitConverter.GetBytes(item.Reference), .. BitConverter.GetBytes(item.Amount), 1]),
     ];
 
-    /// <summary>A soft path to <see cref="Area"/>, in a level that places one door: its name map holds five exports, then the cells.</summary>
-    private static byte[] AreaPath(string cell) => [.. PropertyBlocks.Name(cell == Cell ? 6 : 7), .. PropertyBlocks.Name(1), .. PropertyBlocks.String($"PersistentLevel.{Area}")];
+    /// <summary>A soft path to <see cref="Area"/>, in a level that places one door: its name map holds seven exports, then the cells.</summary>
+    private static byte[] AreaPath(string cell) => [.. PropertyBlocks.Name(cell == Cell ? 8 : 9), .. PropertyBlocks.Name(1), .. PropertyBlocks.String($"PersistentLevel.{Area}")];
 }

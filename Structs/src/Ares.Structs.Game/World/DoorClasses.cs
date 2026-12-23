@@ -41,8 +41,14 @@ public static class DoorClasses
     /// <summary>Class of the door buttons.</summary>
     public const string InteractionClass = "/Script/Angelscript.StandardInteractionComponent";
 
-    /// <summary>Names of the door button components.</summary>
-    public static IReadOnlyList<string> InteractionComponents { get; } = ["OpenCloseInteraction_Exterior", "OpenCloseInteraction_Interior"];
+    /// <summary>Name of the button component outside that opens and closes the door.</summary>
+    public const string ExteriorInteractionComponent = "OpenCloseInteraction_Exterior";
+
+    /// <summary>Name of the button component inside that opens and closes the door.</summary>
+    public const string InteriorInteractionComponent = "OpenCloseInteraction_Interior";
+
+    /// <summary>Names of the button components that open and close the door.</summary>
+    public static IReadOnlyList<string> InteractionComponents { get; } = [ExteriorInteractionComponent, InteriorInteractionComponent];
 
     /// <summary>Name of the unlock button component of a locked door (a press interaction).</summary>
     public const string UnlockInteractionComponent = "UnlockingInteraction_Exterior";

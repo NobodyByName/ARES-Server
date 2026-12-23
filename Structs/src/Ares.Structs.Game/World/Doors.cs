@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
+using Ares.Structs.Core.Geometry;
 
 namespace Ares.Structs.Game.World;
 
@@ -56,7 +57,18 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     /// <summary>Data layer that streams the door, or <see langword="null"/> (left out of the table) when it is always present.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DataLayer { get; init; }
+
+    /// <summary>Where its buttons are; <see langword="null"/> in game data older than them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DoorButtonPlaces? ButtonPlaces { get; init; }
 }
+
+/// <summary>Where the buttons of a door are, which is where the client shows their prompts, in world centimetres.</summary>
+/// <param name="Exterior">The open/close button outside.</param>
+/// <param name="Interior">The open/close button inside.</param>
+/// <param name="Breach">The breach button.</param>
+/// <param name="Unlock">The unlock button.</param>
+public sealed record DoorButtonPlaces(Vector3D Exterior, Vector3D Interior, Vector3D Breach, Vector3D Unlock);
 
 /// <summary>
 /// How the main entrance of the Hidden Bunker opens (<c>ADoorEventBunker</c>): once it gets power, every player is told so

@@ -1,8 +1,10 @@
 using System.Collections.Immutable;
 using Ares.Common.Maps;
+using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Loot;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
@@ -23,20 +25,23 @@ internal sealed class DoorReader
 {
     private const int MaxClassDepth = 32;
     private const string LevelPrefix = "PersistentLevel.";
+    private const int PlaceDigits = 4;
 
     private static readonly string[] s_flags = [.. DoorStartFlagMembers.Defaults.Select(flag => flag.Member)];
 
     private static readonly Dictionary<string, bool> s_defaults = DoorStartFlagMembers.Defaults.ToDictionary(flag => flag.Member, flag => flag.Default, StringComparer.Ordinal);
 
     private readonly MapRuleSources _sources;
+    private readonly SceneResolver _scenes;
     private readonly Dictionary<string, string?> _scriptClasses = new(StringComparer.Ordinal);
     private readonly List<DoorPlacement> _doors = [];
 
-    /// <summary>A reader over <paramref name="sources"/>.</summary>
+    /// <summary>A reader over <paramref name="sources"/> that reads where the buttons are with <paramref name="scenes"/>.</summary>
     /// <exception cref="InvalidDataException">The door script's interaction-state enum differs.</exception>
-    public DoorReader(MapRuleSources sources)
+    public DoorReader(MapRuleSources sources, SceneResolver scenes)
     {
         _sources = sources;
+        _scenes = scenes;
         sources.CheckEnum(DoorClasses.InteractionState);
     }
 
@@ -65,8 +70,10 @@ internal sealed class DoorReader
             (string Cell, string Actor)? area;
             string? metro;
             BunkerEntrance? entrance;
+            DoorButtonPlaces places;
             try
             {
+                places = ButtonPlaces(package, actor);
                 metro = barrier ? MetroTag(new ExportRef(package, actor)) : null;
                 entrance = bunker ? Entrance(new ExportRef(package, actor)) : null;
                 flags = _sources.Flags(new ExportRef(package, actor), s_flags);
@@ -91,6 +98,7 @@ internal sealed class DoorReader
                 ExploitPreventionAreaCell = area is { } other && other.Cell != cell.PackageName ? other.Cell : null,
                 MetroTag = metro,
                 Bunker = entrance,
+                ButtonPlaces = places,
             });
         }
     }
@@ -110,6 +118,20 @@ internal sealed class DoorReader
         }
 
         return [.. _doors.OrderBy(door => door.Cell, StringComparer.Ordinal).ThenBy(door => door.Actor, StringComparer.Ordinal)];
+    }
+
+    /// <summary>Where the door's buttons are.</summary>
+    /// <exception cref="InvalidDataException">The door lacks a button, or its place does not decode.</exception>
+    private DoorButtonPlaces ButtonPlaces(CookedPackage package, ZenExport actor)
+    {
+        return new DoorButtonPlaces(Place(DoorClasses.ExteriorInteractionComponent), Place(DoorClasses.InteriorInteractionComponent),
+            Place(DoorClasses.BreachInteractionComponent), Place(DoorClasses.UnlockInteractionComponent));
+
+        Vector3D Place(string name)
+        {
+            ZenExport button = package.Child(actor.Index, name) ?? throw new InvalidDataException($"The door has no {name}");
+            return DecimalRounding.Round(_scenes.WorldTransform(package, button).Translation, PlaceDigits);
+        }
     }
 
     /// <summary>
