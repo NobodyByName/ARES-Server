@@ -13,8 +13,8 @@ namespace Ares.Raid.World.Actors;
 /// </summary>
 public sealed partial class WorldArcs
 {
-    /// <summary>Name of the log line of each shrapnel blast of an ARC, at its first wave.</summary>
-    public const string ShrapnelEventName = "raid_arc_shrapnel";
+    // Name of the log line of each shrapnel blast of an ARC, at its first wave.
+    private const string ShrapnelEventName = "raid_arc_shrapnel";
 
     private readonly List<ArcSensedPlayer> _known = [];
 
@@ -62,7 +62,7 @@ public sealed partial class WorldArcs
         {
             ArcFragment thrown = blast.Next(pose, start, _known);
             float range = (float)thrown.Range;
-            ArcBulletImpact? impact = _collision is { } collision ? ArcBulletTrace.Trace(collision, start, thrown.Velocity, range, gravity) : null;
+            ArcBulletImpact? impact = _collision is not null ? ArcBulletTrace.Trace(_collision, start, thrown.Velocity, range, gravity) : null;
             Launch(new FlyingBullet(arc, weapon, start, now, new ArcBulletFlight(start, thrown.Velocity, range, gravity, impact, blast.Profile.Target)));
             FireLog(arc).Add(new ArcShotMessage(now, start, thrown.Velocity, range, gravity, fragment));
         }

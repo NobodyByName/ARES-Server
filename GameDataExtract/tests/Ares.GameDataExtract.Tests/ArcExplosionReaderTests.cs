@@ -142,15 +142,15 @@ public sealed class ArcExplosionReaderTests
     {
         ArcShrapnel blast = ReadShrapnel(ArcDamageType.Blunt);
 
-        ArcWeapon fragment = blast.Weapon;
-        Assert.Equal((3, "Shrapnel", 0.5, 0.75), (fragment.CapabilityId, fragment.Name, fragment.WindUpSeconds, blast.ReadySeconds));
-        Assert.Equal((ArcActivationPatternKind.Burst, 4, 0.2), (fragment.Pattern.Kind, fragment.Pattern.NumberOfActivations, fragment.Pattern.TimeBetweenActivations));
+        Assert.Equal((3, "Shrapnel", 0.5, 0.75), (blast.Weapon.CapabilityId, blast.Weapon.Name, blast.Weapon.WindUpSeconds, blast.ReadySeconds));
+        ArcActivationPattern waves = blast.Weapon.Pattern;
+        Assert.Equal((ArcActivationPatternKind.Burst, 4, 0.2), (waves.Kind, waves.NumberOfActivations, waves.TimeBetweenActivations));
         Assert.Equal((8, 1000.0, 1500.0, 1.5, 26.0, 3, 20.0),
             (blast.FragmentsPerWave, blast.MinRange, blast.MaxRange, blast.TravelFactor, blast.DegreesPerFragment, blast.AimedPerTarget, blast.TargetShrinkage));
-        Assert.Equal((15000.0, 2250.0), (fragment.Ability.MuzzleSpeed, fragment.Ability.Range));
+        Assert.Equal((15000.0, 2250.0), (blast.Weapon.Ability.MuzzleSpeed, blast.Weapon.Ability.Range));
         Assert.Equal((300.0, true, true), (blast.Shockwave.Radius, blast.Shockwave.Occluded, blast.Shockwave.ByExposure));
         Assert.Equal($"{Effect}.GE_Blast_C", blast.ShockwaveEffect);
-        Assert.Equal((new ArcAttackDamage(ArcDamageType.Blunt, 25), new ArcAttackDamage(ArcDamageType.Blunt, 25)), (fragment.Damage, blast.ShockwaveDamage));
+        Assert.Equal((new ArcAttackDamage(ArcDamageType.Blunt, 25), new ArcAttackDamage(ArcDamageType.Blunt, 25)), (blast.Weapon.Damage, blast.ShockwaveDamage));
     }
 
     [Fact]

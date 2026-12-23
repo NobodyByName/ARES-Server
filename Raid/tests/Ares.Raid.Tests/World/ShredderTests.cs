@@ -108,7 +108,7 @@ public sealed class ShredderTests
         Assert.All(waves.Zip(waves.Skip(1)), pair => Assert.InRange(pair.Second - pair.First, 0.19, 0.24));
         ArcShotMessage[] fragments = [.. yard.Log<ArcShotMessage>()];
         Assert.Equal(32, fragments.Length);
-        Assert.All(waves, wave => Assert.Equal(8, fragments.Count(fragment => fragment.Time == wave)));
+        Assert.All(waves, wave => Assert.Equal(8, fragments.Count(fragment => fragment.Time.Equals(wave))));
         Assert.All(fragments, fragment =>
         {
             Assert.InRange(fragment.Range, 1500, 3000);
@@ -117,7 +117,7 @@ public sealed class ShredderTests
         });
 
         // They go all around it, and a few of them hit.
-        Assert.True(fragments.Select(fragment => (int)Math.Floor(Math.Atan2(fragment.Velocity.Y, fragment.Velocity.X) / (Math.PI / 4))).Distinct().Count() == 8);
+        Assert.Equal(8, fragments.Select(fragment => (int)Math.Floor(Math.Atan2(fragment.Velocity.Y, fragment.Velocity.X) / (Math.PI / 4))).Distinct().Count());
         Assert.InRange(yard.Bullets.Count, 1, 6);
         Assert.All(yard.Bullets, bullet => Assert.Equal(Target, bullet.Target));
 
@@ -292,7 +292,7 @@ public sealed class ShredderTests
 
         public WorldArc Arc { get; }
 
-        public List<ArcSensedPlayer> Players { get; } = [];
+        private List<ArcSensedPlayer> Players { get; } = [];
 
         public List<ArcBlastLanding> Shockwaves { get; } = [];
 

@@ -55,7 +55,10 @@ public readonly record struct ArcCallerSituation(bool Dead, bool CanAlert, bool 
     /// <summary>Whether it sees its target.</summary>
     public bool SeesTarget { get; init; }
 
-    /// <summary>How dangerous the other ARCs of its group are together (<see cref="ArcThreat"/>), when its way of leaving asks for it.</summary>
+    /// <summary>
+    /// How dangerous the other ARCs of its group are together (<see cref="ArcThreat"/>), when its way of leaving asks for it;
+    /// counted no further than past what it leaves at.
+    /// </summary>
     public int GroupThreat { get; init; }
 }
 
@@ -143,8 +146,8 @@ public sealed class ArcCaller
         _alerts += alerted ? 1 : 0;
         ArcCallerOutcome called = Phase switch
         {
-            ArcCallerPhase.Holding when _call is { } call && Profile.Call is { } profile => Hold(now, situation, call, profile),
-            ArcCallerPhase.Calling when _call is { } call && Profile.Call is { } profile => Call(now, situation, call, profile),
+            ArcCallerPhase.Holding when _call is not null && Profile.Call is { } profile => Hold(now, situation, _call, profile),
+            ArcCallerPhase.Calling when _call is not null && Profile.Call is { } profile => Call(now, situation, _call, profile),
             _ => Watch(now, situation),
         };
         return called == ArcCallerOutcome.None && alerted ? ArcCallerOutcome.Alerted : called;
@@ -182,16 +185,23 @@ public sealed class ArcCaller
             return ArcCallerOutcome.None;
         }
 
-        ArcAlertSignalProfile alert = Profile.Alert;
         if (situation.GroupThreat <= Profile.Leave.GroupThreat)
         {
             Phase = ArcCallerPhase.Leaving;
         }
-        else if (situation.TargetLocation is not { } location)
+        else if (situation.TargetLocation is { } location)
         {
-            return ArcCallerOutcome.None;
+            Tell(now, situation, location);
         }
-        else if (MayCall(now, situation))
+
+        return ArcCallerOutcome.None;
+    }
+
+    // Gets ready to call when it may, and else alerts when it is time to.
+    private void Tell(double now, ArcCallerSituation situation, Vector3D location)
+    {
+        ArcAlertSignalProfile alert = Profile.Alert;
+        if (MayCall(now, situation))
         {
             (Phase, _heldSince, _heldFor) = (ArcCallerPhase.Holding, now, situation.Target);
         }
@@ -200,8 +210,6 @@ public sealed class ArcCaller
             _nextAlertAt = now + alert.MinRepeatSeconds + (_random.NextDouble() * (alert.MaxRepeatSeconds - alert.MinRepeatSeconds));
             _alert.Start(now, situation.Target, location);
         }
-
-        return ArcCallerOutcome.None;
     }
 
     private ArcCallerOutcome Hold(double now, ArcCallerSituation situation, ArcSignal call, ArcCallProfile profile)

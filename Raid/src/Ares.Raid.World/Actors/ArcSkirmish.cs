@@ -95,19 +95,28 @@ internal sealed class ArcSkirmish(ArcSkirmishProfile profile, double eyeHeight, 
     // After a burst: mostly to a hiding place, when there is one, else to another place to shoot from.
     private void MoveOn(double now, Double3 foot, Double3 target)
     {
-        if (random.NextDouble() < profile.Hide.Chance)
+        if (random.NextDouble() < profile.Hide.Chance && Hiding(foot, target) is { } hidden)
         {
-            for (int draw = 0; draw < Draws; draw++)
+            (_move, _place, _until) = (Move.Slip, hidden, now + profile.MoveSeconds);
+        }
+        else
+        {
+            Seek(now, foot, target, false);
+        }
+    }
+
+    // A place around it that its target does not see, or null when a few tries find none.
+    private Double3? Hiding(Double3 foot, Double3 target)
+    {
+        for (int draw = 0; draw < Draws; draw++)
+        {
+            if (places.Draw(foot, profile.Hide.MinDistance, profile.Hide.MaxDistance) is { } hidden && !InSight(hidden, target))
             {
-                if (places.Draw(foot, profile.Hide.MinDistance, profile.Hide.MaxDistance) is { } hidden && !InSight(hidden, target))
-                {
-                    (_move, _place, _until) = (Move.Slip, hidden, now + profile.MoveSeconds);
-                    return;
-                }
+                return hidden;
             }
         }
 
-        Seek(now, foot, target, false);
+        return null;
     }
 
     // The nearest of a few places around its target that see it; without one it goes straight for the target. One that peeks

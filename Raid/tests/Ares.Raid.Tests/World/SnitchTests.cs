@@ -107,7 +107,7 @@ public sealed class SnitchTests
         double called = sky.Now;
         double height = sky.Pose.Location.Z;
         Assert.Equal(ArcCallerPhase.Leaving, sky.Phase);
-        WorldArrival[] arrivals = [.. sky.Arcs.Arrivals.OrderBy(arrival => arrival.LandsAt)];
+        WorldArrival[] arrivals = [.. sky.Arcs.Arrivals.OrderBy(coming => coming.LandsAt)];
         Assert.Equal(3, arrivals.Length);
         Assert.All(arrivals, coming => Assert.InRange(coming.LandsAt - called, arrival.MinDelaySeconds, arrival.MaxDelaySeconds));
         sky.Until(() => sky.Arcs.All.Count > 1, 10);

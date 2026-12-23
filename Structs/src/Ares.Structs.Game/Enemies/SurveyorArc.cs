@@ -103,7 +103,7 @@ public static class SurveyorArc
     {
         Quaternion[] turned = [new(0, -Sin60, 0, Cos60), Quaternion.Identity, new(0, Sin60, 0, Cos60)];
         Vector3D[] centers = [rightCenter with { Y = -rightCenter.Y }, rightCenter];
-        return centers.SelectMany(center => turned, (center, turn) => new ArcPieceBody(default, turn, center, radius))
+        return centers.SelectMany(_ => turned, (center, turn) => new ArcPieceBody(default, turn, center, radius))
             .Select((body, index) => new ArcPiece(first + index, body) { WithWreck = false });
     }
 }

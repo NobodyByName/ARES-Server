@@ -112,7 +112,7 @@ public sealed partial class WorldArcs
             {
                 TargetRange = target is { } known ? ArcRoutes.Distance(at, known) : double.PositiveInfinity,
                 SeesTarget = perception.TargetVisible,
-                GroupThreat = caller.Profile.Leave.GroupThreat is not null && perception.Alertness >= ArcAiState.Combat ? GroupThreat(arc) : 0,
+                GroupThreat = caller.Profile.Leave.GroupThreat is { } least && perception.Alertness >= ArcAiState.Combat ? GroupThreat(arc, least) : 0,
             };
             switch (caller.Update(now, situation))
             {
@@ -132,8 +132,9 @@ public sealed partial class WorldArcs
         Arrive(now);
     }
 
-    // How dangerous the other living ARCs of an ARC's group, those from its spawner, are together; one without a group is alone.
-    private int GroupThreat(WorldArc arc)
+    // How dangerous the other living ARCs of an ARC's group, those from its spawner, are together, counted until it is more
+    // than enough; one without a group is alone.
+    private int GroupThreat(WorldArc arc, int enough)
     {
         int threat = 0;
         if (arc.Spawner is not { } group)
@@ -146,6 +147,11 @@ public sealed partial class WorldArcs
             if (other.Index != arc.Index && ReferenceEquals(other.Spawner, group) && !other.Destroyed && !IsWreck(other))
             {
                 threat += ArcThreat.Of(other.Class);
+            }
+
+            if (threat > enough)
+            {
+                break;
             }
         }
 

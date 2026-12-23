@@ -238,22 +238,33 @@ public sealed class ArcRollerPilot
         }
 
         Double3 off = (Body.Center - target) with { Z = 0 };
-        if (clock >= _waitUntil && off.Length() < _away * AwayShare)
+        if (clock < _waitUntil || off.Length() >= _away * AwayShare)
         {
-            _waitUntil = clock + RetrySeconds;
-            double straight = off == default ? Body.Heading : Math.Atan2(off.Y, off.X);
-            for (int draw = 0; draw < Draws; draw++)
-            {
-                double angle = straight + Between(-AwaySpread, AwaySpread);
-                if (OnGround(target + new Double3(_away * Math.Cos(angle), _away * Math.Sin(angle), Body.Center.Z - target.Z)) is { } place)
-                {
-                    Head(clock, place, _profile.Chase);
-                    break;
-                }
-            }
+            return ArcRollerDrive.Hold(_profile.StopBraking, ToTarget());
+        }
+
+        _waitUntil = clock + RetrySeconds;
+        if (AwayFrom(target, off == default ? Body.Heading : Math.Atan2(off.Y, off.X)) is { } place)
+        {
+            Head(clock, place, _profile.Chase);
         }
 
         return ArcRollerDrive.Hold(_profile.StopBraking, ToTarget());
+    }
+
+    // A place on the ground far enough from its target, roughly in a direction, or null when a few tries find none.
+    private Double3? AwayFrom(Double3 target, double straight)
+    {
+        for (int draw = 0; draw < Draws; draw++)
+        {
+            double angle = straight + Between(-AwaySpread, AwaySpread);
+            if (OnGround(target + new Double3(_away * Math.Cos(angle), _away * Math.Sin(angle), Body.Center.Z - target.Z)) is { } place)
+            {
+                return place;
+            }
+        }
+
+        return null;
     }
 
     private ArcRollerDrive Chase(double clock)

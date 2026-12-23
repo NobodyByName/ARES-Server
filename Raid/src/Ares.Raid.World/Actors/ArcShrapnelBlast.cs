@@ -65,7 +65,6 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
     private readonly double[] _angles = [.. Enumerable.Range(0, (int)Math.Ceiling(360 / shrapnel.DegreesPerFragment)).Select(turn => turn * shrapnel.DegreesPerFragment)];
     private readonly Dictionary<ulong, int> _aimed = [];
     private int _angle;
-    private int _waves;
     private double _waveAt;
 
     /// <summary>The blast.</summary>
@@ -82,7 +81,7 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
     public bool HoldsStill => _run.Busy;
 
     /// <summary>How many waves of the blast that runs are still to come.</summary>
-    public int WavesLeft => _waves;
+    public int WavesLeft { get; private set; }
 
     /// <summary>Whether it neither runs nor winds down.</summary>
     public bool Idle => _run.Idle;
@@ -95,7 +94,7 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
     {
         if (situation.Dead || !situation.Works)
         {
-            _waves = 0;
+            WavesLeft = 0;
             _run.Halt(now);
             return false;
         }
@@ -110,19 +109,19 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
             return false;
         }
 
-        if (_run.Update(now, _waves == 0))
+        if (_run.Update(now, WavesLeft == 0))
         {
-            (_run.Works, _waves, _waveAt) = (true, shrapnel.Weapon.Pattern.NumberOfActivations, now + shrapnel.DelaySeconds);
+            (_run.Works, WavesLeft, _waveAt) = (true, shrapnel.Weapon.Pattern.NumberOfActivations, now + shrapnel.DelaySeconds);
             _aimed.Clear();
             Shuffle();
         }
 
-        if (_waves == 0 || now < _waveAt - TimeTolerance)
+        if (WavesLeft == 0 || now < _waveAt - TimeTolerance)
         {
             return false;
         }
 
-        _waves--;
+        WavesLeft--;
         _waveAt = now + shrapnel.Weapon.Pattern.TimeBetweenActivations;
         log.Add(new ArcCustomActivationMessage(now, ability.CapabilityId));
         return true;
@@ -147,12 +146,7 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
         Double3 start = Double3.From(from);
         Double3 way = new Double3(Math.Cos(turn) * Math.Cos(tilt), Math.Sin(turn) * Math.Cos(tilt), Math.Sin(tilt)) * shrapnel.MaxRange;
         Double3 toward = Double3.From(pose.Location) + way - start;
-        if (Choose(start, toward, range, players) is { } player)
-        {
-            Double3 at = Inside(player);
-            toward = at + (Double3.From(player.Velocity) * ((at - start).Length() / shrapnel.Weapon.Ability.MuzzleSpeed)) - start;
-        }
-
+        toward = Choose(start, toward, range, players) is { } player ? Lead(start, player) : toward;
         return new ArcFragment((toward.Normalized() * shrapnel.Weapon.Ability.MuzzleSpeed).ToVector3(), range * shrapnel.TravelFactor);
     }
 
@@ -179,6 +173,13 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
         }
 
         return chosen;
+    }
+
+    // The way to where a point in a player's body will be once a fragment gets there.
+    private Double3 Lead(Double3 start, ArcSensedPlayer player)
+    {
+        Double3 at = Inside(player);
+        return at + (Double3.From(player.Velocity) * ((at - start).Length() / shrapnel.Weapon.Ability.MuzzleSpeed)) - start;
     }
 
     // A random point well inside a player's body.

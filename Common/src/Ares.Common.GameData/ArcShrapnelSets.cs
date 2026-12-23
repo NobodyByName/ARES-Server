@@ -52,12 +52,11 @@ public sealed class ArcShrapnelSets
     private static void Check(string where, ArcShrapnel blast, int parts)
     {
         ArcWeapons.Check(where, blast.Weapon, parts);
-        bool valid = blast.Weapon.CapabilityId <= byte.MaxValue
-            && blast.Weapon.Pattern.NumberOfActivations > 0 && blast.FragmentsPerWave > 0 && blast.AimedPerTarget >= 0
+        bool valid = blast.Weapon is { CapabilityId: <= byte.MaxValue, Pattern.NumberOfActivations: > 0 }
+            && blast is { FragmentsPerWave: > 0, AimedPerTarget: >= 0, MaxRange: > 0, TravelFactor: > 0, DegreesPerFragment: > 0 and <= 360 }
             && NonNegative(blast.ReadySeconds) && NonNegative(blast.DelaySeconds) && NonNegative(blast.TargetShrinkage)
-            && NonNegative(blast.MinRange) && NonNegative(blast.MaxRange) && blast.MaxRange > 0 && blast.MinRange <= blast.MaxRange
-            && NonNegative(blast.TravelFactor) && blast.TravelFactor > 0
-            && blast.DegreesPerFragment is > 0 and <= 360
+            && NonNegative(blast.MinRange) && NonNegative(blast.MaxRange) && blast.MinRange <= blast.MaxRange
+            && NonNegative(blast.TravelFactor)
             && ArcExplosionSets.Valid(blast.Shockwave)
             && Enum.IsDefined(blast.ShockwaveDamage.Type) && NonNegative(blast.ShockwaveDamage.Amount);
         if (!valid)

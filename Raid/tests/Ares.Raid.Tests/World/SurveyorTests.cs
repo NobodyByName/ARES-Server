@@ -39,14 +39,15 @@ public sealed class SurveyorTests
             yard.Run(Step);
             int[] sides = [.. Enumerable.Range(0, 3).Where(side => yard.Mode(side) == ArcAnimationPlayMode.Forward)];
             Assert.InRange(sides.Length, 0, 1);
-            if (sides.Length == 1 && open is null)
+            switch (sides.Length)
             {
-                open = (sides[0], yard.Now, yard.Up(sides[0]));
-            }
-            else if (sides.Length == 0 && open is { } was)
-            {
-                stops.Add((was.Side, was.At, yard.Now, was.Up));
-                open = null;
+                case 1 when open is null:
+                    open = (sides[0], yard.Now, yard.Up(sides[0]));
+                    break;
+                case 0 when open is { } was:
+                    stops.Add((was.Side, was.At, yard.Now, was.Up));
+                    open = null;
+                    break;
             }
 
             if (open is not null)
@@ -222,7 +223,7 @@ public sealed class SurveyorTests
 
         public WorldArc Arc { get; }
 
-        public List<ArcSensedPlayer> Players { get; } = [];
+        private List<ArcSensedPlayer> Players { get; } = [];
 
         public List<ArcRamLanding> Rams { get; } = [];
 

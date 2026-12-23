@@ -32,9 +32,9 @@ internal static class ArcSkirmishContent
     public static ArcSkirmishProfile Skirmish(string name, ArcSkirmishDocument row, Func<string, AresContentException> invalid)
     {
         ArcHideDocument hide = row.Hide ?? throw invalid($"{name} needs crawling.skirmish.hide");
-        bool valid = row.PatienceSeconds > 0 && row.MoveSeconds > 0 && row.TargetHeight >= 0 && row.FacingAngle is > 0 and <= 180
-            && Ordered(row.MinDistance, row.MaxDistance) && row.MaxDistance > 0
-            && hide.Chance is >= 0 and <= 1 && Ordered(hide.MinDistance, hide.MaxDistance) && hide.MaxDistance > 0 && Ordered(hide.MinSeconds, hide.MaxSeconds);
+        bool valid = row is { PatienceSeconds: > 0, MoveSeconds: > 0, TargetHeight: >= 0, FacingAngle: > 0 and <= 180, MaxDistance: > 0 }
+            && hide is { Chance: >= 0 and <= 1, MaxDistance: > 0 }
+            && Ordered(row.MinDistance, row.MaxDistance) && Ordered(hide.MinDistance, hide.MaxDistance) && Ordered(hide.MinSeconds, hide.MaxSeconds);
         return valid
             ? new ArcSkirmishProfile(row.MinDistance, row.MaxDistance, row.FacingAngle, row.TargetHeight, row.PatienceSeconds, row.MoveSeconds,
                 new ArcHideProfile(hide.Chance, hide.MinDistance, hide.MaxDistance, hide.MinSeconds, hide.MaxSeconds))

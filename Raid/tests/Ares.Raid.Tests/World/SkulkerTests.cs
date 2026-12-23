@@ -100,16 +100,8 @@ public sealed class SkulkerTests
             bool idle = !yard.Shoots;
             Vector3D eye = yard.Pose.Location with { Z = yard.Pose.Location.Z + 30 };
             bool seen = yard.Sees(eye, target with { Z = FloorHeight + 100 });
-            if (idle && bursts > 0 && !seen && yard.Now - shotAt > 0.5)
-            {
-                hidden = true;
-            }
-
-            if (!idle && yard.Now - shotAt > 1.5)
-            {
-                bursts++;
-            }
-
+            hidden |= idle && bursts > 0 && !seen && yard.Now - shotAt > 0.5;
+            bursts += !idle && yard.Now - shotAt > 1.5 ? 1 : 0;
             shotAt = idle ? shotAt : yard.Now;
             farthest = Math.Max(farthest, ArcRoutes.Distance(yard.Pose.Location, target));
         }
@@ -244,7 +236,7 @@ public sealed class SkulkerTests
 
         public WorldArc Arc { get; }
 
-        public List<ArcSensedPlayer> Players { get; } = [];
+        private List<ArcSensedPlayer> Players { get; } = [];
 
         public List<ArcBulletHit> Bullets { get; } = [];
 
@@ -294,13 +286,11 @@ public sealed class SkulkerTests
             int slab = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))]));
             PlacementFlags blocks = CollisionChannelMask.Of(GameCollisionChannels.Minion) | CollisionChannelMask.Of(GameCollisionChannels.AiVisibility);
             builder.AddPlacement(slab, cell, SyntheticMaps.At((float)s_place.X, (float)s_place.Y, (float)FloorHeight - 10), blocks);
-            if (walls)
+            int wall = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Wall.SM_Wall", boxes: [SyntheticMaps.Box(new Vector3(20, 300, 150))]));
+            (int X, int Y)[] places = walls ? [(0, 900), (0, -900), (700, 1500), (700, -1500), (-900, 1000), (-900, -1000)] : [];
+            foreach ((int x, int y) in places)
             {
-                int wall = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Wall.SM_Wall", boxes: [SyntheticMaps.Box(new Vector3(20, 300, 150))]));
-                foreach ((int x, int y) in new[] { (0, 900), (0, -900), (700, 1500), (700, -1500), (-900, 1000), (-900, -1000) })
-                {
-                    builder.AddPlacement(wall, cell, SyntheticMaps.At((float)s_place.X + x, (float)s_place.Y + y, (float)FloorHeight + 150), blocks);
-                }
+                builder.AddPlacement(wall, cell, SyntheticMaps.At((float)s_place.X + x, (float)s_place.Y + y, (float)FloorHeight + 150), blocks);
             }
 
             return new CollisionWorld(builder.Build());

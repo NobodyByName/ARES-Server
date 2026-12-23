@@ -173,13 +173,13 @@ internal sealed class ArcCrawling : ArcGround
     /// <returns>True for an ARC that does not fight from places.</returns>
     public override bool PointsAt(Vector3D point, double within)
     {
-        if (_skirmish is not { } skirmish || _profile.Skirmish is not { } fight)
+        if (_skirmish is null || _profile.Skirmish is not { } fight)
         {
             return true;
         }
 
         Double3 way = ArcHoverMath.SafeNormal2D(Double3.From(point) - Crawler.At);
-        return skirmish.Shoots && Double3.Dot(way, ArcHoverMath.SafeNormal2D(Crawler.Ahead)) >= Math.Cos(fight.FacingAngle * Math.PI / 180);
+        return _skirmish.Shoots && Double3.Dot(way, ArcHoverMath.SafeNormal2D(Crawler.Ahead)) >= Math.Cos(fight.FacingAngle * Math.PI / 180);
     }
 
     /// <inheritdoc/>
@@ -232,8 +232,8 @@ internal sealed class ArcCrawling : ArcGround
 
         switch (perception.Alertness)
         {
-            case ArcAiState.Combat when target is { } prey && _skirmish is { } skirmish:
-                Fight(clock, skirmish, prey, perception.TargetVisible);
+            case ArcAiState.Combat when target is { } prey && _skirmish is not null:
+                Fight(clock, _skirmish, prey, perception.TargetVisible);
                 break;
             case ArcAiState.Combat when target is { } prey:
                 _perchBy = null;
