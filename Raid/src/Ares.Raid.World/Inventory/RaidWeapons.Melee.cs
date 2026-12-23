@@ -32,6 +32,27 @@ public sealed partial class RaidWeapons
         return stroke;
     }
 
+    /// <summary>
+    /// Something keeps the character from attacking at all (it went down, died, was stunned or an ARC holds on to it): the
+    /// attack of the item in hand ends without hitting anything more, and none that waits for it starts.
+    /// </summary>
+    public void EndAttack()
+    {
+        (_stroke, _bashStroke) = (null, null);
+        MeleeSwing ended = _swing.Interrupt();
+        if (ended != _swing)
+        {
+            _swing = ended;
+            _swingByFrame[_frame] = ended;
+            Version++;
+        }
+
+        if (_active is { } active && _guns.TryGetValue(active, out HeldFirearm? gun) && gun.Bash.Running)
+        {
+            EndBash(gun, _frame);
+        }
+    }
+
     // What the attack does to its holder's movement: nothing while the tool does not run.
     private MeleeMovement? SwingMovement => _swungFrame != 0 && _swungFrame == _frame
         ? new MeleeMovement(_swing.BlocksActions, _swing.BlocksSprint, _swingCost)

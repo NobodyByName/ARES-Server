@@ -87,6 +87,12 @@ public readonly record struct MeleeSwing
     /// <returns>The state.</returns>
     public MeleeSwing PutAway() => this with { Phase = MeleeAttackPhase.Idle, StartedAt = 0, StaminaCost = 0 };
 
+    /// <summary>The item after something kept its holder from attacking at all: its attack ends, and a waiting one with it.</summary>
+    /// <returns>The state.</returns>
+    public MeleeSwing Interrupt() => Phase == MeleeAttackPhase.Idle && !PrimaryBuffered && !SecondaryBuffered
+        ? this
+        : PutAway() with { PrimaryBuffered = false, SecondaryBuffered = false };
+
     /// <summary>What the attack hits along on the tick that led to this state.</summary>
     /// <param name="time">Simulation time at the end of that tick, in time units.</param>
     /// <param name="attacks">The item's attacks.</param>

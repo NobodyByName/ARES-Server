@@ -426,14 +426,15 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             _cancelledUse = null;
         }
 
+        bool stunned = Stunned(now);
+        bool held = Held(now);
+        EndBlockedAttack(stunned, held);
         if (Phase == DeliveryPhase.Possessed && _frames.Frame != 0 && InputFrame is { } latest)
         {
             // Late input frames revise the ticks they reach, even when no newer frame arrived. Each newly simulated frame
             // moves with the weapon its own input left in the character's hands, an equip request waits while the frame
             // before it blocks equipping, and a reload stops while that frame blocks reloading. A stun blocks both, and firing;
             // an ARC that holds on blocks reloading and firing.
-            bool stunned = Stunned(now);
-            bool held = Held(now);
             FeedVitals();
             FeedStamina();
             _frames.Movement?.Revise(_input);

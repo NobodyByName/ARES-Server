@@ -80,6 +80,17 @@ public sealed class MeleeSwingTests
     }
 
     [Fact]
+    public void An_interrupted_attack_ends_and_takes_the_waiting_one_with_it()
+    {
+        MeleeSwing hitting = Run(21, tick => new MeleeInput(Time(tick), tick is 0 or 20, false))[^1];
+        Assert.True(hitting.PrimaryBuffered);
+        MeleeSwing swing = hitting.Interrupt();
+        Assert.Equal((MeleeAttackPhase.Idle, false, false), (swing.Phase, swing.PrimaryBuffered, swing.SecondaryBuffered));
+        Assert.Equal(MeleeAttackPhase.Idle, swing.Step(new MeleeInput(Time(21), false, false), s_attacks).Phase);
+        Assert.Equal(swing, swing.Interrupt());
+    }
+
+    [Fact]
     public void An_attack_with_the_raider_tool_matches_the_official_server_tick_by_tick()
     {
         const uint Press = 7743;

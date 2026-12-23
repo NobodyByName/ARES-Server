@@ -68,6 +68,17 @@ public sealed partial class PlayerChannels
         }
     }
 
+    // A character that is down, dead, stunned or held by an ARC does not go on with a melee attack, also when no input of
+    // theirs arrives any more. The game's own rules only keep such a character from starting one; that they end a running
+    // one is an assumption.
+    private void EndBlockedAttack(bool stunned, bool held)
+    {
+        if (stunned || held || _member.Vitals.Status != PlayerStateStatus.Alive)
+        {
+            _member.Weapons.EndAttack();
+        }
+    }
+
     // One input frame's weapon controls, with what the character's movement on the frame before blocks. A stun blocks
     // firing and using an item as the client's own fire block does, and equipping and reloading as the movement does; an ARC
     // that holds on blocks the same, except equipping.
@@ -78,6 +89,8 @@ public sealed partial class PlayerChannels
         Vector3D? bashAim = _member.Weapons.CanBash ? _input.BashAim(input.Frame, MeleePose.Centre(low) + WeaponBashProtocol.OriginHeight) : null;
         _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || (movement?.EquipBlocked ?? false), stunned || held || (movement?.ReloadBlocked ?? false),
             movement?.MoodInput ?? default, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim);
+        // A fall on an earlier tick of the same packet may have downed the character.
+        EndBlockedAttack(stunned, held);
         if (movement is null || _input.Yaw(input.Frame) is not { } yaw || _input.Pitch(input.Frame) is not { } pitch)
         {
             return;
