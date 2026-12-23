@@ -525,7 +525,7 @@ public sealed class RaidAllocationTests
         byte[] token = Convert.FromBase64String(allocations.Reserve(Request()).Allocation!.Routes[0].RoutingToken);
         RoutingAuthenticator authenticator = new(allocations);
 
-        (byte[] packet, byte[] routed) = authenticator.Unwrap([1, 2, 3, .. token, 0]);
+        (byte[] packet, byte[] routed, _) = authenticator.Unwrap([1, 2, 3, .. token, 0]);
         Assert.Equal([1, 2, 3], packet);
         Assert.Equal(token, routed);
         Assert.Throws<AuthenticationRejectedException>(() => authenticator.Unwrap([1, .. token, 1]));

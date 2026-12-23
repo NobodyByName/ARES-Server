@@ -168,6 +168,56 @@ public sealed class RaidIntegrationTests
         Assert.Equal(RaidOutcomes.Lost, worlds.Result(matchId, 42)?.Outcome);
     }
 
+    [Fact]
+    public void A_second_client_of_a_player_cannot_free_what_the_first_one_has_open()
+    {
+        (RaidWorlds worlds, RaidConnections connections, Client client, string matchId) = InRaid();
+        RaidWorld raid = worlds.Current!;
+        int container = raid.Loot.Containers[0].Index;
+        Assert.True(raid.LootStates.TryHold(container, 42, _now[0]));
+
+        // Whether it gets in or not, its end leaves the container to the client that has it open.
+        Client second = client.Again(new IPEndPoint(IPAddress.Loopback, 40001));
+        if (second.TryHandshake())
+        {
+            Join(second);
+        }
+
+        second.Quit();
+        Assert.False(raid.LootStates.TryHold(container, 43, _now[0]));
+        Assert.Equal(DeliveryPhase.Possessed, Current(connections).Phase);
+        worlds.Leave(matchId, [42]);
+    }
+
+    [Fact]
+    public void A_player_who_gets_back_in_after_a_crash_has_their_items_and_nothing_of_the_last_client_open()
+    {
+        (RaidWorlds worlds, RaidConnections connections, Client client, string matchId) = InRaid();
+        RaidWorld raid = worlds.Current!;
+        RaidPlayer member = raid.Player(42)!;
+        ContainerItem?[] items = [.. member.Inventory.Containers.SelectMany(held => held.Items)];
+        int container = raid.Loot.Containers[0].Index;
+        Assert.True(raid.LootStates.TryHold(container, 42, _now[0]));
+
+        Client again = client.Again(new IPEndPoint(IPAddress.Loopback, 40001));
+        Assert.False(again.TryHandshake());
+        _now[0] += RaidConnections.ReplaceableAfter;
+        Assert.True(again.TryHandshake());
+        Assert.False(raid.LootStates.TryHold(container, 43, _now[0]));
+        Join(again);
+
+        Assert.True(raid.LootStates.TryHold(container, 43, _now[0]));
+        Assert.Equal(items, member.Inventory.Containers.SelectMany(held => held.Items));
+        Assert.Equal((false, null), (member.Left, member.End));
+        Assert.Equal(1, connections.Count);
+
+        // The last client's packets change nothing any more.
+        PlayerChannels channels = Current(connections);
+        client.Quit();
+        Assert.Same(channels, Current(connections));
+        worlds.Leave(matchId, [42]);
+    }
+
     // The next server tick, with what it did for the only player; null when there was nothing to send.
     private ConnectionResult? Tick(RaidConnections connections)
     {
@@ -254,7 +304,7 @@ public sealed class RaidIntegrationTests
 
     // A client sending padded datagrams with its routing credential; it acknowledges every server packet and
     // only advances a reliable sequence when the server accepted the bunch.
-    private sealed class Client(RaidConnections connections, byte[] token)
+    private sealed class Client(RaidConnections connections, byte[] token, IPEndPoint? peer = null)
     {
         private const int ClientId = 3;
         private const int Mtu = RaidConnections.MaxPacketBytes;
@@ -272,16 +322,36 @@ public sealed class RaidIntegrationTests
         public static byte[] Initial() =>
             new HandshakePacket(new StatelessPrefix(0, ClientId, false, 4, 4, (byte)HandshakeType.Initial, 0, GameBuild.NetworkChecksum), 0, 0, 0, new byte[20], new byte[8]).Encode();
 
-        public ConnectionResult SendRaw(byte[] packet) => connections.Handle([.. UdpPadding.Add(packet), .. token, 0], s_peer);
+        public ConnectionResult SendRaw(byte[] packet) => connections.Handle([.. UdpPadding.Add(packet), .. token, 0], peer ?? s_peer);
 
-        public void Handshake()
+        // The same player's next client, on another port.
+        public Client Again(IPEndPoint from) => new(connections, token, from);
+
+        // Closes the connection as a client that quits does; the server may have ended it already.
+        public void Quit()
         {
-            HandshakePacket challenge = HandshakePacket.Decode(SendRaw(Initial()).Reply!);
+            BitWriter writer = new();
+            new ControlCloseReason("Quit").Write(writer);
+            SendReliable(new ChannelBunch(0, writer.ToArray(), writer.Length) { Name = ChannelName.Control });
+        }
+
+        public void Handshake() => Assert.True(TryHandshake());
+
+        // Whether the server answers the client's first packet; if so, the client completes the handshake.
+        public bool TryHandshake()
+        {
+            if (SendRaw(Initial()).Reply is not { } answer)
+            {
+                return false;
+            }
+
+            HandshakePacket challenge = HandshakePacket.Decode(answer);
             Assert.NotNull(SendRaw((challenge with { Prefix = challenge.Prefix with { PacketType = (byte)HandshakeType.Response } }).Encode()).Reply);
             SequenceSeeds seeds = SequenceSeeds.FromCookie(challenge.Cookie);
             _sequence = seeds.ClientPacket;
             _lastServer = (seeds.ServerPacket - 1) & PacketSequence.Mask;
             _seed = seeds.ClientPacket & (ChannelBunch.SequenceCount - 1);
+            return true;
         }
 
         public List<ControlMessage> SendControl(params ControlMessage[] messages)

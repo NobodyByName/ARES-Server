@@ -69,8 +69,8 @@ public sealed class RoutingAuthenticator(IRouteResolver routes)
 
     /// <summary>Splits a datagram into its packet and routing credential, rejecting unknown credentials.</summary>
     /// <param name="datagram">The received datagram.</param>
-    /// <returns>The packet and the credential.</returns>
-    public (byte[] Packet, byte[] Token) Unwrap(byte[] datagram)
+    /// <returns>The packet, the credential and the player it admits.</returns>
+    public (byte[] Packet, byte[] Token, SessionPrincipal Principal) Unwrap(byte[] datagram)
     {
         ArgumentNullException.ThrowIfNull(datagram);
         if (datagram.Length < TokenBytes + 2 || datagram[^1] != 0)
@@ -79,8 +79,8 @@ public sealed class RoutingAuthenticator(IRouteResolver routes)
         }
 
         byte[] token = datagram[^(TokenBytes + 1)..^1];
-        Principal(token);
-        return (datagram[..^(TokenBytes + 1)], token);
+        SessionPrincipal principal = Principal(token);
+        return (datagram[..^(TokenBytes + 1)], token, principal);
     }
 
     /// <summary>Starts a login at Hello: the Hello identity must be the routed player.</summary>

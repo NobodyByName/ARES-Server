@@ -56,6 +56,9 @@ public sealed record TransportConnection(int ClientId, byte[] Cookie, double Exp
 {
     /// <summary>First packet sequences of both sides.</summary>
     public SequenceSeeds Seeds => SequenceSeeds.FromCookie(Cookie);
+
+    /// <summary>When the last packet from the peer was accepted, in clock seconds.</summary>
+    internal double HeardAt => ExpiresAt - HandshakeServer.ConnectionLifetime;
 }
 
 /// <summary>

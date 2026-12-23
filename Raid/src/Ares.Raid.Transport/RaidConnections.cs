@@ -58,6 +58,9 @@ public enum ConnectionEvent
     /// <summary>The player was not admitted.</summary>
     AuthenticationRejected,
 
+    /// <summary>The player has a connection already, and its client still sends.</summary>
+    AlreadyConnected,
+
     /// <summary>A reliable buffer overflowed; the connection was dropped.</summary>
     ReliableOverflow,
 
@@ -121,6 +124,12 @@ public sealed class RaidConnections
     // sooner, with the first packet after the server's next one.
     private const double RefusalsEndAfter = 3;
 
+    /// <summary>
+    /// Seconds of silence after which a new connection of the same player replaces theirs. A guess: a client in the raid
+    /// sends about 64 packets per second with gaps below 0.3 s, and pauses for up to 2.4 s while it loads the map.
+    /// </summary>
+    public const double ReplaceableAfter = 5;
+
     // Sections in the loop profile: work on a received datagram, and the poll that services every connection.
     private const string ReceiveGroup = "receive";
     private const string PollGroup = "poll";
@@ -132,7 +141,8 @@ public sealed class RaidConnections
     private readonly Func<double> _clock;
     private readonly double _keepaliveInterval;
     private readonly Dictionary<IPEndPoint, ConnectionState> _states = [];
-    private readonly List<(IPEndPoint Peer, ConnectionResult Result)> _timedOut = [];
+    // Connections that ended without a packet of their own since the last poll, which reports them.
+    private readonly List<(IPEndPoint Peer, ConnectionResult Result)> _ended = [];
     private readonly LoopProfile.Timed _receiveInput;
     private readonly LoopProfile.Timed _receiveCopy;
     private readonly LoopProfile.Timed _receivePlayer;
@@ -198,9 +208,10 @@ public sealed class RaidConnections
         ArgumentNullException.ThrowIfNull(peer);
         byte[] packet;
         byte[] routingToken;
+        SessionPrincipal principal;
         try
         {
-            (packet, routingToken) = _authenticator.Unwrap(datagram);
+            (packet, routingToken, principal) = _authenticator.Unwrap(datagram);
         }
         catch (AuthenticationRejectedException error)
         {
@@ -220,6 +231,26 @@ public sealed class RaidConnections
 
         (byte[]? reply, HandshakeEvent handshake) = _handshake.Handle(packet, peer);
         Prune();
+        if (handshake == HandshakeEvent.ConnectionExists && _states.GetValueOrDefault(peer)?.Login is var last
+            && (last is null || last.Principal == principal) && Silence(peer) >= ReplaceableAfter)
+        {
+            // The player's next client got the address and port of the one that is gone.
+            EndSilent(peer);
+            (reply, handshake) = _handshake.Handle(packet, peer);
+        }
+
+        if (handshake is HandshakeEvent.ChallengeSent or HandshakeEvent.CookieVerified && OtherConnection(principal, peer) is { } other
+            && Silence(other) < ReplaceableAfter)
+        {
+            // Left without an answer, a client repeats its handshake: it gets in by itself once the other one is silent.
+            if (handshake == HandshakeEvent.CookieVerified)
+            {
+                _handshake.Forget(peer);
+            }
+
+            return AlreadyConnected(other);
+        }
+
         if (reply is not null || handshake != HandshakeEvent.Invalid)
         {
             return new ConnectionResult(reply, ConnectionEvent.Handshake, handshake.ToString());
@@ -318,8 +349,8 @@ public sealed class RaidConnections
             _world.Tick(now);
         }
 
-        List<(IPEndPoint, ConnectionResult)> results = [.. _timedOut];
-        _timedOut.Clear();
+        List<(IPEndPoint, ConnectionResult)> results = [.. _ended];
+        _ended.Clear();
         foreach ((IPEndPoint peer, ConnectionState state) in _states.ToArray())
         {
             if (state.Hello is null || (!tick && !state.Backlogged))
@@ -482,7 +513,7 @@ public sealed class RaidConnections
 
             foreach (ChannelBunch delivered in state.Io.Receiver.Receive(bunch))
             {
-                if (ReceiveControl(state, delivered, routingToken) is not { } outcome)
+                if (ReceiveControl(state, delivered, peer, routingToken) is not { } outcome)
                 {
                     continue;
                 }
@@ -620,7 +651,7 @@ public sealed class RaidConnections
                 : null;
     }
 
-    private ConnectionResult? ReceiveControl(ConnectionState state, ChannelBunch bunch, byte[] routingToken)
+    private ConnectionResult? ReceiveControl(ConnectionState state, ChannelBunch bunch, IPEndPoint peer, byte[] routingToken)
     {
         BitReader reader = new(bunch.Payload, bunch.PayloadBits);
         if (state is { Hello: not null, Login.Authenticated: true, Travel: { } travel })
@@ -657,8 +688,20 @@ public sealed class RaidConnections
                     return new ConnectionResult(null, ConnectionEvent.IncompatibleHello);
                 }
 
+                PendingLogin begun = _authenticator.BeginHello(hello.EncryptionToken, routingToken);
+                if (OtherConnection(begun.Principal, peer) is { } other)
+                {
+                    // It may have sent again since this one's handshake.
+                    if (Silence(other) < ReplaceableAfter)
+                    {
+                        return AlreadyConnected(other);
+                    }
+
+                    EndSilent(other);
+                }
+
                 state.Hello = hello;
-                state.Login = _authenticator.BeginHello(hello.EncryptionToken, routingToken);
+                state.Login = begun;
                 return null;
             case ControlLogin login when state.Login is { Authenticated: false } pending:
                 state.PlayerLogin = PlayerLogin.FromLogin(login);
@@ -699,6 +742,26 @@ public sealed class RaidConnections
         {
             state.Player = _world.StartPlayer(login.Principal, playerLogin, state.Io);
         }
+    }
+
+    // A player has one connection, from its Hello on: closing one frees all the player holds in the raid (an open container, a
+    // pod), so two would work against each other. The player is the one the credential of the raid names, wherever they
+    // connect from. While their client sends, another one is refused; once it is silent (it crashed, or its network
+    // changed), its connection ends before the next one begins.
+    private IPEndPoint? OtherConnection(SessionPrincipal principal, IPEndPoint peer) =>
+        _states.Where(entry => entry.Value.Login?.Principal == principal && !entry.Key.Equals(peer)).Select(entry => entry.Key).FirstOrDefault();
+
+    // Seconds since the last packet accepted from a connection.
+    private double Silence(IPEndPoint peer) =>
+        _handshake.Connections.TryGetValue(peer, out TransportConnection? connection) ? _clock() - connection.HeardAt : double.PositiveInfinity;
+
+    private ConnectionResult AlreadyConnected(IPEndPoint other) => new(null, ConnectionEvent.AlreadyConnected,
+        FormattableString.Invariant($"the player's other connection was heard {Silence(other):0.0} s ago; it can be replaced after {ReplaceableAfter} s of silence"));
+
+    private void EndSilent(IPEndPoint peer)
+    {
+        string detail = FormattableString.Invariant($"silent for {Silence(peer):0.0} s when the player connected again");
+        _ended.Add((peer, new ConnectionResult(null, ConnectionEvent.Dropped, Drop(peer, detail))));
     }
 
     private static ChannelBunch ControlBunch(ControlMessage message)
@@ -754,7 +817,7 @@ public sealed class RaidConnections
         foreach ((IPEndPoint peer, ConnectionState state) in _states.Where(entry => !_handshake.Connections.ContainsKey(entry.Key)).ToArray())
         {
             string detail = FormattableString.Invariant($"no client packet for {HandshakeServer.ConnectionLifetime} s; last step: {LastStep(state)}");
-            _timedOut.Add((peer, new ConnectionResult(null, ConnectionEvent.TimedOut, Drop(peer, detail))));
+            _ended.Add((peer, new ConnectionResult(null, ConnectionEvent.TimedOut, Drop(peer, detail))));
         }
     }
 

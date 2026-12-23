@@ -13,6 +13,7 @@ public sealed class RaidConnectionTests
     private static readonly byte[] s_token = [.. Enumerable.Range(1, 16).Select(i => (byte)i)];
     private static readonly SessionPrincipal s_player = new(42, "match");
     private static readonly IPEndPoint s_peer = new(IPAddress.Loopback, 40000);
+    private static readonly IPEndPoint s_nextPeer = new(IPAddress.Loopback, 40001);
     private static readonly byte[] s_otherToken = [.. Enumerable.Range(101, 16).Select(i => (byte)i)];
     private static readonly SessionPrincipal s_other = new(43, "match");
     private static readonly IPEndPoint s_otherPeer = new(IPAddress.Loopback, 40002);
@@ -467,6 +468,126 @@ public sealed class RaidConnectionTests
         Assert.Equal(1, connections.Count);
     }
 
+    [Fact]
+    public void A_second_connection_of_a_player_is_refused_while_the_first_one_sends()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer player = EnterRaid(client);
+        Client second = new(connections, s_nextPeer, s_token);
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            _now[0] += RaidConnections.ReplaceableAfter - 0.5;
+            ConnectionResult refused = second.Begin();
+            Assert.Equal((null, ConnectionEvent.AlreadyConnected), (refused.Reply, refused.Event));
+            Assert.Equal("the player's other connection was heard 4.5 s ago; it can be replaced after 5 s of silence", refused.Detail);
+            Assert.Equal(ConnectionEvent.Acknowledged, client.SendEmpty().Event);
+        }
+
+        Assert.False(player.IsClosed);
+        Assert.Equal(s_peer, Assert.Single(connections.Players).Peer);
+
+        // Another player at the same address is not concerned.
+        Client other = new(connections, s_otherPeer, s_otherToken);
+        other.Handshake();
+        other.SendControl(new ControlHello(Version, "43", 0));
+        Assert.Equal(2, connections.Count);
+    }
+
+    [Fact]
+    public void Of_two_clients_that_begin_together_the_first_to_say_hello_gets_the_players_connection()
+    {
+        (RaidConnections connections, Client client) = Start();
+        Client second = new(connections, s_nextPeer, s_token);
+        second.Handshake();
+        Client third = new(connections, s_otherPeer, s_token);
+        ConnectionResult challenge = third.Begin();
+        client.SendControl(new ControlHello(Version, "42", 0));
+
+        ChannelBunch hello = Client.Control(new ControlHello(Version, "42", 0));
+        Assert.Equal(ConnectionEvent.AlreadyConnected, second.Send(hello).Event);
+        Assert.Equal(ConnectionEvent.AlreadyConnected, third.Respond(challenge).Event);
+        Assert.Equal(s_peer, Assert.Single(connections.Players).Peer);
+
+        // The Hello that the second client repeats is good once the first client is gone.
+        _now[0] += RaidConnections.ReplaceableAfter;
+        Assert.Equal(ConnectionEvent.ReplySent, second.Send(hello).Event);
+        Assert.Equal(s_nextPeer, Assert.Single(connections.Players).Peer);
+    }
+
+    [Fact]
+    public void A_player_whose_client_went_silent_gets_in_again_once_the_last_connection_is_over()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer earlier = EnterRaid(client);
+        _now[0] += RaidConnections.ReplaceableAfter;
+        Client again = new(connections, s_nextPeer, s_token);
+        again.Handshake();
+        Assert.False(earlier.IsClosed);
+
+        // It is over, and not by a server error, before the new one is accepted.
+        again.SendControl(new ControlHello(Version, "42", 0));
+        Assert.Equal((true, false), (earlier.IsClosed, earlier.ClosedByServerError));
+        Assert.Equal(s_nextPeer, Assert.Single(connections.Players).Peer);
+        (IPEndPoint peer, ConnectionResult ended) = connections.Poll()[0];
+        Assert.Equal((s_peer, ConnectionEvent.Dropped, "silent for 5.0 s when the player connected again"), (peer, ended.Event, ended.Detail));
+        again.SendControl(new ControlLogin("0", "?EncryptionToken=42", new UniqueNetId(5, "42", "", false, false), "WIN"));
+        again.SendControl(new ControlNetspeed(50000), new ControlJoin());
+        Assert.Equal([0, 1], _world.ClosedAtStart);
+        FakePlayer player = Assert.Single(_world.Players);
+
+        // Late packets of the last client reach nobody, and it cannot take the place back.
+        Assert.Equal(ConnectionEvent.PacketBeforeHandshake, client.SendEmpty([1]).Event);
+        Assert.Equal(ConnectionEvent.PacketBeforeHandshake, client.Send(Client.Control(new ControlCloseReason("Quit"))).Event);
+        Assert.Equal(ConnectionEvent.AlreadyConnected, client.Begin().Event);
+        Assert.Equal((false, 0), (player.IsClosed, player.Input.Count));
+        Assert.Single(_world.ClosedPlayers);
+        Assert.Equal(s_nextPeer, Assert.Single(connections.Players).Peer);
+    }
+
+    [Fact]
+    public void The_next_client_of_a_player_may_come_from_the_same_address_and_port()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer earlier = EnterRaid(client);
+        Client again = new(connections, s_peer, s_token);
+        _now[0] += RaidConnections.ReplaceableAfter - 1;
+        ConnectionResult refused = again.Respond(again.Begin());
+        Assert.Equal((null, nameof(HandshakeEvent.ConnectionExists)), (refused.Reply, refused.Detail));
+        Assert.False(earlier.IsClosed);
+
+        _now[0] += 1;
+        again.Handshake();
+        Assert.True(earlier.IsClosed);
+        Assert.NotSame(earlier, EnterRaid(again));
+        Assert.Equal([0, 1], _world.ClosedAtStart);
+    }
+
+    [Fact]
+    public void A_client_that_repeats_its_first_packets_or_loads_the_map_for_long_joins_as_usual()
+    {
+        HandshakeServer handshake = new(Version, 0, clock: () => _now[0]);
+        RaidConnections connections = new(handshake, new RoutingAuthenticator(_routes), _world, packet => packet, () => _now[0]);
+        Client client = new(connections, s_peer, s_token);
+        client.Begin();
+        _now[0] += 1;
+        ConnectionResult challenge = client.Begin();
+        client.Respond(challenge);
+        Assert.Equal(nameof(HandshakeEvent.AckRetried), client.Respond(challenge).Detail);
+        client.SendControl(new ControlHello(Version, "42", 0));
+        Assert.Equal(ConnectionEvent.ReplayedPacket, client.Replay().Event);
+        Assert.Equal(nameof(HandshakeEvent.AckRetried), client.Respond(challenge, starts: false).Detail);
+
+        _world.Ready = true;
+        client.SendControl(new ControlLogin("0", "?EncryptionToken=42", new UniqueNetId(5, "42", "", false, false), "WIN"));
+        _now[0] += RaidConnections.ReplaceableAfter * 6;
+        connections.Poll();
+        client.SendControl(new ControlNetspeed(50000), new ControlJoin());
+
+        Assert.False(Assert.Single(_world.Players).IsClosed);
+        Assert.Equal(s_peer, Assert.Single(connections.Players).Peer);
+        Assert.Empty(_world.ClosedPlayers);
+    }
+
     private FakePlayer EnterRaid(Client client)
     {
         _world.Ready = true;
@@ -501,8 +622,12 @@ public sealed class RaidConnectionTests
         public IPlayerChannels StartPlayer(SessionPrincipal principal, PlayerLogin login, ChannelIo io)
         {
             FakePlayer player = new(principal, login, this);
+            ClosedAtStart.Add(ClosedPlayers.Count);
             return player;
         }
+
+        // How many players had been closed at each start.
+        public List<int> ClosedAtStart { get; } = [];
 
         public bool InRaid { get; set; }
 
@@ -615,17 +740,32 @@ public sealed class RaidConnectionTests
 
         private int _seed;
 
-        public void Handshake()
+        public void Handshake() => Assert.NotNull(Respond(Begin()).Reply);
+
+        // Sends the first packet, which the server answers with a challenge.
+        public ConnectionResult Begin()
         {
             HandshakePacket initial = new(new StatelessPrefix(0, ClientId, false, 4, 4, (byte)HandshakeType.Initial, 0, Version), 0, 0, 0, new byte[20], new byte[8]);
-            HandshakePacket challenge = HandshakePacket.Decode(connections.Handle(Wrap(initial.Encode()), peer).Reply!);
+            return connections.Handle(Wrap(initial.Encode()), peer);
+        }
+
+        // Answers a challenge; the connection's packet numbers start from it.
+        public ConnectionResult Respond(ConnectionResult answered, bool starts = true)
+        {
+            HandshakePacket challenge = HandshakePacket.Decode(answered.Reply!);
             HandshakePacket response = challenge with { Prefix = challenge.Prefix with { PacketType = (byte)HandshakeType.Response } };
-            Assert.NotNull(connections.Handle(Wrap(response.Encode()), peer).Reply);
+            ConnectionResult result = connections.Handle(Wrap(response.Encode()), peer);
+            if (!starts)
+            {
+                return result;
+            }
+
             SequenceSeeds seeds = SequenceSeeds.FromCookie(challenge.Cookie);
             _sequence = seeds.ClientPacket;
             _lastServer = (seeds.ServerPacket - 1) & PacketSequence.Mask;
             _seed = seeds.ClientPacket & (ChannelBunch.SequenceCount - 1);
             _controlSequence = _seed;
+            return result;
         }
 
         public static ChannelBunch Control(params ControlMessage[] messages)
