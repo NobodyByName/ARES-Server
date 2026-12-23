@@ -1,8 +1,10 @@
+using Ares.Common.Game.Skills;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -272,7 +274,10 @@ public sealed class LootTests
     [Fact]
     public void A_spawner_container_is_searched_like_a_socket_container()
     {
-        ScriptedPlayer session = new(lootRules: LootSpawnRules.EverySocket with { FreeStanding = FreeStandingLoot.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn) });
+        // It is a security locker, which takes a skill to search.
+        SkillRank skill = PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.LevelTwoBreach));
+        ScriptedPlayer session = new(lootRules: LootSpawnRules.EverySocket with { FreeStanding = FreeStandingLoot.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn) },
+            loadout: InventoryTests.StandardLoadout() with { Skills = [skill] });
         LootContainer container = session.Raid.Loot.Containers.First(container => container.Source == LootContainerSource.Spawner);
         Assert.Null(container.Socket);
 

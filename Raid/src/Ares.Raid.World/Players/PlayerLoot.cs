@@ -153,7 +153,7 @@ internal sealed class PlayerLoot : IPlayerFamily
     /// <returns>True when the request closed the looting menu: it ends here.</returns>
     public bool ClosesMenu(IPlayerChannelsContext player, InteractionRequest request)
     {
-        LootContainer? loot = Searchable(player.Raid, request.Target);
+        LootContainer? loot = Searchable(player, request.Target);
         _repeated = _lastRequest is { } last && last.Frame + 1 == request.Frame && last.Target == request.Target && last.Request == request.Request;
         if (loot is not null || request.Target == 0 || _open is not null)
         {
@@ -179,7 +179,7 @@ internal sealed class PlayerLoot : IPlayerFamily
     /// <remarks>A held press on loot is told by the requests on loot alone (see <see cref="ClosesMenu"/>).</remarks>
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
     {
-        if (Searchable(player.Raid, request.Target) is not { } loot)
+        if (Searchable(player, request.Target) is not { } loot)
         {
             return false;
         }
@@ -261,8 +261,14 @@ internal sealed class PlayerLoot : IPlayerFamily
         return true;
     }
 
+    /// <summary>Whether the client has a container's search interaction.</summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="interaction">The interaction.</param>
+    /// <returns>True while the client has the container.</returns>
+    public bool Has(RaidWorld raid, ulong interaction) => Delivered(raid, interaction) is not null;
+
     /// <inheritdoc />
-    public bool Usable(IPlayerChannelsContext player, ulong target) => Searchable(player.Raid, target) is not null;
+    public bool Usable(IPlayerChannelsContext player, ulong target) => Searchable(player, target) is not null;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
@@ -566,9 +572,14 @@ internal sealed class PlayerLoot : IPlayerFamily
     // Whether this player searches the container or has it open: its channel stays open meanwhile.
     private bool Held(LootContainer container) => _search?.Container == container || _open?.Container == container;
 
-    // The loot container of a search interaction the client may use: the client has the container.
-    private LootContainer? Searchable(RaidWorld raid, ulong interaction) =>
+    // The loot container of a search interaction the client has.
+    private LootContainer? Delivered(RaidWorld raid, ulong interaction) =>
         raid.Loot.ByInteraction(interaction) is { } container && Known(container.Index) is not null && !_failed.Contains(container.Index) ? container : null;
+
+    // The loot container of a search interaction the player may use: the client has it, and the character the skill it needs.
+    private LootContainer? Searchable(IPlayerChannelsContext player, ulong interaction) =>
+        Delivered(player.Raid, interaction) is { } container
+        && SkilledCharacter.MaySearch(player.Member.Skills, player.Raid.GameData.Data.Skills, container.Class.RequiredSkill) ? container : null;
 
     // A loot container's channel on this connection: its stage, the bunch it waits for and the state last sent.
     private readonly record struct LootLink(ActorChannelStage Stage, int Channel, ReliableKey? Key, LootView Sent) : IActorChannelLink;

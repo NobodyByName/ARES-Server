@@ -847,7 +847,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.HasInteraction(ulong interaction) =>
-        _loot.Usable(this, interaction) || _doors.Has(this, interaction) || _bodyLoot.Usable(this, interaction) || PlayerKnockouts.Has(this, interaction)
+        _loot.Has(_raid, interaction) || _doors.Has(this, interaction) || _bodyLoot.Usable(this, interaction) || PlayerKnockouts.Has(this, interaction)
         || _arcs.Usable(this, interaction);
 
     /// <inheritdoc />

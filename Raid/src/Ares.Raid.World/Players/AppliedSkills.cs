@@ -74,6 +74,7 @@ public sealed class AppliedSkills
         GameNames.SkillTags.LootingNoise,
         GameNames.SkillTags.BreachDuration,
         GameNames.SkillTags.BreachVolume,
+        GameNames.SkillTags.LevelTwoBreach,
 
         // Downed characters, and the carried weight.
         GameNames.SkillTags.DownedDamage,

@@ -1,4 +1,5 @@
 using Ares.Common.Game;
+using Ares.Common.GameData;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Movement;
@@ -99,6 +100,21 @@ public static class SkilledCharacter
     {
         ArgumentNullException.ThrowIfNull(skills);
         return holdSeconds * (skills.Value(GameNames.SkillTags.BreachDuration) ?? 1);
+    }
+
+    /// <summary>
+    /// Whether the character has the skill a container needs, as the client checks it: any skill with the same effect counts. It
+    /// needs the skill for every search, also after another raider breached the container.
+    /// </summary>
+    /// <param name="skills">The player's skills.</param>
+    /// <param name="catalog">The game's skills.</param>
+    /// <param name="requiredSkill">Asset name of the skill, or null when the container needs none.</param>
+    /// <returns>True when the character may use the container.</returns>
+    public static bool MaySearch(CharacterSkills skills, CharacterSkillCatalog catalog, string? requiredSkill)
+    {
+        ArgumentNullException.ThrowIfNull(skills);
+        ArgumentNullException.ThrowIfNull(catalog);
+        return requiredSkill is null || catalog.Find(requiredSkill)?.Effect.GrantedTags.Any(skills.Has) == true;
     }
 
     /// <summary>What the character takes and loses while it is downed.</summary>
