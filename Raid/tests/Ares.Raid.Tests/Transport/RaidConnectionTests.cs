@@ -203,10 +203,19 @@ public sealed class RaidConnectionTests
         Assert.Equal(10 + (2 * RaidConnections.DefaultServiceInterval), connections.NextTickAt!.Value, 9);
     }
 
+    public static TheoryData<Exception, ConnectionEvent, string> ServiceErrors => new()
+    {
+        // The client can stop acknowledging, let its credential run out or bring about something that cannot be sent;
+        // anything else is the server's own error.
+        { new ReliableOverflowException("Service failed"), ConnectionEvent.Dropped, "Service failed" },
+        { new AuthenticationRejectedException("Service failed"), ConnectionEvent.Dropped, "Service failed" },
+        { new InvalidPacketException("Service failed"), ConnectionEvent.Dropped, "InvalidPacketException: Service failed (at FakePlayer.Service < " },
+        { new InvalidOperationException("Service failed"), ConnectionEvent.ServerError, "InvalidOperationException: Service failed (at FakePlayer.Service < " },
+    };
+
     [Theory]
-    [InlineData(false, "Service failed")]
-    [InlineData(true, "InvalidOperationException: Service failed (at FakePlayer.Service < ")]
-    public void A_service_that_fails_drops_the_connection_and_closes_the_player_with_what_it_did(bool unexpectedly, string detail)
+    [MemberData(nameof(ServiceErrors), DisableDiscoveryEnumeration = true)]
+    public void A_service_that_fails_drops_the_connection_and_closes_the_player_with_what_it_did(Exception error, ConnectionEvent dropped, string detail)
     {
         (RaidConnections connections, Client client) = Start();
         client.SendControl(new ControlHello(Version, "42", 0));
@@ -214,14 +223,15 @@ public sealed class RaidConnectionTests
         client.SendControl(new ControlLogin("0", "?EncryptionToken=42", new UniqueNetId(5, "42", "", false, false), "WIN"));
         client.SendControl(new ControlNetspeed(50000), new ControlJoin());
         FakePlayer player = Assert.Single(_world.Players);
-        _world.ServiceFailures[s_player] = unexpectedly ? new InvalidOperationException("Service failed") : new InvalidPacketException("Service failed");
+        _world.ServiceFailures[s_player] = error;
 
         (IPEndPoint peer, ConnectionResult result) = Assert.Single(connections.Poll());
 
-        Assert.Equal((s_peer, ConnectionEvent.Dropped), (peer, result.Event));
+        Assert.Equal((s_peer, dropped), (peer, result.Event));
         Assert.StartsWith(detail, result.Detail, StringComparison.Ordinal);
         Assert.Equal(0, connections.Count);
         Assert.True(player is { ServiceStarted: true, IsClosed: true });
+        Assert.Equal(dropped == ConnectionEvent.ServerError, player.ClosedByServerError);
     }
 
     [Theory]
@@ -250,7 +260,7 @@ public sealed class RaidConnectionTests
         _now[0] += 1.5;
         IReadOnlyList<(IPEndPoint Peer, ConnectionResult Result)> results = connections.Poll();
 
-        Assert.Equal([(s_peer, ConnectionEvent.Dropped), (s_otherPeer, ConnectionEvent.KeepaliveSent)], results.Select(entry => (entry.Peer, entry.Result.Event)));
+        Assert.Equal([(s_peer, ConnectionEvent.ServerError), (s_otherPeer, ConnectionEvent.KeepaliveSent)], results.Select(entry => (entry.Peer, entry.Result.Event)));
         Assert.NotNull(results[1].Result.Reply);
         string detail = results[0].Result.Detail!;
         Assert.StartsWith("InvalidOperationException: Service failed (at FakePlayer.Service < ", detail, StringComparison.Ordinal);
@@ -576,9 +586,11 @@ public sealed class RaidConnectionTests
             world.Players.Add(this);
         }
 
-        public void Closed()
+        public bool ClosedByServerError { get; private set; }
+
+        public void Closed(bool serverError = false)
         {
-            IsClosed = true;
+            (IsClosed, ClosedByServerError) = (true, serverError);
             world.ClosedPlayers.Add(Principal);
             if (world.CloseFailures.TryGetValue(Principal, out Exception? failure))
             {

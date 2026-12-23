@@ -745,6 +745,67 @@ public sealed class InventoryTests
         Assert.Equal(2, Ammo(carried).Single(item => item.Place == CarriedPlaces.SafePockets).Item.Amount);
     }
 
+    [Fact]
+    public void A_returned_loadout_holds_what_is_left_of_the_brought_items_wherever_they_are_now()
+    {
+        PlayerLoadout loadout = WeaponTests.WithWeapons(TestGameData.Data.Names.CombatMk1.AssetId);
+        InventoryItem gun = loadout.Items.Single(item => item.GameAssetId == TestGameData.Items.FerroI.AssetId);
+        InventoryItem ammo = loadout.Items.Single(item => item.GameAssetId == TestGameData.Items.HeavyAmmo.AssetId);
+        InventoryItem augment = loadout.Items.Single(item => item.GameAssetId == TestGameData.Data.Names.CombatMk1.AssetId);
+        RaidInventory inventory = new(TestGameData.Items, loadout);
+
+        // The brought gun makes room for a found one, and two of the four brought ducks go; a found one makes up for one of them,
+        // since stackable items are counted by their type.
+        ContainerItem found = new(TestGameData.Items.FerroIIndex, Guid.NewGuid(), 1, 1);
+        ContainerItem duck = LootDuck(1);
+        int container = inventory.OpenWorldContainer([found, duck], TestGameData.Items.UnitWeights);
+        Assert.True(inventory.Apply(Swap(inventory.Loadout, InventoryBlackboard.Firearm1Slot, inventory.Backpack, 0)));
+        Assert.True(inventory.Apply(Swap(container, 0, inventory.Loadout, InventoryBlackboard.Firearm1Slot)));
+        Assert.True(inventory.Apply(Swap(container, 1, inventory.Backpack, 1)));
+        inventory.CloseWorldContainer();
+        Assert.True(inventory.Apply(Drop(inventory.Backpack, 3, 2)));
+
+        Assert.Equal(
+        [
+            (CarriedPlaces.Augment, 0, augment.InstanceId, 1L),
+            (CarriedPlaces.Backpack, 0, gun.InstanceId, 1L),
+            (CarriedPlaces.Backpack, 1, duck.Id.ToString("D"), 1L),
+            (CarriedPlaces.Backpack, 3, s_duckId.ToString("D"), 2L),
+            (CarriedPlaces.Backpack, 5, ammo.InstanceId, ammo.Amount),
+        ], CarriedHome(inventory, RaidOutcomes.Returned).Select(item => (item.Place, item.Slot, item.Item.InstanceId, item.Item.Amount)));
+    }
+
+    [Fact]
+    public void A_returned_loadout_leaves_out_what_lies_in_the_raid_and_what_was_found_on_top_of_a_stack()
+    {
+        PlayerLoadout loadout = StandardLoadout();
+        long brought = loadout.Items.Single(item => item.InstanceId == s_duckId.ToString("D")).Amount;
+        RaidInventory inventory = new(TestGameData.Items, loadout);
+        int container = inventory.OpenWorldContainer([LootDuck(1), null], TestGameData.Items.UnitWeights);
+        Assert.True(inventory.Apply(Split(container, 0, inventory.Backpack, 3, 1)));
+        Assert.Equal(brought + 1, Assert.Single(CarriedHome(inventory, RaidOutcomes.Extracted)).Item.Amount);
+        Assert.Equal(brought, Assert.Single(CarriedHome(inventory, RaidOutcomes.Returned)).Item.Amount);
+
+        // In a container of the raid or dropped, the others can take it.
+        Assert.True(inventory.Apply(Swap(inventory.Backpack, 3, container, 0)));
+        Assert.Empty(CarriedHome(inventory, RaidOutcomes.Returned));
+        Assert.True(inventory.Apply(Swap(container, 0, inventory.Backpack, 3)));
+        Assert.True(inventory.Apply(Drop(inventory.Backpack, 3)));
+        Assert.Empty(CarriedHome(inventory, RaidOutcomes.Returned));
+    }
+
+    [Fact]
+    public void A_returned_loadout_holds_all_of_a_brought_stack_the_player_split()
+    {
+        PlayerLoadout loadout = StandardLoadout();
+        long brought = loadout.Items.Single(item => item.InstanceId == s_duckId.ToString("D")).Amount;
+        RaidInventory inventory = new(TestGameData.Items, loadout);
+        Assert.True(inventory.Apply(Split(inventory.Backpack, 3, inventory.Backpack, 0, 1)));
+
+        IReadOnlyList<CarriedItem> home = CarriedHome(inventory, RaidOutcomes.Returned);
+        Assert.Equal([(0, 1L), (3, brought - 1)], home.Select(item => (item.Slot, item.Item.Amount)));
+    }
+
     private static ContainerItem LootAmmo(int amount) => new(TestGameData.Items.HeavyAmmoIndex, Guid.NewGuid(), amount, 1);
 
     private static IEnumerable<CarriedItem> Ammo(IReadOnlyList<CarriedItem> carried) =>

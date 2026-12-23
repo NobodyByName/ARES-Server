@@ -313,6 +313,54 @@ public sealed class InventoryStoreTests : IDisposable
     }
 
     [Fact]
+    public void Settle_a_returned_loadout_keeps_only_what_the_player_still_held_of_it()
+    {
+        // The player gave one of the two pocket ducks away and dropped the backpack's.
+        InventoryStore store = Equipped();
+        PlayerInventory state = store.Inventory;
+        OwnedItem augment = state.Loadout.Augment!;
+        OwnedItem pocketDuck = Assert.Single(state.Loadout.SafePockets.Items) with { Quantity = 2 };
+        OwnedItem dropped = pocketDuck with { InstanceId = Guid.NewGuid().ToString("D"), Slot = 1 };
+        store.Import(state with
+        {
+            Loadout = state.Loadout with { SafePockets = new PlayerItemContainer([pocketDuck]), Backpack = new PlayerItemContainer([dropped]) },
+        }, state.Revision);
+        string ticket = Guid.NewGuid().ToString("D");
+        PlayerLoadout reserved = store.Reserve(ticket);
+
+        RaidResult result = new(ticket, TestDatabase.UserId, reserved.Revision, RaidOutcomes.Returned,
+            [Carried(CarriedPlaces.Augment, 0, augment), Carried(CarriedPlaces.SafePockets, 0, pocketDuck with { Quantity = 1 })]);
+        Assert.Equal(RaidSettlement.Saved, store.Settle(result, DateTimeOffset.UnixEpoch.AddDays(3)));
+
+        PlayerLoadoutState loadout = new InventoryStore(_database.Store, TestDatabase.UserId, TestCatalog.Real).Inventory.Loadout;
+        Assert.Equal(augment, loadout.Augment);
+        Assert.Empty(loadout.Backpack.Items);
+        OwnedItem left = Assert.Single(loadout.SafePockets.Items);
+        Assert.Equal((pocketDuck.InstanceId, 1L), (left.InstanceId, left.Quantity));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Settle_refuses_a_returned_loadout_with_more_than_the_player_brought(bool found)
+    {
+        InventoryStore store = Equipped();
+        string ticket = Guid.NewGuid().ToString("D");
+        PlayerLoadout reserved = store.Reserve(ticket);
+        OwnedItem pocketDuck = Assert.Single(store.Inventory.Loadout.SafePockets.Items);
+        CarriedItem[] more = found
+            ? [Carried(CarriedPlaces.SafePockets, 0, pocketDuck), NewDuck(CarriedPlaces.Backpack, 0)]
+            : [Carried(CarriedPlaces.SafePockets, 0, pocketDuck with { Quantity = pocketDuck.Quantity + 1 })];
+        string saved = _database.InventoryJson;
+
+        RaidResult result = new(ticket, TestDatabase.UserId, reserved.Revision, RaidOutcomes.Returned, more);
+        Assert.Throws<InvalidDataException>(() => store.Settle(result, DateTimeOffset.UnixEpoch));
+
+        Assert.Equal(saved, _database.InventoryJson);
+        Assert.Equal(ticket, store.ReservedTicketId);
+    }
+
+    [Fact]
     public void An_empty_loadout_is_reserved_and_settles()
     {
         InventoryStore store = Create();

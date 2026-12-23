@@ -79,5 +79,8 @@ public interface IPlayerChannels
     void Commit();
 
     /// <summary>The committed connection was removed. Speculative packet copies are never notified.</summary>
-    void Closed();
+    /// <param name="serverError">
+    /// An error of the server itself removed it, not the player, their client or their network: the player must not pay for it.
+    /// </param>
+    void Closed(bool serverError = false);
 }

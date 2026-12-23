@@ -50,6 +50,9 @@ public sealed class PlayerLifeLog
     /// <summary>The player's connection was removed.</summary>
     public const string ConnectionClosed = "connection_closed";
 
+    /// <summary>A server error dropped the player: they left the raid and keep what is left of the loadout they brought in.</summary>
+    public const string LoadoutReturned = "loadout_returned_after_server_error";
+
     private readonly List<string> _events = [];
     private readonly Dictionary<long, DateTime> _deaths = [];
 

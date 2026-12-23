@@ -17,7 +17,8 @@ public enum RaidSettlement
 public sealed partial class InventoryStore
 {
     /// <summary>
-    /// Replaces the reserved loadout with what the player carried home, adds the raid's experience whatever its outcome (up
+    /// Replaces the reserved loadout with what the player carried home (after <see cref="RaidOutcomes.Returned"/> only items of
+    /// that loadout), adds the raid's experience whatever its outcome (up
     /// to <see cref="LevelTracks.MaximumAmount"/> in total), gives Scrappy what he found meanwhile, keeps the stash and releases
     /// the reservation in one save. Brought items that are unchanged and in the same place keep their version, and so do
     /// mods still in the same slot of the same weapon; changed, moved and new items are stamped with the new revision.
@@ -53,6 +54,11 @@ public sealed partial class InventoryStore
                 .Where(area => area is not (InventoryArea.Stash or InventoryArea.Wallet))
                 .SelectMany(area => InventoryAreas.Items(_state, area).Select(item => (Area: area, Item: item)))
                 .ToDictionary(entry => entry.Item.InstanceId, StringComparer.Ordinal);
+            if (result.Outcome == RaidOutcomes.Returned && HoldsMore(result.Items, brought.Values.Select(entry => entry.Item)))
+            {
+                throw new InvalidDataException("A returned loadout holds more than the player brought");
+            }
+
             long revision = checked(_state.Revision + 1);
             string etag = ItemETag(revision);
             long updatedAt = now.ToUnixTimeMilliseconds();
@@ -106,6 +112,25 @@ public sealed partial class InventoryStore
                     ? unchanged : settled;
             }
         }
+    }
+
+    // Whether carried items hold more of any item type than the brought ones, mods included on both sides: a mod may have
+    // left its gun and a stack may have been split, so the types are counted and not the single items.
+    private bool HoldsMore(IEnumerable<CarriedItem> carried, IEnumerable<OwnedItem> brought)
+    {
+        Dictionary<string, long> left = new(StringComparer.Ordinal);
+        foreach (OwnedItem item in brought.SelectMany(item => (IEnumerable<OwnedItem>)[item, .. item.Mods ?? []]))
+        {
+            left[item.Type] = left.GetValueOrDefault(item.Type) + item.Quantity;
+        }
+
+        foreach (InventoryItem item in carried.SelectMany(item => (IEnumerable<InventoryItem>)[item.Item, .. item.Mods.Select(mod => mod.Item)]))
+        {
+            string name = Catalog.TechnicalName(item.GameAssetId);
+            left[name] = left.GetValueOrDefault(name) - item.Amount;
+        }
+
+        return left.Values.Any(amount => amount < 0);
     }
 
     private static InventoryArea CarriedArea(string place) => place switch

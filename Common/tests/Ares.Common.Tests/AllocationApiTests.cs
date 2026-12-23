@@ -309,6 +309,8 @@ public sealed class AllocationApiTests : IAsyncLifetime
     {
         RaidResults.Validate(Result(RaidOutcomes.Extracted, new CarriedItem(CarriedPlaces.Augment, 0, Item("a")), new CarriedItem(CarriedPlaces.SafePockets, 1, Item("b"))));
         RaidResults.Validate(Result(RaidOutcomes.Lost, new CarriedItem(CarriedPlaces.SafePockets, 0, Item("a"))));
+        RaidResults.Validate(Result(RaidOutcomes.Returned));
+        RaidResults.Validate(Result(RaidOutcomes.Returned, new CarriedItem(CarriedPlaces.Backpack, 0, Item("a"))));
     }
 
     [Theory]

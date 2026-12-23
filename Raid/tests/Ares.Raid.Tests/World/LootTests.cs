@@ -348,6 +348,30 @@ public sealed class LootTests
     }
 
     [Fact]
+    public void A_search_ends_when_the_player_has_something_else_open_and_none_starts_meanwhile()
+    {
+        ScriptedPlayer session = new();
+        LootContainer container = Cabinet(session);
+        (uint frame, double at) = Reach(session, container);
+        session.Input(frame, frame + 3, container.Interaction, container.Interaction, container.Prompt);
+        session.Service(at);
+        Assert.Equal(1, session.Channels.LootSearches);
+
+        // As a body does, which opens at once, or a container over another connection of the player.
+        session.Member.Inventory.OpenWorldContainer([null], session.Raid.GameData.Items.UnitWeights);
+        session.Input(frame + 3, frame + 6, focus: container.Interaction, position: container.Prompt);
+        session.Service(at += container.Class.AlignmentSeconds + container.Class.HoldSeconds + 1);
+        Assert.Equal((1, 1, 0), (session.Channels.LootSearches, session.Channels.CancelledSearches, session.Channels.LootOpens));
+        Assert.True(session.Raid.LootStates.TryHold(container.Index, 43, at));
+        session.Raid.LootStates.Release(container.Index, 43);
+
+        session.Input(frame + 6, frame + 9, container.Interaction, container.Interaction, container.Prompt);
+        session.Service(at + 1);
+        Assert.Equal(1, session.Channels.LootSearches);
+        Assert.NotNull(session.Member.Inventory.OpenLoot);
+    }
+
+    [Fact]
     public void An_opened_container_shows_open_ends_when_the_looting_menu_closes_and_reopens_without_a_breach()
     {
         ScriptedPlayer session = new();
@@ -481,7 +505,7 @@ public sealed class LootTests
         if (halfChanged)
         {
             searcher.Member.Inventory.CloseWorldContainer();
-            Assert.Single(Assert.Throws<AggregateException>(searcher.Channels.Closed).InnerExceptions);
+            Assert.Single(Assert.Throws<AggregateException>(() => searcher.Channels.Closed()).InnerExceptions);
         }
         else
         {

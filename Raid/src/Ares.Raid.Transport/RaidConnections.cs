@@ -70,8 +70,14 @@ public enum ConnectionEvent
     /// </summary>
     Stuck,
 
-    /// <summary>The connection was dropped after an error while polling or while applying an acknowledgement.</summary>
+    /// <summary>
+    /// The connection was dropped: its client stopped acknowledging or split a bunch into pieces that do not fit together,
+    /// its credential is over, what it is due cannot be sent, or applying an acknowledgement failed.
+    /// </summary>
     Dropped,
+
+    /// <summary>An error of the server itself while it served the player; the connection was dropped.</summary>
+    ServerError,
 
     /// <summary>No client packet arrived for the connection lifetime; the connection was dropped.</summary>
     TimedOut,
@@ -351,13 +357,20 @@ public sealed class RaidConnections
                 Serviced(state, now);
                 results.Add((peer, new ConnectionResult(reply, ConnectionEvent.KeepaliveSent)));
             }
-            catch (Exception error) when (error is InvalidPacketException or AuthenticationRejectedException)
+            catch (Exception error) when (error is ReliableOverflowException or AuthenticationRejectedException)
             {
+                // The client can cause these: it stopped acknowledging what it was sent, or its credential is over.
                 results.Add((peer, new ConnectionResult(null, ConnectionEvent.Dropped, Drop(peer, error.Message))));
+            }
+            catch (InvalidPacketException error)
+            {
+                // What the player is due cannot be sent. A client can bring that about by what it does or leaves unanswered,
+                // so it is an ordinary loss, but the log says where it happened.
+                results.Add((peer, new ConnectionResult(null, ConnectionEvent.Dropped, Drop(peer, Failure(error)))));
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
-                results.Add((peer, new ConnectionResult(null, ConnectionEvent.Dropped, Drop(peer, Failure(error)))));
+                results.Add((peer, new ConnectionResult(null, ConnectionEvent.ServerError, Drop(peer, Failure(error), serverError: true))));
             }
         }
 
@@ -759,7 +772,7 @@ public sealed class RaidConnections
 
     // Removes a connection; returns the given detail of why. The player's state may be half changed by the failure that
     // drops it, so closing it may fail too: that goes in the detail, and never keeps the other connections waiting.
-    private string Drop(IPEndPoint peer, string detail)
+    private string Drop(IPEndPoint peer, string detail, bool serverError = false)
     {
         _handshake.Forget(peer);
         if (!_states.Remove(peer, out ConnectionState? state) || state.Player is not { } player)
@@ -769,7 +782,7 @@ public sealed class RaidConnections
 
         try
         {
-            player.Closed();
+            player.Closed(serverError);
             return detail;
         }
         catch (Exception error) when (error is not OutOfMemoryException)

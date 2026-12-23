@@ -265,6 +265,29 @@ public sealed class WeaponModTests : IDisposable
         Assert.Equal(Mod("mod"), Assert.Single(home.Mods!));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_returned_loadout_may_hold_a_brought_mod_outside_its_gun_but_not_twice(bool twice)
+    {
+        OwnedItem weapon = Weapon("gun", Mod("mod"));
+        InventoryStore store = Create(Inventory(weapon));
+        string ticket = Guid.NewGuid().ToString("D");
+        store.Reserve(ticket);
+        RaidResult result = Result(store, ticket, weapon, twice ? [new CarriedMod(0, Record(Mod("other")))] : []);
+        result = result with { Outcome = RaidOutcomes.Returned, Items = [.. result.Items, new CarriedItem(CarriedPlaces.Backpack, 0, Record(Mod("mod")))] };
+
+        if (twice)
+        {
+            Assert.Throws<InvalidDataException>(() => store.Settle(result, DateTimeOffset.UnixEpoch));
+            return;
+        }
+
+        Assert.Equal(RaidSettlement.Saved, store.Settle(result, DateTimeOffset.UnixEpoch));
+        Assert.Null(store.Inventory.Loadout.MainWeapon!.Mods);
+        Assert.Equal("mod", Assert.Single(store.Inventory.Loadout.Backpack.Items).InstanceId);
+    }
+
     [Fact]
     public void Settlement_replaces_the_mods_with_the_ones_carried_home()
     {

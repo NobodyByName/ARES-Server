@@ -128,7 +128,7 @@ public sealed class ArcWreckLootTests
         if (halfChanged)
         {
             scene.First.Member.Inventory.CloseWorldContainer();
-            Assert.Single(Assert.Throws<AggregateException>(scene.First.Channels.Closed).InnerExceptions);
+            Assert.Single(Assert.Throws<AggregateException>(() => scene.First.Channels.Closed()).InnerExceptions);
         }
         else
         {

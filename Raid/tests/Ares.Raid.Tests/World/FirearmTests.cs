@@ -382,6 +382,22 @@ public sealed class FirearmTests
         Assert.Equal([255UL, 255UL, 255UL], ModStates(weapons, 34));
     }
 
+    [Fact]
+    public void A_returned_loadout_holds_the_brought_rounds_out_of_the_gun_and_a_mod_taken_off_it()
+    {
+        // Fewer rounds than the magazine takes: the raid starts with all of them in the gun and their stack gone.
+        const int Brought = 5;
+        (RaidInventory inventory, RaidWeapons _, ContainerItem gun) = Armed(Bettina, Brought, 0, Compensator1);
+        Assert.Equal((Brought, 0), (Loaded(inventory, gun).AmmoInClip, inventory.Rounds(Ammo(gun))));
+        ContainerItem mod = inventory.Containers[gun.ModContainerId!.Value].Items[0]!;
+        Assert.True(inventory.Apply(ShieldTests.Swap(gun.ModContainerId!.Value, 0, inventory.Backpack, 0)));
+
+        IReadOnlyList<CarriedItem> home = inventory.CarriedHome(RaidOutcomes.Returned);
+        Assert.Empty(home.Single(item => item.Place == CarriedPlaces.MainWeapon).Mods);
+        Assert.Contains(home, item => item.Item.InstanceId == mod.Id.ToString("D"));
+        Assert.Equal(Brought, home.Where(item => item.Item.GameAssetId == TestGameData.Items.AssetIds[Ammo(gun)]).Sum(item => item.Item.Amount));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(3)]

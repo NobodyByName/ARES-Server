@@ -449,7 +449,10 @@ public sealed partial class RaidInventory
     /// Only the player's own containers count: items in an open world container or dropped into the world stay behind,
     /// and the raid's hand items are not kept. An extraction unloads the rounds in carried weapons into the carried items.
     /// </remarks>
-    /// <param name="outcome">See <see cref="RaidOutcomes"/>: an extraction keeps the whole loadout, a lost raid only the safe pocket items.</param>
+    /// <param name="outcome">
+    /// See <see cref="RaidOutcomes"/>: an extraction keeps the whole loadout, a lost raid only the safe pocket items, a returned
+    /// loadout what is left of the brought items.
+    /// </param>
     /// <returns>The carried items; brought items keep their identity, new items have new identities.</returns>
     /// <exception cref="ArgumentException">The outcome is unknown.</exception>
     /// <exception cref="InvalidOperationException">An item sits where Host cannot keep it.</exception>
@@ -460,18 +463,23 @@ public sealed partial class RaidInventory
     /// Only the player's own containers count: items in an open world container or dropped into the world stay behind,
     /// and the raid's hand items are not kept. An extraction unloads the rounds in carried weapons onto carried stacks
     /// of that ammunition (backpack, quick-use, then safe pocket slots), then into new stacks in empty backpack and
-    /// quick-use slots. A magazine that one round fills cannot be unloaded. The live inventory does not change.
+    /// quick-use slots. A magazine that one round fills cannot be unloaded. A returned loadout is what an extraction would
+    /// bring home, without the items and mods the player did not bring, and with no more of a stackable type than they
+    /// brought. The live inventory does not change.
     /// </remarks>
-    /// <param name="outcome">See <see cref="RaidOutcomes"/>: an extraction keeps the whole loadout, a lost raid only the safe pocket items.</param>
+    /// <param name="outcome">
+    /// See <see cref="RaidOutcomes"/>: an extraction keeps the whole loadout, a lost raid only the safe pocket items, a returned
+    /// loadout what is left of the brought items.
+    /// </param>
     /// <param name="lostRounds">Unloaded rounds that found no room and stay behind.</param>
     /// <returns>The carried items; brought items keep their identity, new items have new identities.</returns>
     /// <exception cref="ArgumentException">The outcome is unknown.</exception>
     /// <exception cref="InvalidOperationException">An item sits where Host cannot keep it.</exception>
     public IReadOnlyList<CarriedItem> CarriedHome(string outcome, out int lostRounds)
     {
-        bool extracted = outcome switch
+        bool wholeLoadout = outcome switch
         {
-            RaidOutcomes.Extracted => true,
+            RaidOutcomes.Extracted or RaidOutcomes.Returned => true,
             RaidOutcomes.Lost => false,
             _ => throw new ArgumentException("Unknown raid outcome", nameof(outcome)),
         };
@@ -482,7 +490,7 @@ public sealed partial class RaidInventory
 
         List<CarriedItem> carried = [];
         Dictionary<ushort, int> unloaded = [];
-        if (extracted)
+        if (wholeLoadout)
         {
             if (_augment is not null)
             {
@@ -503,7 +511,7 @@ public sealed partial class RaidInventory
             lostRounds += Unload(carried, ammo, rounds);
         }
 
-        return carried.AsReadOnly();
+        return outcome == RaidOutcomes.Returned ? Brought(carried).AsReadOnly() : carried.AsReadOnly();
 
         void Equipped(string place, int slot)
         {
@@ -531,7 +539,7 @@ public sealed partial class RaidInventory
             {
                 Mods = [.. ModSlots(item).Select((mod, index) => mod is null ? null : new CarriedMod(index, Record(mod))).OfType<CarriedMod>()],
             });
-            if (!extracted || item.AmmoInClip <= 0 || FilledByOneRound(item) || Items.Traits.Of(item.AssetIndex).Ammunition is not { } ammo)
+            if (!wholeLoadout || item.AmmoInClip <= 0 || FilledByOneRound(item) || Items.Traits.Of(item.AssetIndex).Ammunition is not { } ammo)
             {
                 return;
             }
@@ -540,6 +548,34 @@ public sealed partial class RaidInventory
             unloaded[index] = unloaded.GetValueOrDefault(index) + item.AmmoInClip;
         }
     }
+
+    // What carried items hold of what the player brought: the brought guns, equipment and mods themselves, and as much of each
+    // stackable type as they brought. Splitting, merging and loading stacks changes which stack holds what, so those are counted.
+    private List<CarriedItem> Brought(List<CarriedItem> carried)
+    {
+        Dictionary<long, long> left = [];
+        foreach (InventoryItem record in _brought.Values)
+        {
+            left[record.GameAssetId] = left.GetValueOrDefault(record.GameAssetId) + record.Amount;
+        }
+
+        List<CarriedItem> brought = [];
+        foreach (CarriedItem item in carried)
+        {
+            long amount = Math.Min(item.Item.Amount, left.GetValueOrDefault(item.Item.GameAssetId));
+            if (amount == 0 || !(IsBrought(item.Item) || Items.MaxAmount(checked((ushort)Items.Definitions.UsableIndex(item.Item.GameAssetId))) > 1))
+            {
+                continue;
+            }
+
+            left[item.Item.GameAssetId] -= amount;
+            brought.Add(item with { Item = item.Item with { Amount = amount }, Mods = [.. item.Mods.Where(mod => IsBrought(mod.Item))] });
+        }
+
+        return brought;
+    }
+
+    private bool IsBrought(InventoryItem item) => _brought.ContainsKey(Guid.Parse(item.InstanceId));
 
     /// <summary>The player's own containers: all but an open world container.</summary>
     public IEnumerable<ItemContainerState> Carried => Containers.Where(container => container.Id != OpenLoot);

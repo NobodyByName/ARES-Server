@@ -200,6 +200,22 @@ public sealed class RaidAllocationTests
     }
 
     [Fact]
+    public void A_player_who_left_is_refused_while_their_party_plays_on()
+    {
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
+        Allocation duo = allocations.Reserve(Request() with { PartyMemberIds = [42, 43] }).Allocation!;
+        byte[] left = Convert.FromBase64String(duo.RoutingTokenFor(42));
+        Assert.NotNull(allocations.Route(left, renew: true));
+
+        // An earlier connection of theirs can end their raid: the newer one, with the same credential, ends with it.
+        _worlds.Left.Add(42);
+
+        Assert.Null(allocations.Route(left, renew: false));
+        Assert.Null(allocations.Route(left, renew: true));
+        Assert.NotNull(allocations.Route(Convert.FromBase64String(duo.RoutingTokenFor(43)), renew: false));
+    }
+
+    [Fact]
     public void A_late_party_member_keeps_their_seat_while_renewing()
     {
         RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 3);

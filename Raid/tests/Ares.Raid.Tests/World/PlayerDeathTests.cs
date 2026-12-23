@@ -339,7 +339,7 @@ public sealed class PlayerDeathTests
         if (halfChanged)
         {
             second.Member.Inventory.CloseWorldContainer();
-            Assert.Single(Assert.Throws<AggregateException>(second.Channels.Closed).InnerExceptions);
+            Assert.Single(Assert.Throws<AggregateException>(() => second.Channels.Closed()).InnerExceptions);
         }
         else
         {

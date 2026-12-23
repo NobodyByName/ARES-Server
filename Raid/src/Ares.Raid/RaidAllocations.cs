@@ -276,7 +276,8 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
                         continue;
                     }
 
-                    if (item.Finished is not null || seat.Expired)
+                    // A player who left has their result, so a newer connection of theirs ends too.
+                    if (item.Finished is not null || seat.Expired || seat.Left)
                     {
                         return null;
                     }

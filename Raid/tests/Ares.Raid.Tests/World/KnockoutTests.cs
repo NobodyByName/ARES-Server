@@ -123,6 +123,30 @@ public sealed class KnockoutTests
     }
 
     [Fact]
+    public void A_server_error_that_drops_the_downed_player_stops_the_knockout_and_leaves_their_body()
+    {
+        (ScriptedPlayer victim, ScriptedPlayer attacker, double at) = Downed();
+        ulong knockout = victim.Raid.State.DownedInteractionsOf(victim.Player).Knockout;
+        Vector3D there = victim.Member.Motion!.Motion.Position;
+        uint frame = attacker.Channels.InputFrame!.Value;
+        attacker.Input(frame, frame + 1, knockout, knockout, there);
+        frame++;
+        at = Hold(victim, attacker, ref frame, at, 2);
+        Assert.NotNull(victim.Member.Vitals.Knockout);
+
+        victim.Channels.Closed(serverError: true);
+
+        Assert.Null(victim.Member.Vitals.Knockout);
+        PlayerDeath death = Assert.IsType<PlayerDeath>(victim.Member.Vitals.Death);
+        Assert.Equal((PlayerDeathCause.Abandoned, (long?)null), (death.Cause, death.Killer));
+        Assert.NotNull(victim.Member.Body);
+
+        // The attacker's hold ends without a kill.
+        attacker.Service(at + 0.1);
+        Assert.Equal((0, 1), (attacker.Channels.Knockouts, attacker.Channels.InterruptedKnockouts));
+    }
+
+    [Fact]
     public void A_squadmate_cannot_knock_out_and_a_revive_press_is_refused()
     {
         ScriptedPlayer leader = new(party: [42, 43]);

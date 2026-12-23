@@ -439,7 +439,14 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             await fleet.SettleAsync(allocation, [userId], cancellationToken).ConfigureAwait(false);
             if (settlement == RaidSettlement.Saved)
             {
-                log.Write(new JsonObject { ["inventory_reservation"] = "settled_raid_result", ["outcome"] = result.Outcome, ["experience"] = result.Experience });
+                // A returned loadout stands out: a player who gets it again and again may have found an error they can cause.
+                log.Write(new JsonObject
+                {
+                    ["inventory_reservation"] = result.Outcome == RaidOutcomes.Returned ? "returned_loadout_after_server_error" : "settled_raid_result",
+                    ["player"] = userId,
+                    ["outcome"] = result.Outcome,
+                    ["experience"] = result.Experience,
+                });
             }
 
             if (_assignment?.TicketId == allocation.TicketId)

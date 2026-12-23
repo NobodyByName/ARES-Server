@@ -33,6 +33,29 @@ public sealed class RaidResultTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_player_a_server_error_dropped_keeps_what_they_still_held_and_can_start_the_next_raid()
+    {
+        (string bearer, InventoryStore store, string ticket, _) = await _host.ReserveLootingAugment();
+        OwnedItem augment = store.Inventory.Loadout.Augment!;
+        Assert.NotEmpty(store.Inventory.Loadout.Backpack.Items);
+        long experience = store.Inventory.Experience;
+        RaidResult extracted = ExtractedResult(store, ticket, TestDatabase.UserId);
+        _host.Raid.Results = [extracted with { Outcome = RaidOutcomes.Returned, Items = [extracted.Items[0]], Experience = 120, Seconds = 60 }];
+
+        Assert.Equal(HttpStatusCode.OK, (await _host.Get("/v1/pioneer/inventory", bearer)).StatusCode);
+
+        Assert.Null(store.ReservedTicketId);
+        Assert.Equal(augment, store.Inventory.Loadout.Augment);
+        Assert.Empty(store.Inventory.Loadout.Backpack.Items);
+        Assert.Equal(experience + 120, store.Inventory.Experience);
+        Assert.Equal([TestDatabase.UserId], _host.Raid.Settled[0].UserIds);
+        string line = Assert.Single(_host.Log.Split('\n'), entry => entry.Contains("returned_loadout_after_server_error", StringComparison.Ordinal));
+        Assert.Equal(TestDatabase.UserId, JsonDocument.Parse(line).RootElement.GetProperty("player").GetInt64());
+        _host.Raid.Results = null;
+        Assert.NotEqual(ticket, await _host.StartMatch(bearer));
+    }
+
+    [Fact]
     public async Task Scrappys_find_of_a_finished_raid_is_in_the_first_transactions_read_after_it()
     {
         (string bearer, InventoryStore store, string ticket, _) = await _host.ReserveLootingAugment();

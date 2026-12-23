@@ -100,6 +100,23 @@ public sealed class ReliableChannelTests
     }
 
     [Fact]
+    public void Unreliable_bunches_a_silent_client_never_answers_overflow_like_reliable_ones()
+    {
+        ReliableSender sender = new(10);
+        sender.Queue(Queued(3, "A", opened: true));
+
+        Assert.Throws<ReliableOverflowException>(() =>
+        {
+            for (int count = 0; count < 2000; count++)
+            {
+                sender.QueueUnreliable(Queued(3, "B"));
+            }
+        });
+        Assert.IsNotType<ReliableOverflowException>(Assert.ThrowsAny<InvalidPacketException>(() =>
+            sender.QueueUnreliable(new ChannelBunch(3, new byte[RaidConnections.MaxPacketBytes], RaidConnections.MaxPacketBytes * 8) { Name = ChannelName.Actor })));
+    }
+
+    [Fact]
     public void Retries_resend_the_same_bunch_in_new_packets()
     {
         ReliableSender sender = new(50);

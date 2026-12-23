@@ -444,11 +444,14 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     }
 
     /// <inheritdoc />
-    public void Closed()
+    public void Closed(bool serverError = false)
     {
         // Whatever the player searched or had open is free for the others again. The failure that dropped the player may have
         // left their state half changed, so each step runs whatever comes of the others, and last the raid itself frees
         // what it still holds for them.
+        // A new connection finds the character as the last one left it, which can fail in ways the player chooses. So once they
+        // connected again, an error counts as their connection's.
+        bool returned = serverError && !_member.Reconnected;
         Action[] steps =
         [
             () => LogLife(PlayerLifeLog.ConnectionClosed),
@@ -458,7 +461,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             () => _knockouts.Interrupt(this),
             DepartOrLeavePod,
             () => _raid.ReleaseHolds(_member.Id),
-            LeaveOnceOver,
+            returned ? LeaveAfterError : LeaveOnceOver,
         ];
         List<Exception> failures = [];
         foreach (Action step in steps)
@@ -500,6 +503,16 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         if (_member.Departed || _member.Vitals.IsDead)
         {
             _member.Leave();
+        }
+    }
+
+    // The client cannot come back to the raid, so the player leaves it at once.
+    private void LeaveAfterError()
+    {
+        _member.LeaveAfterError();
+        if (_member.Returned)
+        {
+            LogLife(PlayerLifeLog.LoadoutReturned);
         }
     }
 

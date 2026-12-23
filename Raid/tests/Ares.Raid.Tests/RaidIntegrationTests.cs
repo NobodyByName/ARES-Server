@@ -12,6 +12,7 @@ using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Control;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
@@ -132,6 +133,39 @@ public sealed class RaidIntegrationTests
 
             Assert.Matches(departure, Current(connections).Departure);
         }
+    }
+
+    [Fact]
+    public void A_client_that_goes_silent_among_many_arcs_loses_the_raid_like_any_other()
+    {
+        (RaidWorlds worlds, RaidConnections connections, Client client, string matchId) = InRaid();
+        RaidWorld raid = worlds.Current!;
+        RaidPlayer member = raid.Player(42)!;
+        Vector3D spawn = member.Spawn.Location;
+        for (int index = 0; index < 40; index++)
+        {
+            Vector3D start = new(spawn.X - 1000, spawn.Y - 2000 + (100 * index), spawn.Z + 2000);
+            SplinePathPlacement route = new("Line", false) { Points = [start, start with { X = spawn.X }, start with { X = spawn.X + 1000 }] };
+            ArcMeetings.Fly(raid.Arcs, start, index, route: route);
+        }
+
+        // The client answers until every ARC's frames build on ones it confirmed, then nothing more comes from it.
+        for (int tick = 0; tick < 60; tick++)
+        {
+            client.Receive(Tick(connections)?.Reply);
+            client.Acknowledge();
+        }
+
+        ConnectionResult? last = null;
+        for (int tick = 0; tick < 300 && last is null or { Event: ConnectionEvent.KeepaliveSent }; tick++)
+        {
+            last = Tick(connections);
+        }
+
+        Assert.Equal((ConnectionEvent.Dropped, "Too many bunches wait for the client's answer"), (last?.Event, last?.Detail));
+        Assert.Equal((false, null), (member.Left, member.End));
+        worlds.Leave(matchId, [42]);
+        Assert.Equal(RaidOutcomes.Lost, worlds.Result(matchId, 42)?.Outcome);
     }
 
     // The next server tick, with what it did for the only player; null when there was nothing to send.

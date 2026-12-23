@@ -114,7 +114,7 @@ public sealed class RaidPlayer
     /// <summary>The stamina the player's character has left, which a new connection of the player goes on with; null until it has moved.</summary>
     public StaminaState? StaminaLeft { get; set; }
 
-    /// <summary>The player has left the raid (surrendered, or their reservation ended); they cannot rejoin it.</summary>
+    /// <summary>The player has left the raid (surrendered, their reservation ended, or a server error dropped them); they cannot rejoin it.</summary>
     public bool Left => Volatile.Read(ref _left);
 
     /// <summary>
@@ -171,10 +171,14 @@ public sealed class RaidPlayer
     public PlayerBody? Body { get; private set; }
 
     /// <summary>
-    /// Whether the player's character stays in the raid when the player leaves it: it was spawned and did not leave with
-    /// an elevator. One still alive is killed in place (see <see cref="RaidWorld.Tick"/>) and leaves its body.
+    /// Whether the player's character stays in the raid when the player leaves it: it was spawned, did not leave with an
+    /// elevator and took no kit along after a server error (<see cref="Returned"/>), which would then be in the raid too. One
+    /// still alive is killed in place (see <see cref="RaidWorld.Tick"/>) and leaves its body.
     /// </summary>
-    public bool LeavesBody => Connected && SpawnedAt is not null && !Departed;
+    public bool LeavesBody => Connected && SpawnedAt is not null && !Departed && !Returned;
+
+    /// <summary>A server error took the player out of the raid: they keep what is left of the loadout they brought in.</summary>
+    public bool Returned => End is { Outcome: RaidOutcomes.Returned };
 
     // A player who connected and leaves without having departed has lost the raid: only the Safe Pocket items come home.
     // The result is frozen before the player is marked as left, so whoever sees Left also sees the result.
@@ -190,6 +194,29 @@ public sealed class RaidPlayer
         Volatile.Write(ref _left, true);
     }
 
+    // A server error dropped the player: unless their raid had ended before, what is left of the kit they brought comes home.
+    // It gets nobody out of a knockout, though: a downed player has lost the raid and dies where they lie, which leaves their
+    // body.
+    internal void LeaveAfterError()
+    {
+        bool lost = End is null && Vitals.IsDbno;
+        if (Vitals.Knockout is { } knockout)
+        {
+            Vitals.InterruptKnockout(knockout.Attacker);
+        }
+
+        if (!lost)
+        {
+            Freeze(RaidOutcomes.Returned);
+        }
+
+        Leave();
+        if (lost)
+        {
+            Vitals.Kill(PlayerDeathCause.Abandoned);
+        }
+    }
+
     // Called by the channel that owns the inventory at the departure tick; the player cannot change it afterwards.
     internal void Depart()
     {
@@ -199,7 +226,14 @@ public sealed class RaidPlayer
         Volatile.Write(ref _departed, true);
     }
 
-    internal void Connect() => Volatile.Write(ref _connected, true);
+    // Whether the player connected to the raid more than once, over a new connection or a second one beside the first.
+    internal bool Reconnected { get; private set; }
+
+    internal void Connect()
+    {
+        Reconnected |= Connected;
+        Volatile.Write(ref _connected, true);
+    }
 
     // The death loses the raid at once (a later leave keeps it) and leaves the body: the Safe Pocket items go home when
     // the settings keep them, or when the player already left and took them; otherwise they drop with the rest.
@@ -264,7 +298,7 @@ public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<Pe
 /// <param name="Outcome">See <see cref="RaidOutcomes"/>.</param>
 /// <param name="Items">
 /// The carried items: the whole loadout after an extraction, only the Safe Pocket items after a lost raid (none after a
-/// death whose body keeps them).
+/// death whose body keeps them), what is left of the brought loadout after a server error.
 /// </param>
 public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> Items)
 {

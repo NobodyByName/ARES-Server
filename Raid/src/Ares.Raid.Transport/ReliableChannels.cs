@@ -252,9 +252,15 @@ public sealed class ReliableSender
 
         BitWriter writer = new();
         bunch.Write(writer, _maxPacketBytes);
-        if (writer.Length > (_maxPacketBytes * 8L) - FragmentReserveBits || _records.Count >= MaxRecords)
+        if (writer.Length > (_maxPacketBytes * 8L) - FragmentReserveBits)
         {
             throw new InvalidPacketException("Unreliable bunch does not fit");
+        }
+
+        // As in Queue: a client that no longer answers packets fills the records.
+        if (_records.Count >= MaxRecords)
+        {
+            throw new ReliableOverflowException("Too many bunches wait for the client's answer");
         }
 
         ReliableKey key = new(bunch.Channel, --_nextUnreliable);

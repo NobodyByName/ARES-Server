@@ -50,6 +50,12 @@ public static class RaidOutcomes
 
     /// <summary>Surrender, death or disconnect: only the safe pocket items come home.</summary>
     public const string Lost = "LOST";
+
+    /// <summary>
+    /// A server error dropped the player: what they still carried of the items they brought in comes home, stackable items
+    /// counted by their type. Nothing beyond what they brought does, nor what they used up, dropped or gave away.
+    /// </summary>
+    public const string Returned = "RETURNED";
 }
 
 /// <summary>What one player carries home from a finished raid.</summary>
@@ -96,7 +102,7 @@ public static class RaidResults
         }
 
         if (result.UserId <= 0 || result.Revision < 0 || result.Experience < 0 || !double.IsFinite(result.Seconds) || result.Seconds < 0
-            || result.Outcome is not (RaidOutcomes.Extracted or RaidOutcomes.Lost)
+            || result.Outcome is not (RaidOutcomes.Extracted or RaidOutcomes.Lost or RaidOutcomes.Returned)
             || result.Items is not { Count: <= InventorySnapshots.MaximumItems })
         {
             throw new InvalidDataException("Invalid raid result identity, experience, time, outcome or size");
