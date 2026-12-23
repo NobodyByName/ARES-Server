@@ -913,9 +913,7 @@ public sealed partial class WorldState
         NetField field = table.Field(property);
         BitWriter payload = new();
         write(payload);
-        BitWriter writer = new();
-        new ActorFieldPayload(field.Index, payload.ToArray(), payload.Length).Write(writer, table.Count);
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+        return ActorContentBlock.OfFields(table.Count, new ActorFieldPayload(field.Index, payload.ToArray(), payload.Length));
     }
 
     private WorldActor Add(string classPath, Vector3D location, Dictionary<string, object?> properties, Rotator rotation = default)

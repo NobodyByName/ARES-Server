@@ -754,8 +754,6 @@ public sealed partial class WorldArcs
         ArcBlackboard blackboard = arc.Class.Blackboard;
         BitWriter payload = new();
         ArcFrames.Write(payload, baseline, frame, state, previous);
-        BitWriter writer = new();
-        new ActorFieldPayload(blackboard.Field, payload.ToArray(), payload.Length).Write(writer, blackboard.FieldCount);
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+        return ActorContentBlock.OfFields(blackboard.FieldCount, new ActorFieldPayload(blackboard.Field, payload.ToArray(), payload.Length));
     }
 }

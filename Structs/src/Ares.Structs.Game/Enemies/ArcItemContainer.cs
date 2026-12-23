@@ -47,9 +47,7 @@ public static class ArcItemContainer
         call.WriteBits(BitConverter.DoubleToUInt64Bits(volume), DoubleBits);
         call.WriteBit(true);
         ComponentOrStyle.Style(arc, checked((ushort)partId)).Write(call);
-        BitWriter writer = new();
-        new ActorFieldPayload(SoundStateField, call.ToArray(), call.Length).Write(writer, FieldCount);
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+        return ActorContentBlock.OfFields(FieldCount, new ActorFieldPayload(SoundStateField, call.ToArray(), call.Length));
     }
 
     /// <summary>Reads a sound call.</summary>

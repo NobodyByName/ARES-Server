@@ -52,8 +52,8 @@ public static class ActiveGameplayCues
         }
 
         BitWriter array = new();
-        WriteHeader(array, arrayKey, baseKey, 0, 1);
-        WriteInt(array, replicationId);
+        new FastArrayHeader(arrayKey, baseKey, Removed: 0, Changed: 1).Write(array, deltaStruct: true);
+        array.WriteInt32(replicationId);
         array.WriteBit(true); // Set on every element.
         array.WritePacked(CueTagMember);
         cue.CueTag.Write(array);
@@ -70,7 +70,8 @@ public static class ActiveGameplayCues
         call.WriteBits(0, PredictionKeyBits);
         call.WriteBit(true);
         WriteParameters(call, cue);
-        return Block(new ActorFieldPayload(s_array, array.ToArray(), array.Length), new ActorFieldPayload(s_added, call.ToArray(), call.Length));
+        return ActorContentBlock.OfFields(s_fields.Count, new ActorFieldPayload(s_array, array.ToArray(), array.Length),
+            new ActorFieldPayload(s_added, call.ToArray(), call.Length));
     }
 
     /// <summary>Removes a cue.</summary>
@@ -81,9 +82,9 @@ public static class ActiveGameplayCues
     public static ActorContentBlock Removed(int arrayKey, int baseKey, int replicationId)
     {
         BitWriter array = new();
-        WriteHeader(array, arrayKey, baseKey, 1, 0);
-        WriteInt(array, replicationId);
-        return Block(new ActorFieldPayload(s_array, array.ToArray(), array.Length));
+        new FastArrayHeader(arrayKey, baseKey, Removed: 1, Changed: 0).Write(array, deltaStruct: true);
+        array.WriteInt32(replicationId);
+        return ActorContentBlock.OfFields(s_fields.Count, new ActorFieldPayload(s_array, array.ToArray(), array.Length));
     }
 
     private static void WriteParameters(BitWriter writer, SourcedGameplayCue cue)
@@ -98,28 +99,5 @@ public static class ActiveGameplayCues
 
         writer.WriteBit(true); // No target tags.
         cue.SourceObject.Write(writer);
-    }
-
-    private static void WriteHeader(BitWriter writer, int arrayKey, int baseKey, int removed, int changed)
-    {
-        writer.WriteBit(true); // The delta-struct form.
-        WriteInt(writer, arrayKey);
-        WriteInt(writer, baseKey);
-        writer.WriteBit(false);
-        WriteInt(writer, removed);
-        WriteInt(writer, changed);
-    }
-
-    private static void WriteInt(BitWriter writer, int value) => writer.WriteBits(unchecked((uint)value), 32);
-
-    private static ActorContentBlock Block(params ReadOnlySpan<ActorFieldPayload> fields)
-    {
-        BitWriter writer = new();
-        foreach (ActorFieldPayload field in fields)
-        {
-            field.Write(writer, s_fields.Count);
-        }
-
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
     }
 }

@@ -57,9 +57,7 @@ public sealed class RpcCodec(ValueCodec values)
         NetField field = table.Field(function).RequireDirection(direction);
         BitWriter payload = new();
         WriteParameters(payload, field, parameters);
-        BitWriter writer = new();
-        new ActorFieldPayload(field.Index, payload.ToArray(), payload.Length).Write(writer, table.Count);
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+        return ActorContentBlock.OfFields(table.Count, new ActorFieldPayload(field.Index, payload.ToArray(), payload.Length));
     }
 
     /// <summary>Decodes a content block holding exactly one call.</summary>

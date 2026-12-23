@@ -38,18 +38,7 @@ public static class HealthComponentCalls
     public static ActorContentBlock Block(IReadOnlyList<ActorFieldPayload> calls)
     {
         ArgumentNullException.ThrowIfNull(calls);
-        if (calls.Count == 0)
-        {
-            throw new ArgumentException("A call block needs calls", nameof(calls));
-        }
-
-        BitWriter writer = new();
-        foreach (ActorFieldPayload call in calls)
-        {
-            call.Write(writer, FieldCount);
-        }
-
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+        return calls.Count == 0 ? throw new ArgumentException("A call block needs calls", nameof(calls)) : ActorContentBlock.OfFields(FieldCount, [.. calls]);
     }
 
     /// <summary>The calls of a content block without properties, in order.</summary>
@@ -91,18 +80,6 @@ public static class HealthComponentCalls
         float value = BitConverter.UInt32BitsToSingle((uint)reader.ReadBits(32));
         return float.IsFinite(value) ? value : throw new InvalidPacketException("Non-finite damage number");
     }
-
-    internal static void WriteObject(BitWriter writer, NetObjectReference value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        writer.WriteBit(value.Guid != 0);
-        if (value.Guid != 0)
-        {
-            value.Write(writer);
-        }
-    }
-
-    internal static NetObjectReference ReadObject(BitReader reader) => reader.ReadBit() ? NetObjectReference.Read(reader) : NetObjectReference.None;
 
     internal static T Finish<T>(BitReader reader, T value) =>
         reader.Remaining == 0 ? value : throw new InvalidPacketException("Trailing call bits");
@@ -246,6 +223,7 @@ public sealed record HitReactCall(
     /// <returns>Its field payload.</returns>
     public ActorFieldPayload ToPayload()
     {
+        ArgumentNullException.ThrowIfNull(CausedBy);
         if (!double.IsFinite(Damage))
         {
             throw new InvalidPacketException("Damage numbers must be finite");
@@ -256,7 +234,7 @@ public sealed record HitReactCall(
         writer.WriteByte((byte)HitNormal.X);
         writer.WriteByte((byte)HitNormal.Y);
         writer.WriteByte((byte)HitNormal.Z);
-        HealthComponentCalls.WriteObject(writer, CausedBy);
+        CausedBy.WriteParameter(writer);
         writer.WriteBit(Damage != 0);
         if (Damage != 0)
         {
@@ -282,7 +260,7 @@ public sealed record HitReactCall(
     {
         BitReader reader = HealthComponentCalls.Reader(payload, HealthComponentCalls.HitReactField);
         (sbyte, sbyte, sbyte) normal = reader.ReadBit() ? ((sbyte)reader.ReadByte(), (sbyte)reader.ReadByte(), (sbyte)reader.ReadByte()) : default;
-        NetObjectReference causedBy = HealthComponentCalls.ReadObject(reader);
+        NetObjectReference causedBy = NetObjectReference.ReadParameter(reader);
         double damage = reader.ReadBit() ? BitConverter.UInt64BitsToDouble(reader.ReadBits(64)) : 0;
         if (!double.IsFinite(damage))
         {
@@ -307,8 +285,9 @@ public sealed record ArmorBreakCall(NetObjectReference InstigatorPawn)
     /// <returns>Its field payload.</returns>
     public ActorFieldPayload ToPayload()
     {
+        ArgumentNullException.ThrowIfNull(InstigatorPawn);
         BitWriter writer = new();
-        HealthComponentCalls.WriteObject(writer, InstigatorPawn);
+        InstigatorPawn.WriteParameter(writer);
         return HealthComponentCalls.Payload(HealthComponentCalls.ArmorBreakField, writer);
     }
 
@@ -318,6 +297,6 @@ public sealed record ArmorBreakCall(NetObjectReference InstigatorPawn)
     public static ArmorBreakCall Read(ActorFieldPayload payload)
     {
         BitReader reader = HealthComponentCalls.Reader(payload, HealthComponentCalls.ArmorBreakField);
-        return HealthComponentCalls.Finish(reader, new ArmorBreakCall(HealthComponentCalls.ReadObject(reader)));
+        return HealthComponentCalls.Finish(reader, new ArmorBreakCall(NetObjectReference.ReadParameter(reader)));
     }
 }

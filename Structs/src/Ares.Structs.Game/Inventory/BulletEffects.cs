@@ -48,7 +48,7 @@ public sealed record BulletSpawnEffect(
             throw new InvalidPacketException("Trace channel outside its field");
         }
 
-        BulletEffect.WriteObject(writer, ProjectileClass);
+        ProjectileClass.WriteParameter(writer);
         writer.WriteBit(true);
         foreach (float value in (ReadOnlySpan<float>)[StartLocation.X, StartLocation.Y, StartLocation.Z, Velocity.X, Velocity.Y, Velocity.Z, Range, GravityMod])
         {
@@ -61,7 +61,7 @@ public sealed record BulletSpawnEffect(
             writer.WriteBits((byte)TraceChannel, TraceChannelBits);
         }
 
-        BulletEffect.WriteObject(writer, FiredBy);
+        FiredBy.WriteParameter(writer);
     }
 
     /// <summary>The call as a content block for the player's bullet proxy component.</summary>
@@ -79,7 +79,7 @@ public sealed record BulletSpawnEffect(
     public static BulletSpawnEffect Read(ActorFieldPayload payload)
     {
         BitReader reader = BulletEffect.Reader(payload, Function);
-        NetObjectReference projectileClass = BulletEffect.ReadObject(reader);
+        NetObjectReference projectileClass = NetObjectReference.ReadParameter(reader);
         float[] spawn = new float[8];
         if (reader.ReadBit())
         {
@@ -90,7 +90,7 @@ public sealed record BulletSpawnEffect(
         }
 
         CollisionChannel channel = reader.ReadBit() ? (CollisionChannel)reader.ReadBits(TraceChannelBits) : 0;
-        NetObjectReference firedBy = BulletEffect.ReadObject(reader);
+        NetObjectReference firedBy = NetObjectReference.ReadParameter(reader);
         return reader.Remaining == 0 && spawn.All(float.IsFinite)
             ? new BulletSpawnEffect(projectileClass, new Vector3(spawn[0], spawn[1], spawn[2]), new Vector3(spawn[3], spawn[4], spawn[5]), spawn[6], spawn[7], channel, firedBy)
             : throw new InvalidPacketException("Malformed bullet effect");
@@ -161,7 +161,7 @@ public sealed record BulletExpensiveHitEffect(HitResult Hit, bool MainHit, NetOb
         writer.WriteBit(true);
         Hit.Write(writer);
         writer.WriteBit(MainHit);
-        BulletEffect.WriteObject(writer, ProjectileClass);
+        ProjectileClass.WriteParameter(writer);
         writer.WriteBit(NoHealthDamageWhileArmored);
     }
 
@@ -182,7 +182,7 @@ public sealed record BulletExpensiveHitEffect(HitResult Hit, bool MainHit, NetOb
         BitReader reader = BulletEffect.Reader(payload, Function);
         HitResult hit = reader.ReadBit() ? HitResult.Read(reader) : new HitResult();
         bool mainHit = reader.ReadBit();
-        NetObjectReference projectileClass = BulletEffect.ReadObject(reader);
+        NetObjectReference projectileClass = NetObjectReference.ReadParameter(reader);
         bool noHealthDamage = reader.ReadBit();
         return reader.Remaining == 0
             ? new BulletExpensiveHitEffect(hit, mainHit, projectileClass, noHealthDamage)
@@ -198,9 +198,7 @@ internal static class BulletEffect
     public static ActorContentBlock Block(string function, BitWriter parameters)
     {
         NetField field = s_fields.Field(function).RequireDirection(RpcDirection.Client);
-        BitWriter writer = new();
-        new ActorFieldPayload(field.Index, parameters.ToArray(), parameters.Length).Write(writer, s_fields.Count);
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+        return ActorContentBlock.OfFields(s_fields.Count, new ActorFieldPayload(field.Index, parameters.ToArray(), parameters.Length));
     }
 
     public static BitReader Reader(ActorFieldPayload payload, string function)
@@ -210,15 +208,4 @@ internal static class BulletEffect
             ? new BitReader(payload.Payload, payload.PayloadBits)
             : throw new InvalidPacketException("Not the expected bullet effect call");
     }
-
-    public static void WriteObject(BitWriter writer, NetObjectReference value)
-    {
-        writer.WriteBit(value.Guid != 0);
-        if (value.Guid != 0)
-        {
-            value.Write(writer);
-        }
-    }
-
-    public static NetObjectReference ReadObject(BitReader reader) => reader.ReadBit() ? NetObjectReference.Read(reader) : NetObjectReference.None;
 }

@@ -43,12 +43,7 @@ public sealed record GameplayCueExecutedCall(NetGameplayTag CueTag, GameplayCueP
 
     /// <summary>The call as a content block for the ability system component.</summary>
     /// <returns>The block.</returns>
-    public ActorContentBlock ToBlock()
-    {
-        BitWriter writer = new();
-        ToPayload().Write(writer, FieldCount);
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
-    }
+    public ActorContentBlock ToBlock() => ActorContentBlock.OfFields(FieldCount, ToPayload());
 
     /// <summary>Reads the call.</summary>
     /// <param name="payload">Its field payload.</param>

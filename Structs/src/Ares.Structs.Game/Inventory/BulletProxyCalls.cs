@@ -170,17 +170,6 @@ public abstract record BulletProxyCall(string Function)
         }
     }
 
-    private protected static NetObjectReference ReadObject(BitReader reader) => reader.ReadBit() ? NetObjectReference.Read(reader) : NetObjectReference.None;
-
-    private protected static void WriteObject(BitWriter writer, NetObjectReference value)
-    {
-        writer.WriteBit(value.Guid != 0);
-        if (value.Guid != 0)
-        {
-            value.Write(writer);
-        }
-    }
-
     private static double ReadDouble(BitReader reader)
     {
         double value = BitConverter.UInt64BitsToDouble(reader.ReadBits(64));
@@ -323,14 +312,14 @@ public sealed record BulletBreakReport(BulletHitData Data, NetObjectReference Br
         ArgumentNullException.ThrowIfNull(writer);
         writer.WriteBit(true);
         Data.Write(writer);
-        WriteObject(writer, Breakable);
+        Breakable.WriteParameter(writer);
         WriteVector(writer, TraceStart);
     }
 
     internal static BulletBreakReport ReadParameters(BitReader reader)
     {
         BulletHitData data = reader.ReadBit() ? BulletHitData.Read(reader) : BulletHitData.None;
-        NetObjectReference breakable = ReadObject(reader);
+        NetObjectReference breakable = NetObjectReference.ReadParameter(reader);
         return new BulletBreakReport(data, breakable, ReadVector(reader));
     }
 }

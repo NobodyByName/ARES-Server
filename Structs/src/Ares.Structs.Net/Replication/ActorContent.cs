@@ -9,6 +9,21 @@ namespace Ares.Structs.Net.Replication;
 /// <param name="HasRepLayout">Whether the content starts with property layout data.</param>
 public sealed record ActorContentBlock(byte[] Payload, long PayloadBits, bool HasRepLayout)
 {
+    /// <summary>A block of fields alone, without property layout data.</summary>
+    /// <param name="fieldCount">Number of fields of the class (1 to 65535).</param>
+    /// <param name="fields">The fields, in order.</param>
+    /// <returns>The block.</returns>
+    public static ActorContentBlock OfFields(int fieldCount, params ReadOnlySpan<ActorFieldPayload> fields)
+    {
+        BitWriter writer = new();
+        foreach (ActorFieldPayload field in fields)
+        {
+            field.Write(writer, fieldCount);
+        }
+
+        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+    }
+
     /// <summary>Writes the block.</summary>
     /// <param name="writer">Destination.</param>
     public void Write(BitWriter writer)

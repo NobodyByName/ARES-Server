@@ -47,9 +47,7 @@ public static class CapabilityService
     public static ActorContentBlock Block(ActorFieldPayload field)
     {
         ArgumentNullException.ThrowIfNull(field);
-        BitWriter writer = new();
-        field.Write(writer, FieldCount);
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+        return ActorContentBlock.OfFields(FieldCount, field);
     }
 
     /// <summary>The calls of a content block, in order.</summary>

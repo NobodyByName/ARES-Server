@@ -1,5 +1,4 @@
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Net.GameplayTags;
@@ -93,12 +92,6 @@ internal static class PlayerHitMessages
     public static ActorContentBlock CueBlock(IEnumerable<GameplayCueExecutedCall> cues)
     {
         ArgumentNullException.ThrowIfNull(cues);
-        BitWriter writer = new();
-        foreach (GameplayCueExecutedCall cue in cues)
-        {
-            cue.ToPayload().Write(writer, GameplayCueExecutedCall.FieldCount);
-        }
-
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+        return ActorContentBlock.OfFields(GameplayCueExecutedCall.FieldCount, [.. cues.Select(cue => cue.ToPayload())]);
     }
 }

@@ -98,6 +98,27 @@ public sealed record NetObjectReference(ulong Guid, NetObjectReference? Outer = 
         }
     }
 
+    /// <summary>Writes the reference as a call's parameter: a presence bit, then the reference unless it names no object.</summary>
+    /// <param name="writer">Destination.</param>
+    public void WriteParameter(BitWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.WriteBit(Guid != 0);
+        if (Guid != 0)
+        {
+            Write(writer);
+        }
+    }
+
+    /// <summary>Reads a call's parameter (see <see cref="WriteParameter"/>).</summary>
+    /// <param name="reader">Source.</param>
+    /// <returns>The reference; <see cref="None"/> when it was left out.</returns>
+    public static NetObjectReference ReadParameter(BitReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return reader.ReadBit() ? Read(reader) : None;
+    }
+
     // Reads the names of the named references, from the outermost inward, around the reference that ended the chain.
     private static NetObjectReference ReadNames(BitReader reader, List<byte> named, NetObjectReference outermost)
     {

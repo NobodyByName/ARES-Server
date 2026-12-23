@@ -54,8 +54,7 @@ public static class SpawnInEffect
 /// <summary>
 /// The ability component's active effects (<c>ActiveGameplayEffects</c>), a fast array sent through its own delta
 /// serializer, each element as a stream of numbered members. The list's replication key starts at 1 and grows by one
-/// with each element added or removed. This game's fast-array header has one more bit after the base replication key
-/// than the stock engine's.
+/// with each element added or removed.
 /// </summary>
 public static class ActiveGameplayEffects
 {
@@ -115,10 +114,10 @@ public static class ActiveGameplayEffects
             throw new InvalidPacketException("Invalid effect list");
         }
 
-        WriteHeader(writer, arrayKey, baseKey, 0, effects.Count);
+        new FastArrayHeader(arrayKey, baseKey, Removed: 0, Changed: effects.Count).Write(writer, deltaStruct: true);
         foreach (ActiveEffect effect in effects)
         {
-            WriteInt(writer, effect.ReplicationId);
+            writer.WriteInt32(effect.ReplicationId);
             writer.WriteBit(true); // Unknown; set on every element.
             WriteMember(writer, Member.Definition);
             NetGuid.Write(writer, effect.Definition);
@@ -132,7 +131,7 @@ public static class ActiveGameplayEffects
             writer.WriteBit(true); // No tags.
             WriteModifiers(writer, effect);
             WriteMember(writer, Member.StackCount);
-            WriteInt(writer, 1);
+            writer.WriteInt32(1);
             WriteEmptyArray(writer, Member.GrantedAbilitySpecs, effect.SendsEmptyArrays);
             WriteContext(writer, effect);
             WriteFloat(writer, Member.Level, effect.Level);
@@ -158,21 +157,11 @@ public static class ActiveGameplayEffects
             throw new InvalidPacketException("Invalid effect list");
         }
 
-        WriteHeader(writer, arrayKey, baseKey, replicationIds.Count, 0);
+        new FastArrayHeader(arrayKey, baseKey, Removed: replicationIds.Count, Changed: 0).Write(writer, deltaStruct: true);
         foreach (int id in replicationIds)
         {
-            WriteInt(writer, id);
+            writer.WriteInt32(id);
         }
-    }
-
-    private static void WriteHeader(BitWriter writer, int arrayKey, int baseKey, int removed, int changed)
-    {
-        writer.WriteBit(true); // The delta-struct form.
-        WriteInt(writer, arrayKey);
-        WriteInt(writer, baseKey);
-        writer.WriteBit(false);
-        WriteInt(writer, removed);
-        WriteInt(writer, changed);
     }
 
     // The context: the game's own member, then the replicated members present (instigator and causer by network id).
@@ -233,6 +222,4 @@ public static class ActiveGameplayEffects
     }
 
     private static void WriteMember(BitWriter writer, Member member) => writer.WritePacked((uint)member);
-
-    private static void WriteInt(BitWriter writer, int value) => writer.WriteBits(unchecked((uint)value), 32);
 }

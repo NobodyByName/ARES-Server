@@ -65,9 +65,7 @@ public static class ArcArrivals
         BitWriter parameters = new();
         parameters.WriteBit(true);
         WriteDouble(parameters, seconds);
-        BitWriter writer = new();
-        new ActorFieldPayload(StartField, parameters.ToArray(), parameters.Length).Write(writer, FieldCount);
-        return new ActorContentBlock(writer.ToArray(), writer.Length, false);
+        return ActorContentBlock.OfFields(FieldCount, new ActorFieldPayload(StartField, parameters.ToArray(), parameters.Length));
     }
 
     /// <summary>Reads the seconds a start call names.</summary>

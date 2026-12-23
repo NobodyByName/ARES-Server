@@ -11,8 +11,7 @@ public readonly record struct GrantedAbility(int ReplicationId, int Handle, ulon
 
 /// <summary>
 /// The ability component's granted abilities (<c>ActivatableAbilities</c>), a fast array sent through its own
-/// delta serializer. This game's fast-array header has one more bit after the base replication key than the
-/// stock engine's.
+/// delta serializer.
 /// </summary>
 public static class ActivatableAbilities
 {
@@ -33,24 +32,17 @@ public static class ActivatableAbilities
             throw new InvalidPacketException("Invalid ability list");
         }
 
-        writer.WriteBit(false); // Not the delta-struct form.
-        WriteInt(writer, 1); // Array replication key.
-        WriteInt(writer, NoIndex); // Base replication key.
-        writer.WriteBit(false);
-        WriteInt(writer, 0); // Deleted elements.
-        WriteInt(writer, abilities.Count); // Changed elements.
+        new FastArrayHeader(ArrayKey: 1, BaseKey: NoIndex, Removed: 0, Changed: abilities.Count).Write(writer, deltaStruct: false);
         foreach (GrantedAbility ability in abilities)
         {
-            WriteInt(writer, ability.ReplicationId);
-            WriteInt(writer, ability.Handle);
+            writer.WriteInt32(ability.ReplicationId);
+            writer.WriteInt32(ability.Handle);
             NetGuid.Write(writer, ability.Ability);
-            WriteInt(writer, 0); // Level.
-            WriteInt(writer, NoIndex); // Input id.
+            writer.WriteInt32(0); // Level.
+            writer.WriteInt32(NoIndex); // Input id.
             NetGuid.Write(writer, 0); // Source object.
             writer.WriteBit(true); // No dynamic ability tags.
             writer.WriteBits(0, 16); // Replicated instances.
         }
     }
-
-    private static void WriteInt(BitWriter writer, int value) => writer.WriteBits(unchecked((uint)value), 32);
 }

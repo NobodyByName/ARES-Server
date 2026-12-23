@@ -54,6 +54,10 @@ public sealed class BitWriter
     /// <param name="value">The byte.</param>
     public void WriteByte(byte value) => WriteBits(value, 8);
 
+    /// <summary>Writes 32 bits.</summary>
+    /// <param name="value">The integer; a negative one as its two's complement.</param>
+    public void WriteInt32(int value) => WriteBits(unchecked((uint)value), 32);
+
     /// <summary>Writes bytes, which need not be byte-aligned.</summary>
     /// <param name="values">The bytes.</param>
     public void WriteBytes(ReadOnlySpan<byte> values)
