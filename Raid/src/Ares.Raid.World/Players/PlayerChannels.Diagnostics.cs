@@ -296,6 +296,21 @@ public sealed partial class PlayerChannels
     /// <summary>Times this player started leaving through a raider hatch.</summary>
     public int HatchExits => _hatches.Exits;
 
+    /// <summary>MultiProbe consoles whose state this client has.</summary>
+    public int ProbesReady => _probes.Ready;
+
+    /// <summary>
+    /// The MultiProbe points this client has, as console:state@server world time it started, then each capsule as
+    /// #number:state@the time its animation ends+players in its pods.
+    /// </summary>
+    public string ProbeStates => _probes.States;
+
+    /// <summary>
+    /// What this player did with the MultiProbe points: capsules called, times they started to get into a pod, stopped by
+    /// moving, were in one and got out again.
+    /// </summary>
+    public string ProbeUse => $"calls={_probes.Calls} entries={_probes.Entries} cancelled={_probes.CancelledEntries} boardings={_probes.Boardings} exits={_probes.Exits}";
+
     /// <summary>
     /// This player's departure, as extraction point@server time it left (or hatch and its index), then each end-of-round step with its
     /// server time: transition (the client starts its end of round), ready (the client is ready for it), end (the end

@@ -21,7 +21,8 @@ public sealed class PlayerDamageLog(RaidExperience experience)
 
     /// <summary>
     /// Applies a hit to a player's vitals (<see cref="PlayerVitals.ApplyDamage"/>); when it had damage, logs it and adds it to
-    /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show, and the attacker earns its experience.
+    /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show, and the attacker earns its experience. A
+    /// <see cref="RaidPlayer.Sheltered"/> player takes none.
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="hit">The hit.</param>
@@ -38,6 +39,11 @@ public sealed class PlayerDamageLog(RaidExperience experience)
         ArgumentNullException.ThrowIfNull(hit);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(shown);
+        if (player.Sheltered)
+        {
+            return player.Vitals.Unhurt(hit);
+        }
+
         PlayerStateStatus before = player.Vitals.Status;
         double dbnoHealth = player.Vitals.DbnoHealth;
         PlayerDamageOutcome outcome = player.Vitals.ApplyDamage(hit, new DamageTaken(shown.ImpactLocation, shown.AttackOrigin, bone,

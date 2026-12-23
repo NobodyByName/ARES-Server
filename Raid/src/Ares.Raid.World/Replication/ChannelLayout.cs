@@ -68,7 +68,10 @@ public sealed class ChannelLayout
     /// <param name="exploitAreas">Number of locked rooms' exploit prevention areas.</param>
     /// <param name="ziplines">Number of rideable map ziplines.</param>
     /// <param name="hatches">Number of raider hatches.</param>
-    public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches)
+    /// <param name="probeConsoles">Number of MultiProbe consoles.</param>
+    /// <param name="probeCapsules">Most MultiProbe capsules there can be at once.</param>
+    public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
+        int probeConsoles = 0, int probeCapsules = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -84,6 +87,8 @@ public sealed class ChannelLayout
         Hatches = new ChannelRange(Flares.End, hatches);
         Missiles = new ChannelRange(Hatches.End, MissileChannels);
         Arrivals = new ChannelRange(Missiles.End, ArrivalChannels);
+        ProbeConsoles = new ChannelRange(Arrivals.End, probeConsoles);
+        ProbeCapsules = new ChannelRange(ProbeConsoles.End, probeCapsules);
     }
 
     /// <summary>The map's global actors, one channel each.</summary>
@@ -129,6 +134,12 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the smoke trails of arriving ARCs share.</summary>
     public ChannelRange Arrivals { get; }
+
+    /// <summary>The MultiProbe consoles, one channel each.</summary>
+    public ChannelRange ProbeConsoles { get; }
+
+    /// <summary>The MultiProbe capsules, one channel for each place of each console.</summary>
+    public ChannelRange ProbeCapsules { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

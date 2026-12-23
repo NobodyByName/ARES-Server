@@ -141,6 +141,13 @@ public sealed class RaidPlayer
         internal set => Volatile.Write(ref field, value);
     }
 
+    /// <summary>The character is in a pod of a MultiProbe capsule, where nothing hurts it.</summary>
+    public bool Sheltered
+    {
+        get => Volatile.Read(ref field);
+        internal set => Volatile.Write(ref field, value);
+    }
+
     /// <summary>Raid clock at which the character was first spawned for the player's client; null before that.</summary>
     public double? SpawnedAt => Volatile.Read(ref _spawnedAt) is var at && double.IsFinite(at) ? at : null;
 

@@ -20,7 +20,7 @@ internal sealed class PlayerDeparture
     // to say it is ready for the end of the round before sending it back to the main menu instead.
     private const double FallbackSeconds = 20.0;
 
-    // This player's departure (the extraction point's index, hatch and the hatch's index, or operator, and the server world time
+    // This player's departure (the extraction point's index, hatch or probe and its index, or operator, and the server world time
     // they left), or the server world time of their defeat; whether an operator asked for an extraction, the export naming
     // the controller's end-of-round component, and the server world times of each end-of-round step.
     private (string Exit, double At)? _departure;
@@ -39,7 +39,7 @@ internal sealed class PlayerDeparture
     public bool Transitioning => _transitionAt is not null;
 
     /// <summary>
-    /// The departure as extraction point@server time it left (hatch and its index for a raider hatch, operator@ for an operator
+    /// The departure as extraction point@server time it left (hatch or probe and its index for a raider hatch or MultiProbe point, operator@ for an operator
     /// extraction, death@ for a defeat), then each end-of-round step with its server time: transition (the client starts its end of round), ready (the client is ready
     /// for it), end (the end of round sent) or fallback (no ready in time: sent back to the main menu). Empty before a
     /// departure or defeat.
@@ -79,7 +79,7 @@ internal sealed class PlayerDeparture
 
     /// <summary>
     /// Ends this player's round once an extraction point left with them inside (its doors closed) or they went out through a
-    /// hatch: the extraction, the controller's end-of-round component and its quest progress, the end-of-round data (the experience earned, no journey),
+    /// hatch or with a MultiProbe capsule: the extraction, the controller's end-of-round component and its quest progress, the end-of-round data (the experience earned, no journey),
     /// the transition to the end-of-round screen and the end of the data. Once their character died and its client was
     /// shown the death, the defeat instead (<see cref="ServiceDefeat"/>). The client then collects its data and says when
     /// it is ready; the end of the round follows (after a defeat, with the defeat music first), and the client returns to
@@ -88,9 +88,10 @@ internal sealed class PlayerDeparture
     /// <param name="player">The player's channels.</param>
     /// <param name="extraction">The player's extraction points, whose descend hold ends with the departure.</param>
     /// <param name="hatches">The player's raider hatches, which they no longer leave through after the departure.</param>
+    /// <param name="probes">The player's MultiProbe points, whose pod they are out of after the departure.</param>
     /// <param name="sender">The connection's sender.</param>
     /// <param name="now">Raid clock.</param>
-    public void Service(IPlayerChannelsContext player, PlayerExtractionPoints extraction, PlayerHatches hatches, ReliableSender sender, double now)
+    public void Service(IPlayerChannelsContext player, PlayerExtractionPoints extraction, PlayerHatches hatches, PlayerMultiProbes probes, ReliableSender sender, double now)
     {
         RaidWorld raid = player.Raid;
         double at = raid.WorldSeconds(now);
@@ -111,8 +112,10 @@ internal sealed class PlayerDeparture
             }
 
             HatchDeparture? hatch = raid.HatchStates.Departure(player.Member.Id);
-            ExtractionPoint? point = hatch is null ? LeftWith(player, at) : null;
+            MultiProbeDeparture? probe = raid.MultiProbeStates.Departure(player.Member.Id);
+            ExtractionPoint? point = hatch is null && probe is null ? LeftWith(player, at) : null;
             (string Exit, double At)? left = hatch is { } through ? (string.Create(CultureInfo.InvariantCulture, $"hatch{through.Hatch}"), through.At)
+                : probe is { } capsule ? (string.Create(CultureInfo.InvariantCulture, $"probe{capsule.Point}"), capsule.At)
                 : point is not null ? (point.Index.ToString(CultureInfo.InvariantCulture), raid.ExtractionStates.Departure(point.Index)!.ClosedAt)
                 : null;
             if ((left ?? (_requested ? ("operator", at) : null)) is not { } departure)
@@ -123,11 +126,12 @@ internal sealed class PlayerDeparture
             _departure = departure;
             extraction.Depart();
             hatches.Interrupt(player);
+            probes.Leave(player, now);
             player.Member.Depart();
-            player.QueueControllerCall(sender, FunctionNames.ClientNotifyExtracted, new Dictionary<string, object?>
-            {
-                [PropertyNames.ExtractionType] = new GameplayTag(hatch is null ? point?.Model.ExtractionType ?? ScriptWiring.ElevatorExtractionType : raid.GameData.Map.ExtractionHatch.ExtractionType),
-            });
+            string type = hatch is not null ? raid.GameData.Map.ExtractionHatch.ExtractionType
+                : probe is not null ? raid.GameData.Map.MultiProbeModel!.ExtractionType
+                : point?.Model.ExtractionType ?? ScriptWiring.ElevatorExtractionType;
+            player.QueueControllerCall(sender, FunctionNames.ClientNotifyExtracted, new Dictionary<string, object?> { [PropertyNames.ExtractionType] = new GameplayTag(type) });
             _endOfRoundExport = sender.Queue(Bunches.Exports(raid.State.EndOfRoundExports(player.Player), [player.Player.EndOfRound]));
             return;
         }

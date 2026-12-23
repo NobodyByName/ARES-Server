@@ -610,6 +610,25 @@ public sealed partial class WorldState
         return new StableSubobjectContent(player.Interactor, call);
     }
 
+    /// <summary>
+    /// Gives the character's interactor access to an interaction that needs it, as the only one it may focus: how it gets out
+    /// of where it is. Or takes that access away again.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="interaction">The interaction component, which the client must have named; null for none.</param>
+    /// <param name="interactionClass">Its class.</param>
+    /// <returns>The content.</returns>
+    public StableSubobjectContent InteractorAccess(WorldPlayer player, ulong? interaction, string interactionClass)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        object?[] accessible = interaction is { } allowed ? [allowed] : [];
+        return new StableSubobjectContent(player.Interactor, Replication.Encode(ClassPaths.InteractorComponent, new Dictionary<string, object?>
+        {
+            [PropertyNames.SpecialAccessInteractions] = accessible,
+            [PropertyNames.ForcedExitInteraction] = interaction ?? 0UL,
+        }, interaction is { } mapped ? new Dictionary<ulong, string> { [mapped] = interactionClass } : null));
+    }
+
     /// <summary>Names the controller's end-of-round component.</summary>
     /// <param name="player">The player.</param>
     /// <returns>The exports.</returns>

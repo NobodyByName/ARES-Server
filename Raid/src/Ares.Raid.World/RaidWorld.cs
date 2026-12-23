@@ -87,12 +87,14 @@ public sealed class RaidWorld
                         select (door.Index, point.Index)];
         Hatches = worlds.Hatches;
         HatchStates = new HatchStates(map.ExtractionHatch, GameData.Settings.HatchOpenSeconds, Hatches.Hatches.Count);
+        MultiProbes = worlds.MultiProbes;
+        MultiProbeStates = new MultiProbeStates(map.MultiProbeModel, map.MultiProbes, seed, PlayersOutside) { Downed = player => Player(player)?.Vitals.IsDbno == true };
         Clock = worlds.Clock;
         FramesSection = worlds.Profile.Section(PlayerProfileGroup, "frames");
         FamilySections = worlds.Profile.Sections(PlayerProfileGroup);
         Timer = new RaidTimer(round);
         StartedAt = Clock() - ElapsedAtStart;
-        Shutdowns = new ExtractionPointShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed);
+        Shutdowns = new ExtractionPointShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed, MultiProbeStates);
         LandingCatalog = worlds.Landings;
         Landings = new DistantLandings(LandingCatalog?.Placement, GameData.DistantLandings, seed, ElapsedAtStart);
         ShutdownSound = round.ExtractionShutdownSound is { } sound ? Imports.Sounds[sound] : 0;
@@ -139,7 +141,7 @@ public sealed class RaidWorld
             GameData.Items.PickupBodies);
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
-            Hatches.Hatches.Count);
+            Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint);
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -502,6 +504,12 @@ public sealed class RaidWorld
     /// <summary>Raider hatch state of this raid.</summary>
     public HatchStates HatchStates { get; }
 
+    /// <summary>The MultiProbe extraction points.</summary>
+    public MultiProbeCatalog MultiProbes { get; }
+
+    /// <summary>State of this raid's MultiProbe extraction points and their capsules.</summary>
+    public MultiProbeStates MultiProbeStates { get; }
+
     /// <summary>
     /// The players still in the raid (not left, not departed with an extraction point, not dead; a downed one counts) whose
     /// last reported location is inside an extraction zone.
@@ -731,7 +739,8 @@ public sealed class RaidWorld
         {
             OnRaidActor = standing
                 && (Hatches.Hatches.Any(hatch => Within(hatch, feet, RaidActorReach))
-                    || Extraction.Points.Any(point => Apart(point.Placement.Location, feet) <= RaidActorReach || point.Contains(feet))),
+                    || Extraction.Points.Any(point => Apart(point.Placement.Location, feet) <= RaidActorReach || point.Contains(feet))
+                    || MultiProbeStates.Near(feet, RaidActorReach)),
             Blocked = Hatches.Hatches.Any(hatch => Within(hatch, release.Ahead, HatchRadius)),
         };
 
@@ -781,6 +790,7 @@ public sealed class RaidWorld
     private void AdvancePlayers(double now)
     {
         double world = WorldSeconds(now);
+        MultiProbeStates.Advance(world);
         Shutdowns.Advance(Timer.DisplayedTimeLeft(now), world);
         foreach ((int door, int station) in _barriers)
         {
@@ -828,9 +838,27 @@ public sealed class RaidWorld
         }
     }
 
-    // Whether a player is on their way out of the raid: inside an extraction point that left, or through a hatch.
-    private bool Leaving(long player) => HatchStates.Departure(player) is not null
+    // Whether a player is on their way out of the raid: inside an extraction point or a MultiProbe capsule that left, or through a hatch.
+    private bool Leaving(long player) => HatchStates.Departure(player) is not null || MultiProbeStates.Leaving(player)
         || Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true);
+
+    // The players still in the raid whose capsule touches the sphere around a leaving MultiProbe capsule: whoever rides on
+    // its outside. The sphere is where the capsule's flight has taken it by the time it extracts them.
+    private IReadOnlyList<long> PlayersOutside(MultiProbeCapsule capsule)
+    {
+        MultiProbeModel model = GameData.Map.MultiProbeModel!;
+        Double3 centre = Double3.From(capsule.Spot.Location) + Double3.From(capsule.Spot.Rotation.Rotate(model.OutsideCenter));
+        PlayerStartCapsule body = PlayerStartCapsule.Group;
+        return [.. from player in Players
+                   where player is { Left: false, Departed: false, Vitals.IsDead: false, Motion: not null } && Touches(player.Motion.Motion.Position)
+                   select player.Id];
+
+        bool Touches(Vector3D feet)
+        {
+            Vector3D nearest = feet with { Z = Math.Clamp(centre.Z, feet.Z + body.Radius, feet.Z + (2 * body.HalfHeight) - body.Radius) };
+            return (Double3.From(nearest) - centre).Length() <= model.OutsideRadius + body.Radius;
+        }
+    }
 
     /// <summary>The players' input frame service in the loop profile.</summary>
     internal LoopProfile.Timed FramesSection { get; }

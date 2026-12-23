@@ -93,6 +93,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerLandings _landings = new();
     private PlayerExtractionPoints _extraction;
     private PlayerHatches _hatches;
+    private PlayerMultiProbes _probes;
     private PlayerObserved _observed = new();
     private PlayerSquad _squad = new();
     private PlayerBullets _bullets = new();
@@ -124,6 +125,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _arrivals = new PlayerArrivals(raid.Channels.Arrivals);
         _extraction = new PlayerExtractionPoints(raid.Channels.ExtractionPoints, raid.Extraction);
         _hatches = new PlayerHatches(raid.Channels.Hatches);
+        _probes = new PlayerMultiProbes(raid.Channels.ProbeConsoles, raid.Channels.ProbeCapsules);
         _popupsSent = member.Experience.PopupsEnd;
     }
 
@@ -132,10 +134,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // The families of world actors on this connection, in the order they are serviced. The flares come after the other
     // players, whose characters their launchers attach to.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _landings];
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _landings];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _doors];
+    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _probes, _doors];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -185,6 +187,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._landings = _landings.Copy();
         copy._extraction = _extraction.Copy();
         copy._hatches = _hatches.Copy();
+        copy._probes = _probes.Copy();
         copy._observed = _observed.Copy();
         copy._squad = _squad.Copy();
         copy._bullets = _bullets.Copy();
@@ -245,7 +248,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             // The departure ended the character's shock and burns, which its client still has to be shown.
             ServiceElectrified(io.Sender, now);
             ServiceBurning(io.Sender);
-            _departure.Service(this, _extraction, _hatches, io.Sender, now);
+            _departure.Service(this, _extraction, _hatches, _probes, io.Sender, now);
             return;
         }
 
@@ -277,7 +280,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         ServiceExperience(io.Sender);
-        _departure.Service(this, _extraction, _hatches, io.Sender, now);
+        _departure.Service(this, _extraction, _hatches, _probes, io.Sender, now);
     }
 
     /// <inheritdoc />
@@ -346,6 +349,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _requests.Clear();
         _doors.CancelBreachOnMovement(this, now);
         _extraction.CancelDescentOnMovement(this);
+        _probes.CancelEntryOnMovement(this, now);
         if (Phase == DeliveryPhase.Possessed)
         {
             foreach ((uint frame, InventoryCommand command) in _inventoryRequests)
@@ -431,14 +435,24 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     {
         LogLife(PlayerLifeLog.ConnectionClosed);
 
-        // Whatever the player searched or had open is free for the others again.
+        // Whatever the player searched or had open is free for the others again, and so is their pod.
         _loot.Release(this);
         _bodyLoot.Release(this);
         _arcs.ReleaseWreck(this);
         _knockouts.Interrupt(this);
-        if (_departure.Departed || _member.Vitals.IsDead)
+        if (!_departure.Departed && PlayerMultiProbes.TakenAlong(this, _raid.Clock()))
         {
-            // Keep the reservation valid while the end of round drains. Only a departure with an elevator or the
+            // The capsule is on its way: it takes the player out of the raid without waiting for their client.
+            _member.Depart();
+        }
+        else
+        {
+            _probes.Leave(this, _raid.Clock());
+        }
+
+        if (_member.Departed || _member.Vitals.IsDead)
+        {
+            // Keep the reservation valid while the end of round drains. Only a departure with an extraction point or the
             // character's death (a surrender kills it), followed by connection removal, takes the player out of the raid;
             // a dead character stays as the player's body.
             _member.Leave();
@@ -511,7 +525,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     {
         PlayerStateStatus.Alive => true,
         PlayerStateStatus.Dbno => PlayerDoors.UsableWhileDowned(_raid, target) || PlayerExtractionPoints.UsableWhileDowned(_raid, target)
-            || PlayerHatches.UsableWhileDowned(_raid, target),
+            || PlayerHatches.UsableWhileDowned(_raid, target) || PlayerMultiProbes.UsableWhileDowned(_raid, target),
         _ => false,
     };
 
@@ -707,7 +721,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private bool KnownInteraction(ulong target) =>
         _raid.Doors.ByButton(target) is not null || _raid.Doors.ByBreach(target) is not null || _raid.Loot.ByInteraction(target) is not null
         || _raid.Extraction.ByButton(target) is not null || _raid.Ladders.Ladders.Any(ladder => ladder.Interactions.Contains(target))
-        || _raid.Ziplines.ByInteraction(target) is not null
+        || _raid.Ziplines.ByInteraction(target) is not null || _raid.MultiProbes.Find(target, _raid.MultiProbeStates) is not null
         || _raid.Pickups.ByTarget(target) is not null || _raid.Arcs.ByWreckInteraction(target) is not null;
 
     /// <inheritdoc />
@@ -764,7 +778,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target));
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _extraction.Descending || _hatches.Leaving || _knockouts.Holding || _arcs.SearchingWreck;
+    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _extraction.Descending || _hatches.Leaving || _probes.HoldsFrames(this)
+        || _knockouts.Holding || _arcs.SearchingWreck;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.LogUnhandled(InteractionRequest request)

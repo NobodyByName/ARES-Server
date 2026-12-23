@@ -62,7 +62,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 DoorClasses.ExploitPreventionAreaState, ExtractionClasses.StateEnum, KnownEnums.ItemContainerSoundState, KnownEnums.ItemEndUseReason,
                 KnownEnums.ItemUseEffectPositionSource, KnownEnums.EmoteLocoMode, KnownEnums.EmoteQuickReplyState, KnownEnums.PingBroadcastType,
                 KnownEnums.ExperienceRewardSource, KnownEnums.AnnouncementPriority, DownedProtocol.PlayerStateStatusEnum, HatchClasses.InteractionTypeEnum,
-                HatchClasses.CollisionEnum],
+                HatchClasses.CollisionEnum, MultiProbeClasses.CapsuleStateEnum, MultiProbeClasses.DoorAnimationEnum, MultiProbeClasses.DirectionEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -70,6 +70,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Ladders = new LadderCatalog(Replication, paths, gameData.Map);
         Extraction = new ExtractionCatalog(Replication, paths, gameData.Map, gameData.Settings);
         Hatches = new HatchCatalog(Replication, paths, gameData.Map, keys);
+        MultiProbes = new MultiProbeCatalog(Replication, paths, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
     }
@@ -100,6 +101,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     internal LadderCatalog Ladders { get; }
 
     internal HatchCatalog Hatches { get; }
+
+    internal MultiProbeCatalog MultiProbes { get; }
 
     internal ZiplineCatalog Ziplines { get; }
 

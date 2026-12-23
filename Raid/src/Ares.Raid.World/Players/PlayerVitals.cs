@@ -88,6 +88,17 @@ public sealed partial class PlayerVitals
     /// <summary>The equipped shield item, broken or not; null without one.</summary>
     public ContainerItem? ShieldItem => _inventory.Shield;
 
+    /// <summary>What a hit does to a character that takes no damage: nothing.</summary>
+    /// <param name="hit">The hit.</param>
+    /// <returns>The outcome, with the health and shield health as they are.</returns>
+    public PlayerDamageOutcome Unhurt(PlayerHit hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        ArcDamageType dominant = hit.Damage.Count > 0 ? hit.Damage[0].Type : ArcDamageType.Blunt;
+        double shield = _inventory.ShieldType is null ? 0 : _inventory.ShieldHealth;
+        return new PlayerDamageOutcome(dominant, 0, 0, 0, Health, Health, false, shield, shield, 0);
+    }
+
     /// <summary>
     /// Applies a hit (<see cref="PlayerDamageCalculator.Damage"/>) with the equipped shield's health, mitigation, coverage
     /// and durability loss: the character loses the health damage (down to the rules' health floor) and the shield the
@@ -112,8 +123,7 @@ public sealed partial class PlayerVitals
             : PlayerShield.None;
         if (Status == PlayerStateStatus.Dead)
         {
-            ArcDamageType dominant = hit.Damage.Count > 0 ? hit.Damage[0].Type : ArcDamageType.Blunt;
-            return new PlayerDamageOutcome(dominant, 0, 0, 0, Health, Health, false, shield.Health, shield.Health, 0);
+            return Unhurt(hit);
         }
 
         PlayerHit dealt = IsDbno && !_downedModifiers.DamageMultiplier.Equals(1)
