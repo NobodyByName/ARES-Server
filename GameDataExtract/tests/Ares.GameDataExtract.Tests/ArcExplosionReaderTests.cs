@@ -18,10 +18,30 @@ namespace Ares.GameDataExtract.Tests;
 /// The explosion of an ARC whose parts are a root, a frame and a hull: a turret state machine winds it up, its ability has
 /// a timer, and the explode service of its parent class names the damage effect, the sphere and the part it breaks. The
 /// same ARC can ram instead: a state machine that is no turret winds it up, and its damage goes by its speed. Or it throws
-/// shrapnel, whose damage is its part's. Or it lets out a shockwave or jumps, whose ability holds all of it.
+/// shrapnel, whose damage is its part's. Or it lobs a shell, which explodes by a component of its own Blueprint. Or it lets out
+/// a shockwave or jumps, whose ability holds all of it.
 /// </summary>
 public sealed class ArcExplosionReaderTests
 {
+    /// <summary>How the damage component of a shell names the effect it applies.</summary>
+    public enum ShellEffect
+    {
+        /// <summary>One in its set, and none in place of the script's own.</summary>
+        Own,
+
+        /// <summary>The same one in its set and in place of the script's own.</summary>
+        Repeated,
+
+        /// <summary>One in its set, beside the script's own.</summary>
+        BesideDefault,
+
+        /// <summary>One in its set and another in place of the script's own.</summary>
+        Two,
+
+        /// <summary>One in its set that does not count, because the ability that fires it gives it one.</summary>
+        FromAbility,
+    }
+
     private const string Script = "/Script/Angelscript.";
     private const string MachineScript = Script + "CapabilityStateMachine";
     private const string AbilityScript = Script + "ExplodeAbility";
@@ -30,6 +50,9 @@ public sealed class ArcExplosionReaderTests
     private const string ArcScript = Script + "NuConstructable";
     private const string RamScript = Script + "MoveToAbilityAsRam";
     private const string ShrapnelScript = Script + "PioneerShrapnelBlastProjectileAbility";
+    private const string MortarScript = Script + "MortarProjectileAbility";
+    private const string DamageScript = Script + "DamageWorldItemComponent";
+    private const string ShellScript = Script + "WorldItem";
     private const string ShockwaveScript = Script + "ShockwaveAbility";
     private const string JumpScript = Script + "MultiStagedRocketJumpAbility";
     private const string EffectScript = GameplayEffectSchemas.GameplayEffectClass;
@@ -49,6 +72,8 @@ public sealed class ArcExplosionReaderTests
     private const string Ability = "/Game/GA_Explode";
     private const string Ram = "/Game/GA_Ram";
     private const string Shrapnel = "/Game/GA_Shrapnel";
+    private const string Mortar = "/Game/GA_Mortar";
+    private const string Shell = "/Game/BP_Shell";
     private const string Shockwave = "/Game/GA_Shockwave";
     private const string Jump = "/Game/GA_Jump";
     private const string Effect = "/Game/GE_Blast";
@@ -170,6 +195,56 @@ public sealed class ArcExplosionReaderTests
             StringComparison.Ordinal);
 
     [Fact]
+    public void A_mortar_takes_its_aim_from_its_ability_and_its_blast_from_the_damage_component_of_its_shell()
+    {
+        ArcWeapon weapon = ReadMortar();
+
+        Assert.Equal((4, "Mortar", 0.5, 0.0), (weapon.CapabilityId, weapon.Name, weapon.WindUpSeconds, weapon.WindDownSeconds));
+        Assert.Equal((6000.0, ArcMortarDefaults.GravityScale, 50.0, 20.0), (weapon.Ability.MuzzleSpeed, weapon.Ability.GravityScale, weapon.Ability.SpawnLocationOutOffset,
+            weapon.Ability.MaxMuzzleDeviationDegrees));
+        Assert.Equal(($"{Shell}.BP_Shell_C", $"{Effect}.GE_Blast_C"), (weapon.Ability.ProjectileClass, Assert.Single(weapon.Ability.DamageEffects)));
+        ArcMortar mortar = weapon.Mortar!;
+        Assert.Null(weapon.Missile);
+        Assert.Equal([35, 10], mortar.Angles);
+        Assert.Equal((75.0, ArcMortarDefaults.ShellRadius, 5, false, true, true),
+            (mortar.MaxDegrees, mortar.ShellRadius, mortar.Traces, mortar.AimsGun, mortar.UsesLastKnown, mortar.HurtsOwner));
+        Assert.Equal((300.0, 3), (mortar.Area.Radius, mortar.Area.Falloff.Count));
+
+        // The effect multiplies the part's damage by sixty.
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Explosive, 1500), weapon.Damage);
+    }
+
+    [Theory]
+    [InlineData(ShellEffect.Repeated)]
+    [InlineData(ShellEffect.FromAbility)]
+    public void A_shell_hits_once_with_the_effect_it_names_or_the_one_its_ability_gives_it(ShellEffect effect)
+    {
+        ArcWeapon weapon = ReadMortar(effect: effect);
+
+        Assert.Equal(($"{Effect}.GE_Blast_C", new ArcAttackDamage(ArcDamageType.Explosive, 1500)), (Assert.Single(weapon.Ability.DamageEffects), weapon.Damage));
+    }
+
+    [Theory]
+    [InlineData(ShellEffect.BesideDefault, "script's own")]
+    [InlineData(ShellEffect.Two, "2 effects")]
+    public void A_shell_that_hits_more_than_once_is_not_supported(ShellEffect effect, string reason) =>
+        Assert.Contains(reason, Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(effect: effect)).Message, StringComparison.Ordinal);
+
+    [Fact]
+    public void A_mortar_that_neither_turns_its_gun_nor_fires_at_any_pitch_is_not_supported() =>
+        Assert.Contains("pitch", Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(freeInPitch: false)).Message, StringComparison.Ordinal);
+
+    private static ArcWeapon ReadMortar(bool freeInPitch = true, ShellEffect effect = ShellEffect.Own)
+    {
+        (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("ExplosiveDamage", GameplayModifierOperation.MultiplyAdditive, false, false, false, false,
+            freeInPitch, effect);
+        ArcCapability capability = new($"{Arc}.Arc_C", 4, "Mortar", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Mortar]), "UMortarProjectileAbility");
+        MortarReader reader = new(sources);
+        Assert.True(reader.Reads(capability));
+        return reader.Weapon(capability, new ArcAttackDamage(ArcDamageType.Explosive, 25), _ => []);
+    }
+
+    [Fact]
     public void A_shockwave_takes_its_values_from_the_state_machine_and_the_ability()
     {
         (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("ExplosiveDamage", GameplayModifierOperation.Override, false, false, true, false);
@@ -234,7 +309,7 @@ public sealed class ArcExplosionReaderTests
     private static ArcDamageModel Model() => new($"{Arc}.Arc_C", 1, [Part(0, "Root"), Part(1, "Frame", FrameTag), Part(2, "Hull", "Part.Decorator.ID.Hull")], [], []);
 
     private static (ItemSources Sources, Dictionary<string, CookedPackage> Packages) Sources(string attribute, GameplayModifierOperation operation, bool checksTeam, bool fromBall,
-        bool plain, bool bySpeed)
+        bool plain, bool bySpeed, bool freeInPitch = true, ShellEffect effect = ShellEffect.Own)
     {
         string[] sphere = ["Radius", .. fromBall ? new[] { "bUseSphericOcclusionSource" } : [], "DamageFalloffCurve", .. checksTeam ? new[] { "bCheckTeam" } : []];
         Dictionary<string, CookedPackage> packages = new(StringComparer.Ordinal)
@@ -252,6 +327,8 @@ public sealed class ArcExplosionReaderTests
                     .. Header(ShrapnelScript, "MuzzleSpeed", "ProjectileClass", "ShockwaveDamageEffect", "ShockwaveRadius"), .. BitConverter.GetBytes(15000.0),
                     .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(300.0), .. Trailer(),
                 ], [Effect]),
+            [Mortar] = Blueprint(Mortar, "GA_Mortar", Native(MortarScript), MortarSettings(freeInPitch), [Shell, Effect]),
+            [Shell] = ShellBlueprint(effect),
             [Shockwave] = Blueprint(Shockwave, "GA_Shockwave", Native(ShockwaveScript), Wave(), [Effect], extraNames: [FrameTag]),
             [Jump] = Blueprint(Jump, "GA_Jump", Native(JumpScript),
                 [
@@ -269,8 +346,11 @@ public sealed class ArcExplosionReaderTests
             [Turret] = Machine(plain),
             [Graph] = GraphMachine(),
         };
-        string[] scripts = [MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, SpeedScript, RamScript, ShrapnelScript, ShockwaveScript, JumpScript,
-            GeneratedClass, GraphStruct];
+        string[] scripts =
+        [
+            MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, SpeedScript,
+            RamScript, ShrapnelScript, MortarScript, DamageScript, ShellScript, ShockwaveScript, JumpScript, GeneratedClass, GraphStruct,
+        ];
         PackageCache cache = new(packages.GetValueOrDefault, scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
         return (new ItemSources(cache, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current), packages);
     }
@@ -305,6 +385,63 @@ public sealed class ArcExplosionReaderTests
             imports: [Native(ArcScript), Import(0, 0), Import(1, 0)],
             extraNames: [FrameTag],
             supers: new Dictionary<int, PackageObjectIndex> { [0] = Native(ArcScript) }));
+    }
+
+    /// <summary>The class default of the mortar ability: a launcher that fires at any pitch, but only a little to the side.</summary>
+    private static byte[] MortarSettings(bool freeInPitch)
+    {
+        const string Settings = "Parameters";
+        StructSchema schema = Schema(MortarScript);
+        StructSchema members = schema.At(IndexOf(schema, Settings)).Field!.Type.Struct!;
+        string[] set =
+        [
+            "ProjectileMaxSpeed", "WorldItemClass", "FiringAnglesSorted", "MaxAllowedAngle", "MuzzleForwardOffset", "bAimWithWeapon", "MaxDegreesFromWeaponForward", "bFreeInPitch",
+            "ImpactEffects", "NumAllowedTracesPerTrajectory", "bOverrideLocationWithLastKnown",
+        ];
+        return
+        [
+            .. Header(MortarScript, Settings), .. PropertyBlocks.Header([.. set.Select(member => IndexOf(members, member))]),
+            .. BitConverter.GetBytes(6000.0), .. BitConverter.GetBytes(-2),
+            .. BitConverter.GetBytes(2), .. BitConverter.GetBytes(35.0), .. BitConverter.GetBytes(10.0),
+            .. BitConverter.GetBytes(75.0), .. BitConverter.GetBytes(50.0), 0, .. BitConverter.GetBytes(20.0), (byte)(freeInPitch ? 1 : 0),
+            .. BitConverter.GetBytes(1), .. PropertyBlocks.Header(1), .. BitConverter.GetBytes(-3),
+            .. BitConverter.GetBytes(5), 1, .. Trailer(),
+        ];
+    }
+
+    /// <summary>The shell, whose damage component is a component template of the class.</summary>
+    private static CookedPackage ShellBlueprint(ShellEffect effect)
+    {
+        string[] exports = ["BP_Shell_C", "Default__BP_Shell_C", "Damage_GEN_VARIABLE"];
+        const int Blast = -2;
+        const int Other = -3;
+        (int? one, int inSet, bool given) = effect switch
+        {
+            ShellEffect.Repeated => (Blast, Blast, false),
+            ShellEffect.BesideDefault => ((int?)null, Blast, false),
+            ShellEffect.Two => (Blast, Other, false),
+            ShellEffect.FromAbility => (0, Other, true),
+            _ => (0, Blast, false),
+        };
+        string[] own = one is null ? [] : ["Server_ModifierEffect"];
+        // The set names one effect, with none removed.
+        byte[] damage =
+        [
+            .. Header(DamageScript,
+                ["Server_TargetType", .. own, "Server_ModifierEffects", "Server_InstigatorSource", "bServer_CanDamageInstigator"]),
+            .. BitConverter.GetBytes(-3), .. one is { } named ? BitConverter.GetBytes(named) : [],
+            .. BitConverter.GetBytes(0), .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(inSet), (byte)(given ? 1 : 0), 1, .. Trailer(),
+        ];
+        return CookedPackage.Parse(SyntheticArchives.Package(Shell,
+            [
+                (exports[0], PackageObjectIndex.Null, Native(GeneratedClass), 1, ClassBlock(0, [])),
+                (exports[1], PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 2, [.. PropertyBlocks.Header(), .. Trailer()]),
+                (exports[2], PackageObjectIndex.FromExport(0), Native(DamageScript), 0, damage),
+            ],
+            importedPackages: [Effect, Sphere],
+            importedHashes: [1],
+            imports: [Native(ShellScript), Import(0, 0), Import(1, 0)],
+            supers: new Dictionary<int, PackageObjectIndex> { [0] = Native(ShellScript) }));
     }
 
     /// <summary>A shockwave of 25 m that destroys the ARC's frame at its end; the name after the package's own is the frame's tag.</summary>
@@ -434,7 +571,7 @@ public sealed class ArcExplosionReaderTests
             ],
             importedPackages: imported,
             importedHashes: imported is null ? null : [1],
-            imports: calculation ? [super, Native(CalculationScript), Native(SpeedScript)] : imported is null ? [super] : [super, Import(0, 0)],
+            imports: calculation ? [super, Native(CalculationScript), Native(SpeedScript)] : [super, .. (imported ?? []).Select((_, package) => Import(package, 0))],
             extraNames: extraNames,
             supers: new Dictionary<int, PackageObjectIndex> { [0] = super }));
     }

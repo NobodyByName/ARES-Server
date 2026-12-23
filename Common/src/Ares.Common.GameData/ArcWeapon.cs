@@ -59,6 +59,14 @@ public sealed record ArcWeapon(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ArcMissile? Missile { get; init; }
 
+    /// <summary>How it aims when what it fires are shells in a high arc, each an actor that explodes where it hits; null for any other weapon.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcMortar? Mortar { get; init; }
+
+    /// <summary>Whether each of its shots is an actor that explodes where it hits, not a bullet.</summary>
+    [JsonIgnore]
+    public bool FiresMissiles => Missile is not null || Mortar is not null;
+
     /// <summary>
     /// How it fires at nearer targets, the nearest first, for a weapon whose state machine chooses by the target's distance;
     /// its own timing and pattern then are for a target farther than all of them. Null for any other weapon.

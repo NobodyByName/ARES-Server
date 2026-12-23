@@ -70,6 +70,11 @@ public sealed class ArcWeapons
             throw Invalid($"{where} needs a missile blast with a radius and falloff keys in order");
         }
 
+        if (weapon.Mortar is { } mortar && !Valid(mortar))
+        {
+            throw Invalid($"{where} needs a shell blast with a radius and falloff keys in order, angles with the steepest below 90 degrees, a shell radius and no negative count of traces");
+        }
+
         double within = 0;
         foreach (ArcRangeMode nearer in weapon.Nearer ?? [])
         {
@@ -86,6 +91,10 @@ public sealed class ArcWeapons
     private static bool Valid(ArcActivationPattern pattern) =>
         Positive(pattern.TimeBetweenActivations) && Positive(pattern.DesiredPatternDuration) && NonNegative(pattern.TimeBetweenActivationsRandomness)
         && pattern.NumberOfActivations >= 0 && Enum.IsDefined(pattern.Kind) && Enum.IsDefined(pattern.BurstType);
+
+    private static bool Valid(ArcMortar mortar) =>
+        ArcExplosionSets.Valid(mortar.Area) && Positive(mortar.ShellRadius) && mortar is { Traces: >= 0, Angles.Count: > 0, MaxDegrees: > 0 and < 90 }
+        && mortar.Angles.All(double.IsFinite);
 
     private static bool Positive(double value) => double.IsFinite(value) && value > 0;
 
