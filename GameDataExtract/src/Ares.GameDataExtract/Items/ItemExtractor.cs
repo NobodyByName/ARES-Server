@@ -24,6 +24,7 @@ internal sealed record ItemTables(
     SpreadSettings SpreadSettings,
     ImmutableArray<ShieldDefinition> Shields,
     ImmutableArray<HealingItemDefinition> HealingItems,
+    ImmutableArray<MeleeAttackDefinition> MeleeAttacks,
     ImmutableArray<PickupBody> PickupBodies,
     MenuItemTables Menu,
     ImmutableArray<string> ItemsDestroyedWithOwner);
@@ -61,6 +62,7 @@ internal static class ItemExtractor
             new WeaponHandlingReader(sources).Settings(),
             ItemDefinitionReaders.Shields(sources, classes, items),
             HealingItemReader.Read(sources, classes, items),
+            MeleeAttackReader.Read(sources, items),
             PickupBodyReader.Read(packages, items),
             MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)),
             PlayerDownedReader.ItemsDestroyedWithOwner(sources, items));

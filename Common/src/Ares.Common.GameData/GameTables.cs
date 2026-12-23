@@ -63,6 +63,9 @@ public static class GameTables
     /// <summary>Every healing item (<see cref="HealingItemDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string HealingItems = "healing-items.json";
 
+    /// <summary>Every attack of every melee item (<see cref="MeleeAttackDefinition"/>), by the item's usable index, then in the item's order.</summary>
+    public const string MeleeAttacks = "melee-attacks.json";
+
     /// <summary>
     /// The body each usable item falls with in the world (<see cref="PickupBody"/>), by usable index; an item without a
     /// pickup mesh, or whose mesh has no collision, has no row.

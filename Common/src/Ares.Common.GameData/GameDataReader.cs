@@ -50,6 +50,7 @@ internal static class GameDataReader
         AmmoTypes = directory.ReadTable(GameTables.AmmoTypes, s_json.String),
         Shields = directory.ReadTable(GameTables.Shields, s_json.ShieldDefinition),
         HealingItems = directory.ReadTable(GameTables.HealingItems, s_json.HealingItemDefinition),
+        MeleeAttacks = directory.ReadTable(GameTables.MeleeAttacks, s_json.MeleeAttackDefinition),
         PickupBodies = directory.Contains(GameTables.PickupBodies) ? directory.ReadTable(GameTables.PickupBodies, s_json.PickupBody) : [],
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),
         MenuCurrency = directory.ReadTable(GameTables.MenuCurrency, s_json.MenuItem),

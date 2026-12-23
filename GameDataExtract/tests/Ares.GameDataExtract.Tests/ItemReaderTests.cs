@@ -4,6 +4,7 @@ using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Registry;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.GameDataExtract.Tests;
@@ -85,6 +86,31 @@ public sealed class ItemReaderTests
                 false, false, false, false, false, false, true, null, null, HealingItemDefaults.FinishUseEffectSource),
             HealingItemReader.Definition(sources, "DA_Defib", "BP_Defib_C", "UDefibItem", empty, empty, null, null));
         Assert.Equal(240, HealingItemReader.Definition(sources, "DA_Integrated", "BP_Integrated_C", "UIntegratedDefibItem", empty, empty, null, null).Cooldown);
+    }
+
+    [Fact]
+    public void A_melee_attack_takes_the_script_defaults_for_the_members_it_does_not_store()
+    {
+        ItemSources sources = Sources();
+        PropertyBag tag = Bag(("TagName", "Ability.MeleeWeapon.Test.1"));
+        PropertyBag ahead = Bag(("Translation", new Vector3D(1.23456, -2, 3)));
+        PropertyBag left = Bag(("Translation", new Vector3D(1, -2, 3)), ("Rotation", new Quaternion(0, 0, -Math.Sqrt(0.5), Math.Sqrt(0.5))));
+
+        MeleeAttackDefinition plain = MeleeAttackReader.Definition(sources, "BP_Tool_C", Bag(("MeleeTag", tag)));
+        Assert.Equal((MeleeAttackDefaults.Damage, MeleeAttackDefaults.StaminaCost, MeleeAttackDefaults.SpeedScale, false),
+            (plain.Damage, plain.StaminaCost, plain.SpeedScale, plain.CanCombo));
+        Assert.Equal((MeleeAttackDefaults.MinimumPitch, MeleeAttackDefaults.MaximumPitch), (plain.MinimumPitch, plain.MaximumPitch));
+        Assert.Empty(plain.SwingPositions);
+
+        MeleeAttackDefinition stored = MeleeAttackReader.Definition(sources, "BP_Tool_C",
+            Bag(("MeleeTag", tag), ("Damage", 25f), ("TransitionToDamageTime", 0.25f), ("bCanCombo", true), ("MeleeSwingTransforms", new object[] { ahead, left })));
+        Assert.Equal(("BP_Tool_C", "Ability.MeleeWeapon.Test.1", 25.0, 0.25, true), (stored.ItemClass, stored.Tag, stored.Damage, stored.WindUpSeconds, stored.CanCombo));
+        Assert.Equal([new Vector3D(76.235, -2, 3), new Vector3D(1, -77, 3)], stored.SwingPositions);
+        Assert.Throws<InvalidDataException>(() => MeleeAttackReader.Definition(sources, "BP_Tool_C", Bag()));
+        return;
+
+        static PropertyBag Bag(params (string Name, object Value)[] members) =>
+            UntypedBag.Of(members.ToDictionary(member => member.Name, member => member.Value));
     }
 
     [Fact]

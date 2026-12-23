@@ -107,6 +107,30 @@ public sealed class GameDataRealTests
         (item.Kind, item.Amount, item.OverTime, item.Duration, item.HoldDuration);
 
     [RealDataFact]
+    public void The_raider_tool_has_every_melee_attack()
+    {
+        Dictionary<string, MeleeAttackDefinition> attacks = Data.Items.MeleeAttacksByClass[Names.RaiderTool.ItemClass].ToDictionary(attack => attack.Tag);
+
+        Assert.Equal(GameNames.MeleeAttackTags.All.Order(), attacks.Keys.Order());
+        Assert.Equal((25.0, 75.0, 20.0, true, 1.7),
+            Assert.Single(attacks.Values.Select(attack => (attack.Damage, attack.DamageRadius, attack.StaminaCost, attack.CanCombo, attack.MaximumDelaySeconds)).Distinct()));
+        Assert.Equal((-45.0, 45.0), Assert.Single(attacks.Values.Select(attack => (attack.MinimumPitch, attack.MaximumPitch)).Distinct()));
+        // The weapon's path covers the whole attack.
+        Assert.DoesNotContain(attacks.Values, attack => attack.SwingPositions.Count
+            < (attack.WindUpSeconds + attack.DamageSeconds + attack.RecoverySeconds) * MeleeAttackDefaults.SwingPositionsPerSecond);
+        Assert.Equal((0.5, 0.1, 1.0, 0.9, 1.0), Times(attacks[GameNames.MeleeAttackTags.Forward]));
+        Assert.Equal((0.5, 0.1, 1.0, 0.9, 1.0), Times(attacks[GameNames.MeleeAttackTags.Vertical]));
+        Assert.Equal((0.28, 0.1, 1.0, 0.7, 1.0), Times(attacks[GameNames.MeleeAttackTags.ForwardChained]));
+        Assert.Equal((0.4, 0.1, 1.0, 0.7, 1.0), Times(attacks[GameNames.MeleeAttackTags.VerticalChained]));
+        Assert.Equal((0.5, 0.1, 1.0, 1.4, 0.85), Times(attacks[GameNames.MeleeAttackTags.ExhaustedForward]));
+        Assert.Equal((0.4, 0.1, 1.0, 1.2, 0.85), Times(attacks[GameNames.MeleeAttackTags.ExhaustedVerticalChained]));
+        return;
+
+        static (double, double, double, double, double) Times(MeleeAttackDefinition attack) =>
+            (attack.WindUpSeconds, attack.DamageSeconds, attack.RecoverySeconds, attack.MinimumDelaySeconds, attack.SpeedScale);
+    }
+
+    [RealDataFact]
     public void The_network_tag_list_is_in_network_order_and_holds_the_tags_the_game_data_uses()
     {
         GameplayTagTable tags = Data.GameplayTags;

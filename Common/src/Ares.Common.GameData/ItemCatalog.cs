@@ -38,6 +38,8 @@ public sealed class ItemCatalog
         ShieldsByClass = GameDataIndex.Unique(Shields.Select(shield => (shield.ItemClass, shield)), "shield class", StringComparer.Ordinal);
         HealingItems = content.HealingItems;
         HealingItemsByTechnicalName = GameDataIndex.Unique(HealingItems.Select(item => (item.TechnicalName, item)), "healing item", StringComparer.Ordinal);
+        MeleeAttacksByClass = content.MeleeAttacks.GroupBy(attack => attack.ItemClass, StringComparer.Ordinal)
+            .ToDictionary(attacks => attacks.Key, attacks => attacks.ToImmutableArray(), StringComparer.Ordinal);
         PickupBodies = GameDataIndex.Unique(content.PickupBodies.Select(body => (body.Item, body)), "pickup body of item", StringComparer.Ordinal);
         Augments = content.Augments;
         AugmentsByTechnicalName = GameDataIndex.Unique(Augments.Select(augment => (augment.TechnicalName, augment)), "augment", StringComparer.Ordinal);
@@ -100,6 +102,9 @@ public sealed class ItemCatalog
 
     /// <summary>Healing items by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
     public IReadOnlyDictionary<string, HealingItemDefinition> HealingItemsByTechnicalName { get; }
+
+    /// <summary>The attacks of each melee item by class path (<see cref="ItemDefinition.ItemClass"/>), in the item's order.</summary>
+    public IReadOnlyDictionary<string, ImmutableArray<MeleeAttackDefinition>> MeleeAttacksByClass { get; }
 
     /// <summary>The body an item falls with in the world, by technical name; an item absent here has none known.</summary>
     public IReadOnlyDictionary<string, PickupBody> PickupBodies { get; }

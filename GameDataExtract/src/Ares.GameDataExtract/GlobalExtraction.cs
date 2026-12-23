@@ -230,6 +230,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.AmmoTypes, items.AmmoTypes, json.String);
         writer.WriteTable(GameTables.Shields, items.Shields, json.ShieldDefinition);
         writer.WriteTable(GameTables.HealingItems, items.HealingItems, json.HealingItemDefinition);
+        writer.WriteTable(GameTables.MeleeAttacks, items.MeleeAttacks, json.MeleeAttackDefinition);
         writer.WriteTable(GameTables.PickupBodies, items.PickupBodies, json.PickupBody);
         writer.WriteTable(GameTables.MenuAugments, items.Menu.Augments, json.MenuItem);
         writer.WriteTable(GameTables.MenuCurrency, items.Menu.Currency, json.MenuItem);
