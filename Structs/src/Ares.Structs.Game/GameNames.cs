@@ -325,6 +325,9 @@ public static partial class GameNames
 
         /// <summary>The skill that makes attacks with the Raider Tool cost less stamina (Effortless Swing).</summary>
         public const string MeleeStaminaCost = "CharacterSkillData.MeleeStaminaCostMultiplier";
+
+        /// <summary>The skill that lets a character strike with the gun in hand (Weapon Bash).</summary>
+        public const string FirearmBash = "CharacterSkillEffect.FirearmBash";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>
@@ -368,6 +371,9 @@ public static partial class GameNames
 
         /// <summary>Tag <c>Ability.BlockInput.Crouch.PendulumMove</c>.</summary>
         public const string AbilityBlockInputCrouchPendulumMove = "Ability.BlockInput.Crouch.PendulumMove";
+
+        /// <summary>Tag <c>Ability.BlockInput.Sprint.FirearmBash</c>.</summary>
+        public const string AbilityBlockInputSprintFirearmBash = "Ability.BlockInput.Sprint.FirearmBash";
 
         /// <summary>Tag <c>Ability.BlockInput.Sprint.PendulumMove</c>.</summary>
         public const string AbilityBlockInputSprintPendulumMove = "Ability.BlockInput.Sprint.PendulumMove";
@@ -486,7 +492,13 @@ public static partial class GameNames
         /// <summary>Tag <c>Status.Tumbling</c>.</summary>
         public const string StatusTumbling = "Status.Tumbling";
 
+        /// <summary>Tag <c>UI.SkillState.Active.FirearmBash</c>.</summary>
+        public const string UiSkillStateActiveFirearmBash = "UI.SkillState.Active.FirearmBash";
+
         /// <summary>Tag <c>UI.SkillState.Active.SprintBoost</c>.</summary>
         public const string UiSkillStateActiveSprintBoost = "UI.SkillState.Active.SprintBoost";
+
+        /// <summary>Tag <c>UI.SkillState.Available.FirearmBash</c>.</summary>
+        public const string UiSkillStateAvailableFirearmBash = "UI.SkillState.Available.FirearmBash";
     }
 }

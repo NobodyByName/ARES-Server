@@ -39,6 +39,7 @@ public sealed class GraphTagBits
         AbilityBlockFireSecondaryInteract = bitOf(GameNames.GraphTags.AbilityBlockFireSecondaryInteract);
         AbilityBlockFireSecondaryPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockFireSecondaryPendulumMove);
         AbilityBlockInputCrouchPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockInputCrouchPendulumMove);
+        AbilityBlockInputSprintFirearmBash = bitOf(GameNames.GraphTags.AbilityBlockInputSprintFirearmBash);
         AbilityBlockInputSprintPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockInputSprintPendulumMove);
         AbilityBlockJumpInteract = bitOf(GameNames.GraphTags.AbilityBlockJumpInteract);
         AbilityBlockKnockbackPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockKnockbackPendulumMove);
@@ -78,7 +79,9 @@ public sealed class GraphTagBits
         StatusImmunityDamagePendulumMove = bitOf(GameNames.GraphTags.StatusImmunityDamagePendulumMove);
         StatusScrambling = bitOf(GameNames.GraphTags.StatusScrambling);
         StatusTumbling = bitOf(GameNames.GraphTags.StatusTumbling);
+        UiSkillStateActiveFirearmBash = bitOf(GameNames.GraphTags.UiSkillStateActiveFirearmBash);
         UiSkillStateActiveSprintBoost = bitOf(GameNames.GraphTags.UiSkillStateActiveSprintBoost);
+        UiSkillStateAvailableFirearmBash = bitOf(GameNames.GraphTags.UiSkillStateAvailableFirearmBash);
     }
 
     /// <summary>Tag <c>Ability.Block.ContextInteract.PendulumMelee</c>.</summary>
@@ -119,6 +122,9 @@ public sealed class GraphTagBits
 
     /// <summary>Tag <c>Ability.BlockInput.Crouch.PendulumMove</c>.</summary>
     public GraphTagBit AbilityBlockInputCrouchPendulumMove { get; }
+
+    /// <summary>Tag <c>Ability.BlockInput.Sprint.FirearmBash</c>.</summary>
+    public GraphTagBit AbilityBlockInputSprintFirearmBash { get; }
 
     /// <summary>Tag <c>Ability.BlockInput.Sprint.PendulumMove</c>.</summary>
     public GraphTagBit AbilityBlockInputSprintPendulumMove { get; }
@@ -237,6 +243,12 @@ public sealed class GraphTagBits
     /// <summary>Tag <c>Status.Tumbling</c>.</summary>
     public GraphTagBit StatusTumbling { get; }
 
+    /// <summary>Tag <c>UI.SkillState.Active.FirearmBash</c>.</summary>
+    public GraphTagBit UiSkillStateActiveFirearmBash { get; }
+
     /// <summary>Tag <c>UI.SkillState.Active.SprintBoost</c>.</summary>
     public GraphTagBit UiSkillStateActiveSprintBoost { get; }
+
+    /// <summary>Tag <c>UI.SkillState.Available.FirearmBash</c>.</summary>
+    public GraphTagBit UiSkillStateAvailableFirearmBash { get; }
 }

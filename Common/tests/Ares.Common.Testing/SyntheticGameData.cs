@@ -264,7 +264,8 @@ public sealed class SyntheticGameData
         [
             GameNames.GraphTags.AbilityBlockEquipItemInteract, GameNames.GraphTags.AbilityBlockFirePrimaryInteract, GameNames.GraphTags.AbilityBlockFireSecondaryInteract,
             GameNames.GraphTags.AbilityBlockJumpInteract, GameNames.GraphTags.AbilityBlockReloadInteract, GameNames.GraphTags.StatusImmobilizedInteract,
-            GameNames.GraphTags.UiSkillStateActiveSprintBoost, GameNames.GraphTags.StatusExhausted,
+            GameNames.GraphTags.UiSkillStateActiveSprintBoost, GameNames.GraphTags.UiSkillStateActiveFirearmBash, GameNames.GraphTags.UiSkillStateAvailableFirearmBash,
+            GameNames.GraphTags.StatusExhausted,
             .. SyntheticSkills.Whistle.Effect.GrantedTags,
         ];
         string[] lower =

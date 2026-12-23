@@ -25,6 +25,9 @@ public readonly record struct WeaponInput(uint Frame, ulong Flags, ulong EquipTa
     public bool ToggleAimDown => (Flags & (1UL << FirearmProtocol.ToggleAimDownBit)) != 0;
     public bool ToggleAimDownBefore => (Flags & (1UL << FirearmProtocol.ToggleAimOldBit)) != 0;
 
+    /// <summary>Whether the control of the skill of the item in hand (a gun's bash) went down with this frame.</summary>
+    public bool SkillPressed => (Flags & (1UL << WeaponBashProtocol.SkillDownBit)) != 0 && (Flags & (1UL << WeaponBashProtocol.SkillOldBit)) == 0;
+
     /// <summary>Whether secondary use is held, by its own control or the one that toggles the aim.</summary>
     public bool AnySecondaryDown => SecondaryDown || ToggleAimDown;
 

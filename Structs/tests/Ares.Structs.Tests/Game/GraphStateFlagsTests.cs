@@ -10,7 +10,8 @@ public sealed class GraphStateFlagsTests
     [
         GameNames.GraphTags.AbilityBlockEquipItemInteract, GameNames.GraphTags.AbilityBlockFirePrimaryInteract, GameNames.GraphTags.AbilityBlockFireSecondaryInteract,
         GameNames.GraphTags.AbilityBlockJumpInteract, GameNames.GraphTags.AbilityBlockReloadInteract, GameNames.GraphTags.StatusImmobilizedInteract,
-        GameNames.GraphTags.UiSkillStateActiveSprintBoost, GameNames.GraphTags.StatusExhausted,
+        GameNames.GraphTags.UiSkillStateActiveSprintBoost, GameNames.GraphTags.UiSkillStateActiveFirearmBash, GameNames.GraphTags.UiSkillStateAvailableFirearmBash,
+        GameNames.GraphTags.StatusExhausted,
     ];
 
     [Fact]
@@ -26,7 +27,8 @@ public sealed class GraphStateFlagsTests
             | tags.AbilityBlockReloadPendulumMove.Mask, flags.BlockedActions);
         Assert.Equal(flags.BlockedActions | tags.AbilityBlockContextInteractPendulumMove.Mask | tags.AnimationPendulumDisplaySyncedPose.Mask
             | tags.AbilityDodgeRollActive.Mask, flags.DodgeRolling);
-        Assert.Equal(tags.UiSkillStateActiveSprintBoost.Mask | tags.StatusExhausted.Mask, flags.SimulatedUpper);
+        Assert.Equal(tags.UiSkillStateActiveSprintBoost.Mask | tags.UiSkillStateActiveFirearmBash.Mask | tags.UiSkillStateAvailableFirearmBash.Mask
+            | tags.StatusExhausted.Mask, flags.SimulatedUpper);
         Assert.Equal(1, tags.StatusExhausted.Word);
         Assert.Equal(1UL << (s_upper.Length - 1), tags.StatusExhausted.Mask);
     }

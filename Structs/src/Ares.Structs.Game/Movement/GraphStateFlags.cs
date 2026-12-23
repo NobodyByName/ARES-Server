@@ -44,7 +44,7 @@ public sealed class GraphStateFlags
         HeldItem = Lower(tags.AbilityZooming, tags.AbilityFirePrimaryPendulumWep);
         MeleeAttacking = Lower(tags.AbilityBlockDodgeRollPendulumMelee, tags.AbilityBlockVaultPendulumItem, tags.AbilityBlockEquipItemPendulumMelee,
             tags.AbilityBlockContextInteractPendulumMelee);
-        SimulatedUpper = Upper(tags.UiSkillStateActiveSprintBoost, tags.StatusExhausted);
+        SimulatedUpper = Upper(tags.UiSkillStateActiveSprintBoost, tags.UiSkillStateActiveFirearmBash, tags.UiSkillStateAvailableFirearmBash, tags.StatusExhausted);
         Swinging = Lower(tags.AbilityBlockEquipItemPendulumMove);
         SwingStaminaBlock = Lower(tags.AttributeStaminaBlockRechargePendulumMove);
         SwingJumpStarted = Lower(tags.AnimationAbilityJumpStarted);
@@ -65,7 +65,8 @@ public sealed class GraphStateFlags
         Scrambling = Lower(tags.StatusScrambling);
         Tumbling = Lower(tags.StatusTumbling);
         Simulated |= DownedNodeTags | DownedKnockbackBlock | DeathNodeTags | DeathClipTags | Scrambling | Tumbling | MeleeAttacking
-            | Lower(tags.AnimationPendulumStateDeathToDbno, tags.AnimationPendulumStateDbnoToBaseMove, tags.AttributeMovementHeavy, tags.AttributeMovementSuperHeavy);
+            | Lower(tags.AbilityBlockInputSprintFirearmBash, tags.AnimationPendulumStateDeathToDbno, tags.AnimationPendulumStateDbnoToBaseMove,
+                tags.AttributeMovementHeavy, tags.AttributeMovementSuperHeavy);
     }
 
     /// <summary>Tags the death node holds on every tick it runs after its first.</summary>
