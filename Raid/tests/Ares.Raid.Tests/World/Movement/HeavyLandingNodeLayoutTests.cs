@@ -124,6 +124,25 @@ public sealed class HeavyLandingNodeLayoutTests
     public void A_slide_while_a_landing_blends_out_takes_the_ground_nodes_place() =>
         AssertBlendsWhole(Left(), (layout, tick) => layout.Next(tick, tick <= 15 ? new SlideState(new Vector3D(500, 0, 0), 0, (int)tick) : null, tick == 15 ? 1 : 0));
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(20)]
+    [InlineData(40)]
+    public void Other_players_see_nodes_with_values_in_a_wall_run_while_a_landing_blends_out(uint length) =>
+        ObservedNodes.AllHaveValues(Moving((layout, tick) => layout.Next(tick, null, 0,
+            wallRun: tick == 0 ? WallRunNodeStep.Start : tick < length ? WallRunNodeStep.Running : tick == length ? WallRunNodeStep.Exit : WallRunNodeStep.None)));
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(8)]
+    public void Other_players_see_nodes_with_values_in_a_jump_off_a_vault_while_a_landing_blends_out(uint jump)
+    {
+        VaultNode vaulted = new(CharacterGraphLayout.IdBias + 11, 180, default, 0, Over: true, StepUp: false, default);
+        ObservedNodes.AllHaveValues(Moving((layout, tick) => layout.Next(tick, null, 0,
+            vault: tick == 0 ? VaultNodeStep.Start : tick == jump ? VaultNodeStep.JumpOff : tick < jump + 14 ? VaultNodeStep.Vaulting
+                : tick == jump + 14 ? VaultNodeStep.Exit : VaultNodeStep.None, vaulted: vaulted)));
+    }
+
     [Fact]
     public void The_landing_variables_hold_its_clip_heading_and_start_and_reach_other_players_whole()
     {
@@ -231,6 +250,20 @@ public sealed class HeavyLandingNodeLayoutTests
 
         layout = layout.Next(Start + 10, null, 0, landing: new HeavyLandingNodeStep(HeavyLandingNodeAction.Exit));
         return layout.Next(Start + 11, null, 0).Next(Start + 12, null, 0);
+    }
+
+    // The states of a move that starts while a landing blends out.
+    private static List<CharacterState> Moving(Func<NodeLayout, uint, NodeLayout> next)
+    {
+        NodeLayout layout = Left();
+        List<CharacterState> states = [];
+        for (uint tick = 0; tick < 80; tick++)
+        {
+            layout = next(layout, tick);
+            states.Add(new CharacterState(Start + 13 + tick, default, false) { Nodes = layout });
+        }
+
+        return states;
     }
 
     // On every tick of a move, the transitions blend into one another from the active one on, and between nodes that hold values.

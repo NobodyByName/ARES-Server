@@ -638,7 +638,7 @@ internal sealed partial class PlayerPawnFrames
         long timeOffset = TimeOffsetAt(player.Raid, tick, now);
         double world = player.Raid.WorldSeconds(now);
         PawnInteraction? shown = _shown is { } interaction ? OnCharacterClock(interaction.At(world)) : null;
-        (_observedNodes, character) = _observedNodes.Apply(character, tick, shown, _shown?.Node, _shown is { } lining && world >= lining.Interaction.AlignedAt);
+        (_observedNodes, character) = _observedNodes.Apply(character with { Nodes = character.Nodes.Observed }, tick, shown, _shown?.Node, _shown is { } lining && world >= lining.Interaction.AlignedAt);
         member.Publish(new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)),
             [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, timeOffset, shown)
         {

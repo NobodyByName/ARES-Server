@@ -24,7 +24,7 @@ globalThis.AresContent = {
               "name": "Dodge rolls and vaults",
               "id": "dodge-vault",
               "status": "working",
-              "note": "Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid, and so is jumping or dropping off a vault. A vault the server does not find itself costs no stamina, which is an assumption."
+              "note": "Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid, and so is jumping or dropping off a vault, whose animation other players do not see. A vault the server does not find itself costs no stamina, which is an assumption."
             },
             {
               "name": "Riding ziplines",
@@ -8022,7 +8022,7 @@ globalThis.AresContent = {
               "name": "Wall Climb",
               "technical": "DA_CharacterSkill_WallClimb",
               "status": "present",
-              "note": "A sprinting jump at a wall runs up it, onto its edge when that is in reach; not yet shown in a live run."
+              "note": "A sprinting jump at a wall runs up it, onto its edge when that is in reach. Other players see the raider move, but not the wall run animation; not yet shown in a live run."
             },
             {
               "name": "Wall Leap Distance Oct Tree",

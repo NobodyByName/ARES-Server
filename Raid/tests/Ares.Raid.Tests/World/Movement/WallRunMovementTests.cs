@@ -44,6 +44,8 @@ public sealed class WallRunMovementTests
         Assert.InRange(run[^1].Velocity.X, -WallRunParameters.FallOffSpeed, -1);
         CharacterState last = states[Last - 2];
         Assert.Equal((false, 0.0), (last.Body!.Value.Airborne, Math.Round(last.Position.Z)));
+        ObservedNodes.AllHaveValues(states.Values);
+        Assert.Contains(run, state => ObservedNodes.Missing(state).Count > 0);
     }
 
     [Theory]
@@ -139,6 +141,7 @@ public sealed class WallRunMovementTests
         Assert.Equal((Edge, false, null), (Math.Round(last.Position.Z), last.Body!.Value.Airborne, last.Nodes.WallRun));
         Assert.True(last.Position.X > WallFace);
         Assert.Equal(last.Nodes.GroundSlot, last.Nodes.ActiveSlot);
+        ObservedNodes.AllHaveValues(states.Values);
     }
 
     [Fact]
@@ -185,6 +188,7 @@ public sealed class WallRunMovementTests
         Assert.Equal((false, 0.0, null, null), (last.Body!.Value.Airborne, Math.Round(last.Position.Z), last.Nodes.WallRun, last.Nodes.VaultJump));
         Assert.True(last.Position.X < WallFace - 300);
         Assert.Equal(last.Nodes.GroundSlot, last.Nodes.ActiveSlot);
+        ObservedNodes.AllHaveValues(states.Values);
     }
 
     [Theory]
@@ -239,6 +243,7 @@ public sealed class WallRunMovementTests
         {
             layout = layout.Next(tick, null, 0, vault: VaultNodeStep.Vaulting);
             Assert.NotNull(layout.VaultJump);
+            Assert.Equal(layout.VaultJump.Value.Node, layout.Observed.ActiveSlot);
         }
 
         layout = layout.Next(tick++, null, 0, vault: VaultNodeStep.Exit);

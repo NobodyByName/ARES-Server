@@ -46,6 +46,16 @@ public sealed class VaultJumpMovementTests
     }
 
     [Fact]
+    public void Other_players_see_nodes_with_values_all_through_a_jump()
+    {
+        Dictionary<uint, CharacterState> spring = Run(s_wall, s_spring, Full, 0, MovementButtons.Jump, spring: true);
+        ObservedNodes.AllHaveValues(spring.Values);
+        Assert.Contains(spring.Values, state => ObservedNodes.Missing(state).Count > 0);
+        ObservedNodes.AllHaveValues(Run(s_block, MovementSkills.None, Back, 0, MovementButtons.Jump, spring: false).Values);
+        ObservedNodes.AllHaveValues(Run(s_block, MovementSkills.None, 0, 0, MovementButtons.Crouch, spring: false).Values);
+    }
+
+    [Fact]
     public void Without_the_skill_a_jump_press_on_top_does_nothing()
     {
         Dictionary<uint, CharacterState> states = Run(s_wall, MovementSkills.None, Full, 0, MovementButtons.Jump, spring: true);

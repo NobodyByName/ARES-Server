@@ -92,7 +92,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-69"></a>Unlock Field Craft Oct Tree | Not implemented | Can be unlocked, but there is no crafting in raids yet. |
 | <a id="content-root-8-1-70"></a>Vault Spring Oct Tree | Present | Lets a raider jump on from the top of what it vaults, and off a wall it runs up; not yet shown in a live run. |
 | <a id="content-root-8-1-71"></a>Walking Stamina Regen Oct Tree | Not assessed |  |
-| <a id="content-root-8-1-72"></a>Wall Climb | Present | A sprinting jump at a wall runs up it, onto its edge when that is in reach; not yet shown in a live run. |
+| <a id="content-root-8-1-72"></a>Wall Climb | Present | A sprinting jump at a wall runs up it, onto its edge when that is in reach. Other players see the raider move, but not the wall run animation; not yet shown in a live run. |
 | <a id="content-root-8-1-73"></a>Wall Leap Distance Oct Tree | Present | Makes a jump off a wall during a vault up to half again as fast; not yet shown in a live run. |
 | <a id="content-root-8-1-74"></a>Armor Break Free Dodge Roll | Not assessed |  |
 | <a id="content-root-8-1-75"></a>Bonus Field Craft Recipes | Not assessed |  |
