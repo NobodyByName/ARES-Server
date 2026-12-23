@@ -1416,6 +1416,7 @@ public static class FunctionNames
     public const string MulticastModdingSound = "Multicast_ModdingSound";
     public const string MulticastNextLandingImpact = "Multicast_NextLandingImpact";
     public const string MulticastOnCraftingSuccess = "Multicast_OnCraftingSuccess";
+    public const string MulticastOnImpulse = "Multicast_OnImpulse";
     public const string MulticastOnSimpleAction = "Multicast_OnSimpleAction";
     public const string MulticastPlayItemFloatToInventory = "Multicast_PlayItemFloatToInventory";
     public const string MulticastSendAnimationHitReactData = "Multicast_SendAnimationHitReactData";

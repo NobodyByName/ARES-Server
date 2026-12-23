@@ -1918,7 +1918,7 @@ internal static class GameReplicationPropertiesPart7
     ];
 }
 
-/// <summary>Entries 0 to 127 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 0 to 126 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart0
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
@@ -2022,6 +2022,7 @@ internal static class GameReplicationClassesPart0
                 new FunctionSchema("ClientOnStageTimeAnnouncement", (FunctionFlags)0x50000D0U, ["/Script/Angelscript.GameModeAnnouncementComponent.ClientOnStageTimeAnnouncement.Data"]),
                 new FunctionSchema("ClientOnWorldActivityAnnouncement", (FunctionFlags)0x50000D0U, ["/Script/Angelscript.GameModeAnnouncementComponent.ClientOnWorldActivityAnnouncement.AnnouncementData"]),
             ], 0xCAAAEE3EU),
+        new("/Script/Angelscript.GrenadeWorldItem", (ClassFlags)0xC40804U, "/Script/Angelscript.WorldItem", [], [], 0xF461108AU),
         new("/Script/Angelscript.HealthComponent", (ClassFlags)0xE40804U, "/Script/Angelscript.HealthComponentInterface", ["/Script/Angelscript.HealthComponent.Armor", "/Script/Angelscript.HealthComponent.RepairOverTimeState", "/Script/Angelscript.HealthComponent.EquipChargeUpState", "/Script/Angelscript.HealthComponent.ArmoredZone", "/Script/Angelscript.HealthComponent.OngoingHealOverTimeTargetValue", "/Script/Angelscript.HealthComponent.bAlwaysDBNOOnDeath"],
             [
                 new FunctionSchema("Client_TakeDamage", (FunctionFlags)0x50000D0U, ["/Script/Angelscript.HealthComponent.Client_TakeDamage.Data"]),
@@ -2205,6 +2206,10 @@ internal static class GameReplicationClassesPart0
         new("/Script/Angelscript.SpawnOrchestrator", (ClassFlags)0xC40804U, "/Script/EmbarkGameplay.PreloadableEmbarkActor", [], [], 0x4BE6F5AU),
         new("/Script/Angelscript.StandardInteractionComponent", (ClassFlags)0xE40804U, "/Script/Angelscript.BaseInteractionComponent", ["/Script/Angelscript.StandardInteractionComponent.InteractionType", "/Script/Angelscript.StandardInteractionComponent.HoldDuration", "/Script/Angelscript.StandardInteractionComponent.InteractionServerHoldStartedTime", "/Script/Angelscript.StandardInteractionComponent.bPersistHoldProgress", "/Script/Angelscript.StandardInteractionComponent.PersistedTime", "/Script/Angelscript.StandardInteractionComponent.RequiredItems", "/Script/Angelscript.StandardInteractionComponent.RequiredSkill", "/Script/Angelscript.StandardInteractionComponent.bEquipRaiderToolDuringInitialization", "/Script/Angelscript.StandardInteractionComponent.AlignmentTime", "/Script/Angelscript.StandardInteractionComponent.bUseAnimationContainer", "/Script/Angelscript.StandardInteractionComponent.bIsContinuousInteractionActive"], [], 0x791E97DBU),
         new("/Script/Angelscript.SyncedEmoteInteraction", (ClassFlags)0xE40804U, "/Script/Angelscript.StandardInteractionComponent", [], [], 0x791E97DBU),
+        new("/Script/Angelscript.TarragonBouncingGrenadeWorldItem", (ClassFlags)0xC40804U, "/Script/Angelscript.GrenadeWorldItem", [],
+            [
+                new FunctionSchema("Multicast_OnImpulse", (FunctionFlags)0x40D0U, []),
+            ], 0xF461108AU),
         new("/Script/Angelscript.TetherSystem", (ClassFlags)0xC40804U, "/Script/EmbarkGlobalActorInterface.EmbarkGlobalActor", ["/Script/Angelscript.TetherSystem.Tethers"], [], 0x9B27B250U),
         new("/Script/Angelscript.TraversableLine", (ClassFlags)0xC40804U, "/Script/Angelscript.TraversableLineInterface", ["/Script/Angelscript.TraversableLine.EndAttachmentComponent", "/Script/Angelscript.TraversableLine.EndAttachmentActor", "/Script/Angelscript.TraversableLine.bNeedsDynamicCalculations"], [], 0x7ABEA4ADU),
         new("/Script/Angelscript.TraversableLineInterface", (ClassFlags)0xC40805U, "/Script/EmbarkGameplay.EmbarkActor", [], [], 0x4BE6F5AU),
@@ -2222,17 +2227,17 @@ internal static class GameReplicationClassesPart0
         new("/Script/AngelscriptGAS.AngelscriptAbilitySystemComponent", (ClassFlags)0x30F018A4U, "/Script/GameplayAbilities.AbilitySystemComponent", [], [], 0x3F0AE0B2U),
         new("/Script/AngelscriptGAS.AngelscriptAttributeSet", (ClassFlags)0x307008A0U, "/Script/GameplayAbilities.AttributeSet", [], [], 0x0U),
         new("/Script/CoreUObject.Object", (ClassFlags)0x304808A1U, null, [], [], 0x0U),
-        new("/Script/CoreUObject.Package", (ClassFlags)0x304800A0U, "/Script/CoreUObject.Object", [], [], 0x0U),
-        new("/Script/EmbarkAbilitySystem.EmbarkAbilitySystemComponent", (ClassFlags)0x30F018A4U, "/Script/AngelscriptGAS.AngelscriptAbilitySystemComponent", [], [], 0x3F0AE0B2U),
-        new("/Script/EmbarkAbilitySystem.EmbarkAbilitySystemComponent_MinimalReplication", (ClassFlags)0x30F018A4U, "/Script/EmbarkAbilitySystem.EmbarkAbilitySystemComponent", [], [], 0x3F0AE0B2U),
     ];
 }
 
-/// <summary>Entries 128 to 192 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 127 to 194 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart1
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
     [
+        new("/Script/CoreUObject.Package", (ClassFlags)0x304800A0U, "/Script/CoreUObject.Object", [], [], 0x0U),
+        new("/Script/EmbarkAbilitySystem.EmbarkAbilitySystemComponent", (ClassFlags)0x30F018A4U, "/Script/AngelscriptGAS.AngelscriptAbilitySystemComponent", [], [], 0x3F0AE0B2U),
+        new("/Script/EmbarkAbilitySystem.EmbarkAbilitySystemComponent_MinimalReplication", (ClassFlags)0x30F018A4U, "/Script/EmbarkAbilitySystem.EmbarkAbilitySystemComponent", [], [], 0x3F0AE0B2U),
         new("/Script/EmbarkAbilitySystem.EmbarkAttributeSet", (ClassFlags)0x307008A0U, "/Script/AngelscriptGAS.AngelscriptAttributeSet", [], [], 0x0U),
         new("/Script/EmbarkCharacter.EmbarkCharacterBase", (ClassFlags)0x30D008A4U, "/Script/Engine.Character", ["/Script/EmbarkCharacter.EmbarkCharacterBase.bInfiniteAmmo", "/Script/EmbarkCharacter.EmbarkCharacterBase.TeamId", "/Script/EmbarkCharacter.EmbarkCharacterBase.BlackBoardReplicationPtr"], [], 0x35578B12U),
         new("/Script/EmbarkConstructable.ConstructableServiceComponentBase", (ClassFlags)0x30F008A5U, "/Script/Engine.ActorComponent", [], [], 0xCAAAEE3EU),

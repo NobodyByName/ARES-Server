@@ -57,6 +57,7 @@ public static class ClassPaths
     public const string GadgetItem = "/Script/Angelscript.GadgetItem";
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
     public const string GameplayAbilityItem = "/Script/Angelscript.GameplayAbilityItem";
+    public const string GrenadeWorldItem = "/Script/Angelscript.GrenadeWorldItem";
     public const string HealthComponent = "/Script/Angelscript.HealthComponent";
     public const string HealthComponentInterface = "/Script/Angelscript.HealthComponentInterface";
     public const string IEmoteComponentInterface = "/Script/Angelscript.IEmoteComponentInterface";
@@ -136,6 +137,7 @@ public static class ClassPaths
     public const string SpawnOrchestrator = "/Script/Angelscript.SpawnOrchestrator";
     public const string StandardInteractionComponent = "/Script/Angelscript.StandardInteractionComponent";
     public const string SyncedEmoteInteraction = "/Script/Angelscript.SyncedEmoteInteraction";
+    public const string TarragonBouncingGrenadeWorldItem = "/Script/Angelscript.TarragonBouncingGrenadeWorldItem";
     public const string TetherSystem = "/Script/Angelscript.TetherSystem";
     public const string TraversableLine = "/Script/Angelscript.TraversableLine";
     public const string TraversableLineInterface = "/Script/Angelscript.TraversableLineInterface";
