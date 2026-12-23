@@ -155,12 +155,13 @@ public sealed class ArcSelfDestruct
 
                 return false;
             case ArcSelfDestructPhase.Ready:
-                if (Passed(now, Explosion.ReadySeconds))
+                if (!Passed(now, Explosion.ReadySeconds))
                 {
-                    Enter(now, ArcSelfDestructPhase.Activated, _states.Shot);
-                    _sent = 0;
+                    return false;
                 }
 
+                Enter(now, ArcSelfDestructPhase.Activated, _states.Shot);
+                _sent = 0;
                 return false;
             case ArcSelfDestructPhase.Activated:
                 if (Passed(now, Explosion.TimerSeconds))

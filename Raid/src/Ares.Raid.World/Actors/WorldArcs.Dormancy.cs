@@ -69,15 +69,7 @@ public sealed partial class WorldArcs
     {
         Vector3D at = Pose(arc).Location;
         double reach = !IsWreck(arc) && motion.Awareness?.DormantDistance is { } own ? own : arc.Class.NetCullDistance + DormancyMargin;
-        foreach (ArcSensedPlayer player in players)
-        {
-            if (ArcRoutes.Distance(at, player.Location) <= reach)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return players.Any(player => ArcRoutes.Distance(at, player.Location) <= reach);
     }
 
     // Whether an ARC sleeps on: one that noticed something, or that something pushed, wakes up.

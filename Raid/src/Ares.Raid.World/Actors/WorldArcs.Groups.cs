@@ -56,7 +56,7 @@ public sealed partial class WorldArcs
         if (movement.GroundHeight is not null)
         {
             ArcPost? post = start?.Post ?? (spawner.Posts.Count == 0 ? null : spawner.Posts[random.Next(spawner.Posts.Count)]);
-            Vector3D floor = post is not null ? post.Location : Beside(movement, start?.Location ?? StartPlace(movement, spawner.Location, collision), collision);
+            Vector3D floor = post?.Location ?? Beside(movement, start?.Location ?? StartPlace(movement, spawner.Location, collision), collision);
             WorldArc settled = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), floor, default) { Spawner = spawner };
             return Settle(settled, movement, spawner.Yaw * Math.PI / 180, collision, random.Next(), post);
         }

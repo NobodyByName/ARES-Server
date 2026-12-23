@@ -88,7 +88,7 @@ public sealed class FireballTests
         yard.Run(2);
         Assert.Equal(landed, yard.Landed);
         Assert.Equal(ArcAnimationPlayMode.Backward, yard.Animations[FireballArc.WeaponsAnimation].PlayMode);
-        Assert.Equal([(uint)FireballArc.RootPartId, FireballArc.CenterAxisPartId, FireballArc.LeftArmPartId, FireballArc.RightArmPartId],
+        Assert.Equal([FireballArc.RootPartId, FireballArc.CenterAxisPartId, FireballArc.LeftArmPartId, FireballArc.RightArmPartId],
             yard.Arcs.Health(yard.Arc)!.Debris.Entries.Select(entry => entry.Id & 0xFF).Order().ToArray());
     }
 

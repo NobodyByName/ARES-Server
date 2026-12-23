@@ -16,8 +16,8 @@ namespace Ares.GameDataExtract.Enemies;
 /// </summary>
 internal sealed class DamageEffectReader
 {
-    /// <summary>The script effect that runs the damage calculation; it stores no more than the effect it derives from.</summary>
-    public const string DefaultDamageEffect = "/Script/Angelscript.PioneerDefaultDamageEffect";
+    // The script effect that runs the damage calculation; it stores no more than the effect it derives from.
+    private const string DefaultDamageEffect = "/Script/Angelscript.PioneerDefaultDamageEffect";
 
     // The magnitude calculation that gives the share of its wanted speed an ARC has, 1 at most.
     private const string SpeedCalculation = "/Script/Angelscript.PioneerVelocityDamageModMagnitudeCalculation";

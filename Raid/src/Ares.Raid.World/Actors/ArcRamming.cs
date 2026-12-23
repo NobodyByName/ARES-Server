@@ -109,12 +109,13 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
         _rushes = Charging || (_rushes && ground.Ball.Speed > ground.ChaseSpeed);
         if (_run.Idle)
         {
-            if (_eager && situation.Free && Ready(now, situation))
+            if (!_eager || !situation.Free || !Ready(now, situation))
             {
-                _eager = false;
-                _run.Start(now, situation.Target, situation.TargetLocation);
+                return;
             }
 
+            _eager = false;
+            _run.Start(now, situation.Target, situation.TargetLocation);
             return;
         }
 

@@ -171,6 +171,7 @@ public sealed class ArcContentTests : IDisposable
         File.WriteAllText(Path.Combine(_directory, AresContent.ArcsFolder, $"{arc}.json"), document.ToJsonString());
         Assert.Contains($"{arc} ", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         Assert.Contains(problem, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        return;
 
         JsonObject Read(string name) => JsonNode.Parse(File.ReadAllText(Path.Combine(_directory, AresContent.ArcsFolder, $"{name}.json")))!.AsObject();
     }

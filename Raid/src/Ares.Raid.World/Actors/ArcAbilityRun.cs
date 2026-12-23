@@ -59,8 +59,8 @@ internal sealed class ArcAbilityRun(ArcAbility ability, double windUpSeconds, do
     private double _phaseAt;
     private Vector3D _location;
 
-    /// <summary>Where it is.</summary>
-    public ArcAbilityPhase Phase { get; private set; }
+    // Where it is.
+    private ArcAbilityPhase Phase { get; set; }
 
     /// <summary>Whether the ability works; its owner says so when it starts it.</summary>
     public bool Works { get; set; }

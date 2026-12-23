@@ -88,8 +88,8 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
     /// <summary>Its angular velocity about the world axes, in radians per second.</summary>
     public Double3 Spin { get; private set; }
 
-    /// <summary>The perch it climbs to or hangs on.</summary>
-    public ArcPerch? Perch { get; private set; }
+    // The perch it climbs to or hangs on.
+    private ArcPerch? Perch { get; set; }
 
     /// <summary>Whether something stopped it on its latest step on the ground.</summary>
     public bool Blocked { get; private set; }
@@ -289,13 +289,8 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
     private void Move(Double3 move, double step)
     {
         Double3 lifted = _foot with { Z = _foot.Z + profile.StepHeight + profile.Height };
-        if (collision?.SweepSphere(lifted.ToVector3D(), (lifted + move).ToVector3D(), Girth, Channel, CollisionComplexity.Simple) is not null)
-        {
-            Stop();
-            return;
-        }
-
-        if (Floor(lifted + move, profile.StepHeight + profile.Height + profile.MaxDrop, out Double3 normal) is not { } floor)
+        if (collision?.SweepSphere(lifted.ToVector3D(), (lifted + move).ToVector3D(), Girth, Channel, CollisionComplexity.Simple) is not null
+            || Floor(lifted + move, profile.StepHeight + profile.Height + profile.MaxDrop, out Double3 normal) is not { } floor)
         {
             Stop();
             return;
@@ -371,13 +366,16 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
         Double3 normal = Double3.From(hit.Normal);
         At += hit.StartPenetrating ? normal * hit.PenetrationDepth : move.Normalized() * Math.Max(0, hit.Distance - 0.5);
         double into = Double3.Dot(velocity, normal);
-        if (into < 0 && normal.Z >= _leastFloor)
+        if (into >= 0)
         {
-            Land(Double3.From(hit.Point));
             return;
         }
 
-        if (into < 0)
+        if (normal.Z >= _leastFloor)
+        {
+            Land(Double3.From(hit.Point));
+        }
+        else
         {
             Velocity = velocity - (normal * (into * (1 + Bounce)));
         }
@@ -402,13 +400,13 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
     private Double3 Square(Double3 wanted)
     {
         Double3 ahead = wanted - (Up * Double3.Dot(wanted, Up));
-        if (ahead.LengthSquared() < 1e-6)
+        if (ahead.LengthSquared() >= 1e-6)
         {
-            Double3 other = Math.Abs(Up.X) < 0.9 ? new Double3(1, 0, 0) : new Double3(0, 1, 0);
-            ahead = other - (Up * Double3.Dot(other, Up));
+            return ahead.Normalized();
         }
 
-        return ahead.Normalized();
+        Double3 other = Math.Abs(Up.X) < 0.9 ? new Double3(1, 0, 0) : new Double3(0, 1, 0);
+        return (other - (Up * Double3.Dot(other, Up))).Normalized();
     }
 
     private static double Angle(Double3 from, Double3 to) => Math.Acos(Math.Clamp(Double3.Dot(from, to), -1, 1)) * 180 / Math.PI;

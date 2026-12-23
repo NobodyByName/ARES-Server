@@ -230,15 +230,18 @@ internal sealed class ArcFlameControl
             return;
         }
 
-        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || distance > Profile.MaxDistance))
+        if (!forced)
         {
-            return;
-        }
+            if (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || distance > Profile.MaxDistance)
+            {
+                return;
+            }
 
-        if (!forced && !situation.Steady)
-        {
-            Ready = true;
-            return;
+            Ready = !situation.Steady;
+            if (Ready)
+            {
+                return;
+            }
         }
 
         _pattern = _ranInCombat ? 0 : Math.Max(Math.Min(_states.Patterns.Count, Flame.Patterns.Count) - 1, 0);

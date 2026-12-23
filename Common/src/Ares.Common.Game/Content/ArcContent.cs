@@ -231,13 +231,13 @@ internal static class ArcContent
     // A post of a spawner, or null when one of its places or its rotation is not three finite numbers.
     private static ArcPost? Post(ArcPostDocument? post)
     {
-        if (Triple(post?.Location) is not { } location || Triple(post!.Rotation) is not { } rotation || post.GuardPoints is null)
+        if (Triple(post?.Location) is not { } location || Triple(post!.Rotation) is not { } rotation)
         {
             return null;
         }
 
         List<Vector3D> guards = [];
-        foreach (IReadOnlyList<double>? point in post.GuardPoints)
+        foreach (IReadOnlyList<double> point in post.GuardPoints)
         {
             if (Triple(point) is not { } guard)
             {
