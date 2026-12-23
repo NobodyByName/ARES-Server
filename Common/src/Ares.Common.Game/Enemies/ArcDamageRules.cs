@@ -43,6 +43,10 @@ public sealed record ArcDamageProfile(
 /// Share of a launcher round's damage the frame of an ARC larger than the blast takes. The game damages only the parts in
 /// the blast's reach, each by its distance; this estimate stands for them.
 /// </param>
+/// <param name="MeleeFrameShare">
+/// Share of a melee hit's damage the ARC's frame takes. The game damages the part the weapon struck; this estimate stands
+/// for it.
+/// </param>
 public sealed record ArcDamageRules(
     FrozenDictionary<ArcResistanceGroup, ArcResistances> Resistances,
     FrozenDictionary<ArcResistanceGroup, ArcPropagation> Propagation,
@@ -51,7 +55,8 @@ public sealed record ArcDamageRules(
     double ExplosiveScale,
     double IneffectiveShare,
     double MaxFalloff,
-    double LargeArcBlastShare)
+    double LargeArcBlastShare,
+    double MeleeFrameShare)
 {
     private static readonly ArcResistances s_none = new(0, 0, 0, 0);
     private static readonly ArcPropagation s_nothing = new(0, 0);

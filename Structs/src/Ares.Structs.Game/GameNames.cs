@@ -194,6 +194,9 @@ public static partial class GameNames
         /// <summary>The damage cue of a heavy landing's fall damage: its hit reaction's damage type tag and the executed gameplay cue's tag.</summary>
         public const string GameplayCueDamageFall = "GameplayCue.Damage.Fall";
 
+        /// <summary>The damage cue of a melee hit: its hit reaction's damage type tag and the executed gameplay cue's tag.</summary>
+        public const string GameplayCueDamageMelee = "GameplayCue.Damage.Melee";
+
         /// <summary>
         /// The damage cue of what a consumable item causes: the damage type tag of each heal of a healing item's heal over time.
         /// </summary>

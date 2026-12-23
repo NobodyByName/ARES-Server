@@ -281,7 +281,7 @@ globalThis.AresContent = {
               "name": "Melee",
               "id": "melee",
               "status": "present",
-              "note": "The Raider Tool swings, uses up stamina and is shown to other players, but hits nothing yet; untested in a live raid."
+              "note": "The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits; untested in a live raid. Which part of an ARC it hits is not known, so its frame takes the damage."
             },
             {
               "name": "Throwables",

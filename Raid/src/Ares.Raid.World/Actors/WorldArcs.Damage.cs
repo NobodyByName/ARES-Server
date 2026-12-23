@@ -34,6 +34,9 @@ public enum ArcDeathCause
     /// <summary>Lightning broke its frame.</summary>
     Lightning,
 
+    /// <summary>A player's melee attack broke its frame.</summary>
+    Struck,
+
     /// <summary>An operator destroyed it.</summary>
     Operator,
 }
@@ -59,7 +62,7 @@ public readonly record struct ArcDamageCounts(int Hits, int Collisions, int Part
 /// <param name="At">Raid clock.</param>
 public sealed record ArcDamageTaken(WorldArc Arc, ArcDeathCause Cause, uint Instigator, double FrameDamage, bool Destroyed, double At);
 
-/// <summary>The damage the raid's ARCs take: bullets, collisions, self-destruct and operator commands, and their deaths.</summary>
+/// <summary>The damage the raid's ARCs take: bullets, melee attacks, collisions, self-destruct and operator commands, and their deaths.</summary>
 public sealed partial class WorldArcs
 {
     /// <summary>Name of the log line of each damage event.</summary>

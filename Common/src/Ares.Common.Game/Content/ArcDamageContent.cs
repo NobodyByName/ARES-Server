@@ -13,7 +13,8 @@ internal sealed record ArcDamageDocument(
     [property: JsonPropertyName("preferParentPropagation")] ArcPropagationDocument PreferParentPropagation,
     [property: JsonPropertyName("ineffectiveShare")] double IneffectiveShare,
     [property: JsonPropertyName("maxFalloff")] double MaxFalloff,
-    [property: JsonPropertyName("largeArcBlastShare")] double LargeArcBlastShare);
+    [property: JsonPropertyName("largeArcBlastShare")] double LargeArcBlastShare,
+    [property: JsonPropertyName("meleeFrameShare")] double MeleeFrameShare);
 
 /// <summary>A value for each resistance group.</summary>
 internal sealed record ResistanceGroupsDocument<T>(
@@ -110,9 +111,14 @@ internal static class ArcDamageContent
             throw invalid("largeArcBlastShare must be from 0 to 1");
         }
 
+        if (document.MeleeFrameShare is not (>= 0 and <= 1))
+        {
+            throw invalid("meleeFrameShare must be from 0 to 1");
+        }
+
         return new ArcDamageRules(resistances.ToFrozenDictionary(), propagation.ToFrozenDictionary(),
             Propagation(document.PreferParentPropagation, "preferParentPropagation", invalid), explosive.Factor, explosive.Scale, document.IneffectiveShare,
-            document.MaxFalloff, document.LargeArcBlastShare);
+            document.MaxFalloff, document.LargeArcBlastShare, document.MeleeFrameShare);
     }
 
     /// <summary>Checks an ARC's damage profile: finite collision damage of zero or more, positive self-destruct times.</summary>

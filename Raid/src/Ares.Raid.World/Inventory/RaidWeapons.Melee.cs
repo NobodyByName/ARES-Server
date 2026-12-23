@@ -14,10 +14,20 @@ public sealed partial class RaidWeapons
 {
     private readonly Dictionary<uint, MeleeSwing> _swingByFrame = [];
     private MeleeSwing _swing = MeleeSwing.Resting;
+    private MeleeStroke? _stroke;
     private uint _swungFrame;
 
     /// <summary>The Raider Tool's attack after the latest applied input.</summary>
     public MeleeSwing Swing => _swing;
+
+    /// <summary>What the Raider Tool hits along with the latest applied input, once: a repeated input hits nothing again.</summary>
+    /// <returns>The stroke, or null when the tool does not hit or its stroke was taken.</returns>
+    public MeleeStroke? TakeStroke()
+    {
+        MeleeStroke? stroke = _stroke;
+        _stroke = null;
+        return stroke;
+    }
 
     // What the attack does to its holder's movement: nothing while the tool does not run.
     private MeleeMovement? SwingMovement => _swungFrame != 0 && _swungFrame == _frame
@@ -28,6 +38,7 @@ public sealed partial class RaidWeapons
     private void UpdateSwing(WeaponInput input, uint frame, HandState hand, MoodInput mood)
     {
         MeleeSwing before = _swing;
+        _stroke = null;
         if (!ToolInHand(hand))
         {
             _swing = _swing.PutAway();
@@ -36,6 +47,7 @@ public sealed partial class RaidWeapons
         {
             MeleeInput controls = new(SnapHookUse.Time(frame + 1), input.FirePressed, input.AnySecondaryPressed, input.FireBlocked || mood.FireBlocked, mood.Exhausted);
             _swing = _swing.Step(controls, _items.RaiderToolAttacks);
+            _stroke = _swing.Stroke(controls.Time, _items.RaiderToolAttacks);
             _swungFrame = frame;
         }
 

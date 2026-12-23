@@ -151,6 +151,7 @@ public sealed partial class RaidWorld
         ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports, GameData.Data.ArcShrapnel);
         FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
         Rounds = new LaunchedRounds(Arcs, Collision, PlayerStartCapsule.Group, GameData.PlayerHitZones, SensedPlayers, ApplyRound);
+        MeleeHits = new MeleeHits(this);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit));
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, lootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
             GameData.Items.PickupBodies);
@@ -269,7 +270,7 @@ public sealed partial class RaidWorld
 
     // What ARCs perceive of the characters in the raid: those whose movement is known, that have not left and have not
     // vanished, with their life state (ARCs drop downed and dead ones).
-    private List<ArcSensedPlayer> SensedPlayers()
+    internal List<ArcSensedPlayer> SensedPlayers()
     {
         List<ArcSensedPlayer> sensed = [];
         foreach (RaidPlayer player in Players)
@@ -550,6 +551,9 @@ public sealed partial class RaidWorld
 
     /// <summary>The rounds the players' launchers fired. Called on the game loop only.</summary>
     public LaunchedRounds Rounds { get; }
+
+    /// <summary>The hits of the players' melee attacks. Called on the game loop only.</summary>
+    public MeleeHits MeleeHits { get; }
 
     /// <summary>The bullet hits the raid's players reported.</summary>
     public BulletHits BulletHits { get; } = new();

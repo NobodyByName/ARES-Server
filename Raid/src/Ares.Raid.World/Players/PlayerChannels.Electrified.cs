@@ -1,7 +1,9 @@
 using Ares.Raid.Transport;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 
 namespace Ares.Raid.World.Players;
 
@@ -73,5 +75,9 @@ public sealed partial class PlayerChannels
         WeaponInput controls = stunned || held ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
         _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || (movement?.EquipBlocked ?? false), stunned || held || (movement?.ReloadBlocked ?? false),
             movement?.MoodInput ?? default, _input.Aim(input.Frame), _input.Pellets(input.Frame));
+        if (_member.Weapons.TakeStroke() is { } stroke && movement is { Latest: var state } && _input.Yaw(input.Frame) is { } yaw && _input.Pitch(input.Frame) is { } pitch)
+        {
+            _raid.MeleeHits.Land(_member, stroke, new MeleePose(state.Position, state.Stance is CharacterStance.Crouch or CharacterStance.Slide, yaw, pitch));
+        }
     }
 }

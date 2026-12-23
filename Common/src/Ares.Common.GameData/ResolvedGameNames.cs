@@ -58,6 +58,7 @@ public sealed class ResolvedGameNames
         ExplosiveDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageExplosive);
         BluntDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageBlunt);
         FallDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageFall);
+        MeleeDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageMelee);
         PoisonDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamagePoison);
         ThermalDamageTag = resolver.Tag(data.GameplayTags, GameNames.BurningTags.ThermalDamage);
         BiteDamageTag = resolver.Tag(data.GameplayTags, GameNames.GrabbedTags.BiteDamage);
@@ -169,6 +170,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The damage cue of a heavy landing's fall damage (<see cref="GameNames.NetworkTags.GameplayCueDamageFall"/>).</summary>
     public NetGameplayTag FallDamageTag { get; }
+
+    /// <summary>The damage cue of a melee hit (<see cref="GameNames.NetworkTags.GameplayCueDamageMelee"/>).</summary>
+    public NetGameplayTag MeleeDamageTag { get; }
 
     /// <summary>The damage cue of a healing item's heal over time (<see cref="GameNames.NetworkTags.GameplayCueDamagePoison"/>).</summary>
     public NetGameplayTag PoisonDamageTag { get; }

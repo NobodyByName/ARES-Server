@@ -79,7 +79,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-3-3"></a>ARC spawning | Working | Raids fill the map with the ARCs that ARES has. Killed groups come back and drop in from the sky. Operators can also place ARCs by command. |
 | <a id="content-root-0-3-4"></a>Looting ARC wrecks | Working | Every ARC, one container per wreck. What they hold is a guess operators can edit. Without experience for searching. |
 | <a id="content-root-0-3-5"></a>PvP damage | Present | Bullets hurt, down and kill other players, squadmates included; not yet shown in a live run. |
-| <a id="content-root-0-3-6"></a>Melee | Present | The Raider Tool swings, uses up stamina and is shown to other players, but hits nothing yet; untested in a live raid. |
+| <a id="content-root-0-3-6"></a>Melee | Present | The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits; untested in a live raid. Which part of an ARC it hits is not known, so its frame takes the damage. |
 | <a id="content-root-0-3-7"></a>Throwables | Not implemented |  |
 | <a id="content-root-0-3-8"></a>Deployables and traps | Not implemented |  |
 | <a id="content-root-0-3-9"></a>Gadgets | Working | Snap Hook only. |

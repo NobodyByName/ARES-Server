@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -85,6 +86,30 @@ public readonly record struct MeleeSwing
     /// <summary>The item after it has left the character's hand: its attack ends, a waiting one keeps waiting.</summary>
     /// <returns>The state.</returns>
     public MeleeSwing PutAway() => this with { Phase = MeleeAttackPhase.Idle, StartedAt = 0, StaminaCost = 0 };
+
+    /// <summary>What the attack hits along on the tick that led to this state.</summary>
+    /// <param name="time">Simulation time at the end of that tick, in time units.</param>
+    /// <param name="attacks">The item's attacks.</param>
+    /// <returns>The stroke, or null while the attack does not hit or when the item does not have it.</returns>
+    public MeleeStroke? Stroke(long time, IReadOnlyList<MeleeAttackDefinition> attacks)
+    {
+        ArgumentNullException.ThrowIfNull(attacks);
+        string? running = Attack;
+        if (Phase != MeleeAttackPhase.Damage || attacks.FirstOrDefault(candidate => candidate.Tag == running) is not { SwingPositions.Count: > 0 } attack)
+        {
+            return null;
+        }
+
+        long elapsed = time - StartedAt + Offset;
+        return new MeleeStroke(attack, StartedAt, Place(attack, elapsed - PawnBlackboard.TimePerTick), Place(attack, elapsed));
+    }
+
+    // Where the sphere that hits is some time units into an attack.
+    private static Vector3D Place(MeleeAttackDefinition attack, long elapsed)
+    {
+        double place = Math.Round(Seconds(elapsed) * attack.SpeedScale * MeleeAttackDefaults.SwingPositionsPerSecond, MidpointRounding.AwayFromZero);
+        return attack.SwingPositions[(int)Math.Clamp(place, 0, attack.SwingPositions.Count - 1)];
+    }
 
     // The attack that waits starts. It costs what the attack it follows says, as the game looks the cost up before it changes
     // the attack.
