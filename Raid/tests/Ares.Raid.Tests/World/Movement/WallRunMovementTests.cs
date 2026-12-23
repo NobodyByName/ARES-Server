@@ -124,10 +124,14 @@ public sealed class WallRunMovementTests
     }
 
     [Fact]
-    public void A_run_that_reaches_the_edge_vaults_it()
+    public void A_run_that_reaches_the_edge_vaults_it_when_the_client_asks()
     {
-        CharacterState[] run = Runs(Simulate(s_low, s_runner, floor: Pit), out Dictionary<uint, CharacterState> states);
-        CharacterState vault = states[run[^1].Frame + 1];
+        CharacterState[] unasked = Runs(Simulate(s_low, s_runner, floor: Pit), out Dictionary<uint, CharacterState> without);
+        Assert.All(without.Values, state => Assert.Null(state.Vault));
+        uint asked = unasked.First(state => Edge - state.Position.Z < 150).Frame;
+        CharacterState[] run = Runs(Simulate(s_low, s_runner, floor: Pit, vaultAsked: asked), out Dictionary<uint, CharacterState> states);
+        Assert.Equal(asked - 1, run[^1].Frame);
+        CharacterState vault = states[asked];
         Assert.False(run[^1].WallRun!.Value.Finished);
         Assert.True(vault is { Vault.Ticks: 1, WallRun: null });
         Assert.Equal(WallRunParameters.VaultBlendSeconds, vault.Vault!.Value.EntryBlendSeconds);
@@ -135,6 +139,26 @@ public sealed class WallRunMovementTests
         Assert.Equal((Edge, false, null), (Math.Round(last.Position.Z), last.Body!.Value.Airborne, last.Nodes.WallRun));
         Assert.True(last.Position.X > WallFace);
         Assert.Equal(last.Nodes.GroundSlot, last.Nodes.ActiveSlot);
+    }
+
+    [Fact]
+    public void Grabbing_a_zipline_ends_the_run()
+    {
+        uint grab = Runs(Simulate(s_high, s_runner), out _)[5].Frame;
+        CharacterState[] run = Runs(Simulate(s_high, s_runner, grab: grab), out Dictionary<uint, CharacterState> states);
+        Assert.Equal((grab, true), (run[^1].Frame, run[^1].WallRun!.Value.Finished));
+        Assert.Null(states[Last - 2].Nodes.WallRun);
+    }
+
+    [Fact]
+    public void A_snap_hook_does_not_pull_a_character_off_its_run()
+    {
+        CharacterState[] plain = Runs(Simulate(s_high, s_runner), out _);
+        SnapHookTarget target = new(new Vector3D(0, 0, 500), SnapHookUse.Time(plain[3].Frame), 1000, 0);
+        Assert.Contains(Simulate(s_high, MovementSkills.None, target: target).Values, state => state.SnapHook.Pull is not null);
+        CharacterState[] run = Runs(Simulate(s_high, s_runner, target: target), out _);
+        Assert.Equal(plain.Length, run.Length);
+        Assert.All(run, state => Assert.Null(state.SnapHook.Pull));
     }
 
     [Theory]
@@ -270,10 +294,11 @@ public sealed class WallRunMovementTests
 
     // A character that sprints at the wall, jumps and asks for a run in the air; for a press it steers away a tick before.
     private static Dictionary<uint, CharacterState> Simulate(CollisionWorld world, MovementSkills skills, bool asks = true,
-        MovementButtons airButtons = MovementButtons.Sprint, bool exhausted = false, uint? press = null, Func<uint, Vector3D>? reported = null, double floor = 0)
+        MovementButtons airButtons = MovementButtons.Sprint, bool exhausted = false, uint? press = null, Func<uint, Vector3D>? reported = null, double floor = 0,
+        uint? vaultAsked = null, uint? grab = null, SnapHookTarget? target = null)
     {
         Vector3D from = new(100, 0, floor);
-        CharacterState state = new(0, from, false);
+        CharacterState state = new CharacterState(0, from, false) with { SnapHook = SnapHookUse.None with { Target = target } };
         if (exhausted)
         {
             state = state with { Stamina = state.Stamina with { Stamina = 0, Exhausted = true } };
@@ -281,6 +306,11 @@ public sealed class WallRunMovementTests
 
         PlayerMovement movement = PlayerMovement.From(TestGameData.Data, TestGameData.Dam, Start, state, 0, world,
             reported is null ? double.PositiveInfinity : 3, skills);
+        if (grab is { } grabbed)
+        {
+            movement.Ride(grabbed, 0);
+        }
+
         return ScriptedClient.Deliver(movement, Script, ScriptedClient.InOrder(Start + 3, Last)).ToDictionary(after => after.Frame);
 
         ScriptedFrame Script(uint frame) => new(reported?.Invoke(frame) ?? from,
@@ -288,7 +318,7 @@ public sealed class WallRunMovementTests
             frame == press ? MovementButtons.Jump | MovementButtons.Sprint
                 : frame == Jump ? MovementButtons.Jump | MovementButtons.Sprint
                 : frame > Jump ? airButtons : MovementButtons.Sprint,
-            asks && frame > Jump ? 1UL << WallRunParameters.RequestBit : 0);
+            (asks && frame > Jump ? 1UL << WallRunParameters.RequestBit : 0) | (frame == vaultAsked ? 1UL << VaultParameters.RequestBit : 0));
     }
 
     private static CollisionWorld Level(float floor, float edge) => ScriptedClient.World((new Vector3D(0, 0, floor - 10), new Vector3(8000, 8000, 10)),

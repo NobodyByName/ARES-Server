@@ -19,7 +19,7 @@ public sealed partial class CharacterSimulation
         VaultDefinitionSet? vaults, bool electrified, double runScale) =>
         _skills.WallRun && !State.Exhausted && _world is not null && State.Body is { Airborne: true, Touching: false } body
             && (input.Flags & (1UL << WallRunParameters.RequestBit)) != 0 && movement.Buttons.HasFlag(MovementButtons.Sprint)
-            && State is { Vault: null, WallRun: null, Roll: null, Slide: null, HeavyLandingTicks: 0 }
+            && State is { Vault: null, WallRun: null, Roll: null, Slide: null, Zipline: null, HeavyLandingTicks: 0 }
             && WallRunMovement.Start(_world, Center(body), _vaultCapsule, body.FallVelocity, FlatGroundMovement.Direction(movement, yaw)) is { } run
                 ? StepWallRun(input, movement, run, body, _world, yaw, pitch, seconds, vaults, electrified, runScale)
                 : null;
@@ -35,6 +35,11 @@ public sealed partial class CharacterSimulation
     private CharacterState StepWallRun(CharacterInput input, MovementInput movement, WallRunState run, BodyState body, CollisionWorld world, double yaw,
         double pitch, double seconds, VaultDefinitionSet? vaults, bool electrified, double runScale)
     {
+        if (State.Zipline is not null)
+        {
+            return EndWallRun(run, State.Velocity);
+        }
+
         if (WallRunMovement.Follow(world, Center(body), _vaultCapsule, run) is not { } next)
         {
             return EndWallRun(run, WallRunMovement.FallOff(run, State.Velocity));
@@ -66,8 +71,8 @@ public sealed partial class CharacterSimulation
             return EndWallRun(next, State.Velocity);
         }
 
-        // The run looks for a vault on every tick, as from the ground.
-        if (vaults is not null && FindVault(vaults, body with { Airborne = false }, InputDirection.Forward, yaw, pitch) is { } vault)
+        // The client asks for the vaults on its way, which start as from the ground.
+        if (vaults is not null && VaultDetection.Requested(input) && FindVault(vaults, body with { Airborne = false }, InputDirection.Forward, yaw, pitch) is { } vault)
         {
             vault = run.Ticks > 0 ? vault with { EntryBlendSeconds = WallRunParameters.VaultBlendSeconds } : vault;
             return StepVaultPath(input, movement, vault, VaultNode.Of(_data, world, vault, vaults), body, yaw, seconds, electrified, runScale);

@@ -585,7 +585,7 @@ public sealed partial class CharacterSimulation
     /// <param name="frame">Input frame of the tick.</param>
     /// <returns>Whether the pull starts.</returns>
     public bool PullStarts(uint frame) =>
-        State is { SnapHook.Pull: null, Vaulting: false, Roll: null, Stance: not CharacterStance.Slide } && SnapHookMovement.CanStart(State.SnapHook.Target, SnapHookUse.Time(frame));
+        State is { SnapHook.Pull: null, Vaulting: false, WallRun: null, Roll: null, Stance: not CharacterStance.Slide } && SnapHookMovement.CanStart(State.SnapHook.Target, SnapHookUse.Time(frame));
 
     /// <summary>
     /// A tick pulled by the Snap Hook (<see cref="SnapHookMovement"/>): the pull starts on its first tick, then steps
