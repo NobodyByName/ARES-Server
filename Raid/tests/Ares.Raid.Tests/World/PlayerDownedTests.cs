@@ -266,7 +266,7 @@ public sealed class PlayerDownedTests
     [Fact]
     public void Other_players_see_the_downed_status_tags_health_and_interactions_then_the_death()
     {
-        ScriptedPlayer first = new();
+        ScriptedPlayer first = new(loadout: InventoryTests.StandardLoadout());
         ScriptedPlayer second = new(first, 43);
         first.Possess();
         second.Possess();
@@ -280,8 +280,10 @@ public sealed class PlayerDownedTests
 
         // The character's attribute set was created on the other client when the character showed up.
         HealthAttributes up = HealthAttributes.Of(vitals);
+        WeightAttributes weight = WeightAttributes.Of(first.Member.Inventory, first.Member.Skills);
+        Assert.NotEqual(0, weight.Weight);
         StaminaAttributes resting = StaminaAttributes.Default with { RechargeRate = (float)StaminaParameters.StillRechargeRate };
-        Assert.Equal(1, Count(second, Bunches.Actor(0, state.ObservedAttributeSetCreation(downed, up, resting).Write)));
+        Assert.Equal(1, Count(second, Bunches.Actor(0, state.ObservedAttributeSetCreation(downed, up, weight, resting).Write)));
 
         // Going down is one bunch, in the game's order: life state, health, tag counts, knockout and revive interactions.
         Assert.True(vitals.Down());
@@ -291,7 +293,7 @@ public sealed class PlayerDownedTests
         Assert.Equal(1, Count(second, Bunches.Actor(0, writer =>
         {
             state.PawnStatusContent(PlayerStateStatus.Dbno).Write(writer);
-            state.ObservedAttributesContent(downed, down, up, false).Write(writer);
+            state.ObservedAttributesContent(downed, down, up).Write(writer);
             state.TagCountChange(downed, [], Tags(data.StatusEffect.GrantedTags)).Write(writer);
             state.DownedInteractionContent(interactions.Knockout, false, CurrentInteractionState.Idle).Write(writer);
             state.DownedInteractionContent(interactions.Revive, false, CurrentInteractionState.Idle).Write(writer);
@@ -305,7 +307,7 @@ public sealed class PlayerDownedTests
         Assert.Equal(1, Count(second, Bunches.Actor(0, writer =>
         {
             state.PawnStatusContent(PlayerStateStatus.Dead).Write(writer);
-            state.ObservedAttributesContent(downed, HealthAttributes.Of(vitals), down, true).Write(writer);
+            state.ObservedAttributesContent(downed, HealthAttributes.Of(vitals), down, (weight with { Weight = 0 }, weight)).Write(writer);
             state.TagCountChange(downed, [], Tags(GameNames.DownedTags.DeadEffectGrantedTags)).Write(writer);
             state.DownedInteractionContent(interactions.Knockout, false, CurrentInteractionState.Disabled).Write(writer);
             state.DownedInteractionContent(interactions.Revive, false, CurrentInteractionState.Disabled).Write(writer);

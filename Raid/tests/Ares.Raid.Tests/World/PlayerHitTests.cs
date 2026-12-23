@@ -311,7 +311,7 @@ public sealed class PlayerHitTests
         StableSubobjectContent content = StableSubobjectContent.Read(new BitReader(reaction.Payload, reaction.PayloadBits));
         Assert.Contains(first.Sent, bunch => bunch.Channel == pawnChannel
             && bunch.Payload.AsSpan().SequenceEqual(Bunches.Actor(pawnChannel, second.Raid.State.ObservedAttributesContent(second.Player, HealthAttributes.Of(second.Member.Vitals),
-                HealthAttributes.Of(second.Member.Vitals) with { Health = (float)second.Member.Vitals.MaxHealth }, false).Write).Payload));
+                HealthAttributes.Of(second.Member.Vitals) with { Health = (float)second.Member.Vitals.MaxHealth }).Write).Payload));
         HitReactCall react = HitReactCall.Read(Assert.Single(HealthComponentCalls.ReadBlock(content.Content)), TestGameData.Raid.Data.GameplayTags.NetIndexBits);
         Assert.Equal((10.0, 0UL, true, (NetGameplayTag?)TestGameData.Raid.Data.Names.BulletDamageTag), (react.Damage, react.CausedBy.Guid, react.SkipLocalCauser, react.DamageTypeTag));
     }

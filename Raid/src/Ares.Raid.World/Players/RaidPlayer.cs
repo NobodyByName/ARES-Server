@@ -105,6 +105,12 @@ public sealed class RaidPlayer
     /// </summary>
     public StaminaProfile Stamina { get; set; }
 
+    /// <summary>
+    /// The carried weight and carrying limit as the player's own client was last shown them, which other players see too;
+    /// null until it was. Its load follows from it (<see cref="PlayerChannels.LoadOf"/>).
+    /// </summary>
+    public WeightAttributes? CarriedWeight { get; set; }
+
     /// <summary>The stamina the player's character has left, which a new connection of the player goes on with; null until it has moved.</summary>
     public StaminaState? StaminaLeft { get; set; }
 

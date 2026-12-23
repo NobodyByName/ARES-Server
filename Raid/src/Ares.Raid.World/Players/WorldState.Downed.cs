@@ -1,5 +1,4 @@
 using Ares.Structs.Game.Characters;
-using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
@@ -187,50 +186,70 @@ public sealed partial class WorldState
     }
 
     /// <summary>
-    /// Creates the character attribute set on another client's copy of the character when it shows up, with the health
-    /// and stamina values (which every client gets).
+    /// Creates the character attribute set on another client's copy of the character when it shows up, with the health,
+    /// weight and stamina values (which every client gets).
     /// </summary>
     /// <param name="player">The observed player.</param>
     /// <param name="health">The health values.</param>
+    /// <param name="weight">The carried weight and carrying limit; null leaves them at their defaults.</param>
     /// <param name="stamina">The stamina values.</param>
     /// <returns>The construction block.</returns>
-    public DynamicSubobjectContent ObservedAttributeSetCreation(WorldPlayer player, HealthAttributes health, StaminaAttributes stamina)
+    public DynamicSubobjectContent ObservedAttributeSetCreation(WorldPlayer player, HealthAttributes health, WeightAttributes? weight, StaminaAttributes stamina)
     {
         ArgumentNullException.ThrowIfNull(player);
         Dictionary<string, object?> values = [];
         SetHealth(values, health);
+        if (weight is { } carried)
+        {
+            SetCreatedWeight(values, carried);
+        }
+
         SetCreatedStamina(values, stamina);
         return new DynamicSubobjectContent(player.AttributeSets[CharacterAttributeSetIndex], _imports.Classes[ClassPaths.PioneerCharacterAttributeSet],
             Replication.Encode(ClassPaths.PioneerCharacterAttributeSet, values, Objects([])), null);
     }
 
     /// <summary>
-    /// The character attribute set's change on another client's copy of the character: the health values that changed, no
-    /// carried weight once the character is dead, and an electric shock's slow as it starts or ends.
+    /// The character attribute set's change on another client's copy of the character: the health and weight values that
+    /// changed, and the speed its load or an electric shock leaves it.
     /// </summary>
     /// <param name="player">The observed player.</param>
     /// <param name="health">The health values.</param>
     /// <param name="before">The health values the client has.</param>
-    /// <param name="noWeight">Whether the carried weight goes to zero.</param>
-    /// <param name="slowed">Whether an electric shock slows the character; null leaves its speed attribute unsent.</param>
+    /// <param name="weight">The carried weight and carrying limit, with the ones the client has, if any; null leaves them unsent.</param>
+    /// <param name="maxSpeed">The speed attribute's current value; null leaves it unsent.</param>
     /// <returns>The attribute set's content.</returns>
-    public StableSubobjectContent ObservedAttributesContent(WorldPlayer player, HealthAttributes health, HealthAttributes before, bool noWeight,
-        bool? slowed = null)
+    public StableSubobjectContent ObservedAttributesContent(WorldPlayer player, HealthAttributes health, HealthAttributes before,
+        (WeightAttributes Now, WeightAttributes? Before)? weight = null, float? maxSpeed = null)
     {
         ArgumentNullException.ThrowIfNull(player);
         Dictionary<string, object?> values = [];
         SetHealth(values, health, before);
-        if (noWeight)
+        if (weight is { } carried)
         {
-            SetAttribute(values, PropertyNames.Weight, 0);
+            SetWeight(values, carried.Now, carried.Before);
         }
 
-        if (slowed is { } slow)
+        if (maxSpeed is { } speed)
         {
-            SetMaxSpeed(values, slow ? ElectrifiedEffects.SlowMaxSpeedModifier : MovementModifierParameters.StartingMaxSpeedModifier);
+            SetMaxSpeed(values, speed);
         }
 
         return new StableSubobjectContent(player.AttributeSets[CharacterAttributeSetIndex], Replication.Encode(ClassPaths.PioneerCharacterAttributeSet, values, Objects([])));
+    }
+
+    // The carried weight and the carrying limit, or the one that differs from what the client has.
+    private static void SetWeight(Dictionary<string, object?> values, WeightAttributes weight, WeightAttributes? before)
+    {
+        if (before is not { } limit || !limit.MaxWeight.Equals(weight.MaxWeight) || !limit.BaseMaxWeight.Equals(weight.BaseMaxWeight))
+        {
+            SetAttribute(values, PropertyNames.MaxWeight, weight.BaseMaxWeight, weight.MaxWeight);
+        }
+
+        if (before is not { } had || !had.Weight.Equals(weight.Weight))
+        {
+            SetAttribute(values, PropertyNames.Weight, weight.Weight);
+        }
     }
 
     private static int CharacterAttributeSetIndex => CharacterDefaults.AttributeSets.Select(set => set.Class).ToList().IndexOf(ClassPaths.PioneerCharacterAttributeSet);

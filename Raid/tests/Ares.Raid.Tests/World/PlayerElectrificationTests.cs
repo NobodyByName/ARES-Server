@@ -184,7 +184,7 @@ public sealed class PlayerElectrificationTests
         Assert.Equal((GameNames.ElectrifiedTags.StunGrantedTags.Count, 1), (stun.Length, immunity.Length));
         ChannelBunch start = Bunches.Actor(0, writer =>
         {
-            state.ObservedAttributesContent(shocked, health, health, false, true).Write(writer);
+            state.ObservedAttributesContent(shocked, health, health, maxSpeed: ElectrifiedEffects.SlowMaxSpeedModifier).Write(writer);
             state.TagCountChange(shocked, [], stun).Write(writer);
         });
         Assert.Equal((1, 0), (Count(second, start), Count(first, start)));
@@ -194,7 +194,7 @@ public sealed class PlayerElectrificationTests
         Assert.True(first.Member.Electrification.IsImmune(first.Raid.WorldSeconds(at)));
         Assert.Equal(1, Count(second, Bunches.Actor(0, writer =>
         {
-            state.ObservedAttributesContent(shocked, health, health, false, false).Write(writer);
+            state.ObservedAttributesContent(shocked, health, health, maxSpeed: 1).Write(writer);
             state.TagCountChange(shocked, stun, immunity).Write(writer);
         })));
 

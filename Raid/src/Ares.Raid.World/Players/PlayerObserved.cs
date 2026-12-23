@@ -214,24 +214,25 @@ internal sealed class PlayerObserved : IPlayerFamily
         };
     }
 
-    // The linked character gets its appearance and its attribute set, created with its health and stamina values as every
+    // The linked character gets its appearance and its attribute set, created with its health, weight and stamina values as every
     // client has them.
     private static ObservedPlayer ShowObservedPawn(RaidWorld raid, ReliableSender sender, WorldPlayer other, RaidPlayer member, int channel, ObservedPlayer observed,
         PlayerMotion motion, PlayerAppearance? look)
     {
         HealthAttributes health = HealthAttributes.Of(member.Vitals);
+        WeightAttributes? weight = ObservedLife.WeightOf(member);
         StaminaAttributes stamina = StaminaOf(motion);
         return observed with
         {
             Stage = ObservedStage.Visible,
             Look = look,
             HitCursor = member.Hits.End,
-            Life = ObservedLife.Opened(health),
+            Life = ObservedLife.Opened(health, weight),
             Stamina = new ShownStamina(stamina),
             Keys =
             [
                 sender.Queue(Bunches.Actor(channel, raid.State.AppearanceContent(other, look).Write)),
-                sender.Queue(Bunches.Actor(channel, raid.State.ObservedAttributeSetCreation(other, health, stamina).Write)),
+                sender.Queue(Bunches.Actor(channel, raid.State.ObservedAttributeSetCreation(other, health, weight, stamina).Write)),
             ],
         };
     }

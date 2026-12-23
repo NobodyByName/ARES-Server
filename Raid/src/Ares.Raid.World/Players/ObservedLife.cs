@@ -1,4 +1,5 @@
 using Ares.Raid.Transport;
+using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
@@ -9,43 +10,53 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// Another player's life state as one client was shown it: the character's life state, the tags its downed, dead,
-/// electrified and burning effects grant in its tag counts, its health attributes and whether it is slowed (its attribute set is
-/// created on the client when the character shows up) and its knockout, revive and loot interactions' states (named to
+/// electrified, burning and heavy-load effects grant in its tag counts, its health, weight and speed attributes (its attribute
+/// set is created on the client when the character shows up) and its knockout, revive and loot interactions' states (named to
 /// the client with the character's links).
 /// </summary>
 /// <param name="Status">The life state shown.</param>
 /// <param name="Tags">The tags shown in the character's tag counts.</param>
 /// <param name="Health">The health attributes shown.</param>
+/// <param name="Weight">The carried weight and carrying limit shown; null while the client has the defaults.</param>
+/// <param name="MaxSpeed">The speed attribute shown, which a heavy load and an electric shock lower.</param>
 /// <param name="Interactions">The knockout, revive and loot interactions' states shown.</param>
 internal readonly record struct ObservedLife(
     PlayerStateStatus Status,
     IReadOnlyList<string> Tags,
     HealthAttributes Health,
+    WeightAttributes? Weight,
+    float MaxSpeed,
     DownedInteractionStates Interactions)
 {
-    /// <summary>Whether the client was shown the dead character's carried weight gone.</summary>
-    private bool WeightCleared { get; init; }
-
-    /// <summary>Whether the client was shown an electric shock's slow.</summary>
-    private bool Slowed { get; init; }
-
-    /// <summary>A character that just showed up alive, with its attribute set created with these health values.</summary>
+    /// <summary>A character that just showed up alive, with its attribute set created with these values.</summary>
     /// <param name="health">The health values the attribute set was created with.</param>
+    /// <param name="weight">The weight values the attribute set was created with, if any.</param>
     /// <returns>The life state shown.</returns>
-    public static ObservedLife Opened(HealthAttributes health) => new(PlayerStateStatus.Alive, [], health, DownedInteractionStates.Disabled);
+    public static ObservedLife Opened(HealthAttributes health, WeightAttributes? weight) =>
+        new(PlayerStateStatus.Alive, [], health, weight, SpeedAttributes.Default.MaxSpeed, DownedInteractionStates.Disabled);
+
+    /// <summary>The carried weight and carrying limit other players are shown: a dead character carries nothing.</summary>
+    /// <param name="member">The player.</param>
+    /// <returns>The values; null while the player's own client was shown none.</returns>
+    public static WeightAttributes? WeightOf(RaidPlayer member)
+    {
+        ArgumentNullException.ThrowIfNull(member);
+        return member is { CarriedWeight: { } carried, Vitals.Status: PlayerStateStatus.Dead } ? carried with { Weight = 0 } : member.CarriedWeight;
+    }
 
     /// <summary>
     /// Shows the client another player's life state as it changed, in one bunch on the character's channel, in the order
-    /// the game sends it: the character's life state, its attribute set (the health values that changed; once dead, no
-    /// carried weight; an electric shock's slow), the tag counts change (the downed status's tags; the crawl's tag while the
-    /// character crawls; the dead effect's tags; the tags of an electric shock's stun, then of its immunity), then the
+    /// the game sends it: the character's life state, its attribute set (the health and weight values that
+    /// changed; the speed its load or an electric shock leaves it), the tag counts change (the downed status's tags; the
+    /// crawl's tag while the character crawls; the dead effect's tags; the tags of an electric shock's stun, then of its
+    /// immunity; those of a load over the carrying limit), then the
     /// knockout and revive interactions (usable on a downed character, the knockout ongoing while a player holds it) and,
     /// on death, the loot interaction.
     /// </summary>
     /// <param name="raid">The raid.</param>
     /// <param name="sender">The client's sender.</param>
     /// <param name="other">The observed player's actors.</param>
-    /// <param name="member">The observed player: their character's vitals and electric shock.</param>
+    /// <param name="member">The observed player: their character's vitals, load and electric shock.</param>
     /// <param name="channel">The character's channel on this client.</param>
     /// <param name="life">What the client was shown.</param>
     /// <param name="now">World time, in seconds.</param>
@@ -59,8 +70,10 @@ internal readonly record struct ObservedLife(
         PlayerVitals vitals = member.Vitals;
         PlayerStateStatus status = vitals.Status;
         ElectrifiedPhase shock = member.Electrification.PhaseAt(now);
-        bool slowed = shock == ElectrifiedPhase.Stunned;
-        string[] tags = TagsOf(raid, vitals, shock);
+        CarriedMovement load = PlayerChannels.LoadOf(raid, member);
+        float maxSpeed = load.Input(shock == ElectrifiedPhase.Stunned).Attributes.MaxSpeed;
+        WeightAttributes? weight = WeightOf(member);
+        string[] tags = [.. TagsOf(raid, vitals, shock).Union(LoadTags(load.Load), StringComparer.Ordinal)];
         if (member.Burning.IsBurning)
         {
             tags = [.. tags, GameNames.BurningTags.Burning];
@@ -68,10 +81,9 @@ internal readonly record struct ObservedLife(
         string[] removed = [.. life.Tags.Except(tags, StringComparer.Ordinal)];
         string[] added = [.. tags.Except(life.Tags, StringComparer.Ordinal)];
         HealthAttributes health = HealthAttributes.Of(vitals);
-        bool clearWeight = status == PlayerStateStatus.Dead && !life.WeightCleared;
         DownedInteractionStates wanted = DownedInteractionStates.Of(vitals);
         DownedInteractionStates shown = life.Interactions;
-        if (status == life.Status && removed.Length + added.Length == 0 && health == life.Health && !clearWeight && slowed == life.Slowed
+        if (status == life.Status && removed.Length + added.Length == 0 && health == life.Health && weight == life.Weight && maxSpeed.Equals(life.MaxSpeed)
             && wanted == shown)
         {
             return life;
@@ -85,9 +97,10 @@ internal readonly record struct ObservedLife(
             blocks.Add(state.PawnStatusContent(status).Write);
         }
 
-        if (health != life.Health || clearWeight || slowed != life.Slowed)
+        if (health != life.Health || weight != life.Weight || !maxSpeed.Equals(life.MaxSpeed))
         {
-            blocks.Add(state.ObservedAttributesContent(other, health, life.Health, clearWeight, slowed != life.Slowed ? slowed : null).Write);
+            blocks.Add(state.ObservedAttributesContent(other, health, life.Health, weight is { } carried ? (carried, life.Weight) : null,
+                maxSpeed.Equals(life.MaxSpeed) ? null : maxSpeed).Write);
         }
 
         if (removed.Length + added.Length > 0)
@@ -111,7 +124,7 @@ internal readonly record struct ObservedLife(
         }
 
         sender.Queue(Bunches.Actor(channel, writer => blocks.ForEach(block => block(writer))));
-        return new ObservedLife(status, tags, health, wanted) { WeightCleared = life.WeightCleared || clearWeight, Slowed = slowed };
+        return new ObservedLife(status, tags, health, weight, maxSpeed, wanted);
     }
 
     // The tags the character's downed and dead effects grant: the downed status's while down or dead, the movement
@@ -131,6 +144,14 @@ internal readonly record struct ObservedLife(
             },
         };
     }
+
+    // The tags the effects of carrying too much grant.
+    private static IEnumerable<string> LoadTags(CarriedLoad load) => load switch
+    {
+        CarriedLoad.Normal => [],
+        CarriedLoad.OverEncumbered => CarriedLoadEffects.Heavy.GrantedTags,
+        _ => CarriedLoadEffects.Heavy.GrantedTags.Concat(CarriedLoadEffects.SuperHeavy.GrantedTags),
+    };
 
     // The tags the game data has, in network form; a tag it lacks is left out.
     private static NetGameplayTag[] Resolve(RaidWorld raid, IEnumerable<string> tags) =>

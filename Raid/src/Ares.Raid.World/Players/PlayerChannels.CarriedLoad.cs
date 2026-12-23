@@ -35,6 +35,7 @@ public sealed partial class PlayerChannels
             return;
         }
 
+        _member.CarriedWeight = _frames.ShownWeight;
         if (_loadChange is { } change)
         {
             if (sender.Pending(change) || _frames.Movement is not { } movement)
@@ -46,7 +47,7 @@ public sealed partial class PlayerChannels
             _loadChange = null;
         }
 
-        CarriedMovement load = CarriedLoad();
+        CarriedMovement load = LoadOf(_raid, _member);
         if (load == _loadShown)
         {
             return;
@@ -67,10 +68,10 @@ public sealed partial class PlayerChannels
             last = ShowMaxSpeed(sender) ?? last;
         }
 
-        if (load.Load != Movement.CarriedLoad.Normal)
+        if (load.Load != CarriedLoad.Normal)
         {
             SelfEffect heavy = Effect(CarriedLoadEffects.Heavy) with { ModifierMagnitudes = [load.SpeedMultiplier] };
-            SelfEffect[] effects = load.Load == Movement.CarriedLoad.SuperHeavy ? [heavy, Effect(CarriedLoadEffects.SuperHeavy)] : [heavy];
+            SelfEffect[] effects = load.Load == CarriedLoad.SuperHeavy ? [heavy, Effect(CarriedLoadEffects.SuperHeavy)] : [heavy];
             (StableSubobjectContent addition, _effectKeys, _loadEffects) = _raid.State.SelfEffectsAdded(_player, effects, _raid.WorldSeconds(now), _effectKeys);
             last = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
         }
@@ -78,12 +79,14 @@ public sealed partial class PlayerChannels
         _loadChange = last;
     }
 
-    // What the weight the client was shown does to the character; a dead one carries nothing.
-    private CarriedMovement CarriedLoad()
+    /// <summary>What the weight a player's own client was shown does to their character; a dead one carries nothing.</summary>
+    /// <param name="raid">The raid, whose settings hold the slowdown.</param>
+    /// <param name="member">The player.</param>
+    /// <returns>The load.</returns>
+    internal static CarriedMovement LoadOf(RaidWorld raid, RaidPlayer member)
     {
-        int slowdown = _raid.GameData.Settings.OverweightSlowdownPercent;
-        WeightAttributes weight = _frames.ShownWeight;
-        return slowdown == 0 || _member.Vitals.Status == PlayerStateStatus.Dead
+        int slowdown = raid.GameData.Settings.OverweightSlowdownPercent;
+        return slowdown == 0 || member.Vitals.Status == PlayerStateStatus.Dead || member.CarriedWeight is not { } weight
             ? CarriedMovement.None
             : CarriedMovement.Of(weight.Weight, weight.MaxWeight, slowdown);
     }

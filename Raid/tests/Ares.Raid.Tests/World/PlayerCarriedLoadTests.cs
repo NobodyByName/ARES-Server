@@ -1,8 +1,13 @@
 using Ares.Common.Game;
 using Ares.Raid.World.Movement;
+using Ares.Raid.World.Players;
+using Ares.Raid.World.Replication;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.GameplayTags;
+using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.Tests.World;
 
@@ -60,6 +65,83 @@ public sealed class PlayerCarriedLoadTests
         Assert.True(session.Member.Vitals.Kill());
         Run(session, ref frame, ref at);
         Assert.Equal([1f], Speeds(session));
+    }
+
+    [Fact]
+    public void Other_players_see_the_weight_and_from_the_limit_on_the_lowered_speed_and_the_loads_tags()
+    {
+        ScriptedPlayer session = Ready(0, out uint frame, out double at);
+        ScriptedPlayer other = new(session, 43);
+        other.Possess();
+        (_, at) = other.Settle(30, at);
+        Watch(session, other, ref frame, ref at);
+
+        // The weight of a raider below the limit changes alone.
+        WeightAttributes before = Weight(session);
+        Load(session, Limit / 2);
+        Watch(session, other, ref frame, ref at);
+        WeightAttributes light = Weight(session);
+        Assert.Equal(1, Shown(session, other, light, before, null, [], []));
+
+        // The load comes in one update: speed and weight, then the tag.
+        Load(session, Limit + 1);
+        Watch(session, other, ref frame, ref at);
+        WeightAttributes heavy = Weight(session);
+        string[] heavyTags = [GameNames.GraphTags.AttributeMovementHeavy];
+        Assert.Equal(1, Shown(session, other, heavy, light, 0.75f, [], heavyTags));
+
+        // Far above the limit the speed stays, and the tags that force the walk and block the jump come too.
+        Load(session, Limit + 35);
+        Watch(session, other, ref frame, ref at);
+        WeightAttributes loaded = Weight(session);
+        string[] walkTags = [GameNames.GraphTags.AttributeMovementSuperHeavy, GameNames.CarriedLoadEffects.JumpBlock];
+        Assert.Equal(1, Shown(session, other, loaded, heavy, null, [], walkTags));
+
+        Unload(session);
+        Watch(session, other, ref frame, ref at);
+        Assert.Equal(1, Shown(session, other, Weight(session), loaded, 1, [.. heavyTags, .. walkTags], []));
+    }
+
+    [Fact]
+    public void A_raider_who_shows_up_overloaded_is_shown_so()
+    {
+        ScriptedPlayer session = Ready(Limit + 1, out uint frame, out double at);
+        ScriptedPlayer other = new(session, 43);
+        other.Possess();
+        (_, at) = other.Settle(30, at);
+        Watch(session, other, ref frame, ref at);
+        WeightAttributes heavy = Weight(session);
+        Assert.Equal(1, Shown(session, other, heavy, heavy, 0.75f, [], [GameNames.GraphTags.AttributeMovementHeavy]));
+    }
+
+    private static WeightAttributes Weight(ScriptedPlayer session) => WeightAttributes.Of(session.Member.Inventory, session.Member.Skills);
+
+    // How often the other client was sent this change of the raider's weight, speed and tags.
+    private static int Shown(ScriptedPlayer session, ScriptedPlayer other, WeightAttributes weight, WeightAttributes before, float? speed, string[] removed, string[] added)
+    {
+        WorldState state = session.Raid.State;
+        HealthAttributes health = HealthAttributes.Of(session.Member.Vitals);
+        ChannelBunch expected = Bunches.Actor(0, writer =>
+        {
+            state.ObservedAttributesContent(session.Player, health, health, (weight, before), speed).Write(writer);
+            if (removed.Length + added.Length > 0)
+            {
+                state.TagCountChange(session.Player, Tags(removed), Tags(added)).Write(writer);
+            }
+        });
+        return other.Sent.Count(bunch => bunch.PayloadBits == expected.PayloadBits && bunch.Payload.AsSpan().SequenceEqual(expected.Payload));
+    }
+
+    private static NetGameplayTag[] Tags(string[] names) => [.. names.Select(TestGameData.Raid.Data.GameplayTags.Find).OfType<NetGameplayTag>()];
+
+    // Lets both players' services run until the other client has the raider's latest state.
+    private static void Watch(ScriptedPlayer session, ScriptedPlayer other, ref uint frame, ref double at)
+    {
+        for (int step = 0; step < 3; step++)
+        {
+            Run(session, ref frame, ref at);
+            other.Service(at);
+        }
     }
 
     // Picks up the heaviest item there is until the raider carries at least this weight.

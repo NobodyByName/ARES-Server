@@ -134,14 +134,8 @@ public sealed partial class WorldState
                     return new DynamicSubobjectContent(guid, _imports.Classes[classPath], new ActorContentBlock([], 0, false), null);
                 }
 
-                // A creation leaves a weight of 0 at its default.
                 Dictionary<string, object?> values = [];
-                SetAttribute(values, PropertyNames.MaxWeight, weight.BaseMaxWeight, weight.MaxWeight);
-                if (weight.Weight != 0)
-                {
-                    SetAttribute(values, PropertyNames.Weight, weight.Weight);
-                }
-
+                SetCreatedWeight(values, weight);
                 SetHealth(values, HealthAttributes.Of(vitals));
                 SetCreatedStamina(values, stamina);
                 SetSkillAttributes(values, skills);
@@ -178,6 +172,16 @@ public sealed partial class WorldState
 
         int index = CharacterDefaults.AttributeSets.Select(set => set.Class).ToList().IndexOf(ClassPaths.PioneerCharacterAttributeSet);
         return new StableSubobjectContent(player.AttributeSets[index], Replication.Encode(ClassPaths.PioneerCharacterAttributeSet, values, Objects([])));
+    }
+
+    // A creation leaves a weight of 0 at its default.
+    private static void SetCreatedWeight(Dictionary<string, object?> values, WeightAttributes weight)
+    {
+        SetAttribute(values, PropertyNames.MaxWeight, weight.BaseMaxWeight, weight.MaxWeight);
+        if (weight.Weight != 0)
+        {
+            SetAttribute(values, PropertyNames.Weight, weight.Weight);
+        }
     }
 
     // The health values, or those that differ from what the client has.
