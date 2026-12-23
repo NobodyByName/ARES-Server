@@ -5,6 +5,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Maps;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -51,7 +52,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         }
 
         _lighting = lighting;
-        MapCollision = collision;
+        Collision = collision is null ? null : new CollisionTrees(collision);
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn);
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
             WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData))), gameData.Map);
@@ -110,7 +111,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     internal ExtractionCatalog Extraction { get; }
 
-    internal MapCollision? MapCollision { get; }
+    /// <summary>The map's collision with its search trees, which take the longest of what a raid needs: built here, before the first reservation.</summary>
+    internal CollisionTrees? Collision { get; }
 
     /// <summary>The game data the server loaded at startup.</summary>
     public RaidGameData GameData { get; }

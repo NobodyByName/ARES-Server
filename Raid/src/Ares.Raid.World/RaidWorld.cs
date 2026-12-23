@@ -107,7 +107,7 @@ public sealed class RaidWorld
         State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer);
         ReplicationContext replication = worlds.Replication;
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
-        Collision = worlds.MapCollision is null ? null : new CollisionWorld(worlds.MapCollision, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers };
+        Collision = worlds.Collision is { } trees ? new CollisionWorld(trees, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers } : null;
         LootSpawnRules lootRules = worlds.LootRules.ForRaid(round.ContentQuery, seed);
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules, Collision is null ? null : new LootVolumePlacer(Collision, GameData.GroundMesh));
         LootStates = new LootStates(Loot, GameData.Items);

@@ -163,6 +163,27 @@ public sealed class CollisionWorldTests
     }
 
     [Fact]
+    public void Raids_with_other_layers_share_the_trees_of_the_maps_bodies()
+    {
+        MapCollisionBuilder builder = Builder();
+        int baseCell = builder.AddCell("/Game/Base", []);
+        int layered = builder.AddCell("/Game/Layered", ["Layer_A"]);
+
+        // Enough hulls in one body for a tree of its own, in a cell that only one of the raids has.
+        int body = builder.AddBody(Body("hulls", hulls: [.. Enumerable.Range(0, 20).Select(index => BoxHull(new Vector3(index * 20, -5, -5), new Vector3((index * 20) + 10, 5, 5)))]));
+        builder.AddPlacement(body, baseCell, At(0, 0, 0), Pawn);
+        builder.AddPlacement(body, layered, At(0, 0, 50), Pawn);
+        CollisionTrees trees = new(builder.Build());
+
+        CollisionWorld plain = new(trees);
+        CollisionWorld other = new(trees, ["Layer_A"]);
+
+        Assert.Equal((1, 2), (plain.PlacementCount, other.PlacementCount));
+        Assert.Equal((5, 55), (plain.GroundHeight(305, 0, 500, 1000, Pawn), other.GroundHeight(305, 0, 500, 1000, Pawn)));
+        Assert.Null(other.GroundHeight(315, 0, 500, 1000, Pawn));
+    }
+
+    [Fact]
     public void Layered_cells_collide_only_while_one_of_their_layers_is_active()
     {
         MapCollisionBuilder builder = Builder();

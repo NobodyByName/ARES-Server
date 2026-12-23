@@ -11,7 +11,8 @@ namespace Ares.Raid.World.Collision;
 /// <summary>
 /// The static collision one raid queries: the placements and height-field tiles of the map's base cells and of the
 /// cells in the raid's active data layers, indexed once when the raid is prepared: a bounding volume hierarchy over
-/// the placements, one over the height-field tiles and one per large triangle mesh. Placements that block no channel,
+/// the placements and one over the height-field tiles. The bodies' own trees are the map's (<see cref="CollisionTrees"/>).
+/// Placements that block no channel,
 /// have no shapes or have a zero scale component are left out. Hulls and meshes take the placement's scale exactly; boxes,
 /// spheres and capsules stay rigid: a box scales each half extent by its body axis's absolute scale, a sphere's
 /// radius by the smallest absolute scale, a capsule's radius by the larger absolute X or Y scale and its full half
@@ -19,32 +20,32 @@ namespace Ares.Raid.World.Collision;
 /// </summary>
 public sealed partial class CollisionWorld
 {
-    private const float MinimumScale = 1e-6f;
-    private const int MeshTreeMinimumTriangles = 16;
-    private const int HullTreeMinimumHulls = 16;
-
-    // Body units each hull's box grows by in its body's hull hierarchy, so rounding never drops a hull that the exact
-    // bounds test would keep.
-    private const double HullTreeMargin = 1;
-
+    private readonly CollisionTrees _trees;
     private readonly int[] _placements;
     private readonly BoundingVolumeHierarchy _placementTree;
     private readonly int[] _tiles;
     private readonly WorldBox[] _tileBounds;
     private readonly BoundingVolumeHierarchy _tileTree;
-    private readonly Dictionary<TriangleMesh, BoundingVolumeHierarchy> _meshTrees = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<CollisionBody, BoundingVolumeHierarchy> _hullTrees = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Indexes the collision of a map for one raid, with trees of its own.</summary>
+    /// <param name="map">The map's static collision.</param>
+    /// <param name="activeDataLayers">See the other constructor.</param>
+    public CollisionWorld(MapCollision map, IReadOnlyCollection<string>? activeDataLayers = null)
+        : this(new CollisionTrees(map), activeDataLayers)
+    {
+    }
 
     /// <summary>Indexes the collision of a map for one raid.</summary>
-    /// <param name="map">The map's static collision.</param>
+    /// <param name="trees">The search trees of the map's bodies.</param>
     /// <param name="activeDataLayers">
     /// Names of the raid's active data layers. A cell that belongs to data layers collides when any of them is active;
     /// base-map cells always collide. Null or empty keeps the base map only.
     /// </param>
-    public CollisionWorld(MapCollision map, IReadOnlyCollection<string>? activeDataLayers = null)
+    public CollisionWorld(CollisionTrees trees, IReadOnlyCollection<string>? activeDataLayers = null)
     {
-        ArgumentNullException.ThrowIfNull(map);
-        Map = map;
+        ArgumentNullException.ThrowIfNull(trees);
+        _trees = trees;
+        MapCollision map = trees.Map;
         HashSet<string> active = new(activeDataLayers ?? [], StringComparer.Ordinal);
         bool[] activeCells = [.. map.Cells.Select(cell => cell.IsBaseMap || cell.DataLayers.Any(active.Contains))];
 
@@ -53,14 +54,12 @@ public sealed partial class CollisionWorld
         for (int index = 0; index < map.Placements.Length; index++)
         {
             BodyPlacement placement = map.Placements[index];
-            if (!activeCells[placement.CellIndex] || placement.Flags == PlacementFlags.None || !HasVolume(placement) || !HasShapes(map.Bodies[placement.BodyIndex]))
+            if (!activeCells[placement.CellIndex] || !CollisionTrees.Collides(map, placement))
             {
                 continue;
             }
 
             placements.Add(index);
-            AddMeshTrees(map.Bodies[placement.BodyIndex]);
-            AddHullTree(map.Bodies[placement.BodyIndex]);
             placementBounds.Add(new WorldBox(Double3.From(placement.WorldMinimum), Double3.From(placement.WorldMaximum)));
         }
 
@@ -98,7 +97,7 @@ public sealed partial class CollisionWorld
     public Sight.VisibilityBlockerIndex? Blockers { get; init; }
 
     /// <summary>The map the world was built from.</summary>
-    private MapCollision Map { get; }
+    private MapCollision Map => _trees.Map;
 
     /// <summary>Number of placements the world collides with.</summary>
     public int PlacementCount => _placements.Length;
@@ -201,39 +200,9 @@ public sealed partial class CollisionWorld
     private static CollisionHit Hit(Double3 origin, Double3 direction, double distance, Double3 normal, CollisionHitKind kind, int index) =>
         new(distance, (origin + (direction * distance)).ToVector3D(), normal.ToVector3(), kind, index);
 
-    private static bool HasVolume(in BodyPlacement placement) =>
-        Math.Abs(placement.Scale.X) >= MinimumScale && Math.Abs(placement.Scale.Y) >= MinimumScale && Math.Abs(placement.Scale.Z) >= MinimumScale;
-
-    private static bool HasShapes(CollisionBody body) =>
-        body.Boxes.Length + body.Spheres.Length + body.Capsules.Length + body.ConvexHulls.Length + body.TriangleMeshes.Length +
-        body.ComplexMeshes.Length > 0;
-
     /// <summary>Whether a query of <paramref name="complexity"/> hits the body's complex meshes instead of its simple collision.</summary>
     private static bool UsesComplexMeshes(CollisionBody body, CollisionComplexity complexity) =>
         complexity == CollisionComplexity.Complex && !body.UsesSimpleAsComplex;
-
-    /// <summary>Indexes the triangles of the body's meshes that are large enough for the hierarchy to pay off.</summary>
-    private void AddMeshTrees(CollisionBody body)
-    {
-        foreach (TriangleMesh mesh in body.TriangleMeshes.Concat(body.ComplexMeshes)
-            .Where(mesh => mesh.TriangleCount > MeshTreeMinimumTriangles && !_meshTrees.ContainsKey(mesh)))
-        {
-            _meshTrees.Add(mesh, ShapeRaycasts.MeshTree(mesh));
-        }
-    }
-
-    // A body with many convex hulls gets a hierarchy of their bounds, so a query near it tests only the hulls it can reach.
-    private void AddHullTree(CollisionBody body)
-    {
-        if (body.ConvexHulls.Length < HullTreeMinimumHulls || _hullTrees.ContainsKey(body))
-        {
-            return;
-        }
-
-        Double3 margin = new(HullTreeMargin, HullTreeMargin, HullTreeMargin);
-        WorldBox[] boxes = [.. body.ConvexHulls.Select(hull => new WorldBox(Double3.From(hull.Bounds.Minimum) - margin, Double3.From(hull.Bounds.Maximum) + margin))];
-        _hullTrees.Add(body, BoundingVolumeHierarchy.Build(boxes));
-    }
 
     /// <summary>
     /// The indexes of a body's hulls whose grown bounds a box of half size <paramref name="halfExtent"/> touches while moving
@@ -317,7 +286,7 @@ public sealed partial class CollisionWorld
         }
 
         // Body-space normals transform with the inverse transpose of the scale.
-        if (_hullTrees.TryGetValue(body, out BoundingVolumeHierarchy? hullTree))
+        if (_trees.Of(body) is { } hullTree)
         {
             int[] candidates = HullCandidates(hullTree, body.ConvexHulls.Length, localOrigin, localDirection, default, t, out int count);
             foreach (int index in candidates.AsSpan(0, count))
@@ -353,7 +322,7 @@ public sealed partial class CollisionWorld
         foreach (TriangleMesh mesh in meshes)
         {
             bool closer = Closer(
-                ShapeRaycasts.Mesh(mesh, _meshTrees.GetValueOrDefault(mesh), localOrigin, localDirection, t, out double candidate, out Double3 shapeNormal, out int triangle),
+                ShapeRaycasts.Mesh(mesh, _trees.Of(mesh), localOrigin, localDirection, t, out double candidate, out Double3 shapeNormal, out int triangle),
                 candidate,
                 shapeNormal.DivideBy(placement.Scale),
                 ref t,

@@ -26,12 +26,10 @@ public sealed partial class CollisionWorld
         private set;
     }
 
-    // A world of the placements of another one that pass a filter, sharing its landscape and mesh trees.
+    // A world of the placements of another one that pass a filter, sharing its landscape and the map's trees.
     private CollisionWorld(CollisionWorld source, Func<int, bool> keep)
     {
-        Map = source.Map;
-        _meshTrees = source._meshTrees;
-        _hullTrees = source._hullTrees;
+        _trees = source._trees;
         _tiles = source._tiles;
         _tileBounds = source._tileBounds;
         _tileTree = source._tileTree;

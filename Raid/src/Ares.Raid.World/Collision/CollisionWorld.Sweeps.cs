@@ -243,7 +243,7 @@ public sealed partial class CollisionWorld
     private bool TestHulls<TTest>(CollisionBody body, Vector3 scale, ref TTest test)
         where TTest : struct, IShapeTest
     {
-        if (!_hullTrees.TryGetValue(body, out BoundingVolumeHierarchy? tree))
+        if (_trees.Of(body) is not { } tree)
         {
             foreach (ConvexHull hull in body.ConvexHulls)
             {
@@ -308,7 +308,7 @@ public sealed partial class CollisionWorld
     private bool TestMesh<TTest>(TriangleMesh mesh, Vector3 scale, ref TTest test)
         where TTest : struct, IShapeTest
     {
-        if (_meshTrees.TryGetValue(mesh, out BoundingVolumeHierarchy? tree))
+        if (_trees.Of(mesh) is { } tree)
         {
             // The mesh hierarchy is in body space, where the query's swept box divides by the scale.
             CapsuleQuery query = test.Query;
