@@ -28,7 +28,7 @@ internal static class LootRulesContent
             return LootRules.None;
         }
 
-        string[] knownTags = [.. data.Loot.ContainerTypes.Select(type => type.Tag)
+        string[] knownTags = [.. LootTags.OfContainers(data)
             .Concat(data.Maps.SelectMany(map => map.LooseItemSockets.Select(socket => socket.Tag)))
             .Distinct(StringComparer.OrdinalIgnoreCase)];
         HashSet<string> ids = new(data.Maps.SelectMany(map => map.LootSockets.Select(LootContainerIds.Of)

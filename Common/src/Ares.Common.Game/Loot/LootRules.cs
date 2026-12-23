@@ -1,3 +1,4 @@
+using Ares.Common.GameData;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.World;
@@ -239,5 +240,19 @@ public static class LootTags
         ArgumentNullException.ThrowIfNull(tag);
         ArgumentNullException.ThrowIfNull(parent);
         return tag.StartsWith(parent, StringComparison.OrdinalIgnoreCase) && (tag.Length == parent.Length || tag[parent.Length] == '.');
+    }
+
+    /// <summary>The tags a loot container can have: those of the container types, and the loot types the maps give the containers they place.</summary>
+    /// <param name="data">The game data.</param>
+    /// <returns>The tags, each once.</returns>
+    public static IReadOnlyList<string> OfContainers(GameDataSet data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return
+        [
+            .. data.Loot.ContainerTypes.Select(type => type.Tag)
+                .Concat(data.Maps.SelectMany(map => map.PlacedLoot).Select(container => container.LootType).OfType<string>())
+                .Distinct(StringComparer.OrdinalIgnoreCase),
+        ];
     }
 }

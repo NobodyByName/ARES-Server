@@ -501,12 +501,7 @@ internal static class LootSettingsContent
         // Tag above every loot type of a placed container.
         private const string LootTypeRoot = "Loot.Container";
 
-        // The tags of the container types, and the loot types the maps give the containers they place.
-        private readonly string[] _containerTags =
-        [
-            .. data.Loot.ContainerTypes.Select(type => type.Tag),
-            .. data.Maps.SelectMany(map => map.PlacedLoot).Select(container => container.LootType).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase),
-        ];
+        private readonly string[] _containerTags = [.. LootTags.OfContainers(data)];
         private readonly HashSet<string> _dropTags = new(data.Items.All.SelectMany(item => item.DropTags), StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _looseTags = new(data.Maps.SelectMany(map => map.LooseItemSockets).Select(socket => socket.Tag), StringComparer.OrdinalIgnoreCase);
 

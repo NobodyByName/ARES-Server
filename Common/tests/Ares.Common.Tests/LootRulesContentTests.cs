@@ -212,6 +212,18 @@ public sealed class LootRulesContentTests : IDisposable
         Assert.Equal(0, rules.SpawnChance(null, [Data.Loot.ContainerTypes[0].Tag]));
     }
 
+    [RealDataFact]
+    public void A_rule_may_name_the_loot_type_of_a_placed_container()
+    {
+        string[] types = [.. Data.Maps.SelectMany(map => map.PlacedLoot).Select(container => container.LootType).OfType<string>().Distinct(StringComparer.Ordinal)];
+        Assert.NotEmpty(types);
+        Assert.All(types, type =>
+        {
+            LootRules rules = Load($$"""{ "rules": [{ "tags": [{{Json(type)}}], "spawnChance": 0.5 }] }""").LootRules(Data, Definitions);
+            Assert.Equal(0.5, rules.SpawnChance(null, [type]));
+        });
+    }
+
     [RealDataTheory]
     [InlineData("""{ "rules": [{ "tags": ["Socket.LootContainer.NoSuchTag"], "spawnChance": 1 }] }""", "rule #1: no container or loose item socket has the tag Socket.LootContainer.NoSuchTag or a tag below it")]
     [InlineData("""{ "rules": [{ "tags": ["Socket.LootCont"], "spawnChance": 1 }] }""", "no container or loose item socket has the tag Socket.LootCont or")]
