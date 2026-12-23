@@ -26,6 +26,9 @@ public readonly record struct VaultState(
     /// <summary>Height of the vaulted edge above the feet at the start.</summary>
     public double Height { get; init; }
 
+    /// <summary>Heading straight at the obstacle, in radians. A vault that keeps the approach direction has another <see cref="Heading"/>.</summary>
+    public double ObstacleHeading { get; init; } = Heading;
+
     /// <summary>
     /// What the flow meter multiplies <see cref="Rate"/> by on this tick. The game plays the whole time since the start at
     /// the rate of the tick, so a meter that drains slows down what the vault has already played as well.
@@ -94,28 +97,32 @@ public static class VaultMovement
             throw new ArgumentException("The clip has no root path.", nameof(clip));
         }
 
-        double heading = clip.KeepDirection
-            ? Math.Atan2(trace.Edge.Y - trace.SearchStart.Y, trace.Edge.X - trace.SearchStart.X)
-            : Math.Atan2(-trace.WallNormal.Y, -trace.WallNormal.X);
-        VaultState state = new(clip, trace.Kind, trace.Edge, heading, clip.PlayRate * definitions.GlobalPlayRate * speedMultiplier, 0, default) { Height = trace.Height };
-        return Enter(state, feet, velocity, VaultParameters.MatchingLeadTicks, onGround ? clip.MaxEntrySecondsFromGround : clip.MaxEntrySeconds);
+        double facing = Math.Atan2(-trace.WallNormal.Y, -trace.WallNormal.X);
+        double heading = clip.KeepDirection ? Math.Atan2(trace.Edge.Y - trace.SearchStart.Y, trace.Edge.X - trace.SearchStart.X) : facing;
+        VaultState state = new(clip, trace.Kind, trace.Edge, heading, clip.PlayRate * definitions.GlobalPlayRate * speedMultiplier, 0, default)
+        {
+            Height = trace.Height,
+            ObstacleHeading = facing,
+        };
+        return Enter(state, heading, feet, velocity, VaultParameters.MatchingLeadTicks, onGround ? clip.MaxEntrySecondsFromGround : clip.MaxEntrySeconds);
     }
 
     /// <summary>Starts a placed root path from where the character is: at its time closest to where the feet will be, when its clip matches distances.</summary>
     /// <param name="state">The path, placed, at time 0.</param>
+    /// <param name="matched">Heading of the path for the search of its closest time, in radians.</param>
     /// <param name="feet">World position of the feet.</param>
     /// <param name="velocity">Velocity before the first step.</param>
     /// <param name="leadTicks">Ticks ahead the feet are predicted.</param>
     /// <param name="latest">Latest start time, in animation seconds.</param>
     /// <returns>The state before its first step.</returns>
-    public static VaultState Enter(VaultState state, Vector3D feet, Vector3D velocity, int leadTicks, double latest)
+    public static VaultState Enter(VaultState state, double matched, Vector3D feet, Vector3D velocity, int leadTicks, double latest)
     {
         double start = 0;
         if (state.Clip.DistanceMatching)
         {
             double lead = leadTicks * PawnBlackboard.TickSeconds;
             Double3 ahead = Double3.From(feet) + new Double3(velocity.X * lead, velocity.Y * lead, 0);
-            start = ClosestTime(state.Clip.Sequence, Local(state, ahead), latest);
+            start = ClosestTime(state.Clip.Sequence, Local(state with { Heading = matched }, ahead), latest);
         }
 
         Double3 offset = Double3.From(feet) - Double3.From(Position(state, start));

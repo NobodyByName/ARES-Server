@@ -125,9 +125,10 @@ public static class VaultJumpMovement
         VaultJumpOff jumpOff = jumpOffs[(int)Clip(asked, forward, right)];
         double heading = asked is { Spring: true, Drops: false }
             ? Math.Atan2(asked.Direction.Y, asked.Direction.X) + (forward < 0 ? Math.PI : 0)
-            : vault.Heading;
-        VaultState path = VaultMovement.Enter(new VaultState(jumpOff.Clip, vault.Kind, vault.Anchor, heading, 1, 0, default), feet, velocity,
-            VaultJumpParameters.MatchingLeadTicks, jumpOff.Clip.MaxEntrySeconds);
+            : vault.ObstacleHeading;
+        // The game looks for the start of the animation before it turns it to the jump.
+        VaultState path = VaultMovement.Enter(new VaultState(jumpOff.Clip, vault.Kind, vault.Anchor, heading, 1, 0, default), vault.ObstacleHeading, feet,
+            velocity, VaultJumpParameters.MatchingLeadTicks, jumpOff.Clip.MaxEntrySeconds);
         return new VaultJumpState(jumpOff, path, Launch(asked, wallLeapMultiplier));
     }
 

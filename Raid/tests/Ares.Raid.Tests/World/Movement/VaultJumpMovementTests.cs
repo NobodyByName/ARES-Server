@@ -112,6 +112,24 @@ public sealed class VaultJumpMovementTests
     }
 
     [Fact]
+    public void Jumps_are_placed_against_the_obstacle_and_springs_ahead()
+    {
+        // The vault kept the direction the character came from, at an angle to the obstacle.
+        IReadOnlyList<VaultJumpOff> jumpOffs = TestGameData.Data.Movement.UnarmedVaults.JumpOffs;
+        VaultState vault = new(jumpOffs[(int)VaultJumpOffClip.Left].Clip, VaultKind.Over, new Vector3D(100, 0, 100), 0.6, 1, 0, default) { ObstacleHeading = 0.1 };
+        Vector3D feet = new(60, 0, 20);
+        VaultState leap = Path(new VaultJumpRequest(new Vector3D(0, 1, 0), Spring: false));
+        Assert.Equal(0.1, leap.Heading, 1e-9);
+        VaultState ahead = Path(new VaultJumpRequest(new Vector3D(Math.Cos(0.1), Math.Sin(0.1), 0), Spring: true));
+        VaultState aside = Path(new VaultJumpRequest(new Vector3D(Math.Cos(0.8), Math.Sin(0.8), 0), Spring: true));
+        Assert.Equal((0.1, 0.8), (Math.Round(ahead.Heading, 9), Math.Round(aside.Heading, 9)));
+        Assert.Equal(ahead.StartTime, aside.StartTime, 1e-9);
+        return;
+
+        VaultState Path(VaultJumpRequest asked) => VaultJumpMovement.Begin(vault with { Asked = asked }, jumpOffs, feet, default, 0.1, 1).Path;
+    }
+
+    [Fact]
     public void A_press_counts_only_while_the_animation_takes_it()
     {
         Dictionary<uint, CharacterState> states = Run(s_block, s_spring, Full, 0, MovementButtons.None, spring: false);
