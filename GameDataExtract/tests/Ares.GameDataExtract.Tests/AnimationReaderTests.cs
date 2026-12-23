@@ -134,6 +134,26 @@ public sealed class AnimationReaderTests
     }
 
     [Fact]
+    public void Cubic_keys_with_and_without_weights_make_one_weighted_curve()
+    {
+        // From 0 to 3 in 3 seconds: a tangent of slope 1 without a weight, and a flat one with a weight.
+        CookedPackage package = Curve(2, 2);
+        CookedPackage linear = Curve(1, 2);
+
+        IReadOnlyList<CurveKey> keys = CurveKeyReader.ReadCubic(package, package.Exports[0]);
+
+        Assert.Equal(MathF.Sqrt(18) / 3, keys[0].LeaveWeight, 1e-6f);
+        Assert.Equal((0.5f, 0f), (keys[1].ArriveWeight, keys[1].ArriveTangent));
+        Assert.Throws<InvalidDataException>(() => CurveKeyReader.ReadCubic(linear, linear.Exports[0]));
+        return;
+
+        static CookedPackage Curve(byte first, byte second) => CookedPackage.Parse(SyntheticArchives.Package("/Game/Curve", [("Curve", PackageObjectIndex.Null, PackageObjectIndex.Null, 0,
+        [
+            0x00, 0x03, 0x00, 0x03, .. BitConverter.GetBytes(2), first, 0, 0, .. Floats(0f, 0f, 0f, 0f, 1f, 9f), second, 0, 1, .. Floats(3f, 3f, 0f, 0.5f, 0f, 0f), 0, 0, 0, 0,
+        ])]));
+    }
+
+    [Fact]
     public void The_latest_key_time_spans_every_rich_curve_of_the_asset()
     {
         CookedPackage package = Curves([.. Key(0.5f), .. Key(2f)], new byte[8]);

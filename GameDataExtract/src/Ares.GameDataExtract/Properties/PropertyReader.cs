@@ -11,7 +11,7 @@ namespace Ares.GameDataExtract.Properties;
 /// <see cref="UnversionedHeader"/>) lists the chain indices stored, then the values follow in chain order. Native
 /// structs decode as <see cref="Vector3D"/> (vectors, float vectors too), <see cref="Rotator"/>,
 /// <see cref="Quaternion"/>, <c>double[]</c> (2D vectors), <c>float[]</c> (linear colors), <c>uint[]</c> (GUIDs),
-/// <see cref="SoftObjectPath"/> and <c>string[]</c> (gameplay tag containers).
+/// <see cref="SoftObjectPath"/>, <c>string[]</c> (gameplay tag containers) and <see cref="FloatCurveKey"/> (curve keys).
 /// </summary>
 internal static class PropertyReader
 {
@@ -240,6 +240,8 @@ internal static class PropertyReader
                 }
 
                 return tags;
+            case NativeLayout.RichCurveKey:
+                return ReadCurveKey(ref reader);
             case NativeLayout.Unknown:
                 throw new InvalidDataException($"Struct {schema.Name} has no known layout");
             case NativeLayout.None:
@@ -293,8 +295,29 @@ internal static class PropertyReader
             NativeLayout.Guid => new uint[GuidWords],
             NativeLayout.SoftObjectPath => SoftObjectPath.Null,
             NativeLayout.GameplayTagContainer => Array.Empty<string>(),
+            NativeLayout.RichCurveKey => new FloatCurveKey(0, 0, CurveInterpolation.Linear, 0, 0),
             _ => throw new InvalidDataException($"Struct {schema.Name} has no known layout"),
         };
+    }
+
+    /// <summary>A curve key: its interpolation, tangent mode and tangent weight mode, then time, value and each tangent with its weight.</summary>
+    private static FloatCurveKey ReadCurveKey(ref ByteReader reader)
+    {
+        CurveInterpolation interpolation = (CurveInterpolation)reader.ReadByte();
+        reader.ReadByte();
+        bool weighted = reader.ReadByte() != 0;
+        if (interpolation > CurveInterpolation.None || (interpolation == CurveInterpolation.Cubic && weighted))
+        {
+            throw new InvalidDataException("A curve key has an unknown interpolation or weighted cubic tangents");
+        }
+
+        float time = ReadFloat(ref reader);
+        float value = ReadFloat(ref reader);
+        float arrive = ReadFloat(ref reader);
+        ReadFloat(ref reader);
+        float leave = ReadFloat(ref reader);
+        ReadFloat(ref reader);
+        return new FloatCurveKey(time, value, interpolation, arrive, leave);
     }
 
     private static TextValue ReadText(CookedPackage package, ref ByteReader reader)

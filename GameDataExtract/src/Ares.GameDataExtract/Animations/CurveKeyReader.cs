@@ -52,6 +52,45 @@ internal static class CurveKeyReader
     }
 
     /// <summary>
+    /// The keys of <paramref name="export"/>, laid out as for <see cref="Read"/>, in stored order, which must be increasing
+    /// time. Every key must be cubic; a tangent it does not weight gets the weight that means the same, a third of the
+    /// tangent's length across the segment.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The export is not laid out as described, or a key breaks the rules.</exception>
+    public static IReadOnlyList<CurveKey> ReadCubic(CookedPackage package, ZenExport export)
+    {
+        ReadOnlySpan<byte> raw = Layout(package, export, out int count);
+        CurveKey[] keys = new CurveKey[count];
+        for (int key = 0; key < count; key++)
+        {
+            int at = KeysOffset + (key * AnimationFormats.RichCurveKeySize);
+            keys[key] = Key(raw, at);
+            if (raw[at] != AnimationFormats.CubicInterpolation || raw[at + 2] > MaxTangentWeightMode || (key > 0 && keys[key].Time <= keys[key - 1].Time))
+            {
+                throw new InvalidDataException($"{package.Name}: key {key} is not cubic, has an unknown weight mode or is not after the key before it");
+            }
+        }
+
+        for (int key = 0; key < count; key++)
+        {
+            int weights = raw[KeysOffset + (key * AnimationFormats.RichCurveKeySize) + 2];
+            if (key > 0 && (weights & AnimationFormats.WeightedArriveTangent) == 0)
+            {
+                keys[key] = keys[key] with { ArriveWeight = ThirdOfTangent(keys[key].Time - keys[key - 1].Time, keys[key].ArriveTangent) };
+            }
+
+            if (key < count - 1 && (weights & AnimationFormats.WeightedLeaveTangent) == 0)
+            {
+                keys[key] = keys[key] with { LeaveWeight = ThirdOfTangent(keys[key + 1].Time - keys[key].Time, keys[key].LeaveTangent) };
+            }
+        }
+
+        return keys;
+    }
+
+    private static float ThirdOfTangent(float span, float tangent) => MathF.Sqrt((span * span) + (span * tangent * span * tangent)) / 3;
+
+    /// <summary>
     /// The keys of <paramref name="export"/>, laid out as for <see cref="Read"/>, with any interpolation, in stored order,
     /// which must be increasing time. A cubic key must not weight its tangents.
     /// </summary>

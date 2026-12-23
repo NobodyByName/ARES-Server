@@ -81,6 +81,25 @@ public static class EngineStructs
         new PropertyField("UpperBound", PropertyType.StructOf(FloatRangeBound)),
     ]);
 
+    /// <summary><c>FRichCurveKey</c>: its modes, time, value and tangents.</summary>
+    public static StructSchema RichCurveKey { get; } = StructSchema.NativeStruct("RichCurveKey", NativeLayout.RichCurveKey);
+
+    /// <summary><c>FRichCurve</c>: a property block holding the keys, then the default value and how the curve goes on outside its keys.</summary>
+    public static StructSchema RichCurve { get; } = new("RichCurve",
+    [
+        new PropertyField("Keys", PropertyType.ArrayOf(PropertyType.StructOf(RichCurveKey))),
+        new PropertyField("DefaultValue", PropertyType.Float),
+        new PropertyField("PreInfinityExtrap", PropertyType.ByteEnum),
+        new PropertyField("PostInfinityExtrap", PropertyType.ByteEnum),
+    ]);
+
+    /// <summary><c>FRuntimeFloatCurve</c>: a property block holding a curve of its own and the curve asset that replaces it when there is one.</summary>
+    public static StructSchema RuntimeFloatCurve { get; } = new("RuntimeFloatCurve",
+    [
+        new PropertyField("EditorCurveData", PropertyType.StructOf(RichCurve)),
+        new PropertyField("ExternalCurve", PropertyType.Object),
+    ]);
+
     /// <summary><c>FPointerToUberGraphFrame</c>, a Blueprint's event graph frame: a property block with no members.</summary>
     public static StructSchema PointerToUberGraphFrame { get; } = new("PointerToUberGraphFrame", []);
 
@@ -105,5 +124,8 @@ public static class EngineStructs
         ["/Script/GameplayTags.GameplayTagQuery"] = GameplayTagQuery,
         ["/Script/GameplayTags.GameplayTag"] = GameplayTag,
         ["/Script/Engine.PointerToUberGraphFrame"] = PointerToUberGraphFrame,
+        ["/Script/Engine.RichCurveKey"] = RichCurveKey,
+        ["/Script/Engine.RichCurve"] = RichCurve,
+        ["/Script/Engine.RuntimeFloatCurve"] = RuntimeFloatCurve,
     };
 }

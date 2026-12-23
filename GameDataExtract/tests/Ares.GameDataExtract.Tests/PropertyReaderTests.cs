@@ -301,6 +301,22 @@ public sealed class PropertyReaderTests
         Assert.False(merged.Get<PropertyBag>("Z").Contains("X"));
     }
 
+    [Fact]
+    public void Curves_decode_their_keys_but_not_weighted_cubic_ones()
+    {
+        byte[] linear = [0, 0, 3, .. Key(1, 2)];
+        byte[] cubic = [2, 0, 0, .. Key(3, 4)];
+
+        PropertyBag curve = Read([.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(2), .. linear, .. cubic], EngineStructs.RichCurve, out int end);
+
+        Assert.Equal([new FloatCurveKey(1, 2, CurveInterpolation.Linear, 5, 7), new FloatCurveKey(3, 4, CurveInterpolation.Cubic, 5, 7)], curve.Get<object[]>("Keys").Cast<FloatCurveKey>());
+        Assert.Equal(2 + sizeof(int) + (2 * AnimationFormats.RichCurveKeySize), end);
+        Assert.Throws<InvalidDataException>(() =>
+            Read([.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(1), 2, 0, 3, .. Key(1, 2)], EngineStructs.RichCurve, out _));
+    }
+
+    private static byte[] Key(float time, float value) => [.. new[] { time, value, 5, 6, 7, 8 }.SelectMany(BitConverter.GetBytes)];
+
     private static int Name(string name) => 2 + Array.IndexOf(s_names, name);
 
     private static int Start(CookedPackage package) => CookedPackage.StartOf(package.Exports[0]);

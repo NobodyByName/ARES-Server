@@ -48,6 +48,12 @@ public static class AnimationFormats
     /// <summary>Rich-curve key interpolation <c>RCIM_Cubic</c>.</summary>
     public const byte CubicInterpolation = 2;
 
+    /// <summary>Rich-curve key tangent weight mode <c>RCTWM_WeightedArrive</c>, a bit of <see cref="WeightedBothTangents"/>.</summary>
+    public const byte WeightedArriveTangent = 1;
+
+    /// <summary>Rich-curve key tangent weight mode <c>RCTWM_WeightedLeave</c>, a bit of <see cref="WeightedBothTangents"/>.</summary>
+    public const byte WeightedLeaveTangent = 2;
+
     /// <summary>Rich-curve key tangent weight mode <c>RCTWM_WeightedBoth</c>.</summary>
     public const byte WeightedBothTangents = 3;
 
