@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Skills;
+using Ares.Host.Services.Content;
 
 namespace Ares.Host.Services.Inventory;
 
@@ -103,6 +104,17 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     /// <summary>The player's total experience. The player level follows from it (<see cref="InventoryCatalog.Levels"/>) and is not stored.</summary>
     public long Experience { get; init; }
 
+    /// <summary>How many raids the player finished; null when saved before ARES counted them (<see cref="KnownRaidsPlayed"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? RaidsPlayed { get; init; }
+
+    /// <summary>
+    /// <see cref="RaidsPlayed"/>, where a player who earned experience before raids were counted is taken for one of a few raids: the
+    /// client offers the raids with an optional map condition from there on.
+    /// </summary>
+    [JsonIgnore]
+    public long KnownRaidsPlayed => RaidsPlayed ?? (Experience > 0 ? LevelTracks.FewRaids : 0);
+
     /// <summary>
     /// The unlocked skills, in the order they were unlocked. The points left to spend follow from them and the
     /// experience (<see cref="SkillTree.PointsEarned"/>) and are not stored.
@@ -116,7 +128,10 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     public int ItemCount => Enum.GetValues<InventoryArea>().Sum(area => InventoryAreas.Items(this, area).Count);
 
     public static PlayerInventory Empty { get; } = new(0, new PlayerStash(0, []),
-        new PlayerLoadoutState(null, null, null, null, new PlayerItemContainer([]), new PlayerItemContainer([]), new PlayerItemContainer([])));
+        new PlayerLoadoutState(null, null, null, null, new PlayerItemContainer([]), new PlayerItemContainer([]), new PlayerItemContainer([])))
+    {
+        RaidsPlayed = 0,
+    };
 }
 
 internal enum InventoryArea

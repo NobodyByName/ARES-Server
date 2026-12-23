@@ -80,6 +80,13 @@ internal sealed class InventoryProjection
                 OwnedItem.FullDurability, "", "ares-experience-" + inventory.Experience.ToString(CultureInfo.InvariantCulture), 0));
         }
 
+        // The raids played, which the client reads for every party member.
+        if (inventory.KnownRaidsPlayed is > 0 and var raids)
+        {
+            items.Add(new InventoryItem(StructuralId(userId, "raids-played"), SyncedLevelTrackingItems.RoundsPlayed, raids, [], OwnedItem.FullDurability,
+                OwnedItem.FullDurability, "", "ares-raids-played-" + raids.ToString(CultureInfo.InvariantCulture), 0));
+        }
+
         items.AddRange(catalog.Skills.Items(userId, catalog.SkillPointsEarned(inventory.Experience), inventory.Skills));
         Cosmetics = new CosmeticBranches(catalog.CosmeticRules, inventory.Cosmetics, Structure);
         items.AddRange(Cosmetics.Items);
@@ -292,6 +299,11 @@ internal sealed class InventoryProjection
         if (inventory.Experience is < 0 or > LevelTracks.MaximumAmount)
         {
             throw new InvalidDataException($"Experience must be 0 to {LevelTracks.MaximumAmount}");
+        }
+
+        if (inventory.RaidsPlayed is < 0 or > LevelTracks.MaximumAmount)
+        {
+            throw new InvalidDataException($"The raids played must be 0 to {LevelTracks.MaximumAmount}");
         }
 
         // Ranks the tree no longer has are dropped when the inventory is opened for the player, not refused here.

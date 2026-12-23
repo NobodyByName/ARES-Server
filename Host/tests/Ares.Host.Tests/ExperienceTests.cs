@@ -155,6 +155,23 @@ public sealed class ExperienceTests : IDisposable
     }
 
     [Fact]
+    public void Raids_played_are_an_item_of_the_inventory_and_old_players_count_as_past_their_first_ones()
+    {
+        PlayerInventory fresh = Create().Inventory;
+
+        Assert.Equal(0, fresh.RaidsPlayed);
+        Assert.Empty(Raids(fresh));
+        Assert.Empty(Raids(fresh with { RaidsPlayed = null }));
+        Assert.Equal(1, Assert.Single(Raids(fresh with { RaidsPlayed = 1, Experience = 500 })));
+        Assert.Equal(4, Assert.Single(Raids(fresh with { RaidsPlayed = null, Experience = 500 })));
+        Assert.Equal(7, _catalog.Levels.States(500, 7)[0].CurrentXp);
+        return;
+
+        long[] Raids(PlayerInventory inventory) =>
+            [.. InventoryProjection.Create(_catalog, TestDatabase.UserId, inventory).Snapshot.Items.Where(item => item.GameAssetId == SyncedLevelTrackingItems.RoundsPlayed).Select(item => item.Amount)];
+    }
+
+    [Fact]
     public void The_console_shows_and_replaces_a_players_experience()
     {
         using StringWriter output = new();

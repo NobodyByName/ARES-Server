@@ -25,6 +25,7 @@ public sealed class RaidResultTests : IAsyncLifetime
         JsonElement items = await HostHarness.Json(await _host.Get("/v1/pioneer/inventory", bearer));
 
         Assert.Null(store.ReservedTicketId);
+        Assert.Equal(1, store.Inventory.RaidsPlayed);
         Assert.Equal(store.Snapshot.Items.Count, items.GetProperty("items").GetArrayLength());
         Assert.Equal(result.Items[1].Item.InstanceId, Assert.Single(store.Inventory.Loadout.Backpack.Items).InstanceId);
         AllocationSettleRequest settled = _host.Raid.Settled[0];

@@ -172,7 +172,14 @@ public sealed partial class InventoryStore
     }
 
     /// <summary>The player's state in every level group (<c>GET /v1/pioneer/levels/list</c>).</summary>
-    public IReadOnlyList<LevelState> Levels => Catalog.Levels.States(Inventory.Experience);
+    public IReadOnlyList<LevelState> Levels
+    {
+        get
+        {
+            PlayerInventory inventory = Inventory;
+            return Catalog.Levels.States(inventory.Experience, inventory.KnownRaidsPlayed);
+        }
+    }
 
     /// <summary>Sets the player's total experience from the local operator console, also while a raid is reserved: the raid adds its own to it.</summary>
     /// <exception cref="InvalidDataException">The total is negative or above <see cref="LevelTracks.MaximumAmount"/>.</exception>

@@ -5,13 +5,16 @@ namespace Ares.Host.Services.Content;
 
 /// <summary>
 /// The level groups Host serves and where a player stands in them: the player level, which follows from the player's total
-/// experience, and rounds played, which ARES does not count and serves without rewards. A player level gives skill points. The
+/// experience, and raids played, which ARES serves without rewards. A player level gives skill points. The
 /// client only lists them as the level's reward: there is nothing to claim, since a player's points follow from the experience.
 /// </summary>
 public sealed class LevelTracks
 {
     /// <summary>The largest amount of a tracking item, and so the most experience a player can have.</summary>
     public const long MaximumAmount = int.MaxValue;
+
+    /// <summary>The raids after which the client no longer takes a player for a new one.</summary>
+    public const long FewRaids = 4;
 
     private const int RoundsPlayedGroupId = 1000004;
     private const int PlayerLevelGroupId = 1000005;
@@ -45,10 +48,10 @@ public sealed class LevelTracks
     /// <summary>The level groups, in serving order.</summary>
     public IReadOnlyList<LevelGroup> Groups { get; }
 
-    /// <summary>The state of every level group for a player with <paramref name="experience"/> in total.</summary>
-    public IReadOnlyList<LevelState> States(long experience) =>
+    /// <summary>The state of every level group for a player with <paramref name="experience"/> in total and <paramref name="raidsPlayed"/> raids.</summary>
+    public IReadOnlyList<LevelState> States(long experience, long raidsPlayed) =>
     [
-        new(RoundsPlayedGroupId, 1, 0, []),
+        new(RoundsPlayedGroupId, 1, raidsPlayed, []),
         new(PlayerLevelGroupId, _levels.At(experience), experience, []),
     ];
 
