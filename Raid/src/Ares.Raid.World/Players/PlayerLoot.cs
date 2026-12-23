@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
@@ -29,8 +30,9 @@ internal sealed class PlayerLoot : IPlayerFamily
     private const int FailureLog = 16;
 
     private readonly ChannelRange _channels;
-    // The last state each container's client copy got, or null while the client does not have it.
-    private LootView?[] _known = [];
+    // The last state each container's client copy got, or null while the client does not have it. Immutable, so that the
+    // copy made for every packet shares it: it covers the whole map and rarely changes.
+    private ImmutableArray<LootView?> _known = [];
     private ActorChannelPool<LootLink> _links;
     private Dictionary<ulong, ReliableKey> _classExports = [];
     private HashSet<int> _dirty = [];
@@ -110,7 +112,6 @@ internal sealed class PlayerLoot : IPlayerFamily
     public PlayerLoot Copy()
     {
         PlayerLoot copy = (PlayerLoot)MemberwiseClone();
-        copy._known = (LootView?[])_known.Clone();
         copy._reveal = _reveal.Copy();
         copy._links = _links.Copy();
         copy._classExports = new Dictionary<ulong, ReliableKey>(_classExports);
@@ -275,7 +276,7 @@ internal sealed class PlayerLoot : IPlayerFamily
         RaidWorld raid = player.Raid;
         if (_known.Length != raid.Loot.Containers.Count)
         {
-            Array.Resize(ref _known, raid.Loot.Containers.Count);
+            _known = _known.AddRange(new LootView?[raid.Loot.Containers.Count - _known.Length]);
         }
 
         IReadOnlyList<int> openings = raid.LootStates.Openings;
@@ -510,7 +511,7 @@ internal sealed class PlayerLoot : IPlayerFamily
         sender.Queue(OpenBunch(sender, raid, container, channel));
         LootView view = ViewOf(raid, container);
         _links.Set(container.Index, new LootLink(ActorChannelStage.Open, channel, sender.Queue(raid.Loot.StateBunch(container, channel, view, known)), view));
-        _known[container.Index] = view;
+        _known = _known.SetItem(container.Index, view);
         return true;
     }
 
@@ -523,7 +524,7 @@ internal sealed class PlayerLoot : IPlayerFamily
             return link;
         }
 
-        _known[container.Index] = view;
+        _known = _known.SetItem(container.Index, view);
         return link with { Key = sender.Queue(raid.Loot.StateBunch(container, link.Channel, view, link.Sent)), Sent = view };
     }
 
@@ -589,7 +590,7 @@ internal sealed class PlayerLoot : IPlayerFamily
             LootContainer container = raid.Loot.Containers[index];
             LootView first = loot.ViewOf(raid, container);
             link = link with { Stage = ActorChannelStage.Open, Key = sender.Queue(raid.Loot.StateBunch(container, link.Channel, first)), Sent = first };
-            loot._known[index] = first;
+            loot._known = loot._known.SetItem(index, first);
             return link;
         }
 
@@ -612,7 +613,7 @@ internal sealed class PlayerLoot : IPlayerFamily
         {
             if (loot._failed.Contains(index))
             {
-                loot._known[index] = null;
+                loot._known = loot._known.SetItem(index, null);
             }
             else if (loot.ViewOf(raid, raid.Loot.Containers[index]) != link.Sent)
             {
