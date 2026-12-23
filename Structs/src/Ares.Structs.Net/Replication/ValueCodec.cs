@@ -160,7 +160,7 @@ public sealed partial class ValueCodec
             case PropertyKind.BoolProperty:
                 writer.WriteBit(value as bool? ?? throw Invalid());
                 return;
-            case PropertyKind.ObjectProperty:
+            case PropertyKind.ObjectProperty or PropertyKind.WeakObjectProperty:
                 ulong objectGuid = value as ulong? ?? throw Invalid();
                 CheckObject(objectGuid, property.TypePath!);
                 NetGuid.Write(writer, objectGuid);
@@ -221,7 +221,7 @@ public sealed partial class ValueCodec
                 return reports;
             case PropertyKind.BoolProperty:
                 return reader.ReadBit();
-            case PropertyKind.ObjectProperty:
+            case PropertyKind.ObjectProperty or PropertyKind.WeakObjectProperty:
                 ulong guid = NetGuid.Read(reader);
                 CheckObject(guid, property.TypePath!);
                 return guid;

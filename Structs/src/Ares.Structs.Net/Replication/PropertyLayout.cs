@@ -339,7 +339,8 @@ public sealed class PropertyCodec(ValueCodec values)
             new ElementMember(child.Path == element ? null : child.Path[(element.Length + 1)..], _values.Catalog.Property(child.Property)))];
         bool supported = members.Length != 0 && command.Children.All(child => !child.CustomDelta)
             && members.All(member => member.Property.Kind is PropertyKind.NameProperty or PropertyKind.UInt16Property or PropertyKind.UInt64Property
-                or PropertyKind.DoubleProperty or PropertyKind.ObjectProperty or PropertyKind.BoolProperty or PropertyKind.ClassProperty or PropertyKind.StructProperty);
+                or PropertyKind.DoubleProperty or PropertyKind.ObjectProperty or PropertyKind.WeakObjectProperty or PropertyKind.BoolProperty
+                or PropertyKind.ClassProperty or PropertyKind.StructProperty);
         return supported ? members : throw new InvalidPacketException("Only arrays of names, 16- or 64-bit integers, doubles, bools, classes, natively serialized structs, objects or structs of those are supported");
     }
 

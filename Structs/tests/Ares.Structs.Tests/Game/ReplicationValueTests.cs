@@ -406,6 +406,25 @@ public sealed class ReplicationValueTests
     }
 
     [Fact]
+    public void An_interactors_accessible_interactions_are_weak_references_written_like_object_references()
+    {
+        PropertyLayout layout = new(Catalog, ClassPaths.InteractorComponent);
+        PropertyCodec codec = new(Values(new Dictionary<ulong, string> { [20] = MultiProbeClasses.InteractionClass, [22] = PlayerClasses.Pawn.Class }));
+        ActorContentBlock block = codec.Encode(layout, new Dictionary<string, object?>
+        {
+            [PropertyNames.SpecialAccessInteractions] = (object?[])[20UL],
+            [PropertyNames.ForcedExitInteraction] = 20UL,
+        });
+        Dictionary<string, object?> read = codec.Decode(layout, block, swapActorRoles: false);
+        Assert.Equal([20UL], Assert.IsType<IEnumerable<object?>>(read[PropertyNames.SpecialAccessInteractions], exactMatch: false));
+        Assert.Equal(20UL, read[PropertyNames.ForcedExitInteraction]);
+
+        ActorContentBlock none = codec.Encode(layout, new Dictionary<string, object?> { [PropertyNames.SpecialAccessInteractions] = Array.Empty<object?>() });
+        Assert.Empty(Assert.IsType<IEnumerable<object?>>(codec.Decode(layout, none, swapActorRoles: false)[PropertyNames.SpecialAccessInteractions], exactMatch: false));
+        Assert.Throws<InvalidPacketException>(() => codec.Encode(layout, new Dictionary<string, object?> { [PropertyNames.SpecialAccessInteractions] = (object?[])[22UL] }));
+    }
+
+    [Fact]
     public void Object_parameters_need_a_mapped_object_of_the_right_class()
     {
         RpcCodec codec = new(Values(new Dictionary<ulong, string> { [20] = PlayerClasses.Pawn.Class }));
