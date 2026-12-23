@@ -186,6 +186,21 @@ public sealed class ShredderTests
         Assert.InRange(top, fastest * 0.98, fastest * 1.01);
     }
 
+    [Theory]
+    [InlineData(300, 1)]
+    [InlineData(1200, 0)]
+    public void It_does_not_aim_at_a_target_it_lost_sight_of(double side, int known)
+    {
+        Yard yard = new(wall: true);
+        yard.Run(1);
+        yard.Player(new Vector3D(s_place.X + 500, s_place.Y, FloorHeight));
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(s_states.WindUp), 4);
+        yard.Moved(new Vector3D(yard.Pose.Location.X, s_place.Y + side, FloorHeight));
+        yard.Until(() => yard.Log<ArcShotMessage>().Any(), 4);
+        Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Entry.Contains($"throws shrapnel at {known} players", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Without_its_weapon_or_destroyed_it_throws_nothing()
     {
@@ -292,10 +307,10 @@ public sealed class ShredderTests
     {
         private int _frame;
 
-        public Yard(bool step = false, bool cracked = false)
+        public Yard(bool step = false, bool cracked = false, bool wall = false)
         {
             ScriptedPlayer session = new();
-            CollisionWorld floor = cracked ? Cracked() : Floor(step);
+            CollisionWorld floor = cracked ? Cracked() : Floor(step, wall);
             Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, floor, TestGameData.Raid.ArcDamage, 0,
                 TestGameData.Raid.ArcAwareness)
             {
@@ -328,6 +343,8 @@ public sealed class ShredderTests
         public void Fight() => Assert.True(Arcs.ForceAlertness(Arc, new ArcForcedAlertness(ArcAiState.Combat, Target)));
 
         public void Player(Vector3D feet) => Players.Add(Sensed(feet));
+
+        public void Moved(Vector3D feet) => Players[0] = Sensed(feet);
 
         public IEnumerable<T> Log<T>()
             where T : ArcFireMessage => Arcs.FireLog(Arc).Since(0).OfType<T>();
@@ -365,13 +382,21 @@ public sealed class ShredderTests
             return new CollisionWorld(builder.Build());
         }
 
-        private static CollisionWorld Floor(bool step)
+        // With a wall: one it does not see through, 9 m to its side.
+        private static CollisionWorld Floor(bool step, bool wall)
         {
             MapCollisionBuilder builder = SyntheticMaps.Builder();
             int cell = builder.AddCell("/Game/Cell", []);
             int slab = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))]));
             PlacementFlags blocks = CollisionChannelMask.Of(GameCollisionChannels.Minion);
             builder.AddPlacement(slab, cell, SyntheticMaps.At((float)s_place.X, (float)s_place.Y, (float)FloorHeight - 10), blocks);
+            if (wall)
+            {
+                int side = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Wall.SM_Wall", boxes: [SyntheticMaps.Box(new Vector3(3000, 10, 400))]));
+                builder.AddPlacement(side, cell, SyntheticMaps.At((float)s_place.X, (float)s_place.Y + 900, (float)FloorHeight + 400),
+                    CollisionChannelMask.Of(GameCollisionChannels.AiVisibility));
+            }
+
             if (step)
             {
                 builder.AddPlacement(slab, cell, SyntheticMaps.At((float)s_place.X + 20500, (float)s_place.Y, (float)(FloorHeight + StepUp) - 10), blocks);

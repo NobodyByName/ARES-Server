@@ -40,18 +40,17 @@ public sealed partial class WorldArcs
             ArcPose pose = Pose(arc);
             ArcPerception perception = Perception(arc);
             Vector3D? target = perception.Alertness == ArcAiState.Combat ? perception.TargetLocation ?? perception.LastKnownLocation : null;
-            bool first = blast.WavesLeft == 0;
             if (blast.Update(now, new ArcShrapnelSituation(health.Life == ArcLife.Dead, ArcExplosionRules.Works(blast.Shockwave, health.Health), perception.Alertness,
                     target is null ? 0 : perception.Target, perception.LastKnownTime, target is { } place ? ArcRoutes.Distance(pose.Location, place) : double.PositiveInfinity,
                     target ?? pose.Location)))
             {
-                Throw(arc, blast, pose, perception, first, now);
+                Throw(arc, blast, pose, perception, now);
             }
         }
     }
 
     // One wave: its fragments fly off, and its shockwave reaches everyone around.
-    private void Throw(WorldArc arc, ArcShrapnelBlast blast, ArcPose pose, ArcPerception perception, bool first, double now)
+    private void Throw(WorldArc arc, ArcShrapnelBlast blast, ArcPose pose, ArcPerception perception, double now)
     {
         ArcWeapon weapon = blast.Shrapnel.Weapon;
         string fragment = weapon.Ability.ProjectileClass;
@@ -68,7 +67,7 @@ public sealed partial class WorldArcs
         }
 
         ArcBlastHits? hits = Reach(arc, blast.Shockwave, pose.Location);
-        if (first)
+        if (blast.WavesLeft == blast.Shrapnel.Weapon.Pattern.NumberOfActivations - 1)
         {
             DamageEvents.Add(new ArcDamageLogEntry(ShrapnelEventName,
                 string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} throws shrapnel at {_known.Count} players it knows of (clock {now:0.00})")));
@@ -77,13 +76,14 @@ public sealed partial class WorldArcs
         Hurt(arc, blast.Shockwave, pose.Location, hits, now, blast.Shrapnel.ShockwaveDamage.Type);
     }
 
-    // The players an ARC can aim at: those it sees, and its target while it is sure of it.
+    // The players an ARC can aim at: those it sees. A target it lost sight of may be anywhere by now.
     private void KnowPlayers(WorldArc arc, ArcPerception perception)
     {
         _known.Clear();
         foreach (ArcSensedPlayer player in Players?.Invoke() ?? [])
         {
-            if (player.Perceivable && (player.Target == perception.Target || _motions[arc.Index].Senses?.PerceptionOf(player.Target).TargetVisible == true))
+            bool seen = player.Target == perception.Target ? perception.TargetVisible : _motions[arc.Index].Senses?.PerceptionOf(player.Target).TargetVisible == true;
+            if (player.Perceivable && seen)
             {
                 _known.Add(player);
             }
