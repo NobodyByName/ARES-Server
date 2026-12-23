@@ -86,6 +86,9 @@ public sealed record HostSettings
     /// <summary>Signalling URL handed to players' voice chat; null for Host's own voice server.</summary>
     public string? VoiceUrl { get; init; }
 
+    /// <summary>Scenario names of the maps players can choose; empty offers every raid map the game data has.</summary>
+    public IReadOnlyList<string> RaidMaps { get; init; } = [];
+
     /// <summary>Most players in one party.</summary>
     public int PartyMaxSize { get; init; } = DefaultPartyMaxSize;
 

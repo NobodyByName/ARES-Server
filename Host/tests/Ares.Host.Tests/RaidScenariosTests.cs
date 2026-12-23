@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Ares.Common.CommandLine;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Host.Services.Matchmaking;
@@ -41,5 +42,25 @@ public sealed class RaidScenariosTests
         Assert.Equal([("Port", GameNames.Maps.Spaceport, 7), ("TheDam", GameNames.Maps.Dam, 9)],
             scenarios.All.Select(scenario => (scenario.Name, scenario.Map, scenario.Menu.GameSettings.MapAssetId)));
         Assert.Null(scenarios.Find("Tides"));
+
+        Assert.Equal(["Port"], RaidScenarios.Of(data, "port").All.Select(scenario => scenario.Name));
+        CommandLineException error = Assert.Throws<CommandLineException>(() => RaidScenarios.Of(data, "Port", "Tides"));
+        Assert.Contains("no raid map Tides; it has Port, TheDam", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_scenario_names_the_lightings_its_map_draws_from()
+    {
+        GameDataSet data = new SyntheticGameData().WithMap(map => map with
+        {
+            LightingScenarios =
+            [
+                new("Lighting.Day", 2, [map.GameMode.LocationTag], "/Game/Day", 1),
+                new("Lighting.Night", 0, [map.GameMode.LocationTag], "/Game/Night", 2),
+                new("Lighting.Elsewhere", 1, ["GameMode.Location.Elsewhere"], "/Game/Elsewhere", 3),
+            ],
+        }).Build();
+
+        Assert.Equal(["Lighting.Day"], RaidScenarios.Of(data).Find("TheDam")!.Lightings);
     }
 }

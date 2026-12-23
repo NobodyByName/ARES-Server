@@ -56,7 +56,8 @@ internal static class HostOptions
     internal static HostOption RaidControlPort { get; } = new("raid-control-port", "<n>", "Loopback allocation API port of the first raid, counted the same way", "17778");
     internal static HostOption AdminPort { get; } = new("admin-port", "<n>",
         "Loopback port of the operator command API (runs any console command; needs the operator token); 0 turns it off", "18082");
-    internal static HostOption RaidLighting { get; } = new("raid-lighting", "<tag>", "Lighting of every raid", DefaultNote: "picked by the map's weights");
+    internal static HostOption RaidMaps { get; } = new("raid-maps", "<list>", "Maps players can choose, comma-separated", DefaultNote: "every raid map in the game data");
+    internal static HostOption RaidLighting { get; } = new("raid-lighting", "<tag>", "Lighting of every raid whose map has it", DefaultNote: "picked by the map's weights");
     internal static HostOption LootCullDistance { get; } = new("loot-cull-distance", "<cm>", "Distance within which a loot container is relevant to a player",
         Text(RaidSettings.DefaultLootCullDistance));
     internal static HostOption ExtractionSeconds { get; } = new("extraction-seconds", "<n>", "Seconds an elevator stays ready before it leaves on its own",
@@ -117,7 +118,7 @@ internal static class HostOptions
     internal static IReadOnlyList<HostOption> Settings { get; } =
     [
         Port, Bind, PublicOrigin, AllowNetworkClients, MongoDbUri, MongoDbUriFile, MongoDbDatabase, RaidExecutable, SessionControlTokenFile,
-        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, RaidStartElapsedSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, SkillResetCoins, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
+        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidMaps, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, RaidStartElapsedSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, SkillResetCoins, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
         ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, LogFile, Console,
     ];
 

@@ -466,7 +466,7 @@ public sealed class RaidSessionTests
         Assert.Throws<WorldPreparationException>(() => new RaidWorlds(TestGameData.Raid, () => Now).Prepare("c", [1, 1]));
         Assert.Equal(worlds.Current!.Welcome, worlds.WelcomeFor(new SessionPrincipal(1, "a")));
         Assert.Throws<InvalidPacketException>(() => worlds.WelcomeFor(new SessionPrincipal(2, "a")));
-        Assert.Contains(worlds.Current!.Lighting, RaidWorlds.LightingsOf(TestGameData.Dam));
+        Assert.Contains(TestGameData.Dam.RaidLightings, row => row.Tag == worlds.Current!.Lighting);
         Assert.True(worlds.AcceptingPlayers("a"));
         worlds.Release("b");
         Assert.True(worlds.AcceptingPlayers("a"));

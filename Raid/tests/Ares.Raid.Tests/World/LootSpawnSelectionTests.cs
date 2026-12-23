@@ -258,7 +258,7 @@ public sealed class LootSpawnSelectionTests
     [Fact]
     public void A_raid_uses_the_dam_spawn_rolls_by_default()
     {
-        RaidWorlds worlds = new(TestGameData.Raid, () => 0, RaidWorlds.LightingsOf(TestGameData.Dam)[0], () => 123456789);
+        RaidWorlds worlds = new(TestGameData.Raid, () => 0, TestGameData.Dam.RaidLightings[0].Tag, () => 123456789);
         worlds.Prepare("match", [1]);
         RaidWorld raid = worlds.Current!;
         LootSpawnCounts counts = raid.Loot.Counts;

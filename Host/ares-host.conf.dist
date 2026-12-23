@@ -64,7 +64,11 @@ raid-control-port = 17778
 # console command for scripts and tools. Needs session-control-token-file; 0 turns it off. Must not be port or in
 # the raid-control-port range.
 admin-port = 18082
-# Lighting of every raid, e.g. Lighting.GreyMorning. Empty: picked by the map's weights.
+# Maps players can choose, comma-separated: TheDam, BuriedCity, Spaceport, TheBlueGate, RivenTides,
+# FrozenTrail (Pendola Pass), MountainCompound (Stella Montis). Empty: every raid map in the game data.
+raid-maps =
+# Lighting of every raid whose map has it, e.g. Lighting.GreyMorning; the other maps, and all of them when
+# empty, pick one by their own weights.
 raid-lighting =
 # Distance within which a loot container is relevant to a player, in centimetres: at least 1.
 loot-cull-distance = 20000

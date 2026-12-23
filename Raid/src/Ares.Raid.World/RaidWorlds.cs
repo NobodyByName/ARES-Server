@@ -1,7 +1,7 @@
+using System.Collections.Immutable;
 using System.Security.Cryptography;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
-using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
@@ -45,8 +45,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         GameData = gameData ?? throw new ArgumentNullException(nameof(gameData));
         Clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _random = random ?? (() => RandomNumberGenerator.GetInt32(int.MaxValue));
-        Lightings = LightingsOf(gameData.Map);
-        if (lighting is not null && !Lightings.Contains(lighting))
+        if (lighting is not null && !gameData.Map.RaidLightings.Any(row => row.Tag == lighting))
         {
             throw new ArgumentException("Not a lighting of this map.", nameof(lighting));
         }
@@ -77,9 +76,6 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>Where the game loop's section times go.</summary>
     public LoopProfile Profile { get; }
-
-    /// <summary>Lightings a raid can use: those of the map's location with a weight.</summary>
-    private IReadOnlyList<string> Lightings { get; }
 
     /// <summary>The prepared raid, if any.</summary>
     public RaidWorld? Current
@@ -290,19 +286,10 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         return member.Left ? null : (raid, member);
     }
 
-    /// <summary>Lightings a raid of a map can use: those of the map's location with a weight.</summary>
-    /// <param name="map">The map's data.</param>
-    /// <returns>Their tags, in lookup order.</returns>
-    public static IReadOnlyList<string> LightingsOf(MapData map)
-    {
-        ArgumentNullException.ThrowIfNull(map);
-        return [.. map.LightingScenarios.Where(row => row.Weight > 0 && row.FilterTags.Contains(map.GameMode.LocationTag)).Select(row => row.Tag)];
-    }
-
-    // A weighted pick among the location's lightings.
+    // A weighted pick among the map's lightings.
     private string PickLighting(int random)
     {
-        LightingScenario[] rows = [.. GameData.Map.LightingScenarios.Where(row => Lightings.Contains(row.Tag))];
+        ImmutableArray<LightingScenario> rows = GameData.Map.RaidLightings;
         double point = random / (double)int.MaxValue * rows.Sum(row => row.Weight);
         foreach (LightingScenario row in rows)
         {

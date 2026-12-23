@@ -62,6 +62,11 @@ try
 {
     application = HostApplication.Build(configuration, log, gameData, loggerProvider: console);
 }
+catch (CommandLineException error)
+{
+    Console.Error.WriteLine($"ARES-Host: error: {error.Message}");
+    return 2;
+}
 catch (AresContentException error)
 {
     Console.Error.WriteLine($"ARES-Host: cannot start: {error.Message}");

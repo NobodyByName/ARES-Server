@@ -1,3 +1,4 @@
+using Ares.Common.CommandLine;
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Matchmaking;
 using Ares.Structs.Game.World;
@@ -7,7 +8,8 @@ namespace Ares.Host.Services.Matchmaking;
 /// <summary>A scenario players can start: its entry in the client's map selection and the map its raids run.</summary>
 /// <param name="Menu">What the client is told about it.</param>
 /// <param name="Map">World name of the map.</param>
-public sealed record RaidScenario(MatchmakingScenario Menu, string Map)
+/// <param name="Lightings">Tags of the lightings its raids draw from.</param>
+public sealed record RaidScenario(MatchmakingScenario Menu, string Map, IReadOnlyList<string> Lightings)
 {
     /// <summary>The name tickets, raids and the client know the scenario by.</summary>
     public string Name => Menu.Name;
@@ -36,11 +38,21 @@ public sealed class RaidScenarios
 
     /// <summary>A regular raid on each raid map the game data has, in <see cref="GameDataSet.RaidMaps"/> order.</summary>
     /// <param name="gameData">The game data.</param>
+    /// <param name="offered">Names of the only scenarios to offer; none offers them all.</param>
     /// <returns>The scenarios.</returns>
-    public static RaidScenarios Of(GameDataSet gameData)
+    /// <exception cref="CommandLineException">A name of <paramref name="offered"/> is no raid map of the game data.</exception>
+    public static RaidScenarios Of(GameDataSet gameData, params IReadOnlyList<string> offered)
     {
         ArgumentNullException.ThrowIfNull(gameData);
-        return new RaidScenarios([.. gameData.RaidMaps.Where(map => gameData.FindMap(map.World) is not null).Select(Regular)]);
+        ArgumentNullException.ThrowIfNull(offered);
+        RaidScenario[] all = [.. gameData.RaidMaps.Select(map => gameData.FindMap(map.World) is { } data ? Regular(map, data) : null).OfType<RaidScenario>()];
+        if (offered.FirstOrDefault(name => !all.Any(scenario => IsNamed(scenario, name))) is { } unknown)
+        {
+            throw new CommandLineException(
+                $"--raid-maps: the game data has no raid map {unknown}; it has {string.Join(", ", all.Select(scenario => scenario.Name))}");
+        }
+
+        return new RaidScenarios([.. all.Where(scenario => offered.Count == 0 || offered.Any(name => IsNamed(scenario, name)))]);
     }
 
     /// <summary>A scenario by its name.</summary>
@@ -49,11 +61,14 @@ public sealed class RaidScenarios
     public RaidScenario? Find(string? name) => name is null ? null : _byName.GetValueOrDefault(name);
 
     // The map selection places a scenario on the map by its location's asset id.
-    private static RaidScenario Regular(RaidMap map) => new(
+    private static RaidScenario Regular(RaidMap map, MapData data) => new(
         new MatchmakingScenario(
             map.Scenario,
             new ScenarioParameters(ScenarioNames.RaidGameMode, map.Scenario, 0, 0, 3, new UnknownFeatureFlags()),
             new ScenarioUiSettings(Visible: true, Disabled: false, Active: true, [], []),
             new ScenarioGameSettings(map.LocationAssetId, new MapConditions(IsOptIn: false, []))),
-        map.World);
+        map.World,
+        [.. data.RaidLightings.Select(row => row.Tag)]);
+
+    private static bool IsNamed(RaidScenario scenario, string name) => string.Equals(scenario.Name, name, StringComparison.OrdinalIgnoreCase);
 }

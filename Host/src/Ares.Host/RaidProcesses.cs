@@ -21,7 +21,7 @@ namespace Ares.Host;
 /// <param name="ControlPort">Loopback allocation API port of slot 0; slot n uses the port plus n.</param>
 /// <param name="Players">Most players in one raid, across every party.</param>
 /// <param name="FillSeconds">Seconds after a raid's first party during which other parties may join.</param>
-/// <param name="Lighting">Lighting of every raid, or null for the map's weighted pick.</param>
+/// <param name="Lighting">Lighting of the raids on maps that have it; null, and the other maps, pick theirs by weight.</param>
 /// <param name="Settings">The plain raid values every raid gets.</param>
 /// <param name="GameDataDirectory">Absolute path of the game data folder, or null when none is configured.</param>
 /// <param name="ContentDirectory">Absolute path of the ARES content folder.</param>
@@ -47,7 +47,7 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
     public IRaidServer Start(int slot, string scenario)
     {
         // A ticket saved before Host restarted can name a scenario it no longer offers.
-        string map = scenarios.Find(scenario)?.Map ?? throw new AllocationUnavailableException($"Host does not offer the scenario {scenario}");
+        RaidScenario offered = scenarios.Find(scenario) ?? throw new AllocationUnavailableException($"Host does not offer the scenario {scenario}");
         int gamePort = launch.GamePort + slot;
         int controlPort = launch.ControlPort + slot;
         ProcessStartInfo info = new(launch.Executable)
@@ -60,7 +60,7 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
         };
         string[] arguments =
         [
-            "--map", map, "--scenario", scenario, "--port", Text(gamePort), "--bind", launch.Bind.ToString(), "--advertise-host", launch.AdvertiseHost,
+            "--map", offered.Map, "--scenario", offered.Name,"--port", Text(gamePort), "--bind", launch.Bind.ToString(), "--advertise-host", launch.AdvertiseHost,
             "--control-port", Text(controlPort), "--control-token-file", launch.TokenFile, "--max-players", Text(launch.Players),
             "--fill-seconds", Text(launch.FillSeconds),
             "--loot-cull-distance", Text(launch.Settings.LootCullDistance), "--extraction-seconds", Text(launch.Settings.ExtractionSeconds),
@@ -76,7 +76,8 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
             info.ArgumentList.Add(argument);
         }
 
-        if (launch.Lighting is not null)
+        // Maps differ in their lightings: a map without this one keeps its own pick.
+        if (launch.Lighting is not null && offered.Lightings.Contains(launch.Lighting))
         {
             info.ArgumentList.Add("--lighting");
             info.ArgumentList.Add(launch.Lighting);
