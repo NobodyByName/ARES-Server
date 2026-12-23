@@ -43,7 +43,7 @@ public sealed class WeaponBashTests
             // Pressed again while it runs, and held.
             ulong flags = frame is Press or Press + 5 or Press + Over + 1 ? Skill : 0;
             weapons.Apply(new WeaponInput(frame, flags, 0, 0), bashAim: s_ahead);
-            movement[frame] = weapons.HeldItem.Bash;
+            movement[frame] = weapons.TakeHeldItem().Bash;
             nodes[frame] = (FirearmRig.Read(weapons, WeaponBashProtocol.PhaseField, frame), FirearmRig.Read(weapons, WeaponBashProtocol.StartTimeField, frame),
                 FirearmRig.Read(weapons, WeaponBashProtocol.HitTimeField, frame));
             if (weapons.TakeBash() is not { } stroke)

@@ -19,6 +19,9 @@ public sealed partial class RaidWeapons
     private BashStroke? _bashStroke;
     private uint _bashedFrame;
 
+    // Stamina of the bashes that started since a tick of the movement last took it.
+    private double _bashCost;
+
     /// <summary>Whether the character has the skill to bash with its guns.</summary>
     public bool CanBash { get; init; }
 
@@ -46,7 +49,7 @@ public sealed partial class RaidWeapons
 
     // What the bash does to its holder's movement: nothing while the gun does not update.
     private BashMovement? BashEffect(HeldFirearm gun) => _bashedFrame != 0 && _bashedFrame == _frame
-        ? new BashMovement(gun.Bash.Available, gun.Bash.Running, gun.Bash.BlocksSprint, gun.Bash.StaminaCost)
+        ? new BashMovement(gun.Bash.Available, gun.Bash.Running, gun.Bash.BlocksSprint, _bashCost)
         : null;
 
     /// <summary>The bash of a gun, or null when its holder has no skill for it or its class has none.</summary>
@@ -74,6 +77,7 @@ public sealed partial class RaidWeapons
             CancelReload(gun, frame, gun.Remaining(frame), beforeStep: false);
         }
 
+        _bashCost += gun.Bash.StaminaCost;
         _bashedFrame = frame;
         _bashStroke = gun.Bash.Stroke(attack);
         KeepBash(gun, frame, before);

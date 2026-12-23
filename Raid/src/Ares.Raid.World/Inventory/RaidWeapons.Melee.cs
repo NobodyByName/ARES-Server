@@ -17,6 +17,9 @@ public sealed partial class RaidWeapons
     private MeleeStroke? _stroke;
     private uint _swungFrame;
 
+    // Stamina of the attacks that started since a tick of the movement last took it.
+    private double _swingCost;
+
     /// <summary>The Raider Tool's attack after the latest applied input.</summary>
     public MeleeSwing Swing => _swing;
 
@@ -31,7 +34,7 @@ public sealed partial class RaidWeapons
 
     // What the attack does to its holder's movement: nothing while the tool does not run.
     private MeleeMovement? SwingMovement => _swungFrame != 0 && _swungFrame == _frame
-        ? new MeleeMovement(_swing.BlocksActions, _swing.BlocksSprint, _swing.StaminaCost)
+        ? new MeleeMovement(_swing.BlocksActions, _swing.BlocksSprint, _swingCost)
         : null;
 
     /// <summary>One tick of the tool: it attacks while it is in hand and ends its attack when it has left it.</summary>
@@ -48,6 +51,7 @@ public sealed partial class RaidWeapons
             MeleeInput controls = new(SnapHookUse.Time(frame + 1), input.FirePressed, input.AnySecondaryPressed, input.FireBlocked || mood.FireBlocked, mood.Exhausted);
             _swing = _swing.Step(controls, _items.RaiderToolAttacks);
             _stroke = _swing.Stroke(controls.Time, _items.RaiderToolAttacks);
+            _swingCost += _swing.StaminaCost;
             _swungFrame = frame;
         }
 

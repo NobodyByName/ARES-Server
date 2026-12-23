@@ -94,7 +94,7 @@ public sealed class MeleeSwingTests
             (ulong target, byte change) = frame < Press - 100 ? (0UL, (byte)0) : (32UL, (byte)1);
             ulong flags = (frame == Press ? 1UL << WeaponProtocol.FirePressedBit : 0) | (frame is >= Press and <= Held ? 1UL << WeaponProtocol.FireDownBit : 0);
             weapons.Apply(new WeaponInput(frame, flags, target, change), objects);
-            movement[frame] = weapons.HeldItem.Melee;
+            movement[frame] = weapons.TakeHeldItem().Melee;
             if (frame == Press - 1)
             {
                 Assert.DoesNotContain(weapons.ObservedVariables(frame, SnapHookUse.None), node => node.Slot == HandItemFields.RaiderToolHandle);

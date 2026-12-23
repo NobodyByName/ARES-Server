@@ -74,7 +74,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <summary>
     /// The item in hand after the latest applied input, as the movement rules read it: its movement members and the
     /// weapon's state. A firearm, the Raider Tool and empty hands keep the item defaults their classes leave; a press of the
-    /// Raider Tool's or empty hands' control does not block sprinting.
+    /// Raider Tool's or empty hands' control does not block sprinting. What an attack costs stays in it until
+    /// <see cref="TakeHeldItem"/>.
     /// </summary>
     public HeldItemInput HeldItem
     {
@@ -105,6 +106,18 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 Bash = BashEffect(gun),
             };
         }
+    }
+
+    /// <summary>
+    /// <see cref="HeldItem"/> for one tick of the movement, which pays for the attacks that started since the last one: a
+    /// tick without an input of its own reads the same item again, but pays nothing.
+    /// </summary>
+    /// <returns>The item in hand.</returns>
+    public HeldItemInput TakeHeldItem()
+    {
+        HeldItemInput held = HeldItem;
+        (_swingCost, _bashCost) = (0, 0);
+        return held;
     }
 
     /// <summary>Applies each accepted input frame once; packet retries cannot duplicate a shot or reload.</summary>
