@@ -154,6 +154,7 @@ public sealed partial class CharacterSimulation
             Ladder = null,
             LadderFlags = 0,
             LadderFollowedTicks = 0,
+            Zipline = null,
             CrouchBlockTicks = 0,
             Vault = null,
             VaultFinished = false,

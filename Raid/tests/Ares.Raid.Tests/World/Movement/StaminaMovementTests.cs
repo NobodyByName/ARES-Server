@@ -238,6 +238,28 @@ public sealed class StaminaMovementTests
     [Fact]
     public void Riding_a_zipline_neither_drains_nor_recharges()
     {
+        Dictionary<uint, CharacterState> states = OnZipline(null);
+        Assert.All(states.Values, state =>
+        {
+            Assert.NotNull(state.Zipline);
+            Assert.Equal((50f, 0f, null), (state.Stamina.Stamina, state.Stamina.RechargeRate, state.Stamina.Drain));
+        });
+    }
+
+    [Theory]
+    [InlineData(VitalStatus.Downed)]
+    [InlineData(VitalStatus.Dead)]
+    public void Going_down_on_a_zipline_ends_the_ride(VitalStatus status)
+    {
+        const uint Down = Start + 10;
+        Dictionary<uint, CharacterState> states = OnZipline((Down, status));
+        Assert.All(states, entry => Assert.Equal(entry.Key < Down, entry.Value.Zipline is not null));
+        ObservedNodes.AllHaveValues([.. states.Values]);
+    }
+
+    // A character that hangs on the middle of the Dam's longest line, and maybe goes down there.
+    private static Dictionary<uint, CharacterState> OnZipline((uint Frame, VitalStatus Status)? down)
+    {
         (ZiplineLine line, int index) = TestGameData.Dam.ZiplineLines.Select((placement, at) => (Line: ZiplineLine.From(TestGameData.Data, placement), Index: at))
             .MaxBy(entry => entry.Line.Length);
         Vector3D hang = ZiplineMovement.HangOffset(TestGameData.Data);
@@ -247,13 +269,12 @@ public sealed class StaminaMovementTests
         CollisionWorld ground = ScriptedClient.World((feet with { Z = feet.Z - 11 }, new Vector3(4000, 4000, 10)));
         PlayerMovement movement = Character(StaminaProfile.Default, 50, world: ground, position: feet, tolerance: PlayerMovement.PositionTolerance);
         movement.Ride(Start + 1, index);
-        Dictionary<uint, CharacterState> states = Run(movement, Start + 30, _ => new ScriptedFrame(feet, Ahead, Buttons: MovementButtons.Sprint));
-
-        Assert.All(states.Values, state =>
+        if (down is { } hit)
         {
-            Assert.NotNull(state.Zipline);
-            Assert.Equal((50f, 0f, null), (state.Stamina.Stamina, state.Stamina.RechargeRate, state.Stamina.Drain));
-        });
+            movement.SetVitals(hit.Frame, new VitalInput(hit.Status));
+        }
+
+        return Run(movement, Start + 30, _ => new ScriptedFrame(feet, Ahead, Buttons: MovementButtons.Sprint));
     }
 
     [Fact]
