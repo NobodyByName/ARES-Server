@@ -23,6 +23,12 @@ namespace Ares.Raid.World.Players;
 /// </summary>
 public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsContext
 {
+    /// <summary>The most names <see cref="IgnoredCalls"/> keeps apart.</summary>
+    public const int MaxIgnoredCallNames = 128;
+
+    // The name under which IgnoredCalls counts the calls by all further names.
+    private const string OtherIgnoredCalls = "other";
+
     // Time after a breach succeeds during which no pawn frame is sent, so the client keeps its Succeeded
     // interaction event long enough to play the ending.
     internal const double BreachEndingSeconds = 2.0;

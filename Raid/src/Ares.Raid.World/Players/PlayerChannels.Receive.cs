@@ -426,5 +426,10 @@ public sealed partial class PlayerChannels
     private IEnumerable<string> Calls(string classPath, ActorContentBlock block) =>
         _raid.State.Replication.Calls(_raid.State.Objects(_mapped)).ReadFields(classPath, block, RpcDirection.Server).Select(call => call.Field.Name);
 
-    private void Count(string name) => _ignoredCalls[name] = _ignoredCalls.GetValueOrDefault(name) + 1;
+    // Names can hold what the client sent, so only so many are kept: calls by any further name are counted together.
+    private void Count(string name)
+    {
+        string key = _ignoredCalls.ContainsKey(name) || _ignoredCalls.Count < MaxIgnoredCallNames ? name : OtherIgnoredCalls;
+        _ignoredCalls[key] = _ignoredCalls.GetValueOrDefault(key) + 1;
+    }
 }

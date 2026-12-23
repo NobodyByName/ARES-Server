@@ -82,6 +82,24 @@ public sealed class RaidSessionTests
     }
 
     [Fact]
+    public void Ignored_calls_by_ever_new_names_do_not_grow_the_list_without_end()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        int before = session.Channels.IgnoredCalls.Values.Sum();
+        for (int call = 0; call < 2 * PlayerChannels.MaxIgnoredCallNames; call++)
+        {
+            session.ComponentCall(2, session.Player.Controller, $"Unknown{call}");
+        }
+
+        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        Assert.Equal(PlayerChannels.MaxIgnoredCallNames + 1, session.Channels.IgnoredCalls.Count);
+        Assert.Equal(2, session.Channels.IgnoredCalls["path:PingManager"]);
+        Assert.Equal(before + (2 * PlayerChannels.MaxIgnoredCallNames) + 1, session.Channels.IgnoredCalls.Values.Sum());
+    }
+
+    [Fact]
     public void Surrender_kills_the_character_without_a_menu_reply_and_ends_the_world_only_when_the_connection_closes()
     {
         ScriptedPlayer session = new(loadout: InventoryTests.StandardLoadout());
