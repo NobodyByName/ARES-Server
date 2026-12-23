@@ -1,10 +1,11 @@
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Game.World;
 
 /// <summary>
 /// The regular doors the map tables list (the doors, windows, gates and hatches whose Blueprint is made directly of
-/// <see cref="ActorClass"/>, with two open/close buttons; the Harvester, metro and event bunker doors have script classes
+/// <see cref="ActorClass"/>, with two open/close buttons; the Harvester, metro and bunker doors have script classes
 /// of their own, and the puzzles' doors open with their puzzle) and the parts of a door the server drives.
 /// </summary>
 public static class DoorClasses
@@ -14,6 +15,12 @@ public static class DoorClasses
 
     /// <summary>Script class of the metro stations' shutdown barriers, doors that replicate like the regular ones.</summary>
     public const string MetroBarrierClass = "/Script/Angelscript.MetroShutdownDoor";
+
+    /// <summary>Script class of the doors of the Hidden Bunker's entrances, which replicate like the regular ones.</summary>
+    public const string BunkerDoorClass = "/Script/Angelscript.DoorEventBunker";
+
+    /// <summary>Seconds from the moment the bunker's main entrance gets power until its announcement, as its Blueprint's graph has it.</summary>
+    public const double BunkerAnnouncementSeconds = 5;
 
     /// <summary>Name of the native class the door scripts derive from.</summary>
     public const string NativeBase = "APreloadableEmbarkActor";
@@ -114,4 +121,23 @@ public static class DoorUnlockMembers
 
     /// <summary>The locked room's exploit prevention area (a soft reference to an actor of the door's level or of another level of the map).</summary>
     public const string LockedRoomExploitPreventionArea = "LockedRoomExploitPreventionArea";
+}
+
+/// <summary>The members the entrance of the Hidden Bunker is read from (<c>ADoorEventBunker</c> and its Blueprint).</summary>
+public static class BunkerEntranceMembers
+{
+    /// <summary>Whether the door is the main entrance; the others open with it.</summary>
+    public const string MainEntrance = "bMainEntrance";
+
+    /// <summary>The doors that open with the main entrance.</summary>
+    public const string SecondaryDoors = "SecondaryDoors";
+
+    /// <summary>The Blueprint's wait between the announcement and the opening, in seconds.</summary>
+    public const string OpenDelay = "DoorOpenDelay";
+
+    /// <summary>Script type name of the sound around a door, which a Blueprint stores before the door's unlock items.</summary>
+    public const string AudioGrainName = "FEmbarkAudioGrain";
+
+    /// <summary>The sound around a door, as far as the Blueprints set it.</summary>
+    public static StructSchema AudioGrain { get; } = new("EmbarkAudioGrain", [new PropertyField("Sound", PropertyType.SoftObject)]);
 }

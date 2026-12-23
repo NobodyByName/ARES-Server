@@ -3,6 +3,7 @@ using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
@@ -35,6 +36,8 @@ internal sealed class MapRuleSources
             [NavAgentPropertiesMembers.Name] = NavAgentPropertiesMembers.Schema,
             [DistantLandingClasses.RandomStreamName] = DistantLandingClasses.RandomStream,
             [FrigateMembers.EffectHandleName] = FrigateMembers.EffectHandle,
+            [BunkerEntranceMembers.AudioGrainName] = BunkerEntranceMembers.AudioGrain,
+            [LootContainerBlueprintMembers.ComponentSelectionStruct] = LootContainerBlueprintMembers.ComponentSelection,
         });
         _classes = new ClassSchemas(packages, path => path switch
         {

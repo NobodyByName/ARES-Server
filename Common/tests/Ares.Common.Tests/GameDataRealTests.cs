@@ -211,6 +211,25 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_hidden_bunker_has_one_entrance_for_its_condition_and_one_that_takes_a_key()
+    {
+        MapData map = Assert.Single(Data.Maps, map => map.Doors.Any(door => door.Bunker is not null));
+        DoorPlacement[] mains = [.. map.Doors.Where(door => door.Bunker is not null).OrderBy(door => door.StartAsPowered)];
+
+        // The condition's gets power from its antennas, that of the other raids has it from the start.
+        Assert.Equal([false, true], mains.Select(door => door.StartAsPowered));
+        Assert.Equal(2, mains.Select(door => door.DataLayer).OfType<string>().Distinct().Count());
+        Assert.All(mains, main =>
+        {
+            Assert.True(main.StartAsLocked);
+            Assert.True(Assert.Single(main.UnlockItems).Consume);
+            DoorPlacement[] others = [.. map.Doors.Where(door => door.Cell == main.Cell && main.Bunker!.SecondaryDoors.Contains(door.Actor))];
+            Assert.Equal(2, others.Length);
+            Assert.All(others, door => Assert.Equal((true, false, main.DataLayer), (door.StartAsLocked, door.StartAsPowered, door.DataLayer)));
+        });
+    }
+
+    [RealDataFact]
     public void The_dam_exploit_prevention_areas_hold_the_locked_rooms_triggers()
     {
         MapData dam = Data.Map(GameNames.Maps.Dam);

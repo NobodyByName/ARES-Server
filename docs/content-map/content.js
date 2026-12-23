@@ -3132,7 +3132,8 @@ globalThis.AresContent = {
             {
               "name": "Hidden Bunker Key",
               "technical": "DA_Item_Salvage_Community_Event_TT1_Bunker_Key",
-              "status": "present"
+              "status": "present",
+              "note": "It opens the Hidden Bunker of the Spaceport for everyone and is used up. Not with the Hidden Bunker condition, whose antennas open it. That the doors open by themselves, all three together, is inferred."
             },
             {
               "name": "Dam Controlled Access Zone Key",

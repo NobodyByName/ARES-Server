@@ -304,6 +304,13 @@ public sealed class DoorStates
     // The doors of a data layer the raid does not use: no client has them.
     private readonly HashSet<int> _absent = [];
 
+    // The entrances of the Hidden Bunker by their main door, and all their doors.
+    private readonly Dictionary<int, BunkerDoors> _entrances;
+    private readonly HashSet<int> _bunker;
+
+    // Doors of an entrance that was unlocked, to open at the next advance.
+    private readonly Queue<int> _opening = [];
+
     /// <summary>Sets each door to its start state; the barriers of metro stations start raised.</summary>
     /// <param name="placements">The doors, by index.</param>
     /// <param name="activeDataLayers">Names of the raid's active data layers; the buttons of a door of another layer never work.</param>
@@ -324,6 +331,9 @@ public sealed class DoorStates
                 _raised.Add(index);
             }
         }
+
+        _entrances = BunkerDoors.All(placements).ToDictionary(entrance => entrance.Main);
+        _bunker = [.. _entrances.Values.SelectMany(entrance => entrance.Secondary.Append(entrance.Main))];
     }
 
     /// <summary>Whether a door is in this raid: the map always has it, or its data layer is active.</summary>
@@ -352,10 +362,14 @@ public sealed class DoorStates
     /// <returns>True from the breach start until the barricade comes off.</returns>
     public bool Breaching(int index) => _breaches.ContainsKey(index);
 
-    /// <summary>Whether a door's unlock button works: the door is locked, has unlock items and its room's area does not fire.</summary>
+    /// <summary>
+    /// Whether a door's unlock button works: the door is locked, has unlock items and its room's area does not fire. A door
+    /// of the Hidden Bunker also needs power: without, a key would be taken for a door that stays shut.
+    /// </summary>
     /// <param name="index">Door index.</param>
     /// <returns>True while the door waits for its unlock items.</returns>
-    public bool Unlockable(int index) => Present(index) && _states[index].State.Lock == DoorLockState.Locked && HasUnlock(index) && !_guarded.Contains(index);
+    public bool Unlockable(int index) => Present(index) && _states[index].State.Lock == DoorLockState.Locked && HasUnlock(index) && !_guarded.Contains(index)
+        && !(_bunker.Contains(index) && _states[index].State.Power == DoorPowerState.Unpowered);
 
     /// <summary>Marks whether a door's room fires its exploit prevention area, which keeps the door from being unlocked.</summary>
     /// <param name="index">Door index.</param>
@@ -439,9 +453,52 @@ public sealed class DoorStates
             return false;
         }
 
-        (DoorState state, int revision, double? until) = Get(index);
-        _states[index] = (state with { Lock = DoorLockState.Unlocked }, revision + 1, until);
+        if (_entrances.ContainsKey(index))
+        {
+            UnlockEntrance(index);
+        }
+        else
+        {
+            Unlocked(index);
+        }
+
         return true;
+    }
+
+    /// <summary>Gives a door power.</summary>
+    /// <param name="index">Door index.</param>
+    public void Power(int index)
+    {
+        (DoorState state, int revision, double? until) = Get(index);
+        if (state.Power != DoorPowerState.Powered)
+        {
+            _states[index] = (state with { Power = DoorPowerState.Powered }, revision + 1, until);
+        }
+    }
+
+    /// <summary>
+    /// Unlocks an entrance of the Hidden Bunker with its secondary doors, which get power too; they all open at the next
+    /// <see cref="Advance"/>. The game files do not say how the secondary doors open: they follow the main one here.
+    /// </summary>
+    /// <param name="main">Index of its main door.</param>
+    public void UnlockEntrance(int main)
+    {
+        foreach (int index in _entrances[main].Secondary.Prepend(main))
+        {
+            Power(index);
+            Unlocked(index);
+            _opening.Enqueue(index);
+        }
+    }
+
+    // A door stays unlocked; it keeps its other states.
+    private void Unlocked(int index)
+    {
+        (DoorState state, int revision, double? until) = Get(index);
+        if (state.Lock == DoorLockState.Locked)
+        {
+            _states[index] = (state with { Lock = DoorLockState.Unlocked }, revision + 1, until);
+        }
     }
 
     /// <summary>Starts breaching a barricaded door; ignored when it is not barricaded or already being breached.</summary>
@@ -491,6 +548,14 @@ public sealed class DoorStates
             state = state with { Seal = DoorSealState.Unsealed };
             _states[index] = (state, revision + 1, until);
             if (_placements[index].BreachOpensDoor && state.Open == DoorOpenState.Closed)
+            {
+                Move(index, now);
+            }
+        }
+
+        while (_opening.TryDequeue(out int index))
+        {
+            if (_states[index].State.Open == DoorOpenState.Closed)
             {
                 Move(index, now);
             }

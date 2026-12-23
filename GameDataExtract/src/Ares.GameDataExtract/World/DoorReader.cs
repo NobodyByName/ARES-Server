@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.Common.Maps;
+using Ares.GameDataExtract.Loot;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Game.World;
@@ -9,7 +10,8 @@ namespace Ares.GameDataExtract.World;
 /// <summary>
 /// Reads the regular doors placed in a map's persistent level and generated cells (<see cref="DoorPlacement"/>): actors
 /// of a Blueprint made directly of the door script class (<see cref="DoorClasses.ActorClass"/>) or of the metro stations'
-/// shutdown barriers (<see cref="DoorClasses.MetroBarrierClass"/>), other than the puzzles'
+/// shutdown barriers (<see cref="DoorClasses.MetroBarrierClass"/>) or the Hidden Bunker's entrances
+/// (<see cref="DoorClasses.BunkerDoorClass"/>), other than the puzzles'
 /// (<see cref="DoorClasses.PuzzleBlueprints"/>, <see cref="DoorClasses.PuzzleActorPrefix"/>), each with both
 /// <see cref="DoorClasses.InteractionComponents"/>. A door's
 /// start flags (<see cref="DoorStartFlagMembers"/>) are the ones its header or its Blueprint defaults' headers list,
@@ -46,7 +48,8 @@ internal sealed class DoorReader
         {
             string? scriptClass = ScriptClass(package, actor.Class);
             bool barrier = scriptClass == DoorClasses.MetroBarrierClass;
-            if (actor.Name.StartsWith(DoorClasses.PuzzleActorPrefix, StringComparison.Ordinal) || !(barrier || scriptClass == DoorClasses.ActorClass))
+            bool bunker = scriptClass == DoorClasses.BunkerDoorClass;
+            if (actor.Name.StartsWith(DoorClasses.PuzzleActorPrefix, StringComparison.Ordinal) || !(barrier || bunker || scriptClass == DoorClasses.ActorClass))
             {
                 continue;
             }
@@ -61,9 +64,11 @@ internal sealed class DoorReader
             ImmutableArray<DoorUnlockItem> unlockItems;
             (string Cell, string Actor)? area;
             string? metro;
+            BunkerEntrance? entrance;
             try
             {
                 metro = barrier ? MetroTag(new ExportRef(package, actor)) : null;
+                entrance = bunker ? Entrance(new ExportRef(package, actor)) : null;
                 flags = _sources.Flags(new ExportRef(package, actor), s_flags);
                 unlockItems = UnlockItems(package, actor);
                 area = ExploitPreventionArea(package, actor);
@@ -85,6 +90,7 @@ internal sealed class DoorReader
                 ExploitPreventionArea = area?.Actor,
                 ExploitPreventionAreaCell = area is { } other && other.Cell != cell.PackageName ? other.Cell : null,
                 MetroTag = metro,
+                Bunker = entrance,
             });
         }
     }
@@ -163,6 +169,24 @@ internal sealed class DoorReader
         _sources.Own(door, [ActorMembers.Tags]).Get<object[]>(ActorMembers.Tags, []) is [string tag]
             ? tag
             : throw new InvalidDataException("A metro shutdown barrier without a single tag");
+
+    /// <summary>How the bunker door <paramref name="door"/> opens with the doors it opens, or null when it is not the main entrance.</summary>
+    /// <exception cref="InvalidDataException">A door it opens is not in its level.</exception>
+    private BunkerEntrance? Entrance(ExportRef door)
+    {
+        if (!_sources.Flags(door, [BunkerEntranceMembers.MainEntrance]).GetValueOrDefault(BunkerEntranceMembers.MainEntrance))
+        {
+            return null;
+        }
+
+        return new BunkerEntrance(LootNumbers.Single(_sources.Members(door, BunkerEntranceMembers.OpenDelay).Get(BunkerEntranceMembers.OpenDelay, 0f)),
+        [
+            .. _sources.Own(door, [BunkerEntranceMembers.SecondaryDoors]).Get<object[]>(BunkerEntranceMembers.SecondaryDoors, []).Cast<ObjectReference>()
+                .Select(other => _sources.Packages.Reference(door.Package, other.Value) is { } secondary && secondary.Package.Name == door.Package.Name
+                    ? secondary.Export.Name
+                    : throw new InvalidDataException("A door that opens with the bunker's main entrance is not in its level")),
+        ]);
+    }
 
     /// <summary>The script class <paramref name="index"/> is a Blueprint of; none for a puzzle's Blueprint and for anything else.</summary>
     private string? ScriptClass(CookedPackage package, PackageObjectIndex index)

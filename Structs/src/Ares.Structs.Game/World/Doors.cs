@@ -47,10 +47,25 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? MetroTag { get; init; }
 
+    /// <summary>
+    /// How the main entrance of the Hidden Bunker opens; <see langword="null"/> (left out of the table) for any other door.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BunkerEntrance? Bunker { get; init; }
+
     /// <summary>Data layer that streams the door, or <see langword="null"/> (left out of the table) when it is always present.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DataLayer { get; init; }
 }
+
+/// <summary>
+/// How the main entrance of the Hidden Bunker opens (<c>ADoorEventBunker</c>): once it gets power, every player is told so
+/// after <see cref="DoorClasses.BunkerAnnouncementSeconds"/>; it then
+/// unlocks and opens by itself, without a key. With power from the start, a key opens it.
+/// </summary>
+/// <param name="OpenDelaySeconds">Seconds from the announcement until it opens; the announcement's own text says 90, which its logic does not wait.</param>
+/// <param name="SecondaryDoors">Actor names of the doors of the same level that open with it.</param>
+public sealed record BunkerEntrance(double OpenDelaySeconds, ImmutableArray<string> SecondaryDoors);
 
 /// <summary>An item a locked door's unlock button asks for (<c>FRequiredItemInfo</c>).</summary>
 /// <param name="ItemClass">Item class path (<c>RequiredItem</c>), as items list it.</param>
