@@ -12,7 +12,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-0-0"></a>Walking, sprinting, crouching, sliding, jumping | Working | Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. Stamina is untested in a live raid, and so are the skills that change it. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still. |
+| <a id="content-root-0-0-0"></a>Walking, sprinting, crouching, sliding, jumping | Working | Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. The skills that change stamina are not yet shown in a live run. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still. |
 | <a id="content-root-0-0-1"></a>Climbing ladders | Done | Sprinting up a ladder now uses up stamina, which is untested in a live raid. |
 | <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid. A vault the server does not find itself costs no stamina, which is an assumption. |
 | <a id="content-root-0-0-3"></a>Riding ziplines | Working | Only the map's own ziplines; players can't place ziplines yet. |
@@ -46,7 +46,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-2-0"></a>Shooting | Working | Shown live with the Ferro. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Recoil and spread are the client's own, not checked by the server. |
+| <a id="content-root-0-2-0"></a>Shooting | Working | Shown live with the Ferro and the Aphelion. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Recoil and spread are the client's own, not checked by the server, and a held aim starts to settle anew after every shot and reload step. |
 | <a id="content-root-0-2-1"></a>Damaging ARCs | Working | Wasp, Hornet, Firefly, Snitch, Rocketeer and Pop. How far bullets push the flying ones still needs tuning. |
 | <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp, Hornet, Firefly, Rocketeer and Pop. After downing its target an ARC stops instead of searching for others. |
 | <a id="content-root-0-2-3"></a>ARC spawning | Working | Raids fill the map with the ARCs that ARES has. Killed groups come back and drop in from the sky. Operators can also place ARCs by command. |
@@ -85,7 +85,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-4-3"></a>Recycling in raids | Not implemented |  |
 | <a id="content-root-0-4-4"></a>Crafting | Working | Players craft at their Workshop stations and learn blueprints. Recipes of the Research Station can't be used without an Outpost. |
 | <a id="content-root-0-4-5"></a>Workshop upgrades | Working | Seven stations can be built and show up in the 3D workshop, and every one can be upgraded to its last level. Only the Gunsmith has been upgraded in the game so far, to level II. |
-| <a id="content-root-0-4-6"></a>Scrappy | Present | He gathers materials during raids, eats what he is fed and can be upgraded. Not tried in the game yet, and collecting his finds may need a fix there. Food doesn't bring its extra random item. |
+| <a id="content-root-0-4-6"></a>Scrappy | Present | He gathers materials during raids, eats what he is fed and can be upgraded. Collecting his finds and upgrading him are not yet shown in a live run. Food doesn't bring its extra random item. |
 | <a id="content-root-0-4-7"></a>Stash upgrades | Working | The expedition and secret stashes are missing. |
 
 <a id="content-root-0-5"></a>
@@ -95,7 +95,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-5-0"></a>Experience and levels | Working | Levels give skill points but no other rewards. Quests, selling, crafting and searching destroyed ARCs give no experience. |
-| <a id="content-root-0-5-1"></a>Skill tree | Present | Points can be spent in the menu and taken back for coins, and skills go into raids; not yet shown in a live run. In raids 27 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet. |
+| <a id="content-root-0-5-1"></a>Skill tree | Working | Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 27 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet. |
 | <a id="content-root-0-5-2"></a>Quests | Not implemented |  |
 | <a id="content-root-0-5-3"></a>Feats | Not implemented |  |
 | <a id="content-root-0-5-4"></a>Amplified research | Not implemented |  |

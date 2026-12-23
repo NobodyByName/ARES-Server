@@ -20,7 +20,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-8-1-0"></a>Skill points | Present | One per level and one for the first experience, as ARES does not count rounds. Spent in the skill tree; not yet shown in a live run. |
+| <a id="content-root-8-1-0"></a>Skill points | Working | One per level and one for the first experience, as ARES does not count rounds. Spent in the skill tree. |
 | <a id="content-root-8-1-1"></a>Armor Speed Compensation | Not assessed |  |
 | <a id="content-root-8-1-2"></a>Breach Speed | Not assessed |  |
 | <a id="content-root-8-1-3"></a>Climb Speed | Not assessed |  |

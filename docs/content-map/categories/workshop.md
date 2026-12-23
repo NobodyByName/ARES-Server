@@ -91,7 +91,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-8-0"></a>Scrappy I | Present | Every account has him from the start. Not tried in the game yet. |
+| <a id="content-root-6-8-0"></a>Scrappy I | Present | Every account has him from the start. Collecting his finds is not yet shown in a live run. |
 | <a id="content-root-6-8-1"></a>Scrappy II | Present | The upgrade and its finds are in, but haven't been tried in the game yet. |
 | <a id="content-root-6-8-2"></a>Scrappy III | Present | The upgrade and its finds are in, but haven't been tried in the game yet. |
 | <a id="content-root-6-8-3"></a>Scrappy IV | Present | The upgrade and its finds are in, but haven't been tried in the game yet. |

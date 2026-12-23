@@ -12,7 +12,7 @@ globalThis.AresContent = {
               "name": "Walking, sprinting, crouching, sliding, jumping",
               "id": "movement",
               "status": "working",
-              "note": "Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. Stamina is untested in a live raid, and so are the skills that change it. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still."
+              "note": "Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. The skills that change stamina are not yet shown in a live run. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still."
             },
             {
               "name": "Climbing ladders",
@@ -139,7 +139,7 @@ globalThis.AresContent = {
               "name": "Shooting",
               "id": "shooting",
               "status": "working",
-              "note": "Shown live with the Ferro. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Recoil and spread are the client's own, not checked by the server."
+              "note": "Shown live with the Ferro and the Aphelion. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Recoil and spread are the client's own, not checked by the server, and a held aim starts to settle anew after every shot and reload step."
             },
             {
               "name": "Damaging ARCs",
@@ -299,7 +299,7 @@ globalThis.AresContent = {
               "name": "Scrappy",
               "id": "scrappy",
               "status": "present",
-              "note": "He gathers materials during raids, eats what he is fed and can be upgraded. Not tried in the game yet, and collecting his finds may need a fix there. Food doesn't bring its extra random item."
+              "note": "He gathers materials during raids, eats what he is fed and can be upgraded. Collecting his finds and upgrading him are not yet shown in a live run. Food doesn't bring its extra random item."
             },
             {
               "name": "Stash upgrades",
@@ -321,8 +321,8 @@ globalThis.AresContent = {
             {
               "name": "Skill tree",
               "id": "skill-tree",
-              "status": "present",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids; not yet shown in a live run. In raids 27 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
+              "status": "working",
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 27 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
             },
             {
               "name": "Quests",
@@ -705,8 +705,8 @@ globalThis.AresContent = {
             {
               "name": "Spaceport",
               "technical": "DA_Level_Spaceport_01_P",
-              "status": "present",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
+              "status": "working",
+              "note": "Has its own loot, ARCs, doors and ways out. Loot drop rates are provisional.",
               "id": "spaceport"
             },
             {
@@ -1547,8 +1547,8 @@ globalThis.AresContent = {
                 {
                   "name": "Aphelion",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01",
-                  "status": "present",
-                  "note": "Draws, aims, charges, fires its bursts and reloads; not yet shown in a live run."
+                  "status": "working",
+                  "note": "Draws, aims, charges, fires its bursts and reloads."
                 },
                 {
                   "name": "Amplified Aphelion",
@@ -2088,8 +2088,8 @@ globalThis.AresContent = {
             {
               "name": "Energy Clip",
               "technical": "DA_Item_EnergyAmmo",
-              "status": "present",
-              "note": "Crafted, looted and loaded into its guns; not yet shown in a live run."
+              "status": "working",
+              "note": "Loaded into its guns. Crafting and looting it are in, but not yet shown in a live run."
             },
             {
               "name": "Heavy Ammo",
@@ -6921,7 +6921,7 @@ globalThis.AresContent = {
               "name": "Scrappy I",
               "technical": "DA_Item_ResourceGenerator_01",
               "status": "present",
-              "note": "Every account has him from the start. Not tried in the game yet."
+              "note": "Every account has him from the start. Collecting his finds is not yet shown in a live run."
             },
             {
               "name": "Scrappy II",
@@ -7613,8 +7613,8 @@ globalThis.AresContent = {
             {
               "name": "Skill points",
               "technical": "DA_Item_Currency_SkillPoints",
-              "status": "present",
-              "note": "One per level and one for the first experience, as ARES does not count rounds. Spent in the skill tree; not yet shown in a live run."
+              "status": "working",
+              "note": "One per level and one for the first experience, as ARES does not count rounds. Spent in the skill tree."
             },
             {
               "name": "Armor Speed Compensation",

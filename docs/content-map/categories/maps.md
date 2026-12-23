@@ -93,7 +93,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-2-0"></a>Spaceport | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
+| <a id="content-root-1-2-0"></a>Spaceport | Working | Has its own loot, ARCs, doors and ways out. Loot drop rates are provisional. |
 
 <a id="content-root-1-2-1"></a>
 
