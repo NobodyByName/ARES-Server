@@ -62,9 +62,14 @@ internal sealed class ArcStride
     private const double EdgeRoom = 30;
     private const double EdgeReach = 300;
 
-    // How much room a swinging foot keeps above what is in its way, and the body above the ground, in centimetres.
+    // How much room a swinging foot keeps above what is in its way, in centimetres.
     private const double FootRoom = 15;
+
+    // How much room the body keeps above the ground, and what is left of it at least where the ground rises too fast for it,
+    // in centimetres; and for how many seconds of its way it sees the ground rise.
     private const double BodyRoom = 60;
+    private const double LeastBodyRoom = 30;
+    private const double RiseAhead = 0.3;
 
     // A foot steps out of its turn when its leg misses it by more than this, in centimetres, and never again before it stood
     // for this share of a stride.
@@ -132,6 +137,9 @@ internal sealed class ArcStride
 
     // Its height above the plane, which changes with how many legs it has left; and since when it falls, and lies still, once it is dead.
     private double _height;
+
+    // How far it is lifted off that height, to keep its room above what is between its feet.
+    private double _lifted;
     private double _fallen;
     private double _resting;
 
@@ -249,6 +257,7 @@ internal sealed class ArcStride
     public void Jump(ArcJumpPlan plan)
     {
         (_jump, _flown, _held, Velocity, Airborne, Still) = (plan, 0, 0, plan.Velocity, true, false);
+        _lifted = 0;
         (_level, _yawRate, _stride) = (default, 0, 0);
         for (int leg = 0; leg < _feet.Length; leg++)
         {
@@ -377,6 +386,8 @@ internal sealed class ArcStride
         }
 
         (_floor, _ahead, _right) = Plane();
+        _lifted = 0;
+        _lifted = Math.Max(0, Lack(Body(new ArcStrideStep(0, 1, 1, 0, 0, 0)).Location, BodyRoom));
         (Location, Turn) = Body(new ArcStrideStep(0, 1, 1, 0, 0, 0));
         (Velocity, Spin, Still) = (default, default, true);
         Pose();
@@ -406,10 +417,17 @@ internal sealed class ArcStride
         (_floor, _ahead, _right) = (_floor + ((floor - _floor) * share), _ahead + ((ahead - _ahead) * share), _right + ((right - _right) * share));
 
         (Double3 location, Quaternion turn) = Body(step);
+        double lack = Lack(location, BodyRoom);
+        double lift = _lifted + Math.Max(lack, Lack(location + (_level * RiseAhead), BodyRoom));
+        double lifted = Math.Max(0, _lifted + ((lift - _lifted) * share));
+        lifted = Math.Max(lifted, _lifted + lack - (BodyRoom - LeastBodyRoom));
+        location += ArcHoverMath.Up * (lifted - _lifted);
+        bool high = Math.Abs(Math.Max(lift, 0) - lifted) < Settled;
+        _lifted = lifted;
         Velocity = (location - Location) * (1 / seconds);
         Spin = Between(Turn, turn) * (1 / seconds);
         (Location, Turn) = (location, turn);
-        Still = order.Place is null && speed < StillSpeed && Math.Abs(_yawRate) < StillSpeed && Array.TrueForAll(_feet, foot => !foot.Swings) && Tidy() && Settles(floor, ahead, right);
+        Still = order.Place is null && speed < StillSpeed && Math.Abs(_yawRate) < StillSpeed && Array.TrueForAll(_feet, foot => !foot.Swings) && Tidy() && high && Settles(floor, ahead, right);
         Pose();
         Drag(seconds);
     }
@@ -670,7 +688,7 @@ internal sealed class ArcStride
     }
 
     // A foot that stands where its leg does not reach drags along the ground after it, until its next step: it would hang in the air or be in the ground.
-    // One that just landed does so at once.
+    // One that just landed does so at once, and so does one whose leg holds it inside a rock it stands beside.
     private void Drag(double seconds)
     {
         double share = 1 - Math.Exp(-seconds / DragSeconds);
@@ -682,7 +700,8 @@ internal sealed class ArcStride
                 continue;
             }
 
-            Double3 at = foot.At + ((_poses[leg].Foot - foot.At) * (foot.Stood > 0 ? share : 1));
+            Double3 held = _poses[leg].Foot;
+            Double3 at = foot.At + ((held - foot.At) * (foot.Stood > 0 && !(Floor(held, foot.At.Z) - held.Z > FootRoom) ? share : 1));
             if (Floor(at, foot.At.Z) is not { } ground)
             {
                 continue;
@@ -697,17 +716,17 @@ internal sealed class ArcStride
     // The normal of the plane its feet stand on.
     private Double3 Up() => ArcHoverMath.SafeNormal(ArcHoverMath.Up - (Forward(_yaw) * _ahead) - (Forward(_yaw + 90) * _right));
 
+    // How much a place of its middle lacks of a room above the ground, less than nothing when it has more. The ground its size
+    // can walk on tells how high that is where it rises between the feet.
+    private double Lack(Double3 middle, double room) =>
+        Floor(middle, Math.Max(_floor, _spot?.Place.Z ?? _floor)) is { } ground ? ground + room - middle.Z : double.NegativeInfinity;
+
     // Where the body is above that plane, with the bob and the sway of its stride.
     private (Double3 Location, Quaternion Turn) Body(ArcStrideStep step)
     {
         (Double3 forward, Double3 up) = (Forward(_yaw), Up());
         (double sine, double cosine) = Math.SinCos(2 * Math.PI * _stride);
-        Double3 location = Ground + (up * (_height + (step.Bob * ((2 * cosine * cosine) - 1))));
-        if (Floor(location, _floor) is { } ground)
-        {
-            location = location with { Z = Math.Max(location.Z, ground + BodyRoom) };
-        }
-
+        Double3 location = Ground + (up * (_height + (step.Bob * ((2 * cosine * cosine) - 1)))) + (ArcHoverMath.Up * _lifted);
         Double3 tilted = ArcHoverMath.RotateAngleAxis(up, -step.Sway * sine, forward);
         return (location, ArcHoverMath.FromZx(tilted, forward));
     }
