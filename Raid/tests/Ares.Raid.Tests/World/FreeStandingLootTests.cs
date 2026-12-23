@@ -105,6 +105,7 @@ public sealed class FreeStandingLootTests
         }
 
         Assert.Equal(Seeds, yaws.Count);
+        return;
 
         static IReadOnlyList<DynamicLootPlacement> Run(DynamicLootSpawner spawner, int seed) =>
             DynamicLootRuns.Run(spawner, s_round.Value, TestGameData.Raid.LootSpawn.SpawnerCount, null, new Random(seed), out _);

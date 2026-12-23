@@ -263,6 +263,16 @@ internal sealed class PlayerDeparture
     }
 
     // The extraction point that left (its doors closed) with this player inside, once it has.
-    private static ExtractionPoint? LeftWith(IPlayerChannelsContext player, double at) => player.Raid.Extraction.Points.FirstOrDefault(point =>
-        player.Raid.ExtractionStates.Departure(point.Index) is { } departure && departure.Players.Contains(player.Member.Id) && at >= departure.ClosedAt);
+    private static ExtractionPoint? LeftWith(IPlayerChannelsContext player, double at)
+    {
+        foreach (ExtractionPoint point in player.Raid.Extraction.Points)
+        {
+            if (player.Raid.ExtractionStates.Departure(point.Index) is { } departure && departure.Players.Contains(player.Member.Id) && at >= departure.ClosedAt)
+            {
+                return point;
+            }
+        }
+
+        return null;
+    }
 }

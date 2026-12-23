@@ -104,7 +104,7 @@ public sealed partial class PlayerChannels
     // How far in front of the character a spawned ARC hovers, and its height above the character's feet: about head
     // height, the top of the character's capsule.
     private const double SpawnedArcDistance = 350;
-    private double SpawnedArcHeight => 2 * PlayerStartCapsule.Group.HalfHeight;
+    private static double SpawnedArcHeight => 2 * PlayerStartCapsule.Group.HalfHeight;
 
     // A large ARC goes this many of its body radii away, and half as many up, so that it touches neither the player nor the ground.
     private const double SpawnedArcBodies = 3;

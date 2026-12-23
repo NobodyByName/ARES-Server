@@ -18,8 +18,8 @@ namespace Ares.Raid.World.Players;
 /// One player's actor channels after Join: exports, controller/player state and HUD before world play,
 /// then the squad, character, components and restart; after possession, input acknowledgements, the first blackboard frame,
 /// level streaming requests, ability grants, the doors and ladders of visible cells, the loot containers, the items
-/// lying in the world, the extraction elevators, and the other players of the raid with their movement and their bodies;
-/// once an elevator leaves with the player or their character dies, the end of their round.
+/// lying in the world, the ways out, and the other players of the raid with their movement and their bodies;
+/// once the player leaves through one or their character dies, the end of their round.
 /// </summary>
 public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsContext
 {

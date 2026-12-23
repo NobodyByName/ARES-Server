@@ -33,17 +33,6 @@ internal sealed class ScriptMemberChain
         return new ScriptMemberChain(name, [.. layouts.ReflectedChain(name, out _).Select(member => member.Name)]);
     }
 
-    /// <summary>
-    /// The chain of script class <paramref name="name"/>, whose own reflected members must start with
-    /// <paramref name="leadingMembers"/> in that order.
-    /// </summary>
-    /// <exception cref="InvalidDataException">The class is missing, or its first members changed.</exception>
-    public static ScriptMemberChain OfLeading(ScriptLayouts layouts, string name, params IReadOnlyList<string> leadingMembers)
-    {
-        ExpectLeading(layouts, name, leadingMembers);
-        return new ScriptMemberChain(name, [.. layouts.ReflectedChain(name, out _).Select(member => member.Name)]);
-    }
-
     /// <summary>Checks that the reflected members script class or struct <paramref name="name"/> declares are exactly <paramref name="expected"/>.</summary>
     /// <exception cref="InvalidDataException">The class is missing, or its members differ.</exception>
     public static void ExpectReflected(ScriptLayouts layouts, string name, params IReadOnlyList<string> expected)
@@ -52,17 +41,6 @@ internal sealed class ScriptMemberChain
         if (!found.SequenceEqual(expected, StringComparer.Ordinal))
         {
             throw new InvalidDataException($"{name} members are ({string.Join(", ", found)}), expected ({string.Join(", ", expected)})");
-        }
-    }
-
-    /// <summary>Checks that the reflected members script class or struct <paramref name="name"/> declares start with <paramref name="expected"/>.</summary>
-    /// <exception cref="InvalidDataException">The class is missing, or its first members differ.</exception>
-    private static void ExpectLeading(ScriptLayouts layouts, string name, params IReadOnlyList<string> expected)
-    {
-        string[] found = [.. layouts.Type(name).Members.Take(expected.Count).Select(member => member.Name)];
-        if (!found.SequenceEqual(expected, StringComparer.Ordinal))
-        {
-            throw new InvalidDataException($"{name} members start ({string.Join(", ", found)}), expected ({string.Join(", ", expected)})");
         }
     }
 

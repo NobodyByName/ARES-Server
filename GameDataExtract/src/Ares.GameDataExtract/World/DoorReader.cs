@@ -170,12 +170,13 @@ internal sealed class DoorReader
             return null;
         }
 
-        if (!_scriptClasses.TryGetValue(type.Path, out string? scriptClass))
+        if (_scriptClasses.TryGetValue(type.Path, out string? known))
         {
-            scriptClass = DoorClasses.PuzzleBlueprints.Contains(type.Path, StringComparer.Ordinal) ? null : FirstScriptClass(type);
-            _scriptClasses[type.Path] = scriptClass;
+            return known;
         }
 
+        string? scriptClass = DoorClasses.PuzzleBlueprints.Contains(type.Path, StringComparer.Ordinal) ? null : FirstScriptClass(type);
+        _scriptClasses[type.Path] = scriptClass;
         return scriptClass;
     }
 

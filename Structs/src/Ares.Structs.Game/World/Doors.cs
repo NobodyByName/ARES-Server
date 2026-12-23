@@ -3,9 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace Ares.Structs.Game.World;
 
-/// <summary>A regular door (or window, gate or hatch, see <see cref="DoorClasses"/>) placed in a World Partition cell's persistent level.</summary>
-/// <param name="Cell">Generated cell package.</param>
-/// <param name="Actor">Door actor name in the cell.</param>
+/// <summary>A regular door (or window, gate or hatch, see <see cref="DoorClasses"/>) placed in a level of a map.</summary>
+/// <param name="Cell">Package of the level: a generated cell, or the map package for its persistent level.</param>
+/// <param name="Actor">Door actor name in the level.</param>
 public readonly record struct DoorPlacement(string Cell, string Actor)
 {
     /// <summary>Starts open (<c>bStartAsOpened</c>).</summary>

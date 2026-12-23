@@ -12,7 +12,7 @@ namespace Ares.Raid.World;
 /// Static object exports of the raid's world: the player actors' class defaults, the map's persistent
 /// level and its script actor, the game state and game mode, the data layers and global actors, the
 /// playable area, the HUD, the attribute set classes, the effects healing items play when a use completes and the animation sequences of the
-/// emotes, and the sounds of the elevators' shutdown warnings. Map objects
+/// emotes, and the sounds of the extraction points' shutdown warnings. Map objects
 /// are never loaded by the client from an export (it loads the map itself on Welcome).
 /// </summary>
 public sealed class WorldImports
@@ -46,12 +46,6 @@ public sealed class WorldImports
         {
             (string archetypePackage, string name) = Split(player.Archetype);
             _archetypes[player.Class] = Add(Add(0, archetypePackage, package), name, catalog.Class(player.Class).Checksum);
-        }
-
-        ulong Level(string levelPackage)
-        {
-            ulong world = Add(Add(0, levelPackage, package, noLoad: true), map.WorldName, catalog.Class(ClassPaths.World).Checksum, noLoad: true);
-            return Add(world, map.World.PersistentLevelName, catalog.Class(ClassPaths.Level).Checksum, noLoad: true);
         }
 
         ulong level = Level(map.MapPackage);
@@ -124,6 +118,13 @@ public sealed class WorldImports
         }
 
         Exports = new ObjectExports(_records);
+        return;
+
+        ulong Level(string levelPackage)
+        {
+            ulong world = Add(Add(0, levelPackage, package, noLoad: true), map.WorldName, catalog.Class(ClassPaths.World).Checksum, noLoad: true);
+            return Add(world, map.World.PersistentLevelName, catalog.Class(ClassPaths.Level).Checksum, noLoad: true);
+        }
     }
 
     /// <summary>
@@ -258,7 +259,7 @@ public sealed class WorldImports
     /// <summary>Exports of the animation sequences of the raid's emotes (<see cref="RaidEmotes.Animations"/>), by object path.</summary>
     public IReadOnlyDictionary<string, ulong> Animations => _animations;
 
-    /// <summary>Exports of the sounds of the rounds' elevator shutdown warnings, by object path.</summary>
+    /// <summary>Exports of the sounds of the rounds' shutdown warnings, by object path.</summary>
     public IReadOnlyDictionary<string, ulong> Sounds => _sounds;
 
     /// <summary>Global actors of the persistent level with their ids.</summary>

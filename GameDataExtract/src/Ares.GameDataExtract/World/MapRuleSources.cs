@@ -144,8 +144,8 @@ internal sealed class MapRuleSources
     /// </summary>
     /// <exception cref="InvalidDataException">That object names no export of another package, or none stores the member.</exception>
     public ExportRef Asset(ExportRef target, string name) =>
-        Nearest(target, name) is { } nearest && nearest.Values.Get(name, default(ObjectReference)).Value is < 0 and int reference
-            && Packages.Reference(nearest.Package, reference) is { } asset
+        Nearest(target, name) is { } nearest && nearest.Values.Get(name, default(ObjectReference)) is { Value: < 0 } reference
+            && Packages.Reference(nearest.Package, reference.Value) is { } asset
             ? asset
             : throw new InvalidDataException($"{target.Path} names no {name}");
 

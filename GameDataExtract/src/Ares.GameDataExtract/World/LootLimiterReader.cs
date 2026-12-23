@@ -230,22 +230,19 @@ internal sealed partial class LootLimiterReader
         byte? method = header.Contains(methodIndex) ? header.IsNonZero(methodIndex) ? values.Byte() : (byte)0 : null;
         double? radius = header.Contains(radiusIndex) ? header.IsNonZero(radiusIndex) ? values.Double() : 0.0 : null;
         List<VolumeActor> volumes = [];
-        if (header.IsNonZero(volumesIndex))
+        int count = header.IsNonZero(volumesIndex) ? values.Count(MaxVolumes) : 0;
+        for (int i = 0; i < count; i++)
         {
-            int count = values.Count(MaxVolumes);
-            for (int i = 0; i < count; i++)
+            string volumePackage = values.Name();
+            string asset = values.Name();
+            string subPath = SubPath(package, values);
+            Match match = VolumePath().Match(subPath);
+            if (!MapCells.IsLevel(volumePackage, _mapPackage) || asset != _mapPackage[(_mapPackage.LastIndexOf('/') + 1)..] || !match.Success)
             {
-                string volumePackage = values.Name();
-                string asset = values.Name();
-                string subPath = SubPath(package, values);
-                Match match = VolumePath().Match(subPath);
-                if (!MapCells.IsLevel(volumePackage, _mapPackage) || asset != _mapPackage[(_mapPackage.LastIndexOf('/') + 1)..] || !match.Success)
-                {
-                    throw new InvalidDataException($"volume {volumePackage} {asset} {subPath} is not an actor of the map");
-                }
-
-                volumes.Add(new VolumeActor(volumePackage, match.Groups[1].Value));
+                throw new InvalidDataException($"volume {volumePackage} {asset} {subPath} is not an actor of the map");
             }
+
+            volumes.Add(new VolumeActor(volumePackage, match.Groups[1].Value));
         }
 
         return values.Offset == scene.ScenePartOffset && (method is null || method < s_methods.Length)
@@ -258,7 +255,7 @@ internal sealed partial class LootLimiterReader
     /// dropped (the terminator may be missing).
     /// </summary>
     /// <exception cref="InvalidDataException">The length is negative or runs past the export.</exception>
-    public static string SubPath(CookedPackage package, PlacedActorValues values)
+    private static string SubPath(CookedPackage package, PlacedActorValues values)
     {
         int length = values.Int32();
         if (length < 0)

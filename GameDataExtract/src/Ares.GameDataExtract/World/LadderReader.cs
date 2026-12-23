@@ -237,7 +237,7 @@ internal sealed class LadderReader
             : throw new InvalidDataException($"last spline point {top} is not one climb cycle or more above the ladder origin");
     }
 
-    private static IReadOnlyList<PropertyBag> Points(PropertyBag curves, string name)
+    private static PropertyBag[] Points(PropertyBag curves, string name)
     {
         PropertyBag[] points = [.. curves.Get<PropertyBag>(name).Get<object[]>(InterpCurveMembers.Points).Cast<PropertyBag>()];
         return points.Length >= 2 ? points : throw new InvalidDataException($"the spline's {name} curve has {points.Length} points");

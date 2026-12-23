@@ -107,6 +107,7 @@ public sealed class DynamicLootTests
         Assert.Equal(High(rules.ForRaid(s_standard, 7)), High(rules.ForRaid(s_standard, 7)));
         Assert.True(Enumerable.Range(1, Seeds).Select(seed => High(rules.ForRaid(s_standard, seed))).Distinct().Count() > 1);
         Assert.Same(LootSpawnRules.EverySocket, LootSpawnRules.EverySocket.ForRaid(s_standard, 7));
+        return;
 
         static string High(LootSpawnRules raid) => string.Join(' ', raid.Areas.Where(area => area.LootValue == PointOfInterestLootValue.High).Select(area => area.Actor));
     }

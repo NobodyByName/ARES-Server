@@ -75,6 +75,7 @@ public sealed class LadderTests
 
         string shared = map.LadderLogic!.Value.Archetype.Split('.')[1];
         Assert.Equal([shared, OwnDefault, shared], spawned);
+        return;
 
         static string Exported(LadderCatalog catalog, Ladder ladder)
         {

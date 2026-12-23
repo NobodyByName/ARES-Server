@@ -77,14 +77,14 @@ public static class ExtractionClasses
     [
         new(ExtractionPointKind.Elevator, Folder + "BP_SalvageExtractionPoint_Elevator", ClassPaths.SalvageExtractionPointElevator,
             ScriptWiring.ElevatorExtractionType, "ElevatorDoorAnimationComponent",
-            [new("ElevatorSummonInteraction", ExtractionButtonRole.Summon), .. s_descents, .. s_repairs]),
+            [new ExtractionButtonClass("ElevatorSummonInteraction", ExtractionButtonRole.Summon), .. s_descents, .. s_repairs]),
         new(ExtractionPointKind.Metro, Folder + "BP_SalvageExtractionPoint_Metro", ClassPaths.SalvageExtractionPointMetro,
             ScriptWiring.MetroExtractionType, "MetroDoorAnimationComponent",
             [
-                new("MetroSummonInteraction_A", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
-                new("MetroSummonInteraction_B", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
-                new("DepartureInteraction_A", ExtractionButtonRole.Descend),
-                new("DepartureInteraction_B", ExtractionButtonRole.Descend),
+                new ExtractionButtonClass("MetroSummonInteraction_A", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
+                new ExtractionButtonClass("MetroSummonInteraction_B", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
+                new ExtractionButtonClass("DepartureInteraction_A", ExtractionButtonRole.Descend),
+                new ExtractionButtonClass("DepartureInteraction_B", ExtractionButtonRole.Descend),
                 .. s_repairs,
             ]),
         new(ExtractionPointKind.FanVertical, Folder + "BP_SalvageExtractionPoint_FanVertical", ClassPaths.SalvageExtractionPointFan,
@@ -112,7 +112,7 @@ public static class ExtractionMembers
     /// <summary><c>ASalvageExtractionPointBase.ExtractionDataAsset</c>: the placed extraction point's data asset.</summary>
     public const string ExtractionDataAsset = "ExtractionDataAsset";
 
-    /// <summary><c>ASalvageExtractionPointMetro.MetroTag</c>: the actor tag of the station's shutdown barriers.</summary>
+    /// <summary><c>ASalvageExtractionPoint_Metro.MetroTag</c>: the actor tag of the station's shutdown barriers.</summary>
     public const string MetroTag = "MetroTag";
 
     /// <summary><c>SettingsDataAsset</c>: the settings asset an extraction point's Blueprint default names.</summary>

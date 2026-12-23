@@ -113,8 +113,8 @@ public sealed record LootSpawnRules(IReadOnlyList<LootLimiter> Limiters, IReadOn
     /// <param name="round">The content query of the raid's round.</param>
     /// <param name="seed">The raid's seed.</param>
     /// <returns>The rules; these when no group gives an area another value.</returns>
-    public LootSpawnRules ForRaid(GameplayTagQuery round, int seed) => LootValueGroups is { Count: > 0 } groups
-        ? this with { Areas = DynamicLootRuns.WithLootValues(Areas, groups, round, new Random(seed ^ LootValueSeedSalt)) }
+    public LootSpawnRules ForRaid(GameplayTagQuery round, int seed) => LootValueGroups is { Count: > 0 }
+        ? this with { Areas = DynamicLootRuns.WithLootValues(Areas, LootValueGroups, round, new Random(seed ^ LootValueSeedSalt)) }
         : this;
 
     /// <summary>The factor a group fill's weights get in an area of a loot value: <see cref="AreaMultiplier"/>'s, else 1.</summary>
