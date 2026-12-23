@@ -72,10 +72,11 @@ internal sealed record LootTablePoolDocument(
     [property: JsonPropertyName("stacks")] LootCountDocument? Stacks = null,
     [property: JsonPropertyName("extraStack")] bool ExtraStack = true);
 
-/// <summary>An entry of a type pool or of the extra stack.</summary>
+/// <summary>An entry of a type pool or of the extra stack: a drop tag or an item.</summary>
 internal sealed record LootTypeEntryDocument(
-    [property: JsonPropertyName("dropTag")] string DropTag,
     [property: JsonPropertyName("amount")] LootCountDocument Amount,
+    [property: JsonPropertyName("dropTag")] string? DropTag = null,
+    [property: JsonPropertyName("item")] string? Item = null,
     [property: JsonPropertyName("weight")] double Weight = 1,
     [property: JsonPropertyName("excludedDropTags")] IReadOnlyList<string>? ExcludedDropTags = null);
 
@@ -497,13 +498,22 @@ internal static class LootSettingsContent
     // Checks of names against the game data, and of numbers.
     private sealed class Names(GameDataSet data, Func<string, AresContentException> invalid)
     {
-        private readonly string[] _containerTags = [.. data.Loot.ContainerTypes.Select(type => type.Tag)];
+        // Tag above every loot type of a placed container.
+        private const string LootTypeRoot = "Loot.Container";
+
+        // The tags of the container types, and the loot types the maps give the containers they place.
+        private readonly string[] _containerTags =
+        [
+            .. data.Loot.ContainerTypes.Select(type => type.Tag),
+            .. data.Maps.SelectMany(map => map.PlacedLoot).Select(container => container.LootType).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase),
+        ];
         private readonly HashSet<string> _dropTags = new(data.Items.All.SelectMany(item => item.DropTags), StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _looseTags = new(data.Maps.SelectMany(map => map.LooseItemSockets).Select(socket => socket.Tag), StringComparer.OrdinalIgnoreCase);
 
+        // A loot type no loaded map uses may belong to a map this server did not load.
         public void ContainerTag(string tag, string where)
         {
-            if (!Array.Exists(_containerTags, known => LootTags.IsTagOrBelow(known, tag)))
+            if (!Array.Exists(_containerTags, known => LootTags.IsTagOrBelow(known, tag)) && (data.OtherMaps.IsEmpty || !LootTags.IsTagOrBelow(tag, LootTypeRoot)))
             {
                 throw invalid($"{where}: no container has the tag {tag} or a tag below it");
             }
@@ -637,7 +647,7 @@ internal static class LootSettingsContent
             List<LootTypeEntry> result = [];
             foreach (LootTypeEntryDocument entry in entries)
             {
-                DropTag(entry.DropTag, where);
+                LootMatch match = Match(entry.DropTag, entry.Item, where);
                 IReadOnlyList<string> excluded = entry.ExcludedDropTags ?? [];
                 NoNulls(excluded, where);
                 foreach (string tag in excluded)
@@ -645,8 +655,8 @@ internal static class LootSettingsContent
                     DropTag(tag, where);
                 }
 
-                Weight(entry.Weight, $"{where}: the weight of {entry.DropTag}");
-                result.Add(new LootTypeEntry(entry.DropTag, excluded, Count(entry.Amount, $"{where}: the amount of {entry.DropTag}"), entry.Weight));
+                Weight(entry.Weight, $"{where}: the weight of {match}");
+                result.Add(new LootTypeEntry(match, excluded, Count(entry.Amount, $"{where}: the amount of {match}"), entry.Weight));
             }
 
             return result;

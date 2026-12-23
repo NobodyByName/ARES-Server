@@ -382,13 +382,14 @@ internal sealed class PlayerLoot : IPlayerFamily
             if (states.TryHold(pressed.Index, player.Member.Id, requested + type.AlignmentSeconds, player.Member.LootReveal.Volume))
             {
                 // A container that needs the raider tool is breached, which a skill makes faster.
+                bool held = opened is null || type.HoldsEverySearch;
                 double hold = type.EquipsRaiderTool ? SkilledCharacter.BreachSeconds(player.Member.Skills, type.HoldSeconds) : type.HoldSeconds;
                 _search = (pressed, player.InputFrame ?? 0, requested, requested + type.AlignmentSeconds,
-                    now + draw + type.AlignmentSeconds + (opened is null ? hold : LootInteractions.OpenedHoldSeconds));
+                    now + draw + type.AlignmentSeconds + (held ? hold : LootInteractions.OpenedHoldSeconds));
                 Push(sender, raid, pressed);
                 Searches++;
                 // A first search of a pried or kicked container plays it in the interact node.
-                InteractNodeSource? node = opened is null
+                InteractNodeSource? node = held
                     ? InteractNodeSource.Of(raid.GameData.Data, type.SearchAnimation, Offset(pressed.Location, pressed.Rotation.Rotate(type.SearchLocation)),
                         pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, hold, restages: true)
                     : null;

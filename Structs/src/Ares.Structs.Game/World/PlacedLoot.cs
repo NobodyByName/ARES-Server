@@ -23,4 +23,8 @@ public sealed record PlacedLootContainer(
     Vector3D Location,
     Rotator Rotation,
     Vector3D Scale,
-    string? DataLayer);
+    string? DataLayer)
+{
+    /// <summary>Loot type of its item container (<c>Loot.Container.*</c>), which the map can set per container; null for none.</summary>
+    public string? LootType { get; init; }
+}

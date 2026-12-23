@@ -8,6 +8,8 @@ namespace Ares.Raid.World.Loot;
 /// What each loot container of a raid holds, shared by its players: a container starts with the contents drawn at its
 /// creation and keeps what the players who opened it left inside, and the time it was first opened. One player at a
 /// time holds a container, from the press of a search until they close it; its sound is what everyone near it hears.
+/// A container whose class says so (<see cref="Ares.Structs.Game.Loot.LootContainerClass.ResetSeconds"/>) gets its contents again
+/// some time after a player emptied it, and then shows as never opened.
 /// </summary>
 /// <param name="catalog">The raid's containers.</param>
 /// <param name="raidItems">The raid's item rules: the item names and the placeholder rubber duck.</param>
@@ -22,9 +24,12 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
     private readonly List<string> _events = [];
     private readonly Dictionary<int, LootHold> _holds = [];
     private readonly List<int> _changes = [];
+
+    // Emptied containers that fill again, with the server time they do; unknown until the next advance.
+    private readonly Dictionary<int, double?> _refills = [];
     private readonly Random _reveals = new(catalog.Seed ^ RevealSeedSalt);
 
-    /// <summary>The containers in the order they were first opened: every player's view of them changed then.</summary>
+    /// <summary>The containers in the order they were first opened, one that was filled again once more: every player's view of them changed then.</summary>
     public IReadOnlyList<int> Openings => _openings;
 
     /// <summary>
@@ -94,6 +99,39 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
         ArgumentNullException.ThrowIfNull(items);
         _ = Items(index);
         _items[index] = Array.AsReadOnly([.. items.Select(item => item is null ? null : item with { ModContainerId = null })]);
+        if (items.Any(item => item is not null))
+        {
+            _refills.Remove(index);
+        }
+        else if (catalog.Containers[index].Class.ResetSeconds is not null)
+        {
+            _refills.TryAdd(index, null);
+        }
+    }
+
+    /// <summary>Fills the emptied containers whose time has come; one that a player searches waits until they let go of it.</summary>
+    /// <param name="world">Server time, in seconds.</param>
+    public void Advance(double world)
+    {
+        if (_refills.Count == 0)
+        {
+            return;
+        }
+
+        foreach ((int index, double? due) in _refills.ToArray())
+        {
+            if (due is not { } at)
+            {
+                _refills[index] = world + catalog.Containers[index].Class.ResetSeconds;
+            }
+            else if (world >= at && !_holds.ContainsKey(index))
+            {
+                _refills.Remove(index);
+                _items.Remove(index);
+                _openedAt.Remove(index);
+                _changes.Add(index);
+            }
+        }
     }
 
     /// <summary>When a container was first opened, if it has been.</summary>

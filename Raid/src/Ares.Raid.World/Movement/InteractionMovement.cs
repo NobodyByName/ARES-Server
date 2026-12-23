@@ -55,7 +55,7 @@ public sealed record InteractionSettings(
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(type);
         InteractionAnimationContainer? own = type.SearchAnimation is { } path ? data.Movement.FindInteractionAnimation(path) : null;
-        return new InteractionSettings(StandardInteractionType.Press, opened ? LootInteractions.OpenedHoldSeconds : type.HoldSeconds,
+        return new InteractionSettings(StandardInteractionType.Press, opened && !type.HoldsEverySearch ? LootInteractions.OpenedHoldSeconds : type.HoldSeconds,
             type.AlignmentSeconds, InteractionMovementParameters.LootSearchImmobilizes, true,
             InteractionMovementParameters.DefaultDesiredCharacterDistance, InteractionMovementParameters.DefaultDesiredCharacterDistanceTolerance,
             opened ? type.OpenedPromptDistance : type.PromptDistance, type.EquipsRaiderTool && !opened, true, true, own,

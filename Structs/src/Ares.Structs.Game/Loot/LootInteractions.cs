@@ -12,6 +12,9 @@ public static class LootInteractions
     /// <summary>Hold start time of a search interaction nobody holds.</summary>
     public const double NoHoldStartedTime = StandardInteractionDefaults.NoHoldStartedTime;
 
+    /// <summary>Time a container that is not open was opened at, first and last.</summary>
+    public const double NotOpenedTime = -1;
+
     /// <summary>Hold time of a container that has been opened: it opens again as soon as the character is lined up.</summary>
     public const float OpenedHoldSeconds = 0;
 }
@@ -38,6 +41,9 @@ public static class LootInteractionDefaults
 
     /// <summary><c>PromptDistancePreset</c>: the <see cref="LootContainerBlueprintMembers.StandardPreset"/> entry.</summary>
     public const string PromptDistancePreset = LootContainerBlueprintMembers.StandardPreset;
+
+    /// <summary><c>bDisableHoldAfterFirstOpen</c>; the base container Blueprint sets it.</summary>
+    public const bool DisablesHoldAfterFirstOpen = false;
 
     /// <summary><c>WaitDelayOnFirstOpen</c>, in seconds.</summary>
     public const double OpenDelaySeconds = 0;

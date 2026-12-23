@@ -138,8 +138,17 @@ random. The shipped rules use this for server racks, locker racks, filing cabine
 | `excludedDropTags` | Items that no container gets. |
 | `looseItems` | What loose item sockets hold, see below. |
 
-An entry of `typePools`, `extraStack` or a loose item pool has a `dropTag`, an `amount`, and optionally a `weight` and
-`excludedDropTags`.
+An entry of `typePools`, `extraStack` or a loose item pool has a `dropTag` or an `item`, an `amount`, and optionally a
+`weight` and `excludedDropTags`. An `item` is the technical name of one item, which the entry gives even when it has no drop
+tag.
+
+### Code printers
+
+In a raid with the Locked Gate condition, eight code printers stand around the Blue Gate, two at each of four places. They have
+the container tags `Loot.Container.CodePrinter.A` to `D`, and a pool of `typePools` says what each prints: the code of its
+place. The game files say how long printing takes and that a printer works again 90 seconds after it was emptied. They don't
+say which printer gives which code, so ARES goes by the names: each code is named after a place, and the printers of that
+place give it.
 
 ### Loose items
 

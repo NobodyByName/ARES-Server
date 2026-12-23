@@ -38,7 +38,7 @@ public sealed class LootContentRolls
     private readonly LootContentSettings _settings;
     private readonly ItemDefinition[] _items;
 
-    // Every given item, root excluded drop tags or not: the items a profile may add by name.
+    // Every given item, root excluded drop tags or not: the items a profile or a type pool may name.
     private readonly ItemDefinition[] _plainItems;
 
     // Positions in the settings' tiers: the first stack's tier (or -1), and the tier of items no other tier takes.
@@ -89,7 +89,7 @@ public sealed class LootContentRolls
         _typeCandidates = loot.ContainerTypes.ToDictionary(type => type.Tag, type => FilterCandidates(type.Tag), StringComparer.OrdinalIgnoreCase);
         _typeItems = settings.TypePools
             .SelectMany(pool => pool.Entries).Concat(settings.ExtraStack.Entries).Concat(settings.Profiles.SelectMany(profile => profile.ExtraStack?.Entries ?? [])).Distinct()
-            .ToDictionary(entry => entry, entry => _items.Where(item => Matches(item, entry)).ToArray());
+            .ToDictionary(entry => entry, entry => entry.Select(_plainItems, _items));
     }
 
     /// <summary>Whether a gameplay tag is another tag or below it (<c>A.B.C</c> is below <c>A.B</c>), ignoring case.</summary>
@@ -398,9 +398,6 @@ public sealed class LootContentRolls
     private static int Amount(ItemDefinition item, LootRange range, Random random) => Math.Max(1, Math.Min(Uniform(range, random), item.MaxStack));
 
     private static int Uniform(LootRange range, Random random) => range.Max <= range.Min ? range.Min : random.Next(range.Min, range.Max + 1);
-
-    private static bool Matches(ItemDefinition item, LootTypeEntry entry) =>
-        item.DropTags.Any(tag => IsTagOrBelow(tag, entry.DropTag)) && !item.DropTags.Any(tag => entry.ExcludedDropTags.Any(excluded => IsTagOrBelow(tag, excluded)));
 
     // Position of a tier by name, or -1 for none.
     private int TierNamed(string? name) => name is null ? -1 : _settings.Tiers.ToList().FindIndex(tier => tier.Name == name);

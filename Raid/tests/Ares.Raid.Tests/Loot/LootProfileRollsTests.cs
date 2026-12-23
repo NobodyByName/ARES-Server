@@ -331,7 +331,7 @@ public sealed class LootProfileRollsTests
 
     private static ItemDefinition Item(string name) => s_data.Items.ByTechnicalName[name];
 
-    private static LootTypeEntry Entry(string dropTag, int amount) => new(dropTag, [], new LootRange(amount, amount), 1);
+    private static LootTypeEntry Entry(string dropTag, int amount) => new(Match(dropTag), [], new LootRange(amount, amount), 1);
 
     private static LootMatch Match(string key, bool item = false) => item ? new LootMatch(null, key) : new LootMatch(key, null);
 

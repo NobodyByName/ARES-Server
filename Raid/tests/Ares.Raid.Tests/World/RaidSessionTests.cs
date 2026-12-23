@@ -28,7 +28,7 @@ public sealed class RaidSessionTests
     // with its properties and controller, the active playable area with the character's registration to it, the raider
     // hatches, the raid timer in the game state with the times the elevators shut down, the character's stamina at rest,
     // the gun's spread and recoil, which start from nothing, and the character's crafting and repair components.
-    private const string ReferenceTrace = "5f1722c318f35ccbe6c26beb051bd78e433012c3d103f5045d7b14700e913b08";
+    private const string ReferenceTrace = "95744e8fb832ea3d2fe38654ba62c8aef39c780636517111afdffc8010be83bf";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
@@ -50,7 +50,8 @@ public sealed class RaidSessionTests
         Assert.True(session.Player.PossessionAcknowledged);
         Assert.Equal((1, 0, 0), (session.Channels.DoorPresses, session.Channels.IgnoredDoorRequests, session.Channels.InputDecodeFailures));
         Assert.Equal(DoorOpenState.Open, session.Raid.DoorStates.Get(session.Door.Index).State.Open);
-        Assert.Equal(ReferenceTrace, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', session.Trace) + "\n"))));
+        string trace = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', session.Trace) + "\n")));
+        Assert.True(trace == ReferenceTrace, $"The trace is {trace}");
     }
 
     [Fact]

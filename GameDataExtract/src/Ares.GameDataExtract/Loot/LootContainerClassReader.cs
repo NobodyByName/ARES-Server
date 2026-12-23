@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Items;
@@ -219,7 +220,11 @@ internal sealed class LootContainerClassReader
             Value(templates.Container, ItemContainerComponentMembers.ItemLimit, LootInteractionDefaults.SlotCount),
             interaction.GetValueOrDefault(B.RequiredSkill) as string,
             interaction.GetValueOrDefault(B.BreachItems) as string,
-            templates.Interactions);
+            templates.Interactions)
+        {
+            HoldsEverySearch = !Value(interaction, B.DisableHoldAfterFirstOpen, LootInteractionDefaults.DisablesHoldAfterFirstOpen),
+            ResetSeconds = templates.Actor.GetValueOrDefault(B.InteractionReset) is { } reset ? Convert.ToDouble(reset, CultureInfo.InvariantCulture) : null,
+        };
     }
 
     /// <summary>
@@ -282,11 +287,14 @@ internal sealed class LootContainerClassReader
             ?? throw new InvalidDataException($"{package.Name}: no class default {name}");
     }
 
-    /// <summary>Applies the lid settings a Blueprint's class default stores.</summary>
+    /// <summary>Applies the lid settings and the reset time a Blueprint's class default stores.</summary>
     private void MergeActor(Dictionary<string, object?> values, CookedPackage package, ZenExport archetype)
     {
-        string[] names = [B.UseLidAnimationForOpenDelay, B.MinOpenDelay];
-        PropertyBag own = SchemaPrefix.Read(package, archetype, _classes.ForObject(new ExportRef(package, archetype)), names);
+        StructSchema schema = _classes.ForObject(new ExportRef(package, archetype));
+
+        // Only a few Blueprints declare the reset time.
+        string[] names = [.. new[] { B.UseLidAnimationForOpenDelay, B.MinOpenDelay, B.InteractionReset }.Where(name => name != B.InteractionReset || schema.Declares(name))];
+        PropertyBag own = SchemaPrefix.Read(package, archetype, schema, names);
         foreach (string name in names)
         {
             if (own.Contains(name))

@@ -120,15 +120,26 @@ public sealed record LootTier(string Name, string? DropTag, double Weight, IRead
 /// <param name="ExtraStack">Whether the container may get the extra stack (<see cref="LootContentSettings.ExtraStack"/>).</param>
 public sealed record LootTablePool(string Name, string Tag, IReadOnlyList<string> Tables, LootRange? Stacks, bool ExtraStack);
 
-/// <summary>Items chosen by their drop tags, and how each stack of them looks.</summary>
-/// <param name="DropTag">Drop tag of the items: an item with this tag or one below it.</param>
+/// <summary>Items chosen by a drop tag or by name, and how each stack of them looks.</summary>
+/// <param name="Match">The items: a named item joins even with a root excluded drop tag.</param>
 /// <param name="ExcludedDropTags">Items with one of these drop tags (or one below it) are left out.</param>
 /// <param name="StackSize">Items per stack, drawn uniformly and capped at the item's largest stack.</param>
 /// <param name="Weight">Relative weight among the entries of its pool.</param>
-public sealed record LootTypeEntry(string DropTag, IReadOnlyList<string> ExcludedDropTags, LootRange StackSize, double Weight);
+public sealed record LootTypeEntry(LootMatch Match, IReadOnlyList<string> ExcludedDropTags, LootRange StackSize, double Weight)
+{
+    /// <summary>The items the entry offers.</summary>
+    /// <param name="items">Every item that may be given.</param>
+    /// <param name="allowed">Those of them without a root excluded drop tag.</param>
+    /// <returns>The items, in the order given.</returns>
+    public ItemDefinition[] Select(IEnumerable<ItemDefinition> items, IEnumerable<ItemDefinition> allowed) =>
+    [
+        .. (Match.DropTag is null ? items : allowed)
+            .Where(item => Match.Matches(item) && !item.DropTags.Any(tag => ExcludedDropTags.Any(excluded => LootTags.IsTagOrBelow(tag, excluded)))),
+    ];
+}
 
 /// <summary>
-/// Contents of containers no value loot table fills: items chosen by drop tags, with no placement check. Avoid groups do
+/// Contents of containers no value loot table fills: items chosen by drop tag or name, with no placement check. Avoid groups do
 /// not apply; an item still appears once per container.
 /// </summary>
 /// <param name="Name">Name of the pool, as logs show it.</param>
@@ -169,7 +180,7 @@ public sealed record LootContentSettings(
     IReadOnlyList<LootProfile> Profiles,
     LooseItemSettings LooseItems);
 
-/// <summary>Items a profile entry concerns: those carrying a drop tag (or one below it), or one item. Exactly one is set.</summary>
+/// <summary>Items an entry of a profile or pool concerns: those carrying a drop tag (or one below it), or one item. Exactly one is set.</summary>
 /// <param name="DropTag">The drop tag, or null.</param>
 /// <param name="Item">The item's technical name, or null.</param>
 public sealed record LootMatch(string? DropTag, string? Item)

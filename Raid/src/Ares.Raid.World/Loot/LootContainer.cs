@@ -33,7 +33,10 @@ public enum LootContainerSource
 /// <param name="Archetype">Exported id of its class default.</param>
 /// <param name="SearchAnimation">Exported id of the animation set of its search, or 0 when it has none.</param>
 /// <param name="Components">Its components (dynamic ids), in <see cref="LootContainerClass.Components"/> order.</param>
-/// <param name="Tag">Its container tag: its socket's tag, else the tag of the container type that lists its class; null when none does.</param>
+/// <param name="Tag">
+/// Its container tag: its socket's tag, else the tag of the container type that lists its class, else the loot type the
+/// map gives it; null when it has none.
+/// </param>
 /// <param name="LootValue">Loot value of the area around it.</param>
 /// <param name="Contents">What it holds from its creation.</param>
 /// <param name="Id">

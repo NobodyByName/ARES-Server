@@ -56,8 +56,9 @@ internal static partial class MapWorldExtractor
         IReadOnlyList<MapCell> cells = MapCellReader.ReadCells(level, [mapPackage, .. cellPackages], dataLayers);
         ComponentReader components = new(packages);
         LootSocketReader sockets = new(components, packages, mapPackage);
-        PlacedLootReader placed = new(components.Scenes, mapPackage);
-        LadderReader ladders = new(new MapRuleSources(packages, layouts), components.Scenes);
+        MapRuleSources sources = new(packages, layouts);
+        PlacedLootReader placed = new(sources, components.Scenes, mapPackage);
+        LadderReader ladders = new(sources, components.Scenes);
         ZiplineReader ziplines = new(packages);
         ImmutableArray<PlayerStart>.Builder starts = ImmutableArray.CreateBuilder<PlayerStart>();
         foreach (MapCell cell in cells)

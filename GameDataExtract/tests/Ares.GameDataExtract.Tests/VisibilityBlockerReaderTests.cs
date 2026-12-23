@@ -49,7 +49,7 @@ public sealed class VisibilityBlockerReaderTests
         MapCell layered = new(CellPath, [LayerA, LayerB]);
         ComponentReader components = new(packages);
         LootSocketReader sockets = new(components, packages, MapPath);
-        PlacedLootReader containers = new(components.Scenes, MapPath);
+        PlacedLootReader containers = new(new MapRuleSources(packages, SyntheticLootScripts.Layouts()), components.Scenes, MapPath);
 
         sockets.ReadCell(layered, cell);
         containers.ReadCell(layered, cell);

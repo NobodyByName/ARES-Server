@@ -44,4 +44,11 @@ public sealed record LootContainerClass(
     int SlotCount,
     string? RequiredSkill,
     string? BreachItems,
-    IReadOnlyList<string> Interactions);
+    IReadOnlyList<string> Interactions)
+{
+    /// <summary>Whether every search has the hold and the animation of the first, instead of opening at once.</summary>
+    public bool HoldsEverySearch { get; init; }
+
+    /// <summary>Seconds from when the container is emptied until it can be searched like new; null when it stays empty.</summary>
+    public double? ResetSeconds { get; init; }
+}

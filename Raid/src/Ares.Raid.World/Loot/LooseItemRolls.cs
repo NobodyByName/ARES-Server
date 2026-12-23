@@ -44,7 +44,7 @@ public sealed class LooseItemRolls
             .SelectMany(table => table.Entries)];
         _tableItems = [.. _allowed.Where(item => entries.Any(entry => entry.Selects(item.TechnicalName, item.DropTags))).Select(item => (item, TierIndex(item)))];
         _entryItems = _settings.Pools.SelectMany(pool => pool.Entries).Distinct()
-            .ToDictionary(entry => entry, entry => _allowed.Where(item => Matches(item, entry)).ToArray());
+            .ToDictionary(entry => entry, entry => entry.Select(_given, _allowed));
     }
 
     /// <summary>The pool of a socket tag: the pool listing the tag itself, else its nearest parent tag.</summary>
@@ -272,9 +272,6 @@ public sealed class LooseItemRolls
 
         return tiers.ToList().FindIndex(tier => tier.DropTag is null);
     }
-
-    private static bool Matches(ItemDefinition item, LootTypeEntry entry) =>
-        item.DropTags.Any(tag => LootTags.IsTagOrBelow(tag, entry.DropTag)) && !item.DropTags.Any(tag => entry.ExcludedDropTags.Any(excluded => LootTags.IsTagOrBelow(tag, excluded)));
 
     private static int Amount(ItemDefinition item, LootRange range, Random random) =>
         Math.Max(1, Math.Min(range.Max <= range.Min ? range.Min : random.Next(range.Min, range.Max + 1), item.MaxStack));

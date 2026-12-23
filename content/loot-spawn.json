@@ -1,6 +1,7 @@
 {
   "chances": {
-    "Socket.LootContainer": 0.1
+    "Socket.LootContainer": 0.1,
+    "Loot.Container.CodePrinter": 1
   },
   "areaMultipliers": {
     "Unknown": 1.0,

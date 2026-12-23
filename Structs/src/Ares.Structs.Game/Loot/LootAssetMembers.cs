@@ -175,11 +175,14 @@ public static class LootItemAssetClasses
         ["/Script/Angelscript.ItemDataAsset", "/Script/Angelscript.AugmentItemDataAsset"];
 }
 
-/// <summary>The loot container's item container component (<c>UItemContainerComponent</c>): its slot count.</summary>
+/// <summary>The loot container's item container component (<c>UItemContainerComponent</c>): its slot count and loot type.</summary>
 public static class ItemContainerComponentMembers
 {
     /// <summary>Script class name.</summary>
     public const string ScriptClass = "UItemContainerComponent";
+
+    /// <summary>Loot type of the container (<c>FGameplayTag</c>, <c>Loot.Container.*</c>).</summary>
+    public const string LootType = "DynamicLootType";
 
     /// <summary>Slot count of the container.</summary>
     public const string ItemLimit = "ItemLimit";

@@ -2,15 +2,17 @@ using System.Collections.Immutable;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
 
 /// <summary>
 /// Reads the loot container actors a map places itself (<see cref="PlacedLootContainer"/>): placed actors whose class
-/// is the generated class of a <c>BP_SalvageContainer_*</c> or <c>BP_SocketContainer_*</c> Blueprint, at the world
-/// transform of their root <c>Mesh</c> component. Locations are rounded to 2 decimal places, rotations to 3 (each angle
+/// is the generated class of a container Blueprint (<see cref="LootContainerBlueprintMembers.BlueprintPrefixes"/>), at the
+/// world transform of their root <c>Mesh</c> component. Locations are rounded to 2 decimal places, rotations to 3 (each angle
 /// in (−180, 180]) and scales to 4. Read every cell with <see cref="ReadCell"/>, then <see cref="Build"/>.
 /// </summary>
 internal sealed class PlacedLootReader
@@ -22,15 +24,15 @@ internal sealed class PlacedLootReader
     private const int RotationDigits = 3;
     private const int ScaleDigits = 4;
 
-    private static readonly string[] s_containerBlueprintPrefixes = ["BP_SalvageContainer_", "BP_SocketContainer_"];
-
+    private readonly MapRuleSources _sources;
     private readonly SceneResolver _scenes;
     private readonly string _mapPackage;
     private readonly List<PlacedLootContainer> _containers = [];
 
     /// <summary>A reader for the cells of map package <paramref name="mapPackage"/>.</summary>
-    public PlacedLootReader(SceneResolver scenes, string mapPackage)
+    public PlacedLootReader(MapRuleSources sources, SceneResolver scenes, string mapPackage)
     {
+        _sources = sources;
         _scenes = scenes;
         _mapPackage = mapPackage;
     }
@@ -49,7 +51,7 @@ internal sealed class PlacedLootReader
 
             string blueprint = package.Header.ImportedPackageNames[actor.Class.ImportedPackageIndex];
             string leaf = blueprint[(blueprint.LastIndexOf('/') + 1)..];
-            if (!s_containerBlueprintPrefixes.Any(prefix => leaf.StartsWith(prefix, StringComparison.Ordinal)))
+            if (!LootContainerBlueprintMembers.BlueprintPrefixes.Any(prefix => leaf.StartsWith(prefix, StringComparison.Ordinal)))
             {
                 continue;
             }
@@ -73,8 +75,26 @@ internal sealed class PlacedLootReader
                 DecimalRounding.Round(world.Translation, LocationDigits),
                 DecimalRounding.WrappedAngles(TransformMath.ToRotator(world.Rotation), RotationDigits),
                 DecimalRounding.Round(world.Scale3D, ScaleDigits),
-                MapCells.DataLayer(cell)));
+                MapCells.DataLayer(cell))
+            {
+                LootType = LootType(package, actor),
+            });
         }
+    }
+
+    // The loot type the placed actor gives its item container, else its Blueprint's; null when neither sets one.
+    private string? LootType(CookedPackage package, ZenExport actor)
+    {
+        if (package.Child(actor.Index, LootContainerBlueprintMembers.ItemContainerComponent) is not { } container)
+        {
+            return null;
+        }
+
+        PropertyBag members = _sources.Members(new ExportRef(package, container), ItemContainerComponentMembers.LootType);
+        return members.Contains(ItemContainerComponentMembers.LootType)
+            && MapRuleSources.Tag(members.Get<PropertyBag>(ItemContainerComponentMembers.LootType)) is { } tag && tag != CookedPackage.NoneName
+            ? tag
+            : null;
     }
 
     /// <summary>The containers ordered by cell and actor name (ordinal).</summary>

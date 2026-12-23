@@ -78,7 +78,7 @@ public sealed class LootProfilesContentTests : IDisposable
         Assert.Equal((null, SyntheticGameData.ContainerClass), (boxes.Tag, boxes.Class));
         Assert.Equal(new LootFirstStackTier("Common"), boxes.FirstStackTier);
         Assert.Null(boxes.ExtraStack!.Chance);
-        Assert.Equal(Salvage, Assert.Single(boxes.ExtraStack.Entries!).DropTag);
+        Assert.Equal(new LootMatch(Salvage, null), Assert.Single(boxes.ExtraStack.Entries!).Match);
 
         // Absent members inherit: no only list, no first stack tier, stacks or extra stack.
         LootProfile tables = profiles[2];

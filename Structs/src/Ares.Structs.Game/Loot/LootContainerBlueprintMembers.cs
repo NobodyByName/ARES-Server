@@ -17,8 +17,11 @@ public static class LootContainerBlueprintMembers
     /// <summary>Script class the base Blueprint derives from.</summary>
     public const string ScriptActor = "ASalvageContainerSingle";
 
-    /// <summary>Name prefixes of container Blueprint packages.</summary>
-    public static IReadOnlyList<string> BlueprintPrefixes { get; } = ["BP_SalvageContainer_", "BP_SocketContainer_"];
+    /// <summary>Name prefixes of container Blueprint packages. The card reader is the printer of the Locked Gate's security codes.</summary>
+    public static IReadOnlyList<string> BlueprintPrefixes { get; } = ["BP_SalvageContainer_", "BP_SocketContainer_", "BP_CardReader"];
+
+    /// <summary>Variable of a container Blueprint: seconds until an emptied container can be searched like new. Few Blueprints have it.</summary>
+    public const string InteractionReset = "Interaction Reset";
 
     /// <summary>Script name of the native component selection struct, <see cref="ComponentSelection"/>.</summary>
     public const string ComponentSelectionStruct = "FEmbarkComponentSelection";
@@ -54,6 +57,9 @@ public static class LootContainerBlueprintMembers
 
     /// <summary><c>ALootContainerSingle.MinOpenDelay</c>: the shortest open delay the lid animation sets.</summary>
     public const string MinOpenDelay = "MinOpenDelay";
+
+    /// <summary><c>ULootInteractionComponent.bDisableHoldAfterFirstOpen</c>: whether an opened container opens again without a hold.</summary>
+    public const string DisableHoldAfterFirstOpen = "bDisableHoldAfterFirstOpen";
 
     /// <summary><c>ULootInteractionComponent.WaitDelayOnFirstOpen</c>: the wait before a first search opens the contents.</summary>
     public const string WaitDelayOnFirstOpen = "WaitDelayOnFirstOpen";

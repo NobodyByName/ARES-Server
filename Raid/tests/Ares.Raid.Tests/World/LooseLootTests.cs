@@ -76,7 +76,7 @@ public sealed class LooseLootTests
             Assert.Equal(1, placement.Stack.Durability);
             Assert.True(TestGameData.Items.Carried.ContainsKey(checked((ushort)placement.Stack.Item.UsableIndex)), placement.Stack.Item.TechnicalName);
             bool fromTables = rolls.TableItems(placement.Socket.Tag).Contains(placement.Stack.Item);
-            bool fromPool = rolls.Pool(placement.Socket.Tag)?.Entries.Any(entry => placement.Stack.Item.DropTags.Any(tag => LootTags.IsTagOrBelow(tag, entry.DropTag))) == true;
+            bool fromPool = rolls.Pool(placement.Socket.Tag)?.Entries.Any(entry => entry.Match.Matches(placement.Stack.Item)) == true;
             Assert.True(fromTables || fromPool, $"{placement.Stack.Item.TechnicalName} on {placement.Socket.Tag}");
         }
 

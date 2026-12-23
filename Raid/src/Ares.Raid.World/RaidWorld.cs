@@ -719,6 +719,7 @@ public sealed partial class RaidWorld
         DoorStates.Advance(now);
         ExploitAreas.Advance(now, PlayerLocations());
         HatchStates.Advance(world);
+        LootStates.Advance(world);
         ExtractionStates.Advance(world, PlayersInside);
     }
 
