@@ -107,7 +107,8 @@ public sealed partial class WorldArcs
     // Whether what an ARC does keeps it where it is; one on the ground also stops to use its flamethrower.
     private static bool HoldsStill(ArcMotion motion) => motion.Fire is { Phase: not ArcFirePhase.Idle } || motion.Flame is { Control.Phase: not ArcFirePhase.Idle }
         || motion is { Ground: not null, Flame.Control.Ready: true } || motion.Caller is { HoldsStill: true } || motion.SelfDestruct is { HoldsStill: true }
-        || motion.Pounce is { HoldsStill: true } || motion.Ram is { HoldsStill: true } || motion.Shrapnel is { HoldsStill: true };
+        || motion.Pounce is { HoldsStill: true } || motion.Ram is { HoldsStill: true } || motion.Shrapnel is { HoldsStill: true }
+        || motion.Jump is { HoldsStill: true } || AnyBusy(motion);
 
     // The variables of an ARC's blackboard that not every ARC fills the same way, by slot; null when it has none.
     private Dictionary<int, IReadOnlyList<PendulumValue>>? Own(WorldArc arc)

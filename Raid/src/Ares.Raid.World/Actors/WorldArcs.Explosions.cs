@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
@@ -55,7 +56,7 @@ public sealed partial class WorldArcs
 
         foreach (WorldArc arc in _exploding)
         {
-            Explode(arc, _motions[arc.Index], now);
+            Explode(arc, _motions[arc.Index], _motions[arc.Index].SelfDestruct?.Explosion, now);
         }
     }
 
@@ -91,9 +92,9 @@ public sealed partial class WorldArcs
 
     // An ARC's explosion: it reaches players and ARCs, then the ARC breaks. One that another's explosion broke a moment
     // before does not go off.
-    private void Explode(WorldArc arc, ArcMotion motion, double now)
+    private void Explode(WorldArc arc, ArcMotion motion, ArcExplosion? explosion, double now)
     {
-        if (motion is not { SelfDestruct.Explosion: { } explosion, Health: { Life: not ArcLife.Dead } health })
+        if (explosion is null || motion is not { Health: { Life: not ArcLife.Dead } health })
         {
             return;
         }
@@ -104,7 +105,7 @@ public sealed partial class WorldArcs
         ArcDamageOutcome own = ArcExplosionRules.SelfDestruct(explosion, health.Model, health.Health);
         Apply(arc, motion, health, own, origin, OwnInstigator(arc), now,
             string.Create(CultureInfo.InvariantCulture, $"exploded, reaching {hits?.Players.Count ?? 0} players and {hits?.Arcs.Count ?? 0} ARCs"), ArcDeathCause.Exploded);
-        Hurt(arc, explosion, origin, hits, now);
+        Hurt(arc, explosion, origin, hits, now, explosion.Damage[0].Type);
     }
 
     // The parts a self-destruct shows its aim with while it runs, at the target the ARC shows.

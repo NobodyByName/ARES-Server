@@ -1436,7 +1436,8 @@ globalThis.AresContent = {
             {
               "name": "Leaper",
               "technical": "DA_EnemyType_BullCrab",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: walks on its legs, jumps at players, lets out shockwaves, loses legs and falls apart. How it runs and limps, when it attacks and what its core holds are estimates, and its attacks don't knock players back."
             },
             {
               "name": "Shredder",

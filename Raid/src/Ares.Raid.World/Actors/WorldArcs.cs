@@ -286,6 +286,8 @@ public sealed partial class WorldArcs
             Ram = RammingOf(arc.Class, ground, sequence, log),
             Shrapnel = ShrapnelOf(arc.Class, sequence, log, ~seed),
             Pounce = PounceOf(arc.Class, ground, movement, log),
+            Shockwaves = ShockwavesOf(arc.Class, sequence, log),
+            Jump = JumpingOf(arc.Class, ground, collision, sequence, log, ~seed),
             Caller = CallerOf(arc.Class, log, ~seed),
             Scanner = ScannerOf(arc.Class, profile),
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
@@ -346,6 +348,7 @@ public sealed partial class WorldArcs
         Ram(now);
         Shrapnel(now);
         SelfDestruct(now);
+        Attack(now);
         Pounce(now);
         EndArrivals(now);
         CallReinforcements(now);
@@ -722,6 +725,11 @@ public sealed partial class WorldArcs
 
         // Its jumps, climbs and grabs; none for an ARC that does not crawl.
         public ArcPounce? Pounce { get; init; }
+
+        // Its shockwaves around itself, and its jumps; none for an ARC without any.
+        public ArcShockwave[] Shockwaves { get; init; } = [];
+
+        public ArcJumping? Jump { get; init; }
 
         // The animations clients are told to play; none for an ARC without any.
         public ArcAnimator? Animator { get; init; }

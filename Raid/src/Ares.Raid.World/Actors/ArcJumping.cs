@@ -1,0 +1,218 @@
+using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>How ARCs that walk jump.</summary>
+/// <param name="Profiles">When each ARC that does so jumps.</param>
+/// <param name="Jumps">The jumps of each ARC that has any, by its class path (game data).</param>
+public sealed record ArcJumpingData(IReadOnlyDictionary<ArcClass, ArcJumpProfile> Profiles, IReadOnlyDictionary<string, ArcJumpSet> Jumps);
+
+/// <summary>What an ARC's jumps know of the ARC and its target at an update.</summary>
+/// <param name="Dead">Whether the ARC is a wreck.</param>
+/// <param name="Health">The health of its parts, by part id.</param>
+/// <param name="Held">Whether something else the ARC does is in its way.</param>
+/// <param name="Alertness">Its alertness (<see cref="ArcAiState.Alertness"/>).</param>
+/// <param name="Target">Its target's component, 0 for none.</param>
+/// <param name="SensedAt">Raid clock at which it last sensed its target, in seconds.</param>
+/// <param name="TargetLocation">Where it takes its target to be, on the ground, in world centimetres.</param>
+/// <param name="TargetVelocity">How its target moved when it last saw it, in centimetres per second.</param>
+/// <param name="ShockwaveAt">Raid clock at which its last shockwave went off, in seconds.</param>
+internal readonly record struct ArcJumpSituation(bool Dead, IReadOnlyList<double> Health, bool Held, int Alertness, ulong Target, double SensedAt, Vector3D TargetLocation,
+    Vector3D TargetVelocity, double ShockwaveAt);
+
+/// <summary>What came of an ARC's jumps at an update.</summary>
+/// <param name="Landed">The jump it landed from just now, or null.</param>
+/// <param name="GivesUp">Whether it is stuck and its jumps did not get it free.</param>
+internal readonly record struct ArcJumpOutcome(ArcJump? Landed, bool GivesUp);
+
+/// <summary>
+/// The jumps of one ARC that walks. In combat it jumps onto a target it senses, or to one it has only a long way to. When it
+/// is stuck it jumps to some place around it. Either way it stops, winds up, is thrown and lands, which hurts whoever is
+/// near, and then has to wait for its next jump.
+/// </summary>
+internal sealed class ArcJumping
+{
+    // When nothing lets it jump at its target it looks again after this many seconds.
+    private const double RetrySeconds = 0.5;
+
+    // How far from it the place it jumps to when it is stuck is, in centimetres, how far that may be from straight above it,
+    // in degrees, and how many places it tries.
+    private const double FreeDistance = 2000;
+    private const double FreeAngle = 45;
+    private const int FreeTries = 8;
+
+    private readonly ArcJumpProfile _profile;
+    private readonly ArcWalking _walking;
+    private readonly CollisionWorld? _collision;
+    private readonly ArcStuck _stuck;
+    private readonly Random _random;
+    private readonly (ArcJump Jump, ArcAbilityRun Run)? _attack;
+    private readonly (ArcJump Jump, ArcAbilityRun Run)? _free;
+    private (ArcJump Jump, ArcAbilityRun Run)? _current;
+    private bool _flies;
+    private double? _combatAt;
+    private double _retryAt = double.NegativeInfinity;
+    private double _freedAt = double.NegativeInfinity;
+    private int _freed;
+
+    /// <summary>The jumps of an ARC.</summary>
+    /// <param name="jumps">Its jumps (game data).</param>
+    /// <param name="abilities">Their capabilities.</param>
+    /// <param name="profile">When it jumps.</param>
+    /// <param name="walking">What moves it.</param>
+    /// <param name="collision">The map's collision, or null.</param>
+    /// <param name="sequence">The ARC's sequence.</param>
+    /// <param name="log">The ARC's log.</param>
+    /// <param name="seed">Seed of where it jumps when it is stuck.</param>
+    public ArcJumping(IReadOnlyList<ArcJump> jumps, IReadOnlyList<ArcAbility> abilities, ArcJumpProfile profile, ArcWalking walking, CollisionWorld? collision,
+        ArcCapabilitySequence sequence, ArcFireLog log, int seed)
+    {
+        (_profile, _walking, _collision, _stuck, _random) = (profile, walking, collision, new ArcStuck(profile.Stuck), new Random(seed));
+        (_attack, _free) = (Of(frees: false), Of(frees: true));
+        return;
+
+        (ArcJump, ArcAbilityRun)? Of(bool frees) =>
+            jumps.FirstOrDefault(one => one.Frees == frees) is { } jump && abilities.FirstOrDefault(one => one.CapabilityId == jump.CapabilityId) is { } ability
+                ? (jump, new ArcAbilityRun(ability, jump.WindUpSeconds, jump.WindDownSeconds, sequence, log, jump.ReadySeconds))
+                : null;
+    }
+
+    /// <summary>Whether it jumps or is about to.</summary>
+    public bool Busy => _current is { Run.Busy: true };
+
+    /// <summary>Whether it keeps its place for a jump.</summary>
+    public bool HoldsStill => Busy;
+
+    /// <summary>Whether it neither jumps nor waits for its next jump.</summary>
+    public bool Idle => _current is null or { Run.Idle: true };
+
+    /// <summary>Moves it on to a time.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="situation">The ARC and its target now.</param>
+    /// <returns>What came of it.</returns>
+    public ArcJumpOutcome Update(double now, ArcJumpSituation situation)
+    {
+        _combatAt = situation.Alertness != ArcAiState.Combat ? null : _combatAt ?? now;
+        if (situation.Dead)
+        {
+            _flies = false;
+            _attack?.Run.Halt(now);
+            _free?.Run.Halt(now);
+            return default;
+        }
+
+        ArcJump? landed = null;
+        if (_flies && !_walking.Stride.Airborne)
+        {
+            (_flies, landed) = (false, _current?.Jump);
+        }
+
+        GoOn(now, situation);
+        return new ArcJumpOutcome(landed, Idle && !situation.Held && Decide(now, situation));
+    }
+
+    // Moves on the jump that runs. One that wound up goes off, even when what it belongs to broke meanwhile in the air.
+    private void GoOn(double now, ArcJumpSituation situation)
+    {
+        if (_current is not { } current || current.Run.Idle)
+        {
+            return;
+        }
+
+        if (current.Run.Prepares && !Works(current.Jump, situation.Health))
+        {
+            current.Run.Halt(now);
+        }
+        else if (current.Run.Update(now, over: !_flies) && Plan(current.Jump, situation) is { } plan)
+        {
+            current.Run.Works = _flies = true;
+            _walking.Stride.Jump(plan);
+        }
+    }
+
+    // Starts a jump when it is time for one; true when it is stuck and has tried often enough.
+    private bool Decide(double now, ArcJumpSituation situation)
+    {
+        double legs = _walking.Stride.LegsLeft;
+        if (_stuck.Update(now, _walking.Stride.Location, _walking.Wants, legs))
+        {
+            _freed = now - _freedAt > _profile.Stuck.FreeSeconds ? 0 : _freed;
+            if (_freed >= _profile.Stuck.Jumps)
+            {
+                return true;
+            }
+
+            if (_free is { } free && Works(free.Jump, situation.Health))
+            {
+                (_freed, _freedAt, _current) = (_freed + 1, now, free);
+                free.Run.Start(now, 0, _walking.Pose.Location);
+            }
+            else
+            {
+                return true;
+            }
+        }
+        else if (_attack is { } attack && now >= _retryAt && legs > 0 && Attacks(now, attack.Jump, situation))
+        {
+            if (Plan(attack.Jump, situation) is null)
+            {
+                _retryAt = now + RetrySeconds;
+                return false;
+            }
+
+            _current = attack;
+            attack.Run.Start(now, situation.Target, situation.TargetLocation);
+        }
+
+        return false;
+    }
+
+    private bool Attacks(double now, ArcJump jump, ArcJumpSituation situation)
+    {
+        if (situation.Target == 0 || _combatAt is not { } since || now - since < _profile.CombatSeconds || _walking.Stride.Tilt > _profile.MaxTilt || !Works(jump, situation.Health))
+        {
+            return false;
+        }
+
+        Double3 way = Double3.From(situation.TargetLocation) - _walking.Stride.Location;
+        double far = Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
+        double age = now - situation.SensedAt;
+        return (Within(_profile.Attack, far, age) && now - situation.ShockwaveAt >= _profile.AfterShockwaveSeconds)
+            || (Within(_profile.Gap, far, age) && _walking.Detour >= _profile.GapDetour);
+    }
+
+    // Whether enough of the parts of a jump are unbroken for it to work.
+    private static bool Works(ArcJump jump, IReadOnlyList<double> health) =>
+        jump.PartIds.Count(part => health[part] > 0) >= Math.Max(Math.Floor(jump.PartIds.Count * jump.RequiredIntactness), 1);
+
+    private static bool Within(ArcJumpRange range, double distance, double age) => distance >= range.MinDistance && distance <= range.MaxDistance && age <= range.SensedSeconds;
+
+    // The jump it takes now: onto its target when nothing is in the way, or to get free.
+    private ArcJumpPlan? Plan(ArcJump jump, ArcJumpSituation situation)
+    {
+        Double3 from = _walking.Stride.Location;
+        if (!jump.Frees)
+        {
+            return ArcJumpPlan.Onto(jump, from, Double3.From(situation.TargetLocation), Double3.From(situation.TargetVelocity)) is { } onto && onto.Fits(_collision, from, _walking.Height)
+                ? onto
+                : null;
+        }
+
+        for (int tries = 0; tries < FreeTries; tries++)
+        {
+            double off = FreeAngle * Math.Sqrt(_random.NextDouble()) * Math.PI / 180;
+            double turn = 2 * Math.PI * _random.NextDouble();
+            Double3 way = new(Math.Sin(off) * Math.Cos(turn), Math.Sin(off) * Math.Sin(turn), Math.Cos(off));
+            if (ArcJumpPlan.Over(jump, from, from + (way * FreeDistance)) is { } plan)
+            {
+                return plan;
+            }
+        }
+
+        return null;
+    }
+}

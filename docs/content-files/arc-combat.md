@@ -8,6 +8,7 @@
 - [Charging](#charging): when a Comet or a Surveyor rams its target
 - [Shrapnel](#shrapnel): when a Shredder throws its fragments
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
+- [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
 - [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, and how a Spotter alerts
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
@@ -15,7 +16,8 @@
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels
 and Skulkers shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
 a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
-[jumps at players](#jumping-at-players), a Snitch [calls others in](#calling-others-in) and a Spotter alerts them.
+[jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
+[calls others in](#calling-others-in) and a Spotter alerts them.
 
 ## Shooting
 
@@ -176,6 +178,39 @@ changed here.
 | `grab.holdHeight`, `grab.holdDistance` | Where it holds on: height above the player's feet, and distance from the middle of their body. |
 | `grab.maxSeconds` | It lets go after this long. |
 | `grab.letGoSpeed` | How fast it is thrown off as it lets go. |
+
+## Shockwaves and long jumps
+
+A Leaper has two attacks. Near its target it stops, winds up and lets out a shockwave. Farther away it jumps, high and then
+hard down onto where its target will be, and hurts everyone near where it lands. It can't steer in the air. Damage, reach and
+wind-up come from the game data. When it attacks is set here, and derived from how the original game weighs its attacks.
+
+`shockwaves` in `arcs/leaper.json` has an entry for each shockwave it uses by itself:
+
+| Field | Meaning |
+| --- | --- |
+| `capability` | The game's number for the shockwave. Leave it. |
+| `maxDistance` | It starts when its target is this close. |
+| `sensedSeconds` | Only for a target it sensed at most this long ago. |
+
+`jump` sets when it jumps:
+
+| Field | Meaning |
+| --- | --- |
+| `attack.minDistance`, `attack.maxDistance` | It jumps at a target in this range. |
+| `attack.sensedSeconds` | Only at a target it sensed at most this long ago. |
+| `gap` | The same for a jump to a target it would have to go a long way around for, or can't walk to. |
+| `gapDetour` | How many times longer than the straight line its way must be for that. |
+| `combatSeconds` | It fights this long before its first jump. |
+| `afterShockwaveSeconds` | It doesn't jump at a target this soon after a shockwave. |
+| `maxTilt` | It doesn't jump while its body is tilted more than this. |
+| `stuck.distance`, `stuck.seconds` | It is stuck when it wants to go somewhere and stays within this distance for this long. It then jumps to some place around it. With legs lost the distance is shorter, and without any it is never stuck. |
+| `stuck.jumps` | After this many such jumps without getting free, it blows itself up. A guess. |
+| `stuck.freeSeconds` | Once it hasn't been stuck for this long, it counts from none again. A guess. |
+
+**To make Leapers easier to fight:** lower `attack.maxDistance`, or raise `combatSeconds`.
+
+Raid logs each shockwave as a `raid_arc_shockwave` event and each landing as a `raid_arc_jump` event.
 
 ## Calling others in
 

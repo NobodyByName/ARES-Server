@@ -51,6 +51,7 @@ public sealed class RaidGameData
         ArcPounce = content.ArcPounce;
         ArcRam = content.ArcRam;
         ArcShrapnel = content.ArcShrapnel;
+        (ArcShockwaves, ArcJumps) = (content.ArcShockwaves, content.ArcJumps);
         ArcReinforcement = content.ArcReinforcement;
         ArcPopulation = new ArcPopulationData(content.ArcPopulation.For(Map.WorldName), ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement)
         {
@@ -146,6 +147,12 @@ public sealed class RaidGameData
 
     /// <summary>When and how fast each ARC that charges at its target does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcRamProfile> ArcRam { get; }
+
+    /// <summary>When each ARC that lets out shockwaves around itself does so.</summary>
+    public IReadOnlyDictionary<ArcClass, IReadOnlyList<ArcShockwaveProfile>> ArcShockwaves { get; }
+
+    /// <summary>When each walking ARC that jumps does so.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcJumpProfile> ArcJumps { get; }
 
     /// <summary>When each ARC that throws shrapnel around itself does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcShrapnelProfile> ArcShrapnel { get; }

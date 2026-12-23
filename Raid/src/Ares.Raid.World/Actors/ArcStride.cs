@@ -73,6 +73,20 @@ internal sealed class ArcStride
     private const double RestSeconds = 0.5;
     private const double MostFallSeconds = 20;
 
+    // How it lands from a jump: the ball that carries it through the map, how fast it loses its speed along the ground on its
+    // way down (a share per second), the speed downward from which nothing but its weight pulls it, the most speed it lands
+    // with, how low its feet hang (as a share of its height), and after how many seconds in the air it fell out of the map.
+    private const double JumpRoom = 100;
+    private const double JumpBraking = 3;
+    private const double FallSpeed = 1000;
+    private const double LandingSpeed = 300;
+    private const double Hanging = 0.85;
+    private const double MostFlightSeconds = 20;
+
+    // It also lands where there is no ground for its feet, once something held it up for so many steps.
+    private const int HeldSteps = 10;
+    private const double HeldSpeed = 200;
+
     private static readonly double s_leastUp = Math.Cos(SteepestFoothold * Math.PI / 180);
 
     private readonly ArcWalkingProfile _profile;
@@ -103,6 +117,11 @@ internal sealed class ArcStride
     private double _height;
     private double _fallen;
     private double _resting;
+
+    // The jump it is in, for how long, and for how many steps something held it up on its way down.
+    private ArcJumpPlan _jump;
+    private double _flown;
+    private int _held;
 
     /// <summary>A walking body.</summary>
     /// <param name="profile">How it walks.</param>
@@ -151,6 +170,30 @@ internal sealed class ArcStride
     /// <returns>False while it swings.</returns>
     public bool Stands(int leg) => _feet[leg] is { Swings: false, Lost: false };
 
+    /// <summary>Whether it is in the air on a jump.</summary>
+    public bool Airborne { get; private set; }
+
+    /// <summary>Whether it fell out of the map.</summary>
+    public bool Lost => Airborne && _flown > MostFlightSeconds;
+
+    /// <summary>The share of its legs it still has.</summary>
+    public double LegsLeft
+    {
+        get
+        {
+            int left = 0;
+            foreach (ref readonly Foot foot in _feet.AsSpan())
+            {
+                left += foot.Lost ? 0 : 1;
+            }
+
+            return (double)left / _feet.Length;
+        }
+    }
+
+    /// <summary>How far its body is tilted, in degrees.</summary>
+    public double Tilt => Math.Acos(Math.Clamp(ArcHoverMath.Rotate(Turn, ArcHoverMath.Up).Z, -1, 1)) * 180 / Math.PI;
+
     /// <summary>Whether it lies still, once it falls (<see cref="Fall"/>).</summary>
     public bool AtRest => _resting >= RestSeconds || _fallen >= MostFallSeconds;
 
@@ -177,6 +220,76 @@ internal sealed class ArcStride
         Still = false;
     }
 
+    /// <summary>Throws it into the air (<see cref="Fly"/>).</summary>
+    /// <param name="plan">The jump.</param>
+    public void Jump(ArcJumpPlan plan)
+    {
+        (_jump, _flown, _held, Velocity, Airborne, Still) = (plan, 0, 0, plan.Velocity, true, false);
+        (_level, _yawRate, _stride) = (default, 0, 0);
+        for (int leg = 0; leg < _feet.Length; leg++)
+        {
+            _feet[leg] = _feet[leg] with { Swings = true };
+        }
+    }
+
+    /// <summary>Moves it on through the air, until its feet are on the ground again: up, then down hard, its legs hanging below it.</summary>
+    /// <param name="seconds">For how long.</param>
+    public void Fly(double seconds)
+    {
+        _flown += seconds;
+        bool falls = _flown > _jump.RiseSeconds;
+        Double3 velocity = Velocity;
+        if (falls)
+        {
+            double kept = Math.Exp(-JumpBraking * seconds);
+            velocity = new Double3(velocity.X * kept, velocity.Y * kept, velocity.Z);
+        }
+
+        double pull = 1 + (falls && velocity.Z > -FallSpeed ? _jump.FallFactor : 0);
+        velocity += ArcHoverMath.Up * (ArcHoverTuning.GravityZ * pull * seconds);
+        (Double3 before, Double3 at) = (Location, Location);
+        bool touches = ArcSliding.Move(_collision, JumpRoom, ref at, (Velocity + velocity) * (seconds / 2), ref velocity);
+        _held += falls && touches && velocity.Z > -HeldSpeed ? 1 : 0;
+        double share = 1 - Math.Exp(-seconds / SettleSeconds);
+        (_ahead, _right) = (_ahead * (1 - share), _right * (1 - share));
+        Quaternion turn = ArcHoverMath.FromZx(Up(), Forward(_yaw));
+        Spin = Between(Turn, turn) * (1 / seconds);
+        (Location, Turn, Velocity, _at, _floor) = (at, turn, velocity, at with { Z = 0 }, at.Z - _height);
+        if (velocity.Z <= 0 && Floor(at, at.Z - _height) is { } floor && at.Z - floor <= _height)
+        {
+            Land(floor);
+        }
+        else if (_held >= HeldSteps)
+        {
+            Land(at.Z - JumpRoom);
+        }
+        else
+        {
+            for (int leg = 0; leg < _feet.Length; leg++)
+            {
+                Double3 foot = _feet[leg].At + (at - before);
+                foot += ((Home(leg, _at, _yaw) with { Z = at.Z - (_height * Hanging) }) - foot) * share;
+                _feet[leg] = _feet[leg] with { At = foot, To = foot };
+            }
+        }
+
+        Pose();
+    }
+
+    // It stands where it came down, its body as low as it came; it rises on its legs again as it goes on.
+    private void Land(double floor)
+    {
+        (Airborne, _floor, _ahead, _right) = (false, floor, 0, 0);
+        _height = Math.Max(Location.Z - floor, BodyRoom);
+        Double3 level = Velocity with { Z = 0 };
+        _level = level * Math.Min(1, LandingSpeed / Math.Max(level.Length(), 1));
+        for (int leg = 0; leg < _feet.Length; leg++)
+        {
+            Double3 home = Home(leg, _at, _yaw);
+            _feet[leg] = new Foot(Foothold(Ground, home) ?? home with { Z = floor }) { Lost = _feet[leg].Lost };
+        }
+    }
+
     /// <summary>Lets it fall, once it is dead: its body drops and slides until it lies on the ground, and its feet slide to where its legs leave them.</summary>
     /// <param name="seconds">For how long.</param>
     public void Fall(double seconds)
@@ -187,6 +300,7 @@ internal sealed class ArcStride
             return;
         }
 
+        Airborne = false;
         _fallen += seconds;
         Double3 at = Location;
         Double3 velocity = Velocity + (ArcHoverMath.Up * (ArcHoverTuning.GravityZ * seconds));

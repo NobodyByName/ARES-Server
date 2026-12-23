@@ -178,6 +178,8 @@ public sealed class AresContent
         Dictionary<ArcClass, ArcRamProfile> ram = [];
         Dictionary<ArcClass, ArcReinforcementProfile> reinforcement = [];
         Dictionary<ArcClass, ArcShrapnelProfile> shrapnel = [];
+        Dictionary<ArcClass, IReadOnlyList<ArcShockwaveProfile>> shockwaves = [];
+        Dictionary<ArcClass, ArcJumpProfile> leaps = [];
         foreach (ArcClass arc in Arcs.All)
         {
             string file = ArcFile(arc);
@@ -247,6 +249,16 @@ public sealed class AresContent
                 shrapnel[arc] = ArcShrapnelContent.Profile(arc.Name, blast, problem => Invalid(file, problem));
             }
 
+            if (document.Shockwaves is { } waves)
+            {
+                shockwaves[arc] = ArcAttackContent.Shockwaves(arc.Name, waves, problem => Invalid(file, problem));
+            }
+
+            if (document.Jump is { } leap)
+            {
+                leaps[arc] = ArcAttackContent.Jump(arc.Name, leap, problem => Invalid(file, problem));
+            }
+
             awareness[arc] = ArcAwarenessContent.Profile(arc.Name, document.Awareness, problem => Invalid(file, problem));
             damage[arc] = ArcDamageContent.Profile(arc.Name, document.Damage, problem => Invalid(file, problem));
         }
@@ -258,6 +270,7 @@ public sealed class AresContent
         ArcRam = ram.AsReadOnly();
         ArcReinforcement = reinforcement.AsReadOnly();
         ArcShrapnel = shrapnel.AsReadOnly();
+        (ArcShockwaves, ArcJumps) = (shockwaves.AsReadOnly(), leaps.AsReadOnly());
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), damage, problem => Invalid(ArcDamageFile, problem));
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
@@ -495,6 +508,12 @@ public sealed class AresContent
 
     /// <summary>When and how fast each ARC that charges at its target does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcRamProfile> ArcRam { get; }
+
+    /// <summary>When each ARC that lets out shockwaves around itself does so.</summary>
+    public IReadOnlyDictionary<ArcClass, IReadOnlyList<ArcShockwaveProfile>> ArcShockwaves { get; }
+
+    /// <summary>When each walking ARC that jumps does so.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcJumpProfile> ArcJumps { get; }
 
     /// <summary>When each ARC that throws shrapnel around itself does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcShrapnelProfile> ArcShrapnel { get; }

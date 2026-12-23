@@ -51,6 +51,9 @@ internal sealed class ArcWalking : ArcGround
     private Double3? _goal;
     private double _planAt;
 
+    // Whether that is its target in combat.
+    private bool _chases;
+
     // How far along its route its way leads, and which way it goes along it; null when its way is not one along its route.
     private double? _along;
     private double _direction;
@@ -85,6 +88,26 @@ internal sealed class ArcWalking : ArcGround
     /// <summary>Its body.</summary>
     public ArcStride Stride { get; }
 
+    /// <summary>How high its middle is above the ground it stands on, in centimetres.</summary>
+    public double Height => _profile.Height;
+
+    /// <summary>Whether it is on its way, or would be if it found one from where it is.</summary>
+    public bool Wants { get; private set; }
+
+    /// <summary>How many times longer its way to its target is than the straight line; infinite when it has none, and 0 while it goes after no one.</summary>
+    public double Detour
+    {
+        get
+        {
+            if (!_chases || _goal is not { } goal)
+            {
+                return 0;
+            }
+
+            return _way.Exists ? _way.Follow(Stride.Ground, 0).Left / Math.Max(Level(goal - Stride.Ground), 1) : double.PositiveInfinity;
+        }
+    }
+
     /// <inheritdoc/>
     public override ArcPose Pose
     {
@@ -101,6 +124,9 @@ internal sealed class ArcWalking : ArcGround
 
     /// <inheritdoc/>
     public override bool AtRest => Dead && Stride.AtRest && Lie();
+
+    /// <inheritdoc/>
+    public override bool Lost => Stride.Lost;
 
     /// <inheritdoc/>
     public override bool Settled => Lie() && (Dead ? Stride.AtRest : Stride.Still);
@@ -126,6 +152,13 @@ internal sealed class ArcWalking : ArcGround
             if (Dead)
             {
                 Stride.Fall(StepSeconds);
+                continue;
+            }
+
+            if (Stride.Airborne)
+            {
+                Stride.Fly(StepSeconds);
+                _ = Stand(null);
                 continue;
             }
 
@@ -204,6 +237,7 @@ internal sealed class ArcWalking : ArcGround
     {
         Vector3D? known = perception.TargetLocation ?? perception.LastKnownLocation;
         Double3? target = known is { } place ? Double3.From(place) : null;
+        _chases = perception.Alertness == ArcAiState.Combat;
         if (holdsStill)
         {
             return Stand(target);
@@ -224,7 +258,7 @@ internal sealed class ArcWalking : ArcGround
     private ArcStrideOrder Stand(Double3? face)
     {
         _way.Clear();
-        (_goal, _along) = (null, null);
+        (_goal, _along, Wants) = (null, null, false);
         return ArcStrideOrder.Stand(face);
     }
 
@@ -243,6 +277,7 @@ internal sealed class ArcWalking : ArcGround
             _planAt = clock + (_way.Exists ? _profile.ReplanSeconds : RetrySeconds);
         }
 
+        Wants = _way.Exists;
         return Follow(speed, stop) ?? ArcStrideOrder.Stand(place);
     }
 
@@ -265,6 +300,8 @@ internal sealed class ArcWalking : ArcGround
             Lengthen(clock, _route, _along.Value);
         }
 
+        // Somewhere it cannot get to its route from, such as a roof it jumped onto, it is as stuck as in a hollow.
+        Wants = true;
         return Follow(_profile.IdleSpeed, 0) ?? ArcStrideOrder.Stand();
     }
 

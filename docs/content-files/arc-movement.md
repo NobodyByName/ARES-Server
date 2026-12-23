@@ -6,6 +6,7 @@
 - [Movement](#movement): how they fly
 - [Rolling](#rolling): how Pops, Fireballs, Comets and Surveyors roll
 - [Crawling](#crawling): how Ticks walk and climb, and how Shredders and Skulkers hover over the ground
+- [Walking](#walking): how Leapers walk on their legs
 - [Standing](#standing): how Turrets and Sentinels look around
 
 ## Spawners
@@ -383,6 +384,37 @@ for a place to shoot from again.
 | `hide.chance` | How often it hides after a burst, 0 to 1. Otherwise it goes straight to another place to shoot from. |
 | `hide.minDistance`, `hide.maxDistance` | How far from where it is it looks for a hiding place. |
 | `hide.minSeconds`, `hide.maxSeconds` | How long it waits there. |
+
+## Walking
+
+`walking` in `arcs/leaper.json`: how an ARC walks on its legs. Each foot stands on the ground, then steps to where the body
+will need it, and the body follows the ground under its feet. It roams along its spawner's `routes`, without the parts of them
+that it can't reach.
+
+How the Leaper steps, stands and sways at a walk is measured on the original game's. Its steps at a run, how high it lifts its
+feet, slopes over 30 degrees and how it limps are guesses.
+
+**The useful ones for difficulty** are `chaseSpeed` and `limps`.
+
+| Field | Meaning |
+| --- | --- |
+| `idleSpeed`, `alertSpeed`, `chaseSpeed` | Its top speed on level ground while it roams, on its way to a noise, and in combat. |
+| `acceleration` | How fast it speeds up and slows down (cm/s²). |
+| `turnRate` | Turn speed, in degrees per second. |
+| `stopDistance` | How near to its target it stops. |
+| `replanSeconds` | How often it looks for a new way to a moving target. |
+| `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is above the ground it stands on. |
+| `stance` | Where each foot stands under it (`forward`, `right`), and when in its stride it steps (`phase`, 0 to 1). `bone` names the leg. |
+| `strides` | How it steps at some speeds, slowest first. Between two of them it steps in between. |
+| `strides[].seconds` | How long a stride takes, in which each foot steps once. |
+| `strides[].standing` | Share of a stride that a foot stands. |
+| `strides[].lift` | How high a foot is lifted. |
+| `strides[].bob`, `strides[].sway` | How far its body goes up and down, and how many degrees it rolls from side to side. |
+| `climbs` | Its share of its speed (`share`) on some slopes in degrees (`slope`), from the steepest downhill, which is negative, to the steepest uphill. |
+| `limps` | How it goes on after it lost legs: the first entry is for one leg lost, the second for two, and so on. |
+| `limps[].speed` | Share of its speed and turn rate it keeps. 0: it stays where it is. |
+| `limps[].height` | Share of its `height` it keeps. |
+| `limps[].sag` | How much lower its body hangs where a leg is gone. |
 
 ## Standing
 

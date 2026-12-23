@@ -144,6 +144,8 @@ public sealed partial class RaidWorld
             Rams = new ArcRamData(GameData.ArcRam, GameData.Data.ArcRams.ByClass),
             RamLanded = hit => ApplyArcRam(hit),
             Shrapnels = new ArcShrapnelData(GameData.ArcShrapnel, GameData.Data.ArcShrapnel.ByClass),
+            Shockwaves = new ArcShockwaveData(GameData.ArcShockwaves, GameData.Data.ArcExplosions.ByClass),
+            Jumps = new ArcJumpingData(GameData.ArcJumps, GameData.Data.ArcJumps.ByClass),
             Reinforcement = GameData.ArcReinforcement,
             Pounces = GameData.ArcPounce,
             Grabs = new ArcGrabs(this),

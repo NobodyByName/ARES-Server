@@ -31,7 +31,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
-        // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks and has no attack yet.
+        // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves.
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], content.ArcMovement.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], content.ArcFlame.Keys);
@@ -149,6 +149,10 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("\"slope\": -35", "\"slope\": 5", "walking.climbs")]
     [InlineData("\"share\": 0.79", "\"share\": -0.79", "walking.climbs")]
     [InlineData("\"height\": 0.42", "\"height\": 0", "walking.limps")]
+    [InlineData("\"maxDistance\": 400", "\"maxDistance\": 0", "leaper shockwaves")]
+    [InlineData("\"minDistance\": 600", "\"minDistance\": 3400", "leaper jump")]
+    [InlineData("\"gapDetour\": 1.3", "\"gapDetour\": 0.9", "leaper jump")]
+    [InlineData("\"stuck\": {", "\"trapped\": {", "trapped")]
     [InlineData("\"walking\": {", "\"strolling\": {", "strolling")]
     public void A_walker_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
     {
@@ -194,13 +198,14 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
-    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel")]
+    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves or jump")]
     [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing, crawling and walking")]
     [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing, crawling and walking")]
-    [InlineData("tick", "pounce", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel")]
+    [InlineData("tick", "pounce", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves or jump")]
     [InlineData("pop", null, "tick", "pounce", "has pounce, which needs crawling")]
     [InlineData("pop", null, "shredder", "shrapnel", "has shrapnel, which needs crawling")]
     [InlineData("tick", null, "shredder", "shrapnel", "both pounce and shrapnel")]
+    [InlineData("tick", null, "leaper", "jump", "has jump, which needs walking")]
     [InlineData("tick", null, "pop", "selfDestruct", "goes with no weapon but pounce")]
     [InlineData("shredder", null, "skulker", "shooting", "needs a skirmish")]
     [InlineData("skulker", "shooting", "tick", "pounce", "a skirmish, which needs shooting")]

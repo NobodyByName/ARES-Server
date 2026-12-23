@@ -28,6 +28,12 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>Its charge at its target, or null for an ARC that does not charge.</summary>
     public ArcAbility? Ram { get; init; }
 
+    /// <summary>The shockwaves it lets out around itself.</summary>
+    public IReadOnlyList<ArcAbility> Shockwaves { get; init; } = [];
+
+    /// <summary>Its jumps, for an ARC that walks.</summary>
+    public IReadOnlyList<ArcAbility> Jumps { get; init; } = [];
+
     /// <summary>The shrapnel it throws around itself, or null for an ARC that throws none.</summary>
     public ArcAbility? Shrapnel { get; init; }
 

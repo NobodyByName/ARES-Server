@@ -20,6 +20,8 @@ namespace Ares.Common.Game.Content;
 /// <param name="Flame">When and how it uses its flamethrower, for an ARC that has one instead of a gun.</param>
 /// <param name="Reinforcement">How it scans, alerts and calls others in, for a flying ARC without a weapon.</param>
 /// <param name="Shrapnel">When it throws shrapnel around itself, for an ARC that does.</param>
+/// <param name="Shockwaves">When it lets out which shockwave around itself, for an ARC that does.</param>
+/// <param name="Jump">When it jumps, for a walking ARC that does.</param>
 internal sealed record ArcDocument(
     [property: JsonPropertyName("awareness")] ArcAwarenessDocument Awareness,
     [property: JsonPropertyName("damage")] ArcDamageProfileDocument Damage,
@@ -34,7 +36,9 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("selfDestruct")] ArcSelfDestructDocument? SelfDestruct = null,
     [property: JsonPropertyName("flame")] ArcFlameDocument? Flame = null,
     [property: JsonPropertyName("reinforcement")] ArcReinforcementDocument? Reinforcement = null,
-    [property: JsonPropertyName("shrapnel")] ArcShrapnelDocument? Shrapnel = null)
+    [property: JsonPropertyName("shrapnel")] ArcShrapnelDocument? Shrapnel = null,
+    [property: JsonPropertyName("shockwaves")] IReadOnlyList<ArcShockwaveDocument>? Shockwaves = null,
+    [property: JsonPropertyName("jump")] ArcJumpDocument? Jump = null)
 {
     /// <summary>What is wrong with the sections it has, or null when they go together.</summary>
     [JsonIgnore]
@@ -46,7 +50,9 @@ internal sealed record ArcDocument(
         { Crawling.Skirmish: null, Shooting: not null } => "has crawling with shooting, which needs a skirmish",
         { Crawling.Skirmish: not null, Shooting: null } => "has a skirmish, which needs shooting",
         { Crawling: not null, Shooting: not null } and ({ Pounce: not null } or { Shrapnel: not null }) => "has shooting and another weapon, but an ARC uses one",
-        { Walking: null, Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null, Shrapnel: null } => "needs shooting, flame, ram, selfDestruct, reinforcement, pounce or shrapnel",
+        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null, Shrapnel: null, Shockwaves: null, Jump: null } =>
+            "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves or jump",
+        { Jump: not null, Walking: null } => "has jump, which needs walking",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
         { Shrapnel: not null, Crawling: null } => "has shrapnel, which needs crawling",
         { Shrapnel: not null, Pounce: not null } => "has both pounce and shrapnel, but an ARC uses one weapon",

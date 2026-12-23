@@ -73,6 +73,7 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
         ArgumentNullException.ThrowIfNull(players);
         ArgumentNullException.ThrowIfNull(arcs);
         Double3 from = Double3.From(origin);
+        Double3 sight = from + (ArcHoverMath.Up * explosion.RaisedBy);
         List<ArcBlastPlayerHit> playerHits = [];
         foreach (ArcSensedPlayer player in players.Where(player => player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
         {
@@ -84,7 +85,7 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
                 share *= explosion.Area.Source is { } source
                     ? Uncovered(from, source, centre, standing.Radius, halfHeight)
                     : explosion.Area.ByExposure ? Exposed(from, centre, standing.Radius, halfHeight)
-                    : Reaches(from, centre, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex) ? 1 : 0;
+                    : Reaches(sight, centre, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex) ? 1 : 0;
             }
 
             if (ArcExplosionRules.PlayerHit(explosion, share) is { } hit)
@@ -103,7 +104,7 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
         double nearest = Nearest(from, centre, arc.Radius, arc.Radius);
         double share = ArcExplosionRules.Share(explosion.Area, nearest, nearest);
         return share > 0
-            && (!explosion.Area.Occluded || explosion.Area.ByExposure || Reaches(from, centre, arc.Radius, arc.Radius, ArcExplosionDefaults.PartOcclusionTraceChannel, CollisionComplexity.Simple))
+            && (!explosion.Area.Occluded || explosion.Area.ByExposure || Reaches(from + (ArcHoverMath.Up * explosion.RaisedBy), centre, arc.Radius, arc.Radius, ArcExplosionDefaults.PartOcclusionTraceChannel, CollisionComplexity.Simple))
                 ? new ArcBlastArcHit(arc.Index, share, Direction(from, centre))
                 : null;
     }

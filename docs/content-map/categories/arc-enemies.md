@@ -30,7 +30,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-2-1-0"></a>Tick | Present | Built, but not yet seen in a live run: waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off; pulling it off with the interact button isn't in yet. |
-| <a id="content-root-2-1-1"></a>Leaper | Not implemented |  |
+| <a id="content-root-2-1-1"></a>Leaper | Present | Built, but not yet seen in a live run: walks on its legs, jumps at players, lets out shockwaves, loses legs and falls apart. How it runs and limps, when it attacks and what its core holds are estimates, and its attacks don't knock players back. |
 | <a id="content-root-2-1-2"></a>Shredder | Present | Built, but not yet seen in a live run: hovers up to players and throws shrapnel to all sides. Its shockwave doesn't knock players back. |
 | <a id="content-root-2-1-3"></a>Skulker | Present | Built, but not yet seen in a live run: shoots from a distance, hides and comes back. Of the maps, only Pendola Pass spawns it. |
 | <a id="content-root-2-1-4"></a>Bully | Not implemented |  |

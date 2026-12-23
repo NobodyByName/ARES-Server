@@ -21,6 +21,31 @@ public static class LeaperArc
     /// <summary>Descriptor of its transform variable.</summary>
     public const int TransformDescriptorId = 21;
 
+    // Both shockwaves and both jumps share their state machine's graph.
+    private static readonly AbilityStates s_shockwaveStates = new(
+        WindUp: new CapabilityStatePath([2, 21]),
+        Ready: new CapabilityStatePath([2, 23]),
+        Active: new CapabilityStatePath([2, 30]),
+        Success: new CapabilityStatePath([2, 27]),
+        Failure: new CapabilityStatePath([2, 22]),
+        Ending: new CapabilityStatePath([2, 11]),
+        EndingFailed: new CapabilityStatePath([2, 6]),
+        WindDown: new CapabilityStatePath([2, 19]),
+        WindDownFailed: new CapabilityStatePath([2, 1]),
+        Idle: new CapabilityStatePath([2, 34]));
+
+    private static readonly AbilityStates s_jumpStates = new(
+        WindUp: new CapabilityStatePath([36, 18]),
+        Ready: new CapabilityStatePath([36, 25]),
+        Active: new CapabilityStatePath([36, 19]),
+        Success: new CapabilityStatePath([36, 33]),
+        Failure: new CapabilityStatePath([36, 24]),
+        Ending: new CapabilityStatePath([36, 21]),
+        EndingFailed: new CapabilityStatePath([36, 2]),
+        WindDown: new CapabilityStatePath([36, 12]),
+        WindDownFailed: new CapabilityStatePath([36, 28]),
+        Idle: new CapabilityStatePath([36, 27]));
+
     /// <summary>The Leaper. It has no debris list (-1): its parts are in <see cref="PartPosesSlot"/>.</summary>
     public static ArcClass Class { get; } = new(
         "leaper",
@@ -45,5 +70,7 @@ public static class LeaperArc
         GroundAgent = GroundAgents.Medium,
         PartPosesSlot = PartPosesSlot,
         SearchedPart = ("Core", CorePartId),
+        Jumps = [new ArcAbility(0, s_jumpStates), new ArcAbility(4, s_jumpStates)],
+        Shockwaves = [new ArcAbility(1, s_shockwaveStates), new ArcAbility(2, s_shockwaveStates)],
     };
 }
