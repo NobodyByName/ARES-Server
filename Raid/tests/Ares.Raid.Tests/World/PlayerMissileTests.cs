@@ -100,6 +100,25 @@ public sealed class PlayerMissileTests
     }
 
     [Fact]
+    public void Despawning_all_arcs_takes_their_missiles_out_of_the_air()
+    {
+        (ScriptedPlayer session, WorldArc arc, double at) = Ready();
+        WorldMissile missile = Launch(session, arc, at, 20000, 2000);
+        Fly(session, at += Step);
+        Assert.Equal(1, session.Channels.MissileChannelsInUse);
+
+        Assert.Equal(1, session.Raid.Arcs.DespawnAll());
+        Assert.Empty(session.Raid.Arcs.Missiles);
+        double until = at + 1;
+        while (at < until)
+        {
+            Fly(session, at += Step);
+        }
+
+        Assert.Equal((0, (double?)null), (session.Channels.MissileChannelsInUse, missile.EndedAt));
+    }
+
+    [Fact]
     public void Raids_without_an_arc_that_fires_missiles_send_nothing_about_them()
     {
         ScriptedPlayer session = new();

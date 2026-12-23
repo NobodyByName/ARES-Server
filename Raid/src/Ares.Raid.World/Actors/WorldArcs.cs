@@ -521,7 +521,7 @@ public sealed partial class WorldArcs
             ?? new ArcPose(arc.Location, default, arc.Rotation.Yaw * Math.PI / 180, arc.Rotation.Pitch * Math.PI / 180, false);
     }
 
-    /// <summary>Despawns every ARC; those on their way down do not come.</summary>
+    /// <summary>Despawns every ARC and what they fired that is still in the air; those on their way down do not come.</summary>
     /// <returns>How many ARCs were despawned.</returns>
     public int DespawnAll()
     {
@@ -529,6 +529,7 @@ public sealed partial class WorldArcs
         _called.Clear();
         _arrivals.Clear();
         _firePatches.Clear();
+        _missiles.Clear();
         for (int index = 0; index < _arcs.Count; index++)
         {
             if (_arcs[index].Destroyed)
