@@ -139,14 +139,14 @@ public sealed class RaidAdminTests
         ScriptedPlayer session = new();
         session.Possess();
         session.Input(30, 33, position: session.Member.Spawn.Location);
-        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        RaidAdmin admin = AdminCommands.For(session.Channels);
 
-        AdminResult players = await Run(admin, "players");
-        AdminResult unknown = await Run(admin, "teleport", "43", "0", "0", "0");
-        AdminResult usage = await Run(admin, "teleport", "42");
-        AdminResult teleport = await Run(admin, "teleport", "42", "1000", "2000", "300");
-        AdminResult wasp = await Run(admin, "spawn-arc", "wasp", "42");
-        AdminResult despawn = await Run(admin, "despawn-arcs");
+        AdminResult players = await AdminCommands.Run(admin, "players");
+        AdminResult unknown = await AdminCommands.Run(admin, "teleport", "43", "0", "0", "0");
+        AdminResult usage = await AdminCommands.Run(admin, "teleport", "42");
+        AdminResult teleport = await AdminCommands.Run(admin, "teleport", "42", "1000", "2000", "300");
+        AdminResult wasp = await AdminCommands.Run(admin, "spawn-arc", "wasp", "42");
+        AdminResult despawn = await AdminCommands.Run(admin, "despawn-arcs");
 
         Assert.Equal(200, players.StatusCode);
         Assert.StartsWith("42 - Possessed at (", Assert.Single(players.Reply.Lines), StringComparison.Ordinal);
@@ -165,17 +165,17 @@ public sealed class RaidAdminTests
         ScriptedPlayer session = new();
         session.Possess();
         session.Input(30, 33, position: session.Member.Spawn.Location);
-        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        RaidAdmin admin = AdminCommands.For(session.Channels);
 
-        AdminResult none = await Run(admin, "arc-shoot", "0");
-        AdminResult wasp = await Run(admin, "spawn-arc", "wasp", "42");
-        AdminResult first = await Run(admin, "arc-shoot", "0");
-        AdminResult busy = await Run(admin, "arc-shoot", "0");
-        AdminResult second = await Run(admin, "spawn-arc", "wasp", "42");
-        AdminResult named = await Run(admin, "arc-shoot", "1", "42");
-        AdminResult stranger = await Run(admin, "arc-shoot", "1", "43");
-        AdminResult killed = await Run(admin, "arc-kill", "0");
-        AdminResult wreck = await Run(admin, "arc-shoot", "0");
+        AdminResult none = await AdminCommands.Run(admin, "arc-shoot", "0");
+        AdminResult wasp = await AdminCommands.Run(admin, "spawn-arc", "wasp", "42");
+        AdminResult first = await AdminCommands.Run(admin, "arc-shoot", "0");
+        AdminResult busy = await AdminCommands.Run(admin, "arc-shoot", "0");
+        AdminResult second = await AdminCommands.Run(admin, "spawn-arc", "wasp", "42");
+        AdminResult named = await AdminCommands.Run(admin, "arc-shoot", "1", "42");
+        AdminResult stranger = await AdminCommands.Run(admin, "arc-shoot", "1", "43");
+        AdminResult killed = await AdminCommands.Run(admin, "arc-kill", "0");
+        AdminResult wreck = await AdminCommands.Run(admin, "arc-shoot", "0");
 
         Assert.Equal((404, "no_such_arc"), (none.StatusCode, none.Reply.Error));
         Assert.Equal(200, wasp.StatusCode);
@@ -192,18 +192,18 @@ public sealed class RaidAdminTests
     public async Task Damage_and_heal_change_the_player_s_health_on_the_game_loop()
     {
         ScriptedPlayer early = new();
-        RaidAdmin before = new(TestGameData.Loot, () => [early.Channels]);
-        AdminResult unpossessed = await Run(before, "damage", "42", "10");
+        RaidAdmin before = AdminCommands.For(early.Channels);
+        AdminResult unpossessed = await AdminCommands.Run(before, "damage", "42", "10");
         Assert.Equal((409, "player_not_possessed"), (unpossessed.StatusCode, unpossessed.Reply.Error));
 
         ScriptedPlayer session = new();
         session.Possess();
-        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        RaidAdmin admin = AdminCommands.For(session.Channels);
 
-        AdminResult blunt = await Run(admin, "damage", "42", "30");
-        AdminResult thermal = await Run(admin, "damage", "42", "69", "thermal");
-        AdminResult partial = await Run(admin, "heal", "42", "20");
-        AdminResult full = await Run(admin, "heal", "42");
+        AdminResult blunt = await AdminCommands.Run(admin, "damage", "42", "30");
+        AdminResult thermal = await AdminCommands.Run(admin, "damage", "42", "69", "thermal");
+        AdminResult partial = await AdminCommands.Run(admin, "heal", "42", "20");
+        AdminResult full = await AdminCommands.Run(admin, "heal", "42");
 
         Assert.Equal((200, "42 took 30 Blunt damage on the body: health 100 -> 70, shield 0 -> 0."), (blunt.StatusCode, Assert.Single(blunt.Reply.Lines)));
         Assert.Equal((200, "42 took 69 Thermal damage on the body: health 70 -> 1, shield 0 -> 0."), (thermal.StatusCode, Assert.Single(thermal.Reply.Lines)));
@@ -217,16 +217,16 @@ public sealed class RaidAdminTests
     {
         ScriptedPlayer session = new();
         session.Possess();
-        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        RaidAdmin admin = AdminCommands.For(session.Channels);
         double maxDbno = session.Member.Vitals.DbnoMaxHealth;
 
-        AdminResult revivedUp = await Run(admin, "revive", "42");
-        AdminResult down = await Run(admin, "down", "42");
-        AdminResult again = await Run(admin, "down", "42");
-        AdminResult revive = await Run(admin, "revive", "42");
-        AdminResult kill = await Run(admin, "kill", "42");
-        AdminResult killAgain = await Run(admin, "kill", "42");
-        AdminResult reviveDead = await Run(admin, "revive", "42");
+        AdminResult revivedUp = await AdminCommands.Run(admin, "revive", "42");
+        AdminResult down = await AdminCommands.Run(admin, "down", "42");
+        AdminResult again = await AdminCommands.Run(admin, "down", "42");
+        AdminResult revive = await AdminCommands.Run(admin, "revive", "42");
+        AdminResult kill = await AdminCommands.Run(admin, "kill", "42");
+        AdminResult killAgain = await AdminCommands.Run(admin, "kill", "42");
+        AdminResult reviveDead = await AdminCommands.Run(admin, "revive", "42");
 
         Assert.Equal((409, "player_not_downed"), (revivedUp.StatusCode, revivedUp.Reply.Error));
         Assert.Equal((200, $"42 is down with {maxDbno:0.###} downed health: they bleed out unless revived."), (down.StatusCode, Assert.Single(down.Reply.Lines)));
@@ -245,12 +245,5 @@ public sealed class RaidAdminTests
         AdminResult result = await admin.RunAsync(new AdminCommand("players", []), TestContext.Current.CancellationToken);
         admin.RunPending();
         Assert.Equal((503, AdminApi.Busy), (result.StatusCode, result.Reply.Error));
-    }
-
-    private static async Task<AdminResult> Run(RaidAdmin admin, string name, params string[] arguments)
-    {
-        Task<AdminResult> running = admin.RunAsync(new AdminCommand(name, arguments), TestContext.Current.CancellationToken);
-        admin.RunPending();
-        return await running;
     }
 }

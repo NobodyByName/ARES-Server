@@ -430,14 +430,14 @@ public sealed class PickupTests
         ScriptedPlayer session = new(collision: Floor(at with { Z = floor }));
         session.Possess();
         (uint frame, double time) = Stand(session, 30, 100, at, 16);
-        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        RaidAdmin admin = AdminCommands.For(session.Channels);
         ushort ammo = TestGameData.Items.HeavyAmmoIndex;
         int stack = TestGameData.Items.MaxAmount(ammo);
         HashSet<ushort> ammoIndexes = [ammo];
         int carried = session.Member.Inventory.Carrying(ammoIndexes);
         session.Sent.Clear();
 
-        AdminResult result = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, stack.ToString(CultureInfo.InvariantCulture));
+        AdminResult result = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, stack.ToString(CultureInfo.InvariantCulture));
         WorldPickup pickup = session.Raid.Pickups.All[^1];
         Assert.Equal(200, result.StatusCode);
         Assert.Equal((ammo, stack, true, 0L), (pickup.Item.AssetIndex, pickup.Item.Amount, pickup.FromOperator, pickup.DroppedBy));
@@ -477,10 +477,10 @@ public sealed class PickupTests
         (uint frame, double time) = Ready(session, at);
         DoorKey key = session.Raid.Doors.Doors.First(door => door.Keys.Count > 0).Keys[0];
         ItemDefinition item = TestGameData.Data.Items.All.First(item => key.AssetIndexes.Contains(checked((ushort)item.UsableIndex)));
-        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        RaidAdmin admin = AdminCommands.For(session.Channels);
 
-        AdminResult two = await Run(admin, AdminApi.SpawnItem, "42", item.TechnicalName, "2");
-        AdminResult result = await Run(admin, AdminApi.SpawnItem, "42", item.TechnicalName);
+        AdminResult two = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", item.TechnicalName, "2");
+        AdminResult result = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", item.TechnicalName);
         WorldPickup pickup = session.Raid.Pickups.All[^1];
 
         Assert.Equal((400, "invalid_quantity", $"{item.TechnicalName} does not stack: the quantity must be 1."), (two.StatusCode, two.Reply.Error, Assert.Single(two.Reply.Lines)));
@@ -499,16 +499,16 @@ public sealed class PickupTests
     {
         ScriptedPlayer session = new();
         Vector3D at = session.Member.Spawn.Location;
-        RaidAdmin admin = new(TestGameData.Loot, () => [session.Channels]);
+        RaidAdmin admin = AdminCommands.For(session.Channels);
         int stack = TestGameData.Items.MaxAmount(TestGameData.Items.HeavyAmmoIndex);
 
-        AdminResult unpossessed = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo);
+        AdminResult unpossessed = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo);
         (uint frame, double time) = Ready(session, at);
-        AdminResult unknown = await Run(admin, AdminApi.SpawnItem, "42", "DA_Item_NoSuchItem");
-        AdminResult currency = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.Coins);
-        AdminResult tooMany = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, (stack + 1).ToString(CultureInfo.InvariantCulture));
-        AdminResult none = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, "0");
-        AdminResult stranger = await Run(admin, AdminApi.SpawnItem, "43", ItemTechnicalNames.HeavyAmmo);
+        AdminResult unknown = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", "DA_Item_NoSuchItem");
+        AdminResult currency = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.Coins);
+        AdminResult tooMany = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, (stack + 1).ToString(CultureInfo.InvariantCulture));
+        AdminResult none = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, "0");
+        AdminResult stranger = await AdminCommands.Run(admin, AdminApi.SpawnItem, "43", ItemTechnicalNames.HeavyAmmo);
 
         Assert.Equal((409, "player_not_possessed"), (unpossessed.StatusCode, unpossessed.Reply.Error));
         Assert.Equal((404, "no_such_item", "No item has the technical name DA_Item_NoSuchItem."), (unknown.StatusCode, unknown.Reply.Error, Assert.Single(unknown.Reply.Lines)));
@@ -528,16 +528,9 @@ public sealed class PickupTests
 
         Stand(session, frame, time, at, 3);
         Assert.Equal(session.Raid.Channels.Pickups.Count, session.Channels.PickupChannelsInUse);
-        AdminResult full = await Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo);
+        AdminResult full = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo);
         Assert.Equal((409, "no_pickup_channels"), (full.StatusCode, full.Reply.Error));
         Assert.DoesNotContain(session.Raid.Pickups.All, pickup => pickup.FromOperator);
-    }
-
-    private static async Task<AdminResult> Run(RaidAdmin admin, string name, params string[] arguments)
-    {
-        Task<AdminResult> running = admin.RunAsync(new AdminCommand(name, arguments), TestContext.Current.CancellationToken);
-        admin.RunPending();
-        return await running;
     }
 
     // A wide floor whose top is at a height, blocking items, with a square
