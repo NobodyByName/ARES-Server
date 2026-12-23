@@ -53,7 +53,7 @@ globalThis.AresContent = {
               "name": "Matchmaking",
               "id": "matchmaking",
               "status": "working",
-              "note": "Dam only."
+              "note": "Only the Dam was played in live runs so far."
             },
             {
               "name": "Spawning in",
@@ -123,7 +123,7 @@ globalThis.AresContent = {
               "name": "Weather",
               "id": "weather",
               "status": "present",
-              "note": "Raids draw one of the Dam's weathers; not yet checked in a live run."
+              "note": "Raids draw one of their map's weathers; not yet checked in a live run."
             },
             {
               "name": "Map conditions",
@@ -483,7 +483,8 @@ globalThis.AresContent = {
                 {
                   "name": "Grey Morning",
                   "technical": "DA_SessionMod_Weather_TheDam_GreyMorning",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Hazy Day",
@@ -498,12 +499,14 @@ globalThis.AresContent = {
                 {
                   "name": "Pink Sunrise",
                   "technical": "DA_SessionMod_Weather_TheDam_PinkSunrise",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Rainstorm",
                   "technical": "DA_SessionMod_Weather_TheDam_Rainstorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Thunderstorm",
@@ -578,7 +581,8 @@ globalThis.AresContent = {
             {
               "name": "Buried City",
               "technical": "DA_Level_BuriedCity_01_P",
-              "status": "unassessed",
+              "status": "present",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
               "id": "buried-city"
             },
             {
@@ -587,7 +591,8 @@ globalThis.AresContent = {
                 {
                   "name": "Buried Day",
                   "technical": "DA_SessionMod_Weather_BuriedCity_BuriedDay",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Frigate Overcast",
@@ -602,7 +607,8 @@ globalThis.AresContent = {
                 {
                   "name": "Misty Morning",
                   "technical": "DA_SessionMod_Weather_BuriedCity_MistyMorning",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Night",
@@ -612,12 +618,14 @@ globalThis.AresContent = {
                 {
                   "name": "Red Dawn",
                   "technical": "DA_SessionMod_Weather_BuriedCity_RedDawn",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Sand Storm",
                   "technical": "DA_SessionMod_Weather_BuriedCity_SandStorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Thunderstorm",
@@ -640,24 +648,52 @@ globalThis.AresContent = {
               "name": "Extraction points",
               "children": [
                 {
+                  "name": "Collapsed Store",
+                  "technical": "DA_ExtractionPoint_CollapsedStore",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
                   "name": "East",
                   "technical": "DA_ExtractionPoint_BuriedCity_East",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The metro comes when called and takes players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Highway Overpass",
+                  "technical": "DA_ExtractionPoint_HighwayOverpass",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 },
                 {
                   "name": "North",
                   "technical": "DA_ExtractionPoint_BuriedCity_North",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The metro comes when called and takes players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Old Town",
+                  "technical": "DA_ExtractionPoint_OldTown",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 },
                 {
                   "name": "South",
                   "technical": "DA_ExtractionPoint_BuriedCity_South",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The metro comes when called and takes players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Train Station",
+                  "technical": "DA_ExtractionPoint_TrainStation",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 },
                 {
                   "name": "West",
                   "technical": "DA_ExtractionPoint_BuriedCity_West",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The metro comes when called and takes players out; not yet shown in a live run."
                 }
               ]
             }
@@ -669,7 +705,8 @@ globalThis.AresContent = {
             {
               "name": "Spaceport",
               "technical": "DA_Level_Spaceport_01_P",
-              "status": "unassessed",
+              "status": "present",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
               "id": "spaceport"
             },
             {
@@ -678,12 +715,14 @@ globalThis.AresContent = {
                 {
                   "name": "Bright Day",
                   "technical": "DA_SessionMod_Weather_Spaceport_BrightDay",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Bright Overcast",
                   "technical": "DA_SessionMod_Weather_Spaceport_BrightOvercast",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Frigate Overcast",
@@ -698,7 +737,8 @@ globalThis.AresContent = {
                 {
                   "name": "Orange Sunset",
                   "technical": "DA_SessionMod_Weather_Spaceport_OrangeSunset",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Pink Morning",
@@ -708,7 +748,8 @@ globalThis.AresContent = {
                 {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_Spaceport_Thunderstorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Windy Storm",
@@ -726,24 +767,52 @@ globalThis.AresContent = {
               "name": "Extraction points",
               "children": [
                 {
+                  "name": "Control",
+                  "technical": "DA_ExtractionPoint_Control",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Departure",
+                  "technical": "DA_ExtractionPoint_Departure",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
                   "name": "Elevator Central",
                   "technical": "DA_ExtractionPoint_Spaceport_Elevator_Central",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The elevator comes when called and takes players out; not yet shown in a live run."
                 },
                 {
                   "name": "Elevator East",
                   "technical": "DA_ExtractionPoint_Spaceport_Elevator_East",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The elevator comes when called and takes players out; not yet shown in a live run."
                 },
                 {
                   "name": "Elevator South",
                   "technical": "DA_ExtractionPoint_Spaceport_Elevator_South",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The elevator comes when called and takes players out; not yet shown in a live run."
                 },
                 {
                   "name": "Elevator West",
                   "technical": "DA_ExtractionPoint_Spaceport_Elevator_West",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The elevator comes when called and takes players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Trench East",
+                  "technical": "DA_ExtractionPoint_TrenchEast",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Trench West",
+                  "technical": "DA_ExtractionPoint_TrenchWest",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 }
               ]
             }
@@ -755,7 +824,8 @@ globalThis.AresContent = {
             {
               "name": "Blue Gate",
               "technical": "DA_Level_TheBlueGate_01_P",
-              "status": "unassessed",
+              "status": "present",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
               "id": "blue-gate"
             },
             {
@@ -764,12 +834,14 @@ globalThis.AresContent = {
                 {
                   "name": "Blue Hour",
                   "technical": "DA_SessionMod_Weather_TheBlueGate_BlueHour",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Cold Day",
                   "technical": "DA_SessionMod_Weather_TheBlueGate_ColdDay",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Frigate Overcast",
@@ -779,12 +851,14 @@ globalThis.AresContent = {
                 {
                   "name": "Frosty Morning",
                   "technical": "DA_SessionMod_Weather_TheBlueGate_FrostyMorning",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Heavy Rain",
                   "technical": "DA_SessionMod_Weather_TheBlueGate_HeavyRain",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Night",
@@ -807,6 +881,59 @@ globalThis.AresContent = {
                   "status": "unassessed"
                 }
               ]
+            },
+            {
+              "name": "Extraction points",
+              "children": [
+                {
+                  "name": "Airshaft Central",
+                  "technical": "DA_ExtractionPoint_TBG_AirshaftCentral",
+                  "status": "present",
+                  "note": "The airshaft opens when called and takes players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Airshaft East",
+                  "technical": "DA_ExtractionPoint_TBG_AirshaftEast",
+                  "status": "present",
+                  "note": "The airshaft opens when called and takes players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Airshaft North",
+                  "technical": "DA_ExtractionPoint_TBG_AirshaftNorth",
+                  "status": "present",
+                  "note": "The airshaft opens when called and takes players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Airshaft South",
+                  "technical": "DA_ExtractionPoint_TBG_AirshaftSouth",
+                  "status": "present",
+                  "note": "The airshaft opens when called and takes players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Hatch Forest",
+                  "technical": "DA_ExtractionPoint_TBG_HatchForest",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Hatch Mountains",
+                  "technical": "DA_ExtractionPoint_TBG_HatchMountains",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Hatch South",
+                  "technical": "DA_ExtractionPoint_TBG_HatchSouth",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                },
+                {
+                  "name": "Hatch Village",
+                  "technical": "DA_ExtractionPoint_TBG_HatchVillage",
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
+                }
+              ]
             }
           ]
         },
@@ -816,7 +943,8 @@ globalThis.AresContent = {
             {
               "name": "Riven Tides",
               "technical": "DA_Level_RivenTides_01_P",
-              "status": "unassessed",
+              "status": "present",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
               "id": "riven-tides"
             },
             {
@@ -825,7 +953,8 @@ globalThis.AresContent = {
                 {
                   "name": "Buried Day",
                   "technical": "DA_SessionMod_Weather_RivenTides_BuriedDay",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Riventides Frigate Overcast",
@@ -835,12 +964,14 @@ globalThis.AresContent = {
                 {
                   "name": "Golden Overcast",
                   "technical": "DA_SessionMod_Weather_RivenTides_GoldenOvercast",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Misty Morning",
                   "technical": "DA_SessionMod_Weather_RivenTides_MistyMorning",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Night",
@@ -855,7 +986,8 @@ globalThis.AresContent = {
                 {
                   "name": "Sand Storm",
                   "technical": "DA_SessionMod_Weather_RivenTides_SandStorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 }
               ]
             },
@@ -865,27 +997,32 @@ globalThis.AresContent = {
                 {
                   "name": "Customs Elevator",
                   "technical": "DA_ExtractionPoint_RivenTides_CustomsElevator",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The elevator comes when called and takes players out; not yet shown in a live run."
                 },
                 {
                   "name": "Hilltop Hatch",
                   "technical": "DA_ExtractionPoint_RivenTides_HilltopHatch",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 },
                 {
                   "name": "Saltswept Hatch",
                   "technical": "DA_ExtractionPoint_RivenTides_SaltsweptHatch",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 },
                 {
                   "name": "Seaside Elevator",
                   "technical": "DA_ExtractionPoint_RivenTides_SeasideElevator",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The elevator comes when called and takes players out; not yet shown in a live run."
                 },
                 {
                   "name": "Weighbridge Hatch",
                   "technical": "DA_ExtractionPoint_RivenTides_WeighbridgeHatch",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 }
               ]
             }
@@ -911,7 +1048,8 @@ globalThis.AresContent = {
                 {
                   "name": "Cloudy Morning",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_CloudyMorning",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Default Day",
@@ -926,7 +1064,8 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Day",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_FrozenDay",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Night",
@@ -953,7 +1092,8 @@ globalThis.AresContent = {
             {
               "name": "Stella Montis",
               "technical": "DA_Level_MountainCompound",
-              "status": "unassessed",
+              "status": "present",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
               "id": "stella-montis"
             },
             {
@@ -967,17 +1107,20 @@ globalThis.AresContent = {
                 {
                   "name": "Emergency Eve",
                   "technical": "DA_SessionMod_Weather_MountainCompound_EmergencyEve",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Night SM",
                   "technical": "DA_SessionMod_Weather_MountainCompound_NightSM",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Snowy Day",
                   "technical": "DA_SessionMod_Weather_MountainCompound_SnowyDay",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Regular raids draw it; not yet checked in a live run."
                 }
               ]
             },
@@ -987,32 +1130,38 @@ globalThis.AresContent = {
                 {
                   "name": "Eastern Tunnel",
                   "technical": "DA_ExtractionPoint_MountainCompound_EasternTunnel",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 },
                 {
                   "name": "Hatch Assembly",
                   "technical": "DA_ExtractionPoint_MountainCompound_HatchAssembly",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 },
                 {
                   "name": "Hatch Sandbox",
                   "technical": "DA_ExtractionPoint_MountainCompound_HatchSandbox",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "A Raider Hatch opens with its key and lets players out; not yet shown in a live run."
                 },
                 {
                   "name": "Loading Bay",
                   "technical": "DA_ExtractionPoint_MountainCompound_LoadingBay",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The metro comes when called and takes players out; not yet shown in a live run."
                 },
                 {
                   "name": "Lobby Metro Station",
                   "technical": "DA_ExtractionPoint_MountainCompound_LobbyMetroStation",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The metro comes when called and takes players out; not yet shown in a live run."
                 },
                 {
                   "name": "Seed Vault Airshaft",
                   "technical": "DA_ExtractionPoint_MountainCompound_SeedVaultAirshaft",
-                  "status": "missing"
+                  "status": "present",
+                  "note": "The airshaft opens when called and takes players out; not yet shown in a live run."
                 }
               ]
             }
@@ -1024,7 +1173,8 @@ globalThis.AresContent = {
             {
               "name": "Onboarding",
               "technical": "DA_Level_OnboardingArray",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The tutorial is skipped: new accounts start with it finished."
             }
           ]
         },
@@ -1041,21 +1191,6 @@ globalThis.AresContent = {
         {
           "name": "Extraction points, map not resolved",
           "children": [
-            {
-              "name": "Collapsed Store",
-              "technical": "DA_ExtractionPoint_CollapsedStore",
-              "status": "missing"
-            },
-            {
-              "name": "Control",
-              "technical": "DA_ExtractionPoint_Control",
-              "status": "missing"
-            },
-            {
-              "name": "Departure",
-              "technical": "DA_ExtractionPoint_Departure",
-              "status": "missing"
-            },
             {
               "name": "FZT River",
               "technical": "DA_ExtractionPoint_FZT_River",
@@ -1082,16 +1217,6 @@ globalThis.AresContent = {
               "status": "missing"
             },
             {
-              "name": "Highway Overpass",
-              "technical": "DA_ExtractionPoint_HighwayOverpass",
-              "status": "missing"
-            },
-            {
-              "name": "Old Town",
-              "technical": "DA_ExtractionPoint_OldTown",
-              "status": "missing"
-            },
-            {
               "name": "Onboarding Level",
               "technical": "DA_ExtractionPoint_OnboardingLevel",
               "status": "missing"
@@ -1099,61 +1224,6 @@ globalThis.AresContent = {
             {
               "name": "Practice Range",
               "technical": "DA_ExtractionPoint_PracticeRange",
-              "status": "missing"
-            },
-            {
-              "name": "TBG Airshaft Central",
-              "technical": "DA_ExtractionPoint_TBG_AirshaftCentral",
-              "status": "missing"
-            },
-            {
-              "name": "TBG Airshaft East",
-              "technical": "DA_ExtractionPoint_TBG_AirshaftEast",
-              "status": "missing"
-            },
-            {
-              "name": "TBG Airshaft North",
-              "technical": "DA_ExtractionPoint_TBG_AirshaftNorth",
-              "status": "missing"
-            },
-            {
-              "name": "TBG Airshaft South",
-              "technical": "DA_ExtractionPoint_TBG_AirshaftSouth",
-              "status": "missing"
-            },
-            {
-              "name": "TBG Hatch Forest",
-              "technical": "DA_ExtractionPoint_TBG_HatchForest",
-              "status": "missing"
-            },
-            {
-              "name": "TBG Hatch Mountains",
-              "technical": "DA_ExtractionPoint_TBG_HatchMountains",
-              "status": "missing"
-            },
-            {
-              "name": "TBG Hatch South",
-              "technical": "DA_ExtractionPoint_TBG_HatchSouth",
-              "status": "missing"
-            },
-            {
-              "name": "TBG Hatch Village",
-              "technical": "DA_ExtractionPoint_TBG_HatchVillage",
-              "status": "missing"
-            },
-            {
-              "name": "Train Station",
-              "technical": "DA_ExtractionPoint_TrainStation",
-              "status": "missing"
-            },
-            {
-              "name": "Trench East",
-              "technical": "DA_ExtractionPoint_TrenchEast",
-              "status": "missing"
-            },
-            {
-              "name": "Trench West",
-              "technical": "DA_ExtractionPoint_TrenchWest",
               "status": "missing"
             }
           ]

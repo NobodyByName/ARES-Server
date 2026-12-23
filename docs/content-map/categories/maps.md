@@ -23,11 +23,11 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-1-0-1-0"></a>Foggy | Not assessed |  |
 | <a id="content-root-1-0-1-1"></a>Forest Fire | Not assessed |  |
 | <a id="content-root-1-0-1-2"></a>Frigate Overcast | Not assessed |  |
-| <a id="content-root-1-0-1-3"></a>Grey Morning | Not assessed |  |
+| <a id="content-root-1-0-1-3"></a>Grey Morning | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-4"></a>Hazy Day | Not assessed |  |
 | <a id="content-root-1-0-1-5"></a>Night | Not assessed |  |
-| <a id="content-root-1-0-1-6"></a>Pink Sunrise | Not assessed |  |
-| <a id="content-root-1-0-1-7"></a>Rainstorm | Not assessed |  |
+| <a id="content-root-1-0-1-6"></a>Pink Sunrise | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-0-1-7"></a>Rainstorm | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-8"></a>Thunderstorm | Not assessed |  |
 | <a id="content-root-1-0-1-9"></a>Windy Storm | Not assessed |  |
 | <a id="content-root-1-0-1-10"></a>Winter Snow Dam 01 | Not assessed |  |
@@ -53,7 +53,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-1-0"></a>Buried City | Not assessed |  |
+| <a id="content-root-1-1-0"></a>Buried City | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
 
 <a id="content-root-1-1-1"></a>
 
@@ -61,13 +61,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-1-1-0"></a>Buried Day | Not assessed |  |
+| <a id="content-root-1-1-1-0"></a>Buried Day | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-1"></a>Frigate Overcast | Not assessed |  |
 | <a id="content-root-1-1-1-2"></a>Golden Overcast | Not assessed |  |
-| <a id="content-root-1-1-1-3"></a>Misty Morning | Not assessed |  |
+| <a id="content-root-1-1-1-3"></a>Misty Morning | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-4"></a>Night | Not assessed |  |
-| <a id="content-root-1-1-1-5"></a>Red Dawn | Not assessed |  |
-| <a id="content-root-1-1-1-6"></a>Sand Storm | Not assessed |  |
+| <a id="content-root-1-1-1-5"></a>Red Dawn | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-1-1-6"></a>Sand Storm | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-7"></a>Thunderstorm | Not assessed |  |
 | <a id="content-root-1-1-1-8"></a>Windy Storm | Not assessed |  |
 | <a id="content-root-1-1-1-9"></a>Winter Snow BC 01 | Not assessed |  |
@@ -78,10 +78,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-1-2-0"></a>East | Not implemented |  |
-| <a id="content-root-1-1-2-1"></a>North | Not implemented |  |
-| <a id="content-root-1-1-2-2"></a>South | Not implemented |  |
-| <a id="content-root-1-1-2-3"></a>West | Not implemented |  |
+| <a id="content-root-1-1-2-0"></a>Collapsed Store | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-1-2-1"></a>East | Present | The metro comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-1-2-2"></a>Highway Overpass | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-1-2-3"></a>North | Present | The metro comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-1-2-4"></a>Old Town | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-1-2-5"></a>South | Present | The metro comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-1-2-6"></a>Train Station | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-1-2-7"></a>West | Present | The metro comes when called and takes players out; not yet shown in a live run. |
 
 <a id="content-root-1-2"></a>
 
@@ -89,7 +93,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-2-0"></a>Spaceport | Not assessed |  |
+| <a id="content-root-1-2-0"></a>Spaceport | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
 
 <a id="content-root-1-2-1"></a>
 
@@ -97,13 +101,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-2-1-0"></a>Bright Day | Not assessed |  |
-| <a id="content-root-1-2-1-1"></a>Bright Overcast | Not assessed |  |
+| <a id="content-root-1-2-1-0"></a>Bright Day | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-2-1-1"></a>Bright Overcast | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-2"></a>Frigate Overcast | Not assessed |  |
 | <a id="content-root-1-2-1-3"></a>Night | Not assessed |  |
-| <a id="content-root-1-2-1-4"></a>Orange Sunset | Not assessed |  |
+| <a id="content-root-1-2-1-4"></a>Orange Sunset | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-5"></a>Pink Morning | Not assessed |  |
-| <a id="content-root-1-2-1-6"></a>Thunderstorm | Not assessed |  |
+| <a id="content-root-1-2-1-6"></a>Thunderstorm | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-7"></a>Windy Storm | Not assessed |  |
 | <a id="content-root-1-2-1-8"></a>Winter Snow 01 | Not assessed |  |
 
@@ -113,10 +117,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-2-2-0"></a>Elevator Central | Not implemented |  |
-| <a id="content-root-1-2-2-1"></a>Elevator East | Not implemented |  |
-| <a id="content-root-1-2-2-2"></a>Elevator South | Not implemented |  |
-| <a id="content-root-1-2-2-3"></a>Elevator West | Not implemented |  |
+| <a id="content-root-1-2-2-0"></a>Control | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-2-2-1"></a>Departure | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-2-2-2"></a>Elevator Central | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-2-2-3"></a>Elevator East | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-2-2-4"></a>Elevator South | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-2-2-5"></a>Elevator West | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-2-2-6"></a>Trench East | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-2-2-7"></a>Trench West | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
 
 <a id="content-root-1-3"></a>
 
@@ -124,7 +132,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-3-0"></a>Blue Gate | Not assessed |  |
+| <a id="content-root-1-3-0"></a>Blue Gate | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
 
 <a id="content-root-1-3-1"></a>
 
@@ -132,15 +140,30 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-3-1-0"></a>Blue Hour | Not assessed |  |
-| <a id="content-root-1-3-1-1"></a>Cold Day | Not assessed |  |
+| <a id="content-root-1-3-1-0"></a>Blue Hour | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-3-1-1"></a>Cold Day | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-3-1-2"></a>Frigate Overcast | Not assessed |  |
-| <a id="content-root-1-3-1-3"></a>Frosty Morning | Not assessed |  |
-| <a id="content-root-1-3-1-4"></a>Heavy Rain | Not assessed |  |
+| <a id="content-root-1-3-1-3"></a>Frosty Morning | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-3-1-4"></a>Heavy Rain | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-3-1-5"></a>Night | Not assessed |  |
 | <a id="content-root-1-3-1-6"></a>Snowy | Not assessed |  |
 | <a id="content-root-1-3-1-7"></a>Thunderstorm | Not assessed |  |
 | <a id="content-root-1-3-1-8"></a>Windy Storm | Not assessed |  |
+
+<a id="content-root-1-3-2"></a>
+
+### Extraction points
+
+| Content | Status | Details |
+| --- | --- | --- |
+| <a id="content-root-1-3-2-0"></a>Airshaft Central | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-3-2-1"></a>Airshaft East | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-3-2-2"></a>Airshaft North | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-3-2-3"></a>Airshaft South | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-3-2-4"></a>Hatch Forest | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-3-2-5"></a>Hatch Mountains | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-3-2-6"></a>Hatch South | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-3-2-7"></a>Hatch Village | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
 
 <a id="content-root-1-4"></a>
 
@@ -148,7 +171,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-4-0"></a>Riven Tides | Not assessed |  |
+| <a id="content-root-1-4-0"></a>Riven Tides | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
 
 <a id="content-root-1-4-1"></a>
 
@@ -156,13 +179,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-4-1-0"></a>Buried Day | Not assessed |  |
+| <a id="content-root-1-4-1-0"></a>Buried Day | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-1"></a>Riventides Frigate Overcast | Not assessed |  |
-| <a id="content-root-1-4-1-2"></a>Golden Overcast | Not assessed |  |
-| <a id="content-root-1-4-1-3"></a>Misty Morning | Not assessed |  |
+| <a id="content-root-1-4-1-2"></a>Golden Overcast | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-4-1-3"></a>Misty Morning | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-4"></a>Night | Not assessed |  |
 | <a id="content-root-1-4-1-5"></a>Red Dawn | Not assessed |  |
-| <a id="content-root-1-4-1-6"></a>Sand Storm | Not assessed |  |
+| <a id="content-root-1-4-1-6"></a>Sand Storm | Present | Regular raids draw it; not yet checked in a live run. |
 
 <a id="content-root-1-4-2"></a>
 
@@ -170,11 +193,11 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-4-2-0"></a>Customs Elevator | Not implemented |  |
-| <a id="content-root-1-4-2-1"></a>Hilltop Hatch | Not implemented |  |
-| <a id="content-root-1-4-2-2"></a>Saltswept Hatch | Not implemented |  |
-| <a id="content-root-1-4-2-3"></a>Seaside Elevator | Not implemented |  |
-| <a id="content-root-1-4-2-4"></a>Weighbridge Hatch | Not implemented |  |
+| <a id="content-root-1-4-2-0"></a>Customs Elevator | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-4-2-1"></a>Hilltop Hatch | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-4-2-2"></a>Saltswept Hatch | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-4-2-3"></a>Seaside Elevator | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-4-2-4"></a>Weighbridge Hatch | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
 
 <a id="content-root-1-5"></a>
 
@@ -191,10 +214,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-5-1-0"></a>Blizzard Day | Not assessed |  |
-| <a id="content-root-1-5-1-1"></a>Cloudy Morning | Not assessed |  |
+| <a id="content-root-1-5-1-1"></a>Cloudy Morning | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-5-1-2"></a>Default Day | Not assessed |  |
 | <a id="content-root-1-5-1-3"></a>Frigate Overcast | Not assessed |  |
-| <a id="content-root-1-5-1-4"></a>Frozen Day | Not assessed |  |
+| <a id="content-root-1-5-1-4"></a>Frozen Day | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-5-1-5"></a>Night | Not assessed |  |
 | <a id="content-root-1-5-1-6"></a>Redirection | Not assessed |  |
 | <a id="content-root-1-5-1-7"></a>Thunderstorm | Not assessed |  |
@@ -205,7 +228,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-6-0"></a>Stella Montis | Not assessed |  |
+| <a id="content-root-1-6-0"></a>Stella Montis | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
 
 <a id="content-root-1-6-1"></a>
 
@@ -214,9 +237,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-6-1-0"></a>Default Day | Not assessed |  |
-| <a id="content-root-1-6-1-1"></a>Emergency Eve | Not assessed |  |
-| <a id="content-root-1-6-1-2"></a>Night SM | Not assessed |  |
-| <a id="content-root-1-6-1-3"></a>Snowy Day | Not assessed |  |
+| <a id="content-root-1-6-1-1"></a>Emergency Eve | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-6-1-2"></a>Night SM | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-6-1-3"></a>Snowy Day | Present | Regular raids draw it; not yet checked in a live run. |
 
 <a id="content-root-1-6-2"></a>
 
@@ -224,12 +247,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-6-2-0"></a>Eastern Tunnel | Not implemented |  |
-| <a id="content-root-1-6-2-1"></a>Hatch Assembly | Not implemented |  |
-| <a id="content-root-1-6-2-2"></a>Hatch Sandbox | Not implemented |  |
-| <a id="content-root-1-6-2-3"></a>Loading Bay | Not implemented |  |
-| <a id="content-root-1-6-2-4"></a>Lobby Metro Station | Not implemented |  |
-| <a id="content-root-1-6-2-5"></a>Seed Vault Airshaft | Not implemented |  |
+| <a id="content-root-1-6-2-0"></a>Eastern Tunnel | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-6-2-1"></a>Hatch Assembly | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-6-2-2"></a>Hatch Sandbox | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
+| <a id="content-root-1-6-2-3"></a>Loading Bay | Present | The metro comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-6-2-4"></a>Lobby Metro Station | Present | The metro comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-6-2-5"></a>Seed Vault Airshaft | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
 
 <a id="content-root-1-7"></a>
 
@@ -237,7 +260,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-7-0"></a>Onboarding | Not assessed |  |
+| <a id="content-root-1-7-0"></a>Onboarding | Not implemented | The tutorial is skipped: new accounts start with it finished. |
 
 <a id="content-root-1-8"></a>
 
@@ -253,26 +276,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-9-0"></a>Collapsed Store | Not implemented |  |
-| <a id="content-root-1-9-1"></a>Control | Not implemented |  |
-| <a id="content-root-1-9-2"></a>Departure | Not implemented |  |
-| <a id="content-root-1-9-3"></a>FZT River | Not implemented |  |
-| <a id="content-root-1-9-4"></a>FZT Supermarket | Not implemented |  |
-| <a id="content-root-1-9-5"></a>FZT Tracks | Not implemented |  |
-| <a id="content-root-1-9-6"></a>FZT Village | Not implemented |  |
-| <a id="content-root-1-9-7"></a>Generic | Not implemented |  |
-| <a id="content-root-1-9-8"></a>Highway Overpass | Not implemented |  |
-| <a id="content-root-1-9-9"></a>Old Town | Not implemented |  |
-| <a id="content-root-1-9-10"></a>Onboarding Level | Not implemented |  |
-| <a id="content-root-1-9-11"></a>Practice Range | Not implemented |  |
-| <a id="content-root-1-9-12"></a>TBG Airshaft Central | Not implemented |  |
-| <a id="content-root-1-9-13"></a>TBG Airshaft East | Not implemented |  |
-| <a id="content-root-1-9-14"></a>TBG Airshaft North | Not implemented |  |
-| <a id="content-root-1-9-15"></a>TBG Airshaft South | Not implemented |  |
-| <a id="content-root-1-9-16"></a>TBG Hatch Forest | Not implemented |  |
-| <a id="content-root-1-9-17"></a>TBG Hatch Mountains | Not implemented |  |
-| <a id="content-root-1-9-18"></a>TBG Hatch South | Not implemented |  |
-| <a id="content-root-1-9-19"></a>TBG Hatch Village | Not implemented |  |
-| <a id="content-root-1-9-20"></a>Train Station | Not implemented |  |
-| <a id="content-root-1-9-21"></a>Trench East | Not implemented |  |
-| <a id="content-root-1-9-22"></a>Trench West | Not implemented |  |
+| <a id="content-root-1-9-0"></a>FZT River | Not implemented |  |
+| <a id="content-root-1-9-1"></a>FZT Supermarket | Not implemented |  |
+| <a id="content-root-1-9-2"></a>FZT Tracks | Not implemented |  |
+| <a id="content-root-1-9-3"></a>FZT Village | Not implemented |  |
+| <a id="content-root-1-9-4"></a>Generic | Not implemented |  |
+| <a id="content-root-1-9-5"></a>Onboarding Level | Not implemented |  |
+| <a id="content-root-1-9-6"></a>Practice Range | Not implemented |  |
