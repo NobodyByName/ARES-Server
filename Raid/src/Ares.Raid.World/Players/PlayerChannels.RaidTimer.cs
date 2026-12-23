@@ -20,6 +20,10 @@ public sealed partial class PlayerChannels
     private StageTimeAnnouncement? _announcement;
     private ExtractionPointShutdown? _shutdownWarning;
 
+    // How many of the Hidden Bunker's announcements are behind this client, null before the first time: a late one gets
+    // only what is announced from then on.
+    private int? _bunkerAnnounced;
+
     private ReliableKey? _shutdownTimesKey;
     private bool _shutdownTimesSent;
 
@@ -40,7 +44,8 @@ public sealed partial class PlayerChannels
             (_announcement, _shutdownWarning) = (null, null);
         }
 
-        if (_announcement is null && _shutdownWarning is null)
+        BunkerDirection?[] bunker = NewBunkerAnnouncements();
+        if (_announcement is null && _shutdownWarning is null && bunker.Length == 0)
         {
             return;
         }
@@ -65,7 +70,25 @@ public sealed partial class PlayerChannels
             sender.Queue(Bunches.Actor(ChannelLayout.Controller, _raid.State.ShutdownWarned(_player, shutdown, _raid.ShutdownSound).Write));
         }
 
+        foreach (BunkerDirection? antenna in bunker)
+        {
+            sender.Queue(Bunches.Actor(ChannelLayout.Controller, _raid.State.BunkerAnnounced(_player, antenna).Write));
+        }
+
+        _bunkerAnnounced += bunker.Length;
         (_announcement, _shutdownWarning) = (null, null);
+    }
+
+    // The announcements of the Hidden Bunker this client has yet to get; a dead player gets none.
+    private BunkerDirection?[] NewBunkerAnnouncements()
+    {
+        if (_raid.Bunker is not { } bunker)
+        {
+            return [];
+        }
+
+        _bunkerAnnounced = _member.Vitals.IsDead ? bunker.Announcements.Count : _bunkerAnnounced ?? bunker.Announcements.Count;
+        return _bunkerAnnounced < bunker.Announcements.Count ? [.. bunker.Announcements.Skip(_bunkerAnnounced.Value)] : [];
     }
 
     // Gives the client the times the extraction points shut down, once it knows them.

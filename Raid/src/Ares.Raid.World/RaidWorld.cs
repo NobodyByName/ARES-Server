@@ -68,6 +68,8 @@ public sealed partial class RaidWorld
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells, .. Frigate is null ? Array.Empty<string>() : [Frigate.LevelPackage]], StringComparer.Ordinal);
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         DoorStates = new DoorStates(map.Doors, ActiveDataLayers);
+        Bunker = HiddenBunkerStates.Of(map.HiddenBunker, map.Doors, DoorStates, ActiveDataLayers, seed);
+        BunkerCatalog = worlds.HiddenBunker;
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);
         if (_starts.Count == 0)
         {
@@ -158,7 +160,8 @@ public sealed partial class RaidWorld
             GameData.Items.PickupBodies);
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
-            Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint);
+            Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
+            Bunker is null ? 0 : Bunker.Antennas.Count + 1);
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -217,6 +220,7 @@ public sealed partial class RaidWorld
     {
         LootStates.ReleaseAll(player);
         Arcs.WreckLoot?.ReleaseAll(player);
+        Bunker?.Release(player);
 
         // A capsule that is leaving takes its players along, whose pods stay theirs.
         if (!Leaving(player))
@@ -520,9 +524,6 @@ public sealed partial class RaidWorld
     /// <summary>The lightning of the round's map condition, null without any. Advanced on the game loop only.</summary>
     public RoundLightning? Lightning { get; }
 
-    /// <summary>The Frigate of the round's map condition, null without any. Advanced on the game loop only.</summary>
-    public RoundFrigate? Frigate { get; }
-
     /// <summary>Loot container contents of this raid.</summary>
     public LootStates LootStates { get; }
 
@@ -793,6 +794,7 @@ public sealed partial class RaidWorld
             Landings.Advance(Timer.DisplayedTimeLeft(now), world, LandingWitnesses());
             Lightning?.Advance(now, world);
             Frigate?.Advance(world, Timer.Elapsed(now));
+            AdvanceBunker(now, world);
         }
 
         foreach (RaidPlayer player in Players)

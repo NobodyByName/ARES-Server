@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Raid.Transport;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
@@ -105,6 +106,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerExtractionPoints _extraction;
     private PlayerHatches _hatches;
     private PlayerMultiProbes _probes;
+    private PlayerHiddenBunker _bunker;
     private PlayerObserved _observed = new();
     private PlayerSquad _squad = new();
     private PlayerBullets _bullets = new();
@@ -137,6 +139,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _extraction = new PlayerExtractionPoints(raid.Channels.ExtractionPoints, raid.Extraction);
         _hatches = new PlayerHatches(raid.Channels.Hatches);
         _probes = new PlayerMultiProbes(raid.Channels.ProbeConsoles, raid.Channels.ProbeCapsules);
+        _bunker = new PlayerHiddenBunker(raid.Channels.BunkerDevices);
         _popupsSent = member.Experience.PopupsEnd;
     }
 
@@ -145,10 +148,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // The families of world actors on this connection, in the order they are serviced. The flares come after the other
     // players, whose characters their launchers attach to.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _landings, _lightning, _frigate];
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _bunker, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _landings, _lightning, _frigate];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _probes, _doors];
+    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _probes, _bunker, _doors];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -201,6 +204,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._extraction = _extraction.Copy();
         copy._hatches = _hatches.Copy();
         copy._probes = _probes.Copy();
+        copy._bunker = _bunker.Copy();
         copy._observed = _observed.Copy();
         copy._squad = _squad.Copy();
         copy._bullets = _bullets.Copy();
@@ -384,6 +388,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _doors.CancelBreachOnMovement(this, now);
         _extraction.CancelDescentOnMovement(this);
         _probes.CancelEntryOnMovement(this, now);
+        _bunker.CancelHoldOnMovement(this, now);
         List<InventoryRequest> inventoryRequests = Taken(ref _inventoryRequests);
         if (Phase == DeliveryPhase.Possessed)
         {
@@ -820,6 +825,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _raid.Doors.ByButton(target) is not null || _raid.Doors.ByBreach(target) is not null || _raid.Loot.ByInteraction(target) is not null
         || _raid.Extraction.ByButton(target) is not null || _raid.Ladders.Ladders.Any(ladder => ladder.Interactions.Contains(target))
         || _raid.Ziplines.ByInteraction(target) is not null || _raid.MultiProbes.Find(target, _raid.MultiProbeStates) is not null
+        || HiddenBunkerCatalog.Find(target, _raid.Bunker) is not null
         || _raid.Pickups.ByTarget(target) is not null || _raid.Arcs.ByWreckInteraction(target) is not null;
 
     /// <inheritdoc />
@@ -877,7 +883,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _extraction.Descending || _hatches.Leaving || _probes.HoldsFrames(this)
-        || _knockouts.Holding || _arcs.SearchingWreck;
+        || _knockouts.Holding || _arcs.SearchingWreck || _bunker.Holding;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.LogUnhandled(InteractionRequest request)

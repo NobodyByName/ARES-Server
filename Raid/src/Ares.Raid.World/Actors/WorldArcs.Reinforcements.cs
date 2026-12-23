@@ -129,6 +129,7 @@ public sealed partial class WorldArcs
             }
         }
 
+        StartWaves(now);
         Arrive(now);
     }
 
@@ -177,32 +178,38 @@ public sealed partial class WorldArcs
         return reached;
     }
 
-    // A call went out: a group is drawn, and each of its ARCs gets its place on the ground around the point below the
-    // caller, and its delay, during which its trail falls there. They share a spawner, so they share their alerts.
+    // A call went out: a group is drawn, which arrives around the point below the caller.
     private void CallIn(WorldArc caller, ArcArrivalProfile arrival, double roamRadius, ulong target, Vector3D targetPlace, Vector3D callerPlace, double now)
     {
         Random random = new(unchecked((_motions[caller.Index].Seed * 397) ^ _arcs.Count));
         ArcCalledGroup group = Drawn(arrival.Groups, random);
         Vector3D ground = callerPlace with { Z = Below(callerPlace) ?? targetPlace.Z };
-        ArcSpawner spawner = Around(caller.Class, ground with { Z = ground.Z + arrival.Height }, 0, roamRadius);
+        Bring(Describe(caller), group.Arcs, arrival, Around(caller.Class, ground with { Z = ground.Z + arrival.Height }, 0, roamRadius), target, targetPlace, ground, random, now);
+    }
+
+    // Each ARC of a group gets its place on the ground around a point, and its delay, during which its trail falls there.
+    // They share a spawner, so they share their alerts.
+    private void Bring(string sender, IReadOnlyList<ArcClass> arcs, ArcArrivalProfile arrival, ArcSpawner spawner, ulong target, Vector3D targetPlace, Vector3D ground,
+        Random random, double now)
+    {
         double turn = random.NextDouble() * 2 * Math.PI;
-        for (int index = 0; index < group.Arcs.Count; index++)
+        for (int index = 0; index < arcs.Count; index++)
         {
             int ring = (index + PlacesPerRing - 1) / PlacesPerRing;
             double bearing = turn + (index * 2 * Math.PI / PlacesPerRing);
             double away = ring * arrival.Spacing;
             Vector3D point = new(ground.X + (Math.Cos(bearing) * away), ground.Y + (Math.Sin(bearing) * away), ground.Z + arrival.Height);
             double delay = arrival.MinDelaySeconds + (random.NextDouble() * (arrival.MaxDelaySeconds - arrival.MinDelaySeconds));
-            if (MovementOf(group.Arcs[index]) is not { } movement)
+            if (MovementOf(arcs[index]) is not { } movement)
             {
                 continue;
             }
 
-            WorldArrival coming = Announce(group.Arcs[index], LandingPlace(movement, point, arrival.Height, _collision), now, delay);
-            _called.Add(new CalledArc(coming, spawner, movement, target, targetPlace, arrival.Awareness, caller));
+            WorldArrival coming = Announce(arcs[index], LandingPlace(movement, point, arrival.Height, _collision), now, delay);
+            _called.Add(new CalledArc(coming, spawner, movement, target, targetPlace, arrival.Awareness, sender));
         }
 
-        LogCall(caller, now, string.Create(CultureInfo.InvariantCulture, $"called {string.Join(", ", group.Arcs.Select(arc => arc.Name))} on 0x{target:x} at ({ground.X:0}, {ground.Y:0}, {ground.Z:0})"));
+        LogCall(sender, now, string.Create(CultureInfo.InvariantCulture, $"called {string.Join(", ", arcs.Select(arc => arc.Name))} on 0x{target:x} at ({ground.X:0}, {ground.Y:0}, {ground.Z:0})"));
     }
 
     private static ArcCalledGroup Drawn(IReadOnlyList<ArcCalledGroup> groups, Random random)
@@ -296,9 +303,8 @@ public sealed partial class WorldArcs
     private bool UnderOpenSky(Vector3D point) =>
         _collision?.WithoutFoliage.Raycast(point, Vector3.UnitZ, SkyReach, GameCollisionChannels.Minion, CollisionComplexity.Simple) is null;
 
-    private void LogCall(WorldArc arc, double now, string what) =>
-        DamageEvents.Add(new ArcDamageLogEntry(CallEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {what} (clock {now:0.00})")));
+    private void LogCall(WorldArc arc, double now, string what) => LogCall(Describe(arc), now, what);
 
-    // An ARC a call brings: its arrival, how it moves, and whom it is alert to.
-    private sealed record CalledArc(WorldArrival Arrival, ArcSpawner Spawner, IArcMovement Movement, ulong Target, Vector3D TargetPlace, double Awareness, WorldArc Caller);
+    // An ARC a call or a wave brings: its arrival, how it moves, and whom it is alert to.
+    private sealed record CalledArc(WorldArrival Arrival, ArcSpawner Spawner, IArcMovement Movement, ulong Target, Vector3D TargetPlace, double Awareness, string Caller);
 }

@@ -71,8 +71,9 @@ public sealed class ChannelLayout
     /// <param name="hatches">Number of raider hatches.</param>
     /// <param name="probeConsoles">Number of MultiProbe consoles.</param>
     /// <param name="probeCapsules">Most MultiProbe capsules there can be at once.</param>
+    /// <param name="bunkerDevices">Number of devices of the Hidden Bunker: its antennas and its relay.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
-        int probeConsoles = 0, int probeCapsules = 0)
+        int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -90,6 +91,7 @@ public sealed class ChannelLayout
         Arrivals = new ChannelRange(Missiles.End, ArrivalChannels);
         ProbeConsoles = new ChannelRange(Arrivals.End, probeConsoles);
         ProbeCapsules = new ChannelRange(ProbeConsoles.End, probeCapsules);
+        BunkerDevices = new ChannelRange(ProbeCapsules.End, bunkerDevices);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -148,6 +150,9 @@ public sealed class ChannelLayout
 
     /// <summary>The MultiProbe capsules, one channel for each place of each console.</summary>
     public ChannelRange ProbeCapsules { get; }
+
+    /// <summary>The antennas of the Hidden Bunker, one channel each, then its relay.</summary>
+    public ChannelRange BunkerDevices { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

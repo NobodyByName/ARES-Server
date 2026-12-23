@@ -571,6 +571,7 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
             ["probes_ready"] = channels.ProbesReady,
             ["probe_states"] = channels.ProbeStates,
             ["probe_use"] = channels.ProbeUse,
+            ["bunker"] = channels.Bunker,
             ["unknown_interaction_requests"] = string.Join(", ", channels.UnknownInteractionRequests),
             ["refused_interaction_requests"] = string.Join(", ", channels.RefusedInteractionRequests),
             ["knockouts"] = channels.Knockouts,

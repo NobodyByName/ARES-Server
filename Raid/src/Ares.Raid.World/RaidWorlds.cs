@@ -71,7 +71,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 KnownEnums.ItemUseEffectPositionSource, KnownEnums.EmoteLocoMode, KnownEnums.EmoteQuickReplyState, KnownEnums.PingBroadcastType,
                 KnownEnums.ExperienceRewardSource, KnownEnums.AnnouncementPriority, DownedProtocol.PlayerStateStatusEnum, HatchClasses.InteractionTypeEnum,
                 HatchClasses.CollisionEnum, MultiProbeClasses.CapsuleStateEnum, MultiProbeClasses.DoorAnimationEnum, MultiProbeClasses.DirectionEnum,
-                KnownEnums.FieldCraftingState, KnownEnums.SimpleAction, KnownEnums.PlayerAnimationEvent],
+                KnownEnums.FieldCraftingState, KnownEnums.SimpleAction, KnownEnums.PlayerAnimationEvent,
+                HiddenBunkerClasses.AntennaState],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -80,6 +81,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Extraction = new ExtractionCatalog(Replication, paths, gameData.Map, gameData.Settings);
         Hatches = new HatchCatalog(Replication, paths, gameData.Map, keys);
         MultiProbes = new MultiProbeCatalog(Replication, paths, gameData.Map);
+        HiddenBunker = HiddenBunkerCatalog.Of(Replication, paths, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
     }
@@ -115,6 +117,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     internal HatchCatalog Hatches { get; }
 
     internal MultiProbeCatalog MultiProbes { get; }
+
+    internal HiddenBunkerCatalog? HiddenBunker { get; }
 
     internal ZiplineCatalog Ziplines { get; }
 
