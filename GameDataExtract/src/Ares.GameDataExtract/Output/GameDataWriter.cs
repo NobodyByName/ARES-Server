@@ -24,12 +24,13 @@ namespace Ares.GameDataExtract.Output;
 /// use it. The manifest lists the files ordered by name.
 /// </para>
 /// <para>
-/// Each file is written to a temporary file and moved into place once complete. The first write removes an earlier
-/// manifest, so an extraction that stops halfway leaves a directory the servers refuse instead of one that mixes old
-/// and new files.
+/// Each file is written to a temporary file next to its place. <see cref="WriteManifest"/> moves them all into place, so
+/// an extraction that fails before leaves an earlier one as it was; <see cref="Dispose"/> then deletes the temporary
+/// files. The move starts by removing the earlier manifest: a directory the servers refuse is left when it stops halfway,
+/// instead of one that mixes old and new files.
 /// </para>
 /// </remarks>
-internal sealed class GameDataWriter
+internal sealed class GameDataWriter : IDisposable
 {
     private const string TemporaryExtension = ".tmp";
     private const int WriteBufferSize = 1 << 20;
@@ -53,7 +54,9 @@ internal sealed class GameDataWriter
 
     private readonly SortedDictionary<string, GameDataFileEntry> _files = new(StringComparer.Ordinal);
     private readonly string _fullPath;
-    private bool _started;
+
+    // The files that are not in their place yet.
+    private readonly HashSet<string> _waiting = new(StringComparer.Ordinal);
 
     /// <summary>Creates a writer into <paramref name="directory"/> (created when missing).</summary>
     public GameDataWriter(string directory)
@@ -96,14 +99,13 @@ internal sealed class GameDataWriter
     /// <summary>Writes a file that is not a JSON table, such as a map's collision.</summary>
     /// <param name="name">The file's name (see <see cref="GameDataFiles"/>).</param>
     /// <param name="write">Writes the content into the given stream.</param>
-    /// <returns>The written file's full path.</returns>
-    public string WriteFile(string name, Action<Stream> write)
+    public void WriteFile(string name, Action<Stream> write)
     {
         ArgumentNullException.ThrowIfNull(write);
-        return Write(name, write, static () => null);
+        Write(name, write, static () => null);
     }
 
-    /// <summary>Writes the manifest of the files written so far.</summary>
+    /// <summary>Puts the files written so far in their place, and writes their manifest.</summary>
     /// <param name="gameBuildId">Steam build id of the game the data was extracted from.</param>
     /// <param name="extractorVersion">ARES version of this extractor.</param>
     /// <returns>The manifest's full path.</returns>
@@ -113,7 +115,7 @@ internal sealed class GameDataWriter
         GameDataManifest manifest = new(gameBuildId, extractorVersion, [.. _files.Values]);
         Directory.CreateDirectory(_fullPath);
         string path = Path.Combine(_fullPath, GameDataFiles.ManifestFileName);
-        WriteAtomically(path, stream =>
+        WriteTemporary(path, stream =>
         {
             using (Utf8JsonWriter writer = new(stream, s_jsonOptions))
             {
@@ -122,7 +124,26 @@ internal sealed class GameDataWriter
 
             stream.Write("\n"u8);
         });
+
+        File.Delete(path);
+        foreach (string file in _files.Keys.Select(PathOf).Append(path))
+        {
+            File.Move(file + TemporaryExtension, file, overwrite: true);
+            _waiting.Remove(file);
+        }
+
         return path;
+    }
+
+    /// <summary>Deletes the files that did not get to their place.</summary>
+    public void Dispose()
+    {
+        foreach (string file in _waiting)
+        {
+            File.Delete(file + TemporaryExtension);
+        }
+
+        _waiting.Clear();
     }
 
     private static void LeaveOutDefaults(JsonTypeInfo type)
@@ -141,49 +162,29 @@ internal sealed class GameDataWriter
         }
     }
 
-    private string Write(string name, Action<Stream> write, Func<int?> rowCount)
+    private void Write(string name, Action<Stream> write, Func<int?> rowCount)
     {
         if (!GameDataFiles.IsValidName(name))
         {
             throw new ArgumentException($"'{name}' is not a valid game data file name.", nameof(name));
         }
 
-        if (!_started)
-        {
-            Directory.CreateDirectory(_fullPath);
-            File.Delete(Path.Combine(_fullPath, GameDataFiles.ManifestFileName));
-            _started = true;
-        }
-
-        string path = Path.Combine(_fullPath, name.Replace('/', Path.DirectorySeparatorChar));
+        string path = PathOf(name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        string hash = WriteAtomically(path, write);
+        (string hash, long length) = WriteTemporary(path, write);
         _files[name] = new GameDataFileEntry(name, hash, rowCount());
-        TotalBytes += new FileInfo(path).Length;
-        return path;
+        TotalBytes += length;
     }
 
-    /// <summary>Writes a file through a temporary file and returns the SHA-256 (lowercase hex) of its content.</summary>
-    private static string WriteAtomically(string path, Action<Stream> write)
-    {
-        string temporary = path + TemporaryExtension;
-        try
-        {
-            string hash;
-            using (FileStream stream = new(temporary, FileMode.Create, FileAccess.ReadWrite, FileShare.None, WriteBufferSize))
-            {
-                write(stream);
-                stream.Position = 0;
-                hash = Convert.ToHexStringLower(SHA256.HashData(stream));
-            }
+    private string PathOf(string name) => Path.Combine(_fullPath, name.Replace('/', Path.DirectorySeparatorChar));
 
-            File.Move(temporary, path, overwrite: true);
-            return hash;
-        }
-        catch
-        {
-            File.Delete(temporary);
-            throw;
-        }
+    /// <summary>Writes the temporary file of a file; returns the SHA-256 (lowercase hex) and the length of its content.</summary>
+    private (string Hash, long Length) WriteTemporary(string path, Action<Stream> write)
+    {
+        _waiting.Add(path);
+        using FileStream stream = new(path + TemporaryExtension, FileMode.Create, FileAccess.ReadWrite, FileShare.None, WriteBufferSize);
+        write(stream);
+        stream.Position = 0;
+        return (Convert.ToHexStringLower(SHA256.HashData(stream)), stream.Length);
     }
 }

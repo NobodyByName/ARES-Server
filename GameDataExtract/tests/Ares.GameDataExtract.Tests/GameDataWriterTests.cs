@@ -97,16 +97,30 @@ public sealed class GameDataWriterTests : IDisposable
     }
 
     [Fact]
-    public void A_new_extraction_removes_the_earlier_manifest_before_replacing_files()
+    public void An_extraction_replaces_the_earlier_one_only_with_its_manifest()
     {
         string output = Path.Combine(_directory, "out");
         Write(output);
-        GameDataWriter writer = new(output);
+        Dictionary<string, byte[]> earlier = Files(output);
 
+        using (GameDataWriter failed = new(output))
+        {
+            failed.WriteTable(Table, s_crates[..1], WriterTestContext.Default.Crate);
+            Assert.Throws<IOException>(() => failed.WriteFile("other.bin", _ => throw new IOException("disk full")));
+        }
+
+        Assert.Equal(earlier, Files(output));
+
+        using GameDataWriter writer = new(output);
         writer.WriteTable(Table, s_crates[..1], WriterTestContext.Default.Crate);
-
-        Assert.False(File.Exists(Path.Combine(output, GameDataFiles.ManifestFileName)));
+        writer.WriteManifest(GameBuild.GameDataBuildId, "2026110201");
+        Assert.Equal([Table], GameDataDirectory.Open(output).Manifest.Files.Select(file => file.Name));
+        Assert.NotEqual(earlier[Table], Files(output)[Table]);
         Assert.Empty(Directory.GetFiles(output, "*.tmp", SearchOption.AllDirectories));
+        return;
+
+        static Dictionary<string, byte[]> Files(string directory) =>
+            Directory.GetFiles(directory, "*", SearchOption.AllDirectories).ToDictionary(file => Path.GetRelativePath(directory, file), File.ReadAllBytes);
     }
 
     [Fact]

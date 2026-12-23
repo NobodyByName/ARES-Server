@@ -87,8 +87,8 @@ skills, the raid maps; JSON, one file per table), each raid map's files under `m
 collision `<map>.collision`, 30 to 115 MB, the navigation of flying ARCs `<map>.airnav` and of rolling ones
 `<map>.groundnav`, the places where bushes and tree canopies block AI sight `<map>.blockers`, and JSON world tables, 3 to
 12 MB), then
-`manifest.json`, which records the game build, the ARES version and the SHA-256 of every file. Each file replaces an
-earlier one only once it is complete. It prints what it wrote. Exit code 0 means success, 1 that the game's files
+`manifest.json`, which records the game build, the ARES version and the SHA-256 of every file. The files replace
+an earlier extraction only once everything is read, so a failed run leaves it as it was; until then the folder holds both. It prints what it wrote. Exit code 0 means success, 1 that the game's files
 could not be read, 2 invalid options or inputs: a missing folder or file, no key source holding the supported
 build's keys, or a TOC key that does not decrypt the game's archive index, and 3 that a map could not be read: the game
 data is written without it, and the message names the map and the reason. The keys are never printed.

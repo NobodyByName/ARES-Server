@@ -168,16 +168,18 @@ internal sealed class ExtractCommand
                 registry = AssetRegistry.Load(configPak);
             }
 
-            GameDataWriter writer = new(OutputDirectory);
+            using GameDataWriter writer = new(OutputDirectory);
             List<MapContribution> maps = [];
             foreach (string name in Maps)
             {
-                if (ReadMap(archive, profiles, layouts, name, gameAssetTables, error) is { } map)
+                if (ReadMap(archive, profiles, layouts, name, gameAssetTables, error) is not { } map)
                 {
-                    map.Write(writer);
-                    map.Describe(output);
-                    maps.Add(map.Contribution);
+                    continue;
                 }
+
+                map.Write(writer);
+                map.Describe(output);
+                maps.Add(map.Contribution);
             }
 
             if (maps.Count == 0)
@@ -218,8 +220,9 @@ internal sealed class ExtractCommand
         {
             return MapExtraction.Read(archive, profiles, layouts, name, gameAssetTables);
         }
-        catch (InvalidDataException failure)
+        catch (Exception failure) when (failure is InvalidDataException or EndOfStreamException or InvalidOperationException or ArgumentException or OverflowException)
         {
+            // Data the readers did not expect also shows as an offset, count or lookup that makes no sense.
             error.WriteLine($"ARES-GameDataExtract: error: map {name} is left out, it cannot be read: {failure.Message}");
             return null;
         }

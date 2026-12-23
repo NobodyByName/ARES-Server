@@ -215,6 +215,20 @@ public sealed class ExtractionTests : IDisposable
         Assert.DoesNotContain(manifest.Files, file => file.Name.Contains(GameNames.Maps.BuriedCity, StringComparison.Ordinal));
     }
 
+    // The damage makes a size that overflows, then an index outside its list: neither is an InvalidDataException.
+    [Theory]
+    [InlineData(412)]
+    [InlineData(652)]
+    public void A_map_with_a_damaged_cell_is_named_and_left_out(int damagedOffset)
+    {
+        WriteGame(damagedOffset: damagedOffset);
+
+        (int code, _, string error) = Run(Output);
+
+        Assert.Equal(ExtractCommand.ReadError, code);
+        Assert.Contains($"map {GameNames.Maps.Dam} is left out", error, StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// Runs the command without the item and gameplay tables, which need the game's whole item catalogue and its gameplay
     /// assets (see <c>ItemReaderTests</c> and the local data checks); the world, movement, loot and loot area tables are
@@ -235,11 +249,18 @@ public sealed class ExtractionTests : IDisposable
     /// <summary>
     /// A game folder with the collision config pak and one container: the map's persistent level listing a base-map cell
     /// and a layered cell, the base cell (a landscape proxy at <paramref name="landscapeHeight"/>, a static mesh component that uses its mesh's default
-    /// collision and a blocking box component), the layered cell (no collision), the mesh, and the movement assets (see
+    /// collision and a blocking box component; the four bytes at <paramref name="damagedOffset"/> are overwritten when
+    /// it is given), the layered cell (no collision), the mesh, and the movement assets (see
     /// <see cref="SyntheticMovementGame"/>) and an empty asset registry.
     /// </summary>
-    private void WriteGame(double landscapeHeight = 300)
+    private void WriteGame(double landscapeHeight = 300, int? damagedOffset = null)
     {
+        byte[] baseCell = BaseCellPackage(landscapeHeight);
+        if (damagedOffset is { } offset)
+        {
+            baseCell.AsSpan(offset, sizeof(int)).Fill(byte.MaxValue);
+        }
+
         string paks = GameArchive.ContainerDirectory(Game);
         Directory.CreateDirectory(paks);
         SyntheticPak.Write(Path.Combine(Game, CollisionProfileConfig.ConfigPak), PakFile.InstallMountPrefix,
@@ -263,7 +284,7 @@ public sealed class ExtractionTests : IDisposable
         [
             new SyntheticChunk(new IoChunkId(0, 0, IoChunkType.ScriptObjects), scriptObjects),
             PackageChunk(MapPackage, Level(), ".umap"),
-            PackageChunk(Cell(BaseCell), BaseCellPackage(landscapeHeight), ".umap"),
+            PackageChunk(Cell(BaseCell), baseCell, ".umap"),
             PackageChunk(Cell(LayeredCell), SyntheticArchives.Package(Cell(LayeredCell), [("Info", PackageObjectIndex.Null, s_actor, 0, [])]), ".umap"),
             PackageChunk(DataLayerAsset, SyntheticArchives.Package(DataLayerAsset, [("Evening", PackageObjectIndex.Null, s_dataLayerAsset, DataLayerAssetHash, [])]), ".uasset"),
             PackageChunk(BodyLibraryTests.MeshPackage, BodyLibraryTests.MeshPackageBytes(), ".uasset"),
