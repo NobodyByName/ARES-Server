@@ -46,4 +46,14 @@ public sealed record ArcShootingProfile(
     double TargetRadius,
     double TargetHalfHeight,
     double BulletEffectRange,
-    double ImpactEffectRange);
+    double ImpactEffectRange)
+{
+    /// <summary>How its grenades bounce, for an ARC whose shells burst into some; null for any other.</summary>
+    public ArcGrenadeProfile? Grenades { get; init; }
+}
+
+/// <summary>How the grenades of an ARC bounce about the level.</summary>
+/// <param name="Radius">Radius of a grenade, in centimetres.</param>
+/// <param name="Bounciness">Share of its speed into a surface that comes back.</param>
+/// <param name="Friction">Speed along a surface it loses there, as a share of the speed it hits it with.</param>
+public sealed record ArcGrenadeProfile(double Radius, double Bounciness, double Friction);

@@ -10,7 +10,8 @@ internal sealed record ArcShootingDocument(
     [property: JsonPropertyName("interrupt")] ArcShootingInterruptDocument Interrupt,
     [property: JsonPropertyName("aim")] ArcShootingAimDocument Aim,
     [property: JsonPropertyName("target")] ArcShootingTargetDocument Target,
-    [property: JsonPropertyName("audience")] ArcShootingAudienceDocument Audience);
+    [property: JsonPropertyName("audience")] ArcShootingAudienceDocument Audience,
+    [property: JsonPropertyName("grenades")] ArcGrenadeDocument? Grenades = null);
 
 /// <summary>When an ARC starts a pattern.</summary>
 internal sealed record ArcShootingStartDocument(
@@ -53,10 +54,17 @@ internal sealed record ArcShootingAudienceDocument(
     [property: JsonPropertyName("bulletEffectRange")] double BulletEffectRange,
     [property: JsonPropertyName("impactEffectRange")] double ImpactEffectRange);
 
+/// <summary>How an ARC's grenades bounce (see <see cref="ArcGrenadeProfile"/>).</summary>
+internal sealed record ArcGrenadeDocument(
+    [property: JsonPropertyName("radius")] double Radius,
+    [property: JsonPropertyName("bounciness")] double Bounciness,
+    [property: JsonPropertyName("friction")] double Friction);
+
 /// <summary>Turns the <c>shooting</c> of an ARC's file into its shooting profile.</summary>
 internal static class ArcShootingContent
 {
     private const double MaxAngle = 180;
+    private const double MaxGrenadeRadius = 100;
 
     /// <summary>
     /// Checks an ARC's shooting: a first delay range whose minimum is at most its maximum, angles up to 180 degrees, and
@@ -89,8 +97,16 @@ internal static class ArcShootingContent
 
         return new ArcShootingProfile(first.Min, first.Max, start.ReengageSeconds, start.SightRequired, start.MaxDistance, start.MaxTiltDegrees, timing.WindUpExtraSeconds,
             timing.WindDownExtraSeconds, interrupt.OnSightLossInWindUp, interrupt.OnSightLossInBurst, interrupt.SightLossGraceSeconds, aim.Height, aim.SpreadDegrees,
-            aim.TrackInBurst, aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange);
+            aim.TrackInBurst, aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange)
+        {
+            Grenades = row.Grenades is { } grenades ? Bouncing(name, grenades, invalid) : null,
+        };
     }
+
+    private static ArcGrenadeProfile Bouncing(string name, ArcGrenadeDocument row, Func<string, AresContentException> invalid) =>
+        row.Radius is > 0 and <= MaxGrenadeRadius && row.Bounciness is >= 0 and <= 1 && ZeroOrMore(row.Friction)
+            ? new ArcGrenadeProfile(row.Radius, row.Bounciness, row.Friction)
+            : throw invalid($"{name}: shooting.grenades needs a radius above 0 and up to {MaxGrenadeRadius}, a bounciness from 0 to 1 and a friction of zero or more");
 
     private static bool ZeroOrMore(params ReadOnlySpan<double> values)
     {

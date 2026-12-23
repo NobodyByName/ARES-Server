@@ -71,6 +71,30 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("{ \"radius\": 10, \"bounciness\": 0.3, \"friction\": 0.4 }", null)]
+    [InlineData("{ \"radius\": 0, \"bounciness\": 0.3, \"friction\": 0.4 }", "radius")]
+    [InlineData("{ \"radius\": 10, \"bounciness\": 1.3, \"friction\": 0.4 }", "bounciness")]
+    [InlineData("{ \"radius\": 10, \"bounciness\": 0.3, \"friction\": -1 }", "friction")]
+    public void Shooting_may_tell_how_grenades_bounce(string grenades, string? refused)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
+        string text = File.ReadAllText(path);
+        const string Shooting = "\"shooting\": {";
+        Assert.Contains(Shooting, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(Shooting, $"{Shooting} \"grenades\": {grenades},", StringComparison.Ordinal));
+        if (refused is null)
+        {
+            Assert.Equal(new ArcGrenadeProfile(10, 0.3, 0.4), AresContent.Load(_directory).ArcProfiles[Arcs.Wasp].Shooting!.Grenades);
+            return;
+        }
+
+        string message = Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message;
+        Assert.Contains("shooting.grenades", message, StringComparison.Ordinal);
+        Assert.Contains(refused, message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("\"ballRadius\": 25", "\"ballRadius\": 0", "ballRadius")]
     [InlineData("\"max\": 60 }", "\"max\": 95 }", "pitchDegrees")]
     [InlineData("\"bounciness\": 0.2", "\"bounciness\": 1.2", "bounciness")]

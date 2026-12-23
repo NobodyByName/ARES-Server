@@ -43,6 +43,9 @@ speed and range) comes from the game data. To change how much damage players tak
 | `target.radius`, `target.halfHeight` | Size of the capsule around the target that counts as a hit. |
 | `audience.bulletEffectRange` | Players this close to the muzzle see the bullets. |
 | `audience.impactEffectRange` | Players this close to an impact see it. |
+| `grenades.radius` | Only for an ARC whose shells burst into grenades: radius of a grenade, in centimetres. In the game, grenades that lie close together also push each other apart; ARES leaves that out. |
+| `grenades.bounciness` | Share of its speed a grenade keeps when it bounces, from 0 to 1. |
+| `grenades.friction` | How quickly a grenade slows down along the ground. 0 never does. |
 
 A burst always stops when the ARC dies or loses its target or weapon. `interrupt` can also stop it when the target gets out
 of sight:
