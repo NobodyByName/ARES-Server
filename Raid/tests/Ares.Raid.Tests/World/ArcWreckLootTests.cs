@@ -115,6 +115,31 @@ public sealed class ArcWreckLootTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_wreck_is_free_again_once_its_searcher_is_dropped(bool halfChanged)
+    {
+        Scene scene = new(Arcs.Wasp);
+        scene.Press(scene.First);
+        scene.RunUntil(() => scene.First.Member.Inventory.OpenLoot is not null, 2);
+        Assert.Equal(42, scene.Loot.HolderOf(scene.Arc.Index));
+
+        // A failure may leave the inventory without the wreck the player's loot still has open.
+        if (halfChanged)
+        {
+            scene.First.Member.Inventory.CloseWorldContainer();
+            Assert.Single(Assert.Throws<AggregateException>(scene.First.Channels.Closed).InnerExceptions);
+        }
+        else
+        {
+            scene.First.Channels.Closed();
+        }
+
+        Assert.Null(scene.Loot.HolderOf(scene.Arc.Index));
+        Assert.Equal(CurrentInteractionState.SuccessIdle, scene.Loot.ViewOf(scene.Arc.Index).State);
+    }
+
+    [Theory]
     [InlineData(0.5)]
     [InlineData(1)]
     public void Everyone_hears_a_wreck_searched_as_loud_as_its_player_searches(double volume)

@@ -149,6 +149,16 @@ public sealed class ArcWreckLoot(ArcLootSettings settings, int seed)
         SetSound(arc, ItemContainerSoundState.None);
     }
 
+    /// <summary>Frees every wreck a player still holds.</summary>
+    /// <param name="player">The player's user id.</param>
+    public void ReleaseAll(long player)
+    {
+        foreach (int arc in _wrecks.Where(entry => entry.Value.Holder == player).Select(entry => entry.Key).ToArray())
+        {
+            Release(arc, player);
+        }
+    }
+
     /// <summary>The holder closes a wreck, which keeps what they left inside; left empty, it goes at its next check.</summary>
     /// <param name="arc">Index of the ARC.</param>
     /// <param name="player">The player's user id.</param>

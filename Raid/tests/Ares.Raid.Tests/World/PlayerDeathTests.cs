@@ -323,6 +323,33 @@ public sealed class PlayerDeathTests
         Assert.Equal(occupied[..2], ShownSlots(second));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_body_is_free_again_once_its_looter_is_dropped(bool halfChanged)
+    {
+        (ScriptedPlayer first, ScriptedPlayer second, double at) = Two(ThreeItemLoadout());
+        Assert.True(first.Member.Vitals.Kill());
+        at = Run(first, second, at);
+        OpenBody(first, second, ref at);
+        PlayerBody body = first.Member.Body!;
+        Assert.Equal(43, body.Looter);
+
+        // A failure may leave the inventory without the body the player's loot still has open.
+        if (halfChanged)
+        {
+            second.Member.Inventory.CloseWorldContainer();
+            Assert.Single(Assert.Throws<AggregateException>(second.Channels.Closed).InnerExceptions);
+        }
+        else
+        {
+            second.Channels.Closed();
+        }
+
+        Assert.Null(body.Looter);
+        Assert.Equal(3, body.Items.Count(item => item is not null));
+    }
+
     [Fact]
     public void Each_looter_searches_the_body_on_their_own_one_at_a_time()
     {

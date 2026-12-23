@@ -196,6 +196,26 @@ public sealed class RaidWorld
         }
     }
 
+    /// <summary>Frees every container, wreck, body and pod a player still holds and stops their knockouts, whatever their own state says.</summary>
+    /// <param name="player">The player's user id.</param>
+    internal void ReleaseHolds(long player)
+    {
+        LootStates.ReleaseAll(player);
+        Arcs.WreckLoot?.ReleaseAll(player);
+
+        // A capsule that is leaving takes its players along, whose pods stay theirs.
+        if (!Leaving(player))
+        {
+            MultiProbeStates.Vacate(player, WorldSeconds(Clock()));
+        }
+
+        foreach (RaidPlayer other in Players)
+        {
+            other.Body?.Release(player);
+            other.Vitals.InterruptKnockout(player);
+        }
+    }
+
     /// <summary>The raid's players, in the order their parties joined.</summary>
     public IReadOnlyList<RaidPlayer> Players
     {

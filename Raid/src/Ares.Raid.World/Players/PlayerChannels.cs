@@ -446,28 +446,59 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     public void Closed()
     {
-        LogLife(PlayerLifeLog.ConnectionClosed);
+        // Whatever the player searched or had open is free for the others again. The failure that dropped the player may have
+        // left their state half changed, so each step runs whatever comes of the others, and last the raid itself frees
+        // what it still holds for them.
+        Action[] steps =
+        [
+            () => LogLife(PlayerLifeLog.ConnectionClosed),
+            () => _loot.Release(this),
+            () => _bodyLoot.Release(this),
+            () => _arcs.ReleaseWreck(this),
+            () => _knockouts.Interrupt(this),
+            DepartOrLeavePod,
+            () => _raid.ReleaseHolds(_member.Id),
+            LeaveOnceOver,
+        ];
+        List<Exception> failures = [];
+        foreach (Action step in steps)
+        {
+            try
+            {
+                step();
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                failures.Add(error);
+            }
+        }
 
-        // Whatever the player searched or had open is free for the others again, and so is their pod.
-        _loot.Release(this);
-        _bodyLoot.Release(this);
-        _arcs.ReleaseWreck(this);
-        _knockouts.Interrupt(this);
+        if (failures.Count > 0)
+        {
+            throw new AggregateException("Closing the player's channels failed", failures);
+        }
+    }
+
+    // A way out that takes the player along does so without waiting for their client; else their pod is free for the others.
+    private void DepartOrLeavePod()
+    {
         if (!_departure.Departed && _raid.TakenAlong(_member, _raid.Clock()))
         {
-            // The way out takes the player out of the raid without waiting for their client.
             _member.Depart();
         }
         else
         {
             _probes.Leave(this, _raid.Clock());
         }
+    }
 
+    // Keeps the reservation valid while the end of round drains. Only a departure with an extraction point or the
+    // character's death (a surrender kills it), followed by connection removal, takes the player out of the raid; a dead
+    // character stays as the player's body.
+    private void LeaveOnceOver()
+    {
         if (_member.Departed || _member.Vitals.IsDead)
         {
-            // Keep the reservation valid while the end of round drains. Only a departure with an extraction point or the
-            // character's death (a surrender kills it), followed by connection removal, takes the player out of the raid;
-            // a dead character stays as the player's body.
             _member.Leave();
         }
     }

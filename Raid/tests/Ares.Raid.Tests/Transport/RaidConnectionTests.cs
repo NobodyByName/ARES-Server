@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using Ares.Raid.Transport;
 using Ares.Structs.Core.Serialization;
@@ -12,6 +13,9 @@ public sealed class RaidConnectionTests
     private static readonly byte[] s_token = [.. Enumerable.Range(1, 16).Select(i => (byte)i)];
     private static readonly SessionPrincipal s_player = new(42, "match");
     private static readonly IPEndPoint s_peer = new(IPAddress.Loopback, 40000);
+    private static readonly byte[] s_otherToken = [.. Enumerable.Range(101, 16).Select(i => (byte)i)];
+    private static readonly SessionPrincipal s_other = new(43, "match");
+    private static readonly IPEndPoint s_otherPeer = new(IPAddress.Loopback, 40002);
     private static readonly ControlWelcome s_welcome = new("/Game/Map", "/Game/Mode.Mode_C", "");
 
     private readonly double[] _now = [10];
@@ -21,7 +25,7 @@ public sealed class RaidConnectionTests
     {
         HandshakeServer handshake = new(Version, 0, clock: () => _now[0]);
         RaidConnections connections = new(handshake, new RoutingAuthenticator(new Routes()), _world, packet => packet, () => _now[0]);
-        Client client = new(connections);
+        Client client = new(connections, s_peer, s_token);
         client.Handshake();
         return (connections, client);
     }
@@ -79,9 +83,9 @@ public sealed class RaidConnectionTests
         Assert.Equal(ConnectionEvent.RoutingRejected, connections.Handle([1, 2, 3, .. new byte[16], 0], s_peer).Event);
         Assert.Equal(ConnectionEvent.IncompatibleHello, client.Send(Client.Control(new ControlHello(Version + 1, "42", 0))).Event);
         Assert.Equal(ConnectionEvent.AuthenticationRejected, client.Send(Client.Control(new ControlHello(Version, "43", 0))).Event);
-        Assert.Equal(ConnectionEvent.PacketBeforeHandshake, connections.Handle(Client.Wrap(client.Envelope([])), new IPEndPoint(IPAddress.Loopback, 40001)).Event);
+        Assert.Equal(ConnectionEvent.PacketBeforeHandshake, connections.Handle(client.Wrap(client.Envelope([])), new IPEndPoint(IPAddress.Loopback, 40001)).Event);
         byte[] sideband = new ConnectionEnvelope(0, Client.ClientId, [], 0) { DirectKind = 1, DirectPayload = [1] }.Encode(fromServer: false);
-        Assert.Equal(ConnectionEvent.InvalidPacket, connections.Handle(Client.Wrap(sideband), s_peer).Event);
+        Assert.Equal(ConnectionEvent.InvalidPacket, connections.Handle(client.Wrap(sideband), s_peer).Event);
     }
 
     [Fact]
@@ -198,9 +202,70 @@ public sealed class RaidConnectionTests
         Assert.Equal(10 + (2 * RaidConnections.DefaultServiceInterval), connections.NextTickAt!.Value, 9);
     }
 
+    [Theory]
+    [InlineData(false, "Service failed")]
+    [InlineData(true, "InvalidOperationException: Service failed (at FakePlayer.Service < ")]
+    public void A_service_that_fails_drops_the_connection_and_closes_the_player_with_what_it_did(bool unexpectedly, string detail)
+    {
+        (RaidConnections connections, Client client) = Start();
+        client.SendControl(new ControlHello(Version, "42", 0));
+        _world.Ready = true;
+        client.SendControl(new ControlLogin("0", "?EncryptionToken=42", new UniqueNetId(5, "42", "", false, false), "WIN"));
+        client.SendControl(new ControlNetspeed(50000), new ControlJoin());
+        FakePlayer player = Assert.Single(_world.Players);
+        _world.ServiceFailures[s_player] = unexpectedly ? new InvalidOperationException("Service failed") : new InvalidPacketException("Service failed");
+
+        (IPEndPoint peer, ConnectionResult result) = Assert.Single(connections.Poll());
+
+        Assert.Equal((s_peer, ConnectionEvent.Dropped), (peer, result.Event));
+        Assert.StartsWith(detail, result.Detail, StringComparison.Ordinal);
+        Assert.Equal(0, connections.Count);
+        Assert.True(player is { ServiceStarted: true, IsClosed: true });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_other_players_get_their_packets_in_the_poll_that_drops_a_failing_one(bool closingFails)
+    {
+        (RaidConnections connections, Client first) = Start();
+        Client second = new(connections, s_otherPeer, s_otherToken);
+        second.Handshake();
+        _world.Ready = true;
+        foreach ((Client client, SessionPrincipal player) in new[] { (first, s_player), (second, s_other) })
+        {
+            string id = player.UserId.ToString(CultureInfo.InvariantCulture);
+            client.SendControl(new ControlHello(Version, id, 0));
+            client.SendControl(new ControlLogin("0", $"?EncryptionToken={id}", new UniqueNetId(5, id, "", false, false), "WIN"));
+            client.SendControl(new ControlNetspeed(50000), new ControlJoin());
+        }
+
+        _world.ServiceFailures[s_player] = new InvalidOperationException("Service failed");
+        if (closingFails)
+        {
+            _world.CloseFailures[s_player] = new AggregateException(new InvalidOperationException("Container stuck"), new ArgumentException("Wreck stuck"));
+        }
+
+        _now[0] += 1.5;
+        IReadOnlyList<(IPEndPoint Peer, ConnectionResult Result)> results = connections.Poll();
+
+        Assert.Equal([(s_peer, ConnectionEvent.Dropped), (s_otherPeer, ConnectionEvent.KeepaliveSent)], results.Select(entry => (entry.Peer, entry.Result.Event)));
+        Assert.NotNull(results[1].Result.Reply);
+        string detail = results[0].Result.Detail!;
+        Assert.StartsWith("InvalidOperationException: Service failed (at FakePlayer.Service < ", detail, StringComparison.Ordinal);
+        Assert.Equal(closingFails, detail.Contains("; closing failed too: InvalidOperationException: Container stuck", StringComparison.Ordinal));
+        Assert.Equal(closingFails, detail.Contains("; ArgumentException: Wreck stuck", StringComparison.Ordinal));
+
+        // The dropped player's client has to start over; the other stays.
+        Assert.Equal([s_player], _world.ClosedPlayers);
+        Assert.Equal(1, connections.Count);
+        Assert.Equal(ConnectionEvent.PacketBeforeHandshake, first.SendEmpty().Event);
+        Assert.NotEqual(ConnectionEvent.PacketBeforeHandshake, second.SendEmpty().Event);
+    }
+
     private sealed class Routes : IRouteResolver
     {
-        public SessionPrincipal? Route(ReadOnlySpan<byte> token, bool renew) => token.SequenceEqual(s_token) ? s_player : null;
+        public SessionPrincipal? Route(ReadOnlySpan<byte> token, bool renew) => token.SequenceEqual(s_token) ? s_player : token.SequenceEqual(s_otherToken) ? s_other : null;
     }
 
     private sealed class FakeWorld : IRaidWorld
@@ -220,6 +285,10 @@ public sealed class RaidConnectionTests
         }
 
         public bool InRaid { get; set; }
+
+        public Dictionary<SessionPrincipal, Exception> ServiceFailures { get; } = [];
+
+        public Dictionary<SessionPrincipal, Exception> CloseFailures { get; } = [];
 
         public int Ticks { get; private set; }
 
@@ -246,8 +315,19 @@ public sealed class RaidConnectionTests
 
         public bool ObserveDirect(int kind, byte[] payload) => false;
 
+        public bool ServiceStarted { get; private set; }
+
+        public bool IsClosed { get; private set; }
+
         public void Service(ChannelIo io, double now)
         {
+            if (!world.ServiceFailures.TryGetValue(Principal, out Exception? failure))
+            {
+                return;
+            }
+
+            ServiceStarted = true;
+            throw failure;
         }
 
         public void ActorChannelFailed(int channel) => Failures.Add(channel);
@@ -258,12 +338,20 @@ public sealed class RaidConnectionTests
             world.Players.Add(this);
         }
 
-        public void Closed() => world.ClosedPlayers.Add(Principal);
+        public void Closed()
+        {
+            IsClosed = true;
+            world.ClosedPlayers.Add(Principal);
+            if (world.CloseFailures.TryGetValue(Principal, out Exception? failure))
+            {
+                throw failure;
+            }
+        }
     }
 
     // Plays the client side: routing wrapper, handshake, packet sequence and reliable control bunches.
     // Like a retransmitting client, its reliable sequence only advances when the server accepts a bunch.
-    private sealed class Client(RaidConnections connections)
+    private sealed class Client(RaidConnections connections, IPEndPoint peer, byte[] token)
     {
         private int _sequence;
         private int _lastServer;
@@ -280,9 +368,9 @@ public sealed class RaidConnectionTests
         public void Handshake()
         {
             HandshakePacket initial = new(new StatelessPrefix(0, ClientId, false, 4, 4, (byte)HandshakeType.Initial, 0, Version), 0, 0, 0, new byte[20], new byte[8]);
-            HandshakePacket challenge = HandshakePacket.Decode(connections.Handle(Wrap(initial.Encode()), s_peer).Reply!);
+            HandshakePacket challenge = HandshakePacket.Decode(connections.Handle(Wrap(initial.Encode()), peer).Reply!);
             HandshakePacket response = challenge with { Prefix = challenge.Prefix with { PacketType = (byte)HandshakeType.Response } };
-            Assert.NotNull(connections.Handle(Wrap(response.Encode()), s_peer).Reply);
+            Assert.NotNull(connections.Handle(Wrap(response.Encode()), peer).Reply);
             SequenceSeeds seeds = SequenceSeeds.FromCookie(challenge.Cookie);
             _sequence = seeds.ClientPacket;
             _lastServer = (seeds.ServerPacket - 1) & PacketSequence.Mask;
@@ -312,7 +400,7 @@ public sealed class RaidConnectionTests
         {
             bool numbered = bunch.Sequence is null;
             ChannelBunch sent = numbered ? bunch with { Sequence = (_controlSequence + 1) & (ChannelBunch.SequenceCount - 1), Opened = !_opened } : bunch;
-            ConnectionResult result = connections.Handle(Wrap(Envelope([sent])), s_peer);
+            ConnectionResult result = connections.Handle(Wrap(Envelope([sent])), peer);
             if (!numbered || result.Event is not (ConnectionEvent.ReplySent or ConnectionEvent.Acknowledged))
             {
                 return result;
@@ -323,9 +411,9 @@ public sealed class RaidConnectionTests
             return result;
         }
 
-        public ConnectionResult SendEmpty() => connections.Handle(Wrap(Envelope([])), s_peer);
+        public ConnectionResult SendEmpty() => connections.Handle(Wrap(Envelope([])), peer);
 
-        public ConnectionResult Replay() => connections.Handle(Wrap(Envelope(_lastPacket!)), s_peer);
+        public ConnectionResult Replay() => connections.Handle(Wrap(Envelope(_lastPacket!)), peer);
 
         public List<ControlMessage> Read(byte[] reply)
         {
@@ -352,7 +440,7 @@ public sealed class RaidConnectionTests
             return Envelope(_lastPacket);
         }
 
-        public static byte[] Wrap(byte[] packet) => [.. packet, .. s_token, 0];
+        public byte[] Wrap(byte[] packet) => [.. packet, .. token, 0];
 
         private static byte[] Envelope(ConnectionPacket packet)
         {

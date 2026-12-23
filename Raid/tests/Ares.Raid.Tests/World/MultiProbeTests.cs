@@ -167,6 +167,22 @@ public sealed class MultiProbeTests
     }
 
     [Fact]
+    public void A_pod_the_player_no_longer_knows_of_is_free_again_once_they_are_dropped()
+    {
+        Raiders raid = new(players: 1);
+        ScriptedPlayer player = raid.Players[0];
+        MultiProbeCapsule capsule = raid.Call(player, 0);
+
+        // A failure may leave the pod taken in the raid without the player's own ride.
+        Assert.True(player.Raid.MultiProbeStates.Enter(capsule.Number, 1, player.Member.Id, raid.World));
+        raid.Run(Raiders.Model.Enter.EndsAt(0) + 0.5);
+        Assert.Equal(1, raid.Capsule(capsule.Number).Engaged);
+
+        player.Channels.Closed();
+        Assert.Equal(0, raid.Capsule(capsule.Number).Engaged);
+    }
+
+    [Fact]
     public void A_player_who_quits_once_the_capsule_has_lifted_off_is_out_with_it()
     {
         Raiders raid = new(players: 2);

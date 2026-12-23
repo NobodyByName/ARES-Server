@@ -106,6 +106,23 @@ public sealed class KnockoutTests
     }
 
     [Fact]
+    public void A_dropped_attacker_stops_the_knockout()
+    {
+        (ScriptedPlayer victim, ScriptedPlayer attacker, double at) = Downed();
+        ulong knockout = victim.Raid.State.DownedInteractionsOf(victim.Player).Knockout;
+        uint frame = attacker.Channels.InputFrame!.Value;
+        attacker.Input(frame, frame + 1, knockout, knockout, victim.Member.Motion!.Motion.Position);
+        frame++;
+        Hold(victim, attacker, ref frame, at, 2);
+        Assert.NotNull(victim.Member.Vitals.Knockout);
+
+        attacker.Channels.Closed();
+
+        Assert.Null(victim.Member.Vitals.Knockout);
+        Assert.True(victim.Member.Vitals.IsDbno);
+    }
+
+    [Fact]
     public void A_squadmate_cannot_knock_out_and_a_revive_press_is_refused()
     {
         ScriptedPlayer leader = new(party: [42, 43]);

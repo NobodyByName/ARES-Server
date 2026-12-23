@@ -454,6 +454,48 @@ public sealed class LootTests
         Assert.DoesNotContain(other.Sent, bunch => bunch.Channel == reopen.Channel);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void A_container_is_free_again_once_its_searcher_is_dropped(bool open, bool halfChanged)
+    {
+        ScriptedPlayer searcher = new();
+        ScriptedPlayer other = new(searcher, 43);
+        LootContainer container = Cabinet(searcher);
+        (uint frame, double at) = Reach(searcher, container);
+        (uint otherFrame, double otherAt) = Reach(other, container, at);
+        double searched = container.Class.AlignmentSeconds + container.Class.HoldSeconds;
+        searcher.Input(frame, frame + 3, container.Interaction, container.Interaction, container.Prompt);
+        searcher.Service(otherAt);
+        if (open)
+        {
+            searcher.Input(frame + 3, frame + 6, focus: container.Interaction, position: container.Prompt);
+            searcher.Service(otherAt += searched);
+        }
+
+        Assert.Equal(open, searcher.Member.Inventory.OpenLoot is not null);
+        Assert.Equal(42, searcher.Raid.LootStates.HoldOf(container.Index)?.Player);
+
+        // A failure may leave the inventory without the container the player's loot still has open.
+        if (halfChanged)
+        {
+            searcher.Member.Inventory.CloseWorldContainer();
+            Assert.Single(Assert.Throws<AggregateException>(searcher.Channels.Closed).InnerExceptions);
+        }
+        else
+        {
+            searcher.Channels.Closed();
+        }
+
+        Assert.Null(searcher.Raid.LootStates.HoldOf(container.Index));
+        other.Input(otherFrame, otherFrame + 3, container.Interaction, container.Interaction, container.Prompt);
+        other.Service(otherAt += 1);
+        other.Input(otherFrame + 3, otherFrame + 6, focus: container.Interaction, position: container.Prompt);
+        other.Service(otherAt + searched);
+        Assert.NotNull(other.Member.Inventory.OpenLoot);
+    }
+
     [Fact]
     public void A_server_run_interaction_shows_its_times_place_and_animation()
     {

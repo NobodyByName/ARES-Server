@@ -29,8 +29,9 @@ public interface IRaidWorld
 }
 
 /// <summary>
-/// One player's world channel state. Calls happen on a copy of the connection state; nothing outside the
-/// player's own state changes until <see cref="Commit"/>.
+/// One player's world channel state. A packet is handled on a copy of the connection state; nothing outside the
+/// player's own state changes until <see cref="Commit"/>. A service works on the state itself; when it fails, the
+/// connection is dropped.
 /// </summary>
 public interface IPlayerChannels
 {

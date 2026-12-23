@@ -166,6 +166,16 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
         _changes.Add(index);
     }
 
+    /// <summary>Frees every container a player still holds.</summary>
+    /// <param name="player">The player's user id.</param>
+    public void ReleaseAll(long player)
+    {
+        foreach (int index in _holds.Where(entry => entry.Value.Player == player).Select(entry => entry.Key).ToArray())
+        {
+            Release(index, player);
+        }
+    }
+
     /// <summary>Whether one reveal of a search shows two items at once.</summary>
     /// <param name="chance">The searching player's chance of a double reveal.</param>
     /// <returns>True when it does.</returns>

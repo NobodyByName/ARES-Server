@@ -114,7 +114,6 @@ public sealed class RaidConnections
     private readonly LoopProfile.Timed _receiveCopy;
     private readonly LoopProfile.Timed _receivePlayer;
     private readonly LoopProfile.Timed _receiveCommit;
-    private readonly LoopProfile.Timed _pollCopy;
     private readonly LoopProfile.Timed _pollPlayer;
     private readonly LoopProfile.Timed _pollSend;
 
@@ -139,7 +138,6 @@ public sealed class RaidConnections
         _receiveCopy = profile.Section(ReceiveGroup, "copy");
         _receivePlayer = profile.Section(ReceiveGroup, "player");
         _receiveCommit = profile.Section(ReceiveGroup, "commit");
-        _pollCopy = profile.Section(PollGroup, "copy");
         _pollPlayer = profile.Section(PollGroup, "player");
         _pollSend = profile.Section(PollGroup, "send");
         _handshake = handshake ?? throw new ArgumentNullException(nameof(handshake));
@@ -215,17 +213,12 @@ public sealed class RaidConnections
         }
         catch (AuthenticationRejectedException error)
         {
-            if (_states.GetValueOrDefault(peer)?.Login is { Authenticated: true })
-            {
-                Drop(peer);
-            }
-
-            return new ConnectionResult(null, ConnectionEvent.AuthenticationRejected, error.Message);
+            bool admitted = _states.GetValueOrDefault(peer)?.Login is { Authenticated: true };
+            return new ConnectionResult(null, ConnectionEvent.AuthenticationRejected, admitted ? Drop(peer, error.Message) : error.Message);
         }
         catch (ReliableOverflowException error)
         {
-            Drop(peer);
-            return new ConnectionResult(null, ConnectionEvent.ReliableOverflow, error.Message);
+            return new ConnectionResult(null, ConnectionEvent.ReliableOverflow, Drop(peer, error.Message));
         }
         catch (InvalidPacketException error)
         {
@@ -266,21 +259,17 @@ public sealed class RaidConnections
 
         List<(IPEndPoint, ConnectionResult)> results = [.. _timedOut];
         _timedOut.Clear();
-        foreach ((IPEndPoint peer, ConnectionState previous) in _states.ToArray())
+        foreach ((IPEndPoint peer, ConnectionState state) in _states.ToArray())
         {
-            if (previous.Hello is null || (!tick && !previous.Backlogged))
+            if (state.Hello is null || (!tick && !state.Backlogged))
             {
                 continue;
             }
 
+            // Unlike a packet's, a service's changes stay whatever comes of it. So any failure drops the connection: its
+            // state may be half changed, and the other connections still get their service.
             try
             {
-                ConnectionState state;
-                using (_pollCopy.Time())
-                {
-                    state = previous.Copy();
-                }
-
                 state.Io.Sender.Now = now;
                 if (state.Login is { } login)
                 {
@@ -296,9 +285,7 @@ public sealed class RaidConnections
                 using LoopProfile.Timer send = _pollSend.Time();
                 IReadOnlyList<ReliableKey> selected = state.Io.Sender.Select(now, Budget(state));
 
-                // The serviced state is kept even when nothing is due, so the work is not repeated on the next poll. Like
-                // official servers, a tick also sends when the client's packets since the last one wait for acknowledgement.
-                _states[peer] = state;
+                // Like official servers, a tick also sends when the client's packets since the last one wait for acknowledgement.
                 if (selected.Count == 0 && !(tick && state.AcknowledgementsOwed) && state.LastSentAt is { } sentAt && now - sentAt < _keepaliveInterval)
                 {
                     Serviced(state, now);
@@ -311,8 +298,11 @@ public sealed class RaidConnections
             }
             catch (Exception error) when (error is InvalidPacketException or AuthenticationRejectedException)
             {
-                Drop(peer);
-                results.Add((peer, new ConnectionResult(null, ConnectionEvent.Dropped, error.Message)));
+                results.Add((peer, new ConnectionResult(null, ConnectionEvent.Dropped, Drop(peer, error.Message))));
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                results.Add((peer, new ConnectionResult(null, ConnectionEvent.Dropped, Drop(peer, Failure(error)))));
             }
         }
 
@@ -408,8 +398,7 @@ public sealed class RaidConnections
             if (bunch.CloseReason is not null)
             {
                 byte[] goodbye = Encode(state, connection, [], _clock());
-                Drop(peer);
-                return new ConnectionResult(goodbye, ConnectionEvent.ClientClosed, $"control channel closed ({bunch.CloseReason})");
+                return new ConnectionResult(goodbye, ConnectionEvent.ClientClosed, Drop(peer, $"control channel closed ({bunch.CloseReason})"));
             }
 
             if (Retransmission(state, bunch) is { } conflict)
@@ -430,8 +419,7 @@ public sealed class RaidConnections
                 }
 
                 byte[] goodbye = Encode(state, connection, [], _clock());
-                Drop(peer);
-                return outcome with { Reply = goodbye };
+                return outcome with { Reply = goodbye, Detail = Drop(peer, outcome.Detail ?? "") };
             }
         }
 
@@ -641,8 +629,7 @@ public sealed class RaidConnections
         foreach ((IPEndPoint peer, ConnectionState state) in _states.Where(entry => !_handshake.Connections.ContainsKey(entry.Key)).ToArray())
         {
             string detail = FormattableString.Invariant($"no client packet for {HandshakeServer.ConnectionLifetime} s; last step: {LastStep(state)}");
-            _timedOut.Add((peer, new ConnectionResult(null, ConnectionEvent.TimedOut, detail)));
-            Drop(peer);
+            _timedOut.Add((peer, new ConnectionResult(null, ConnectionEvent.TimedOut, Drop(peer, detail))));
         }
     }
 
@@ -658,15 +645,31 @@ public sealed class RaidConnections
         _ => "handshake",
     };
 
-    private void Drop(IPEndPoint peer)
+    // Removes a connection; returns the given detail of why. The player's state may be half changed by the failure that
+    // drops it, so closing it may fail too: that goes in the detail, and never keeps the other connections waiting.
+    private string Drop(IPEndPoint peer, string detail)
     {
-        if (_states.Remove(peer, out ConnectionState? state))
+        _handshake.Forget(peer);
+        if (!_states.Remove(peer, out ConnectionState? state) || state.Player is not { } player)
         {
-            state.Player?.Closed();
+            return detail;
         }
 
-        _handshake.Forget(peer);
+        try
+        {
+            player.Closed();
+            return detail;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            return $"{detail}; closing failed too: {Failure(error)}";
+        }
     }
+
+    // An unexpected error for the log: each of its causes, with where it was thrown.
+    private static string Failure(Exception error) => error is AggregateException several
+        ? string.Join("; ", several.InnerExceptions.Select(Failure))
+        : $"{error.GetType().Name}: {error.Message} (at {Origin(error)})";
 
     private sealed class ConnectionState
     {

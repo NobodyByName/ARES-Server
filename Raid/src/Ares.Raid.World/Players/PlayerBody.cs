@@ -73,4 +73,14 @@ public sealed class PlayerBody
         Items = Array.AsReadOnly([.. items.Select(item => item is null ? null : item with { ModContainerId = null })]);
         Looter = null;
     }
+
+    /// <summary>Frees the body when this player still has it open; it keeps what it held when they opened it.</summary>
+    /// <param name="looter">The player's user id.</param>
+    public void Release(long looter)
+    {
+        if (Looter == looter)
+        {
+            Looter = null;
+        }
+    }
 }

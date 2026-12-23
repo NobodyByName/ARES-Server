@@ -550,12 +550,11 @@ public sealed partial class PlayerChannels
             }
 
             if (InputFrame is not { } latest || latest <= _frames.Frame || latest > PawnBlackboardFrames.LastTick || _frames.Pending(sender)
-                || _member.Weapons.HoldsFrames(latest))
+                || _member.Weapons.HoldsFrames(latest) || !_frames.SendRest(this, sender, latest, teleport.Position, teleport.Yaw, now))
             {
                 return true;
             }
 
-            _frames.SendRest(this, sender, latest, teleport.Position, teleport.Yaw, now);
             Teleports++;
             _teleport = teleport with { Frame = latest, SentAt = now };
             return true;
