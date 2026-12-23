@@ -1,3 +1,4 @@
+using Ares.GameDataExtract.Characters;
 using Ares.GameDataExtract.Enemies.Abilities;
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
@@ -70,11 +71,13 @@ internal sealed class DamageEffectReader
 
     private readonly ItemSources _sources;
     private readonly ClassSchemas _classes;
+    private readonly GameplayEffectReader _attributes;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public DamageEffectReader(ItemSources sources)
     {
         _sources = sources;
+        _attributes = new GameplayEffectReader(sources);
         _classes = new ClassSchemas(sources.Packages, path => path is GameplayEffectSchemas.GameplayEffectClass or DefaultDamageEffect ? s_effect : null);
     }
 
@@ -172,6 +175,21 @@ internal sealed class DamageEffectReader
         }
 
         return own with { Amount = amount };
+    }
+
+    /// <summary>
+    /// The damage the effect class <paramref name="effectClass"/> gives something that has none yet, such as a grenade whose
+    /// attributes it sets up: the fixed amount it adds to a damage attribute or puts in its place.
+    /// </summary>
+    /// <exception cref="UnsupportedCapabilityException">It does not change exactly one damage attribute, by a fixed amount.</exception>
+    /// <exception cref="InvalidDataException">The class derives from no known effect class itself, or a value cannot be read.</exception>
+    public ArcAttackDamage Given(ExportRef effectClass)
+    {
+        IReadOnlyList<GameplayEffectModifier> modifiers = _attributes.Read(effectClass).Modifiers;
+        return modifiers is [{ MagnitudeKind: GameplayMagnitudeKind.ScalableFloat, Operation: GameplayModifierOperation.AddBase or GameplayModifierOperation.Override } only]
+            && s_types.TryGetValue(only.Attribute, out ArcDamageType type)
+            ? new ArcAttackDamage(type, only.Coefficient)
+            : throw new UnsupportedCapabilityException($"{effectClass.Path} does not give one damage attribute a fixed amount");
     }
 
     // The modifiers of an effect's executions, in stored order.

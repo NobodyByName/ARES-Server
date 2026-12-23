@@ -12,7 +12,8 @@ namespace Ares.GameDataExtract.Enemies.Abilities;
 /// read as those of a weapon that fires bullets (see <see cref="TraceProjectileReader"/>); how it aims comes from the
 /// ability's <c>Parameters</c>, else <see cref="ArcMortarDefaults"/>. What a shell does where it hits is the damage component
 /// of the shell's own Blueprint: the sphere it reaches, the effect it applies and whether it spares who fired it. A shell can
-/// leave that effect to the ability that fires it. For a shell that bursts into grenades (<see cref="ScatterReader"/>), it is
+/// leave that effect to the ability that fires it. The effect multiplies the damage of the part that fired the shell, and
+/// damage that the shell has itself is added to that. For a shell that bursts into grenades (<see cref="ScatterReader"/>), it is
 /// the component of the grenade.
 /// </summary>
 /// <param name="sources">The game's assets.</param>
@@ -23,6 +24,7 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
     private const string Parameters = "Parameters";
     private const string ShellClass = "WorldItemClass";
     private const string TargetType = "Server_TargetType";
+    private const string OwnDamage = "Server_AttributeInitEffect";
     private const string Effect = "Server_ModifierEffect";
     private const string MoreEffects = "Server_ModifierEffects";
     private const string EffectSource = "Server_InstigatorSource";
@@ -79,7 +81,7 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
         TurretTiming timing = _stateMachines.ReadTiming(machineClass);
         (ArcScatter Scatter, ExportRef Grenade)? burst = _scatters.Read(shell);
         ExportRef exploding = burst?.Grenade ?? shell;
-        (BlastArea area, bool hurtsOwner, ExportRef? own) = Blast(exploding);
+        (BlastArea area, bool hurtsOwner, ExportRef? own, ArcAttackDamage? carried) = Blast(exploding);
 
         // Whether a shell hands the effect of its ability on to its grenades is not known.
         ExportRef effect = own ?? (burst is null ? Provided(abilityClass, values, package)
@@ -109,7 +111,7 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
                 aims ? ArcMortarDefaults.AimedDegrees : aside,
                 Number("MuzzleForwardOffset", ArcMortarDefaults.MuzzleForwardOffset),
                 socket),
-            _effects.Scale(effect, damage),
+            Together(exploding, _effects.Scale(effect, damage), carried),
             muzzles(socket))
         {
             Mortar = new ArcMortar(
@@ -130,9 +132,19 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
         double Number(string member, double otherwise) => ArcDamageModelReader.Number(values, member, otherwise);
     }
 
-    // Where a shell's explosion reaches, whether that includes who fired it, and the effect it applies; null for the one its
-    // ability gives it.
-    private (BlastArea Area, bool HurtsOwner, ExportRef? Effect) Blast(ExportRef shell)
+    // What the damage of the part that fired a shell and the damage the shell has itself add up to.
+    private static ArcAttackDamage Together(ExportRef shell, ArcAttackDamage fired, ArcAttackDamage? carried)
+    {
+        ArcAttackDamage damage = carried is null ? fired
+            : fired.Amount is 0 ? carried
+            : fired.Type == carried.Type ? fired with { Amount = fired.Amount + carried.Amount }
+            : throw new UnsupportedCapabilityException($"{shell.Path} deals damage of two types");
+        return damage.Amount > 0 ? damage : throw new UnsupportedCapabilityException($"{shell.Path} deals no damage: neither it nor the part that fires it has any");
+    }
+
+    // Where a shell's explosion reaches, whether that includes who fired it, the effect it applies (null for the one its
+    // ability gives it) and the damage it has itself. That damage does not count for an effect its ability gives it.
+    private (BlastArea Area, bool HurtsOwner, ExportRef? Effect, ArcAttackDamage? Carried) Blast(ExportRef shell)
     {
         IReadOnlyList<ExportRef> components = _blueprints.Components(shell, DamageComponent);
         if (components is not [var component])
@@ -147,7 +159,8 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
 
         PropertyBag values = _blueprints.ScriptMembers(component);
         ExportRef? effect = values.Get<object?>(EffectSource, null) is FromAbility or FromAbilityName ? null : OwnEffect(shell, component);
-        return (_explosions.Area(Resolve(package, target.Get<ObjectReference>(TargetType), TargetType)), values.Get("bServer_CanDamageInstigator", false), effect);
+        ArcAttackDamage? carried = effect is not null && References(component, OwnDamage).ToArray() is [var given] ? _effects.Given(given) : null;
+        return (_explosions.Area(Resolve(package, target.Get<ObjectReference>(TargetType), TargetType)), values.Get("bServer_CanDamageInstigator", false), effect, carried);
     }
 
     // The effect a shell's component applies itself. Each one it names is a hit of its own, and so is the script's own effect

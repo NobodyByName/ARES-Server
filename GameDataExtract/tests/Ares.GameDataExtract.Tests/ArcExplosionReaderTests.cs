@@ -41,6 +41,15 @@ public sealed class ArcExplosionReaderTests
 
         /// <summary>One in its set that does not count, because the ability that fires it gives it one.</summary>
         FromAbility,
+
+        /// <summary>One in its set, and 70 explosive damage of the shell's own.</summary>
+        Armed,
+
+        /// <summary>One in its set, and 70 fire damage of the shell's own.</summary>
+        ArmedWithFire,
+
+        /// <summary>One in its set, and an effect that multiplies the damage the shell has itself.</summary>
+        Multiplied,
     }
 
     private const string Script = "/Script/Angelscript.";
@@ -83,6 +92,7 @@ public sealed class ArcExplosionReaderTests
     private const string Shockwave = "/Game/GA_Shockwave";
     private const string Jump = "/Game/GA_Jump";
     private const string Effect = "/Game/GE_Blast";
+    private const string Arming = "/Game/GE_Arming";
     private const string Sphere = "/Game/GETT_Blast";
     private const string Curve = "/Game/Curve_Blast";
     private const string Turret = "/Game/SM_Turret";
@@ -260,6 +270,20 @@ public sealed class ArcExplosionReaderTests
         Assert.Equal(new ArcGrenade($"{Grenade}.BP_Grenade_C", 2.5, 4, 0.75, new Vector3D(0, 0, 1000), 0.2, 1, ArcScatterDefaults.RepelForce, ArcScatterDefaults.RepelDistance), scatter.Grenade);
     }
 
+    [Theory]
+    [InlineData(ShellEffect.Armed, 0, ArcDamageType.Explosive, 70)]
+    [InlineData(ShellEffect.Armed, 25, ArcDamageType.Explosive, 1570)]
+    [InlineData(ShellEffect.ArmedWithFire, 0, ArcDamageType.Thermal, 70)]
+    public void The_damage_a_grenade_has_itself_is_added_to_what_its_effect_makes_of_the_parts(ShellEffect effect, double part, ArcDamageType type, double amount) =>
+        Assert.Equal(new ArcAttackDamage(type, amount), ReadMortar(scatters: true, effect: effect, part: part).Damage);
+
+    [Theory]
+    [InlineData(ShellEffect.Own, 0, "no damage")]
+    [InlineData(ShellEffect.ArmedWithFire, 25, "two types")]
+    [InlineData(ShellEffect.Multiplied, 25, "fixed amount")]
+    public void A_shell_without_any_damage_or_with_more_than_one_amount_is_not_supported(ShellEffect effect, double part, string reason) =>
+        Assert.Contains(reason, Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(effect: effect, part: part)).Message, StringComparison.Ordinal);
+
     [Fact]
     public void A_shell_that_scatters_all_over_is_not_supported() =>
         Assert.Contains("ring", Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(scatters: true, pattern: 0)).Message, StringComparison.Ordinal);
@@ -268,14 +292,15 @@ public sealed class ArcExplosionReaderTests
     public void A_mortar_that_neither_turns_its_gun_nor_fires_at_any_pitch_is_not_supported() =>
         Assert.Contains("pitch", Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(freeInPitch: false)).Message, StringComparison.Ordinal);
 
-    private static ArcWeapon ReadMortar(bool freeInPitch = true, bool scatters = false, byte pattern = 1, ShellEffect effect = ShellEffect.Own, string shellScript = ShellScript)
+    private static ArcWeapon ReadMortar(bool freeInPitch = true, bool scatters = false, byte pattern = 1, ShellEffect effect = ShellEffect.Own, string shellScript = ShellScript,
+        double part = 25)
     {
         (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("ExplosiveDamage", GameplayModifierOperation.MultiplyAdditive, false, false, false, false,
             freeInPitch, scatters ? pattern : null, effect, shellScript);
         ArcCapability capability = new($"{Arc}.Arc_C", 4, "Mortar", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Mortar]), "UMortarProjectileAbility");
         MortarReader reader = new(sources);
         Assert.True(reader.Reads(capability));
-        return reader.Weapon(capability, new ArcAttackDamage(ArcDamageType.Explosive, 25), _ => []);
+        return reader.Weapon(capability, new ArcAttackDamage(ArcDamageType.Explosive, part), _ => []);
     }
 
     [Fact]
@@ -372,6 +397,7 @@ public sealed class ArcExplosionReaderTests
                     .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(-2), .. Trailer(),
                 ], [Effect]),
             [Effect] = DamageEffect(attribute, operation, bySpeed),
+            [Arming] = ArmingEffect(effect),
             [Sphere] = Blueprint(Sphere, "GETT_Blast", Native(SphereScript),
                 [
                     .. Header(SphereScript, sphere), .. BitConverter.GetBytes(300f), .. fromBall ? new byte[] { 1 } : [], .. BitConverter.GetBytes(-2),
@@ -460,12 +486,14 @@ public sealed class ArcExplosionReaderTests
             _ => (0, Blast, false),
         };
         string[] own = one is null ? [] : ["Server_ModifierEffect"];
+        bool armed = effect is ShellEffect.Armed or ShellEffect.ArmedWithFire or ShellEffect.Multiplied;
+        string[] arming = armed ? ["Server_AttributeInitEffect"] : [];
         // The set names one effect, with none removed.
         byte[] damage =
         [
             .. Header(DamageScript,
-                ["Server_TargetType", .. own, "Server_ModifierEffects", "Server_InstigatorSource", "bServer_CanDamageInstigator"]),
-            .. BitConverter.GetBytes(-3), .. one is { } named ? BitConverter.GetBytes(named) : [],
+                ["Server_TargetType", .. arming, .. own, "Server_ModifierEffects", "Server_InstigatorSource", "bServer_CanDamageInstigator"]),
+            .. BitConverter.GetBytes(-3), .. armed ? BitConverter.GetBytes(-4) : [], .. one is { } named ? BitConverter.GetBytes(named) : [],
             .. BitConverter.GetBytes(0), .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(inSet), (byte)(given ? 1 : 0), 1, .. Trailer(),
         ];
         return CookedPackage.Parse(SyntheticArchives.Package(path,
@@ -474,9 +502,9 @@ public sealed class ArcExplosionReaderTests
                 (exports[1], PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 2, [.. defaults.Length > 0 ? defaults : PropertyBlocks.Header(), .. Trailer()]),
                 (exports[2], PackageObjectIndex.FromExport(0), Native(DamageScript), 0, damage),
             ],
-            importedPackages: [Effect, Sphere],
+            importedPackages: [Effect, Sphere, Arming],
             importedHashes: [1],
-            imports: [Native(script), Import(0, 0), Import(1, 0)],
+            imports: [Native(script), Import(0, 0), Import(1, 0), Import(2, 0)],
             supers: new Dictionary<int, PackageObjectIndex> { [0] = Native(script) }));
     }
 
@@ -566,6 +594,17 @@ public sealed class ArcExplosionReaderTests
         return Blueprint(Effect, "GE_Blast", Native(EffectScript),
             [.. PropertyBlocks.Header(ExecutionsMember), .. BitConverter.GetBytes(1), .. execution, .. Trailer()], calculation: true);
     }
+
+    /// <summary>The effect that gives a shell damage of its own: 70 of a type, or 70 times what it has.</summary>
+    private static CookedPackage ArmingEffect(ShellEffect effect) =>
+        Blueprint(Arming, "GE_Arming", Native(EffectScript),
+            [
+                .. PropertyBlocks.Header(IndexOf(GameplayEffectSchemas.GameplayEffect, "Modifiers")), .. BitConverter.GetBytes(1),
+                .. PropertyBlocks.Header(0, 1, 2),
+                .. PropertyBlocks.Header(0), .. PropertyBlocks.String(effect == ShellEffect.ArmedWithFire ? "FireDamage" : "ExplosiveDamage"),
+                (byte)(effect == ShellEffect.Multiplied ? GameplayModifierOperation.MultiplyAdditive : GameplayModifierOperation.AddBase),
+                .. PropertyBlocks.Header(1), .. PropertyBlocks.Header(0), .. BitConverter.GetBytes(70f), .. Trailer(),
+            ]);
 
     /// <summary>A falloff curve: full up to 0.8 of the radius, then down to 0.8 of the damage.</summary>
     private static byte[] FalloffCurve() =>
