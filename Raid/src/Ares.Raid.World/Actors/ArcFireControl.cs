@@ -38,7 +38,11 @@ internal enum ArcFirePhase
 /// <param name="TargetVisible">Whether it saw its target at its latest look.</param>
 /// <param name="TargetFeet">Where it knows its target's feet to be, null when it knows of no location.</param>
 /// <param name="Steady">Whether it is steady enough to start (not knocked about by a hit).</param>
-internal readonly record struct ArcFireSituation(bool Armed, bool Dead, int Alertness, ulong Target, bool TargetVisible, Vector3D? TargetFeet, bool Steady);
+internal readonly record struct ArcFireSituation(bool Armed, bool Dead, int Alertness, ulong Target, bool TargetVisible, Vector3D? TargetFeet, bool Steady)
+{
+    /// <summary>Whether its gun can fire at its target from where it is (see <see cref="ArcGround.HoldsFire"/>); while it cannot, a burst waits.</summary>
+    public bool Points { get; init; } = true;
+}
 
 /// <summary>How an ARC aims and fires, which its fire control asks for at the moments it decides.</summary>
 internal interface IArcGunner
@@ -97,7 +101,9 @@ public readonly record struct ArcPatternSummary(ulong Target, double Distance, b
 /// previous one. After the last wait the pattern ends, and it cools down on the next update; wound down, it stops and
 /// turns idle. Losing the target, its weapon or (by its profile) sight of the target cuts the pattern short: the
 /// interrupted state with a reset event, then the same wind-down. A looping weapon (<see cref="TurretStates.Loops"/>) neither
-/// cools nor winds down: it fires one pattern after the other until something cuts it short, which stops it at once. Its death stops it at once. Everything clients are told
+/// cools nor winds down: it fires one pattern after the other until something cuts it short, which stops it at once. So
+/// does a weapon that <see cref="TurretStates.StopsWhenCut"/>, whose clients also get the state it was in once more. Its
+/// death stops it at once. Everything clients are told
 /// goes to its <see cref="ArcFireLog"/> in send order: per update, the activation, then the state changes as one call,
 /// then the events as one call, then the bullet. State changes and events share one sequence, assigned in the order the
 /// state machine makes them.
@@ -120,6 +126,9 @@ internal sealed class ArcFireControl
     private double? _combatSince;
     private double _nextStartAt;
     private double? _sightLostAt;
+
+    // Since when its gun cannot fire at its target from where it is.
+    private double? _offAt;
     private IReadOnlyList<double>? _delays;
     private ProceduralActivationCall? _activation;
     private double _startedAt;
@@ -214,6 +223,7 @@ internal sealed class ArcFireControl
         }
 
         _sightLostAt = situation.TargetVisible ? null : _sightLostAt ?? now;
+        _offAt = situation.Points ? null : _offAt ?? now;
         switch (Phase)
         {
             case ArcFirePhase.Idle:
@@ -297,7 +307,7 @@ internal sealed class ArcFireControl
         }
 
         double distance = gunner.DistanceTo(feet);
-        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || !situation.Steady || distance > Profile.MaxDistance))
+        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || !situation.Steady || !situation.Points || distance > Profile.MaxDistance))
         {
             return;
         }
@@ -386,7 +396,7 @@ internal sealed class ArcFireControl
             return Summary(now, null);
         }
 
-        if (_shot >= delays.Count || !(now - _lastShotAt > delays[_shot]))
+        if (_shot >= delays.Count || !(now - _lastShotAt > delays[_shot]) || !situation.Points)
         {
             States(now, [.. states]);
             return null;
@@ -434,10 +444,15 @@ internal sealed class ArcFireControl
             return "target";
         }
 
+        if (_offAt is { } off && now - off >= Profile.SightLossGraceSeconds)
+        {
+            return "aim";
+        }
+
         return onSightLoss && !Forced && _sightLostAt is { } lost && now - lost >= Profile.SightLossGraceSeconds ? "sight" : null;
     }
 
-    // Cut short: the reset event and the interrupted state, then the wind-down. A looping weapon stops at once.
+    // Cut short: the reset event and the interrupted state, then the wind-down. Some weapons stop at once.
     private ArcPatternSummary Interrupt(double now, string interruption)
     {
         if (_mode.States.Loops)
@@ -449,6 +464,21 @@ internal sealed class ArcFireControl
         }
 
         CapabilityEvent reset = Event(CapabilityEventType.Reset, 0, StartLocation);
+        if (_mode.States.StopsWhenCut)
+        {
+            ArcPatternSummary cut = Summary(now, interruption);
+
+            // Right after the start it is in no state yet.
+            if (Phase != ArcFirePhase.Starting)
+            {
+                States(now, State(Current));
+            }
+
+            Events(now, reset, Event(CapabilityEventType.Stop, 0, StartLocation));
+            Idle(now);
+            return cut;
+        }
+
         States(now, State(_mode.States.Interrupted));
         Events(now, reset);
         (Phase, _phaseAt) = (ArcFirePhase.WindingDown, now);
@@ -460,7 +490,7 @@ internal sealed class ArcFireControl
     {
         if (Phase is ArcFirePhase.Starting or ArcFirePhase.WindingUp or ArcFirePhase.Firing)
         {
-            if (_mode.States.Loops)
+            if (_mode.States.Loops || _mode.States.StopsWhenCut)
             {
                 return Interrupt(now, "death");
             }
@@ -495,6 +525,12 @@ internal sealed class ArcFireControl
         Events(now, stop);
         Idle(now);
     }
+
+    // The state of a running pattern that something cuts short.
+    private CapabilityStatePath Current => Phase != ArcFirePhase.Firing ? _mode.States.Windup
+        : _shot == 0 ? _mode.States.Ready
+        : _waitDue ? _mode.States.Shot
+        : _mode.States.Wait;
 
     private void Idle(double now)
     {

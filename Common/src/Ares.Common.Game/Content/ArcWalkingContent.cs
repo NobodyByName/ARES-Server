@@ -18,7 +18,14 @@ internal sealed record ArcWalkingDocument(
     [property: JsonPropertyName("stance")] IReadOnlyList<ArcFootStanceDocument> Stance,
     [property: JsonPropertyName("strides")] IReadOnlyList<ArcStrideStepDocument> Strides,
     [property: JsonPropertyName("climbs")] IReadOnlyList<ArcClimbDocument> Climbs,
-    [property: JsonPropertyName("limps")] IReadOnlyList<ArcLimpDocument> Limps);
+    [property: JsonPropertyName("limps")] IReadOnlyList<ArcLimpDocument> Limps,
+    [property: JsonPropertyName("head")] ArcTurningHeadDocument? Head = null);
+
+/// <summary>The head of a walking ARC that turns on its body (see <see cref="ArcTurningHead"/>).</summary>
+internal sealed record ArcTurningHeadDocument(
+    [property: JsonPropertyName("bone")] string Bone,
+    [property: JsonPropertyName("turnRate")] double TurnRate,
+    [property: JsonPropertyName("gunTilt")] double GunTilt);
 
 /// <summary>Where one foot of a walking ARC stands (see <see cref="ArcFootStance"/>).</summary>
 internal sealed record ArcFootStanceDocument(
@@ -82,11 +89,19 @@ internal static class ArcWalkingContent
             throw invalid($"{name} walking.limps: needs one or more, each with a speed from 0 to 1, a height above 0 up to 1 and a sag of zero or more");
         }
 
+        if (row.Head is not null and not { Bone.Length: > 0, TurnRate: > 0 and < double.PositiveInfinity, GunTilt: >= 0 and <= 90 })
+        {
+            throw invalid($"{name} walking.head: needs a bone and a positive turnRate");
+        }
+
         return new ArcWalkingProfile(row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.StopDistance, row.ReplanSeconds,
             [.. stance.Select(foot => new ArcFootStance(foot.Bone, foot.Forward, foot.Right, foot.Phase))],
             [.. strides.Select(step => new ArcStrideStep(step.Speed, step.Seconds, step.Standing, step.Lift, step.Bob, step.Sway))],
             [.. climbs.Select(climb => new ArcClimb(climb.Slope, climb.Share))],
-            [.. limps.Select(limp => new ArcLimp(limp.Speed, limp.Height, limp.Sag))]);
+            [.. limps.Select(limp => new ArcLimp(limp.Speed, limp.Height, limp.Sag))])
+        {
+            Head = row.Head is { } head ? new ArcTurningHead(head.Bone, head.TurnRate, head.GunTilt) : null,
+        };
     }
 
     private static bool Rises(IEnumerable<double> values)

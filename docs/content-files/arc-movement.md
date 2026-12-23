@@ -415,6 +415,9 @@ feet, slopes over 30 degrees and how it limps are guesses.
 | `limps[].speed` | Share of its speed and turn rate it keeps. 0: it stays where it is. |
 | `limps[].height` | Share of its `height` it keeps. |
 | `limps[].sag` | How much lower its body hangs where a leg is gone. |
+| `head` | The head that turns on its body and carries its eyes and its gun. Leave it out for an ARC that looks where its body faces. |
+| `head.bone`, `head.turnRate` | Which part that is, and how fast it turns, in degrees per second. A player who runs around it faster stays ahead of its gun. |
+| `head.gunTilt` | How far the gun on it tilts up and down, in degrees, 0 to 90. It holds its fire at anyone higher or lower than that. A guess. |
 
 ## Standing
 

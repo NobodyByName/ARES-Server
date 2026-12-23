@@ -12,7 +12,8 @@ namespace Ares.Raid.World.Actors;
 /// <summary>
 /// One ARC that walks on its legs: where its body (<see cref="ArcStride"/>) goes by what it perceives. Idle it walks along
 /// its spawner's route, to and fro or round and round, and stands where it has none. Alert it turns to what it noticed, or
-/// goes there when that is near enough; in combat it goes after its target and faces it once it is near. A leg that breaks
+/// goes there when that is near enough; in combat it goes after its target and faces it once it is near. A head that turns on
+/// its body (<see cref="ArcHead"/>) looks at what it noticed all the while, and lets it walk on while it fires. A leg that breaks
 /// falls off and it limps on; dead, it falls down.
 /// </summary>
 internal sealed class ArcWalking : ArcGround
@@ -50,6 +51,12 @@ internal sealed class ArcWalking : ArcGround
     private const double MovedDistance = 150;
     private const double OffDistance = 300;
 
+    // How far ahead of its head the place is that it looks at when it noticed nothing, in centimetres.
+    private const double LookDistance = 1000;
+
+    // A piece that falls off it, other than a part of a leg, falls as something this long, in centimetres. An estimate.
+    private const double PieceLength = 20;
+
     // When it finds no way, it looks again after this many seconds.
     private const double RetrySeconds = 5;
 
@@ -72,7 +79,16 @@ internal sealed class ArcWalking : ArcGround
     private double _direction;
     private readonly double _stretch;
 
-    // The parts of its legs that fell off, by their number.
+    private readonly ArcHead? _head;
+
+    // The part of its body, and the other parts that sit on it or on its head.
+    private readonly int _body;
+    private readonly IReadOnlyList<ArcWalkerPart> _carried;
+
+    // What its head turns to, or null while that is nothing.
+    private Vector3D? _noticed;
+
+    // The parts that fell off it, by their number.
     private readonly Dictionary<int, ArcFallingLimb> _fallen = [];
 
     /// <summary>A walking ARC at a place.</summary>
@@ -90,6 +106,8 @@ internal sealed class ArcWalking : ArcGround
         _stretch = Math.Min(RouteStretch, (_route?.Length ?? 0) / LeastStops);
         _direction = new Random(seed).Next(2) == 0 ? 1 : -1;
         Stride = new ArcStride(profile, walker, collision, paths);
+        (_body, _carried) = (walker.Bodies[0].PartId, walker.Carried);
+        _head = profile.Head is { } head ? new ArcHead(head, walker, yaw * 180 / Math.PI) : null;
         Double3 ground = Double3.From(location) - (ArcHoverMath.Up * profile.Height);
         if (_route is not null && _paths?.Start(ground.ToVector3D(), _route.Points, RouteReach) is { } start)
         {
@@ -135,7 +153,45 @@ internal sealed class ArcWalking : ArcGround
     }
 
     /// <inheritdoc/>
+    public override ArcPose GunPose
+    {
+        get
+        {
+            if (_head is null)
+            {
+                return Pose;
+            }
+
+            (Double3 place, Quaternion turned) = _head.Carried(Stride.Location, Stride.Turn);
+            Rotator turn = ArcHoverMath.ToRotator(turned);
+            return Pose with { Location = place.ToVector3D(), Yaw = turn.Yaw * Math.PI / 180, Pitch = turn.Pitch * Math.PI / 180, Roll = turn.Roll * Math.PI / 180 };
+        }
+    }
+
+    /// <inheritdoc/>
+    public override (Vector3D Eye, Vector3D Gaze)? Sight
+    {
+        get
+        {
+            if (_head is null)
+            {
+                return null;
+            }
+
+            Double3 eye = _head.Place(Stride.Location, Stride.Turn).Location;
+            return (eye.ToVector3D(), (eye + _head.Gaze).ToVector3D());
+        }
+    }
+
+    /// <inheritdoc/>
     public override IArcPushable? Body => null;
+
+    /// <inheritdoc/>
+    public override Vector3D? LooksAt => _head is null || Dead ? null
+        : _noticed ?? (_head.Place(Stride.Location, Stride.Turn).Location + (_head.Gaze * LookDistance)).ToVector3D();
+
+    /// <inheritdoc/>
+    public override bool FiresOnTheMove => _head is not null;
 
     /// <inheritdoc/>
     public override bool AtRest => Dead && Stride.AtRest && Lie();
@@ -144,12 +200,13 @@ internal sealed class ArcWalking : ArcGround
     public override bool Lost => Stride.Lost;
 
     /// <inheritdoc/>
-    public override bool Settled => Lie() && (Dead ? Stride.AtRest : Stride.Still);
+    public override bool Settled => Lie() && (Dead ? Stride.AtRest : Stride.Still && _head is not { Still: false });
 
     /// <inheritdoc/>
     public override void Die(double now)
     {
         base.Die(now);
+        _head?.Fix(Stride.Turn);
         _clock = now;
     }
 
@@ -178,6 +235,7 @@ internal sealed class ArcWalking : ArcGround
             }
 
             Stride.Step(StepSeconds, Next(clock + StepSeconds, perception, holdsStill));
+            Look(perception);
         }
 
         _clock = clock;
@@ -210,6 +268,14 @@ internal sealed class ArcWalking : ArcGround
                 Drop(shape.UpperPartId, pose.Hip, pose.Knee, pose.Upper);
             }
         }
+
+        foreach (ArcWalkerPart part in _carried)
+        {
+            if (!attached(part.PartId) && Place(part) is { } place)
+            {
+                Drop(part.PartId, place, place + (ArcHoverMath.Up * PieceLength), Stride.Turn);
+            }
+        }
     }
 
     /// <summary>A bullet does not move it: it is too heavy.</summary>
@@ -222,22 +288,85 @@ internal sealed class ArcWalking : ArcGround
     public override PendulumQuaternion Rotation(PendulumQuaternionField field) => Wire(Stride.Turn, field);
 
     /// <inheritdoc/>
+    public override bool HoldsFire(Vector3D muzzle, Vector3D point, double within) =>
+        _head is not null && (!Points(_head, Double3.From(point) - Double3.From(muzzle), within) || Barred(_head, Double3.From(muzzle)));
+
+    /// <inheritdoc/>
+    public override Vector3D AimPoint(Vector3D muzzle, Vector3D point, double within)
+    {
+        Double3 way = Double3.From(point) - Double3.From(muzzle);
+        if (_head is null || Points(_head, way, within))
+        {
+            return point;
+        }
+
+        Double3 ahead = Double3.From(muzzle) + (_head.Gaze * Math.Max(Level(way), LookDistance));
+        return new Vector3D(ahead.X, ahead.Y, point.Z);
+    }
+
+    /// <inheritdoc/>
     public override IReadOnlyList<PendulumValue> PartPoses(IReadOnlyList<int> gone) =>
-        new ArcPartPoses([.. Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg).Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]).Values();
+        new ArcPartPoses([.. Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg).Concat(Head()).Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]).Values();
 
     /// <inheritdoc/>
     public override Vector3D? PartLocation(int partId)
     {
+        if (_fallen.TryGetValue(partId, out ArcFallingLimb? fallen))
+        {
+            return fallen.Location.ToVector3D();
+        }
+
         for (int leg = 0; leg < Stride.Legs.Count; leg++)
         {
             (ArcLeg shape, ArcLegPose pose) = (Stride.Legs[leg], Stride.Poses[leg]);
             if (partId == shape.UpperPartId || partId == shape.LowerPartId)
             {
-                return (_fallen.TryGetValue(partId, out ArcFallingLimb? limb) ? limb.Location : partId == shape.UpperPartId ? pose.Hip : pose.Knee).ToVector3D();
+                return (partId == shape.UpperPartId ? pose.Hip : pose.Knee).ToVector3D();
             }
         }
 
-        return null;
+        return partId == _head?.PartId ? _head.Place(Stride.Location, Stride.Turn).Location.ToVector3D()
+            : _carried.FirstOrDefault(part => part.PartId == partId) is { } carried ? Place(carried)?.ToVector3D()
+            : null;
+    }
+
+    // Where a part is that sits on its head or its body; null for one on a leg, which has no place of its own.
+    private Double3? Place(ArcWalkerPart part)
+    {
+        if (part.BodyPartId != _head?.PartId)
+        {
+            return part.BodyPartId == _body ? Stride.Location + ArcHoverMath.Rotate(Stride.Turn, Double3.From(part.Location)) : null;
+        }
+
+        (Double3 place, Quaternion turned) = _head.Carried(Stride.Location, Stride.Turn);
+        return place + ArcHoverMath.Rotate(turned, Double3.From(part.Location));
+    }
+
+    // Whether its gun points where a shot has to go, with its head turned as it is and as far as the gun tilts.
+    private bool Points(ArcHead head, Double3 way, double within)
+    {
+        double level = Level(way);
+        return Double3.Dot(head.Gaze, way) >= level * Math.Cos(within * Math.PI / 180)
+            && Math.Abs(way.Z) <= level * Math.Tan(_profile.Head!.GunTilt * Math.PI / 180);
+    }
+
+    // Whether something is between its head and the muzzle, such as a wall the barrel sticks through.
+    private bool Barred(ArcHead head, Double3 muzzle)
+    {
+        Double3 eye = head.Place(Stride.Location, Stride.Turn).Location;
+        Double3 barrel = muzzle - eye;
+        return _collision?.Raycast(eye.ToVector3D(), barrel.Normalized().ToVector3(), barrel.Length(), ArcWeaponDefaults.BulletTraceChannel, CollisionComplexity.Complex) is not null;
+    }
+
+    private IEnumerable<ArcPartPose> Head()
+    {
+        if (_head is null)
+        {
+            yield break;
+        }
+
+        (Double3 head, Quaternion turned) = _head.Place(Stride.Location, Stride.Turn);
+        yield return new ArcPartPose(_head.PartId, Wire(turned, ArcPartPoses.RotationField), head.ToVector3D());
     }
 
     private IEnumerable<ArcPartPose> Leg(int leg)
@@ -261,6 +390,19 @@ internal sealed class ArcWalking : ArcGround
     private static PendulumQuaternion Wire(Quaternion turn, PendulumQuaternionField field) => PendulumRotations.FromComponents(turn.X, turn.Y, turn.Z, turn.W, field);
 
     private static double Level(Double3 way) => Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
+
+    // Its head turns to what it noticed, and ahead while there is nothing.
+    private void Look(ArcPerception perception)
+    {
+        if (_head is null)
+        {
+            return;
+        }
+
+        _noticed = perception.Alertness == ArcAiState.Idle ? null : perception.TargetLocation ?? perception.LastKnownLocation ?? perception.Stimulus;
+        Double3 way = _noticed is { } place ? Double3.From(place) - Stride.Location : default;
+        _head.Turn(Level(way) > 1 ? Math.Atan2(way.Y, way.X) * 180 / Math.PI : ArcHoverMath.ToRotator(Stride.Turn).Yaw, StepSeconds);
+    }
 
     // Where it goes in its next step.
     private ArcStrideOrder Next(double clock, ArcPerception perception, bool holdsStill)

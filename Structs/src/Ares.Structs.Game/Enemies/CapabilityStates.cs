@@ -138,6 +138,12 @@ public sealed record TurretStates(
     public bool Loops { get; private init; }
 
     /// <summary>
+    /// Whether a pattern cut short stops the weapon at once, in the state it is in, instead of entering <see cref="Interrupted"/>
+    /// and winding down.
+    /// </summary>
+    public bool StopsWhenCut { get; init; }
+
+    /// <summary>
     /// The states of a pattern at a nearer target, for a weapon whose state machine chooses by the target's distance: the
     /// nearest first, one per distance. Empty for any other weapon.
     /// </summary>

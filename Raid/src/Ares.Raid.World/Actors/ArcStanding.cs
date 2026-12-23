@@ -62,7 +62,8 @@ internal sealed class ArcStanding : ArcGround
     }
 
     // Where its gun turns, which it sees from.
-    private Vector3D Eye { get; }
+    /// <summary>Where it sees and aims from, in world centimetres.</summary>
+    public Vector3D Eye { get; }
 
     /// <summary>The guard point it looks at while idle.</summary>
     public Vector3D GuardPoint => _guards[_guard];
@@ -193,7 +194,7 @@ internal sealed class ArcStanding : ArcGround
     public override bool PointsAt(Vector3D point, double within) => Angle(_gaze, Toward(point)) <= within;
 
     /// <inheritdoc/>
-    public override Vector3D AimPoint(Vector3D point, double within)
+    public override Vector3D AimPoint(Vector3D muzzle, Vector3D point, double within)
     {
         double distance = (Double3.From(point) - Double3.From(Eye)).Length();
         return PointsAt(point, within) ? point : (Double3.From(Eye) + (_gaze * distance)).ToVector3D();

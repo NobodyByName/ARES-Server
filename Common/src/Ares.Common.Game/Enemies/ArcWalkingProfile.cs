@@ -23,6 +23,9 @@ public sealed record ArcWalkingProfile(double BodyRadius, double Mass, double He
     double StopDistance, double ReplanSeconds, IReadOnlyList<ArcFootStance> Stance, IReadOnlyList<ArcStrideStep> Strides, IReadOnlyList<ArcClimb> Climbs,
     IReadOnlyList<ArcLimp> Limps) : IArcMovement
 {
+    /// <summary>The head that turns on its body, or null for an ARC that looks where its body faces.</summary>
+    public ArcTurningHead? Head { get; init; }
+
     /// <summary>How it meets other ARCs: its sphere pushes them away, and nothing moves it.</summary>
     public ArcContactProfile Contact { get; } = ArcContactProfile.For(BodyRadius);
 
@@ -31,6 +34,12 @@ public sealed record ArcWalkingProfile(double BodyRadius, double Mass, double He
     /// <summary>Its body hangs above the ground on its legs, lower than its sphere is wide.</summary>
     double IArcMovement.PassRadius => Height / 2;
 }
+
+/// <summary>A head that turns to the sides on a walking ARC's body and stays level as the body tilts.</summary>
+/// <param name="Bone">Its bone.</param>
+/// <param name="TurnRate">Fastest turn, in degrees per second.</param>
+/// <param name="GunTilt">How far the gun it carries tilts up and down, in degrees.</param>
+public sealed record ArcTurningHead(string Bone, double TurnRate, double GunTilt);
 
 /// <summary>Where one foot stands, as seen from above, and when it steps.</summary>
 /// <param name="Bone">The bone of the leg's lower part.</param>

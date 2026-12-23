@@ -57,7 +57,8 @@ public sealed partial class WorldArcs
             Animate(arc, animator, motion, ground, perception, now);
         }
 
-        ground.Advance(now, perception, HoldsStill(motion));
+        // One that fires on the move stands while its gun cools down.
+        ground.Advance(now, perception, StandsFor(motion) || (Fires(motion) && !(ground.FiresOnTheMove && motion.Fire is { Phase: not ArcFirePhase.CoolingDown })));
         if (motion.Leap is { } leap)
         {
             BumpInto(leap);
@@ -109,8 +110,13 @@ public sealed partial class WorldArcs
         }
     }
 
-    // Whether what an ARC does keeps it where it is; one on the ground also stops to use its flamethrower.
-    private static bool HoldsStill(ArcMotion motion) => motion.Fire is { Phase: not ArcFirePhase.Idle } || motion.Flame is { Control.Phase: not ArcFirePhase.Idle }
+    // Whether what an ARC does keeps it where it is.
+    private static bool HoldsStill(ArcMotion motion) => Fires(motion) || StandsFor(motion);
+
+    private static bool Fires(ArcMotion motion) => motion.Fire is { Phase: not ArcFirePhase.Idle };
+
+    // Whether it does something no ARC does on the move; one on the ground also stops to use its flamethrower.
+    private static bool StandsFor(ArcMotion motion) => motion.Flame is { Control.Phase: not ArcFirePhase.Idle }
         || motion is { Ground: not null, Flame.Control.Ready: true } || motion.Caller is { HoldsStill: true } || motion.SelfDestruct is { HoldsStill: true }
         || motion.Pounce is { HoldsStill: true } || motion.Ram is { HoldsStill: true } || motion.Shrapnel is { HoldsStill: true }
         || motion.Jump is { HoldsStill: true } || AnyBusy(motion);
@@ -137,7 +143,8 @@ public sealed partial class WorldArcs
 
         if (arc.Class.FacingPartId is { } head && ground.Facing is { } facing)
         {
-            int stamp = (int)(Math.Max(0, (_now ?? _worldStart) - _worldStart) * ArcPartFacing.StampsPerSecond);
+            int stamp = AimStamp(ArcPartFacing.StampsPerSecond, rests: false);
+
             // An ARC whose head aims has the one entry for it.
             IReadOnlyList<ArcGunAim> guns = TurretAim(arc).Guns;
             own[arc.Class.Blackboard.TurretAimSlot] = ArcPartFacing.TurretAim(new ArcPartFacing(head, facing, stamp),

@@ -70,6 +70,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The part whose <see cref="ArcPartFacing"/> tells where a rolling ARC faces, or null for an ARC whose body does.</summary>
     public int? FacingPartId { get; init; }
 
+    /// <summary>The part of its head, for an ARC whose head turns on its body: its turret aim always has an entry for where that looks.</summary>
+    public int? HeadPartId { get; init; }
+
     /// <summary>Slot of its legs (<see cref="ArcPartPoses"/>), or null for an ARC without legs that the server moves.</summary>
     public int? PartPosesSlot { get; init; }
 

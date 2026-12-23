@@ -52,6 +52,12 @@ internal abstract class ArcGround
     /// <summary>The pose its guns and the parts around them have: its body's, unless they turn on it.</summary>
     public virtual ArcPose GunPose => Pose;
 
+    /// <summary>The place its head looks at, when that turns on its body (<see cref="ArcClass.HeadPartId"/>); null for any other.</summary>
+    public virtual Vector3D? LooksAt => null;
+
+    /// <summary>Whether it goes on moving while its gun fires.</summary>
+    public virtual bool FiresOnTheMove => false;
+
     /// <summary>Whether it is a wreck.</summary>
     protected bool Dead { get; private set; }
 
@@ -101,11 +107,19 @@ internal abstract class ArcGround
     /// <returns>True for an ARC that turns its guns as fast as it likes.</returns>
     public virtual bool PointsAt(Vector3D point, double within) => true;
 
+    /// <summary>Whether its gun cannot fire at a point from where it is: it points elsewhere, or something is between the ARC and its muzzle.</summary>
+    /// <param name="muzzle">The muzzle, in world centimetres.</param>
+    /// <param name="point">The point, in world centimetres.</param>
+    /// <param name="within">How far off its gun a shot may go, in degrees.</param>
+    /// <returns>False for an ARC that starts to fire whenever it may.</returns>
+    public virtual bool HoldsFire(Vector3D muzzle, Vector3D point, double within) => false;
+
     /// <summary>Where a shot meant for a point goes: there, or straight ahead of its guns when they do not point near enough to it.</summary>
+    /// <param name="muzzle">The muzzle, in world centimetres.</param>
     /// <param name="point">The point, in world centimetres.</param>
     /// <param name="within">How far off its guns a shot may go, in degrees.</param>
     /// <returns>The aim point, in world centimetres.</returns>
-    public virtual Vector3D AimPoint(Vector3D point, double within) => point;
+    public virtual Vector3D AimPoint(Vector3D muzzle, Vector3D point, double within) => point;
 
     /// <summary>The values of its blackboard's transform variable.</summary>
     /// <param name="index">Its number in the raid.</param>

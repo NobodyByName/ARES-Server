@@ -133,13 +133,34 @@ public sealed partial class WorldArcs
     /// <summary>
     /// An ARC's turret aim now: one entry per gun part of its weapon from the start of a pattern to its stop (tracking until
     /// ready, then holding the locked aim point), none otherwise. The entries name the pattern's target only while it is the
-    /// target the ARC shows. An ARC with a scanner always has one entry, for the scanner.
+    /// target the ARC shows. An ARC with a scanner always has one entry, for the scanner, and one whose head turns on its body
+    /// has one for its head before all others.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The turret aim.</returns>
     public ArcTurretAim TurretAim(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
+        ArcTurretAim guns = GunAim(arc);
+        if (arc.Class.HeadPartId is not { } head || _motions[arc.Index].Ground?.LooksAt is not { } place)
+        {
+            return guns;
+        }
+
+        int stamp = AimStamp(ArcPartFacing.StampsPerSecond, _motions[arc.Index].Ground is { Settled: true } && Perception(arc).Alertness == ArcAiState.Idle);
+        return new ArcTurretAim([new ArcGunAim(head, ArcTurretAim.Locked, place, (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), stamp,
+            AiState(arc).Target, 0), .. guns.Guns]);
+    }
+
+    // The stamp of an aim now. That of an aim at rest rises once a second, so that clients get no frames for nothing in between.
+    private int AimStamp(double perSecond, bool rests)
+    {
+        double seconds = Math.Max(0, (_now ?? _worldStart) - _worldStart);
+        return (int)((rests ? Math.Floor(seconds) : seconds) * perSecond);
+    }
+
+    private ArcTurretAim GunAim(WorldArc arc)
+    {
         if (_motions[arc.Index].Flame is { } flamer)
         {
             return FlameAim(arc, flamer.Control);
@@ -172,8 +193,8 @@ public sealed partial class WorldArcs
     {
         ArcPerception perception = Perception(arc);
         ulong target = perception.Alertness == ArcAiState.Idle || !perception.TargetVisible ? 0 : AiState(arc).Target;
-        Vector3D aim = perception.Alertness == ArcAiState.Idle ? standing.GuardPoint : standing.AimPoint(perception.LastKnownLocation ?? standing.GuardPoint, 0);
-        int stamp = (int)(Math.Floor(Math.Max(0, (_now ?? _worldStart) - _worldStart)) * control.Profile.AimStampPerSecond);
+        Vector3D aim = perception.Alertness == ArcAiState.Idle ? standing.GuardPoint : standing.AimPoint(standing.Eye, perception.LastKnownLocation ?? standing.GuardPoint, 0);
+        int stamp = AimStamp(control.Profile.AimStampPerSecond, rests: true);
         return new ArcTurretAim([.. control.Weapon.PartIds.Select(part => new ArcGunAim(part, target == 0 ? ArcTurretAim.Locked : ArcTurretAim.Tracking, aim,
             (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), stamp, target, 0))]);
     }
@@ -308,11 +329,13 @@ public sealed partial class WorldArcs
 
             bool steady = (motion.Hit is not { } hit || hit.Tilt <= control.Profile.MaxTiltDegrees)
                 && (feet is not { } at || motion.Ground?.PointsAt(at with { Z = at.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != false);
-            return new ArcFireSituation(!dead && IntactPart(motion, control) is not null, dead, _perception.Alertness, target, _perception.TargetVisible, feet, steady);
+            bool points = dead || target == 0 || _perception.Alertness != ArcAiState.Combat || feet is not { } aimed
+                || motion.Ground?.HoldsFire(Muzzle(), aimed with { Z = aimed.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != true;
+            return new ArcFireSituation(!dead && IntactPart(motion, control) is not null, dead, _perception.Alertness, target, _perception.TargetVisible, feet, steady) { Points = points };
         }
 
         public Vector3D? AimAt(ulong target) =>
-            Wanted(target) is not { } aim ? null : motion.Ground?.AimPoint(aim, control.Weapon.Ability.MaxMuzzleDeviationDegrees) ?? aim;
+            Wanted(target) is not { } aim ? null : motion.Ground?.AimPoint(Muzzle(), aim, control.Weapon.Ability.MaxMuzzleDeviationDegrees) ?? aim;
 
         public bool Reaches(ulong target) => control.Weapon.Mortar is null || Shot(control.Weapon.Mortar, target) is not null;
 
@@ -363,7 +386,7 @@ public sealed partial class WorldArcs
             double ahead = Math.Max(known is { } k ? Math.Sqrt(((k.X - muzzle.X) * (k.X - muzzle.X)) + ((k.Y - muzzle.Y) * (k.Y - muzzle.Y))) : 0, MinBlindAimDistance);
             double height = known?.Z ?? muzzle.Z;
             Vector3D blind = new(muzzle.X + (Math.Cos(pose.Yaw) * ahead), muzzle.Y + (Math.Sin(pose.Yaw) * ahead), height);
-            return motion.Ground?.AimPoint(known ?? blind, 0) ?? blind;
+            return motion.Ground?.AimPoint(muzzle, known ?? blind, 0) ?? blind;
         }
 
         // The way of a mortar's shell to its target's feet: where the ARC knows them to be, or where they are when its mortar
