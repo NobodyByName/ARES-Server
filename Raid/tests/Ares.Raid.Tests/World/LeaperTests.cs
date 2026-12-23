@@ -24,6 +24,19 @@ public sealed class LeaperTests
     }
 
     [Fact]
+    public void In_combat_it_does_not_see_a_player_who_got_behind_it()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(1500);
+        yard.Until(() => yard.Arcs.Perception(yard.Arc) is { Alertness: ArcAiState.Combat, TargetVisible: true }, 15);
+        yard.Players.Clear();
+        yard.Player(yard.Pose.Location.X - WalkerYard.Place.X - 1500);
+        yard.Run(0.4);
+        Assert.False(yard.Arcs.Perception(yard.Arc).TargetVisible);
+    }
+
+    [Fact]
     public void It_jumps_at_a_player_and_hurts_them_where_it_lands()
     {
         WalkerYard yard = Yard();

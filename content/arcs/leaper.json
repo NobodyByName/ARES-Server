@@ -50,9 +50,9 @@
     "stuck": { "distance": 100, "seconds": 7, "jumps": 3, "freeSeconds": 60 }
   },
   "awareness": {
-    "sightRange": 7000,
-    "combatSightRange": 8000,
-    "sightHalfAngles": { "idle": 104, "alert": 112, "combat": 180 },
+    "sightRange": 1415,
+    "combatSightRange": 2021,
+    "sightHalfAngles": { "idle": 104, "alert": 112, "combat": 120 },
     "sight": {
       "interval": 0.1,
       "gains": [
