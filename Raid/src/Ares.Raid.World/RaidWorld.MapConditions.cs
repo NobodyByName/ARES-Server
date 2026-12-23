@@ -42,7 +42,8 @@ public sealed partial class RaidWorld
         return (Double3.From(nearest) - centre).Length() <= radius + body.Radius;
     }
 
-    // Whether someone is near enough to a console for its download to go on.
+    // Whether someone is near enough to a console for its download to go on. Characters count, not connections: that of a
+    // player who lost theirs still stands there and can be killed, and a short loss does not cost a squad its download.
     private bool Attended(BunkerDownloadPoint point) => Players.Any(player => Touches(player, Double3.From(point.Centre), point.Radius));
 
     // Moves the Hidden Bunker on, and sends ARCs to each antenna whose connection a player requested.

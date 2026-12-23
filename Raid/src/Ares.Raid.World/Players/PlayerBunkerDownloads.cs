@@ -84,7 +84,7 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Downloads: { } downloads, DownloadCatalog: { } catalog }
         && catalog.Find(target) is { } found && !_failed.Contains(found.Console) && _consoles.GetValueOrDefault(found.Console).State == ConsoleChannel.Open
-        && downloads.Usable(found.Console, found.Role, player.Member.Party[0]);
+        && downloads.Usable(found.Console, found.Role, player.Member.Party[0]) && PlayerBunkerInteractions.InReach(player, downloads.Point(found.Console).InteractionLocation);
 
     /// <summary>Ends the player's hold once it succeeded, or when the player moves. A press runs to its end.</summary>
     /// <param name="player">The player's channels.</param>
@@ -112,9 +112,12 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
         }
     }
 
-    /// <summary>The player lets go of the console: they moved, went down, were stunned or left. It is usable again.</summary>
+    /// <summary>
+    /// The player lets go of the console: they moved, went down or were stunned. It is usable again, unless the interaction
+    /// had just succeeded: then it ends as such.
+    /// </summary>
     /// <param name="player">The player's channels.</param>
-    /// <returns>Whether they used one.</returns>
+    /// <returns>Whether an interaction ended unsuccessfully.</returns>
     public bool Interrupt(IPlayerChannelsContext player)
     {
         if (_hold is null)
@@ -123,13 +126,9 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
         }
 
         _hold = null;
-        if (player.Raid.Downloads?.Release(player.Member.Id) != true)
-        {
-            return false;
-        }
-
-        player.ShownInteractionEvent(LastInteractionEvent.Failed);
-        return true;
+        bool stopped = player.Raid.Downloads?.Release(player.Member.Id) == true;
+        player.ShownInteractionEvent(stopped ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
+        return stopped;
     }
 
     /// <inheritdoc />

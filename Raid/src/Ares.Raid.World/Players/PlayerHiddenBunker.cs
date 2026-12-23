@@ -94,7 +94,8 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         player.Phase == DeliveryPhase.Possessed && _hold is null && HiddenBunkerCatalog.Find(target, player.Raid.Bunker) is { } found
         && !_failed.Contains(found.Antenna) && _antennas.GetValueOrDefault(found.Antenna).State == AntennaChannel.Open
-        && player.Raid.Bunker!.Antennas[found.Antenna].Interaction(found.Role) == CurrentInteractionState.Idle;
+        && player.Raid.Bunker!.Antennas[found.Antenna] is { Spot: var spot } antenna && antenna.Interaction(found.Role) == CurrentInteractionState.Idle
+        && PlayerBunkerInteractions.InReach(player, spot.Place(spot.Interaction));
 
     /// <summary>
     /// Ends the player's hold once it succeeded, or when the player moves: like a breach, the client stops it on its side
@@ -126,9 +127,12 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
         }
     }
 
-    /// <summary>The player lets go of the antenna: they moved, went down, were stunned or left. It is usable again.</summary>
+    /// <summary>
+    /// The player lets go of the antenna: they moved, went down or were stunned. It is usable again, unless the interaction
+    /// had just succeeded: then it ends as such.
+    /// </summary>
     /// <param name="player">The player's channels.</param>
-    /// <returns>Whether they held one.</returns>
+    /// <returns>Whether an interaction ended unsuccessfully.</returns>
     public bool Interrupt(IPlayerChannelsContext player)
     {
         if (_hold is null)
@@ -137,14 +141,18 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
         }
 
         _hold = null;
-        if (player.Raid.Bunker?.Release(player.Member.Id) != true)
+        bool stopped = player.Raid.Bunker?.Release(player.Member.Id) == true;
+        if (stopped)
         {
-            return false;
+            Cancelled++;
+        }
+        else
+        {
+            Completed++;
         }
 
-        Cancelled++;
-        player.ShownInteractionEvent(LastInteractionEvent.Failed);
-        return true;
+        player.ShownInteractionEvent(stopped ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
+        return stopped;
     }
 
     /// <inheritdoc />

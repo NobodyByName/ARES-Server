@@ -37,6 +37,7 @@ The game files hold the places, the times and the texts, but not the server's ru
   it. Its text says 90, but the door's own logic only waits 60.
 - The doors behind the main one open together with it.
 - A download fails as soon as nobody is within the console's sphere. Anyone alive keeps it going, from any squad.
+  So does the character of a player who lost their connection, which stays in the raid until it is killed.
 - A squad that retrieved a console's data can't use that console again. Other squads can.
 - A retrieval that starts within the 30 seconds still counts if it ends after them.
 - ARCs hear the first 45 seconds of a download, from as far as they hear a door breach.
