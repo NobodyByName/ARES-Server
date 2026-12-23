@@ -19,6 +19,9 @@ public readonly record struct PawnMotion(Vector3D Position, Vector3D Velocity = 
 {
     /// <summary>How cold the character is under a round's cold, or null to keep the initial values.</summary>
     public ColdLevels? Cold { get; init; }
+
+    /// <summary>The wind on the character under a round's storm, or null in a raid without one.</summary>
+    public CharacterWind? Wind { get; init; } = Character?.Wind;
 }
 
 /// <summary>
@@ -198,6 +201,14 @@ public static class PawnBlackboardFrames
                         Replace(values, ActionShare(PawnBlackboard.ActionSnowField, cold.Snow));
                     }
 
+                    if (motion.Wind is { } wind)
+                    {
+                        // The map condition makes the client move its character by the wind, which it works out itself from then on.
+                        actionFlags = wind.Indoors ? actionFlags | PawnBlackboard.IndoorsActionFlag : actionFlags & ~PawnBlackboard.IndoorsActionFlag;
+                        Replace(values, ActionShare(PawnBlackboard.ActionWindIntensityField, wind.Blows ? 1 / PawnBlackboard.ActionWindIntensityRange : 0));
+                        Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionMapConditionField, PawnBlackboard.WindStormMapCondition));
+                    }
+
                     if (mood is { } feeling)
                     {
                         // The client simulates its mood each tick; a frame without it would differ from every combat tick.
@@ -230,10 +241,8 @@ public static class PawnBlackboardFrames
                         }
 
                         ulong movementFlags = values.OfType<PendulumIntegerValue>().LastOrDefault(value => value.Field == PawnBlackboard.MovementFlagsField)?.Value ?? 0;
-                        // A downed character lies on the crouched capsule while its movement state stands.
                         DownedCharacter? down = character.Downed is { Exited: false } lying ? lying : null;
-                        bool crouched = down?.Crouched ?? (character.Stance is CharacterStance.Crouch or CharacterStance.Slide || character.MovementStance == CharacterStance.Crouch);
-                        movementFlags = crouched ? movementFlags | PawnBlackboard.CrouchedMovementFlag : movementFlags & ~PawnBlackboard.CrouchedMovementFlag;
+                        movementFlags = character.OnCrouchedCapsule ? movementFlags | PawnBlackboard.CrouchedMovementFlag : movementFlags & ~PawnBlackboard.CrouchedMovementFlag;
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.MovementFlagsField, down is { ClipFlag: true }
                             ? movementFlags | PawnBlackboard.UnknownDeathClipMovementFlag
                             : movementFlags & ~PawnBlackboard.UnknownDeathClipMovementFlag));

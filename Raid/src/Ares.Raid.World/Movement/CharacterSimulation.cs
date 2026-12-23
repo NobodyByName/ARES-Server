@@ -288,7 +288,9 @@ public sealed partial class CharacterSimulation
             ? new Vector3D(standing.Ground.Normal.X, standing.Ground.Normal.Y, standing.Ground.Normal.Z)
             : FlatGroundMovement.Level;
         (Vector3D slopeInput, double? slopeScalar) = FlatGroundMovement.SlopeInput(FlatGroundMovement.Direction(movement, yaw), underfoot);
-        Vector3D velocity = FlatGroundMovement.StepVelocity(State.Velocity, slopeInput, underfoot, seconds, actual, steerAboveMaximum, fixBrakingOvershoot);
+        Vector3D wind = State.Wind?.Push ?? default;
+        GroundMovementParameters blown = wind == default ? actual : actual with { MaximumSpeed = StormWind.GroundSpeed(actual.MaximumSpeed, State.Velocity, wind) };
+        Vector3D velocity = FlatGroundMovement.StepVelocity(State.Velocity, slopeInput, underfoot, seconds, blown, steerAboveMaximum, fixBrakingOvershoot);
         int exitTicks = 0;
         CharacterStance stance = crouching ? CharacterStance.Crouch : CharacterStance.Stand;
         (CharacterStance actionStance, LocoMode actionLocomotion) = (stance, locomotion);
@@ -298,7 +300,7 @@ public sealed partial class CharacterSimulation
                 ? new Vector3D(onGround.Ground.Normal.X, onGround.Ground.Normal.Y, onGround.Ground.Normal.Z)
                 : default;
             SlideStep step = FlatSlideMovement.Step(State.Slide ?? default, State.Velocity, movement, yaw, time - slideStart, (float)seconds,
-                slideParameters, steerAboveMaximum, fixBrakingOvershoot, groundNormal: groundNormal, falling: airborne);
+                slideParameters, steerAboveMaximum, fixBrakingOvershoot, groundNormal: groundNormal, falling: airborne, wind: wind);
 
             // For its first ticks the slide's velocity only gradually replaces that of the ground movement it leaves.
             velocity = step.State.Ticks < SlideMovementParameters.BlendTicks
@@ -339,6 +341,11 @@ public sealed partial class CharacterSimulation
         {
             velocity = FlatGroundMovement.CalculateVelocity(State.Velocity, FlatGroundMovement.Direction(movement, yaw), seconds,
                 AirMovementParameters.Horizontal(actual.MaximumSpeed), steerAboveMaximum, fixBrakingOvershoot);
+            if (wind != default)
+            {
+                velocity = StormWind.InAir(velocity, wind, seconds);
+            }
+
             (stance, actionStance) = (CharacterStance.InAir, CharacterStance.InAir);
         }
 
@@ -497,6 +504,10 @@ public sealed partial class CharacterSimulation
         }
     }
 
+    /// <summary>Sets the wind the next step moves the character in.</summary>
+    /// <param name="wind">The wind, or null in a raid without a storm.</param>
+    public void Blow(CharacterWind? wind) => State = State with { Wind = wind };
+
     /// <summary>
     /// Climbs a ladder: getting onto its line, climbing, sprinting up, sliding down, falling off, dropping off by crouching
     /// and stepping off at the bottom move the character along the ladder. The phases the game plays as animations (the
@@ -634,7 +645,10 @@ public sealed partial class CharacterSimulation
         else
         {
             GroundContact ground = State.Body?.Ground ?? default;
-            SnapHookStep step = SnapHookMovement.Step(_data, pull, new SnapHookInput(direction, movement.Buttons.HasFlag(MovementButtons.Jump), secondaryPressed), location,
+            SnapHookStep step = SnapHookMovement.Step(_data, pull, new SnapHookInput(direction, movement.Buttons.HasFlag(MovementButtons.Jump), secondaryPressed)
+            {
+                Wind = State.Wind?.Push ?? default,
+            }, location,
                 State.Velocity, new SnapHookGround(ground.Supported ? feet.Z - ground.Height : double.MaxValue, ground.Walkable), time, seconds);
             velocity = step.Exit == SnapHookExit.None ? SnapHookMovement.BlendIn(velocity, step.Velocity, step.State.Ticks) : step.Velocity;
             stance = step.ActionLayerWritten ? step.Stance : stance;

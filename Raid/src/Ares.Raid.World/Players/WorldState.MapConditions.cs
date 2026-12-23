@@ -13,10 +13,11 @@ public sealed partial class WorldState
 {
     // The script classes of the round actors whose rules the server knows. A round's other actors are left out: a client
     // would show events that do nothing.
-    private static readonly string[] s_actorClasses = [ClassPaths.ColdSnapActor];
+    private static readonly string[] s_actorClasses = [ClassPaths.ColdSnapActor, ClassPaths.Turbulence, ClassPaths.BlizzardWind];
 
     // The components those actors work with.
-    private static readonly string[] s_componentClasses = [ClassPaths.ColdSnapCharacterComponent];
+    private static readonly string[] s_componentClasses =
+        [ClassPaths.ColdSnapCharacterComponent, ClassPaths.TurbulenceCharacterComponent, ClassPaths.BlizzardWindCharacterComponent];
 
     /// <summary>The actors of a round the server brings to a raid.</summary>
     /// <param name="round">The round configuration, or null for none.</param>

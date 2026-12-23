@@ -4,7 +4,6 @@ using Ares.Raid.World.Actors;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
-using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Players;
@@ -13,42 +12,18 @@ namespace Ares.Raid.World.Players;
 /// The cold a map condition brings to a raid (<see cref="RoundConfiguration.Cold"/>): it follows where each player stands,
 /// indoors or outdoors, and hurts those who freeze.
 /// </summary>
-public sealed class RoundCold
+/// <param name="exposure">How the round's cold works.</param>
+/// <param name="indoors">The raid's indoor boxes.</param>
+/// <param name="damage">Where the damage goes.</param>
+/// <param name="names">The game's names: the damage tag clients are shown.</param>
+public sealed class RoundCold(ColdExposure exposure, IndoorSpaces indoors, PlayerDamageLog damage, ResolvedGameNames names)
 {
     private const string SourceName = "cold";
 
-    // Height above the feet of the point that decides whether a character is indoors: its capsule's centre.
-    private const double StandingCentre = 92;
-    private const double CrouchedCentre = 60;
-
-    private readonly ColdExposure _exposure;
-    private readonly IndoorSpaces _indoors;
-    private readonly PlayerDamageLog _damage;
-    private readonly ResolvedGameNames _names;
-
-    private RoundCold(ColdExposure exposure, IndoorSpaces indoors, PlayerDamageLog damage, ResolvedGameNames names)
-    {
-        _exposure = exposure;
-        _indoors = indoors;
-        _damage = damage;
-        _names = names;
-    }
-
-    /// <summary>The cold of a round.</summary>
-    /// <param name="round">The round configuration.</param>
-    /// <param name="gameData">The game data: the map's indoor boxes and the damage tag clients are shown.</param>
-    /// <param name="activeDataLayers">The raid's active data layers.</param>
-    /// <param name="damage">Where the damage goes.</param>
-    /// <returns>The cold, or null when the round has none.</returns>
-    public static RoundCold? Of(RoundConfiguration round, RaidGameData gameData, IReadOnlyCollection<string> activeDataLayers, PlayerDamageLog damage)
-    {
-        ArgumentNullException.ThrowIfNull(round);
-        ArgumentNullException.ThrowIfNull(gameData);
-        ArgumentNullException.ThrowIfNull(damage);
-        return round.Cold is { } exposure
-            ? new RoundCold(exposure, new IndoorSpaces(gameData.Map.IndoorVolumes, activeDataLayers), damage, gameData.Data.Names)
-            : null;
-    }
+    private readonly ColdExposure _exposure = exposure ?? throw new ArgumentNullException(nameof(exposure));
+    private readonly IndoorSpaces _indoors = indoors ?? throw new ArgumentNullException(nameof(indoors));
+    private readonly PlayerDamageLog _damage = damage ?? throw new ArgumentNullException(nameof(damage));
+    private readonly ResolvedGameNames _names = names ?? throw new ArgumentNullException(nameof(names));
 
     /// <summary>The state of a player who joins the raid.</summary>
     /// <param name="vitals">Their character's vitals.</param>
@@ -67,8 +42,7 @@ public sealed class RoundCold
             return;
         }
 
-        double centre = motion.Character?.MovementStance == CharacterStance.Crouch ? CrouchedCentre : StandingCentre;
-        Vector3D body = motion.Position with { Z = motion.Position.Z + centre };
+        Vector3D body = IndoorSpaces.BodyOf(motion.Position, motion.Character?.OnCrouchedCapsule ?? false);
         for (int executions = cold.Advance(_indoors.IsIndoors(body), spawnedAt, now); executions > 0; executions--)
         {
             _ = _damage.Apply(player, new PlayerHit([new PlayerDamagePart(ArcDamageType.ArmorBypass, FreezingEffect.Damage)], null), SourceName,

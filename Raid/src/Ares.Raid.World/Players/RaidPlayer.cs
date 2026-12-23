@@ -114,6 +114,9 @@ public sealed class RaidPlayer
     /// <summary>What the cold of the raid's map condition does to the character; null in a raid without it.</summary>
     public PlayerCold? Cold { get; internal set; }
 
+    /// <summary>What the wind of the raid's map condition does to the character's shield; null in a raid without it.</summary>
+    public WindShieldDrain? WindDrain { get; internal set; }
+
     /// <summary>The healing items' effects running on the character.</summary>
     public PlayerHealing Healing { get; }
 

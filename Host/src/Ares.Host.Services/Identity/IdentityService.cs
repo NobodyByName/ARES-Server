@@ -98,7 +98,9 @@ public sealed class IdentityService(HostSettings settings, AccountDirectory acco
             flags[flag] = enabled;
         }
 
+        // Nor is the flag of the wind's calm phases, which the raids move the characters by.
         flags[ClientFeatureFlagNames.SkillTreeRevamp] = true;
+        flags[ClientFeatureFlagNames.VariableWind] = true;
         Dictionary<string, string> body = flags.ToDictionary(flag => ManifestKeys.GameFlagPrefix + flag.Key, flag => flag.Value ? "true" : "false", StringComparer.Ordinal);
         return new ManifestResponse(id, buildId, request.PlaytestId ?? 0, contentHash, contentHash, body, body, now, now - 3600, now + 86400);
     }

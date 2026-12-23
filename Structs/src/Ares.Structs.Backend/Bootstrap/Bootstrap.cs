@@ -54,6 +54,12 @@ public static class ClientFeatureFlagNames
 
     /// <summary>Repairing items during a raid.</summary>
     public const string FieldRepair = "field_repair";
+
+    /// <summary>
+    /// The calm phases of a wind storm. With it off, the client takes the wind for strong all the time and moves its character
+    /// that way, which the raid server must do the same way.
+    /// </summary>
+    public const string VariableWind = "turbulence_variable_wind_intensity";
 }
 
 /// <summary>Request of <c>POST /v1/shared/build/v2/latest</c>.</summary>

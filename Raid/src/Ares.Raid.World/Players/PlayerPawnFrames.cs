@@ -290,11 +290,16 @@ internal sealed partial class PlayerPawnFrames
         {
             WorldActor pawn = raid.State.Actor(actors.Pawn);
             double yaw = pawn.Rotation.Yaw * Math.PI / 180;
-            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, new PawnMotion(pawn.Location, Yaw: yaw) { Cold = cold }, focus,
-                member.Inventory.InitialBlackboard, member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
-                emptySlots: member.Weapons.EmptyItemSlots(frame), skills: member.Skills.InFrames);
+            long timeOffset = TimeOffsetAt(raid, frame, now);
+            PawnMotion spawned = new(pawn.Location, Yaw: yaw) { Cold = cold, Wind = raid.Hazards.WindOn(pawn.Location, raid.WorldSeconds(now)) };
+            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, spawned, focus, member.Inventory.InitialBlackboard, member.Weapons.Variables(frame, weaponObjects),
+                timeOffset, emptySlots: member.Weapons.EmptyItemSlots(frame), skills: member.Skills.InFrames);
             Movement = new PlayerMovement(raid.GameData.Data, raid.GameData.Map, frame, pawn.Location, yaw, raid.Collision, stamina: member.Stamina, left: member.StaminaLeft,
-                skills: SkilledCharacter.Movement(member.Skills));
+                skills: SkilledCharacter.Movement(member.Skills))
+            {
+                Wind = raid.Hazards.Wind,
+                TimeOffset = timeOffset,
+            };
         }
         else
         {
@@ -602,6 +607,7 @@ internal sealed partial class PlayerPawnFrames
             Yaw = yaw,
             ShoulderSwapped = Movement?.Latest.ShoulderSwapped ?? false,
             Stamina = Movement?.Latest.Stamina ?? StaminaState.Full(member.Stamina),
+            Wind = raid.Hazards.WindOn(position, raid.WorldSeconds(now)),
         };
         ColdLevels? cold = member.Cold?.Levels;
         IReadOnlyDictionary<int, PendulumSlot> resting = PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest) { Cold = cold }, 0,
@@ -734,6 +740,11 @@ internal sealed partial class PlayerPawnFrames
             ? current + (PawnBlackboard.TimeOffsetStep * ((ideal - current) / PawnBlackboard.TimeOffsetStep))
             : ideal - (ideal % PawnBlackboard.TimePerTick);
         TimeOffset = offset;
+        if (Movement is { } movement)
+        {
+            movement.TimeOffset = offset;
+        }
+
         return offset;
     }
 

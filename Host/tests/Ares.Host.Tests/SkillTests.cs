@@ -293,17 +293,23 @@ public sealed class SkillTests : IDisposable
     }
 
     [Fact]
-    public void The_manifest_turns_the_revamped_tree_on_and_lets_the_operator_turn_resets_and_field_repairs_off()
+    public void The_manifest_keeps_the_flags_the_raids_count_on_and_lets_the_operator_turn_resets_and_field_repairs_off()
     {
         const string Revamp = "gameflags.enable_skilltree_revamp";
+        const string Wind = "gameflags.turbulence_variable_wind_intensity";
         const string Resets = "gameflags.enable_skilltree_reset_ui";
         const string Repairs = "gameflags.field_repair";
-        Assert.Equal(("true", "true", "true"), Flags([]));
-        Assert.Equal(("true", "false", "false"),
-            Flags(new Dictionary<string, bool> { ["enable_skilltree_revamp"] = false, ["enable_skilltree_reset_ui"] = false, ["field_repair"] = false }));
+        Assert.Equal(("true", "true", "true", "true"), Flags([]));
+        Assert.Equal(("true", "true", "false", "false"), Flags(new Dictionary<string, bool>
+        {
+            ["enable_skilltree_revamp"] = false,
+            ["turbulence_variable_wind_intensity"] = false,
+            ["enable_skilltree_reset_ui"] = false,
+            ["field_repair"] = false,
+        }));
         return;
 
-        (string Revamp, string Resets, string Repairs) Flags(Dictionary<string, bool> operatorFlags)
+        (string Revamp, string Wind, string Resets, string Repairs) Flags(Dictionary<string, bool> operatorFlags)
         {
             HostSettings settings = new()
             {
@@ -316,7 +322,7 @@ public sealed class SkillTests : IDisposable
             };
             IdentityService identity = new(settings, new AccountDirectory(_database.Store, TimeProvider.System), TimeProvider.System);
             IReadOnlyDictionary<string, string> body = identity.Manifest(new ManifestRequest(null, null, null, null, null, null), "").NonPartitioningBody;
-            return (body[Revamp], body[Resets], body[Repairs]);
+            return (body[Revamp], body[Wind], body[Resets], body[Repairs]);
         }
     }
 

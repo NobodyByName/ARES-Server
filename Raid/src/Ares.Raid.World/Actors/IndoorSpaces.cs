@@ -12,6 +12,10 @@ public sealed class IndoorSpaces
     // Side of a grid square, in centimetres: most boxes are a room or a house.
     private const double SquareSize = 2000;
 
+    // Height above the feet of the point that decides whether a character is indoors: its capsule's centre.
+    private const double StandingCentre = 92;
+    private const double CrouchedCentre = 60;
+
     private readonly Dictionary<(int X, int Y), IndoorVolumePlacement[]> _squares;
 
     /// <summary>Indexes the boxes a raid has.</summary>
@@ -44,6 +48,12 @@ public sealed class IndoorSpaces
 
         _squares = squares.ToDictionary(square => square.Key, square => square.Value.ToArray());
     }
+
+    /// <summary>The point that decides whether a character is indoors.</summary>
+    /// <param name="feet">Where it stands.</param>
+    /// <param name="crouched">Whether its capsule is the crouched one.</param>
+    /// <returns>The point to ask <see cref="IsIndoors"/> for.</returns>
+    public static Vector3D BodyOf(Vector3D feet, bool crouched) => feet with { Z = feet.Z + (crouched ? CrouchedCentre : StandingCentre) };
 
     /// <summary>Whether a point is indoors.</summary>
     /// <param name="point">World location, in centimetres.</param>

@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Ares.Raid.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../Ares.Raid.Transport/Ares.Raid.Transport.csproj" />
     <ProjectReference Include="../../../Common/src/Ares.Common.Game/Ares.Common.Game.csproj" />
     <ProjectReference Include="../../../Common/src/Ares.Common.GameData/Ares.Common.GameData.csproj" />

@@ -123,13 +123,14 @@ public sealed class PlayerColdTests
     }
 
     [Fact]
-    public void Snowblind_brings_its_cold_without_the_wind_the_server_does_not_know()
+    public void Snowblind_brings_its_cold_and_shows_its_wind_without_being_pushed_by_it()
     {
         RoundConfiguration snowblind = TestGameData.Data.MapConditions["Blizzard"];
-        Assert.Equal(2, snowblind.Actors!.Count);
-        Assert.Equal("BP_BlizzardColdEffect_C", Assert.Single(WorldState.KnownActors(snowblind)).Class.Split('.')[1]);
-        Assert.Equal("/Script/Angelscript.ColdSnapCharacterComponent", Assert.Single(WorldState.KnownComponents(snowblind)));
-        Assert.Empty(WorldState.KnownActors(TestGameData.Data.MapConditions["WindStorm"]));
+        Assert.Equal(["/Script/Angelscript.BlizzardWind", "/Script/Angelscript.ColdSnapActor"],
+            WorldState.KnownActors(snowblind).Select(actor => actor.ScriptClass).Order(StringComparer.Ordinal));
+        Assert.Equal(["/Script/Angelscript.BlizzardWindCharacterComponent", "/Script/Angelscript.ColdSnapCharacterComponent"],
+            WorldState.KnownComponents(snowblind).Order(StringComparer.Ordinal));
+        Assert.Null(snowblind.Wind);
     }
 
     [Fact]

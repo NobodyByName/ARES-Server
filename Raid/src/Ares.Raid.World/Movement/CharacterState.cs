@@ -137,6 +137,17 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     /// </summary>
     public DownedCharacter? Downed { get; init; }
 
+    /// <summary>The wind the tick moved the character in, or null in a raid without a wind storm.</summary>
+    public CharacterWind? Wind { get; init; }
+
+    /// <summary>
+    /// Whether the character's capsule is the crouched one, which it is in a slide too. A downed character can lie on it while
+    /// its movement state stands.
+    /// </summary>
+    public bool OnCrouchedCapsule => Downed is { Exited: false } down
+        ? down.Crouched
+        : Stance is CharacterStance.Crouch or CharacterStance.Slide || MovementStance == CharacterStance.Crouch;
+
     /// <summary>The graph-state tags of the character's carried load (<see cref="MovementModifiers.GraphTags"/>).</summary>
     public ulong LoadTags { get; init; }
 

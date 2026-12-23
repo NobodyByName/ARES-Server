@@ -166,6 +166,15 @@ public sealed class PlayerMovement
         double tolerance = PositionTolerance, MovementSkills? skills = null) =>
         new(data, map, frame, state, yaw, collision, tolerance, skills);
 
+    /// <summary>The raid's wind storm, which pushes the character, or null for none.</summary>
+    public StormWind? Wind { get; init; }
+
+    /// <summary>
+    /// What the client adds to a frame's simulation time to get the raid's world time (<see cref="PawnBlackboard.TimeOffsetField"/>),
+    /// by which it reads the wind.
+    /// </summary>
+    public long TimeOffset { get; set; }
+
     // Input frames a tick reads besides its own: the reported positions around it and the next frame's weapon controls.
     [Flags]
     private enum Inputs : byte
@@ -549,6 +558,12 @@ public sealed class PlayerMovement
         }
 
         CharacterState previous = _simulation.State;
+        if (Wind is not null)
+        {
+            _simulation.Blow(Wind.On(previous.Body?.Position ?? previous.Position, previous.OnCrouchedCapsule,
+                (((double)frame * PawnBlackboard.TimePerTick) + TimeOffset) / PawnBlackboard.TimePerSecond));
+        }
+
         // The Snap Hook item ticks before the movement node; its move target may start a pull this tick.
         _simulation.StepSnapHookItem(SnapHookControls.From(heldItem?.SnapHookReady ?? false, input.Weapon(frame), _yaw, input.Pitch(frame) ?? 0,
             input.CameraOffset(frame)), frame);
