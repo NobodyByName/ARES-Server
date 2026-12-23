@@ -38,7 +38,9 @@ internal static class ExtractionModelReader
             StandardInteractionDefaults.NoHoldStartedTime,
             ExtractionDefaults.NoExtractionStartedTime,
             Seconds(type.ClosingAnimation),
-            type.Kind == ExtractionPointKind.Metro ? MetroArrivalSeconds(sources, classDefault) + Seconds(ExtractionMembers.MetroArrivalAnimation) : 0,
+            type.Kind == ExtractionPointKind.Metro ? MetroArrivalSeconds(sources, classDefault) + Seconds(ExtractionMembers.MetroArrivalAnimation)
+                : fan is not null ? fan.BrakeDelaySeconds + fan.StopSeconds
+                : 0,
             fan,
             [.. type.Buttons.Select(button => Button(sources, Component(button.Component), button))]);
 

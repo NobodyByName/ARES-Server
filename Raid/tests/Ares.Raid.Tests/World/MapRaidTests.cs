@@ -4,7 +4,10 @@ using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
@@ -29,9 +32,10 @@ public sealed class MapRaidTests
         MapCollision collision = MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem);
 
         // The raid's own world: many starts stand in tunnels of a data layer.
-        CollisionWorld world = new ScriptedPlayer(gameData: data, collision: collision).Raid.Collision!;
+        RaidWorld raid = new ScriptedPlayer(gameData: data, collision: collision).Raid;
+        CollisionWorld world = raid.Collision!;
         PlayableAreaPlacement area = Assert.Single(data.Map.PlayableAreas);
-        IReadOnlyList<PlayerStart> starts = Spawns.Eligible(data.Map, data.Map.Rounds[0]);
+        IReadOnlyList<PlayerStart> starts = Spawns.Eligible(data.Map, data.Map.Rounds[0], raid.ActiveDataLayers);
 
         Assert.True(starts.Count >= 5, $"{starts.Count} player starts");
         List<string> outside = [];
@@ -94,6 +98,66 @@ public sealed class MapRaidTests
 
     [Theory]
     [MemberData(nameof(Maps))]
+    public void The_character_is_registered_to_the_playable_area_of_its_map(string name)
+    {
+        ScriptedPlayer session = Playing(name);
+        RaidWorld raid = session.Raid;
+        BitWriter registration = new();
+        raid.State.PlayableAreaRegistration(session.Player).Write(registration);
+
+        int opened = session.Sent.FindIndex(bunch => bunch is { Channel: ChannelLayout.PlayableArea, Opened: true });
+        int registered = session.Sent.FindIndex(bunch => bunch is { Channel: ChannelLayout.Pawn, Opened: false, PackageExports: false }
+            && bunch.PayloadBits == registration.Length && bunch.Payload.AsSpan().SequenceEqual(registration.ToArray()));
+
+        Assert.InRange(opened, 0, registered - 1);
+    }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void A_way_out_closes_with_its_level_and_opens_again_with_it(string name)
+    {
+        ScriptedPlayer session = Playing(name);
+        MapData map = session.Raid.GameData.Map;
+        string[] cells = [.. map.ExtractionPoints.Select(point => point.Cell).Concat(map.Hatches.Select(hatch => hatch.Cell).OfType<string>())
+            .Where(cell => cell != map.MapPackage).Distinct()];
+        int points = map.ExtractionPoints.Count(point => !cells.Contains(point.Cell));
+        int hatches = map.Hatches.Count(hatch => hatch.Cell is null || !cells.Contains(hatch.Cell));
+
+        session.ReportVisible([.. cells.Select(cell => (cell, false, false))]);
+        Serve(200);
+        Assert.Equal((points, hatches), (session.Channels.ExtractionPointsReady, session.Channels.HatchesReady));
+
+        session.ReportVisible([.. cells.Select(cell => (cell, true, false))]);
+        Serve(210);
+        Assert.Equal((map.ExtractionPoints.Length, map.Hatches.Length), (session.Channels.ExtractionPointsReady, session.Channels.HatchesReady));
+        return;
+
+        void Serve(double from)
+        {
+            for (double at = from; at < from + 10; at += 0.5)
+            {
+                session.Service(at);
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void An_airshaft_opens_only_once_its_fan_stands_still(string name)
+    {
+        RaidWorld raid = new ScriptedPlayer(gameData: Load(name)).Raid;
+        foreach (ExtractionPoint point in raid.Extraction.Points.Where(point => point.Model.Fan is not null))
+        {
+            int button = point.Model.Buttons.ToList().FindIndex(candidate => candidate.Role == ExtractionButtonRole.Summon);
+            Assert.NotNull(raid.ExtractionStates.Call(point.Index, button, 1, 100));
+            double still = 100 + point.Model.Fan!.BrakeDelaySeconds + point.Model.Fan.StopSeconds;
+            raid.ExtractionStates.Advance(still - 0.1);
+            Assert.Equal(ExtractionState.Arriving, raid.ExtractionStates.Get(point.Index).State);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
     public void Every_extraction_point_takes_the_player_who_calls_it_out(string name)
     {
         RaidGameData data = Load(name);
@@ -117,13 +181,40 @@ public sealed class MapRaidTests
         }
     }
 
-    // A player of a raid on the map who has every level with a way out, standing where they spawned or at a given place.
+    [Fact]
+    public void The_barriers_of_a_metro_station_come_down_when_it_shuts_down()
+    {
+        ScriptedPlayer session = Playing(GameNames.Maps.BuriedCity);
+        RaidWorld raid = session.Raid;
+        Dictionary<string, int[]> barriers = raid.GameData.Map.Doors.Index().Where(door => door.Item.MetroTag is not null)
+            .GroupBy(door => door.Item.MetroTag!, door => door.Index).ToDictionary(group => group.Key, group => group.ToArray());
+        ExtractionPoint[] stations = [.. raid.Extraction.Points.Where(point => point.Placement.MetroTag is not null)];
+        Assert.Equal(barriers.Keys.Order(StringComparer.Ordinal), stations.Select(point => point.Placement.MetroTag!).Order(StringComparer.Ordinal));
+
+        double now = raid.Clock();
+        HashSet<int> down = [];
+        foreach (ExtractionPoint station in stations)
+        {
+            Assert.Equal(down.Order(), Usable());
+            raid.ExtractionStates.ShutDown(station.Index, raid.WorldSeconds(now));
+            raid.Tick(now += 0.1);
+            down.UnionWith(barriers[station.Placement.MetroTag!]);
+        }
+
+        Assert.Equal(down.Order(), Usable());
+        return;
+
+        IEnumerable<int> Usable() => barriers.Values.SelectMany(doors => doors).Where(raid.DoorStates.Usable).Order();
+    }
+
+    // A player of a raid on the map who has every level with a way out or the playable area, standing where they spawned or at a given place.
     private static ScriptedPlayer Playing(string name, Func<RaidWorld, Vector3D>? position = null)
     {
         ScriptedPlayer session = new(gameData: Load(name));
         MapData map = session.Raid.GameData.Map;
         session.Possess();
-        string[] levels = [.. map.ExtractionPoints.Select(point => point.Cell).Concat(map.Hatches.Select(hatch => hatch.Cell).OfType<string>()).Distinct()];
+        string[] levels = [.. map.ExtractionPoints.Select(point => point.Cell).Concat(map.Hatches.Select(hatch => hatch.Cell).OfType<string>())
+            .Append(session.Raid.Imports.PlayableArea.Level).Distinct()];
         session.ReportVisible([.. levels.Where(level => level != map.MapPackage && level != session.Door.Cell).Select(level => (level, true, false))]);
         for (double at = 100; at < 125; at += 0.5)
         {

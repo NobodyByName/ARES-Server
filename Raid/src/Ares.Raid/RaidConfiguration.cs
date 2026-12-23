@@ -31,9 +31,10 @@ public sealed record RaidConfiguration
           --stop-on-input-close       Stop when standard input closes (ARES-Host keeps it open while it runs)
           --lighting <tag>            Lighting of the raid (default: picked by the map's weights)
           --loot-cull-distance <cm>   Distance within which a loot container is relevant to a player (default {RaidSettings.DefaultLootCullDistance})
-          --extraction-seconds <n>    Seconds an elevator stays ready before it leaves on its own (default {RaidSettings.DefaultExtractionSeconds})
+          --extraction-seconds <n>    Seconds an elevator, metro or airshaft stays ready before it leaves on its own (default {RaidSettings.DefaultExtractionSeconds})
           --extraction-ready-seconds <n>
-                                      Seconds from the end of an elevator's call to its doors opening (default {RaidSettings.DefaultExtractionReadySeconds})
+                                      Seconds from the end of the call of an elevator, metro or airshaft to its doors opening,
+                                      at least its arrival time (default {RaidSettings.DefaultExtractionReadySeconds})
           --exploit-trap-reset-seconds <n>
                                       Seconds a locked room's anti-exploit jets keep firing after the last player left,
                                       0 turns the trap off (default {RaidSettings.DefaultExploitTrapResetSeconds})

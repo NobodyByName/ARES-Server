@@ -23,7 +23,8 @@ server-name = "ARES-Host"
 motd = ""
 # Empty: the Steam build supported by this ARES release.
 game-build =
-# Most raids Host runs at once (one ARES-Raid process each): 0-10000.
+# Most raids Host runs at once (one ARES-Raid process each): 0-10000. A raid is on one map: with 1, players who pick
+# another map wait until the running raid is over.
 raid-capacity = 1
 
 # STORAGE AND KEYS
@@ -47,7 +48,7 @@ auth-key-file =
 raid-executable =
 session-control-token-file =
 # Most players in one raid, across every party: at least 1. A new party joins a running raid
-# that has room, else Host starts another raid.
+# on its map that has room, else Host starts another raid.
 raid-players = 16
 # Seconds after a raid's first party during which other parties may join it (0 to 600).
 raid-fill-seconds = 60
@@ -72,9 +73,10 @@ raid-maps =
 raid-lighting =
 # Distance within which a loot container is relevant to a player, in centimetres: at least 1.
 loot-cull-distance = 20000
-# Seconds an elevator stays ready (doors open) before it leaves on its own: 0 or more.
+# Seconds an elevator, metro or airshaft stays ready (doors open) before it leaves on its own: 0 or more.
 extraction-seconds = 120
-# Seconds from the end of an elevator's call to its doors opening: 0 or more.
+# Seconds from the end of the call of an elevator, metro or airshaft to its doors opening: 0 or more. A metro takes at
+# least 43 and an airshaft 48, the time its train needs to arrive or its fan to stop.
 extraction-ready-seconds = 45
 # Seconds a locked room's anti-exploit jets keep firing after the last player left the still-locked room: 0 or more,
 # 0 turns the trap off.

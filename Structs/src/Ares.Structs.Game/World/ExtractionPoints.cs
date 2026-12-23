@@ -65,8 +65,8 @@ public readonly record struct ExtractionButton(
 /// animation's default play speed.
 /// </param>
 /// <param name="ArrivalSeconds">
-/// Seconds from the call until a metro station's train has stopped: the doors cannot open earlier. 0 for the other kinds,
-/// whose arrival has no such end.
+/// Seconds from the call until a metro station's train or an airshaft's fan stands still: the doors cannot open earlier.
+/// 0 for the other kinds, whose arrival has no such end.
 /// </param>
 /// <param name="Fan">The times of its fan, or null when it has none.</param>
 /// <param name="Buttons">Its buttons, in <see cref="ExtractionPointClass.Buttons"/> order.</param>

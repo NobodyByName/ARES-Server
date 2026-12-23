@@ -60,9 +60,10 @@ internal static class HostOptions
     internal static HostOption RaidLighting { get; } = new("raid-lighting", "<tag>", "Lighting of every raid whose map has it", DefaultNote: "picked by the map's weights");
     internal static HostOption LootCullDistance { get; } = new("loot-cull-distance", "<cm>", "Distance within which a loot container is relevant to a player",
         Text(RaidSettings.DefaultLootCullDistance));
-    internal static HostOption ExtractionSeconds { get; } = new("extraction-seconds", "<n>", "Seconds an elevator stays ready before it leaves on its own",
+    internal static HostOption ExtractionSeconds { get; } = new("extraction-seconds", "<n>", "Seconds an elevator, metro or airshaft stays ready before it leaves on its own",
         Text(RaidSettings.DefaultExtractionSeconds));
-    internal static HostOption ExtractionReadySeconds { get; } = new("extraction-ready-seconds", "<n>", "Seconds from the end of an elevator's call to its doors opening",
+    internal static HostOption ExtractionReadySeconds { get; } = new("extraction-ready-seconds", "<n>",
+        "Seconds from the end of the call of an elevator, metro or airshaft to its doors opening, at least its arrival time",
         Text(RaidSettings.DefaultExtractionReadySeconds));
     internal static HostOption ExploitTrapResetSeconds { get; } = new("exploit-trap-reset-seconds", "<n>",
         "Seconds a locked room's anti-exploit jets keep firing after the last player left, 0 to turn the trap off", Text(RaidSettings.DefaultExploitTrapResetSeconds));
