@@ -54,6 +54,11 @@ public readonly record struct BodyState(Vector3D Position, Vector3D Velocity, Gr
     public bool FeetUnderGround { get; init; }
 
     /// <summary>
+    /// Whether the last move on the ground ran into something too high to step onto; a character there starts no dodge roll.
+    /// </summary>
+    public bool AgainstWall { get; init; }
+
+    /// <summary>
     /// The velocity a body in the air had when its last move ran into something that stopped or turned it, or null when that
     /// move hit nothing.
     /// </summary>
@@ -215,7 +220,7 @@ public static class BodyMotion
 
         double vertical = body.Airborne ? body.Velocity.Z - (AirMovementParameters.FallAcceleration * seconds) : body.Velocity.Z;
         Vector3D motion = new(horizontal.X * seconds, horizontal.Y * seconds, body.Airborne ? vertical * seconds : 0);
-        (Vector3D position, Vector3D moved, bool blocked) = Slide(Pill.Standing, world, body.Position, motion, body.Airborne,
+        (Vector3D position, Vector3D moved, bool blocked, bool turned) = Slide(Pill.Standing, world, body.Position, motion, body.Airborne,
             GroundContactParameters.WallSpeedLossShare * wallLoss, GroundContactParameters.WallSpeedLossMaximum * wallLoss * seconds);
         Vector3D velocity = blocked
             ? new Vector3D(moved.X / seconds, moved.Y / seconds, body.Airborne ? moved.Z / seconds : vertical)
@@ -283,6 +288,7 @@ public static class BodyMotion
             LandingTicks = landingTicks,
             GroundDistance = distance,
             FeetUnderGround = under,
+            AgainstWall = turned && !body.Airborne,
             Impact = impact,
         };
     }
@@ -336,16 +342,19 @@ public static class BodyMotion
         return (speed * kept) - (height * pull);
     }
 
-    /// <summary>Whether a character has room to stand at a position: nothing blocks its standing capsule above knee height.</summary>
+    /// <summary>
+    /// Whether a crouched character has room to stand up: a ball nearly as wide as its pill moves freely from the middle of the
+    /// crouched character up by the half height of its standing capsule.
+    /// </summary>
     /// <param name="world">The level's collision.</param>
     /// <param name="feet">World position of the feet.</param>
     /// <returns>True when the character can stand up there.</returns>
     public static bool CanStand(CollisionWorld world, Vector3D feet)
     {
         ArgumentNullException.ThrowIfNull(world);
-        Pill pill = Pill.Standing;
-        Vector3D center = feet with { Z = feet.Z + pill.Center };
-        return !world.OverlapCapsule(center, System.Numerics.Quaternion.Identity, GroundContactParameters.PillRadius, pill.HalfHeight, Blocking);
+        Vector3D middle = feet with { Z = feet.Z + GroundContactParameters.CrouchedHalfHeight };
+        Vector3D raised = middle with { Z = middle.Z + PlayerStartCapsule.Group.HalfHeight };
+        return world.SweepSphere(middle, raised, GroundContactParameters.StandingRoomRadius, Blocking) is null;
     }
 
     /// <summary>The ground under a position: probes from knee height down to the ground reach, fitted to a plane.</summary>
@@ -438,14 +447,16 @@ public static class BodyMotion
     // Moves the feet by a motion, turning it along each surface that blocks the character's capsule above knee height.
     // On the ground only the horizontal part of a surface turns the motion; the feet's height is the ground's. The
     // distance moved leaves out what pushing the capsule out of a surface added, so it is never longer than the motion.
-    // On the ground the motion along the first surface loses a share of its length, up to a most.
-    private static (Vector3D Position, Vector3D Moved, bool Blocked) Slide(Pill pill, CollisionWorld world, Vector3D feet, Vector3D motion, bool airborne,
+    // On the ground the motion along the first surface loses a share of its length, up to a most. A surface over or under the
+    // capsule blocks a walk without turning it.
+    private static (Vector3D Position, Vector3D Moved, bool Blocked, bool Turned) Slide(Pill pill, CollisionWorld world, Vector3D feet, Vector3D motion, bool airborne,
         double lossShare, double mostLost)
     {
         Double3 position = Double3.From(feet);
         Double3 remaining = Double3.From(motion);
         Double3 pushed = default;
         bool blocked = false;
+        bool turned = false;
         bool slid = false;
         for (int pass = 0; pass < SlidePasses && remaining.LengthSquared() > Skin * Skin; pass++)
         {
@@ -471,6 +482,7 @@ public static class BodyMotion
                 normal = normal.Normalized();
             }
 
+            turned = true;
             if (hit.StartPenetrating)
             {
                 Double3 push = normal * (hit.PenetrationDepth + Skin);
@@ -494,6 +506,6 @@ public static class BodyMotion
         }
 
         Vector3D end = position.ToVector3D();
-        return (end, new Vector3D(end.X - feet.X - pushed.X, end.Y - feet.Y - pushed.Y, end.Z - feet.Z - pushed.Z), blocked);
+        return (end, new Vector3D(end.X - feet.X - pushed.X, end.Y - feet.Y - pushed.Y, end.Z - feet.Z - pushed.Z), blocked, turned);
     }
 }

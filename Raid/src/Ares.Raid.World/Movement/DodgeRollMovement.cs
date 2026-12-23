@@ -33,11 +33,12 @@ public static class DodgeRollMovement
     /// <param name="input">Movement axes and buttons of the tick.</param>
     /// <param name="inAir">Whether the character is off the ground.</param>
     /// <param name="blocked">Whether an ability blocks rolling.</param>
+    /// <param name="againstWall">Whether the character runs into something too high to step onto.</param>
     /// <returns>True when the roll starts after this tick.</returns>
-    public static bool CanStart(MovementInput input, bool inAir, bool blocked = false)
+    public static bool CanStart(MovementInput input, bool inAir, bool blocked = false, bool againstWall = false)
     {
         float strength = MathF.Abs(Axis(input.Forward)) + MathF.Abs(Axis(input.Right));
-        return input.DodgeRollPressed && !inAir && !blocked && strength > DodgeRollParameters.EntryInputThreshold;
+        return input.DodgeRollPressed && !inAir && !blocked && !againstWall && strength > DodgeRollParameters.EntryInputThreshold;
     }
 
     /// <summary>The roll variant for the character's state when the roll starts.</summary>

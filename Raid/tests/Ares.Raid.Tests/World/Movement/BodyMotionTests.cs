@@ -370,6 +370,90 @@ public sealed class BodyMotionTests
     }
 
     [Fact]
+    public void A_character_starts_no_dodge_roll_while_it_runs_into_a_wall()
+    {
+        CollisionWorld world = World();
+        CharacterSimulation simulation = new(TestGameData.Data, AtTheWall(world, 0).Position, world: world);
+
+        // Straight into the wall, then a roll press that still pushes into it.
+        for (uint frame = 1; frame <= 5; frame++)
+        {
+            Head(simulation, frame, Math.PI / 2, MovementButtons.None);
+        }
+
+        CharacterState refused = Head(simulation, 6, Math.PI / 2, MovementButtons.DodgeRoll);
+        Assert.True(refused.Body!.Value.AgainstWall);
+        Assert.Null(refused.Roll);
+
+        // Two ticks away from the wall, the same press rolls.
+        Head(simulation, 7, -Math.PI / 2, MovementButtons.None);
+        Head(simulation, 8, -Math.PI / 2, MovementButtons.None);
+        CharacterState rolled = Head(simulation, 9, -Math.PI / 2, MovementButtons.DodgeRoll);
+        Assert.False(rolled.Body!.Value.AgainstWall);
+        Assert.NotNull(rolled.Roll);
+    }
+
+    [Theory]
+    [InlineData(-500, CharacterStance.Crouch)]
+    [InlineData(1500, CharacterStance.Stand)]
+    public void After_a_dodge_roll_a_character_stands_up_only_where_there_is_room(double y, CharacterStance expected)
+    {
+        // A floor at height 0 and, over y below 0, a ceiling 130 above it.
+        CollisionWorld world = ScriptedClient.World((new Vector3D(0, 0, -10), new Vector3(4000, 4000, 10)),
+            (new Vector3D(0, -1000, 140), new Vector3(4000, 1000, 10)));
+        CharacterSimulation simulation = new(TestGameData.Data, new Vector3D(-2000, y, 0), world: world);
+        Head(simulation, 1, 0, MovementButtons.None);
+        uint frame = 2;
+        CharacterState state = Head(simulation, frame++, 0, MovementButtons.DodgeRoll);
+        Assert.NotNull(state.Roll);
+        while (state.Roll is not null && frame < 100)
+        {
+            state = Head(simulation, frame++, 0, MovementButtons.PreviousDodgeRoll);
+        }
+
+        Assert.Null(state.Roll);
+        Assert.Equal(expected, state.MovementStance);
+        Assert.Equal(expected, state.Stance);
+
+        // The crouch the roll left is not the crouch button's.
+        Assert.Equal(expected == CharacterStance.Crouch, state.CrouchLatched);
+        Assert.Equal(0ul, state.GraphFlags(TestGameData.Data) & TestGameData.Data.Names.GraphTags.AbilityCrouch.Mask);
+    }
+
+    [Fact]
+    public void A_character_at_a_wall_stands_up_but_one_inside_it_stays_crouched()
+    {
+        CollisionWorld world = World();
+        Vector3D touching = AtTheWall(world, 0).Position;
+
+        // At the wall, also with a report rounded towards it; and a centimetre inside.
+        Assert.True(BodyMotion.CanStand(world, touching));
+        Assert.True(BodyMotion.CanStand(world, touching with { Y = touching.Y + 0.4 }));
+        Assert.False(BodyMotion.CanStand(world, touching with { Y = touching.Y + 1 }));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_crouch_at_a_wall_ends_with_the_button(bool pushing)
+    {
+        CollisionWorld world = World();
+        CharacterSimulation simulation = new(TestGameData.Data, AtTheWall(world, 0).Position, world: world);
+        MovementButtons pressed = MovementButtons.Crouch;
+        for (uint frame = 1; frame <= 20; frame++)
+        {
+            Assert.Equal(CharacterStance.Crouch, Go(frame, pressed).MovementStance);
+            pressed = MovementButtons.Crouch | MovementButtons.PreviousCrouch;
+        }
+
+        Assert.Equal(CharacterStance.Stand, Go(21, MovementButtons.PreviousCrouch).MovementStance);
+        return;
+
+        CharacterState Go(uint frame, MovementButtons buttons) =>
+            pushing ? Head(simulation, frame, Math.PI / 2, buttons) : Step(simulation, frame, buttons);
+    }
+
+    [Fact]
     public void A_requested_vault_over_a_low_wall_runs_its_path_and_hands_back_to_movement_in_the_air()
     {
         // A floor at height 0 and a wall 115 high and 20 thick across the way, 90 ahead of the character.
@@ -454,6 +538,11 @@ public sealed class BodyMotionTests
     private static CharacterState Walk(CharacterSimulation simulation, uint frame, ulong claims) =>
         simulation.StepOnGround(new CharacterInput(frame, claims), new MovementInput(frame, 126, 0, MovementButtons.None), 0, PawnBlackboard.TickSeconds,
             GroundMovementParameters.Unarmed, steerAboveMaximum: true, fixBrakingOvershoot: true, vaults: TestGameData.Data.Movement.Vaults(armed: false, exhausted: false));
+
+    // A tick with the stick held forward, heading this way.
+    private static CharacterState Head(CharacterSimulation simulation, uint frame, double yaw, MovementButtons buttons) =>
+        simulation.StepOnGround(new CharacterInput(frame, 0), new MovementInput(frame, 126, 0, buttons), yaw, PawnBlackboard.TickSeconds,
+            GroundMovementParameters.Unarmed, steerAboveMaximum: true, fixBrakingOvershoot: true);
 
     private static CharacterState Step(CharacterSimulation simulation, uint frame, MovementButtons buttons) =>
         simulation.StepOnGround(new CharacterInput(frame, 0), new MovementInput(frame, 0, 0, buttons), 0, PawnBlackboard.TickSeconds,

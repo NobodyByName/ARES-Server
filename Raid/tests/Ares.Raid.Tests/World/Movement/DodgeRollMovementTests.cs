@@ -17,6 +17,7 @@ public sealed class DodgeRollMovementTests
         Assert.False(DodgeRollMovement.CanStart(s_press with { Forward = 0 }, inAir: false));
         Assert.False(DodgeRollMovement.CanStart(s_press, inAir: true));
         Assert.False(DodgeRollMovement.CanStart(s_press, inAir: false, blocked: true));
+        Assert.False(DodgeRollMovement.CanStart(s_press, inAir: false, againstWall: true));
         Assert.False(DodgeRollMovement.CanStart(s_press with { Forward = 6, Right = -6 }, inAir: false));
         Assert.True(DodgeRollMovement.CanStart(s_press with { Forward = 7, Right = -6 }, inAir: false));
     }

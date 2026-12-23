@@ -646,7 +646,7 @@ public sealed class PlayerMovement
                         // In the air the vertical speed the reports show; on the ground the body's own, which follows the ground.
                         // The horizontal speed stays the movement's own.
                         BodyState placed = BodyMotion.Start(_collision, reported, body.Velocity with { Z = vertical });
-                        placed = placed.Airborne ? placed : placed with { Velocity = body.Velocity };
+                        placed = placed.Airborne ? placed : placed with { Velocity = body.Velocity, AgainstWall = body.AgainstWall };
                         state = _simulation.Reseat(placed with { Jumping = placed.Airborne && (body.Jumping || placed.Jumping), JumpRequestedAt = body.JumpRequestedAt });
                         reseeded = Count(frame, body, input.Position(frame), reported);
                         break;

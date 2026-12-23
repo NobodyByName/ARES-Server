@@ -184,8 +184,12 @@ public sealed partial class CharacterSimulation
         bool rollRunning = State.Roll is not null && State.RollExitTicks == 0;
         bool recovering = State is { Landing: not null, LandingFinished: false, LandingBlend.Total: 0 };
 
+        // A dodge roll crouches the character, which stands up in the ticks that blend out of the roll where there is room.
+        bool leavingRoll = State is { Roll: not null, RollExitTicks: > 0 };
+        bool wasCrouched = State.MovementStance == CharacterStance.Crouch || leavingRoll;
+
         // A crouched character only jumps where it can stand up.
-        bool jump = movement.JumpPressed && loaded is not { JumpBlocked: true } && !rollRunning && !recovering && (State.MovementStance != CharacterStance.Crouch || CanStand());
+        bool jump = movement.JumpPressed && loaded is not { JumpBlocked: true } && !rollRunning && !recovering && (!wasCrouched || CanStand(position));
         BodyState? body = _world is not null && State.Body is { } previousBody ? BodyMotion.Begin(previousBody, input.Frame, jump) : null;
         bool airborne = body is { Airborne: true };
 
@@ -220,7 +224,7 @@ public sealed partial class CharacterSimulation
         bool leavingSprint = slideStarted is not null && State.Slide is not { Ticks: > 0 };
         // Releasing crouch stands the character up only where there is room to stand.
         bool crouchHeld = movement.Buttons.HasFlag(MovementButtons.Crouch);
-        bool crouching = !leavingSprint && (crouchHeld || (State.MovementStance == CharacterStance.Crouch && !airborne && !CanStand()));
+        bool crouching = !leavingSprint && (crouchHeld || (wasCrouched && !airborne && !CanStand(position)));
         if (crouching)
         {
             parameters = crouched ?? GroundMovementParameters.Crouched;
@@ -364,7 +368,7 @@ public sealed partial class CharacterSimulation
                 rollExit = State.RollExitTicks + 1 < DodgeRollParameters.ExitBlendTicks ? State.RollExitTicks + 1 : 0;
                 roll = rollExit > 0 ? ending : null;
                 break;
-            case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified):
+            case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified, againstWall: body is { AgainstWall: true }):
                 // The tick of the press keeps its ground or slide movement; the roll steps from the next tick and ends a slide.
                 roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting, State.Exhausted, loaded is { HeavyRoll: true }, _skills.QuickRoll), movement, yaw, velocity, yaw);
                 rollNode = RollNodeStep.Start;
@@ -395,8 +399,11 @@ public sealed partial class CharacterSimulation
             landing = landingBlend.Total > 0 ? ending with { Ticks = ending.Ticks + 1 } : null;
         }
 
-        // A slide leaves the character crouched; that crouch lasts until the character stands up.
-        bool crouchLatched = actionStance == CharacterStance.Slide || (crouching && State.CrouchLatched);
+        // A slide leaves the character crouched, and so does a roll it did not start crouched; that crouch lasts until the
+        // character stands up.
+        bool crouchLatched = actionStance == CharacterStance.Slide || (rollRunning
+            ? State.CrouchLatched
+            : crouching && (State.CrouchLatched || (leavingRoll && State.MovementStance != CharacterStance.Crouch)));
 
         // A wall slows a walk along it. Slides, dodge rolls, heavy landings, wall runs and the ticks that blend out of them keep their speed.
         bool walks = actionStance is CharacterStance.Stand or CharacterStance.Crouch;
@@ -942,8 +949,9 @@ public sealed partial class CharacterSimulation
         && HeavyLandingParameters.FallHeight(falling.Position.Z - falling.Ground.Height, falling.FallVelocity.Z, AirMovementParameters.FallAcceleration)
         > HeavyLandingParameters.Height;
 
-    // Whether the character, crouched where it is, has room to stand up.
-    private bool CanStand() => _world is null || State.Body is not { } body || BodyMotion.CanStand(_world, body.Position);
+    // Whether the character, crouched where it is, has room to stand up. The client decides that where it says the character
+    // is, which can be slightly deeper in a wall than the simulated body.
+    private bool CanStand(Vector3D? reported) => _world is null || State.Body is not { } body || BodyMotion.CanStand(_world, reported ?? body.Position);
 
     // A sprint only counts above the walking speed, which whatever slows the character down lowers too.
     private LocoMode Locomotion(double expected, double current, bool sprinting, bool shuffling, double walkingSpeed)

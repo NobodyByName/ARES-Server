@@ -24,6 +24,13 @@ public static class GroundContactParameters
     /// <summary>Half height of the character's capsule, caps included, while it crouches.</summary>
     public const double CrouchedHalfHeight = 60;
 
+    /// <summary>
+    /// Radius of the ball that finds out whether a crouched character has room to stand up. The client's is as wide as
+    /// <see cref="PillRadius"/>; this one is narrower by the most a reported position is rounded sideways (half of its step of
+    /// 0.76 along both axes), so that a character who merely stands at a wall is not kept crouched.
+    /// </summary>
+    public const double StandingRoomRadius = PillRadius - 0.54;
+
     /// <summary>Depth below the feet within which ground carries the character.</summary>
     public const double GroundReach = 100;
 

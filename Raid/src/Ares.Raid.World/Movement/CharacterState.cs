@@ -74,7 +74,7 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     /// <summary>Air ticks since the take-off of a jump; 0 on the ground or in a fall.</summary>
     public int JumpAirTicks { get; init; }
 
-    /// <summary>Whether the character still crouches from a slide rather than by its crouch input.</summary>
+    /// <summary>Whether the character still crouches from a slide or a dodge roll rather than by its crouch input.</summary>
     public bool CrouchLatched { get; init; }
 
     /// <summary>The ladder climb under way, while the simulation moves the character along the ladder's line.</summary>
