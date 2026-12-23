@@ -24,15 +24,17 @@ namespace Ares.Raid.World.Players;
 /// speed, and the body's item container plays the search's sound. The
 /// player takes and leaves items with the ordinary inventory requests; closing the looting menu or walking away closes the
 /// body, which keeps what was left inside, and stops the search: the items the player saw stay revealed on a reopen. One
-/// player at a time has a body open; each player searches it on their own.
+/// player at a time has a body open; each player searches it on their own. The other players hear the search.
 /// </summary>
 internal sealed class PlayerBodyLoot : IPlayerFamily
 {
     // The player's press on a body waiting for its opening (the body's owner), the bodies whose item container the client
     // has named or is being sent the name of, the open body (its owner and the container id the player sees), whether
-    // the client closed its looting menu, the search of the bodies' items, and the open body's sound the client has.
+    // the client closed its looting menu, the search of the bodies' items, the open body's sound the client has, and the
+    // sounds of the bodies others search (by the body's owner; silent when missing).
     private long? _press;
     private Dictionary<long, ReliableKey> _naming = [];
+    private Dictionary<long, (ItemContainerSoundState State, double Volume)> _heard = [];
     private (long Owner, int ItemContainer)? _open;
     private bool _closeRequested;
     private LootReveal _reveal = new();
@@ -47,6 +49,7 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
     {
         PlayerBodyLoot copy = (PlayerBodyLoot)MemberwiseClone();
         copy._naming = new Dictionary<long, ReliableKey>(_naming);
+        copy._heard = new Dictionary<long, (ItemContainerSoundState State, double Volume)>(_heard);
         copy._reveal = _reveal.Copy();
         return copy;
     }
@@ -92,6 +95,7 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
     {
         RaidWorld raid = player.Raid;
         double world = raid.WorldSeconds(now);
+        ServiceOthersSearches(player, sender, world);
         if (_press is { } pressed)
         {
             if (raid.Player(pressed) is not { Body: { } body } owner || raid.State.FindPlayer(pressed) is not { } dead || !body.Present(world))
@@ -106,6 +110,7 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
                 if (items.Count != 0 && body.TryOpen(player.Member.Id, world, items.Count))
                 {
                     Open(player, sender, owner, dead, items, now);
+                    body.PlaySearch(player.Member.Id, _sound, player.Member.LootReveal.Volume);
                     raid.Experience.Interacted(player.Member, raid.State.DownedInteractionsOf(dead).Loot, [GameNames.Interactions.LootRaider], first);
                 }
 
@@ -120,7 +125,7 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
         }
 
         RaidPlayer? openOwner = raid.Player(open.Owner);
-        bool gone = openOwner?.Body is not { } openBody || !openBody.Present(world);
+        bool gone = openOwner is not { Vanished: false, Body: { } openBody } || !openBody.Present(world);
         bool away = player.InputPosition is { } position && openOwner?.Motion is { } motion
             && Distance(position, motion.Motion.Position) > InteractionMovementParameters.StandardPromptDistance + LootInteractions.ServerPromptLeeway;
         if (gone || away || _closeRequested)
@@ -150,6 +155,33 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
         player.Raid.Player(open.Owner)?.Body?.Close(player.Member.Id, inventory.CloseWorldContainer());
         _open = null;
         _sound = ItemContainerSoundState.None;
+    }
+
+    // Plays the other players' searches of the bodies the client has, as they start, change and end.
+    private void ServiceOthersSearches(IPlayerChannelsContext player, ReliableSender sender, double world)
+    {
+        RaidWorld raid = player.Raid;
+        foreach (RaidPlayer owner in raid.Players)
+        {
+            if (owner.Vanished)
+            {
+                // The client lost the body with everything it knew of it.
+                _heard.Remove(owner.Id);
+                _naming.Remove(owner.Id);
+                continue;
+            }
+
+            if (owner.Id == player.Member.Id || owner.Body is not { } body || body.Looter == player.Member.Id
+                || _heard.GetValueOrDefault(owner.Id, PlayerBody.Silent) == body.Sound || !body.Present(world)
+                || raid.State.FindPlayer(owner.Id) is not { } dead || !player.Mapped(dead.Pawn) || !Named(player, sender, owner, dead))
+            {
+                continue;
+            }
+
+            (ItemContainerSoundState sound, double volume) = body.Sound;
+            sender.Queue(Bunches.Actor(PawnChannel(raid, owner), raid.State.BodyContainerContent(dead, null, sound, volume).Write));
+            _heard[owner.Id] = body.Sound;
+        }
     }
 
     // The client has the body's item container named; names it once.
@@ -204,6 +236,7 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
         }
 
         _sound = sound;
+        owner.Body?.PlaySearch(player.Member.Id, sound, player.Member.LootReveal.Volume);
         sender.Queue(Bunches.Actor(PawnChannel(raid, owner), raid.State.BodyContainerContent(dead, null, sound, player.Member.LootReveal.Volume).Write));
     }
 
@@ -240,7 +273,7 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
         }
 
         DownedInteractions interactions = raid.State.DownedInteractionsOf(dead);
-        if (owner.Body?.Present(raid.WorldSeconds(raid.Clock())) == true)
+        if (!owner.Vanished && owner.Body?.Present(raid.WorldSeconds(raid.Clock())) == true)
         {
             sender.Queue(Bunches.Actor(PawnChannel(raid, owner), writer =>
             {
@@ -266,7 +299,7 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
         double world = raid.WorldSeconds(raid.Clock());
         foreach (RaidPlayer other in raid.Players)
         {
-            if (other.Id != player.Member.Id && other.Body is { } body && body.Present(world) && raid.State.FindPlayer(other.Id) is { } dead
+            if (other.Id != player.Member.Id && other is { Vanished: false, Body: { } body } && body.Present(world) && raid.State.FindPlayer(other.Id) is { } dead
                 && player.Mapped(dead.Pawn) && raid.State.DownedInteractionsOf(dead).Loot == interaction)
             {
                 return other;

@@ -110,18 +110,16 @@ public sealed partial class WorldState
     /// <returns>The item container's content.</returns>
     public StableSubobjectContent BodyContainerContent(WorldPlayer player, int? containerId, ItemContainerSoundState sound, double volume = 1)
     {
-        const string SoundState = $"{PropertyNames.SoundData}.{PropertyNames.SoundState}";
-        Dictionary<string, object?> values = containerId is { } id
-            ? new Dictionary<string, object?>
-            {
-                [SoundState] = (ulong)sound,
-                [$"{PropertyNames.Content}.{PropertyNames.Id}"] = id,
-                [$"{PropertyNames.Content}.{PropertyNames.Revision}"] = (ushort)0,
-            }
-            : new Dictionary<string, object?> { [SoundState] = (ulong)sound };
-        if (!volume.Equals(1))
+        // A client keeps the volume it was sent last, which may be another looter's: every sound comes with its own.
+        Dictionary<string, object?> values = new()
         {
-            values[$"{PropertyNames.SoundData}.{PropertyNames.VolumeMultiplier}"] = volume;
+            [$"{PropertyNames.SoundData}.{PropertyNames.SoundState}"] = (ulong)sound,
+            [$"{PropertyNames.SoundData}.{PropertyNames.VolumeMultiplier}"] = volume,
+        };
+        if (containerId is { } id)
+        {
+            values[$"{PropertyNames.Content}.{PropertyNames.Id}"] = id;
+            values[$"{PropertyNames.Content}.{PropertyNames.Revision}"] = (ushort)0;
         }
 
         return new StableSubobjectContent(BodyContainerOf(player), Replication.Encode(ClassPaths.ItemContainerComponent, values, Objects([])));

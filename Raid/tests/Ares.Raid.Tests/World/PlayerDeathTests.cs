@@ -261,6 +261,83 @@ public sealed class PlayerDeathTests
     }
 
     [Fact]
+    public void The_other_players_hear_a_body_being_searched_as_loud_as_its_looter_searches()
+    {
+        (ScriptedPlayer first, ScriptedPlayer second, double at) = Two(ThreeItemLoadout());
+        ScriptedPlayer third = new(first, 44);
+        third.Possess();
+        (_, at) = third.Settle(30, at);
+        ScriptedPlayer[] players = [first, second, third];
+        at = Run(players, at + SpawnInEffect.Seconds);
+        second.Member.LootReveal = new LootRevealModifiers(Volume: 0.5);
+        Assert.True(first.Member.Vitals.Kill());
+        at = Run(players, at);
+        int channel = PawnChannel(first, 0);
+        third.Sent.Clear();
+
+        OpenBody(first, second, ref at);
+        third.Service(at += 0.1);
+        third.Service(at += 0.1);
+        Assert.Equal([ItemContainerSoundState.OpenedSearching], Heard());
+
+        // The search ends once everything is revealed, and the sound with the looter's menu.
+        third.Sent.Clear();
+        second.Service(at += 60);
+        third.Service(at += 0.1);
+        third.Service(at += 0.1);
+        Assert.Equal([ItemContainerSoundState.Opened], Heard());
+        third.Sent.Clear();
+        CloseBody(first, second, at += 0.1);
+        third.Service(at += 0.1);
+        third.Service(at += 0.1);
+        Assert.Equal([ItemContainerSoundState.None], Heard(1));
+
+        // A louder search of the same body is heard at its own volume, not the quiet one's.
+        second.Member.LootReveal = new LootRevealModifiers();
+        third.Sent.Clear();
+        OpenBody(first, second, ref at);
+        third.Service(at += 0.1);
+        third.Service(at + 0.1);
+        Assert.Equal([ItemContainerSoundState.Opened], Heard(1));
+        return;
+
+        // The sounds of the body the third player's client was sent, at a volume.
+        ItemContainerSoundState[] Heard(double volume = 0.5) =>
+        [
+            .. third.Sent.SelectMany(bunch => Enum.GetValues<ItemContainerSoundState>().Where(sound =>
+                Same(bunch, Bunches.Actor(channel, first.Raid.State.BodyContainerContent(first.Player, null, sound, volume).Write)))),
+        ];
+    }
+
+    [Fact]
+    public void A_body_that_vanishes_while_it_is_searched_closes_and_is_heard_again_once_it_shows()
+    {
+        (ScriptedPlayer first, ScriptedPlayer second, double at) = Two(ThreeItemLoadout());
+        ScriptedPlayer third = new(first, 44);
+        third.Possess();
+        (_, at) = third.Settle(30, at);
+        ScriptedPlayer[] players = [first, second, third];
+        at = Run(players, at + SpawnInEffect.Seconds);
+        Assert.True(first.Member.Vitals.Kill());
+        at = Run(players, at);
+        OpenBody(first, second, ref at);
+        at = Run(players, at);
+
+        first.Channels.Vanish(true, out _);
+        at = Run(players, at);
+        Assert.Null(second.Member.Inventory.OpenLoot);
+        Assert.Null(first.Member.Body!.Looter);
+
+        first.Channels.Vanish(false, out _);
+        at = Run(players, at);
+        third.Sent.Clear();
+        OpenBody(first, second, ref at);
+        Run(players, at);
+        Assert.Contains(third.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(first, 0),
+            first.Raid.State.BodyContainerContent(first.Player, null, ItemContainerSoundState.OpenedSearching).Write)));
+    }
+
+    [Fact]
     public void The_body_opens_with_its_items_hidden_and_reveals_them_with_a_containers_default_timing()
     {
         (ScriptedPlayer first, ScriptedPlayer second, double at) = Two(ThreeItemLoadout());

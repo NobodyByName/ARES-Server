@@ -39,6 +39,12 @@ public sealed class PlayerBody
     /// <summary>The looting player's user id, while someone has the body open.</summary>
     public long? Looter { get; private set; }
 
+    /// <summary>The sound of a body nobody has open.</summary>
+    public static (ItemContainerSoundState State, double Volume) Silent { get; } = (ItemContainerSoundState.None, 1);
+
+    /// <summary>The sound the body's search plays and how loud the looting player searches; <see cref="Silent"/> while nobody has it open.</summary>
+    public (ItemContainerSoundState State, double Volume) Sound { get; private set; } = Silent;
+
     /// <summary>The raid's world time the body was first opened, once it has been.</summary>
     public double? OpenedAt { get; private set; }
 
@@ -65,6 +71,18 @@ public sealed class PlayerBody
         return true;
     }
 
+    /// <summary>The looting player's search sounds different from now on.</summary>
+    /// <param name="looter">The player's user id; nothing happens for one who does not have the body open.</param>
+    /// <param name="sound">The sound.</param>
+    /// <param name="volume">How loud the player searches.</param>
+    public void PlaySearch(long looter, ItemContainerSoundState sound, double volume)
+    {
+        if (Looter == looter)
+        {
+            Sound = (sound, volume);
+        }
+    }
+
     /// <summary>The looting player closes the body: it keeps what they left inside, without the mod containers items had in their set.</summary>
     /// <param name="looter">The player's user id.</param>
     /// <param name="items">The slots the player had open, as they left them.</param>
@@ -80,6 +98,7 @@ public sealed class PlayerBody
         // Items there was no room for move up into the slots the player emptied.
         Items = _opened < Items.Count ? Array.AsReadOnly([.. left.Where(item => item is not null), .. Items.Skip(_opened)]) : Array.AsReadOnly([.. left]);
         Looter = null;
+        Sound = Silent;
     }
 
     /// <summary>Frees the body when this player still has it open; it keeps what it held when they opened it.</summary>
