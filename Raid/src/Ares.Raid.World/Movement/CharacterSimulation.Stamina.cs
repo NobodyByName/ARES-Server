@@ -28,7 +28,7 @@ public sealed partial class CharacterSimulation
             RechargeBlocked: (State.GraphFlags(_data) & _data.Names.GraphTags.AttributeStaminaBlockRechargePendulumMove.Mask) != 0,
             Given: given, FlowCostMultiplier: FlowState.CostMultiplier(flow));
         bool chained = _skills.KeepsFlow
-            && (vaulted is { Ticks: 1 } || (State.Landing is { Recovery: true } landing && landing.StartFrame == State.Frame));
+            && (vaulted is { Ticks: 1, Jump: null } or { Jump.Started: true } || (State.Landing is { Recovery: true } landing && landing.StartFrame == State.Frame));
         State = State with
         {
             Stamina = StaminaSimulation.Step(State.Stamina, input, profile),
@@ -62,7 +62,7 @@ public sealed partial class CharacterSimulation
     private StaminaCosts Costs(CharacterState before, VaultState? vaulted, StaminaProfile profile)
     {
         double jump = JumpsOff(before) ? StaminaParameters.JumpCost : 0;
-        double vault = vaulted is { Ticks: 1 } vaulting && !profile.FreeVaults ? StaminaSimulation.VaultCost(vaulting.Height) : 0;
+        double vault = vaulted is { Ticks: 1, Jump: null } vaulting && !profile.FreeVaults ? StaminaSimulation.VaultCost(vaulting.Height) : 0;
         double roll = State.Roll is { Ticks: 0 } rolling ? _data.Movement.DodgeRoll(rolling.Kind).StaminaCost : 0;
         double slide = State.Slide is { Ticks: 0 } sliding && sliding.StartFrame == State.Frame ? StaminaParameters.SlideCost : 0;
         return new StaminaCosts(jump + vault, roll, slide);

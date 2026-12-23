@@ -280,6 +280,12 @@ public static partial class GameNames
         /// <summary>The skill that makes chained moves cheaper and vaults faster (In The Flow).</summary>
         public const string FlowState = "CharacterSkillEffect.FlowState";
 
+        /// <summary>The skill that lets a character jump on from the top of what it vaults (Vault Spring).</summary>
+        public const string VaultSpring = "CharacterSkillEffect.VaultSpring";
+
+        /// <summary>The skill that makes jumps off a wall go further (Off The Wall).</summary>
+        public const string WallLeapSpeed = "CharacterSkillData.WallLeapSpeedMultiplier";
+
         /// <summary>The skill that gives stamina to a character that is hurt (Fight Or Flight).</summary>
         public const string DamageStaminaBoost = "CharacterSkillData.DamageStaminaBoostMagnitude";
 

@@ -161,7 +161,7 @@ public sealed class SyntheticGameData
                 Structure(GameNames.ItemStructures.StockModSlot, 3_000_003),
             ],
             DodgeRolls = [.. Enum.GetValues<DodgeRollKind>().Select(kind => new DodgeRollSequence(300 + (int)kind, 600, 15, 0.1, 30, [0f, 1f], []))],
-            VaultDefinitions = [.. MovementAssets.VaultPackages.Select(_ => new VaultDefinitionSet(1.0, [], [], [], 0))],
+            VaultDefinitions = [.. MovementAssets.VaultPackages.Select(_ => new VaultDefinitionSet(1.0, [], [], [], 0, []))],
             HeavyLandingLevels = [],
             RecoveryLandingLevels = [],
             GraphStateTags = GraphStateTags(),

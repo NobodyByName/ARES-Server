@@ -1,7 +1,4 @@
-using System.Buffers.Binary;
 using Ares.GameDataExtract.Packages;
-using Ares.GameDataExtract.Properties;
-using Ares.Structs.Core.Assets;
 
 namespace Ares.GameDataExtract.Animations;
 
@@ -12,16 +9,13 @@ namespace Ares.GameDataExtract.Animations;
 internal readonly record struct BranchWindow(byte State, float Start, float End);
 
 /// <summary>
-/// Reads the branch-tag notify windows of an animation sequence: the notify events (<see cref="AnimationFormats.AnimNotifyEvent"/>
-/// blocks stored with header <see cref="AnimationFormats.NotifyEventHeader"/>) whose notify-state class is one of the
-/// package's branch tag exports (named with a given prefix; each stores the state it raises as a byte at a given chain
-/// index, or nothing for a tag that raises none). Every branch tag must have exactly one notify event, and each window's
-/// end link must lie at its start plus its duration.
+/// Reads the branch-tag notify windows of an animation sequence (<see cref="NotifyWindowReader"/>): those whose notify-state
+/// object is one of the package's branch tag exports (named with a given prefix; each stores the state it raises as a byte
+/// at a given chain index, or nothing for a tag that raises none).
 /// </summary>
 internal static class BranchWindowReader
 {
     private const int Trailer = 4;
-    private const double EndTolerance = 1e-4;
 
     /// <summary>The windows of the tags that raise a state, ordered by start, then state.</summary>
     /// <param name="package">The animation's package.</param>
@@ -32,37 +26,19 @@ internal static class BranchWindowReader
     public static IReadOnlyList<BranchWindow> Read(CookedPackage package, ZenExport sequence, string tagPrefix, int stateIndex)
     {
         Dictionary<int, byte?> tags = BranchTags(package, tagPrefix, stateIndex);
-        int start = CookedPackage.StartOf(sequence);
-        ReadOnlySpan<byte> export = package.Data.AsSpan(start, (int)sequence.SerialSize);
-        List<BranchWindow> windows = [];
-        int found = 0;
-        for (int at = 4; at < export.Length - 2; at++)
+        IReadOnlyList<NotifyWindow> windows = NotifyWindowReader.Read(package, sequence, tags.Keys);
+        if (windows.Count != tags.Count)
         {
-            if (BinaryPrimitives.ReadUInt16LittleEndian(export[at..]) != AnimationFormats.NotifyEventHeader
-                || TryReadEvent(package, start + at) is not { } notify
-                || !tags.TryGetValue(notify.Get("NotifyStateClass", new ObjectReference(0)).Value, out byte? state))
-            {
-                continue;
-            }
-
-            found++;
-            float begin = notify.Get("LinkValue", 0f);
-            float duration = notify.Get("Duration", 0f);
-            float end = EndLink(notify).Get("LinkValue", 0f);
-            if (Math.Abs(end - ((double)begin + duration)) > EndTolerance)
-            {
-                throw new InvalidDataException($"{package.Name}: a branch window end differs from its end link");
-            }
-
-            if (state is { } raised)
-            {
-                windows.Add(new BranchWindow(raised, begin, end));
-            }
+            throw new InvalidDataException($"{package.Name}: {windows.Count} notify events for {tags.Count} branch tags");
         }
 
-        return found == tags.Count
-            ? [.. windows.OrderBy(window => window.Start).ThenBy(window => window.State)]
-            : throw new InvalidDataException($"{package.Name}: {found} branch notify events for {tags.Count} branch tags");
+        return
+        [
+            .. windows
+                .Where(window => tags[window.StateClass] is not null)
+                .Select(window => new BranchWindow(tags[window.StateClass]!.Value, window.Start, window.End))
+                .OrderBy(window => window.Start).ThenBy(window => window.State),
+        ];
     }
 
     /// <summary>The branch tag exports by object reference value (export index + 1), with the state each raises.</summary>
@@ -88,24 +64,5 @@ internal static class BranchWindowReader
         }
 
         return tags;
-    }
-
-    private static PropertyBag? TryReadEvent(CookedPackage package, int offset)
-    {
-        try
-        {
-            return PropertyReader.Read(package, offset, AnimationFormats.AnimNotifyEvent, out _);
-        }
-        catch (InvalidDataException)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>The notify's end link; a link the block marks as zero is not a window.</summary>
-    private static PropertyBag EndLink(PropertyBag notify)
-    {
-        PropertyBag link = notify.Get("EndLink", new PropertyBag(AnimationFormats.AnimLinkableElement, []));
-        return link.IsZero ? throw new InvalidDataException("A branch window has no end link") : link;
     }
 }

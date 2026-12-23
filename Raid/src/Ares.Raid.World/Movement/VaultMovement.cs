@@ -31,6 +31,12 @@ public readonly record struct VaultState(
     /// the rate of the tick, so a meter that drains slows down what the vault has already played as well.
     /// </summary>
     public double FlowMultiplier { get; init; } = 1;
+
+    /// <summary>The way off the vault a press asked for, which waits until the animation lets the character leave.</summary>
+    public VaultJumpRequest? Asked { get; init; }
+
+    /// <summary>The jump that took the character off the vault, or null while it still vaults.</summary>
+    public VaultJumpState? Jump { get; init; }
 }
 
 /// <summary>Result of one vault step.</summary>
@@ -89,13 +95,24 @@ public static class VaultMovement
             ? Math.Atan2(trace.Edge.Y - trace.SearchStart.Y, trace.Edge.X - trace.SearchStart.X)
             : Math.Atan2(-trace.WallNormal.Y, -trace.WallNormal.X);
         VaultState state = new(clip, trace.Kind, trace.Edge, heading, clip.PlayRate * definitions.GlobalPlayRate * speedMultiplier, 0, default) { Height = trace.Height };
+        return Enter(state, feet, velocity, VaultParameters.MatchingLeadTicks, onGround ? clip.MaxEntrySecondsFromGround : clip.MaxEntrySeconds);
+    }
+
+    /// <summary>Starts a placed root path from where the character is: at its time closest to where the feet will be, when its clip matches distances.</summary>
+    /// <param name="state">The path, placed, at time 0.</param>
+    /// <param name="feet">World position of the feet.</param>
+    /// <param name="velocity">Velocity before the first step.</param>
+    /// <param name="leadTicks">Ticks ahead the feet are predicted.</param>
+    /// <param name="latest">Latest start time, in animation seconds.</param>
+    /// <returns>The state before its first step.</returns>
+    public static VaultState Enter(VaultState state, Vector3D feet, Vector3D velocity, int leadTicks, double latest)
+    {
         double start = 0;
-        if (clip.DistanceMatching)
+        if (state.Clip.DistanceMatching)
         {
-            const double Lead = VaultParameters.MatchingLeadTicks * PawnBlackboard.TickSeconds;
-            Double3 ahead = Double3.From(feet) + new Double3(velocity.X * Lead, velocity.Y * Lead, 0);
-            double latest = onGround ? clip.MaxEntrySecondsFromGround : clip.MaxEntrySeconds;
-            start = ClosestTime(clip.Sequence, Local(state, ahead), latest);
+            double lead = leadTicks * PawnBlackboard.TickSeconds;
+            Double3 ahead = Double3.From(feet) + new Double3(velocity.X * lead, velocity.Y * lead, 0);
+            start = ClosestTime(state.Clip.Sequence, Local(state, ahead), latest);
         }
 
         Double3 offset = Double3.From(feet) - Double3.From(Position(state, start));
@@ -129,8 +146,7 @@ public static class VaultMovement
         }
 
         int tick = state.Ticks + 1;
-        double fade = Math.Max(0, 1 - (tick * PawnBlackboard.TickSeconds / VaultParameters.EntryBlendSeconds));
-        Double3 position = Double3.From(Position(state, AnimationSeconds(state, tick))) + (Double3.From(state.Offset) * fade);
+        Double3 position = Double3.From(Position(state, AnimationSeconds(state, tick))) + (Double3.From(state.Offset) * Fade(tick));
         Double3 velocity = (position - Double3.From(previous)) * (1 / seconds);
         RoughMovementMode mode = state.Kind == VaultKind.Over ? RoughMovementMode.Air : RoughMovementMode.Ground;
         return new VaultStep(state with { Ticks = tick }, position.ToVector3D(), velocity.ToVector3D(), CharacterStance.Uncontrolled, LocoMode.Running,
@@ -148,8 +164,17 @@ public static class VaultMovement
         return new Vector3D(state.Anchor.X + (local.X * cos) - (local.Y * sin), state.Anchor.Y + (local.X * sin) + (local.Y * cos), state.Anchor.Z + local.Z);
     }
 
-    // The animation advances by the time units of the ticks, scaled by its play rate and rounded, from the start time.
-    private static double AnimationSeconds(VaultState state, int tick) =>
+    // What is left of the offset the path started with.
+    private static double Fade(int tick) => Math.Max(0, 1 - (tick * PawnBlackboard.TickSeconds / VaultParameters.EntryBlendSeconds));
+
+    /// <summary>
+    /// The animation time after a number of steps: it advances by the time units of the ticks, scaled by its play rate and
+    /// rounded, from the start time.
+    /// </summary>
+    /// <param name="state">The vault.</param>
+    /// <param name="tick">Steps taken.</param>
+    /// <returns>Animation time in seconds.</returns>
+    public static double AnimationSeconds(VaultState state, int tick) =>
         state.StartTime + (Math.Floor((tick * PawnBlackboard.TimePerTick * state.Rate * state.FlowMultiplier) + 0.5) / PawnBlackboard.TimePerTick * PawnBlackboard.TickSeconds);
 
     // The vault hands over once the rest of its animation fits in the exit blend.

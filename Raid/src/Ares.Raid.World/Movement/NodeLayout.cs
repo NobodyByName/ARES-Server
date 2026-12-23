@@ -19,6 +19,9 @@ public enum NodeTransition : byte
 
     /// <summary>From a vault back to ground movement.</summary>
     VaultExit,
+
+    /// <summary>From a jump off a vault back to ground movement.</summary>
+    VaultJumpExit,
 }
 
 /// <summary>What a tick does with the dodge roll's node.</summary>
@@ -138,6 +141,12 @@ public readonly partial record struct NodeLayout
     // Ticks the transition into the vault has lasted after its first one.
     private int VaultEntryTicks { get; init; }
 
+    /// <summary>
+    /// The slots of a jump off the vault, or null once its variables have ended. A frame does not hold their values, so none
+    /// may be sent while the layout holds them.
+    /// </summary>
+    public VaultJumpSlots? VaultJump { get; private init; }
+
     /// <summary>The heavy landing whose variables the layout holds, or null.</summary>
     public HeavyLandingSlots? HeavyLanding { get; private init; }
 
@@ -150,7 +159,7 @@ public readonly partial record struct NodeLayout
     /// <summary>
     /// Slot of the active node's variable. While the death or downed node is laid out: its running transition, else the
     /// death node, else the downed node. Otherwise: the earlier of the running transition and the one into the vault, else the
-    /// one from a slide into the roll, else the roll's, else the vault's, else the ground node's, else the slide's. While a
+    /// one from a slide into the roll, else the roll's, else that of a jump off a vault, else the vault's, else the ground node's, else the slide's. While a
     /// heavy landing's variables are laid out: the transition out of it, else the running transition, else the transition
     /// into the landing, else its node.
     /// </summary>
@@ -158,7 +167,8 @@ public readonly partial record struct NodeLayout
 
     // Slot of the active node's variable without a death, an interaction or a heavy landing.
     private int MovementActiveSlot => VaultEntrySlot >= 0 && (TransitionSlot < 0 || VaultStart <= TransitionStart) ? VaultEntrySlot
-        : TransitionSlot >= 0 ? TransitionSlot : RollEntrySlot >= 0 ? RollEntrySlot : RollSlot >= 0 ? RollSlot : VaultSlot >= 0 ? VaultSlot
+        : TransitionSlot >= 0 ? TransitionSlot : RollEntrySlot >= 0 ? RollEntrySlot : RollSlot >= 0 ? RollSlot
+        : VaultJump is { } jump ? jump.ActiveSlot : VaultSlot >= 0 ? VaultSlot
         : GroundSlot >= 0 ? GroundSlot : SlideSlot;
 
     /// <summary>Whether this tick added the ground node's variable.</summary>
@@ -343,7 +353,7 @@ public readonly partial record struct NodeLayout
                 {
                     NodeTransition.SlideExit => next with { TransitionSlot = -1, TransitionTicks = 0, SlideSlot = -1, Slide = null },
                     NodeTransition.DodgeRollExit => next.EndRoll() with { TransitionSlot = -1, TransitionTicks = 0 },
-                    NodeTransition.VaultExit => next.EndVault() with { TransitionSlot = -1, TransitionTicks = 0 },
+                    NodeTransition.VaultExit or NodeTransition.VaultJumpExit => next.EndVault() with { TransitionSlot = -1, TransitionTicks = 0 },
                     _ => next with { TransitionSlot = -1, TransitionTicks = 0, GroundSlot = -1 },
                 };
         }
@@ -479,6 +489,6 @@ public readonly partial record struct NodeLayout
     // Whether no running node holds a variable in the slot.
     private bool Unheld(int slot) =>
         slot != GroundSlot && slot != SlideSlot && slot != TransitionSlot && slot != RollSlot && slot != RollClipSlot && slot != RollEntrySlot
-        && slot != VaultEntrySlot && slot != VaultSlot && slot != VaultClipSlot && !HoldsVaultEntrySource(slot) && !HoldsHeavyLanding(slot)
-        && !HoldsInteract(slot) && !HoldsDeath(slot);
+        && slot != VaultEntrySlot && slot != VaultSlot && slot != VaultClipSlot && !HoldsVaultEntrySource(slot) && !HoldsVaultJump(slot)
+        && !HoldsHeavyLanding(slot) && !HoldsInteract(slot) && !HoldsDeath(slot);
 }

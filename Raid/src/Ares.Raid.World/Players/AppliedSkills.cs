@@ -64,6 +64,8 @@ public sealed class AppliedSkills
         GameNames.SkillTags.RecoveryRollHeight,
         GameNames.SkillTags.FallRecoveryDuration,
         GameNames.SkillTags.FlowState,
+        GameNames.SkillTags.VaultSpring,
+        GameNames.SkillTags.WallLeapSpeed,
 
         // Searches and breaches. Clients play a breach as loud as the frames' skills say, and ARCs hear it as before.
         GameNames.SkillTags.LootRevealDuration,

@@ -158,6 +158,8 @@ public sealed class PlayerSkillTests
                 RecoveryRollHeightAddend = HighestValue(GameNames.SkillTags.RecoveryRollHeight),
                 FastLandingRecovery = true,
                 KeepsFlow = true,
+                VaultSpring = true,
+                WallLeapSpeedMultiplier = HighestValue(GameNames.SkillTags.WallLeapSpeed),
             },
             SkilledCharacter.Movement(skills));
         Assert.Equal(FallDamageModifiers.None with { DamageMultiplier = HighestValue(GameNames.SkillTags.FallDamage) }, SkilledCharacter.Falls(skills));

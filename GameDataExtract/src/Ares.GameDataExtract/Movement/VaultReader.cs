@@ -17,9 +17,27 @@ internal static class VaultReader
     private const double SampleTolerance = 1e-4;
     private static readonly string[] s_tables = ["FallToVaultDefinitions", "InAirVaultDefinitions", "VaultDefinitions"];
 
-    // The jump-off definitions of a set, whose animations its animation list holds too.
+    // The jump-off definitions of a set (VaultJumpOffClip order), whose animations its animation list holds too.
     private static readonly string[] s_jumpOffs =
         ["JumpOffBackwards", "JumpOffLeft", "JumpOffRight", "JumpOffDown", "SpringJumpOffForwards", "SpringJumpOffBackwards", "SpringJumpOffDown"];
+
+    // The gameplay tags of the jump windows.
+    private static readonly Dictionary<string, (VaultJumpKind Kind, VaultJumpPhase Phase)> s_windowTags = new(StringComparer.Ordinal)
+    {
+        ["Animation.Pendulum.VaultJumpOff.BufferWindow"] = (VaultJumpKind.JumpOff, VaultJumpPhase.Press),
+        ["Animation.Pendulum.VaultJumpOff.TransitionWindow"] = (VaultJumpKind.JumpOff, VaultJumpPhase.Leave),
+        ["Animation.Pendulum.VaultSpring.BufferWindow"] = (VaultJumpKind.Spring, VaultJumpPhase.Press),
+        ["Animation.Pendulum.VaultSpring.TransitionWindow"] = (VaultJumpKind.Spring, VaultJumpPhase.Leave),
+        ["Animation.Pendulum.VaultSpringBackwards.BufferWindow"] = (VaultJumpKind.SpringBackwards, VaultJumpPhase.Press),
+        ["Animation.Pendulum.VaultSpringBackwards.TransitionWindow"] = (VaultJumpKind.SpringBackwards, VaultJumpPhase.Leave),
+    };
+
+    // A jump-off leaves its root path where this curve of its animation passes the threshold.
+    private const string WarpCurve = "Warp_TranslationHorizontal";
+    private const float WarpedShare = 0.99f;
+
+    // The transient state a jump-off animation raises when ground movement may take over.
+    private const byte ExitState = 3;
 
     /// <summary>The sets in <see cref="MovementAssets.VaultPackages"/> order.</summary>
     /// <exception cref="InvalidDataException">An asset or an animation does not have the expected layout, or two definitions disagree on a root path.</exception>
@@ -28,7 +46,7 @@ internal static class VaultReader
         Dictionary<string, RootPath> paths = new(StringComparer.Ordinal);
         SetRows[] sets = [.. MovementAssets.VaultPackages.Select(path => Asset(MovementPackages.Load(packages, path), paths))];
         Dictionary<string, VaultSequence> sequences = Sequences(packages, paths);
-        return [.. sets.Select(set => Set(set, sequences))];
+        return [.. sets.Select(set => Set(packages, set, sequences))];
     }
 
     private static SetRows Asset(CookedPackage package, Dictionary<string, RootPath> paths)
@@ -51,18 +69,52 @@ internal static class VaultReader
         int sequences = tables.SelectMany(table => table).SelectMany(row => row.Speeds).SelectMany(speed => new[] { speed.Over.SequenceIndex, speed.Onto.SequenceIndex })
             .Concat(s_jumpOffs.Select(member => asset.Get(member, Empty()).Get("SequenceIndex", -1)))
             .DefaultIfEmpty(-1).Max() + 1;
-        return new SetRows(asset.Get("Settings", Empty()).Get("GlobalPlayRate", 1.0), tables, sequences);
+        ClipDefinition[] jumpOffs = [.. s_jumpOffs.Select(member => Definition(package, asset.Get(member, Empty()), paths)).OfType<ClipDefinition>()];
+        return jumpOffs.Length == 0 || jumpOffs.Length == s_jumpOffs.Length
+            ? new SetRows(asset.Get("Settings", Empty()).Get("GlobalPlayRate", 1.0), tables, sequences, jumpOffs)
+            : throw new InvalidDataException($"{package.Name}: {jumpOffs.Length} of {s_jumpOffs.Length} jump-offs");
     }
 
-    private static VaultDefinitionSet Set(SetRows set, Dictionary<string, VaultSequence> sequences)
+    private static VaultDefinitionSet Set(PackageCache packages, SetRows set, Dictionary<string, VaultSequence> sequences)
     {
         VaultHeightDefinition[][] tables =
         [
             .. set.Tables.Select(table => table.Select(row => new VaultHeightDefinition(row.Name, row.Height,
                 [.. row.Speeds.Select(speed => new VaultSpeedDefinition(speed.Speed, Clip(speed.Over, sequences), Clip(speed.Onto, sequences)))])).ToArray()),
         ];
-        return new VaultDefinitionSet(set.GlobalPlayRate, tables[0], tables[1], tables[2], set.SequenceCount);
+        return new VaultDefinitionSet(set.GlobalPlayRate, tables[0], tables[1], tables[2], set.SequenceCount,
+            [.. set.JumpOffs.Select(clip => JumpOff(packages, clip, sequences))]);
     }
+
+    /// <summary>A jump-off: where its animation leaves the root path (the first whole frame past the warp) and where it lets ground movement take over.</summary>
+    private static VaultJumpOff JumpOff(PackageCache packages, ClipDefinition definition, Dictionary<string, VaultSequence> sequences)
+    {
+        CookedPackage package = MovementPackages.Load(packages, definition.Sequence);
+        ZenExport export = MovementPackages.Named(package, MovementPackages.ShortName(definition.Sequence));
+        VaultClip clip = Clip(definition, sequences);
+        FloatCurveReader warp = FloatCurveReader.Read(package, export, WarpCurve)
+            ?? throw new InvalidDataException($"{package.Name}: no {WarpCurve} curve");
+        float? launch = Enumerable.Range(0, (int)(clip.Sequence.Length * MovementAssets.AnimationSampleRate) + 1)
+            .Select(frame => frame / (float)MovementAssets.AnimationSampleRate)
+            .Where(seconds => warp.At(seconds) > WarpedShare)
+            .Cast<float?>().FirstOrDefault();
+        float? exit = BranchWindowReader.Read(package, export, MovementAssets.BranchTagExportPrefix, MovementAssets.BranchTagStateIndex)
+            .Where(window => window.State == ExitState)
+            .Select(window => (float?)window.Start).FirstOrDefault();
+        return launch is { } from && exit is { } until
+            ? new VaultJumpOff(clip, SingleRounding.ToSingle(from), SingleRounding.ToSingle(until))
+            : throw new InvalidDataException($"{package.Name}: a jump-off without a launch or an exit");
+    }
+
+    /// <summary>The windows of an animation that let the character jump off.</summary>
+    private static VaultJumpWindow[] JumpWindows(CookedPackage package, ZenExport export) =>
+    [
+        .. TagWindowReader.Read(package, export)
+            .Where(window => s_windowTags.ContainsKey(window.Tag))
+            .Select(window => new VaultJumpWindow(s_windowTags[window.Tag].Kind, s_windowTags[window.Tag].Phase, SingleRounding.ToSingle(window.Start),
+                SingleRounding.ToSingle(window.End)))
+            .OrderBy(window => window.Start).ThenBy(window => window.Kind).ThenBy(window => window.Phase),
+    ];
 
     /// <summary>The over and onto clips of one speed row.</summary>
     private static SpeedRow SpeedRowOf(CookedPackage package, PropertyBag speed, Dictionary<string, RootPath> paths)
@@ -137,7 +189,8 @@ internal static class VaultReader
             double? last = root.Points.Length > 0 ? root.Points[^1][3] : null;
             float length = RootTrackReader.PlayLength(MovementPackages.Bytes(package, export), MovementAssets.AnimationSampleRate, last, root.SampleSeconds);
             sequences[path] = new VaultSequence(name, SingleRounding.ToSingle(length), SingleRounding.ToSingle(root.SampleSeconds),
-                [.. root.Points.Select(point => new VaultPathPoint(SingleRounding.ToSingle(point[0]), SingleRounding.ToSingle(point[1]), SingleRounding.ToSingle(point[2])))]);
+                [.. root.Points.Select(point => new VaultPathPoint(SingleRounding.ToSingle(point[0]), SingleRounding.ToSingle(point[1]), SingleRounding.ToSingle(point[2])))],
+                JumpWindows(package, export));
         }
 
         return sequences;
@@ -160,7 +213,7 @@ internal static class VaultReader
     private static PropertyBag Empty() => new(MovementAssetSchemas.VaultDefinition, []);
 
     /// <summary>A vault definition set before its sequences are read.</summary>
-    private sealed record SetRows(double GlobalPlayRate, HeightRow[][] Tables, int SequenceCount);
+    private sealed record SetRows(double GlobalPlayRate, HeightRow[][] Tables, int SequenceCount, ClipDefinition[] JumpOffs);
 
     /// <summary>A vertical row before its sequences are read.</summary>
     private sealed record HeightRow(string Name, double Height, SpeedRow[] Speeds);

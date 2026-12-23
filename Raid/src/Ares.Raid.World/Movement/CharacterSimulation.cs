@@ -186,10 +186,7 @@ public sealed partial class CharacterSimulation
 
         // A landing from high enough is heavy: the character recovers before it moves on. A roll or crouch press shortly
         // before it can turn it into a recovery roll.
-        double? recoveryPressedAt = (movement.DodgeRollPressed || movement.CrouchPressed)
-            && (State.RecoveryPressedAt is not { } counted || time - counted > HeavyLandingParameters.RecoveryRollPressRepeatSeconds)
-                ? time
-                : State.RecoveryPressedAt;
+        double? recoveryPressedAt = RecoveryPressedAt(movement, time);
         HeavyLandingState? landing = recovering ? State.Landing : null;
         if (!recovering && State.Body is { Airborne: true } falling && body is { Airborne: false } && MeasuresLandings && LandsHeavily(falling))
         {
@@ -799,6 +796,11 @@ public sealed partial class CharacterSimulation
             started = VaultNode.Of(_data, _world, vault.Value, vaults);
         }
 
+        if (JumpsOffVault(vault.Value, yaw))
+        {
+            return StepVaultJump(input, movement, vault.Value, body, yaw, seconds, electrified, runScale);
+        }
+
         // The vault places the feet along its path; over an obstacle the character is in the air, onto one on the ground.
         double flow = FlowState.Drained(State);
         flow = started is not null && _skills.KeepsFlow ? FlowState.Chained(flow) : flow;
@@ -808,7 +810,8 @@ public sealed partial class CharacterSimulation
         Step(input, step.Position, electrified);
         bool sprintsOn = AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale,
             started is not null ? VaultNodeStep.Start : step.Finished ? VaultNodeStep.Exit : VaultNodeStep.Vaulting, started);
-        State = State with
+        VaultJumpRequest? asked = AskedOff(step.State, movement, yaw);
+        State = WithoutOtherMoves(State) with
         {
             Body = moved,
             Velocity = step.Velocity,
@@ -818,28 +821,20 @@ public sealed partial class CharacterSimulation
             Locomotion = step.ActionLocomotion,
             MovementStance = over ? CharacterStance.InAir : CharacterStance.Crouch,
             MovementLocomotion = sprintsOn ? LocoMode.Sprinting : over ? VaultParameters.ActionLocomotion : State.MovementLocomotion,
-            Shuffling = false,
-            SlideStartedAt = null,
-            Slide = null,
-            SlideExitTicks = 0,
-            Roll = null,
-            RollFinished = false,
-            RollExitTicks = 0,
-            HeavyLandingTicks = 0,
-            Landing = null,
-            LandingFinished = false,
-            LandingBlend = default,
+            CrouchBlockTicks = vault.Value.Asked is null && asked is { Drops: true } ? s_dropBlockTicks : Math.Max(0, State.CrouchBlockTicks - 1),
             CrouchLatched = !over,
-            Ladder = null,
-            LadderFollowedTicks = 0,
-            Vault = step.State,
+            Vault = step.State with { Asked = asked },
             VaultFinished = step.Finished,
-            VaultMissed = false,
-            VaultFollowedTicks = 0,
-            Unsettled = false,
         };
         return State;
     }
+
+    // When the character last pressed for a recovery roll, on a tick that ends at a simulation time: presses right after one do not count.
+    private double? RecoveryPressedAt(MovementInput movement, double time) =>
+        (movement.DodgeRollPressed || movement.CrouchPressed)
+            && (State.RecoveryPressedAt is not { } counted || time - counted > HeavyLandingParameters.RecoveryRollPressRepeatSeconds)
+                ? time
+                : State.RecoveryPressedAt;
 
     // The heavy landing of a body that falls onto the ground: its level from the fall height, its animation from the impact
     // direction against the heading (the control heading stands in for the game's smoothed steering angle). Its fall height,

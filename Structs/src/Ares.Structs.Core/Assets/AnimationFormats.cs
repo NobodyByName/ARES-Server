@@ -63,6 +63,40 @@ public static class AnimationFormats
     /// <summary>Member index of the first translation curve (X) of a translate-rotate curve asset; Y and Z follow, then the rotation.</summary>
     public const int TranslateRotateCurveTranslation = 0;
 
+    /// <summary>End of the object path of the codec that stores a sequence's float curves as compressed rich curves.</summary>
+    public const string CurveCodecName = "DefaultAnimCurveCompressionSettings:CurveCompressionCodec";
+
+    /// <summary>
+    /// Bytes of one curve's description in the curve codec's stream: key format, key time format and two extrapolation
+    /// bytes, the key count (or a constant curve's value), then the offset of its keys in the stream.
+    /// </summary>
+    public const int CurveDescriptionSize = 12;
+
+    /// <summary>Offset of the key count, or a constant curve's value, in a curve description.</summary>
+    public const int CurveKeyCountOffset = 4;
+
+    /// <summary>Offset of the keys' offset in a curve description.</summary>
+    public const int CurveKeyOffsetOffset = 8;
+
+    /// <summary>Key format <c>RCCF_Constant</c>: the curve has one value.</summary>
+    public const byte ConstantCurve = 1;
+
+    /// <summary>Key format <c>RCCF_Linear</c>: key times, then key values, linear in between.</summary>
+    public const byte LinearCurve = 2;
+
+    /// <summary>Key time format <c>RCKTCF_float32</c>.</summary>
+    public const byte SingleKeyTimes = 1;
+
+    /// <summary>
+    /// Name of a notify-state object an animation package holds for its gameplay tags (<c>UPendulumAnimTag</c>), with an underscore
+    /// and a number after it unless it has none.
+    /// </summary>
+    public const string AnimTagExport = "PendulumAnimTag";
+
+    /// <summary><c>UPendulumAnimTag</c>: a notify state that raises gameplay tags while it lasts.</summary>
+    public static StructSchema PendulumAnimTag { get; } = new("PendulumAnimTag",
+        [new PropertyField("GameplayTags", PropertyType.StructOf(EngineStructs.GameplayTagContainer))]);
+
     /// <summary><c>FAnimLinkableElement</c>: where a notify or its end is linked in a montage or sequence.</summary>
     public static StructSchema AnimLinkableElement { get; } = new("AnimLinkableElement",
     [

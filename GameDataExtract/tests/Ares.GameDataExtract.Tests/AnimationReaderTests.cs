@@ -77,6 +77,73 @@ public sealed class AnimationReaderTests
     }
 
     [Fact]
+    public void The_play_length_ignores_the_rounding_of_a_notify_that_lasts_to_the_end()
+    {
+        float length = 1.6f;
+        byte[] export = [.. Floats(MathF.BitDecrement(length), length), .. new byte[128]];
+
+        Assert.Equal(length, RootTrackReader.PlayLength(export, SampleRate, lastSampleTime: 1.6, sampleStep: 0.05));
+        Assert.Throws<InvalidDataException>(() => RootTrackReader.PlayLength([.. Floats(length - (1f / SampleRate)), .. export], SampleRate, lastSampleTime: 1.55, sampleStep: 0.1));
+    }
+
+    [Fact]
+    public void Tag_windows_give_one_window_per_tag_of_each_tag_object()
+    {
+        // The second object raises its tag twice.
+        byte[] sequence =
+        [
+            0, 0, 0, 0, .. NotifyEvent(stateClass: 2, start: 0.5f, duration: 0.25f), .. NotifyEvent(stateClass: 3, start: 0.1f, duration: 0.2f),
+            .. NotifyEvent(stateClass: 3, start: 1f, duration: 0.5f), 0, 0, 0, 0,
+        ];
+        CookedPackage package = CookedPackage.Parse(SyntheticArchives.Package("/Game/Anims/Vault",
+        [
+            ("Vault", PackageObjectIndex.Null, PackageObjectIndex.Null, 0, sequence),
+            (AnimationFormats.AnimTagExport, PackageObjectIndex.FromExport(0), PackageObjectIndex.Null, 0, Tags(5, 4)),
+            (AnimationFormats.AnimTagExport + "_1", PackageObjectIndex.FromExport(0), PackageObjectIndex.Null, 0, Tags(4)),
+        ], extraNames: ["Tag.A", "Tag.B"]));
+
+        Assert.Equal([new TagWindow("Tag.A", 0.1f, 0.1f + 0.2f), new TagWindow("Tag.A", 0.5f, 0.75f), new TagWindow("Tag.B", 0.5f, 0.75f), new TagWindow("Tag.A", 1f, 1.5f)],
+            TagWindowReader.Read(package, package.Exports[0]));
+        return;
+
+        // The container's names, by their place in the name map: the package, the three exports, then the tags.
+        static byte[] Tags(params int[] names) =>
+            [.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(names.Length), .. names.SelectMany(name => BitConverter.GetBytes((long)name)), 0, 0, 0, 0];
+    }
+
+    [Fact]
+    public void Float_curves_are_constant_or_linear_between_their_keys()
+    {
+        CookedPackage package = Curves(AnimationFormats.LinearCurve);
+
+        FloatCurveReader moving = FloatCurveReader.Read(package, package.Exports[0], "moving")!;
+        Assert.Equal([1f, 1f, 2f, 3f, 3f], new[] { 0f, 0.5f, 1f, 1.5f, 9f }.Select(moving.At));
+        Assert.Equal(7f, FloatCurveReader.Read(package, package.Exports[0], "Still")!.At(4f));
+        Assert.Null(FloatCurveReader.Read(package, package.Exports[0], "Missing"));
+
+        CookedPackage cubic = Curves(3);
+        Assert.Throws<InvalidDataException>(() => FloatCurveReader.Read(cubic, cubic.Exports[0], "Moving"));
+        return;
+
+        // Two curves, whose names (2 and 3 of the name map) the sequence lists before the codec's path and stream.
+        static CookedPackage Curves(byte format)
+        {
+            byte[] stream =
+            [
+                AnimationFormats.ConstantCurve, 0, 0, 0, .. Floats(7f), .. BitConverter.GetBytes(24),
+                format, AnimationFormats.SingleKeyTimes, 0, 0, .. BitConverter.GetBytes(2), .. BitConverter.GetBytes(24), .. Floats(0.5f, 1.5f, 1f, 3f),
+            ];
+            byte[] sequence =
+            [
+                .. BitConverter.GetBytes(2), .. BitConverter.GetBytes(2L), .. BitConverter.GetBytes(3L), .. Codec(AnimationFormats.CurveCodecName),
+                .. BitConverter.GetBytes(stream.Length), .. stream,
+            ];
+            return CookedPackage.Parse(SyntheticArchives.Package("/Game/Anims/Vault", [("Vault", PackageObjectIndex.Null, PackageObjectIndex.Null, 0, sequence)],
+                extraNames: ["Still", "Moving"]));
+        }
+    }
+
+    [Fact]
     public void Branch_windows_come_from_the_notify_events_of_state_raising_tags()
     {
         byte[] sequence = [0, 0, 0, 0, .. NotifyEvent(stateClass: 2, start: 0.5f, duration: 0.25f), .. NotifyEvent(stateClass: 3, start: 0.1f, duration: 0.2f), 0, 0, 0, 0];

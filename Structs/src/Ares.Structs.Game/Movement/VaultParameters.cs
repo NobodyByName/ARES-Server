@@ -26,7 +26,69 @@ public readonly record struct VaultPathPoint(float X, float Y, float Z);
 /// <param name="Length">Play length in animation seconds.</param>
 /// <param name="SampleSeconds">Animation time between two root path points.</param>
 /// <param name="Path">Root positions from animation time 0 every <paramref name="SampleSeconds"/>; empty for animations without one.</param>
-public sealed record VaultSequence(string Name, float Length, float SampleSeconds, IReadOnlyList<VaultPathPoint> Path);
+/// <param name="JumpWindows">When the animation lets the character jump off, ordered by start.</param>
+public sealed record VaultSequence(string Name, float Length, float SampleSeconds, IReadOnlyList<VaultPathPoint> Path, IReadOnlyList<VaultJumpWindow> JumpWindows);
+
+/// <summary>The ways to leave a running vault for the air.</summary>
+public enum VaultJumpKind : byte
+{
+    /// <summary>A jump off the wall: backwards or to a side, or a drop down.</summary>
+    JumpOff,
+
+    /// <summary>A jump from the top of the obstacle, ahead.</summary>
+    Spring,
+
+    /// <summary>A jump from the top of the obstacle, backwards, or a drop back down.</summary>
+    SpringBackwards,
+}
+
+/// <summary>What a jump window of a vault animation does.</summary>
+public enum VaultJumpPhase : byte
+{
+    /// <summary>A jump or crouch press is remembered.</summary>
+    Press,
+
+    /// <summary>A remembered press takes the character off the vault.</summary>
+    Leave,
+}
+
+/// <summary>A span of a vault animation that lets the character jump off.</summary>
+/// <param name="Kind">The way out it opens.</param>
+/// <param name="Phase">Whether it takes the press or carries it out.</param>
+/// <param name="Start">Start, in animation seconds.</param>
+/// <param name="End">End, in animation seconds.</param>
+public readonly record struct VaultJumpWindow(VaultJumpKind Kind, VaultJumpPhase Phase, float Start, float End);
+
+/// <summary>The animations of a jump off a vault, in the order the game makes their clip nodes.</summary>
+public enum VaultJumpOffClip
+{
+    /// <summary>Off the wall, backwards.</summary>
+    Backwards,
+
+    /// <summary>Off the wall, to the left.</summary>
+    Left,
+
+    /// <summary>Off the wall, to the right.</summary>
+    Right,
+
+    /// <summary>Off the wall, straight down.</summary>
+    Down,
+
+    /// <summary>From the top, ahead.</summary>
+    SpringForwards,
+
+    /// <summary>From the top, backwards.</summary>
+    SpringBackwards,
+
+    /// <summary>From the top, back down.</summary>
+    SpringDown,
+}
+
+/// <summary>One jump off a vault.</summary>
+/// <param name="Clip">Its animation; the root path starts at the obstacle edge of the vault it leaves.</param>
+/// <param name="LaunchSeconds">Animation time from which the character flies instead of following the root path.</param>
+/// <param name="ExitSeconds">Animation time from which ground movement takes over in the air.</param>
+public sealed record VaultJumpOff(VaultClip Clip, float LaunchSeconds, float ExitSeconds);
 
 /// <summary>An animation chosen for one vault case.</summary>
 /// <param name="Sequence">The animation.</param>
@@ -68,12 +130,14 @@ public sealed record VaultHeightDefinition(string Name, double Height, IReadOnly
 /// Length of the set's animation list: every vault and jump-off animation of the set, each with the index its definitions
 /// refer to. The game makes one clip node per entry (see <see cref="PawnVaultState.ClipId"/>).
 /// </param>
+/// <param name="JumpOffs">The jumps off a vault by <see cref="VaultJumpOffClip"/>; empty for a set without them (the game takes those of the unarmed set).</param>
 public sealed record VaultDefinitionSet(
     double GlobalPlayRate,
     IReadOnlyList<VaultHeightDefinition> FallCatch,
     IReadOnlyList<VaultHeightDefinition> InAir,
     IReadOnlyList<VaultHeightDefinition> Ground,
-    int SequenceCount);
+    int SequenceCount,
+    IReadOnlyList<VaultJumpOff> JumpOffs);
 
 /// <summary>Vault detection, selection and timing rules.</summary>
 public static class VaultParameters

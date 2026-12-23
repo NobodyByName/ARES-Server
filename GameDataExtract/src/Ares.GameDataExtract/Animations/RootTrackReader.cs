@@ -227,8 +227,9 @@ internal static class RootTrackReader
         HashSet<float> lengths = lastSampleTime is { } last
             ? [.. found.Where(length => last - LengthTolerance <= length && length <= last + sampleStep + LengthTolerance)]
             : [.. found.Where(length => found.Count(other => other.Equals(length)) >= 2 && !length.Equals(1f))];
-        return lengths.Count == 1
-            ? lengths.Single()
+        // A notify that lasts to the end may store the same frame a rounding step away: the length is the closest one to it.
+        return lengths.Select(length => Math.Round(length * (double)sampleRate)).Distinct().Count() == 1
+            ? lengths.MinBy(length => Math.Abs((length * (double)sampleRate) - Math.Round(length * (double)sampleRate)))
             : throw new InvalidDataException($"The play length is not found once ({string.Join(", ", lengths.Order())})");
     }
 
