@@ -1,3 +1,4 @@
+using System.Numerics;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
@@ -9,6 +10,7 @@ using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
@@ -280,6 +282,28 @@ public sealed class MapRaidTests
         return;
 
         bool Used(string? layer) => layer is null || raid.ActiveDataLayers.Contains(layer);
+    }
+
+    /// <summary>The names of the ARCs' projectiles, sent ahead of the first bullet, fit into the packets whatever the map.</summary>
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void The_bullets_of_an_arc_near_a_player_reach_their_client(string name)
+    {
+        ScriptedPlayer session = Playing(name);
+        RaidWorld raid = session.Raid;
+        Vector3D at = session.Member.Spawn.Location;
+        WorldArc arc = raid.Arcs.Spawn(Arcs.Wasp, at with { Z = at.Z + 1000 }, default)!;
+        string projectile = raid.GameData.ArcShooting.Weapon(Arcs.Wasp)!.Ability.ProjectileClass;
+        bool shown = false;
+        for (double time = 200; time < 210 && !shown; time += 0.3)
+        {
+            raid.Arcs.FireLog(arc).Add(new ArcShotMessage(time, at, new Vector3(40000, 0, 0), 80000, 1, projectile));
+            session.Sent.Clear();
+            session.Service(time);
+            shown = session.Sent.Any(bunch => bunch is { Channel: ChannelLayout.Controller, Sequence: null });
+        }
+
+        Assert.True(shown);
     }
 
     // A player of a raid on the map who has every level with a way out or the playable area, standing where they spawned or at a given place.

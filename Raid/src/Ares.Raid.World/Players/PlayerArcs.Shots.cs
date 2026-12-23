@@ -17,8 +17,8 @@ internal sealed partial class PlayerArcs
     // Position in each ARC's fire log up to which this client has its bullets, by ARC index; none before its first service.
     private List<long>? _shotCursors;
 
-    // The bunch naming the controller's bullet proxy and the projectile classes; none before the first bullet near the client.
-    private ReliableKey? _proxyKey;
+    // The bunches naming the controller's bullet proxy and the projectile classes; none before the first bullet near the client.
+    private IReadOnlyList<ReliableKey>? _proxyKeys;
 
     private void CopyShots(PlayerArcs copy) => copy._shotCursors = _shotCursors is null ? null : [.. _shotCursors];
 
@@ -118,18 +118,19 @@ internal sealed partial class PlayerArcs
     }
 
     // Whether the client has the controller's bullet proxy, the projectile classes and their default objects named; the
-    // first time, the names are queued.
+    // first time, the names are queued, each in a bunch of its own: together they are more than a packet holds on some maps.
     private bool ProxyNamed(IPlayerChannelsContext player, ReliableSender sender)
     {
-        if (_proxyKey is { } key)
+        if (_proxyKeys is { } keys)
         {
-            return !sender.Pending(key);
+            return !keys.Any(sender.Pending);
         }
 
         WorldPlayer named = player.Player;
         ProjectileClasses projectiles = player.Raid.ArcProjectiles;
         ObjectExports exports = new([.. player.Raid.State.BulletProxyExports(named).Records.Values, .. projectiles.Exports.Records.Values]);
-        _proxyKey = sender.Queue(Bunches.Exports(exports, [named.BulletProxy, .. projectiles.Classes, .. projectiles.Defaults]));
+        ulong[] roots = [named.BulletProxy, .. projectiles.Classes, .. projectiles.Defaults];
+        _proxyKeys = [.. roots.Select(root => sender.Queue(Bunches.Exports(exports, [root])))];
         return false;
     }
 

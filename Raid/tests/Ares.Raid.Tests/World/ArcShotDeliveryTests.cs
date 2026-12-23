@@ -148,10 +148,11 @@ public sealed class ArcShotDeliveryTests
         (frame, time) = Stand(session, frame, time, at, 0.6);
 
         WorldPlayer player = session.Player;
-        ChannelBunch naming = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(player.BulletProxy));
-        (ObjectExports exports, IReadOnlyList<ulong> roots) = Exports(naming);
         ProjectileClasses projectiles = session.Raid.ArcProjectiles;
-        Assert.Equal([player.BulletProxy, .. projectiles.Classes, .. projectiles.Defaults], roots);
+        ulong[] names = [player.BulletProxy, .. projectiles.Classes, .. projectiles.Defaults];
+        (ObjectExports Exports, IReadOnlyList<ulong> Roots)[] naming = [.. session.Sent.Where(bunch => bunch.PackageExports).Select(Exports).Where(sent => sent.Roots.Any(names.Contains))];
+        Assert.Equal(names, naming.SelectMany(sent => sent.Roots));
+        ObjectExports exports = new(naming.SelectMany(sent => sent.Exports.Records.Values).DistinctBy(record => record.Guid));
         StableSubobjectExport proxy = Assert.IsType<StableSubobjectExport>(exports.Records[player.BulletProxy]);
         Assert.Equal((player.Controller, BulletProxyCall.ComponentName), (proxy.OuterGuid, proxy.Path));
         string projectilePath = TestGameData.Data.ArcWeapons.ByClass[Arcs.Wasp.Class.Class].Weapons[0].Ability.ProjectileClass;
