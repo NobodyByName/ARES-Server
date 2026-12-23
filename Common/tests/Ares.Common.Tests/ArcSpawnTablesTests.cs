@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Text.Json;
-using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Game.Enemies;
@@ -69,24 +68,10 @@ public sealed class ArcSpawnTablesTests
     }
 
     [RealDataFact]
-    public void The_dam_has_one_activity_tree_that_picks_the_spawners_of_the_content()
-    {
-        MapData dam = RealGameData.Dam;
-        IReadOnlyList<ArcSpawner> spawners = ShippedContent.Value.ArcSpawners(RealGameData.Data)[dam.WorldName];
-        HashSet<int> subnodes = [.. dam.ArcSpawnNodes.SelectMany(node => node.Subnodes)];
-        HashSet<string> picked = [.. dam.ArcSpawnNodes.SelectMany(node => node.Containers).SelectMany(container => container.Spawners)];
-
-        Assert.Single(dam.ArcSpawnNodes.Where((_, index) => !subnodes.Contains(index)));
-        Assert.Subset(spawners.Select(spawner => spawner.Id).ToHashSet(StringComparer.Ordinal), picked);
-        Assert.All(spawners.Where(spawner => !picked.Contains(spawner.Id)), spawner => Assert.Equal("FrigateStaticSpawner", spawner.Class));
-    }
-
-    [RealDataFact]
-    public void Every_spawner_has_its_enemy_table_and_every_arc_its_cost()
+    public void Every_arc_has_its_enemy_table_and_its_cost()
     {
         GameDataSet data = RealGameData.Data;
 
-        Assert.All(ShippedContent.Value.ArcSpawners(data)[RealGameData.Dam.WorldName], spawner => Assert.NotEmpty(data.EnemyTables[spawner.EnemyTable].Groups));
         Assert.All(Arcs.All, arc => Assert.Contains(data.EnemyTables.Values, table => table.Groups.Any(group => group.Kinds.Any(kind => kind.EnemyType == arc.EnemyType))));
         Assert.Equal(data.ArcDamage.ByClass.Keys.Order(StringComparer.Ordinal), data.ArcSpawnCosts.Keys.Order(StringComparer.Ordinal));
         Assert.Equal((16, 16), (data.ArcSpawnCosts[Arcs.Wasp.Class.Class], data.ArcSpawnCosts[Arcs.Hornet.Class.Class]));

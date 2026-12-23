@@ -1,4 +1,6 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Common.Testing;
 using Ares.Raid.World.Actors;
 using Ares.Structs.Game.Enemies;
 
@@ -30,6 +32,30 @@ public sealed class RaidPopulationTests
         Assert.All(session.Raid.Arcs.All, arc => Assert.NotNull(arc.Spawner));
         Assert.True(population.LivingArcs > 0);
         Assert.InRange(population.BudgetUsed, 1, population.Budget);
+    }
+
+    [Fact]
+    public void Every_map_fills_with_the_ARCs_the_server_has_and_does_without_the_others()
+    {
+        GameDataSet data = TestGameData.Data;
+        IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>> content = ShippedContent.Value.ArcSpawners(data);
+        Assert.All(data.Maps, map =>
+        {
+            IReadOnlyList<ArcSpawner> places = content[map.WorldName];
+            ArcPopulationData filling = TestGameData.Raid.ArcPopulation with { Spawners = places, Nodes = map.ArcSpawnNodes, Paths = map.SplinePaths };
+            WorldArcs arcs = ArcMeetings.NewRaid(null);
+            ArcPopulation population = new(filling, map.Rounds[0].ContentQuery, 1, arcs, null, (_, _) => false);
+            Assert.InRange(population.PickedSpawners, 10, places.Count);
+
+            ArcSpawnObserver[] observers = [.. places.Select(place => new ArcSpawnObserver(place.Location with { X = place.Location.X + 9000 }, default))];
+            for (double now = Start; now < Start + 30; now += Step)
+            {
+                population.Advance(now, null, null, observers);
+            }
+
+            Assert.NotEmpty(arcs.All);
+            Assert.All(arcs.All, arc => Assert.Contains(arc.Class.EnemyType, arc.Spawner!.EnemyTypes));
+        });
     }
 
     [Fact]

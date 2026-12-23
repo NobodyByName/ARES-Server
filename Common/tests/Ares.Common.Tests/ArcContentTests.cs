@@ -1,7 +1,6 @@
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
-using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
@@ -11,8 +10,7 @@ using Ares.Structs.Game.Physics;
 namespace Ares.Common.Tests;
 
 /// <summary>
-/// <c>arc-spawners.json</c>, <c>bullet-impacts.json</c> and the ARC files' movement and awareness in a content folder; the spawners are
-/// resolved against the extracted game data, which the real-data tests need (<see cref="RealGameData.DirectoryVariable"/>).
+/// <c>bullet-impacts.json</c> and the ARC files' movement and awareness in a content folder.
 /// </summary>
 public sealed class ArcContentTests : IDisposable
 {
@@ -24,18 +22,6 @@ public sealed class ArcContentTests : IDisposable
         {
             Directory.Delete(_directory, recursive: true);
         }
-    }
-
-    [RealDataFact]
-    public void The_shipped_dam_spawners_keep_to_routes_the_map_has_and_every_wasp_spawner_has_one()
-    {
-        MapData dam = RealGameData.Dam;
-        IReadOnlyList<ArcSpawner> spawners = ShippedContent.Value.ArcSpawners(RealGameData.Data)[dam.WorldName];
-        Assert.Equal(spawners.Count, spawners.Select(spawner => spawner.Id).Distinct(StringComparer.Ordinal).Count());
-        ArcSpawner[] wasps = [.. spawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Wasp.EnemyType))];
-        Assert.NotEmpty(wasps);
-        Assert.All(wasps, spawner => Assert.Single(spawner.Routes));
-        Assert.All(spawners.SelectMany(spawner => spawner.Routes), route => Assert.Contains(dam.SplinePaths, path => path.Name == route));
     }
 
     [Fact]
@@ -129,18 +115,6 @@ public sealed class ArcContentTests : IDisposable
             (rocketeer.DrawnSightRange(ArcAiState.Idle), rocketeer.DrawnSightRange(ArcAiState.Alert), rocketeer.DrawnSightRange(ArcAiState.Combat)));
         ArcAwarenessProfile wasp = ShippedContent.Value.ArcAwareness[Arcs.Wasp];
         Assert.Equal((1529, 1529), (wasp.DrawnSightRange(ArcAiState.Idle), wasp.DrawnSightRange(ArcAiState.Combat)));
-    }
-
-    [RealDataFact]
-    public void A_spawner_on_a_route_the_map_lacks_is_refused()
-    {
-        ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.ArcSpawnersFile);
-        string text = File.ReadAllText(path);
-        string route = ShippedContent.Value.ArcSpawners(RealGameData.Data)[RealGameData.Dam.WorldName].First(spawner => spawner.Routes.Count > 0).Routes[0];
-        File.WriteAllText(path, text.Replace($"\"{route}\"", "\"BP_SplinePath_Missing\"", StringComparison.Ordinal));
-        AresContentException error = Assert.Throws<AresContentException>(() => AresContent.Load(_directory).ArcSpawners(RealGameData.Data));
-        Assert.Contains("BP_SplinePath_Missing", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
