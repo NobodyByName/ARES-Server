@@ -51,6 +51,22 @@ internal sealed class HostHarness : IAsyncLifetime
     /// <summary>A harness on the synthetic game data and content, for tests that need no real items.</summary>
     public static HostHarness Synthetic() => new(SyntheticHost.Data, synthetic: true);
 
+    /// <summary>A harness on the real game data and content with map conditions.</summary>
+    /// <param name="mapConditions">The map conditions the Host offers (<see cref="HostSettings.MapConditions"/>).</param>
+    public static HostHarness With(IReadOnlyList<string> mapConditions) => new() { MapConditions = mapConditions };
+
+    /// <summary>A harness like <see cref="Synthetic()"/> with map conditions and a clock.</summary>
+    /// <param name="mapConditions">The map conditions the Host offers (<see cref="HostSettings.MapConditions"/>).</param>
+    /// <param name="time">The Host's clock.</param>
+    public static HostHarness SyntheticWith(IReadOnlyList<string>? mapConditions, TimeProvider time) =>
+        new(SyntheticHost.Data, synthetic: true) { MapConditions = mapConditions, Time = time };
+
+    // None unless a test asks for them.
+    private IReadOnlyList<string>? MapConditions { get; init; } = [];
+
+    /// <summary>The Host's clock.</summary>
+    public TimeProvider Time { get; private init; } = TimeProvider.System;
+
     public TestDatabase Database { get; } = new();
 
     public FakeRaidServer Raid { get; } = new();
@@ -103,6 +119,7 @@ internal sealed class HostHarness : IAsyncLifetime
                 MongoDbDatabase = Database.Name,
                 StashUpgrades = StashUpgradePrices.Of(ShippedContent.Value.Stash),
                 RouteDelayScale = 0,
+                MapConditions = MapConditions,
             },
             Content = ShippedContent.Value,
             Bind = IPAddress.Loopback,
@@ -119,7 +136,7 @@ internal sealed class HostHarness : IAsyncLifetime
         }
 
         _ = Database.Store;
-        _app = HostApplication.Build(configuration, new JsonEventLog(_log), _data, raidStarter: Starter,
+        _app = HostApplication.Build(configuration, new JsonEventLog(_log), _data, Time, Starter,
             configureBuilder: builder => builder.WebHost.UseTestServer());
         await _app.StartAsync(TestContext.Current.CancellationToken);
         _client?.Dispose();
@@ -133,7 +150,7 @@ internal sealed class HostHarness : IAsyncLifetime
 
     public async Task<string> SignIn()
     {
-        string key = new AccountDirectory(Database.Store, TimeProvider.System).IssueLaunchKey(TestDatabase.UserId);
+        string key = new AccountDirectory(Database.Store, Time).IssueLaunchKey(TestDatabase.UserId);
         using HttpClient client = Anonymous();
         JsonElement token = await Json(await client.PostAsync("/oauth2/token",
             new FormUrlEncodedContent([new KeyValuePair<string, string>("grant_type", "external"), new KeyValuePair<string, string>("client_secret", key)]), TestContext.Current.CancellationToken));

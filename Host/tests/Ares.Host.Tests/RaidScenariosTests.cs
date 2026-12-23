@@ -17,12 +17,12 @@ public sealed class RaidScenariosTests
     [Fact]
     public void The_client_gets_the_dam_as_a_scenario_for_squads_of_three_at_its_location()
     {
-        RaidScenarios scenarios = RaidScenarios.Of(SyntheticGameData.Create());
+        RaidScenarios scenarios = RaidScenarios.Of(SyntheticGameData.Create(), MapConditionPlan.None);
 
         Assert.Equal(GameNames.Maps.Dam, scenarios.Find("TheDam")?.Map);
         Assert.Equal(
             """{"matchmakingScenarios":[{"name":"TheDam","parameters":{"gameMode":"pioneer","mapName":"TheDam","roundsRequiredToPlay":0,"characterLevelRequiredToPlay":0,"maxSquadSize":3,"featureFlags":{}},"UISettings":{"visible":true,"disabled":false,"active":true,"visiblePeriods":[],"activePeriods":[]},"pioneerSettings":{"mapAssetId":-636184135,"mapConditions":{"isOptIn":false,"conditionSettings":[]}}}]}""",
-            JsonSerializer.Serialize(scenarios.Response));
+            JsonSerializer.Serialize(scenarios.At(DateTimeOffset.UnixEpoch)));
     }
 
     [Fact]
@@ -40,19 +40,19 @@ public sealed class RaidScenariosTests
             Maps = [.. content.Maps, content.Maps[0] with { World = content.Maps[0].World with { WorldName = GameNames.Maps.Spaceport } }],
         }).Build();
 
-        RaidScenarios scenarios = RaidScenarios.Of(data);
+        RaidScenarios scenarios = RaidScenarios.Of(data, MapConditionPlan.None);
 
         Assert.Equal([("Port", GameNames.Maps.Spaceport, 7), ("TheDam", GameNames.Maps.Dam, 9)],
             scenarios.All.Select(scenario => (scenario.Name, scenario.Map, scenario.Menu.GameSettings.MapAssetId)));
         Assert.Null(scenarios.Find("Tides"));
 
-        Assert.Equal(["Port"], RaidScenarios.Of(data, "port").All.Select(scenario => scenario.Name));
-        CommandLineException error = Assert.Throws<CommandLineException>(() => RaidScenarios.Of(data, "Port", "Tides"));
+        Assert.Equal(["Port"], RaidScenarios.Of(data, MapConditionPlan.None, "port").All.Select(scenario => scenario.Name));
+        CommandLineException error = Assert.Throws<CommandLineException>(() => RaidScenarios.Of(data, MapConditionPlan.None, "Port", "Tides"));
         Assert.Contains("no raid map Tides; it has Port, TheDam", error.Message, StringComparison.Ordinal);
 
         // It names the maps that were left out, too.
         data = new SyntheticGameData().With(content => content with { RaidMaps = [.. maps], LeftOutMaps = [GameNames.Maps.RivenTides] }).Build();
-        error = Assert.Throws<CommandLineException>(() => RaidScenarios.Of(data, "TheDam", "Port"));
+        error = Assert.Throws<CommandLineException>(() => RaidScenarios.Of(data, MapConditionPlan.None, "TheDam", "Port"));
         Assert.Contains("no raid map Port; it has Tides, TheDam", error.Message, StringComparison.Ordinal);
     }
 
@@ -69,7 +69,7 @@ public sealed class RaidScenariosTests
             ],
         }).Build();
 
-        RaidScenarios scenarios = RaidScenarios.Of(data);
+        RaidScenarios scenarios = RaidScenarios.Of(data, MapConditionPlan.None);
         Assert.Equal(["Lighting.Day", "Lighting.Elsewhere"], scenarios.Find("TheDam")!.Lightings);
 
         scenarios.RequireLighting("Lighting.Day");
@@ -81,13 +81,15 @@ public sealed class RaidScenariosTests
     public void A_raid_starts_on_the_map_of_its_scenario_with_the_set_lighting_only_where_the_map_has_it()
     {
         RaidLaunch launch = new("ARES-Raid", "token", "secret", IPAddress.Loopback, "host", 7777, 17778, 16, 60, "Lighting.Day", RaidSettings.Default, null, "content");
-        MatchmakingScenario menu = RaidScenarios.Of(SyntheticGameData.Create()).All[0].Menu;
+        MatchmakingScenario menu = RaidScenarios.Of(SyntheticGameData.Create(), MapConditionPlan.None).All[0].Menu;
 
-        IReadOnlyList<string> port = RaidProcesses.Arguments(launch, new RaidScenario(menu with { Name = "Port" }, GameNames.Maps.Spaceport, ["Lighting.Dusk"]), 7778, 17779);
-        IReadOnlyList<string> dam = RaidProcesses.Arguments(launch, new RaidScenario(menu, GameNames.Maps.Dam, ["Lighting.Dusk", "Lighting.Day"]), 7777, 17778);
+        IReadOnlyList<string> port = RaidProcesses.Arguments(launch, new RaidScenario(menu with { Name = "Port" }, GameNames.Maps.Spaceport, ["Lighting.Dusk"]), "NightRaid", 7778, 17779);
+        IReadOnlyList<string> dam = RaidProcesses.Arguments(launch, new RaidScenario(menu, GameNames.Maps.Dam, ["Lighting.Dusk", "Lighting.Day"]), null, 7777, 17778);
 
         Assert.Equal((GameNames.Maps.Spaceport, "Port", "7778", "17779"), (After(port, "--map"), After(port, "--scenario"), After(port, "--port"), After(port, "--control-port")));
         Assert.DoesNotContain("--lighting", port);
+        Assert.Equal("NightRaid", After(port, "--map-condition"));
+        Assert.DoesNotContain("--map-condition", dam);
         Assert.Equal((GameNames.Maps.Dam, "TheDam", "Lighting.Day"), (After(dam, "--map"), After(dam, "--scenario"), After(dam, "--lighting")));
         return;
 

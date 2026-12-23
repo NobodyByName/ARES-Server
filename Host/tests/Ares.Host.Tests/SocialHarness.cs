@@ -11,7 +11,7 @@ internal static class SocialHarness
         /// <summary>Creates an account and signs its game in; returns it with its bearer token.</summary>
         public async Task<(Account Account, string Bearer)> CreateAccount(string name)
         {
-            AccountDirectory accounts = new(host.Database.Store, TimeProvider.System);
+            AccountDirectory accounts = new(host.Database.Store, host.Time);
             Assert.Equal(AccountCreateResult.Created, accounts.Create(name, name + "-password"));
             Account account = accounts.Find(name)!;
             JsonElement token = await HostHarness.Json(await host.GameSignIn(("grant_type", "external"), ("client_secret", accounts.IssueLaunchKey(account.UserId))));

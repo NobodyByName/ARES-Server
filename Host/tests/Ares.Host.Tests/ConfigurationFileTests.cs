@@ -117,6 +117,7 @@ public sealed class ConfigurationFileTests : IDisposable
             raid-port = 7000
             raid-control-port = 17000
             raid-maps = TheDam, Spaceport
+            map-conditions = NightRaid, HarvestSeason
             raid-lighting = Lighting.GreyMorning
             game-data-dir = gamedata
             content-dir = content
@@ -139,6 +140,7 @@ public sealed class ConfigurationFileTests : IDisposable
         Assert.Equal("12345", configuration.Settings.GameBuild);
         Assert.Equal(2, configuration.Settings.RaidCapacity);
         Assert.Equal(["TheDam", "Spaceport"], configuration.Settings.RaidMaps);
+        Assert.Equal(["NightRaid", "HarvestSeason"], configuration.Settings.MapConditions);
         Assert.Equal(new byte[32], configuration.Settings.IdentityKey);
         Assert.Equal(new RaidLaunch(Path.Combine(_directory, "ARES-Raid"), Path.Combine(_directory, "operator-token"), new string('a', 64), IPAddress.Any,
             "192.0.2.4", 7000, 17000, 4, 45, "Lighting.GreyMorning", RaidSettings.Default, Path.Combine(_directory, "gamedata"), Path.Combine(_directory, "content")), configuration.Raids);

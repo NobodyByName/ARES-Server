@@ -69,7 +69,7 @@ public static class HostApplication
         configureBuilder?.Invoke(builder);
 
         HostDatabase database = new(settings.MongoDbUri, settings.MongoDbDatabase);
-        RaidScenarios scenarios = RaidScenarios.Of(gameData, settings.RaidMaps);
+        RaidScenarios scenarios = RaidScenarios.Of(gameData, MapConditionPlan.Of(gameData, configuration.Content.MapConditions, settings.MapConditions), settings.RaidMaps);
         if (configuration.Raids?.Lighting is { } lighting)
         {
             scenarios.RequireLighting(lighting);

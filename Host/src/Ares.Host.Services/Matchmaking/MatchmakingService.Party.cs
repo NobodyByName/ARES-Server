@@ -37,7 +37,7 @@ public sealed partial class MatchmakingService
     }
 
     // The leader starts the shared ticket once every other member is ready.
-    private ServiceReply StartPartyLocked(PartyRoster roster, MatchmakingScenario scenario, string region)
+    private ServiceReply StartPartyLocked(PartyRoster roster, MatchmakingScenario scenario, string? mapCondition, string region)
     {
         if (roster.Leader != userId)
         {
@@ -54,7 +54,7 @@ public sealed partial class MatchmakingService
             return ServiceReply.Error(409, "local_party_not_ready");
         }
 
-        if (matches.Start(inventory.ReservedTicketId ?? Guid.NewGuid().ToString("D"), scenario.Name, region, roster, time.GetUtcNow()) is not { } match)
+        if (matches.Start(inventory.ReservedTicketId ?? Guid.NewGuid().ToString("D"), scenario.Name, mapCondition, region, roster, time.GetUtcNow()) is not { } match)
         {
             return ServiceReply.Error(409, "local_party_member_unavailable");
         }

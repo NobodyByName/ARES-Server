@@ -80,9 +80,9 @@ public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPart
 
     /// <summary>
     /// Starts the party ticket <paramref name="ticketId"/> for every member of <paramref name="roster"/>, the leader
-    /// confirmed, and tells the other members. Null when a member is not loaded.
+    /// confirmed, and tells the other members. The raid gets <paramref name="mapCondition"/>, null for none. Null when a member is not loaded.
     /// </summary>
-    internal PartyMatch? Start(string ticketId, string scenarioName, string region, PartyRoster roster, DateTimeOffset now)
+    internal PartyMatch? Start(string ticketId, string scenarioName, string? mapCondition, string region, PartyRoster roster, DateTimeOffset now)
     {
         PartyMatch match;
         lock (_lock)
@@ -98,7 +98,7 @@ public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPart
                 members.Add(loaded);
             }
 
-            match = new PartyMatch(ticketId, scenarioName, region, roster.PartyId, members, now, log);
+            match = new PartyMatch(ticketId, scenarioName, mapCondition, region, roster.PartyId, members, now, log);
             _waiting[ticketId] = match;
         }
 
@@ -176,8 +176,8 @@ public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPart
 }
 
 /// <summary>One party ticket. Its state has its own lock; one reservation attempt runs at a time.</summary>
-internal sealed class PartyMatch(string ticketId, string scenarioName, string region, string partyId, IReadOnlyList<MatchMember> members, DateTimeOffset started,
-    JsonEventLog log)
+internal sealed class PartyMatch(string ticketId, string scenarioName, string? mapCondition, string region, string partyId, IReadOnlyList<MatchMember> members,
+    DateTimeOffset started, JsonEventLog log)
 {
     private readonly Lock _lock = new();
     private readonly HashSet<long> _confirmed = [members[0].UserId];
@@ -189,6 +189,9 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string re
     public string TicketId => ticketId;
 
     public string PartyId => partyId;
+
+    /// <summary>The map condition in force when the leader started the ticket, or null for none.</summary>
+    public string? MapCondition => mapCondition;
 
     /// <summary>The members, leader first.</summary>
     public IReadOnlyList<MatchMember> Members => members;
@@ -352,7 +355,7 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string re
             }
 
             allocation = await raids.ReserveAsync(new AllocationRequest(ticketId, scenarioName, [.. members.Select(member => member.UserId)], loadouts, profiles,
-                appearances), CancellationToken.None).ConfigureAwait(false);
+                appearances, mapCondition), CancellationToken.None).ConfigureAwait(false);
         }
         catch (PersistenceException error)
         {

@@ -30,6 +30,9 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
 
     private readonly Lock _looks = new();
     private MatchTicket? _ticket;
+
+    // The map condition in force when the player started the ticket; the raid has it even if the next one begins meanwhile.
+    private string? _mapCondition;
     private string? _cancelledTicketId;
     private long _revision;
     private Allocation? _assignment;
@@ -93,12 +96,12 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     /// <summary><c>POST /v1/shared/match/start</c>.</summary>
     public async Task<ServiceReply> StartAsync(MatchStartRequest request, CancellationToken cancellationToken)
     {
-        if (scenarios.Find(request.MatchmakingScenario)?.Menu is not { } scenario)
+        if (scenarios.Find(request.MatchmakingScenario) is not { } scenario)
         {
             return ServiceReply.Error(400, "unknown_local_scenario");
         }
 
-        if (!TryGetSquadSize(request.PreferredSquadSize, out long squadSize) || squadSize < 1 || squadSize > scenario.Parameters.MaxSquadSize)
+        if (!TryGetSquadSize(request.PreferredSquadSize, out long squadSize) || squadSize < 1 || squadSize > scenario.Menu.Parameters.MaxSquadSize)
         {
             return ServiceReply.Error(400, "invalid_local_squad_size");
         }
@@ -128,6 +131,13 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             _assignmentExpired = false;
         }
 
+        // The client only names the scenario; its map condition is the one in force now.
+        string? mapCondition = scenario.Conditions?.At(time.GetUtcNow())?.Key;
+        if (_ticket is { } left && left.ScenarioName == scenario.Name && _assignment is null)
+        {
+            await DropEarlierTurnLockedAsync(left, mapCondition, cancellationToken).ConfigureAwait(false);
+        }
+
         if (_ticket is not null)
         {
             return _ticket.ScenarioName != scenario.Name
@@ -135,14 +145,20 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
                 : ServiceReply.Ok(_ticket);
         }
 
+        if (scenario.IsOptional && mapCondition is null)
+        {
+            return ServiceReply.Error(409, "map_condition_not_active");
+        }
+
         string region = !string.IsNullOrEmpty(request.PreferredRegion) ? request.PreferredRegion
             : !string.IsNullOrEmpty(request.Region) ? request.Region : "europe";
         if (roster.Members.Count > 1)
         {
-            return StartPartyLocked(roster, scenario, region);
+            return StartPartyLocked(roster, scenario.Menu, mapCondition, region);
         }
 
         long user = party.LeaderLocked;
+        _mapCondition = mapCondition;
         _ticket = new MatchTicket(inventory.ReservedTicketId ?? Guid.NewGuid().ToString("D"), PollingInterval, region, MatchStates.Matching, 0, [user], [user], scenario.Name);
         _cancelledTicketId = null;
         _failedTicket = null;
@@ -151,6 +167,35 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         _revision++;
         log.Write("local_matchmaking", "started");
         return ServiceReply.Ok(_ticket);
+    }
+
+    // Ends a ticket without a raid from another turn of the map's conditions, which its client left without cancelling: the
+    // menu now shows another raid. A party's ticket is its leader's to start again; the others then confirm the new one.
+    private async Task DropEarlierTurnLockedAsync(MatchTicket ticket, string? mapCondition, CancellationToken cancellationToken)
+    {
+        if (_match is { } match)
+        {
+            if (match.MapCondition == mapCondition || match.Members[0].UserId != userId)
+            {
+                return;
+            }
+
+            await matches.CancelAsync(match, userId).ConfigureAwait(false);
+            SyncMatchLocked();
+            return;
+        }
+
+        if (_mapCondition == mapCondition)
+        {
+            return;
+        }
+
+        if (raids is not null)
+        {
+            await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false);
+        }
+
+        _ticket = null;
     }
 
     /// <summary>
@@ -489,8 +534,8 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             CompactPlayerProfile compact = new(new TenancyUserId((ulong)profile.TenancyUserId), profile.DisplayName.Name, profile.DisplayName.Discriminator,
                 profile.ThirdPartyUserId, profile.ThirdPartyLastSeenAccountName);
             PlayerAppearance appearance = inventory.Appearance();
-            allocation = await raids.ReserveAsync(new AllocationRequest(_ticket.TicketId, _ticket.ScenarioName, _ticket.PartyMemberIds, [loadout], [compact], [appearance]),
-                cancellationToken).ConfigureAwait(false);
+            allocation = await raids.ReserveAsync(new AllocationRequest(_ticket.TicketId, _ticket.ScenarioName, _ticket.PartyMemberIds, [loadout], [compact], [appearance],
+                _mapCondition), cancellationToken).ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {

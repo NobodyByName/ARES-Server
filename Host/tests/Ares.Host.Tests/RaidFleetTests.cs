@@ -98,24 +98,29 @@ public sealed class RaidFleetTests : IAsyncLifetime
         Assert.Equal([0, 1], _starter.Started);
     }
 
-    [Fact]
-    public async Task A_ticket_never_joins_or_waits_for_a_raid_of_another_scenario()
+    [Theory]
+    [InlineData("Other", null)]
+    [InlineData("TheDam", "NightRaid")]
+    public async Task A_ticket_never_joins_or_waits_for_a_raid_of_another_scenario_or_map_condition(string scenario, string? condition)
     {
-        const string Other = "Other";
+        RaidQueue[] queues = [new("TheDam", null), new(scenario, condition)];
         _starter.SetMaxPlayers(2);
         _starter.SetReady(false);
         using RaidFleet fleet = new(_starter, 2, 2, _time);
         Assert.Null(await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
-        Assert.Null(await fleet.ReserveAsync(Request(OtherTicket, 43) with { ScenarioName = Other }, TestContext.Current.CancellationToken));
-        Assert.Equal(["TheDam", Other], _starter.Scenarios);
+        Assert.Null(await fleet.ReserveAsync(Other(OtherTicket, 43), TestContext.Current.CancellationToken));
+        Assert.Equal(queues, _starter.Queues);
 
         _starter.SetReady(true);
         Allocation first = (await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken))!;
-        Allocation second = (await fleet.ReserveAsync(Request(OtherTicket, 43) with { ScenarioName = Other }, TestContext.Current.CancellationToken))!;
-        Allocation third = (await fleet.ReserveAsync(Request(ThirdTicket, 44) with { ScenarioName = Other }, TestContext.Current.CancellationToken))!;
+        Allocation second = (await fleet.ReserveAsync(Other(OtherTicket, 43), TestContext.Current.CancellationToken))!;
+        Allocation third = (await fleet.ReserveAsync(Other(ThirdTicket, 44), TestContext.Current.CancellationToken))!;
         Assert.NotEqual(first.MatchId, second.MatchId);
         Assert.Equal(second.MatchId, third.MatchId);
-        Assert.Equal(["TheDam", Other], fleet.Running().Select(raid => raid.Scenario));
+        Assert.Equal(queues, fleet.Running().Select(raid => raid.Queue));
+        return;
+
+        AllocationRequest Other(string ticket, long player) => Request(ticket, player) with { ScenarioName = scenario, MapCondition = condition };
     }
 
     [Fact]

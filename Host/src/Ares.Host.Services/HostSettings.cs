@@ -89,6 +89,9 @@ public sealed record HostSettings
     /// <summary>Scenario names of the maps players can choose; empty offers every raid map the game data has.</summary>
     public IReadOnlyList<string> RaidMaps { get; init; } = [];
 
+    /// <summary>Names of the only map conditions to offer; empty offers none, and null follows the content's schedule.</summary>
+    public IReadOnlyList<string>? MapConditions { get; init; }
+
     /// <summary>Most players in one party.</summary>
     public int PartyMaxSize { get; init; } = DefaultPartyMaxSize;
 

@@ -44,10 +44,10 @@ public sealed record RaidLaunch(
 internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, JsonEventLog log) : IRaidStarter
 {
     /// <inheritdoc />
-    public IRaidServer Start(int slot, string scenario)
+    public IRaidServer Start(int slot, RaidQueue queue)
     {
         // A ticket saved before Host restarted can name a scenario it no longer offers.
-        RaidScenario offered = scenarios.Find(scenario) ?? throw new AllocationUnavailableException($"Host does not offer the scenario {scenario}");
+        RaidScenario offered = scenarios.Find(queue.Scenario) ?? throw new AllocationUnavailableException($"Host does not offer the scenario {queue.Scenario}");
         int gamePort = launch.GamePort + slot;
         int controlPort = launch.ControlPort + slot;
         ProcessStartInfo info = new(launch.Executable)
@@ -58,7 +58,7 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        foreach (string argument in Arguments(launch, offered, gamePort, controlPort))
+        foreach (string argument in Arguments(launch, offered, queue.MapCondition, gamePort, controlPort))
         {
             info.ArgumentList.Add(argument);
         }
@@ -97,10 +97,11 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
     /// <summary>The command line of an ARES-Raid.</summary>
     /// <param name="launch">How Host starts them.</param>
     /// <param name="scenario">The scenario of its raids.</param>
+    /// <param name="mapCondition">Name of the map condition of its raids, or null for none.</param>
     /// <param name="gamePort">Its UDP game port.</param>
     /// <param name="controlPort">Its loopback allocation API port.</param>
     /// <returns>The arguments.</returns>
-    internal static IReadOnlyList<string> Arguments(RaidLaunch launch, RaidScenario scenario, int gamePort, int controlPort) =>
+    internal static IReadOnlyList<string> Arguments(RaidLaunch launch, RaidScenario scenario, string? mapCondition, int gamePort, int controlPort) =>
     [
         "--map", scenario.Map, "--scenario", scenario.Name, "--port", Text(gamePort), "--bind", launch.Bind.ToString(), "--advertise-host", launch.AdvertiseHost,
         "--control-port", Text(controlPort), "--control-token-file", launch.TokenFile, "--max-players", Text(launch.Players),
@@ -113,6 +114,7 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
         "--shield-skill-slowdown-percent", Text(launch.Settings.ShieldSkillSlowdownPercent),
         "--start-elapsed-seconds", Text(launch.Settings.StartElapsedSeconds),
         "--console", "json", "--stop-on-input-close",
+        .. mapCondition is not null ? ["--map-condition", mapCondition] : Array.Empty<string>(),
         // Maps differ in their lightings: a map without this one keeps its own pick.
         .. launch.Lighting is not null && scenario.Lightings.Contains(launch.Lighting) ? ["--lighting", launch.Lighting] : Array.Empty<string>(),
         .. launch.GameDataDirectory is not null ? ["--game-data-dir", launch.GameDataDirectory] : Array.Empty<string>(),

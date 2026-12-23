@@ -101,6 +101,7 @@ public sealed record HostConfiguration
         int raidControlPort = file.GetInt32(HostOptions.RaidControlPort);
         int adminPort = file.GetInt32(HostOptions.AdminPort);
         string[] raidMaps = (file.GetString(HostOptions.RaidMaps) ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        string[] mapConditions = (file.GetString(HostOptions.MapConditions) ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         string? raidLighting = EmptyToNull(file.GetString(HostOptions.RaidLighting));
         int lootCullDistance = file.GetInt32(HostOptions.LootCullDistance);
         int extractionSeconds = file.GetInt32(HostOptions.ExtractionSeconds);
@@ -277,6 +278,12 @@ public sealed record HostConfiguration
                 VoiceAddress = voicePort == 0 ? null : ReadVoiceAddress(voiceAddressText ?? originUri.Host),
                 VoiceUrl = voiceUrl,
                 RaidMaps = raidMaps,
+                MapConditions = mapConditions switch
+                {
+                    [] => null,
+                    [var only] when only.Equals("none", StringComparison.OrdinalIgnoreCase) => [],
+                    _ => mapConditions,
+                },
                 PartyMaxSize = partyMaxSize,
                 PartyConfirmSeconds = partyConfirmSeconds,
                 MaxBlockedPlayers = maxBlockedPlayers,

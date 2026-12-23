@@ -156,7 +156,7 @@ public sealed class BackendRoutes
         }
 
         // Matchmaking.
-        Add(Post, MatchmakingPaths.Scenarios, _ => scenarios.Response);
+        Add(Post, MatchmakingPaths.Scenarios, _ => scenarios.At(time.GetUtcNow()));
         Player(Post, MatchmakingPaths.MatchStart, (request, player, token) => player.Matchmaking.StartAsync(request.Read<MatchStartRequest>(), token));
         Player(Post, MatchmakingPaths.MatchStatus, (request, player, token) => player.Matchmaking.StatusAsync(request.Read<TicketRequest>(), token));
         Player(Post, MatchmakingPaths.MatchCancel, (request, player, token) => player.Matchmaking.CancelAsync(request.Read<TicketRequest>(), token));

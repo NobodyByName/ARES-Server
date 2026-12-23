@@ -6,13 +6,24 @@ using Ares.Structs.Game.World;
 namespace Ares.Host.Services.Matchmaking;
 
 /// <summary>A scenario players can start: its entry in the client's map selection and the map its raids run.</summary>
-/// <param name="Menu">What the client is told about it.</param>
+/// <param name="Menu">What the client is told about it, without its map conditions.</param>
 /// <param name="Map">World name of the map.</param>
 /// <param name="Lightings">Tags of the lightings its raids draw from.</param>
-public sealed record RaidScenario(MatchmakingScenario Menu, string Map, IReadOnlyList<string> Lightings)
+/// <param name="Conditions">The map conditions its raids go through; null when they never have one.</param>
+public sealed record RaidScenario(MatchmakingScenario Menu, string Map, IReadOnlyList<string> Lightings, MapConditionTurns? Conditions = null)
 {
     /// <summary>The name tickets, raids and the client know the scenario by.</summary>
     public string Name => Menu.Name;
+
+    /// <summary>True for a raid offered next to the map's regular one, which exists only while a map condition is in force.</summary>
+    public bool IsOptional => Menu.GameSettings.MapConditions.IsOptIn;
+
+    /// <summary>What the client is told about it at a time.</summary>
+    /// <param name="now">The time.</param>
+    /// <returns>Its entry, with the map condition in force and the coming ones.</returns>
+    public MatchmakingScenario MenuAt(DateTimeOffset now) => Conditions is null
+        ? Menu
+        : Menu with { GameSettings = Menu.GameSettings with { MapConditions = Menu.GameSettings.MapConditions with { ConditionSettings = Conditions.Announced(now) } } };
 }
 
 /// <summary>The scenarios Host offers.</summary>
@@ -27,34 +38,49 @@ public sealed class RaidScenarios
         ArgumentNullException.ThrowIfNull(scenarios);
         All = scenarios;
         _byName = scenarios.ToDictionary(scenario => scenario.Name, StringComparer.Ordinal);
-        Response = new ScenariosResponse([.. scenarios.Select(scenario => scenario.Menu)]);
     }
 
     /// <summary>The scenarios, in the order the client gets them.</summary>
     public IReadOnlyList<RaidScenario> All { get; }
 
-    /// <summary>The list as the client gets it.</summary>
-    public ScenariosResponse Response { get; }
-
-    /// <summary>A regular raid on each raid map the game data has, in <see cref="GameDataSet.RaidMaps"/> order.</summary>
+    /// <summary>
+    /// A regular raid on each raid map the game data has, in <see cref="GameDataSet.RaidMaps"/> order, each followed by the
+    /// map's optional raid when the plan has map conditions for one.
+    /// </summary>
     /// <param name="gameData">The game data.</param>
-    /// <param name="offered">Names of the only scenarios to offer; none offers them all.</param>
+    /// <param name="conditions">The map conditions of each map.</param>
+    /// <param name="offered">Scenario names of the only maps to offer; none offers them all.</param>
     /// <returns>The scenarios.</returns>
     /// <exception cref="CommandLineException">A name of <paramref name="offered"/> is no raid map of the game data.</exception>
-    public static RaidScenarios Of(GameDataSet gameData, params IReadOnlyList<string> offered)
+    public static RaidScenarios Of(GameDataSet gameData, MapConditionPlan conditions, params IReadOnlyList<string> offered)
     {
         ArgumentNullException.ThrowIfNull(gameData);
+        ArgumentNullException.ThrowIfNull(conditions);
         ArgumentNullException.ThrowIfNull(offered);
-        RaidScenario[] all = [.. gameData.RaidMaps.Select(map => gameData.FindMap(map.World) is { } data ? Regular(map, data) : null).OfType<RaidScenario>()];
-        if (offered.FirstOrDefault(name => !all.Any(scenario => IsNamed(scenario, name))) is not { } unknown)
+        (RaidMap Map, MapData Data)[] all = [.. gameData.RaidMaps.Where(map => gameData.FindMap(map.World) is not null).Select(map => (map, gameData.FindMap(map.World)!))];
+        if (offered.FirstOrDefault(name => !all.Any(entry => IsNamed(entry.Map, name))) is not { } unknown)
         {
-            return new RaidScenarios([.. all.Where(scenario => offered.Count == 0 || offered.Any(name => IsNamed(scenario, name)))]);
+            return new RaidScenarios([.. all.Where(entry => offered.Count == 0 || offered.Any(name => IsNamed(entry.Map, name))).SelectMany(entry => Scenarios(entry.Map, entry.Data))]);
         }
 
         IEnumerable<string> known = gameData.RaidMaps.Where(map => gameData.FindMap(map.World) is not null || gameData.LeftOutMaps.Contains(map.World))
             .Select(map => map.Scenario);
         throw new CommandLineException($"--raid-maps: the game data has no raid map {unknown}; it has {string.Join(", ", known)}");
+
+        IEnumerable<RaidScenario> Scenarios(RaidMap map, MapData data)
+        {
+            yield return Scenario(map, data, map.Scenario, isOptional: false, conditions.Regular(map.Scenario));
+            if (conditions.Optional(map.Scenario) is { } optional)
+            {
+                yield return Scenario(map, data, map.Scenario + ScenarioNames.OptionalSuffix, isOptional: true, optional);
+            }
+        }
     }
+
+    /// <summary>The list as the client gets it at a time.</summary>
+    /// <param name="now">The time.</param>
+    /// <returns>The scenarios with their map conditions.</returns>
+    public ScenariosResponse At(DateTimeOffset now) => new([.. All.Select(scenario => scenario.MenuAt(now))]);
 
     /// <summary>A scenario by its name.</summary>
     /// <param name="name">The name.</param>
@@ -74,14 +100,15 @@ public sealed class RaidScenarios
     }
 
     // The map selection places a scenario on the map by its location's asset id.
-    private static RaidScenario Regular(RaidMap map, MapData data) => new(
+    private static RaidScenario Scenario(RaidMap map, MapData data, string name, bool isOptional, MapConditionTurns? conditions) => new(
         new MatchmakingScenario(
-            map.Scenario,
+            name,
             new ScenarioParameters(ScenarioNames.RaidGameMode, map.Scenario, 0, 0, 3, new UnknownFeatureFlags()),
             new ScenarioUiSettings(Visible: true, Disabled: false, Active: true, [], []),
-            new ScenarioGameSettings(map.LocationAssetId, new MapConditions(IsOptIn: false, []))),
+            new ScenarioGameSettings(map.LocationAssetId, new MapConditions(isOptional, []))),
         map.World,
-        [.. data.RaidLightings.Select(row => row.Tag)]);
+        [.. data.RaidLightings.Select(row => row.Tag)],
+        conditions);
 
-    private static bool IsNamed(RaidScenario scenario, string name) => string.Equals(scenario.Name, name, StringComparison.OrdinalIgnoreCase);
+    private static bool IsNamed(RaidMap map, string name) => string.Equals(map.Scenario, name, StringComparison.OrdinalIgnoreCase);
 }

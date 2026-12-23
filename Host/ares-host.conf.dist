@@ -69,8 +69,13 @@ admin-port = 18082
 # FrozenTrail (Pendola Pass), MountainCompound (Stella Montis). Empty: every raid map in the game data. Host loads
 # only these, so it also starts without a map whose data is broken.
 raid-maps =
+# Map conditions players can choose. Empty: those of content/map-conditions.json, taking turns there. A comma-separated
+# list, e.g. NightRaid, HarvestSeason: only these, on the maps that file gives them, without the plain raids in between.
+# none: no map conditions.
+map-conditions =
 # Lighting of every raid whose map has it, e.g. Lighting.GreyMorning; the other maps, and all of them when
-# empty, pick one by their own weights.
+# empty, pick one by their own weights. A raid whose map condition has lightings of its own, such as Night Raid, keeps
+# them unless this is one of them.
 raid-lighting =
 # Distance within which a loot container is relevant to a player, in centimetres: at least 1.
 loot-cull-distance = 20000

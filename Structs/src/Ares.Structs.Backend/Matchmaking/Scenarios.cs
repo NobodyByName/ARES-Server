@@ -35,10 +35,12 @@ public sealed record ScenarioGameSettings(
     [property: JsonPropertyName("mapAssetId")] int MapAssetId,
     [property: JsonPropertyName("mapConditions")] MapConditions MapConditions);
 
-/// <summary>Optional map conditions of a scenario.</summary>
+/// <summary>The map conditions of a scenario.</summary>
+/// <param name="IsOptIn">True for a raid offered next to the map's regular one; false when the conditions change the regular raid.</param>
+/// <param name="ConditionSettings">When each condition is in force; the client shows the earliest that is not over.</param>
 public sealed record MapConditions(
     [property: JsonPropertyName("isOptIn")] bool IsOptIn,
-    [property: JsonPropertyName("conditionSettings")] IReadOnlyList<UnknownMapConditionSetting> ConditionSettings);
+    [property: JsonPropertyName("conditionSettings")] IReadOnlyList<MapConditionSetting> ConditionSettings);
 
 /// <summary>Scenario feature flags; members not decoded yet.</summary>
 public sealed record UnknownFeatureFlags;
@@ -46,14 +48,25 @@ public sealed record UnknownFeatureFlags;
 /// <summary>A visibility/activity period; members not decoded yet.</summary>
 public sealed record UnknownSchedulePeriod;
 
-/// <summary>A map condition setting; members not decoded yet.</summary>
-public sealed record UnknownMapConditionSetting;
+/// <summary>A map condition and the time it is in force. A start and a duration of 0 mean always.</summary>
+/// <param name="Condition">Name of the condition.</param>
+/// <param name="StartTime">Start, in Unix seconds.</param>
+/// <param name="DurationInSecond">Duration in seconds.</param>
+/// <param name="ConditionAssetId">Asset id of the condition's round configuration, by which the client finds its title and text.</param>
+public sealed record MapConditionSetting(
+    [property: JsonPropertyName("condition")] string Condition,
+    [property: JsonPropertyName("startTime")] long StartTime,
+    [property: JsonPropertyName("durationInSecond")] long DurationInSecond,
+    [property: JsonPropertyName("conditionAssetId")] long ConditionAssetId);
 
 /// <summary>Scenario, game mode and map names.</summary>
 public static class ScenarioNames
 {
     /// <summary>The Dam Battlegrounds scenario.</summary>
     public const string TheDam = "TheDam";
+
+    /// <summary>Follows a map's scenario name in the name of its optional scenario. The client reads the map from the part before the underscore.</summary>
+    public const string OptionalSuffix = "_MapCondition";
 
     /// <summary>The game mode of regular raids.</summary>
     public const string RaidGameMode = "pioneer";

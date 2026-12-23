@@ -137,7 +137,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
             foreach (RunningRaid raid in running)
             {
                 string players = string.Join(", ", raid.Players.Select(PlayerName));
-                reply($"{raid.MatchId ?? "(starting)"}  slot {raid.Slot}  {raid.Scenario}  players: {(players.Length == 0 ? "-" : OperatorConsole.SafeText(players))}");
+                reply($"{raid.MatchId ?? "(starting)"}  slot {raid.Slot}  {raid.Queue.Scenario}{(raid.Queue.MapCondition is { } condition ? $" ({condition})" : "")}  players: {(players.Length == 0 ? "-" : OperatorConsole.SafeText(players))}");
             }
 
             return;
@@ -251,7 +251,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
 
             // The spawners of the raid's map whose enemy table holds the chosen ARC.
             AdminApi.SpawnArcAt when argument == 1 => Arcs.Find(preceding[3]) is { } spawned && chosen is not null
-                ? (Services?.ArcSpawners?.GetValueOrDefault(chosen.Scenario) ?? []).Where(spawner => spawner.EnemyTypes.Contains(spawned.EnemyType, StringComparer.Ordinal)).Select(spawner => spawner.Id)
+                ? (Services?.ArcSpawners?.GetValueOrDefault(chosen.Queue.Scenario) ?? []).Where(spawner => spawner.EnemyTypes.Contains(spawned.EnemyType, StringComparer.Ordinal)).Select(spawner => spawner.Id)
                 : [],
             AdminApi.SpawnItem when argument == 1 => Services?.Players.Catalog.Items is { } items
                 ? items.AssetIds.Where(item => items.SupportsCarriedItem(item.Value)).Select(item => item.Key)
