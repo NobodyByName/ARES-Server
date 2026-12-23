@@ -57,6 +57,9 @@ public sealed partial class ValueCodec
     /// <summary>An actor's replicated movement.</summary>
     public const string RepMovementStruct = "/Script/Engine.RepMovement";
 
+    /// <summary>Hit result struct (<see cref="HitResult"/>).</summary>
+    public const string HitResultStruct = "/Script/Engine.HitResult";
+
     /// <summary>A date and time, replicated as its ticks (100 ns since 0001-01-01, the same count as <see cref="DateTime.Ticks"/>).</summary>
     public const string DateTimeStruct = "/Script/CoreUObject.DateTime";
 
@@ -322,6 +325,9 @@ public sealed partial class ValueCodec
             case UniqueNetIdStruct:
                 (value as UniqueNetId ?? throw Invalid()).Write(writer);
                 return;
+            case HitResultStruct:
+                (value as HitResult ?? throw Invalid()).Write(writer);
+                return;
             case RepMovementStruct:
                 (value as RepMovement ?? throw Invalid()).Write(writer);
                 return;
@@ -380,6 +386,8 @@ public sealed partial class ValueCodec
                 return CompactPlayerProfile.Read(reader);
             case UniqueNetIdStruct:
                 return UniqueNetId.Read(reader);
+            case HitResultStruct:
+                return HitResult.Read(reader);
             case RepMovementStruct:
                 return RepMovement.Read(reader);
             case DateTimeStruct:
