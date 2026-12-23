@@ -133,6 +133,8 @@ public sealed class RaidWorld
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),
             Reinforcement = GameData.ArcReinforcement,
+            Pounces = GameData.ArcPounce,
+            Grabs = new ArcGrabs(this),
             WreckLoot = new ArcWreckLoot(GameData.ArcLoot, seed),
             Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
         };
@@ -250,6 +252,10 @@ public sealed class RaidWorld
 
     // The user id of the player whose character has a network id; null when none has.
     private long? OwnerOf(uint pawn) => pawn == 0 ? null : Players.FirstOrDefault(player => State.FindPlayer(player.Id)?.Pawn == pawn)?.Id;
+
+    // The player whose character is a target component; null when none is, or it left the raid or vanished.
+    internal RaidPlayer? PlayerOf(ulong target) =>
+        Players.FirstOrDefault(player => State.FindPlayer(player.Id) is { } world && world.AiTarget == target) is { Left: false, Departed: false, Vanished: false } found ? found : null;
 
     // What ARCs perceive of the characters in the raid: those whose movement is known, that have not left and have not
     // vanished, with their life state (ARCs drop downed and dead ones).

@@ -12,6 +12,8 @@ namespace Ares.Common.Game.Content;
 /// <param name="Shooting">When and how it fires its weapon, for an ARC with a gun.</param>
 /// <param name="Rolling">How it rolls, for a rolling ARC.</param>
 /// <param name="Standing">How it turns its gun, for an ARC that stands where it spawned.</param>
+/// <param name="Crawling">How it crawls, for an ARC that waits under ceilings.</param>
+/// <param name="Pounce">How it jumps at its target and holds on to it, for a crawling ARC.</param>
 /// <param name="SelfDestruct">When it blows itself up, for an ARC that does.</param>
 /// <param name="Flame">When and how it uses its flamethrower, for an ARC that has one instead of a gun.</param>
 /// <param name="Reinforcement">How it scans, alerts and calls others in, for a flying ARC without a weapon.</param>
@@ -22,6 +24,8 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("shooting")] ArcShootingDocument? Shooting = null,
     [property: JsonPropertyName("rolling")] ArcRollingDocument? Rolling = null,
     [property: JsonPropertyName("standing")] ArcStandingDocument? Standing = null,
+    [property: JsonPropertyName("crawling")] ArcCrawlingDocument? Crawling = null,
+    [property: JsonPropertyName("pounce")] ArcPounceDocument? Pounce = null,
     [property: JsonPropertyName("selfDestruct")] ArcSelfDestructDocument? SelfDestruct = null,
     [property: JsonPropertyName("flame")] ArcFlameDocument? Flame = null,
     [property: JsonPropertyName("reinforcement")] ArcReinforcementDocument? Reinforcement = null)
@@ -30,8 +34,10 @@ internal sealed record ArcDocument(
     [JsonIgnore]
     public string? Problem => this switch
     {
-        _ when Ways != 1 => "needs exactly one of movement, rolling and standing",
-        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null } => "needs shooting, flame, selfDestruct or reinforcement",
+        _ when Ways != 1 => "needs exactly one of movement, rolling, standing and crawling",
+        _ when Crawling is null != Pounce is null => "needs both crawling and pounce, or neither",
+        { Crawling: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null } or { Reinforcement: not null }) => "has crawling, which goes with no weapon but pounce",
+        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null } => "needs shooting, flame, selfDestruct, reinforcement or pounce",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
         { Reinforcement: not null, Movement: null } => "has reinforcement, which needs movement",
         { Reinforcement: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null }) => "has reinforcement, which goes with no weapon",
@@ -41,5 +47,5 @@ internal sealed record ArcDocument(
     };
 
     // How many ways to move it names.
-    private int Ways => (Movement is null ? 0 : 1) + (Rolling is null ? 0 : 1) + (Standing is null ? 0 : 1);
+    private int Ways => (Movement is null ? 0 : 1) + (Rolling is null ? 0 : 1) + (Standing is null ? 0 : 1) + (Crawling is null ? 0 : 1);
 }

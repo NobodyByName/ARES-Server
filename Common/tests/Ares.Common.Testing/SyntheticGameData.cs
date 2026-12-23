@@ -245,9 +245,10 @@ public sealed class SyntheticGameData
         new($"/Game/Synthetic/{name}.{name}_C", GameplayEffectDurationPolicy.Infinite, null, period, false, GameplayPeriodInhibitionPolicy.NeverReset, modifiers, [], [],
             [], [], []);
 
-    // The network tag list: every name of GameNames.NetworkTags and GameNames.BurningTags and their parents, in network order.
+    // The network tag list: every name of GameNames.NetworkTags, GameNames.BurningTags and GameNames.GrabbedTags and their
+    // parents, in network order.
     private static ImmutableArray<string> NetworkTags() =>
-        [.. GameplayTagNetwork.Order(new[] { typeof(GameNames.NetworkTags), typeof(GameNames.BurningTags) }.SelectMany(names => names.GetFields()).Select(field => (string)field.GetRawConstantValue()!), [])];
+        [.. GameplayTagNetwork.Order(new[] { typeof(GameNames.NetworkTags), typeof(GameNames.BurningTags), typeof(GameNames.GrabbedTags) }.SelectMany(names => names.GetFields()).Select(field => (string)field.GetRawConstantValue()!), [])];
 
     // The graph's tag list: every name of GameNames.GraphTags, those the upper tag word holds after made-up tags that fill
     // the graph tag word (GraphStateFlags groups each tag in its word), and last the tag of the made-up skill that is on or off.

@@ -157,6 +157,7 @@ public sealed class AresContent
         Dictionary<ArcClass, ArcDamageProfile> damage = [];
         Dictionary<ArcClass, ArcShootingProfile> shooting = [];
         Dictionary<ArcClass, ArcFlameProfile> flame = [];
+        Dictionary<ArcClass, ArcPounceProfile> pounce = [];
         Dictionary<ArcClass, ArcReinforcementProfile> reinforcement = [];
         foreach (ArcClass arc in Arcs.All)
         {
@@ -180,6 +181,16 @@ public sealed class AresContent
             if (document.Standing is { } mount)
             {
                 ground[arc] = ArcStandingContent.Profile(arc.Name, mount, problem => Invalid(file, problem));
+            }
+
+            if (document.Crawling is { } crawler)
+            {
+                ground[arc] = ArcCrawlingContent.Crawling(arc.Name, crawler, problem => Invalid(file, problem));
+            }
+
+            if (document.Pounce is { } jump)
+            {
+                pounce[arc] = ArcCrawlingContent.Pounce(arc.Name, jump, problem => Invalid(file, problem));
             }
 
             if (document.Shooting is { } gun)
@@ -209,6 +220,7 @@ public sealed class AresContent
         (ArcMovement, ArcAwareness, ArcShooting) = (movement.AsReadOnly(), awareness.AsReadOnly(), shooting.AsReadOnly());
         (ArcGround, ArcSelfDestruct) = (ground.AsReadOnly(), selfDestruct.AsReadOnly());
         ArcFlame = flame.AsReadOnly();
+        ArcPounce = pounce.AsReadOnly();
         ArcReinforcement = reinforcement.AsReadOnly();
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), damage, problem => Invalid(ArcDamageFile, problem));
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
@@ -418,8 +430,11 @@ public sealed class AresContent
     /// <summary>How each flying ARC the servers spawn moves.</summary>
     public IReadOnlyDictionary<ArcClass, ArcMovementProfile> ArcMovement { get; }
 
-    /// <summary>How each ARC that does not fly moves (<see cref="ArcRollingProfile"/>, <see cref="ArcStandingProfile"/>).</summary>
+    /// <summary>How each ARC that does not fly moves (<see cref="ArcRollingProfile"/>, <see cref="ArcStandingProfile"/>, <see cref="ArcCrawlingProfile"/>).</summary>
     public IReadOnlyDictionary<ArcClass, IArcMovement> ArcGround { get; }
+
+    /// <summary>When and how each crawling ARC jumps at its target and holds on to it.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcPounceProfile> ArcPounce { get; }
 
     /// <summary>When each ARC that blows itself up does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcSelfDestructProfile> ArcSelfDestruct { get; }

@@ -203,6 +203,9 @@ public sealed class ArcRoller : IArcPushable
     /// <summary>Whether it has come to a stop on the ground.</summary>
     public bool Stopped => Asleep || (OnGround && _body.Velocity.LengthSquared() < 1 && Math.Abs(_swing) < SwingSettled);
 
+    /// <summary>Whether its pose, which lags a step behind, lies still too.</summary>
+    public bool Rests => Asleep && _previous == Now;
+
     /// <summary>Whether it lies still, asking nothing of the map, until it wants to move or something pushes it.</summary>
     public bool Asleep { get; private set; }
 
@@ -359,6 +362,10 @@ public sealed class ArcRoller : IArcPushable
         Asleep = Asleep && move == default;
         return move;
     }
+
+    /// <summary>Goes on from a time on the raid clock as if none had passed since its last advance.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    public void Wake(double now) => _clock = now;
 
     /// <summary>Moves it on to a time on the raid clock; without a clock, the first call only sets it.</summary>
     /// <param name="now">Raid clock, in seconds.</param>

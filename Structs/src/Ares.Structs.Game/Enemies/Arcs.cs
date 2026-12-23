@@ -22,6 +22,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>Its flamethrower, or null for an ARC without one.</summary>
     public ArcFlamethrower? Flamethrower { get; init; }
 
+    /// <summary>What it does, for an ARC that crawls; null for any other.</summary>
+    public ArcCrawler? Crawler { get; init; }
+
     /// <summary>The part its wreck's piece names, or null for the frame.</summary>
     public int? WreckPartId { get; init; }
 
@@ -84,8 +87,11 @@ public static class Arcs
     /// <summary>The Fireball, an armored ball with a flamethrower.</summary>
     public static ArcClass Fireball => FireballArc.Class;
 
+    /// <summary>The Tick, a small crawler that jumps at its target and holds on to it.</summary>
+    public static ArcClass Tick => TickArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
-    public static IReadOnlyList<ArcClass> All { get; } = [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball];
+    public static IReadOnlyList<ArcClass> All { get; } = [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

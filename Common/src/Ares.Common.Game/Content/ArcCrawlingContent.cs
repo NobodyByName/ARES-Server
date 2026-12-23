@@ -1,0 +1,124 @@
+using System.Text.Json.Serialization;
+using Ares.Common.Game.Enemies;
+
+namespace Ares.Common.Game.Content;
+
+/// <summary>The <c>crawling</c> of an ARC's file (see <see cref="ArcCrawlingProfile"/>).</summary>
+internal sealed record ArcCrawlingDocument(
+    [property: JsonPropertyName("bodyRadius")] double BodyRadius,
+    [property: JsonPropertyName("mass")] double Mass,
+    [property: JsonPropertyName("height")] double Height,
+    [property: JsonPropertyName("idleSpeed")] double IdleSpeed,
+    [property: JsonPropertyName("alertSpeed")] double AlertSpeed,
+    [property: JsonPropertyName("chaseSpeed")] double ChaseSpeed,
+    [property: JsonPropertyName("acceleration")] double Acceleration,
+    [property: JsonPropertyName("turnRate")] double TurnRate,
+    [property: JsonPropertyName("maxSlope")] double MaxSlope,
+    [property: JsonPropertyName("stepHeight")] double StepHeight,
+    [property: JsonPropertyName("maxDrop")] double MaxDrop,
+    [property: JsonPropertyName("stopDistance")] double StopDistance,
+    [property: JsonPropertyName("replanSeconds")] double ReplanSeconds,
+    [property: JsonPropertyName("gravity")] double Gravity,
+    [property: JsonPropertyName("uprightSeconds")] double UprightSeconds,
+    [property: JsonPropertyName("roam")] ArcRoamDocument Roam,
+    [property: JsonPropertyName("perch")] ArcPerchDocument Perch);
+
+/// <summary>Where a crawling ARC waits (see <see cref="ArcPerchProfile"/>).</summary>
+internal sealed record ArcPerchDocument(
+    [property: JsonPropertyName("radius")] double Radius,
+    [property: JsonPropertyName("minHeight")] double MinHeight,
+    [property: JsonPropertyName("maxHeight")] double MaxHeight,
+    [property: JsonPropertyName("maxTilt")] double MaxTilt,
+    [property: JsonPropertyName("climbSpeed")] double ClimbSpeed,
+    [property: JsonPropertyName("turnSeconds")] double TurnSeconds,
+    [property: JsonPropertyName("giveUpSeconds")] double GiveUpSeconds);
+
+/// <summary>The <c>pounce</c> of an ARC's file (see <see cref="ArcPounceProfile"/>).</summary>
+internal sealed record ArcPounceDocument(
+    [property: JsonPropertyName("minDistance")] double MinDistance,
+    [property: JsonPropertyName("maxDistance")] double MaxDistance,
+    [property: JsonPropertyName("sensedSeconds")] double SensedSeconds,
+    [property: JsonPropertyName("windUpSeconds")] double WindUpSeconds,
+    [property: JsonPropertyName("windDownSeconds")] double WindDownSeconds,
+    [property: JsonPropertyName("climbWindDownSeconds")] double ClimbWindDownSeconds,
+    [property: JsonPropertyName("dropSeconds")] double DropSeconds,
+    [property: JsonPropertyName("flightSeconds")] double FlightSeconds,
+    [property: JsonPropertyName("minSpeed")] double MinSpeed,
+    [property: JsonPropertyName("maxSpeed")] double MaxSpeed,
+    [property: JsonPropertyName("maxAngle")] double MaxAngle,
+    [property: JsonPropertyName("targetHeight")] double TargetHeight,
+    [property: JsonPropertyName("grab")] ArcGrabDocument Grab);
+
+/// <summary>How a crawling ARC holds on to a player (see <see cref="ArcGrabProfile"/>).</summary>
+internal sealed record ArcGrabDocument(
+    [property: JsonPropertyName("reach")] double Reach,
+    [property: JsonPropertyName("playerRadius")] double PlayerRadius,
+    [property: JsonPropertyName("playerHeight")] double PlayerHeight,
+    [property: JsonPropertyName("holdHeight")] double HoldHeight,
+    [property: JsonPropertyName("holdDistance")] double HoldDistance,
+    [property: JsonPropertyName("maxSeconds")] double MaxSeconds,
+    [property: JsonPropertyName("letGoSpeed")] double LetGoSpeed);
+
+/// <summary>Turns the <c>crawling</c> and <c>pounce</c> of an ARC's file into its profiles.</summary>
+internal static class ArcCrawlingContent
+{
+    /// <summary>Checks how a crawling ARC moves.</summary>
+    /// <param name="name">The ARC's name.</param>
+    /// <param name="row">Its crawling block.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The profile.</returns>
+    public static ArcCrawlingProfile Crawling(string name, ArcCrawlingDocument row, Func<string, AresContentException> invalid)
+    {
+        ArcRoamDocument roam = row.Roam ?? throw invalid($"{name} needs crawling.roam");
+        ArcPerchDocument perch = row.Perch ?? throw invalid($"{name} needs crawling.perch");
+        double[] positive =
+        [
+            row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.ReplanSeconds, row.Gravity,
+            row.UprightSeconds, roam.Radius, roam.MaxSeconds, perch.MinHeight, perch.ClimbSpeed, perch.TurnSeconds, perch.GiveUpSeconds,
+        ];
+        double[] zeroOrMore = [row.StepHeight, row.MaxDrop, row.StopDistance, roam.MinDistance, roam.MinPauseSeconds, roam.MaxPauseSeconds, perch.Radius, perch.MaxHeight];
+        if (!Positive(positive) || !ZeroOrMore(zeroOrMore) || row.MaxSlope is not (> 0 and < 90) || perch.MaxTilt is not (>= 0 and < 90))
+        {
+            throw invalid($"{name} crawling: speeds, acceleration, turnRate, sizes, mass, gravity and times must be positive, steps, drops, distances and pauses zero or more, "
+                + "maxSlope between 0 and 90 and the perch's maxTilt from 0 to below 90");
+        }
+
+        if (roam.MinDistance >= roam.Radius || roam.MaxPauseSeconds < roam.MinPauseSeconds)
+        {
+            throw invalid($"{name} roam: minDistance must be below radius, and maxPauseSeconds at least minPauseSeconds");
+        }
+
+        return perch.MaxHeight >= perch.MinHeight && perch.MinHeight > 2 * row.Height
+            ? new ArcCrawlingProfile(row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.MaxSlope,
+                row.StepHeight, row.MaxDrop, row.StopDistance, row.ReplanSeconds, row.Gravity, row.UprightSeconds,
+                new ArcRoamProfile(roam.Radius, roam.MinDistance, roam.MaxSeconds, roam.MinPauseSeconds, roam.MaxPauseSeconds),
+                new ArcPerchProfile(perch.Radius, perch.MinHeight, perch.MaxHeight, perch.MaxTilt, perch.ClimbSpeed, perch.TurnSeconds, perch.GiveUpSeconds))
+            : throw invalid($"{name} perch: maxHeight must be at least minHeight, and minHeight more than twice height");
+    }
+
+    /// <summary>Checks when and how a crawling ARC jumps at its target and holds on to it.</summary>
+    /// <param name="name">The ARC's name.</param>
+    /// <param name="row">Its pounce block.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The profile.</returns>
+    public static ArcPounceProfile Pounce(string name, ArcPounceDocument row, Func<string, AresContentException> invalid)
+    {
+        ArcGrabDocument grab = row.Grab ?? throw invalid($"{name} needs pounce.grab");
+        double[] positive = [row.MaxDistance, row.FlightSeconds, row.MinSpeed, row.MaxSpeed, row.MaxAngle, grab.PlayerRadius, grab.PlayerHeight, grab.MaxSeconds];
+        double[] zeroOrMore =
+        [
+            row.MinDistance, row.SensedSeconds, row.WindUpSeconds, row.WindDownSeconds, row.ClimbWindDownSeconds, row.DropSeconds, row.TargetHeight, grab.Reach,
+            grab.HoldHeight, grab.HoldDistance, grab.LetGoSpeed,
+        ];
+        return Positive(positive) && ZeroOrMore(zeroOrMore) && row.MinDistance < row.MaxDistance && row.MinSpeed <= row.MaxSpeed && row.MaxAngle <= 180
+            ? new ArcPounceProfile(row.MinDistance, row.MaxDistance, row.SensedSeconds, row.WindUpSeconds, row.WindDownSeconds, row.ClimbWindDownSeconds, row.DropSeconds,
+                row.FlightSeconds, row.MinSpeed, row.MaxSpeed, row.MaxAngle, row.TargetHeight,
+                new ArcGrabProfile(grab.Reach, grab.PlayerRadius, grab.PlayerHeight, grab.HoldHeight, grab.HoldDistance, grab.MaxSeconds, grab.LetGoSpeed))
+            : throw invalid($"{name} pounce: maxDistance, flightSeconds, speeds, maxAngle, the player's size and the grab's maxSeconds must be positive, the rest zero or more, "
+                + "minDistance below maxDistance, minSpeed at most maxSpeed and maxAngle at most 180");
+    }
+
+    private static bool Positive(double[] values) => values.All(value => value > 0 && double.IsFinite(value));
+
+    private static bool ZeroOrMore(double[] values) => values.All(value => value >= 0 && double.IsFinite(value));
+}

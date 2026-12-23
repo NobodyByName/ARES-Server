@@ -34,6 +34,7 @@ public sealed partial class WorldArcs
         {
             ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, GroundData?.Paths, seed, _now),
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
+            ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, GroundData?.Paths, seed),
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);
@@ -96,7 +97,8 @@ public sealed partial class WorldArcs
 
     // Whether what an ARC does keeps it where it is; one on the ground also stops to use its flamethrower.
     private static bool HoldsStill(ArcMotion motion) => motion.Fire is { Phase: not ArcFirePhase.Idle } || motion.Flame is { Control.Phase: not ArcFirePhase.Idle }
-        || motion is { Ground: not null, Flame.Control.Ready: true } || motion.Caller is { HoldsStill: true } || motion.SelfDestruct is { HoldsStill: true };
+        || motion is { Ground: not null, Flame.Control.Ready: true } || motion.Caller is { HoldsStill: true } || motion.SelfDestruct is { HoldsStill: true }
+        || motion.Pounce is { HoldsStill: true };
 
     // The variables of an ARC's blackboard that not every ARC fills the same way, by slot; null when it has none.
     private Dictionary<int, IReadOnlyList<PendulumValue>>? Own(WorldArc arc)

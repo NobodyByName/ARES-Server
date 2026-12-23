@@ -30,7 +30,7 @@ public sealed partial class WorldArcs
         ArgumentNullException.ThrowIfNull(effect);
         ArcMotion motion = _motions[arc.Index];
         if (_arcs[arc.Index].Destroyed || _damage is null || motion.Health is not { Life: not ArcLife.Dead } health
-            || ArcDamageCalculator.PartOfBone(health.Model, bone) is not { } part)
+            || ArcDamageCalculator.HitPart(health.Model, bone) is not { } part)
         {
             return false;
         }

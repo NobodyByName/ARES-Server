@@ -1,0 +1,106 @@
+{
+  "crawling": {
+    "bodyRadius": 25,
+    "mass": 40,
+    "height": 25,
+    "idleSpeed": 200,
+    "alertSpeed": 600,
+    "chaseSpeed": 1000,
+    "acceleration": 2000,
+    "turnRate": 400,
+    "maxSlope": 60,
+    "stepHeight": 50,
+    "maxDrop": 200,
+    "stopDistance": 60,
+    "replanSeconds": 0.5,
+    "gravity": 980,
+    "uprightSeconds": 0.3,
+    "roam": { "radius": 800, "minDistance": 200, "maxSeconds": 15, "minPauseSeconds": 3, "maxPauseSeconds": 8 },
+    "perch": {
+      "radius": 1500,
+      "minHeight": 300,
+      "maxHeight": 650,
+      "maxTilt": 35,
+      "climbSpeed": 350,
+      "turnSeconds": 0.5,
+      "giveUpSeconds": 20
+    }
+  },
+  "awareness": {
+    "sightRange": 2785,
+    "combatSightRange": 3133,
+    "sightHalfAngles": { "idle": 104, "alert": 112, "combat": 180 },
+    "sight": {
+      "interval": 0.1,
+      "gains": [
+        { "within": 2000, "perSecond": 85 },
+        { "within": 4000, "perSecond": 40 }
+      ],
+      "frontHalfAngle": 25,
+      "peripheralFactor": 0.1,
+      "visibility": {
+        "still": 0.85,
+        "moving": 3.0,
+        "stillSpeed": 50,
+        "speedRange": 500,
+        "crouchedStill": 0.6,
+        "crouchedMoving": 0.8,
+        "spawnRampSeconds": 45
+      },
+      "concealmentLength": 200,
+      "targetHeights": { "standing": 150, "crouched": 90 },
+      "instantIdentifyRadius": 500,
+      "trackRange": 5000
+    },
+    "hearing": {
+      "ranges": { "crouchWalk": 800, "walk": 1500, "run": 2200, "sprint": 3000, "slide": 2200, "landing": 2200, "gunshot": 20000 },
+      "nearMissRadius": 1000,
+      "gunshotTargetRange": 6000,
+      "stepInterval": 0.5,
+      "bump": 15,
+      "maxAwareness": 128,
+      "investigateRange": 6000,
+      "shotAwareness": 53,
+      "worldNoises": { "elevatorCall": 10000, "elevatorDeparture": 10000, "doorBreach": 4300 }
+    },
+    "alertness": {
+      "alertAwareness": 25,
+      "holdSeconds": 20,
+      "decayPerSecond": 11,
+      "targetClearSeconds": 4,
+      "targetInterval": 0.5,
+      "targetStickiness": 1.42
+    },
+    "groupShare": { "interval": 1, "range": 8000, "fillPerSecond": 80, "maxAge": 5 },
+    "distress": { "range": 5000, "awareness": 53 },
+    "dormantDistance": 3000
+  },
+  "damage": {
+    "collisionDamage": { "verySmall": 0, "small": 0, "medium": 0, "heavy": 0, "veryHeavy": 0 },
+    "stuckSelfDestructSeconds": 5,
+    "upsideDownSelfDestructSeconds": 15
+  },
+  "pounce": {
+    "minDistance": 0,
+    "maxDistance": 2500,
+    "sensedSeconds": 0.5,
+    "windUpSeconds": 1.7,
+    "windDownSeconds": 4.57,
+    "climbWindDownSeconds": 5.57,
+    "dropSeconds": 2,
+    "flightSeconds": 1,
+    "minSpeed": 1000,
+    "maxSpeed": 2000,
+    "maxAngle": 85,
+    "targetHeight": 90,
+    "grab": {
+      "reach": 40,
+      "playerRadius": 35,
+      "playerHeight": 180,
+      "holdHeight": 110,
+      "holdDistance": 30,
+      "maxSeconds": 10,
+      "letGoSpeed": 200
+    }
+  }
+}

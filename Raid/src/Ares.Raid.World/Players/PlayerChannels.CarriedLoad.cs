@@ -47,9 +47,17 @@ public sealed partial class PlayerChannels
             _loadChange = null;
         }
 
-        CarriedMovement load = LoadOf(_raid, _member);
+        CarriedMovement load = LoadOf(_raid, _member) with { Grabbed = _grabbedShown == GrabbedPhase.Held };
         if (load == _loadShown)
         {
+            return;
+        }
+
+        if (load.Grabbed != _loadShown.Grabbed)
+        {
+            // The hold's own effects went out before; the load's effects stay as they are.
+            _loadShown = _loadShown with { Grabbed = load.Grabbed };
+            _loadChange = ShowMaxSpeed(sender) ?? _grabbedChange;
             return;
         }
 
@@ -91,7 +99,7 @@ public sealed partial class PlayerChannels
             : CarriedMovement.Of(weight.Weight, weight.MaxWeight, slowdown);
     }
 
-    // Sends the speed attribute when it changed: an electric shock's slow replaces the load's.
+    // Sends the speed attribute when it changed: an electric shock's or a hold's slow replaces the load's.
     private ReliableKey? ShowMaxSpeed(ReliableSender sender)
     {
         float speed = _loadShown.Input(_electrifiedShown == ElectrifiedPhase.Stunned).Attributes.MaxSpeed;

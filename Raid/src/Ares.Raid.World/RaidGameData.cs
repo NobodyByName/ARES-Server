@@ -46,6 +46,7 @@ public sealed class RaidGameData
         ArcMovement = content.ArcMovement;
         ArcGround = content.ArcGround;
         ArcSelfDestruct = content.ArcSelfDestruct;
+        ArcPounce = content.ArcPounce;
         ArcReinforcement = content.ArcReinforcement;
         ArcPopulation = new ArcPopulationData(content.ArcPopulation, ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement)
         {
@@ -128,6 +129,9 @@ public sealed class RaidGameData
 
     /// <summary>When each ARC that blows itself up does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcSelfDestructProfile> ArcSelfDestruct { get; }
+
+    /// <summary>When and how each crawling ARC jumps at its target and holds on to it.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcPounceProfile> ArcPounce { get; }
 
     /// <summary>How each unarmed ARC that calls others in scans, alerts and calls.</summary>
     public IReadOnlyDictionary<ArcClass, ArcReinforcementProfile> ArcReinforcement { get; }

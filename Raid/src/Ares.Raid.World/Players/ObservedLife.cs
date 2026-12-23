@@ -10,15 +10,15 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// Another player's life state as one client was shown it: the character's life state, the tags its downed, dead,
-/// electrified, burning and heavy-load effects grant in its tag counts, its health, weight and speed attributes (its attribute
-/// set is created on the client when the character shows up) and its knockout, revive and loot interactions' states (named to
-/// the client with the character's links).
+/// electrified, burning, heavy-load and grabbed effects grant in its tag counts, its health, weight and speed attributes (its
+/// attribute set is created on the client when the character shows up) and its knockout, revive and loot interactions'
+/// states (named to the client with the character's links).
 /// </summary>
 /// <param name="Status">The life state shown.</param>
 /// <param name="Tags">The tags shown in the character's tag counts.</param>
 /// <param name="Health">The health attributes shown.</param>
 /// <param name="Weight">The carried weight and carrying limit shown; null while the client has the defaults.</param>
-/// <param name="MaxSpeed">The speed attribute shown, which a heavy load and an electric shock lower.</param>
+/// <param name="MaxSpeed">The speed attribute shown, which a heavy load, an electric shock and an ARC's hold lower.</param>
 /// <param name="Interactions">The knockout, revive and loot interactions' states shown.</param>
 internal readonly record struct ObservedLife(
     PlayerStateStatus Status,
@@ -46,17 +46,17 @@ internal readonly record struct ObservedLife(
 
     /// <summary>
     /// Shows the client another player's life state as it changed, in one bunch on the character's channel, in the order
-    /// the game sends it: the character's life state, its attribute set (the health and weight values that
-    /// changed; the speed its load or an electric shock leaves it), the tag counts change (the downed status's tags; the
-    /// crawl's tag while the character crawls; the dead effect's tags; the tags of an electric shock's stun, then of its
-    /// immunity; those of a load over the carrying limit), then the
+    /// the game sends it: the character's life state, its attribute set (the health and weight values that changed; the speed
+    /// its load, an electric shock or an ARC's hold leaves it), the tag counts change (the downed status's tags; the crawl's
+    /// tag while the character crawls; the dead effect's tags; the tags of an electric shock's stun, then of its immunity;
+    /// those of a load over the carrying limit; those of an ARC's hold, then of its release), then the
     /// knockout and revive interactions (usable on a downed character, the knockout ongoing while a player holds it) and,
     /// on death, the loot interaction.
     /// </summary>
     /// <param name="raid">The raid.</param>
     /// <param name="sender">The client's sender.</param>
     /// <param name="other">The observed player's actors.</param>
-    /// <param name="member">The observed player: their character's vitals, load and electric shock.</param>
+    /// <param name="member">The observed player: their character's vitals, load, electric shock and the hold on it.</param>
     /// <param name="channel">The character's channel on this client.</param>
     /// <param name="life">What the client was shown.</param>
     /// <param name="now">World time, in seconds.</param>
@@ -70,7 +70,8 @@ internal readonly record struct ObservedLife(
         PlayerVitals vitals = member.Vitals;
         PlayerStateStatus status = vitals.Status;
         ElectrifiedPhase shock = member.Electrification.PhaseAt(now);
-        CarriedMovement load = PlayerChannels.LoadOf(raid, member);
+        GrabbedPhase grabbed = member.Grabs.PhaseAt(now);
+        CarriedMovement load = PlayerChannels.LoadOf(raid, member) with { Grabbed = grabbed == GrabbedPhase.Held };
         float maxSpeed = load.Input(shock == ElectrifiedPhase.Stunned).Attributes.MaxSpeed;
         WeightAttributes? weight = WeightOf(member);
         string[] tags = [.. TagsOf(raid, vitals, shock).Union(LoadTags(load.Load), StringComparer.Ordinal)];
@@ -78,6 +79,13 @@ internal readonly record struct ObservedLife(
         {
             tags = [.. tags, GameNames.BurningTags.Burning];
         }
+
+        tags = grabbed switch
+        {
+            GrabbedPhase.Held => [.. tags.Union([.. GrabbedEffects.Damage.GrantedTags, .. GrabbedEffects.Block.GrantedTags], StringComparer.Ordinal)],
+            GrabbedPhase.Released => [.. tags.Union(GrabbedEffects.Release.GrantedTags, StringComparer.Ordinal)],
+            _ => tags,
+        };
         string[] removed = [.. life.Tags.Except(tags, StringComparer.Ordinal)];
         string[] added = [.. tags.Except(life.Tags, StringComparer.Ordinal)];
         HealthAttributes health = HealthAttributes.Of(vitals);

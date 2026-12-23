@@ -56,6 +56,7 @@ public sealed class ResolvedGameNames
         FallDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageFall);
         PoisonDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamagePoison);
         ThermalDamageTag = resolver.Tag(data.GameplayTags, GameNames.BurningTags.ThermalDamage);
+        BiteDamageTag = resolver.Tag(data.GameplayTags, GameNames.GrabbedTags.BiteDamage);
         MovementTuning movement = data.Movement;
         GraphTags = new GraphTagBits(tag => resolver.One("graph state tag", tag, movement.FindGraphTag(tag) is { } bit ? [bit] : Array.Empty<GraphTagBit>(),
             s_graphTagMembers[tag]));
@@ -163,6 +164,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The damage cue of a burn's execution (<see cref="GameNames.BurningTags.ThermalDamage"/>).</summary>
     public NetGameplayTag ThermalDamageTag { get; }
+
+    /// <summary>The damage cue of a Tick's bite (<see cref="GameNames.GrabbedTags.BiteDamage"/>).</summary>
+    public NetGameplayTag BiteDamageTag { get; }
 
     /// <summary>
     /// The bits of the graph state tags a server reads or sets.

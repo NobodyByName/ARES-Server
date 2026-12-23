@@ -6,8 +6,8 @@ namespace Ares.Raid.World.Actors;
 /// <summary>
 /// The raid's ARCs that sleep because no player is near (<see cref="ArcAiState.Dormant"/>): they neither move nor look, so
 /// a full map costs little more than the ARCs around its players. An idle ARC sleeps past its own distance
-/// (<see cref="Ares.Common.Game.Enemies.ArcAwarenessProfile.DormantDistance"/>), or where no client has it anymore; a wreck
-/// does there once it lies still. What reaches a sleeping ARC, such as a shot or its group's alert, wakes it at once.
+/// (<see cref="Ares.Common.Game.Enemies.ArcAwarenessProfile.DormantDistance"/>), or where no client has it anymore; one that
+/// rolls or crawls stops first, as clients may still have it. A wreck sleeps where no client has it, once it lies still. What reaches a sleeping ARC, such as a shot or its group's alert, wakes it at once.
 /// </summary>
 public sealed partial class WorldArcs
 {
@@ -43,11 +43,16 @@ public sealed partial class WorldArcs
         IReadOnlyList<ArcSensedPlayer> players = Players?.Invoke() ?? [];
         for (int index = 0; index < _arcs.Count; index++)
         {
-            if (!_arcs[index].Destroyed)
+            if (_arcs[index].Destroyed)
             {
-                ArcMotion motion = _motions[index];
-                motion.Dormant = AtEase(_arcs[index], motion) && !Near(_arcs[index], motion, players);
+                continue;
             }
+
+            // On the ground it first comes to a stop.
+            ArcMotion motion = _motions[index];
+            bool dozes = AtEase(_arcs[index], motion) && !Near(_arcs[index], motion, players);
+            motion.Dormant = dozes && motion.Ground is not { Settled: false };
+            motion.Ground?.Settles = dozes;
         }
     }
 
@@ -76,9 +81,15 @@ public sealed partial class WorldArcs
     }
 
     // Whether an ARC sleeps on: one that noticed something, or that something pushed, wakes up.
-    private bool Asleep(WorldArc arc, ArcMotion motion)
+    private bool Asleep(WorldArc arc, ArcMotion motion, double now)
     {
-        motion.Dormant = motion.Dormant && Dormancy && AtEase(arc, motion);
+        motion.Dormant = motion.Dormant && Dormancy && AtEase(arc, motion) && motion.Ground is not { Settled: false };
+        if (motion is { Slept: true, Dormant: false })
+        {
+            motion.Ground?.Wake(now);
+        }
+
+        motion.Slept = motion.Dormant;
         return motion.Dormant;
     }
 }

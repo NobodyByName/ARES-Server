@@ -637,6 +637,7 @@ internal sealed partial class PlayerPawnFrames
         IReadOnlyList<PendulumVariable> weapons = member.Weapons.ObservedVariables(tick, character.SnapHook);
         long timeOffset = TimeOffsetAt(player.Raid, tick, now);
         double world = player.Raid.WorldSeconds(now);
+        member.Grabs.Moves(character.Rolling, world);
         PawnInteraction? shown = _shown is { } interaction ? OnCharacterClock(interaction.At(world)) : null;
         (_observedNodes, character) = _observedNodes.Apply(character with { Nodes = character.Nodes.Observed }, tick, shown, _shown?.Node, _shown is { } lining && world >= lining.Interaction.AlignedAt);
         member.Publish(new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)),

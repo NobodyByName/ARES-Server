@@ -1,0 +1,353 @@
+using Ares.Common.Game.Enemies;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Navigation;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Physics;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>
+/// One crawling ARC: where its body (<see cref="ArcCrawlerBody"/>) goes by what it perceives. Idle it goes below its perch,
+/// a place under a ceiling it chose near where it spawned, from where its pounce (<see cref="ArcPounce"/>) makes it climb;
+/// without one it roams. Alert it stays on its perch, or goes to where it noticed something; in combat it goes after its
+/// target on the ground. Its jumps, climbs and grabs are the pounce's. Dead, it falls.
+/// </summary>
+internal sealed class ArcCrawling : ArcGround
+{
+    private const double StepSeconds = 1.0 / 30;
+
+    // Most steps one advance makes up for.
+    private const int MaxSteps = 15;
+
+    // Places it draws for a perch and for a way to roam, and how far from a place it drew the ground may be (centimetres).
+    private const int PerchDraws = 24;
+    private const int RoamDraws = 6;
+    private const double GroundDistance = 300;
+
+    // It is at a corner or at its goal this near to it, in centimetres.
+    private const double CornerDistance = 50;
+    private const double ArriveDistance = 15;
+
+    // A goal this far from the one before needs a new way, in centimetres.
+    private const double MovedDistance = 100;
+
+    // It stands still below this speed (centimetres a second) and this spin (radians a second).
+    private const double StillSpeed = 1;
+    private const double StillSpin = 0.01;
+
+    private readonly ArcCrawlingProfile _profile;
+    private readonly ArcPieceBody? _wreckBody;
+    private readonly CollisionWorld? _collision;
+    private readonly IGroundPaths? _paths;
+    private readonly Random _random;
+    private readonly Double3 _home;
+    private ArcPerch? _perch;
+    private double? _perchBy;
+    private double? _clock;
+    private ArcFallingPiece? _fall;
+
+    // Its way: the goal it was found for, its corners, the next of them, and when it may look for another.
+    private Double3? _goal;
+    private IReadOnlyList<Vector3D> _corners = [];
+    private int _corner;
+    private double _planAt;
+
+    // Where it roams to, and until when it goes there or pauses.
+    private Double3? _roam;
+    private double _roamUntil;
+
+    /// <summary>A crawling ARC at a place.</summary>
+    /// <param name="profile">How it moves.</param>
+    /// <param name="wreckBody">How its body falls once it is dead, or null when it stays.</param>
+    /// <param name="location">Its middle, in world centimetres; it is put on the ground below.</param>
+    /// <param name="yaw">Where it faces, in radians.</param>
+    /// <param name="collision">The map's collision, or null.</param>
+    /// <param name="paths">Finds ways over the map's ground, or null to go straight.</param>
+    /// <param name="seed">Seed of its choices.</param>
+    public ArcCrawling(ArcCrawlingProfile profile, ArcPieceBody? wreckBody, Vector3D location, double yaw, CollisionWorld? collision, IGroundPaths? paths, int seed)
+    {
+        (_profile, _wreckBody, _collision, _paths, _random) = (profile, wreckBody, collision, paths, new Random(seed));
+        Crawler = new ArcCrawlerBody(profile, collision);
+        Crawler.Place(Double3.From(location), yaw);
+        _home = Crawler.Foot;
+        _perch = ChoosePerch();
+    }
+
+    /// <summary>Its body.</summary>
+    public ArcCrawlerBody Crawler { get; }
+
+    /// <summary>The perch it is to climb to now, or null when it is not below it or does not want to.</summary>
+    public ArcPerch? ClimbsTo { get; private set; }
+
+    /// <inheritdoc/>
+    public override ArcPose Pose
+    {
+        get
+        {
+            Rotator turn = ArcHoverMath.ToRotator(_fall?.Turned ?? Crawler.Turn);
+            return new ArcPose(_fall?.Location ?? Crawler.At.ToVector3D(), _fall is null ? Crawler.Velocity.ToVector3D() : default, turn.Yaw * Math.PI / 180,
+                turn.Pitch * Math.PI / 180, true, turn.Roll * Math.PI / 180, _fall is null ? Crawler.Spin.ToVector3D() : default);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override IArcPushable? Body => null;
+
+    /// <inheritdoc/>
+    public override bool AtRest => Dead && (_wreckBody is null || _fall is { AtRest: true });
+
+    /// <inheritdoc/>
+    public override bool Lost => Crawler.Lost;
+
+    /// <summary>It sleeps only on its perch, or standing still on the ground when it has none.</summary>
+    public override bool Settled => Dead || Crawler.Stance == ArcCrawlerStance.Perched
+        || (_perch is null && Crawler.Stands && Crawler.Velocity.LengthSquared() < StillSpeed * StillSpeed && Crawler.Spin.LengthSquared() < StillSpin * StillSpin);
+
+    /// <inheritdoc/>
+    public override (Vector3D Eye, Vector3D Gaze)? Sight => (Crawler.At.ToVector3D(), (Crawler.At + Crawler.Ahead).ToVector3D());
+
+    /// <inheritdoc/>
+    public override void Advance(double now, ArcPerception perception, bool holdsStill)
+    {
+        double clock = _clock ?? now;
+        clock = Math.Max(clock, now - (MaxSteps * StepSeconds));
+        if (Dead)
+        {
+            _ = _fall?.Advance(now);
+            _clock = now;
+            return;
+        }
+
+        for (; clock + StepSeconds <= now + 1e-9; clock += StepSeconds)
+        {
+            Step(clock + StepSeconds, perception, holdsStill);
+        }
+
+        _clock = clock;
+    }
+
+    /// <inheritdoc/>
+    public override void Wake(double now) => _clock = now;
+
+    /// <inheritdoc/>
+    public override void Die()
+    {
+        base.Die();
+        if (_wreckBody is { } body)
+        {
+            _fall ??= new ArcFallingPiece(body, Pose, default, default, _collision, _clock ?? 0);
+        }
+    }
+
+    /// <summary>A bullet does not move it: it clings to its surface.</summary>
+    /// <param name="direction">The way the bullet flew.</param>
+    /// <param name="magnitude">The bullet's force class.</param>
+    /// <returns>False.</returns>
+    public override bool Hit(Vector3D direction, ForceMagnitude magnitude) => false;
+
+    /// <inheritdoc/>
+    public override PendulumQuaternion Rotation(PendulumQuaternionField field)
+    {
+        Quaternion turn = _fall?.Turned ?? Crawler.Turn;
+        return PendulumRotations.FromComponents(turn.X, turn.Y, turn.Z, turn.W, field);
+    }
+
+    /// <inheritdoc/>
+    public override IReadOnlyList<PendulumValue> Transform(int index)
+    {
+        ArcPose pose = Pose;
+        return new ArcSurfaceTransform(Rotation(ArcSurfaceTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, Crawler.Pull.ToVector3D()).Values();
+    }
+
+    private void Step(double clock, ArcPerception perception, bool holdsStill)
+    {
+        ClimbsTo = null;
+        Double3? target = Known(perception.TargetLocation ?? perception.LastKnownLocation);
+        if (holdsStill && target is { } faced && Crawler.Stance is ArcCrawlerStance.Walking or ArcCrawlerStance.Perched)
+        {
+            Crawler.Face(faced - Crawler.At, StepSeconds);
+        }
+
+        if (Crawler.Stance != ArcCrawlerStance.Walking)
+        {
+            Crawler.Step(StepSeconds);
+            return;
+        }
+
+        if (holdsStill)
+        {
+            Stand();
+            return;
+        }
+
+        switch (perception.Alertness)
+        {
+            case ArcAiState.Combat when target is { } prey:
+                _perchBy = null;
+                Go(clock, prey, _profile.ChaseSpeed, _profile.StopDistance);
+                break;
+            case ArcAiState.Idle:
+                Rest(clock);
+                break;
+            default:
+                _perchBy = null;
+                if ((target ?? Known(perception.Investigate ? perception.Stimulus : null)) is { } place)
+                {
+                    Go(clock, place, _profile.AlertSpeed, _profile.StopDistance);
+                }
+                else
+                {
+                    Stand();
+                }
+
+                break;
+        }
+    }
+
+    // Idle: below its perch it waits to climb; it gives up on a perch it cannot get below in time.
+    private void Rest(double clock)
+    {
+        if (_perch is not { } perch)
+        {
+            if (Settles)
+            {
+                Stand();
+            }
+            else
+            {
+                Roam(clock);
+            }
+
+            return;
+        }
+
+        _perchBy ??= clock + _profile.Perch.GiveUpSeconds;
+        if (Level(perch.Ground - Crawler.Foot) <= ArriveDistance)
+        {
+            Stand();
+            ClimbsTo = Crawler.Stands ? perch : null;
+        }
+        else if (clock >= _perchBy)
+        {
+            _perch = null;
+        }
+        else
+        {
+            Go(clock, perch.Ground, _profile.AlertSpeed, 0);
+        }
+    }
+
+    private void Roam(double clock)
+    {
+        if (_roam is { } place && clock < _roamUntil && Level(place - Crawler.Foot) > ArriveDistance)
+        {
+            Go(clock, place, _profile.IdleSpeed, 0);
+            if (!Crawler.Blocked && _corners.Count > 0)
+            {
+                return;
+            }
+        }
+
+        Stand();
+        if (_roam is not null)
+        {
+            (_roam, _roamUntil) = (null, clock + Between(_profile.Roam.MinPauseSeconds, _profile.Roam.MaxPauseSeconds));
+        }
+        else if (clock >= _roamUntil)
+        {
+            for (int draw = 0; draw < RoamDraws && _roam is null; draw++)
+            {
+                _roam = Draw(_home, _profile.Roam.Radius) is { } drawn && Level(drawn - Crawler.Foot) >= _profile.Roam.MinDistance ? drawn : null;
+            }
+
+            _roamUntil = clock + (_roam is null ? _profile.Roam.MinPauseSeconds : _profile.Roam.MaxSeconds);
+        }
+    }
+
+    private void Stand()
+    {
+        (_goal, _corners) = (null, []);
+        Crawler.Walk(StepSeconds, null, 0, 0);
+    }
+
+    // Walks toward a place along the way there, and stops some distance before it.
+    private void Go(double clock, Double3 place, double top, double stop)
+    {
+        if (Level(place - Crawler.Foot) <= stop)
+        {
+            Stand();
+            return;
+        }
+
+        if (clock >= _planAt && (_goal is not { } last || (place - last).LengthSquared() > MovedDistance * MovedDistance || Crawler.Blocked || _corners.Count == 0))
+        {
+            (_goal, _corner, _planAt) = (place, 0, clock + _profile.ReplanSeconds);
+            _corners = _paths is null ? [place.ToVector3D()] : _paths.Find(Crawler.Foot.ToVector3D(), place.ToVector3D());
+        }
+
+        while (_corner < _corners.Count - 1 && Level(Double3.From(_corners[_corner]) - Crawler.Foot) <= CornerDistance)
+        {
+            _corner++;
+        }
+
+        if (_corner >= _corners.Count)
+        {
+            // No way there: it stays where it is until it looks again.
+            Crawler.Walk(StepSeconds, null, 0, 0);
+            return;
+        }
+
+        Double3 next = Double3.From(_corners[_corner]);
+        double remaining = Level(next - Crawler.Foot);
+        for (int corner = _corner + 1; corner < _corners.Count; corner++)
+        {
+            remaining += Level(Double3.From(_corners[corner]) - Double3.From(_corners[corner - 1]));
+        }
+
+        Crawler.Walk(StepSeconds, next, top, remaining - stop);
+    }
+
+    // The first place it draws with a ceiling above that it can climb to.
+    private ArcPerch? ChoosePerch()
+    {
+        if (_collision is null || _profile.Perch.Radius <= 0)
+        {
+            return null;
+        }
+
+        ArcPerch? perch = Crawler.PerchAbove(_home);
+        for (int draw = 0; draw < PerchDraws && perch is null; draw++)
+        {
+            perch = Draw(_home, _profile.Perch.Radius) is { } ground ? Crawler.PerchAbove(ground) : null;
+        }
+
+        return perch;
+    }
+
+    // A random place on the ground within a radius of another, or null when there is no ground there.
+    private Double3? Draw(Double3 center, double radius)
+    {
+        double angle = 2 * Math.PI * _random.NextDouble();
+        double distance = radius * Math.Sqrt(_random.NextDouble());
+        Double3 place = center + new Double3(distance * Math.Cos(angle), distance * Math.Sin(angle), 0);
+        if (_paths is not null)
+        {
+            if (_paths.Nearest(place.ToVector3D(), GroundDistance) is not { } near)
+            {
+                return null;
+            }
+
+            place = Double3.From(near);
+        }
+
+        return Crawler.Floor(place with { Z = place.Z + GroundDistance / 2 }, GroundDistance, out _);
+    }
+
+    private static Double3? Known(Vector3D? place) => place is { } known ? Double3.From(known) : null;
+
+    private double Between(double least, double most) => least + ((most - least) * _random.NextDouble());
+
+    private static double Level(Double3 way) => Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
+}

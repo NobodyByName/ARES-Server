@@ -221,6 +221,11 @@ public sealed class ArcDamageCalculatorTests
         FloatCurveKey[] cubic = [new(0, 0, CurveInterpolation.Cubic, 0, 0), new(10, 1, CurveInterpolation.Linear, 0, 0)];
         Assert.Equal(0.5, ArcDamageCalculator.Evaluate(cubic, 5, 0), Precision);
         Assert.Equal(ThrusterLeftRear, ArcDamageCalculator.PartOfBone(Wasp, "Thruster_L_02")?.PartId);
+        Assert.Equal(ThrusterLeftRear, ArcDamageCalculator.HitPart(Wasp, "Thruster_L_02")?.PartId);
+
+        // An unknown bone hits nothing, unless the ARC has only one part.
+        Assert.Null(ArcDamageCalculator.HitPart(Wasp, "None"));
+        Assert.Equal(Wasp.Parts[0], ArcDamageCalculator.HitPart(Wasp with { Parts = [Wasp.Parts[0]] }, "None"));
     }
 
     private static double[] Applied(double[] health, ArcDamageOutcome outcome)

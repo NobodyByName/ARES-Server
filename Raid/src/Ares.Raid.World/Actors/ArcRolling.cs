@@ -47,6 +47,9 @@ internal sealed class ArcRolling : ArcGround
     public override bool Lost => Ball.Lost;
 
     /// <inheritdoc/>
+    public override bool Settled => Ball.Rests;
+
+    /// <inheritdoc/>
     public override Quaternion? Attitude => Ball.Rotation;
 
     /// <summary>Where its head faces: the ball's rotation turns with every metre it rolls.</summary>
@@ -74,7 +77,7 @@ internal sealed class ArcRolling : ArcGround
                 _pilot.Advance(now, ArcRollerMode.Chase, target);
                 break;
             case ArcAiState.Idle:
-                _pilot.Advance(now, ArcRollerMode.Roam);
+                _pilot.Advance(now, Settles ? ArcRollerMode.Stop : ArcRollerMode.Roam);
                 break;
             default:
                 _pilot.Advance(now, ArcRollerMode.Search, target ?? (perception.Investigate ? Centre(perception.Stimulus) : null),
@@ -82,6 +85,9 @@ internal sealed class ArcRolling : ArcGround
                 break;
         }
     }
+
+    /// <inheritdoc/>
+    public override void Wake(double now) => Ball.Wake(now);
 
     /// <inheritdoc/>
     public override bool Hit(Vector3D direction, ForceMagnitude magnitude)

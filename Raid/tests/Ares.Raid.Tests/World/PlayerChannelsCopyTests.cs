@@ -22,6 +22,7 @@ public sealed class PlayerChannelsCopyTests
         "_healingEffectDefaults",
         "_statusEffectDefaults",
         "_electrifiedEffects",
+        "_grabbedEffects",
         "_loadEffects",
         "_shieldEffects",
         "_animationKeys",

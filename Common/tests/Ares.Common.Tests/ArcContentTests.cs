@@ -30,12 +30,14 @@ public sealed class ArcContentTests : IDisposable
         AresContent content = ShippedContent.Value;
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
-        // Each either flies and shoots, burns or calls others in, rolls and blows itself up or burns, or stands and shoots.
+        // Each either flies and shoots, burns or calls others in, rolls and blows itself up or burns, stands and shoots, or
+        // crawls and pounces.
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch], content.ArcMovement.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Snitch], content.ArcReinforcement.Keys);
-        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball], content.ArcGround.Keys);
+        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick], content.ArcGround.Keys);
+        Assert.Equal([Arcs.Tick], content.ArcPounce.Keys);
         Assert.Equal([Arcs.Pop], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
         Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), content.ArcDamage.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
@@ -127,13 +129,16 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
-    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, selfDestruct or reinforcement")]
-    [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling and standing")]
-    [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling and standing")]
+    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, selfDestruct, reinforcement or pounce")]
+    [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing and crawling")]
+    [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing and crawling")]
+    [InlineData("tick", "pounce", null, null, "needs both crawling and pounce, or neither")]
+    [InlineData("pop", null, "tick", "pounce", "needs both crawling and pounce, or neither")]
+    [InlineData("tick", null, "pop", "selfDestruct", "goes with no weapon but pounce")]
     [InlineData("wasp", null, "firefly", "flame", "both shooting and flame")]
     [InlineData("wasp", null, "snitch", "reinforcement", "goes with no weapon")]
     [InlineData("wasp", null, "pop", "selfDestruct", "a leap, which needs rolling")]
-    [InlineData("pop", null, "turret", "standing", "needs exactly one of movement, rolling and standing")]
+    [InlineData("pop", null, "turret", "standing", "needs exactly one of movement, rolling, standing and crawling")]
     public void Sections_that_do_not_go_together_are_refused(string arc, string? without, string? from, string? section, string problem)
     {
         ShippedContent.CopyTo(_directory);

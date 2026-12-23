@@ -126,6 +126,9 @@ public readonly record struct MovementModifiers(
     /// <summary>The attributes of an electrified character.</summary>
     internal static SpeedAttributes ElectrifiedAttributes => SpeedAttributes.Default with { MaxSpeed = ElectrifiedEffects.SlowMaxSpeedModifier };
 
+    /// <summary>The attributes of a character an ARC holds on to.</summary>
+    internal static SpeedAttributes GrabbedAttributes => SpeedAttributes.Default with { MaxSpeed = GrabbedEffects.SlowMaxSpeedModifier };
+
     /// <summary>Horizontal speed from which a slide may start.</summary>
     public double SlideEntrySpeed => SlideMovementParameters.EntrySpeed * RunScale;
 

@@ -132,6 +132,17 @@
         { "item": "DA_Item_Salvage_ARCMemoryCard", "weight": 0.1 }
       ]
     },
+    "DA_EnemyType_Tick": {
+      "guaranteed": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Core" },
+        { "item": "DA_Item_Salvage_Mat_Tick_Part" }
+      ],
+      "extraStacks": { "min": 0, "max": 1 },
+      "extra": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Metal" },
+        { "item": "DA_Item_Salvage_ARCMemoryCard", "weight": 0.1 }
+      ]
+    },
     "DA_EnemyType_TurretEnemy": {
       "guaranteed": [
         { "item": "DA_Item_Salvage_Mat_ARC_Core" }

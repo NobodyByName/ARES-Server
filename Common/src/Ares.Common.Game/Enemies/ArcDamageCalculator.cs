@@ -38,6 +38,10 @@ public static class ArcDamageCalculator
         return model.Parts.FirstOrDefault(part => part.Bone.Equals(bone, StringComparison.Ordinal));
     }
 
+    /// <summary>The part a hit on a bone lands on: that bone's, or the only one of an ARC that has a single part, whatever the hit names.</summary>
+    public static ArcDamagePart? HitPart(ArcDamageModel model, string bone) =>
+        PartOfBone(model, bone) ?? (model.Parts.Count == 1 ? model.Parts[0] : null);
+
     /// <summary>
     /// The damage multiplier of <paramref name="shot"/> at <paramref name="distance"/> centimetres: its falloff curve's at
     /// that distance with the gun's modifier (1 cm at least), clamped from 0 to <see cref="ArcDamageRules.MaxFalloff"/>; a

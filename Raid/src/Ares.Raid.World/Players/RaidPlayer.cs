@@ -40,6 +40,7 @@ public sealed class RaidPlayer
             SkilledCharacter.Downed(Skills));
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
+        Grabs = new PlayerGrabs(Vitals);
         StaminaBoost = Skills.Value(GameNames.SkillTags.DamageStaminaBoost) is { } boost
             ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
@@ -105,6 +106,9 @@ public sealed class RaidPlayer
 
     /// <summary>The burns of the player's character.</summary>
     public PlayerBurning Burning { get; }
+
+    /// <summary>The ARCs that hold on to the player's character.</summary>
+    public PlayerGrabs Grabs { get; }
 
     /// <summary>The healing items' effects running on the character.</summary>
     public PlayerHealing Healing { get; }
@@ -213,6 +217,7 @@ public sealed class RaidPlayer
 
         Electrification.Close();
         Burning.Close();
+        Grabs.Close();
         Volatile.Write(ref _left, true);
     }
 
@@ -245,6 +250,7 @@ public sealed class RaidPlayer
         Freeze(RaidOutcomes.Extracted);
         Electrification.Close();
         Burning.Close();
+        Grabs.Close();
         Volatile.Write(ref _departed, true);
     }
 

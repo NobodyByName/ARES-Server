@@ -5,6 +5,9 @@ namespace Ares.Raid.World.Movement;
 /// <param name="SpeedMultiplier">What the heavy effect multiplies <c>MaxSpeedModifier</c> by; 1 below the carrying limit.</param>
 public readonly record struct CarriedMovement(CarriedLoad Load, float SpeedMultiplier)
 {
+    /// <summary>Whether an ARC holds on to the character, whose slow replaces the load's slowdown.</summary>
+    public bool Grabbed { get; init; }
+
     /// <summary>A load below the carrying limit: it changes nothing.</summary>
     public static CarriedMovement None { get; } = new(CarriedLoad.Normal, 1);
 
@@ -23,9 +26,11 @@ public readonly record struct CarriedMovement(CarriedLoad Load, float SpeedMulti
     }
 
     /// <summary>The movement input of a character with this load.</summary>
-    /// <param name="electrified">Whether an electric shock slows the character, which replaces the load's slowdown.</param>
+    /// <param name="electrified">Whether an electric shock slows the character, which replaces every other slowdown.</param>
     /// <returns>The input.</returns>
     public MovementModifierInput Input(bool electrified) => new(
-        electrified ? MovementModifiers.ElectrifiedAttributes : SpeedAttributes.Default.WithMaxSpeedMultiplier(SpeedMultiplier),
+        electrified ? MovementModifiers.ElectrifiedAttributes
+            : Grabbed ? MovementModifiers.GrabbedAttributes
+            : SpeedAttributes.Default.WithMaxSpeedMultiplier(SpeedMultiplier),
         Heavy: Load != CarriedLoad.Normal, SuperHeavy: Load == CarriedLoad.SuperHeavy);
 }

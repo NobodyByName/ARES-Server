@@ -31,6 +31,12 @@ internal abstract class ArcGround
     /// <summary>Whether it fell out of the map.</summary>
     public virtual bool Lost => false;
 
+    /// <summary>Whether it may sleep where it is while no player is near: clients that still have it see it as it fell asleep, so it lies or stands still.</summary>
+    public abstract bool Settled { get; }
+
+    /// <summary>Whether it is to settle, since no player is near and it has nothing else to do.</summary>
+    public bool Settles { get; set; }
+
     /// <summary>Where it faces, when its body's rotation does not tell (<see cref="ArcClass.FacingPartId"/>); null when it does.</summary>
     public virtual Rotator? Facing => null;
 
@@ -51,6 +57,10 @@ internal abstract class ArcGround
     /// <param name="perception">What it perceives.</param>
     /// <param name="holdsStill">Whether it is to stop where it is, because of what it does.</param>
     public abstract void Advance(double now, ArcPerception perception, bool holdsStill);
+
+    /// <summary>Wakes it up: it goes on from now, not from when it fell asleep.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    public abstract void Wake(double now);
 
     /// <summary>Pushes it by a bullet.</summary>
     /// <param name="direction">The way the bullet flew (any length).</param>

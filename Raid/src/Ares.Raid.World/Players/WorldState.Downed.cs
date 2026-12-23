@@ -211,7 +211,7 @@ public sealed partial class WorldState
 
     /// <summary>
     /// The character attribute set's change on another client's copy of the character: the health and weight values that
-    /// changed, and the speed its load or an electric shock leaves it.
+    /// changed, and the speed its load, an electric shock or an ARC's hold leaves it.
     /// </summary>
     /// <param name="player">The observed player.</param>
     /// <param name="health">The health values.</param>

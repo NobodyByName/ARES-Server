@@ -160,6 +160,12 @@ internal sealed class ArcStanding : ArcGround
         }
     }
 
+    /// <summary>It stays where it stands, so it may sleep at any time.</summary>
+    public override bool Settled => true;
+
+    /// <inheritdoc/>
+    public override void Wake(double now) => _last = now;
+
     /// <inheritdoc/>
     public override void Die()
     {

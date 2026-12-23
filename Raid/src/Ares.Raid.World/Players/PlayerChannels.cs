@@ -263,8 +263,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_departure.Departed)
         {
-            // The departure ended the character's shock and burns, which its client still has to be shown.
+            // The departure ended the character's shock, holds and burns, which its client still has to be shown.
             ServiceElectrified(io.Sender, now);
+            ServiceGrabbed(io.Sender, now);
             ServiceBurning(io.Sender);
             _departure.Service(this, _extraction, _hatches, _probes, io.Sender, now);
             return;
@@ -283,6 +284,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceSkillEffects(io.Sender, now);
         ServiceHealingEffects(io.Sender);
         ServiceElectrified(io.Sender, now);
+        ServiceGrabbed(io.Sender, now);
         ServiceCarriedLoad(io.Sender, now);
         ServiceShieldSlowdown(io.Sender, now);
         ServiceStamina(io.Sender, now);
@@ -400,8 +402,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         {
             // Late input frames revise the ticks they reach, even when no newer frame arrived. Each newly simulated frame
             // moves with the weapon its own input left in the character's hands, an equip request waits while the frame
-            // before it blocks equipping, and a reload stops while that frame blocks reloading. A stun blocks both, and firing.
+            // before it blocks equipping, and a reload stops while that frame blocks reloading. A stun blocks both, and firing;
+            // an ARC that holds on blocks reloading and firing.
             bool stunned = Stunned(now);
+            bool held = Held(now);
             FeedVitals();
             FeedStamina();
             _frames.Movement?.Revise(_input);
@@ -416,7 +420,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             {
                 while (weapons.TryPeek(out WeaponInput input) && input.Frame <= movement.Frame + 1)
                 {
-                    ApplyWeapons(weapons.Dequeue(), movement, stunned);
+                    ApplyWeapons(weapons.Dequeue(), movement, stunned, held);
                 }
 
                 movement.Advance(_input, _member.Weapons.Armed, _member.Weapons.HeldItem);
@@ -427,7 +431,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
             foreach (WeaponInput input in weapons)
             {
-                ApplyWeapons(input, _frames.Movement, stunned);
+                ApplyWeapons(input, _frames.Movement, stunned, held);
             }
 
             // Completed healing item uses take effect, then the healing running on the character catches up with the newest
@@ -730,7 +734,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     }
 
     // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' heal over time effects
-    // and of the downed, dead, electrified, carried load, burning and skill effects (both by class path), with the packages they are in.
+    // and of the downed, dead, electrified, carried load, burning, skill and grabbed effects (both by class path), with the
+    // packages they are in.
     private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect, IReadOnlyDictionary<string, ulong> HealingEffects,
         IReadOnlyDictionary<string, ulong> StatusEffects) ClassDefaultExports()
     {
@@ -747,7 +752,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         string[] statuses =
         [
             .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
-            .. SkillEffectClasses,
+            .. SkillEffectClasses, .. GrabbedEffectClasses,
         ];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
             .Concat(statuses.Select(WorldState.EffectClass)))

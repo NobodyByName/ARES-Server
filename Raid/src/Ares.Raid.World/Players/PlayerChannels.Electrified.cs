@@ -77,11 +77,12 @@ public sealed partial class PlayerChannels
     }
 
     // One input frame's weapon controls, with what the character's movement on the frame before blocks. A stun blocks
-    // firing and using an item as the client's own fire block does, and equipping and reloading as the movement does.
-    private void ApplyWeapons(WeaponInput input, PlayerMovement? movement, bool stunned)
+    // firing and using an item as the client's own fire block does, and equipping and reloading as the movement does; an ARC
+    // that holds on blocks the same, except equipping.
+    private void ApplyWeapons(WeaponInput input, PlayerMovement? movement, bool stunned, bool held)
     {
-        WeaponInput controls = stunned ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
-        _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || (movement?.EquipBlocked ?? false), stunned || (movement?.ReloadBlocked ?? false),
+        WeaponInput controls = stunned || held ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
+        _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || (movement?.EquipBlocked ?? false), stunned || held || (movement?.ReloadBlocked ?? false),
             movement?.MoodInput ?? default, _input.Aim(input.Frame), _input.Pellets(input.Frame));
     }
 }

@@ -282,6 +282,7 @@ public sealed partial class WorldArcs
             Fire = FireControlOf(arc.Class, log, health, ~seed),
             Flame = FlamerOf(arc.Class, log, health, ~seed),
             SelfDestruct = SelfDestructOf(arc.Class, log),
+            Pounce = PounceOf(arc.Class, ground, movement, log),
             Caller = CallerOf(arc.Class, log, ~seed),
             Scanner = ScannerOf(arc.Class, profile),
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
@@ -310,7 +311,7 @@ public sealed partial class WorldArcs
             LookOut();
             for (int index = 0; index < _arcs.Count; index++)
             {
-                if (_arcs[index].Destroyed || Asleep(_arcs[index], _motions[index]))
+                if (_arcs[index].Destroyed || Asleep(_arcs[index], _motions[index], now))
                 {
                     continue;
                 }
@@ -340,6 +341,7 @@ public sealed partial class WorldArcs
         Burn(now);
         BurnOn(now);
         SelfDestruct(now);
+        Pounce(now);
         EndArrivals(now);
         CallReinforcements(now);
         Land(now);
@@ -641,6 +643,9 @@ public sealed partial class WorldArcs
         // Whether it sleeps because no player is near.
         public bool Dormant { get; set; }
 
+        // Whether it slept when it was last its turn to move.
+        public bool Slept { get; set; }
+
         public int CombatRecord { get; set; }
 
         public ArcHealth? Health { get; } = health;
@@ -701,6 +706,9 @@ public sealed partial class WorldArcs
         public ArcLeap? Leap { get; set; }
 
         public bool Exploded { get; set; }
+
+        // Its jumps, climbs and grabs; none for an ARC that does not crawl.
+        public ArcPounce? Pounce { get; init; }
 
         // The animations clients are told to play; none for an ARC without any.
         public ArcAnimator? Animator { get; init; }
