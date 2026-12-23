@@ -463,7 +463,7 @@ public sealed class LootRevealTests
 
     // The other player's latest view of the container's search after a service: the last state on the channel the
     // container last opened on (the other containers around have reached the client, so none takes that channel).
-    private static Dictionary<string, object?> OtherSearch(ScriptedPlayer other, LootContainer container, double at)
+    internal static Dictionary<string, object?> OtherSearch(ScriptedPlayer other, LootContainer container, double at)
     {
         other.Service(at);
         ChannelBunch open = other.Sent.Last(bunch => LootTests.OpensLoot(other, bunch, container));
