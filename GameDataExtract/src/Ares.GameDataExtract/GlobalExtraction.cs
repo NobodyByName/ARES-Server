@@ -94,6 +94,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.ArcRams, assets.ArcRams.Sets, json.ArcRamSet);
         writer.WriteTable(GameTables.ArcShrapnel, assets.ArcShrapnel.Sets, json.ArcShrapnelSet);
         writer.WriteTable(GameTables.EnemyTables, assets.EnemyTables, json.EnemyTable);
+        writer.WriteTable(GameTables.ArcWalkers, assets.ArcWalkers, json.ArcWalker);
         writer.WriteTable(GameTables.ArcSpawnCosts, assets.ArcSpawnCosts, json.ArcSpawnCost);
         writer.WriteTable(GameTables.Cosmetics, assets.Cosmetics, json.CosmeticItem);
         writer.WriteTable(GameTables.Emotes, [assets.Emotes], json.EmoteTable);
@@ -163,6 +164,7 @@ internal sealed record GlobalExtraction
             Table(GameTables.ArcFlames, () => new ArcFlameReader(sources).Read(arcs, damageByArc)),
             Table(GameTables.ArcRams, () => new ArcRamReader(sources).Read(arcs, damageByArc)),
             Table(GameTables.ArcShrapnel, () => new ArcShrapnelReader(sources).Read(arcs, damageByArc)),
+            Table(GameTables.ArcWalkers, () => new ArcWalkerReader(sources).Read(arcs)),
             Table(GameTables.EnemyTables, () => EnemyTableReader.Read(sources)),
             Table(GameTables.ArcSpawnCosts, () => ArcSpawnCostReader.Read(new ArcBlueprints(sources), arcs)),
             CosmeticReader.Read(sources),
@@ -244,6 +246,7 @@ internal sealed record GlobalExtraction
         ArcFlameData ArcFlames,
         ArcRamData ArcRams,
         ArcShrapnelData ArcShrapnel,
+        ImmutableArray<ArcWalker> ArcWalkers,
         ImmutableArray<EnemyTable> EnemyTables,
         ImmutableArray<ArcSpawnCost> ArcSpawnCosts,
         ImmutableArray<CosmeticItem> Cosmetics,

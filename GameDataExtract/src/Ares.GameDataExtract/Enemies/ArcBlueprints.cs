@@ -94,6 +94,21 @@ internal sealed class ArcBlueprints
         return null;
     }
 
+    /// <summary>The component of script class <paramref name="scriptClass"/> that <paramref name="classExport"/> or its nearest parent class adds, if any.</summary>
+    /// <exception cref="InvalidDataException">The class chain cannot be followed.</exception>
+    public ExportRef? Template(ExportRef classExport, string scriptClass)
+    {
+        foreach (ExportRef type in ClassChain(classExport))
+        {
+            if (type.Package.Exports.FirstOrDefault(export => _sources.Packages.ScriptPath(export.Class) == scriptClass && export.Name.EndsWith(TemplateSuffix, StringComparison.Ordinal)) is { } found)
+            {
+                return new ExportRef(type.Package, found);
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>The function <paramref name="name"/> of the Blueprint class <paramref name="classExport"/> or of the nearest parent Blueprint class that has it.</summary>
     /// <exception cref="InvalidDataException">The class chain cannot be followed.</exception>
     public ExportRef? Function(ExportRef classExport, string name)

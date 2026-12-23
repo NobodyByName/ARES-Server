@@ -1,0 +1,54 @@
+using System.Collections.Immutable;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Common.GameData;
+
+/// <summary>The bodies of the ARCs that walk on legs, checked against their damage models.</summary>
+public sealed class ArcWalkers
+{
+    /// <summary>Checks and indexes walking ARCs.</summary>
+    /// <param name="walkers">The bodies of each ARC class that walks.</param>
+    /// <param name="damage">The damage models of the ARC classes, by class path.</param>
+    /// <exception cref="GameDataException">A body cannot belong to its ARC, or an ARC has no feet.</exception>
+    public ArcWalkers(ImmutableArray<ArcWalker> walkers, IReadOnlyDictionary<string, ArcDamageModel> damage)
+    {
+        ArgumentNullException.ThrowIfNull(damage);
+        All = walkers;
+        foreach (ArcWalker walker in All)
+        {
+            Check(walker, damage);
+        }
+
+        ByClass = GameDataIndex.Unique(All.Select(walker => (walker.ArcClass, walker)), "ARC walker of class", StringComparer.Ordinal);
+    }
+
+    /// <summary>Every ARC class that walks on legs, ordered by class path.</summary>
+    public ImmutableArray<ArcWalker> All { get; }
+
+    /// <summary>The walking ARCs by class path (<see cref="ArcWalker.ArcClass"/>); any other class has none.</summary>
+    public IReadOnlyDictionary<string, ArcWalker> ByClass { get; }
+
+    private static void Check(ArcWalker walker, IReadOnlyDictionary<string, ArcDamageModel> damage)
+    {
+        if (!damage.TryGetValue(walker.ArcClass, out ArcDamageModel? model))
+        {
+            throw new GameDataException($"The ARC walker {walker.ArcClass} belongs to a class without a damage model");
+        }
+
+        HashSet<int> known = [];
+        foreach (ArcWalkerBody body in walker.Bodies)
+        {
+            bool valid = body.PartId >= 0 && body.PartId < model.Parts.Count && model.Parts[body.PartId].Bone == body.Bone
+                && (body.Joint is { } joint ? known.Contains(joint.ParentPartId) : known.Count == 0) && known.Add(body.PartId);
+            if (!valid)
+            {
+                throw new GameDataException($"The body {body.Bone} of the ARC walker {walker.ArcClass} is not a part of it or comes before its parent");
+            }
+        }
+
+        if (walker.Bodies.All(body => body.Foot is null))
+        {
+            throw new GameDataException($"The ARC walker {walker.ArcClass} has no feet");
+        }
+    }
+}

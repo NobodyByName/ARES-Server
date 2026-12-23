@@ -34,6 +34,7 @@ public sealed class GameDataSet
         ArcFlames = new ArcFlameSets(content.ArcFlames, ArcDamage);
         ArcRams = new ArcRamSets(content.ArcRams, ArcDamage);
         ArcShrapnel = new ArcShrapnelSets(content.ArcShrapnel, ArcDamage);
+        ArcWalkers = new ArcWalkers(content.ArcWalkers, ArcDamage.ByClass);
         EnemyTables = ArcSpawnTables.EnemyTables(content);
         ArcSpawnCosts = ArcSpawnTables.Costs(content);
         PlayerHealth = Checked(content.PlayerHealth);
@@ -93,6 +94,9 @@ public sealed class GameDataSet
 
     /// <summary>The shrapnel blasts of the ARCs.</summary>
     public ArcShrapnelSets ArcShrapnel { get; }
+
+    /// <summary>The bodies of the ARCs that walk on legs.</summary>
+    public ArcWalkers ArcWalkers { get; }
 
     /// <summary>What the ARC spawners can spawn, by the table's name.</summary>
     public IReadOnlyDictionary<string, EnemyTable> EnemyTables { get; }

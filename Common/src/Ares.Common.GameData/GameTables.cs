@@ -208,6 +208,12 @@ public static class GameTables
     /// </summary>
     public const string ArcShrapnel = "arc-shrapnel.json";
 
+    /// <summary>
+    /// The moving bodies and joints of the ARCs the servers spawn that walk on legs (<see cref="ArcWalker"/>), ordered by
+    /// ARC class path (ordinal).
+    /// </summary>
+    public const string ArcWalkers = "arc-walkers.json";
+
     /// <summary>What the game's ARC spawners can spawn (<see cref="EnemyTable"/>), ordered by name (ordinal).</summary>
     public const string EnemyTables = "enemy-tables.json";
 

@@ -82,6 +82,7 @@ internal static class GameDataReader
         ArcFlames = directory.ReadTable(GameTables.ArcFlames, s_json.ArcFlameSet),
         ArcRams = directory.ReadTable(GameTables.ArcRams, s_json.ArcRamSet),
         ArcShrapnel = directory.ReadTable(GameTables.ArcShrapnel, s_json.ArcShrapnelSet),
+        ArcWalkers = directory.Contains(GameTables.ArcWalkers) ? directory.ReadTable(GameTables.ArcWalkers, s_json.ArcWalker) : [],
         EnemyTables = directory.ReadTable(GameTables.EnemyTables, s_json.EnemyTable),
         ArcSpawnCosts = directory.ReadTable(GameTables.ArcSpawnCosts, s_json.ArcSpawnCost),
         PlayerHealth = Single(directory, GameTables.PlayerHealth, s_json.PlayerHealthDefinition),

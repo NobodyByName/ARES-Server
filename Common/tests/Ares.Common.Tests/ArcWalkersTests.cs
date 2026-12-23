@@ -1,0 +1,48 @@
+using Ares.Common.GameData;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Common.Tests;
+
+/// <summary>The bodies of the ARCs that walk on legs.</summary>
+public sealed class ArcWalkersTests
+{
+    private const string Arc = "/Game/Arcs/C_Walker.C_Walker_C";
+
+    [Fact]
+    public void A_walker_is_found_by_its_class()
+    {
+        ArcWalker walker = Walker();
+
+        Assert.Same(walker, new ArcWalkers([walker], Damage()).ByClass[Arc]);
+    }
+
+    [Fact]
+    public void A_walker_whose_bodies_are_not_its_parts_is_refused()
+    {
+        ArcWalker walker = Walker();
+        (ArcWalkerBody body, ArcWalkerBody leg) = (walker.Bodies[0], walker.Bodies[1]);
+
+        Assert.Throws<GameDataException>(() => new ArcWalkers([walker with { ArcClass = "/Game/Other.Other_C" }], Damage()));
+        Assert.Throws<GameDataException>(() => new ArcWalkers([walker with { Bodies = [leg, body] }], Damage()));
+        Assert.Throws<GameDataException>(() => new ArcWalkers([walker with { Bodies = [body, leg with { Bone = "Other" }] }], Damage()));
+        Assert.Throws<GameDataException>(() => new ArcWalkers([walker with { Bodies = [body, leg with { Foot = null }] }], Damage()));
+    }
+
+    private static ArcWalker Walker()
+    {
+        ArcJointFrame frame = new(default, new Vector3D(1, 0, 0), new Vector3D(0, 1, 0));
+        return new ArcWalker(Arc,
+        [
+            new ArcWalkerBody(0, "Body", null, Quaternion.Identity, null),
+            new ArcWalkerBody(1, "Leg", new ArcWalkerJoint(0, frame, frame, 0, 0, 40), Quaternion.Identity, new Vector3D(100, 0, 0)),
+        ]);
+    }
+
+    private static Dictionary<string, ArcDamageModel> Damage()
+    {
+        return new Dictionary<string, ArcDamageModel>(StringComparer.Ordinal) { [Arc] = new(Arc, 0, [Part(0, "Body", -1), Part(1, "Leg", 0)], [new ArcHealthGroup([0], -1, 1)], []) };
+
+        static ArcDamagePart Part(int id, string bone, int parent) => new(id, bone, [], ArcResistanceGroup.Normal, parent, 100, false, false, false, false);
+    }
+}
