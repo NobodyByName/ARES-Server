@@ -52,6 +52,9 @@ public sealed record StaminaProfile
     /// <summary>Skill value <c>DodgeRollStaminaCostMultiplier</c>.</summary>
     public double DodgeRollCostMultiplier { get; init; } = 1;
 
+    /// <summary>Skill value <c>MeleeStaminaCostMultiplier</c>: scales the attacks of a melee item.</summary>
+    public double MeleeCostMultiplier { get; init; } = 1;
+
     /// <summary>Tag <c>GameplayEffect.StaminaFreeVault</c>: vaults cost nothing.</summary>
     public bool FreeVaults { get; init; }
 

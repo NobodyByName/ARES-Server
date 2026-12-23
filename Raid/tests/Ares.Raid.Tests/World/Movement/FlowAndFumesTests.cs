@@ -137,6 +137,10 @@ public sealed class FlowAndFumesTests
             frame => new ScriptedFrame(default, Ahead, Buttons: frame == Move ? MovementButtons.DodgeRoll : MovementButtons.None));
         Assert.Equal(20 * FlowState.CostMultiplier(rolling[Move].FlowMeter), 100 - rolling[Move].Stamina.Stamina, 0.05);
         Assert.Equal(7 + 5, new StaminaCosts(Traversal: 20, Slide: 5).For(StaminaProfile.Default, 0.35), 1e-9);
+        // An attack with a melee item costs less with the skill for it, and less again in the flow.
+        StaminaProfile effortless = StaminaProfile.Default with { MeleeCostMultiplier = 0.75 };
+        Assert.Equal((20, 15, 7.5), (new StaminaCosts(Melee: 20).For(StaminaProfile.Default), new StaminaCosts(Melee: 20).For(effortless),
+            new StaminaCosts(Melee: 20).For(effortless, 0.5)));
         return;
 
         static uint First(Dictionary<uint, CharacterState> states) => states.Values.First(state => state.Vault is not null).Frame;

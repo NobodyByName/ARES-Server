@@ -322,6 +322,9 @@ public static partial class GameNames
 
         /// <summary>The skill that makes melee hits stronger against flying ARCs (Sky-Clearing Swing).</summary>
         public const string MeleeDamageToDrones = "CharacterSkillData.MeleeDamageToDronesMultiplier";
+
+        /// <summary>The skill that makes attacks with the Raider Tool cost less stamina (Effortless Swing).</summary>
+        public const string MeleeStaminaCost = "CharacterSkillData.MeleeStaminaCostMultiplier";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

@@ -23,6 +23,7 @@ public static class SkilledCharacter
             RechargeWeightBuffer = (float)skills.Attribute(PropertyNames.StaminaRechargeWeightBuffer, unskilled.RechargeWeightBuffer),
             TraversalCostMultiplier = skills.Value(GameNames.SkillTags.TraversalStaminaCost) ?? unskilled.TraversalCostMultiplier,
             DodgeRollCostMultiplier = skills.Value(GameNames.SkillTags.DodgeRollStaminaCost) ?? unskilled.DodgeRollCostMultiplier,
+            MeleeCostMultiplier = skills.Value(GameNames.SkillTags.MeleeStaminaCost) ?? unskilled.MeleeCostMultiplier,
             FreeVaults = skills.Has(GameNames.SkillTags.StaminaFreeVault),
             ExhaustedExitThreshold = skills.Value(GameNames.SkillTags.ExhaustedStateExitThreshold) ?? unskilled.ExhaustedExitThreshold,
             ExhaustedVaultsDisabled = skills.Has(GameNames.SkillTags.DisableExhaustedVault),

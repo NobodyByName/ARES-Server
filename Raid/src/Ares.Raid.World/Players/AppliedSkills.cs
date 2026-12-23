@@ -95,6 +95,7 @@ public sealed class AppliedSkills
 
         // Melee attacks.
         GameNames.SkillTags.MeleeDamageToDrones,
+        GameNames.SkillTags.MeleeStaminaCost,
     ];
 
     /// <summary>Whether Raid acts on <paramref name="skill"/>.</summary>

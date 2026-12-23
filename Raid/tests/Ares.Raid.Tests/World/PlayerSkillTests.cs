@@ -92,6 +92,7 @@ public sealed class PlayerSkillTests
         Assert.Equal(Skill(GameNames.SkillTags.ExhaustedStateExitThreshold).LevelValues[^1], stamina.ExhaustedExitThreshold);
         Assert.Equal(Skill(GameNames.SkillTags.TraversalStaminaCost).LevelValues[^1], stamina.TraversalCostMultiplier);
         Assert.Equal(Skill(GameNames.SkillTags.DodgeRollStaminaCost).LevelValues[^1], stamina.DodgeRollCostMultiplier);
+        Assert.Equal(Skill(GameNames.SkillTags.MeleeStaminaCost).LevelValues[^1], stamina.MeleeCostMultiplier);
         Assert.True(stamina is { FreeVaults: true, ExhaustedVaultsDisabled: true, RunsOnFumes: true });
 
         Assert.Equal(StaminaProfile.Default, Ready(out _, out _).Member.Stamina);
