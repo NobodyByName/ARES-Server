@@ -32,9 +32,9 @@ public sealed partial class WorldArcs
 
         ArcGround ground = movement switch
         {
-            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, GroundData?.Paths, seed, _now, arc.Class.Animations?.Sides ?? []),
+            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, GroundData?.PathsOf(arc.Class), seed, _now, arc.Class.Animations?.Sides ?? []),
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
-            ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, GroundData?.Paths, seed),
+            ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, GroundData?.PathsOf(arc.Class), seed),
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);

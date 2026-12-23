@@ -49,6 +49,9 @@ public sealed class GroundNavigationReaderTests
         Assert.NotNull(navigation.For("XS"));
         Assert.Null(navigation.For("L"));
         Assert.Empty(Read(Actor(Mesh(Tiles())), ["L"]).Meshes);
+
+        // Some maps store the settings the mesh was once built with beside it.
+        Assert.Equal(4, Assert.Single(Read(Actor(Mesh(Tiles()), oldSettings: true), ["XS"]).Meshes).Polygons.Length);
     }
 
     [Fact]
@@ -222,9 +225,14 @@ public sealed class GroundNavigationReaderTests
     }
 
     // The payload of a placed mesh actor: its properties, the actor's native data and the mesh.
-    private static byte[] Actor(byte[] mesh, float radius = 50, bool extraMember = false)
+    private static byte[] Actor(byte[] mesh, float radius = 50, bool extraMember = false, bool oldSettings = false)
     {
-        byte[] step = [.. PropertyBlocks.Header(2), .. BitConverter.GetBytes(40f)];
+        int[] first = oldSettings ? [28, 29, 30, 31] : [];
+        int[] later = oldSettings ? [37, 38, 41, 44] : [];
+        int[] extra = extraMember ? [90] : [];
+        byte[] step = oldSettings
+            ? [.. PropertyBlocks.Header(0, 1, 2), .. BitConverter.GetBytes(19f), .. BitConverter.GetBytes(10f), .. BitConverter.GetBytes(40f)]
+            : [.. PropertyBlocks.Header(2), .. BitConverter.GetBytes(40f)];
         byte[] agent =
         [
             .. PropertyBlocks.Header(0, 1, 2, 3, 4, 5, 6, 8, 11), .. PropertyBlocks.Name(0), 0, 255, 140, 164, .. PropertyBlocks.Vector(50, 50, 200), .. new byte[20],
@@ -234,11 +242,13 @@ public sealed class GroundNavigationReaderTests
         const int Root = 95 + ActorMembers.RootComponent;
         return
         [
-            .. extraMember ? PropertyBlocks.Header(32, 33, 34, 35, 36, 84, 90, 94, Root) : PropertyBlocks.Header(32, 33, 34, 35, 36, 84, 94, Root),
-            .. step, .. step, .. step, .. BitConverter.GetBytes(radius), .. BitConverter.GetBytes(100f), .. agent, .. areas, 1, 0, 0, 0,
+            .. PropertyBlocks.Header([.. first, 32, 33, 34, 35, 36, .. later, 84, .. extra, 94, Root]), .. Values(first),
+            .. step, .. step, .. step, .. BitConverter.GetBytes(radius), .. BitConverter.GetBytes(100f), .. Values(later), .. agent, .. areas, 1, 0, 0, 0,
             .. BitConverter.GetBytes(PlacedActorNativeData.FirstWord), .. BitConverter.GetBytes(PlacedActorNativeData.SecondWord), .. PropertyBlocks.String("Mesh-XSAgent"),
             .. new byte[PlacedActorNativeData.TailSize], .. mesh,
         ];
+
+        static byte[] Values(int[] members) => [.. members.SelectMany(BitConverter.GetBytes)];
     }
 
     // Reads a map whose one cell holds the actor.

@@ -1,0 +1,17 @@
+namespace Ares.Structs.Game.Enemies;
+
+/// <summary>
+/// The game's names for the body sizes that it builds ground navigation meshes for: a mesh keeps as far from walls and
+/// ledges as a body of its size needs.
+/// </summary>
+public static class GroundAgents
+{
+    /// <summary>The smallest: small balls and crawlers.</summary>
+    public const string ExtraSmall = "XS";
+
+    /// <summary>Big balls.</summary>
+    public const string Small = "S";
+
+    /// <summary>As wide and high as a player.</summary>
+    public const string Humanoid = "Humanoid";
+}

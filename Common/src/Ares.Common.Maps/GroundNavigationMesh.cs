@@ -232,9 +232,6 @@ public sealed class MapGroundNavigation
     /// <summary>The map's world name.</summary>
     public string MapName { get; }
 
-    /// <summary>The agent size small ARCs on the ground use, such as rolling ones.</summary>
-    public const string SmallAgent = "XS";
-
     /// <summary>The meshes, ordered by the name of their agent size.</summary>
     public ImmutableArray<GroundNavigationMesh> Meshes { get; }
 

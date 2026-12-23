@@ -59,7 +59,7 @@ public sealed class RaidGameData
         BulletImpacts = content.BulletImpacts;
         ArcDamage = ArcDamageData.From(data, content.ArcDamage);
         AirNavigation = new AirNavigation(Map.AirNavigation);
-        GroundMesh = Map.GroundNavigation.For(MapGroundNavigation.SmallAgent) is { } ground ? new GroundMesh(ground) : null;
+        GroundMeshes = Map.GroundNavigation.Meshes.ToDictionary(mesh => mesh.Agent.Name, mesh => new GroundMesh(mesh), StringComparer.Ordinal);
         VisibilityBlockerRadii = content.VisibilityBlockers(data);
         Settings = settings ?? RaidSettings.Default;
         PlayerVitals = new PlayerBaseVitals(data.PlayerHealth.MaxHealth, data.PlayerHealth.MaxDbnoHealth);
@@ -140,8 +140,13 @@ public sealed class RaidGameData
     /// <summary>How each unarmed ARC that calls others in scans, alerts and calls.</summary>
     public IReadOnlyDictionary<ArcClass, ArcReinforcementProfile> ArcReinforcement { get; }
 
-    /// <summary>The map's ground for small rolling ARCs, or null when the map has none for them.</summary>
-    public GroundMesh? GroundMesh { get; }
+    /// <summary>The map's ground for each body size (<see cref="ArcClass.GroundAgent"/>) it has one for.</summary>
+    public IReadOnlyDictionary<string, GroundMesh> GroundMeshes { get; }
+
+    /// <summary>What finds ways over the map's ground for each body size, for one raid.</summary>
+    /// <returns>The searches, by body size.</returns>
+    public IReadOnlyDictionary<string, IGroundPaths> GroundPaths() =>
+        GroundMeshes.ToDictionary(mesh => mesh.Key, IGroundPaths (mesh) => new GroundNavigation(mesh.Value), StringComparer.Ordinal);
 
     /// <summary>Where the map's bushes and tree canopies block AI sight (positions from the game data).</summary>
     public MapVisibilityBlockers VisibilityBlockers => Map.VisibilityBlockers;

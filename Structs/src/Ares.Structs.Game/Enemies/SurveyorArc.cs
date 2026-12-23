@@ -71,6 +71,7 @@ public static class SurveyorArc
         new Dictionary<string, TurretStates>(StringComparer.Ordinal))
     {
         TurretAimKind = 0,
+        GroundAgent = GroundAgents.Small,
         SearchedPart = (Arcs.FramePartKind, FramePartId),
         Pieces = [.. Armor(FirstOuterArmor, new Vector3D(0.2, 30.2, -42.5), 32), .. Armor(FirstInnerArmor, new Vector3D(0.2, 28.8, -40.6), 30)],
         Animations = new ArcAnimationSet(AnimationsSlot, AnimationCount, [new ArcAlertnessAnimation(AlertedAnimation, ArcAiState.Alert, ArcAiState.Idle)])

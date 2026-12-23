@@ -64,6 +64,7 @@ public static class CometArc
         new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [CometAbilities.SelfDestructStateMachineClass] = CometAbilities.SelfDestruct })
     {
         TurretAimKind = 0,
+        GroundAgent = GroundAgents.Small,
         SearchedPart = (PopArc.HullPartKind, HullPartId),
         Animations = new ArcAnimationSet(AnimationsSlot, AnimationCount,
         [

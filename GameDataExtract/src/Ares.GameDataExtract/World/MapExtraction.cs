@@ -11,6 +11,7 @@ using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Profiles;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
@@ -87,7 +88,8 @@ internal sealed record MapExtraction
             Summary = summary,
             World = world,
             AirNavigation = OctreeNavigationReader.Read(packages, new ComponentReader(packages).Scenes, GameBuild.GameDataBuildId, mapPackage, cells),
-            GroundNavigation = GroundNavigationReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, [MapGroundNavigation.SmallAgent]),
+            GroundNavigation = GroundNavigationReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells,
+                [.. Arcs.All.Select(arc => arc.GroundAgent).OfType<string>().Distinct(StringComparer.Ordinal)]),
             Blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, dataLayers),
             LootAreas = MapWorldExtractor.ExtractLootAreas(packages, layouts, mapPackage, cells, dataLayers),
             Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, dataLayers, RoundConfigurationAssets.Regular) : null,

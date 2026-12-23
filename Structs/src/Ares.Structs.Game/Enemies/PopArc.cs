@@ -69,6 +69,7 @@ public static class PopArc
         new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [PopSelfDestruct.StateMachineClass] = PopSelfDestruct.States })
     {
         TurretAimKind = 0,
+        GroundAgent = GroundAgents.ExtraSmall,
         WreckPartId = RootPartId,
         SearchedPart = (HullPartKind, HullPartId),
         Animations = new ArcAnimationSet(AnimationsSlot, AnimationCount, [new ArcAlertnessAnimation(AlertedAnimation, ArcAiState.Alert, ArcAiState.Idle)]) { Fold = FoldAnimation },

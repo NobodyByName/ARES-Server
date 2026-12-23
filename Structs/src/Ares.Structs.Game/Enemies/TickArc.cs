@@ -37,6 +37,7 @@ public static class TickArc
         new Dictionary<string, TurretStates>(StringComparer.Ordinal))
     {
         TurretAimKind = 0,
+        GroundAgent = GroundAgents.ExtraSmall,
         WreckBody = new ArcPieceBody(default, Quaternion.Identity, default, 20),
         Crawler = new ArcCrawler(
             Jump: new ArcAbility(0, JumpStates),

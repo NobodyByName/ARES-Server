@@ -137,14 +137,14 @@ public sealed class SurveyorTests
     {
         RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
         CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
-        GroundNavigation ways = new(game.GroundMesh!);
+        GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Small]);
         ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
         List<ArcRamLanding> rams = [];
         WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
         {
             Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, ways),
+            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()),
             Rams = new ArcRamData(game.ArcRam, game.Data.ArcRams.ByClass),
             Blast = new ArcBlast(world, PlayerStartCapsule.Group),
             RamLanded = rams.Add,

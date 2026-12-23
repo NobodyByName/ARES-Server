@@ -62,6 +62,7 @@ public static class FireballArc
         new Dictionary<string, TurretStates>(StringComparer.Ordinal))
     {
         TurretAimKind = 0,
+        GroundAgent = GroundAgents.ExtraSmall,
         WreckPartId = RootPartId,
         SearchedPart = (Arcs.FramePartKind, FramePartId),
         Pieces = [new ArcPiece(CenterAxisPartId, null), new ArcPiece(LeftArmPartId, null), new ArcPiece(RightArmPartId, null)],

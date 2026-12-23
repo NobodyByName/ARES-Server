@@ -54,6 +54,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
 
     /// <summary>The part whose <see cref="ArcPartFacing"/> tells where a rolling ARC faces, or null for an ARC whose body does.</summary>
     public int? FacingPartId { get; init; }
+
+    /// <summary>The body size whose navigation mesh it finds its ways on (<see cref="GroundAgents"/>), or null for an ARC that does not walk or roll.</summary>
+    public string? GroundAgent { get; init; }
 }
 
 /// <summary>

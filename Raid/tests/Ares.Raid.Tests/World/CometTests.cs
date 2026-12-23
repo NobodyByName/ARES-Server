@@ -180,7 +180,7 @@ public sealed class CometTests
     {
         RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
         CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
-        GroundNavigation ways = new(game.GroundMesh!);
+        GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Small]);
         ScriptedPlayer session = new();
         List<ArcSensedPlayer> players = [];
         List<ArcBlastLanding> blasts = [];
@@ -188,7 +188,7 @@ public sealed class CometTests
         WorldArcs arcs = new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
         {
             Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, ways),
+            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()),
             SelfDestructs = new ArcSelfDestructData(game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass),
             Rams = new ArcRamData(game.ArcRam, game.Data.ArcRams.ByClass),
             Blast = new ArcBlast(world, PlayerStartCapsule.Group),

@@ -10,12 +10,12 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
-using Ares.Raid.World.Navigation;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
@@ -108,7 +108,8 @@ public sealed partial class RaidWorld
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
         Collision = worlds.Collision is { } trees ? new CollisionWorld(trees, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers } : null;
         LootSpawnRules lootRules = worlds.LootRules.ForRaid(round.ContentQuery, seed);
-        Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules, Collision is null ? null : new LootVolumePlacer(Collision, GameData.GroundMesh));
+        Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
+            Collision is null ? null : new LootVolumePlacer(Collision, GameData.GroundMeshes.GetValueOrDefault(GroundAgents.ExtraSmall)));
         LootStates = new LootStates(Loot, GameData.Items);
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2, Collision);
@@ -127,7 +128,7 @@ public sealed partial class RaidWorld
             BulletLanded = hit => ApplyArcBullet(hit),
             Flames = GameData.ArcFlames,
             FlameLanded = ApplyArcFlame,
-            GroundData = new ArcGroundData(GameData.ArcGround, GameData.GroundMesh is { } ground ? new GroundNavigation(ground) : null),
+            GroundData = new ArcGroundData(GameData.ArcGround, GameData.GroundPaths()),
             SelfDestructs = new ArcSelfDestructData(GameData.ArcSelfDestruct, GameData.Data.ArcExplosions.ByClass),
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),

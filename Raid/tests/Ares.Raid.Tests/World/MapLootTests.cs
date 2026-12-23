@@ -6,6 +6,7 @@ using Ares.Raid.World;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
 
@@ -79,7 +80,7 @@ public sealed class MapLootTests
         }
 
         MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem);
-        LootVolumePlacer placer = new(new CollisionWorld(map), data.GroundMesh);
+        LootVolumePlacer placer = new(new CollisionWorld(map), data.GroundMeshes.GetValueOrDefault(GroundAgents.ExtraSmall));
         foreach (DynamicLootSpawner spawner in spawners)
         {
             DynamicLootPlacement placement = Assert.Single(DynamicLootRuns.Run(spawner, data.Map.Rounds[0].ContentQuery, 1, placer, new Random(1), out _));

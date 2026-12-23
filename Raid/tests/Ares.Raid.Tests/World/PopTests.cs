@@ -456,7 +456,7 @@ public sealed class PopTests
             // Then stands on the ground some way from the first of them.
             WorldArc hunter = pops[0];
             Vector3D from = arcs.Pose(hunter).Location;
-            GroundNavigation ways = new(game.GroundMesh!);
+            GroundNavigation ways = new(game.GroundMeshes[GroundAgents.ExtraSmall]);
             Vector3D[] near = [.. new Vector3D[] { new(1500, 0, 0), new(0, 1500, 0), new(-1500, 0, 0), new(0, -1500, 0) }
                 .Select(offset => ways.Nearest(new Vector3D(from.X + offset.X, from.Y + offset.Y, from.Z), 300)).OfType<Vector3D>()
                 .Where(place => ways.Find(from, place) is [.., var last] && ArcRoutes.Distance(last, place) < 50)];
@@ -490,7 +490,7 @@ public sealed class PopTests
         new(session.Raid.State.Replication, session.Raid.Imports, game.ArcMovement, world, game.ArcDamage, 0, game.ArcAwareness)
         {
             Players = () => players,
-            GroundData = new ArcGroundData(game.ArcGround, new GroundNavigation(game.GroundMesh!)),
+            GroundData = new ArcGroundData(game.ArcGround, game.GroundPaths()),
             SelfDestructs = new ArcSelfDestructData(game.ArcSelfDestruct, game.Data.ArcExplosions.ByClass),
             Blast = new ArcBlast(world, PlayerStartCapsule.Group),
             BlastLanded = blasts.Add,

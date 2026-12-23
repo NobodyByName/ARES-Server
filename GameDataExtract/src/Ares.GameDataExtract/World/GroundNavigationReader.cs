@@ -15,18 +15,22 @@ internal static class GroundNavigationReader
     private const string ClassPrefix = "/Script/Angelscript.EmbarkConstructableRecastNavMesh_";
 
     // Members of the actor's property chain that a cooked mesh stores, the navigation classes' own before the actor's.
+    // What the mesh was built with is in the mesh itself, so its settings around the resolutions are only skipped: the tile
+    // size and the cell size, cell height and step height of before the resolutions, and from the agent's radius to the
+    // limit of tiles, four bytes each.
+    private const int TileSize = 28;
+    private const int OldStepHeight = 31;
     private const int FirstResolution = 32;
     private const int LastResolution = 34;
     private const int AgentRadius = 35;
-    private const int AgentHeight = 36;
+    private const int TileLimit = 44;
     private const int Agent = 84;
     private const int SupportedAreas = 94;
     private const int OwnMemberCount = 95;
     private const int RootComponent = OwnMemberCount + ActorMembers.RootComponent;
 
-    // Members of one resolution's settings: only its step height is stored.
+    // Members of one resolution's settings: its cell size, cell height and step height, each a float.
     private const int ResolutionMemberCount = 3;
-    private const int ResolutionStepHeight = 2;
 
     // Members of the agent the mesh is for that a cooked mesh stores, with the sizes of those only skipped.
     private const int AgentMemberCount = 16;
@@ -94,7 +98,7 @@ internal static class GroundNavigationReader
                 case >= FirstResolution and <= LastResolution:
                     SkipResolution(values);
                     break;
-                case AgentRadius or AgentHeight:
+                case >= TileSize and <= OldStepHeight or >= AgentRadius and <= TileLimit:
                     values.Skip(sizeof(float));
                     break;
                 case Agent:
@@ -127,18 +131,8 @@ internal static class GroundNavigationReader
 
     private static bool Same(float expected, double actual) => Math.Abs(expected - actual) < 0.01;
 
-    private static void SkipResolution(PlacedActorValues values)
-    {
-        foreach (UnversionedMember member in values.StructHeader(ResolutionMemberCount).Members.Where(member => member.IsNonZero))
-        {
-            if (member.Index != ResolutionStepHeight)
-            {
-                throw new InvalidDataException($"a resolution stores unexpected member {member.Index}");
-            }
-
-            values.Skip(sizeof(float));
-        }
-    }
+    private static void SkipResolution(PlacedActorValues values) =>
+        values.Skip(values.StructHeader(ResolutionMemberCount).Members.Count(member => member.IsNonZero) * sizeof(float));
 
     private static (float Radius, float Height, float StepHeight) AgentSize(CookedPackage level, PlacedActorValues values)
     {
