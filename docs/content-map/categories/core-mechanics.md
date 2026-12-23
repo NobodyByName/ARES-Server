@@ -46,7 +46,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-2-0"></a>Shooting | Working | Tested with the Ferro. Other plain firearms draw, fire and reload with their own ammunition, untested; beam, railgun, charged-burst, energy shotgun, double-action and launcher weapons cannot be drawn yet. |
+| <a id="content-root-0-2-0"></a>Shooting | Working | Shown live with the Ferro. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Recoil and spread are the client's own, not checked by the server. |
 | <a id="content-root-0-2-1"></a>Damaging ARCs | Working | Wasp, Hornet, Firefly, Snitch, Rocketeer and Pop. How far bullets push the flying ones still needs tuning. |
 | <a id="content-root-0-2-2"></a>ARC attacks on players | Working | Wasp, Hornet, Firefly, Rocketeer and Pop. After downing its target an ARC stops instead of searching for others. |
 | <a id="content-root-0-2-3"></a>ARC spawning | Working | Raids fill the map with the ARCs that ARES has. Killed groups come back and drop in from the sky. Operators can also place ARCs by command. |
@@ -58,7 +58,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-9"></a>Gadgets | Working | Snap Hook only. |
 | <a id="content-root-0-2-10"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
 | <a id="content-root-0-2-11"></a>Fitting weapon mods | Present | Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid, and a dropped weapon loses its mods. |
-| <a id="content-root-0-2-12"></a>Durability and repair | Present | Shields lose durability from hits, and the Workshop repairs gear; neither is shown in a live run yet. Weapons never wear. |
+| <a id="content-root-0-2-12"></a>Durability and repair | Present | Shields lose durability from hits, weapons from their shots, and the Workshop repairs gear; none of it is shown in a live run yet. |
 | <a id="content-root-0-2-13"></a>Augment skills | Not implemented |  |
 
 <a id="content-root-0-3"></a>

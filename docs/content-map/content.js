@@ -139,7 +139,7 @@ globalThis.AresContent = {
               "name": "Shooting",
               "id": "shooting",
               "status": "working",
-              "note": "Tested with the Ferro. Other plain firearms draw, fire and reload with their own ammunition, untested; beam, railgun, charged-burst, energy shotgun, double-action and launcher weapons cannot be drawn yet."
+              "note": "Shown live with the Ferro. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Recoil and spread are the client's own, not checked by the server."
             },
             {
               "name": "Damaging ARCs",
@@ -210,7 +210,7 @@ globalThis.AresContent = {
               "name": "Durability and repair",
               "id": "durability",
               "status": "present",
-              "note": "Shields lose durability from hits, and the Workshop repairs gear; neither is shown in a live run yet. Weapons never wear."
+              "note": "Shields lose durability from hits, weapons from their shots, and the Workshop repairs gear; none of it is shown in a live run yet."
             },
             {
               "name": "Augment skills",
@@ -1338,17 +1338,20 @@ globalThis.AresContent = {
                 {
                   "name": "Tempest",
                   "technical": "DA_Item_AssaultRifle_Bullpup_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Arpeggio",
                   "technical": "DA_Item_AssaultRifle_Burst_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires its bursts and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Bettina",
                   "technical": "DA_Item_AssaultRifle_Heavy_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Bettina",
@@ -1373,7 +1376,8 @@ globalThis.AresContent = {
                 {
                   "name": "Rattler",
                   "technical": "DA_Item_AssaultRifle_LowTier_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rattler",
@@ -1408,7 +1412,8 @@ globalThis.AresContent = {
                 {
                   "name": "Kettle",
                   "technical": "DA_Item_AssaultRifle_Pneumatic_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Kettle (Anti Shield)",
@@ -1455,7 +1460,8 @@ globalThis.AresContent = {
                 {
                   "name": "Aphelion",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, charges, fires its bursts and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion",
@@ -1520,7 +1526,8 @@ globalThis.AresContent = {
                 {
                   "name": "Renegade",
                   "technical": "DA_Item_BattleRifle_LeverAction_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires, works its lever and reloads round by round; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Renegade",
@@ -1545,7 +1552,8 @@ globalThis.AresContent = {
                 {
                   "name": "Stiletto",
                   "technical": "DA_Item_BattleRifle_SemiAuto_Light_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 }
               ]
             },
@@ -1555,12 +1563,14 @@ globalThis.AresContent = {
                 {
                   "name": "Bantam",
                   "technical": "DA_Item_HandCannon_DoubleAction_Snubnose_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires with its double action trigger and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Anvil",
                   "technical": "DA_Item_HandCannon_SingleAction_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Anvil",
@@ -1585,7 +1595,8 @@ globalThis.AresContent = {
                 {
                   "name": "Torrente",
                   "technical": "DA_Item_LMG_Medium_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 }
               ]
             },
@@ -1595,7 +1606,8 @@ globalThis.AresContent = {
                 {
                   "name": "Burletta",
                   "technical": "DA_Item_Pistol_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Burletta",
@@ -1640,12 +1652,14 @@ globalThis.AresContent = {
                 {
                   "name": "Venator",
                   "technical": "DA_Item_Pistol_HighPower_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Hairpin",
                   "technical": "DA_Item_Pistol_Silenced_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads, and ARCs only hear it up close; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hairpin",
@@ -1670,7 +1684,8 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Hairpin (Tracker Rounds)",
                   "technical": "DA_Item_Pistol_Silenced_01_TrackerRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Its rounds don't mark what they hit."
                 }
               ]
             },
@@ -1680,17 +1695,20 @@ globalThis.AresContent = {
                 {
                   "name": "Bobcat",
                   "technical": "DA_Item_SMG_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Stitcher",
                   "technical": "DA_Item_SMG_LowTier_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Canto",
                   "technical": "DA_Item_SMG_Medium_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Canto",
@@ -1730,12 +1748,14 @@ globalThis.AresContent = {
                 {
                   "name": "Dolabra",
                   "technical": "DA_Item_Shotgun_Energy_Adjustable_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, charges, narrows its spread, fires and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Il Toro",
                   "technical": "DA_Item_Shotgun_PumpAction_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires its pellets, pumps and reloads shell by shell; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Il Toro",
@@ -1760,7 +1780,8 @@ globalThis.AresContent = {
                 {
                   "name": "Vulcano",
                   "technical": "DA_Item_Shotgun_SemiAuto_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires its pellets and reloads; not yet shown in a live run."
                 }
               ]
             },
@@ -1770,7 +1791,8 @@ globalThis.AresContent = {
                 {
                   "name": "Osprey",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires, works its bolt and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Osprey (Anti Weak Point)",
@@ -1795,17 +1817,20 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Osprey (Tracker Rounds)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_TrackerRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Its rounds don't mark what they hit."
                 },
                 {
                   "name": "Amplified Osprey (Tracker Rounds, Straight Bolt)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_TrackerRounds_StraightBolt",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Its rounds don't mark what they hit."
                 },
                 {
                   "name": "Jupiter",
                   "technical": "DA_Item_Special_Railgun_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, charges, fires, works its bolt and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Jupiter",
@@ -1855,7 +1880,8 @@ globalThis.AresContent = {
                 {
                   "name": "Hullcracker",
                   "technical": "DA_Item_Launcher_AntiArc_Medium_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires rounds that explode and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hullcracker",
@@ -1865,12 +1891,14 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Hullcracker (Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_Medium_01_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Its rounds explode but leave no fire on the ground."
                 },
                 {
                   "name": "Amplified Hullcracker (Incendiary Rounds, Mag Reload)",
                   "technical": "DA_Item_Launcher_AntiArc_Medium_01_IncendiaryRounds_MagReload",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Its rounds explode but leave no fire on the ground."
                 },
                 {
                   "name": "Amplified Hullcracker (Mag Reload)",
@@ -1880,7 +1908,8 @@ globalThis.AresContent = {
                 {
                   "name": "Rascal",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires rounds that explode and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rascal",
@@ -1895,7 +1924,8 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Rascal (High Velocity, Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Its rounds explode but leave no fire on the ground."
                 },
                 {
                   "name": "Amplified Rascal (High Velocity, Sprint Shooting)",
@@ -1905,12 +1935,14 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Rascal (High Velocity, Sprint Shooting, Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Its rounds explode but leave no fire on the ground."
                 },
                 {
                   "name": "Amplified Rascal (Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Its rounds explode but leave no fire on the ground."
                 },
                 {
                   "name": "Amplified Rascal (Sprint Shooting)",
@@ -1920,12 +1952,14 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Rascal (Sprint Shooting, Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_SprintShooting_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Its rounds explode but leave no fire on the ground."
                 },
                 {
                   "name": "Equalizer",
                   "technical": "DA_Item_Special_BeamRifle_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires its beam and reloads; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Equalizer (Anti Weak Point)",
@@ -1967,7 +2001,8 @@ globalThis.AresContent = {
             {
               "name": "Energy Clip",
               "technical": "DA_Item_EnergyAmmo",
-              "status": "present"
+              "status": "present",
+              "note": "Crafted, looted and loaded into its guns; not yet shown in a live run."
             },
             {
               "name": "Heavy Ammo",
@@ -1980,22 +2015,26 @@ globalThis.AresContent = {
             {
               "name": "Launcher Ammo",
               "technical": "DA_Item_LauncherAmmo",
-              "status": "present"
+              "status": "present",
+              "note": "Crafted, looted and loaded into its guns; not yet shown in a live run."
             },
             {
               "name": "Light Ammo",
               "technical": "DA_Item_LightAmmo",
-              "status": "present"
+              "status": "present",
+              "note": "Crafted, looted and loaded into its guns; not yet shown in a live run."
             },
             {
               "name": "Medium Ammo",
               "technical": "DA_Item_MediumAmmo",
-              "status": "present"
+              "status": "present",
+              "note": "Crafted, looted and loaded into its guns; not yet shown in a live run."
             },
             {
               "name": "Shotgun Ammo",
               "technical": "DA_Item_ShotgunAmmo",
-              "status": "present"
+              "status": "present",
+              "note": "Crafted, looted and loaded into its guns; not yet shown in a live run."
             }
           ]
         },

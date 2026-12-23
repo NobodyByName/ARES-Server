@@ -16,21 +16,21 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-0-0"></a>Tempest | Present |  |
-| <a id="content-root-3-0-0-1"></a>Arpeggio | Present |  |
-| <a id="content-root-3-0-0-2"></a>Bettina | Present |  |
+| <a id="content-root-3-0-0-0"></a>Tempest | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
+| <a id="content-root-3-0-0-1"></a>Arpeggio | Present | Draws, aims, fires its bursts and reloads; not yet shown in a live run. |
+| <a id="content-root-3-0-0-2"></a>Bettina | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-0-3"></a>Amplified Bettina | Present |  |
 | <a id="content-root-3-0-0-4"></a>Amplified Bettina (Bigger Mag) | Present |  |
 | <a id="content-root-3-0-0-5"></a>Amplified Bettina (Semi Auto) | Present |  |
 | <a id="content-root-3-0-0-6"></a>Amplified Bettina (Semi Auto, X Rounds) | Present |  |
-| <a id="content-root-3-0-0-7"></a>Rattler | Present |  |
+| <a id="content-root-3-0-0-7"></a>Rattler | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-0-8"></a>Amplified Rattler | Present |  |
 | <a id="content-root-3-0-0-9"></a>Amplified Rattler (Incendiary Rounds) | Present |  |
 | <a id="content-root-3-0-0-10"></a>Amplified Rattler (More Reload) | Present |  |
 | <a id="content-root-3-0-0-11"></a>Amplified Rattler (More Reload, Drum Mag) | Present |  |
 | <a id="content-root-3-0-0-12"></a>Amplified Rattler (More Reload, Drum Mag, Incendiary Rounds) | Present |  |
 | <a id="content-root-3-0-0-13"></a>Amplified Rattler (More Reload, Incendiary Rounds) | Present |  |
-| <a id="content-root-3-0-0-14"></a>Kettle | Present |  |
+| <a id="content-root-3-0-0-14"></a>Kettle | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-0-15"></a>Amplified Kettle (Anti Shield) | Present |  |
 | <a id="content-root-3-0-0-16"></a>Amplified Kettle (Anti Shield, Full Auto) | Present |  |
 | <a id="content-root-3-0-0-17"></a>Amplified Kettle | Present |  |
@@ -44,7 +44,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-3-0-1-0"></a>Ferro | Almost complete | Waiting on: [PvP damage](core-mechanics.md#content-root-0-2-5), [Fitting weapon mods](core-mechanics.md#content-root-0-2-11), [Durability and repair](core-mechanics.md#content-root-0-2-12), [Dropping and picking up items](core-mechanics.md#content-root-0-3-2), [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-3-0-1-1"></a>Aphelion | Present |  |
+| <a id="content-root-3-0-1-1"></a>Aphelion | Present | Draws, aims, charges, fires its bursts and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-1-2"></a>Amplified Aphelion | Present |  |
 | <a id="content-root-3-0-1-3"></a>Amplified Aphelion (Bigger Mag) | Present |  |
 | <a id="content-root-3-0-1-4"></a>Amplified Aphelion (Bigger Mag, Charged Burst) | Present |  |
@@ -57,12 +57,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-3-0-1-11"></a>Amplified Aphelion (Charged Burst, Increased Burst) | Present |  |
 | <a id="content-root-3-0-1-12"></a>Amplified Aphelion (Charged Burst, Increased Burst, Incendiary Rounds) | Present |  |
 | <a id="content-root-3-0-1-13"></a>Amplified Aphelion (Incendiary Rounds) | Present |  |
-| <a id="content-root-3-0-1-14"></a>Renegade | Present |  |
+| <a id="content-root-3-0-1-14"></a>Renegade | Present | Draws, aims, fires, works its lever and reloads round by round; not yet shown in a live run. |
 | <a id="content-root-3-0-1-15"></a>Amplified Renegade | Present |  |
 | <a id="content-root-3-0-1-16"></a>Amplified Renegade (More Reload) | Present |  |
 | <a id="content-root-3-0-1-17"></a>Amplified Renegade (More Reload, Scoped) | Present |  |
 | <a id="content-root-3-0-1-18"></a>Amplified Renegade (Scoped) | Present |  |
-| <a id="content-root-3-0-1-19"></a>Stiletto | Present |  |
+| <a id="content-root-3-0-1-19"></a>Stiletto | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
 
 <a id="content-root-3-0-2"></a>
 
@@ -70,8 +70,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-2-0"></a>Bantam | Present |  |
-| <a id="content-root-3-0-2-1"></a>Anvil | Present |  |
+| <a id="content-root-3-0-2-0"></a>Bantam | Present | Draws, aims, fires with its double action trigger and reloads; not yet shown in a live run. |
+| <a id="content-root-3-0-2-1"></a>Anvil | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-2-2"></a>Amplified Anvil | Present |  |
 | <a id="content-root-3-0-2-3"></a>Amplified Anvil (Projectile Splitter) | Present |  |
 | <a id="content-root-3-0-2-4"></a>Amplified Anvil (X Rounds) | Present |  |
@@ -82,7 +82,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-3-0"></a>Torrente | Present |  |
+| <a id="content-root-3-0-3-0"></a>Torrente | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
 
 <a id="content-root-3-0-4"></a>
 
@@ -90,7 +90,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-4-0"></a>Burletta | Present |  |
+| <a id="content-root-3-0-4-0"></a>Burletta | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-4-1"></a>Amplified Burletta | Present |  |
 | <a id="content-root-3-0-4-2"></a>Amplified Burletta (Burst) | Present |  |
 | <a id="content-root-3-0-4-3"></a>Amplified Burletta (Burst, Increased Burst) | Present |  |
@@ -99,13 +99,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-3-0-4-6"></a>Amplified Burletta (Full Auto) | Present |  |
 | <a id="content-root-3-0-4-7"></a>Amplified Burletta (Full Auto, Sprint Shooting) | Present |  |
 | <a id="content-root-3-0-4-8"></a>Amplified Burletta (Sprint Shooting) | Present |  |
-| <a id="content-root-3-0-4-9"></a>Venator | Present |  |
-| <a id="content-root-3-0-4-10"></a>Hairpin | Present |  |
+| <a id="content-root-3-0-4-9"></a>Venator | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
+| <a id="content-root-3-0-4-10"></a>Hairpin | Present | Draws, aims, fires and reloads, and ARCs only hear it up close; not yet shown in a live run. |
 | <a id="content-root-3-0-4-11"></a>Amplified Hairpin | Present |  |
 | <a id="content-root-3-0-4-12"></a>Amplified Hairpin (Incendiary Rounds) | Present |  |
 | <a id="content-root-3-0-4-13"></a>Amplified Hairpin (Semi Auto) | Present |  |
 | <a id="content-root-3-0-4-14"></a>Amplified Hairpin (Semi Auto, Sprint Shooting) | Present |  |
-| <a id="content-root-3-0-4-15"></a>Amplified Hairpin (Tracker Rounds) | Present |  |
+| <a id="content-root-3-0-4-15"></a>Amplified Hairpin (Tracker Rounds) | Present | Its rounds don't mark what they hit. |
 
 <a id="content-root-3-0-5"></a>
 
@@ -113,9 +113,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-5-0"></a>Bobcat | Present |  |
-| <a id="content-root-3-0-5-1"></a>Stitcher | Present |  |
-| <a id="content-root-3-0-5-2"></a>Canto | Present |  |
+| <a id="content-root-3-0-5-0"></a>Bobcat | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
+| <a id="content-root-3-0-5-1"></a>Stitcher | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
+| <a id="content-root-3-0-5-2"></a>Canto | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-5-3"></a>Amplified Canto | Present |  |
 | <a id="content-root-3-0-5-4"></a>Amplified Canto (Carbine) | Present |  |
 | <a id="content-root-3-0-5-5"></a>Amplified Canto (Incendiary Rounds) | Present |  |
@@ -129,13 +129,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-6-0"></a>Dolabra | Present |  |
-| <a id="content-root-3-0-6-1"></a>Il Toro | Present |  |
+| <a id="content-root-3-0-6-0"></a>Dolabra | Present | Draws, charges, narrows its spread, fires and reloads; not yet shown in a live run. |
+| <a id="content-root-3-0-6-1"></a>Il Toro | Present | Draws, aims, fires its pellets, pumps and reloads shell by shell; not yet shown in a live run. |
 | <a id="content-root-3-0-6-2"></a>Amplified Il Toro | Present |  |
 | <a id="content-root-3-0-6-3"></a>Amplified Il Toro (More Reload) | Present |  |
 | <a id="content-root-3-0-6-4"></a>Amplified Il Toro (More Reload, Slug Rounds) | Present |  |
 | <a id="content-root-3-0-6-5"></a>Amplified Il Toro (Slug Rounds) | Present |  |
-| <a id="content-root-3-0-6-6"></a>Vulcano | Present |  |
+| <a id="content-root-3-0-6-6"></a>Vulcano | Present | Draws, aims, fires its pellets and reloads; not yet shown in a live run. |
 
 <a id="content-root-3-0-7"></a>
 
@@ -143,14 +143,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-7-0"></a>Osprey | Present |  |
+| <a id="content-root-3-0-7-0"></a>Osprey | Present | Draws, aims, fires, works its bolt and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-7-1"></a>Amplified Osprey (Anti Weak Point) | Present |  |
 | <a id="content-root-3-0-7-2"></a>Amplified Osprey | Present |  |
 | <a id="content-root-3-0-7-3"></a>Amplified Osprey (Straight Bolt) | Present |  |
 | <a id="content-root-3-0-7-4"></a>Amplified Osprey (Straight Bolt, Anti Weak Point) | Present |  |
-| <a id="content-root-3-0-7-5"></a>Amplified Osprey (Tracker Rounds) | Present |  |
-| <a id="content-root-3-0-7-6"></a>Amplified Osprey (Tracker Rounds, Straight Bolt) | Present |  |
-| <a id="content-root-3-0-7-7"></a>Jupiter | Present |  |
+| <a id="content-root-3-0-7-5"></a>Amplified Osprey (Tracker Rounds) | Present | Its rounds don't mark what they hit. |
+| <a id="content-root-3-0-7-6"></a>Amplified Osprey (Tracker Rounds, Straight Bolt) | Present | Its rounds don't mark what they hit. |
+| <a id="content-root-3-0-7-7"></a>Jupiter | Present | Draws, aims, charges, fires, works its bolt and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-7-8"></a>Amplified Jupiter | Present |  |
 | <a id="content-root-3-0-7-9"></a>Amplified Jupiter (Bigger Mag) | Present |  |
 | <a id="content-root-3-0-7-10"></a>Amplified Jupiter (Bigger Mag, Scoped) | Present |  |
@@ -166,21 +166,21 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-8-0"></a>Hullcracker | Present |  |
+| <a id="content-root-3-0-8-0"></a>Hullcracker | Present | Draws, aims, fires rounds that explode and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-8-1"></a>Amplified Hullcracker | Present |  |
-| <a id="content-root-3-0-8-2"></a>Amplified Hullcracker (Incendiary Rounds) | Present |  |
-| <a id="content-root-3-0-8-3"></a>Amplified Hullcracker (Incendiary Rounds, Mag Reload) | Present |  |
+| <a id="content-root-3-0-8-2"></a>Amplified Hullcracker (Incendiary Rounds) | Present | Its rounds explode but leave no fire on the ground. |
+| <a id="content-root-3-0-8-3"></a>Amplified Hullcracker (Incendiary Rounds, Mag Reload) | Present | Its rounds explode but leave no fire on the ground. |
 | <a id="content-root-3-0-8-4"></a>Amplified Hullcracker (Mag Reload) | Present |  |
-| <a id="content-root-3-0-8-5"></a>Rascal | Present |  |
+| <a id="content-root-3-0-8-5"></a>Rascal | Present | Draws, aims, fires rounds that explode and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-8-6"></a>Amplified Rascal | Present |  |
 | <a id="content-root-3-0-8-7"></a>Amplified Rascal (High Velocity) | Present |  |
-| <a id="content-root-3-0-8-8"></a>Amplified Rascal (High Velocity, Incendiary Rounds) | Present |  |
+| <a id="content-root-3-0-8-8"></a>Amplified Rascal (High Velocity, Incendiary Rounds) | Present | Its rounds explode but leave no fire on the ground. |
 | <a id="content-root-3-0-8-9"></a>Amplified Rascal (High Velocity, Sprint Shooting) | Present |  |
-| <a id="content-root-3-0-8-10"></a>Amplified Rascal (High Velocity, Sprint Shooting, Incendiary Rounds) | Present |  |
-| <a id="content-root-3-0-8-11"></a>Amplified Rascal (Incendiary Rounds) | Present |  |
+| <a id="content-root-3-0-8-10"></a>Amplified Rascal (High Velocity, Sprint Shooting, Incendiary Rounds) | Present | Its rounds explode but leave no fire on the ground. |
+| <a id="content-root-3-0-8-11"></a>Amplified Rascal (Incendiary Rounds) | Present | Its rounds explode but leave no fire on the ground. |
 | <a id="content-root-3-0-8-12"></a>Amplified Rascal (Sprint Shooting) | Present |  |
-| <a id="content-root-3-0-8-13"></a>Amplified Rascal (Sprint Shooting, Incendiary Rounds) | Present |  |
-| <a id="content-root-3-0-8-14"></a>Equalizer | Present |  |
+| <a id="content-root-3-0-8-13"></a>Amplified Rascal (Sprint Shooting, Incendiary Rounds) | Present | Its rounds explode but leave no fire on the ground. |
+| <a id="content-root-3-0-8-14"></a>Equalizer | Present | Draws, aims, fires its beam and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-8-15"></a>Amplified Equalizer (Anti Weak Point) | Present |  |
 | <a id="content-root-3-0-8-16"></a>Amplified Equalizer (Anti Weak Point, Bigger Mag) | Present |  |
 | <a id="content-root-3-0-8-17"></a>Amplified Equalizer | Present |  |
@@ -194,12 +194,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-1-0"></a>Energy Clip | Present |  |
+| <a id="content-root-3-1-0"></a>Energy Clip | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
 | <a id="content-root-3-1-1"></a>Heavy Ammo | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-4). |
-| <a id="content-root-3-1-2"></a>Launcher Ammo | Present |  |
-| <a id="content-root-3-1-3"></a>Light Ammo | Present |  |
-| <a id="content-root-3-1-4"></a>Medium Ammo | Present |  |
-| <a id="content-root-3-1-5"></a>Shotgun Ammo | Present |  |
+| <a id="content-root-3-1-2"></a>Launcher Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
+| <a id="content-root-3-1-3"></a>Light Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
+| <a id="content-root-3-1-4"></a>Medium Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
+| <a id="content-root-3-1-5"></a>Shotgun Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
 
 <a id="content-root-3-2"></a>
 
