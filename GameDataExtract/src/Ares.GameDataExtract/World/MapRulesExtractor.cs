@@ -19,6 +19,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="RoundLightingGroups">The round lighting groups.</param>
 /// <param name="Extraction">The extraction points placed in the persistent level and the cells.</param>
 /// <param name="Hatches">The raider hatches.</param>
+/// <param name="MultiProbes">The MultiProbe extraction points.</param>
 internal sealed record MapRulesData(
     MapGameMode GameMode,
     ImmutableArray<ArcSpawnNode> ArcSpawnNodes,
@@ -31,12 +32,13 @@ internal sealed record MapRulesData(
     ImmutableArray<LightingScenario> LightingScenarios,
     ImmutableArray<RoundLightingGroup> RoundLightingGroups,
     ExtractionData Extraction,
-    HatchData Hatches);
+    HatchData Hatches,
+    MultiProbeData MultiProbes);
 
 /// <summary>
 /// Extracts a map's gameplay tables: the game mode, the ARC spawn nodes, the regular doors, the exploit prevention areas, the AI spline paths,
-/// the playable areas, the distant ARC activity, the round configurations, the lighting, the extraction points and the
-/// raider hatches.
+/// the playable areas, the distant ARC activity, the round configurations, the lighting, the extraction points, the raider
+/// hatches and the MultiProbe points.
 /// </summary>
 internal static class MapRulesExtractor
 {
@@ -67,6 +69,7 @@ internal static class MapRulesExtractor
         DistantLandingsReader landings = new(sources, scenes);
         ExtractionReader extraction = new(sources, scenes);
         HatchReader hatches = new(sources, scenes);
+        MultiProbeReader multiProbes = new(sources, components);
         CookedPackage persistent = sources.Load(mapPackage);
         doors.ReadLevel(mapPackage, persistent);
         paths.ReadLevel(persistent);
@@ -74,6 +77,7 @@ internal static class MapRulesExtractor
         landings.ReadLevel(mapPackage, persistent);
         extraction.ReadLevel(mapPackage, persistent);
         hatches.ReadLevel(mapPackage, persistent);
+        multiProbes.ReadLevel(mapPackage, persistent);
         foreach (string cell in cellPackages)
         {
             CookedPackage package = sources.Load(cell);
@@ -84,6 +88,7 @@ internal static class MapRulesExtractor
             landings.ReadLevel(cell, package);
             extraction.ReadLevel(cell, package);
             hatches.ReadLevel(cell, package);
+            multiProbes.ReadLevel(cell, package);
         }
 
         ImmutableArray<ExploitPreventionAreaPlacement> placedAreas = areas.Build();
@@ -99,6 +104,7 @@ internal static class MapRulesExtractor
             LightingReader.Scenarios(sources, lighting),
             LightingReader.Groups(sources, roundLighting),
             extraction.Build(),
-            hatches.Build());
+            hatches.Build(),
+            multiProbes.Build());
     }
 }

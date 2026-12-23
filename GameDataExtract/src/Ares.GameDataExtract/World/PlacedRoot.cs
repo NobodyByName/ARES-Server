@@ -4,7 +4,7 @@ using Ares.Structs.Core.Geometry;
 
 namespace Ares.GameDataExtract.World;
 
-/// <summary>Reads where the levels place an actor that stands upright, from its root component.</summary>
+/// <summary>Reads where the levels place an actor, which stands upright unless its reader says otherwise, from its root component.</summary>
 internal static class PlacedRoot
 {
     private const double MaxCoordinate = 1e7;
@@ -16,15 +16,18 @@ internal static class PlacedRoot
     /// The world location and rotation of root component <paramref name="root"/>: as the level stores them, or, for an
     /// actor attached to another one of its level, composed with its parents' and rounded.
     /// </summary>
-    /// <exception cref="InvalidDataException">The component has no location, or it is tilted.</exception>
-    public static (Vector3D Location, Rotator Rotation) Read(SceneResolver scenes, ExportRef root)
+    /// <param name="scenes">Resolves the component.</param>
+    /// <param name="root">The component.</param>
+    /// <param name="tilted">Whether the actor may be tilted.</param>
+    /// <exception cref="InvalidDataException">The component has no location, or it is tilted and may not be.</exception>
+    public static (Vector3D Location, Rotator Rotation) Read(SceneResolver scenes, ExportRef root, bool tilted = false)
     {
         SceneMembers scene = scenes.Scene(root.Package, root.Export);
         (Vector3D? location, Rotator rotation) = scene.Parent is null or 0
             ? (scene.Location, scene.Rotation ?? default)
             : Attached(scenes.WorldTransform(root.Package, root.Export));
         return location is { } at && Math.Abs(at.X) < MaxCoordinate && Math.Abs(at.Y) < MaxCoordinate && Math.Abs(at.Z) < MaxCoordinate
-            && Math.Abs(rotation.Pitch) + Math.Abs(rotation.Roll) <= MaxTilt
+            && (tilted || Math.Abs(rotation.Pitch) + Math.Abs(rotation.Roll) <= MaxTilt)
             ? (new Vector3D(at.X + 0.0, at.Y + 0.0, at.Z + 0.0), new Rotator(rotation.Pitch + 0.0, rotation.Yaw + 0.0, rotation.Roll + 0.0))
             : throw new InvalidDataException($"{root.Path} is at {location} with rotation {rotation}: not an upright place in the level");
     }

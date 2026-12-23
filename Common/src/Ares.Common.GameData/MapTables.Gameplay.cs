@@ -71,4 +71,12 @@ public static partial class MapTables
     /// <summary>The map's raider hatches (<see cref="HatchPlacement"/>), ordered by actor name (ordinal).</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string Hatches(string mapName) => GameDataFiles.MapFile(mapName, "hatches.json");
+
+    /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string MultiProbeModel(string mapName) => GameDataFiles.MapFile(mapName, "multi-probe-model.json");
+
+    /// <summary>The MultiProbe extraction points the map places (<see cref="MultiProbePlacement"/>), ordered by cell and actor name (ordinal); missing without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string MultiProbes(string mapName) => GameDataFiles.MapFile(mapName, "multi-probes.json");
 }

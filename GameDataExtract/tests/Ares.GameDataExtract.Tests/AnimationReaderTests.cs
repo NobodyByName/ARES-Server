@@ -1,6 +1,7 @@
 using System.Text;
 using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Packages;
+using Ares.Structs.Core.Assets;
 
 namespace Ares.GameDataExtract.Tests;
 
@@ -105,6 +106,31 @@ public sealed class AnimationReaderTests
 
         Assert.Equal(new CurveKey(1f, 2f, 3f, 4f, 5f, 6f), Assert.Single(CurveKeyReader.Read(package, package.Exports[0])));
         Assert.Throws<InvalidDataException>(() => CurveKeyReader.Read(linear, linear.Exports[0]));
+    }
+
+    [Fact]
+    public void The_keys_of_one_curve_of_an_asset_are_read_when_their_tangents_are_unweighted()
+    {
+        // Curves 0 and 2 are stored: a linear key, and two cubic ones that rise from 0 to 10 with flat tangents.
+        CookedPackage package = Curves(0);
+        CookedPackage weighted = Curves(3);
+
+        Assert.Equal([new FloatCurveKey(1, 5, CurveInterpolation.Linear, 0, 0)], CurveKeyReader.ReadUnweighted(package, package.Exports[0], 8, 0));
+        Assert.Empty(CurveKeyReader.ReadUnweighted(package, package.Exports[0], 8, 1));
+        IReadOnlyList<FloatCurveKey> cubic = CurveKeyReader.ReadUnweighted(package, package.Exports[0], 8, 2);
+        Assert.Equal(5, FloatCurve.Evaluate(cubic, 1, 0), 1e-9);
+        Assert.Equal(1.5625, FloatCurve.Evaluate(cubic, 0.5, 0), 1e-9);
+        Assert.Throws<InvalidDataException>(() => CurveKeyReader.ReadUnweighted(weighted, weighted.Exports[0], 8, 2));
+
+        return;
+
+        // Header fragments: skip in bits 0-6, last fragment in bit 8, count from bit 9.
+        static CookedPackage Curves(byte weightMode) => CookedPackage.Parse(SyntheticArchives.Package("/Game/Curves", [("Curves", PackageObjectIndex.Null, PackageObjectIndex.Null, 0,
+        [
+            0x00, 0x02, 0x01, 0x03,
+            0x00, 0x03, .. BitConverter.GetBytes(1), 0, 0, 0, .. Floats(1f, 5f, 0f, 0f, 0f, 0f),
+            0x00, 0x03, .. BitConverter.GetBytes(2), 2, 0, weightMode, .. Floats(0f, 0f, 0f, 0f, 0f, 0f), 2, 0, weightMode, .. Floats(2f, 10f, 0f, 0f, 0f, 0f),
+        ])]));
     }
 
     [Fact]

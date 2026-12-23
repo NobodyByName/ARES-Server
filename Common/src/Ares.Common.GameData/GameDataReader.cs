@@ -126,6 +126,12 @@ internal static class GameDataReader
             ExtractionPoints = directory.ReadTable(MapTables.ExtractionPoints(map), s_json.ExtractionPointPlacement),
             ExtractionHatch = Single(directory, MapTables.ExtractionHatch(map), s_json.ExtractionHatch),
             Hatches = directory.ReadTable(MapTables.Hatches(map), s_json.HatchPlacement),
+            MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
+                ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
+                : null,
+            MultiProbes = directory.Contains(MapTables.MultiProbes(map))
+                ? directory.ReadTable(MapTables.MultiProbes(map), s_json.MultiProbePlacement)
+                : [],
             AirNavigation = navigation ? ReadFile(directory, GameDataFiles.AirNavigationPath(map), MapAirNavigationFile.Read) : null,
             GroundNavigation = navigation ? ReadFile(directory, GameDataFiles.GroundNavigationPath(map), MapGroundNavigationFile.Read) : null,
             VisibilityBlockers = ReadFile(directory, GameDataFiles.VisibilityBlockersPath(map), MapVisibilityBlockersFile.Read),

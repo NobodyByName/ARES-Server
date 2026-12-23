@@ -104,6 +104,12 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.Hatches"/>.</summary>
     public ImmutableArray<HatchPlacement> Hatches { get; init; } = [];
 
+    /// <summary>The one row of <see cref="MapTables.MultiProbeModel"/>, or null when the table is missing.</summary>
+    public MultiProbeModel? MultiProbeModel { get; init; }
+
+    /// <summary><see cref="MapTables.MultiProbes"/>, empty when the table is missing.</summary>
+    public ImmutableArray<MultiProbePlacement> MultiProbes { get; init; } = [];
+
     /// <summary>The map's air navigation octrees (<see cref="GameDataFiles.AirNavigationPath"/>), or null when none are given.</summary>
     public MapAirNavigation? AirNavigation { get; init; }
 

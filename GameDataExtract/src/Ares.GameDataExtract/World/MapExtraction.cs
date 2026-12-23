@@ -26,9 +26,12 @@ internal sealed record MapExtraction
     public required string Name { get; init; }
 
     /// <summary>What the map brings to the global tables.</summary>
-    public MapContribution Contribution => new(Name, ContainerClasses, Rules is { } rules
-        ? [.. rules.Extraction.Models.SelectMany(model => model.Buttons).Select(button => button.AnimationContainer)
-            .Concat([rules.Hatches.Hatch.Unlock.AnimationContainer, rules.Hatches.Hatch.Extract.AnimationContainer]).OfType<string>()]
+    public MapContribution Contribution => new(Name, ContainerClasses, Rules is not null
+        ? [.. Rules.Extraction.Models.SelectMany(model => model.Buttons).Select(button => button.AnimationContainer)
+            .Concat([Rules.Hatches.Hatch.Unlock.AnimationContainer, Rules.Hatches.Hatch.Extract.AnimationContainer])
+            .Concat(Rules.MultiProbes.Model is { } probe
+                ? ((MultiProbeInteraction[])[probe.Summon, probe.Enter, probe.Abort, probe.Reenter]).SelectMany(use => (string?[])[use.AnimationContainer, use.DownedAnimationContainer])
+                : []).OfType<string>()]
         : []);
 
     public required ImmutableArray<string> ContainerClasses { get; init; }
@@ -103,9 +106,9 @@ internal sealed record MapExtraction
         writer.WriteFile(GameDataFiles.VisibilityBlockersPath(Name), stream => MapVisibilityBlockersFile.Write(stream, Blockers.Blockers));
         WriteWorld(writer);
         WriteLootAreas(writer);
-        if (Rules is { } rules)
+        if (Rules is not null)
         {
-            WriteRules(writer, rules);
+            WriteRules(writer, Rules);
         }
     }
 
@@ -125,10 +128,10 @@ internal sealed record MapExtraction
             $"Visibility blockers: {Blockers.Blockers.Blockers.Length:N0} with {Blockers.Blockers.Tags.Length:N0} tags, {Blockers.Failures:N0} components not decoded"));
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Loot area tables: {LootAreas.PointsOfInterest.Length:N0} points of interest, {LootAreas.LootLimiters.Length:N0} loot limiters, {LootAreas.DynamicLootSpawners.Length:N0} dynamic loot spawners in {LootAreas.DynamicLootGroups.Length:N0} groups, {LootAreas.DynamicLootValues.Length:N0} loot value groups"));
-        if (Rules is { } rules)
+        if (Rules is not null)
         {
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"Gameplay tables: {rules.ArcSpawnNodes.Length:N0} ARC activity nodes, {rules.Doors.Length:N0} doors, {rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {rules.SplinePaths.Length:N0} spline paths, {rules.PlayableAreas.Length:N0} playable areas, {rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {rules.Rounds.Length:N0} round configurations, {rules.LightingScenarios.Length:N0} lighting scenarios, {rules.RoundLightingGroups.Length:N0} round lighting groups, {rules.Extraction.Points.Length:N0} extraction points, {rules.Hatches.Placements.Length:N0} raider hatches"));
+                $"Gameplay tables: {Rules.ArcSpawnNodes.Length:N0} ARC activity nodes, {Rules.Doors.Length:N0} doors, {Rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {Rules.SplinePaths.Length:N0} spline paths, {Rules.PlayableAreas.Length:N0} playable areas, {Rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {Rules.Rounds.Length:N0} round configurations, {Rules.LightingScenarios.Length:N0} lighting scenarios, {Rules.RoundLightingGroups.Length:N0} round lighting groups, {Rules.Extraction.Points.Length:N0} extraction points, {Rules.Hatches.Placements.Length:N0} raider hatches, {Rules.MultiProbes.Points.Length:N0} MultiProbe points"));
         }
 
         output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Phase times: read in {ReadTime.TotalSeconds:F1} s (collision {CollisionTime.TotalSeconds:F1} s)"));
@@ -178,5 +181,12 @@ internal sealed record MapExtraction
         writer.WriteTable(MapTables.ExtractionPoints(Name), rules.Extraction.Points, json.ExtractionPointPlacement);
         writer.WriteTable(MapTables.ExtractionHatch(Name), [rules.Hatches.Hatch], json.ExtractionHatch);
         writer.WriteTable(MapTables.Hatches(Name), rules.Hatches.Placements, json.HatchPlacement);
+        if (rules.MultiProbes.Model is not { } probe)
+        {
+            return;
+        }
+
+        writer.WriteTable(MapTables.MultiProbeModel(Name), [probe], json.MultiProbeModel);
+        writer.WriteTable(MapTables.MultiProbes(Name), rules.MultiProbes.Points, json.MultiProbePlacement);
     }
 }

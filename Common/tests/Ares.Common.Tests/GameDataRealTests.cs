@@ -168,6 +168,26 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Every_multi_probe_point_has_its_own_landing_spots_and_known_animations()
+    {
+        Assert.All(Data.Maps, map =>
+        {
+            Assert.Equal(map.MultiProbes.IsEmpty, map.MultiProbeModel is null);
+            MultiProbeLandingSpot[] spots = [.. map.MultiProbes.SelectMany(point => point.LandingSpots)];
+            Assert.Equal(spots.Length, spots.Select(spot => spot.Actor).Distinct().Count());
+            if (map.MultiProbeModel is not { } model)
+            {
+                return;
+            }
+
+            Assert.True(model.EarlyDepartureSeconds < model.OpenSeconds && model.ExtractionDelaySeconds < model.DepartureSeconds);
+            string?[] animations = [model.Enter.AnimationContainer, model.Enter.DownedAnimationContainer, model.Abort.AnimationContainer, model.Reenter.AnimationContainer];
+            Assert.All(animations, animation => Assert.Contains(Data.Movement.InteractionAnimationContainers,
+                container => container.Path == $"{animation}.{animation!.Split('/')[^1]}"));
+        });
+    }
+
+    [RealDataFact]
     public void The_dam_exploit_prevention_areas_hold_the_locked_rooms_triggers()
     {
         MapData dam = Data.Map(GameNames.Maps.Dam);

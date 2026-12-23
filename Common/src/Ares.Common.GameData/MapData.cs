@@ -75,6 +75,13 @@ public sealed class MapData
 
         ExtractionHatch = content.ExtractionHatch;
         Hatches = content.Hatches;
+        MultiProbeModel = content.MultiProbeModel;
+        MultiProbes = content.MultiProbes;
+        if (MultiProbes.FirstOrDefault(point => MultiProbeModel is null || point.LandingSpots.IsDefaultOrEmpty) is { } stranded)
+        {
+            throw Malformed($"MultiProbe point {stranded.Actor} has no model or no landing spot");
+        }
+
         if (content.AirNavigation is { } air && air.MapName != WorldName)
         {
             throw Malformed($"its air navigation is for map {air.MapName}");
@@ -196,7 +203,7 @@ public sealed class MapData
     /// <summary>What the extraction points of each kind the map places share.</summary>
     public IReadOnlyDictionary<ExtractionPointKind, ExtractionPointModel> ExtractionModels { get; }
 
-    /// <summary>The extraction points the map places, but for its raider hatches.</summary>
+    /// <summary>The extraction points the map places, but for its raider hatches and its MultiProbe points.</summary>
     public ImmutableArray<ExtractionPointPlacement> ExtractionPoints { get; }
 
     /// <summary>What the raider hatches share.</summary>
@@ -204,6 +211,12 @@ public sealed class MapData
 
     /// <summary>The raider hatches: those the levels place, and the places the server spawns one at.</summary>
     public ImmutableArray<HatchPlacement> Hatches { get; }
+
+    /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
+    public MultiProbeModel? MultiProbeModel { get; }
+
+    /// <summary>The MultiProbe extraction points the map places.</summary>
+    public ImmutableArray<MultiProbePlacement> MultiProbes { get; }
 
     /// <summary>The air navigation octrees flying AI paths through; none for a map the game gives none.</summary>
     public MapAirNavigation AirNavigation { get; }

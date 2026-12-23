@@ -90,6 +90,44 @@ internal static class CurveKeyReader
     /// <exception cref="InvalidDataException">The export is not laid out as described.</exception>
     public static float LatestKeyTime(CookedPackage package, ZenExport export, int trailer)
     {
+        float latest = 0;
+        foreach ((_, int at, int count) in Curves(package, export, trailer))
+        {
+            latest = Math.Max(latest, Key(package.Data, at + ((count - 1) * AnimationFormats.RichCurveKeySize)).Time);
+        }
+
+        return latest;
+    }
+
+    /// <summary>
+    /// The keys of curve <paramref name="curve"/> (its member index) of a curve asset laid out as for
+    /// <see cref="LatestKeyTime"/>, or none when the asset does not store it. A cubic key must not weight its tangents.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The export is not laid out as described, or a key weights its tangents.</exception>
+    public static IReadOnlyList<FloatCurveKey> ReadUnweighted(CookedPackage package, ZenExport export, int trailer, int curve)
+    {
+        List<FloatCurveKey> keys = [];
+        foreach ((_, int first, int count) in Curves(package, export, trailer).Where(stored => stored.Curve == curve))
+        {
+            for (int key = 0; key < count; key++)
+            {
+                int at = first + (key * AnimationFormats.RichCurveKeySize);
+                if (package.Data[at] == AnimationFormats.CubicInterpolation && package.Data[at + 2] != 0)
+                {
+                    throw new InvalidDataException($"{package.Name}: key {key} of curve {curve} has weighted cubic tangents");
+                }
+
+                CurveKey read = Key(package.Data, at);
+                keys.Add(new FloatCurveKey(read.Time, read.Value, (CurveInterpolation)package.Data[at], read.ArriveTangent, read.LeaveTangent));
+            }
+        }
+
+        return keys;
+    }
+
+    /// <summary>The curves of a curve asset that store keys: their member index, where their first key is and how many they have.</summary>
+    private static List<(int Curve, int At, int Count)> Curves(CookedPackage package, ZenExport export, int trailer)
+    {
         int start = CookedPackage.StartOf(export);
         int end = start + (int)export.SerialSize;
         ReadOnlySpan<byte> data = package.Data.AsSpan(0, end);
@@ -99,9 +137,9 @@ internal static class CurveKeyReader
             throw new InvalidDataException($"{package.Name}: the curve asset stores no curve or a zero member");
         }
 
-        float latest = 0;
+        List<(int, int, int)> found = [];
         int at = curves.ValuesOffset;
-        foreach (UnversionedMember _ in curves.Members)
+        foreach (UnversionedMember stored in curves.Members)
         {
             UnversionedHeader curve = UnversionedHeader.Read(data, at);
             at = curve.ValuesOffset;
@@ -110,7 +148,8 @@ internal static class CurveKeyReader
                 switch (member.Index)
                 {
                     case KeysMember:
-                        latest = Math.Max(latest, LastTime(package, data, ref at));
+                        int count = Keys(package, data, ref at);
+                        found.Add((stored.Index, at - (count * AnimationFormats.RichCurveKeySize), count));
                         break;
                     case PreInfinityMember or PostInfinityMember when at < end && data[at] <= MaxExtrapolation:
                         at += sizeof(byte);
@@ -126,11 +165,11 @@ internal static class CurveKeyReader
             throw new InvalidDataException($"{package.Name}: {end - at} unread bytes follow the curves");
         }
 
-        return latest;
+        return found;
     }
 
-    /// <summary>The time of the last of a curve's keys, stored at <paramref name="at"/> in <paramref name="data"/>, which moves behind them.</summary>
-    private static float LastTime(CookedPackage package, ReadOnlySpan<byte> data, ref int at)
+    /// <summary>The number of a curve's keys, stored at <paramref name="at"/> in <paramref name="data"/>, which moves behind them; they are in time order.</summary>
+    private static int Keys(CookedPackage package, ReadOnlySpan<byte> data, ref int at)
     {
         int count = ExportBytes.Int32(data, at);
         if (count is < 1 or > MaxKeys)
@@ -156,7 +195,7 @@ internal static class CurveKeyReader
             previous = time;
         }
 
-        return previous;
+        return count;
     }
 
     private static ReadOnlySpan<byte> Layout(CookedPackage package, ZenExport export, out int count)

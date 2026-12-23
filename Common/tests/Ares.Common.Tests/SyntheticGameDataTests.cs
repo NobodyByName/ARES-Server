@@ -89,6 +89,11 @@ public sealed class SyntheticGameDataTests
             .WithMap(map => map with { LootSockets = [map.LootSockets[0] with { Mesh = 3 }] }).Build).Message, StringComparison.Ordinal);
         Assert.Contains("ladder logic", Assert.Throws<GameDataException>(new SyntheticGameData()
             .WithMap(map => map with { LadderLogic = null }).Build).Message, StringComparison.Ordinal);
+        Assert.Contains("MultiProbe point Console_1", Assert.Throws<GameDataException>(new SyntheticGameData()
+            .WithMap(map => SyntheticMultiProbes.On(map) with { MultiProbeModel = null }).Build).Message, StringComparison.Ordinal);
+        Assert.Contains("MultiProbe point Console_2", Assert.Throws<GameDataException>(new SyntheticGameData()
+            .WithMap(map => map with { MultiProbeModel = SyntheticMultiProbes.Model, MultiProbes = [SyntheticMultiProbes.Points[0], SyntheticMultiProbes.Points[1] with { LandingSpots = [] }] })
+            .Build).Message, StringComparison.Ordinal);
         Assert.Contains("usable item 'DA_Item_Unarmed' twice", Assert.Throws<GameDataException>(new SyntheticGameData()
             .With(content => content with { UsableItems = [.. content.UsableItems, content.UsableItems.Single(item => item.TechnicalName == GameNames.Items.Unarmed) with { UsableIndex = content.UsableItems.Length, AssetId = 9, BaseAssetId = 9 }] })
             .Build).Message, StringComparison.Ordinal);
