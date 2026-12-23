@@ -178,6 +178,52 @@ public sealed class ArcEngagedFlightTests
         Assert.InRange(Horizontal(Minus(flight.Body.Pose.Location, home)), 2500, 3300);
     }
 
+    [Theory]
+    [InlineData(4500)]
+    [InlineData(20000)]
+    public void Searching_for_a_player_lost_beyond_its_leash_it_stays_within_the_leash(double distance)
+    {
+        // The nearer player leaves some points around them within its leash; around the farther one there are none.
+        ArcMovementProfile profile = Wasp with { Engagement = Settings with { LeashDistance = 3000 } };
+        Vector3D home = new(0, 0, 600);
+        Vector3D player = new(distance, 0, 100);
+        ArcHitFlight body = new(profile, new ArcPose(home, default, 0, 0, true), home, null, 0, 7);
+        ArcEngagedFlight flight = new(profile, body, home, null, 7);
+        for (double time = Tick; time <= 60 + 1e-9; time += Tick)
+        {
+            flight.Advance(time, new ArcPerception(ArcAiState.Combat, Player, null, false, player, 0, null, false));
+            Vector3D location = flight.Body.Pose.Location;
+            Assert.InRange(Horizontal(Minus(location, home)), 0, 3000 + 300);
+            Assert.InRange(location.Z, 0, 2000);
+        }
+    }
+
+    // With no point within its leash, a search for one is over at once: it must not lay out the next at every physics step.
+    [Fact]
+    public void Searching_where_its_leash_leaves_no_point_stays_cheap()
+    {
+        ArcMovementProfile profile = Wasp with { Engagement = Settings with { LeashDistance = 3000 } };
+        Vector3D home = new(0, 0, 600);
+        Vector3D player = new(20000, 0, 100);
+        ArcHitFlight body = new(profile, new ArcPose(home, default, 0, 0, true), home, null, 0, 7);
+        ArcEngagedFlight flight = new(profile, body, home, null, 7);
+        Fly(0, 30);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Fly(30, 60);
+
+        // Laid out every second step that is about 3400 bytes a step, at every step 5400.
+        Assert.InRange((GC.GetAllocatedBytesForCurrentThread() - before) / (30 / Tick), 1, 4400);
+        return;
+
+        void Fly(double from, double to)
+        {
+            for (double time = from + Tick; time <= to + 1e-9; time += Tick)
+            {
+                flight.Advance(time, new ArcPerception(ArcAiState.Combat, Player, null, false, player, 0, null, false));
+            }
+        }
+    }
+
     [Fact]
     public void A_hit_in_combat_pushes_it_and_it_flies_back_to_its_stand_off_point()
     {

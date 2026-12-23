@@ -41,6 +41,10 @@ internal sealed class ArcVantageFinder
     private Double3 _focus;
     private int _next;
     private int _carried;
+    private bool _stepped;
+
+    // The bearings of its search: their cosine and sine, and how far each lies from the ARC's side (0 to 1).
+    private readonly (double Cos, double Sin, double Away)[] _bearings;
 
     /// <summary>A finder for one ARC.</summary>
     /// <param name="settings">How it moves while engaged.</param>
@@ -55,6 +59,7 @@ internal sealed class ArcVantageFinder
         _safety = safety;
         _allowed = allowed;
         _random = new Random(seed);
+        _bearings = new (double, double, double)[settings.VantageBearings];
     }
 
     /// <summary>Whether it keeps a fallback (<see cref="Fallback"/>); without, a point that does not see the spot costs it one sight line only.</summary>
@@ -63,9 +68,13 @@ internal sealed class ArcVantageFinder
     /// <summary>The spot it looks for a point to see, or null before its first search.</summary>
     public Double3? Focus { get; private set; }
 
-    /// <summary>Whether its search is still trying points: some are left, and the best of them could beat the best found.</summary>
-    public bool Searching =>
-        Focus is not null && _next < _candidates.Count && (_found.Count == 0 || _found.Max(found => found.Score) < MostSight - _candidates[_next].Loss);
+    /// <summary>
+    /// Whether its search is still trying points: some are left, and the best of them could beat the best found. It takes at
+    /// least one step, also without any point to try.
+    /// </summary>
+    public bool Searching => Focus is not null && (!_stepped || PointsLeft);
+
+    private bool PointsLeft => _next < _candidates.Count && (_found.Count == 0 || _found.Max(found => found.Score) < MostSight - _candidates[_next].Loss);
 
     /// <summary>The best point found that is not rejected, once the search is done; else null.</summary>
     public Double3? Best => Searching || _found.Count == 0 ? null : _found.MaxBy(found => found.Score).Point;
@@ -85,7 +94,7 @@ internal sealed class ArcVantageFinder
     /// <param name="also">Other spots worth seeing as well (the six nearest the spot count), or none.</param>
     public void Begin(Double3 focus, Double3 from, IEnumerable<Double3>? also = null)
     {
-        (Focus, _focus, _next, _carried, _fallback) = (focus, focus, 0, 0, null);
+        (Focus, _focus, _next, _carried, _fallback, _stepped) = (focus, focus, 0, 0, null, false);
         _found.Clear();
         _also.Clear();
         if (also is not null)
@@ -96,17 +105,28 @@ internal sealed class ArcVantageFinder
         double turn = _random.NextDouble() * 2 * Math.PI / _settings.VantageBearings;
         double side = Math.Atan2(from.Y - focus.Y, from.X - focus.X);
         bool apart = (from - focus).Length() > 1;
+        for (int index = 0; index < _bearings.Length; index++)
+        {
+            double bearing = turn + (index * 2 * Math.PI / _bearings.Length);
+            _bearings[index] = (Math.Cos(bearing), Math.Sin(bearing), Math.Abs(Math.IEEERemainder(bearing - side, 2 * Math.PI)) / Math.PI);
+        }
+
+        // Only the points it may fly to: around a spot far outside an ARC's leash there are none, and an ARC that searches
+        // there takes up spot after spot.
         _candidates.Clear();
         for (int ring = 0; ring < _settings.VantageRadii.Count; ring++)
         {
             double radius = _settings.VantageRadii[ring];
             foreach (double height in _settings.VantageHeights)
             {
-                for (int index = 0; index < _settings.VantageBearings; index++)
+                foreach ((double cos, double sin, double away) in _bearings)
                 {
-                    double bearing = turn + (index * 2 * Math.PI / _settings.VantageBearings);
-                    Double3 point = focus + new Double3(Math.Cos(bearing) * radius, Math.Sin(bearing) * radius, height);
-                    double away = Math.Abs(Math.IEEERemainder(bearing - side, 2 * Math.PI)) / Math.PI;
+                    Double3 point = focus + new Double3(cos * radius, sin * radius, height);
+                    if (!_allowed(point))
+                    {
+                        continue;
+                    }
+
                     double loss = (_settings.VantageTravelWeight * ((point - from).Length() + radius) / ScoreDistance)
                         + (_settings.VantageHeightWeight * Math.Max(0, height) / ScoreDistance) + (apart ? _settings.VantageTurnWeight * away : 0);
                     double fallback = (2 * radius) + height + ((point - from).Length() / 2);
@@ -134,10 +154,12 @@ internal sealed class ArcVantageFinder
     public void Step()
     {
         int budget = _settings.VantageChecksPerStep + _carried;
-        while (budget > 0 && Searching)
+        while (budget > 0 && PointsLeft)
         {
             budget -= Try(_candidates[_next++]);
         }
+
+        _stepped = true;
 
         // A point that cost more than the step's budget takes it from the next step's.
         _carried = Math.Min(0, budget);
@@ -148,7 +170,7 @@ internal sealed class ArcVantageFinder
     private int Try(Candidate candidate)
     {
         Double3 point = candidate.Point;
-        if (!_allowed(point) || _safety?.IsOpen(point) == false)
+        if (_safety?.IsOpen(point) == false)
         {
             return 0;
         }
