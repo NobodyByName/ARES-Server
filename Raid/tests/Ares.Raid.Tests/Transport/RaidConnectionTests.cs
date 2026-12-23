@@ -20,11 +20,12 @@ public sealed class RaidConnectionTests
 
     private readonly double[] _now = [10];
     private readonly FakeWorld _world = new();
+    private readonly Routes _routes = new();
 
     private (RaidConnections Connections, Client Client) Start()
     {
         HandshakeServer handshake = new(Version, 0, clock: () => _now[0]);
-        RaidConnections connections = new(handshake, new RoutingAuthenticator(new Routes()), _world, packet => packet, () => _now[0]);
+        RaidConnections connections = new(handshake, new RoutingAuthenticator(_routes), _world, packet => packet, () => _now[0]);
         Client client = new(connections, s_peer, s_token);
         client.Handshake();
         return (connections, client);
@@ -414,10 +415,46 @@ public sealed class RaidConnectionTests
         Assert.Same(player, Assert.Single(connections.Players).Player);
         Assert.Equal(1, player.Acknowledgements);
 
-        _now[0] += 61;
+        // Failing packets that keep coming do not hold the connection.
+        _now[0] += 40;
+        Assert.Throws<InvalidOperationException>(() => client.SendEmpty());
+        _now[0] += 21;
         Assert.Equal(ConnectionEvent.PacketBeforeHandshake, client.SendEmpty().Event);
         Assert.Equal(ConnectionEvent.TimedOut, Assert.Single(connections.Poll()).Result.Event);
         Assert.True(player.IsClosed);
+    }
+
+    [Fact]
+    public void Acknowledgements_keep_a_player_in_the_raid_connected_and_renew_their_route()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer player = EnterRaid(client);
+        for (int sent = 1; sent <= 2; sent++)
+        {
+            _now[0] += 40;
+            int renewals = _routes.Renewals;
+            Assert.Equal(ConnectionEvent.Acknowledged, client.SendEmpty().Event);
+            Assert.Equal(renewals + 1, _routes.Renewals);
+            Assert.DoesNotContain(connections.Poll(), entry => entry.Result.Event == ConnectionEvent.TimedOut);
+        }
+
+        Assert.Same(player, Assert.Single(connections.Players).Player);
+        Assert.False(player.IsClosed);
+    }
+
+    [Fact]
+    public void Before_the_raid_an_empty_packet_is_answered_at_once()
+    {
+        (RaidConnections connections, Client client) = Start();
+        EnterRaid(client);
+        _world.InRaid = false;
+        _now[0] += 1.5;
+
+        ConnectionResult result = client.SendEmpty();
+
+        Assert.Equal(ConnectionEvent.ReplySent, result.Event);
+        Assert.NotNull(result.Reply);
+        Assert.Equal(1, connections.Count);
     }
 
     private FakePlayer EnterRaid(Client client)
@@ -432,7 +469,13 @@ public sealed class RaidConnectionTests
 
     private sealed class Routes : IRouteResolver
     {
-        public SessionPrincipal? Route(ReadOnlySpan<byte> token, bool renew) => token.SequenceEqual(s_token) ? s_player : token.SequenceEqual(s_otherToken) ? s_other : null;
+        public int Renewals { get; private set; }
+
+        public SessionPrincipal? Route(ReadOnlySpan<byte> token, bool renew)
+        {
+            Renewals += renew ? 1 : 0;
+            return token.SequenceEqual(s_token) ? s_player : token.SequenceEqual(s_otherToken) ? s_other : null;
+        }
     }
 
     private sealed class FakeWorld : IRaidWorld
