@@ -16,6 +16,7 @@ public sealed class ScriptAssetSchemaTests
     {
         ["UDodgeRollMetrics"] = MovementAssetSchemas.DodgeRollMetrics,
         ["UHeavyLandingAnimations"] = MovementAssetSchemas.HeavyLandingAnimations,
+        ["UKnockbackAnimations"] = MovementAssetSchemas.KnockbackAnimations,
         ["UVaultDefinitionsDataAsset"] = MovementAssetSchemas.VaultDefinitionsDataAsset,
     };
 

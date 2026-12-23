@@ -27,6 +27,8 @@ public sealed class GraphStateFlags
         BlockedActions = Lower(tags.AbilityBlockFirePrimaryPendulumMove, tags.AbilityBlockFireSecondaryPendulumMove, tags.AbilityBlockEquipItemPendulumMove,
             tags.AbilityBlockReloadPendulumMove);
         HeavyLandingRecovery = BlockedActions | Lower(tags.AbilityLandingHeavy, tags.AnimationPendulumDisplaySyncedPose);
+        KnockedBack = Lower(tags.AbilityBlockFirePrimaryPendulumMove, tags.AbilityBlockFireSecondaryPendulumMove, tags.AbilityBlockReloadPendulumMove,
+            tags.AbilityBlockContextInteractPendulumMove, tags.AbilityKnockback, tags.AnimationPendulumDisplaySyncedPose);
         LadderClimbing = BlockedActions | Lower(tags.AbilityBlockContextInteractPendulumMove, tags.AbilityBlockInputCrouchPendulumMove,
             tags.GameplayEffectAttachedTraversalLadder);
         DodgeRolling = BlockedActions | Lower(tags.AbilityBlockContextInteractPendulumMove, tags.AnimationPendulumDisplaySyncedPose, tags.AbilityDodgeRollActive);
@@ -37,7 +39,7 @@ public sealed class GraphStateFlags
         LadderCrouchInputBlocked = Lower(tags.AbilityBlockInputCrouchPendulumMove);
         LadderSliding = Lower(tags.GameplayCueAbilityLadderSlide);
         LadderSprintActive = Lower(tags.AbilitySprintActive);
-        Simulated = HeavyLandingRecovery | LadderClimbing | DodgeRolling | Vaulting | LadderSliding
+        Simulated = HeavyLandingRecovery | KnockedBack | LadderClimbing | DodgeRolling | Vaulting | LadderSliding
             | Lower(tags.AbilitySprintActive, tags.AbilityCrouch, tags.AttributeStaminaBlockRechargePendulumMove, tags.AbilityBlockInputSprintPendulumMove,
                 tags.AnimationAbilityJumpStarted, tags.AbilityJumpPending, tags.AbilityFlashlightActive, tags.AbilityShoulderSwap, tags.AbilityJump,
                 tags.AbilityLandingRecovery, tags.AttributeStaminaBlockDrainForrestRun, tags.AttributeStaminaBlockRechargeForrestRun);
@@ -95,6 +97,12 @@ public sealed class GraphStateFlags
 
     /// <summary>Tags held while the character recovers from a heavy landing.</summary>
     public ulong HeavyLandingRecovery { get; }
+
+    /// <summary>
+    /// Tags held while a knockback plays: its own, fire primary, fire secondary, reload and context interaction blocked, and
+    /// the synced pose.
+    /// </summary>
+    public ulong KnockedBack { get; }
 
     /// <summary>Tags held while the character climbs a ladder.</summary>
     public ulong LadderClimbing { get; }

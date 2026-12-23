@@ -51,6 +51,7 @@ public sealed class GraphTagBits
         AbilityFlashlightActive = bitOf(GameNames.GraphTags.AbilityFlashlightActive);
         AbilityJump = bitOf(GameNames.GraphTags.AbilityJump);
         AbilityJumpPending = bitOf(GameNames.GraphTags.AbilityJumpPending);
+        AbilityKnockback = bitOf(GameNames.GraphTags.AbilityKnockback);
         AbilityLandingHeavy = bitOf(GameNames.GraphTags.AbilityLandingHeavy);
         AbilityLandingRecovery = bitOf(GameNames.GraphTags.AbilityLandingRecovery);
         AbilityShoulderSwap = bitOf(GameNames.GraphTags.AbilityShoulderSwap);
@@ -158,6 +159,9 @@ public sealed class GraphTagBits
 
     /// <summary>Tag <c>Ability.Jump.Pending</c>.</summary>
     public GraphTagBit AbilityJumpPending { get; }
+
+    /// <summary>Tag <c>Ability.Knockback</c>.</summary>
+    public GraphTagBit AbilityKnockback { get; }
 
     /// <summary>Tag <c>Ability.Landing.Heavy</c>.</summary>
     public GraphTagBit AbilityLandingHeavy { get; }

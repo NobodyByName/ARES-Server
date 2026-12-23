@@ -408,6 +408,9 @@ public static partial class GameNames
         /// <summary>Tag <c>Ability.Jump.Pending</c>.</summary>
         public const string AbilityJumpPending = "Ability.Jump.Pending";
 
+        /// <summary>Tag <c>Ability.Knockback</c>.</summary>
+        public const string AbilityKnockback = "Ability.Knockback";
+
         /// <summary>Tag <c>Ability.Landing.Heavy</c>.</summary>
         public const string AbilityLandingHeavy = "Ability.Landing.Heavy";
 

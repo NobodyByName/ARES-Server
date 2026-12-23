@@ -49,6 +49,24 @@ public static class MovementAssetSchemas
         new PropertyField("CrashPadLandingAnimations", PropertyType.ArrayOf(PropertyType.StructOf(DirectionalLandings))),
     ]);
 
+    /// <summary><c>FKnockbackData</c>: one knockback level and its animations by the push's direction.</summary>
+    public static StructSchema KnockbackData { get; } = new("KnockbackData",
+    [
+        new PropertyField("Duration", PropertyType.Double),
+        new PropertyField("MagnitudeLevel", PropertyType.Byte),
+        new PropertyField("Forward", PropertyType.Object),
+        new PropertyField("Left", PropertyType.Object),
+        new PropertyField("Right", PropertyType.Object),
+        new PropertyField("Backward", PropertyType.Object),
+        new PropertyField("Downward", PropertyType.Object),
+    ]);
+
+    /// <summary><c>UKnockbackAnimations</c>: the knockback levels.</summary>
+    public static StructSchema KnockbackAnimations { get; } = new("KnockbackAnimations",
+    [
+        new PropertyField("KnockbackAnimations", PropertyType.ArrayOf(PropertyType.StructOf(KnockbackData))),
+    ]);
+
     /// <summary><c>FVaultDefinitionSettings</c>: settings of a vault definition set.</summary>
     public static StructSchema VaultDefinitionSettings { get; } = new("VaultDefinitionSettings",
     [

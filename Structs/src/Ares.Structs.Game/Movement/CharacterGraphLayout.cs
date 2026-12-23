@@ -159,6 +159,48 @@ public enum CharacterGraphTransitionKind
 
     /// <summary>A heavy landing straight into the downed node.</summary>
     HeavyLandingToDowned,
+
+    /// <summary>Ground movement into the knockback.</summary>
+    GroundToKnockback,
+
+    /// <summary>The slide into the knockback.</summary>
+    SlideToKnockback,
+
+    /// <summary>The dodge roll into the knockback.</summary>
+    DodgeRollToKnockback,
+
+    /// <summary>A heavy landing into the knockback.</summary>
+    HeavyLandingToKnockback,
+
+    /// <summary>The vault into the knockback.</summary>
+    VaultToKnockback,
+
+    /// <summary>A jump off a vault into the knockback.</summary>
+    VaultJumpToKnockback,
+
+    /// <summary>The wall run into the knockback.</summary>
+    WallRunToKnockback,
+
+    /// <summary>The ladder into the knockback.</summary>
+    LadderToKnockback,
+
+    /// <summary>The zipline ride into the knockback.</summary>
+    ZiplineToKnockback,
+
+    /// <summary>The interact node into the knockback.</summary>
+    InteractToKnockback,
+
+    /// <summary>The Snap Hook's pull into the knockback.</summary>
+    SnapHookToKnockback,
+
+    /// <summary>The knockback back to ground movement.</summary>
+    KnockbackExit,
+
+    /// <summary>The knockback into a heavy landing.</summary>
+    KnockbackToHeavyLanding,
+
+    /// <summary>The knockback into the death node.</summary>
+    KnockbackToDeath,
 }
 
 /// <summary>One transition of the graph's transition list.</summary>
@@ -364,11 +406,28 @@ public static class CharacterGraphLayout
             CharacterGraphTransitionKind.DownedToGround => (CharacterGraphNode.Downed, CharacterGraphNode.Ground, TransitionClass, 0),
             CharacterGraphTransitionKind.DownedToDeath => (CharacterGraphNode.Downed, CharacterGraphNode.Death, "PendulumDBNOToDeathTransitionNodeData", 0),
             CharacterGraphTransitionKind.HeavyLandingToDowned => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Downed, "PendulumDBNOTransitionNodeData", 0),
+            CharacterGraphTransitionKind.GroundToKnockback => IntoKnockback(CharacterGraphNode.Ground),
+            CharacterGraphTransitionKind.SlideToKnockback => IntoKnockback(CharacterGraphNode.Slide),
+            CharacterGraphTransitionKind.DodgeRollToKnockback => IntoKnockback(CharacterGraphNode.DodgeRoll),
+            CharacterGraphTransitionKind.HeavyLandingToKnockback => IntoKnockback(CharacterGraphNode.HeavyLanding),
+            CharacterGraphTransitionKind.VaultToKnockback => IntoKnockback(CharacterGraphNode.Vault),
+            CharacterGraphTransitionKind.VaultJumpToKnockback => IntoKnockback(CharacterGraphNode.VaultJumpOff),
+            CharacterGraphTransitionKind.WallRunToKnockback => IntoKnockback(CharacterGraphNode.WallClimb),
+            CharacterGraphTransitionKind.LadderToKnockback => IntoKnockback(CharacterGraphNode.Ladder),
+            CharacterGraphTransitionKind.ZiplineToKnockback => IntoKnockback(CharacterGraphNode.Zipline),
+            CharacterGraphTransitionKind.InteractToKnockback => IntoKnockback(CharacterGraphNode.Interact),
+            CharacterGraphTransitionKind.SnapHookToKnockback => IntoKnockback(CharacterGraphNode.SnapHook),
+            CharacterGraphTransitionKind.KnockbackExit => (CharacterGraphNode.Knockback, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.KnockbackToHeavyLanding => (CharacterGraphNode.Knockback, CharacterGraphNode.HeavyLanding, "PendulumOnGroundToHeavyLandingTransitionNodeData", 0),
+            CharacterGraphTransitionKind.KnockbackToDeath => (CharacterGraphNode.Knockback, CharacterGraphNode.Death, TransitionClass, 0),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
         return Transitions.Select((transition, index) => (transition, index))
             .Where(entry => entry.transition.From == from && entry.transition.To == to && entry.transition.ClassName == className)
             .Select(entry => entry.index).ElementAt(occurrence);
+
+        static (CharacterGraphNode From, CharacterGraphNode To, string ClassName, int Occurrence) IntoKnockback(CharacterGraphNode node) =>
+            (node, CharacterGraphNode.Knockback, "PendulumKnockbackTransitionNodeData", 0);
     }
 
     /// <summary>
@@ -448,6 +507,21 @@ public static class CharacterGraphLayout
         }
 
         return start + clips <= nodes.Count && Enumerable.Range(start, clips).All(index => nodes[index] == DeathClipClass) ? start : -1;
+    }
+
+    /// <summary>
+    /// The index of the knockback node's first clip in a node list: the node makes one plain clip node per animation of each
+    /// level (<see cref="PawnKnockbackState.ClipIndex"/>), right after the death node's clips.
+    /// </summary>
+    /// <param name="nodes">The node classes.</param>
+    /// <param name="deathClips">The number of death animations.</param>
+    /// <param name="clips">The number of knockback animations.</param>
+    /// <returns>The index, or -1 when the list has no such run of <paramref name="clips"/> clips.</returns>
+    public static int KnockbackClipStart(IReadOnlyList<string> nodes, int deathClips, int clips)
+    {
+        int death = DeathClipStart(nodes, deathClips);
+        int start = death + deathClips;
+        return death >= 0 && clips > 0 && start + clips <= nodes.Count && Enumerable.Range(start, clips).All(index => nodes[index] == DeathClipClass) ? start : -1;
     }
 
     /// <summary>The first index of a class in a node list, or -1.</summary>

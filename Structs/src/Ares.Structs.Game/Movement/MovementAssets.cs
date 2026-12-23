@@ -15,6 +15,9 @@ public static class MovementAssets
     /// <summary>Heavy-landing animations data asset (<c>UHeavyLandingAnimations</c>).</summary>
     public const string HeavyLandingAnimationsPackage = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_HeavyLandingAnimations";
 
+    /// <summary>Knockback animations data asset (<c>UKnockbackAnimations</c>).</summary>
+    public const string KnockbackAnimationsPackage = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_KnockbackAnimations";
+
     /// <summary>The death animation database (<c>UDeathAnimationsDataAsset</c>) the character graph's death node picks its clip from.</summary>
     public const string DeathAnimationDatabasePackage = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_DeathAnimationDatabase";
 
