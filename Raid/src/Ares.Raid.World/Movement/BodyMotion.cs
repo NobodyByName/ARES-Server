@@ -255,9 +255,9 @@ public static class BodyMotion
                 double rise = 0;
                 if (wasMoving || moving)
                 {
-                    double measured = MeasuredGround(position.Z, ground);
+                    double measured = MeasuredGround(position.Z, HeightAhead(body, position, ground));
                     distance = position.Z - measured;
-                    rise = moving ? Settle(Along(body.Ground, velocity), distance, seconds) : 0;
+                    rise = moving ? Settle(Along(ground, velocity), distance, seconds) : 0;
                     under = position.Z + (rise * seconds) < measured;
                 }
 
@@ -282,18 +282,34 @@ public static class BodyMotion
         };
     }
 
+    // The height a moving character's feet settle on: the ground's where the velocity before the tick takes the character, so
+    // the feet start up or down a slope before they reach it. The ground there continues the plane under the character.
+    private static double HeightAhead(BodyState body, Vector3D position, GroundContact ground)
+    {
+        double speed = Math.Sqrt((body.Velocity.X * body.Velocity.X) + (body.Velocity.Y * body.Velocity.Y));
+        if (speed <= 0)
+        {
+            return ground.Height;
+        }
+
+        double seconds = Math.Min(GroundContactParameters.LookAheadSeconds, GroundContactParameters.MaximumLookAhead / speed);
+        double x = body.Position.X + (body.Velocity.X * seconds) - position.X;
+        double y = body.Position.Y + (body.Velocity.Y * seconds) - position.Y;
+        return ground.Height - (((ground.Normal.X * x) + (ground.Normal.Y * y)) / ground.Normal.Z);
+    }
+
     // Height of the feet above the ground as a trace measures it.
-    private static double Distance(double feet, GroundContact ground) => feet - MeasuredGround(feet, ground);
+    private static double Distance(double feet, GroundContact ground) => feet - MeasuredGround(feet, ground.Height);
 
     // The ground height a trace from the feet reports, in single precision: one step of that precision higher when the
     // feet are above the ground by at most half a step (they round onto it).
-    private static double MeasuredGround(double feet, GroundContact ground)
+    private static double MeasuredGround(double feet, double ground)
     {
-        float height = (float)ground.Height;
+        float height = (float)ground;
         return feet > height && ((float)feet).Equals(height) ? MathF.BitIncrement(height) : height;
     }
 
-    // Vertical speed of a velocity that runs along the ground the body stood on, in whole units like the walking velocity.
+    // Vertical speed of a velocity that runs along the ground, in whole units like the walking velocity.
     private static double Along(GroundContact ground, Vector3D velocity) =>
         ground.Carries && (velocity.X != 0 || velocity.Y != 0)
             ? Math.Floor((-((ground.Normal.X * velocity.X) + (ground.Normal.Y * velocity.Y)) / ground.Normal.Z) + 0.5)

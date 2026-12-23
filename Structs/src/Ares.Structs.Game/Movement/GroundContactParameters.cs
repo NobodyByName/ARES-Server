@@ -42,6 +42,12 @@ public static class GroundContactParameters
     /// </summary>
     public const double SettleSeconds = 0.15;
 
+    /// <summary>How far ahead of itself a moving character measures the ground its feet settle on: where its velocity takes it in this time.</summary>
+    public const double LookAheadSeconds = SettleSeconds / 2;
+
+    /// <summary>Greatest distance ahead at which a moving character measures the ground its feet settle on.</summary>
+    public const double MaximumLookAhead = 37;
+
     /// <summary>Angular frequency of the spring holding the feet from a landing until they have settled, in radians per second.</summary>
     public const double LandingFrequency = 18.5;
 

@@ -224,6 +224,38 @@ public sealed class BodyMotionTests
         Assert.Equal(!walkable, BodyMotion.Start(world, new Vector3D(0, 0, height)).Airborne);
     }
 
+    [Theory]
+    [InlineData(352, -2.3)]
+    [InlineData(-358, 2.4)]
+    public void Feet_that_run_along_a_slope_settle_on_the_ground_ahead(double speed, double above)
+    {
+        // The slope rises along x. The heights are the ones the game's own character keeps on such a slope: its feet trail
+        // the ground ahead of it, which leaves them this far off the ground under it.
+        const double Degrees = 17.7;
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("slope", boxes: [SyntheticMaps.Box(new Vector3(4000, 2000, 10))])), cell,
+            SyntheticMaps.At(0, 0, 0, SyntheticMaps.Rotation(-Degrees, 0, 1, 0)), PlacementFlags.BlocksPawn);
+        CollisionWorld world = new(builder.Build());
+        BodyState body = BodyMotion.Start(world, new Vector3D(0, 0, Height(0)));
+        Vector3D velocity = new(speed, 0, 0);
+
+        for (uint frame = 1; frame <= 40; frame++)
+        {
+            body = BodyMotion.Move(world, BodyMotion.Begin(body, frame, false), velocity, Tick);
+        }
+
+        double climb = speed * Math.Tan(Degrees * Math.PI / 180);
+        Assert.False(body.Airborne);
+        Assert.Equal(climb, body.Velocity.Z, 1.0);
+        Assert.Equal(above, body.Position.Z - Height(body.Position.X), 0.3);
+        // The distance to the ground ahead at which the settle keeps up with the slope.
+        Assert.Equal(-climb * 0.0961, body.GroundDistance, 0.2);
+        return;
+
+        double Height(double x) => world.GroundHeight(x, 0, 3000, 6000, PlacementFlags.BlocksPawn)!.Value;
+    }
+
     [Fact]
     public void The_ground_takes_the_surface_type_under_the_axis_else_under_the_first_probe_that_reaches_ground()
     {
