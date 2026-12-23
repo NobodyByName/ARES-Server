@@ -6,6 +6,7 @@ using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Registry;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -53,6 +54,9 @@ public sealed class ArcExplosionReaderTests
     private const string MortarScript = Script + "MortarProjectileAbility";
     private const string DamageScript = Script + "DamageWorldItemComponent";
     private const string ShellScript = Script + "WorldItem";
+    private const string ScatterShellScript = Script + "TarragonScatterWorldItem";
+    private const string ScatterScript = Script + "ScatterWorldItemComponent";
+    private const string GrenadeScript = Script + "TarragonBouncingGrenadeWorldItem";
     private const string ShockwaveScript = Script + "ShockwaveAbility";
     private const string JumpScript = Script + "MultiStagedRocketJumpAbility";
     private const string EffectScript = GameplayEffectSchemas.GameplayEffectClass;
@@ -61,6 +65,7 @@ public sealed class ArcExplosionReaderTests
     private const string CalculationScript = Script + "PioneerDamageCalculation";
     private const string GeneratedClass = "/Script/SMSystem.SMBlueprintGeneratedClass";
     private const string GraphStruct = "/Script/SMSystem.SMStateMachine";
+    private const string TrackingStruct = Script + "TurretDelayedTrackingConfig";
     private const string FrameTag = "Part.Decorator.ID.Frame";
     private const string None = "None";
     private const string DoubleProperty = "DoubleProperty";
@@ -74,6 +79,7 @@ public sealed class ArcExplosionReaderTests
     private const string Shrapnel = "/Game/GA_Shrapnel";
     private const string Mortar = "/Game/GA_Mortar";
     private const string Shell = "/Game/BP_Shell";
+    private const string Grenade = "/Game/BP_Grenade";
     private const string Shockwave = "/Game/GA_Shockwave";
     private const string Jump = "/Game/GA_Jump";
     private const string Effect = "/Game/GE_Blast";
@@ -88,6 +94,10 @@ public sealed class ArcExplosionReaderTests
     private const int ExecutionsMember = 7;
 
     private static readonly string[] s_turretMembers = [TurretStateMachineReader.WindUpTime, TurretStateMachineReader.WindDownTime, TurretStateMachineReader.LockBeforeActivation];
+    private static readonly string[] s_preparedMembers =
+    [
+        TurretStateMachineReader.PreparingTime, TurretStateMachineReader.CoolingDownTime, TurretStateMachineReader.ReadyTime, TurretStateMachineReader.ReadyTrackingMode,
+    ];
     private static readonly string[] s_plainMembers = [TurretStateMachineReader.WindUpTime, TurretStateMachineReader.WindDownTime, TurretStateMachineReader.ReadyTime];
 
     [Fact]
@@ -225,19 +235,43 @@ public sealed class ArcExplosionReaderTests
     }
 
     [Theory]
-    [InlineData(ShellEffect.BesideDefault, "script's own")]
-    [InlineData(ShellEffect.Two, "2 effects")]
-    public void A_shell_that_hits_more_than_once_is_not_supported(ShellEffect effect, string reason) =>
-        Assert.Contains(reason, Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(effect: effect)).Message, StringComparison.Ordinal);
+    [InlineData(ShellEffect.BesideDefault, false, "script's own")]
+    [InlineData(ShellEffect.Two, false, "2 effects")]
+    [InlineData(ShellEffect.FromAbility, true, "came from a shell")]
+    public void A_shell_that_hits_more_than_once_or_a_grenade_that_leaves_its_effect_to_others_is_not_supported(ShellEffect effect, bool scatters, string reason) =>
+        Assert.Contains(reason, Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(scatters: scatters, effect: effect)).Message, StringComparison.Ordinal);
+
+    [Fact]
+    public void A_shell_that_is_to_scatter_but_does_not_say_how_is_not_supported() =>
+        Assert.Contains("way of its own", Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(shellScript: ScatterShellScript)).Message, StringComparison.Ordinal);
+
+    [Fact]
+    public void A_shell_that_scatters_takes_its_blast_from_its_grenades_and_its_turret_may_prepare_and_cool_down()
+    {
+        ArcWeapon weapon = ReadMortar(scatters: true);
+
+        Assert.Equal((1.5, 6.0, false, 1), (weapon.WindUpSeconds, weapon.WindDownSeconds, weapon.LockBeforeActivation, weapon.Pattern.NumberOfActivations));
+        Assert.Equal([$"{Shell}.BP_Shell_C", $"{Grenade}.BP_Grenade_C"], weapon.ProjectileClasses);
+        Assert.Equal((300.0, true), (weapon.Mortar!.Area.Radius, weapon.Mortar.HurtsOwner));
+        Assert.Equal($"{Effect}.GE_Blast_C", Assert.Single(weapon.Ability.DamageEffects));
+        ArcScatter scatter = weapon.Mortar.Scatter!;
+        Assert.Equal((ArcScatterDefaults.MinSeconds, ArcScatterDefaults.MaxSeconds, ArcScatterDefaults.Distance), (scatter.MinSeconds, scatter.MaxSeconds, scatter.Distance));
+        Assert.Equal((8, ArcScatterDefaults.MinSpeed, 5.0, 20.0, 10.0), (scatter.Count, scatter.MinSpeed, scatter.MinDegrees, scatter.MaxDegrees, scatter.StartOffset));
+        Assert.Equal(new ArcGrenade($"{Grenade}.BP_Grenade_C", 2.5, 4, 0.75, new Vector3D(0, 0, 1000), 0.2, 1, ArcScatterDefaults.RepelForce, ArcScatterDefaults.RepelDistance), scatter.Grenade);
+    }
+
+    [Fact]
+    public void A_shell_that_scatters_all_over_is_not_supported() =>
+        Assert.Contains("ring", Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(scatters: true, pattern: 0)).Message, StringComparison.Ordinal);
 
     [Fact]
     public void A_mortar_that_neither_turns_its_gun_nor_fires_at_any_pitch_is_not_supported() =>
         Assert.Contains("pitch", Assert.Throws<UnsupportedCapabilityException>(() => ReadMortar(freeInPitch: false)).Message, StringComparison.Ordinal);
 
-    private static ArcWeapon ReadMortar(bool freeInPitch = true, ShellEffect effect = ShellEffect.Own)
+    private static ArcWeapon ReadMortar(bool freeInPitch = true, bool scatters = false, byte pattern = 1, ShellEffect effect = ShellEffect.Own, string shellScript = ShellScript)
     {
         (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("ExplosiveDamage", GameplayModifierOperation.MultiplyAdditive, false, false, false, false,
-            freeInPitch, effect);
+            freeInPitch, scatters ? pattern : null, effect, shellScript);
         ArcCapability capability = new($"{Arc}.Arc_C", 4, "Mortar", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Mortar]), "UMortarProjectileAbility");
         MortarReader reader = new(sources);
         Assert.True(reader.Reads(capability));
@@ -309,7 +343,7 @@ public sealed class ArcExplosionReaderTests
     private static ArcDamageModel Model() => new($"{Arc}.Arc_C", 1, [Part(0, "Root"), Part(1, "Frame", FrameTag), Part(2, "Hull", "Part.Decorator.ID.Hull")], [], []);
 
     private static (ItemSources Sources, Dictionary<string, CookedPackage> Packages) Sources(string attribute, GameplayModifierOperation operation, bool checksTeam, bool fromBall,
-        bool plain, bool bySpeed, bool freeInPitch = true, ShellEffect effect = ShellEffect.Own)
+        bool plain, bool bySpeed, bool freeInPitch = true, byte? scatters = null, ShellEffect effect = ShellEffect.Own, string shellScript = ShellScript)
     {
         string[] sphere = ["Radius", .. fromBall ? new[] { "bUseSphericOcclusionSource" } : [], "DamageFalloffCurve", .. checksTeam ? new[] { "bCheckTeam" } : []];
         Dictionary<string, CookedPackage> packages = new(StringComparer.Ordinal)
@@ -328,7 +362,8 @@ public sealed class ArcExplosionReaderTests
                     .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(300.0), .. Trailer(),
                 ], [Effect]),
             [Mortar] = Blueprint(Mortar, "GA_Mortar", Native(MortarScript), MortarSettings(freeInPitch), [Shell, Effect]),
-            [Shell] = ShellBlueprint(effect),
+            [Shell] = scatters is { } pattern ? ScatterBlueprint(pattern) : ShellBlueprint(Shell, "BP_Shell", shellScript, [], effect),
+            [Grenade] = ShellBlueprint(Grenade, "BP_Grenade", GrenadeScript, [.. Header(GrenadeScript, "ImpactToExplosionDelay"), .. BitConverter.GetBytes(4.0)], effect),
             [Shockwave] = Blueprint(Shockwave, "GA_Shockwave", Native(ShockwaveScript), Wave(), [Effect], extraNames: [FrameTag]),
             [Jump] = Blueprint(Jump, "GA_Jump", Native(JumpScript),
                 [
@@ -343,13 +378,14 @@ public sealed class ArcExplosionReaderTests
                     .. checksTeam ? new byte[] { 1 } : [], .. Trailer(),
                 ], [Curve]),
             [Curve] = CookedPackage.Parse(SyntheticArchives.Package(Curve, [("Curve_Blast", PackageObjectIndex.Null, Native(CurveScript), 1, FalloffCurve())])),
-            [Turret] = Machine(plain),
+            [Turret] = Machine(scatters is not null ? s_preparedMembers : plain ? s_plainMembers : s_turretMembers),
             [Graph] = GraphMachine(),
         };
         string[] scripts =
         [
             MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, SpeedScript,
-            RamScript, ShrapnelScript, MortarScript, DamageScript, ShellScript, ShockwaveScript, JumpScript, GeneratedClass, GraphStruct,
+            RamScript, ShrapnelScript, MortarScript, DamageScript, ShellScript, GrenadeScript, ScatterShellScript, ScatterScript, ShockwaveScript,
+            JumpScript, GeneratedClass, GraphStruct, TrackingStruct,
         ];
         PackageCache cache = new(packages.GetValueOrDefault, scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
         return (new ItemSources(cache, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current), packages);
@@ -410,9 +446,9 @@ public sealed class ArcExplosionReaderTests
     }
 
     /// <summary>The shell, whose damage component is a component template of the class.</summary>
-    private static CookedPackage ShellBlueprint(ShellEffect effect)
+    private static CookedPackage ShellBlueprint(string path, string name, string script, byte[] defaults, ShellEffect effect)
     {
-        string[] exports = ["BP_Shell_C", "Default__BP_Shell_C", "Damage_GEN_VARIABLE"];
+        string[] exports = [$"{name}_C", $"Default__{name}_C", "Damage_GEN_VARIABLE"];
         const int Blast = -2;
         const int Other = -3;
         (int? one, int inSet, bool given) = effect switch
@@ -432,16 +468,39 @@ public sealed class ArcExplosionReaderTests
             .. BitConverter.GetBytes(-3), .. one is { } named ? BitConverter.GetBytes(named) : [],
             .. BitConverter.GetBytes(0), .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(inSet), (byte)(given ? 1 : 0), 1, .. Trailer(),
         ];
-        return CookedPackage.Parse(SyntheticArchives.Package(Shell,
+        return CookedPackage.Parse(SyntheticArchives.Package(path,
             [
                 (exports[0], PackageObjectIndex.Null, Native(GeneratedClass), 1, ClassBlock(0, [])),
-                (exports[1], PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 2, [.. PropertyBlocks.Header(), .. Trailer()]),
+                (exports[1], PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 2, [.. defaults.Length > 0 ? defaults : PropertyBlocks.Header(), .. Trailer()]),
                 (exports[2], PackageObjectIndex.FromExport(0), Native(DamageScript), 0, damage),
             ],
             importedPackages: [Effect, Sphere],
             importedHashes: [1],
-            imports: [Native(ShellScript), Import(0, 0), Import(1, 0)],
-            supers: new Dictionary<int, PackageObjectIndex> { [0] = Native(ShellScript) }));
+            imports: [Native(script), Import(0, 0), Import(1, 0)],
+            supers: new Dictionary<int, PackageObjectIndex> { [0] = Native(script) }));
+    }
+
+    /// <summary>A shell that bursts into grenades instead of exploding.</summary>
+    private static CookedPackage ScatterBlueprint(byte pattern)
+    {
+        string[] exports = ["BP_Shell_C", "Default__BP_Shell_C", "Scatter_GEN_VARIABLE"];
+        byte[] scatter =
+        [
+            .. Header(ScatterScript, "ScatterActorClass", "ScatterAmount", "bInheritSpeedFromOwner", "ScatterPattern", "bFirstScatterInheritDirection", "MaxScatterAngleDegrees",
+                "bUniformMaxSpread", "MinScatterAngleDegreesFraction", "Server_InitialSpawnOffset"),
+            .. BitConverter.GetBytes(-2), .. BitConverter.GetBytes(8), 1, pattern, 1, .. BitConverter.GetBytes(20.0), 1, .. BitConverter.GetBytes(0.25), .. BitConverter.GetBytes(10),
+            .. Trailer(),
+        ];
+        return CookedPackage.Parse(SyntheticArchives.Package(Shell,
+            [
+                (exports[0], PackageObjectIndex.Null, Native(GeneratedClass), 1, ClassBlock(0, [])),
+                (exports[1], PackageObjectIndex.Null, PackageObjectIndex.FromExport(0), 2, [.. PropertyBlocks.Header(), .. Trailer()]),
+                (exports[2], PackageObjectIndex.FromExport(0), Native(ScatterScript), 0, scatter),
+            ],
+            importedPackages: [Grenade],
+            importedHashes: [1],
+            imports: [Native(ScatterShellScript), Import(0, 0)],
+            supers: new Dictionary<int, PackageObjectIndex> { [0] = Native(ScatterShellScript) }));
     }
 
     /// <summary>A shockwave of 25 m that destroys the ARC's frame at its end; the name after the package's own is the frame's tag.</summary>
@@ -515,22 +574,24 @@ public sealed class ArcExplosionReaderTests
         .. CurveKey(0, 0, 1, 0), .. CurveKey(2, 0.8f, 1, 0.5f), .. CurveKey(2, 1, 0.8f, -2), .. Trailer(),
     ];
 
-    /// <summary>A turret state machine, or a plain one that waits before it activates.</summary>
-    private static CookedPackage Machine(bool plain)
+    /// <summary>A turret state machine, a plain one that waits before it activates, or a turret that prepares and cools down, by the members it declares.</summary>
+    private static CookedPackage Machine(string[] declares)
     {
-        string[] declares = plain ? s_plainMembers : s_turretMembers;
-        string[] extra = [DoubleProperty, BoolProperty, None, .. declares];
+        string[] extra = [DoubleProperty, BoolProperty, StructProperty, None, .. declares];
         string[] names = [Turret, "SM_Turret_C", "Default__SM_Turret_C", .. extra];
         byte[] members =
         [
-            .. declares.SelectMany(member => member == TurretStateMachineReader.LockBeforeActivation
-                ? [.. Member(names, BoolProperty, member, 1), .. new byte[6]]
-                : Member(names, DoubleProperty, member, sizeof(double))),
+            .. declares.SelectMany(member => member switch
+            {
+                TurretStateMachineReader.LockBeforeActivation => [.. Member(names, BoolProperty, member, 1), .. new byte[6]],
+                TurretStateMachineReader.ReadyTrackingMode => [.. Member(names, StructProperty, member, 1), .. BitConverter.GetBytes(-2)],
+                _ => Member(names, DoubleProperty, member, sizeof(double)),
+            }),
         ];
-        byte[] defaults = plain
-            ? [.. PropertyBlocks.Header(0, 2), .. BitConverter.GetBytes(0.5), .. BitConverter.GetBytes(0.75), .. Trailer()]
+        byte[] defaults = declares == s_plainMembers ? [.. PropertyBlocks.Header(0, 2), .. BitConverter.GetBytes(0.5), .. BitConverter.GetBytes(0.75), .. Trailer()]
+            : declares == s_preparedMembers ? [.. PropertyBlocks.Header(0, 1), .. BitConverter.GetBytes(1.5), .. BitConverter.GetBytes(6.0), .. Trailer()]
             : [.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(0.5), .. Trailer()];
-        return Blueprint(Turret, "SM_Turret", Native(MachineScript), defaults, declared: (declares.Length, members), extraNames: extra);
+        return Blueprint(Turret, "SM_Turret", Native(MachineScript), defaults, declared: (declares.Length, members), extraNames: extra, structure: TrackingStruct);
     }
 
     /// <summary>The capability's state machine, which starts in the turret.</summary>
@@ -559,10 +620,11 @@ public sealed class ArcExplosionReaderTests
 
     /// <summary>
     /// A Blueprint class deriving from <paramref name="super"/> with class default block <paramref name="defaults"/>. Object
-    /// reference -1 is its super class, -2 the first of <paramref name="imported"/> or the damage calculation script.
+    /// reference -1 is its super class, -2 the first of <paramref name="imported"/>, the script struct
+    /// <paramref name="structure"/> or the damage calculation script.
     /// </summary>
     private static CookedPackage Blueprint(string path, string name, PackageObjectIndex super, byte[] defaults, string[]? imported = null,
-        (int Count, byte[] Members) declared = default, string[]? extraNames = null, bool calculation = false)
+        (int Count, byte[] Members) declared = default, string[]? extraNames = null, bool calculation = false, string? structure = null)
     {
         return CookedPackage.Parse(SyntheticArchives.Package(path,
             [
@@ -571,7 +633,9 @@ public sealed class ArcExplosionReaderTests
             ],
             importedPackages: imported,
             importedHashes: imported is null ? null : [1],
-            imports: calculation ? [super, Native(CalculationScript), Native(SpeedScript)] : [super, .. (imported ?? []).Select((_, package) => Import(package, 0))],
+            imports: calculation ? [super, Native(CalculationScript), Native(SpeedScript)]
+                : structure is not null ? [super, Native(structure)]
+                : [super, .. (imported ?? []).Select((_, package) => Import(package, 0))],
             extraNames: extraNames,
             supers: new Dictionary<int, PackageObjectIndex> { [0] = super }));
     }

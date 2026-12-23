@@ -28,6 +28,8 @@ public sealed class ArcWeaponsTests
     private static ArcMortar Mortar { get; } = new(new BlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 350, [], true), true, ArcMortarDefaults.ShellRadius, ArcMortarDefaults.Angles,
         ArcMortarDefaults.MaxDegrees, ArcMortarDefaults.RaisesForHeight, ArcMortarDefaults.Traces, ArcMortarDefaults.AimsGun, ArcMortarDefaults.UsesLastKnown);
 
+    private static ArcScatter Scatter { get; } = new(1, 7, 2000, 8, 500, 4, 20, 10, new ArcGrenade("/Game/Enemies/BP_Grenade.BP_Grenade_C", 2.5, 3, 0.75, new Vector3D(0, 0, 1000), 0.2, 1, 7000, 1300));
+
     /// <summary>A made-up ARC gun dealing 4 blunt damage per bullet.</summary>
     internal static ArcWeapon Gun => s_set.Weapons[0];
 
@@ -75,12 +77,13 @@ public sealed class ArcWeaponsTests
     [Fact]
     public void Only_a_mortar_stores_how_it_aims_its_shells()
     {
-        string json = JsonSerializer.Serialize(With(Gun with { Mortar = Mortar }), GameDataJsonContext.Default.ArcWeaponSet);
+        string json = JsonSerializer.Serialize(With(Gun with { Mortar = Mortar with { Scatter = Scatter } }), GameDataJsonContext.Default.ArcWeaponSet);
 
         ArcWeapon read = JsonSerializer.Deserialize(json, GameDataJsonContext.Default.ArcWeaponSet)!.Weapons[0];
 
         Assert.Equal((true, 350.0, 5.0, 85.0, 3), (read.Mortar!.HurtsOwner, read.Mortar.Area.Radius, read.Mortar.ShellRadius, read.Mortar.MaxDegrees, read.Mortar.Traces));
         Assert.Equal(ArcMortarDefaults.Angles, read.Mortar.Angles);
+        Assert.Equal(Scatter, read.Mortar.Scatter);
         Assert.Equal((true, true, false), (read.Mortar.RaisesForHeight, read.Mortar.AimsGun, read.Mortar.UsesLastKnown));
         Assert.Equal((true, false), (read.FiresMissiles, Gun.FiresMissiles));
         Assert.DoesNotContain("firesMissiles", json, StringComparison.OrdinalIgnoreCase);
@@ -110,6 +113,9 @@ public sealed class ArcWeaponsTests
     [InlineData("mortar angles")]
     [InlineData("mortar steepest")]
     [InlineData("mortar traces")]
+    [InlineData("scatter count")]
+    [InlineData("scatter angles")]
+    [InlineData("scatter grenade")]
     [InlineData("damage")]
     public void Weapons_that_do_not_fit_their_model_or_hold_values_out_of_range_are_refused(string fault)
     {
@@ -128,6 +134,9 @@ public sealed class ArcWeaponsTests
             "mortar area" => With(weapon with { Mortar = Mortar with { Area = Mortar.Area with { Radius = 0 } } }),
             "mortar angles" => With(weapon with { Mortar = Mortar with { Angles = [] } }),
             "mortar steepest" => With(weapon with { Mortar = Mortar with { MaxDegrees = 90 } }),
+            "scatter count" => With(weapon with { Mortar = Mortar with { Scatter = Scatter with { Count = 0 } } }),
+            "scatter angles" => With(weapon with { Mortar = Mortar with { Scatter = Scatter with { MinDegrees = 21 } } }),
+            "scatter grenade" => With(weapon with { Mortar = Mortar with { Scatter = Scatter with { Grenade = Scatter.Grenade with { MinKeptSpeed = 2 } } } }),
             "mortar traces" => With(weapon with { Mortar = Mortar with { Traces = -1 } }),
             _ => With(weapon with { Damage = new ArcAttackDamage(ArcDamageType.Blunt, -1) }),
         };

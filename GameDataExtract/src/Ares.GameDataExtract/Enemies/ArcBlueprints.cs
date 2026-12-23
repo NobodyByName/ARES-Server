@@ -215,6 +215,21 @@ internal sealed class ArcBlueprints
         return [];
     }
 
+    /// <summary>The components of a script class <paramref name="blueprint"/> itself adds or sets.</summary>
+    /// <param name="blueprint">The Blueprint class.</param>
+    /// <param name="script">The components' script class.</param>
+    /// <returns>Their exports.</returns>
+    public IReadOnlyList<ExportRef> Components(ExportRef blueprint, string script)
+    {
+        string prefix = blueprint.Path + ":";
+        return
+        [
+            .. blueprint.Package.Exports.Select(export => new ExportRef(blueprint.Package, export))
+                .Where(export => export.Path.StartsWith(prefix, StringComparison.Ordinal) && _sources.Packages.ScriptPath(export.Export.Class) is { } path
+                    && _sources.Layouts.NameOf(path, "U") is { } name && _sources.Derives(name, script)),
+        ];
+    }
+
     /// <summary>
     /// The script members <paramref name="target"/> resolves to along its archetype chain, read up to the members past the
     /// known part of each object's chain (the native base classes, which hold nothing these readers use).

@@ -67,6 +67,11 @@ public sealed record ArcWeapon(
     [JsonIgnore]
     public bool FiresMissiles => Missile is not null || Mortar is not null;
 
+    /// <summary>The class paths of what it fires: its projectile, then the grenades that bursts into if it does.</summary>
+    [JsonIgnore]
+    public IEnumerable<string> ProjectileClasses =>
+        Mortar?.Scatter is { } scatter ? [Ability.ProjectileClass, scatter.Grenade.ProjectileClass] : [Ability.ProjectileClass];
+
     /// <summary>
     /// How it fires at nearer targets, the nearest first, for a weapon whose state machine chooses by the target's distance;
     /// its own timing and pattern then are for a target farther than all of them. Null for any other weapon.

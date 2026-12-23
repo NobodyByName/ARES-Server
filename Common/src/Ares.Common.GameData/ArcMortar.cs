@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
@@ -7,8 +8,8 @@ namespace Ares.Common.GameData;
 /// and fires at the first one with a free way to its target, only as fast as that takes: the ability's
 /// <see cref="ArcProjectileAbility.MuzzleSpeed"/> is the fastest it can. Angles are in degrees and distances in centimetres.
 /// </summary>
-/// <param name="Area">Where the explosion of a shell reaches, and how the weapon's damage weakens there.</param>
-/// <param name="HurtsOwner">Whether its shells hurt the ARC that fired them (<c>bServer_CanDamageInstigator</c>).</param>
+/// <param name="Area">Where the explosion of a shell, or of each grenade it bursts into, reaches, and how the weapon's damage weakens there.</param>
+/// <param name="HurtsOwner">Whether these hurt the ARC that fired them (<c>bServer_CanDamageInstigator</c>).</param>
 /// <param name="ShellRadius">Radius of the ball that must fit along a shell's way (<c>ProjectileRadius</c>).</param>
 /// <param name="Angles">The angles it tries, in order (<c>FiringAnglesSorted</c>).</param>
 /// <param name="MaxDegrees">The steepest angle it fires at (<c>MaxAllowedAngle</c>); the script does not use its flattest one.</param>
@@ -31,7 +32,12 @@ public sealed record ArcMortar(
     bool RaisesForHeight,
     int Traces,
     bool AimsGun,
-    bool UsesLastKnown);
+    bool UsesLastKnown)
+{
+    /// <summary>How its shells burst into grenades; null for shells that explode where they hit.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcScatter? Scatter { get; init; }
+}
 
 /// <summary>The defaults of the mortar ability script, which an ARC's mortar takes where its cooked objects set none.</summary>
 public static class ArcMortarDefaults

@@ -12,7 +12,8 @@ namespace Ares.GameDataExtract.Enemies.Abilities;
 /// read as those of a weapon that fires bullets (see <see cref="TraceProjectileReader"/>); how it aims comes from the
 /// ability's <c>Parameters</c>, else <see cref="ArcMortarDefaults"/>. What a shell does where it hits is the damage component
 /// of the shell's own Blueprint: the sphere it reaches, the effect it applies and whether it spares who fired it. A shell can
-/// leave that effect to the ability that fires it.
+/// leave that effect to the ability that fires it. For a shell that bursts into grenades (<see cref="ScatterReader"/>), it is
+/// the component of the grenade.
 /// </summary>
 /// <param name="sources">The game's assets.</param>
 internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
@@ -35,6 +36,7 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
     private readonly ArcBalancing _balancing = new(sources);
     private readonly ArcExplosionReader _explosions = new(sources);
     private readonly DamageEffectReader _effects = new(sources);
+    private readonly ScatterReader _scatters = new(sources);
     private readonly TurretStateMachineReader _stateMachines = new(sources);
     private readonly TraceProjectileReader _weapons = new(sources);
 
@@ -74,9 +76,14 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
             throw new UnsupportedCapabilityException($"{abilityClass.Path} neither turns its gun to its launch nor fires to the side of it at any pitch");
         }
 
-        PropertyBag turret = _stateMachines.Read(machineClass);
-        (BlastArea area, bool hurtsOwner, ExportRef? own) = Blast(shell);
-        ExportRef effect = own ?? Provided(abilityClass, values, package);
+        TurretTiming timing = _stateMachines.ReadTiming(machineClass);
+        (ArcScatter Scatter, ExportRef Grenade)? burst = _scatters.Read(shell);
+        ExportRef exploding = burst?.Grenade ?? shell;
+        (BlastArea area, bool hurtsOwner, ExportRef? own) = Blast(exploding);
+
+        // Whether a shell hands the effect of its ability on to its grenades is not known.
+        ExportRef effect = own ?? (burst is null ? Provided(abilityClass, values, package)
+            : throw new UnsupportedCapabilityException($"{exploding.Path} applies the effect of what fired it, which came from a shell"));
         string socket = values.Get("MuzzleSocketName", ArcMortarDefaults.MuzzleSocketName);
         return new ArcWeapon(
             capability.Id,
@@ -85,10 +92,10 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
             capability.RequiredIntactness,
             capability.RequireTargetToStart,
             machineClass.Path,
-            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindUpTime, 0),
-            ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindDownTime, 0),
-            turret.Get(TurretStateMachineReader.LockBeforeActivation, false),
-            TraceProjectileReader.Pattern(turret.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null)),
+            timing.WindUpSeconds,
+            timing.WindDownSeconds,
+            timing.Locks,
+            TraceProjectileReader.Pattern(timing.Pattern),
             new ArcProjectileAbility(
                 abilityClass.Path,
                 shell.Path,
@@ -114,7 +121,10 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
                 values.Get("bIncreaseAngleByTargetsAngle", ArcMortarDefaults.RaisesForHeight),
                 values.Get("NumAllowedTracesPerTrajectory", ArcMortarDefaults.Traces),
                 aims,
-                values.Get("bOverrideLocationWithLastKnown", ArcMortarDefaults.UsesLastKnown)),
+                values.Get("bOverrideLocationWithLastKnown", ArcMortarDefaults.UsesLastKnown))
+            {
+                Scatter = burst?.Scatter,
+            },
         };
 
         double Number(string member, double otherwise) => ArcDamageModelReader.Number(values, member, otherwise);
@@ -124,16 +134,10 @@ internal sealed class MortarReader(ItemSources sources) : IArcAbilityReader
     // ability gives it.
     private (BlastArea Area, bool HurtsOwner, ExportRef? Effect) Blast(ExportRef shell)
     {
-        string prefix = shell.Path + ":";
-        ExportRef[] components =
-        [
-            .. shell.Package.Exports.Select(export => new ExportRef(shell.Package, export))
-                .Where(export => export.Path.StartsWith(prefix, StringComparison.Ordinal) && sources.Packages.ScriptPath(export.Export.Class) is { } path
-                    && sources.Layouts.NameOf(path, "U") is { } script && sources.Derives(script, DamageComponent)),
-        ];
+        IReadOnlyList<ExportRef> components = _blueprints.Components(shell, DamageComponent);
         if (components is not [var component])
         {
-            throw new UnsupportedCapabilityException($"{shell.Path} has {components.Length} damage components, expected one");
+            throw new UnsupportedCapabilityException($"{shell.Path} has {components.Count} damage components, expected one");
         }
 
         if (_blueprints.ScriptHolder(component, TargetType) is not ({ } target, { } package))

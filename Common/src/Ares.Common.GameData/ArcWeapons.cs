@@ -72,7 +72,7 @@ public sealed class ArcWeapons
 
         if (weapon.Mortar is { } mortar && !Valid(mortar))
         {
-            throw Invalid($"{where} needs a shell blast with a radius and falloff keys in order, angles with the steepest below 90 degrees, a shell radius and no negative count of traces");
+            throw Invalid($"{where} needs a shell blast with a radius and falloff keys in order, angles with the steepest below 90 degrees, a shell radius, no negative count of traces, and grenades, if any, with times, angles and speeds in order");
         }
 
         double within = 0;
@@ -94,7 +94,15 @@ public sealed class ArcWeapons
 
     private static bool Valid(ArcMortar mortar) =>
         ArcExplosionSets.Valid(mortar.Area) && Positive(mortar.ShellRadius) && mortar is { Traces: >= 0, Angles.Count: > 0, MaxDegrees: > 0 and < 90 }
-        && mortar.Angles.All(double.IsFinite);
+        && mortar.Angles.All(double.IsFinite) && (mortar.Scatter is null || Valid(mortar.Scatter));
+
+    private static bool Valid(ArcScatter scatter) =>
+        NonNegative(scatter.MinSeconds) && double.IsFinite(scatter.MaxSeconds) && scatter.MaxSeconds >= scatter.MinSeconds && NonNegative(scatter.Distance)
+        && scatter.Count > 0 && Positive(scatter.MinSpeed) && NonNegative(scatter.MinDegrees) && scatter.MaxDegrees >= scatter.MinDegrees && scatter.MaxDegrees <= 180
+        && NonNegative(scatter.StartOffset) && scatter.Grenade is { ProjectileClass.Length: > 0 } grenade && NonNegative(grenade.HopSeconds)
+        && NonNegative(grenade.ExplodeSeconds) && NonNegative(grenade.RandomSeconds) && Finite(grenade.Hop) && NonNegative(grenade.MinKeptSpeed)
+        && double.IsFinite(grenade.MaxKeptSpeed) && grenade.MaxKeptSpeed >= grenade.MinKeptSpeed
+        && NonNegative(grenade.RepelForce) && NonNegative(grenade.RepelDistance);
 
     private static bool Positive(double value) => double.IsFinite(value) && value > 0;
 

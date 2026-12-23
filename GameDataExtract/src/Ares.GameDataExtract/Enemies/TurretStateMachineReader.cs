@@ -11,6 +11,13 @@ namespace Ares.GameDataExtract.Enemies;
 /// <param name="IsTurret">Whether it is a turret, which activates its ability in a pattern; else it activates it once.</param>
 internal sealed record TimedStateMachine(PropertyBag Values, bool IsTurret);
 
+/// <summary>The timing of a turret's firing.</summary>
+/// <param name="WindUpSeconds">Time it prepares before it fires.</param>
+/// <param name="WindDownSeconds">Time it stays on after firing.</param>
+/// <param name="Locks">Whether it locks its aim before it fires.</param>
+/// <param name="Pattern">How the activations of one firing are spaced; null for the struct's defaults.</param>
+internal sealed record TurretTiming(double WindUpSeconds, double WindDownSeconds, bool Locks, PropertyBag? Pattern);
+
 /// <summary>
 /// Reads the turret settings of a capability's state machine. The capability's Blueprint state machine is a graph of
 /// referenced state machines (Blueprints deriving from the capability state machine script), each with a template that
@@ -33,13 +40,26 @@ internal sealed class TurretStateMachineReader
     /// <summary>Time a state machine that is no turret waits between its wind-up and its activation, in seconds.</summary>
     public const string ReadyTime = "ReadyTime";
 
+    /// <summary>Time the turret of the other kind tracks its target before it is ready, in seconds.</summary>
+    public const string PreparingTime = "PreparingTime";
+
+    /// <summary>Time the turret of the other kind stays on after firing, in seconds.</summary>
+    public const string CoolingDownTime = "CoolingDownTime";
+
+    /// <summary>How the turret of the other kind changes its aim once it is ready.</summary>
+    public const string ReadyTrackingMode = "ReadyTrackingMode";
+
     private const string CapabilityStateMachine = "UCapabilityStateMachine";
+    private const string ChangesTracking = "bSetTrackingInitial";
 
     /// <summary>The members a turret state machine declares; one that lacks any of them runs a firing cycle of its own.</summary>
     private static readonly string[] s_members = [WindUpTime, WindDownTime, LockBeforeActivation, ActivationPatternData];
 
     /// <summary>The members every state machine that winds up and down declares.</summary>
     private static readonly string[] s_timedMembers = [WindUpTime, WindDownTime];
+
+    /// <summary>The members of a turret that prepares, gets ready and cools down instead.</summary>
+    private static readonly string[] s_preparedMembers = [PreparingTime, ReadyTime, CoolingDownTime];
 
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
@@ -65,6 +85,29 @@ internal sealed class TurretStateMachineReader
     /// <exception cref="UnsupportedCapabilityException">The class does not start in one state machine that winds up and down.</exception>
     /// <exception cref="InvalidDataException">The state machine's data is malformed.</exception>
     public TimedStateMachine ReadStart(ExportRef machineClass) => Start(machineClass, s_timedMembers);
+
+    /// <summary>
+    /// The timing of the turret state machine <paramref name="machineClass"/> starts in: one that winds up and down, or one
+    /// that prepares, gets ready and cools down.
+    /// </summary>
+    /// <exception cref="UnsupportedCapabilityException">The class starts in neither, or in one that changes how it aims once ready.</exception>
+    /// <exception cref="InvalidDataException">The state machine's data is malformed.</exception>
+    public TurretTiming ReadTiming(ExportRef machineClass)
+    {
+        (PropertyBag values, bool isTurret) = Start(machineClass, []);
+        PropertyBag? pattern = values.Get<PropertyBag?>(ActivationPatternData, null);
+        if (isTurret)
+        {
+            return new TurretTiming(Seconds(WindUpTime), Seconds(WindDownTime), values.Get(LockBeforeActivation, false), pattern);
+        }
+
+        _ = Start(machineClass, s_preparedMembers);
+        return values.Get<PropertyBag?>(ReadyTrackingMode, null)?.Get(ChangesTracking, false) == true
+            ? throw new UnsupportedCapabilityException($"the state machine of {machineClass.Path} changes how it aims once it is ready")
+            : new TurretTiming(Seconds(PreparingTime) + Seconds(ReadyTime), Seconds(CoolingDownTime), false, pattern);
+
+        double Seconds(string member) => ArcDamageModelReader.Number(values, member, 0);
+    }
 
     // The state machine a class starts in, which must declare all of some members.
     private TimedStateMachine Start(ExportRef machineClass, string[] required)
