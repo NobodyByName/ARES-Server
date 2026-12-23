@@ -1,9 +1,12 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Inventory;
+using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game;
 
 namespace Ares.Common.Tests;
 
@@ -143,13 +146,31 @@ public sealed partial class AresContentTests : IDisposable
     {
         AresContent content = ShippedContent.Value;
         OfferDescription several = content.EnvoyWeeks.SelectMany(week => week.Offers).First(offer => offer.CostPackage.CostItems.Count > 1);
-        OfferDescription turned = several with { OfferId = 1, CostPackage = new OfferCostPackage([.. several.CostPackage.CostItems.Reverse()]) };
+        OfferCostItem[] parts = [.. several.CostPackage.CostItems.Select(item => item with { Amount = item.Amount - 1 }), .. several.CostPackage.CostItems.Reverse().Select(item => item with { Amount = 1 })];
+        OfferDescription turned = several with { OfferId = 1, CostPackage = new OfferCostPackage(parts) };
         Write(AresContent.TraderOffersFile, Json(new[] { turned }));
         Assert.Equal(1, Assert.Single(AresContent.Load(_directory).TraderOffers).OfferId);
 
         OfferDescription scrap = content.EnvoyWeeks.SelectMany(week => week.Offers).First(offer => offer.Cost is ItemScrapValueOfferCost);
         Write(AresContent.TraderOffersFile, Json(new[] { scrap with { OfferId = 2, CostPackage = several.CostPackage } }));
         Assert.Contains("offer 2 ", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [RealDataFact]
+    public void The_shipped_files_pass_the_check_and_a_misspelt_firearm_is_refused()
+    {
+        GameDataSet data = RealGameData.Data;
+        LoadoutDefinitions items = ShippedContent.Value.ItemDefinitions(data);
+        ShippedContent.Value.CheckItems(data, items);
+
+        Write(AresContent.BulletImpactsFile, File.ReadAllText(Path.Combine(ShippedContent.Directory, AresContent.BulletImpactsFile))
+            .Replace(GameNames.Items.FerroI, GameNames.Items.FerroI + "_Typo", StringComparison.Ordinal));
+        string message = Assert.Throws<AresContentException>(() => AresContent.Load(_directory).CheckItems(data, items)).Message;
+        Assert.Contains($"{AresContent.BulletImpactsFile}: the game data has no firearm {GameNames.Items.FerroI}_Typo", message, StringComparison.Ordinal);
+
+        // The start of a name stands for the firearms made from it.
+        Write(AresContent.BulletImpactsFile, """{"default": "small", "firearms": {"DA_Item_Pistol": "medium"}}""");
+        AresContent.Load(_directory).CheckItems(data, items);
     }
 
     [Fact]

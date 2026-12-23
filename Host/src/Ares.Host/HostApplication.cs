@@ -41,7 +41,9 @@ public static class HostApplication
         HostSettings settings = configuration.Settings;
         InventoryCatalog catalog = new(gameData, configuration.Content, settings.StashUpgrades, settings.EnvoyRotation, settings.SkillResetCoins);
 
-        // Every Raid reads these files; checking them here stops a bad one before the first raid.
+        configuration.Content.CheckItems(gameData, catalog.Items);
+
+        // Every Raid reads these files;checking them here stops a bad one before the first raid.
         _ = configuration.Content.LootSpawn(gameData);
         _ = configuration.Content.LootContents(gameData);
         _ = configuration.Content.LootRules(gameData, catalog.Items);

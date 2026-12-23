@@ -652,6 +652,38 @@ public sealed class AresContent
         }
     }
 
+    /// <summary>
+    /// Checks the names and ids that would otherwise only do nothing when they are misspelt: the firearms of
+    /// <see cref="BulletImpactsFile"/>, and the items recycling gives in <see cref="RecyclingFile"/>. Its recycled items may be
+    /// unknown: the shipped file lists some the game data does not have.
+    /// </summary>
+    /// <param name="data">The game data: the items.</param>
+    /// <param name="items">The definitions of the items players can own.</param>
+    /// <exception cref="AresContentException">
+    /// A file names a firearm the game data does not have, or recycling gives an item players cannot own.
+    /// </exception>
+    public void CheckItems(GameDataSet data, LoadoutDefinitions items)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(items);
+
+        // The start of a name stands for every firearm made from that one (see BulletImpacts).
+        string[] firearms = [.. data.Items.All.Where(item => data.Items.FirearmsByClass.ContainsKey(item.ItemClass)).Select(item => item.TechnicalName)];
+        if (BulletImpacts.Firearms.Keys.FirstOrDefault(name =>
+                !firearms.Any(firearm => firearm == name || firearm.StartsWith(name + "_", StringComparison.Ordinal))) is { } unknownFirearm)
+        {
+            throw AresContentReader.Invalid(Directory, BulletImpactsFile, $"the game data has no firearm {unknownFirearm}");
+        }
+
+        foreach ((long recycled, IReadOnlyList<ItemAssetAmount> outputs) in RecycleOutputs)
+        {
+            if (outputs.FirstOrDefault(output => !items.ByAsset.ContainsKey(output.GameAssetId)) is { } unknown)
+            {
+                throw AresContentReader.Invalid(Directory, RecyclingFile, $"item {recycled} gives item {unknown.GameAssetId}, which is no item players can own");
+            }
+        }
+    }
+
     /// <summary>The size of the map's visibility blockers, checked against the game data.</summary>
     /// <param name="data">The game data: the maps' blocker tags.</param>
     /// <exception cref="AresContentException">A radius is not positive, or a key names a tag no blocker of the game data uses.</exception>
