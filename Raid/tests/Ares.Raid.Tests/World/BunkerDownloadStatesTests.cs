@@ -91,6 +91,29 @@ public sealed class BunkerDownloadStatesTests
     }
 
     [Fact]
+    public void Downloads_that_keep_failing_bring_arcs_only_once_per_cooldown()
+    {
+        BunkerDownloadStates consoles = Raid();
+        Assert.Equal([true, false, true, false], new[] { 100.0, 200, 300, 400 }.Select(Fail));
+        return;
+
+        // Starts a download that fails at once, 100 seconds after the last one; says whether it brought ARCs.
+        bool Fail(double at)
+        {
+            Assert.True(Use(consoles, BunkerDownloadRole.Start, Player, at));
+            consoles.Advance(at + 3.5);
+            _attended = false;
+            consoles.Advance(at + 4);
+            Assert.Equal(BunkerDownloadState.Reboot, consoles.Consoles[0].State);
+            _attended = true;
+            consoles.Advance(at + 99);
+            bool called = consoles.TryTakeCall(out _);
+            Assert.False(consoles.TryTakeCall(out _));
+            return called;
+        }
+    }
+
+    [Fact]
     public void A_download_nobody_stays_near_fails()
     {
         BunkerDownloadStates consoles = Raid();

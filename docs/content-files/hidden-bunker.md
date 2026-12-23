@@ -12,7 +12,8 @@ The data can then be retrieved for 30 seconds, by anyone. The console reboots af
 Retrieving gives nothing yet: ARES doesn't count it for a quest, and it gives no experience.
 
 ARCs come for whoever requests a connection, and for whoever starts a download. The game files say which ones, how many
-waves and how far apart. Those of a download are Fireballs.
+waves and how far apart. Those of a download are Fireballs, and once a console has brought some, its next downloads bring
+none for 120 seconds.
 `hidden-bunker.json` sets how they arrive:
 
 | Field | Meaning |

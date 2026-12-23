@@ -48,6 +48,9 @@ public sealed class BunkerDownloadStates
     private readonly BunkerDownloads _downloads;
     private readonly Func<BunkerDownloadPoint, bool> _attended;
     private readonly BunkerConsole[] _consoles;
+
+    // Server world time from which a download of each console brings ARCs again.
+    private readonly double[] _readyAt;
     private readonly List<(int Console, long Squad)> _retrieved = [];
     private readonly Queue<BunkerCall> _calls = [];
 
@@ -56,6 +59,7 @@ public sealed class BunkerDownloadStates
         _downloads = downloads;
         _attended = attended;
         _consoles = [.. downloads.Points.Select(_ => new BunkerConsole(BunkerDownloadState.Idle, 0))];
+        _readyAt = [.. downloads.Points.Select(_ => double.NegativeInfinity)];
     }
 
     /// <summary>The consoles, in the order of the map's.</summary>
@@ -75,6 +79,11 @@ public sealed class BunkerDownloadStates
         ArgumentNullException.ThrowIfNull(attended);
         return bunker is not null && activeDataLayers.Contains(bunker.DataLayer) ? new BunkerDownloadStates(bunker.Downloads, attended) : null;
     }
+
+    /// <summary>What the map says about a console.</summary>
+    /// <param name="index">Index of the console.</param>
+    /// <returns>The console.</returns>
+    public BunkerDownloadPoint Point(int index) => _downloads.Points[index];
 
     /// <summary>What an interaction of the consoles is like.</summary>
     /// <param name="role">What it does.</param>
@@ -120,7 +129,10 @@ public sealed class BunkerDownloadStates
         return true;
     }
 
-    /// <summary>The next started download for which no ARCs have been called yet.</summary>
+    /// <summary>
+    /// The next started download for which no ARCs have been called yet. One that starts too soon after its console last
+    /// brought ARCs brings none.
+    /// </summary>
     /// <param name="call">The console and the player who started it.</param>
     /// <returns>False when there is none.</returns>
     public bool TryTakeCall(out BunkerCall call) => _calls.TryDequeue(out call);
@@ -151,7 +163,7 @@ public sealed class BunkerDownloadStates
         switch (console.State)
         {
             case BunkerDownloadState.Idle when console.Hold is { } start && _downloads.Start.EndsAt(start.PressedAt) is var started && world >= started:
-                _calls.Enqueue(new BunkerCall(index, start.Player));
+                Call(index, start.Player, started);
                 return new BunkerConsole(BunkerDownloadState.Download, started);
             case BunkerDownloadState.Download when world >= console.ChangedAt + _downloads.DownloadSeconds:
                 return new BunkerConsole(BunkerDownloadState.RetrieveData, console.ChangedAt + _downloads.DownloadSeconds);
@@ -173,6 +185,18 @@ public sealed class BunkerDownloadStates
             default:
                 return null;
         }
+    }
+
+    // Calls ARCs for a download, unless its console brought some too short a time ago.
+    private void Call(int index, long player, double started)
+    {
+        if (started < _readyAt[index])
+        {
+            return;
+        }
+
+        _calls.Enqueue(new BunkerCall(index, player));
+        _readyAt[index] = started + _downloads.EnemyCooldownSeconds;
     }
 
     private double RebootedAt(BunkerConsole console) =>
