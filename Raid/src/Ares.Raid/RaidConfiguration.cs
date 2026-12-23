@@ -43,6 +43,9 @@ public sealed record RaidConfiguration
                                       Speed lost from the carrying limit on, in percent; the slower stamina
                                       recharge there is the same from 1 to 90, 0 turns all effects of carrying too
                                       much off (default {RaidSettings.DefaultOverweightSlowdownPercent})
+          --shield-skill-slowdown-percent <n>
+                                      Share of a shield's slowdown left with the skill Used To The Weight, in percent
+                                      (default {RaidSettings.DefaultShieldSkillSlowdownPercent})
           --start-elapsed-seconds <n>
                                       Seconds the raid has already run when it starts (default 0)
           --game-data-dir <dir>       Folder with the game data written by ARES-GameDataExtract (required to start)
@@ -138,6 +141,7 @@ public sealed record RaidConfiguration
         int exploitTrapResetSeconds = arguments.GetInt32("exploit-trap-reset-seconds", RaidSettings.DefaultExploitTrapResetSeconds);
         int hatchOpenSeconds = arguments.GetInt32("hatch-open-seconds", RaidSettings.DefaultHatchOpenSeconds);
         int overweightSlowdownPercent = arguments.GetInt32("overweight-slowdown-percent", RaidSettings.DefaultOverweightSlowdownPercent);
+        int shieldSkillSlowdownPercent = arguments.GetInt32("shield-skill-slowdown-percent", RaidSettings.DefaultShieldSkillSlowdownPercent);
         int startElapsedSeconds = arguments.GetInt32("start-elapsed-seconds", 0);
         bool stopOnInputClose = arguments.Has("stop-on-input-close");
         string consoleMode = arguments.GetString("console", "plain")!;
@@ -183,6 +187,11 @@ public sealed record RaidConfiguration
             throw new CommandLineException("--overweight-slowdown-percent must be from 0 to 90");
         }
 
+        if (shieldSkillSlowdownPercent is < 0 or > 100)
+        {
+            throw new CommandLineException("--shield-skill-slowdown-percent must be from 0 to 100");
+        }
+
         if (startElapsedSeconds is < 0 or > RaidSettings.MaxStartElapsedSeconds)
         {
             throw new CommandLineException($"--start-elapsed-seconds must be from 0 to {RaidSettings.MaxStartElapsedSeconds}");
@@ -225,6 +234,7 @@ public sealed record RaidConfiguration
                 Settings = new RaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds)
                 {
                     OverweightSlowdownPercent = overweightSlowdownPercent,
+                    ShieldSkillSlowdownPercent = shieldSkillSlowdownPercent,
                     StartElapsedSeconds = startElapsedSeconds,
                 },
                 GameDataDirectory = gameDataDirectory is null ? null : Path.GetFullPath(gameDataDirectory),

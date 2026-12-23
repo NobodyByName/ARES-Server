@@ -45,6 +45,15 @@ public sealed record RaidSettings(int LootCullDistance, int ExtractionSeconds, i
     /// </summary>
     public int OverweightSlowdownPercent { get; init; } = DefaultOverweightSlowdownPercent;
 
+    /// <summary>Default of <see cref="ShieldSkillSlowdownPercent"/>: a guess, since only the official servers hold the value.</summary>
+    public const int DefaultShieldSkillSlowdownPercent = 50;
+
+    /// <summary>
+    /// Share of a shield's slowdown a raider with the skill Used To The Weight still feels, in percent: 100 makes the skill
+    /// do nothing, 0 takes the whole slowdown away.
+    /// </summary>
+    public int ShieldSkillSlowdownPercent { get; init; } = DefaultShieldSkillSlowdownPercent;
+
     /// <summary>Greatest <see cref="StartElapsedSeconds"/>.</summary>
     public const int MaxStartElapsedSeconds = 1800;
 

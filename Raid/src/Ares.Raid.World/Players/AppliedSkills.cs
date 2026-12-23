@@ -52,6 +52,7 @@ public sealed class AppliedSkills
 
         // Movement and falls.
         GameNames.SkillTags.CrouchMovementSpeed,
+        GameNames.SkillTags.ArmorSpeedCompensation,
         GameNames.SkillTags.EncumberedSprinting,
         GameNames.SkillTags.EncumberedMoveSpeed,
         GameNames.SkillTags.SprintBoostDuration,

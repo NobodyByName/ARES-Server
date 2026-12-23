@@ -76,7 +76,7 @@ public sealed partial class PlayerChannels
     {
         RaidInventory inventory = _member.Inventory;
         return _member.Vitals.Status != PlayerStateStatus.Dead && inventory.Shield is { } worn && inventory.Items.Shields.TryGetValue(worn.AssetIndex, out ShieldDefinition? type)
-            ? ShieldSlowdown.Of(type)
+            ? ShieldSlowdown.Of(type, SkilledCharacter.ShieldSlowdownShare(_member.Skills, _raid.GameData.Settings))
             : ShieldSlowdown.None;
     }
 }

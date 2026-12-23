@@ -1,7 +1,10 @@
+using Ares.Common.Game;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Skills;
 using Ares.Raid.Tests.World.Movement;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -73,6 +76,16 @@ public sealed class ShieldSlowdownTests
     }
 
     [Fact]
+    public void The_skill_leaves_a_share_of_the_slowdown()
+    {
+        ScriptedPlayer session = Wearing(70, out _, out _, PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.ArmorSpeedCompensation)));
+        ShieldSlowdown half = ShieldSlowdown.Of(Shield(70), RaidSettings.DefaultShieldSkillSlowdownPercent / 100.0);
+        Assert.InRange(half.Run, 0.96f, 0.99f);
+        Assert.Equal([(half.Run, half.Sprint)], Speeds(session));
+        Assert.Equal(half, session.Channels.MovementShield);
+    }
+
+    [Fact]
     public void A_light_shield_changes_nothing()
     {
         ScriptedPlayer session = Wearing(40, out _, out _);
@@ -84,13 +97,13 @@ public sealed class ShieldSlowdownTests
     private static ShieldDefinition Shield(double health) => TestGameData.Items.Shields.Values.First(shield => shield.MaxArmorHealth.Equals(health));
 
     // A possessed player who wears the shield with this health, past the spawn-in effect, with its abilities granted.
-    private static ScriptedPlayer Wearing(double health, out uint frame, out double at)
+    private static ScriptedPlayer Wearing(double health, out uint frame, out double at, params SkillRank[] skills)
     {
         ushort index = TestGameData.Items.Shields.First(shield => shield.Value.MaxArmorHealth.Equals(health)).Key;
         long worn = TestGameData.Data.Items.ByAssetId.Values.Single(item => item.UsableIndex == index).AssetId;
         PlayerLoadout loadout = TestGameData.Data.Items.Augments.Where(augment => TestGameData.Items.Definitions.SupportsAugment(augment.AssetId))
             .Select(augment => Loadout(augment.AssetId, worn)).First(candidate => candidate is not null)!;
-        ScriptedPlayer session = new(loadout: loadout);
+        ScriptedPlayer session = new(loadout: loadout with { Skills = skills });
         session.Possess();
         (frame, at) = session.Settle(30, 100);
         at += SpawnInEffect.Seconds;

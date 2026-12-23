@@ -80,6 +80,8 @@ public sealed class CommandLineTests
     [InlineData("--hatch-open-seconds", "0")]
     [InlineData("--overweight-slowdown-percent", "-1")]
     [InlineData("--overweight-slowdown-percent", "91")]
+    [InlineData("--shield-skill-slowdown-percent", "-1")]
+    [InlineData("--shield-skill-slowdown-percent", "101")]
     [InlineData("--start-elapsed-seconds", "-1")]
     [InlineData("--start-elapsed-seconds", "1801")]
     public void Raid_settings_out_of_range_are_rejected(string option, string value)

@@ -217,6 +217,9 @@ public static partial class GameNames
         /// <summary>The skill that speeds up crouched movement (Agile Croucher).</summary>
         public const string CrouchMovementSpeed = "CharacterSkillData.CrouchMovementSpeedMultiplier";
 
+        /// <summary>The skill that makes a shield slow its wearer less (Used To The Weight).</summary>
+        public const string ArmorSpeedCompensation = "CharacterSkillEffect.ArmorSpeedCompensation";
+
         /// <summary>The skill that lets a character sprint far above its carrying limit (Mule's Gallop).</summary>
         public const string EncumberedSprinting = "CharacterSkillEffect.EncumberedSprinting";
 

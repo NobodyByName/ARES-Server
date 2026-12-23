@@ -88,6 +88,9 @@ hatch-open-seconds = 15
 # are; from 30 above it they can also only walk and not jump. Stamina recharges more slowly above the limit too, by the
 # same amount for every value from 1 to 90. 0 turns all effects of carrying too much off, the slower recharge included.
 overweight-slowdown-percent = 25
+# Share of a shield's slowdown that a raider with the skill Used To The Weight still feels, in percent: 0 to 100. 100 makes
+# the skill do nothing, 0 takes the whole slowdown away.
+shield-skill-slowdown-percent = 50
 # Seconds every raid has already run when it starts: 0 to 1800. For trying out the end of a raid: with 1200, raids start
 # with 10 minutes left, and with the sky and the elevators of that time. 0: raids start at their full time.
 raid-start-elapsed-seconds = 0

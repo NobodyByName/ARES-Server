@@ -110,6 +110,7 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
         "--exploit-trap-reset-seconds", Text(launch.Settings.ExploitTrapResetSeconds),
         "--hatch-open-seconds", Text(launch.Settings.HatchOpenSeconds),
         "--overweight-slowdown-percent", Text(launch.Settings.OverweightSlowdownPercent),
+        "--shield-skill-slowdown-percent", Text(launch.Settings.ShieldSkillSlowdownPercent),
         "--start-elapsed-seconds", Text(launch.Settings.StartElapsedSeconds),
         "--console", "json", "--stop-on-input-close",
         // Maps differ in their lightings: a map without this one keeps its own pick.

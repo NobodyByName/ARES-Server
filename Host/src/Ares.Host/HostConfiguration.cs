@@ -108,6 +108,7 @@ public sealed record HostConfiguration
         int exploitTrapResetSeconds = file.GetInt32(HostOptions.ExploitTrapResetSeconds);
         int hatchOpenSeconds = file.GetInt32(HostOptions.HatchOpenSeconds);
         int overweightSlowdownPercent = file.GetInt32(HostOptions.OverweightSlowdownPercent);
+        int shieldSkillSlowdownPercent = file.GetInt32(HostOptions.ShieldSkillSlowdownPercent);
         int raidStartElapsedSeconds = file.GetInt32(HostOptions.RaidStartElapsedSeconds);
         string? gameDataDirectory = file.GetPath(HostOptions.GameDataDirectory);
         string? contentDirectory = file.GetPath(HostOptions.ContentDirectory);
@@ -244,7 +245,7 @@ public sealed record HostConfiguration
 
         AresContent content = AresContent.Load(contentDirectory);
         RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds,
-            overweightSlowdownPercent, raidStartElapsedSeconds);
+            overweightSlowdownPercent, shieldSkillSlowdownPercent, raidStartElapsedSeconds);
         RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
         StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);
@@ -371,7 +372,7 @@ public sealed record HostConfiguration
     }
 
     private static RaidSettings ReadRaidSettings(int lootCullDistance, int extractionSeconds, int extractionReadySeconds, int exploitTrapResetSeconds,
-        int hatchOpenSeconds, int overweightSlowdownPercent, int startElapsedSeconds)
+        int hatchOpenSeconds, int overweightSlowdownPercent, int shieldSkillSlowdownPercent, int startElapsedSeconds)
     {
         if (startElapsedSeconds is < 0 or > RaidSettings.MaxStartElapsedSeconds)
         {
@@ -398,10 +399,16 @@ public sealed record HostConfiguration
             throw new CommandLineException("--overweight-slowdown-percent must be from 0 to 90");
         }
 
+        if (shieldSkillSlowdownPercent is < 0 or > 100)
+        {
+            throw new CommandLineException("--shield-skill-slowdown-percent must be from 0 to 100");
+        }
+
         return extractionSeconds >= 0 && extractionReadySeconds >= 0
             ? new RaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds)
             {
                 OverweightSlowdownPercent = overweightSlowdownPercent,
+                ShieldSkillSlowdownPercent = shieldSkillSlowdownPercent,
                 StartElapsedSeconds = startElapsedSeconds,
             }
             : throw new CommandLineException("--extraction-seconds and --extraction-ready-seconds must be 0 or more");

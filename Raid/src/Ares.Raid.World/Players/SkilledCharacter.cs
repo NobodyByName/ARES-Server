@@ -1,3 +1,4 @@
+using Ares.Common.Game;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Movement;
@@ -49,6 +50,19 @@ public static class SkilledCharacter
             FastLandingRecovery = skills.Has(GameNames.SkillTags.FallRecoveryDuration),
             KeepsFlow = skills.Has(GameNames.SkillTags.FlowState),
         };
+    }
+
+    /// <summary>
+    /// The share of its shield's slowdown the character feels. The game data holds no value for the skill, so it is a setting.
+    /// </summary>
+    /// <param name="skills">The player's skills.</param>
+    /// <param name="settings">The raid's settings.</param>
+    /// <returns>The share, from 0 to 1.</returns>
+    public static double ShieldSlowdownShare(CharacterSkills skills, RaidSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(skills);
+        ArgumentNullException.ThrowIfNull(settings);
+        return skills.Has(GameNames.SkillTags.ArmorSpeedCompensation) ? settings.ShieldSkillSlowdownPercent / 100.0 : 1;
     }
 
     /// <summary>What falls do to the character.</summary>
