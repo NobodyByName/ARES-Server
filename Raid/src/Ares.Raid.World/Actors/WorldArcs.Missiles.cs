@@ -124,6 +124,31 @@ public sealed partial class WorldArcs
     private readonly List<WorldMissile> _missiles = [];
     private int _missilesFired;
 
+    // The kinds of ARC that fire missiles among the first so many ARCs of the raid.
+    private readonly List<(ArcClass Class, ArcWeapon Weapon)> _launchers = [];
+    private int _launchersLookedAt;
+
+    /// <summary>
+    /// The kinds of ARC that fire missiles and were in the raid so far, each with its weapon, in the order they first came.
+    /// Each ARC is looked at once, however often this is asked.
+    /// </summary>
+    public IReadOnlyList<(ArcClass Class, ArcWeapon Weapon)> Launchers
+    {
+        get
+        {
+            for (; _launchersLookedAt < _arcs.Count; _launchersLookedAt++)
+            {
+                ArcClass arc = _arcs[_launchersLookedAt].Class;
+                if (Shooting?.Weapon(arc) is { Missile: not null } weapon && _launchers.TrueForAll(launcher => launcher.Class != arc))
+                {
+                    _launchers.Add((arc, weapon));
+                }
+            }
+
+            return _launchers;
+        }
+    }
+
     /// <summary>The missiles in flight and those that ended a moment ago, in the order they were fired.</summary>
     public IReadOnlyList<WorldMissile> Missiles => _missiles;
 

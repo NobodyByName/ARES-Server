@@ -1,3 +1,4 @@
+using Ares.Common.GameData;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
@@ -105,20 +106,18 @@ internal sealed class PlayerMissiles : IPlayerFamily
     // Names the class defaults of the missiles the raid's ARCs fire.
     private void NameClasses(RaidWorld raid, ReliableSender sender)
     {
-        foreach (WorldArc arc in raid.Arcs.All)
+        foreach ((ArcClass launcher, ArcWeapon weapon) in raid.Arcs.Launchers)
         {
-            if (arc.Destroyed || raid.Arcs.Shooting?.Weapon(arc.Class) is not { Missile: not null } weapon)
-            {
-                continue;
-            }
-
             ulong archetype = raid.ArcProjectiles.Default(weapon.Ability.ProjectileClass);
-            if (!_exports.ContainsKey(archetype))
+            if (!_exports.ContainsKey(archetype) && InRaid(raid.Arcs, launcher))
             {
                 _exports[archetype] = sender.Queue(Bunches.Exports(raid.ArcProjectiles.Exports, [archetype]));
             }
         }
     }
+
+    // Whether the raid has an ARC of a kind now. Only asked until the client has the name.
+    private static bool InRaid(WorldArcs arcs, ArcClass kind) => arcs.All.Any(arc => !arc.Destroyed && arc.Class == kind);
 
     private static bool Relevant(IPlayerChannelsContext player, WorldMissile missile) =>
         ArcRoutes.Distance(missile.Location, player.RelevancePosition) <= ArcMissiles.NetCullDistance;

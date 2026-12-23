@@ -110,6 +110,41 @@ public sealed class PlayerMissileTests
         Assert.DoesNotContain(session.Sent, bunch => bunch.PackageExports && Roots(bunch).Contains(archetype));
     }
 
+    [Fact]
+    public void A_missile_s_class_is_named_once_and_only_while_an_arc_that_fires_it_is_in_the_raid()
+    {
+        (ScriptedPlayer early, WorldArc arc, double at) = Ready();
+        Vector3D place = arc.Location;
+        Assert.Equal(1, Named(early));
+        Assert.Equal(1, early.Raid.Arcs.DespawnAll());
+
+        // The raid had a Rocketeer, but has none when this player comes.
+        ScriptedPlayer late = new(early, 43);
+        late.Possess();
+        (_, at) = late.Settle(30, at);
+        Assert.Equal(0, Named(late));
+
+        // Two new ones, among other ARCs: the late player gets the name, the early one still has it.
+        early.Raid.Arcs.Spawn(Arcs.Wasp, place, default);
+        early.Raid.Arcs.Spawn(Arcs.Rocketeer, place with { X = place.X + 2000 }, default);
+        early.Raid.Arcs.Spawn(Arcs.Rocketeer, place with { X = place.X - 2000 }, default);
+        for (int step = 0; step < 5; step++)
+        {
+            early.Service(at += 0.1);
+            late.Service(at);
+        }
+
+        Assert.Equal((1, 1), (Named(early), Named(late)));
+        Assert.Equal(Arcs.Rocketeer, Assert.Single(early.Raid.Arcs.Launchers).Class);
+    }
+
+    // How often a client was sent the name of the Rocketeer's missile.
+    private static int Named(ScriptedPlayer session)
+    {
+        ulong archetype = session.Raid.ArcProjectiles.Default(Launcher.Ability.ProjectileClass);
+        return session.Sent.Count(bunch => bunch.PackageExports && Roots(bunch).Contains(archetype));
+    }
+
     // A client that has a Rocketeer nearby.
     private static (ScriptedPlayer Session, WorldArc Arc, double At) Ready()
     {
