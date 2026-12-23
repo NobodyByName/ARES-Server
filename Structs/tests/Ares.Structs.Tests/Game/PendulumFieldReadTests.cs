@@ -1,4 +1,5 @@
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Structs.Tests.Game;
@@ -45,6 +46,31 @@ public sealed class PendulumFieldReadTests
         Assert.Equal(30UL, BitConverter.ToUInt64(codec.ReadValue(reader, 1, new byte[8])));
         Assert.NotEqual(0UL, BitConverter.ToUInt64(codec.ReadValue(reader, 1, new byte[8])));
         Assert.Equal(0, reader.Remaining);
+    }
+
+    [Fact]
+    public void A_known_name_is_written_as_its_text_and_read_back()
+    {
+        PendulumNameField field = new(0, Both);
+        PendulumCodec codec = Codec(field);
+        byte[] none = new byte[24];
+        foreach (string attack in GameNames.MeleeAttackTags.All)
+        {
+            byte[] value = codec.Value(1, [new PendulumIntegerValue(0, PendulumNames.Value(attack))]);
+            Assert.Equal(PendulumNames.Value(attack), PendulumCodec.Integer(field, value));
+            BitWriter writer = new();
+            codec.WriteValue(writer, 1, value, none);
+            codec.WriteValue(writer, 1, value, value);
+            codec.WriteValue(writer, 1, none, value);
+
+            BitReader reader = new(writer.ToArray(), writer.Length);
+            Assert.Equal(value, codec.ReadValue(reader, 1, none));
+            Assert.Equal(value, codec.ReadValue(reader, 1, value));
+            Assert.Equal(none, codec.ReadValue(reader, 1, value));
+            Assert.Equal(0, reader.Remaining);
+        }
+
+        Assert.Throws<InvalidPacketException>(() => codec.WriteValue(new BitWriter(), 1, codec.Value(1, [new PendulumIntegerValue(0, PendulumNames.Value("Unlisted"))]), none));
     }
 
     [Fact]

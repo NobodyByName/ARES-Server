@@ -141,6 +141,7 @@ public sealed class PendulumCodec
             PendulumBitField bit => buffer[bit.Offset] & 1UL,
             PendulumBoundedField bounded => PendulumLayout.Get(buffer, bounded.Offset, bounded.Width),
             PendulumObjectField objectField => PendulumLayout.Get(buffer, objectField.Offset, sizeof(uint)),
+            PendulumNameField name => PendulumLayout.Get(buffer, name.Offset, 8),
             _ => throw new InvalidPacketException("Not an integer field"),
         };
     }
@@ -594,9 +595,14 @@ public sealed class PendulumCodec
 
                     break;
                 case PendulumNameField name:
-                    writer.WriteBit(PendulumLayout.Get(value, name.Offset, 8) == PendulumLayout.Get(baseline, name.Offset, 8)
-                        ? false
-                        : throw new InvalidPacketException("Changed name values are not supported"));
+                    ulong newName = PendulumLayout.Get(value, name.Offset, 8);
+                    bool renamed = newName != PendulumLayout.Get(baseline, name.Offset, 8);
+                    writer.WriteBit(renamed);
+                    if (renamed)
+                    {
+                        PendulumNames.Name(newName).Write(writer);
+                    }
+
                     break;
                 case PendulumQuaternionField quaternion:
                     WriteQuaternion(writer, value, baseline, quaternion);
@@ -690,8 +696,7 @@ public sealed class PendulumCodec
         return id | (outer << 32);
     }
 
-    // A name as the engine sends it: a built-in name's packed index, or its text and number. Kept as the built-in
-    // index, or as a hash of the text and number with the top bit set (ARES never sends names, it only reads them).
+    // A name as the engine sends it: a built-in name's packed index, or its text and number (PendulumNames has the value kept).
     private static ulong ReadName(BitReader reader)
     {
         if (reader.ReadBit())
@@ -700,14 +705,7 @@ public sealed class PendulumCodec
         }
 
         string text = reader.ReadString();
-        uint number = (uint)reader.ReadBits(32);
-        ulong hash = 14695981039346656037UL;
-        foreach (char character in text.AsSpan())
-        {
-            hash = (hash ^ character) * 1099511628211UL;
-        }
-
-        return ((hash ^ number) * 1099511628211UL) | (1UL << 63);
+        return PendulumNames.Value(text, (uint)reader.ReadBits(32));
     }
 
     private static void ReadQuaternion(BitReader reader, byte[] data, PendulumQuaternionField field)

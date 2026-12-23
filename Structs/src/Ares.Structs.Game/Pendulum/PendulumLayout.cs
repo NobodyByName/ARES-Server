@@ -89,6 +89,9 @@ internal static class PendulumLayout
             case PendulumObjectField objectField:
                 Put(buffer, objectField.Offset, 8, value);
                 break;
+            case PendulumNameField name:
+                Put(buffer, name.Offset, 8, value);
+                break;
             default:
                 throw new InvalidPacketException("Integer value for a non-integer field");
         }
