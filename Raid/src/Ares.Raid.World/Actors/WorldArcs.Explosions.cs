@@ -22,8 +22,8 @@ public sealed partial class WorldArcs
     public ArcSelfDestructData? SelfDestructs { get; init; }
 
     // The self-destruct of a new ARC: none for one that does not blow itself up.
-    private ArcSelfDestruct? SelfDestructOf(ArcClass arc, ArcFireLog log) => SelfDestructs?.Of(arc) is var (explosion, profile)
-        ? new ArcSelfDestruct(explosion, arc.TurretStates[explosion.StateMachineClass], profile, log)
+    private ArcSelfDestruct? SelfDestructOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) => SelfDestructs?.Of(arc) is var (explosion, profile)
+        ? new ArcSelfDestruct(explosion, arc.TurretStates[explosion.StateMachineClass], profile, log) { Sequence = sequence }
         : null;
 
     // Moves on the self-destruct of every ARC that has one, then sets off those that ran out.
@@ -42,7 +42,7 @@ public sealed partial class WorldArcs
             ArcPerception perception = Perception(arc);
             Vector3D at = Pose(arc).Location;
             Vector3D? target = perception.Alertness == ArcAiState.Combat ? perception.TargetLocation ?? perception.LastKnownLocation : null;
-            ArcSelfDestructSituation situation = new(health.Life == ArcLife.Dead, ArcExplosionRules.Works(selfDestruct.Explosion, health.Health),
+            ArcSelfDestructSituation situation = new(health.Life == ArcLife.Dead, motion.Ram is not { Busy: true } && ArcExplosionRules.Works(selfDestruct.Explosion, health.Health),
                 target is null ? 0 : perception.Target, perception.LastKnownTime, target is { } place ? ArcRoutes.Distance(at, place) : double.PositiveInfinity, target ?? at);
             bool waited = selfDestruct.Phase == ArcSelfDestructPhase.Idle;
             if (selfDestruct.Update(now, situation))

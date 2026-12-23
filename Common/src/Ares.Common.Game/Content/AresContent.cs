@@ -158,6 +158,7 @@ public sealed class AresContent
         Dictionary<ArcClass, ArcShootingProfile> shooting = [];
         Dictionary<ArcClass, ArcFlameProfile> flame = [];
         Dictionary<ArcClass, ArcPounceProfile> pounce = [];
+        Dictionary<ArcClass, ArcRamProfile> ram = [];
         Dictionary<ArcClass, ArcReinforcementProfile> reinforcement = [];
         foreach (ArcClass arc in Arcs.All)
         {
@@ -203,6 +204,11 @@ public sealed class AresContent
                 flame[arc] = ArcFlameContent.Profile(arc.Name, burner, problem => Invalid(file, problem));
             }
 
+            if (document.Ram is { } charge)
+            {
+                ram[arc] = ArcRollingContent.Ram(arc.Name, charge, problem => Invalid(file, problem));
+            }
+
             if (document.SelfDestruct is { } trigger)
             {
                 selfDestruct[arc] = ArcRollingContent.SelfDestruct(arc.Name, trigger, problem => Invalid(file, problem));
@@ -221,6 +227,7 @@ public sealed class AresContent
         (ArcGround, ArcSelfDestruct) = (ground.AsReadOnly(), selfDestruct.AsReadOnly());
         ArcFlame = flame.AsReadOnly();
         ArcPounce = pounce.AsReadOnly();
+        ArcRam = ram.AsReadOnly();
         ArcReinforcement = reinforcement.AsReadOnly();
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), damage, problem => Invalid(ArcDamageFile, problem));
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
@@ -435,6 +442,9 @@ public sealed class AresContent
 
     /// <summary>When and how each crawling ARC jumps at its target and holds on to it.</summary>
     public IReadOnlyDictionary<ArcClass, ArcPounceProfile> ArcPounce { get; }
+
+    /// <summary>When and how fast each ARC that charges at its target does so.</summary>
+    public IReadOnlyDictionary<ArcClass, ArcRamProfile> ArcRam { get; }
 
     /// <summary>When each ARC that blows itself up does so.</summary>
     public IReadOnlyDictionary<ArcClass, ArcSelfDestructProfile> ArcSelfDestruct { get; }

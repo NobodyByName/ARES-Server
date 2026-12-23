@@ -39,7 +39,8 @@ public sealed record ArcBlastHits(IReadOnlyList<ArcBlastPlayerHit> Players, IRea
 /// Works out whom an explosion reaches in one raid's world, and whom a ball runs into, and changes nothing. The blast is a sphere: it reaches a player
 /// or an ARC whose body the sphere touches, unless the world's collision stands between it and every point of the body it
 /// looks at. A player takes the share for the distance to the middle of the body, an ARC the one for the distance to its
-/// surface.
+/// surface. A blast that starts from a ball (<see cref="BlastSource"/>) reaches a player who is only half covered with
+/// less.
 /// </summary>
 /// <param name="collision">The raid's collision; without, nothing shields from a blast.</param>
 /// <param name="standing">The capsule of a standing character.</param>
@@ -52,6 +53,12 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
 
     // From this many degrees up or down on, a body counts as right above or below the blast.
     private const double SteepDegrees = 70;
+
+    // What each line from a blast that starts from a ball counts, and the share of a body's radius they go to.
+    private const double MiddleShare = 0.5;
+    private const double HeadShare = 0.3;
+    private const double OtherShare = 0.2;
+    private const double LooksWithin = 0.92;
 
     /// <summary>Whom an explosion hits.</summary>
     /// <param name="explosion">The explosion.</param>
@@ -71,8 +78,14 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
             double halfHeight = HalfHeight(player);
             Double3 centre = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
             double share = ArcExplosionRules.Share(explosion.Area, Nearest(from, centre, standing.Radius, halfHeight), (centre - from).Length());
-            if (ArcExplosionRules.PlayerHit(explosion, share) is { } hit
-                && (!explosion.Area.Occluded || Reaches(from, centre, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex)))
+            if (share > 0 && explosion.Area.Occluded)
+            {
+                share *= explosion.Area.Source is { } source
+                    ? Uncovered(from, source, centre, standing.Radius, halfHeight)
+                    : Reaches(from, centre, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex) ? 1 : 0;
+            }
+
+            if (ArcExplosionRules.PlayerHit(explosion, share) is { } hit)
             {
                 playerHits.Add(new ArcBlastPlayerHit(player.Target, share, hit, Direction(from, centre)));
             }
@@ -118,6 +131,38 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
         return null;
     }
 
+    /// <summary>The players a ball that charges runs into: those it touches where it is or where it gets to, with nothing between them.</summary>
+    /// <param name="from">The ball's middle, in world centimetres.</param>
+    /// <param name="to">Where its middle gets to.</param>
+    /// <param name="radius">Its radius, in centimetres.</param>
+    /// <param name="players">The players in the raid.</param>
+    /// <param name="hits">Takes each player's target component and the middle of their body.</param>
+    public void Ram(Vector3D from, Vector3D to, double radius, IReadOnlyList<ArcSensedPlayer> players, ICollection<(ulong Target, Vector3D Middle)> hits)
+    {
+        ArgumentNullException.ThrowIfNull(players);
+        ArgumentNullException.ThrowIfNull(hits);
+        Double3 start = Double3.From(from);
+        Double3 way = Double3.From(to) - start;
+        double squared = way.LengthSquared();
+        foreach (ArcSensedPlayer player in players)
+        {
+            if (player.Status is not (PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
+            {
+                continue;
+            }
+
+            double halfHeight = HalfHeight(player);
+            Double3 middle = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
+            double along = squared > 0 ? Math.Clamp(Double3.Dot(middle - start, way) / squared, 0, 1) : 0;
+            Double3 ball = start + (way * along);
+            if (Nearest(ball, middle, standing.Radius, halfHeight) <= radius
+                && (collision is null || Reaches(ball, middle, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Simple)))
+            {
+                hits.Add((player.Target, middle.ToVector3D()));
+            }
+        }
+    }
+
     private double HalfHeight(ArcSensedPlayer player) => HalfHeight(standing, player);
 
     /// <summary>Half the height of a player's capsule in their stance.</summary>
@@ -136,6 +181,30 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
         double half = Math.Max(halfHeight - radius, 0);
         Double3 axis = centre with { Z = Math.Clamp(from.Z, centre.Z - half, centre.Z + half) };
         return Math.Max((axis - from).Length() - radius, 0);
+    }
+
+    // The share of a blast from a ball that reaches a character: what each clear line from the ball to the body adds, whose
+    // middle counts most and whose head more than the rest. One that touches the ball is not covered at all.
+    private double Uncovered(Double3 from, BlastSource source, Double3 centre, double radius, double halfHeight)
+    {
+        Double3 toward = centre - from;
+        if (collision is null || toward.Length() <= source.Radius + radius)
+        {
+            return 1;
+        }
+
+        double flat = Math.Sqrt((toward.X * toward.X) + (toward.Y * toward.Y));
+        Double3 side = flat > 0 ? new Double3(toward.Y / flat, -toward.X / flat, 0) : new Double3(0, 1, 0);
+        double wide = radius * LooksWithin;
+        Double3 high = new(0, 0, halfHeight - radius + wide);
+        double clear = (Open(from, centre) ? MiddleShare : 0)
+            + (Open(from + new Double3(0, 0, source.Radius * source.Top), centre + high) ? HeadShare : 0)
+            + (Open(from - new Double3(0, 0, source.Radius * source.Bottom), centre - high) ? OtherShare : 0)
+            + (Open(from + (side * (source.Radius * source.Side)), centre + (side * wide)) ? OtherShare : 0)
+            + (Open(from - (side * (source.Radius * source.Side)), centre - (side * wide)) ? OtherShare : 0);
+        return Math.Min(clear, 1);
+
+        bool Open(Double3 at, Double3 to) => Clear(at, to, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex);
     }
 
     // Whether a line from the blast to any of the body's points is clear.

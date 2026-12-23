@@ -24,7 +24,7 @@ internal enum ArcAbilityPhase
     /// <summary>Winding up, which is the warning.</summary>
     WindingUp,
 
-    /// <summary>Wound up; the ability starts on its next update.</summary>
+    /// <summary>Wound up; the ability starts once it has waited, on its next update at the earliest.</summary>
     Ready,
 
     /// <summary>The ability started; whether it works is told on the next update.</summary>
@@ -50,7 +50,8 @@ internal enum ArcAbilityPhase
 /// <param name="windDownSeconds">Seconds it winds down.</param>
 /// <param name="sequence">The ARC's sequence.</param>
 /// <param name="log">The ARC's log.</param>
-internal sealed class ArcAbilityRun(ArcAbility ability, double windUpSeconds, double windDownSeconds, ArcCapabilitySequence sequence, ArcFireLog log)
+/// <param name="readySeconds">Seconds it waits wound up before its ability starts.</param>
+internal sealed class ArcAbilityRun(ArcAbility ability, double windUpSeconds, double windDownSeconds, ArcCapabilitySequence sequence, ArcFireLog log, double readySeconds = 0)
 {
     // An update this little before a delay is over counts, so that a delay of whole updates never takes one more.
     private const double TimeTolerance = 0.005;
@@ -100,7 +101,7 @@ internal sealed class ArcAbilityRun(ArcAbility ability, double windUpSeconds, do
             case ArcAbilityPhase.WindingUp when Passed(now, windUpSeconds):
                 Enter(now, ArcAbilityPhase.Ready, ability.States.Ready);
                 break;
-            case ArcAbilityPhase.Ready:
+            case ArcAbilityPhase.Ready when Passed(now, readySeconds):
                 Enter(now, ArcAbilityPhase.Active, ability.States.Active);
                 return true;
             case ArcAbilityPhase.Active:

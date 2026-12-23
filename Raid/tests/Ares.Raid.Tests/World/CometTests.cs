@@ -1,0 +1,254 @@
+using System.Numerics;
+using Ares.Common.Game.Players;
+using Ares.Common.Maps;
+using Ares.Raid.Tests.World.Collision;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
+
+namespace Ares.Raid.Tests.World;
+
+/// <summary>A Comet on a floor among scripted players, through the raid's ARCs.</summary>
+public sealed class CometTests
+{
+    private const double Step = 1.0 / 30;
+    private const ulong Target = 0x5151;
+    private const double FloorHeight = 500;
+
+    private static readonly Vector3D s_place = new(100000, 100000, FloorHeight + 60);
+    private static readonly Vector3D s_feet = new(101200, 100000, FloorHeight);
+
+    [Fact]
+    public void It_drops_to_the_floor_and_notices_a_player_near_it()
+    {
+        Yard yard = new();
+        yard.Run(2);
+        Assert.InRange(yard.Pose.Location.Z, FloorHeight + 50, FloorHeight + 56);
+
+        yard.Player(yard.Pose.Location with { X = yard.Pose.Location.X + 400, Z = FloorHeight });
+        yard.Until(() => yard.Arcs.Perception(yard.Arc).Alertness == ArcAiState.Combat, 10);
+    }
+
+    [Fact]
+    public void In_combat_it_stops_winds_up_and_rams_its_target_once()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        yard.Player(s_feet);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(CometAbilities.Ram.States.WindUp), 3);
+        double wound = yard.Now;
+        yard.Run(1);
+        Assert.InRange(Speed(yard.Pose.Velocity), 0, 30);
+        Assert.Empty(yard.Rams);
+
+        yard.Until(() => yard.States().Contains(CometAbilities.Ram.States.Active), 2);
+        Assert.InRange(yard.Now - wound, 1.5, 1.7);
+        yard.Until(() => yard.Rams.Count > 0, 1.6);
+
+        // It hits with its full reach, as hard as it is fast.
+        ArcRamLanding ram = Assert.Single(yard.Rams);
+        Assert.Equal((yard.Arc.Index, Target), (ram.Arc.Index, ram.Target));
+        PlayerDamagePart damage = Assert.Single(ram.Hit.Damage);
+        Assert.Equal(ArcDamageType.Blunt, damage.Type);
+        Assert.InRange(damage.Amount, 30, 40);
+        yard.Run(1);
+        Assert.Single(yard.Rams);
+        AbilityStates states = CometAbilities.Ram.States;
+        Assert.Equal([states.WindUp, states.Ready, states.Active, states.Success, states.Ending, states.WindDown],
+            yard.States().Where(state => state.Levels[0] == states.WindUp.Levels[0]));
+        Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Name == WorldArcs.RamEventName && entry.Entry.Contains("hitting 1 players", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_player_who_steps_aside_is_missed_by_the_charge()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        yard.Player(s_feet);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(CometAbilities.Ram.States.Active), 5);
+        yard.Players.Clear();
+        yard.Player(s_feet with { Y = s_feet.Y + 700 });
+        yard.Until(() => yard.States().Contains(CometAbilities.Ram.States.WindDown), 3);
+        Assert.Empty(yard.Rams);
+        Assert.InRange(yard.Pose.Location.Y, s_place.Y - 100, s_place.Y + 100);
+    }
+
+    [Fact]
+    public void It_does_not_charge_when_something_is_in_its_way()
+    {
+        // Too low to hide the player, too high to roll over.
+        Yard yard = new((new Vector3D(100600, 100000, FloorHeight), new Vector3(20, 400, 100)));
+        yard.Run(1);
+        yard.Player(s_feet);
+        yard.Fight();
+        yard.Run(2);
+        Assert.DoesNotContain(CometAbilities.Ram.States.WindUp, yard.States());
+    }
+
+    [Fact]
+    public void Beside_its_target_it_blows_itself_up()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        yard.Player(s_feet with { X = s_place.X + 200 });
+        yard.Fight();
+        yard.Until(() => yard.States().Any(), 5);
+        double started = yard.Now;
+        yard.Until(() => yard.Arcs.IsWreck(yard.Arc), 5);
+
+        // Wound up for a second, then half a second more, then its timer.
+        Assert.InRange(yard.Now - started, 1.55, 1.75);
+        TurretStates states = CometAbilities.SelfDestruct;
+        Assert.Equal([states.Windup, states.Ready, states.Shot, states.Wait, states.PatternEnd], yard.States());
+        ArcBlastLanding blast = Assert.Single(yard.Blasts);
+        Assert.InRange(blast.Player.Hit.Damage.Sum(part => part.Amount), 55, 75);
+        Assert.Equal(CometArc.CenterAxisPartId, Assert.Single(ArcExplosions.Read(yard.Arcs.State(yard.Arc)[CometArc.ExplosionsSlot].Value).Explosions).AffectedPartId);
+        yard.Run(5);
+        Assert.Single(yard.Blasts);
+    }
+
+    [Fact]
+    public void After_its_charge_it_goes_after_its_target_and_blows_itself_up()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        yard.Player(s_feet);
+        yard.Fight();
+        yard.Until(() => yard.Arcs.IsWreck(yard.Arc), 20);
+        Assert.Single(yard.Rams);
+        Assert.Single(yard.Blasts);
+    }
+
+    [Fact]
+    public void Shot_down_while_it_charges_it_neither_hits_nor_goes_off()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        yard.Player(s_feet);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(CometAbilities.Ram.States.Active), 5);
+        Assert.True(yard.Arcs.Kill(yard.Arc));
+        yard.Run(5);
+
+        Assert.True(yard.Arcs.IsWreck(yard.Arc));
+        Assert.True(yard.Arcs.WreckAtRest(yard.Arc));
+        Assert.Empty(yard.Rams);
+        Assert.Empty(yard.Blasts);
+    }
+
+    [Fact]
+    public void Its_facing_is_told_once()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        yard.Player(s_feet);
+        yard.Fight();
+        yard.Run(1);
+        Assert.Equal(CometArc.CenterAxisPartId, Assert.Single(ArcPartFacing.Read(yard.Arcs.State(yard.Arc)[CometArc.Class.Blackboard.TurretAimSlot].Value)).PartId);
+        ArcAnimations animations = ArcAnimations.Read(yard.Arcs.State(yard.Arc)[CometArc.AnimationsSlot].Value);
+        Assert.Equal(ArcAnimationPlayMode.Forward, animations.Animations[CometArc.CombatAnimation].PlayMode);
+    }
+
+    [Fact]
+    public void Its_charge_hurts_the_player_it_hits()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        session.Settle(30, 100);
+        WorldArc comet = session.Raid.Arcs.Spawn(Arcs.Comet, s_place, default)!;
+        double before = session.Member.Vitals.Health + session.Member.Vitals.Shield.Health;
+        PlayerHit hit = new([new PlayerDamagePart(ArcDamageType.Blunt, 40)], Zone: null);
+
+        Assert.NotNull(session.Raid.ApplyArcRam(new ArcRamLanding(comet, session.Player.AiTarget, s_place, s_feet, hit)));
+        Assert.True(session.Member.Vitals.Health + session.Member.Vitals.Shield.Health < before);
+        Assert.Null(session.Raid.ApplyArcRam(new ArcRamLanding(comet, 0xdead, s_place, s_feet, hit)));
+    }
+
+    private static double Speed(Vector3D velocity) => ArcRoutes.Distance(default, velocity);
+
+    // A large floor with a Comet on it, the raid clock advanced a frame at a time.
+    private sealed class Yard
+    {
+        private int _frame;
+
+        public Yard(params (Vector3D At, Vector3 Half)[] walls)
+        {
+            ScriptedPlayer session = new();
+            CollisionWorld floor = Floor(walls);
+            Arcs = new WorldArcs(session.Raid.State.Replication, session.Raid.Imports, TestGameData.Raid.ArcMovement, floor, TestGameData.Raid.ArcDamage, 0,
+                TestGameData.Raid.ArcAwareness)
+            {
+                Players = () => Players,
+                GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
+                SelfDestructs = new ArcSelfDestructData(TestGameData.Raid.ArcSelfDestruct, TestGameData.Raid.Data.ArcExplosions.ByClass),
+                Rams = new ArcRamData(TestGameData.Raid.ArcRam, TestGameData.Raid.Data.ArcRams.ByClass),
+                Blast = new ArcBlast(floor, PlayerStartCapsule.Group),
+                BlastLanded = Blasts.Add,
+                RamLanded = Rams.Add,
+            };
+            Arc = Arcs.Spawn(Structs.Game.Enemies.Arcs.Comet, s_place, default)!;
+        }
+
+        public WorldArcs Arcs { get; }
+
+        public WorldArc Arc { get; }
+
+        public List<ArcSensedPlayer> Players { get; } = [];
+
+        public List<ArcBlastLanding> Blasts { get; } = [];
+
+        public List<ArcRamLanding> Rams { get; } = [];
+
+        public double Now => _frame * Step;
+
+        public ArcPose Pose => Arcs.Pose(Arc);
+
+        public void Fight() => Assert.True(Arcs.ForceAlertness(Arc, new ArcForcedAlertness(ArcAiState.Combat, Target)));
+
+        public void Player(Vector3D feet) =>
+            Players.Add(new ArcSensedPlayer(Target, feet, default, CharacterStance.Stand, false, LocoMode.Still, null) { Status = PlayerStateStatus.Alive });
+
+        public IEnumerable<CapabilityStatePath> States() =>
+            Arcs.FireLog(Arc).Since(0).OfType<ArcCapabilityStatesMessage>().SelectMany(message => message.States.Select(state => state.State));
+
+        public void Run(double seconds) => Until(() => false, seconds, required: false);
+
+        public void Until(Func<bool> done, double seconds, bool required = true)
+        {
+            for (int end = _frame + (int)Math.Round(seconds / Step); _frame < end;)
+            {
+                _frame++;
+                Arcs.Advance(_frame * Step);
+                if (done())
+                {
+                    return;
+                }
+            }
+
+            Assert.False(required, $"not reached within {seconds} s");
+        }
+
+        private static CollisionWorld Floor((Vector3D At, Vector3 Half)[] walls)
+        {
+            MapCollisionBuilder builder = SyntheticMaps.Builder();
+            int cell = builder.AddCell("/Game/Cell", []);
+            builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))])), cell,
+                SyntheticMaps.At((float)s_place.X, (float)s_place.Y, (float)FloorHeight - 10), CollisionChannelMask.Of(GameCollisionChannels.Minion));
+            for (int index = 0; index < walls.Length; index++)
+            {
+                (Vector3D at, Vector3 half) = walls[index];
+                builder.AddPlacement(builder.AddBody(SyntheticMaps.Body($"/Game/Test/SM_Wall{index}.SM_Wall{index}", boxes: [SyntheticMaps.Box(half)])), cell,
+                    SyntheticMaps.At((float)at.X, (float)at.Y, (float)at.Z), CollisionChannelMask.Of(GameCollisionChannels.Minion));
+            }
+
+            return new CollisionWorld(builder.Build());
+        }
+    }
+}

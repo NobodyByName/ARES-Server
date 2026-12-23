@@ -132,6 +132,19 @@
         { "item": "DA_Item_Salvage_ARCMemoryCard", "weight": 0.1 }
       ]
     },
+    "DA_EnemyType_Rollbot_Boom": {
+      "guaranteed": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Core" },
+        { "item": "DA_Item_Salvage_CometPart" }
+      ],
+      "extraStacks": { "min": 1, "max": 2 },
+      "extra": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Metal" },
+        { "item": "DA_Item_Salvage_Chemicals", "amount": { "min": 3, "max": 6 } },
+        { "item": "DA_Item_Salvage_AdvancedARCPowercell", "weight": 0.5 },
+        { "item": "DA_Item_Salvage_ARCMemoryCard", "weight": 0.1 }
+      ]
+    },
     "DA_EnemyType_Tick": {
       "guaranteed": [
         { "item": "DA_Item_Salvage_Mat_ARC_Core" },

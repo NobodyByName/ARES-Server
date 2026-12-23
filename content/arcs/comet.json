@@ -1,0 +1,128 @@
+{
+  "rolling": {
+    "bodyRadius": 52,
+    "mass": 250,
+    "hitMultipliers": { "verySmall": 1, "small": 0.6, "medium": 0.25, "heavy": 0.18, "veryHeavy": 0.1 },
+    "knockSeconds": 0.4,
+    "linearDamping": 0.02,
+    "angularDamping": 0.2,
+    "bounciness": 0.15,
+    "maxSlope": 50,
+    "stepHeight": 45,
+    "turnRate": 3.2,
+    "grip": 1000,
+    "minTurnFactor": 0.1,
+    "wheel": {
+      "friction": 0.9,
+      "driveGain": 1.75,
+      "effortGain": 3,
+      "slopeAssist": 0.25,
+      "slowAngle": 20,
+      "spotTurnAngle": 45,
+      "pushHeight": 63,
+      "balanceSeconds": 0.12,
+      "balanceRate": 2.4,
+      "balanceLag": 0.015,
+      "looseLean": 12,
+      "looseSeconds": 4,
+      "stopSpring": 35,
+      "stopDamping": 7.6
+    },
+    "head": {
+      "turnRate": 360,
+      "flipAngle": 100,
+      "flipSpeed": 75,
+      "easeSeconds": 0.1,
+      "forwardTip": 8,
+      "swaySeconds": 0.9,
+      "swayDamping": 0.2,
+      "tip": 12,
+      "tipSeconds": 0.12
+    },
+    "slopeFactors": [
+      { "degrees": -45, "factor": 0.897 },
+      { "degrees": -28, "factor": 0.937 },
+      { "degrees": -15, "factor": 1 },
+      { "degrees": 5, "factor": 1 },
+      { "degrees": 10, "factor": 0.95 },
+      { "degrees": 25, "factor": 0.9 },
+      { "degrees": 40, "factor": 0.8 }
+    ],
+    "idle": { "speed": 360, "acceleration": 700, "braking": 600 },
+    "alert": { "speed": 1000, "acceleration": 1200, "braking": 600 },
+    "chase": { "speed": 1000, "acceleration": 2000, "braking": 600 },
+    "stopBraking": 700,
+    "roam": { "radius": 2000, "minDistance": 300, "maxSeconds": 20, "minPauseSeconds": 5, "maxPauseSeconds": 10 },
+    "search": { "radius": 1000, "lookSeconds": 3, "turnSeconds": 1 },
+    "maxIdleDrop": 100,
+    "maxChaseDrop": 400,
+    "stuckSeconds": 3,
+    "replanSeconds": 0.5,
+    "contact": { "radius": 62, "avoidRadius": 0, "avoidLookAhead": 400, "avoidSeconds": 1.5, "upBias": 0.42, "bounciness": 0.4, "knockSpeed": 100 }
+  },
+  "awareness": {
+    "sightRange": 4250,
+    "combatSightRange": 4675,
+    "sightHalfAngles": { "idle": 104, "alert": 180, "combat": 180 },
+    "sight": {
+      "interval": 0.1,
+      "gains": [
+        { "within": 2000, "perSecond": 85 },
+        { "within": 4000, "perSecond": 40 }
+      ],
+      "frontHalfAngle": 35,
+      "peripheralFactor": 0.1,
+      "visibility": {
+        "still": 0.85,
+        "moving": 3.0,
+        "stillSpeed": 50,
+        "speedRange": 500,
+        "crouchedStill": 0.6,
+        "crouchedMoving": 0.8,
+        "spawnRampSeconds": 45
+      },
+      "concealmentLength": 200,
+      "targetHeights": { "standing": 150, "crouched": 90 },
+      "instantIdentifyRadius": 500,
+      "trackRange": 5500
+    },
+    "hearing": {
+      "ranges": { "crouchWalk": 800, "walk": 1500, "run": 2200, "sprint": 3000, "slide": 2200, "landing": 2200, "gunshot": 20000 },
+      "nearMissRadius": 1000,
+      "gunshotTargetRange": 6000,
+      "stepInterval": 0.5,
+      "bump": 15,
+      "maxAwareness": 128,
+      "investigateRange": 6000,
+      "shotAwareness": 53,
+      "worldNoises": { "elevatorCall": 10000, "elevatorDeparture": 10000, "doorBreach": 4300 }
+    },
+    "alertness": {
+      "alertAwareness": 25,
+      "holdSeconds": 15,
+      "decayPerSecond": 11,
+      "targetClearSeconds": 4,
+      "targetInterval": 0.5,
+      "targetStickiness": 1.42
+    },
+    "groupShare": { "interval": 1, "range": 8000, "fillPerSecond": 80, "maxAge": 5 },
+    "distress": { "range": 5000, "awareness": 53 },
+    "dormantDistance": 8000
+  },
+  "damage": {
+    "collisionDamage": { "verySmall": 0, "small": 0, "medium": 0, "heavy": 0, "veryHeavy": 0 },
+    "stuckSelfDestructSeconds": 5,
+    "upsideDownSelfDestructSeconds": 15
+  },
+  "ram": {
+    "minDistance": 400,
+    "maxDistance": 1800,
+    "gait": { "speed": 1400, "acceleration": 3000, "braking": 1000 }
+  },
+  "selfDestruct": {
+    "triggerDistance": 250,
+    "sensedSeconds": 0.5,
+    "windUpExtraSeconds": 0,
+    "carryOnWithoutTarget": true
+  }
+}

@@ -14,6 +14,9 @@ namespace Ares.Raid.World.Actors;
 /// </summary>
 internal sealed class ArcRolling : ArcGround
 {
+    // How near to a place a straight way has to get, in centimetres; twice as far up or down.
+    private const double StraightTolerance = 150;
+
     private readonly ArcRollingProfile _profile;
     private readonly ArcRollerPilot _pilot;
 
@@ -33,6 +36,12 @@ internal sealed class ArcRolling : ArcGround
 
     /// <summary>Its ball.</summary>
     public ArcRoller Ball => _pilot.Body;
+
+    /// <summary>The charge it is on, which goes before anything else it would do; null for none.</summary>
+    public ArcCharge? Charge { get; set; }
+
+    /// <summary>How fast it goes after its target, in centimetres a second.</summary>
+    public double ChaseSpeed => _profile.Chase.Speed;
 
     /// <inheritdoc/>
     public override ArcPose Pose => Ball.Pose;
@@ -64,6 +73,12 @@ internal sealed class ArcRolling : ArcGround
             return;
         }
 
+        if (Charge is { } charge)
+        {
+            _pilot.Charge(now, charge);
+            return;
+        }
+
         Vector3D? target = Centre(perception.TargetLocation ?? perception.LastKnownLocation);
         if (holdsStill)
         {
@@ -84,6 +99,17 @@ internal sealed class ArcRolling : ArcGround
                     perception.Alertness == ArcAiState.Combat);
                 break;
         }
+    }
+
+    /// <summary>Whether nothing is in its way straight to a place on the ground.</summary>
+    /// <param name="place">The place, in world centimetres.</param>
+    /// <returns>True when it could roll straight there, or near enough to it.</returns>
+    public bool Straight(Vector3D place)
+    {
+        Double3 way = Double3.From(place) - Ball.Center;
+        double needed = (way with { Z = 0 }).Length() - StraightTolerance;
+        return Math.Abs(way.Z + _profile.BodyRadius) <= 2 * StraightTolerance
+            && (needed <= 0 || Ball.Ground.Clear(Ball.Center, ArcHoverMath.SafeNormal2D(way), needed, _profile.MaxChaseDrop) >= needed);
     }
 
     /// <inheritdoc/>

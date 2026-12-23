@@ -270,6 +270,7 @@ public sealed partial class WorldArcs
     {
         ArcHealth? health = HealthOf(arc.Class);
         ArcFireLog log = new();
+        ArcCapabilitySequence sequence = new();
         ArcContactBody? contact = movement is null ? null : new ArcContactBody(arc.Index, movement);
         flight?.Avoidance = contact?.Avoidance;
         ArcMovementProfile? profile = movement as ArcMovementProfile;
@@ -281,7 +282,8 @@ public sealed partial class WorldArcs
             FireLog = log,
             Fire = FireControlOf(arc.Class, log, health, ~seed),
             Flame = FlamerOf(arc.Class, log, health, ~seed),
-            SelfDestruct = SelfDestructOf(arc.Class, log),
+            SelfDestruct = SelfDestructOf(arc.Class, sequence, log),
+            Ram = RammingOf(arc.Class, ground, sequence, log),
             Pounce = PounceOf(arc.Class, ground, movement, log),
             Caller = CallerOf(arc.Class, log, ~seed),
             Scanner = ScannerOf(arc.Class, profile),
@@ -340,6 +342,7 @@ public sealed partial class WorldArcs
         Fire(now);
         Burn(now);
         BurnOn(now);
+        Ram(now);
         SelfDestruct(now);
         Pounce(now);
         EndArrivals(now);
@@ -706,6 +709,9 @@ public sealed partial class WorldArcs
         public ArcLeap? Leap { get; set; }
 
         public bool Exploded { get; set; }
+
+        // Its charge at its target; none for an ARC that does not charge.
+        public ArcRamming? Ram { get; init; }
 
         // Its jumps, climbs and grabs; none for an ARC that does not crawl.
         public ArcPounce? Pounce { get; init; }

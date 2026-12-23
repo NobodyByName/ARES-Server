@@ -1,0 +1,99 @@
+using System.Globalization;
+using Ares.Common.Game.Players;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Players;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Raid.World;
+
+// What ARCs do to the players they hit.
+public sealed partial class RaidWorld
+{
+    /// <summary>
+    /// Lands an ARC's bullet on the player it reached (<see cref="WorldArcs.BulletLanded"/>): the weapon's damage on the zone
+    /// at the bullet's height on the capsule, through <see cref="PlayerDamage"/>, and the stun of a weapon whose bullets carry
+    /// it (<see cref="PlayerElectrification"/>), which only a player still up takes. A player who left the raid, left it with
+    /// an elevator or vanished meanwhile takes nothing.
+    /// </summary>
+    /// <param name="hit">The bullet.</param>
+    /// <returns>What the hit did; null when it landed on no one or its weapon deals no damage.</returns>
+    public PlayerDamageOutcome? ApplyArcBullet(ArcBulletHit hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        if (PlayerOf(hit.Target) is not { } player || GameData.PlayerHitZones.ArcWeaponHit(hit.Weapon, hit.HeightFraction) is not { } damage)
+        {
+            return null;
+        }
+
+        PlayerHitSource shown = new(hit.ArcGuid, hit.Arc, hit.Weapon.Ability.ProjectileClass, hit.Muzzle, hit.Impact, hit.Normal, GameData.Data.Names.BulletDamageTag);
+        PlayerDamageOutcome outcome = PlayerDamage.Apply(player, damage, string.Create(CultureInfo.InvariantCulture, $"{hit.Class.Name} {hit.Arc}"), shown);
+        if (hit.Weapon.Ability.DamageEffects.Contains(ElectrifiedEffects.Stun.EffectClass, StringComparer.Ordinal))
+        {
+            player.Electrification.Electrify(WorldSeconds(Clock()));
+        }
+
+        return outcome;
+    }
+
+    /// <summary>
+    /// Sets a player in an ARC's flame on fire (<see cref="WorldArcs.FlameLanded"/>), or keeps them burning: the damage comes
+    /// from the burn (<see cref="PlayerBurning"/>). A player who left the raid, left it with an elevator or vanished
+    /// meanwhile does not burn.
+    /// </summary>
+    /// <param name="hit">The flame and who is in it.</param>
+    public void ApplyArcFlame(ArcFlameHit hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        if (PlayerOf(hit.Target) is not { } player || BurningEffects.All.FirstOrDefault(burn => burn.Definition.EffectClass == hit.Flame.DamageEffect) is not { } effect)
+        {
+            return;
+        }
+
+        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Muzzle, hit.Impact, hit.Normal, GameData.Data.Names.ThermalDamageTag);
+        player.Burning.Apply(effect, new BurnSource(string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} flame"), shown)
+        {
+            ExtraDamage = hit.Profile.ShieldBypass > 0 ? [new PlayerDamagePart(ArcDamageType.ArmorBypass, hit.Profile.ShieldBypass)] : [],
+        }, WorldSeconds(Clock()));
+    }
+
+    /// <summary>
+    /// Lands an ARC's explosion on a player it reached (<see cref="WorldArcs.BlastLanded"/>), through
+    /// <see cref="PlayerDamage"/>. A player who left the raid, left it with an elevator or vanished meanwhile takes nothing.
+    /// </summary>
+    /// <param name="hit">The explosion and what the player takes of it.</param>
+    /// <returns>What the hit did; null when it landed on no one.</returns>
+    public PlayerDamageOutcome? ApplyArcBlast(ArcBlastLanding hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        if (PlayerOf(hit.Player.Target) is not { } player)
+        {
+            return null;
+        }
+
+        Vector3D toward = hit.Player.Direction;
+        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Origin, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag);
+        return PlayerDamage.Apply(player, hit.Player.Hit, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} explosion"), shown);
+    }
+
+    /// <summary>
+    /// Lands an ARC's charge on a player it ran into (<see cref="WorldArcs.RamLanded"/>), through <see cref="PlayerDamage"/>.
+    /// A player who left the raid, left it with an elevator or vanished meanwhile takes nothing.
+    /// </summary>
+    /// <param name="hit">The charge and what the player takes of it.</param>
+    /// <returns>What the hit did; null when it landed on no one.</returns>
+    public PlayerDamageOutcome? ApplyArcRam(ArcRamLanding hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        if (PlayerOf(hit.Target) is not { } player)
+        {
+            return null;
+        }
+
+        Vector3D back = (Double3.From(hit.Origin) - Double3.From(hit.Impact)).Normalized().ToVector3D();
+        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Impact, back, GameData.Data.Names.BluntDamageTag);
+        return PlayerDamage.Apply(player, hit.Hit, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} charge"), shown);
+    }
+}

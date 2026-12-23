@@ -172,6 +172,20 @@ public sealed class ArcSelfDestructTests
     }
 
     [Fact]
+    public void One_that_waits_wound_up_goes_off_that_much_later()
+    {
+        ArcSelfDestruct self = new(Blast with { ReadySeconds = 0.5 }, s_states, s_standing, new ArcFireLog());
+        int updates = 0;
+        while (self.Phase != ArcSelfDestructPhase.Exploded && updates < 100)
+        {
+            self.Update(Begin + (updates++ * Step), new ArcSelfDestructSituation(false, true, Player, Begin, 50, s_target));
+        }
+
+        // 15 updates later than the one that does not wait, whose first counts as the activation's.
+        Assert.InRange(updates - 1, 23 + 14, 23 + 15);
+    }
+
+    [Fact]
     public void A_time_it_has_already_been_updated_to_changes_nothing()
     {
         ArcFireLog log = new();

@@ -30,15 +30,16 @@ public sealed class ArcContentTests : IDisposable
         AresContent content = ShippedContent.Value;
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
-        // Each either flies and shoots, burns or calls others in, rolls and blows itself up or burns, stands and shoots, or
-        // crawls and pounces.
+        // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
+        // or crawls and pounces.
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch], content.ArcMovement.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Snitch], content.ArcReinforcement.Keys);
-        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick], content.ArcGround.Keys);
+        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet], content.ArcGround.Keys);
         Assert.Equal([Arcs.Tick], content.ArcPounce.Keys);
-        Assert.Equal([Arcs.Pop], content.ArcSelfDestruct.Keys);
+        Assert.Equal([Arcs.Comet], content.ArcRam.Keys);
+        Assert.Equal([Arcs.Pop, Arcs.Comet], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
         Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), content.ArcDamage.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
     }
@@ -59,6 +60,20 @@ public sealed class ArcContentTests : IDisposable
     {
         ShippedContent.CopyTo(_directory);
         string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Pop));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("\"maxDistance\": 1800", "\"maxDistance\": 400", "comet ram")]
+    [InlineData("\"speed\": 1400", "\"speed\": 0", "comet ram")]
+    [InlineData("\"ram\": {", "\"charge\": {", "charge")]
+    public void An_arc_that_charges_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Comet));
         string text = File.ReadAllText(path);
         Assert.Contains(shipped, text, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));

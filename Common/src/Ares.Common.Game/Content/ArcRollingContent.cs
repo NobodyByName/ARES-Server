@@ -101,7 +101,13 @@ internal sealed record ArcLeapDocument(
     [property: JsonPropertyName("upSpeed")] double UpSpeed,
     [property: JsonPropertyName("startSeconds")] double StartSeconds);
 
-/// <summary>Turns the <c>rolling</c> and <c>selfDestruct</c> of an ARC's file into profiles.</summary>
+/// <summary>When and how fast an ARC charges at its target (see <see cref="ArcRamProfile"/>).</summary>
+internal sealed record ArcRamDocument(
+    [property: JsonPropertyName("minDistance")] double MinDistance,
+    [property: JsonPropertyName("maxDistance")] double MaxDistance,
+    [property: JsonPropertyName("gait")] ArcRollingGaitDocument Gait);
+
+/// <summary>Turns the <c>rolling</c>, <c>ram</c> and <c>selfDestruct</c> of an ARC's file into profiles.</summary>
 internal static class ArcRollingContent
 {
     /// <summary>Checks a rolling ARC's movement.</summary>
@@ -189,6 +195,17 @@ internal static class ArcRollingContent
                 row.Leap is { } leap ? new ArcLeapProfile(leap.ForwardSpeed, leap.UpSpeed, leap.StartSeconds) : null)
             : throw invalid($"{name} selfDestruct: triggerDistance must be positive, sensedSeconds and windUpExtraSeconds zero or more, the leap's "
                 + "upSpeed positive, its forwardSpeed and startSeconds zero or more");
+
+    /// <summary>Checks when and how fast an ARC charges.</summary>
+    /// <param name="name">The ARC's name.</param>
+    /// <param name="row">Its ram block.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The profile.</returns>
+    public static ArcRamProfile Ram(string name, ArcRamDocument row, Func<string, AresContentException> invalid) =>
+        row.MinDistance >= 0 && row.MaxDistance > row.MinDistance && double.IsFinite(row.MaxDistance)
+            && new[] { row.Gait.Speed, row.Gait.Acceleration, row.Gait.Braking }.All(value => value > 0 && double.IsFinite(value))
+            ? new ArcRamProfile(row.MinDistance, row.MaxDistance, Gait(row.Gait))
+            : throw invalid($"{name} ram: minDistance must be zero or more, maxDistance above it, and the gait's speed, acceleration and braking positive");
 
     private static ArcRollingGait Gait(ArcRollingGaitDocument row) => new(row.Speed, row.Acceleration, row.Braking);
 }

@@ -106,6 +106,37 @@ public sealed class ArcBlastTests
         Assert.Empty(Hits(cover, Standing(150) with { Crouched = true }).Players);
     }
 
+    [Theory]
+    [InlineData(300, 150, 0)]
+    [InlineData(105, 150, 0.3)]
+    [InlineData(20, 150, 1)]
+    [InlineData(300, 60, 1)]
+    public void Cover_takes_part_of_a_blast_from_a_ball(double height, double x, double share)
+    {
+        // Behind the low wall only the line to the head is clear; one who touches the ball has no cover from it.
+        ArcExplosion ball = Blast with { Area = Blast.Area with { Source = new BlastSource(50, 1, 1, 0.9) } };
+        IReadOnlyList<ArcBlastPlayerHit> hits = new ArcBlast(Wall(height), s_capsule).Resolve(ball, new Vector3D(0, 0, 52), [Standing(x)], []).Players;
+        Assert.Equal(share, hits.Count == 0 ? 0 : hits[0].Share, 1e-3);
+    }
+
+    [Fact]
+    public void A_ball_runs_into_whom_it_touches_on_its_way_and_not_through_a_wall()
+    {
+        ArcSensedPlayer[] players = [Standing(150), Standing(400) with { Target = 1 }, Standing(150) with { Target = 2, Status = PlayerStateStatus.Dead }];
+        Assert.Empty(Touched(null, 30));
+        Assert.Equal([Player], Touched(null, 45));
+        Assert.Equal([Player, 1UL], Touched(null, 300));
+        Assert.Empty(Touched(Wall(300), 45));
+        return;
+
+        List<ulong> Touched(CollisionWorld? collision, double to)
+        {
+            List<(ulong Target, Vector3D Middle)> hits = [];
+            new ArcBlast(collision, s_capsule).Ram(new Vector3D(0, 0, 52), new Vector3D(to, 0, 52), 75, players, hits);
+            return [.. hits.Select(hit => hit.Target)];
+        }
+    }
+
     [Fact]
     public void An_arc_takes_the_share_for_the_distance_to_its_surface()
     {

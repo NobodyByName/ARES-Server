@@ -98,7 +98,7 @@ public sealed partial class WorldArcs
     // Whether what an ARC does keeps it where it is; one on the ground also stops to use its flamethrower.
     private static bool HoldsStill(ArcMotion motion) => motion.Fire is { Phase: not ArcFirePhase.Idle } || motion.Flame is { Control.Phase: not ArcFirePhase.Idle }
         || motion is { Ground: not null, Flame.Control.Ready: true } || motion.Caller is { HoldsStill: true } || motion.SelfDestruct is { HoldsStill: true }
-        || motion.Pounce is { HoldsStill: true };
+        || motion.Pounce is { HoldsStill: true } || motion.Ram is { HoldsStill: true };
 
     // The variables of an ARC's blackboard that not every ARC fills the same way, by slot; null when it has none.
     private Dictionary<int, IReadOnlyList<PendulumValue>>? Own(WorldArc arc)
@@ -118,7 +118,10 @@ public sealed partial class WorldArcs
         if (arc.Class.FacingPartId is { } head && ground.Facing is { } facing)
         {
             int stamp = (int)(Math.Max(0, (_now ?? _worldStart) - _worldStart) * ArcPartFacing.StampsPerSecond);
-            own[arc.Class.Blackboard.TurretAimSlot] = ArcPartFacing.TurretAim(new ArcPartFacing(head, facing, stamp), TurretAim(arc).Guns);
+            // An ARC whose head aims has the one entry for it.
+            IReadOnlyList<ArcGunAim> guns = TurretAim(arc).Guns;
+            own[arc.Class.Blackboard.TurretAimSlot] = ArcPartFacing.TurretAim(new ArcPartFacing(head, facing, stamp),
+                guns.Any(gun => gun.PartId == head) ? [.. guns.Where(gun => gun.PartId != head)] : guns);
         }
 
         if (arc.Class.ExplosionsSlot is { } explosions && motion is { Exploded: true, SelfDestruct: { } selfDestruct })

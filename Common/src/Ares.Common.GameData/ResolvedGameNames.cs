@@ -53,6 +53,7 @@ public sealed class ResolvedGameNames
         AbilityEmoteTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.AbilityEmote);
         BulletDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageBullet);
         ExplosiveDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageExplosive);
+        BluntDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageBlunt);
         FallDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageFall);
         PoisonDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamagePoison);
         ThermalDamageTag = resolver.Tag(data.GameplayTags, GameNames.BurningTags.ThermalDamage);
@@ -164,6 +165,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The damage cue of a burn's execution (<see cref="GameNames.BurningTags.ThermalDamage"/>).</summary>
     public NetGameplayTag ThermalDamageTag { get; }
+
+    /// <summary>The damage cue of a blow that is no bullet (<see cref="GameNames.NetworkTags.GameplayCueDamageBlunt"/>).</summary>
+    public NetGameplayTag BluntDamageTag { get; }
 
     /// <summary>The damage cue of a Tick's bite (<see cref="GameNames.GrabbedTags.BiteDamage"/>).</summary>
     public NetGameplayTag BiteDamageTag { get; }

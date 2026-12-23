@@ -175,6 +175,9 @@ public static partial class GameNames
         /// <summary>The damage cue of a bullet hit: its hit reaction's damage type tag and the executed gameplay cue's tag.</summary>
         public const string GameplayCueDamageBullet = "GameplayCue.Damage.Bullet";
 
+        /// <summary>The damage cue of a blow that is no bullet, such as an ARC running into someone.</summary>
+        public const string GameplayCueDamageBlunt = "GameplayCue.Damage.Blunt";
+
         /// <summary>Damage cue of an explosion.</summary>
         public const string GameplayCueDamageExplosive = "GameplayCue.Damage.Explosive";
 

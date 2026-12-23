@@ -20,7 +20,7 @@ public enum ArcSelfDestructPhase
     /// <summary>Winding up, which is its warning.</summary>
     WindingUp,
 
-    /// <summary>Wound up; it activates on its next update.</summary>
+    /// <summary>Wound up; it activates once it has waited (<see cref="ArcExplosion.ReadySeconds"/>), on its next update at the earliest.</summary>
     Ready,
 
     /// <summary>Activated: the timer to the explosion runs.</summary>
@@ -35,7 +35,7 @@ public enum ArcSelfDestructPhase
 
 /// <summary>What an ARC's self-destruct knows of the ARC and its target at an update.</summary>
 /// <param name="Dead">Whether the ARC is a wreck.</param>
-/// <param name="Works">Whether the parts of the explosion are intact enough (<see cref="ArcExplosionRules.Works"/>).</param>
+/// <param name="Works">Whether the parts of the explosion are intact enough (<see cref="ArcExplosionRules.Works"/>) and nothing else the ARC does is in its way.</param>
 /// <param name="Target">Its target's <see cref="ArcAiState.TargetComponentName"/> component, 0 for none.</param>
 /// <param name="SensedAt">Raid clock at which it last sensed its target where it takes it to be, in seconds.</param>
 /// <param name="Distance">Distance from it to its target, in centimetres.</param>
@@ -45,8 +45,8 @@ public readonly record struct ArcSelfDestructSituation(bool Dead, bool Works, ul
 /// <summary>
 /// An ARC's self-destruct state machine, timed by the raid clock and updated once per distinct time. Close enough to a
 /// target it sensed just now, it leaps at it, if its profile has a leap, and a moment later it starts: the start event,
-/// then the wind-up on its next update. Wound up it turns ready, and one state per update follows: the activation, its
-/// success and its end. It explodes once the explosion's timer has run since the activation, which <see cref="Update"/>
+/// then the wind-up on its next update. Wound up it turns ready, for as long as its explosion waits then, and one state per
+/// update follows: the activation, its success and its end. It explodes once the explosion's timer has run since the activation, which <see cref="Update"/>
 /// reports a single time; after that it never runs again. The ARC no longer steers from its leap or start on. Its death
 /// stops it at once, so an ARC that is shot down while it winds up does not explode.
 /// Everything clients are told goes to its <see cref="ArcFireLog"/>, state changes before events. State changes and events
@@ -64,7 +64,6 @@ public sealed class ArcSelfDestruct
     private double _lastUpdate = double.NegativeInfinity;
     private double _phaseAt;
     private int _sent;
-    private byte _sequence;
     private Vector3D _startLocation;
 
     /// <summary>A self-destruct for one ARC.</summary>
@@ -84,6 +83,9 @@ public sealed class ArcSelfDestruct
 
     /// <summary>The explosion.</summary>
     public ArcExplosion Explosion { get; }
+
+    /// <summary>The ARC's sequence, which its other abilities share.</summary>
+    internal ArcCapabilitySequence Sequence { get; init; } = new();
 
     /// <summary>When the ARC starts it.</summary>
     public ArcSelfDestructProfile Profile { get; }
@@ -153,8 +155,12 @@ public sealed class ArcSelfDestruct
 
                 return false;
             case ArcSelfDestructPhase.Ready:
-                Enter(now, ArcSelfDestructPhase.Activated, _states.Shot);
-                _sent = 0;
+                if (Passed(now, Explosion.ReadySeconds))
+                {
+                    Enter(now, ArcSelfDestructPhase.Activated, _states.Shot);
+                    _sent = 0;
+                }
+
                 return false;
             case ArcSelfDestructPhase.Activated:
                 if (Passed(now, Explosion.TimerSeconds))
@@ -267,9 +273,9 @@ public sealed class ArcSelfDestruct
 
     private bool Passed(double now, double seconds) => now - _phaseAt >= seconds - TimeTolerance;
 
-    private CapabilityStateChange State(CapabilityStatePath state) => new(_capability, state, _sequence++);
+    private CapabilityStateChange State(CapabilityStatePath state) => new(_capability, state, Sequence.Next());
 
-    private CapabilityEvent Event(CapabilityEventType type, ulong target) => new(type, target, _startLocation, _capability, _sequence++);
+    private CapabilityEvent Event(CapabilityEventType type, ulong target) => new(type, target, _startLocation, _capability, Sequence.Next());
 
     private void States(double now, params CapabilityStateChange[] states) => _log.Add(new ArcCapabilityStatesMessage(now, states));
 

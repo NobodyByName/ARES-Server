@@ -16,7 +16,6 @@ using Ares.Raid.World.Replication;
 using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
-using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
@@ -28,7 +27,7 @@ using Ares.Structs.Net.Replication;
 namespace Ares.Raid.World;
 
 /// <summary>A prepared raid on the server's map: its seed, round, lighting, players, actors, doors, ladders, loot, loose items and ways out.</summary>
-public sealed class RaidWorld
+public sealed partial class RaidWorld
 {
     // The player services' group in the loop profile.
     private const string PlayerProfileGroup = "player";
@@ -132,6 +131,8 @@ public sealed class RaidWorld
             SelfDestructs = new ArcSelfDestructData(GameData.ArcSelfDestruct, GameData.Data.ArcExplosions.ByClass),
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),
+            Rams = new ArcRamData(GameData.ArcRam, GameData.Data.ArcRams.ByClass),
+            RamLanded = hit => ApplyArcRam(hit),
             Reinforcement = GameData.ArcReinforcement,
             Pounces = GameData.ArcPounce,
             Grabs = new ArcGrabs(this),
@@ -280,76 +281,6 @@ public sealed class RaidWorld
     }
 
     /// <summary>
-    /// Lands an ARC's bullet on the player it reached (<see cref="WorldArcs.BulletLanded"/>): the weapon's damage on the zone
-    /// at the bullet's height on the capsule, through <see cref="PlayerDamage"/>, and the stun of a weapon whose bullets carry
-    /// it (<see cref="PlayerElectrification"/>), which only a player still up takes. A player who left the raid, left it with
-    /// an elevator or vanished meanwhile takes nothing.
-    /// </summary>
-    /// <param name="hit">The bullet.</param>
-    /// <returns>What the hit did; null when it landed on no one or its weapon deals no damage.</returns>
-    public PlayerDamageOutcome? ApplyArcBullet(ArcBulletHit hit)
-    {
-        ArgumentNullException.ThrowIfNull(hit);
-        RaidPlayer? player = Players.FirstOrDefault(candidate => State.FindPlayer(candidate.Id) is { } world && world.AiTarget == hit.Target);
-        if (player is not { Left: false, Departed: false, Vanished: false } || GameData.PlayerHitZones.ArcWeaponHit(hit.Weapon, hit.HeightFraction) is not { } damage)
-        {
-            return null;
-        }
-
-        PlayerHitSource shown = new(hit.ArcGuid, hit.Arc, hit.Weapon.Ability.ProjectileClass, hit.Muzzle, hit.Impact, hit.Normal, GameData.Data.Names.BulletDamageTag);
-        PlayerDamageOutcome outcome = PlayerDamage.Apply(player, damage, string.Create(CultureInfo.InvariantCulture, $"{hit.Class.Name} {hit.Arc}"), shown);
-        if (hit.Weapon.Ability.DamageEffects.Contains(ElectrifiedEffects.Stun.EffectClass, StringComparer.Ordinal))
-        {
-            player.Electrification.Electrify(WorldSeconds(Clock()));
-        }
-
-        return outcome;
-    }
-
-    /// <summary>
-    /// Sets a player in an ARC's flame on fire (<see cref="WorldArcs.FlameLanded"/>), or keeps them burning: the damage comes
-    /// from the burn (<see cref="PlayerBurning"/>). A player who left the raid, left it with an elevator or vanished
-    /// meanwhile does not burn.
-    /// </summary>
-    /// <param name="hit">The flame and who is in it.</param>
-    public void ApplyArcFlame(ArcFlameHit hit)
-    {
-        ArgumentNullException.ThrowIfNull(hit);
-        RaidPlayer? player = Players.FirstOrDefault(candidate => State.FindPlayer(candidate.Id) is { } world && world.AiTarget == hit.Target);
-        if (player is not { Left: false, Departed: false, Vanished: false }
-            || BurningEffects.All.FirstOrDefault(burn => burn.Definition.EffectClass == hit.Flame.DamageEffect) is not { } effect)
-        {
-            return;
-        }
-
-        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Muzzle, hit.Impact, hit.Normal, GameData.Data.Names.ThermalDamageTag);
-        player.Burning.Apply(effect, new BurnSource(string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} flame"), shown)
-        {
-            ExtraDamage = hit.Profile.ShieldBypass > 0 ? [new PlayerDamagePart(ArcDamageType.ArmorBypass, hit.Profile.ShieldBypass)] : [],
-        }, WorldSeconds(Clock()));
-    }
-
-    /// <summary>
-    /// Lands an ARC's explosion on a player it reached (<see cref="WorldArcs.BlastLanded"/>), through
-    /// <see cref="PlayerDamage"/>. A player who left the raid, left it with an elevator or vanished meanwhile takes nothing.
-    /// </summary>
-    /// <param name="hit">The explosion and what the player takes of it.</param>
-    /// <returns>What the hit did; null when it landed on no one.</returns>
-    public PlayerDamageOutcome? ApplyArcBlast(ArcBlastLanding hit)
-    {
-        ArgumentNullException.ThrowIfNull(hit);
-        RaidPlayer? player = Players.FirstOrDefault(candidate => State.FindPlayer(candidate.Id) is { } world && world.AiTarget == hit.Player.Target);
-        if (player is not { Left: false, Departed: false, Vanished: false })
-        {
-            return null;
-        }
-
-        Vector3D toward = hit.Player.Direction;
-        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Origin, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag);
-        return PlayerDamage.Apply(player, hit.Player.Hit, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} explosion"), shown);
-    }
-
-    /// <summary>
     /// Lands a player's bullet on another player's character (<see cref="BulletHitTarget.Player"/>): the damage of the
     /// shot over the distance from the shooter's character, on the zone and multiplier of the hit bone
     /// (<see cref="PlayerHitZones.ShotHit"/>), through the victim's shield and the player damage rules
@@ -466,8 +397,7 @@ public sealed class RaidWorld
     // shooter's own explosion hurts them like anyone else, without counting as an attack.
     private void ApplyRound(RoundPlayerHit hit)
     {
-        RaidPlayer? player = Players.FirstOrDefault(candidate => State.FindPlayer(candidate.Id) is { } world && world.AiTarget == hit.Target);
-        if (player is not { Left: false, Departed: false, Vanished: false })
+        if (PlayerOf(hit.Target) is not { } player)
         {
             return;
         }
