@@ -76,13 +76,13 @@ public sealed class HurtCharacterSkillTests
         HealthRegeneration regeneration = new(_vitals);
         Hurt(Start, _vitals.MaxHealth - 20);
         regeneration.Advance(Start + Quiet);
-        double again = Start + Quiet + 0.5;
-        Hurt(again, 1);
+        const double Again = Start + Quiet + 0.5;
+        Hurt(Again, 1);
         double left = _vitals.Health;
         Assert.False(regeneration.IsRunning);
-        regeneration.Advance(again + Quiet - 0.01);
+        regeneration.Advance(Again + Quiet - 0.01);
         Assert.Equal(left, _vitals.Health);
-        regeneration.Advance(again + Quiet);
+        regeneration.Advance(Again + Quiet);
         Assert.Equal(left + 1, _vitals.Health);
     }
 
@@ -95,13 +95,13 @@ public sealed class HurtCharacterSkillTests
         regeneration.Advance(Start + Quiet + 5);
         Assert.Equal((0, false), (_vitals.Health, regeneration.IsRunning));
 
-        double revived = Start + 8;
-        _clock[0] = revived;
+        const double Revived = Start + 8;
+        _clock[0] = Revived;
         Assert.True(_vitals.Revive());
         double health = _vitals.Health;
-        regeneration.Advance(revived + CriticalHealthRegeneration.CooldownAfterReviveSeconds - 0.01);
+        regeneration.Advance(Revived + CriticalHealthRegeneration.CooldownAfterReviveSeconds - 0.01);
         Assert.Equal(health, _vitals.Health);
-        regeneration.Advance(revived + CriticalHealthRegeneration.CooldownAfterReviveSeconds);
+        regeneration.Advance(Revived + CriticalHealthRegeneration.CooldownAfterReviveSeconds);
         Assert.Equal(health + 1, _vitals.Health);
     }
 

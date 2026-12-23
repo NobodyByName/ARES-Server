@@ -106,7 +106,7 @@ public sealed class VaultJumpMovementTests
         CharacterState launched = Jump(plain).First(state => state.Vault!.Value.Jump!.Launched);
         Dictionary<uint, CharacterState> states = Run(s_block, MovementSkills.None, Back, 0, MovementButtons.Jump, spring: false,
             frame => plain.TryGetValue(Math.Min(frame, launched.Frame) - 1, out CharacterState state) ? state.Position : new Vector3D(-100, 0, 0));
-        CharacterState followed = states.Values.First(state => state.Frame > Vault && state.VaultFollowedTicks > 0);
+        CharacterState followed = states.Values.First(state => state is { Frame: > Vault, VaultFollowedTicks: > 0 });
         Assert.InRange(followed.Frame, launched.Frame, launched.Frame + 3);
         Assert.Equal(launched.Position.X, states.Values.MaxBy(state => state.Frame).Position.X, 30.0);
     }
@@ -201,7 +201,7 @@ public sealed class VaultJumpMovementTests
     private static Dictionary<uint, CharacterState> Run(CollisionWorld world, MovementSkills skills, sbyte forward, sbyte right, MovementButtons button, bool spring,
         Func<uint, Vector3D>? reported = null)
     {
-        CharacterState vaulting = Simulate(null).Values.First(state => state.Vault is { } vault && !state.VaultFinished
+        CharacterState vaulting = Simulate(null).Values.First(state => state is { Vault: { } vault, VaultFinished: false }
             && vault.Clip.Sequence.JumpWindows.Any(window => window.Kind == (spring ? VaultJumpKind.Spring : VaultJumpKind.JumpOff) && window.Phase == VaultJumpPhase.Press
                 && window.Start < VaultMovement.AnimationSeconds(vault, vault.Ticks)));
         return Simulate(vaulting.Frame);

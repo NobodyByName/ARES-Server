@@ -10,6 +10,9 @@ public sealed class DamageCooldown
 {
     private readonly PlayerVitals _vitals;
 
+    // World time the wait ends.
+    private double _readyAt = double.NegativeInfinity;
+
     /// <summary>Starts ready: a character that took no damage yet waits for nothing.</summary>
     /// <param name="vitals">The vitals of the character whose damage starts the wait again.</param>
     /// <param name="seconds">How long the wait lasts after a hit.</param>
@@ -34,15 +37,12 @@ public sealed class DamageCooldown
         };
     }
 
-    /// <summary>World time the wait ends; negative infinity before the first one.</summary>
-    public double ReadyAt { get; private set; } = double.NegativeInfinity;
-
     /// <summary>Whether nothing is waited for.</summary>
     /// <param name="now">World time.</param>
     /// <returns>True once the wait is over.</returns>
-    public bool IsReady(double now) => now >= ReadyAt;
+    public bool IsReady(double now) => now >= _readyAt;
 
     /// <summary>Starts a wait now, in place of the one that runs.</summary>
     /// <param name="seconds">How long it lasts.</param>
-    public void Restart(double seconds) => ReadyAt = _vitals.Time + seconds;
+    public void Restart(double seconds) => _readyAt = _vitals.Time + seconds;
 }

@@ -36,7 +36,7 @@ public sealed partial class PlayerChannels
         }
 
         _hitsFed = hits;
-        if (_member.StaminaBoost?.Take() is > 0 and { } boost)
+        if (_member.StaminaBoost?.Take() is { } boost and > 0)
         {
             movement.GiveStamina(movement.Frame + 1, boost);
         }

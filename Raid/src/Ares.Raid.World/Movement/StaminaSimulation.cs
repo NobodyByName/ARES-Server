@@ -222,8 +222,8 @@ public static class StaminaSimulation
     // Whether a sprint that was already draining goes on for free: with next to no stamina left at the start of the tick,
     // before the character is exhausted, and once the last run no longer blocks the recharge.
     private static bool StartsOnFumes(StaminaState before, StaminaDrain? drain, StaminaProfile profile) =>
-        profile.RunsOnFumes && drain is { Source: StaminaDrainSource.GroundSprint, Ticks: > 0 } && before is { Exhausted: false, FumesRechargeBlock: 0 }
-        && before.Stamina <= StaminaParameters.FumesStamina;
+        profile.RunsOnFumes && drain is { Source: StaminaDrainSource.GroundSprint, Ticks: > 0 }
+        && before is { Exhausted: false, FumesRechargeBlock: 0, Stamina: <= StaminaParameters.FumesStamina };
 
     // What one execution of a drain removes.
     private static double DrainCost(StaminaDrainSource source) => -(source switch

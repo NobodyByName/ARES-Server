@@ -84,7 +84,8 @@ internal sealed class FloatCurveReader
                 continue;
             }
 
-            int[] names = [.. Enumerable.Range(0, count).Select(curve => at + sizeof(int) + (curve * NameSize))];
+            int first = at + sizeof(int);
+            int[] names = [.. Enumerable.Range(0, count).Select(curve => first + (curve * NameSize))];
             if (!names.All(package.IsName))
             {
                 continue;

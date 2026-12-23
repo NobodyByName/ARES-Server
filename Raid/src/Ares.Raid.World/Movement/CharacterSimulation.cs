@@ -801,13 +801,13 @@ public sealed partial class CharacterSimulation
             return null;
         }
 
-        if (FindVault(vaults, body, DodgeRollMovement.Direction(movement), yaw, pitch) is not { } found)
+        if (FindVault(vaults, body, DodgeRollMovement.Direction(movement), yaw, pitch) is { } found)
         {
-            missed = true;
-            return null;
+            return StepVaultPath(input, movement, found, VaultNode.Of(_data, _world, found, vaults), body, yaw, seconds, electrified, runScale);
         }
 
-        return StepVaultPath(input, movement, found, VaultNode.Of(_data, _world, found, vaults), body, yaw, seconds, electrified, runScale);
+        missed = true;
+        return null;
     }
 
     // The vault a body at an obstacle would play, before its first step.

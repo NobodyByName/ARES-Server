@@ -116,12 +116,15 @@ public sealed partial class WorldState
             [$"{PropertyNames.SoundData}.{PropertyNames.SoundState}"] = (ulong)sound,
             [$"{PropertyNames.SoundData}.{PropertyNames.VolumeMultiplier}"] = volume,
         };
-        if (containerId is { } id)
+        if (containerId is not { } id)
         {
-            values[$"{PropertyNames.Content}.{PropertyNames.Id}"] = id;
-            values[$"{PropertyNames.Content}.{PropertyNames.Revision}"] = (ushort)0;
+            return Content();
         }
 
-        return new StableSubobjectContent(BodyContainerOf(player), Replication.Encode(ClassPaths.ItemContainerComponent, values, Objects([])));
+        values[$"{PropertyNames.Content}.{PropertyNames.Id}"] = id;
+        values[$"{PropertyNames.Content}.{PropertyNames.Revision}"] = (ushort)0;
+        return Content();
+
+        StableSubobjectContent Content() => new(BodyContainerOf(player), Replication.Encode(ClassPaths.ItemContainerComponent, values, Objects([])));
     }
 }

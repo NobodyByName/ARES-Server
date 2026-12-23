@@ -59,16 +59,18 @@ public sealed partial class PlayerChannels
 
         _shieldShown = shield;
         _shieldChange = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.ShieldSpeedContent(_player, shield).Write));
-        if (shield != ShieldSlowdown.None)
+        if (shield == ShieldSlowdown.None)
         {
-            SelfEffect[] effects =
-            [
-                Effect(ShieldSpeedEffects.Sprint) with { ModifierMagnitudes = [shield.Sprint] },
-                Effect(ShieldSpeedEffects.Run) with { ModifierMagnitudes = [shield.Run] },
-            ];
-            (StableSubobjectContent addition, _effectKeys, _shieldEffects) = _raid.State.SelfEffectsAdded(_player, effects, _raid.WorldSeconds(now), _effectKeys);
-            _shieldChange = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
+            return;
         }
+
+        SelfEffect[] effects =
+        [
+            Effect(ShieldSpeedEffects.Sprint) with { ModifierMagnitudes = [shield.Sprint] },
+            Effect(ShieldSpeedEffects.Run) with { ModifierMagnitudes = [shield.Run] },
+        ];
+        (StableSubobjectContent addition, _effectKeys, _shieldEffects) = _raid.State.SelfEffectsAdded(_player, effects, _raid.WorldSeconds(now), _effectKeys);
+        _shieldChange = sender.Queue(Bunches.Actor(ChannelLayout.Pawn, addition.Write));
     }
 
     // What the shield the character wears does to its speed; a dead one wears nothing.

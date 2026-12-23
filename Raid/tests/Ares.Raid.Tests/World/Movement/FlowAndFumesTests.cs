@@ -32,11 +32,9 @@ public sealed class FlowAndFumesTests
 
         CharacterState first = states.Values.First(state => state.Stamina.Fumes is not null);
         Assert.InRange(first.Stamina.Stamina, 1, StaminaParameters.FumesStamina);
-        Assert.All(Range(states, first.Frame, Release - 1), state =>
-        {
-            Assert.Equal((LocoMode.Sprinting, first.Stamina.Stamina, false), (state.Locomotion, state.Stamina.Stamina, state.Exhausted));
-            Assert.Equal((int)(state.Frame - first.Frame), state.Stamina.Fumes);
-        });
+        CharacterState[] free = [.. Range(states, first.Frame, Release - 1)];
+        Assert.All(free, state => Assert.Equal((LocoMode.Sprinting, first.Stamina.Stamina, false), (state.Locomotion, state.Stamina.Stamina, state.Exhausted)));
+        Assert.All(free, state => Assert.Equal((int)(state.Frame - first.Frame), state.Stamina.Fumes));
 
         // The sprint ends: no stamina is left, and none comes back for two seconds and a quarter of the time it lasted.
         Assert.Equal((0f, null), (states[Release].Stamina.Stamina, states[Release].Stamina.Fumes));

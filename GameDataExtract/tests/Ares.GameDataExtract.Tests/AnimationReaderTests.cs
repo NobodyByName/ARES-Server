@@ -79,11 +79,11 @@ public sealed class AnimationReaderTests
     [Fact]
     public void The_play_length_ignores_the_rounding_of_a_notify_that_lasts_to_the_end()
     {
-        float length = 1.6f;
-        byte[] export = [.. Floats(MathF.BitDecrement(length), length), .. new byte[128]];
+        const float Length = 1.6f;
+        byte[] export = [.. Floats(MathF.BitDecrement(Length), Length), .. new byte[128]];
 
-        Assert.Equal(length, RootTrackReader.PlayLength(export, SampleRate, lastSampleTime: 1.6, sampleStep: 0.05));
-        Assert.Throws<InvalidDataException>(() => RootTrackReader.PlayLength([.. Floats(length - (1f / SampleRate)), .. export], SampleRate, lastSampleTime: 1.55, sampleStep: 0.1));
+        Assert.Equal(Length, RootTrackReader.PlayLength(export, SampleRate, lastSampleTime: 1.6, sampleStep: 0.05));
+        Assert.Throws<InvalidDataException>(() => RootTrackReader.PlayLength([.. Floats(Length - (1f / SampleRate)), .. export], SampleRate, lastSampleTime: 1.55, sampleStep: 0.1));
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class AnimationReaderTests
         CookedPackage package = Curves(AnimationFormats.LinearCurve);
 
         FloatCurveReader moving = FloatCurveReader.Read(package, package.Exports[0], "moving")!;
-        Assert.Equal([1f, 1f, 2f, 3f, 3f], new[] { 0f, 0.5f, 1f, 1.5f, 9f }.Select(moving.At));
+        Assert.Equal((1f, 1f, 2f, 3f, 3f), (moving.At(0), moving.At(0.5f), moving.At(1), moving.At(1.5f), moving.At(9)));
         Assert.Equal(7f, FloatCurveReader.Read(package, package.Exports[0], "Still")!.At(4f));
         Assert.Null(FloatCurveReader.Read(package, package.Exports[0], "Missing"));
 

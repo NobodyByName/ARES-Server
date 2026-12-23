@@ -86,8 +86,8 @@ public sealed class WallRunMovementTests
         const double Tick = PawnBlackboard.TickSeconds;
         Vector3D first = WallRunMovement.Velocity(run, new Vector3D(300, 60, 390), Tick);
         // The lost climb comes back, gravity takes its share, sideways speed fades and the character stays on the wall.
-        double share = WallRunParameters.StartingGravityShare * (1 + Tick);
-        Assert.Equal(400 - (AirMovementParameters.FallAcceleration * share * Tick), first.Z, 1e-6);
+        const double Share = WallRunParameters.StartingGravityShare * (1 + Tick);
+        Assert.Equal(400 - (AirMovementParameters.FallAcceleration * Share * Tick), first.Z, 1e-6);
         Assert.Equal(60 * (1 - (WallRunParameters.SidewaysDamping * Tick)), first.Y, 1e-6);
         Assert.Equal(300, first.X, 1e-6);
         Assert.Equal(WallRunParameters.HoldSpeed, WallRunMovement.Velocity(run, new Vector3D(0, 0, 390), Tick).X, 1e-6);
@@ -105,8 +105,8 @@ public sealed class WallRunMovementTests
         WallRunState followed = WallRunMovement.Follow(s_high, beside, capsule, run with { LostTicks = 2 })!.Value;
         Assert.Equal((0, -1.0), (followed.LostTicks, Math.Round(followed.Normal.X, 9)));
         Assert.Equal(run with { LostTicks = 1 }, WallRunMovement.Follow(s_high, beside with { Z = 2000 }, capsule, run));
-        double turned = 20 * Math.PI / 180;
-        Assert.Null(WallRunMovement.Follow(s_high, beside, capsule, run with { Normal = new Vector3D(-Math.Cos(turned), Math.Sin(turned), 0) }));
+        const double Turned = 20 * Math.PI / 180;
+        Assert.Null(WallRunMovement.Follow(s_high, beside, capsule, run with { Normal = new Vector3D(-Math.Cos(Turned), Math.Sin(Turned), 0) }));
     }
 
     [Fact]
@@ -298,7 +298,7 @@ public sealed class WallRunMovementTests
         uint? vaultAsked = null, uint? grab = null, SnapHookTarget? target = null)
     {
         Vector3D from = new(100, 0, floor);
-        CharacterState state = new CharacterState(0, from, false) with { SnapHook = SnapHookUse.None with { Target = target } };
+        CharacterState state = new(0, from, false) { SnapHook = SnapHookUse.None with { Target = target } };
         if (exhausted)
         {
             state = state with { Stamina = state.Stamina with { Stamina = 0, Exhausted = true } };

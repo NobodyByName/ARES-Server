@@ -54,7 +54,6 @@ public sealed partial class PlayerVitals
     private readonly DownedModifiers _downedModifiers;
     private readonly Func<double>? _clock;
     private PlayerDownedState? _downed;
-    private double _time;
 
     /// <summary>Raised when the character's life state changed (it went down, died or was revived), after the change.</summary>
     public event Action<PlayerStateStatus>? StatusChanged;
@@ -75,7 +74,7 @@ public sealed partial class PlayerVitals
     public bool IsDead => Status == PlayerStateStatus.Dead;
 
     /// <summary>The raid's world time the vitals reached, in seconds: that of a hit, while <see cref="Damaged"/> is raised.</summary>
-    public double Time => _time;
+    public double Time { get; private set; }
 
     /// <summary>Counts the life state changes, so readers can tell a change they have not seen yet.</summary>
     public int StatusVersion { get; private set; }
@@ -105,13 +104,13 @@ public sealed partial class PlayerVitals
     /// <param name="now">The raid's world time, in seconds.</param>
     public void Advance(double now)
     {
-        _time = Math.Max(_time, now);
+        Time = Math.Max(Time, now);
         if (Status != PlayerStateStatus.Dbno || _downed is not { } downed)
         {
             return;
         }
 
-        if (downed.Advance(_time).Count > 0)
+        if (downed.Advance(Time).Count > 0)
         {
             DbnoHealth = downed.DbnoHealth;
         }
@@ -275,5 +274,5 @@ public sealed partial class PlayerVitals
     }
 
     // The raid's world time now, never earlier than a time already given.
-    private double Now() => _time = Math.Max(_time, _clock?.Invoke() ?? _time);
+    private double Now() => Time = Math.Max(Time, _clock?.Invoke() ?? Time);
 }
