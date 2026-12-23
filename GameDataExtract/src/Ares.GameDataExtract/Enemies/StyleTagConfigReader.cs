@@ -10,10 +10,11 @@ namespace Ares.GameDataExtract.Enemies;
 internal sealed record StyleTagConfig(IReadOnlyList<KeyValuePair<string, IReadOnlyList<string>>> PartTags, IReadOnlyList<KeyValuePair<string, string>> ResistanceGroups);
 
 /// <summary>
-/// Reads a skeletal style tag config, whose members belong to its native base class: four maps keyed by bone or socket
-/// name, each stored as a zero count of removed keys, a count and the entries. Member 0 holds the authored tags (a tag
+/// Reads a skeletal style tag config, whose members belong to its native base class: six maps keyed by bone or socket
+/// name, each stored as a zero count of removed keys, a count and the entries. Members 0 to 2 hold authored tags (a tag
 /// container per name), member 3 a resistance group tag per bone (a one-member tag struct), member 4 the resistance group
-/// per bone (an enum name) and member 5 the resulting tags per name (a tag container). Any other stored member is refused.
+/// per bone (an enum name) and member 5 the resulting tags per name (a tag container), which join members 0 to 3. Any
+/// other stored member is refused.
 /// </summary>
 internal static class StyleTagConfigReader
 {
@@ -21,6 +22,8 @@ internal static class StyleTagConfigReader
     public const string TagConfigClass = "/Script/Angelscript.ConstructableSkeletalMeshStyleTagConfig";
 
     private const int AuthoredTagsMember = 0;
+    private const int MoreAuthoredTagsMember = 1;
+    private const int LastAuthoredTagsMember = 2;
     private const int ResistanceGroupTagsMember = 3;
     private const int ResistanceGroupsMember = 4;
     private const int PartTagsMember = 5;
@@ -46,6 +49,8 @@ internal static class StyleTagConfigReader
             switch (member.Index)
             {
                 case AuthoredTagsMember:
+                case MoreAuthoredTagsMember:
+                case LastAuthoredTagsMember:
                     _ = ReadMap(package, ref at, end, TagContainer);
                     break;
                 case ResistanceGroupTagsMember:

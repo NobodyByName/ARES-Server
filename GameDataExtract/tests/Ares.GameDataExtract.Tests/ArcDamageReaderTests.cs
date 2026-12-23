@@ -29,8 +29,13 @@ public sealed class ArcDamageReaderTests
         Assert.Equal("EPartResistanceGroup::Normal", Assert.Single(config.ResistanceGroups, pair => pair.Key == "Frame_01").Value);
         Assert.Equal(["Part.Decorator.ID.Frame"], Assert.Single(config.PartTags, pair => pair.Key == "Frame_01").Value);
 
-        // Member 1 is not read.
-        CookedPackage unknown = Package([0x01, 0x03, .. Map([.. Name(Frame), .. Int(0)]), 0, 0, 0, 0]);
+        // Members 1 and 2 hold authored tags, which member 5 already includes.
+        byte[] tags = Map([.. Name(Frame), .. Int(1), .. Name(FrameTag)]);
+        CookedPackage authored = Package([0x01, 0x04, 0x02, 0x03, .. tags, .. tags, .. tags, 0, 0, 0, 0]);
+        Assert.Equal(["Part.Decorator.ID.Frame"], Assert.Single(StyleTagConfigReader.Read(authored, authored.Exports[0]).PartTags).Value);
+
+        // Member 6 is not read.
+        CookedPackage unknown = Package([0x06, 0x03, .. Map([.. Name(Frame), .. Int(0)]), 0, 0, 0, 0]);
         Assert.Throws<InvalidDataException>(() => StyleTagConfigReader.Read(unknown, unknown.Exports[0]));
     }
 
