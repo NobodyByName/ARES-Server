@@ -12,12 +12,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-0-0"></a>Walking, sprinting, crouching, sliding, jumping | Working | Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. Stamina is untested in a live raid, and no skills change it yet. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still. |
+| <a id="content-root-0-0-0"></a>Walking, sprinting, crouching, sliding, jumping | Working | Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. Stamina is untested in a live raid, and so are the skills that change it. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still. |
 | <a id="content-root-0-0-1"></a>Climbing ladders | Done | Sprinting up a ladder now uses up stamina, which is untested in a live raid. |
 | <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid. A vault the server does not find itself costs no stamina, which is an assumption. |
 | <a id="content-root-0-0-3"></a>Riding ziplines | Working | Only the map's own ziplines; players can't place ziplines yet. |
-| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Working | How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. Of the weight skills only the one that raises the limit is applied. |
-| <a id="content-root-0-0-5"></a>Fall damage | Working | Crash pads, the fall-damage armor modifier and fall skills are not applied. |
+| <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Working | How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. The weight skills are applied, but not yet shown in a live run. |
+| <a id="content-root-0-0-5"></a>Fall damage | Working | Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run. |
 
 <a id="content-root-0-1"></a>
 
@@ -95,7 +95,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-5-0"></a>Experience and levels | Working | Levels give skill points but no other rewards. Quests, selling, crafting and searching destroyed ARCs give no experience. |
-| <a id="content-root-0-5-1"></a>Skill tree | Present | Points can be spent in the menu and taken back for coins, and skills go into raids; not yet shown in a live run. In raids only the higher carrying limit has an effect. |
+| <a id="content-root-0-5-1"></a>Skill tree | Present | Points can be spent in the menu and taken back for coins, and skills go into raids; not yet shown in a live run. In raids 27 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet. |
 | <a id="content-root-0-5-2"></a>Quests | Not implemented |  |
 | <a id="content-root-0-5-3"></a>Feats | Not implemented |  |
 | <a id="content-root-0-5-4"></a>Amplified research | Not implemented |  |

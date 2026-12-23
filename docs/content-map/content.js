@@ -12,7 +12,7 @@ globalThis.AresContent = {
               "name": "Walking, sprinting, crouching, sliding, jumping",
               "id": "movement",
               "status": "working",
-              "note": "Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. Stamina is untested in a live raid, and no skills change it yet. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still."
+              "note": "Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. Stamina is untested in a live raid, and so are the skills that change it. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still."
             },
             {
               "name": "Climbing ladders",
@@ -36,13 +36,13 @@ globalThis.AresContent = {
               "name": "Slowdown when over the weight limit",
               "id": "encumbrance",
               "status": "working",
-              "note": "How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. Of the weight skills only the one that raises the limit is applied."
+              "note": "How much it slows is a setting, not the game's own value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. The weight skills are applied, but not yet shown in a live run."
             },
             {
               "name": "Fall damage",
               "id": "fall-damage",
               "status": "working",
-              "note": "Crash pads, the fall-damage armor modifier and fall skills are not applied."
+              "note": "Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run."
             }
           ]
         },
@@ -322,7 +322,7 @@ globalThis.AresContent = {
               "name": "Skill tree",
               "id": "skill-tree",
               "status": "present",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids; not yet shown in a live run. In raids only the higher carrying limit has an effect."
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids; not yet shown in a live run. In raids 27 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
             },
             {
               "name": "Quests",
@@ -7578,32 +7578,38 @@ globalThis.AresContent = {
             {
               "name": "Armor Speed Compensation Oct Tree",
               "technical": "DA_CharacterSkill_ArmorSpeedCompensation_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but shields do not slow raiders down yet."
             },
             {
               "name": "Bonus Field Craft Recipes Oct Tree",
               "technical": "DA_CharacterSkill_BonusFieldCraftRecipes_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but there is no crafting in raids yet."
             },
             {
               "name": "Breach Gift Oct Tree",
               "technical": "DA_CharacterSkill_BreachGift_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but breaching gives no materials yet."
             },
             {
               "name": "Breach Speed Oct Tree",
               "technical": "DA_CharacterSkill_BreachSpeed_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Shortens breaches of barricaded doors and containers; not yet shown in a live run."
             },
             {
               "name": "Breach Volume Oct Tree",
               "technical": "DA_CharacterSkill_BreachVolume_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Makes breaches quieter for players, not for ARCs; not yet shown in a live run."
             },
             {
               "name": "Carryable Vaulting",
               "technical": "DA_CharacterSkill_CarryableVaulting",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but vaulting with a carried object is not supported yet."
             },
             {
               "name": "Carry Weight Increase Oct Tree",
@@ -7614,7 +7620,8 @@ globalThis.AresContent = {
             {
               "name": "Climb Speed Oct Tree",
               "technical": "DA_CharacterSkill_ClimbSpeed_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Speeds up ladders and vaults; not yet shown in a live run."
             },
             {
               "name": "Crouched Stamina Regen Oct Tree",
@@ -7624,62 +7631,74 @@ globalThis.AresContent = {
             {
               "name": "Crouch Speed Oct Tree",
               "technical": "DA_CharacterSkill_CrouchSpeed_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Speeds up crouched movement; not yet shown in a live run."
             },
             {
               "name": "Damage Stamina Boost Oct Tree",
               "technical": "DA_CharacterSkill_DamageStaminaBoost_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but damage gives no stamina yet."
             },
             {
               "name": "DBNOBleed Rate Oct Tree",
               "technical": "DA_CharacterSkill_DBNOBleedRate_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Slows the bleeding while downed; not yet shown in a live run."
             },
             {
               "name": "DBNOMovement Speed Oct Tree",
               "technical": "DA_CharacterSkill_DBNOMovementSpeed_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Speeds up crawling while downed; not yet shown in a live run."
             },
             {
               "name": "Disable Exhausted Vault Oct Tree",
               "technical": "DA_CharacterSkill_DisableExhaustedVault_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Lets an exhausted raider vault as usual; not yet shown in a live run."
             },
             {
               "name": "Dodge Roll Stamina Cost Oct Tree",
               "technical": "DA_CharacterSkill_DodgeRollStaminaCost_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Lowers the stamina a dodge roll costs; not yet shown in a live run."
             },
             {
               "name": "Double Loot Reveal Oct Tree",
               "technical": "DA_CharacterSkill_DoubleLootReveal_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Sometimes reveals two items at once; not yet shown in a live run."
             },
             {
               "name": "Encumbered Move Speed",
               "technical": "DA_CharacterSkill_EncumberedMoveSpeed",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Speeds up a raider far over the carrying limit; not yet shown in a live run."
             },
             {
               "name": "Encumbered Sprinting",
               "technical": "DA_CharacterSkill_EncumberedSprinting",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Lets a raider far over the carrying limit sprint; not yet shown in a live run."
             },
             {
               "name": "Exhausted State Exit Threshold Oct Tree",
               "technical": "DA_CharacterSkill_ExhaustedStateExitThreshold_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Ends exhaustion sooner; not yet shown in a live run."
             },
             {
               "name": "Expert Scavenging",
               "technical": "DA_CharacterSkill_ExpertScavenging",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but does nothing yet."
             },
             {
               "name": "Fall Damage Oct Tree",
               "technical": "DA_CharacterSkill_FallDamage_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Lowers fall damage; not yet shown in a live run."
             },
             {
               "name": "Fall Height Grab Increase",
@@ -7689,7 +7708,8 @@ globalThis.AresContent = {
             {
               "name": "Fall Recovery Duration",
               "technical": "DA_CharacterSkill_FallRecoveryDuration",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Shortens the recovery from a hard landing; not yet shown in a live run."
             },
             {
               "name": "Field Craft Find Oct Tree",
@@ -7699,17 +7719,20 @@ globalThis.AresContent = {
             {
               "name": "Field Repair",
               "technical": "DA_CharacterSkill_FieldRepair",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but gear cannot be repaired in raids yet."
             },
             {
               "name": "Firearm Bash",
               "technical": "DA_CharacterSkill_FirearmBash",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but weapons cannot strike in melee yet."
             },
             {
               "name": "Flow State",
               "technical": "DA_CharacterSkill_FlowState",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but does nothing yet."
             },
             {
               "name": "Healing Stamina Regen Oct Tree",
@@ -7719,27 +7742,32 @@ globalThis.AresContent = {
             {
               "name": "Health Regen Oct Tree",
               "technical": "DA_CharacterSkill_HealthRegen_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but health does not come back on its own yet."
             },
             {
               "name": "Juggernaut",
               "technical": "DA_CharacterSkill_Juggernaut",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but does nothing yet."
             },
             {
               "name": "Level Two Breach Oct Tree",
               "technical": "DA_CharacterSkill_LevelTwoBreach_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but security lockers cannot be breached yet."
             },
             {
               "name": "Loot Reveal Speed Oct Tree",
               "technical": "DA_CharacterSkill_LootRevealSpeed_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Speeds up searches; not yet shown in a live run."
             },
             {
               "name": "Max Stamina Oct Tree",
               "technical": "DA_CharacterSkill_MaxStamina_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Raises the maximum stamina to 125; not yet shown in a live run."
             },
             {
               "name": "Melee Damage To Drones Oct Tree",
@@ -7754,7 +7782,8 @@ globalThis.AresContent = {
             {
               "name": "Mine Disarm Oct Tree",
               "technical": "DA_CharacterSkill_MineDisarm_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but mines cannot be disarmed yet."
             },
             {
               "name": "Natural Adrenaline Shot",
@@ -7764,17 +7793,20 @@ globalThis.AresContent = {
             {
               "name": "Ninja Roll",
               "technical": "DA_CharacterSkill_NinjaRoll",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Gives the quicker dodge roll; not yet shown in a live run."
             },
             {
               "name": "Overencumbered Stamina Regen Oct Tree",
               "technical": "DA_CharacterSkill_OverencumberedStaminaRegen_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Slows the stamina recharge less over the carrying limit; not yet shown in a live run."
             },
             {
               "name": "Recovery Roll Height Oct Tree",
               "technical": "DA_CharacterSkill_RecoveryRollHeight_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Allows recovery rolls from higher falls; not yet shown in a live run."
             },
             {
               "name": "Recovery Roll Window Oct Tree",
@@ -7784,62 +7816,74 @@ globalThis.AresContent = {
             {
               "name": "Reduced DBNODamage Oct Tree",
               "technical": "DA_CharacterSkill_ReducedDBNODamage_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Lowers the damage taken while downed; not yet shown in a live run."
             },
             {
               "name": "Reduced Looting Noise Oct Tree",
               "technical": "DA_CharacterSkill_ReducedLootingNoise_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Makes searches quieter. Other players do not hear a raider's body being searched yet, with or without the skill. Not yet shown in a live run."
             },
             {
               "name": "Reduced Weapon Encumbrance Oct Tree",
               "technical": "DA_CharacterSkill_ReducedWeaponEncumbrance_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Halves the weight of the equipped weapons; not yet shown in a live run."
             },
             {
               "name": "Run Forrest",
               "technical": "DA_CharacterSkill_RunForrest",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but an exhausted raider cannot sprint on yet."
             },
             {
               "name": "Scramble State Duration",
               "technical": "DA_CharacterSkill_ScrambleStateDuration",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but scrambling up steep slopes is not simulated yet."
             },
             {
               "name": "Slide Friction Oct Tree",
               "technical": "DA_CharacterSkill_SlideFriction_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Lengthens slides downhill, as in the game; not yet shown in a live run."
             },
             {
               "name": "Sprint Boost Duration",
               "technical": "DA_CharacterSkill_SprintBoostDuration",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Lengthens the burst of speed at the start of a sprint; not yet shown in a live run."
             },
             {
               "name": "Stamina Free Vault Oct Tree",
               "technical": "DA_CharacterSkill_StaminaFreeVault_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Vaults cost no stamina; not yet shown in a live run."
             },
             {
               "name": "Super Field Crafting",
               "technical": "DA_CharacterSkill_SuperFieldCrafting",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but there is no crafting in raids yet."
             },
             {
               "name": "Traversal Stamina Cost Oct Tree",
               "technical": "DA_CharacterSkill_TraversalStaminaCost_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Lowers the stamina that sprinting, jumping and vaulting cost; not yet shown in a live run."
             },
             {
               "name": "Unlock Field Craft Oct Tree",
               "technical": "DA_CharacterSkill_UnlockFieldCraft_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but there is no crafting in raids yet."
             },
             {
               "name": "Vault Spring Oct Tree",
               "technical": "DA_CharacterSkill_VaultSpring_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but a vault cannot end in a jump yet."
             },
             {
               "name": "Walking Stamina Regen Oct Tree",
@@ -7849,12 +7893,14 @@ globalThis.AresContent = {
             {
               "name": "Wall Climb",
               "technical": "DA_CharacterSkill_WallClimb",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but raiders cannot run up walls yet."
             },
             {
               "name": "Wall Leap Distance Oct Tree",
               "technical": "DA_CharacterSkill_WallLeapDistance_OctTree",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Can be unlocked, but wall leaps are not simulated yet."
             },
             {
               "name": "Armor Break Free Dodge Roll",
