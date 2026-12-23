@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
@@ -24,9 +25,15 @@ public sealed record StaticWorldActor(int Channel, ulong Guid, string ClassPath,
 /// <param name="Content">Initial content.</param>
 public sealed record SpawnedWorldActor(int Channel, ulong Guid, ulong Archetype, IReadOnlyList<ulong> RequiredGuids, IReadOnlyList<ActorContentBlock> Content)
 {
+    /// <summary>Where it is; the world's origin for an actor whose place does not matter.</summary>
+    public Vector3D Location { get; init; }
+
+    /// <summary>Its rotation, in degrees.</summary>
+    public Rotator Rotation { get; init; }
+
     /// <summary>The channel's opening bunch.</summary>
     /// <param name="sequence">Reliable sequence number.</param>
     /// <returns>The bunch.</returns>
     public ChannelBunch Open(int sequence) =>
-        new ActorInitialization(new ActorSpawn(Guid, Archetype, 0, default), null, Content).ToBunch(Channel, sequence, RequiredGuids);
+        new ActorInitialization(new ActorSpawn(Guid, Archetype, 0, Location, Rotation), null, Content).ToBunch(Channel, sequence, RequiredGuids);
 }

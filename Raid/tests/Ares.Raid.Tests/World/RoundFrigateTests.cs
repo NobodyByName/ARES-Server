@@ -1,0 +1,277 @@
+using System.Collections.Immutable;
+using Ares.Common.GameData;
+using Ares.Common.Testing;
+using Ares.Raid.World;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Players;
+using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
+using Ares.Structs.Net.GameplayTags;
+using Ares.Structs.Net.Replication;
+using Ares.Structs.Net.Session;
+
+namespace Ares.Raid.Tests.World;
+
+/// <summary>The Frigate of a map condition in a raid: where it stays, when it arrives and what clients are sent of it.</summary>
+public sealed class RoundFrigateTests
+{
+    private const string Condition = "Frigate";
+    private const string Folder = "/Game/Synthetic/Ship/";
+
+    private static readonly RoundConfiguration s_round = new("Ship", "/Game/Synthetic/Ship", "Online.RoundConfiguration.Ship", 1, false,
+        new GameplayTagQuery([], []), new GameplayTagQuery([], []), [], [])
+    {
+        Actors = [new RoundActor("/Game/Synthetic/BP_Manager.BP_Manager_C", ClassPaths.FrigateRoundManager)],
+        Frigate = new FrigateArrival(Folder + "LI_Ship", "Ship_0", "/Game/Synthetic/BP_Descent.BP_Descent_C", 30),
+    };
+
+    private static readonly ImmutableArray<FrigatePose> s_poses =
+        [new("Cell", "One", new Vector3D(1, 2, 3), 0), new("Cell", "Two", new Vector3D(4, 5, 6), 90), new("Cell", "Three", new Vector3D(7, 8, 9), 270)];
+
+    [Fact]
+    public void A_raid_has_a_ship_only_with_a_round_that_brings_one_to_a_map_with_a_place_for_it()
+    {
+        Assert.NotNull(RoundFrigate.Of(s_round, s_poses, 1));
+        Assert.Null(RoundFrigate.Of(s_round, [], 1));
+        Assert.Null(RoundFrigate.Of(s_round with { Frigate = null }, s_poses, 1));
+        Assert.Null(RoundFrigate.Of(s_round with { Actors = null }, s_poses, 1));
+    }
+
+    [Fact]
+    public void The_seed_picks_the_place()
+    {
+        FrigatePose[] picks = [.. Enumerable.Range(0, 60).Select(seed => RoundFrigate.Of(s_round, s_poses, seed)!.Pose)];
+        Assert.Equal(picks, Enumerable.Range(0, 60).Select(seed => RoundFrigate.Of(s_round, s_poses, seed)!.Pose));
+        Assert.Equal(s_poses.Length, picks.Distinct().Count());
+    }
+
+    [Fact]
+    public void Clients_load_the_level_under_the_name_of_the_actor_that_brings_it()
+    {
+        RoundFrigate frigate = RoundFrigate.Of(s_round, s_poses, 1)!;
+        Assert.Equal(("BP_Manager_C_0_LI_Ship", Folder + "BP_Manager_C_0_LI_Ship", Folder + "LI_Ship"), (frigate.Level, frigate.LevelPackage, frigate.LevelFile));
+    }
+
+    [Fact]
+    public void The_ship_arrives_a_minute_into_the_raid_whenever_that_started()
+    {
+        RoundFrigate frigate = RoundFrigate.Of(s_round, s_poses, 1)!;
+        Assert.Null(frigate.EntersAt);
+        Assert.False(frigate.Landed(1000));
+
+        frigate.Advance(105, 5);
+        Assert.Equal((160.0, 190.0), (frigate.EntersAt!.Value, frigate.LandsAt!.Value));
+
+        // A raid whose clock is moved keeps the arrival clients were told.
+        frigate.Advance(106, 500);
+        Assert.Equal(160, frigate.EntersAt);
+        Assert.False(frigate.Landed(189.9));
+        Assert.True(frigate.Landed(190));
+    }
+
+    [Fact]
+    public void A_raid_without_the_condition_has_no_ship()
+    {
+        ScriptedPlayer session = new();
+        Assert.Null(session.Raid.Frigate);
+        Assert.Null(session.Raid.State.FrigateManager);
+        Assert.Equal((0UL, 0UL), (session.Raid.Imports.FrigateShip, session.Raid.Imports.FrigateDescent));
+    }
+
+    [Fact]
+    public void A_client_is_told_the_ships_level_place_and_times_once()
+    {
+        ScriptedPlayer session = Start(out double at);
+        RoundFrigate frigate = session.Raid.Frigate!;
+        (int channel, _) = session.Raid.State.FrigateManager!.Value;
+        ActorContentBlock content = session.Raid.State.FrigateArrivalContent(frigate, landed: false);
+        session.Service(at + 1);
+        Assert.Equal(1, Count(session, channel, content));
+
+        Dictionary<string, object?> values = Decode(session, ClassPaths.FrigateRoundManager, content);
+        Assert.Equal((float)frigate.EntersAt!.Value, values[PropertyNames.ServerFrigateEntryTime]);
+        Assert.Equal((float)frigate.DescentSeconds, values[PropertyNames.ServerFrigateSpawnDuration]);
+        Assert.Equal(true, values[PropertyNames.HasEntryLandingTransform]);
+        Assert.Equal(frigate.Pose.Location, values[$"{PropertyNames.EntryLandingTransform}.{PropertyNames.Translation}"]);
+        Assert.Equal(frigate.Pose.Location, values[$"{PropertyNames.LevelStreamingData}.{PropertyNames.LevelStreamLocation}"]);
+        Assert.Equal(frigate.Level, values[$"{PropertyNames.LevelStreamingData}.{PropertyNames.LevelName}"]);
+        Assert.Equal(frigate.LevelFile, values[$"{PropertyNames.LevelStreamingData}.{PropertyNames.AssetPath}"]);
+        Assert.DoesNotContain(PropertyNames.HasFinishedEntryServer, values.Keys);
+    }
+
+    [Fact]
+    public void The_ship_flies_down_for_a_client_that_has_loaded_its_level()
+    {
+        ScriptedPlayer session = Start(out double at);
+        RoundFrigate frigate = session.Raid.Frigate!;
+        (int channel, ulong guid) = session.Raid.State.FrigateDescent!.Value;
+        session.Service(at += 1);
+        Assert.DoesNotContain(session.Sent, bunch => bunch.Channel == channel);
+
+        ReportShip(session, frigate.LevelFile);
+        session.Service(at += 0.1);
+        session.Service(at += 0.1);
+        session.Service(at + 0.1);
+        ChannelBunch open = Assert.Single(session.Sent, bunch => bunch.Channel == channel);
+        SpawnedWorldActor actor = session.Raid.State.FrigateDescentActor(frigate);
+        Assert.Equal((guid, frigate.Pose.Location, frigate.Pose.Yaw), (actor.Guid, actor.Location, actor.Rotation.Yaw));
+        Assert.Equal(actor.Open(open.Sequence!.Value).Payload, open.Payload);
+        Assert.True(open.Opened);
+
+        // The ship and the class of the actor are named before it opens.
+        ulong[] needed = [session.Raid.Imports.FrigateShip, session.Raid.Imports.FrigateDescent];
+        int named = session.Sent.FindIndex(bunch => bunch.PackageExports && needed.All(
+            ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits)).Exports.Records.ContainsKey));
+        Assert.InRange(named, 0, session.Sent.IndexOf(open) - 1);
+
+        Dictionary<string, object?> values = Decode(session, ClassPaths.MultiStageSpawnOrchestrator, Assert.Single(actor.Content));
+        Assert.Equal(session.Raid.Imports.FrigateShip, values[$"{PropertyNames.OrchestrationInfo}.{PropertyNames.ActorOrchestratedAround}"]);
+        Assert.Equal(frigate.EntersAt, values[$"{PropertyNames.OrchestrationInfo}.{PropertyNames.StartTime}"]);
+        Assert.Equal(frigate.LandsAt, values[$"{PropertyNames.OrchestrationInfo}.{PropertyNames.CompleteTime}"]);
+    }
+
+    [Fact]
+    public void A_client_learns_of_the_landing_once()
+    {
+        ScriptedPlayer session = Start(out double at);
+        RoundFrigate frigate = session.Raid.Frigate!;
+        (int channel, _) = session.Raid.State.FrigateManager!.Value;
+        ActorContentBlock landed = session.Raid.State.FrigateLandedContent();
+        double lands = at + frigate.LandsAt!.Value - session.Raid.WorldSeconds(at);
+        session.Service(lands - 0.1);
+        Assert.Equal(0, Count(session, channel, landed));
+        session.Service(lands + 0.1);
+        session.Service(lands + 0.2);
+        Assert.Equal(1, Count(session, channel, landed));
+    }
+
+    [Fact]
+    public void A_client_that_joins_during_the_descent_gets_all_of_it_once()
+    {
+        ScriptedPlayer first = Start(out double at);
+        RoundFrigate frigate = first.Raid.Frigate!;
+        double enters = at + frigate.EntersAt!.Value - first.Raid.WorldSeconds(at);
+        first.Service(enters + 5);
+
+        ScriptedPlayer late = new(first, 43);
+        late.Possess();
+        (_, at) = late.Settle(30, enters + 6);
+        ReportShip(late, frigate.LevelFile);
+        for (int step = 0; step < 5; step++)
+        {
+            late.Service(at += 0.1);
+        }
+
+        WorldState state = late.Raid.State;
+        int manager = state.FrigateManager!.Value.Channel;
+        Assert.Equal(1, Count(late, manager, state.FrigateArrivalContent(frigate, landed: false)));
+        Assert.Single(late.Sent, bunch => bunch.Channel == state.FrigateDescent!.Value.Channel && bunch.Opened);
+        late.Service(enters + frigate.DescentSeconds + 0.1);
+        late.Service(enters + frigate.DescentSeconds + 0.2);
+        Assert.Equal(1, Count(late, manager, state.FrigateLandedContent()));
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public void A_client_that_cannot_show_the_descent_still_learns_of_the_landing(bool descent, int told)
+    {
+        ScriptedPlayer session = Start(out double at);
+        RoundFrigate frigate = session.Raid.Frigate!;
+        WorldState state = session.Raid.State;
+        double lands = at + frigate.LandsAt!.Value - session.Raid.WorldSeconds(at);
+        session.Service(at += 1);
+        session.Channels.ActorChannelFailed((descent ? state.FrigateDescent : state.FrigateManager)!.Value.Channel);
+        ReportShip(session, frigate.LevelFile);
+        for (int step = 0; step < 5; step++)
+        {
+            session.Service(at += 0.1);
+        }
+
+        Assert.DoesNotContain(session.Sent, bunch => bunch.Channel == state.FrigateDescent!.Value.Channel);
+        session.Service(lands + 0.1);
+        Assert.Equal(told, Count(session, state.FrigateManager!.Value.Channel, state.FrigateLandedContent()));
+    }
+
+    [Fact]
+    public void A_raid_on_a_map_without_a_place_for_the_ship_goes_on_without_it()
+    {
+        GameDataSet data = TestGameData.Data;
+        RaidGameData map = new(data, data.Map(GameNames.Maps.StellaMontis), ShippedContent.Value);
+        ScriptedPlayer session = new(gameData: map, condition: data.MapConditions[Condition]);
+        session.Possess();
+        (_, double at) = session.Settle(30, 100);
+        session.Service(at + 100);
+        Assert.Null(session.Raid.Frigate);
+        Assert.DoesNotContain(session.Sent, bunch => bunch.Channel == session.Raid.State.FrigateDescent?.Channel);
+    }
+
+    [Fact]
+    public void A_client_that_joins_after_the_landing_finds_the_ship_there()
+    {
+        ScriptedPlayer first = Start(out double at);
+        RoundFrigate frigate = first.Raid.Frigate!;
+        double lands = at + frigate.LandsAt!.Value - first.Raid.WorldSeconds(at);
+        first.Service(lands + 1);
+
+        ScriptedPlayer late = new(first, 43);
+        late.Possess();
+        (_, at) = late.Settle(30, lands + 2);
+        ReportShip(late, frigate.LevelFile);
+        late.Service(at + 0.1);
+        late.Service(at + 0.2);
+        late.Service(at + 0.3);
+        Assert.Equal(1, Count(late, late.Raid.State.FrigateManager!.Value.Channel, late.Raid.State.FrigateArrivalContent(frigate, landed: true)));
+        Assert.Equal(true, Decode(late, ClassPaths.FrigateRoundManager, late.Raid.State.FrigateArrivalContent(frigate, landed: true))[PropertyNames.HasFinishedEntryServer]);
+        Assert.DoesNotContain(late.Sent, bunch => bunch.Channel == late.Raid.State.FrigateDescent!.Value.Channel);
+    }
+
+    [Fact]
+    public void Only_the_ships_level_may_come_from_another_file()
+    {
+        ScriptedPlayer session = Start(out _);
+        Assert.Throws<InvalidPacketException>(() => ReportShip(session, Folder + "Other"));
+        string map = session.Raid.GameData.Map.MapPackage;
+        Assert.Throws<InvalidPacketException>(() => Report(session, map, session.Raid.Frigate!.LevelFile));
+        ReportShip(session, session.Raid.Frigate!.LevelFile);
+
+        // A raid without the ship has no such level.
+        ScriptedPlayer regular = new();
+        regular.Possess();
+        Assert.Throws<InvalidPacketException>(() => Report(regular, session.Raid.Frigate!.LevelPackage, session.Raid.Frigate!.LevelFile));
+    }
+
+    // A raider who stands in a raid with the Frigate, with the time of the next service.
+    private static ScriptedPlayer Start(out double at)
+    {
+        ScriptedPlayer session = new(condition: TestGameData.Data.MapConditions[Condition]);
+        session.Possess();
+        (_, at) = session.Settle(30, 100);
+        return session;
+    }
+
+    private static void ReportShip(ScriptedPlayer session, string file) => Report(session, session.Raid.Frigate!.LevelPackage, file);
+
+    private static void Report(ScriptedPlayer session, string package, string file) =>
+        session.Call(FunctionNames.ServerUpdateMultipleLevelsVisibility, new Dictionary<string, object?>
+        {
+            [PropertyNames.LevelVisibilities] = new object?[] { new LevelVisibility(package, file, true, false, new VisibilityTransaction(1, false)) },
+        });
+
+    private static int Count(ScriptedPlayer session, int channel, ActorContentBlock content)
+    {
+        ChannelBunch expected = Bunches.Actor(channel, content);
+        return session.Sent.Count(bunch => bunch.Channel == channel && bunch.PayloadBits == expected.PayloadBits && bunch.Payload.SequenceEqual(expected.Payload));
+    }
+
+    private static Dictionary<string, object?> Decode(ScriptedPlayer session, string classPath, ActorContentBlock content)
+    {
+        ValueCodec values = new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole])
+            .WithObjects(new Dictionary<ulong, string> { [session.Raid.Imports.FrigateShip] = ClassPaths.Actor });
+        return new PropertyCodec(values).Decode(new PropertyLayout(GameReplication.Catalog, classPath), content, swapActorRoles: false);
+    }
+}

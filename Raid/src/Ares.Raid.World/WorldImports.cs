@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
@@ -137,12 +138,20 @@ public sealed class WorldImports
             _classes[component] = Add(outer, componentName, UncheckedChecksum);
         }
 
+        // A level loaded under another name keeps the name of its world.
+        if (RoundFrigate.LevelOf(condition) is { } shipLevel && condition?.Frigate is { } frigate)
+        {
+            FrigateShip = Add(Level(RoundFrigate.LevelPackageOf(frigate, shipLevel), frigate.Level[(frigate.Level.LastIndexOf('/') + 1)..]), frigate.Ship, MapObjectChecksum, noLoad: true);
+            (string descentPackage, string descentName) = Split(frigate.Descent);
+            FrigateDescent = Add(Add(0, descentPackage, package), $"Default__{descentName}", UncheckedChecksum);
+        }
+
         Exports = new ObjectExports(_records);
         return;
 
-        ulong Level(string levelPackage)
+        ulong Level(string levelPackage, string? worldName = null)
         {
-            ulong world = Add(Add(0, levelPackage, package, noLoad: true), map.WorldName, catalog.Class(ClassPaths.World).Checksum, noLoad: true);
+            ulong world = Add(Add(0, levelPackage, package, noLoad: true), worldName ?? map.WorldName, catalog.Class(ClassPaths.World).Checksum, noLoad: true);
             return Add(world, map.World.PersistentLevelName, catalog.Class(ClassPaths.Level).Checksum, noLoad: true);
         }
     }
@@ -266,6 +275,12 @@ public sealed class WorldImports
 
     /// <summary>The id of <see cref="PlayableArea"/>.</summary>
     public ulong PlayableAreaGuid { get; }
+
+    /// <summary>The Frigate in its level, which the clients load apart from the map; 0 without one.</summary>
+    public ulong FrigateShip { get; }
+
+    /// <summary>The class default of the actor that flies the Frigate down; 0 without one.</summary>
+    public ulong FrigateDescent { get; }
 
     /// <summary>Class-default (archetype) exports by class path.</summary>
     public IReadOnlyDictionary<string, ulong> Archetypes => _archetypes;

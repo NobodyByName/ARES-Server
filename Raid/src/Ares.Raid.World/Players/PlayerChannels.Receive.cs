@@ -235,13 +235,17 @@ public sealed partial class PlayerChannels
         [PropertyNames.Profiles] = profiles.Cast<object?>().ToArray(),
     };
 
+    // The Frigate's level is the only one a client loads under another name than its file's.
+    private bool IsShip(LevelVisibility report) =>
+        _raid.Frigate is { } frigate && report.Package == frigate.LevelPackage && report.File == frigate.LevelFile;
+
     private void ReceiveVisibility(IReadOnlyList<object?> reports, List<(string, Dictionary<string, object?>)> replies)
     {
         HashSet<string> visible = new(_visibleLevels, StringComparer.Ordinal);
         foreach (object? item in reports)
         {
-            if (item is not LevelVisibility report || !PackagePattern().IsMatch(report.Package) || report.File != report.Package
-                || !_raid.LevelPackages.Contains(report.Package))
+            if (item is not LevelVisibility report || !PackagePattern().IsMatch(report.Package)
+                || (report.File != report.Package && !IsShip(report)) || !_raid.LevelPackages.Contains(report.Package))
             {
                 throw new InvalidPacketException("Visibility report outside the map");
             }

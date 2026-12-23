@@ -64,7 +64,8 @@ public sealed partial class RaidWorld
         RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
-        LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells], StringComparer.Ordinal);
+        Frigate = RoundFrigate.Of(round, map.FrigatePoses, seed);
+        LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells, .. Frigate is null ? Array.Empty<string>() : [Frigate.LevelPackage]], StringComparer.Ordinal);
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         DoorStates = new DoorStates(map.Doors, ActiveDataLayers);
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);
@@ -519,6 +520,9 @@ public sealed partial class RaidWorld
     /// <summary>The lightning of the round's map condition, null without any. Advanced on the game loop only.</summary>
     public RoundLightning? Lightning { get; }
 
+    /// <summary>The Frigate of the round's map condition, null without any. Advanced on the game loop only.</summary>
+    public RoundFrigate? Frigate { get; }
+
     /// <summary>Loot container contents of this raid.</summary>
     public LootStates LootStates { get; }
 
@@ -788,6 +792,7 @@ public sealed partial class RaidWorld
         {
             Landings.Advance(Timer.DisplayedTimeLeft(now), world, LandingWitnesses());
             Lightning?.Advance(now, world);
+            Frigate?.Advance(world, Timer.Elapsed(now));
         }
 
         foreach (RaidPlayer player in Players)

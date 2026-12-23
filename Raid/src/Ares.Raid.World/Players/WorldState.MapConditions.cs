@@ -16,7 +16,7 @@ public sealed partial class WorldState
     // The script classes of the round actors whose rules the server knows. A round's other actors are left out: a client
     // would show events that do nothing.
     private static readonly string[] s_actorClasses =
-        [ClassPaths.ColdSnapActor, ClassPaths.Turbulence, ClassPaths.BlizzardWind, ClassPaths.ElectromagneticLightningStorm];
+        [ClassPaths.ColdSnapActor, ClassPaths.Turbulence, ClassPaths.BlizzardWind, ClassPaths.ElectromagneticLightningStorm, ClassPaths.FrigateRoundManager];
 
     // The components those actors work with.
     private static readonly string[] s_componentClasses =
@@ -41,7 +41,8 @@ public sealed partial class WorldState
     public IReadOnlyList<SpawnedWorldActor> RoundActors(RoundConfiguration? round, Func<int, int> channel)
     {
         ArgumentNullException.ThrowIfNull(channel);
-        return [.. KnownActors(round).Select(Create)];
+        IReadOnlyList<RoundActor> actors = KnownActors(round);
+        return [.. actors.Select(Create)];
 
         SpawnedWorldActor Create(RoundActor actor, int index)
         {
@@ -50,9 +51,16 @@ public sealed partial class WorldState
                 [PropertyNames.Role] = (ulong)NetRole.Authority,
                 [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
             });
-            if (actor.ScriptClass == ClassPaths.ElectromagneticLightningStorm)
+            switch (actor.ScriptClass)
             {
-                LightningActor = (channel(index), created.Guid);
+                case ClassPaths.ElectromagneticLightningStorm:
+                    LightningActor = (channel(index), created.Guid);
+                    break;
+                case ClassPaths.FrigateRoundManager:
+                    // The actor that flies the ship down opens later, on the channel after the round's.
+                    FrigateManager = (channel(index), created.Guid);
+                    FrigateDescent = (channel(actors.Count), Next());
+                    break;
             }
 
             return new SpawnedWorldActor(channel(index), created.Guid, _imports.Archetypes[actor.Class], [],
