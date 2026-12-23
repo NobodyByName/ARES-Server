@@ -4,7 +4,8 @@
 
 - [Spawners](#spawners): where ARCs appear
 - [Movement](#movement): how they fly
-- [Rolling](#rolling): how a Pop rolls
+- [Rolling](#rolling): how Pops, Fireballs and Comets roll
+- [Crawling](#crawling): how Ticks walk and climb
 - [Standing](#standing): how Turrets and Sentinels look around
 
 ## Spawners
@@ -47,8 +48,8 @@ there.
 
 ## Movement
 
-`movement` in a flying ARC's file, such as `arcs/wasp.json`. A Pop has [`rolling`](#rolling) instead, a Turret and a
-Sentinel have [`standing`](#standing).
+`movement` in a flying ARC's file, such as `arcs/wasp.json`. The others have one of these instead: [`rolling`](#rolling) (Pop,
+Fireball, Comet), [`crawling`](#crawling) (Tick) or [`standing`](#standing) (Turret, Sentinel).
 
 | Section | Covers |
 | --- | --- |
@@ -249,11 +250,12 @@ Thrusters can be shot off. With too few left, the ARC falls.
 
 ## Rolling
 
-`rolling` in `arcs/pop.json` and `arcs/fireball.json`: how a ball rolls over the ground. It looks like a ball but moves like a wheel: it rolls about
-one axle, has to turn that axle to change direction, and leans into turns. ARES simulates it as a solid ball with friction,
-so bumps, slopes, steps and hits act on it by themselves. Idle, it rolls from place to place around where it spawned.
-In combat it chases its target, and close to it, leaps and [blows itself up](arc-combat.md#self-destruct). When it loses
-sight of its target, it goes on at its chase speed to where it last knew it to be, and searches around there. It finds its way with the game's own ground navigation data.
+`rolling` in `arcs/pop.json`, `arcs/fireball.json` and `arcs/comet.json`: how a ball rolls over the ground. The values of the
+Fireball and the Comet are mostly the Pop's. It looks like a ball but moves like a wheel: it rolls about one axle, has to turn
+that axle to change direction, and leans into turns. ARES simulates it as a solid ball with friction, so bumps, slopes, steps
+and hits act on it by themselves. Idle, it rolls from place to place around where it spawned. In combat it chases its target,
+and attacks once it is close: see [ARC combat](arc-combat.md). When it loses sight of its target, it goes on at its chase
+speed to where it last knew it to be, and searches around there. It finds its way with the game's own ground navigation data.
 
 **The useful ones for difficulty** are `chase.speed`, `turnRate` and `grip`.
 
@@ -322,6 +324,33 @@ sight of its target, it goes on at its chase speed to where it last knew it to b
 | `linearDamping`, `angularDamping` | Share of its speed it loses per second, and of its spin while it is off the ground. |
 | `bounciness` | Share of its speed it bounces back with, 0 to 1. A guess. |
 | `contact` | [Bumping into other ARCs](#contact-with-other-arcs), as for flying ones. Its `radius` is that of the ring, wider than the ball. A bump of `knockSpeed` or more leaves it rolling freely for `knockSeconds`. Rolling ARCs also spin each other where they touch, by `wheel.friction`. `bounciness` and `knockSpeed` are guesses. |
+
+## Crawling
+
+`crawling` in `arcs/tick.json`: how a Tick walks over the ground, and climbs to a ceiling to wait there. When nobody is near,
+it looks for a ceiling close to where it spawned, walks below it, climbs up, turns over and stays. Where there is none, it
+roams on the ground. In combat it [jumps at its target](arc-combat.md#jumping-at-players), or runs after it when it can't.
+Most of these values are guesses.
+
+| Field | Meaning |
+| --- | --- |
+| `idleSpeed`, `alertSpeed`, `chaseSpeed` | Its top speed while it roams, on its way to a ceiling or a noise, and in combat. |
+| `acceleration` | How fast it speeds up and slows down (cm/s²). |
+| `turnRate` | Turn speed, in degrees per second. |
+| `maxSlope`, `stepHeight` | Steepest ground and highest step it walks up. |
+| `maxDrop` | Deepest step it walks down. |
+| `stopDistance` | How near to its target it stops. |
+| `replanSeconds` | How often it looks for a new way to a moving target. |
+| `roam` | As for [rolling ARCs](#where-it-goes). |
+| `perch.radius` | How far from where it spawned its ceiling may be. 0: it never climbs. |
+| `perch.minHeight`, `perch.maxHeight` | Lowest and highest ceiling it climbs to. |
+| `perch.maxTilt` | How far from level the ceiling may be, in degrees. |
+| `perch.climbSpeed` | How fast it climbs. |
+| `perch.turnSeconds` | How long before the end of its climb it starts to turn over. |
+| `perch.giveUpSeconds` | It gives up on a ceiling it doesn't get below within this long. |
+| `gravity` | How fast it falls faster (cm/s²). |
+| `uprightSeconds` | How long it takes to turn upright in the air. |
+| `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is from the surface it clings to. |
 
 ## Standing
 

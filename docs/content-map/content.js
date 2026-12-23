@@ -151,7 +151,7 @@ globalThis.AresContent = {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop; Turret, Sentinel, Fireball, Tick and Comet are built but not yet seen in a live run. After downing its target an ARC stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
@@ -1316,7 +1316,8 @@ globalThis.AresContent = {
             {
               "name": "Tick",
               "technical": "DA_EnemyType_Tick",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: waits on ceilings, jumps at players, holds on and bites. Players can't pull it off themselves yet."
             },
             {
               "name": "Leaper",
@@ -1372,12 +1373,14 @@ globalThis.AresContent = {
             {
               "name": "Fireball",
               "technical": "DA_EnemyType_RollBot_Flamethrower",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: rolls up to players, opens its armor and burns them. It leaves no fire on the ground when it dies."
             },
             {
               "name": "Comet",
               "technical": "DA_EnemyType_Rollbot_Boom",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: charges at players, chases them and blows itself up beside them. Its charge and its blast don't knock players back."
             },
             {
               "name": "ARC Surveyor",
@@ -1392,12 +1395,14 @@ globalThis.AresContent = {
             {
               "name": "Turret",
               "technical": "DA_EnemyType_TurretEnemy",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: guards its post on a floor, wall or ceiling and shoots at players. How fast it turns in combat is a guess."
             },
             {
               "name": "Sentinel",
               "technical": "DA_EnemyType_Sniper",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: guards its post and snipes at players from afar. How fast it turns in combat is a guess."
             },
             {
               "name": "Hydra",

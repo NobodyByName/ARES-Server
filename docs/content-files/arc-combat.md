@@ -4,13 +4,16 @@
 
 - [Shooting](#shooting): when and how ARCs fire
 - [Flamethrower](#flamethrower): when and how a Firefly burns
-- [Self-destruct](#self-destruct): when a Pop blows itself up
+- [Self-destruct](#self-destruct): when a Pop or a Comet blows itself up
+- [Charging](#charging): when a Comet rams its target
+- [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
 - [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets and Sentinels
-shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct) and a Snitch
+shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct), a Comet
+[charges](#charging) first, a Tick [jumps at players](#jumping-at-players) and a Snitch
 [calls others in](#calling-others-in).
 
 ## Shooting
@@ -93,6 +96,10 @@ it takes off, and it can't steer in the air: step aside and it lands past you, b
 itself (damage, reach and wind-up) comes from the game data. It hurts players and other ARCs. A Pop shot dead first doesn't
 explode.
 
+`selfDestruct` in `arcs/comet.json` is the same without the leap: a Comet stops beside its target and goes off there. Its
+blast reaches much farther, and cover that hides only part of a player takes only part of the damage. When it starts is a
+guess.
+
 | Field | Meaning |
 | --- | --- |
 | `triggerDistance` | It starts when its target is this close. |
@@ -103,6 +110,45 @@ explode.
 | `carryOnWithoutTarget` | `true`: once started, it explodes even if its target gets away. `false`: it stops, and may start again. |
 
 Raid logs each leap as a `raid_arc_leap` event: whether it took off, how fast, how high and how far.
+
+## Charging
+
+`ram` in `arcs/comet.json` sets when a Comet charges. Once each time it goes into combat it stops, faces its target and winds
+up, then rolls straight at where the target is and on past it. It can't steer on the way, so step aside. It hits harder the
+faster it is. How long it winds up, how long it charges and the damage come from the game data. The values here are guesses.
+
+| Field | Meaning |
+| --- | --- |
+| `minDistance`, `maxDistance` | It charges at a target it sees in this range, with nothing in the way. |
+| `gait` | `speed`, and the most `acceleration` and `braking` (cm/s²) of the charge. It brakes for walls and ledges. |
+
+Raid logs each charge as a `raid_arc_ram` event, with how many players it hit.
+
+## Jumping at players
+
+`pounce` in `arcs/tick.json` sets when a Tick jumps at its target, from its ceiling or from the ground, and how it holds on to
+the player it lands on. It can't steer in the air. Holding on, it slows the player down and bites them, until it is destroyed
+or its time is up. The bites and the slowing come from the game data.
+
+**To make Ticks easier to fight:** lower `maxDistance` or `grab.maxSeconds`, or raise `windUpSeconds`.
+
+| Field | Meaning |
+| --- | --- |
+| `minDistance`, `maxDistance` | It jumps at a target in this range. |
+| `sensedSeconds` | Only at a target it sensed at most this long ago. |
+| `windUpSeconds` | Time from its warning to the jump. |
+| `windDownSeconds` | Time after it landed before it can jump again. |
+| `climbWindDownSeconds` | The same after a climb or a drop. |
+| `dropSeconds` | On its ceiling, it drops to the ground when it couldn't jump at its target for this long. |
+| `flightSeconds` | How long a jump should take, within the speeds below. |
+| `minSpeed`, `maxSpeed` | Slowest and fastest it takes off. |
+| `maxAngle` | Farthest from its own up it takes off, in degrees. |
+| `targetHeight` | How far above its target's feet it aims. |
+| `grab.reach` | How near to a player's body it must pass to grab them. |
+| `grab.playerRadius`, `grab.playerHeight` | Size of a player's body for that. |
+| `grab.holdHeight`, `grab.holdDistance` | Where it holds on: height above the player's feet, and distance from the middle of their body. |
+| `grab.maxSeconds` | It lets go after this long. |
+| `grab.letGoSpeed` | How fast it is thrown off as it lets go. |
 
 ## Calling others in
 

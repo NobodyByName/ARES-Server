@@ -29,7 +29,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-2-1-0"></a>Tick | Not implemented |  |
+| <a id="content-root-2-1-0"></a>Tick | Present | Built, but not yet seen in a live run: waits on ceilings, jumps at players, holds on and bites. Players can't pull it off themselves yet. |
 | <a id="content-root-2-1-1"></a>Leaper | Not implemented |  |
 | <a id="content-root-2-1-2"></a>Shredder | Not implemented |  |
 | <a id="content-root-2-1-3"></a>Skulker | Not implemented |  |
@@ -46,8 +46,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-2-2-0"></a>Pop | Working | Rolls after players, leaps and explodes. Its leap and how sharply it turns still need tuning. |
-| <a id="content-root-2-2-1"></a>Fireball | Not implemented |  |
-| <a id="content-root-2-2-2"></a>Comet | Not implemented |  |
+| <a id="content-root-2-2-1"></a>Fireball | Present | Built, but not yet seen in a live run: rolls up to players, opens its armor and burns them. It leaves no fire on the ground when it dies. |
+| <a id="content-root-2-2-2"></a>Comet | Present | Built, but not yet seen in a live run: charges at players, chases them and blows itself up beside them. Its charge and its blast don't knock players back. |
 | <a id="content-root-2-2-3"></a>ARC Surveyor | Not implemented |  |
 
 <a id="content-root-2-3"></a>
@@ -56,7 +56,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-2-3-0"></a>Turret | Not implemented |  |
-| <a id="content-root-2-3-1"></a>Sentinel | Not implemented |  |
+| <a id="content-root-2-3-0"></a>Turret | Present | Built, but not yet seen in a live run: guards its post on a floor, wall or ceiling and shoots at players. How fast it turns in combat is a guess. |
+| <a id="content-root-2-3-1"></a>Sentinel | Present | Built, but not yet seen in a live run: guards its post and snipes at players from afar. How fast it turns in combat is a guess. |
 | <a id="content-root-2-3-2"></a>Hydra | Not implemented |  |
 | <a id="content-root-2-3-3"></a>Frigate Cannon | Not implemented |  |
