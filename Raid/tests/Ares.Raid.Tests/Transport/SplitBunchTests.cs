@@ -129,6 +129,23 @@ public sealed class SplitBunchTests
         Assert.Throws<InvalidPacketException>(() => receiver.Receive(ChannelBunch.Control(4, [1], 8)));
     }
 
+    /// <summary>What reads the whole bunch refuses it for a flag, whichever piece had it.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void The_whole_bunch_has_the_flags_of_every_piece(int flagged)
+    {
+        ReliableReceiver receiver = new(0);
+        ChannelBunch[] pieces = [.. Split(new ChannelBunch(0, new byte[25], 200) { Name = ChannelName.Control }, 1)];
+        pieces[0] = pieces[0] with { Opened = true };
+        pieces[flagged] = pieces[flagged] with { PackageExports = true, MustBeMapped = true, ReplicationPaused = true };
+
+        ChannelBunch whole = Assert.Single(pieces.SelectMany(receiver.Receive));
+
+        Assert.Equal((true, true, true), (whole.PackageExports, whole.MustBeMapped, whole.ReplicationPaused));
+    }
+
     [Fact]
     public void A_channel_that_closes_forgets_its_unfinished_bunch()
     {

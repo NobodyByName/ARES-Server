@@ -15,6 +15,7 @@ internal sealed class SplitBunch
     // Largest whole bunch in bytes: the engine's own limit (net.MaxConstructedPartialBunchSizeBytes), above which a client sends none.
     private const int MaxBytes = 64 * 1024;
 
+    // The first piece, with the flags of every piece so far.
     private readonly ChannelBunch _first;
     private readonly byte[] _payload;
 
@@ -34,14 +35,28 @@ internal sealed class SplitBunch
     /// <param name="packet">Sequence of the packet it came in.</param>
     /// <returns>The longer split bunch.</returns>
     public SplitBunch With(ChannelBunch piece, int packet) => piece.PayloadBits % 8 == 0
-        ? new SplitBunch(_first, Joined(piece), packet)
+        ? new SplitBunch(Flagged(_first, piece), Joined(piece), packet)
         : throw new BrokenSplitBunchException("Only the last piece of a split bunch may end within a byte");
 
-    /// <summary>The whole bunch: as the first piece opened the channel and the last one closes it.</summary>
+    /// <summary>The whole bunch: as the first piece opened the channel and the last one closes it, with the flags of every piece.</summary>
     /// <param name="last">The last piece.</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch Whole(ChannelBunch last) =>
-        last with { Payload = Joined(last), PayloadBits = (_payload.Length * 8L) + last.PayloadBits, Opened = _first.Opened, Name = _first.Name, Piece = null };
+    public ChannelBunch Whole(ChannelBunch last) => Flagged(last, _first) with
+    {
+        Payload = Joined(last),
+        PayloadBits = (_payload.Length * 8L) + last.PayloadBits,
+        Opened = _first.Opened,
+        Name = _first.Name,
+        Piece = null,
+    };
+
+    // A piece that also has the flags of another one.
+    private static ChannelBunch Flagged(ChannelBunch piece, ChannelBunch other) => piece with
+    {
+        PackageExports = piece.PackageExports || other.PackageExports,
+        MustBeMapped = piece.MustBeMapped || other.MustBeMapped,
+        ReplicationPaused = piece.ReplicationPaused || other.ReplicationPaused,
+    };
 
     private byte[] Joined(ChannelBunch piece)
     {
