@@ -191,7 +191,7 @@ public sealed class HiddenBunkerStates
         if (PoweredAt is null && Activations >= _bunker.Relay.ActivationsRequired)
         {
             PoweredAt = _antennas.Max(antenna => antenna.ChangedAt);
-            _doors.Power(_entrance.Main);
+            _doors.PowerEntrance(_entrance.Main);
         }
 
         if (AnnouncedAt is not { } announced || world < announced)

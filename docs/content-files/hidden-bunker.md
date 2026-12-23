@@ -39,5 +39,6 @@ The game files hold the places, the times and the texts, but not the server's ru
 - A squad that retrieved a console's data can't use that console again. Other squads can.
 - A retrieval that starts within the 30 seconds still counts if it ends after them.
 - ARCs hear the first 45 seconds of a download, from as far as they hear a door breach.
-- Without power, the main door doesn't take a Hidden Bunker Key. In raids without the condition it has power from the
-  start, and one key opens the whole entrance for everyone.
+- With the condition, the main door never takes a Hidden Bunker Key: it has no power before the fourth antenna, and opens
+  by itself after it. In raids without the condition it has power from the start, and one key opens the whole entrance for
+  everyone.

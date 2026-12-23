@@ -136,6 +136,10 @@ public sealed class HiddenBunkerStatesTests
         Assert.Equal(powered, bunker.PoweredAt);
         Assert.Equal((DoorPowerState.Powered, DoorLockState.Locked, DoorOpenState.Closed), Door(doors, 1));
 
+        // It opens by itself now, so it takes no key.
+        Assert.Equal(CurrentInteractionState.Disabled, doors.Buttons(1).Unlock);
+        Assert.False(doors.Unlock(1));
+
         double announced = powered + DoorClasses.BunkerAnnouncementSeconds;
         Assert.Equal(4, bunker.Announcements.Count);
         Advance(bunker, announced);
@@ -154,6 +158,13 @@ public sealed class HiddenBunkerStatesTests
         Advance(bunker, announced + 80);
         doors.Advance(announced + 100);
         Assert.All([1, 2, 4], door => Assert.Equal(DoorOpenState.Open, doors.Get(door).State.Open));
+
+        // A door that a player closed stays closed, whoever unlocks the entrance again.
+        Assert.True(doors.Press(1, announced + 100));
+        doors.Advance(announced + 110);
+        doors.UnlockEntrance(1);
+        doors.Advance(announced + 120);
+        Assert.Equal(DoorOpenState.Closed, doors.Get(1).State.Open);
 
         // The door of the same name in another level, and the map's others, are left alone.
         Assert.Equal((DoorPowerState.Unpowered, DoorLockState.Locked, DoorOpenState.Closed), Door(doors, 3));

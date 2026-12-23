@@ -308,6 +308,9 @@ public sealed class DoorStates
     private readonly Dictionary<int, BunkerDoors> _entrances;
     private readonly HashSet<int> _bunker;
 
+    // The main doors that open by themselves: nobody unlocks them.
+    private readonly HashSet<int> _automatic = [];
+
     // Doors of an entrance that was unlocked, to open at the next advance.
     private readonly Queue<int> _opening = [];
 
@@ -364,12 +367,13 @@ public sealed class DoorStates
 
     /// <summary>
     /// Whether a door's unlock button works: the door is locked, has unlock items and its room's area does not fire. A door
-    /// of the Hidden Bunker also needs power: without, a key would be taken for a door that stays shut.
+    /// of the Hidden Bunker also needs power, and nobody unlocks its entrance once that opens by itself: a key would be taken
+    /// for a door that stays shut, or that opens without one.
     /// </summary>
     /// <param name="index">Door index.</param>
     /// <returns>True while the door waits for its unlock items.</returns>
     public bool Unlockable(int index) => Present(index) && _states[index].State.Lock == DoorLockState.Locked && HasUnlock(index) && !_guarded.Contains(index)
-        && !(_bunker.Contains(index) && _states[index].State.Power == DoorPowerState.Unpowered);
+        && !_automatic.Contains(index) && !(_bunker.Contains(index) && _states[index].State.Power == DoorPowerState.Unpowered);
 
     /// <summary>Marks whether a door's room fires its exploit prevention area, which keeps the door from being unlocked.</summary>
     /// <param name="index">Door index.</param>
@@ -465,9 +469,15 @@ public sealed class DoorStates
         return true;
     }
 
-    /// <summary>Gives a door power.</summary>
-    /// <param name="index">Door index.</param>
-    public void Power(int index)
+    /// <summary>Gives the main door of an entrance of the Hidden Bunker power, which opens the entrance by itself some time later.</summary>
+    /// <param name="main">Index of the main door.</param>
+    public void PowerEntrance(int main)
+    {
+        _automatic.Add(main);
+        Power(main);
+    }
+
+    private void Power(int index)
     {
         (DoorState state, int revision, double? until) = Get(index);
         if (state.Power != DoorPowerState.Powered)
@@ -478,11 +488,17 @@ public sealed class DoorStates
 
     /// <summary>
     /// Unlocks an entrance of the Hidden Bunker with its secondary doors, which get power too; they all open at the next
-    /// <see cref="Advance"/>. The game files do not say how the secondary doors open: they follow the main one here.
+    /// <see cref="Advance"/>. The game files do not say how the secondary doors open: they follow the main one here. An
+    /// entrance that is unlocked already stays as players left it.
     /// </summary>
     /// <param name="main">Index of its main door.</param>
     public void UnlockEntrance(int main)
     {
+        if (_states[main].State.Lock != DoorLockState.Locked)
+        {
+            return;
+        }
+
         foreach (int index in _entrances[main].Secondary.Prepend(main))
         {
             Power(index);
