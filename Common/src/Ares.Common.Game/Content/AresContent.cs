@@ -102,6 +102,9 @@ public sealed class AresContent
     /// <summary>The big landings of a raid's last minutes, the lights in its sky and the smoke on its horizon.</summary>
     public const string DistantLandingsFile = "distant-landings.json";
 
+    /// <summary>When the capsules of MultiProbe extraction points leave, and what they do to players and ARCs.</summary>
+    public const string ExtractionCapsulesFile = "extraction-capsules.json";
+
     /// <summary>The size of the map's visibility blockers.</summary>
     public const string VisibilityBlockersFile = "visibility-blockers.json";
 
@@ -195,6 +198,7 @@ public sealed class AresContent
         PlayerDowned = PlayerDamageContent.Downed(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         DownedFlare = DownedFlareContent.Flight(Read<DownedFlareDocument>(DownedFlareFile), problem => Invalid(DownedFlareFile, problem));
         DistantLandings = DistantLandingContent.Rules(Read<DistantLandingDocument>(DistantLandingsFile), problem => Invalid(DistantLandingsFile, problem));
+        ExtractionCapsules = ExtractionCapsuleContent.Rules(Read<ExtractionCapsuleDocument>(ExtractionCapsulesFile), problem => Invalid(ExtractionCapsulesFile, problem));
         Experience = ExperienceContent.Rules(Read<ExperienceDocument>(ExperienceFile), problem => Invalid(ExperienceFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
@@ -320,7 +324,7 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        LootRulesFile, ArcLootFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, ExtractionCapsulesFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
@@ -434,6 +438,9 @@ public sealed class AresContent
 
     /// <summary>What a raid shows of the distant ARC activity.</summary>
     public DistantLandingRules DistantLandings { get; }
+
+    /// <summary>The rules of the capsules of MultiProbe extraction points that the game files do not hold.</summary>
+    public ExtractionCapsuleRules ExtractionCapsules { get; }
 
     /// <summary>What earns experience in a raid, and the player level curve.</summary>
     public ExperienceRules Experience { get; }

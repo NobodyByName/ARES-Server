@@ -1,4 +1,6 @@
 using Ares.Common.Game;
+using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Raids;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
@@ -231,8 +233,6 @@ public sealed class MultiProbeStatesTests
         Assert.NotNull(states.Departure(First));
     }
 
-    [Fact]
-    public void The_points_shut_down_when_the_time_players_see_is_over_and_end_the_raid()
     [Theory]
     [InlineData(-30)]
     [InlineData(1)]
@@ -259,6 +259,8 @@ public sealed class MultiProbeStatesTests
         Assert.True(states.Over);
     }
 
+    [Fact]
+    public void The_points_shut_down_when_the_time_players_see_is_over_and_end_the_raid()
     {
         MultiProbeStates states = States();
         RaidTimer timer = new(new RoundConfiguration("Round", "/Game/Synthetic/Round", "Round", 1, false, new GameplayTagQuery([], []), new GameplayTagQuery([], []), [], []));
@@ -270,6 +272,30 @@ public sealed class MultiProbeStatesTests
         Assert.True(shutdowns.Over);
         Assert.Equal(3, shutdowns.OverFor(504));
         Assert.Empty(shutdowns.All);
+    }
+
+    [Fact]
+    public void A_capsule_is_loud_while_it_comes_down_and_for_a_while_after_it_lifts_off()
+    {
+        ExtractionCapsuleRules rules = new(PodProtection: true, Noise: true, DepartureNoiseSeconds: 10);
+        MultiProbeStates states = States();
+        states.Call(0, Pressed);
+        double leaves = Ready + s_model.OpenSeconds;
+        Assert.Equal(ArcWorldNoise.ElevatorCall, Heard(Pressed + 1));
+        Assert.Equal(ArcWorldNoise.ElevatorCall, Heard(Ready - 0.1));
+        Assert.Null(Heard(Ready));
+        Assert.Null(Heard(leaves - 0.1));
+        Assert.Equal(ArcWorldNoise.ElevatorDeparture, Heard(leaves));
+        Assert.Equal(ArcWorldNoise.ElevatorDeparture, Heard(leaves + 9.9));
+        Assert.Null(Heard(leaves + 10));
+        Assert.Null(states.Capsule(0, 0)!.Noise(rules with { Noise = false }, s_model, leaves));
+        return;
+
+        ArcWorldNoise? Heard(double at)
+        {
+            states.Advance(at);
+            return states.Capsule(0, 0)!.Noise(rules, s_model, at);
+        }
     }
 
     [Fact]

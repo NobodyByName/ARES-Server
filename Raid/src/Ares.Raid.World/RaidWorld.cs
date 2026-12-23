@@ -88,7 +88,10 @@ public sealed class RaidWorld
         Hatches = worlds.Hatches;
         HatchStates = new HatchStates(map.ExtractionHatch, GameData.Settings.HatchOpenSeconds, Hatches.Hatches.Count);
         MultiProbes = worlds.MultiProbes;
-        MultiProbeStates = new MultiProbeStates(map.MultiProbeModel, map.MultiProbes, seed, PlayersOutside) { Downed = player => Player(player)?.Vitals.IsDbno == true };
+        MultiProbeStates = new MultiProbeStates(GameData.ExtractionCapsules.Timed(map.MultiProbeModel), map.MultiProbes, seed, PlayersOutside)
+        {
+            Downed = player => Player(player)?.Vitals.IsDbno == true,
+        };
         Clock = worlds.Clock;
         FramesSection = worlds.Profile.Section(PlayerProfileGroup, "frames");
         FamilySections = worlds.Profile.Sections(PlayerProfileGroup);

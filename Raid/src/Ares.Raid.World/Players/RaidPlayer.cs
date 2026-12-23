@@ -141,7 +141,10 @@ public sealed class RaidPlayer
         internal set => Volatile.Write(ref field, value);
     }
 
-    /// <summary>The character is in a pod of a MultiProbe capsule, where nothing hurts it.</summary>
+    /// <summary>
+    /// The character is in a pod of a MultiProbe capsule, where nothing hurts it: guess 10
+    /// (docs/content-files/extraction-capsules.md), which the operator can turn off.
+    /// </summary>
     public bool Sheltered
     {
         get => Volatile.Read(ref field);

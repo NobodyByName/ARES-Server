@@ -65,6 +65,7 @@ public sealed class RaidGameData
         PlayerDowned = content.PlayerDowned;
         DownedFlare = content.DownedFlare;
         DistantLandings = content.DistantLandings;
+        ExtractionCapsules = content.ExtractionCapsules;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
         Experience = new ExperienceData(data.Experience, content.Experience);
@@ -154,6 +155,9 @@ public sealed class RaidGameData
 
     /// <summary>What the raids show of the distant ARC activity (operator content).</summary>
     public DistantLandingRules DistantLandings { get; }
+
+    /// <summary>The rules of the capsules of MultiProbe extraction points (operator content).</summary>
+    public ExtractionCapsuleRules ExtractionCapsules { get; }
 
     /// <summary>How a hit on a player's capsule lands: its zone and the zone's damage multiplier.</summary>
     public PlayerHitZones PlayerHitZones { get; }

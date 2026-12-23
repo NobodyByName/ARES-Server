@@ -9,7 +9,9 @@ namespace Ares.Raid.World.Actors;
 /// State of a raid's MultiProbe extraction points, shared by its connections. A press on a console calls a capsule, which
 /// comes down to one of the console's landing spots and stands there with its pods usable. It leaves at the end of its open
 /// time, or soon after the first player got in; the use of a pod puts that off for a moment. A while into its flight the
-/// players on it are out of the raid and the console can call the next one, while the first still flies away.
+/// players on it are out of the raid and the console can call the next one, while the first still flies away. The game files
+/// hold the times, but not the server's rules: the rules marked as guesses here are listed, by their numbers, in
+/// docs/content-files/extraction-capsules.md.
 /// </summary>
 public sealed class MultiProbeStates
 {
@@ -194,7 +196,7 @@ public sealed class MultiProbeStates
 
     /// <summary>
     /// A player is gone from their pod (dead, or out of the raid): the door opens for the others, unless the capsule is
-    /// already leaving.
+    /// already leaving (guess 9).
     /// </summary>
     /// <param name="player">User id.</param>
     /// <param name="at">Server world time, in seconds.</param>
@@ -362,7 +364,8 @@ public sealed class MultiProbeStates
         }
     }
 
-    // The call's press has run: the capsule starts to come down to a spot where no other one of this console stands.
+    // The call's press has run: the capsule starts to come down to a spot where no other one of this console stands (guesses 1
+    // and 2).
     private void Arrive(MultiProbeModel model, int index, PointCycle point, double at)
     {
         ImmutableArray<MultiProbeLandingSpot> spots = point.Placement.LandingSpots;
@@ -407,6 +410,7 @@ public sealed class MultiProbeStates
 
         return;
 
+        // The door moves now, not at the press (guess 8), and the first player in brings the departure forward (guess 3).
         void Board(MultiProbeDoorAnimation door)
         {
             point.SetPod(index, pod with { Phase = MultiProbePodPhase.Boarding, Since = at, Door = door });
@@ -421,7 +425,7 @@ public sealed class MultiProbeStates
         }
     }
 
-    // The capsule starts to leave. Whoever was still getting in stays behind; whoever was getting out stays in.
+    // The capsule starts to leave. Whoever was still getting in stays behind; whoever was getting out stays in (guess 5).
     private static void Depart(MultiProbeModel model, PointCycle point, double at)
     {
         MultiProbeCapsule capsule = point.Current!;
@@ -440,7 +444,8 @@ public sealed class MultiProbeStates
         point.State = point.State with { State = ExtractionState.Closing, ChangedAt = at };
     }
 
-    // The players in the pods and on the outside are out of the raid; the capsule flies on without a console.
+    // The players in the pods and on the outside are out of the raid; the capsule flies on without a console, which can call
+    // the next one (guess 6).
     private void Extract(int index, PointCycle point, double at)
     {
         MultiProbeCapsule capsule = point.Current!;
@@ -492,14 +497,14 @@ public sealed class MultiProbeStates
 
         public bool ShutDown { get; set; }
 
+        // Server world time its capsule leaves at the latest, once the console is shut down.
+        public double LatestDeparture { get; set; } = double.PositiveInfinity;
+
         public MultiProbeCapsule? Current
         {
             get => Place < 0 ? null : Capsules[Place];
             set => Capsules[Place] = value;
         }
-        // Server world time its capsule leaves at the latest, once the console is shut down.
-        public double LatestDeparture { get; set; } = double.PositiveInfinity;
-
 
         public void SetPod(int index, MultiProbePod pod) => Current = Current! with { Pods = Current.Pods.SetItem(index, pod) };
     }

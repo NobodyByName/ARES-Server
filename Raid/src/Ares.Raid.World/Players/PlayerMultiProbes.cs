@@ -1,4 +1,3 @@
-using Ares.Common.Game.Enemies;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
@@ -117,7 +116,7 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
     /// <summary>
     /// Whether the character's own pawn frames wait: a frame would end the client's own climb into the pod, its pose in it or
     /// its climb out. A player who may get out and whose client focuses that interaction gets one, since the client only
-    /// starts an interaction a frame said it may use.
+    /// starts an interaction a frame said it may use. Guess 13 (docs/content-files/extraction-capsules.md).
     /// </summary>
     /// <param name="player">The player's channels.</param>
     /// <returns>True while the frames wait.</returns>
@@ -234,6 +233,7 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
         _ride = null;
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
     }
+
     /// <summary>
     /// Whether a capsule takes the player along whatever their client still does: it has lifted off with them alive in a pod.
     /// Guess 14 (docs/content-files/extraction-capsules.md).
@@ -247,7 +247,6 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
         states.Advance(player.Raid.WorldSeconds(now));
         return !player.Member.Vitals.IsDead && states.Leaving(player.Member.Id);
     }
-
 
     /// <summary>The character died, or the player left the raid or its connection closed: their pod is free for the others.</summary>
     /// <param name="player">The player's channels.</param>
@@ -286,25 +285,17 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
         }
     }
 
-    // A capsule is loud while it comes down and while it leaves: ARCs in earshot of its landing spot hear it.
+    // ARCs in earshot of a loud capsule's landing spot hear it.
     private static void Sound(RaidWorld raid, double now)
     {
         for (int point = 0; point < raid.MultiProbeStates.Count; point++)
         {
             for (int place = 0; place < MultiProbeStates.CapsulesPerPoint; place++)
             {
-                if (raid.MultiProbeStates.Capsule(point, place) is not { } capsule)
+                if (raid.MultiProbeStates.Capsule(point, place) is { } capsule
+                    && capsule.Noise(raid.GameData.ExtractionCapsules, raid.GameData.Map.MultiProbeModel!, raid.WorldSeconds(now)) is { } noise)
                 {
-                    continue;
-                }
-
-                if (capsule.State == MultiProbeCapsuleState.Departing)
-                {
-                    raid.Arcs.HearWorldNoise(ArcWorldNoise.ElevatorDeparture, capsule.Spot.Location, now);
-                }
-                else if (!capsule.Usable)
-                {
-                    raid.Arcs.HearWorldNoise(ArcWorldNoise.ElevatorCall, capsule.Spot.Location, now);
+                    raid.Arcs.HearWorldNoise(noise, capsule.Spot.Location, now);
                 }
             }
         }
@@ -341,7 +332,7 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
         {
             case RideStage.Entering when pod is { Occupied: true }:
                 Boardings++;
-                player.Member.Sheltered = true;
+                player.Member.Sheltered = raid.GameData.ExtractionCapsules.PodProtection;
                 ride = ride with { Stage = RideStage.Seated };
                 Succeed(player, sender, now, ride.Target.Role, ride);
                 break;
@@ -398,7 +389,8 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
         player.ExtendFrameHold(now + PlayerChannels.BreachEndingSeconds);
     }
 
-    // Lets the client use the interaction that gets it out of its pod, as the only one it may focus, or none again.
+    // Lets the client use the interaction that gets it out of its pod, as the only one it may focus, or none again. Guess 7
+    // (docs/content-files/extraction-capsules.md): the server offers the way out like this.
     private static void Allow(IPlayerChannelsContext player, ReliableSender sender, ulong? interaction) =>
         sender.Queue(Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorAccess(player.Player, interaction, MultiProbeClasses.InteractionClass).Write));
 

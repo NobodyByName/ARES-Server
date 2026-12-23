@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Raids;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Actors;
@@ -72,6 +74,32 @@ public sealed record MultiProbeCapsule(
 {
     /// <summary>Number of pods with a player in them.</summary>
     public int Engaged => Pods.Count(pod => pod.Occupied);
+
+    /// <summary>
+    /// What ARCs hear of it: it is loud while it comes down and for a while after its lift-off, and carries as far as an
+    /// elevator. Guess 12 (docs/content-files/extraction-capsules.md).
+    /// </summary>
+    /// <param name="rules">The operator's rules: whether they hear it at all, and how long they hear it leave.</param>
+    /// <param name="model">What the points share: the length of its departure.</param>
+    /// <param name="at">Server world time, in seconds.</param>
+    /// <returns>The noise, or null while it is quiet.</returns>
+    public ArcWorldNoise? Noise(ExtractionCapsuleRules rules, MultiProbeModel model, double at)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(model);
+        if (!rules.Noise || Usable)
+        {
+            return null;
+        }
+
+        if (State != MultiProbeCapsuleState.Departing)
+        {
+            return ArcWorldNoise.ElevatorCall;
+        }
+
+        double liftedOffAt = Timestamp - model.DepartureSeconds;
+        return at < liftedOffAt + rules.DepartureNoiseSeconds ? ArcWorldNoise.ElevatorDeparture : null;
+    }
 
     /// <summary>State of the interaction that gets a player into a closed pod.</summary>
     /// <param name="pod">Pod index.</param>

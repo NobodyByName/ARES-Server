@@ -34,6 +34,7 @@ change your server.
 | Where ARCs spawn on a map | `maps/<map>/arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
 | How many ARCs a raid has, and whether they come back | `arc-population.json` | [ARC population](arc-population.md) |
 | The big landings of a raid's last minutes, the lights and the smoke | `distant-landings.json` | [Distant landings](distant-landings.md) |
+| When the extraction capsules of Pendola Pass leave, and what protects players in them | `extraction-capsules.json` | [Extraction capsules](extraction-capsules.md) |
 | How an ARC flies, idle and in combat | `arcs/<name>.json`, `movement` | [ARC movement](arc-movement.md#movement) |
 | How an ARC sees and hears players | `arcs/<name>.json`, `awareness` | [ARC awareness](arc-awareness.md) |
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |

@@ -1,0 +1,13 @@
+{
+  "departure": {
+    "openSeconds": null,
+    "firstPlayerSeconds": null,
+    "graceSeconds": null,
+    "greatestGraceSeconds": null
+  },
+  "podProtection": true,
+  "noise": {
+    "enabled": true,
+    "departureSeconds": 10
+  }
+}
