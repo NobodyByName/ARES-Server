@@ -183,9 +183,9 @@ public sealed class ArcPopulationTests
     }
 
     [Fact]
-    public void A_spawner_without_a_profile_for_its_class_never_spawns()
+    public void A_spawner_whose_class_has_a_null_profile_never_spawns()
     {
-        ArcPopulationRaid raid = new(Settings(Profile) with { Profiles = new Dictionary<string, ArcSpawnerProfile>() }, [Spawner("a")], [Wasps(1)]);
+        ArcPopulationRaid raid = new(Settings(null), [Spawner("a")], [Wasps(1)]);
         raid.Stand(20000);
         raid.Run(2);
         Assert.Empty(raid.Arcs.All);

@@ -27,22 +27,26 @@ public sealed class ArcPopulationContentTests : IDisposable
         Assert.Equal(new ArcSpawnPhases(720, 90, 480), settings.Phases);
         Assert.Equal(new ArcSpawnActivation(2, 10, 400, 0.5, 500), settings.Activation);
         Assert.Equal(new ArcSpawnArrival(5, 400, 200), settings.Arrival);
-        Assert.All(settings.Profiles.Values, profile => Assert.InRange(profile.SpawnDistance, profile.MinDistanceToPlayer, profile.DespawnDistance));
+        Assert.All(settings.Profiles.Values.OfType<ArcSpawnerProfile>(), profile => Assert.InRange(profile.SpawnDistance, profile.MinDistanceToPlayer, profile.DespawnDistance));
+        // A Frigate brings its own ARCs: its spawners never spawn by themselves.
+        Assert.Equal(["FrigateStaticSpawner"], settings.Profiles.Where(entry => entry.Value is null).Select(entry => entry.Key));
     }
 
     [Theory]
     [InlineData("BP_StaticSpawner_GroundSmall")]
+    [InlineData("BP_StaticSpawner_GroundSmall_NoRespawn")]
     [InlineData("BP_StaticSpawner_GroundLarge_Interior")]
+    [InlineData("BP_SplineStaticSpawner_GroundLarge_Interior")]
     public void Indoor_ground_ARCs_do_not_come_back(string spawnerClass)
     {
-        ArcSpawnerProfile profile = ShippedContent.Value.ArcPopulation.Profiles[spawnerClass];
+        ArcSpawnerProfile profile = ShippedContent.Value.ArcPopulation.Profiles[spawnerClass]!;
         Assert.Equal((null, null, null), (profile.AirStrike, profile.Sneak, profile.RestockSeconds));
     }
 
     [Fact]
     public void Flying_ARCs_come_back_as_a_group_or_one_by_one()
     {
-        ArcSpawnerProfile profile = ShippedContent.Value.ArcPopulation.Profiles["BP_SplineStaticSpawner_AirSmall"];
+        ArcSpawnerProfile profile = ShippedContent.Value.ArcPopulation.Profiles["BP_SplineStaticSpawner_AirSmall"]!;
         Assert.Equal(new ArcAirStrikeRespawn(150, 5000, 0.1, 1), profile.AirStrike);
         Assert.Equal(new ArcSneakRespawn(240, 8000, 60000, 10), profile.Sneak);
         Assert.Equal(ArcFirstSpawn.Group, profile.FirstSpawn);

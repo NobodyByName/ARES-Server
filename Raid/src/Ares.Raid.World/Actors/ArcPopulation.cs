@@ -125,7 +125,7 @@ public sealed partial class ArcPopulation
         {
             // Drawn for every pick, so that what one spawner can spawn does not change what the others draw.
             int own = random.Next();
-            if (!spawners.TryGetValue(pick.Spawner, out ArcSpawner? spawner) || !_settings.Profiles.TryGetValue(spawner.Class, out ArcSpawnerProfile? profile)
+            if (!spawners.TryGetValue(pick.Spawner, out ArcSpawner? spawner) || _settings.Profiles.GetValueOrDefault(spawner.Class) is not { } profile
                 || !data.Tables.TryGetValue(spawner.EnemyTable, out EnemyTable? table))
             {
                 continue;

@@ -66,8 +66,8 @@ internal sealed class ArcPopulationRaid
 
     public IEnumerable<WorldArc> Living => Arcs.All.Where(arc => !arc.Destroyed && !Arcs.IsWreck(arc));
 
-    public static ArcPopulationSettings Settings(ArcSpawnerProfile profile, int budget = 1000) => new(true, true, new ArcSpawnBudget(budget, 60, 0.9, 10, 20),
-        new ArcSpawnPhases(720, 90, 480), new ArcSpawnActivation(2, 10, 400, 0.5, 500), new ArcSpawnArrival(ArrivalSeconds, 400, 200), new Dictionary<string, ArcSpawnerProfile> { [Kind] = profile });
+    public static ArcPopulationSettings Settings(ArcSpawnerProfile? profile, int budget = 1000) => new(true, true, new ArcSpawnBudget(budget, 60, 0.9, 10, 20),
+        new ArcSpawnPhases(720, 90, 480), new ArcSpawnActivation(2, 10, 400, 0.5, 500), new ArcSpawnArrival(ArrivalSeconds, 400, 200), new Dictionary<string, ArcSpawnerProfile?> { [Kind] = profile });
 
     public static ArcSpawner Spawner(string id, double x = 0, string table = "Table", bool route = false) =>
         new(id, id, Kind, new Vector3D(x, 0, 5000), 0, table, [], route ? [Route] : [], 4500, 2000);

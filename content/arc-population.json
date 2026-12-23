@@ -62,6 +62,15 @@
       "sneak": { "seconds": 480, "minDistanceToPlayer": 8000, "sightDistance": 60000, "retrySeconds": 10 },
       "restockSeconds": null
     },
+    "BP_SplineStaticSpawner_GroundLarge_Interior": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": null,
+      "restockSeconds": null
+    },
     "BP_SplineStaticSpawner_Monolith": {
       "spawnDistance": 80000,
       "minDistanceToPlayer": 2000,
@@ -134,6 +143,24 @@
       "sneak": null,
       "restockSeconds": null
     },
+    "BP_StaticSpawner_GroundSmall_Exterior": {
+      "spawnDistance": 80000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 160000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": { "seconds": 240, "minDistanceToPlayer": 5000, "sightDistance": 30000, "retrySeconds": 10 },
+      "restockSeconds": null
+    },
+    "BP_StaticSpawner_GroundSmall_NoRespawn": {
+      "spawnDistance": 10000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 21000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": null,
+      "restockSeconds": null
+    },
     "BP_StaticSpawner_GroundBoss": {
       "spawnDistance": 80000,
       "minDistanceToPlayer": 4000,
@@ -169,6 +196,25 @@
       "airStrike": null,
       "sneak": null,
       "restockSeconds": null
-    }
+    },
+    "BP_SnapStaticSpawner_NoRespawn": {
+      "spawnDistance": 15000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 21000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": null,
+      "restockSeconds": null
+    },
+    "BP_SnapStaticSpawner_Kebab": {
+      "spawnDistance": 15000,
+      "minDistanceToPlayer": 4000,
+      "despawnDistance": 21000,
+      "firstSpawn": "group",
+      "airStrike": null,
+      "sneak": null,
+      "restockSeconds": null
+    },
+    "FrigateStaticSpawner": null
   }
 }

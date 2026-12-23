@@ -155,14 +155,15 @@ internal static class ArcContent
     /// <param name="name">The name.</param>
     public static int SpeedIndex(string? name) => Array.IndexOf(s_speedNames, name);
 
-    /// <summary>Checks a map's spawners against its spline paths and the enemy tables.</summary>
+    /// <summary>Checks a map's spawners against its spline paths, the enemy tables and the known spawner classes.</summary>
     /// <param name="rows">The map's file.</param>
     /// <param name="map">The map.</param>
     /// <param name="tables">The enemy tables, by name.</param>
+    /// <param name="profiles">The spawner profiles, by class.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The spawners, in the file's order.</returns>
     public static IReadOnlyList<ArcSpawner> Spawners(IReadOnlyList<ArcSpawnerDocument?> rows, MapData map, IReadOnlyDictionary<string, EnemyTable> tables,
-        Func<string, AresContentException> invalid)
+        IReadOnlyDictionary<string, ArcSpawnerProfile?> profiles, Func<string, AresContentException> invalid)
     {
         HashSet<string> routes = [.. map.SplinePaths.Select(path => path.Name)];
         HashSet<string> ids = new(StringComparer.Ordinal);
@@ -180,6 +181,11 @@ internal static class ArcContent
             if (row.Location is not [var x, var y, var z] || !double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(z) || !double.IsFinite(row.Yaw))
             {
                 throw invalid($"{where} needs a location of three finite numbers and a finite yaw");
+            }
+
+            if (!profiles.ContainsKey(row.Class))
+            {
+                throw invalid($"{where} is a {row.Class}, a class without an entry in the profiles of {AresContent.ArcPopulationFile}");
             }
 
             if (!tables.TryGetValue(row.EnemyTable, out EnemyTable? table))

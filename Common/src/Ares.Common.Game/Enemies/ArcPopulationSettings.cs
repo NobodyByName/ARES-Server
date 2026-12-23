@@ -7,9 +7,9 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="Phases">When the spawners that wait for a raid event become active.</param>
 /// <param name="Activation">How spawners react to players nearby.</param>
 /// <param name="Arrival">How groups drop in that arrive during the raid.</param>
-/// <param name="Profiles">The distances and respawns of each kind of spawner, by <see cref="ArcSpawner.Class"/>.</param>
+/// <param name="Profiles">The distances and respawns of each kind of spawner, by <see cref="ArcSpawner.Class"/>; null for a kind that never spawns on its own.</param>
 public sealed record ArcPopulationSettings(bool Enabled, bool KeepEscorts, ArcSpawnBudget Budget, ArcSpawnPhases Phases, ArcSpawnActivation Activation, ArcSpawnArrival Arrival,
-    IReadOnlyDictionary<string, ArcSpawnerProfile> Profiles);
+    IReadOnlyDictionary<string, ArcSpawnerProfile?> Profiles);
 
 /// <summary>How the groups of an <see cref="ArcAirStrikeRespawn"/> drop in. Distances are in centimetres.</summary>
 /// <param name="Seconds">Seconds each ARC's smoke trail falls before the ARC is there.</param>

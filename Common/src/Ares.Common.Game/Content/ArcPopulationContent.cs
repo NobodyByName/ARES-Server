@@ -12,7 +12,7 @@ internal sealed record ArcPopulationDocument(
     [property: JsonPropertyName("phases")] ArcSpawnPhasesDocument Phases,
     [property: JsonPropertyName("activation")] ArcSpawnActivationDocument Activation,
     [property: JsonPropertyName("arrival")] ArcSpawnArrivalDocument Arrival,
-    [property: JsonPropertyName("profiles")] IReadOnlyDictionary<string, ArcSpawnerProfileDocument> Profiles);
+    [property: JsonPropertyName("profiles")] IReadOnlyDictionary<string, ArcSpawnerProfileDocument?> Profiles);
 
 /// <summary>The <c>budget</c> of <c>arc-population.json</c> (see <see cref="ArcSpawnBudget"/>).</summary>
 internal sealed record ArcSpawnBudgetDocument(
@@ -108,11 +108,16 @@ internal static class ArcPopulationContent
             document.Profiles.ToFrozenDictionary(pair => pair.Key, pair => Profile(pair.Key, pair.Value, invalid), StringComparer.Ordinal));
     }
 
-    private static ArcSpawnerProfile Profile(string name, ArcSpawnerProfileDocument? row, Func<string, AresContentException> invalid)
+    private static ArcSpawnerProfile? Profile(string name, ArcSpawnerProfileDocument? row, Func<string, AresContentException> invalid)
     {
-        if (string.IsNullOrWhiteSpace(name) || row is null)
+        if (string.IsNullOrWhiteSpace(name))
         {
-            throw invalid($"profiles: '{name}' must be a spawner class with a profile");
+            throw invalid("profiles: every profile needs the name of its spawner class");
+        }
+
+        if (row is null)
+        {
+            return null;
         }
 
         if (!Positive(row.SpawnDistance) || !ZeroOrMore(row.MinDistanceToPlayer) || row.MinDistanceToPlayer >= row.SpawnDistance || !double.IsFinite(row.DespawnDistance)

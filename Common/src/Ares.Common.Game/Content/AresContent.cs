@@ -528,7 +528,10 @@ public sealed class AresContent
     /// <summary>Reads the ARC spawners of each loaded map, checked against the game data. The files of the other maps are left alone.</summary>
     /// <param name="data">The game data: the maps, their spline paths and the enemy tables.</param>
     /// <returns>The spawners of each loaded map, by world name.</returns>
-    /// <exception cref="AresContentException">A map's file is missing or malformed, or a spawner names a route or an enemy table the game data does not have.</exception>
+    /// <exception cref="AresContentException">
+    /// A map's file is missing or malformed, or a spawner names a route or an enemy table the game data does not have, or a class without an entry in
+    /// <see cref="ArcPopulationSettings.Profiles"/>.
+    /// </exception>
     public IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>> ArcSpawners(GameDataSet data)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -537,7 +540,7 @@ public sealed class AresContent
         IReadOnlyList<ArcSpawner> Spawners(MapData map)
         {
             string file = ArcSpawnersFile(map.WorldName);
-            return ArcContent.Spawners(AresContentReader.Read<IReadOnlyList<ArcSpawnerDocument?>>(Directory, file), map, data.EnemyTables,
+            return ArcContent.Spawners(AresContentReader.Read<IReadOnlyList<ArcSpawnerDocument?>>(Directory, file), map, data.EnemyTables, ArcPopulation.Profiles,
                 problem => AresContentReader.Invalid(Directory, file, problem));
         }
     }
