@@ -392,5 +392,5 @@ internal static class RootTrackReader
     }
 
     /// <summary>The horizontal position of a key: right is the negated X, forward the Y (adding 0 turns −0 into 0).</summary>
-    private static RootPoint Point(double[] key) => new(0.0 - key[0], key[1] + 0.0);
+    internal static RootPoint Point(double[] key) => new(0.0 - key[0], key[1] + 0.0);
 }

@@ -57,7 +57,11 @@ public sealed record ArcJump(
     int Contacts,
     IReadOnlyList<string> HitEffects,
     IReadOnlyList<ArcAttackDamage> Damage,
-    BlastArea Area);
+    BlastArea Area)
+{
+    /// <summary>How its landing pushes the characters near it (<c>NormalizedMaxDistanceToKnockbackForce</c>); null when it does not.</summary>
+    public BlastPush? Push { get; init; }
+}
 
 /// <summary>The class defaults of the jump ability script, which an ARC's jump takes where its cooked objects set none.</summary>
 public static class ArcJumpDefaults

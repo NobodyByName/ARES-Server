@@ -135,7 +135,7 @@ internal sealed record GlobalExtraction
         }
 
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-            $"Movement tables: {Movement.DodgeRolls.Count} dodge rolls, {Movement.VaultDefinitions.Count} vault definition sets, {Movement.HeavyLanding.Heavy.Count + Movement.HeavyLanding.Recovery.Count} landing levels, {Movement.GraphStateTags.Count} graph tags, {Movement.CharacterGraph.Count} graph nodes, {Movement.SprintBurstCurve.Count} sprint curve keys"));
+            $"Movement tables: {Movement.DodgeRolls.Count} dodge rolls, {Movement.VaultDefinitions.Count} vault definition sets, {Movement.HeavyLanding.Heavy.Count + Movement.HeavyLanding.Recovery.Count} landing levels, {Movement.Knockbacks.Count} knockback levels,{Movement.GraphStateTags.Count} graph tags, {Movement.CharacterGraph.Count} graph nodes, {Movement.SprintBurstCurve.Count} sprint curve keys"));
         output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Gameplay tags: {GameplayTags.Count:N0} in the network tag list"));
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Loot tables: {Loot.ContainerTypes.Length:N0} container types, {Loot.ContainerClasses.Length:N0} container classes, {Loot.ValueTables.Length:N0} value loot tables, {Loot.SkillTables.Length:N0} skill loot tables"));
@@ -208,6 +208,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.VaultDefinitions, Movement.VaultDefinitions, json.VaultDefinitionSet);
         writer.WriteTable(GameTables.HeavyLandingLevels, Movement.HeavyLanding.Heavy, json.HeavyLandingLevel);
         writer.WriteTable(GameTables.RecoveryLandingLevels, Movement.HeavyLanding.Recovery, json.HeavyLandingLevel);
+        writer.WriteTable(GameTables.KnockbackLevels, Movement.Knockbacks, json.KnockbackLevel);
         writer.WriteTable(GameTables.GraphStateTags, Movement.GraphStateTags, json.String);
         writer.WriteTable(GameTables.CharacterGraph, Movement.CharacterGraph, json.String);
         writer.WriteTable(GameTables.SnapHookItem, [Movement.SnapHook], json.SnapHookItemDefaults);

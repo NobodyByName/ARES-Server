@@ -120,7 +120,10 @@ internal sealed class ArcJumpReader
             effects,
             damage,
             new BlastArea(abilityClass.Path, Number("LandingSphereTraceRadius", ArcJumpDefaults.LandingRadius),
-                ability.Get("bHasDamageFalloff", false) ? _explosions.Falloff(defaults, "DamageFalloff") : ArcExplosionReader.EvenFalloff, Occluded: true));
+                ability.Get("bHasDamageFalloff", false) ? _explosions.Falloff(defaults, "DamageFalloff") : ArcExplosionReader.EvenFalloff, Occluded: true))
+        {
+            Push = BlastPushReader.Landing(ability, Number("LandingSphereTraceRadius", ArcJumpDefaults.LandingRadius)),
+        };
 
         double Number(string member, double otherwise) => ArcDamageModelReader.Number(ability, member, otherwise);
 

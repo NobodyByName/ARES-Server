@@ -127,6 +127,7 @@ internal sealed class ArcExplosionReader
         }
 
         ExportRef effect = Reference(settings, "ExplosionEffect", package);
+        BlastArea area = Area(Reference(settings, "TargetType", package));
         GameplayTagQuery? destroyed = settings.Get("bIgnoreSelf", ArcExplosionDefaults.IgnoresSelf)
             || settings.Get<PropertyBag?>("ForceDestroyPartQuery", null) is not { } query ? null : GameplayTagQuery.Of(query);
         return new ArcExplosion(
@@ -142,9 +143,12 @@ internal sealed class ArcExplosionReader
             ArcDamageModelReader.Number(ability, "ExplosionTimer", ArcExplosionDefaults.TimerSeconds),
             effect.Path,
             _effects.Read(effect),
-            Area(Reference(settings, "TargetType", package)),
+            area,
             [.. model.Parts.Where(part => destroyed?.Matches(part.Tags) ?? false).Select(part => part.PartId)],
-            isTurret ? 0 : ArcDamageModelReader.Number(machine, TurretStateMachineReader.ReadyTime, 0));
+            isTurret ? 0 : ArcDamageModelReader.Number(machine, TurretStateMachineReader.ReadyTime, 0))
+        {
+            Push = BlastPushReader.Explosion(settings, area.Radius),
+        };
     }
 
     // A shockwave around the ARC, whose ability holds all of it; one that destroys the ARC at its end breaks the parts it names.
@@ -179,6 +183,7 @@ internal sealed class ArcExplosionReader
             ArcDamageModelReader.Number(machine, TurretStateMachineReader.ReadyTime, 0))
         {
             RaisedBy = ArcDamageModelReader.Number(wave, "OcclusionCheckZOffset", 0),
+            Push = BlastPushReader.Shockwave(wave, ArcDamageModelReader.Number(wave, "EndRadius", 0)),
         };
     }
 

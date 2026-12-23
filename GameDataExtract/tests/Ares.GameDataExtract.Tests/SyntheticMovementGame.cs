@@ -1,11 +1,12 @@
 using Ares.GameDataExtract.Packages;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Physics;
 
 namespace Ares.GameDataExtract.Tests;
 
 /// <summary>
 /// Made-up movement assets for an extraction run: the packages of <see cref="MovementAssets"/> with one roll animation
-/// (shared by every dodge roll, whose metrics set nothing but the animation) and one landing animation (every
+/// (shared by every dodge roll, whose metrics set nothing but the animation, and the one knockback) and one landing animation (every
 /// heavy-landing level). Vault sets are empty, the graph tracks <see cref="TagCount"/> tags and its node list holds the
 /// fixed nodes, the interact node's transition, one clip of each run (one per roll for rolls) and the fixed-node transitions.
 /// </summary>
@@ -14,8 +15,12 @@ internal static class SyntheticMovementGame
     /// <summary>Number of tracked graph tags.</summary>
     public const int TagCount = 56;
 
+    /// <summary>Duration of the one knockback level, which only has a backward animation.</summary>
+    public const double KnockbackSeconds = 1.5;
+
     private const string RollAnimation = "/Game/Anims/Roll";
     private const string LandingAnimation = "/Game/Anims/Land";
+    private const string KnockbackAnimation = "/Game/Anims/Knockback";
     private const int InputTags = 8;
     private const string ScriptPackage = "/Script/Angelscript";
 
@@ -39,6 +44,11 @@ internal static class SyntheticMovementGame
             [.. PropertyBlocks.Header(0, 1, 2), .. Enumerable.Repeat<byte[]>([.. BitConverter.GetBytes(1), .. level], 3).SelectMany(array => array)]));
         byte[] landing = [.. AnimationReaderTests.PerTrackExport(AnimationReaderTests.Track(1, 1 | 2, [3f, 4f, 5f, 6f], keys: 2), 1 / 30f, codec: "AnimCompress_PerTrackCompression_2"), 0, 0, 0, 0];
         yield return (LandingAnimation, Animation(LandingAnimation, [.. landing, .. AnimationReaderTests.NotifyEvent(stateClass: 2, start: 0.5f, duration: 0.25f), 0, 0, 0, 0], tagState: 3));
+        yield return (MovementAssets.KnockbackAnimationsPackage, Asset(MovementAssets.KnockbackAnimationsPackage, KnockbackAnimation,
+            [.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(1), .. PropertyBlocks.Header(0, 1, 5), .. BitConverter.GetBytes(KnockbackSeconds), (byte)ForceMagnitude.Medium, .. BitConverter.GetBytes(-1)]));
+        // Long enough for its play length to be told from other numbers.
+        yield return (KnockbackAnimation, Animation(KnockbackAnimation,
+            [.. AnimationReaderTests.PerTrackExport(AnimationReaderTests.Track(1, 2, [0f, 5f, 10f, 15f, 20f]), 4 / 30f), .. new byte[64]], tagState: null));
         foreach (string vault in MovementAssets.VaultPackages)
         {
             yield return (vault, Asset(vault, RollAnimation, [.. PropertyBlocks.Header(11), .. BitConverter.GetBytes(0)]));

@@ -7,6 +7,7 @@ namespace Ares.GameDataExtract.Movement;
 /// <param name="DodgeRolls">The dodge-roll variants, in <see cref="DodgeRollKind"/> order.</param>
 /// <param name="VaultDefinitions">The vault definition sets, in <see cref="MovementAssets.VaultPackages"/> order.</param>
 /// <param name="HeavyLanding">The heavy-landing levels.</param>
+/// <param name="Knockbacks">The knockback levels.</param>
 /// <param name="GraphStateTags">The tags the character graph tracks, in bit order.</param>
 /// <param name="SnapHook">The snap hook item's class defaults.</param>
 /// <param name="SprintBurstCurve">The sprint burst alpha curve.</param>
@@ -15,6 +16,7 @@ internal sealed record MovementData(
     IReadOnlyList<DodgeRollSequence> DodgeRolls,
     IReadOnlyList<VaultDefinitionSet> VaultDefinitions,
     HeavyLandingTables HeavyLanding,
+    IReadOnlyList<KnockbackLevel> Knockbacks,
     IReadOnlyList<string> GraphStateTags,
     SnapHookItemDefaults SnapHook,
     IReadOnlyList<WeightedCurveKey> SprintBurstCurve,
@@ -34,6 +36,7 @@ internal static class MovementExtractor
             DodgeRollReader.Read(packages),
             VaultReader.Read(packages),
             HeavyLandingReader.Read(packages),
+            KnockbackReader.Read(packages),
             GraphTagReader.Read(packages),
             SnapHookReader.Read(packages),
             SprintCurveReader.Read(packages),

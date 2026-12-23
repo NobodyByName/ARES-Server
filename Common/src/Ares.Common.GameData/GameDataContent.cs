@@ -94,6 +94,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.RecoveryLandingLevels"/>.</summary>
     public ImmutableArray<HeavyLandingLevel> RecoveryLandingLevels { get; init; } = [];
 
+    /// <summary><see cref="GameTables.KnockbackLevels"/>, empty when the table is missing.</summary>
+    public ImmutableArray<KnockbackLevel> KnockbackLevels { get; init; } = [];
+
     /// <summary><see cref="GameTables.GraphStateTags"/>.</summary>
     public ImmutableArray<string> GraphStateTags { get; init; } = [];
 

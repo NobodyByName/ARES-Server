@@ -48,6 +48,9 @@ public sealed record ArcExplosion(
 {
     /// <summary>How far above the ARC's middle what shields from the blast is looked for, in centimetres (<c>OcclusionCheckZOffset</c> of a shockwave).</summary>
     public double RaisedBy { get; init; }
+
+    /// <summary>How it pushes the characters it reaches; null when it does not.</summary>
+    public BlastPush? Push { get; init; }
 }
 
 /// <summary>The class defaults of the explosion scripts, which an ARC's explosion takes where its cooked objects set none.</summary>

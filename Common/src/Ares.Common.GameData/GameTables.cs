@@ -114,6 +114,9 @@ public static class GameTables
     /// <summary>The levels of a heavy landing softened by a recovery roll (<see cref="HeavyLandingLevel"/>), lowest fall height first.</summary>
     public const string RecoveryLandingLevels = "recovery-landing-levels.json";
 
+    /// <summary>The knockback levels (<see cref="KnockbackLevel"/>), in the order the character graph makes their clip nodes.</summary>
+    public const string KnockbackLevels = "knockback-levels.json";
+
     /// <summary>
     /// The gameplay tags the character graph tracks (strings), in bit order: tag <c>k</c> is bit <c>k % 64</c> of tag
     /// word <c>k / 64</c> (see <see cref="MovementAssets.GraphTagWordBits"/>).

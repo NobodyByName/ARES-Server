@@ -62,6 +62,7 @@ internal static class GameDataReader
         VaultDefinitions = directory.ReadTable(GameTables.VaultDefinitions, s_json.VaultDefinitionSet),
         HeavyLandingLevels = directory.ReadTable(GameTables.HeavyLandingLevels, s_json.HeavyLandingLevel),
         RecoveryLandingLevels = directory.ReadTable(GameTables.RecoveryLandingLevels, s_json.HeavyLandingLevel),
+        KnockbackLevels = directory.Contains(GameTables.KnockbackLevels) ? directory.ReadTable(GameTables.KnockbackLevels, s_json.KnockbackLevel) : [],
         GraphStateTags = directory.ReadTable(GameTables.GraphStateTags, s_json.String),
         CharacterGraph = directory.ReadTable(GameTables.CharacterGraph, s_json.String),
         GameplayTags = directory.ReadTable(GameTables.GameplayTags, s_json.String),

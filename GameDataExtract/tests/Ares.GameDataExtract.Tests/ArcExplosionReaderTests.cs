@@ -199,6 +199,7 @@ public sealed class ArcExplosionReaderTests
         Assert.Equal((15000.0, 2250.0), (blast.Weapon.Ability.MuzzleSpeed, blast.Weapon.Ability.Range));
         Assert.Equal((300.0, true, true), (blast.Shockwave.Radius, blast.Shockwave.Occluded, blast.Shockwave.ByExposure));
         Assert.Equal($"{Effect}.GE_Blast_C", blast.ShockwaveEffect);
+        Assert.Equal((300.0, ForceMagnitude.Medium), (blast.Push!.Radius, blast.Push.At(300)));
         Assert.Equal((new ArcAttackDamage(ArcDamageType.Blunt, 25), new ArcAttackDamage(ArcDamageType.Blunt, 25)), (blast.Weapon.Damage, blast.ShockwaveDamage));
     }
 
@@ -315,6 +316,8 @@ public sealed class ArcExplosionReaderTests
         Assert.All(wave.Area.Falloff, key => Assert.Equal(1, key.Value));
         Assert.Equal(new ArcAttackDamage(ArcDamageType.Explosive, 60), Assert.Single(wave.Damage));
         Assert.Equal([1], wave.DestroyedPartIds);
+        // Its parameters do not launch characters.
+        Assert.Null(wave.Push);
     }
 
     [Fact]
@@ -329,6 +332,8 @@ public sealed class ArcExplosionReaderTests
         Assert.Empty(jump.Prediction);
         Assert.Equal([$"{Effect}.GE_Blast_C"], jump.HitEffects);
         Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 60), Assert.Single(jump.Damage));
+        BlastPush push = jump.Push!;
+        Assert.Equal((450.0, true, ForceMagnitude.VeryHeavy, ForceMagnitude.VerySmall, ForceMagnitude.None), (push.Radius, push.Level, push.At(90), push.At(91), push.At(451)));
     }
 
     [Fact]

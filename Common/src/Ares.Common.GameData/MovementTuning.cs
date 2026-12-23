@@ -9,6 +9,7 @@ public sealed class MovementTuning
 {
     private readonly Dictionary<string, GraphTagBit> _graphTags;
     private readonly int _deathClipStart;
+    private readonly int _knockbackClipStart = -1;
 
     internal MovementTuning(GameDataContent content)
     {
@@ -35,6 +36,19 @@ public sealed class MovementTuning
         if (DeathAnimations.Clips.Count > 0 && _deathClipStart < 0)
         {
             throw new GameDataException($"{GameTables.CharacterGraph}: no run of {DeathAnimations.Clips.Count} death clips after the synced-animation clips");
+        }
+
+        KnockbackLevels = content.KnockbackLevels;
+        if (KnockbackLevels.IsEmpty)
+        {
+            return;
+        }
+
+        int knockbackClips = KnockbackLevels.Length * KnockbackParameters.ClipsPerLevel;
+        _knockbackClipStart = CharacterGraphLayout.KnockbackClipStart(Graph.Nodes, DeathAnimations.Clips.Count, knockbackClips);
+        if (_knockbackClipStart < 0 || KnockbackLevels.Any(level => level.Clips.Count != KnockbackParameters.ClipsPerLevel))
+        {
+            throw new GameDataException($"{GameTables.CharacterGraph}: no run of {knockbackClips} knockback clips after the {DeathAnimations.Clips.Count} death clips");
         }
 
         return;
@@ -106,6 +120,16 @@ public sealed class MovementTuning
     /// <returns>The id.</returns>
     public ulong? DeathClipId(int animation) =>
         _deathClipStart >= 0 && animation >= 0 && animation < DeathAnimations.Clips.Count ? CharacterGraphLayout.IdBias + (ulong)(_deathClipStart + animation) : null;
+
+    /// <summary>The knockback levels; empty when not extracted, and no push then moves a character.</summary>
+    public ImmutableArray<KnockbackLevel> KnockbackLevels { get; }
+
+    /// <summary>The stored id of a knockback animation's clip node, or null without that level.</summary>
+    /// <param name="level">The level's index in <see cref="KnockbackLevels"/>.</param>
+    /// <param name="side">The side.</param>
+    /// <returns>The id.</returns>
+    public ulong? KnockbackClipId(int level, KnockbackSide side) =>
+        level >= 0 && level < KnockbackLevels.Length ? CharacterGraphLayout.IdBias + (ulong)(_knockbackClipStart + PawnKnockbackState.ClipIndex(level, side)) : null;
 
     /// <summary>The vault definition set for the character's equipment and condition.</summary>
     /// <param name="armed">Whether an item other than empty hands is held.</param>

@@ -146,7 +146,10 @@ internal sealed class ArcShrapnelReader
             Number("TargetBoxShrinkageFactor", ArcShrapnelDefaults.TargetShrinkage),
             new BlastArea(abilityClass.Path, Number("ShockwaveRadius", ArcShrapnelDefaults.ShockwaveRadius), _explosions.Falloff(defaults, "ForceFalloff"), Occluded: true) { ByExposure = true },
             effect.Path,
-            _effects.Scale(effect, damage));
+            _effects.Scale(effect, damage))
+        {
+            Push = BlastPushReader.Curve(ability, "ShockwaveForceMagnitudeCurve", Number("ShockwaveRadius", ArcShrapnelDefaults.ShockwaveRadius)),
+        };
 
         double Number(string member, double otherwise) => ArcDamageModelReader.Number(ability, member, otherwise);
 

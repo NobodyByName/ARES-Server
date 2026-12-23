@@ -11,6 +11,7 @@ using Ares.Structs.Core;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
 using Vector3D = Ares.Structs.Core.Geometry.Vector3D;
@@ -73,7 +74,7 @@ public sealed class ExtractionTests : IDisposable
             MapTables.ZiplineLaunchers(GameNames.Maps.Dam), MapTables.PointsOfInterest(GameNames.Maps.Dam), MapTables.LootLimiters(GameNames.Maps.Dam),
             MapTables.DynamicLootSpawners(GameNames.Maps.Dam), MapTables.DynamicLootGroups(GameNames.Maps.Dam), MapTables.DynamicLootValues(GameNames.Maps.Dam),
             GameTables.DodgeRolls, GameTables.VaultDefinitions, GameTables.HeavyLandingLevels, GameTables.RecoveryLandingLevels,
-            GameTables.GraphStateTags, GameTables.CharacterGraph, GameTables.SnapHookItem, GameTables.SprintBurstCurve, GameTables.GameplayTags,
+            GameTables.KnockbackLevels, GameTables.GraphStateTags, GameTables.CharacterGraph, GameTables.SnapHookItem, GameTables.SprintBurstCurve, GameTables.GameplayTags,
             GameTables.LootContainerTypes, GameTables.LootContainerClasses, GameTables.StaticValueLootTables, GameTables.SkillLootTables,
             GameTables.BreachItemLists,
         ];
@@ -101,6 +102,11 @@ public sealed class ExtractionTests : IDisposable
         Assert.All(data.ReadTable(GameTables.DodgeRolls, GameDataJsonContext.Default.DodgeRollSequence), roll => Assert.Equal(
             (DodgeRollParameters.DefaultDistance, DodgeRollParameters.DefaultSpeed, DodgeRollParameters.DefaultStaminaCost, DodgeRollParameters.DefaultContactAnimationSeconds),
             (roll.Distance, roll.Speed, roll.StaminaCost, roll.ContactAnimationSeconds)));
+        KnockbackLevel pushed = Assert.Single(data.ReadTable(GameTables.KnockbackLevels, GameDataJsonContext.Default.KnockbackLevel));
+        Assert.Equal((ForceMagnitude.Medium, SyntheticMovementGame.KnockbackSeconds, KnockbackParameters.ClipsPerLevel), (pushed.Strength, pushed.Duration, pushed.Clips.Count));
+        Assert.All(pushed.Clips.Index(), clip => Assert.Equal(clip.Index == (int)KnockbackSide.Backward, clip.Item is not null));
+        KnockbackClip backward = pushed.Clips[(int)KnockbackSide.Backward]!;
+        Assert.Equal((4 / 30f, 5, 20f), (backward.Length, backward.Root.Count, backward.Root[^1].Forward));
         Assert.Equal(new SnapHookItemDefaults(MovementAssets.SnapHookDataAsset, 1800, 60), Assert.Single(data.ReadTable(GameTables.SnapHookItem, GameDataJsonContext.Default.SnapHookItemDefaults)));
         Assert.Equal(SyntheticMovementGame.TagCount, data.ReadTable(GameTables.GraphStateTags, GameDataJsonContext.Default.String).Length);
         Assert.Equal(GameplayTagReader.Parse(NativeGameplayTags.Declared, GameplayTagReaderTests.Settings, [("AnimationTags.ini", GameplayTagReaderTests.TagFile)]),

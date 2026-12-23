@@ -5,7 +5,6 @@ using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Game.Enemies;
-using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Enemies;
@@ -118,7 +117,7 @@ internal sealed class ArcRamReader
             ability.Get("bApplyKnockbacks", ArcRamDefaults.Hits),
             Number("ApplicationRadius", ArcRamDefaults.Reach),
             Number("LookAheadTime", ArcRamDefaults.LookAheadSeconds),
-            Magnitude(ability),
+            BlastPushReader.Strength(ability, Force, ArcRamDefaults.Force),
             Number("MininumSpeedToDoRamming", ArcRamDefaults.MinSpeed),
             effect,
             damage,
@@ -144,12 +143,4 @@ internal sealed class ArcRamReader
         (ArcAttackDamage[] damage, bool bySpeed) = _effects.ReadAtSpeed(dealing[0]);
         return (dealing[0].Path, damage, bySpeed);
     }
-
-    private static ForceMagnitude Magnitude(PropertyBag ability) => ability.Get<object?>(Force, null) switch
-    {
-        null => ArcRamDefaults.Force,
-        byte value => (ForceMagnitude)value,
-        string name when Enum.TryParse(name[(name.LastIndexOf(':') + 1)..], out ForceMagnitude value) => value,
-        { } other => throw new InvalidDataException($"{Force} holds {other}"),
-    };
 }

@@ -44,7 +44,11 @@ public sealed record ArcShrapnel(
     double TargetShrinkage,
     BlastArea Shockwave,
     string ShockwaveEffect,
-    ArcAttackDamage ShockwaveDamage);
+    ArcAttackDamage ShockwaveDamage)
+{
+    /// <summary>How the shockwave of a wave pushes characters (<c>ShockwaveForceMagnitudeCurve</c>); null when it does not.</summary>
+    public BlastPush? Push { get; init; }
+}
 
 /// <summary>The class defaults of the shrapnel blast ability script, which an ARC's blast takes where its cooked objects set none.</summary>
 public static class ArcShrapnelDefaults
