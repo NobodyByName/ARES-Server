@@ -212,8 +212,8 @@ public sealed class LargeBunchTests
         sender.Queue(Content(20000));
         sender.Queue(Content(9000));
 
-        Assert.Equal(new SplitBunches(2, 20000, Channel), sender.Copy().TakeTimings().Splits);
-        Assert.Equal(new SplitBunches(2, 20000, Channel), sender.TakeTimings().Splits);
+        Assert.Equal(new OversizedBunches(2, 20000, Channel), sender.Copy().TakeTimings().Splits);
+        Assert.Equal(new OversizedBunches(2, 20000, Channel), sender.TakeTimings().Splits);
         Assert.Equal(default, sender.TakeTimings().Splits);
     }
 

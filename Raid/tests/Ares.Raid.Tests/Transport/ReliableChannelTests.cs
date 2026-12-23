@@ -99,21 +99,60 @@ public sealed class ReliableChannelTests
         Assert.Throws<InvalidPacketException>(() => sender.QueueUnreliable(Queued(3, "E")));
     }
 
+    /// <summary>A burst of effects cannot throw a player out: what finds no room is missed, and reliable bunches keep theirs.</summary>
     [Fact]
-    public void Unreliable_bunches_a_silent_client_never_answers_overflow_like_reliable_ones()
+    public void Unreliable_bunches_beyond_512_waiting_are_skipped_until_the_client_answers()
     {
         ReliableSender sender = new(10);
-        sender.Queue(Queued(3, "A", opened: true));
+        ReliableKey open = sender.Queue(Queued(3, "A", opened: true));
+        ReliableKey[] burst = [.. Enumerable.Range(0, 2000).Select(_ => sender.QueueUnreliable(Queued(3, "B")))];
 
-        Assert.Throws<ReliableOverflowException>(() =>
+        Assert.All(burst[..512], key => Assert.True(sender.Pending(key)));
+        Assert.All(burst[512..], key => Assert.Equal((false, null), (sender.Pending(key), sender.Arrived(key))));
+        Assert.Equal(1488, sender.Copy().TakeTimings().CrowdedOut);
+        Assert.Equal((1488, 0), (sender.TakeTimings().CrowdedOut, sender.TakeTimings().CrowdedOut));
+
+        // A reliable bunch behind the whole burst still arrives.
+        ReliableSender behind = sender.Copy();
+        ReliableKey needed = behind.Queue(Queued(3, "C"));
+        int packets = 0;
+        for (; behind.Pending(needed) && packets < 20; packets++)
         {
-            for (int count = 0; count < 2000; count++)
-            {
-                sender.QueueUnreliable(Queued(3, "B"));
-            }
-        });
-        Assert.IsNotType<ReliableOverflowException>(Assert.ThrowsAny<InvalidPacketException>(() =>
-            sender.QueueUnreliable(new ChannelBunch(3, new byte[RaidConnections.MaxPacketBytes], RaidConnections.MaxPacketBytes * 8) { Name = ChannelName.Actor })));
+            behind.Sent(10 + packets, behind.Select(0, 100_000), 0);
+            behind.Acknowledge(Ack(packets, 10 + packets, 1));
+        }
+
+        Assert.Equal(9, packets);
+
+        // An answer makes room again, for the sender and its copies.
+        sender.Sent(10, [open, .. burst[..10]], 0);
+        sender.Acknowledge(Ack(0, 10, 1));
+        ReliableSender copy = sender.Copy();
+        foreach (ReliableSender one in (ReliableSender[])[sender, copy])
+        {
+            ReliableKey[] next = [.. Enumerable.Range(0, 11).Select(_ => one.QueueUnreliable(Queued(3, "D")))];
+            Assert.Equal(10, next.Count(one.Pending));
+        }
+    }
+
+    /// <summary>The player stays connected: the bunch counts as one that got lost on its way.</summary>
+    [Fact]
+    public void An_unreliable_bunch_larger_than_a_packet_is_skipped_and_counted()
+    {
+        ReliableSender sender = new(10);
+        ReliableKey open = sender.Queue(Queued(3, "A", opened: true));
+        sender.Sent(10, [open], 0);
+        sender.Acknowledge(Ack(0, 10, 1));
+
+        ReliableKey large = sender.QueueUnreliable(new ChannelBunch(3, new byte[2000], 16000) { Name = ChannelName.Actor });
+        ReliableKey small = sender.QueueUnreliable(Queued(3, "B"));
+
+        Assert.Equal((null, false), (sender.Arrived(large), sender.Pending(large)));
+        Assert.Equal([small], sender.Select(0, 100_000));
+        Assert.Equal(new OversizedBunches(1, 16000, 3), sender.Copy().TakeTimings().Oversized);
+        DeliveryTimings timings = sender.TakeTimings();
+        Assert.Equal((new OversizedBunches(1, 16000, 3), default, 0), (timings.Oversized, timings.Splits, timings.CrowdedOut));
+        Assert.Equal(default, sender.TakeTimings().Oversized);
     }
 
     [Fact]

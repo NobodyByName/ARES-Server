@@ -158,12 +158,15 @@ public sealed class RaidIntegrationTests
         }
 
         ConnectionResult? last = null;
-        for (int tick = 0; tick < 300 && last is null or { Event: ConnectionEvent.KeepaliveSent }; tick++)
+        double silentSince = _now[0];
+        while (_now[0] < silentSince + 70 && last is null or { Event: ConnectionEvent.KeepaliveSent })
         {
             last = Tick(connections);
         }
 
-        Assert.Equal((ConnectionEvent.Dropped, "Too many bunches wait for the client's answer"), (last?.Event, last?.Detail));
+        // The ARCs' frames do not end the connection early: a client that is back in time goes on.
+        Assert.Equal(ConnectionEvent.TimedOut, last?.Event);
+        Assert.InRange(_now[0] - silentSince, 59, 61);
         Assert.Equal((false, null), (member.Left, member.End));
         worlds.Leave(matchId, [42]);
         Assert.Equal(RaidOutcomes.Lost, worlds.Result(matchId, 42)?.Outcome);

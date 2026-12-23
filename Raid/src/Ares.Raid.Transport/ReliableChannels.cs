@@ -75,15 +75,33 @@ public sealed record DeliveryTimings(
     int Backlog,
     double OldestPendingSeconds)
 {
-    /// <summary>The bunches queued in the interval that did not fit into one packet.</summary>
-    public SplitBunches Splits { get; init; }
+    /// <summary>The reliable bunches queued in the interval that did not fit into one packet and were split.</summary>
+    public OversizedBunches Splits { get; init; }
+
+    /// <summary>The unreliable bunches of the interval that did not fit into one packet and were not sent.</summary>
+    public OversizedBunches Oversized { get; init; }
+
+    /// <summary>Number of unreliable bunches of the interval that were not sent because too many others waited.</summary>
+    public int CrowdedOut { get; init; }
 }
 
-/// <summary>Bunches that did not fit into one packet and were split.</summary>
+/// <summary>Bunches that did not fit into one packet.</summary>
 /// <param name="Count">Number of them.</param>
 /// <param name="LargestBits">Payload bits of the largest.</param>
 /// <param name="LargestChannel">Channel of the largest.</param>
-public readonly record struct SplitBunches(int Count, long LargestBits, int LargestChannel);
+public readonly record struct OversizedBunches(int Count, long LargestBits, int LargestChannel)
+{
+    /// <summary>These and one more.</summary>
+    /// <param name="bunch">The bunch that did not fit.</param>
+    /// <returns>All of them.</returns>
+    public OversizedBunches With(ChannelBunch bunch)
+    {
+        ArgumentNullException.ThrowIfNull(bunch);
+        return bunch.PayloadBits > LargestBits
+            ? new OversizedBunches(Count + 1, bunch.PayloadBits, bunch.Channel)
+            : this with { Count = Count + 1 };
+    }
+}
 
 /// <summary>Identifies a queued bunch.</summary>
 /// <param name="Channel">Channel index.</param>
@@ -94,12 +112,15 @@ public readonly record struct ReliableKey(int Channel, int Sequence);
 /// Outgoing reliable delivery: per-channel sequences seeded from the handshake cookie, retries with the
 /// same bunch in new packets, and in-order completion per channel when packets are acknowledged.
 /// Unreliable bunches are sent once; the sender keeps whether their packet arrived.
-/// A reliable bunch that does not fit into one packet is split, an unreliable one is rejected.
+/// A reliable bunch that does not fit into one packet is split, an unreliable one is not sent and counts as lost.
 /// </summary>
 public sealed class ReliableSender
 {
     private const int MaxQueuePerChannel = 255;
     private const int MaxRecords = 1024;
+
+    // Unreliable bunches leave half of the records to reliable ones, which must not be missed.
+    private const int MaxWaitingUnreliable = MaxRecords / 2;
     private const int MaxAttempts = 64;
     private const int MaxPacketHistory = 256;
     private const int FragmentReserveBits = 512;
@@ -121,7 +142,10 @@ public sealed class ReliableSender
     private readonly Queue<ReliableKey> _outcomeOrder = new();
     private int _nextUnreliable;
     private (int Count, double Total, double Max, int MaxChannel, double MaxSendWait, int MaxAttempts) _waits;
-    private SplitBunches _splits;
+    private OversizedBunches _splits;
+    private OversizedBunches _oversized;
+    private int _crowdedOut;
+    private int _waitingUnreliable;
 
     /// <summary>Creates a sender.</summary>
     /// <param name="outgoingSeed">First outgoing packet sequence (from the handshake cookie).</param>
@@ -163,6 +187,9 @@ public sealed class ReliableSender
         _nextUnreliable = other._nextUnreliable;
         _waits = other._waits;
         _splits = other._splits;
+        _oversized = other._oversized;
+        _crowdedOut = other._crowdedOut;
+        _waitingUnreliable = other._waitingUnreliable;
         Now = other.Now;
     }
 
@@ -241,9 +268,7 @@ public sealed class ReliableSender
 
         if (parts.Count > 1)
         {
-            _splits = bunch.PayloadBits > _splits.LargestBits
-                ? new SplitBunches(_splits.Count + 1, bunch.PayloadBits, channel)
-                : _splits with { Count = _splits.Count + 1 };
+            _splits = _splits.With(bunch);
         }
 
         if (bunch.Opened)
@@ -266,7 +291,10 @@ public sealed class ReliableSender
         return key;
     }
 
-    /// <summary>Queues an unreliable bunch on an open actor channel; it is sent once and never resent.</summary>
+    /// <summary>
+    /// Queues an unreliable bunch on an open actor channel; it is sent once and never resent. One that does not fit into a
+    /// packet, or finds too many others waiting, is not sent at all and counts as lost: a client can always miss one.
+    /// </summary>
     /// <param name="bunch">The bunch (no sequence, name, open or close).</param>
     /// <returns>Its key; <see cref="Arrived"/> later tells whether it arrived.</returns>
     public ReliableKey QueueUnreliable(ChannelBunch bunch)
@@ -279,22 +307,27 @@ public sealed class ReliableSender
             throw new InvalidPacketException("Unreliable data needs an open actor channel");
         }
 
-        SizedBunch whole = _splitter.Sized(bunch)
-            ?? throw new InvalidPacketException(FormattableString.Invariant($"Unreliable bunch of {bunch.PayloadBits} bits on channel {bunch.Channel} does not fit into a packet"));
-
-        // As in Queue: a client that no longer answers packets fills the records.
-        if (_records.Count >= MaxRecords)
+        SizedBunch? sized = _splitter.Sized(bunch);
+        ReliableKey key = new(bunch.Channel, --_nextUnreliable);
+        if (sized is not { } whole)
         {
-            throw new ReliableOverflowException("Too many bunches wait for the client's answer");
+            _oversized = _oversized.With(bunch);
+        }
+        else if (_waitingUnreliable >= MaxWaitingUnreliable)
+        {
+            _crowdedOut++;
+        }
+        else
+        {
+            _records[key] = new OutgoingBunch(key, whole.Bunch, whole.WireBits);
+            _order.Add(key);
+            _waitingUnreliable++;
         }
 
-        ReliableKey key = new(bunch.Channel, --_nextUnreliable);
-        _records[key] = new OutgoingBunch(key, whole.Bunch, whole.WireBits);
-        _order.Add(key);
         return key;
     }
 
-    /// <summary>Whether an unreliable bunch arrived: true or false once its packet was answered, else null (also once forgotten).</summary>
+    /// <summary>Whether an unreliable bunch arrived: true or false once its packet was answered, else null (also once forgotten, or never sent).</summary>
     /// <param name="key">Its key.</param>
     /// <returns>The outcome.</returns>
     public bool? Arrived(ReliableKey key) => _outcomes.TryGetValue(key, out bool arrived) ? arrived : null;
@@ -539,12 +572,14 @@ public sealed class ReliableSender
     {
         OutgoingBunch[] waiting = [.. _records.Values.Where(record => record.Key.Sequence >= 0)];
         (int count, double total, double max, int channel, double sendWait, int attempts) = _waits;
-        SplitBunches splits = _splits;
-        (_waits, _splits) = (default, default);
+        (OversizedBunches splits, OversizedBunches oversized, int crowdedOut) = (_splits, _oversized, _crowdedOut);
+        (_waits, _splits, _oversized, _crowdedOut) = (default, default, default, 0);
         return new DeliveryTimings(count, count == 0 ? 0 : total / count, max, channel, sendWait, attempts, waiting.Length,
             waiting.Length == 0 ? 0 : Now - waiting.Min(record => record.QueuedAt))
         {
             Splits = splits,
+            Oversized = oversized,
+            CrowdedOut = crowdedOut,
         };
     }
 
@@ -559,7 +594,7 @@ public sealed class ReliableSender
     // An unreliable bunch's packet was answered (or forgotten): it leaves the queue and its outcome is kept a while.
     private void Settle(ReliableKey key, bool arrived)
     {
-        _records.Remove(key);
+        _waitingUnreliable -= _records.Remove(key) ? 1 : 0;
         _order.Remove(key);
         _outcomes[key] = arrived;
         _outcomeOrder.Enqueue(key);
