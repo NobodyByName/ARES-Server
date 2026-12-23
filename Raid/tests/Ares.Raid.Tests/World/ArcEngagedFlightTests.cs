@@ -21,7 +21,7 @@ public sealed class ArcEngagedFlightTests
     private const double Tick = 0.1;
     private const ulong Player = 0x8318E15B;
 
-    private static ArcMovementProfile Wasp => ShippedContent.Value.ArcMovement[Arcs.Wasp];
+    private static ArcMovementProfile Wasp => ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
 
     private static ArcEngagementProfile Settings => Wasp.Engagement;
 

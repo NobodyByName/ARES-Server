@@ -19,18 +19,15 @@ public readonly record struct ArcSpawnObserver(Vector3D Location, Vector3D Veloc
 /// <param name="Tables">The enemy tables, by name.</param>
 /// <param name="Costs">What each ARC takes of the spawn budget, by its class path; one without a cost does not spawn on its own.</param>
 /// <param name="Paths">The map's spline paths.</param>
-/// <param name="Movement">How each flying ARC moves; one that has no profile here or in <see cref="Ground"/> does not spawn on its own.</param>
+/// <param name="Profiles">The profile of each ARC; one that is not here or cannot move does not spawn on its own.</param>
 public sealed record ArcPopulationData(ArcPopulationSettings Settings, IReadOnlyList<ArcSpawner> Spawners, IReadOnlyList<ArcSpawnNode> Nodes,
     IReadOnlyDictionary<string, EnemyTable> Tables, IReadOnlyDictionary<string, int> Costs, IReadOnlyList<SplinePathPlacement> Paths,
-    IReadOnlyDictionary<ArcClass, ArcMovementProfile> Movement)
+    IReadOnlyDictionary<ArcClass, ArcProfile> Profiles)
 {
-    /// <summary>How each ARC that does not fly moves.</summary>
-    public IReadOnlyDictionary<ArcClass, IArcMovement> Ground { get; init; } = new Dictionary<ArcClass, IArcMovement>();
-
     /// <summary>How an ARC moves, flying or not.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <returns>Its movement, or null for one without a profile.</returns>
-    public IArcMovement? MovementOf(ArcClass arc) => Movement.TryGetValue(arc, out ArcMovementProfile? flying) ? flying : Ground.GetValueOrDefault(arc);
+    /// <returns>Its movement, or null for one that does not move on this map.</returns>
+    public IArcMovement? MovementOf(ArcClass arc) => Profiles.GetValueOrDefault(arc)?.Movement;
 
     /// <summary>The same with a larger or smaller spawn budget.</summary>
     /// <param name="factor">Factor on the budget and on what it grows by (<see cref="RoundConfiguration.ArcBudgetFactor"/>).</param>

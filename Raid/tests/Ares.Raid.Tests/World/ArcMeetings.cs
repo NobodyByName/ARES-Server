@@ -21,7 +21,7 @@ internal static class ArcMeetings
     // A 60 m line at 50 m height along the X axis.
     private static readonly SplinePathPlacement s_line = new("Line", false) { Points = [new Vector3D(0, 0, 5000), new Vector3D(3000, 0, 5000), new Vector3D(6000, 0, 5000)] };
 
-    public static ArcMovementProfile Wasp => ShippedContent.Value.ArcMovement[Arcs.Wasp];
+    public static ArcMovementProfile Wasp => ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
 
     /// <summary>A Wasp that never gives way, so that it only collides.</summary>
     public static ArcMovementProfile Blind => Wasp with { Contact = Wasp.Contact with { AvoidRadius = 0 } };

@@ -1,4 +1,3 @@
-using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
@@ -13,11 +12,11 @@ public sealed class ArcFlameTests
     [Fact]
     public void The_firefly_flies_and_burns_and_has_no_gun()
     {
-        AresContent content = ShippedContent.Value;
-        ArcFlameProfile profile = Assert.Single(content.ArcFlame, entry => entry.Key == Arcs.Firefly).Value;
+        ArcProfile firefly = ShippedContent.Value.ArcProfiles[Arcs.Firefly];
+        ArcFlameProfile profile = firefly.Flame!;
         Assert.Equal((3.0, 3.5, 1200.0, 0.0), (profile.FirstDelayMinSeconds, profile.FirstDelayMaxSeconds, profile.MaxDistance, profile.ShieldBypass));
-        Assert.False(content.ArcShooting.ContainsKey(Arcs.Firefly));
-        Assert.Equal(327, content.ArcMovement[Arcs.Firefly].CruiseSpeed);
+        Assert.Null(firefly.Shooting);
+        Assert.Equal(327, firefly.Flight!.CruiseSpeed);
     }
 
     [RealDataFact]

@@ -16,7 +16,7 @@ public sealed class ArcEngagedSmoothnessTests
     private const double Tick = 1.0 / 30;
     private const ulong Player = 0x8318E15B;
 
-    private static ArcMovementProfile Wasp => ShippedContent.Value.ArcMovement[Arcs.Wasp];
+    private static ArcMovementProfile Wasp => ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
 
     // Sampled once it has turned to face the player (the farthest turn takes about 5 s).
     [Theory]

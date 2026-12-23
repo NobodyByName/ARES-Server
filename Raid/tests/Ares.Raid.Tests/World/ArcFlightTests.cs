@@ -5,8 +5,8 @@ using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Collision;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.World;
@@ -17,7 +17,7 @@ public sealed class ArcFlightTests
 {
     private static readonly ArcMovementProfile s_profile = new(CruiseSpeed: 320, Acceleration: 300, Deceleration: 200, VelocityBlend: 0.3, TurnRate: 1.2, PitchPerSpeed: 5.3,
         BankPerTurnRate: 0.2, MaxBank: 12, HoverHeight: 200, BodyRadius: 60, HomePointSpacing: 1.4, MinHomePointSpacing: 1000, ReplanSeconds: 10, ProbeDistance: 4000, ProbeAngles: [-50, -25, 0, 25],
-        WanderShare: 0.3, MinDwellSeconds: 1, MaxDwellSeconds: 10, TurnBackChance: 0.25, ArriveDistance: 150, Physics: ShippedContent.Value.ArcMovement[Arcs.Wasp].Physics);
+        WanderShare: 0.3, MinDwellSeconds: 1, MaxDwellSeconds: 10, TurnBackChance: 0.25, ArriveDistance: 150, Physics: ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!.Physics);
 
     // A 200 m square loop at 50 m height.
     private static readonly SplinePathPlacement s_square = new("Square", true)

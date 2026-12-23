@@ -17,7 +17,7 @@ public sealed class ArcHitTests
     // Spin about an axis, in radians per second, above which a change of its sign counts as an overshoot.
     private const double ReversalSpin = 5 * Math.PI / 180;
 
-    private static ArcMovementProfile Wasp => ShippedContent.Value.ArcMovement[Arcs.Wasp];
+    private static ArcMovementProfile Wasp => ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
 
     [Fact]
     public void A_ferro_hit_through_the_centre_of_mass_pushes_a_wasp_by_force_times_multiplier_as_an_impulse()

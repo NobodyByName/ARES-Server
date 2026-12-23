@@ -1,0 +1,44 @@
+namespace Ares.Common.Game.Enemies;
+
+/// <summary>How one ARC moves, perceives, takes damage and fights, for what the game data does not hold: its file in the ARES content.</summary>
+public sealed record ArcProfile
+{
+    /// <summary>How it moves; null where it cannot, so that it does not spawn there.</summary>
+    public required IArcMovement? Movement { get; init; }
+
+    /// <summary>How it perceives players.</summary>
+    public required ArcAwarenessProfile Awareness { get; init; }
+
+    /// <summary>How it takes damage beyond the rules every ARC shares.</summary>
+    public required ArcDamageProfile Damage { get; init; }
+
+    /// <summary>When and how it fires its weapon, or null for an ARC without a gun.</summary>
+    public ArcShootingProfile? Shooting { get; init; }
+
+    /// <summary>When and how it uses its flamethrower, or null for an ARC without one.</summary>
+    public ArcFlameProfile? Flame { get; init; }
+
+    /// <summary>When and how it jumps at its target and holds on to it, or null for an ARC that does not.</summary>
+    public ArcPounceProfile? Pounce { get; init; }
+
+    /// <summary>When and how fast it charges at its target, or null for an ARC that does not.</summary>
+    public ArcRamProfile? Ram { get; init; }
+
+    /// <summary>When it blows itself up, or null for an ARC that does not.</summary>
+    public ArcSelfDestructProfile? SelfDestruct { get; init; }
+
+    /// <summary>How it scans, alerts and calls others in, or null for an ARC that does not.</summary>
+    public ArcReinforcementProfile? Reinforcement { get; init; }
+
+    /// <summary>When it throws shrapnel around itself, or null for an ARC that does not.</summary>
+    public ArcShrapnelProfile? Shrapnel { get; init; }
+
+    /// <summary>When it lets out which shockwave around itself; none for an ARC that starts none for a target.</summary>
+    public IReadOnlyList<ArcShockwaveProfile> Shockwaves { get; init; } = [];
+
+    /// <summary>When it jumps, or null for an ARC that does not.</summary>
+    public ArcJumpProfile? Jump { get; init; }
+
+    /// <summary>How it flies, or null for an ARC that moves some other way.</summary>
+    public ArcMovementProfile? Flight => Movement as ArcMovementProfile;
+}

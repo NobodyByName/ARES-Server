@@ -32,17 +32,21 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
         // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves.
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], content.ArcMovement.Keys);
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker], content.ArcShooting.Keys);
-        Assert.Equal([Arcs.Firefly, Arcs.Fireball], content.ArcFlame.Keys);
-        Assert.Equal([Arcs.Snitch, Arcs.Spotter], content.ArcReinforcement.Keys);
-        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper], content.ArcGround.Keys);
-        Assert.Equal([Arcs.Tick], content.ArcPounce.Keys);
-        Assert.Equal([Arcs.Shredder], content.ArcShrapnel.Keys);
-        Assert.Equal([Arcs.Comet, Arcs.Surveyor], content.ArcRam.Keys);
-        Assert.Equal([Arcs.Pop, Arcs.Comet], content.ArcSelfDestruct.Keys);
-        Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
+        Assert.Equal(Arcs.All, content.ArcProfiles.Keys);
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], With(arc => arc.Flight));
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker], With(arc => arc.Shooting));
+        Assert.Equal([Arcs.Firefly, Arcs.Fireball], With(arc => arc.Flame));
+        Assert.Equal([Arcs.Snitch, Arcs.Spotter], With(arc => arc.Reinforcement));
+        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper],
+            With(arc => arc.Flight is null ? arc.Movement : null));
+        Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));
+        Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
+        Assert.Equal([Arcs.Comet, Arcs.Surveyor], With(arc => arc.Ram));
+        Assert.Equal([Arcs.Pop, Arcs.Comet], With(arc => arc.SelfDestruct));
         Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), content.ArcDamage.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
+        return;
+
+        IEnumerable<ArcClass> With(Func<ArcProfile, object?> part) => content.ArcProfiles.Where(pair => part(pair.Value) is not null).Select(pair => pair.Key);
     }
 
     [Theory]
@@ -246,7 +250,7 @@ public sealed class ArcContentTests : IDisposable
         JsonObject document = JsonNode.Parse(File.ReadAllText(pop))!.AsObject();
         document["flame"] = JsonNode.Parse(File.ReadAllText(Path.Combine(_directory, AresContent.ArcFile(Arcs.Firefly))))!["flame"]!.DeepClone();
         File.WriteAllText(pop, document.ToJsonString());
-        Assert.Contains(Arcs.Pop, AresContent.Load(_directory).ArcFlame.Keys);
+        Assert.NotNull(AresContent.Load(_directory).ArcProfiles[Arcs.Pop].Flame);
     }
 
     [Fact]
@@ -258,7 +262,7 @@ public sealed class ArcContentTests : IDisposable
         File.Copy(wasp, unknown);
         Assert.Contains("toaster", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.Delete(unknown);
-        Assert.Equal(Arcs.All, AresContent.Load(_directory).ArcAwareness.Keys);
+        Assert.Equal(Arcs.All, AresContent.Load(_directory).ArcProfiles.Keys);
         File.WriteAllText(wasp, "{}");
         Assert.Contains("wasp", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
@@ -266,21 +270,21 @@ public sealed class ArcContentTests : IDisposable
     [Fact]
     public void The_shipped_hornet_loads_with_its_own_flight()
     {
-        ArcMovementProfile hornet = ShippedContent.Value.ArcMovement[Arcs.Hornet];
+        ArcMovementProfile hornet = ShippedContent.Value.ArcProfiles[Arcs.Hornet].Flight!;
         Assert.Equal((156.3, 15.0, 65.0), (hornet.Physics.Mass, hornet.MaxBank, hornet.BodyRadius));
         Assert.Equal((1200, 540, 1080), (hornet.Engagement.StandOffDistance, hornet.Engagement.MinDashSpeed, hornet.Engagement.MaxDashSpeed));
         Assert.Equal((true, 45.0), (hornet.Engagement.StopToShoot, hornet.Engagement.ShotMoveAngle));
-        Assert.Equal((2000.0, 3.1, false), (ShippedContent.Value.ArcShooting[Arcs.Hornet].MaxDistance, ShippedContent.Value.ArcShooting[Arcs.Hornet].ReengageSeconds,
-            ShippedContent.Value.ArcShooting[Arcs.Hornet].TrackInBurst));
+        ArcShootingProfile gun = ShippedContent.Value.ArcProfiles[Arcs.Hornet].Shooting!;
+        Assert.Equal((2000.0, 3.1, false), (gun.MaxDistance, gun.ReengageSeconds, gun.TrackInBurst));
     }
 
     [Fact]
     public void Only_an_arc_with_a_combat_sight_range_draws_another_cone_in_combat()
     {
-        ArcAwarenessProfile rocketeer = ShippedContent.Value.ArcAwareness[Arcs.Rocketeer];
+        ArcAwarenessProfile rocketeer = ShippedContent.Value.ArcProfiles[Arcs.Rocketeer].Awareness;
         Assert.Equal((1818, 1818, 3030),
             (rocketeer.DrawnSightRange(ArcAiState.Idle), rocketeer.DrawnSightRange(ArcAiState.Alert), rocketeer.DrawnSightRange(ArcAiState.Combat)));
-        ArcAwarenessProfile wasp = ShippedContent.Value.ArcAwareness[Arcs.Wasp];
+        ArcAwarenessProfile wasp = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Awareness;
         Assert.Equal((1529, 1529), (wasp.DrawnSightRange(ArcAiState.Idle), wasp.DrawnSightRange(ArcAiState.Combat)));
     }
 
@@ -297,7 +301,7 @@ public sealed class ArcContentTests : IDisposable
     [Fact]
     public void The_shipped_wasp_physics_and_bullet_impacts_load()
     {
-        ArcPhysicsProfile physics = ShippedContent.Value.ArcMovement[Arcs.Wasp].Physics;
+        ArcPhysicsProfile physics = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!.Physics;
         Assert.Equal((123.3, new Vector3D(190800, 222700, 357600), 1.0, 4.0), (physics.Mass, physics.Inertia, physics.LinearDamping, physics.AngularDamping));
         Assert.Equal(4, physics.Thrusters.Count);
         Assert.Equal(5, physics.Speeds.Count);
@@ -341,7 +345,7 @@ public sealed class ArcContentTests : IDisposable
     [Fact]
     public void The_shipped_wasp_contact_loads_and_one_left_out_takes_the_body_radius()
     {
-        ArcMovementProfile wasp = ShippedContent.Value.ArcMovement[Arcs.Wasp];
+        ArcMovementProfile wasp = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
         Assert.Equal(new ArcContactProfile(80, 100, 400, 1.5, 0.42, 0.2, 200), wasp.Contact);
 
         ShippedContent.CopyTo(_directory);
@@ -350,7 +354,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.True(document["movement"]!.AsObject().Remove("contact"));
         File.WriteAllText(path, document.ToJsonString());
         // The values it then takes are the shipped ones but for its size.
-        Assert.Equal(wasp.Contact with { Radius = wasp.BodyRadius }, AresContent.Load(_directory).ArcMovement[Arcs.Wasp].Contact);
+        Assert.Equal(wasp.Contact with { Radius = wasp.BodyRadius }, AresContent.Load(_directory).ArcProfiles[Arcs.Wasp].Flight!.Contact);
     }
 
     [Theory]
@@ -374,7 +378,7 @@ public sealed class ArcContentTests : IDisposable
     [Fact]
     public void The_shipped_wasp_engagement_loads()
     {
-        ArcMovementProfile wasp = ShippedContent.Value.ArcMovement[Arcs.Wasp];
+        ArcMovementProfile wasp = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
         ArcEngagementProfile engagement = wasp.Engagement;
         Assert.Equal((1500, 150, 200, 1000), (engagement.StandOffDistance, engagement.StandOffSpread, engagement.MinHeight, engagement.MaxHeight));
         Assert.Equal([0, 15, -15], engagement.ProbeAngles);
@@ -418,7 +422,7 @@ public sealed class ArcContentTests : IDisposable
     [Fact]
     public void The_shipped_wasp_awareness_loads()
     {
-        ArcAwarenessProfile wasp = ShippedContent.Value.ArcAwareness[Arcs.Wasp];
+        ArcAwarenessProfile wasp = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Awareness;
         Assert.Equal((1529, 80, 88, 96), (wasp.SightRange, wasp.SightHalfAngle(ArcAiState.Idle), wasp.SightHalfAngle(ArcAiState.Alert), wasp.SightHalfAngle(ArcAiState.Combat)));
 
         // Sight bands: 50 a second within the drawn cone's length, 25 to 25 m, 8 to 35 m, nothing beyond (an alert or

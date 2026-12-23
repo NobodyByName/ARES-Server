@@ -32,7 +32,7 @@ public sealed class ArcThrusterLossTests
     {
         get
         {
-            ArcMovementProfile wasp = ShippedContent.Value.ArcMovement[Arcs.Wasp];
+            ArcMovementProfile wasp = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
             return wasp with
             {
                 Physics = wasp.Physics with
@@ -351,7 +351,7 @@ public sealed class ArcThrusterLossTests
     {
         ArcPhysicsProfile physics = Wasp.Physics;
         Assert.Null(physics.ThrusterSettingsProblem());
-        Assert.Null(ShippedContent.Value.ArcMovement[Arcs.Wasp].Physics.ThrusterSettingsProblem());
+        Assert.Null(ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!.Physics.ThrusterSettingsProblem());
         Assert.Contains("thrusterBones", Problem(physics with { ThrusterBones = [FrontLeft] }), StringComparison.Ordinal);
         Assert.Contains("thrusterBones", Problem(physics with { ThrusterBones = [FrontLeft, FrontLeft, RearLeft, RearRight] }), StringComparison.Ordinal);
         Assert.Contains("maxThrusterForce", Problem(physics with { MaxThrusterForce = double.NaN }), StringComparison.Ordinal);

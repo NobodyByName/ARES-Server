@@ -1,0 +1,48 @@
+using System.Diagnostics;
+using Ares.Common.Game.Enemies;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Common.Game.Content;
+
+/// <summary>Turns an ARC's file into its profile, refusing sections that do not go together and values out of range.</summary>
+internal static class ArcProfileContent
+{
+    /// <summary>Checks an ARC's file.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="document">Its file.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The profile.</returns>
+    public static ArcProfile Profile(ArcClass arc, ArcDocument document, Func<string, AresContentException> invalid)
+    {
+        if (document.Problem is { } misfit)
+        {
+            throw invalid($"{arc.Name} {misfit}");
+        }
+
+        return new ArcProfile
+        {
+            Movement = Movement(arc.Name, document, invalid),
+            Pounce = document.Pounce is { } pounce ? ArcCrawlingContent.Pounce(arc.Name, pounce, invalid) : null,
+            Shooting = document.Shooting is { } shooting ? ArcShootingContent.Profile(arc.Name, shooting, invalid) : null,
+            Flame = document.Flame is { } flame ? ArcFlameContent.Profile(arc.Name, flame, invalid) : null,
+            Ram = document.Ram is { } ram ? ArcRollingContent.Ram(arc.Name, ram, invalid) : null,
+            SelfDestruct = document.SelfDestruct is { } selfDestruct ? ArcRollingContent.SelfDestruct(arc.Name, selfDestruct, invalid) : null,
+            Reinforcement = document.Reinforcement is { } reinforcement ? ArcReinforcementContent.Profile(arc, reinforcement, invalid) : null,
+            Shrapnel = document.Shrapnel is { } shrapnel ? ArcShrapnelContent.Profile(arc.Name, shrapnel, invalid) : null,
+            Shockwaves = document.Shockwaves is { } shockwaves ? ArcAttackContent.Shockwaves(arc.Name, shockwaves, invalid) : [],
+            Jump = document.Jump is { } jump ? ArcAttackContent.Jump(arc.Name, jump, invalid) : null,
+            Awareness = ArcAwarenessContent.Profile(arc.Name, document.Awareness, invalid),
+            Damage = ArcDamageContent.Profile(arc.Name, document.Damage, invalid),
+        };
+    }
+
+    private static IArcMovement Movement(string name, ArcDocument document, Func<string, AresContentException> invalid) => document switch
+    {
+        { Movement: { } flying } => ArcContent.Movement(name, flying, invalid),
+        { Rolling: { } rolling } => ArcRollingContent.Rolling(name, rolling, invalid),
+        { Standing: { } standing } => ArcStandingContent.Profile(name, standing, invalid),
+        { Crawling: { } crawling } => ArcCrawlingContent.Crawling(name, crawling, invalid),
+        { Walking: { } walking } => ArcWalkingContent.Profile(name, walking, invalid),
+        _ => throw new UnreachableException($"{name} has no way to move"),
+    };
+}

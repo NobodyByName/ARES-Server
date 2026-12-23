@@ -28,7 +28,7 @@ public sealed class ArcFlightPathingTests
     public void With_air_navigation_it_flies_around_a_tree_on_its_route_and_smoothly()
     {
         // A tree 8 m wide and 20 m tall on the route; the octree holds it Grown by a voxel, as the game's does.
-        ArcMovementProfile profile = ShippedContent.Value.ArcMovement[Arcs.Wasp] with { TurnBackChance = 0 };
+        ArcMovementProfile profile = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight! with { TurnBackChance = 0 };
         ArcHomePoints homes = ArcRoutes.HomePoints(s_spawner, s_square, 6300);
         Vector3D tree = homes.PointAt(homes.Length / 4);
         const double Half = 400;
@@ -72,7 +72,7 @@ public sealed class ArcFlightPathingTests
     [Fact]
     public void Without_air_navigation_the_flight_is_the_same_as_before()
     {
-        ArcMovementProfile profile = ShippedContent.Value.ArcMovement[Arcs.Wasp];
+        ArcMovementProfile profile = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
         ArcHomePoints homes = ArcRoutes.HomePoints(s_spawner, s_square, 6300);
         CollisionWorld bare = new(SyntheticMaps.Builder().Build());
         CollisionWorld open = new(SyntheticMaps.Builder().Build())

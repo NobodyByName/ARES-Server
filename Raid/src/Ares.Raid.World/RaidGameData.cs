@@ -45,21 +45,20 @@ public sealed class RaidGameData
         ArcLoot = content.ArcLoot(data, Items.Definitions);
         BreachItems = content.BreachItems;
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
-        ArcMovement = content.ArcMovement;
-        ArcGround = content.ArcGround.Where(pair => pair.Value is not ArcWalkingProfile walking || CanWalk(data, map, pair.Key, walking)).ToDictionary();
-        ArcSelfDestruct = content.ArcSelfDestruct;
-        ArcPounce = content.ArcPounce;
-        ArcRam = content.ArcRam;
-        ArcShrapnel = content.ArcShrapnel;
-        (ArcShockwaves, ArcJumps) = (content.ArcShockwaves, content.ArcJumps);
-        ArcReinforcement = content.ArcReinforcement;
-        ArcPopulation = new ArcPopulationData(content.ArcPopulation.For(Map.WorldName), ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement)
-        {
-            Ground = ArcGround,
-        };
-        ArcAwareness = content.ArcAwareness;
-        ArcShooting = ArcShootingData.From(data, content.ArcShooting);
-        ArcFlames = new ArcFlameData(data, content.ArcFlame);
+        Dictionary<ArcClass, ArcProfile> arcs = content.ArcProfiles.ToDictionary(pair => pair.Key,
+            pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
+        ArcMovement = Having(arcs, static arc => arc.Flight);
+        ArcGround = Having(arcs, static arc => arc.Flight is null ? arc.Movement : null);
+        ArcSelfDestruct = Having(arcs, static arc => arc.SelfDestruct);
+        ArcPounce = Having(arcs, static arc => arc.Pounce);
+        ArcRam = Having(arcs, static arc => arc.Ram);
+        ArcShrapnel = Having(arcs, static arc => arc.Shrapnel);
+        (ArcShockwaves, ArcJumps) = (Having(arcs, static arc => arc.Shockwaves), Having(arcs, static arc => arc.Jump));
+        ArcReinforcement = Having(arcs, static arc => arc.Reinforcement);
+        ArcPopulation = new ArcPopulationData(content.ArcPopulation.For(Map.WorldName), ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, arcs);
+        ArcAwareness = Having(arcs, static arc => arc.Awareness);
+        ArcShooting = ArcShootingData.From(data, Having(arcs, static arc => arc.Shooting));
+        ArcFlames = new ArcFlameData(data, Having(arcs, static arc => arc.Flame));
         BulletImpacts = content.BulletImpacts;
         ArcDamage = ArcDamageData.From(data, content.ArcDamage);
         AirNavigation = new AirNavigation(Map.AirNavigation);
@@ -167,6 +166,10 @@ public sealed class RaidGameData
     /// <returns>The searches, by body size.</returns>
     public IReadOnlyDictionary<string, IGroundPaths> GroundPaths() =>
         GroundMeshes.ToDictionary(mesh => mesh.Key, IGroundPaths (mesh) => new GroundNavigation(mesh.Value), StringComparer.Ordinal);
+
+    // One part of the ARCs' profiles, for those that have it.
+    private static Dictionary<ArcClass, T> Having<T>(Dictionary<ArcClass, ArcProfile> arcs, Func<ArcProfile, T?> part)
+        where T : class => arcs.Where(pair => part(pair.Value) is not null).ToDictionary(pair => pair.Key, pair => part(pair.Value)!);
 
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)

@@ -24,7 +24,7 @@ public sealed class ArcStrideTests
     // At rest a foot is this near to where it belongs, in centimetres.
     private const double Astray = 30;
 
-    private static ArcWalkingProfile Profile => (ArcWalkingProfile)ShippedContent.Value.ArcGround[Arcs.Leaper];
+    private static ArcWalkingProfile Profile => (ArcWalkingProfile)ShippedContent.Value.ArcProfiles[Arcs.Leaper].Movement!;
 
     [Fact]
     public void It_does_not_walk_off_the_ground_its_size_can_walk_on()

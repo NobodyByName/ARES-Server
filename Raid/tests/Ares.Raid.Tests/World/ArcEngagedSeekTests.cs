@@ -30,7 +30,7 @@ public sealed class ArcEngagedSeekTests
     private const double Eaves = 400;
     private const double RoofTop = 430;
 
-    private static ArcMovementProfile Wasp => ShippedContent.Value.ArcMovement[Arcs.Wasp];
+    private static ArcMovementProfile Wasp => ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
 
     [Theory]
     [InlineData(-2500, -2500, 1)]

@@ -36,7 +36,7 @@ public sealed class BlockerAvoidanceTests
     private static readonly ArcSpawner s_spawner = new("Spawner", "Spawner", "BP_SplineStaticSpawner_AirSmall", new Vector3D(19000, 1000, Height), 0,
         "EGT_StaticWorld_WaspSingle", ["DA_EnemyType_LightDrone_02"], ["Square"], 4500, 2000);
 
-    private static readonly ArcMovementProfile s_profile = ShippedContent.Value.ArcMovement[Arcs.Wasp] with { TurnBackChance = 0 };
+    private static readonly ArcMovementProfile s_profile = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight! with { TurnBackChance = 0 };
 
     [Fact]
     public void A_path_goes_around_a_bush_on_the_straight_way_and_keeps_its_margin()

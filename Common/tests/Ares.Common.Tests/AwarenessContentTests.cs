@@ -39,7 +39,7 @@ public sealed class AwarenessContentTests : IDisposable
         VisibilityBlockerRadii shipped = ShippedContent.Value.VisibilityBlockers(SyntheticGameData.Create());
         Assert.Equal(100, shipped.DefaultRadius);
         Assert.Equal(50, shipped.RadiusOf(GameNames.SocketTags.AiVisibilityBlocker + ".Sphere.Small"));
-        ArcPathingProfile pathing = ShippedContent.Value.ArcMovement[Arcs.Wasp].Pathing;
+        ArcPathingProfile pathing = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!.Pathing;
         Assert.True(pathing.MaxExpansions > pathing.ExpansionsPerStep);
 
         ShippedContent.CopyTo(_directory);

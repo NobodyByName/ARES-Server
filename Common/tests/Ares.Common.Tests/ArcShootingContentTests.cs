@@ -21,7 +21,7 @@ public sealed class ArcShootingContentTests : IDisposable
     [Fact]
     public void The_shipped_wasp_shooting_loads()
     {
-        ArcShootingProfile wasp = ShippedContent.Value.ArcShooting[Arcs.Wasp];
+        ArcShootingProfile wasp = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Shooting!;
         Assert.Equal((1.5, 2.2, 1.87, true, 45.0), (wasp.FirstDelayMinSeconds, wasp.FirstDelayMaxSeconds, wasp.ReengageSeconds, wasp.SightRequired, wasp.MaxTiltDegrees));
         Assert.Equal((0.4, 0.37), (wasp.WindUpExtraSeconds, wasp.WindDownExtraSeconds));
         Assert.Equal((false, false, 0.5), (wasp.InterruptOnSightLossInWindUp, wasp.InterruptOnSightLossInBurst, wasp.SightLossGraceSeconds));

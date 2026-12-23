@@ -16,7 +16,7 @@ public sealed class ArcWalkingTests
 
     private static readonly ArcPerception s_calm = new(ArcAiState.Idle, 0, null, false, null, double.NegativeInfinity, null, false);
 
-    private static ArcWalkingProfile Profile => (ArcWalkingProfile)ShippedContent.Value.ArcGround[Arcs.Leaper];
+    private static ArcWalkingProfile Profile => (ArcWalkingProfile)ShippedContent.Value.ArcProfiles[Arcs.Leaper].Movement!;
 
     [Fact]
     public void Idle_it_walks_its_route_to_and_fro_without_stopping()

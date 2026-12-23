@@ -28,10 +28,7 @@ internal sealed class ArcPopulationRaid
         Arcs = ArcMeetings.NewRaid(null);
         ArcPopulationData data = new(settings, spawners, nodes ?? [Node("All", spawners: [.. spawners.Select(spawner => spawner.Id)])],
             tables.ToDictionary(table => table.Name, StringComparer.Ordinal), Structs.Game.Enemies.Arcs.All.ToDictionary(arc => arc.Class.Class, _ => Cost, StringComparer.Ordinal),
-            [s_route], ShippedContent.Value.ArcMovement)
-        {
-            Ground = ShippedContent.Value.ArcGround,
-        };
+            [s_route], ShippedContent.Value.ArcProfiles);
         Population = new ArcPopulation(data, Standard, seed, Arcs, null, (place, player) =>
         {
             Looks.Add((place, player));
