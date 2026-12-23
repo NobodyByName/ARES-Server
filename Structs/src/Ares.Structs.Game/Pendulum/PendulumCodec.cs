@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Ares.Structs.Core.Serialization;
 
 namespace Ares.Structs.Game.Pendulum;
@@ -340,11 +341,20 @@ public sealed class PendulumCodec
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(previous);
-        Dictionary<int, PendulumSlot> frame = (slots ?? throw new ArgumentNullException(nameof(slots))).ToDictionary(slot => slot.Slot);
+        ArgumentNullException.ThrowIfNull(slots);
+        // On the stack: a raid codes thousands of frames a second.
+        FrameSlots table = default;
+        Span<PendulumSlot?> frame = table;
         ulong layout = 0;
         ulong descriptors = 0;
-        foreach (PendulumSlot slot in frame.Values)
+        foreach (PendulumSlot slot in slots)
         {
+            if (frame[slot.Slot] is not null)
+            {
+                throw new ArgumentException("A slot is there twice", nameof(slots));
+            }
+
+            frame[slot.Slot] = slot;
             PendulumSlot? old = previous.GetValueOrDefault(slot.Slot);
             if ((old?.Position ?? RemovedPosition, old?.Size ?? 0) != (slot.Position, slot.Size))
             {
@@ -362,8 +372,13 @@ public sealed class PendulumCodec
         {
             PendulumMasks.WriteSparseMask(writer, layout);
             PendulumMasks.WriteSparseMask(writer, 0);
-            foreach (PendulumSlot slot in Ordered(frame, layout))
+            foreach (PendulumSlot? slot in frame)
             {
+                if (slot is null || !PendulumMasks.IsSet(layout, slot.Slot))
+                {
+                    continue;
+                }
+
                 writer.WriteBounded((uint)slot.Position, 64);
                 writer.WriteBounded((uint)slot.Size, 63);
             }
@@ -373,8 +388,13 @@ public sealed class PendulumCodec
         if (descriptors != 0)
         {
             PendulumMasks.WriteSparseMask(writer, descriptors);
-            foreach (PendulumSlot slot in Ordered(frame, descriptors))
+            foreach (PendulumSlot? slot in frame)
             {
+                if (slot is null || !PendulumMasks.IsSet(descriptors, slot.Slot))
+                {
+                    continue;
+                }
+
                 // A laid-out slot without a variable is sent as a removed descriptor.
                 writer.WriteBit(slot.DescriptorId is not null);
                 if (slot.DescriptorId is { } id)
@@ -385,15 +405,24 @@ public sealed class PendulumCodec
         }
 
         // New descriptors and changed slots are sent; a new descriptor or layout restarts from the default.
-        ulong changed = frame.Values
-            .Where(slot => slot.DescriptorId is not null && !PendulumMasks.IsSet(descriptors, slot.Slot)
+        ulong changed = 0;
+        foreach (PendulumSlot? slot in frame)
+        {
+            if (slot is { DescriptorId: not null } && !PendulumMasks.IsSet(descriptors, slot.Slot)
                 && (PendulumMasks.IsSet(layout, slot.Slot) || !previous[slot.Slot].Value.AsSpan().SequenceEqual(slot.Value)))
-            .Aggregate(0UL, (mask, slot) => mask | (1UL << slot.Slot));
+            {
+                changed |= 1UL << slot.Slot;
+            }
+        }
 
         PendulumMasks.WriteSparseMask(writer, changed);
-        foreach (PendulumSlot slot in Ordered(frame, descriptors | changed).Where(slot => slot.DescriptorId is not null))
+        foreach (PendulumSlot? slot in frame)
         {
-            int id = slot.DescriptorId!.Value;
+            if (slot is not { DescriptorId: { } id } || !PendulumMasks.IsSet(descriptors | changed, slot.Slot))
+            {
+                continue;
+            }
+
             byte[] baseline = PendulumMasks.IsSet(descriptors | layout, slot.Slot) ? DefaultOf(id) : previous[slot.Slot].Value;
             WriteValue(writer, id, slot.Value, baseline);
         }
@@ -443,9 +472,6 @@ public sealed class PendulumCodec
         PendulumLayout.SetDefaults(descriptor.Fields, value);
         return value;
     });
-
-    private static IEnumerable<PendulumSlot> Ordered(Dictionary<int, PendulumSlot> frame, ulong mask) =>
-        frame.Values.Where(slot => PendulumMasks.IsSet(mask, slot.Slot)).OrderBy(slot => slot.Slot);
 
     // Values.
 
@@ -518,8 +544,13 @@ public sealed class PendulumCodec
 
     private void WriteFields(BitWriter writer, IReadOnlyList<PendulumField> fields, byte[] value, byte[] previous, byte[] defaults)
     {
-        foreach (PendulumField field in fields.Where(Sent))
+        foreach (PendulumField field in fields)
         {
+            if (!Sent(field))
+            {
+                continue;
+            }
+
             byte[] baseline = BaselineOf(field, previous, defaults);
             switch (field)
             {
@@ -766,7 +797,7 @@ public sealed class PendulumCodec
             return;
         }
 
-        int[] order = [current[19], current[18], current[17]];
+        ReadOnlySpan<int> order = [current[19], current[18], current[17]];
         ulong first = PendulumLayout.Get(value, at + (4 * order[0]), 4);
         WriteScalar(writer, first, PendulumLayout.Get(baseline, at + (4 * order[0]), 4), field.Maximum, field.Delta, false);
         long remaining = (long)field.Total - (2 * (long)first * (long)first);
@@ -850,5 +881,13 @@ public sealed class PendulumCodec
         return count <= (ulong)field.Capacity && oldCount <= (ulong)field.Capacity
             ? ((int)count, (int)oldCount)
             : throw new InvalidPacketException("Array count above its capacity");
+    }
+
+    // A frame's slots by their index. None can lie past the last: a frame has 64 pages, every slot has at least one of its own,
+    // and a page past the last cannot be written.
+    [InlineArray(SlotCount)]
+    private struct FrameSlots
+    {
+        private PendulumSlot? _first;
     }
 }

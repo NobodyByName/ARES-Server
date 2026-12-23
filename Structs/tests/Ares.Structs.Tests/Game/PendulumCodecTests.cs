@@ -38,6 +38,25 @@ public sealed class PendulumCodecTests
         Assert.Equal((PendulumCodecVectors.PawnSteady, PendulumCodecVectors.PawnSteadyBits), Encode(writer => Codec.WriteFrame(writer, PawnSlots(5003, null), before)));
     }
 
+    [Fact]
+    public void A_frame_is_the_same_whatever_order_its_slots_come_in()
+    {
+        Dictionary<int, PendulumSlot> before = PawnSlots(5000, null).ToDictionary(slot => slot.Slot);
+        PendulumSlot[] slots = PawnSlots(5003, (1000.5, -2000.25, 300.0));
+        PendulumSlot[] reversed = [.. slots.Reverse()];
+
+        Assert.Equal(Encode(writer => Codec.WriteFrame(writer, slots, before)), Encode(writer => Codec.WriteFrame(writer, reversed, before)));
+        Assert.Equal(Encode(writer => Codec.WriteFrame(writer, slots, new Dictionary<int, PendulumSlot>())),
+            Encode(writer => Codec.WriteFrame(writer, reversed, new Dictionary<int, PendulumSlot>())));
+    }
+
+    [Fact]
+    public void A_frame_with_a_slot_twice_is_refused()
+    {
+        PendulumSlot[] slots = PawnSlots(5000, null);
+        Assert.Throws<ArgumentException>(() => Codec.WriteFrame(new BitWriter(), [.. slots, slots[0]], new Dictionary<int, PendulumSlot>()));
+    }
+
     // The game reads the value of a slot a frame lays out anew whenever the slot holds a variable: the frame does not
     // name it as changed, and its value restarts from the descriptor's default.
     [Fact]

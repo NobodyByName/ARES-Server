@@ -65,7 +65,9 @@ internal static class PendulumMasks
         ulong mask = Mask(count);
         value &= mask;
         previous &= mask;
-        bool[] changes = FromUlong(value ^ previous, count);
+        // On the stack: every frame codes several of these.
+        Span<bool> changes = stackalloc bool[count];
+        Spread(value ^ previous, changes);
         if (UsesRuns(changes))
         {
             writer.WriteBit(false);
@@ -74,7 +76,11 @@ internal static class PendulumMasks
         }
 
         writer.WriteBit(true);
-        WriteBytes(writer, FromUlong(value, count), FromUlong(previous, count));
+        Span<bool> bits = stackalloc bool[count];
+        Span<bool> baseline = stackalloc bool[count];
+        Spread(value, bits);
+        Spread(previous, baseline);
+        WriteBytes(writer, bits, baseline);
     }
 
     public static bool[] ReadArrayMask(BitReader reader, int count)
@@ -141,14 +147,14 @@ internal static class PendulumMasks
         throw new InvalidPacketException("Invalid bit runs");
     }
 
-    private static void WriteRuns(BitWriter writer, bool[] changes)
+    private static void WriteRuns(BitWriter writer, ReadOnlySpan<bool> changes)
     {
         bool inverted = Inverted(changes);
         writer.WriteBit(inverted);
         WriteRunPositions(writer, changes, inverted);
     }
 
-    private static void WriteRunPositions(BitWriter writer, bool[] changes, bool inverted)
+    private static void WriteRunPositions(BitWriter writer, ReadOnlySpan<bool> changes, bool inverted)
     {
         int count = changes.Length;
         int position = 0;
@@ -166,38 +172,36 @@ internal static class PendulumMasks
         writer.WriteBounded((uint)(count - position), (ulong)(count - position + 1));
     }
 
-    private static void WriteBytes(BitWriter writer, bool[] value, bool[] baseline)
+    private static void WriteBytes(BitWriter writer, ReadOnlySpan<bool> value, ReadOnlySpan<bool> baseline)
     {
         for (int offset = 0; offset < value.Length; offset += 8)
         {
             int width = Math.Min(8, value.Length - offset);
-            bool same = value.AsSpan(offset, width).SequenceEqual(baseline.AsSpan(offset, width));
+            bool same = value.Slice(offset, width).SequenceEqual(baseline.Slice(offset, width));
             writer.WriteBit(same);
             if (!same)
             {
-                writer.WriteBits(ToUlong(value.AsSpan(offset, width)), width);
+                writer.WriteBits(ToUlong(value.Slice(offset, width)), width);
             }
         }
     }
 
     // Fewer than half the bits changed: list the changed ones; otherwise the unchanged ones.
-    private static bool Inverted(bool[] changes) => changes.Count(change => change) < changes.Length / 2;
+    private static bool Inverted(ReadOnlySpan<bool> changes) => changes.Count(true) < changes.Length / 2;
 
-    private static bool UsesRuns(bool[] changes)
+    private static bool UsesRuns(ReadOnlySpan<bool> changes)
     {
-        int changed = changes.Count(change => change);
+        int changed = changes.Count(true);
         return changed <= changes.Length / 8 || changed >= 7 * changes.Length / 8;
     }
 
-    private static bool[] FromUlong(ulong value, int count)
+    // The lowest bits of a value, one by one.
+    private static void Spread(ulong value, Span<bool> bits)
     {
-        bool[] result = new bool[count];
-        for (int index = 0; index < count; index++)
+        for (int index = 0; index < bits.Length; index++)
         {
-            result[index] = ((value >> index) & 1) != 0;
+            bits[index] = ((value >> index) & 1) != 0;
         }
-
-        return result;
     }
 
     private static ulong ToUlong(ReadOnlySpan<bool> bits)
