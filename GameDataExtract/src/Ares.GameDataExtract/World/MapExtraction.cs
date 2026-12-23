@@ -3,8 +3,8 @@ using System.Diagnostics;
 using System.Globalization;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
+using Ares.GameDataExtract.Collision;
 using Ares.GameDataExtract.Components;
-using Ares.GameDataExtract.Extraction;
 using Ares.GameDataExtract.Loot;
 using Ares.GameDataExtract.Output;
 using Ares.GameDataExtract.Packages;
@@ -42,7 +42,7 @@ internal sealed record MapExtraction
 
     public required MapCollision Collision { get; init; }
 
-    public required ExtractionSummary Summary { get; init; }
+    public required CollisionSummary Summary { get; init; }
 
     public required MapWorldData World { get; init; }
 
@@ -77,7 +77,7 @@ internal sealed record MapExtraction
         CookedPackage persistent = packages.Load(mapPackage) ?? throw new InvalidDataException($"The map package {mapPackage} is not in the game archives");
         ImmutableArray<DataLayer> dataLayers = DataLayerReader.Read(packages, persistent);
         long collisionStart = Stopwatch.GetTimestamp();
-        (MapCollision collision, ExtractionSummary summary) = CollisionExtractor.Extract(packages, profiles, mapPackage, cells, dataLayers);
+        (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, mapPackage, cells, dataLayers);
         TimeSpan collisionTime = Stopwatch.GetElapsedTime(collisionStart);
         MapWorldData world = MapWorldExtractor.Extract(packages, layouts, mapPackage, cells, dataLayers);
         return new MapExtraction

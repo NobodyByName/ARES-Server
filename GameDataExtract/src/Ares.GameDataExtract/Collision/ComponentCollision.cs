@@ -3,7 +3,7 @@ using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Profiles;
 using Ares.Structs.Game.Collision;
 
-namespace Ares.GameDataExtract.Extraction;
+namespace Ares.GameDataExtract.Collision;
 
 /// <summary>What a component's collision blocks, from the settings it and its templates store.</summary>
 internal static class ComponentCollision

@@ -14,7 +14,7 @@ using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.World;
 using Quaternion = System.Numerics.Quaternion;
 
-namespace Ares.GameDataExtract.Extraction;
+namespace Ares.GameDataExtract.Collision;
 
 /// <summary>
 /// Builds the static collision of a World Partition map from the installed game: every cell the map's persistent level lists
@@ -34,7 +34,7 @@ internal sealed class CollisionExtractor
     private readonly BodyLibrary _bodies;
     private readonly SurfaceLibrary _surfaces;
     private readonly MapCollisionBuilder _builder;
-    private readonly ExtractionSummary _summary = new();
+    private readonly CollisionSummary _summary = new();
     private readonly string _mapPackage;
 
     private CollisionExtractor(PackageCache packages, CollisionProfiles profiles, string mapPackage)
@@ -54,7 +54,7 @@ internal sealed class CollisionExtractor
     /// the last segment of its package.
     /// </summary>
     /// <exception cref="InvalidDataException">The map, its cell list or its landscape cannot be read.</exception>
-    public static (MapCollision Map, ExtractionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, string mapPackage, IReadOnlyList<string> cellPackages,
+    public static (MapCollision Map, CollisionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, string mapPackage, IReadOnlyList<string> cellPackages,
         IReadOnlyList<DataLayer> dataLayers)
     {
         CollisionExtractor extractor = new(packages, profiles, mapPackage);

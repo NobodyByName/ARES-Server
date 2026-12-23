@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Ares.Structs.Game.Collision;
 
-namespace Ares.GameDataExtract.Extraction;
+namespace Ares.GameDataExtract.Collision;
 
 /// <summary>Counts of one component class during an extraction.</summary>
 internal sealed class ComponentCounts
@@ -33,8 +33,8 @@ internal sealed class FailureCounts
     public int Unknown { get; set; }
 }
 
-/// <summary>What an extraction read, wrote and could not decode.</summary>
-internal sealed partial class ExtractionSummary
+/// <summary>What building a map's collision read, wrote and could not decode.</summary>
+internal sealed partial class CollisionSummary
 {
     private readonly SortedDictionary<string, FailureCounts> _failures = new(StringComparer.Ordinal);
     private readonly SortedDictionary<string, int> _surfaceFailures = new(StringComparer.Ordinal);
