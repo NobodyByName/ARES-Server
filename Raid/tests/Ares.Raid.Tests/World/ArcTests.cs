@@ -33,7 +33,7 @@ public sealed class ArcTests
             arc.Location);
         Assert.Equal(((yaw * 180 / Math.PI) + 180 + 360) % 360, arc.Rotation.Yaw, 1);
         // Held idle, so that it stays where it was spawned instead of engaging the character in front of it.
-        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
+        Assert.Equal(AdminRefusal.None, session.Operator.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
 
         (frame, time) = Stand(session, frame, time, at, 3);
         Assert.True(session.Channels.HasArc(arc.Index));
@@ -125,10 +125,10 @@ public sealed class ArcTests
         Vector3D at = session.Member.Spawn.Location;
         (uint frame, double time) = Ready(session, at);
         ArcSpawner spawner = TestGameData.Raid.ArcSpawners.First(item => item is { EnemyTable: "EGT_StaticWorld_WaspSingle", Routes.Count: 1 });
-        Assert.Equal(AdminRefusal.NoSuchSpawner, session.Channels.SpawnArcAt(Arcs.Wasp, "no-such-spawner", out _));
+        Assert.Equal(AdminRefusal.NoSuchSpawner, session.Operator.SpawnArcAt(Arcs.Wasp, "no-such-spawner", out _));
         Assert.Equal(AdminRefusal.SpawnerLacksArc,
-            session.Channels.SpawnArcAt(Arcs.Wasp, TestGameData.Raid.ArcSpawners.First(item => !item.EnemyTypes.Contains(Arcs.Wasp.EnemyType)).Id, out _));
-        Assert.Equal(AdminRefusal.None, session.Channels.SpawnArcAt(Arcs.Wasp, spawner.Id.ToUpperInvariant(), out WorldArc? spawned));
+            session.Operator.SpawnArcAt(Arcs.Wasp, TestGameData.Raid.ArcSpawners.First(item => !item.EnemyTypes.Contains(Arcs.Wasp.EnemyType)).Id, out _));
+        Assert.Equal(AdminRefusal.None, session.Operator.SpawnArcAt(Arcs.Wasp, spawner.Id.ToUpperInvariant(), out WorldArc? spawned));
         WorldArc arc = Assert.IsType<WorldArc>(spawned);
         Assert.Same(spawner, arc.Spawner);
         // It starts at the home point of its route nearest the spawner.
@@ -180,13 +180,13 @@ public sealed class ArcTests
         Assert.DoesNotContain(session.Sent, bunch => Spawns(bunch, far));
         int channel = session.Sent.Single(bunch => Spawns(bunch, near)).Channel;
 
-        Assert.Equal(2, session.Channels.DespawnArcs());
+        Assert.Equal(2, session.Operator.DespawnArcs());
         Stand(session, frame, time, at, 2);
         Assert.False(session.Channels.HasArc(near.Index));
         Assert.Equal(0, session.Channels.ArcChannelsInUse);
         ChannelBunch close = session.Sent.Last(bunch => bunch.Channel == channel);
         Assert.Equal(Bunches.Destroyed, close.CloseReason);
-        Assert.Equal(0, session.Channels.DespawnArcs());
+        Assert.Equal(0, session.Operator.DespawnArcs());
     }
 
     [Fact]

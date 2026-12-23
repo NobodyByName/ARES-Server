@@ -113,7 +113,7 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 await using WebApplication app = builder.Build();
 app.MapAllocationApi(allocations, configuration.OperatorToken);
-RaidAdmin admin = new(gameData.Loot, () => connections.Players.Select(entry => entry.Player).OfType<PlayerChannels>(), log);
+RaidAdmin admin = new(gameData.Loot, () => connections.Players.Select(entry => entry.Player).OfType<PlayerChannels>(), () => worlds.Current, log);
 app.MapAdminApi(admin, configuration.OperatorToken);
 await app.StartAsync().ConfigureAwait(false);
 

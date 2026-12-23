@@ -88,6 +88,9 @@ internal sealed class ScriptedPlayer
 
     public RaidWorld Raid => Worlds.Current!;
 
+    /// <summary>The operator commands on the raid.</summary>
+    public RaidOperator Operator => new(Raid);
+
     public RaidPlayer Member => Raid.Player(Principal.UserId)!;
 
     public WorldPlayer Player => Raid.State.Player(Principal);

@@ -208,7 +208,7 @@ public sealed class BulletHitTests
 
         // Kept calm, or it would run at the players; it may still roll about on its own.
         WorldArc pop = raid.Arcs.Spawn(Arcs.Pop, at with { X = at.X + 800 }, default)!;
-        Assert.Equal(AdminRefusal.None, shooter.Channels.ForceArcAlertness(pop.Index, ArcAiState.Idle, null));
+        Assert.Equal(AdminRefusal.None, shooter.Operator.ForceArcAlertness(pop.Index, ArcAiState.Idle, null));
         for (int second = 0; !(shooter.Channels.HasArc(pop.Index) && viewer.Channels.HasArc(pop.Index)); second++)
         {
             Assert.InRange(second, 0, 30);

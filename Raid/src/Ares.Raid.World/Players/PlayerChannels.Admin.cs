@@ -1,4 +1,3 @@
-using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Raid.Transport;
@@ -14,76 +13,6 @@ using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Players;
-
-/// <summary>Why an operator command could not act on the player.</summary>
-public enum AdminRefusal
-{
-    /// <summary>The command acted.</summary>
-    None,
-
-    /// <summary>The character is not possessed yet.</summary>
-    NotPossessed,
-
-    /// <summary>The player has extracted (an elevator left with them, or an operator extracted them).</summary>
-    Departed,
-
-    /// <summary>An earlier teleport has not reached the client yet.</summary>
-    TeleportPending,
-
-    /// <summary>The character is in a server-run interaction (a breach, search, open container or elevator hold).</summary>
-    Busy,
-
-    /// <summary>The destination is outside the range a frame can carry.</summary>
-    OutOfRange,
-
-    /// <summary>No container has that index.</summary>
-    NoSuchContainer,
-
-    /// <summary>The raid has no ids left for another container.</summary>
-    NoContainerIds,
-
-    /// <summary>The raid spawned as many ARCs as it can.</summary>
-    NoArcIds,
-
-    /// <summary>The map has no ARC spawner with that id.</summary>
-    NoSuchSpawner,
-
-    /// <summary>The spawner's enemy table does not hold the ARC.</summary>
-    SpawnerLacksArc,
-
-    /// <summary>The raid has no ARC with that number, or it was despawned.</summary>
-    NoSuchArc,
-
-    /// <summary>The ARC is dead or takes no damage, has no such part, or the part is broken already.</summary>
-    ArcUndamaged,
-
-    /// <summary>The ARC is a wreck.</summary>
-    ArcWrecked,
-
-    /// <summary>The ARC cannot fire: it is dead or a wreck, has no weapon, or is firing already.</summary>
-    ArcCannotFire,
-
-    /// <summary>No item has that technical name.</summary>
-    NoSuchItem,
-
-    /// <summary>The item cannot be carried in a raid (a currency, cosmetic or item with child slots).</summary>
-    ItemNotCarried,
-
-    /// <summary>The quantity is not between 1 and the item's stack size.</summary>
-    InvalidQuantity,
-
-    /// <summary>Every pickup channel of the player's client is in use right now.</summary>
-    NoPickupChannels,
-
-    /// <summary>The character is not up: it is downed or dead already.</summary>
-    NotAlive,
-
-    /// <summary>The character is dead already.</summary>
-    Dead,
-
-    /// <summary>The character is not downed.</summary>
-    NotDowned,
-}
 
 /// <summary>
 /// Operator commands acting on this player: moving the character and spawning containers and ARCs next to it. A teleport is a
@@ -294,34 +223,6 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
-    /// Spawns an ARC at one of the map's spawners (see <see cref="WorldArcs.Spawn(ArcClass, ArcSpawner, IReadOnlyList{SplinePathPlacement}, IArcMovement, Collision.CollisionWorld?, int)"/>):
-    /// it flies the spawner's route, or roams around the spawner when it rolls. It acts on the raid, not on the player.
-    /// </summary>
-    /// <param name="type">The ARC.</param>
-    /// <param name="spawner">The spawner's id, ignoring case.</param>
-    /// <param name="arc">The spawned ARC.</param>
-    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
-    public AdminRefusal SpawnArcAt(ArcClass type, string spawner, out WorldArc? arc)
-    {
-        ArgumentNullException.ThrowIfNull(type);
-        ArgumentNullException.ThrowIfNull(spawner);
-        arc = null;
-        RaidGameData data = _raid.GameData;
-        if (data.ArcSpawners.FirstOrDefault(item => item.Id.Equals(spawner, StringComparison.OrdinalIgnoreCase)) is not { } found)
-        {
-            return AdminRefusal.NoSuchSpawner;
-        }
-
-        if (!found.EnemyTypes.Contains(type.EnemyType, StringComparer.Ordinal))
-        {
-            return AdminRefusal.SpawnerLacksArc;
-        }
-
-        arc = _raid.Arcs.Spawn(type, found, data.Map.SplinePaths, data.ArcPopulation.MovementOf(type)!, _raid.Collision, unchecked((_raid.Seed * 31) + _raid.Arcs.All.Count));
-        return arc is null ? AdminRefusal.NoArcIds : AdminRefusal.None;
-    }
-
-    /// <summary>
     /// Extracts the player on the spot: at the next tick their round ends as if an elevator had left with them inside,
     /// so they keep their whole loadout.
     /// </summary>
@@ -361,53 +262,6 @@ public sealed partial class PlayerChannels
         return AdminRefusal.None;
     }
 
-    /// <summary>Despawns every ARC of the raid.</summary>
-    /// <returns>How many ARCs were despawned.</returns>
-    public int DespawnArcs() => _raid.Arcs.DespawnAll();
-
-    /// <summary>Breaks one part of an ARC (see <see cref="WorldArcs.Break"/>). It acts on the raid, not on the player.</summary>
-    /// <param name="index">The ARC's number.</param>
-    /// <param name="part">The part: a bone name or a part id.</param>
-    /// <param name="partId">The broken part's id.</param>
-    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
-    public AdminRefusal BreakArcPart(int index, string part, out int partId)
-    {
-        ArgumentNullException.ThrowIfNull(part);
-        partId = -1;
-        if (Arc(index) is not { } arc)
-        {
-            return AdminRefusal.NoSuchArc;
-        }
-
-        partId = _raid.Arcs.Break(arc, part) ?? -1;
-        return partId < 0 ? AdminRefusal.ArcUndamaged : AdminRefusal.None;
-    }
-
-    /// <summary>Kills an ARC (see <see cref="WorldArcs.Kill"/>). It acts on the raid, not on the player.</summary>
-    /// <param name="index">The ARC's number.</param>
-    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
-    public AdminRefusal KillArc(int index) =>
-        Arc(index) is not { } arc ? AdminRefusal.NoSuchArc : _raid.Arcs.Kill(arc) ? AdminRefusal.None : AdminRefusal.ArcUndamaged;
-
-    /// <summary>
-    /// Holds an ARC at an alertness, targeting a player's character, or releases it (see <see cref="WorldArcs.ForceAlertness"/>).
-    /// It acts on the raid, not on the player.
-    /// </summary>
-    /// <param name="index">The ARC's number.</param>
-    /// <param name="alertness">The alertness (<see cref="ArcAiState.Idle"/>, <see cref="ArcAiState.Alert"/> or <see cref="ArcAiState.Combat"/>); null releases it.</param>
-    /// <param name="target">The player it targets, or null for none.</param>
-    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
-    public AdminRefusal ForceArcAlertness(int index, int? alertness, PlayerChannels? target)
-    {
-        if (Arc(index) is not { } arc)
-        {
-            return AdminRefusal.NoSuchArc;
-        }
-
-        ArcForcedAlertness? forced = alertness is { } held ? new ArcForcedAlertness(held, target?._player.AiTarget ?? 0) : null;
-        return _raid.Arcs.ForceAlertness(arc, forced) ? AdminRefusal.None : AdminRefusal.ArcWrecked;
-    }
-
     /// <summary>
     /// Makes an ARC fire one full pattern at this player's character now, whatever its alertness (see
     /// <see cref="WorldArcs.ForceFire"/>).
@@ -426,7 +280,7 @@ public sealed partial class PlayerChannels
             return AdminRefusal.Departed;
         }
 
-        if (Arc(index) is not { } arc)
+        if (RaidOperator.Arc(_raid, index) is not { } arc)
         {
             return AdminRefusal.NoSuchArc;
         }
@@ -528,8 +382,6 @@ public sealed partial class PlayerChannels
 
         return _departure.Departed ? AdminRefusal.Departed : AdminRefusal.None;
     }
-
-    private WorldArc? Arc(int index) => index >= 0 && index < _raid.Arcs.All.Count && !_raid.Arcs.All[index].Destroyed ? _raid.Arcs.All[index] : null;
 
     // Sends a pending teleport's frame, then holds the other frames until the client reports from the destination
     // (two reports in a row nearer to it than to where the character was) or the wait runs out. Returns whether the

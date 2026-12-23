@@ -70,7 +70,7 @@ public sealed class ArcStateTests
             (inputs[player], at) = players[player].Settle(30, at, spawner.Location);
         }
 
-        Assert.Equal(AdminRefusal.None, first.Channels.SpawnArcAt(Arcs.Wasp, spawner.Id, out WorldArc? spawned));
+        Assert.Equal(AdminRefusal.None, first.Operator.SpawnArcAt(Arcs.Wasp, spawner.Id, out WorldArc? spawned));
         WorldArc arc = Assert.IsType<WorldArc>(spawned);
         Assert.True(first.Raid.Arcs.ForceAlertness(arc, new ArcForcedAlertness(ArcAiState.Idle, 0)));
 

@@ -28,7 +28,7 @@ public sealed class ArcAlertTests
         ArcBlackboard blackboard = Arcs.Wasp.Blackboard;
         Assert.Equal(ArcAiStates.Idle, ArcAiState.Read(arcs.State(arc)[blackboard.AiStateSlot].Value));
         Assert.Equal(ArcCombatRecord.NeverFought, ArcCombatRecord.Read(arcs.State(arc)[blackboard.CombatRecordSlot].Value));
-        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
+        Assert.Equal(AdminRefusal.None, session.Operator.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
         (frame, time) = Stand(session, frame, time, at, 3);
         Assert.True(session.Channels.HasArc(arc.Index));
         Assert.Equal(ArcAiStates.Idle, ArcAiState.Read(arcs.State(arc)[blackboard.AiStateSlot].Value));
@@ -38,7 +38,7 @@ public sealed class ArcAlertTests
         // Held in combat toward the player: full awareness, the combat cone, the character's target component.
         ulong target = session.Player.AiTarget;
         Assert.NotEqual(0UL, target);
-        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Combat, session.Channels));
+        Assert.Equal(AdminRefusal.None, session.Operator.ForceArcAlertness(arc.Index, ArcAiState.Combat, session.Channels));
         ArcAiState combat = ArcAiState.Read(arcs.State(arc)[blackboard.AiStateSlot].Value);
         Assert.Equal(new ArcAiState(ArcAiState.Combat, ArcAiStates.Wasp.SightRange, 96, ArcAiState.FullAwareness, target), combat);
         Assert.Equal(ArcCombatRecord.Fighting, arcs.CombatRecord(arc));
@@ -55,15 +55,15 @@ public sealed class ArcAlertTests
 
         // Held idle, it has left combat; released, it shows what it perceived meanwhile: the player standing within its
         // instant radius in front of it, identified.
-        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
+        Assert.Equal(AdminRefusal.None, session.Operator.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
         Assert.Equal((ArcAiStates.Idle, ArcCombatRecord.LeftCombat), (arcs.AiState(arc), arcs.CombatRecord(arc)));
-        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, null, null));
+        Assert.Equal(AdminRefusal.None, session.Operator.ForceArcAlertness(arc.Index, null, null));
         Assert.Equal(combat, arcs.AiState(arc));
         Assert.Equal(ArcCombatRecord.Fighting, arcs.CombatRecord(arc));
         Stand(session, frame, time, at, 1);
-        Assert.Equal(AdminRefusal.None, session.Channels.KillArc(arc.Index));
-        Assert.Equal(AdminRefusal.ArcWrecked, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Alert, null));
-        Assert.Equal(AdminRefusal.NoSuchArc, session.Channels.ForceArcAlertness(99, ArcAiState.Alert, null));
+        Assert.Equal(AdminRefusal.None, session.Operator.KillArc(arc.Index));
+        Assert.Equal(AdminRefusal.ArcWrecked, session.Operator.ForceArcAlertness(arc.Index, ArcAiState.Alert, null));
+        Assert.Equal(AdminRefusal.NoSuchArc, session.Operator.ForceArcAlertness(99, ArcAiState.Alert, null));
     }
 
     [Fact]

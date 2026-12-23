@@ -1,6 +1,6 @@
 using Ares.Common.Control;
 using Ares.Common.Control.Server;
-using Ares.Raid.World.Players;
+using Ares.Raid.Tests.World;
 
 namespace Ares.Raid.Tests;
 
@@ -10,7 +10,7 @@ internal static class AdminCommands
     /// <summary>The admin service of a raid with one player. Its commands wait without a limit, so a busy machine fails none.</summary>
     /// <param name="player">The player.</param>
     /// <returns>The service.</returns>
-    public static RaidAdmin For(PlayerChannels player) => new(TestGameData.Loot, () => [player], timeout: Timeout.InfiniteTimeSpan);
+    public static RaidAdmin For(ScriptedPlayer player) => new(TestGameData.Loot, () => [player.Channels], () => player.Raid, timeout: Timeout.InfiniteTimeSpan);
 
     /// <summary>Gives a command and runs it as the game loop would.</summary>
     /// <param name="admin">The service.</param>

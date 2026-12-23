@@ -6,6 +6,7 @@ using Ares.Common.Control.Server;
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Common.Logging;
+using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
@@ -67,18 +68,21 @@ public sealed class RaidAdmin : IAdminService
     private readonly ConcurrentQueue<Action> _pending = new();
     private readonly LootData _loot;
     private readonly Func<IEnumerable<PlayerChannels>> _players;
+    private readonly Func<RaidWorld?> _raid;
     private readonly JsonEventLog? _log;
     private readonly TimeSpan _timeout;
 
     /// <summary>Creates the service.</summary>
     /// <param name="loot">The loot definitions: the container classes a command may spawn.</param>
     /// <param name="players">The connected players; called on the game loop only.</param>
+    /// <param name="raid">The raid they are in, or null for none; called on the game loop only.</param>
     /// <param name="log">Where commands and their outcomes are logged, or null.</param>
     /// <param name="timeout">How long a command waits for the game loop; 2 seconds by default.</param>
-    public RaidAdmin(LootData loot, Func<IEnumerable<PlayerChannels>> players, JsonEventLog? log = null, TimeSpan? timeout = null)
+    public RaidAdmin(LootData loot, Func<IEnumerable<PlayerChannels>> players, Func<RaidWorld?> raid, JsonEventLog? log = null, TimeSpan? timeout = null)
     {
         _loot = loot ?? throw new ArgumentNullException(nameof(loot));
         _players = players ?? throw new ArgumentNullException(nameof(players));
+        _raid = raid ?? throw new ArgumentNullException(nameof(raid));
         _log = log;
         _timeout = timeout ?? TimeSpan.FromSeconds(2);
     }
@@ -269,22 +273,20 @@ public sealed class RaidAdmin : IAdminService
         try
         {
             PlayerChannels[] players = [.. _players()];
-            switch (request.Name)
+            if (request.Name == AdminApi.Players)
             {
-                case AdminApi.Players:
-                    return AdminResult.Success(players.Length == 0 ? ["No players connected."] : [.. players.Select(Describe)]);
-                case AdminApi.DespawnArcs:
-                    return AdminResult.Success(players.Length == 0 ? ["No players connected."] : [$"Despawned {players[0].DespawnArcs()} ARCs."]);
-                case AdminApi.TimeLeft:
-                    return players.Length == 0 ? AdminResult.Success(["No players connected."]) : SetTimeLeft(players[0], request.Seconds!.Value);
-                case AdminApi.SpawnArcAt:
-                    return players.Length == 0 ? AdminResult.Success(["No players connected."]) : SpawnArcAt(players[0], request.Arc!, request.Spawner!);
-                case AdminApi.ArcBreak or AdminApi.ArcKill:
-                    return players.Length == 0 ? AdminResult.Success(["No players connected."]) : DamageArc(players[0], request);
-                case AdminApi.ArcAlert when request.Player is null:
-                    return players.Length == 0 ? AdminResult.Success(["No players connected."]) : AlertArc(players[0], request, null);
-                case AdminApi.ArcShoot when request.Player is null:
-                    return players.Length == 0 ? AdminResult.Success(["No players connected."]) : ShootArc(players[0], request.ArcIndex!.Value);
+                return AdminResult.Success(players.Length == 0 ? ["No players connected."] : [.. players.Select(Describe)]);
+            }
+
+            if (players.Length == 0 || _raid() is not { } current)
+            {
+                return ForRaid(request) ? AdminResult.Success(["No players connected."]) : NoSuchPlayer(request);
+            }
+
+            RaidOperator raid = new(current);
+            if (ForRaid(request))
+            {
+                return RunOnRaid(request, raid, players[0]);
             }
 
             PlayerChannels[] matches = [.. players.Where(player => long.TryParse(request.Player, NumberStyles.None, CultureInfo.InvariantCulture, out long id)
@@ -292,9 +294,9 @@ public sealed class RaidAdmin : IAdminService
                 : string.Equals(player.DisplayName, request.Player, StringComparison.OrdinalIgnoreCase))];
             if (matches is not [{ } target])
             {
-                return AdminResult.Failure(matches.Length == 0 ? StatusCodes.Status404NotFound : StatusCodes.Status409Conflict,
-                    matches.Length == 0 ? AdminApi.PlayerNotFound : "player_ambiguous",
-                    [matches.Length == 0 ? $"No connected player {request.Player}." : $"Several players are named {request.Player}; use the user id."]);
+                return matches.Length == 0
+                    ? NoSuchPlayer(request)
+                    : AdminResult.Failure(StatusCodes.Status409Conflict, "player_ambiguous", [$"Several players are named {request.Player}; use the user id."]);
             }
 
             return request.Name switch
@@ -303,7 +305,7 @@ public sealed class RaidAdmin : IAdminService
                 AdminApi.TeleportToLoot => TeleportToLoot(target, request),
                 AdminApi.SpawnItem => SpawnItem(target, request.Item!, request.Quantity!.Value),
                 AdminApi.SpawnArc => SpawnArc(target, request.Arc!),
-                AdminApi.ArcAlert => AlertArc(target, request, target),
+                AdminApi.ArcAlert => AlertArc(raid, request, target),
                 AdminApi.ArcShoot => ShootArc(target, request.ArcIndex!.Value),
                 AdminApi.Extract => Extract(target),
                 AdminApi.Vanish => Vanish(target, request.Vanished),
@@ -321,10 +323,28 @@ public sealed class RaidAdmin : IAdminService
         }
     }
 
-    private static AdminResult SetTimeLeft(PlayerChannels player, double seconds) => player.SetTimeLeft(seconds)
+    private static AdminResult NoSuchPlayer(AdminRequest request) =>
+        AdminResult.Failure(StatusCodes.Status404NotFound, AdminApi.PlayerNotFound, [$"No connected player {request.Player}."]);
+
+    // Whether a command acts on the raid instead of a named player.
+    private static bool ForRaid(AdminRequest request) => request.Name is AdminApi.DespawnArcs or AdminApi.TimeLeft or AdminApi.SpawnArcAt or AdminApi.ArcBreak or AdminApi.ArcKill
+        || (request.Name is AdminApi.ArcAlert or AdminApi.ArcShoot && request.Player is null);
+
+    // An ARC told to shoot without a target shoots the first player.
+    private static AdminResult RunOnRaid(AdminRequest request, RaidOperator raid, PlayerChannels first) => request.Name switch
+    {
+        AdminApi.DespawnArcs => AdminResult.Success([$"Despawned {raid.DespawnArcs()} ARCs."]),
+        AdminApi.TimeLeft => SetTimeLeft(raid, request.Seconds!.Value),
+        AdminApi.SpawnArcAt => SpawnArcAt(raid, request.Arc!, request.Spawner!),
+        AdminApi.ArcAlert => AlertArc(raid, request, null),
+        AdminApi.ArcShoot => ShootArc(first, request.ArcIndex!.Value),
+        _ => DamageArc(raid, request),
+    };
+
+    private static AdminResult SetTimeLeft(RaidOperator raid, double seconds) => raid.SetTimeLeft(seconds)
         ? AdminResult.Success([string.Create(CultureInfo.InvariantCulture, $"The raid has {seconds:0.#} s left.")])
         : AdminResult.Failure(StatusCodes.Status400BadRequest, "invalid_time_left",
-            [string.Create(CultureInfo.InvariantCulture, $"The time left must be 0 to {player.LongestTimeLeft:0.#} seconds.")]);
+            [string.Create(CultureInfo.InvariantCulture, $"The time left must be 0 to {raid.LongestTimeLeft:0.#} seconds.")]);
 
     private static AdminResult Teleport(PlayerChannels player, Vector3D position, double? yawDegrees)
     {
@@ -390,9 +410,9 @@ public sealed class RaidAdmin : IAdminService
             : Refused(refusal);
     }
 
-    private static AdminResult SpawnArcAt(PlayerChannels player, ArcClass type, string spawner)
+    private static AdminResult SpawnArcAt(RaidOperator raid, ArcClass type, string spawner)
     {
-        AdminRefusal refusal = player.SpawnArcAt(type, spawner, out WorldArc? arc);
+        AdminRefusal refusal = raid.SpawnArcAt(type, spawner, out WorldArc? arc);
         if (refusal != AdminRefusal.None || arc?.Spawner is not { } at)
         {
             return Refused(refusal);
@@ -403,20 +423,20 @@ public sealed class RaidAdmin : IAdminService
             $"It starts at {Text(arc.Location)}; the spawner stands at {Text(at.Location)}."]);
     }
 
-    private static AdminResult DamageArc(PlayerChannels player, AdminRequest request)
+    private static AdminResult DamageArc(RaidOperator raid, AdminRequest request)
     {
         int index = request.ArcIndex!.Value;
         if (request.Name == AdminApi.ArcKill)
         {
-            AdminRefusal killed = player.KillArc(index);
+            AdminRefusal killed = raid.KillArc(index);
             return killed == AdminRefusal.None ? AdminResult.Success([$"ARC {index} is dead: a wreck now."]) : Refused(killed);
         }
 
-        AdminRefusal refusal = player.BreakArcPart(index, request.Part!, out int partId);
+        AdminRefusal refusal = raid.BreakArcPart(index, request.Part!, out int partId);
         return refusal == AdminRefusal.None ? AdminResult.Success([$"Broke part {partId} ({request.Part}) of ARC {index}."]) : Refused(refusal);
     }
 
-    private static AdminResult AlertArc(PlayerChannels player, AdminRequest request, PlayerChannels? target)
+    private static AdminResult AlertArc(RaidOperator raid, AdminRequest request, PlayerChannels? target)
     {
         int index = request.ArcIndex!.Value;
         ArcAlertWord word = request.Alertness!.Value;
@@ -427,7 +447,7 @@ public sealed class RaidAdmin : IAdminService
             ArcAlertWord.Combat => ArcAiState.Combat,
             _ => null,
         };
-        AdminRefusal refusal = player.ForceArcAlertness(index, alertness, target);
+        AdminRefusal refusal = raid.ForceArcAlertness(index, alertness, target);
         if (refusal != AdminRefusal.None)
         {
             return Refused(refusal);

@@ -143,7 +143,7 @@ public sealed class RaidTimerTests
     public void A_late_client_is_not_told_of_the_times_already_passed()
     {
         ScriptedPlayer session = new();
-        Assert.True(session.Channels.SetTimeLeft(250));
+        Assert.True(session.Operator.SetTimeLeft(250));
         session.Possess();
         session.Service(Start + 1);
         session.Service(Start + 2);
@@ -160,11 +160,11 @@ public sealed class RaidTimerTests
         ScriptedPlayer session = new();
         session.Possess();
         session.Service(Start + 1);
-        Assert.True(session.Channels.SetTimeLeft(297));
+        Assert.True(session.Operator.SetTimeLeft(297));
         session.Service(Start + 1.1);
         session.Service(Start + 1.2);
         Assert.Equal(["GameMode.Salvage.Announcement.StageTimer.FiveMinutes DialogueObject.Time.Five"], Announced(session));
-        Assert.False(session.Channels.SetTimeLeft(session.Channels.LongestTimeLeft + 1));
+        Assert.False(session.Operator.SetTimeLeft(session.Operator.LongestTimeLeft + 1));
     }
 
     [Fact]

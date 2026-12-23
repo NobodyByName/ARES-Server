@@ -184,9 +184,9 @@ public sealed class ArcDamageTests
         session.Sent.Clear();
         (frame, time) = Stand(session, frame, time, at, 1);
         Assert.DoesNotContain(session.Sent, bunch => bunch.Channel == channel);
-        Assert.Equal(AdminRefusal.None, session.Channels.BreakArcPart(arc.Index, "Armor_Side_L_01", out int armor));
-        Assert.Equal(AdminRefusal.ArcUndamaged, session.Channels.BreakArcPart(arc.Index, "Armor_Side_L_01", out _));
-        Assert.Equal(AdminRefusal.NoSuchArc, session.Channels.BreakArcPart(99, "Armor_Side_L_01", out _));
+        Assert.Equal(AdminRefusal.None, session.Operator.BreakArcPart(arc.Index, "Armor_Side_L_01", out int armor));
+        Assert.Equal(AdminRefusal.ArcUndamaged, session.Operator.BreakArcPart(arc.Index, "Armor_Side_L_01", out _));
+        Assert.Equal(AdminRefusal.NoSuchArc, session.Operator.BreakArcPart(99, "Armor_Side_L_01", out _));
         Assert.False(arcs.Pose(arc).Flying);
         (frame, time) = Stand(session, frame, time, at, 1);
         Assert.Contains(session.Sent, bunch => bunch.Channel == channel && bunch.Sequence is null);
@@ -197,8 +197,8 @@ public sealed class ArcDamageTests
 
         // The death: the wreck's search interaction is named, then one reliable bunch clears the owner and controller with
         // the frame and creates the interaction where the wreck is.
-        Assert.Equal(AdminRefusal.None, session.Channels.KillArc(arc.Index));
-        Assert.Equal(AdminRefusal.ArcUndamaged, session.Channels.KillArc(arc.Index));
+        Assert.Equal(AdminRefusal.None, session.Operator.KillArc(arc.Index));
+        Assert.Equal(AdminRefusal.ArcUndamaged, session.Operator.KillArc(arc.Index));
         Stand(session, frame, time, at, 2);
         ChannelBunch naming = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(arc.FrameInteraction));
         StableSubobjectExport component = Assert.IsType<StableSubobjectExport>(Exports(naming).Exports.Records[arc.FrameInteraction]);

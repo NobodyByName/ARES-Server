@@ -295,7 +295,7 @@ public sealed class DistantLandingsTests
     // Moves the raid's clock to a time left, then lets the raid run for a few ticks.
     private static double Play(ScriptedPlayer session, double timeLeft, double at = 100)
     {
-        Assert.True(session.Channels.SetTimeLeft(timeLeft));
+        Assert.True(session.Operator.SetTimeLeft(timeLeft));
         for (int step = 0; step < 4; step++)
         {
             at += 0.03;

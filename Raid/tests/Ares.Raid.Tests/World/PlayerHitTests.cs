@@ -189,7 +189,7 @@ public sealed class PlayerHitTests
         Vector3D at = session.Member.Spawn.Location;
         (uint frame, double time) = Ready(session, at);
         WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + 800, Z = at.Z + 300 }, default)!;
-        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
+        Assert.Equal(AdminRefusal.None, session.Operator.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
         // An ARC getting ready near the player names the projectile to the client.
         session.Raid.Arcs.FireLog(arc).Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifle.CapabilityId, 5, 1)));
         (frame, time) = Stand(session, frame, time, at, 3);

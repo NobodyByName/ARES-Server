@@ -21,7 +21,7 @@ public sealed class FireflyDeliveryTests
         (uint frame, double time) = session.Settle(30, 100, at);
         Stand(16, () => false);
         WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Firefly, at with { X = at.X + 500, Z = at.Z + 300 }, default)!;
-        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
+        Assert.Equal(AdminRefusal.None, session.Operator.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
         Stand(3, () => false);
         Assert.True(session.Channels.HasArc(arc.Index));
         ulong ability = session.Raid.Arcs.Roots(arc)[^1];

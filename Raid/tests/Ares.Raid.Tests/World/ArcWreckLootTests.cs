@@ -438,7 +438,7 @@ public sealed class ArcWreckLootTests
 
             // Held at rest: a Pop would run at the players and blow itself up.
             Arc = Arcs.Spawn(type, at with { Z = at.Z + 200 }, default)!;
-            Assert.Equal(AdminRefusal.None, First.Channels.ForceArcAlertness(Arc.Index, ArcAiState.Idle, null));
+            Assert.Equal(AdminRefusal.None, First.Operator.ForceArcAlertness(Arc.Index, ArcAiState.Idle, null));
             Run(2);
             foreach (ScriptedPlayer player in Players)
             {

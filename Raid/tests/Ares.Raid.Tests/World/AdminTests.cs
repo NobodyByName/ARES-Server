@@ -146,7 +146,7 @@ public sealed class AdminTests
 
         Assert.Equal(AdminRefusal.None, session.Channels.ForceArcFire(arc.Index));
         Assert.Equal(AdminRefusal.NoSuchArc, session.Channels.ForceArcFire(99));
-        Assert.Equal(AdminRefusal.None, session.Channels.KillArc(arc.Index));
+        Assert.Equal(AdminRefusal.None, session.Operator.KillArc(arc.Index));
         Assert.Equal(AdminRefusal.ArcCannotFire, session.Channels.ForceArcFire(arc.Index));
     }
 

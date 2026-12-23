@@ -430,7 +430,7 @@ public sealed class PickupTests
         ScriptedPlayer session = new(collision: Floor(at with { Z = floor }));
         session.Possess();
         (uint frame, double time) = Stand(session, 30, 100, at, 16);
-        RaidAdmin admin = AdminCommands.For(session.Channels);
+        RaidAdmin admin = AdminCommands.For(session);
         ushort ammo = TestGameData.Items.HeavyAmmoIndex;
         int stack = TestGameData.Items.MaxAmount(ammo);
         HashSet<ushort> ammoIndexes = [ammo];
@@ -477,7 +477,7 @@ public sealed class PickupTests
         (uint frame, double time) = Ready(session, at);
         DoorKey key = session.Raid.Doors.Doors.First(door => door.Keys.Count > 0).Keys[0];
         ItemDefinition item = TestGameData.Data.Items.All.First(item => key.AssetIndexes.Contains(checked((ushort)item.UsableIndex)));
-        RaidAdmin admin = AdminCommands.For(session.Channels);
+        RaidAdmin admin = AdminCommands.For(session);
 
         AdminResult two = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", item.TechnicalName, "2");
         AdminResult result = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", item.TechnicalName);
@@ -499,7 +499,7 @@ public sealed class PickupTests
     {
         ScriptedPlayer session = new();
         Vector3D at = session.Member.Spawn.Location;
-        RaidAdmin admin = AdminCommands.For(session.Channels);
+        RaidAdmin admin = AdminCommands.For(session);
         int stack = TestGameData.Items.MaxAmount(TestGameData.Items.HeavyAmmoIndex);
 
         AdminResult unpossessed = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo);

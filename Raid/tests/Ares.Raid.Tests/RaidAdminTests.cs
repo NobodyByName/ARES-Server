@@ -139,7 +139,7 @@ public sealed class RaidAdminTests
         ScriptedPlayer session = new();
         session.Possess();
         session.Input(30, 33, position: session.Member.Spawn.Location);
-        RaidAdmin admin = AdminCommands.For(session.Channels);
+        RaidAdmin admin = AdminCommands.For(session);
 
         AdminResult players = await AdminCommands.Run(admin, "players");
         AdminResult unknown = await AdminCommands.Run(admin, "teleport", "43", "0", "0", "0");
@@ -165,7 +165,7 @@ public sealed class RaidAdminTests
         ScriptedPlayer session = new();
         session.Possess();
         session.Input(30, 33, position: session.Member.Spawn.Location);
-        RaidAdmin admin = AdminCommands.For(session.Channels);
+        RaidAdmin admin = AdminCommands.For(session);
 
         AdminResult none = await AdminCommands.Run(admin, "arc-shoot", "0");
         AdminResult wasp = await AdminCommands.Run(admin, "spawn-arc", "wasp", "42");
@@ -192,13 +192,13 @@ public sealed class RaidAdminTests
     public async Task Damage_and_heal_change_the_player_s_health_on_the_game_loop()
     {
         ScriptedPlayer early = new();
-        RaidAdmin before = AdminCommands.For(early.Channels);
+        RaidAdmin before = AdminCommands.For(early);
         AdminResult unpossessed = await AdminCommands.Run(before, "damage", "42", "10");
         Assert.Equal((409, "player_not_possessed"), (unpossessed.StatusCode, unpossessed.Reply.Error));
 
         ScriptedPlayer session = new();
         session.Possess();
-        RaidAdmin admin = AdminCommands.For(session.Channels);
+        RaidAdmin admin = AdminCommands.For(session);
 
         AdminResult blunt = await AdminCommands.Run(admin, "damage", "42", "30");
         AdminResult thermal = await AdminCommands.Run(admin, "damage", "42", "69", "thermal");
@@ -217,7 +217,7 @@ public sealed class RaidAdminTests
     {
         ScriptedPlayer session = new();
         session.Possess();
-        RaidAdmin admin = AdminCommands.For(session.Channels);
+        RaidAdmin admin = AdminCommands.For(session);
         double maxDbno = session.Member.Vitals.DbnoMaxHealth;
 
         AdminResult revivedUp = await AdminCommands.Run(admin, "revive", "42");
@@ -241,7 +241,7 @@ public sealed class RaidAdminTests
     [Fact]
     public async Task A_command_the_game_loop_does_not_take_in_time_is_reported_busy()
     {
-        RaidAdmin admin = new(TestGameData.Loot, () => [], timeout: TimeSpan.FromMilliseconds(10));
+        RaidAdmin admin = new(TestGameData.Loot, () => [], () => null, timeout: TimeSpan.FromMilliseconds(10));
         AdminResult result = await admin.RunAsync(new AdminCommand("players", []), TestContext.Current.CancellationToken);
         admin.RunPending();
         Assert.Equal((503, AdminApi.Busy), (result.StatusCode, result.Reply.Error));

@@ -245,7 +245,7 @@ public sealed class ArcShotDeliveryTests
 
         long cursor = arcs.FireLog(arc).End;
         session.Sent.Clear();
-        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Combat, session.Channels));
+        Assert.Equal(AdminRefusal.None, session.Operator.ForceArcAlertness(arc.Index, ArcAiState.Combat, session.Channels));
         Play(25);
 
         ActorFieldPayload[] calls = [.. Calls(session, channel, arc).SelectMany(bunch => bunch.Calls)];
@@ -276,7 +276,7 @@ public sealed class ArcShotDeliveryTests
     private static WorldArc Idle(ScriptedPlayer session, Vector3D at)
     {
         WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Wasp, at, default)!;
-        Assert.Equal(AdminRefusal.None, session.Channels.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
+        Assert.Equal(AdminRefusal.None, session.Operator.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
         return arc;
     }
 

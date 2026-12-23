@@ -108,12 +108,4 @@ public sealed partial class PlayerChannels
         sender.Queue(Bunches.Actor(ChannelLayout.GameState, _raid.State.ShutdownTimes(_raid.Shutdowns.All).Write));
         _shutdownTimesSent = true;
     }
-
-    /// <summary>Sets the time left in the raid. It acts on the raid, not on the player.</summary>
-    /// <param name="seconds">Seconds left, as players see them.</param>
-    /// <returns>Whether the raid can have that much time left; nothing changes when it cannot.</returns>
-    public bool SetTimeLeft(double seconds) => _raid.Timer.SetDisplayedTimeLeft(_raid.Clock(), seconds);
-
-    /// <summary>Most seconds the raid can have left, as players see them.</summary>
-    public double LongestTimeLeft => _raid.Timer.Length - _raid.Timer.GracePeriod;
 }
