@@ -56,6 +56,10 @@ public sealed class ChannelLayout
     // every few seconds and it lives a second or two, so many ARCs firing at once fit.
     private const int MissileChannels = 16;
 
+    // Channels the burning ground of dead ARCs shares; each patch holds one for about five seconds, so a group of them dying
+    // together fits.
+    private const int FirePatchChannels = 8;
+
     // Channels the smoke trails of arriving ARCs share; each holds one for about six seconds, so a few groups dropping in
     // together fit.
     private const int ArrivalChannels = 16;
@@ -94,6 +98,7 @@ public sealed class ChannelLayout
         ProbeCapsules = new ChannelRange(ProbeConsoles.End, probeCapsules);
         BunkerDevices = new ChannelRange(ProbeCapsules.End, bunkerDevices);
         BunkerConsoles = new ChannelRange(BunkerDevices.End, bunkerConsoles);
+        FirePatches = new ChannelRange(BunkerConsoles.End, FirePatchChannels);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -158,6 +163,9 @@ public sealed class ChannelLayout
 
     /// <summary>The consoles in the Hidden Bunker, one channel each.</summary>
     public ChannelRange BunkerConsoles { get; }
+
+    /// <summary>The channels the burning ground of dead ARCs shares.</summary>
+    public ChannelRange FirePatches { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

@@ -92,6 +92,66 @@ public sealed class FireballTests
             yard.Arcs.Health(yard.Arc)!.Debris.Entries.Select(entry => entry.Id & 0xFF).Order().ToArray());
     }
 
+    [Fact]
+    public void Destroyed_it_leaves_fire_on_the_ground_that_spreads_and_goes_out()
+    {
+        Yard yard = new();
+        yard.Run(2);
+        Assert.Empty(yard.Arcs.FirePatches);
+        Vector3D died = yard.Pose.Location;
+        yard.Arcs.Break(yard.Arc, "Frame_01");
+        yard.Run(4.9);
+
+        WorldFirePatch patch = Assert.Single(yard.Arcs.FirePatches);
+        Assert.Equal((yard.Arc, died), (patch.Arc, patch.Location));
+        Assert.InRange(patch.Flames.Count, 10, ArcFirePatches.MaxFlames);
+        Assert.InRange(ArcRoutes.Distance(patch.Flames[0], died), 0, 60);
+        Assert.All(patch.Flames, flame =>
+        {
+            Assert.InRange(flame.Z, FloorHeight + 20, FloorHeight + 30);
+            Assert.InRange(ArcRoutes.Distance(flame, died), 0, 900);
+            Assert.All(patch.Flames.Where(other => other != flame), other => Assert.True(ArcRoutes.Distance(flame, other) >= ArcFirePatches.Spacing));
+        });
+
+        yard.Run(0.2);
+        Assert.Empty(yard.Arcs.FirePatches);
+    }
+
+    [Fact]
+    public void Its_fire_burns_those_in_it_twice_a_second_and_no_one_else()
+    {
+        Yard yard = new();
+        yard.Run(2);
+        yard.Arcs.Break(yard.Arc, "Frame_01");
+        Vector3D feet = yard.Pose.Location with { Z = FloorHeight };
+        yard.Player(feet with { X = feet.X + 3000 });
+        yard.Run(1);
+        Assert.Empty(yard.Burned);
+
+        yard.Players.Clear();
+        yard.Player(feet);
+        yard.Run(5);
+        Assert.Equal(7, yard.Burned.Count);
+        Assert.All(yard.Burned, hit => Assert.InRange(ArcRoutes.Distance(hit.Impact, feet), 0, 200));
+    }
+
+    [Fact]
+    public void Its_fire_spreads_the_same_way_however_often_the_raid_advances()
+    {
+        Assert.Equal(Spread(1), Spread(7));
+        return;
+
+        static Vector3D[] Spread(int frames)
+        {
+            Yard yard = new();
+            yard.Run(2);
+            yard.Arcs.Break(yard.Arc, "Frame_01");
+            WorldFirePatch patch = Assert.Single(yard.Arcs.FirePatches);
+            yard.Skip(140, frames);
+            return [.. patch.Flames];
+        }
+    }
+
     // A large floor with a Fireball above it, the raid clock advanced a frame at a time.
     private sealed class Yard
     {
@@ -99,7 +159,7 @@ public sealed class FireballTests
 
         public Yard(double? wall = null)
         {
-            Arcs = new ArcYard { Collision = Floor(wall), Players = () => Players, FlameLanded = _ => Landed++ }.Build();
+            Arcs = new ArcYard { Collision = Floor(wall), Players = () => Players, FlameLanded = _ => Landed++, GroundFireLanded = Burned.Add }.Build();
             Arc = Arcs.Spawn(Structs.Game.Enemies.Arcs.Fireball, s_place, default)!;
         }
 
@@ -110,6 +170,8 @@ public sealed class FireballTests
         public List<ArcSensedPlayer> Players { get; } = [];
 
         public int Landed { get; private set; }
+
+        public List<ArcGroundFireHit> Burned { get; } = [];
 
         public ArcPose Pose => Arcs.Pose(Arc);
 
@@ -124,6 +186,15 @@ public sealed class FireballTests
             Arcs.FireLog(Arc).Since(0).OfType<ArcCapabilityStatesMessage>().SelectMany(message => message.States.Select(state => state.State));
 
         public void Run(double seconds) => Until(() => false, seconds, required: false);
+
+        public void Skip(int frames, int atOnce)
+        {
+            for (int end = _frame + frames; _frame < end;)
+            {
+                _frame = Math.Min(_frame + atOnce, end);
+                Arcs.Advance(_frame * Step);
+            }
+        }
 
         public void Until(Func<bool> done, double seconds, bool required = true)
         {

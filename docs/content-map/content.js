@@ -1491,7 +1491,7 @@ globalThis.AresContent = {
               "name": "Fireball",
               "technical": "DA_EnemyType_RollBot_Flamethrower",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: rolls up to players, opens its armor and burns them. It leaves no fire on the ground when it dies."
+              "note": "Built, but not yet seen in a live run: rolls up to players, opens its armor and burns them. It leaves fire on the ground when it dies; how that fire spreads is inferred, and it burns players only."
             },
             {
               "name": "Comet",

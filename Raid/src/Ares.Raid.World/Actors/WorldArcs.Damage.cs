@@ -278,6 +278,7 @@ public sealed partial class WorldArcs
         if (killed)
         {
             Die(arc, motion, health, cause, instigator);
+            LeaveFire(arc, motion, now);
             FallApart(arc, motion, now);
             WreckLoot?.Died(arc.Index, arc.Class.EnemyType, now);
         }

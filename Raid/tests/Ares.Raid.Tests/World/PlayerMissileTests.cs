@@ -196,7 +196,8 @@ public sealed class PlayerMissileTests
             .Decode(new PropertyLayout(GameReplication.Catalog, ArcMissiles.ActorClass), block, swapActorRoles: false);
     }
 
-    private static Vector3D? Vector(BitReader reader)
+    // An optional vector of a spawn, sent whole.
+    internal static Vector3D? Vector(BitReader reader)
     {
         if (!reader.ReadBit())
         {

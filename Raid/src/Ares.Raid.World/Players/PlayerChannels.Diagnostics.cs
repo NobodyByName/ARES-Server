@@ -224,6 +224,9 @@ public sealed partial class PlayerChannels
     /// <summary>Channels of arriving ARCs' smoke trails open now (or on the way).</summary>
     public int ArrivalChannelsInUse => _arrivals.ChannelsInUse;
 
+    /// <summary>Channels of burning ground open now (or on the way).</summary>
+    public int FirePatchChannelsInUse => _firePatches.ChannelsInUse;
+
     /// <summary>Requests received on pickup interactions, oldest first, as pickup:request@input frame.</summary>
     public IReadOnlyList<string> PickupRequests => _pickups.Requests;
 

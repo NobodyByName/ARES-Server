@@ -101,6 +101,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private PlayerMissiles _missiles;
     private PlayerShots _shots = new();
     private PlayerArrivals _arrivals;
+    private PlayerFirePatches _firePatches;
     private PlayerLandings _landings = new();
     private PlayerLightning _lightning = new();
     private PlayerFrigate _frigate = new();
@@ -139,6 +140,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _flares = new PlayerFlares(raid.Channels.Flares);
         _missiles = new PlayerMissiles(raid.Channels.Missiles);
         _arrivals = new PlayerArrivals(raid.Channels.Arrivals);
+        _firePatches = new PlayerFirePatches(raid.Channels.FirePatches);
         _extraction = new PlayerExtractionPoints(raid.Channels.ExtractionPoints, raid.Extraction);
         _hatches = new PlayerHatches(raid.Channels.Hatches);
         _probes = new PlayerMultiProbes(raid.Channels.ProbeConsoles, raid.Channels.ProbeCapsules);
@@ -152,7 +154,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // The families of world actors on this connection, in the order they are serviced. The flares come after the other
     // players, whose characters their launchers attach to.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _bunker, _downloads, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _landings, _lightning, _frigate];
+    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _bunker, _downloads, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _firePatches, _landings, _lightning, _frigate];
 
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
     private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _probes, _bunker, _downloads, _doors];
@@ -203,6 +205,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._missiles = _missiles.Copy();
         copy._shots = _shots.Copy();
         copy._arrivals = _arrivals.Copy();
+        copy._firePatches = _firePatches.Copy();
         copy._landings = _landings.Copy();
         copy._lightning = _lightning.Copy();
         copy._frigate = _frigate.Copy();

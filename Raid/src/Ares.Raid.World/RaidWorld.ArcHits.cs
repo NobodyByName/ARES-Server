@@ -60,6 +60,24 @@ public sealed partial class RaidWorld
     }
 
     /// <summary>
+    /// Sets a player who stands in the fire a dead ARC left on fire (<see cref="WorldArcs.GroundFireLanded"/>), or keeps them
+    /// burning. A player who left the raid, left it with an elevator or vanished meanwhile does not burn.
+    /// </summary>
+    /// <param name="hit">The fire and who is in it.</param>
+    private void ApplyGroundFire(ArcGroundFireHit hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        if (PlayerOf(hit.Target) is not { } player)
+        {
+            return;
+        }
+
+        WorldArc arc = hit.Patch.Arc;
+        PlayerHitSource shown = new(arc.Guid, arc.Index, null, hit.Flame, hit.Impact, hit.Normal, GameData.Data.Names.ThermalDamageTag);
+        player.Burning.Apply(BurningEffects.Fire, new BurnSource(string.Create(CultureInfo.InvariantCulture, $"{arc.Class.Name} {arc.Index} ground fire"), shown), WorldSeconds(Clock()));
+    }
+
+    /// <summary>
     /// Lands an ARC's explosion on a player it reached (<see cref="WorldArcs.BlastLanded"/>), through
     /// <see cref="PlayerDamage"/>. A player who left the raid, left it with an elevator or vanished meanwhile takes nothing.
     /// </summary>

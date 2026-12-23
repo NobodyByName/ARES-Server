@@ -47,6 +47,9 @@ internal sealed class ArcYard
     /// <summary>Called for each time a flame reaches a player.</summary>
     public Action<ArcFlameHit>? FlameLanded { get; init; }
 
+    /// <summary>Called for each time fire on the ground burns a player.</summary>
+    public Action<ArcGroundFireHit>? GroundFireLanded { get; init; }
+
     /// <summary>Called for each player a blast reaches.</summary>
     public Action<ArcBlastLanding>? BlastLanded { get; init; }
 
@@ -70,6 +73,7 @@ internal sealed class ArcYard
             GroundPaths = Ways,
             BulletLanded = BulletLanded,
             FlameLanded = FlameLanded,
+            GroundFireLanded = GroundFireLanded,
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = BlastLanded,
             RamLanded = RamLanded,

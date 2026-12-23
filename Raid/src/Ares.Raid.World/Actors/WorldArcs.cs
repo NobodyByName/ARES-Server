@@ -351,6 +351,7 @@ public sealed partial class WorldArcs
         CallReinforcements(now);
         Land(now);
         FlyMissiles(now);
+        SpreadFire(now);
         RemoveEmptiedWrecks(now);
         ForgetStates();
     }
@@ -527,6 +528,7 @@ public sealed partial class WorldArcs
         int despawned = 0;
         _called.Clear();
         _arrivals.Clear();
+        _firePatches.Clear();
         for (int index = 0; index < _arcs.Count; index++)
         {
             if (_arcs[index].Destroyed)

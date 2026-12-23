@@ -136,6 +136,7 @@ public sealed partial class RaidWorld
             GroundPaths = GameData.GroundPaths(),
             BulletLanded = hit => ApplyArcBullet(hit),
             FlameLanded = ApplyArcFlame,
+            GroundFireLanded = ApplyGroundFire,
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),
             RamLanded = hit => ApplyArcRam(hit),
