@@ -81,6 +81,6 @@ public sealed partial class PlayerChannels
     {
         WeaponInput controls = stunned ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
         _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || (movement?.EquipBlocked ?? false), stunned || (movement?.ReloadBlocked ?? false),
-            movement?.MoodInput ?? default, _input.Aim(input.Frame));
+            movement?.MoodInput ?? default, _input.Aim(input.Frame), _input.Pellets(input.Frame));
     }
 }

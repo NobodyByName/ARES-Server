@@ -199,7 +199,7 @@ public sealed class RaidWorld
         }
 
         WorldPlayer? world = State.FindPlayer(player.Id);
-        return new ArcShooter(player.Weapons.Shot(hit.BulletId)?.Behind(hit.Order), world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished)
+        return new ArcShooter(player.Weapons.Shot(hit.BulletId)?.Behind(hit.Order)?.Together(hit.Pellets), world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished)
         {
             Weapons = player.Weapons,
         };
@@ -326,6 +326,53 @@ public sealed class RaidWorld
         PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
         return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
+    }
+
+    /// <summary>What a client's hit on an object landed on.</summary>
+    /// <param name="shooter">The shooting player's id, who cannot hit themself.</param>
+    /// <param name="actor">The object's network id; 0 for none.</param>
+    /// <returns>The ARC, or the user id of the other player whose character it is; neither when it is anything else.</returns>
+    internal (WorldArc? Arc, long Victim) HitBody(long shooter, ulong actor)
+    {
+        WorldArc? arc = actor == 0 ? null : Arcs.All.FirstOrDefault(candidate => candidate.Guid == actor);
+        return (arc, arc is not null || actor == 0 ? 0 : Players.FirstOrDefault(other => other.Id != shooter && State.FindPlayer(other.Id)?.Pawn == actor)?.Id ?? 0);
+    }
+
+    // The pellets of a player's energy shotgun hit ARCs and players: a bullet hit for each of them. The client says how
+    // far the pellets went, not their directions, so a hit lies on the shot's middle line.
+    private void Strike(RaidPlayer player, PelletStrike strike)
+    {
+        foreach (PelletTarget target in strike.Hits.Targets)
+        {
+            (WorldArc? arc, long victim) = HitBody(player.Id, target.Actor);
+            if (arc is null && victim == 0)
+            {
+                continue;
+            }
+
+            string? bone = target.Part is not { } part ? null
+                : arc is not null ? Arcs.Health(arc)?.Model.Parts.ElementAtOrDefault(part)?.Bone
+                : GameData.PlayerHitZones.BoneName(part);
+            Double3 from = Double3.From(strike.Aim.From);
+            Double3 direction = Double3.From(strike.Aim.Direction);
+            Vector3D at = (from + (direction * (target.Distance * strike.Range))).ToVector3D();
+            HitResult hit = new()
+            {
+                BlockingHit = true,
+                Location = at,
+                ImpactPoint = at,
+                ImpactNormal = (direction * -1).ToVector3D(),
+                TraceStart = strike.Aim.From,
+                TraceEnd = (from + (direction * strike.Range)).ToVector3D(),
+                HitObject = ActorInstanceHandle.Of(target.Actor),
+                BoneName = new NetworkName(bone ?? "", 0),
+            };
+            BulletHits.Add(new BulletHit(player.Id, nameof(PelletHits), strike.Shot.FirstProjectile, arc is not null ? BulletHitTarget.Arc : BulletHitTarget.Player,
+                target.Actor, arc, hit, (float)((1 - target.Distance) * strike.Range), null, Clock(), victim)
+            {
+                Pellets = target.Pellets,
+            });
+        }
     }
 
     // A player's launcher fires a round, which flies from where their client aims it.
@@ -541,6 +588,7 @@ public sealed class RaidWorld
             foreach (RaidPlayer player in added)
             {
                 player.Weapons.Launched = (shot, aim) => Launch(player, shot, aim);
+                player.Weapons.Struck = strike => Strike(player, strike);
                 player.Vitals.StatusChanged += status => FireFlare(player, status);
                 LifeLog.Watch(player, () => WorldSeconds(Clock()));
             }

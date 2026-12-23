@@ -210,6 +210,15 @@ public sealed class InputHistory
             ? WeaponInput.Read(frame, slot)
             : null;
 
+    /// <summary>What the client says the shot of its energy shotgun hit, in a frame it sent.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>The hits, or null when the frame is unknown or says nothing of a shot.</returns>
+    public PelletHits? Pellets(uint frame) =>
+        _frames.TryGetValue(frame, out Dictionary<int, PendulumSlot>? slots)
+        && slots.Values.FirstOrDefault(slot => slot.DescriptorId == PelletHits.InputDescriptor) is { } hits
+            ? PelletHits.Read(hits)
+            : null;
+
     /// <summary>Reads a payload.</summary>
     /// <param name="payload">The payload.</param>
     /// <returns>Its latest frame (null when it carries none), new interaction requests and new inventory requests.</returns>

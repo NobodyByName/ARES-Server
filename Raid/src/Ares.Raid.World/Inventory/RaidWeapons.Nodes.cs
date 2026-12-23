@@ -169,7 +169,8 @@ public sealed partial class RaidWeapons
             new PendulumIntegerValue(WeaponProtocol.WeaponItemCountField, Signed(1)),
             new PendulumIntegerValue(WeaponProtocol.WeaponDurabilityField, (ulong)(item.Durability * WeaponProtocol.DurabilityMaximum)),
             new PendulumIntegerValue(WeaponProtocol.WeaponFlagsField, WeaponProtocol.ConsumeAmmoMask | WeaponProtocol.PlayFiringEffectsMask
-                | (stats.BlocksSprint ? (ulong)WeaponProtocol.BlockSprintMask : 0) | (gun.WantExitReload ? FirearmProtocol.WantExitReloadMask : 0)),
+                | (stats.BlocksSprint ? (ulong)WeaponProtocol.BlockSprintMask : 0) | (gun.WantExitReload ? FirearmProtocol.WantExitReloadMask : 0)
+                | gun.Firing.NodeFlags),
             new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(stats.EquipSeconds(row.EquipSeconds))),
             new PendulumIntegerValue(WeaponProtocol.WeaponUnequipTimeField, Units(stats.UnequipSeconds(row.UnequipSeconds))),
             new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(stats.EquipSeconds(row.ReEquipFromItemSeconds))),

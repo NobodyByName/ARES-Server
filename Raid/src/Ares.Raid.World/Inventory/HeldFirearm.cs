@@ -24,8 +24,8 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
     internal FirearmFiring Firing { get; } = firing;
 
     /// <summary>The state a frame shows: a change of it gets a frame.</summary>
-    internal (int State, uint ReadyAt, int Shots, int ConsecutiveShots, int BurstSize, double ChargeProgress, Vector3D? BeamTarget) Shown =>
-        (State, ReadyAt, Shots, ConsecutiveShots, BurstSize, Firing.ChargeProgress, Firing.BeamTarget);
+    internal (int State, uint ReadyAt, int Shots, int ConsecutiveShots, int BurstSize, double ChargeProgress, Vector3D? BeamTarget, int Revision) Shown =>
+        (State, ReadyAt, Shots, ConsecutiveShots, BurstSize, Firing.ChargeProgress, Firing.BeamTarget, Firing.Revision);
 
     /// <summary>The tick the timer runs out on.</summary>
     internal uint ReadyAt { get; set; }

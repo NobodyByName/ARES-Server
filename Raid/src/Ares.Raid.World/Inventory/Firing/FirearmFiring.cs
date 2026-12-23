@@ -17,6 +17,9 @@ namespace Ares.Raid.World.Inventory.Firing;
 internal readonly record struct FiringTick(uint Frame, HeldFirearm Gun, FirearmStats Stats, WeaponInput Input, bool Zoomed, bool InCombat, WeaponAim? Aim,
     IFirearmMagazine Magazine)
 {
+    /// <summary>What the client says the pellets of its energy shotgun's shot hit; null on a frame that says nothing.</summary>
+    internal PelletHits? Pellets { get; init; }
+
     /// <summary>Whether the trigger is held and allowed to fire.</summary>
     internal bool TriggerHeld => Input is { FireDown: true, FireBlocked: false };
 
@@ -43,6 +46,12 @@ internal interface IFirearmMagazine
     /// <param name="tick">The input frame, with the firearm, the values it fired with and its aim.</param>
     /// <param name="charge">The charge it was fired with, 0 to 1 (<see cref="ShotDamage.At"/>).</param>
     void Fired(in FiringTick tick, double charge);
+
+    /// <summary>The pellets of the firearm's latest shot hit what its client says.</summary>
+    /// <param name="tick">The input frame, with the firearm and its aim.</param>
+    /// <param name="pellets">What they hit.</param>
+    /// <param name="range">How far the shot reaches, in centimetres.</param>
+    void Struck(in FiringTick tick, PelletHits pellets, double range);
 }
 
 /// <summary>
@@ -63,6 +72,7 @@ internal abstract class FirearmFiring
             ChargedBurstMechanism chargedBurst => new ChargedBurstFiring(chargedBurst),
             RailgunMechanism railgun => new RailgunFiring(railgun),
             BeamMechanism beam => new BeamFiring(beam),
+            EnergyShotgunMechanism shotgun => new EnergyShotgunFiring(shotgun),
             _ => new TriggerFiring(),
         };
     }
@@ -72,6 +82,12 @@ internal abstract class FirearmFiring
 
     /// <summary>How far the firearm is charged, 0 to 1; 0 for a kind that does not charge.</summary>
     internal double ChargeProgress { get; private protected set; }
+
+    /// <summary>Flags the kind sets in its node's weapon flags (<see cref="WeaponProtocol.WeaponFlagsField"/>).</summary>
+    internal virtual ulong NodeFlags => 0;
+
+    /// <summary>How often the kind's own node values changed in a way none of the firearm's other values shows.</summary>
+    internal int Revision { get; private protected set; }
 
     /// <summary>What the kind's node holds that the plain weapon node does not (<see cref="FirearmNodeLayout.OwnFields"/>).</summary>
     internal virtual IEnumerable<PendulumValue> NodeValues() => [];

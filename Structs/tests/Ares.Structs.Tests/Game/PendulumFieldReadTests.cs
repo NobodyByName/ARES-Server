@@ -50,7 +50,8 @@ public sealed class PendulumFieldReadTests
     [Fact]
     public void An_object_sent_by_path_carries_its_outer_and_path()
     {
-        PendulumCodec codec = Codec(new PendulumObjectField(0, Both));
+        PendulumObjectField field = new(0, Both);
+        PendulumCodec codec = Codec(field);
         BitWriter writer = new();
         writer.WriteBit(true); // changed
         writer.WritePacked(1); // by path
@@ -60,7 +61,8 @@ public sealed class PendulumFieldReadTests
         writer.WriteBits(0x12345678, 32);
 
         BitReader reader = new(writer.ToArray(), writer.Length);
-        Assert.Equal(1UL, BitConverter.ToUInt64(codec.ReadValue(reader, 1, new byte[8])));
+        byte[] value = codec.ReadValue(reader, 1, new byte[8]);
+        Assert.Equal((1UL, 7UL), (PendulumCodec.Integer(field, value), PendulumCodec.Outer(field, value)));
         Assert.Equal(0, reader.Remaining);
     }
 

@@ -138,9 +138,35 @@ public sealed class PendulumCodec
             PendulumBitfieldField bits => PendulumLayout.Get(buffer, bits.Offset, (bits.BitCount + 7) / 8) & PendulumMasks.Mask(bits.BitCount),
             PendulumBitField bit => buffer[bit.Offset] & 1UL,
             PendulumBoundedField bounded => PendulumLayout.Get(buffer, bounded.Offset, bounded.Width),
-            PendulumObjectField objectField => PendulumLayout.Get(buffer, objectField.Offset, 8),
+            PendulumObjectField objectField => PendulumLayout.Get(buffer, objectField.Offset, sizeof(uint)),
             _ => throw new InvalidPacketException("Not an integer field"),
         };
+    }
+
+    /// <summary>
+    /// The object that holds the one an object field names by its path instead of a network id of its own, such as the actor
+    /// of a component.
+    /// </summary>
+    /// <param name="field">The field.</param>
+    /// <param name="buffer">The value bytes.</param>
+    /// <returns>The holder's network id; 0 when the field names its object by network id.</returns>
+    public static ulong Outer(PendulumObjectField field, byte[] buffer)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        ArgumentNullException.ThrowIfNull(buffer);
+        return PendulumLayout.Get(buffer, field.Offset + sizeof(uint), sizeof(uint));
+    }
+
+    /// <summary>The elements of an array field of a value buffer, each as a value buffer of its own.</summary>
+    /// <param name="field">The field.</param>
+    /// <param name="buffer">The value bytes.</param>
+    /// <param name="count">Elements to read, from the first.</param>
+    /// <returns>The elements.</returns>
+    public static IReadOnlyList<byte[]> Elements(PendulumArrayField field, byte[] buffer, int count)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        ArgumentNullException.ThrowIfNull(buffer);
+        return [.. Enumerable.Range(0, Math.Min(count, field.Capacity)).Select(index => buffer.AsSpan(field.Offset + (index * field.Stride), field.Stride).ToArray())];
     }
 
     /// <summary>Reads a quaternion field from a value buffer (the inverse of <see cref="Apply"/> for quaternions).</summary>
@@ -477,11 +503,11 @@ public sealed class PendulumCodec
 
                     break;
                 case PendulumObjectField objectField:
-                    ulong newObject = PendulumLayout.Get(value, objectField.Offset, 8);
-                    writer.WriteBit(newObject != PendulumLayout.Get(baseline, objectField.Offset, 8));
-                    if (newObject != PendulumLayout.Get(baseline, objectField.Offset, 8))
+                    ulong newObject = Integer(objectField, value);
+                    writer.WriteBit(newObject != Integer(objectField, baseline));
+                    if (newObject != Integer(objectField, baseline))
                     {
-                        writer.WritePacked(checked((uint)newObject));
+                        writer.WritePacked((uint)newObject);
                     }
 
                     break;
@@ -552,7 +578,7 @@ public sealed class PendulumCodec
     // what the earlier ones leave of the total.
 
     // An object reference as the engine sends it: its packed network id; id 1 (by path) carries export flags, then
-    // with a path its outer reference, the path and, when flagged, a checksum. Kept as the id.
+    // with a path its outer reference, the path and, when flagged, a checksum. Kept as the id, with the outer's id above it.
     private static ulong ReadObject(BitReader reader, int depth = 0)
     {
         uint id = reader.ReadPacked();
@@ -572,14 +598,14 @@ public sealed class PendulumCodec
             throw new InvalidPacketException("Object path too deep");
         }
 
-        ReadObject(reader, depth + 1);
+        ulong outer = ReadObject(reader, depth + 1) & uint.MaxValue;
         reader.ReadString();
         if ((flags & 4) != 0)
         {
             reader.ReadBits(32);
         }
 
-        return id;
+        return id | (outer << 32);
     }
 
     // A name as the engine sends it: a built-in name's packed index, or its text and number. Kept as the built-in

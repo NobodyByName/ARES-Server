@@ -33,6 +33,18 @@ public sealed partial class RaidWeapons : IFirearmMagazine
         }
     }
 
+    /// <inheritdoc/>
+    void IFirearmMagazine.Struck(in FiringTick tick, PelletHits pellets, double range)
+    {
+        if (tick.Aim is { } aim && _shots.Latest(tick.Gun.Id) is { } shot)
+        {
+            Struck?.Invoke(new PelletStrike(shot, aim, pellets, range));
+        }
+    }
+
+    /// <summary>Called for each shot of an energy shotgun, once its client said what the pellets hit.</summary>
+    public Action<PelletStrike>? Struck { get; set; }
+
     /// <summary>Called for each round a launcher fires, which the raid flies itself, with where it starts and its direction.</summary>
     public Action<FiredShot, WeaponAim>? Launched { get; set; }
 

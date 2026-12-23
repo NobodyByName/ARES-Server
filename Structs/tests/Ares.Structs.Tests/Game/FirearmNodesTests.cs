@@ -20,6 +20,17 @@ public sealed class FirearmNodesTests
         }
     }
 
+    /// <summary>A wrong count moves every node behind the gun's, so a change of one has to be meant.</summary>
+    [Fact]
+    public void Each_kind_of_node_takes_its_own_number_of_pages()
+    {
+        Assert.Equal(1, FirearmNodes.Plain.Pages);
+        Assert.Equal(1, FirearmNodes.ChargedBurst.Pages);
+        Assert.Equal(2, FirearmNodes.Railgun.Pages);
+        Assert.Equal(2, FirearmNodes.Beam.Pages);
+        Assert.Equal(4, FirearmNodes.EnergyShotgun.Pages);
+    }
+
     // What a value of the field may be, wherever the node keeps it.
     private static string Shape(PendulumField field) => field switch
     {

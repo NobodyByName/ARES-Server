@@ -24,6 +24,9 @@ public sealed record FiredShot(int Number, string Firearm, FirearmStats Stats, S
     /// <returns>Whether it does.</returns>
     public bool Fired(int projectile) => Number == (Stats.Firearm.ProjectilesPerShot > 1 ? projectile >> ProjectileBits : projectile);
 
+    /// <summary>The number of the shot's first projectile, as a client would report its hits.</summary>
+    public int FirstProjectile => Stats.Firearm.ProjectilesPerShot > 1 ? Number << ProjectileBits : Number;
+
     /// <summary>
     /// The shot as it hits what lies behind its first target: a railgun's shot goes through up to so many, each taking less
     /// than the one before it.
@@ -33,7 +36,24 @@ public sealed record FiredShot(int Number, string Firearm, FirearmStats Stats, S
     public FiredShot? Behind(int order) => order == 0 || Stats.Firearm.Mechanism is not RailgunMechanism railgun ? this
         : order < railgun.MaxHits ? this with { Damage = Damage.Times(Math.Pow(railgun.DamagePerHit, order)) }
         : null;
+
+    /// <summary>
+    /// The shot as several of its pellets hit one target together: an energy shotgun's deal their damage once each, up to
+    /// the number that deals its full damage.
+    /// </summary>
+    /// <param name="pellets">How many of the pellets hit the target.</param>
+    /// <returns>The shot with the damage they deal together.</returns>
+    public FiredShot Together(int pellets) => Stats.Firearm.Mechanism is EnergyShotgunMechanism shotgun
+        ? this with { Damage = Damage.Times(Math.Min(pellets, shotgun.HitsForFullDamage)) }
+        : this;
 }
+
+/// <summary>What the pellets of an energy shotgun's shot hit.</summary>
+/// <param name="Shot">The shot.</param>
+/// <param name="Aim">Where it went from and its direction.</param>
+/// <param name="Hits">What its client says they hit.</param>
+/// <param name="Range">How far the shot reaches, in centimetres.</param>
+public sealed record PelletStrike(FiredShot Shot, WeaponAim Aim, PelletHits Hits, double Range);
 
 /// <summary>The latest shots of one player's guns, by which the hits its client reports find the shot they come from.</summary>
 internal sealed class FiredShots
@@ -59,4 +79,9 @@ internal sealed class FiredShots
     /// <param name="projectile">The projectile's number.</param>
     /// <returns>The shot, or null when none kept has it.</returns>
     internal FiredShot? Of(int projectile) => _shots.LastOrDefault(shot => shot.Fired(projectile));
+
+    /// <summary>The latest shot of a gun.</summary>
+    /// <param name="gun">Inventory identity of the gun.</param>
+    /// <returns>The shot, or null when none is kept.</returns>
+    internal FiredShot? Latest(Guid gun) => _shots.LastOrDefault(shot => shot.Gun == gun);
 }

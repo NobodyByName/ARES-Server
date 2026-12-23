@@ -9,7 +9,11 @@ namespace Ares.Structs.Game.Inventory;
 /// in between.
 /// </summary>
 /// <param name="Descriptor">Descriptor of the node.</param>
-/// <param name="Pages">Pages the node takes in the character state.</param>
+/// <param name="Pages">
+/// Pages the node takes in the character state. Only the plain node's count is confirmed for the current game build. The
+/// others are derived from the size of the client's node; the railgun's, one byte past a single page, was the same in an
+/// older build.
+/// </param>
 /// <param name="OwnFields">The fields the plain weapon node does not have, in order.</param>
 public sealed record FirearmNodeLayout(int Descriptor, int Pages, ImmutableArray<int> OwnFields)
 {
@@ -58,6 +62,9 @@ public static class FirearmNodes
     /// <summary>Script class of the launchers whose rounds explode on ARCs.</summary>
     public const string LauncherScriptClass = "UAntiArcLauncher";
 
+    /// <summary>The script class of the energy shotguns, whose spread narrows while aiming.</summary>
+    public const string EnergyShotgunScriptClass = "UAdjustableEnergyShotgunItem";
+
     /// <summary>
     /// First of the three railgun and beam node fields holding what the beam points at
     /// (<c>BeamAimTarget</c>, <see cref="AimProtocol.BeamTarget"/>).
@@ -84,6 +91,12 @@ public static class FirearmNodes
         new(47, 2, [BeamTargetXField, BeamTargetXField + 1, BeamTargetXField + 2, BeamRampField, BeamRampTimeField]);
 
     /// <summary>
+    /// The node of an energy shotgun (<c>UPendulumEnergyShotgunNode</c>), whose own fields hold its latest shot
+    /// (<see cref="PelletHits.NodeValues"/>).
+    /// </summary>
+    public static FirearmNodeLayout EnergyShotgun { get; } = new(57, 4, [16, 17, 18, 19, 20, 21, 22, 23, 27, 50, 51, 54, 55]);
+
+    /// <summary>
     /// The node of each kind of firearm a character can draw. Between such a firearm's Blueprint and <c>UItemBase</c> no
     /// class declares replicated members, so its item class exports with <c>UItemBase</c>'s checksum.
     /// </summary>
@@ -95,5 +108,6 @@ public static class FirearmNodes
         [RailgunScriptClass] = Railgun,
         [BeamScriptClass] = Beam,
         [LauncherScriptClass] = Plain,
+        [EnergyShotgunScriptClass] = EnergyShotgun,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 }

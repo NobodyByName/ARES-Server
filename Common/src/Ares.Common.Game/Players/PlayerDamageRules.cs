@@ -48,6 +48,7 @@ public sealed record PlayerDamageRules(bool Lethal, double HealthFloor, double D
 public sealed class PlayerHitZones
 {
     private readonly double[] _multipliers;
+    private readonly string[] _bones;
     private readonly Dictionary<string, string?> _parents;
     private readonly Dictionary<string, ArmorZone> _boneZones;
     private readonly Dictionary<string, (double Multiplier, bool Critical)> _boneModifiers;
@@ -61,6 +62,7 @@ public sealed class PlayerHitZones
         Rules = rules ?? throw new ArgumentNullException(nameof(rules));
         ArgumentNullException.ThrowIfNull(health);
         _multipliers = [.. Enum.GetValues<ArmorZone>().Select(zone => Multiplier(health, zone))];
+        _bones = [.. health.Bones.Select(bone => bone.Name)];
         _parents = health.Bones.ToDictionary(bone => bone.Name, bone => bone.Parent, StringComparer.OrdinalIgnoreCase);
         _boneZones = health.BoneArmorZones.ToDictionary(bone => bone.Bone, bone => bone.Zone, StringComparer.OrdinalIgnoreCase);
         _boneModifiers = health.BoneModifiers.ToDictionary(bone => bone.Bone, bone => (bone.DamageMultiplier, bone.Critical), StringComparer.OrdinalIgnoreCase);
@@ -74,6 +76,11 @@ public sealed class PlayerHitZones
     /// <param name="zone">The zone.</param>
     /// <returns>The multiplier.</returns>
     public double ZoneMultiplier(ArmorZone zone) => _multipliers[(int)zone];
+
+    /// <summary>The name of a bone of the character's skeleton.</summary>
+    /// <param name="index">Its position in the skeleton.</param>
+    /// <returns>The name; null when the skeleton has no such bone.</returns>
+    public string? BoneName(int index) => _bones.ElementAtOrDefault(index);
 
     /// <summary>
     /// The zone of a hit on <paramref name="bone"/>: that of the nearest of the bone and its ancestors with a zone entry, else

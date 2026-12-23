@@ -41,6 +41,26 @@ internal static class FirearmRig
     /// <param name="mods">Technical names of its installed mods, each in the slot that takes it.</param>
     internal static (RaidInventory Inventory, RaidWeapons Weapons, ContainerItem Gun) Armed(string name, int rounds, int quality = 0, params string[] mods)
     {
+        ushort ammo = checked((ushort)TestGameData.Items.Traits.Of(Item(name).UsableIndex).Ammunition!.Value);
+        RaidInventory inventory = new(TestGameData.Items, Loadout(name, rounds, quality, mods));
+        for (int left = rounds - Math.Min(rounds, TestGameData.Items.MaxAmount(ammo)); left > 0; left -= TestGameData.Items.MaxAmount(ammo))
+        {
+            int amount = Math.Min(left, TestGameData.Items.MaxAmount(ammo));
+            Assert.Equal(amount, inventory.PickUp(new ContainerItem(ammo, Guid.NewGuid(), amount, 1)));
+        }
+
+        RaidWeapons weapons = new(inventory, TestGameData.Data);
+        weapons.Apply(new WeaponInput(Drawn, 0, 0, 0));
+        return (inventory, weapons, inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!);
+    }
+
+    /// <summary>A loadout with a gun in its first weapon slot and up to one stack of the gun's own ammunition.</summary>
+    /// <param name="name">The gun's technical name.</param>
+    /// <param name="rounds">Rounds carried, a stack at most.</param>
+    /// <param name="quality">Its quality level, from 0.</param>
+    /// <param name="mods">Technical names of its installed mods, each in the slot that takes it.</param>
+    internal static PlayerLoadout Loadout(string name, int rounds, int quality = 0, params string[] mods)
+    {
         ItemDefinition gun = Item(name);
         long asset = gun.QualityAssetIds.Count > 0 ? gun.QualityAssetIds[quality] : gun.AssetId;
         ushort ammo = checked((ushort)TestGameData.Items.Traits.Of(gun.UsableIndex).Ammunition!.Value);
@@ -50,16 +70,7 @@ internal static class FirearmRig
         {
             Items = [.. loadout.Items.Select(item => item.GameAssetId == TestGameData.Items.HeavyAmmo.AssetId ? item with { GameAssetId = TestGameData.Items.AssetIds[ammo], Amount = stack } : item)],
         };
-        RaidInventory inventory = new(TestGameData.Items, mods.Aggregate(loadout, (current, mod) => WithMod(current, asset, Item(mod).AssetId)));
-        for (int left = rounds - stack; left > 0; left -= TestGameData.Items.MaxAmount(ammo))
-        {
-            int amount = Math.Min(left, TestGameData.Items.MaxAmount(ammo));
-            Assert.Equal(amount, inventory.PickUp(new ContainerItem(ammo, Guid.NewGuid(), amount, 1)));
-        }
-
-        RaidWeapons weapons = new(inventory, TestGameData.Data);
-        weapons.Apply(new WeaponInput(Drawn, 0, 0, 0));
-        return (inventory, weapons, inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!);
+        return mods.Aggregate(loadout, (current, mod) => WithMod(current, asset, Item(mod).AssetId));
     }
 
     /// <summary>Applies one input per frame from <paramref name="from"/> to <paramref name="to"/>, as the client sends them.</summary>
