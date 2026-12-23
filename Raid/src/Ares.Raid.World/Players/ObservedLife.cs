@@ -28,6 +28,9 @@ internal readonly record struct ObservedLife(
     float MaxSpeed,
     DownedInteractionStates Interactions)
 {
+    // The bunch that showed the last change: the next change waits until the client answered it.
+    private ReliableKey? Sent { get; init; }
+
     /// <summary>A character that just showed up alive, with its attribute set created with these values.</summary>
     /// <param name="health">The health values the attribute set was created with.</param>
     /// <param name="weight">The weight values the attribute set was created with, if any.</param>
@@ -51,7 +54,9 @@ internal readonly record struct ObservedLife(
     /// tag while the character crawls; the dead effect's tags; the tags of an electric shock's stun, then of its immunity;
     /// those of a load over the carrying limit; those of an ARC's hold, then of its release), then the
     /// knockout and revive interactions (usable on a downed character, the knockout ongoing while a player holds it) and,
-    /// on death, the loot interaction.
+    /// on death, the loot interaction. While the client has not answered the last bunch nothing more is sent: what changes
+    /// meanwhile goes as one bunch after the answer, from what the client was shown last to how the player is then, so that
+    /// changes do not pile up for a client that is slow to answer.
     /// </summary>
     /// <param name="raid">The raid.</param>
     /// <param name="sender">The client's sender.</param>
@@ -67,6 +72,11 @@ internal readonly record struct ObservedLife(
         ArgumentNullException.ThrowIfNull(sender);
         ArgumentNullException.ThrowIfNull(other);
         ArgumentNullException.ThrowIfNull(member);
+        if (life.Sent is { } sent && sender.Pending(sent))
+        {
+            return life;
+        }
+
         PlayerVitals vitals = member.Vitals;
         PlayerStateStatus status = vitals.Status;
         ElectrifiedPhase shock = member.Electrification.PhaseAt(now);
@@ -131,8 +141,8 @@ internal readonly record struct ObservedLife(
             blocks.Add(state.DownedInteractionContent(interactions.Loot, true, wanted.Loot).Write);
         }
 
-        sender.Queue(Bunches.Actor(channel, writer => blocks.ForEach(block => block(writer))));
-        return new ObservedLife(status, tags, health, weight, maxSpeed, wanted);
+        ReliableKey key = sender.Queue(Bunches.Actor(channel, writer => blocks.ForEach(block => block(writer))));
+        return new ObservedLife(status, tags, health, weight, maxSpeed, wanted) { Sent = key };
     }
 
     // The tags the character's downed and dead effects grant: the downed status's while down or dead, the movement
