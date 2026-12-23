@@ -142,9 +142,9 @@ public static class VaultMovement
         return new Vector3D(state.Anchor.X + (local.X * cos) - (local.Y * sin), state.Anchor.Y + (local.X * sin) + (local.Y * cos), state.Anchor.Z + local.Z);
     }
 
-    // The animation advances by whole ticks scaled by its play rate, from the start time.
+    // The animation advances by the time units of the ticks, scaled by its play rate and rounded, from the start time.
     private static double AnimationSeconds(VaultState state, int tick) =>
-        state.StartTime + (Math.Floor((tick * state.Rate) + 0.5) * PawnBlackboard.TickSeconds);
+        state.StartTime + (Math.Floor((tick * PawnBlackboard.TimePerTick * state.Rate) + 0.5) / PawnBlackboard.TimePerTick * PawnBlackboard.TickSeconds);
 
     // The vault hands over once the rest of its animation fits in the exit blend.
     private static bool EndsAt(VaultState state, int tick) =>

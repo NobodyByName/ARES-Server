@@ -122,6 +122,22 @@ public sealed class VaultMovementTests
         Assert.Equal(VaultMovement.Position(state, state.StartTime + (duration * Tick)), step.Position);
     }
 
+    [Fact]
+    public void A_slightly_faster_vault_is_ahead_from_its_first_tick()
+    {
+        const double Faster = 1.03;
+        VaultClip clip = TestGameData.Data.Movement.UnarmedVaults.Ground[1].Speeds[1].Over;
+        Vector3D feet = new(-50, 0, 0);
+        VaultState state = VaultMovement.Begin(clip, TestGameData.Data.Movement.UnarmedVaults, Trace(VaultKind.Over, 115), feet, default, onGround: true, Faster);
+        // Past the blend from where the character stood, only the clip's path is left.
+        foreach (int tick in (int[])[15, 16, 20])
+        {
+            double units = Math.Round(tick * PawnBlackboard.TimePerTick * Faster);
+            VaultStep step = VaultMovement.Step(state with { Ticks = tick - 1, Offset = default }, feet, Tick);
+            Assert.Equal(VaultMovement.Position(state, state.StartTime + (units / PawnBlackboard.TimePerTick * Tick)), step.Position);
+        }
+    }
+
     // A character standing at the origin facing +X with a wall face at X = 100, 115 high, on a floor at height 0.
     private static VaultQuery Standing() =>
         new(new Vector3D(0, 0, s_capsule.Value.HalfHeight), 0, 0, 0, InputDirection.Forward, default, Vector3.UnitZ, OnGround: true, Falling: false, s_capsule.Value);
