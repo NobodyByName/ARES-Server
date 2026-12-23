@@ -113,13 +113,25 @@ public sealed class ItemContainerStateTests
     }
 
     [Fact]
-    public void Only_the_default_reveal_time_is_encoded()
+    public void The_reveal_time_is_encoded_within_its_range()
     {
         Assert.Equal(1.0, ItemRevealTime.Default.Seconds);
-        Assert.Same(ItemRevealTime.Default, ItemRevealTime.FromSeconds(1.0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => ItemRevealTime.FromSeconds(0.5));
-        PendulumVariable state = ItemContainerState.Encode([new ItemContainerState(0, [])], revealTime: ItemRevealTime.FromSeconds(1.0));
-        Assert.Equal(26UL, Assert.IsType<PendulumIntegerValue>(state.Values.Single(value => value.Field == InventoryBlackboard.RevealTimeField)).Value);
+        Assert.Equal(ItemRevealTime.Default, ItemRevealTime.FromSeconds(1.0));
+        PendulumField field = PendulumRegistry.Descriptors[InventoryBlackboard.Descriptor].Fields[InventoryBlackboard.RevealTimeField];
+        Assert.Equal(Assert.IsType<PendulumScalarField>(field).Default, Encoded(1.0));
+        Assert.Equal(26UL, Encoded(1.0));
+        Assert.Equal(19UL, Encoded(0.75));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ItemRevealTime.FromSeconds(-0.1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ItemRevealTime.FromSeconds(10.1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ItemRevealTime.FromSeconds(double.NaN));
+        return;
+
+        static ulong Encoded(double seconds)
+        {
+            PendulumVariable state = ItemContainerState.Encode([new ItemContainerState(0, [])], revealTime: ItemRevealTime.FromSeconds(seconds));
+            RoundTrips(state);
+            return Assert.IsType<PendulumIntegerValue>(state.Values.Single(value => value.Field == InventoryBlackboard.RevealTimeField)).Value;
+        }
     }
 
     private static PendulumArrayElement PlainSlot(ContainerItem item, ItemSearchStatus? status = null)

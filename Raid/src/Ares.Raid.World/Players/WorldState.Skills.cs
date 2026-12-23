@@ -7,7 +7,10 @@ namespace Ares.Raid.World.Players;
 public sealed partial class WorldState
 {
     private static readonly AttributeDefault[] s_skillAttributes =
-        [.. CharacterDefaults.AttributeSets[CharacterAttributeSetIndex].Defaults.Where(attribute => attribute.Name is PropertyNames.StaminaRechargeWeightBuffer)];
+    [
+        .. CharacterDefaults.AttributeSets[CharacterAttributeSetIndex].Defaults
+            .Where(attribute => attribute.Name is PropertyNames.StaminaRechargeWeightBuffer or PropertyNames.DbnoBleedRateHealthPerSecond),
+    ];
 
     // A creation leaves out the base value, which no skill changes, and the attributes the character's skills leave alone.
     private static void SetSkillAttributes(Dictionary<string, object?> values, CharacterSkills skills)

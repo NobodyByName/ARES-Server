@@ -114,5 +114,6 @@ public sealed record LootContainer(int Index, LootContainerSource Source, Vector
 /// <param name="OpenedAt">Server time the container was first opened, once it has been.</param>
 /// <param name="ItemContainer">Id of the container among the player's containers, while this player has it open.</param>
 /// <param name="Sound">The container's sound, the same for every player.</param>
+/// <param name="Volume">The volume of that sound.</param>
 public readonly record struct LootView(CurrentInteractionState State, double? HoldStartedAt, double? OpenedAt, int? ItemContainer,
-    ItemContainerSoundState Sound = ItemContainerSoundState.None);
+    ItemContainerSoundState Sound = ItemContainerSoundState.None, double Volume = 1);

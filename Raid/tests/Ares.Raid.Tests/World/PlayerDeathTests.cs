@@ -241,6 +241,26 @@ public sealed class PlayerDeathTests
     }
 
     [Fact]
+    public void A_quieter_search_of_a_body_is_sent_with_its_volume()
+    {
+        (ScriptedPlayer first, ScriptedPlayer second, double at) = Two(ThreeItemLoadout());
+        second.Member.LootReveal = new LootRevealModifiers(Volume: 0.5);
+        Assert.True(first.Member.Vitals.Kill());
+        at = Run(first, second, at);
+        second.Sent.Clear();
+        OpenBody(first, second, ref at);
+        int open = second.Member.Inventory.OpenLoot!.Value;
+        WorldState state = first.Raid.State;
+        Assert.Contains(second.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(first, 0), writer =>
+        {
+            state.BodyContainerContent(first.Player, open, ItemContainerSoundState.OpenedSearching, 0.5).Write(writer);
+            state.DownedInteractionContent(state.DownedInteractionsOf(first.Player).Loot, true, CurrentInteractionState.Ongoing).Write(writer);
+        })));
+        Assert.NotEqual(state.BodyContainerContent(first.Player, open, ItemContainerSoundState.OpenedSearching).Content.Payload,
+            state.BodyContainerContent(first.Player, open, ItemContainerSoundState.OpenedSearching, 0.5).Content.Payload);
+    }
+
+    [Fact]
     public void The_body_opens_with_its_items_hidden_and_reveals_them_with_a_containers_default_timing()
     {
         (ScriptedPlayer first, ScriptedPlayer second, double at) = Two(ThreeItemLoadout());

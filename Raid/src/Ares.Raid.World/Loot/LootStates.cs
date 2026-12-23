@@ -122,15 +122,16 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
     /// <param name="index">Container index.</param>
     /// <param name="player">The player's user id.</param>
     /// <param name="holdStartsAt">Server time the search hold starts.</param>
+    /// <param name="volume">How loud the player searches (<see cref="Players.LootRevealModifiers.Volume"/>).</param>
     /// <returns>False when another player holds the container.</returns>
-    public bool TryHold(int index, long player, double holdStartsAt)
+    public bool TryHold(int index, long player, double holdStartsAt, double volume = 1)
     {
         if (_holds.TryGetValue(index, out LootHold hold) && hold.Player != player)
         {
             return false;
         }
 
-        _holds[index] = new LootHold(player, holdStartsAt, ItemContainerSoundState.None);
+        _holds[index] = new LootHold(player, holdStartsAt, ItemContainerSoundState.None, volume);
         _changes.Add(index);
         return true;
     }
@@ -173,4 +174,5 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
 /// <param name="Player">The player's user id.</param>
 /// <param name="HoldStartsAt">Server time the search hold starts.</param>
 /// <param name="Sound">The container's sound.</param>
-public readonly record struct LootHold(long Player, double HoldStartsAt, ItemContainerSoundState Sound);
+/// <param name="Volume">The volume of its sounds.</param>
+public readonly record struct LootHold(long Player, double HoldStartsAt, ItemContainerSoundState Sound, double Volume);

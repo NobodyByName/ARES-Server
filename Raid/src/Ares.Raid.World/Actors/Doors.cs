@@ -292,7 +292,6 @@ public readonly record struct DoorButtons(CurrentInteractionState OpenClose, Cur
 public sealed class DoorStates
 {
     private const double AnimationSeconds = 2.0;
-    private const double BreachSeconds = DoorClasses.BreachAlignmentSeconds + DoorClasses.BreachHoldSeconds;
 
     private readonly IReadOnlyList<DoorPlacement> _placements;
     private readonly Dictionary<int, (DoorState State, int Revision, double? Until)> _states = [];
@@ -418,15 +417,16 @@ public sealed class DoorStates
     /// <summary>Starts breaching a barricaded door; ignored when it is not barricaded or already being breached.</summary>
     /// <param name="index">Door index.</param>
     /// <param name="now">Current time in seconds.</param>
+    /// <param name="holdSeconds">How long the player holds the button once the character is lined up.</param>
     /// <returns>Whether the breach started.</returns>
-    public bool StartBreach(int index, double now)
+    public bool StartBreach(int index, double now, double holdSeconds = DoorClasses.BreachHoldSeconds)
     {
         if (!Breachable(index) || Breaching(index))
         {
             return false;
         }
 
-        _breaches[index] = now + BreachSeconds;
+        _breaches[index] = now + DoorClasses.BreachAlignmentSeconds + holdSeconds;
         (DoorState state, int revision, double? until) = Get(index);
         _states[index] = (state, revision + 1, until);
         return true;

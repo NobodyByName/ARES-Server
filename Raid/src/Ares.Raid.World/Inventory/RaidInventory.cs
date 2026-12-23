@@ -17,6 +17,7 @@ public sealed partial class RaidInventory
     private readonly Queue<ContainerItem> _dropped = new();
     private readonly Dictionary<Guid, InventoryItem> _brought = [];
     private readonly ContainerItem? _augment;
+    private readonly bool _lighterWeapons;
 
     // Container count before the open world container and the mod containers its opening added.
     private int _countBeforeOpen;
@@ -24,12 +25,17 @@ public sealed partial class RaidInventory
     // Maximum durability of an item new in this raid: Host stores durability as a fraction of a maximum of 1.
     private const double NewItemMaxDurability = 1.0;
 
+    // What a weapon in a weapon slot weighs with the skill for it, its mods and rounds included.
+    private const double LighterWeaponShare = 0.5;
+
     /// <summary>Prepares the selected frame, preserving carried item identities and amounts.</summary>
     /// <param name="items">The raid's item rules.</param>
     /// <param name="loadout">The frozen loadout accepted by this raid.</param>
-    public RaidInventory(RaidItems items, PlayerLoadout loadout)
+    /// <param name="lighterWeapons">Whether the player has the skill that halves the weight of the weapons in hand.</param>
+    public RaidInventory(RaidItems items, PlayerLoadout loadout, bool lighterWeapons = false)
     {
         Items = items ?? throw new ArgumentNullException(nameof(items));
+        _lighterWeapons = lighterWeapons;
         ArgumentNullException.ThrowIfNull(loadout);
         LoadoutDefinitions rules = items.Definitions;
         IReadOnlyDictionary<long, ItemDescription> definitions = rules.ByAsset;
@@ -196,10 +202,26 @@ public sealed partial class RaidInventory
     /// <summary>
     /// Current carried weight, counting stack amounts, chambered rounds and the mods installed in carried weapons, and
     /// excluding the equipped augment. The mods of a weapon that left the inventory do not count, although its mod
-    /// container keeps them.
+    /// container keeps them. The weapons in the two weapon slots count half for a player with the skill for it.
     /// </summary>
-    public double Weight => _handles.Values.SelectMany(handle => Containers[handle].Items).OfType<ContainerItem>()
-        .SelectMany(item => InstalledMods(item).Prepend(item))
+    public double Weight
+    {
+        get
+        {
+            double carried = _handles.Values.SelectMany(handle => Containers[handle].Items).OfType<ContainerItem>().Sum(WeightOf);
+            if (!_lighterWeapons)
+            {
+                return carried;
+            }
+
+            IReadOnlyList<ContainerItem?> loadout = Containers[Loadout].Items;
+            ContainerItem?[] weapons = [loadout[InventoryBlackboard.Firearm1Slot], loadout[InventoryBlackboard.Firearm2Slot]];
+            return carried - ((1 - LighterWeaponShare) * weapons.OfType<ContainerItem>().Sum(WeightOf));
+        }
+    }
+
+    // What a carried item weighs with its installed mods and chambered rounds.
+    private double WeightOf(ContainerItem carried) => InstalledMods(carried).Prepend(carried)
         .Sum(item => (_unitWeights[item.AssetIndex] * item.Amount)
             + (item.AmmoInClip > 0 && Items.Traits.Of(item.AssetIndex).Ammunition is { } ammo ? item.AmmoInClip * Items.UnitWeights[checked((ushort)ammo)] : 0));
 
@@ -367,9 +389,10 @@ public sealed partial class RaidInventory
     /// <param name="fixedId">
     /// The id the world names the container by, past the ids of the player's own; its place among them when omitted.
     /// </param>
+    /// <param name="revealTime">Time each hidden slot takes to show; <see cref="ItemRevealTime.Default"/> when omitted.</param>
     /// <returns>The container id the player sees.</returns>
     public int OpenWorldContainer(IReadOnlyList<ContainerItem?> items, IReadOnlyDictionary<ushort, double> unitWeights,
-        IReadOnlyList<ItemSearchStatus>? searchStatuses = null, int? fixedId = null)
+        IReadOnlyList<ItemSearchStatus>? searchStatuses = null, int? fixedId = null, ItemRevealTime? revealTime = null)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(unitWeights);
@@ -397,6 +420,7 @@ public sealed partial class RaidInventory
         Containers = containers.AsReadOnly();
         OpenLoot = id;
         _worldContainerId = fixedId;
+        _revealTime = revealTime ?? ItemRevealTime.Default;
         Version++;
         Blackboard = EncodeContainers(Version);
         return fixedId ?? id;

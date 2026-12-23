@@ -114,6 +114,25 @@ public sealed class ArcWreckLootTests
         Assert.All(scene.Players, player => Assert.Contains(player.Sent, bunch => bunch.Channel == scene.Channel(player) && bunch.CloseReason == Bunches.Destroyed));
     }
 
+    [Theory]
+    [InlineData(0.5)]
+    [InlineData(1)]
+    public void Everyone_hears_a_wreck_searched_as_loud_as_its_player_searches(double volume)
+    {
+        Scene scene = new(Arcs.Wasp);
+        scene.First.Member.LootReveal = new LootRevealModifiers(Volume: volume);
+        scene.Clear();
+        scene.Press(scene.First);
+        scene.RunUntil(() => scene.First.Member.Inventory.OpenLoot is not null, 2);
+        scene.Run(Tick);
+        Assert.All(scene.Players, player =>
+        {
+            double[] volumes = [.. Blocks(scene, player).Where(block => block.Guid == scene.Arc.ItemContainer).Select(block => ArcItemContainer.ReadSoundBlock(block.Content).Volume)];
+            Assert.NotEmpty(volumes);
+            Assert.All(volumes, heard => Assert.Equal(volume, heard));
+        });
+    }
+
     [Fact]
     public void One_player_at_a_time_searches_a_wreck_and_the_next_reveals_what_was_left_on_their_own()
     {

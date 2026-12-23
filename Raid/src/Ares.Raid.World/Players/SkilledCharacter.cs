@@ -58,4 +58,39 @@ public static class SkilledCharacter
         FallDamageModifiers none = FallDamageModifiers.None;
         return none with { DamageMultiplier = skills.Value(GameNames.SkillTags.FallDamage) ?? none.DamageMultiplier };
     }
+
+    /// <summary>How the character searches containers.</summary>
+    /// <param name="skills">The player's skills.</param>
+    /// <returns>The search modifiers.</returns>
+    public static LootRevealModifiers Searches(CharacterSkills skills)
+    {
+        ArgumentNullException.ThrowIfNull(skills);
+        LootRevealModifiers none = new();
+        return new LootRevealModifiers(
+            skills.Value(GameNames.SkillTags.LootRevealDuration) ?? none.DurationMultiplier,
+            skills.Value(GameNames.SkillTags.DoubleLootReveal) ?? none.DoubleRevealChance,
+            skills.Value(GameNames.SkillTags.LootingNoise) ?? none.Volume);
+    }
+
+    /// <summary>How long the character holds a breach (an interaction that needs the raider tool).</summary>
+    /// <param name="skills">The player's skills.</param>
+    /// <param name="holdSeconds">The interaction's own hold.</param>
+    /// <returns>The hold in seconds.</returns>
+    public static double BreachSeconds(CharacterSkills skills, double holdSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(skills);
+        return holdSeconds * (skills.Value(GameNames.SkillTags.BreachDuration) ?? 1);
+    }
+
+    /// <summary>What the character takes and loses while it is downed.</summary>
+    /// <param name="skills">The player's skills.</param>
+    /// <returns>The downed modifiers.</returns>
+    public static DownedModifiers Downed(CharacterSkills skills)
+    {
+        ArgumentNullException.ThrowIfNull(skills);
+        DownedModifiers none = new();
+        return new DownedModifiers(
+            skills.Value(GameNames.SkillTags.DownedDamage) ?? none.DamageMultiplier,
+            skills.Attribute(PropertyNames.DbnoBleedRateHealthPerSecond, none.BleedRate));
+    }
 }

@@ -1,4 +1,5 @@
 using Ares.Common.Game.Players;
+using Ares.Common.Game.Skills;
 using Ares.Raid.Tests.World.Movement;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
@@ -15,6 +16,7 @@ using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.Skills;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
@@ -89,6 +91,40 @@ public sealed class PlayerDownedTests
         Assert.False(vitals.Revive());
         Assert.Equal(0, vitals.Heal(10));
         Assert.Single(deaths);
+    }
+
+    [Fact]
+    public void The_downed_skills_lower_the_damage_and_the_bleed_of_a_downed_raider_only()
+    {
+        (PlayerVitals plain, double[] plainClock) = Vitals(lethal: true);
+        (PlayerVitals skilled, double[] clock) = Vitals(lethal: true, new DownedModifiers(DamageMultiplier: 0.5, BleedRate: 0.75));
+
+        // Before going down a hit takes as much as without the skills.
+        PlayerHit hurt = new(ArcDamageType.ArmorBypass, 40, ArmorZone.Body);
+        plain.ApplyDamage(hurt);
+        skilled.ApplyDamage(hurt);
+        Assert.Equal(plain.MaxHealth - 40, skilled.Health, 6);
+        Assert.Equal(plain.Health, skilled.Health);
+
+        PlayerHit lethal = new(ArcDamageType.ArmorBypass, 60, ArmorZone.Body);
+        plain.ApplyDamage(lethal);
+        skilled.ApplyDamage(lethal);
+        Assert.True(plain.IsDbno && skilled.IsDbno);
+
+        // Downed, the same hit takes half, and the bleed three quarters.
+        plainClock[0] = clock[0] = DownedAt + 0.5;
+        plain.ApplyDamage(new PlayerHit(ArcDamageType.ArmorBypass, 20, ArmorZone.Body));
+        PlayerDamageOutcome taken = skilled.ApplyDamage(new PlayerHit(ArcDamageType.ArmorBypass, 20, ArmorZone.Body));
+        Assert.Equal(plain.DbnoMaxHealth - 20, plain.DbnoHealth, 6);
+        Assert.Equal(skilled.DbnoMaxHealth - 10, skilled.DbnoHealth, 6);
+        Assert.Equal(10, taken.RawDamage, 6);
+
+        double after = DownedAt + (4 * TestGameData.Data.PlayerDowned.BleedEffect.Period);
+        plain.Advance(after);
+        skilled.Advance(after);
+        double bled = plain.DbnoMaxHealth - 20 - plain.DbnoHealth;
+        Assert.True(bled > 0);
+        Assert.Equal(bled * 0.75, skilled.DbnoMaxHealth - 10 - skilled.DbnoHealth, 5);
     }
 
     [Fact]
@@ -470,10 +506,41 @@ public sealed class PlayerDownedTests
             session.Raid.DoorStates.Buttons(barricaded.Index));
     }
 
-    // A possessed player past the spawn-in effect, with its abilities granted.
-    private static (ScriptedPlayer Session, double At, uint Frame) Ready()
+    [Fact]
+    public void The_breach_skill_opens_a_barricaded_door_sooner()
     {
-        ScriptedPlayer session = new(loadout: InventoryTests.StandardLoadout());
+        CharacterSkillDefinition skill = PlayerSkillTests.Skill(GameNames.SkillTags.BreachDuration);
+        double shorter = DoorClasses.BreachHoldSeconds * skill.LevelValues[^1];
+        Assert.False(OpensAfter(shorter - 0.2, PlayerSkillTests.Highest(skill)));
+        Assert.True(OpensAfter(shorter + 0.2, PlayerSkillTests.Highest(skill)));
+        Assert.False(OpensAfter(DoorClasses.BreachHoldSeconds - 0.2));
+        Assert.True(OpensAfter(DoorClasses.BreachHoldSeconds + 0.2));
+        return;
+
+        // Whether a held breach is over this long after the character is lined up.
+        static bool OpensAfter(double hold, params SkillRank[] skills)
+        {
+            (ScriptedPlayer session, double at, uint frame) = Ready(skills);
+            Door barricaded = session.Raid.Doors.Doors.First(door => TestGameData.Dam.Doors[door.Index].StartAsSealed);
+            session.ReportVisible((barricaded.Cell, true, false));
+            foreach (double later in (double[])[121.0, 121.5, 122.0, 122.5, 123.0])
+            {
+                session.Service(at = Math.Max(at + 0.1, later));
+            }
+
+            session.Input(frame, frame + 3, barricaded.Breach, position: session.Member.Spawn.Location);
+            session.Service(at += 0.1);
+            Assert.True(session.Raid.DoorStates.Breaching(barricaded.Index));
+            session.Input(frame + 3, frame + 6, focus: barricaded.Breach, position: session.Member.Spawn.Location);
+            session.Service(at + DoorClasses.BreachAlignmentSeconds + hold);
+            return !session.Raid.DoorStates.Breaching(barricaded.Index);
+        }
+    }
+
+    // A possessed player past the spawn-in effect, with its abilities granted.
+    private static (ScriptedPlayer Session, double At, uint Frame) Ready(params SkillRank[] skills)
+    {
+        ScriptedPlayer session = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
         session.Possess();
         (uint frame, double at) = session.Settle(30, 100);
         for (int step = 0; step < 10; step++)
@@ -533,12 +600,12 @@ public sealed class PlayerDownedTests
     }
 
     // Vitals without a shield, with the real downed settings and a world clock the test sets (at the downing time).
-    private static (PlayerVitals Vitals, double[] Clock) Vitals(bool lethal)
+    private static (PlayerVitals Vitals, double[] Clock) Vitals(bool lethal, DownedModifiers? modifiers = null)
     {
         double[] clock = [DownedAt];
         RaidInventory inventory = new(TestGameData.Items, InventoryTests.StandardLoadout());
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = lethal }, inventory,
-            TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+            TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0], modifiers);
         return (vitals, clock);
     }
 

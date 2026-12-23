@@ -101,7 +101,7 @@ internal sealed class PlayerWreckLoot
         {
             _press = null;
             if (player is { InteractionRunning: false, Member.Inventory.OpenLoot: null } && DistanceTo(player, press.Arc) <= MaxPressDistance
-                && raid.Arcs.WreckSearchable(press.Arc) && loot.TryHold(press.Arc.Index, player.Member.Id))
+                && raid.Arcs.WreckSearchable(press.Arc) && loot.TryHold(press.Arc.Index, player.Member.Id, player.Member.LootReveal.Volume))
             {
                 double requested = raid.WorldSeconds(now);
                 _search = (press.Arc, press.Frame, requested, now + loot.Settings.OpenSeconds);
@@ -204,7 +204,8 @@ internal sealed class PlayerWreckLoot
         IReadOnlyList<ContainerItem?> items = loot.Items(arc.Index);
         IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(arc.Index, items, now, loot.ViewOf(arc.Index).Searched ? 0 : loot.Settings.RevealDelaySeconds,
             player.Member.LootReveal.DurationMultiplier);
-        player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, ArcWreckLoot.ContainerId(arc.Index, raid.Arcs.SearchedPartId(arc)));
+        player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, ArcWreckLoot.ContainerId(arc.Index, raid.Arcs.SearchedPartId(arc)),
+            _reveal.Interval);
         loot.Open(arc.Index, raid.WorldSeconds(now));
         loot.SetSound(arc.Index, _reveal.Sound(now));
         _open = arc;

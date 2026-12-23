@@ -106,8 +106,9 @@ public sealed partial class WorldState
     /// <param name="player">The dead player.</param>
     /// <param name="containerId">Id of the open container among the looting player's containers; null leaves it as it was.</param>
     /// <param name="sound">The container's sound.</param>
+    /// <param name="volume">How loud the looting player searches (<see cref="LootRevealModifiers.Volume"/>).</param>
     /// <returns>The item container's content.</returns>
-    public StableSubobjectContent BodyContainerContent(WorldPlayer player, int? containerId, ItemContainerSoundState sound)
+    public StableSubobjectContent BodyContainerContent(WorldPlayer player, int? containerId, ItemContainerSoundState sound, double volume = 1)
     {
         const string SoundState = $"{PropertyNames.SoundData}.{PropertyNames.SoundState}";
         Dictionary<string, object?> values = containerId is { } id
@@ -118,6 +119,11 @@ public sealed partial class WorldState
                 [$"{PropertyNames.Content}.{PropertyNames.Revision}"] = (ushort)0,
             }
             : new Dictionary<string, object?> { [SoundState] = (ulong)sound };
+        if (!volume.Equals(1))
+        {
+            values[$"{PropertyNames.SoundData}.{PropertyNames.VolumeMultiplier}"] = volume;
+        }
+
         return new StableSubobjectContent(BodyContainerOf(player), Replication.Encode(ClassPaths.ItemContainerComponent, values, Objects([])));
     }
 }

@@ -3,6 +3,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Net.Replication;
 
@@ -28,10 +29,12 @@ public sealed class RaidPlayer
         Loadout = loadout;
         Profiles = profiles;
         Spawn = spawn;
-        Inventory = new RaidInventory(gameData.Items, loadout);
         Skills = new CharacterSkills(gameData.Data, gameData.Skills, loadout.Skills);
+        Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance));
         Stamina = SkilledCharacter.Stamina(Skills);
-        Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime);
+        LootReveal = SkilledCharacter.Searches(Skills);
+        Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime,
+            SkilledCharacter.Downed(Skills));
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
@@ -92,8 +95,8 @@ public sealed class RaidPlayer
     /// <summary>The experience the player earns in the raid, until their raid ends (<see cref="End"/>).</summary>
     public PlayerExperience Experience { get; }
 
-    /// <summary>How the player's character searches containers; the defaults until character skills apply.</summary>
-    public LootRevealModifiers LootReveal { get; set; } = new();
+    /// <summary>How the player's character searches containers, from its skills.</summary>
+    public LootRevealModifiers LootReveal { get; set; }
 
     /// <summary>
     /// The stamina attributes and skill values of the player's character, from its skills. A change takes effect on the

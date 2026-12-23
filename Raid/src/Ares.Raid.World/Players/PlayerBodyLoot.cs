@@ -172,14 +172,14 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
         RaidWorld raid = player.Raid;
         IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(owner.Id, body.Items, now, LootInteractionDefaults.OpenDelaySeconds,
             player.Member.LootReveal.DurationMultiplier);
-        int id = player.Member.Inventory.OpenWorldContainer(body.Items, raid.GameData.Items.UnitWeights, statuses);
+        int id = player.Member.Inventory.OpenWorldContainer(body.Items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval);
         _open = (owner.Id, id);
         _sound = _reveal.Sound(now);
         Opens++;
         DownedInteractions interactions = raid.State.DownedInteractionsOf(dead);
         sender.Queue(Bunches.Actor(PawnChannel(raid, owner), writer =>
         {
-            raid.State.BodyContainerContent(dead, id, _sound).Write(writer);
+            raid.State.BodyContainerContent(dead, id, _sound, player.Member.LootReveal.Volume).Write(writer);
             raid.State.DownedInteractionContent(interactions.Loot, true, CurrentInteractionState.Ongoing).Write(writer);
         }));
         sender.Queue(Bunches.Actor(ChannelLayout.Pawn,
@@ -204,7 +204,7 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
         }
 
         _sound = sound;
-        sender.Queue(Bunches.Actor(PawnChannel(raid, owner), raid.State.BodyContainerContent(dead, null, sound).Write));
+        sender.Queue(Bunches.Actor(PawnChannel(raid, owner), raid.State.BodyContainerContent(dead, null, sound, player.Member.LootReveal.Volume).Write));
     }
 
     /// <summary>
@@ -244,7 +244,7 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
         {
             sender.Queue(Bunches.Actor(PawnChannel(raid, owner), writer =>
             {
-                raid.State.BodyContainerContent(dead, null, ItemContainerSoundState.None).Write(writer);
+                raid.State.BodyContainerContent(dead, null, ItemContainerSoundState.None, player.Member.LootReveal.Volume).Write(writer);
                 raid.State.DownedInteractionContent(interactions.Loot, true, CurrentInteractionState.Idle).Write(writer);
             }));
         }

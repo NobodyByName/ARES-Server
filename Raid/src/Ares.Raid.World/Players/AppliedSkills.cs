@@ -61,6 +61,18 @@ public sealed class AppliedSkills
         GameNames.SkillTags.FallDamage,
         GameNames.SkillTags.RecoveryRollHeight,
         GameNames.SkillTags.FallRecoveryDuration,
+
+        // Searches and breaches. Clients play a breach as loud as the frames' skills say, and ARCs hear it as before.
+        GameNames.SkillTags.LootRevealDuration,
+        GameNames.SkillTags.DoubleLootReveal,
+        GameNames.SkillTags.LootingNoise,
+        GameNames.SkillTags.BreachDuration,
+        GameNames.SkillTags.BreachVolume,
+
+        // Downed characters, and the carried weight.
+        GameNames.SkillTags.DownedDamage,
+        GameNames.SkillTags.DownedBleedRate,
+        GameNames.SkillTags.ReducedWeaponEncumbrance,
     ];
 
     /// <summary>Whether Raid acts on <paramref name="skill"/>.</summary>

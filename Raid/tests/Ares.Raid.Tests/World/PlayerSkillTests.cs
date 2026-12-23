@@ -1,5 +1,7 @@
 using Ares.Common.Game;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Skills;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -96,32 +98,75 @@ public sealed class PlayerSkillTests
     }
 
     [Fact]
+    public void The_search_breach_and_downed_skills_change_how_the_character_does_them()
+    {
+        RaidPlayer skilled = Ready(out _, out _, EverySkill).Member;
+        Assert.Equal(
+            new LootRevealModifiers(Skill(GameNames.SkillTags.LootRevealDuration).LevelValues[^1], Skill(GameNames.SkillTags.DoubleLootReveal).LevelValues[^1],
+                Skill(GameNames.SkillTags.LootingNoise).LevelValues[^1]),
+            skilled.LootReveal);
+        Assert.Equal(10 * Skill(GameNames.SkillTags.BreachDuration).LevelValues[^1], SkilledCharacter.BreachSeconds(skilled.Skills, 10));
+        DownedModifiers downed = SkilledCharacter.Downed(skilled.Skills);
+        Assert.Equal(Skill(GameNames.SkillTags.DownedDamage).LevelValues[^1], downed.DamageMultiplier);
+        Assert.Equal(Skill(GameNames.SkillTags.DownedBleedRate).LevelValues[^1], downed.BleedRate, 6);
+
+        RaidPlayer unskilled = Ready(out _, out _).Member;
+        Assert.Equal(new LootRevealModifiers(), unskilled.LootReveal);
+        Assert.Equal(10, SkilledCharacter.BreachSeconds(unskilled.Skills, 10));
+        Assert.Equal(new DownedModifiers(), SkilledCharacter.Downed(unskilled.Skills));
+    }
+
+    [Fact]
+    public void The_weapon_weight_skill_halves_the_weapons_in_the_weapon_slots_only()
+    {
+        PlayerLoadout loadout = WeaponTests.WithWeapons();
+        RaidInventory plain = new(TestGameData.Items, loadout);
+        RaidInventory lighter = new(TestGameData.Items, loadout, lighterWeapons: true);
+        ContainerItem weapon = lighter.Containers[lighter.Loadout].Items[InventoryBlackboard.Firearm1Slot]!;
+        double heavy = plain.Weight;
+        double round = weapon.AmmoInClip * TestGameData.Items.UnitWeights[(ushort)TestGameData.Items.HeavyAmmo.UsableIndex];
+        double saved = (TestGameData.Items.UnitWeights[weapon.AssetIndex] + round) / 2;
+        Assert.True(saved > 0);
+        Assert.Equal(heavy - saved, lighter.Weight, 6);
+
+        // In the backpack the weapon weighs all of itself again.
+        int free = Enumerable.Range(0, lighter.Containers[lighter.Backpack].Items.Count).First(slot => lighter.Containers[lighter.Backpack].Items[slot] is null);
+        Assert.True(lighter.Apply(ShieldTests.Swap(lighter.Loadout, InventoryBlackboard.Firearm1Slot, lighter.Backpack, free)));
+        Assert.Equal(heavy, lighter.Weight, 6);
+
+        // A raider with the skill gets the lighter weapons.
+        ScriptedPlayer session = new(loadout: loadout with { Skills = [Highest(Skill(GameNames.SkillTags.ReducedWeaponEncumbrance))] });
+        Assert.Equal(heavy - saved, session.Member.Inventory.Weight, 6);
+        Assert.Equal(heavy, new ScriptedPlayer(loadout: loadout).Member.Inventory.Weight, 6);
+    }
+
+    [Fact]
     public void The_movement_and_fall_skills_change_how_the_character_moves_and_lands()
     {
         CharacterSkills skills = Ready(out _, out _, EverySkill).Member.Skills;
         Assert.Equal(
             new MovementSkills
             {
-                CrouchSpeedMultiplier = Highest(GameNames.SkillTags.CrouchMovementSpeed),
+                CrouchSpeedMultiplier = HighestValue(GameNames.SkillTags.CrouchMovementSpeed),
                 EncumberedSprinting = true,
-                EncumberedMoveSpeedMultiplier = Highest(GameNames.SkillTags.EncumberedMoveSpeed),
-                SprintBurstSeconds = Highest(GameNames.SkillTags.SprintBoostDuration),
-                SlideFrictionMultiplier = Highest(GameNames.SkillTags.SlideFriction),
-                ClimbSpeedMultiplier = Highest(GameNames.SkillTags.ClimbSpeed),
-                CrawlSpeedMultiplier = Highest(GameNames.SkillTags.DownedMovementSpeed),
+                EncumberedMoveSpeedMultiplier = HighestValue(GameNames.SkillTags.EncumberedMoveSpeed),
+                SprintBurstSeconds = HighestValue(GameNames.SkillTags.SprintBoostDuration),
+                SlideFrictionMultiplier = HighestValue(GameNames.SkillTags.SlideFriction),
+                ClimbSpeedMultiplier = HighestValue(GameNames.SkillTags.ClimbSpeed),
+                CrawlSpeedMultiplier = HighestValue(GameNames.SkillTags.DownedMovementSpeed),
                 QuickRoll = true,
-                RecoveryRollHeightAddend = Highest(GameNames.SkillTags.RecoveryRollHeight),
+                RecoveryRollHeightAddend = HighestValue(GameNames.SkillTags.RecoveryRollHeight),
                 FastLandingRecovery = true,
             },
             SkilledCharacter.Movement(skills));
-        Assert.Equal(FallDamageModifiers.None with { DamageMultiplier = Highest(GameNames.SkillTags.FallDamage) }, SkilledCharacter.Falls(skills));
+        Assert.Equal(FallDamageModifiers.None with { DamageMultiplier = HighestValue(GameNames.SkillTags.FallDamage) }, SkilledCharacter.Falls(skills));
 
         CharacterSkills none = Ready(out _, out _).Member.Skills;
         Assert.Equal(MovementSkills.None, SkilledCharacter.Movement(none));
         Assert.Equal(FallDamageModifiers.None, SkilledCharacter.Falls(none));
         return;
 
-        static double Highest(string tag) => Skill(tag).LevelValues[^1];
+        static double HighestValue(string tag) => Skill(tag).LevelValues[^1];
     }
 
     [Fact]

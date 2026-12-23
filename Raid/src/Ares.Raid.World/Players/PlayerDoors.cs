@@ -100,6 +100,7 @@ internal sealed class PlayerDoors : IPlayerFamily
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
     {
         RaidWorld raid = player.Raid;
+        double breachHold = SkilledCharacter.BreachSeconds(player.Member.Skills, DoorClasses.BreachHoldSeconds);
         if (raid.Doors.ByBreach(request.Target) is not null)
         {
             _breachRequests[request.Request] = _breachRequests.GetValueOrDefault(request.Request) + 1;
@@ -122,7 +123,7 @@ internal sealed class PlayerDoors : IPlayerFamily
             double started = pressed + InteractionMovementParameters.DoorButtonAlignmentSeconds;
             player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, pressed, pressed, started, 0), started);
         }
-        else if (BreachableDoor(player, request.Target) is { } barricaded && raid.DoorStates.StartBreach(barricaded.Index, now))
+        else if (BreachableDoor(player, request.Target) is { } barricaded && raid.DoorStates.StartBreach(barricaded.Index, now, breachHold))
         {
             Breaches++;
             _breach = (barricaded.Index, request.Frame);
@@ -130,7 +131,7 @@ internal sealed class PlayerDoors : IPlayerFamily
             double pressed = raid.WorldSeconds(now);
             player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, pressed, pressed, pressed + DoorClasses.BreachAlignmentSeconds, 0,
                 Immobilizes: true), null, InteractNodeSource.Of(raid.GameData.Data, raid.GameData.Data.Names.DoorBreachAnimation.Path, null, 0,
-                DoorClasses.BreachAlignmentSeconds, DoorClasses.BreachHoldSeconds, restages: false));
+                DoorClasses.BreachAlignmentSeconds, breachHold, restages: false));
         }
         else if (UnlockableDoor(player, request.Target) is { } locked && Unlock(player, locked, request.Frame))
         {

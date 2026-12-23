@@ -40,7 +40,7 @@ public sealed class ArcWreckContainerTests
     {
         ActorContentBlock block = ArcItemContainer.SoundBlock(sound, 13716, 0);
         Assert.Equal((payload, bits, false), (Convert.ToHexStringLower(block.Payload), block.PayloadBits, block.HasRepLayout));
-        Assert.Equal((sound, ComponentOrStyle.Style(13716)), ArcItemContainer.ReadSoundBlock(block));
-        Assert.Equal((sound, ComponentOrStyle.Style(15974, 3)), ArcItemContainer.ReadSoundBlock(ArcItemContainer.SoundBlock(sound, 15974, 3)));
+        Assert.Equal((sound, ComponentOrStyle.Style(13716), ArcItemContainer.FullVolume), ArcItemContainer.ReadSoundBlock(block));
+        Assert.Equal((sound, ComponentOrStyle.Style(15974, 3), 0.5), ArcItemContainer.ReadSoundBlock(ArcItemContainer.SoundBlock(sound, 15974, 3, 0.5)));
     }
 }

@@ -117,7 +117,7 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
             Values =
             [
                 .. current,
-                new PendulumIntegerValue(InventoryBlackboard.RevealTimeField, RevealTimeValue(revealTime ?? ItemRevealTime.Default, fields)),
+                new PendulumIntegerValue(InventoryBlackboard.RevealTimeField, (revealTime ?? ItemRevealTime.Default).Quantized),
                 new PendulumIntegerValue(InventoryBlackboard.ContainerCountField, (ulong)containers.Count),
                 new PendulumIntegerValue(InventoryBlackboard.SlotCountField, (ulong)slotCount),
                 new PendulumIntegerValue(InventoryBlackboard.DirtyCountField, (ushort)(dirtyCount ?? mutation)),
@@ -167,11 +167,6 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
 
         return values;
     }
-
-    // The default reveal time is the field's default value, the only encoding known.
-    private static ulong RevealTimeValue(ItemRevealTime revealTime, IReadOnlyList<PendulumField> fields) => revealTime == ItemRevealTime.Default
-        ? ((PendulumScalarField)fields[InventoryBlackboard.RevealTimeField]).Default
-        : throw new InvalidPacketException("Reveal time outside the container encoding range");
 
     private static ulong Signed(int value) => (uint)value ^ 0x80000000U;
 }

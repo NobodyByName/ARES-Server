@@ -51,6 +51,7 @@ public sealed partial class PlayerVitals
 {
     private readonly PlayerDownedDefinition? _downedData;
     private readonly PlayerDownedSettings _downedSettings;
+    private readonly DownedModifiers _downedModifiers;
     private readonly Func<double>? _clock;
     private PlayerDownedState? _downed;
     private double _time;
@@ -242,7 +243,7 @@ public sealed partial class PlayerVitals
 
     private void GoDown(double at, double dbnoHealth, PlayerDeathCause cause, long? attacker = null)
     {
-        _downed = new PlayerDownedState(_downedData!, _downedSettings, at, dbnoHealth);
+        _downed = new PlayerDownedState(_downedData!, _downedSettings, at, dbnoHealth, _downedModifiers.BleedRate);
         DbnoHealth = _downed.DbnoHealth;
         DownedAt = at;
         DownedCause = cause;

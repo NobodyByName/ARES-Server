@@ -41,9 +41,10 @@ public sealed partial class PlayerVitals
     /// <param name="downed">The character's downed and death settings from the game data; without them it never goes down.</param>
     /// <param name="downedSettings">The downed rules the game files do not hold; the official ones by default.</param>
     /// <param name="clock">The raid's world time in seconds, which damage and crawling are timed by; without it they happen at the latest time given to <see cref="Advance"/>.</param>
+    /// <param name="downedModifiers">What the character's skills change while it is downed; nothing by default.</param>
     /// <exception cref="ArgumentOutOfRangeException">A base value is not a positive finite number.</exception>
     public PlayerVitals(PlayerBaseVitals baseVitals, PlayerDamageRules rules, RaidInventory inventory, PlayerDownedDefinition? downed = null,
-        PlayerDownedSettings? downedSettings = null, Func<double>? clock = null)
+        PlayerDownedSettings? downedSettings = null, Func<double>? clock = null, DownedModifiers? downedModifiers = null)
     {
         ArgumentNullException.ThrowIfNull(baseVitals);
         _rules = rules ?? throw new ArgumentNullException(nameof(rules));
@@ -51,6 +52,7 @@ public sealed partial class PlayerVitals
         _downedData = downed;
         _downedSettings = downedSettings ?? PlayerDownedSettings.Default;
         _clock = clock;
+        _downedModifiers = downedModifiers ?? new DownedModifiers();
         MaxHealth = Positive(baseVitals.MaxHealth, nameof(baseVitals));
         DbnoMaxHealth = Positive(baseVitals.DbnoMaxHealth, nameof(baseVitals));
         Health = MaxHealth;
@@ -74,7 +76,6 @@ public sealed partial class PlayerVitals
 
     /// <summary>Whether the character has its maximum health.</summary>
     public bool IsFullHealth => Health >= MaxHealth;
-
     /// <summary>Whether a shield with positive durability is equipped.</summary>
     public bool HasShield => _inventory.ShieldType is not null;
 
@@ -115,7 +116,10 @@ public sealed partial class PlayerVitals
             return new PlayerDamageOutcome(dominant, 0, 0, 0, Health, Health, false, shield.Health, shield.Health, 0);
         }
 
-        PlayerDamageOutcome outcome = PlayerDamageCalculator.Damage(_rules, hit, shield, Health);
+        PlayerHit dealt = IsDbno && !_downedModifiers.DamageMultiplier.Equals(1)
+            ? hit with { Damage = [.. hit.Damage.Select(part => part with { Amount = part.Amount * _downedModifiers.DamageMultiplier })] }
+            : hit;
+        PlayerDamageOutcome outcome = PlayerDamageCalculator.Damage(_rules, dealt, shield, Health);
         bool changed = !outcome.CurrentHealth.Equals(Health);
         Health = outcome.CurrentHealth;
         if (outcome.ShieldDamage > 0)

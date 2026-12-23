@@ -14,10 +14,13 @@ public sealed partial class RaidInventory
 
     private int? _worldContainerId;
 
+    // How long each reveal takes in the container opened last.
+    private ItemRevealTime _revealTime = ItemRevealTime.Default;
+
     // The set as the client sees it.
     private PendulumVariable EncodeContainers(uint mutation, uint? dirtyCount = null) => _worldContainerId is { } id && OpenLoot is { } open
-        ? ItemContainerState.Encode([.. Containers.Select(container => container.Id == open ? container with { Id = id } : container)], mutation, id, dirtyCount: dirtyCount)
-        : ItemContainerState.Encode(Containers, mutation, OpenLoot, dirtyCount: dirtyCount);
+        ? ItemContainerState.Encode([.. Containers.Select(container => container.Id == open ? container with { Id = id } : container)], mutation, id, _revealTime, dirtyCount)
+        : ItemContainerState.Encode(Containers, mutation, OpenLoot, _revealTime, dirtyCount);
 
     // A client's request with the container ids of this set.
     private InventoryCommand Resolve(InventoryCommand command)

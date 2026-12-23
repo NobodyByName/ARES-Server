@@ -90,21 +90,22 @@ public sealed class ArcWreckLoot(ArcLootSettings settings, int seed)
 
     /// <summary>Every sound a wreck's search made so far, oldest first; the last one plays now.</summary>
     /// <param name="arc">Index of the ARC.</param>
-    /// <returns>The sounds.</returns>
-    public IReadOnlyList<ItemContainerSoundState> Sounds(int arc) => _wrecks.TryGetValue(arc, out Wreck? wreck) ? wreck.Sounds : [];
+    /// <returns>The sounds, each with its volume.</returns>
+    public IReadOnlyList<(ItemContainerSoundState State, double Volume)> Sounds(int arc) => _wrecks.TryGetValue(arc, out Wreck? wreck) ? wreck.Sounds : [];
 
     /// <summary>A player starts to search a wreck; nobody else may until they are done.</summary>
     /// <param name="arc">Index of the ARC.</param>
     /// <param name="player">The player's user id.</param>
+    /// <param name="volume">How loud the player searches (<see cref="Players.LootRevealModifiers.Volume"/>).</param>
     /// <returns>False when another player holds it or it is empty.</returns>
-    public bool TryHold(int arc, long player)
+    public bool TryHold(int arc, long player, double volume = 1)
     {
         if (!Settings.Enabled || !_wrecks.TryGetValue(arc, out Wreck? wreck) || wreck.Emptied || (wreck.Holder is { } holder && holder != player))
         {
             return false;
         }
 
-        wreck.Holder = player;
+        (wreck.Holder, wreck.Volume) = (player, volume);
         return true;
     }
 
@@ -127,9 +128,9 @@ public sealed class ArcWreckLoot(ArcLootSettings settings, int seed)
     {
         Wreck wreck = _wrecks[arc];
         wreck.Searched |= sound == ItemContainerSoundState.OpenedSearching;
-        if ((wreck.Sounds.Count == 0 ? ItemContainerSoundState.None : wreck.Sounds[^1]) != sound)
+        if ((wreck.Sounds.Count == 0 ? ItemContainerSoundState.None : wreck.Sounds[^1].State) != sound)
         {
-            wreck.Sounds.Add(sound);
+            wreck.Sounds.Add((sound, wreck.Volume));
         }
     }
 
@@ -209,6 +210,9 @@ public sealed class ArcWreckLoot(ArcLootSettings settings, int seed)
 
         public bool Emptied { get; set; }
 
-        public List<ItemContainerSoundState> Sounds { get; } = [];
+        // How loud its latest holder searches.
+        public double Volume { get; set; } = 1;
+
+        public List<(ItemContainerSoundState State, double Volume)> Sounds { get; } = [];
     }
 }

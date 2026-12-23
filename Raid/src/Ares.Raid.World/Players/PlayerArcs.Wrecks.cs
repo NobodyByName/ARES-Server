@@ -63,11 +63,11 @@ internal sealed partial class PlayerArcs
     // A wreck's search as this client shows it already once it has its death: what it stands at, and the sound playing.
     private static ArcLink WithSearch(WorldArcs arcs, WorldArc arc, ArcLink link)
     {
-        IReadOnlyList<ItemContainerSoundState> sounds = arcs.WreckLoot?.Sounds(arc.Index) ?? [];
+        IReadOnlyList<(ItemContainerSoundState State, double Volume)> sounds = arcs.WreckLoot?.Sounds(arc.Index) ?? [];
         return link with
         {
             Search = arcs.WreckLoot?.ViewOf(arc.Index) ?? ArcWreckView.Untouched,
-            Sounds = sounds.Count == 0 || sounds[^1] == ItemContainerSoundState.None ? sounds.Count : sounds.Count - 1,
+            Sounds = sounds.Count == 0 || sounds[^1].State == ItemContainerSoundState.None ? sounds.Count : sounds.Count - 1,
         };
     }
 
@@ -80,7 +80,7 @@ internal sealed partial class PlayerArcs
         }
 
         ArcWreckView view = loot.ViewOf(arc.Index);
-        IReadOnlyList<ItemContainerSoundState> sounds = loot.Sounds(arc.Index);
+        IReadOnlyList<(ItemContainerSoundState State, double Volume)> sounds = loot.Sounds(arc.Index);
         if (view == link.Search && sounds.Count == link.Sounds)
         {
             return link;

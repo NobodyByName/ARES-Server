@@ -76,10 +76,10 @@ public sealed partial class WorldArcs
     /// <summary>A wreck's search as its clients see it: its sounds, then its interaction.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="channel">Channel index.</param>
-    /// <param name="sounds">The sounds the client has not heard, oldest first.</param>
+    /// <param name="sounds">The sounds the client has not heard, oldest first, with their volume.</param>
     /// <param name="view">The interaction to show, or null when the client has it.</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch WreckSearchBunch(WorldArc arc, int channel, IReadOnlyList<ItemContainerSoundState> sounds, ArcWreckView? view)
+    public ChannelBunch WreckSearchBunch(WorldArc arc, int channel, IReadOnlyList<(ItemContainerSoundState State, double Volume)> sounds, ArcWreckView? view)
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArgumentNullException.ThrowIfNull(sounds);
@@ -87,9 +87,9 @@ public sealed partial class WorldArcs
         ActorContentBlock? interaction = view is { } shown ? _replication.Encode(Arcs.PartInteractionClass, SearchValues(shown)) : null;
         return Bunches.Actor(channel, writer =>
         {
-            foreach (ItemContainerSoundState sound in sounds)
+            foreach ((ItemContainerSoundState sound, double volume) in sounds)
             {
-                new StableSubobjectContent(arc.ItemContainer, ArcItemContainer.SoundBlock(sound, arc.Guid, part)).Write(writer);
+                new StableSubobjectContent(arc.ItemContainer, ArcItemContainer.SoundBlock(sound, arc.Guid, part, volume)).Write(writer);
             }
 
             if (interaction is not null)

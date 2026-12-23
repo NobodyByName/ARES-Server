@@ -6,7 +6,7 @@ namespace Ares.Raid.World.Players;
 /// One player's reveal of the hidden items of the container they have open, and the items they have seen in each
 /// container this raid (a loot container or another player's body, each with its own reveal). Opening a container hides the occupied slots whose items the player has not seen there, lowest
 /// slot first; after the container's delay one slot at a time is revealed (two when the double reveal rolls), each
-/// taking the reveal time. Both times scale with the player's reveal speed. Closing the container stops the reveal:
+/// taking the reveal time, which scales with the player's reveal speed. Closing the container stops the reveal:
 /// the items still in plain view count as seen, so a reopen reveals only the rest.
 /// </summary>
 internal sealed class LootReveal
@@ -16,7 +16,9 @@ internal sealed class LootReveal
     private long _container;
     private double _searchingAt;
     private double _nextAt;
-    private double _interval;
+
+    /// <summary>Time each reveal of the container opened last takes, which the client is told to show it as long.</summary>
+    public ItemRevealTime Interval { get; private set; } = ItemRevealTime.Default;
 
     /// <summary>A copy for speculative packet processing.</summary>
     /// <returns>The copy.</returns>
@@ -33,16 +35,19 @@ internal sealed class LootReveal
     /// <param name="items">Its slots.</param>
     /// <param name="now">Raid clock.</param>
     /// <param name="delaySeconds">Wait from the opening until the first slot starts to reveal.</param>
-    /// <param name="durationMultiplier">The player's reveal speed: it multiplies the delay and each reveal.</param>
+    /// <param name="durationMultiplier">
+    /// The player's reveal speed: it multiplies the time each reveal takes. Whether it shortens the delay too is not known;
+    /// the delay is left alone.
+    /// </param>
     /// <returns>The search status of each slot, or null when the player has seen every item in it.</returns>
     public IReadOnlyList<ItemSearchStatus>? Start(long container, IReadOnlyList<ContainerItem?> items, double now, double delaySeconds, double durationMultiplier)
     {
         HashSet<Guid> seen = Seen(container);
         _container = container;
         _queue = [.. Enumerable.Range(0, items.Count).Where(slot => items[slot] is { } item && !seen.Contains(item.Id))];
-        _interval = ItemRevealTime.Default.Seconds * durationMultiplier;
-        _searchingAt = now + (delaySeconds * durationMultiplier);
-        _nextAt = _searchingAt + _interval;
+        Interval = ItemRevealTime.FromSeconds(ItemRevealTime.Default.Seconds * durationMultiplier);
+        _searchingAt = now + delaySeconds;
+        _nextAt = _searchingAt + Interval.Seconds;
         if (_queue.Count == 0)
         {
             return null;
@@ -87,7 +92,7 @@ internal sealed class LootReveal
             seen.Add(items[slot]!.Id);
         }
 
-        _nextAt += _interval;
+        _nextAt += Interval.Seconds;
         return (revealed, _queue.Count > 0 ? _queue[0] : null);
     }
 

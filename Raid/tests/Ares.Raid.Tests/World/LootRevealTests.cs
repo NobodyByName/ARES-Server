@@ -1,13 +1,16 @@
 using Ares.Common.Game.Loot;
+using Ares.Common.Game.Skills;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.Skills;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
@@ -141,24 +144,31 @@ public sealed class LootRevealTests
     }
 
     [Fact]
-    public void A_faster_search_shortens_the_delay_and_each_reveal()
+    public void A_faster_search_shortens_each_reveal_but_not_the_delay_and_the_client_is_told()
     {
         ScriptedPlayer session = new();
         LootContainer container = LootTests.Cabinet(session);
         (uint frame, double at) = LootTests.Reach(session, container);
-        session.Member.LootReveal = new LootRevealModifiers(DurationMultiplier: 0.5);
+        session.Member.LootReveal = new LootRevealModifiers(DurationMultiplier: 0.75);
         double delay = container.RevealDelaySeconds(session.Raid.GameData.LootRules);
+        Assert.Equal(ItemRevealTime.Default.Quantized, RevealTimeSent(session));
         (_, double opened) = Open(session, container, frame, at);
+        Assert.Equal(ItemRevealTime.FromSeconds(0.75).Quantized, RevealTimeSent(session));
         int[] occupied = Occupied(session);
         for (int count = 1; count <= 2; count++)
         {
-            double due = opened + ((delay + (count * ItemRevealTime.Default.Seconds)) * 0.5);
+            double due = opened + delay + (count * 0.75);
             session.Service(due - Early);
             Assert.Equal(Hidden(session, occupied, count - 1), Statuses(session));
             session.Service(due + Late);
             Assert.Equal(Hidden(session, occupied, count), Statuses(session));
+            Assert.Equal(ItemRevealTime.FromSeconds(0.75).Quantized, RevealTimeSent(session));
         }
     }
+
+    // The reveal time in the container state the player's client is sent.
+    private static ulong RevealTimeSent(ScriptedPlayer session) => Assert.IsType<PendulumIntegerValue>(
+        session.Member.Inventory.Blackboard.Values.Single(value => value.Field == InventoryBlackboard.RevealTimeField)).Value;
 
     [Fact]
     public void A_double_reveal_shows_two_items_at_once()
@@ -364,6 +374,70 @@ public sealed class LootRevealTests
         Assert.Equal(ItemContainerSoundState.None, Sound(container, state));
     }
 
+    [Fact]
+    public void The_breach_skill_opens_a_container_that_needs_the_raider_tool_sooner()
+    {
+        CharacterSkillDefinition skill = PlayerSkillTests.Skill(GameNames.SkillTags.BreachDuration);
+        OpensAfter(skill.LevelValues[^1], PlayerSkillTests.Highest(skill));
+        OpensAfter(1);
+        return;
+
+        // The container is closed just before this share of its own hold and open just after.
+        static void OpensAfter(double share, params SkillRank[] skills)
+        {
+            ScriptedPlayer session = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
+            LootContainer container = LootTests.Cabinet(session);
+            Assert.True(container.Class.EquipsRaiderTool);
+            (uint frame, double at) = LootTests.Reach(session, container);
+            session.Input(frame, frame + 3, container.Interaction, container.Interaction, container.Prompt);
+            session.Service(at);
+            session.Input(frame + 3, frame + 6, focus: container.Interaction, position: container.Prompt);
+            double opens = at + container.Class.AlignmentSeconds + (container.Class.HoldSeconds * share);
+            session.Service(opens - Early);
+            Assert.Null(session.Member.Inventory.OpenLoot);
+            session.Service(opens + Late);
+            Assert.NotNull(session.Member.Inventory.OpenLoot);
+        }
+    }
+
+    [Fact]
+    public void A_quieter_search_is_quieter_for_every_player_until_the_container_is_free_again()
+    {
+        const string Volume = $"{PropertyNames.SoundData}.{PropertyNames.VolumeMultiplier}";
+        ScriptedPlayer host = new();
+        ScriptedPlayer other = new(host, 43);
+        LootContainer container = LootTests.Cabinet(host);
+        (uint frame, double at) = LootTests.Reach(host, container);
+        (_, double start) = LootTests.Reach(other, container, at);
+
+        // Without the skill the volume is never sent: the game's own is the full one.
+        (frame, double opened) = Open(host, container, frame, start);
+        Assert.DoesNotContain(Volume, Heard(opened + 0.1).Keys);
+        frame = Close(host, container, frame, opened + 0.2);
+        Assert.DoesNotContain(Volume, Heard(opened + 0.3).Keys);
+
+        host.Member.LootReveal = new LootRevealModifiers(Volume: 0.5);
+        (frame, opened) = Open(host, container, frame, opened + 1);
+        Dictionary<string, object?> quiet = Heard(opened + 0.1);
+        Assert.Equal(0.5, quiet[Volume]);
+        Close(host, container, frame, opened + 0.2);
+        Assert.Equal(1.0, Heard(opened + 0.3)[Volume]);
+        return;
+
+        // What the other player is last sent of the container's items.
+        Dictionary<string, object?> Heard(double now)
+        {
+            other.Sent.Clear();
+            for (int service = 0; service < 4; service++)
+            {
+                other.Service(now + (service * 0.01));
+            }
+
+            ChannelBunch open = other.Sent.LastOrDefault(bunch => LootTests.OpensLoot(other, bunch, container)) ?? throw new InvalidOperationException("The container was not sent.");
+            return ItemContainer(container, other.Sent.Last(bunch => bunch.Channel == open.Channel && bunch.CloseReason is null));
+        }
+    }
+
     // Presses the container's search (without drawing the raider tool) and services until it opens; returns the next
     // input frame and the opening time.
     internal static (uint Frame, double OpenedAt) Open(ScriptedPlayer session, LootContainer container, uint frame, double at)
@@ -467,7 +541,11 @@ public sealed class LootRevealTests
     }
 
     // The item container's sound in a container's state bunch, or null when the bunch does not carry it.
-    private static ItemContainerSoundState? Sound(LootContainer container, ChannelBunch bunch)
+    private static ItemContainerSoundState? Sound(LootContainer container, ChannelBunch bunch) =>
+        ItemContainer(container, bunch).TryGetValue($"{PropertyNames.SoundData}.{PropertyNames.SoundState}", out object? sound) && sound is ulong value ? (ItemContainerSoundState)value : null;
+
+    // The item container's properties a container's state bunch carries.
+    private static Dictionary<string, object?> ItemContainer(LootContainer container, ChannelBunch bunch)
     {
         BitReader probe = new(bunch.Payload, bunch.PayloadBits);
         probe.ReadBit();
@@ -480,13 +558,12 @@ public sealed class LootRevealTests
         Assert.Equal(container.Interaction, StableSubobjectContent.Read(reader).Guid);
         if (reader.Remaining == 0)
         {
-            return null;
+            return [];
         }
 
         StableSubobjectContent items = StableSubobjectContent.Read(reader);
         Assert.Equal(container.ItemContainer, items.Guid);
-        Dictionary<string, object?> values = new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.ItemContainerSoundState]))
+        return new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.ItemContainerSoundState]))
             .Decode(new PropertyLayout(GameReplication.Catalog, container.ItemContainerClass), items.Content);
-        return values.TryGetValue($"{PropertyNames.SoundData}.{PropertyNames.SoundState}", out object? sound) && sound is ulong value ? (ItemContainerSoundState)value : null;
     }
 }

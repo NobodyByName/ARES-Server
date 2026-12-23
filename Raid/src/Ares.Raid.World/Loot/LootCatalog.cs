@@ -433,9 +433,9 @@ public sealed class LootCatalog
     /// <param name="container">The container.</param>
     /// <param name="channel">Channel index.</param>
     /// <param name="view">What the player sees.</param>
-    /// <param name="clientSound">The sound the client's copy of the container has, or null when it has none yet.</param>
+    /// <param name="shown">What the client's copy of the container shows, or null when it has none yet.</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch StateBunch(LootContainer container, int channel, LootView view, ItemContainerSoundState? clientSound = null)
+    public ChannelBunch StateBunch(LootContainer container, int channel, LootView view, LootView? shown = null)
     {
         ArgumentNullException.ThrowIfNull(container);
         Dictionary<string, object?> values = new()
@@ -460,9 +460,14 @@ public sealed class LootCatalog
             itemValues[$"{PropertyNames.Content}.{PropertyNames.Revision}"] = (ushort)0;
         }
 
-        if (view.Sound != ItemContainerSoundState.None || clientSound is not (null or ItemContainerSoundState.None))
+        if (view.Sound != ItemContainerSoundState.None || shown is { Sound: not ItemContainerSoundState.None })
         {
             itemValues[$"{PropertyNames.SoundData}.{PropertyNames.SoundState}"] = (ulong)view.Sound;
+        }
+
+        if (!view.Volume.Equals(shown?.Volume ?? 1))
+        {
+            itemValues[$"{PropertyNames.SoundData}.{PropertyNames.VolumeMultiplier}"] = view.Volume;
         }
 
         ActorContentBlock? items = itemValues.Count > 0 ? _replication.Encode(container.ItemContainerClass, itemValues) : null;

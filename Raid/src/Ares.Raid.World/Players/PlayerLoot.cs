@@ -372,16 +372,18 @@ internal sealed class PlayerLoot : IPlayerFamily
             double? opened = states.OpenedAt(pressed.Index);
             double draw = drawsTool && type.EquipsRaiderTool && opened is null ? ToolDrawSeconds(raid.GameData.Items, player.Member.Weapons) : 0;
             double requested = raid.WorldSeconds(now) + draw;
-            if (states.TryHold(pressed.Index, player.Member.Id, requested + type.AlignmentSeconds))
+            if (states.TryHold(pressed.Index, player.Member.Id, requested + type.AlignmentSeconds, player.Member.LootReveal.Volume))
             {
+                // A container that needs the raider tool is breached, which a skill makes faster.
+                double hold = type.EquipsRaiderTool ? SkilledCharacter.BreachSeconds(player.Member.Skills, type.HoldSeconds) : type.HoldSeconds;
                 _search = (pressed, player.InputFrame ?? 0, requested, requested + type.AlignmentSeconds,
-                    now + draw + type.AlignmentSeconds + (opened is null ? type.HoldSeconds : LootInteractions.OpenedHoldSeconds));
+                    now + draw + type.AlignmentSeconds + (opened is null ? hold : LootInteractions.OpenedHoldSeconds));
                 Push(sender, raid, pressed);
                 Searches++;
                 // A first search of a pried or kicked container plays it in the interact node.
                 InteractNodeSource? node = opened is null
                     ? InteractNodeSource.Of(raid.GameData.Data, type.SearchAnimation, Offset(pressed.Location, pressed.Rotation.Rotate(type.SearchLocation)),
-                        pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, type.HoldSeconds, restages: true)
+                        pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, hold, restages: true)
                     : null;
                 player.ShowInteraction(new PawnInteraction(pressed.Interaction, LastInteractionEvent.AlignmentStarted, requested, requested,
                     requested + type.AlignmentSeconds, 0, type.SearchLocation, pressed.SearchAnimation, Immobilizes: true), null, node);
@@ -443,7 +445,7 @@ internal sealed class PlayerLoot : IPlayerFamily
         IReadOnlyList<ContainerItem?> items = raid.LootStates.Items(container.Index);
         IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(container.Index, items, now, container.RevealDelaySeconds(raid.GameData.LootRules),
             player.Member.LootReveal.DurationMultiplier);
-        int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses);
+        int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval);
         raid.Experience.Interacted(player.Member, container.Interaction, container.Class.Interactions, raid.LootStates.OpenedAt(container.Index) is null);
         raid.LootStates.Open(container.Index, raid.WorldSeconds(now));
         raid.LootStates.SetSound(container.Index, _reveal.Sound(now));
@@ -507,7 +509,7 @@ internal sealed class PlayerLoot : IPlayerFamily
 
         sender.Queue(OpenBunch(sender, raid, container, channel));
         LootView view = ViewOf(raid, container);
-        _links.Set(container.Index, new LootLink(ActorChannelStage.Open, channel, sender.Queue(raid.Loot.StateBunch(container, channel, view, known.Sound)), view));
+        _links.Set(container.Index, new LootLink(ActorChannelStage.Open, channel, sender.Queue(raid.Loot.StateBunch(container, channel, view, known)), view));
         _known[container.Index] = view;
         return true;
     }
@@ -522,7 +524,7 @@ internal sealed class PlayerLoot : IPlayerFamily
         }
 
         _known[container.Index] = view;
-        return link with { Key = sender.Queue(raid.Loot.StateBunch(container, link.Channel, view, link.Sent.Sound)), Sent = view };
+        return link with { Key = sender.Queue(raid.Loot.StateBunch(container, link.Channel, view, link.Sent)), Sent = view };
     }
 
     private ChannelBunch OpenBunch(ReliableSender sender, RaidWorld raid, LootContainer container, int channel)
@@ -537,20 +539,20 @@ internal sealed class PlayerLoot : IPlayerFamily
     {
         double? opened = raid.LootStates.OpenedAt(container.Index);
         LootHold? hold = raid.LootStates.HoldOf(container.Index);
-        ItemContainerSoundState sound = hold?.Sound ?? ItemContainerSoundState.None;
+        (ItemContainerSoundState sound, double volume) = hold is { } holding ? (holding.Sound, holding.Volume) : (ItemContainerSoundState.None, 1);
         if (_open is { } open && open.Container == container)
         {
-            return new LootView(CurrentInteractionState.Ongoing, null, opened, open.ItemContainer, sound);
+            return new LootView(CurrentInteractionState.Ongoing, null, opened, open.ItemContainer, sound, volume);
         }
 
         if (_search is { } search && search.Container == container)
         {
-            return new LootView(CurrentInteractionState.Ongoing, search.HoldStartsAt, opened, null, sound);
+            return new LootView(CurrentInteractionState.Ongoing, search.HoldStartsAt, opened, null, sound, volume);
         }
 
         if (hold is { } other)
         {
-            return new LootView(CurrentInteractionState.Ongoing, other.HoldStartsAt, opened, null, sound);
+            return new LootView(CurrentInteractionState.Ongoing, other.HoldStartsAt, opened, null, sound, volume);
         }
 
         return new LootView(opened is null ? CurrentInteractionState.Idle : CurrentInteractionState.SuccessIdle, null, opened, null);

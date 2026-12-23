@@ -225,6 +225,30 @@ public static partial class GameNames
 
         /// <summary>The skill that shortens the recovery from a heavy landing (Right Back At It).</summary>
         public const string FallRecoveryDuration = "CharacterSkillEffect.FallRecoveryDuration";
+
+        /// <summary>The skill that reveals items faster (Looter's Instincts).</summary>
+        public const string LootRevealDuration = "CharacterSkillData.LootRevealDurationMultiplier";
+
+        /// <summary>The skill that sometimes reveals two items at once (Looter's Luck).</summary>
+        public const string DoubleLootReveal = "CharacterSkillData.DoubleLootRevealProbability";
+
+        /// <summary>The skill that makes searches quieter (Silent Scavenger).</summary>
+        public const string LootingNoise = "CharacterSkillData.LootingNoiseMultiplier";
+
+        /// <summary>The skill that shortens breaches (Proficient Pryer).</summary>
+        public const string BreachDuration = "CharacterSkillData.BreachDurationMultiplier";
+
+        /// <summary>The skill that makes breaches quieter for the players around (Gentle Pressure).</summary>
+        public const string BreachVolume = "CharacterSkillData.BreachVolumeMultiplier";
+
+        /// <summary>The skill that lowers the damage a downed character takes (Turtle Crawl).</summary>
+        public const string DownedDamage = "CharacterSkillData.DBNODamageMultiplier";
+
+        /// <summary>The skill that slows the bleeding of a downed character (Downed But Determined).</summary>
+        public const string DownedBleedRate = "CharacterSkillData.DBNOBleedRateMultiplier";
+
+        /// <summary>The skill that halves the weight of the weapons in the weapon slots (Loaded Arms).</summary>
+        public const string ReducedWeaponEncumbrance = "CharacterSkillEffect.ReducedWeaponEncumbrance";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

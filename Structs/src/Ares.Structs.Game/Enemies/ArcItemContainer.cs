@@ -32,8 +32,9 @@ public static class ArcItemContainer
     /// <param name="sound">The sound state.</param>
     /// <param name="arc">Object id of the ARC.</param>
     /// <param name="partId">The searched part, where the sound plays.</param>
+    /// <param name="volume">The volume, which a skill of the searching character lowers.</param>
     /// <returns>The content block, for the component's <see cref="StableSubobjectContent"/>.</returns>
-    public static ActorContentBlock SoundBlock(ItemContainerSoundState sound, ulong arc, int partId)
+    public static ActorContentBlock SoundBlock(ItemContainerSoundState sound, ulong arc, int partId, double volume = FullVolume)
     {
         BitWriter call = new();
         call.WriteBit(sound != ItemContainerSoundState.None);
@@ -43,7 +44,7 @@ public static class ArcItemContainer
         }
 
         call.WriteBit(true);
-        call.WriteBits(BitConverter.DoubleToUInt64Bits(FullVolume), DoubleBits);
+        call.WriteBits(BitConverter.DoubleToUInt64Bits(volume), DoubleBits);
         call.WriteBit(true);
         ComponentOrStyle.Style(arc, checked((ushort)partId)).Write(call);
         BitWriter writer = new();
@@ -53,8 +54,8 @@ public static class ArcItemContainer
 
     /// <summary>Reads a sound call.</summary>
     /// <param name="block">The component's content block.</param>
-    /// <returns>The sound state and where it plays.</returns>
-    public static (ItemContainerSoundState Sound, ComponentOrStyle At) ReadSoundBlock(ActorContentBlock block)
+    /// <returns>The sound state, where it plays and its volume.</returns>
+    public static (ItemContainerSoundState Sound, ComponentOrStyle At, double Volume) ReadSoundBlock(ActorContentBlock block)
     {
         ArgumentNullException.ThrowIfNull(block);
         ActorFieldPayload field = ActorFieldPayload.Read(new BitReader(block.Payload, block.PayloadBits), FieldCount);
@@ -65,11 +66,7 @@ public static class ArcItemContainer
 
         BitReader reader = new(field.Payload, field.PayloadBits);
         ItemContainerSoundState sound = reader.ReadBit() ? (ItemContainerSoundState)reader.ReadBits(StateBits) : ItemContainerSoundState.None;
-        if (reader.ReadBit())
-        {
-            reader.ReadBits(DoubleBits);
-        }
-
-        return reader.ReadBit() ? (sound, ComponentOrStyle.Read(reader)) : throw new InvalidPacketException("A sound state call names where it plays");
+        double volume = reader.ReadBit() ? BitConverter.UInt64BitsToDouble(reader.ReadBits(DoubleBits)) : 0;
+        return reader.ReadBit() ? (sound, ComponentOrStyle.Read(reader), volume) : throw new InvalidPacketException("A sound state call names where it plays");
     }
 }
