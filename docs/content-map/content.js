@@ -24,7 +24,7 @@ globalThis.AresContent = {
               "name": "Dodge rolls and vaults",
               "id": "dodge-vault",
               "status": "working",
-              "note": "Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid. A vault the server does not find itself costs no stamina, which is an assumption."
+              "note": "Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid, and so is jumping or dropping off a vault. A vault the server does not find itself costs no stamina, which is an assumption."
             },
             {
               "name": "Riding ziplines",
@@ -322,7 +322,7 @@ globalThis.AresContent = {
               "name": "Skill tree",
               "id": "skill-tree",
               "status": "working",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 29 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 35 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
             },
             {
               "name": "Quests",
@@ -2371,7 +2371,8 @@ globalThis.AresContent = {
             {
               "name": "Heavy Shield",
               "technical": "DA_Item_Armor_HeavyBody",
-              "status": "present"
+              "status": "present",
+              "note": "Slows running and sprinting by 10%; not yet shown in a live run."
             },
             {
               "name": "Light Shield",
@@ -2386,7 +2387,7 @@ globalThis.AresContent = {
               "name": "Medium Shield",
               "technical": "DA_Item_Armor_MediumBody",
               "status": "working",
-              "note": "No equip charge-up.",
+              "note": "No equip charge-up. Slows running and sprinting by 5%, which no live run has shown yet.",
               "waitingOn": [
                 "durability"
               ]
@@ -7705,8 +7706,8 @@ globalThis.AresContent = {
             {
               "name": "Armor Speed Compensation Oct Tree",
               "technical": "DA_CharacterSkill_ArmorSpeedCompensation_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but shields do not slow raiders down yet."
+              "status": "present",
+              "note": "How much of a shield's slowdown it takes away is a setting, not the game's own value; not yet shown in a live run."
             },
             {
               "name": "Bonus Field Craft Recipes Oct Tree",
@@ -7858,8 +7859,8 @@ globalThis.AresContent = {
             {
               "name": "Flow State",
               "technical": "DA_CharacterSkill_FlowState",
-              "status": "missing",
-              "note": "Can be unlocked, but does nothing yet."
+              "status": "present",
+              "note": "Vaults and recovery rolls fill a meter that makes vaults faster and moves cheaper; not yet shown in a live run."
             },
             {
               "name": "Healing Stamina Regen Oct Tree",
@@ -7961,8 +7962,8 @@ globalThis.AresContent = {
             {
               "name": "Run Forrest",
               "technical": "DA_CharacterSkill_RunForrest",
-              "status": "missing",
-              "note": "Can be unlocked, but an exhausted raider cannot sprint on yet."
+              "status": "present",
+              "note": "A sprint goes on with almost no stamina left, and recharging then starts later; not yet shown in a live run."
             },
             {
               "name": "Scramble State Duration",
@@ -8009,8 +8010,8 @@ globalThis.AresContent = {
             {
               "name": "Vault Spring Oct Tree",
               "technical": "DA_CharacterSkill_VaultSpring_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but a vault cannot end in a jump yet."
+              "status": "present",
+              "note": "Lets a raider jump on from the top of what it vaults, and off a wall it runs up; not yet shown in a live run."
             },
             {
               "name": "Walking Stamina Regen Oct Tree",
@@ -8020,14 +8021,14 @@ globalThis.AresContent = {
             {
               "name": "Wall Climb",
               "technical": "DA_CharacterSkill_WallClimb",
-              "status": "missing",
-              "note": "Can be unlocked, but raiders cannot run up walls yet."
+              "status": "present",
+              "note": "A sprinting jump at a wall runs up it, onto its edge when that is in reach; not yet shown in a live run."
             },
             {
               "name": "Wall Leap Distance Oct Tree",
               "technical": "DA_CharacterSkill_WallLeapDistance_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but wall leaps are not simulated yet."
+              "status": "present",
+              "note": "Makes a jump off a wall during a vault up to half again as fast; not yet shown in a live run."
             },
             {
               "name": "Armor Break Free Dodge Roll",

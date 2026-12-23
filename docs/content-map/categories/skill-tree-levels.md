@@ -38,7 +38,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-15"></a>Stamina Regen | Not assessed |  |
 | <a id="content-root-8-1-16"></a>Traversal Stamina Cost | Not assessed |  |
 | <a id="content-root-8-1-17"></a>Armor Break Free Dodge Roll Oct Tree | Not assessed |  |
-| <a id="content-root-8-1-18"></a>Armor Speed Compensation Oct Tree | Not implemented | Can be unlocked, but shields do not slow raiders down yet. |
+| <a id="content-root-8-1-18"></a>Armor Speed Compensation Oct Tree | Present | How much of a shield's slowdown it takes away is a setting, not the game's own value; not yet shown in a live run. |
 | <a id="content-root-8-1-19"></a>Bonus Field Craft Recipes Oct Tree | Not implemented | Can be unlocked, but there is no crafting in raids yet. |
 | <a id="content-root-8-1-20"></a>Breach Gift Oct Tree | Not implemented | Can be unlocked, but breaching gives no materials yet. |
 | <a id="content-root-8-1-21"></a>Breach Speed Oct Tree | Present | Shortens breaches of barricaded doors and containers; not yet shown in a live run. |
@@ -64,7 +64,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-41"></a>Field Craft Find Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-42"></a>Field Repair | Not implemented | Can be unlocked, but gear cannot be repaired in raids yet. |
 | <a id="content-root-8-1-43"></a>Firearm Bash | Not implemented | Can be unlocked, but weapons cannot strike in melee yet. |
-| <a id="content-root-8-1-44"></a>Flow State | Not implemented | Can be unlocked, but does nothing yet. |
+| <a id="content-root-8-1-44"></a>Flow State | Present | Vaults and recovery rolls fill a meter that makes vaults faster and moves cheaper; not yet shown in a live run. |
 | <a id="content-root-8-1-45"></a>Healing Stamina Regen Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-46"></a>Health Regen Oct Tree | Present | Below 40 health, 1 health comes back every second once the raider took no damage for 30 seconds; not yet shown in a live run. |
 | <a id="content-root-8-1-47"></a>Juggernaut | Not implemented | Can be unlocked, but does nothing yet. |
@@ -82,7 +82,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-59"></a>Reduced DBNODamage Oct Tree | Present | Lowers the damage taken while downed; not yet shown in a live run. |
 | <a id="content-root-8-1-60"></a>Reduced Looting Noise Oct Tree | Present | Makes searches quieter for every player near; not yet shown in a live run. |
 | <a id="content-root-8-1-61"></a>Reduced Weapon Encumbrance Oct Tree | Present | Halves the weight of the equipped weapons; not yet shown in a live run. |
-| <a id="content-root-8-1-62"></a>Run Forrest | Not implemented | Can be unlocked, but an exhausted raider cannot sprint on yet. |
+| <a id="content-root-8-1-62"></a>Run Forrest | Present | A sprint goes on with almost no stamina left, and recharging then starts later; not yet shown in a live run. |
 | <a id="content-root-8-1-63"></a>Scramble State Duration | Not implemented | Can be unlocked, but scrambling up steep slopes is not simulated yet. |
 | <a id="content-root-8-1-64"></a>Slide Friction Oct Tree | Present | Lengthens slides downhill, as in the game; not yet shown in a live run. |
 | <a id="content-root-8-1-65"></a>Sprint Boost Duration | Present | Lengthens the burst of speed at the start of a sprint; not yet shown in a live run. |
@@ -90,10 +90,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-67"></a>Super Field Crafting | Not implemented | Can be unlocked, but there is no crafting in raids yet. |
 | <a id="content-root-8-1-68"></a>Traversal Stamina Cost Oct Tree | Present | Lowers the stamina that sprinting, jumping and vaulting cost; not yet shown in a live run. |
 | <a id="content-root-8-1-69"></a>Unlock Field Craft Oct Tree | Not implemented | Can be unlocked, but there is no crafting in raids yet. |
-| <a id="content-root-8-1-70"></a>Vault Spring Oct Tree | Not implemented | Can be unlocked, but a vault cannot end in a jump yet. |
+| <a id="content-root-8-1-70"></a>Vault Spring Oct Tree | Present | Lets a raider jump on from the top of what it vaults, and off a wall it runs up; not yet shown in a live run. |
 | <a id="content-root-8-1-71"></a>Walking Stamina Regen Oct Tree | Not assessed |  |
-| <a id="content-root-8-1-72"></a>Wall Climb | Not implemented | Can be unlocked, but raiders cannot run up walls yet. |
-| <a id="content-root-8-1-73"></a>Wall Leap Distance Oct Tree | Not implemented | Can be unlocked, but wall leaps are not simulated yet. |
+| <a id="content-root-8-1-72"></a>Wall Climb | Present | A sprinting jump at a wall runs up it, onto its edge when that is in reach; not yet shown in a live run. |
+| <a id="content-root-8-1-73"></a>Wall Leap Distance Oct Tree | Present | Makes a jump off a wall during a vault up to half again as fast; not yet shown in a live run. |
 | <a id="content-root-8-1-74"></a>Armor Break Free Dodge Roll | Not assessed |  |
 | <a id="content-root-8-1-75"></a>Bonus Field Craft Recipes | Not assessed |  |
 | <a id="content-root-8-1-76"></a>Breach Gift | Not assessed |  |

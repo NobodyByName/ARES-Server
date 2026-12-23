@@ -306,9 +306,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-3-0"></a>Heavy Shield | Present |  |
+| <a id="content-root-3-3-0"></a>Heavy Shield | Present | Slows running and sprinting by 10%; not yet shown in a live run. |
 | <a id="content-root-3-3-1"></a>Light Shield | Working | No equip charge-up. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-2-12). |
-| <a id="content-root-3-3-2"></a>Medium Shield | Working | No equip charge-up. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-2-12). |
+| <a id="content-root-3-3-2"></a>Medium Shield | Working | No equip charge-up. Slows running and sprinting by 5%, which no live run has shown yet. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-2-12). |
 
 <a id="content-root-3-4"></a>
 
