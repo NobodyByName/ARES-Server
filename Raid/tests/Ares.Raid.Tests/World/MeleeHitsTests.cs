@@ -20,6 +20,11 @@ public sealed class MeleeHitsTests
     private const double Damage = 25;
     private const ulong Allowed = 1UL << WeaponProtocol.AllowPrimaryBit;
 
+    // How far above the attacker's feet a Tick on the same floor is, in centimetres.
+    private const double Height = 12;
+
+    public static TheoryData<string> Kinds => [.. Arcs.All.Select(arc => arc.Name)];
+
     [Fact]
     public void An_attack_hits_an_arc_once_for_the_attacker()
     {
@@ -65,6 +70,44 @@ public sealed class MeleeHitsTests
             double full = health.Health[health.Model.FramePartId];
             Strike(session, feet, 1000);
             return full - health.Health[health.Model.FramePartId];
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void Attacks_and_bashes_hurt_every_kind_of_arc(string kind)
+    {
+        ArcClass arc = Arcs.Find(kind)!;
+        SkillRank skill = PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.MeleeDamageToDrones));
+        MeleeAttackDefinition bash = TestGameData.Items.Bashes.Values.First();
+        (double swung, bool flies) = Taken(Damage, (session, feet) => Strike(session, feet, 1000));
+        (double bashed, _) = Taken(bash.Damage, (session, feet) =>
+        {
+            // From above the character's centre down to the ARC.
+            Vector3D way = new(100, 0, Height - 142);
+            double length = Math.Sqrt((way.X * way.X) + (way.Z * way.Z));
+            Assert.True(session.Raid.MeleeHits.Bash(session.Member, new BashStroke(bash, new Vector3D(way.X / length, 0, way.Z / length)), new MeleePose(feet, false, 0, 0)));
+        });
+        Assert.True(swung > 0 && bashed > 0);
+        // Of those that stand, crawl, roll and walk none counts as flying, even in the air.
+        Assert.False(flies && (arc == Arcs.Tick || arc == Arcs.Turret || arc == Arcs.Sentinel || arc == Arcs.Leaper));
+        return;
+
+        (double Taken, bool Flies) Taken(double damage, Action<ScriptedPlayer, Vector3D> hit)
+        {
+            ScriptedPlayer session = Raid(skill);
+            ArcHealth health = session.Raid.Arcs.Health(session.Raid.Arcs.Spawn(arc, High(session), default)!)!;
+            // Some rise as they appear, so the attacker stands where the ARC is.
+            Vector3D body = Assert.Single(session.Raid.Arcs.Bodies).Centre;
+            Vector3D feet = new(body.X - 100, body.Y, body.Z - Height);
+            int frame = health.Model.FramePartId;
+            double full = health.Health[frame];
+            hit(session, feet);
+            double dealt = SkilledCharacter.MeleeDamage(session.Member.Skills, damage, health.Model.CanFly)
+                * (1 - TestGameData.Raid.ArcDamage.Resistance(health.Model.Parts[frame].ResistanceGroup, ArcDamageType.Melee));
+            Assert.Equal(Math.Min(full, dealt), full - health.Health[frame], 1e-3);
+            Assert.Equal(checked((uint)session.Player.Pawn), health.LastInstigator);
+            return (full - health.Health[frame], health.Model.CanFly);
         }
     }
 
