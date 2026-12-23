@@ -476,6 +476,12 @@ public sealed class ReliableSender
                 _closing.Remove(channel);
                 _openAcknowledged.Remove(channel);
             }
+
+            // Only channels with waiting bunches keep a queue: every packet copies them.
+            if (queue.Count == 0)
+            {
+                _queues.Remove(channel);
+            }
         }
 
         _order.RemoveAll(key => !_records.ContainsKey(key));

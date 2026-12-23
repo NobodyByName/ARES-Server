@@ -141,6 +141,10 @@ public sealed class ReliableChannelTests
         sender.Sent(11, [close], 0.1);
         sender.Acknowledge(Ack(1, 11, 3));
         Assert.Throws<InvalidPacketException>(() => sender.Queue(Queued(2)));
+
+        // Nothing waits on the channel any more; a copy knows its counter too.
+        ReliableSender copy = sender.Copy();
+        Assert.Equal(13, copy.Bunches([copy.Queue(Queued(2, opened: true))])[0].Sequence);
         ReliableKey reopened = sender.Queue(Queued(2, opened: true));
         Assert.Equal(13, sender.Bunches([reopened])[0].Sequence);
         Assert.DoesNotContain(2, sender.OpenAcknowledged);
