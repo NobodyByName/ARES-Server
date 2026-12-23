@@ -659,9 +659,12 @@ public sealed class PlayerMovement
                 {
                     case { Vault: null, Ladder: null, LadderFollowedTicks: 0 } when distance > _tolerance:
                         // In the air the vertical speed the reports show; on the ground the body's own, which follows the ground.
-                        // The horizontal speed stays the movement's own.
-                        BodyState placed = BodyMotion.Start(_collision, reported, body.Velocity with { Z = vertical });
-                        placed = placed.Airborne ? placed : placed with { Velocity = body.Velocity, AgainstWall = body.AgainstWall };
+                        // The horizontal speed follows the reports too, as far as the character's movement reaches it.
+                        Vector3D moving = state.ReachableSpeed is { } reach
+                            ? ReportedSpeed.Follow(body.Velocity, input.Position(frame - 1), input.Position(frame), reported, s_reportStep, reach)
+                            : body.Velocity;
+                        BodyState placed = BodyMotion.Start(_collision, reported, moving with { Z = vertical });
+                        placed = placed.Airborne ? placed : placed with { Velocity = moving, AgainstWall = body.AgainstWall };
                         state = _simulation.Reseat(placed with { Jumping = placed.Airborne && (body.Jumping || placed.Jumping), JumpRequestedAt = body.JumpRequestedAt });
                         reseeded = Count(frame, body, input.Position(frame), reported);
                         break;

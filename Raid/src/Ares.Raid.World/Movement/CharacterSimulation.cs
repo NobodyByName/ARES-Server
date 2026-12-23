@@ -438,6 +438,7 @@ public sealed partial class CharacterSimulation
             SimulationSeconds = time,
             MovementStartedAt = started,
             SprintStartedAt = sprintedFor is { } sprinted ? time - sprinted : sprintStarted,
+            MovementSpeed = blown.MaximumSpeed,
             Stance = actionStance,
             Locomotion = actionLocomotion,
             MovementStance = stance,

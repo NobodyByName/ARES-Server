@@ -38,6 +38,23 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     public SlideState? Slide { get; init; }
     public int SlideExitTicks { get; init; }
 
+    /// <summary>The highest speed of the ground or air movement of the last tick that ran it: a sprint's, a walk's or a crouch's, in the wind that blew.</summary>
+    public double MovementSpeed { get; init; }
+
+    /// <summary>
+    /// The highest horizontal speed the client's reports can give the character, or null while its move sets the speed itself
+    /// (a dodge roll, a heavy landing, a wall run, a pull or a ride). A slide only gets faster than at its start downhill.
+    /// </summary>
+    public double? ReachableSpeed => this switch
+    {
+        { Rolling: true } or { Landing: not null } or { WallRun: not null } or { WallRunExitTicks: > 0 } or { Zipline: not null }
+            or { SnapHook.Busy: true } or { Downed: not null } => null,
+        { Slide: { Ticks: > 0 } slide } => SlidesDownhill
+            ? slide.MaximumSpeed
+            : Math.Max(MovementSpeed, Math.Sqrt((slide.InitialVelocity.X * slide.InitialVelocity.X) + (slide.InitialVelocity.Y * slide.InitialVelocity.Y))),
+        _ => MovementSpeed,
+    };
+
     /// <summary>The dodge roll under way, from the tick that starts it to the tick after its last step.</summary>
     public DodgeRollState? Roll { get; init; }
 
@@ -236,4 +253,9 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
 
     /// <summary>The stored components of the movement state's unknown velocity (<see cref="PawnBlackboard.UnknownMovementVectorXField"/>), or null for the initial ones.</summary>
     public (ulong X, ulong Y, ulong Z)? UnknownMovementVector { get; init; }
+
+    // Whether the character slides down ground steep enough to speed a slide up.
+    private bool SlidesDownhill => Body is { Airborne: false, Ground: { Carries: true, Normal: var normal } }
+        && normal.Z < Math.Cos(SlideMovementParameters.SlopeStartDegrees * Math.PI / 180)
+        && (normal.X * Velocity.X) + (normal.Y * Velocity.Y) > 0;
 }

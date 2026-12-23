@@ -120,7 +120,9 @@ public sealed class LongFallTests
 
             HeavyLandingState landing = landed.Landing!.Value;
             double drop = top.Z - path[^1].Position.Z;
-            Assert.InRange(landing.FallHeight, drop * 0.98, drop + 200);
+            // The jump off the top adds about 160. After a re-seed the height comes from a vertical speed the reports show, which
+            // rounding puts off by up to 23 units per second: 65 units of height at the end of this fall.
+            Assert.InRange(landing.FallHeight, drop * 0.98, drop + 225);
             Assert.False(landing.Recovery);
             Assert.True(FallDamage.Land(landing.FallHeight, landing.ImpactVerticalSpeed, 100, FallDamageModifiers.None).Fatal);
         }

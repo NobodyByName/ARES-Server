@@ -35,16 +35,17 @@ public sealed class PositionFollowingTests
         // The client reports a walk the input does not ask for: ten units per tick.
         PlayerMovement movement = Run(frame => new Vector3D(100 + (10.0 * (frame - Start)), 200, 0), PlayerMovement.PositionTolerance);
 
-        // Every simulated tick after the first, which places the body where the client reports it.
-        Assert.Equal((int)(Last - Start - 2), movement.Reseeds);
+        // The body takes over the reported speed as well and then brakes, since the input asks for no walk. So it falls behind
+        // again a few ticks later, not on every tick after the first, which places it where the client reports it.
+        Assert.InRange(movement.Reseeds, 2, (int)(Last - Start - 2) - 1);
         Assert.Equal(new PositionReseedCounts(0, 0, 0, 0, movement.Reseeds), movement.ReseedCounts);
-        Assert.Equal(movement.Frame, movement.LastReseed!.Value.Frame);
-        Assert.Equal(300, movement.LastReseed.Value.ReportedSpeed!.Value, 30.0);
-        Assert.Equal(0, movement.LastReseed.Value.Speed, 1.0);
-        // Reported positions are coarse, so the distances are ten units give or take a position step.
-        Assert.InRange(movement.LastReseed.Value.Distance, 9, 11);
+        PositionReseed reseed = movement.LastReseed!.Value;
+        Assert.Equal(300, reseed.ReportedSpeed!.Value, 30.0);
+        Assert.InRange(reseed.Speed, 0, 300);
+        // The first one is ten units, give or take a position step.
+        Assert.InRange(reseed.Distance, PlayerMovement.PositionTolerance, movement.WorstReseed);
         Assert.InRange(movement.WorstReseed, 9, 11);
-        Assert.Equal(100 + (10.0 * (movement.Frame + 1 - Start)), movement.Latest.Position.X, 0);
+        Assert.Equal(100 + (10.0 * (movement.Frame + 1 - Start)), movement.Latest.Position.X, PlayerMovement.PositionTolerance);
     }
 
     [Theory]
