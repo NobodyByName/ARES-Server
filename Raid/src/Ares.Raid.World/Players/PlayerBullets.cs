@@ -4,6 +4,7 @@ using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
@@ -12,7 +13,8 @@ namespace Ares.Raid.World.Players;
 /// The bullet hits one player's client reports on its bullet proxy component. Calls are decoded and their hits resolved
 /// against the raid's ARCs and the objects this client knows when received; they reach the raid's
 /// <see cref="BulletHits"/> once the shot they come from is known, which its input may only tell a little later. A hit no
-/// shot explains does nothing, and a call that does not decode is counted, never rejected.
+/// shot explains does nothing, and a call that does not decode or names a place outside the world is counted, never
+/// rejected.
 /// </summary>
 internal sealed class PlayerBullets
 {
@@ -21,6 +23,12 @@ internal sealed class PlayerBullets
 
     /// <summary>Reports that wait for their shot at most: more than a gun fires meanwhile.</summary>
     private const int MostWaiting = 128;
+
+    /// <summary>
+    /// The farthest coordinate a trace may end at, in centimetres: one that starts near the edge of the world may lead out
+    /// of it, by a gun's range (some 2 km) at most.
+    /// </summary>
+    private const double FarthestTraceEnd = 2 * PawnBlackboard.PositionRange;
 
     private List<Report> _reports = [];
     private List<string> _notes = [];
@@ -38,7 +46,7 @@ internal sealed class PlayerBullets
     /// <summary>Hits on a spawned actor this client was never given.</summary>
     public int UnresolvedHits { get; private set; }
 
-    /// <summary>Bullet proxy calls that did not decode.</summary>
+    /// <summary>Bullet proxy calls that did not decode or named a place outside the world.</summary>
     public int Undecoded { get; private set; }
 
     /// <summary>A copy for speculative packet processing.</summary>
@@ -84,7 +92,7 @@ internal sealed class PlayerBullets
             BulletProxyCall call;
             try
             {
-                call = BulletProxyCall.Read(field.Name, payload);
+                call = InWorld(BulletProxyCall.Read(field.Name, payload));
             }
             catch (InvalidPacketException error)
             {
@@ -158,6 +166,25 @@ internal sealed class PlayerBullets
 
         _reports = waiting;
     }
+
+    // A call whose places all lie in the world. The client sends them as plain numbers of any size, and the raid pushes ARCs
+    // and measures distances with them.
+    private static BulletProxyCall InWorld(BulletProxyCall call)
+    {
+        bool inside = call switch
+        {
+            BulletHitReport report => report.Hits.All(InWorld) && report.Actors.All(actor => Within(actor.Location, PawnBlackboard.PositionRange)),
+            BulletBreakReport broken => Within(broken.Data.ImpactPoint, PawnBlackboard.PositionRange) && Within(broken.TraceStart, PawnBlackboard.PositionRange),
+            _ => true,
+        };
+        return inside ? call : throw new InvalidPacketException("a place outside the world");
+    }
+
+    private static bool InWorld(HitResult hit) =>
+        Within(hit.Location, PawnBlackboard.PositionRange) && Within(hit.ImpactPoint, PawnBlackboard.PositionRange)
+        && Within(hit.TraceStart, PawnBlackboard.PositionRange) && Within(hit.TraceEnd, FarthestTraceEnd);
+
+    private static bool Within(Vector3D place, double range) => Math.Abs(place.X) <= range && Math.Abs(place.Y) <= range && Math.Abs(place.Z) <= range;
 
     // The hits of one projectile, in the order it went through them.
     private static void Land(BulletHits hits, Report report, FiredShot shot)

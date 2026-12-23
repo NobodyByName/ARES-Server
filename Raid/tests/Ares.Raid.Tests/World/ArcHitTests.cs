@@ -64,6 +64,32 @@ public sealed class ArcHitTests
     }
 
     [Fact]
+    public void A_hit_that_cannot_be_calculated_with_reaches_no_arc()
+    {
+        ScriptedPlayer session = new(loadout: WeaponTests.WithWeapons());
+        session.Possess();
+        WorldArcs arcs = session.Raid.Arcs;
+        WorldArc arc = SpawnOnRoute(session);
+        BulletHit hit = Shot(session.Member.Id, arc, arcs.Pose(arc).Location, new Vector3D(0, 1, 0)).FromHand(session.Raid);
+        ArcAiState before = arcs.AiState(arc);
+        Vector3D far = new(1.7e308, 0, 0);
+
+        foreach (BulletHit endless in (BulletHit[])
+        [
+            hit with { Hit = hit.Hit with { TraceStart = new Vector3D(-1.7e308, 0, 0), TraceEnd = far } },
+            hit with { Hit = hit.Hit with { ImpactPoint = far }, ActorLocation = new Vector3D(-1.7e308, 0, 0) },
+            hit with { Hit = hit.Hit with { TraceEnd = new Vector3D(double.NaN, 0, 0) } },
+        ])
+        {
+            session.Raid.BulletHits.Sink!.Hit(endless);
+        }
+
+        Assert.Equal(0, Assert.IsType<ArcHitReactions>(session.Raid.BulletHits.Sink).Applied);
+        Assert.Null(arcs.HitFlight(arc));
+        Assert.Equal(before, arcs.AiState(arc));
+    }
+
+    [Fact]
     public void A_hit_through_the_raid_sink_throws_a_route_wasp_off_its_idle_flight_until_it_is_calm_then_it_flies_on_without_a_jump()
     {
         ScriptedPlayer session = new(loadout: WeaponTests.WithWeapons());

@@ -46,6 +46,11 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
     public void Hit(BulletHit hit)
     {
         ArgumentNullException.ThrowIfNull(hit);
+        if (!Finite(hit))
+        {
+            return;
+        }
+
         ArcShooter? who = _shooter(hit);
         ulong target = who?.Target ?? 0;
         Vector3D from = who?.Location ?? hit.TraceStart;
@@ -72,6 +77,16 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
         {
             _arcs.HearBullet(target, from, hit.Shot?.Reach ?? GunshotLoudness.Ordinary, hit.TraceStart, hit.ImpactPoint, hit.At);
         }
+    }
+
+    // Whether the hit can be calculated with. One that is not a number would stay with the ARC it pushes for good, and an ARC
+    // that is nowhere stops the raid for everybody.
+    private static bool Finite(BulletHit hit)
+    {
+        Double3 start = Double3.From(hit.TraceStart);
+        Double3 point = Double3.From(hit.ImpactPoint);
+        return double.IsFinite((Double3.From(hit.TraceEnd) - start).LengthSquared()) && double.IsFinite((point - start).LengthSquared())
+            && double.IsFinite((point - Double3.From(hit.ActorLocation ?? default)).LengthSquared());
     }
 
     private void React(BulletHit hit, WorldArc arc, ArcShooter? who)

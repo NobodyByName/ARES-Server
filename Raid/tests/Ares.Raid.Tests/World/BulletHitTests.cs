@@ -1,5 +1,7 @@
+using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;
@@ -190,6 +192,121 @@ public sealed class BulletHitTests
         Assert.Equal(BulletHits.RawPayloadLimit + 3, session.Channels.BulletHitCounts.World);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hit_on_a_pop_from_beyond_every_number_leaves_the_raid_running_for_everybody(bool servedBeforeTheTick)
+    {
+        Vector3D at = new ScriptedPlayer().Member.Spawn.Location;
+        ScriptedPlayer shooter = new(loadout: FirearmRig.Loadout(Rattler, 20), collision: ArcWreckLootTests.Floor(at));
+        ScriptedPlayer viewer = new(shooter, 43);
+        RaidWorld raid = shooter.Raid;
+        shooter.Possess();
+        viewer.Possess();
+        double now = raid.Clock();
+        Run(1);
+
+        // Kept calm, or it would run at the players; it may still roll about on its own.
+        WorldArc pop = raid.Arcs.Spawn(Arcs.Pop, at with { X = at.X + 800 }, default)!;
+        Assert.Equal(AdminRefusal.None, shooter.Channels.ForceArcAlertness(pop.Index, ArcAiState.Idle, null));
+        for (int second = 0; !(shooter.Channels.HasArc(pop.Index) && viewer.Channels.HasArc(pop.Index)); second++)
+        {
+            Assert.InRange(second, 0, 30);
+            Run(1);
+        }
+
+        Vector3D before = raid.Arcs.Pose(pop).Location;
+        Shoot(shooter, 1, shooter.Channels.InputFrame!.Value);
+        Call(shooter, new BulletHitReport(FunctionNames.ServerHandleClientHit, 1, 5f, [Endless(Hit(pop.Guid, before))], []));
+        if (servedBeforeTheTick)
+        {
+            viewer.Service(now);
+        }
+
+        int served = viewer.ServiceTimes.Count;
+        Run(2);
+
+        Assert.Equal((0, 0, 0, 0, 1), shooter.Channels.BulletHitCounts);
+        Assert.True(viewer.ServiceTimes.Count > served);
+        Assert.InRange(ArcRoutes.Distance(before, raid.Arcs.Pose(pop).Location), 0, 1000);
+        return;
+
+        void Run(double seconds)
+        {
+            for (double end = now + seconds; now < end; now += 0.1)
+            {
+                raid.Tick(now);
+                foreach (ScriptedPlayer player in (ScriptedPlayer[])[shooter, viewer])
+                {
+                    uint frame = player.Channels.InputFrame!.Value;
+                    player.Input(frame, frame + 3, position: at);
+                    player.Service(now);
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("wasp")]
+    [InlineData("hornet")]
+    [InlineData("firefly")]
+    public void A_hit_on_a_flying_arc_from_beyond_every_number_does_nothing(string name)
+    {
+        ScriptedPlayer session = Shooting(Rattler, 2);
+        WorldArcs arcs = session.Raid.Arcs;
+        WorldArc arc = arcs.Spawn(Arcs.Find(name)!, session.Member.Spawn.Location, default)!;
+        HitResult far = Hit(arc.Guid, arc.Location) with { ImpactPoint = arc.Location with { X = 1.7e308 } };
+
+        Call(session, new BulletHitReport(FunctionNames.ServerHandleClientHit, 1, 5f, [Endless(Hit(arc.Guid, arc.Location))], []));
+        Call(session, new BulletHitReport(FunctionNames.ServerHandleClientHitOnPawn, 2, 5f, [far], [new BulletHitActor(far.HitObject.Actor, arc.Location with { X = -1.7e308 }, 1f)]));
+
+        Assert.Equal((0, 0, 0, 0, 2), session.Channels.BulletHitCounts);
+        Assert.Null(arcs.HitFlight(arc));
+        double time = session.Raid.Clock();
+        for (double end = time + 2; time < end; time += 0.1)
+        {
+            arcs.Advance(time);
+        }
+
+        ArcPose pose = arcs.Pose(arc);
+        Assert.All((double[])[pose.Location.X, pose.Location.Y, pose.Location.Z, pose.AngularVelocity.X, pose.AngularVelocity.Y, pose.AngularVelocity.Z],
+            value => Assert.True(double.IsFinite(value)));
+    }
+
+    [Fact]
+    public void Only_a_traces_end_may_lie_outside_the_world()
+    {
+        ScriptedPlayer session = Shooting(Rattler, 1);
+        HitResult hit = Hit(0, new Vector3D(799000, -799000, 0));
+        Vector3D outside = new(0, 0, 800001);
+
+        Call(session, new BulletHitReport(FunctionNames.ServerHandleClientHit, 1, 5f, [hit with { TraceEnd = new Vector3D(999000, -799000, 0) }], []));
+        Assert.Equal((0, 0, 1, 0, 0), session.Channels.BulletHitCounts);
+
+        BulletProxyCall[] refused =
+        [
+            Reported(hit with { TraceEnd = new Vector3D(0, 1600001, 0) }),
+            Reported(hit with { TraceStart = outside }),
+            Reported(hit with { ImpactPoint = outside }),
+            Reported(hit with { Location = outside }),
+            new BulletHitReport(FunctionNames.ServerHandleClientHitOnPawn, 1, 5f, [hit], [new BulletHitActor(hit.HitObject.Actor, outside, 1f)]),
+            new BulletHitReport(FunctionNames.ServerHandleClientPenetrationHits, 1, 5f, [hit, hit with { TraceStart = outside }], []),
+            new BulletBreakReport(BulletHitData.None, new NetObjectReference(0x3001), outside),
+            new BulletBreakReport(BulletHitData.None with { ImpactPoint = outside }, new NetObjectReference(0x3001), default),
+        ];
+        Array.ForEach(refused, call => Call(session, call));
+        Assert.Equal((0, 0, 1, 0, refused.Length), session.Channels.BulletHitCounts);
+        return;
+
+        static BulletHitReport Reported(HitResult hit) => new(FunctionNames.ServerHandleClientHit, 1, 5f, [hit], []);
+    }
+
+    // A hit whose trace is longer than any number.
+    private static HitResult Endless(HitResult hit) => hit with { TraceStart = hit.TraceStart with { X = -1.7e308 }, TraceEnd = hit.TraceEnd with { X = 1.7e308 } };
+
+    private static void Call(ScriptedPlayer session, BulletProxyCall call) =>
+        session.ComponentCall(ControllerChannel, session.Player.Controller, BulletProxyCall.ComponentName, Block(call));
+
     // A player whose gun has fired so many shots.
     private static ScriptedPlayer Shooting(string gun, int shots)
     {
@@ -200,13 +317,13 @@ public sealed class BulletHitTests
         return session;
     }
 
-    // Holds the trigger, aiming, until the gun has fired so many shots.
-    private static void Shoot(ScriptedPlayer session, int shots)
+    // Holds the trigger, aiming, until the gun has fired so many shots, from the frame after the given one on.
+    private static void Shoot(ScriptedPlayer session, int shots, uint after = FirearmRig.Drawn)
     {
         RaidWeapons weapons = session.Member.Weapons;
-        for (uint frame = FirearmRig.Drawn + 1; weapons.ShotsFired < shots; frame++)
+        for (uint frame = after + 1; weapons.ShotsFired < shots; frame++)
         {
-            Assert.True(frame < FirearmRig.Drawn + 300);
+            Assert.True(frame < after + 300);
             weapons.Apply(new WeaponInput(frame, FirearmRig.Fire | FirearmRig.Aim, 0, 0));
         }
     }

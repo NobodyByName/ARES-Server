@@ -403,7 +403,7 @@ public sealed class ArcWreckLootTests
         && bunch.Payload.AsSpan(0, expected.Payload.Length).SequenceEqual(expected.Payload);
 
     // A wide floor under a place that ARCs and their wrecks lie on.
-    private static MapCollision Floor(Vector3D at)
+    internal static MapCollision Floor(Vector3D at)
     {
         MapCollisionBuilder builder = SyntheticMaps.Builder();
         int cell = builder.AddCell("/Game/Cell", []);
