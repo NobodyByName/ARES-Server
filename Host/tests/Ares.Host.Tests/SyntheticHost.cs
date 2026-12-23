@@ -254,6 +254,11 @@ internal static class SyntheticHost
             profiles = Array.Empty<object>(),
             looseItems = new { tables = Array.Empty<string>(), amount = new { min = 1, max = 1 }, pools = Array.Empty<object>() },
         });
+        Write(directory, AresContent.MapConditionsFile, new
+        {
+            turnMinutes = 60,
+            maps = new { TheDam = new { regular = new[] { null, "HarvestSeason" }, optional = new[] { null, "NightRaid" } } },
+        });
         Write(directory, AresContent.LootRulesFile, new { rules = Array.Empty<object>() });
         Write(directory, AresContent.ArcLootFile, new
         {

@@ -1,0 +1,33 @@
+{
+  "turnMinutes": 60,
+  "maps": {
+    "TheDam": {
+      "regular": [null, "HarvestSeason", null],
+      "optional": ["NightRaid","ElectromagneticStorm", "Harvester", "Frostbite", "Spearmint", "WindStorm", "Extractor", "Frigate"]
+    },
+    "BuriedCity": {
+      "regular": [null, "BirdCity", null, "HarvestSeason"],
+      "optional": ["Frostbite", "NightRaid", "WindStorm", "Extractor", "Frigate"]
+    },
+    "Spaceport": {
+      "regular": [null, null, "HarvestSeason"],
+      "optional": ["HiddenBunker", "TowerDefence", "NightRaid", "Harvester", "ElectromagneticStorm", "Spearmint", "Frostbite", "WindStorm", "Extractor", "Frigate"]
+    },
+    "TheBlueGate": {
+      "regular": ["HarvestSeason", null, null],
+      "optional": ["LockedGate", "Spearmint", "Frostbite", "NightRaid", "WindStorm", "Harvester", "ElectromagneticStorm", "Extractor", "Frigate"]
+    },
+    "MountainCompound": {
+      "regular": [null],
+      "optional": ["NightRaid"]
+    },
+    "RivenTides": {
+      "regular": [null, "HarvestSeason", null],
+      "optional": ["NightRaid", "Frostbite"]
+    },
+    "FrozenTrail": {
+      "regular": [null, "Redirection"],
+      "optional": ["Blizzard", "NightRaid", "Frigate"]
+    }
+  }
+}

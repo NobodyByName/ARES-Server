@@ -1,0 +1,66 @@
+# Map conditions
+
+[All content files](README.md) · [ARC population](arc-population.md)
+
+A map condition is a raid with rules of its own, such as Night Raid: its own length, extraction points, ARCs, loot and
+places. It is not a weather, which any raid can have. Every condition has its own matchmaking queue: players of a plain raid
+and of one with a condition never share a raid. A raid gets the condition in force when its player, or the party's leader,
+starts matchmaking, and keeps it when the next turn begins.
+
+The game files hold the conditions and their rules. Which map has which one, and when, comes from the backend, so
+`map-conditions.json` says it here.
+
+| Field | Meaning |
+| --- | --- |
+| `turnMinutes` | How long each entry of a list lasts, from 1 minute to a week. |
+| `maps.<map>.regular` | What the map's normal raid is, turn after turn. `null` is a plain raid; a condition replaces it for that turn. |
+| `maps.<map>.optional` | A second raid the map offers next to the normal one, turn after turn. `null` offers none for that turn. |
+
+Maps have the names of the `raid-maps` setting. After its last entry a list starts again. The turns follow the clock (UTC),
+so they are the same after a restart. A list with a single condition has it all the time. Don't put the same condition in both
+lists of a map: the game then hides the second raid.
+
+The game shows the second raid only to players with 4 raids behind them.
+
+| Name | In the menu |
+| --- | --- |
+| `NightRaid` | Night Raid |
+| `HarvestSeason` | Lush Blooms |
+| `CacheThemAll` | Uncovered Caches |
+| `ProbeHeist` | Prospecting Probes |
+| `HuskusPocus` | Husk Graveyard |
+| `BirdCity` | Bird City |
+| `BuriedTreasure` | Beachcombing |
+| `TowerDefence` | Launch Tower Loot |
+| `Harvester` | Harvester |
+| `Spearmint` | Matriarch |
+| `ElectromagneticStorm` | Electromagnetic Storm |
+| `Frostbite` | Cold Snap |
+| `WindStorm` | Hurricane |
+| `HiddenBunker` | Hidden Bunker |
+| `LockedGate` | Locked Gate |
+| `Extractor` | Close Scrutiny |
+| `Ceasefire` | Ceasefire |
+| `Frigate` | ARC Frigate |
+| `Blizzard` | Snowblind |
+| `Redirection` | Redirection |
+
+The maps each condition is on follow the game files, which hold ARCs, loot and places for it there. The order and the length of
+the turns are guesses.
+
+Some conditions are in no list, because what sets them apart is not in ARES yet and they would play like a plain raid:
+
+| Name | What is missing |
+| --- | --- |
+| `CacheThemAll` | The raider caches that destroy themselves. |
+| `ProbeHeist` | The ARC probes that land during the raid. |
+| `HuskusPocus` | The husks that shock whoever searches them. |
+| `BuriedTreasure` | The dig spots, mines and detectors. |
+| `Ceasefire` | Raids without fights between players. |
+
+What works of the others is in the [content map](../content-map/README.md).
+
+To try one out, set `map-conditions` in `ares-host.conf`: with `NightRaid`, every map that has Night Raid offers it all the time,
+and no other condition comes. `none` turns them all off.
+
+They need game data extracted with this version of ARES. With older game data, there are only plain raids.
