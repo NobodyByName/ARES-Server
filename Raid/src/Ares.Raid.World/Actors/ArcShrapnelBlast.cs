@@ -2,6 +2,7 @@ using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
@@ -46,6 +47,7 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
     private readonly Random _random = new(seed);
     private readonly double[] _angles = [.. Enumerable.Range(0, (int)Math.Ceiling(360 / shrapnel.DegreesPerFragment)).Select(turn => turn * shrapnel.DegreesPerFragment)];
     private readonly Dictionary<ulong, int> _aimed = [];
+    private readonly HashSet<ulong> _pushed = [];
     private int _angle;
     private double _waveAt;
 
@@ -57,7 +59,10 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
 
     /// <summary>The shockwave of a wave.</summary>
     public ArcExplosion Shockwave { get; } = new(shrapnel.Weapon.CapabilityId, shrapnel.Weapon.Name, shrapnel.Weapon.PartIds, shrapnel.Weapon.RequiredIntactness, false,
-        shrapnel.Weapon.StateMachineClass, 0, 0, shrapnel.Weapon.Ability.AbilityClass, 0, shrapnel.ShockwaveEffect, [shrapnel.ShockwaveDamage], shrapnel.Shockwave, []);
+        shrapnel.Weapon.StateMachineClass, 0, 0, shrapnel.Weapon.Ability.AbilityClass, 0, shrapnel.ShockwaveEffect, [shrapnel.ShockwaveDamage], shrapnel.Shockwave, [])
+    {
+        Push = shrapnel.Push,
+    };
 
     /// <summary>Whether it keeps the ARC in its place: from its start until its last wave.</summary>
     public bool HoldsStill => _run.Busy;
@@ -95,6 +100,7 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
         {
             (_run.Works, WavesLeft, _waveAt) = (true, shrapnel.Weapon.Pattern.NumberOfActivations, now + shrapnel.DelaySeconds);
             _aimed.Clear();
+            _pushed.Clear();
             Shuffle();
         }
 
@@ -108,6 +114,12 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
         log.Add(new ArcCustomActivationMessage(now, ability.CapabilityId));
         return true;
     }
+
+    /// <summary>Whom the shockwave of a wave hits, and how: a blast pushes each player only with the first wave that reaches them.</summary>
+    /// <param name="hits">Whom it reaches.</param>
+    /// <returns>The hits.</returns>
+    public ArcBlastHits PushingOnce(ArcBlastHits hits) =>
+        hits with { Players = [.. hits.Players.Select(player => _pushed.Add(player.Target) ? player : player with { Push = Push.None })] };
 
     /// <summary>The next fragment.</summary>
     /// <param name="pose">Where the ARC is.</param>

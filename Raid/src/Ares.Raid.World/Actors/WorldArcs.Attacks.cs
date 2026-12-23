@@ -112,7 +112,10 @@ public sealed partial class WorldArcs
 
     // What a jump does where it lands, as an explosion.
     private static ArcExplosion Impact(ArcJump jump) => new(jump.CapabilityId, jump.Name, jump.PartIds, jump.RequiredIntactness, false, jump.StateMachineClass, 0, 0, jump.AbilityClass, 0,
-        jump.HitEffects[0], jump.Damage, jump.Area, []);
+        jump.HitEffects[0], jump.Damage, jump.Area, [])
+    {
+        Push = jump.Push,
+    };
 
     // Whether one of an ARC's shockwaves runs.
     private static bool AnyBusy(ArcMotion motion) => Array.Exists(motion.Shockwaves, static wave => wave.Busy);

@@ -1438,13 +1438,13 @@ globalThis.AresContent = {
               "name": "Leaper",
               "technical": "DA_EnemyType_BullCrab",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on its legs, jumps at players, lets out shockwaves, loses legs and falls apart. How it runs and limps, when it attacks and what its core holds are estimates, and its attacks don't knock players back."
+              "note": "Built, but not yet seen in a live run: walks on its legs, jumps at players, lets out shockwaves, loses legs and falls apart. How it runs and limps, when it attacks and what its core holds are estimates."
             },
             {
               "name": "Shredder",
               "technical": "DA_EnemyType_Runner",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: hovers up to players and throws shrapnel to all sides. Its shockwave doesn't knock players back."
+              "note": "Built, but not yet seen in a live run: hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back."
             },
             {
               "name": "Skulker",
@@ -1499,13 +1499,13 @@ globalThis.AresContent = {
               "name": "Comet",
               "technical": "DA_EnemyType_Rollbot_Boom",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: charges at players, chases them and blows itself up beside them. Its charge and its blast don't knock players back."
+              "note": "Built, but not yet seen in a live run: charges at players, chases them and blows itself up beside them. Its charge and its blast knock players back."
             },
             {
               "name": "ARC Surveyor",
               "technical": "DA_EnemyType_RollBot",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: scans in quiet places and rams whoever disturbs it. Its ram doesn't knock players back, and armor shot off it can't be searched."
+              "note": "Built, but not yet seen in a live run: scans in quiet places and rams whoever disturbs it, which knocks players back. Armor shot off it can't be searched."
             }
           ]
         },

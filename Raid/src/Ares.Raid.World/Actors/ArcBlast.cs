@@ -2,6 +2,7 @@ using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
@@ -22,7 +23,11 @@ public readonly record struct ArcBlastBody(int Index, Vector3D Centre, double Ra
 /// <param name="Share">The share of the blast's damage the player takes.</param>
 /// <param name="Hit">The hit.</param>
 /// <param name="Direction">From the blast to the middle of the character (unit); zero when it is right there.</param>
-public sealed record ArcBlastPlayerHit(ulong Target, double Share, PlayerHit Hit, Vector3D Direction);
+public sealed record ArcBlastPlayerHit(ulong Target, double Share, PlayerHit Hit, Vector3D Direction)
+{
+    /// <summary>How the blast pushes them.</summary>
+    public Push Push { get; init; } = Push.None;
+}
 
 /// <summary>An ARC a blast hits.</summary>
 /// <param name="Index">Index in <see cref="WorldArcs.All"/>.</param>
@@ -80,21 +85,37 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
             double halfHeight = HalfHeight(player);
             Double3 centre = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
             double share = ArcExplosionRules.Share(explosion.Area, Nearest(from, centre, standing.Radius, halfHeight), (centre - from).Length());
+            double exposed = 1;
             if (share > 0 && explosion.Area.Occluded)
             {
-                share *= explosion.Area.Source is { } source
+                exposed = explosion.Area.Source is { } source
                     ? Uncovered(from, source, centre, standing.Radius, halfHeight)
                     : explosion.Area.ByExposure ? Exposed(from, centre, standing.Radius, halfHeight)
                     : Reaches(sight, centre, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex) ? 1 : 0;
+                share *= exposed;
             }
 
             if (ArcExplosionRules.PlayerHit(explosion, share) is { } hit)
             {
-                playerHits.Add(new ArcBlastPlayerHit(player.Target, share, hit, Direction(from, centre)));
+                playerHits.Add(new ArcBlastPlayerHit(player.Target, share, hit, Direction(from, centre)) { Push = PushOf(explosion, from, centre, exposed) });
             }
         }
 
         return new ArcBlastHits(playerHits, [.. arcs.Select(arc => ArcHit(explosion, from, arc)).OfType<ArcBlastArcHit>()]);
+    }
+
+    // How a blast pushes a player it reaches. One that goes by how much of them is exposed counts them further away the less
+    // it is.
+    private static Push PushOf(ArcExplosion explosion, Double3 from, Double3 centre, double exposed)
+    {
+        if (explosion.Push is not { } push)
+        {
+            return Push.None;
+        }
+
+        Double3 way = centre - from;
+        double distance = push.Level ? double.Hypot(way.X, way.Y) : way.Length();
+        return new Push(push.At(distance * (explosion.Area.ByExposure ? 2 - exposed : 1)), way.ToVector3D());
     }
 
     // What the blast does to another ARC, or null when it does not reach it.

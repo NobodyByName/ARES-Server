@@ -154,6 +154,18 @@ public sealed class ShredderTests
     }
 
     [Fact]
+    public void Only_the_first_wave_of_a_blast_that_reaches_a_player_pushes_them()
+    {
+        Assert.SkipWhen(s_blast.Push is null, "This game data does not say how it pushes.");
+        Yard yard = new();
+        yard.Run(0.1);
+        yard.Player(new Vector3D(s_place.X + 100, s_place.Y, FloorHeight));
+        yard.Fight();
+        yard.Until(() => yard.Shockwaves.Count == 8, 12);
+        Assert.Equal([true, false, false, false, true, false, false, false], yard.Shockwaves.Select(wave => wave.Player.Push.HasLevel));
+    }
+
+    [Fact]
     public void Its_shockwave_hurts_less_who_is_half_covered()
     {
         CollisionWorld wall = new(Walls());

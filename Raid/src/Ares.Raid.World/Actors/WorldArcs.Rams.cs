@@ -2,6 +2,8 @@ using System.Globalization;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
@@ -13,7 +15,11 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Origin">Where the ARC is, in world centimetres.</param>
 /// <param name="Impact">Where it hits them.</param>
 /// <param name="Hit">What they take.</param>
-public sealed record ArcRamLanding(WorldArc Arc, ulong Target, Vector3D Origin, Vector3D Impact, PlayerHit Hit);
+public sealed record ArcRamLanding(WorldArc Arc, ulong Target, Vector3D Origin, Vector3D Impact, PlayerHit Hit)
+{
+    /// <summary>How the charge pushes them.</summary>
+    public Push Push { get; init; } = Push.None;
+}
 
 /// <summary>The raid's ARCs that charge at their target (<see cref="ArcRamming"/>); whom one runs into is reported (<see cref="RamLanded"/>).</summary>
 public sealed partial class WorldArcs
@@ -81,10 +87,18 @@ public sealed partial class WorldArcs
         foreach ((ulong target, Vector3D middle) in _rammed)
         {
             PlayerHit hit = new([.. ramming.Ram.Damage.Select(damage => new PlayerDamagePart(damage.Type, damage.Amount * share))], Zone: null);
-            RamLanded?.Invoke(new ArcRamLanding(arc, target, pose.Location, middle, hit));
+            RamLanded?.Invoke(new ArcRamLanding(arc, target, pose.Location, middle, hit) { Push = new Push(ramming.Ram.Force, PushedAlong(pose, middle)) });
         }
 
         return _rammed.Count;
+    }
+
+    // Which way a charge pushes whom it runs into: halfway between the way it goes and straight away from it.
+    private static Vector3D PushedAlong(ArcPose pose, Vector3D middle)
+    {
+        Double3 along = Double3.From(pose.Velocity).Normalized();
+        Double3 away = (Double3.From(middle) - Double3.From(pose.Location)).Normalized();
+        return (along + away).ToVector3D();
     }
 
     // Whether enough of the parts of a ram are unbroken for it to work.

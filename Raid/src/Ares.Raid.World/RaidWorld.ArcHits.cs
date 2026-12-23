@@ -91,6 +91,7 @@ public sealed partial class RaidWorld
             return null;
         }
 
+        player.Shove(hit.Player.Push);
         Vector3D toward = hit.Player.Direction;
         bool blunt = hit.Player.Hit.Damage.All(part => part.Type == ArcDamageType.Blunt);
         PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Origin, new Vector3D(-toward.X, -toward.Y, -toward.Z),
@@ -112,6 +113,7 @@ public sealed partial class RaidWorld
             return null;
         }
 
+        player.Shove(hit.Push);
         Vector3D back = (Double3.From(hit.Origin) - Double3.From(hit.Impact)).Normalized().ToVector3D();
         PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Impact, back, GameData.Data.Names.BluntDamageTag);
         return PlayerDamage.Apply(player, hit.Hit, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} charge"), shown);

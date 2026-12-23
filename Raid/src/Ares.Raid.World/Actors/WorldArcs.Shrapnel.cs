@@ -72,7 +72,7 @@ public sealed partial class WorldArcs
                 string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} throws shrapnel at {_known.Count} players it knows of (clock {now:0.00})")));
         }
 
-        Hurt(arc, blast.Shockwave, pose.Location, hits, now, blast.Shrapnel.ShockwaveDamage.Type);
+        Hurt(arc, blast.Shockwave, pose.Location, hits is null ? null : blast.PushingOnce(hits), now, blast.Shrapnel.ShockwaveDamage.Type);
     }
 
     // The players an ARC can aim at: those it sees. A target it lost sight of may be anywhere by now.
