@@ -48,7 +48,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-25"></a>Climb Speed Oct Tree | Present | Speeds up ladders and vaults; not yet shown in a live run. |
 | <a id="content-root-8-1-26"></a>Crouched Stamina Regen Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-27"></a>Crouch Speed Oct Tree | Present | Speeds up crouched movement; not yet shown in a live run. |
-| <a id="content-root-8-1-28"></a>Damage Stamina Boost Oct Tree | Not implemented | Can be unlocked, but damage gives no stamina yet. |
+| <a id="content-root-8-1-28"></a>Damage Stamina Boost Oct Tree | Present | Gives stamina when the raider is hurt, at most once per 15 seconds without damage; not yet shown in a live run. |
 | <a id="content-root-8-1-29"></a>DBNOBleed Rate Oct Tree | Present | Slows the bleeding while downed; not yet shown in a live run. |
 | <a id="content-root-8-1-30"></a>DBNOMovement Speed Oct Tree | Present | Speeds up crawling while downed; not yet shown in a live run. |
 | <a id="content-root-8-1-31"></a>Disable Exhausted Vault Oct Tree | Present | Lets an exhausted raider vault as usual; not yet shown in a live run. |
@@ -66,7 +66,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-43"></a>Firearm Bash | Not implemented | Can be unlocked, but weapons cannot strike in melee yet. |
 | <a id="content-root-8-1-44"></a>Flow State | Not implemented | Can be unlocked, but does nothing yet. |
 | <a id="content-root-8-1-45"></a>Healing Stamina Regen Oct Tree | Not assessed |  |
-| <a id="content-root-8-1-46"></a>Health Regen Oct Tree | Not implemented | Can be unlocked, but health does not come back on its own yet. |
+| <a id="content-root-8-1-46"></a>Health Regen Oct Tree | Present | Below 40 health, 1 health comes back every second once the raider took no damage for 30 seconds; not yet shown in a live run. |
 | <a id="content-root-8-1-47"></a>Juggernaut | Not implemented | Can be unlocked, but does nothing yet. |
 | <a id="content-root-8-1-48"></a>Level Two Breach Oct Tree | Not implemented | Can be unlocked, but security lockers cannot be breached yet. |
 | <a id="content-root-8-1-49"></a>Loot Reveal Speed Oct Tree | Present | Speeds up searches; not yet shown in a live run. |
@@ -80,7 +80,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-57"></a>Recovery Roll Height Oct Tree | Present | Allows recovery rolls from higher falls; not yet shown in a live run. |
 | <a id="content-root-8-1-58"></a>Recovery Roll Window Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-59"></a>Reduced DBNODamage Oct Tree | Present | Lowers the damage taken while downed; not yet shown in a live run. |
-| <a id="content-root-8-1-60"></a>Reduced Looting Noise Oct Tree | Present | Makes searches quieter. Other players do not hear a raider's body being searched yet, with or without the skill. Not yet shown in a live run. |
+| <a id="content-root-8-1-60"></a>Reduced Looting Noise Oct Tree | Present | Makes searches quieter for every player near; not yet shown in a live run. |
 | <a id="content-root-8-1-61"></a>Reduced Weapon Encumbrance Oct Tree | Present | Halves the weight of the equipped weapons; not yet shown in a live run. |
 | <a id="content-root-8-1-62"></a>Run Forrest | Not implemented | Can be unlocked, but an exhausted raider cannot sprint on yet. |
 | <a id="content-root-8-1-63"></a>Scramble State Duration | Not implemented | Can be unlocked, but scrambling up steep slopes is not simulated yet. |

@@ -322,7 +322,7 @@ globalThis.AresContent = {
               "name": "Skill tree",
               "id": "skill-tree",
               "status": "working",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 27 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 29 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
             },
             {
               "name": "Quests",
@@ -7764,8 +7764,8 @@ globalThis.AresContent = {
             {
               "name": "Damage Stamina Boost Oct Tree",
               "technical": "DA_CharacterSkill_DamageStaminaBoost_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but damage gives no stamina yet."
+              "status": "present",
+              "note": "Gives stamina when the raider is hurt, at most once per 15 seconds without damage; not yet shown in a live run."
             },
             {
               "name": "DBNOBleed Rate Oct Tree",
@@ -7869,8 +7869,8 @@ globalThis.AresContent = {
             {
               "name": "Health Regen Oct Tree",
               "technical": "DA_CharacterSkill_HealthRegen_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but health does not come back on its own yet."
+              "status": "present",
+              "note": "Below 40 health, 1 health comes back every second once the raider took no damage for 30 seconds; not yet shown in a live run."
             },
             {
               "name": "Juggernaut",
@@ -7950,7 +7950,7 @@ globalThis.AresContent = {
               "name": "Reduced Looting Noise Oct Tree",
               "technical": "DA_CharacterSkill_ReducedLootingNoise_OctTree",
               "status": "present",
-              "note": "Makes searches quieter. Other players do not hear a raider's body being searched yet, with or without the skill. Not yet shown in a live run."
+              "note": "Makes searches quieter for every player near; not yet shown in a live run."
             },
             {
               "name": "Reduced Weapon Encumbrance Oct Tree",
