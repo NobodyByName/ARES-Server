@@ -712,19 +712,30 @@ public sealed class RaidWorld
 
     /// <summary>
     /// Advances what the whole raid shares once per server tick, before the tick's player services: the ARCs, then the
-    /// downed players' bleed and the raid's end. From the first tick on, player services no longer advance them. Then the
-    /// ARCs that are due spawn.
+    /// extraction capsules, the downed players' bleed and the raid's end, then flares, pickups, doors, trap areas, hatches
+    /// and extraction points. From the first tick on, player services no longer advance them. Then the ARCs that are due
+    /// spawn.
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Tick(double now)
     {
         _ticked = true;
+        AdvanceShared(now);
+        Populate(now);
+    }
+
+    private void AdvanceShared(double now)
+    {
+        double world = WorldSeconds(now);
         Arcs.Advance(now);
         Rounds.Advance(now);
         AdvancePlayers(now);
         Flares.Advance(now);
-        Pickups.Advance(WorldSeconds(now));
-        Populate(now);
+        Pickups.Advance(world);
+        DoorStates.Advance(now);
+        ExploitAreas.Advance(now, PlayerLocations());
+        HatchStates.Advance(world);
+        ExtractionStates.Advance(world, PlayersInside);
     }
 
     /// <summary>Where a player's character lets go of an item (see <see cref="WorldPickups.Drop"/>).</summary>
@@ -769,22 +780,16 @@ public sealed class RaidWorld
     }
 
     /// <summary>
-    /// Advances the ARCs and the downed players' bleed to a player service's time in a raid that no server tick drives
-    /// (served without ticks).
+    /// Advances what the raid shares to a player service's time in a raid that no server tick drives (served without
+    /// ticks).
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
-    internal void AdvanceArcsWithoutTicks(double now)
+    internal void AdvanceWithoutTicks(double now)
     {
-        if (_ticked)
+        if (!_ticked)
         {
-            return;
+            AdvanceShared(now);
         }
-
-        Arcs.Advance(now);
-        Rounds.Advance(now);
-        AdvancePlayers(now);
-        Flares.Advance(now);
-        Pickups.Advance(WorldSeconds(now));
     }
 
     // Runs the bleed of the players still in the raid up to the time. The character of a player who left the raid without

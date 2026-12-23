@@ -261,6 +261,7 @@ public sealed class ExtractionPointShutdownTests
         }
 
         // The elevator has left: the player inside is out, the one still in the raid is not.
+        session.Raid.Tick(left + 0.01);
         session.Service(left + 0.01);
         session.Raid.Tick(left + 0.05);
         Assert.True(session.Raid.Shutdowns.Over);

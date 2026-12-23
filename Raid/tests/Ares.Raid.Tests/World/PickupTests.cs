@@ -71,7 +71,7 @@ public sealed class PickupTests
         Assert.Equal(1, session.Channels.ItemsDropped);
         Assert.StartsWith("drop #0 item ", Assert.Single(session.Channels.PickupEvents), StringComparison.Ordinal);
 
-        Stand(session, frame + 3, time, at, 2);
+        Stand(session, frame + 3, time, at, 2, step: 0.1);
 
         // The client's inventory loses the item, so it does not come back.
         Assert.True(session.Channels.BlackboardFrames > frames);
@@ -571,10 +571,10 @@ public sealed class PickupTests
         return Stand(session, frame, time, at, 16);
     }
 
-    // Standing inputs at a place, each followed by a service 0.3 s later, for some seconds.
-    private static (uint Frame, double At) Stand(ScriptedPlayer session, uint frame, double at, Vector3D position, double seconds)
+    // Standing inputs at a place for some seconds, with a service every step.
+    private static (uint Frame, double At) Stand(ScriptedPlayer session, uint frame, double at, Vector3D position, double seconds, double step = 0.3)
     {
-        for (double end = at + seconds; at < end; at += 0.3)
+        for (double end = at + seconds; at < end; at += step)
         {
             session.Input(frame, frame + 3, position: position);
             session.Service(at);

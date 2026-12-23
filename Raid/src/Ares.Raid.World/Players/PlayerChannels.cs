@@ -246,6 +246,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         {
             // Map actors (doors, loot, other players...) replicate while the client loads,
             // once the HUD is assigned: their BeginPlay sets up screen helpers. Using them waits for possession.
+            _raid.AdvanceWithoutTicks(now);
             foreach (IPlayerFamily family in Families)
             {
                 family.Service(this, io.Sender, now);
@@ -284,6 +285,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServicePlayableArea(io.Sender);
         ServiceTimeAnnouncements(io.Sender, now);
         ServiceShutdownTimes(io.Sender);
+        _raid.AdvanceWithoutTicks(now);
         foreach (IPlayerFamily family in Families)
         {
             using LoopProfile.Timer timer = _raid.FamilySections.For(family.GetType()).Time();

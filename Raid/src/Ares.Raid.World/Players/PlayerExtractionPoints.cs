@@ -196,7 +196,6 @@ internal sealed class PlayerExtractionPoints : IPlayerFamily
         // Gives the client each extraction point of the levels it has: exports its buttons by path, then opens its channel
         // with its state and the button states. The channel gets every later change, and closes when the level unloads.
         RaidWorld raid = player.Raid;
-        raid.ExtractionStates.Advance(raid.WorldSeconds(now), raid.PlayersInside);
         Sound(raid, now);
         ServiceDescent(player, sender, now);
         foreach (ExtractionPoint point in _catalog.Points)

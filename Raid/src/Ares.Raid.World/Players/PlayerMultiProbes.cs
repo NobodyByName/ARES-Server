@@ -258,7 +258,6 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
             return;
         }
 
-        raid.MultiProbeStates.Advance(raid.WorldSeconds(now));
         Sound(raid, now);
         ServiceRide(player, sender, now);
         foreach (MultiProbeConsole console in raid.MultiProbes.Consoles)

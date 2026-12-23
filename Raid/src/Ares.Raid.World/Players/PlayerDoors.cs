@@ -235,7 +235,6 @@ internal sealed class PlayerDoors : IPlayerFamily
         // Replicates the doors of the cells the client reports visible: exports each door's path, opens its
         // channel with usable buttons, sends state changes, and closes the channel when the cell unloads.
         RaidWorld raid = player.Raid;
-        raid.DoorStates.Advance(now);
         // A breach is loud: ARCs in earshot hear it from the breaching player.
         if (_breach is { } breach && raid.DoorStates.Breaching(breach.Door))
         {

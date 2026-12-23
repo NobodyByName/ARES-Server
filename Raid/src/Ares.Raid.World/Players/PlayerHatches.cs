@@ -150,7 +150,6 @@ internal sealed class PlayerHatches : IPlayerFamily
         // interactions. A hatch a level places comes with that level, interactions included, and goes with it. An open
         // channel gets every later change.
         RaidWorld raid = player.Raid;
-        raid.HatchStates.Advance(raid.WorldSeconds(now));
         ServiceExit(player, sender, now);
         ReleaseUnlockHold(player, now);
         foreach (Hatch hatch in raid.Hatches.Hatches)
