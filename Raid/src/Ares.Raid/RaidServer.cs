@@ -412,9 +412,12 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
     }
 
     // Reliable delivery over the interval, in milliseconds: queued to acknowledged (average, worst and the worst one's
-    // channel), queued to first sent, most sends of one bunch, and what still waits.
+    // channel), queued to first sent, most sends of one bunch, what still waits, and the bunches too large for one packet.
     private static JsonObject DeliveryTraffic(DeliveryTimings delivery) => new()
     {
+        ["split"] = delivery.Splits.Count,
+        ["largest_split_bits"] = delivery.Splits.LargestBits,
+        ["largest_split_channel"] = delivery.Splits.LargestChannel,
         ["delivered"] = delivery.Delivered,
         ["average_ms"] = Milliseconds(delivery.AverageSeconds),
         ["max_ms"] = Milliseconds(delivery.MaxSeconds),

@@ -12,8 +12,8 @@ public sealed class BrokenSplitBunchException(string message) : InvalidPacketExc
 /// </summary>
 internal sealed class SplitBunch
 {
-    // Largest whole bunch in bytes: the engine's own limit (net.MaxConstructedPartialBunchSizeBytes), above which a client sends none.
-    private const int MaxBytes = 64 * 1024;
+    /// <summary>Largest whole bunch in bytes: the engine's own limit (net.MaxConstructedPartialBunchSizeBytes), for what a client sends and what it takes.</summary>
+    public const int MaxBytes = 64 * 1024;
 
     // The first piece, with the flags of every piece so far.
     private readonly ChannelBunch _first;

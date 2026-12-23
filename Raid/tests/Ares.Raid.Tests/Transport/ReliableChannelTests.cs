@@ -167,7 +167,6 @@ public sealed class ReliableChannelTests
         Assert.DoesNotContain(2, sender.OpenAcknowledged);
         Assert.Throws<InvalidPacketException>(() => sender.Queue(Queued(2, opened: true)));
         Assert.Throws<InvalidPacketException>(() => sender.Queue(Control(sequence: 999)));
-        Assert.Throws<InvalidPacketException>(() => sender.Queue(Control(new string('x', 1000))));
     }
 
     [Fact]

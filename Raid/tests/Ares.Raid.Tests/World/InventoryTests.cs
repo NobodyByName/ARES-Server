@@ -549,6 +549,71 @@ public sealed class InventoryTests
         Assert.Equal(s_duckId, inventory.Containers[inventory.Backpack].Items[backpack - 1]!.Id);
     }
 
+    /// <summary>The first frame with the containers has every item at once; guns with their mods are more than a packet holds.</summary>
+    [Theory]
+    [InlineData(null, 10, false)]
+    [InlineData(GameNames.Items.LootingMk1, 18, false)]
+    [InlineData(GameNames.Items.LootingMk1, 18, true)]
+    public void A_player_who_joins_with_a_full_backpack_gets_all_of_it(string? augment, int slots, bool guns)
+    {
+        ScriptedPlayer session = new(loadout: WithFullBackpack(StandardLoadout(TestGameData.AssetId(augment)), guns ? TestGameData.Items.FerroI.AssetId : TestGameData.RubberDuck.AssetId));
+        RaidInventory inventory = session.Member.Inventory;
+        Assert.Equal(slots, inventory.Containers[inventory.Backpack].Items.Count(item => item is not null));
+        session.Possess();
+        session.Sent.Clear();
+        Dictionary<int, PendulumSlot> state = session.SpawnState;
+        for (int step = 0; step < 10 && session.Channels.BlackboardFrames < ScriptedPlayer.SettledFrames; step++)
+        {
+            int frames = session.Channels.BlackboardFrames;
+            uint latest = 30 + (uint)(step * 3);
+            session.Input(latest, latest + 3, position: session.Member.Spawn.Location);
+            session.Service(100 + (step * 0.1));
+            if (session.Channels.BlackboardFrames > frames)
+            {
+                state = session.PawnFrame(state);
+            }
+
+            session.Sent.Clear();
+        }
+
+        Assert.Equal(ScriptedPlayer.SettledFrames, session.Channels.BlackboardFrames);
+        Assert.Equal(guns, session.Io.Sender.TakeTimings().Splits.Count > 0);
+        PendulumArrayField items = (PendulumArrayField)PendulumRegistry.Descriptors[InventoryBlackboard.Descriptor].Fields[InventoryBlackboard.SlotsField];
+        PendulumSlot expected = PawnBlackboardFrames.State(TestGameData.Data, PawnBlackboardFrames.FirstTick, new PawnMotion(default), 0, inventory.Blackboard)[InventoryBlackboard.Slot];
+        Assert.Equal(Items(expected), Items(state[InventoryBlackboard.Slot]));
+        return;
+
+        string Items(PendulumSlot inventoryState) => Convert.ToHexString(inventoryState.Value.AsSpan(items.Offset, items.Capacity * items.Stride));
+    }
+
+    // Every free backpack slot gets an item of its own, a gun with a mod in each of its mod slots.
+    private static PlayerLoadout WithFullBackpack(PlayerLoadout loadout, long asset)
+    {
+        IReadOnlyDictionary<long, ItemDescription> definitions = TestGameData.Items.Definitions.ByAsset;
+        IReadOnlyList<long> modSlots = definitions[asset].SlotConfig is StructuralItemSlots structure ? structure.SlotAssetIds : [];
+        List<InventoryItem> items = [.. loadout.Items];
+        InventoryItem branch = items.Single(item => TestGameData.Items.Definitions.StandardBranch(item.GameAssetId) == TestGameData.Loadout.Branches.Backpack);
+        foreach (string slot in items.Single(item => item.InstanceId == branch.Slots[0]).Slots)
+        {
+            int at = items.FindIndex(item => item.InstanceId == slot);
+            if (items[at].Slots.Count != 0)
+            {
+                continue;
+            }
+
+            InventoryItem[] mods = [.. modSlots.Select(node => New(((SingleItemSlot)definitions[node].SlotConfig!).AllowedSlotAssetIds.First(definitions.ContainsKey)))];
+            InventoryItem[] nodes = [.. modSlots.Zip(mods, (node, mod) => New(node, mod))];
+            InventoryItem item = New(asset, nodes);
+            items[at] = items[at] with { Slots = [item.InstanceId] };
+            items.AddRange([item, .. nodes, .. mods]);
+        }
+
+        return loadout with { Items = [.. items] };
+
+        static InventoryItem New(long asset, params InventoryItem[] children) =>
+            new(Guid.NewGuid().ToString("D"), asset, 1, [.. children.Select(child => child.InstanceId)], .65, 1, "", "v1", 0);
+    }
+
     [Fact]
     public void Spare_augments_keep_their_item_identity_and_cannot_move_into_quick_use_slots()
     {

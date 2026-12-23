@@ -42,6 +42,7 @@ internal sealed class ScriptedPlayer
     private Vector3D? _position;
     private readonly Dictionary<uint, (sbyte Forward, MovementButtons Buttons)> _movementInputs = [];
     private readonly Dictionary<uint, InventoryCommand> _inventoryInputs = [];
+    private readonly Dictionary<(int Channel, int Sequence), ChannelBunch> _pieces = [];
     private readonly Dictionary<uint, ulong> _weaponInputs = [];
     private readonly SortedDictionary<uint, (ulong Target, byte Change)> _equipInputs = [];
 
@@ -125,7 +126,7 @@ internal sealed class ScriptedPlayer
         {
             foreach (ChannelBunch bunch in Io.Sender.Bunches(keys))
             {
-                Sent.Add(bunch);
+                Receive(bunch);
                 if (bunch is { Channel: 6, Opened: true })
                 {
                     _spawnTimeOffset = Channels.TimeOffset ?? 0;
@@ -144,6 +145,54 @@ internal sealed class ScriptedPlayer
             LoseNextPacket = false;
             _packet = (_packet + 1) & PacketSequence.Mask;
         }
+    }
+
+    // Like the client, reads a split bunch once all its pieces are there; a small last piece can overtake the others.
+    private void Receive(ChannelBunch bunch)
+    {
+        if (bunch.Piece is null)
+        {
+            Sent.Add(bunch);
+            return;
+        }
+
+        _pieces[(bunch.Channel, bunch.Sequence!.Value)] = bunch;
+        List<ChannelBunch> pieces = [bunch];
+        while (pieces[0].Piece is { First: false })
+        {
+            if (Next(pieces[0], -1) is not { } before)
+            {
+                return;
+            }
+
+            pieces.Insert(0, before);
+        }
+
+        while (pieces[^1].Piece is { Last: false })
+        {
+            if (Next(pieces[^1], 1) is not { } after)
+            {
+                return;
+            }
+
+            pieces.Add(after);
+        }
+
+        foreach (ChannelBunch part in pieces)
+        {
+            _pieces.Remove((part.Channel, part.Sequence!.Value));
+        }
+
+        Sent.Add(pieces[^1] with
+        {
+            Payload = [.. pieces.SelectMany(part => part.Payload)],
+            PayloadBits = pieces.Sum(part => part.PayloadBits),
+            Opened = pieces[0].Opened,
+            Piece = null,
+        });
+        return;
+
+        ChannelBunch? Next(ChannelBunch part, int step) => _pieces.GetValueOrDefault((part.Channel, (part.Sequence!.Value + step) & (ChannelBunch.SequenceCount - 1)));
     }
 
     // When the channels were serviced so far.

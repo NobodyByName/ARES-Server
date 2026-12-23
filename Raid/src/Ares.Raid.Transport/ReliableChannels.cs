@@ -41,6 +41,9 @@ public sealed record OutgoingBunch(ReliableKey Key, ChannelBunch Bunch, long Wir
     /// <summary>When it was queued (the sender's <see cref="ReliableSender.Now"/>).</summary>
     public double QueuedAt { get; init; }
 
+    /// <summary>Whether the channel is open for the peer once it has this: it opens the channel, or is the last piece of what does.</summary>
+    public bool Opens { get; init; }
+
     /// <summary>A short description for diagnostics.</summary>
     /// <param name="now">Current time in seconds.</param>
     /// <returns>The description.</returns>
@@ -50,7 +53,10 @@ public sealed record OutgoingBunch(ReliableKey Key, ChannelBunch Bunch, long Wir
         + $"{Attempts} sends over {now - (FirstSentAt ?? now):0.0} s, {Naks} reported lost, {Evictions} unanswered";
 }
 
-/// <summary>Reliable delivery of one connection over an interval: how long completed bunches waited and what is still waiting.</summary>
+/// <summary>
+/// Reliable delivery of one connection over an interval: how long completed bunches waited and what is still waiting. Each
+/// part of a split bunch counts as one.
+/// </summary>
 /// <param name="Delivered">Reliable bunches completed in the interval.</param>
 /// <param name="AverageSeconds">Average time from queueing to completion.</param>
 /// <param name="MaxSeconds">Longest time from queueing to completion.</param>
@@ -67,7 +73,17 @@ public sealed record DeliveryTimings(
     double MaxSendWaitSeconds,
     int MaxAttempts,
     int Backlog,
-    double OldestPendingSeconds);
+    double OldestPendingSeconds)
+{
+    /// <summary>The bunches queued in the interval that did not fit into one packet.</summary>
+    public SplitBunches Splits { get; init; }
+}
+
+/// <summary>Bunches that did not fit into one packet and were split.</summary>
+/// <param name="Count">Number of them.</param>
+/// <param name="LargestBits">Payload bits of the largest.</param>
+/// <param name="LargestChannel">Channel of the largest.</param>
+public readonly record struct SplitBunches(int Count, long LargestBits, int LargestChannel);
 
 /// <summary>Identifies a queued bunch.</summary>
 /// <param name="Channel">Channel index.</param>
@@ -78,7 +94,7 @@ public readonly record struct ReliableKey(int Channel, int Sequence);
 /// Outgoing reliable delivery: per-channel sequences seeded from the handshake cookie, retries with the
 /// same bunch in new packets, and in-order completion per channel when packets are acknowledged.
 /// Unreliable bunches are sent once; the sender keeps whether their packet arrived.
-/// Bunches that would need fragmentation are rejected.
+/// A reliable bunch that does not fit into one packet is split, an unreliable one is rejected.
 /// </summary>
 public sealed class ReliableSender
 {
@@ -91,7 +107,7 @@ public sealed class ReliableSender
 
     private readonly int _seed;
     private readonly double _retryInterval;
-    private readonly int _maxPacketBytes;
+    private readonly BunchSplitter _splitter;
     private readonly Dictionary<int, int> _next = [];
     private readonly Dictionary<int, Queue<ReliableKey>> _queues = [];
     private readonly Dictionary<ReliableKey, OutgoingBunch> _records = [];
@@ -105,6 +121,7 @@ public sealed class ReliableSender
     private readonly Queue<ReliableKey> _outcomeOrder = new();
     private int _nextUnreliable;
     private (int Count, double Total, double Max, int MaxChannel, double MaxSendWait, int MaxAttempts) _waits;
+    private SplitBunches _splits;
 
     /// <summary>Creates a sender.</summary>
     /// <param name="outgoingSeed">First outgoing packet sequence (from the handshake cookie).</param>
@@ -120,7 +137,7 @@ public sealed class ReliableSender
 
         _seed = outgoingSeed & (ChannelBunch.SequenceCount - 1);
         _retryInterval = retryInterval;
-        _maxPacketBytes = maxPacketBytes;
+        _splitter = new BunchSplitter(maxPacketBytes, (maxPacketBytes * 8L) - FragmentReserveBits);
         LastPacket = (outgoingSeed - 1) & PacketSequence.Mask;
         LastAck = LastPacket;
     }
@@ -129,7 +146,7 @@ public sealed class ReliableSender
     {
         _seed = other._seed;
         _retryInterval = other._retryInterval;
-        _maxPacketBytes = other._maxPacketBytes;
+        _splitter = other._splitter;
         LastPacket = other.LastPacket;
         LastAck = other.LastAck;
         _next = new Dictionary<int, int>(other._next);
@@ -145,6 +162,7 @@ public sealed class ReliableSender
         _outcomeOrder = new Queue<ReliableKey>(other._outcomeOrder);
         _nextUnreliable = other._nextUnreliable;
         _waits = other._waits;
+        _splits = other._splits;
         Now = other.Now;
     }
 
@@ -164,9 +182,12 @@ public sealed class ReliableSender
     /// <returns>The copy.</returns>
     public ReliableSender Copy() => new(this);
 
-    /// <summary>Queues a bunch; its reliable sequence is assigned here.</summary>
+    /// <summary>
+    /// Queues a bunch; its reliable sequence is assigned here. One that does not fit into a packet is split
+    /// (<see cref="BunchSplitter"/>), each part with a sequence of its own.
+    /// </summary>
     /// <param name="bunch">The bunch (its sequence, if set, must be the next one).</param>
-    /// <returns>Its key.</returns>
+    /// <returns>Its key: pending until the whole bunch arrived.</returns>
     public ReliableKey Queue(ChannelBunch bunch)
     {
         ArgumentNullException.ThrowIfNull(bunch);
@@ -193,17 +214,12 @@ public sealed class ReliableSender
         }
 
         bunch = bunch with { Sequence = sequence & (ChannelBunch.SequenceCount - 1) };
-        BitWriter writer = new();
-        bunch.Write(writer, _maxPacketBytes);
-        if (writer.Length > (_maxPacketBytes * 8L) - FragmentReserveBits)
-        {
-            throw new InvalidPacketException("Reliable bunch needs fragmentation, which is not supported");
-        }
-
+        IReadOnlyList<SizedBunch> parts = _splitter.Split(bunch);
         Queue<ReliableKey> queue = _queues.TryGetValue(channel, out Queue<ReliableKey>? existing) ? existing : new Queue<ReliableKey>();
-        if (queue.Count >= MaxQueuePerChannel || _records.Count >= MaxRecords)
+        if (queue.Count + parts.Count > MaxQueuePerChannel || _records.Count + parts.Count > MaxRecords)
         {
-            throw new ReliableOverflowException("Reliable channel buffer exhausted");
+            throw new ReliableOverflowException(FormattableString.Invariant(
+                $"Reliable channel buffer exhausted: {bunch.PayloadBits} bits in {parts.Count} parts for channel {channel}, {queue.Count} bunches wait there, {_records.Count} in all"));
         }
 
         if (channel != 0 && bunch.Opened == _active.Contains(channel))
@@ -211,12 +227,25 @@ public sealed class ReliableSender
             throw new InvalidPacketException(bunch.Opened ? "Actor channel is already open" : "Actor channel must be opened before sending data");
         }
 
-        ReliableKey key = new(channel, sequence);
-        _next[channel] = sequence;
-        queue.Enqueue(key);
+        // A channel completes its bunches in order, so the whole one is done once its last part is.
+        ReliableKey key = new(channel, sequence + parts.Count - 1);
+        _next[channel] = key.Sequence;
         _queues[channel] = queue;
-        _records[key] = new OutgoingBunch(key, bunch, writer.Length) { QueuedAt = Now };
-        _order.Add(key);
+        for (int index = 0; index < parts.Count; index++)
+        {
+            ReliableKey part = new(channel, sequence + index);
+            queue.Enqueue(part);
+            _records[part] = new OutgoingBunch(part, parts[index].Bunch, parts[index].WireBits) { QueuedAt = Now, Opens = bunch.Opened && part == key };
+            _order.Add(part);
+        }
+
+        if (parts.Count > 1)
+        {
+            _splits = bunch.PayloadBits > _splits.LargestBits
+                ? new SplitBunches(_splits.Count + 1, bunch.PayloadBits, channel)
+                : _splits with { Count = _splits.Count + 1 };
+        }
+
         if (bunch.Opened)
         {
             _active.Add(channel);
@@ -250,12 +279,8 @@ public sealed class ReliableSender
             throw new InvalidPacketException("Unreliable data needs an open actor channel");
         }
 
-        BitWriter writer = new();
-        bunch.Write(writer, _maxPacketBytes);
-        if (writer.Length > (_maxPacketBytes * 8L) - FragmentReserveBits)
-        {
-            throw new InvalidPacketException("Unreliable bunch does not fit");
-        }
+        SizedBunch whole = _splitter.Sized(bunch)
+            ?? throw new InvalidPacketException(FormattableString.Invariant($"Unreliable bunch of {bunch.PayloadBits} bits on channel {bunch.Channel} does not fit into a packet"));
 
         // As in Queue: a client that no longer answers packets fills the records.
         if (_records.Count >= MaxRecords)
@@ -264,7 +289,7 @@ public sealed class ReliableSender
         }
 
         ReliableKey key = new(bunch.Channel, --_nextUnreliable);
-        _records[key] = new OutgoingBunch(key, bunch, writer.Length);
+        _records[key] = new OutgoingBunch(key, whole.Bunch, whole.WireBits);
         _order.Add(key);
         return key;
     }
@@ -468,7 +493,7 @@ public sealed class ReliableSender
                 _records.Remove(key);
                 delivered.Add(record);
                 CountWait(record);
-                if (record.Bunch.Opened)
+                if (record.Opens)
                 {
                     _openAcknowledged.Add(channel);
                 }
@@ -514,9 +539,13 @@ public sealed class ReliableSender
     {
         OutgoingBunch[] waiting = [.. _records.Values.Where(record => record.Key.Sequence >= 0)];
         (int count, double total, double max, int channel, double sendWait, int attempts) = _waits;
-        _waits = default;
+        SplitBunches splits = _splits;
+        (_waits, _splits) = (default, default);
         return new DeliveryTimings(count, count == 0 ? 0 : total / count, max, channel, sendWait, attempts, waiting.Length,
-            waiting.Length == 0 ? 0 : Now - waiting.Min(record => record.QueuedAt));
+            waiting.Length == 0 ? 0 : Now - waiting.Min(record => record.QueuedAt))
+        {
+            Splits = splits,
+        };
     }
 
     private void CountWait(OutgoingBunch record)
