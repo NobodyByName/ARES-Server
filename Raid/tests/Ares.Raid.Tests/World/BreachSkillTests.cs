@@ -120,7 +120,7 @@ public sealed class BreachSkillTests
         Gives(plain, cabinet, 0);
 
         ScriptedPlayer skilled = Session(LittleExtra);
-        LootContainerClass quiet = TestGameData.Data.Loot.ContainerClasses.First(type => type is { EquipsRaiderTool: false, BreachItems: not null } && LootContainerSupport.IsSupported(type.Container.Class));
+        LootContainerClass quiet = TestGameData.Data.Loot.ContainerClasses.First(type => type is { EquipsRaiderTool: false, BreachItems: not null, Acquisition: LootAcquisitionMethod.LootUi } && LootContainerSupport.IsSupported(type.Container.Class));
         Gives(skilled, Spawn(skilled, quiet), 0);
         return;
 

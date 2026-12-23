@@ -64,6 +64,9 @@ public static class LootContainerBlueprintMembers
     /// <summary><c>ULootInteractionComponent.bDisableHoldAfterFirstOpen</c>: whether an opened container opens again without a hold.</summary>
     public const string DisableHoldAfterFirstOpen = "bDisableHoldAfterFirstOpen";
 
+    /// <summary><c>ULootInteractionComponent.LootAcquisitionMethod</c>: how a raider gets the contents (<see cref="Loot.LootAcquisitionMethod"/>).</summary>
+    public const string AcquisitionMethod = "LootAcquisitionMethod";
+
     /// <summary><c>ULootInteractionComponent.WaitDelayOnFirstOpen</c>: the wait before a first search opens the contents.</summary>
     public const string WaitDelayOnFirstOpen = "WaitDelayOnFirstOpen";
 

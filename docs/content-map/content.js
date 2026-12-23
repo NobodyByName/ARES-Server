@@ -144,12 +144,12 @@ globalThis.AresContent = {
             {
               "name": "Cold Snap",
               "status": "present",
-              "note": "Raiders cool outdoors, lose health below a certain temperature and warm up indoors. There are more fruit baskets, but the snow piles and the candleberries can't be searched yet. When exactly the damage stops indoors is a guess."
+              "note": "Raiders cool outdoors, lose health below a certain temperature and warm up indoors. There are more fruit baskets, snow piles to search and candleberries to pick. What the snow piles hold, how many bushes there are and when exactly the damage stops indoors are guesses."
             },
             {
               "name": "Snowblind",
               "status": "present",
-              "note": "The cold of the storm, the sight and sound of its wind, and the Storm Huts with their loot, which open with their key. The snow piles can't be searched yet. The wind's push on raiders and the Queen are missing."
+              "note": "The cold of the storm, the sight and sound of its wind, and the Storm Huts with their loot, which open with their key. The snow piles can be searched and sometimes hold that key; what they hold is a guess. The wind's push on raiders and the Queen are missing."
             },
             {
               "name": "Lush Blooms",
@@ -159,7 +159,7 @@ globalThis.AresContent = {
             {
               "name": "Bird City",
               "status": "present",
-              "note": "The additional ziplines of Buried City. The birds are missing, and their nests can't be searched yet."
+              "note": "The additional ziplines of Buried City. There are more bird nests to search than in a regular raid; how many more is a guess. The birds are missing."
             },
             {
               "name": "Harvester",
@@ -11227,7 +11227,8 @@ globalThis.AresContent = {
             {
               "name": "Candle Berries",
               "technical": "DA_LootContainer_CandleBerries",
-              "status": "missing"
+              "status": "present",
+              "note": "The berries go straight into the backpack. How many bushes there are is a guess."
             },
             {
               "name": "Rover 01",
@@ -11283,17 +11284,20 @@ globalThis.AresContent = {
             {
               "name": "Bird Nest A",
               "technical": "DA_LootContainer_BirdNest_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Holds the trinkets the game marks for nests. Drop rates are provisional."
             },
             {
               "name": "Bird Nest B",
               "technical": "DA_LootContainer_BirdNest_B",
-              "status": "missing"
+              "status": "present",
+              "note": "Holds the trinkets the game marks for nests. Drop rates are provisional."
             },
             {
               "name": "Bird Nest C",
               "technical": "DA_LootContainer_BirdNest_C",
-              "status": "missing"
+              "status": "present",
+              "note": "Holds the trinkets the game marks for nests. Drop rates are provisional."
             },
             {
               "name": "Bus 01 Lid 01",

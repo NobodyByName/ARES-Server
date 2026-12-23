@@ -60,7 +60,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         _lightings = gameData.Map.LightingsOf(condition ?? gameData.Map.Rounds[0]);
         _lighting = _lightings.Any(choice => choice.Tag == lighting) ? lighting : null;
         Collision = collision is null ? null : new CollisionTrees(collision);
-        LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn);
+        LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn.Under(condition));
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
             WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData))), gameData.Map);
         Imports = new WorldImports(catalog, gameData, condition);

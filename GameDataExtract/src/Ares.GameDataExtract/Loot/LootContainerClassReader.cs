@@ -222,10 +222,18 @@ internal sealed class LootContainerClassReader
             interaction.GetValueOrDefault(B.BreachItems) as string,
             templates.Interactions)
         {
+            Acquisition = Acquisition(classPath, interaction),
             HoldsEverySearch = !Value(interaction, B.DisableHoldAfterFirstOpen, LootInteractionDefaults.DisablesHoldAfterFirstOpen),
             ResetSeconds = templates.Actor.GetValueOrDefault(B.InteractionReset) is { } reset ? Convert.ToDouble(reset, CultureInfo.InvariantCulture) : null,
             TakeOnly = !Value(templates.Actor, B.PlayersCanDepositItems, LootInteractionDefaults.PlayersCanDepositItems),
         };
+    }
+
+    /// <summary>How the search gives the contents; the loot screen when no template sets it.</summary>
+    private static LootAcquisitionMethod Acquisition(string classPath, Dictionary<string, object?> interaction)
+    {
+        LootAcquisitionMethod method = (LootAcquisitionMethod)Value(interaction, B.AcquisitionMethod, (byte)LootAcquisitionMethod.LootUi);
+        return Enum.IsDefined(method) ? method : throw new InvalidDataException($"{classPath}: loot acquisition method {method}");
     }
 
     /// <summary>

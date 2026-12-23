@@ -81,10 +81,10 @@ internal sealed class PlayerLoot : IPlayerFamily
     /// <summary>Searches started on loot containers.</summary>
     public int Searches { get; private set; }
 
-    /// <summary>Searches the player stopped by moving.</summary>
+    /// <summary>Searches the player stopped by moving, or that had no room for the contents.</summary>
     public int CancelledSearches { get; private set; }
 
-    /// <summary>Loot containers opened by this player.</summary>
+    /// <summary>Loot containers this player opened, or whose contents went into their backpack.</summary>
     public int Opens { get; private set; }
 
     /// <summary>Requests received on loot search interactions, oldest first, as request@input frame.</summary>
@@ -364,12 +364,13 @@ internal sealed class PlayerLoot : IPlayerFamily
     // lines up, then holds) unless another player holds the container, cancels it on movement, opens the container
     // when the hold ends, reveals its hidden items, and closes it when the player closes the looting menu or walks
     // away. What the player leaves inside stays in the raid's loot state; the container's sound follows the search.
+    // A container without a loot screen gives its contents when the hold ends instead.
     private void ServiceSearch(IPlayerChannelsContext player, ReliableSender sender, double now)
     {
         RaidWorld raid = player.Raid;
         LootStates states = raid.LootStates;
         player.ExportInteractor(sender);
-        if (_press is { } press && _search is null && _open is null && player.Member.Inventory.CanOpen(states.Items(press.Container.Index)))
+        if (_press is { } press && _search is null && _open is null && HasRoom(player, press.Container))
         {
             (LootContainer pressed, bool drawsTool) = press;
             LootContainerClass type = pressed.Class;
@@ -391,7 +392,7 @@ internal sealed class PlayerLoot : IPlayerFamily
                 // A first search of a pried or kicked container plays it in the interact node.
                 InteractNodeSource? node = held
                     ? InteractNodeSource.Of(raid.GameData.Data, type.SearchAnimation, Offset(pressed.Location, pressed.Rotation.Rotate(type.SearchLocation)),
-                        pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, hold, restages: true)
+                        pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, hold, restages: type.Acquisition != LootAcquisitionMethod.AutoFill)
                     : null;
                 player.ShowInteraction(new PawnInteraction(pressed.Interaction, LastInteractionEvent.AlignmentStarted, requested, requested,
                     requested + type.AlignmentSeconds, 0, type.SearchLocation, pressed.SearchAnimation, Immobilizes: true), null, node);
@@ -404,17 +405,20 @@ internal sealed class PlayerLoot : IPlayerFamily
             (LootContainer container, uint frame, double requestedAt, double holdStartsAt, double opensAt) = search;
             // A body opens at once, also during the hold: one container at a time. What the player took up since the press can
             // also leave no room for this one.
-            if (player.MovedSince(frame) || !player.Member.Inventory.CanOpen(states.Items(container.Index)))
+            if (player.MovedSince(frame) || !HasRoom(player, container))
             {
-                _search = null;
-                states.Release(container.Index, player.Member.Id);
-                Push(sender, raid, container);
-                CancelledSearches++;
-                player.ShownInteractionEvent(LastInteractionEvent.Failed);
+                CancelSearch(player, sender, container);
             }
             else if (now >= opensAt && player.InteractorExported)
             {
-                Open(player, sender, container, requestedAt, now);
+                if (container.Class.Acquisition == LootAcquisitionMethod.AutoFill)
+                {
+                    Collect(player, sender, container, now);
+                }
+                else
+                {
+                    Open(player, sender, container, requestedAt, now);
+                }
             }
             else if (raid.WorldSeconds(now) >= holdStartsAt)
             {
@@ -447,6 +451,53 @@ internal sealed class PlayerLoot : IPlayerFamily
 
     // A location moved by an offset.
     private static Vector3D Offset(Vector3D location, Vector3D offset) => new(location.X + offset.X, location.Y + offset.Y, location.Z + offset.Z);
+
+    // Whether the player's client can take the container's loot screen now; one without a screen only needs no other to be open.
+    private static bool HasRoom(IPlayerChannelsContext player, LootContainer container) => container.Class.Acquisition == LootAcquisitionMethod.AutoFill
+        ? player.Member.Inventory.OpenLoot is null
+        : player.Member.Inventory.CanOpen(player.Raid.LootStates.Items(container.Index));
+
+    // Ends the search with nothing gained; anyone may search the container again.
+    private void CancelSearch(IPlayerChannelsContext player, ReliableSender sender, LootContainer container)
+    {
+        _search = null;
+        player.Raid.LootStates.Release(container.Index, player.Member.Id);
+        Push(sender, player.Raid, container);
+        CancelledSearches++;
+        player.ShownInteractionEvent(LastInteractionEvent.Failed);
+    }
+
+    // Puts what the container holds into the backpack at the end of its hold. What does not fit stays inside, for a next
+    // search; when nothing fits, the search was for nothing.
+    private void Collect(IPlayerChannelsContext player, ReliableSender sender, LootContainer container, double now)
+    {
+        RaidWorld raid = player.Raid;
+        LootStates states = raid.LootStates;
+        int taken = 0;
+        List<ContainerItem?> left = [];
+        foreach (ContainerItem? item in states.Items(container.Index))
+        {
+            int carried = item is null ? 0 : player.Member.Inventory.PickUp(item);
+            taken += carried;
+            left.Add(item is null || carried == item.Amount ? null : item with { Amount = item.Amount - carried });
+        }
+
+        if (taken == 0)
+        {
+            CancelSearch(player, sender, container);
+            return;
+        }
+
+        raid.Experience.Interacted(player.Member, container.Interaction, container.Class.Interactions, states.OpenedAt(container.Index) is null);
+        states.Open(container.Index, raid.WorldSeconds(now));
+        states.Store(container.Index, left);
+        states.Release(container.Index, player.Member.Id);
+        _search = null;
+        Opens++;
+        Push(sender, raid, container);
+        player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
+        player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
+    }
 
     // Opens the container at the end of its hold, its unseen items hidden.
     private void Open(IPlayerChannelsContext player, ReliableSender sender, LootContainer container, double requestedAt, double now)
@@ -570,7 +621,10 @@ internal sealed class PlayerLoot : IPlayerFamily
             return new LootView(CurrentInteractionState.Ongoing, other.HoldStartsAt, opened, null, sound, volume);
         }
 
-        return new LootView(opened is null ? CurrentInteractionState.Idle : CurrentInteractionState.SuccessIdle, null, opened, null);
+        CurrentInteractionState free = opened is null ? CurrentInteractionState.Idle
+            : raid.LootStates.IsSpent(container.Index) ? CurrentInteractionState.SuccessDisabled
+            : CurrentInteractionState.SuccessIdle;
+        return new LootView(free, null, opened, null);
     }
 
     private LootView? Known(int index) => index < _known.Length ? _known[index] : null;
@@ -582,9 +636,10 @@ internal sealed class PlayerLoot : IPlayerFamily
     private LootContainer? Delivered(RaidWorld raid, ulong interaction) =>
         raid.Loot.ByInteraction(interaction) is { } container && Known(container.Index) is not null && !_failed.Contains(container.Index) ? container : null;
 
-    // The loot container of a search interaction the player may use: the client has it, and the character the skill it needs.
+    // The loot container of a search interaction the player may use: the client has it, it is not spent, and the character has
+    // the skill it needs.
     private LootContainer? Searchable(IPlayerChannelsContext player, ulong interaction) =>
-        Delivered(player.Raid, interaction) is { } container
+        Delivered(player.Raid, interaction) is { } container && !player.Raid.LootStates.IsSpent(container.Index)
         && SkilledCharacter.MaySearch(player.Member.Skills, player.Raid.GameData.Data.Skills, container.Class.RequiredSkill) ? container : null;
 
     // A loot container's channel on this connection: its stage, the bunch it waits for and the state last sent.

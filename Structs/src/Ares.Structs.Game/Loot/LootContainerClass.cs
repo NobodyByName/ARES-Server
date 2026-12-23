@@ -9,6 +9,19 @@ namespace Ares.Structs.Game.Loot;
 /// <param name="AttachParent">Name of the component it is attached to, or null for the root.</param>
 public sealed record LootContainerComponent(string Name, string Class, string? AttachParent);
 
+/// <summary>How a loot container gives its contents (<c>ELootAcquisitionMethod</c>).</summary>
+public enum LootAcquisitionMethod : byte
+{
+    /// <summary>The loot screen opens, where the raider takes what they want.</summary>
+    LootUi = 0,
+
+    /// <summary>The contents go into the raider's backpack by themselves.</summary>
+    AutoFill = 1,
+
+    /// <summary>The contents fall out next to the container.</summary>
+    Dispenser = 2,
+}
+
 /// <summary>How one loot container class is searched.</summary>
 /// <param name="Container">Container class, with its class default.</param>
 /// <param name="ActorClass">Replication layout of the container actor.</param>
@@ -46,6 +59,9 @@ public sealed record LootContainerClass(
     string? BreachItems,
     IReadOnlyList<string> Interactions)
 {
+    /// <summary>How a raider gets the contents at the end of the hold.</summary>
+    public LootAcquisitionMethod Acquisition { get; init; }
+
     /// <summary>Whether every search has the hold and the animation of the first, instead of opening at once.</summary>
     public bool HoldsEverySearch { get; init; }
 

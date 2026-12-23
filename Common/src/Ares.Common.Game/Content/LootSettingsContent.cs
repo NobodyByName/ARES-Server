@@ -18,7 +18,8 @@ internal sealed record LootSpawnDocument(
     [property: JsonPropertyName("limiterDefaults")] LootLimiterDefaultsDocument LimiterDefaults,
     [property: JsonPropertyName("spawnerClasses")] IReadOnlyList<string> SpawnerClasses,
     [property: JsonPropertyName("spawnerCount")] int SpawnerCount,
-    [property: JsonPropertyName("looseChances")] IReadOnlyDictionary<string, double> LooseChances);
+    [property: JsonPropertyName("looseChances")] IReadOnlyDictionary<string, double> LooseChances,
+    [property: JsonPropertyName("conditionChances")] IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>>? ConditionChances = null);
 
 /// <summary>What a placement limiter uses for the members its map leaves unset, in <c>loot-spawn.json</c>.</summary>
 internal sealed record LootLimiterDefaultsDocument(
@@ -139,15 +140,17 @@ internal static class LootSettingsContent
     public static LootSpawnSettings Spawn(LootSpawnDocument document, GameDataSet data, Func<string, AresContentException> invalid)
     {
         Names names = new(data, invalid);
-        Dictionary<string, double> chances = new(StringComparer.OrdinalIgnoreCase);
-        foreach ((string tag, double chance) in document.Chances)
+        FrozenDictionary<string, double> chances = Chances(document.Chances, "chances", names, invalid);
+        Dictionary<string, IReadOnlyDictionary<string, double>> conditions = new(StringComparer.Ordinal);
+        foreach ((string condition, IReadOnlyDictionary<string, double>? own) in document.ConditionChances ?? new Dictionary<string, IReadOnlyDictionary<string, double>>())
         {
-            names.ContainerTag(tag, "chances");
-            names.Fraction(chance, $"the chance of {tag}");
-            if (!chances.TryAdd(tag, chance))
+            // Game data of an older ARES has no conditions at all.
+            if ((data.MapConditions.Count > 0 && !data.MapConditions.ContainsKey(condition)) || own is null)
             {
-                throw invalid($"chances lists {tag} twice");
+                throw invalid($"conditionChances: {condition} needs chances and must be a map condition of the game data");
             }
+
+            conditions[condition] = Chances(own, $"conditionChances of {condition}", names, invalid);
         }
 
         Dictionary<string, double> looseChances = new(StringComparer.OrdinalIgnoreCase);
@@ -177,9 +180,29 @@ internal static class LootSettingsContent
             throw invalid("spawnerCount must be 1 or more");
         }
 
-        return new LootSpawnSettings(chances.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase), names.AreaFactors(document.AreaMultipliers, "areaMultipliers"),
+        return new LootSpawnSettings(chances, names.AreaFactors(document.AreaMultipliers, "areaMultipliers"),
             document.GroupCaps, document.MaxPerGroup, document.Limiters, LimiterDefaults(document.LimiterDefaults, invalid), document.SpawnerClasses.ToFrozenSet(StringComparer.Ordinal),
-            document.SpawnerCount, looseChances.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase));
+            document.SpawnerCount, looseChances.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase))
+        {
+            ConditionChances = conditions.ToFrozenDictionary(StringComparer.Ordinal),
+        };
+    }
+
+    // The chances of container tags, each from 0 to 1 and no tag twice.
+    private static FrozenDictionary<string, double> Chances(IReadOnlyDictionary<string, double> listed, string where, Names names, Func<string, AresContentException> invalid)
+    {
+        Dictionary<string, double> chances = new(StringComparer.OrdinalIgnoreCase);
+        foreach ((string tag, double chance) in listed)
+        {
+            names.ContainerTag(tag, where);
+            names.Fraction(chance, $"the chance of {tag}");
+            if (!chances.TryAdd(tag, chance))
+            {
+                throw invalid($"{where} lists {tag} twice");
+            }
+        }
+
+        return chances.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>Checks the content settings.</summary>

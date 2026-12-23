@@ -1,7 +1,15 @@
 {
   "chances": {
     "Socket.LootContainer": 0.1,
-    "Loot.Container.CodePrinter": 1
+    "Socket.LootContainer.Nature.Candleberries": 0.25,
+    "Loot.Container.CodePrinter": 1,
+    "Loot.Container.SnowPile": 1,
+    "Loot.Container.SnowPileBlizzard": 1
+  },
+  "conditionChances": {
+    "BirdCity": {
+      "Socket.LootContainer.Nature.BirdNest": 0.5
+    }
   },
   "areaMultipliers": {
     "Unknown": 1.0,

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Loot;
 
 namespace Ares.Raid.World.Loot;
 
@@ -8,7 +9,7 @@ namespace Ares.Raid.World.Loot;
 /// What each loot container of a raid holds, shared by its players: a container starts with the contents drawn at its
 /// creation and keeps what the players who opened it left inside, and the time it was first opened. One player at a
 /// time holds a container, from the press of a search until they close it; its sound is what everyone near it hears.
-/// A container whose class says so (<see cref="Ares.Structs.Game.Loot.LootContainerClass.ResetSeconds"/>) gets its contents again
+/// A container whose class says so (<see cref="LootContainerClass.ResetSeconds"/>) gets its contents again
 /// some time after a player emptied it, and then shows as never opened.
 /// </summary>
 /// <param name="catalog">The raid's containers.</param>
@@ -138,6 +139,15 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
     /// <param name="index">Container index.</param>
     /// <returns>Server time, or null.</returns>
     public double? OpenedAt(int index) => _openedAt.TryGetValue(index, out double at) ? at : null;
+
+    /// <summary>
+    /// Whether a container that puts its contents straight into the backpack (<see cref="LootAcquisitionMethod.AutoFill"/>) has
+    /// given everything, so that nobody can use it any more.
+    /// </summary>
+    /// <param name="index">Container index.</param>
+    /// <returns>True once it is spent.</returns>
+    public bool IsSpent(int index) =>
+        _openedAt.ContainsKey(index) && catalog.Containers[index].Class.Acquisition == LootAcquisitionMethod.AutoFill && Items(index).All(item => item is null);
 
     /// <summary>Marks a container opened; opening it again keeps the first time.</summary>
     /// <param name="index">Container index.</param>

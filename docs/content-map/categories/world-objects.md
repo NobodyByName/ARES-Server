@@ -16,7 +16,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-1"></a>Apricot | Not implemented |  |
 | <a id="content-root-14-0-2"></a>Lemon Tree | Not implemented |  |
 | <a id="content-root-14-0-3"></a>Olive | Not implemented |  |
-| <a id="content-root-14-0-4"></a>Candle Berries | Not implemented |  |
+| <a id="content-root-14-0-4"></a>Candle Berries | Present | The berries go straight into the backpack. How many bushes there are is a guess. |
 | <a id="content-root-14-0-5"></a>Rover 01 | Not implemented |  |
 | <a id="content-root-14-0-6"></a>Rocketparts 01 A Lid | Not implemented |  |
 | <a id="content-root-14-0-7"></a>Rocketparts 01 B Lid | Not implemented |  |
@@ -27,9 +27,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-12"></a>Air Compressor 01 A | Not implemented |  |
 | <a id="content-root-14-0-13"></a>Analog Display 01 A | Not implemented |  |
 | <a id="content-root-14-0-14"></a>Antenna Set 01 Lid 01 A | Working | Drop rates are provisional. |
-| <a id="content-root-14-0-15"></a>Bird Nest A | Not implemented |  |
-| <a id="content-root-14-0-16"></a>Bird Nest B | Not implemented |  |
-| <a id="content-root-14-0-17"></a>Bird Nest C | Not implemented |  |
+| <a id="content-root-14-0-15"></a>Bird Nest A | Present | Holds the trinkets the game marks for nests. Drop rates are provisional. |
+| <a id="content-root-14-0-16"></a>Bird Nest B | Present | Holds the trinkets the game marks for nests. Drop rates are provisional. |
+| <a id="content-root-14-0-17"></a>Bird Nest C | Present | Holds the trinkets the game marks for nests. Drop rates are provisional. |
 | <a id="content-root-14-0-18"></a>Bus 01 Lid 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-19"></a>Bus 01 Lid 02 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-20"></a>Car 01 | Working | Drop rates are provisional. |

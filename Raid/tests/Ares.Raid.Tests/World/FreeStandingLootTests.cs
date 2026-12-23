@@ -126,7 +126,7 @@ public sealed class FreeStandingLootTests
     }
 
     [Fact]
-    public void Placed_machine_doors_roll_their_tag_and_snowpiles_skip_a_round_without_their_layer()
+    public void Placed_machine_doors_roll_their_tag_and_snowpiles_wait_for_their_layer()
     {
         LootCatalog always = Catalog(FreeStandingLoot.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn) with { Groups = [] }, new LootSpawnRules([], [], (_, _) => 1, true));
         LootPlacedCounts placed = always.Counts.Placed;
@@ -142,11 +142,11 @@ public sealed class FreeStandingLootTests
         Assert.Empty(never.Containers);
         Assert.All(tags, tag => Assert.StartsWith("Socket.LootContainer.Mechanical.", tag, StringComparison.Ordinal));
 
-        // With the snow layer active the snowpiles stay out: the server cannot serve them yet.
+        // With the snow layer active the snowpiles are there too.
         string[] snow = [.. TestGameData.Dam.PlacedLoot.Select(container => container.DataLayer).OfType<string>().Distinct()];
         LootCatalog snowy = Catalog(FreeStandingLoot.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn) with { Groups = [] }, new LootSpawnRules([], [], (_, _) => 1, true), snow);
-        Assert.Equal((0, snowpiles), (snowy.Counts.Placed.InactiveLayer, snowy.Counts.Placed.Unsupported));
-
+        Assert.Equal(new LootPlacedCounts(TestGameData.Dam.PlacedLoot.Length, TestGameData.Dam.PlacedLoot.Length, 0, 0, 0, 0), snowy.Counts.Placed);
+        Assert.Equal(snowpiles, snowy.Containers.Count(container => container.Tag == "Loot.Container.SnowPile"));
     }
 
     [Fact]

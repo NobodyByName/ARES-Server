@@ -108,7 +108,8 @@ random. The shipped rules use this for server racks, locker racks, filing cabine
 | Field | Meaning |
 | --- | --- |
 | `chances` | Spawn chance per container tag. A tag that isn't listed uses its nearest parent's. |
-| `looseChances` | The same for loose item sockets. |
+| `conditionChances` | Chances that replace those of `chances` in raids under a [map condition](map-conditions.md), by the condition's name. Optional. |
+| `looseChances` | The same as `chances` for loose item sockets. |
 | `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. Containers that the map places with a loot type of their own, such as the code printers, keep their chance everywhere. |
 | `groupCaps` | `true` applies the game's limit on containers per group. |
 | `maxPerGroup` | That limit for container types that don't set one. |
@@ -153,6 +154,19 @@ place give it. Players can't put items in a printer.
 Loot files of your own can leave a raid without printers, or without a code. The gate can't be opened then, and the raid's log
 has a warning that names the missing codes. Add the chance `Loot.Container.CodePrinter` to `loot-spawn.json` and the pools of
 the four tags to `loot-contents.json`, as in the files ARES comes with.
+
+### Snow piles, candleberries and bird nests
+
+Snow piles and candleberry bushes have no loot screen. What they hold goes into the backpack when the raider has finished
+collecting, and what doesn't fit stays for the next search.
+
+- **Snow piles** are where the map places them, in Cold Snap (`Loot.Container.SnowPile`) and Snowblind
+  (`Loot.Container.SnowPileBlizzard`). Frozen Trail has some in every raid. The game files set two or three stacks. What is in
+  them is ARES's guess. In Snowblind the key of the Storm Huts can be among it.
+- **Candleberries** grow in Cold Snap, and on Frozen Trail in every raid. A bush gives one to three, as the game files say.
+  How many bushes there are is a guess.
+- **Bird nests** are in every raid on the Buried City and the Blue Gate. They hold the trinkets that the game files mark for
+  nests. Bird City has more of them; how many more is a guess, set in `conditionChances`.
 
 ### Loose items
 

@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.World;
@@ -36,6 +37,20 @@ public sealed record LootSpawnSettings(
     int SpawnerCount,
     IReadOnlyDictionary<string, double> LooseChances)
 {
+    /// <summary>
+    /// What a map condition (<see cref="RoundConfiguration.Key"/>) changes in <see cref="Chances"/>: its chances by container
+    /// tag replace those of the same tags, and a tag it adds counts for the tags below it.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>> ConditionChances { get; init; } =
+        FrozenDictionary<string, IReadOnlyDictionary<string, double>>.Empty;
+
+    /// <summary>The settings of the raids under a map condition.</summary>
+    /// <param name="condition">The condition, or null for regular raids.</param>
+    /// <returns>The settings with the condition's chances; these when it changes none.</returns>
+    public LootSpawnSettings Under(RoundConfiguration? condition) => condition is not null && ConditionChances.TryGetValue(condition.Key, out IReadOnlyDictionary<string, double>? own)
+        ? this with { Chances = Chances.Concat(own).GroupBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase).ToFrozenDictionary(tag => tag.Key, tag => tag.Last().Value, StringComparer.OrdinalIgnoreCase) }
+        : this;
+
     /// <summary>The chance of a container tag: its own entry, else its nearest parent's, else 0.</summary>
     /// <param name="tag">The container tag.</param>
     /// <returns>The chance from 0 to 1.</returns>
