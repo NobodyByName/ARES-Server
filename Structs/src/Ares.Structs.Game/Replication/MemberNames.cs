@@ -192,9 +192,12 @@ public static class PropertyNames
     public const string ControlPitch = "ControlPitch";
     public const string ControlYaw = "ControlYaw";
     public const string Controller = "Controller";
+    public const string CostAmount = "CostAmount";
+    public const string CostAssetId = "CostAssetId";
     public const string CountingMethod = "CountingMethod";
     public const string CraftingCostModifier = "CraftingCostModifier";
     public const string CraftingHealingItemsCostModifier = "CraftingHealingItemsCostModifier";
+    public const string CraftingState = "CraftingState";
     public const string CreationTime = "CreationTime";
     public const string CreationTimestamp = "CreationTimestamp";
     public const string CrouchSpeedModifier = "CrouchSpeedModifier";
@@ -257,6 +260,7 @@ public static class PropertyNames
     public const string DoorState = "DoorState";
     public const string DropServerWorldTime = "DropServerWorldTime";
     public const string DroppingPlayerId = "DroppingPlayerId";
+    public const string DurabilityReward = "DurabilityReward";
     public const string DurabilityVal = "DurabilityVal";
     public const string Duration = "Duration";
     public const string DynamicAbilityTags = "DynamicAbilityTags";
@@ -587,6 +591,7 @@ public static class PropertyNames
     public const string NewBaseBoneName = "NewBaseBoneName";
     public const string NewCamMode = "NewCamMode";
     public const string NewData = "NewData";
+    public const string NewDurability = "NewDurability";
     public const string NewFlags = "NewFlags";
     public const string NewHudClass = "NewHUDClass";
     public const string NewId = "NewId";
@@ -616,6 +621,7 @@ public static class PropertyNames
     public const string ObjectiveMultiplier = "ObjectiveMultiplier";
     public const string ObjectiveProgresses = "ObjectiveProgresses";
     public const string ObjectiveProgressesInner = "ObjectiveProgresses_Inner";
+    public const string OfferId = "OfferId";
     public const string OldAccel = "OldAccel";
     public const string OldMoveFlags = "OldMoveFlags";
     public const string OldTimeStamp = "OldTimeStamp";
@@ -1199,6 +1205,7 @@ public static class PropertyNames
     public const string SkipPlayRate = "bSkipPlayRate";
     public const string Snapshot = "bSnapshot";
     public const string SquadWon = "bSquadWon";
+    public const string Start = "bStart";
     public const string StartPenetrating = "bStartPenetrating";
     public const string Success = "bSuccess";
     public const string TargetIsNonSquadPlayer = "bTargetIsNonSquadPlayer";
@@ -1326,6 +1333,7 @@ public static class FunctionNames
     public const string ClientDebugInteractAtPendulumTick = "Client_DebugInteractAtPendulumTick";
     public const string ClientNotifyExtracted = "Client_NotifyExtracted";
     public const string ClientOnPlayerXpLogUpdated = "Client_OnPlayerXPLogUpdated";
+    public const string ClientOnRepairApplied = "Client_OnRepairApplied";
     public const string ClientPassControlRotationToSpectatingClient = "Client_PassControlRotationToSpectatingClient";
     public const string ClientPlayMusicEvent = "Client_PlayMusicEvent";
     public const string ClientPostInitializeAbilitySystem = "Client_PostInitializeAbilitySystem";
@@ -1367,6 +1375,7 @@ public static class FunctionNames
     public const string MulticastBroadcastServerError = "Multicast_BroadcastServerError";
     public const string MulticastModdingSound = "Multicast_ModdingSound";
     public const string MulticastNextLandingImpact = "Multicast_NextLandingImpact";
+    public const string MulticastOnCraftingSuccess = "Multicast_OnCraftingSuccess";
     public const string MulticastOnSimpleAction = "Multicast_OnSimpleAction";
     public const string MulticastPlayItemFloatToInventory = "Multicast_PlayItemFloatToInventory";
     public const string MulticastSendAnimationHitReactData = "Multicast_SendAnimationHitReactData";
@@ -1397,6 +1406,7 @@ public static class FunctionNames
     public const string ServerChangeName = "ServerChangeName";
     public const string ServerCheckClientPossession = "ServerCheckClientPossession";
     public const string ServerCheckClientPossessionReliable = "ServerCheckClientPossessionReliable";
+    public const string ServerCraftOffer = "ServerCraftOffer";
     public const string ServerCurrentMontageJumpToSectionName = "ServerCurrentMontageJumpToSectionName";
     public const string ServerCurrentMontageSetNextSectionName = "ServerCurrentMontageSetNextSectionName";
     public const string ServerCurrentMontageSetPlayRate = "ServerCurrentMontageSetPlayRate";
@@ -1424,9 +1434,11 @@ public static class FunctionNames
     public const string ServerPrintDebugRequest = "ServerPrintDebug_Request";
     public const string ServerPrintDebugRequestWithStrings = "ServerPrintDebug_RequestWithStrings";
     public const string ServerReadyToSpectate = "ServerReadyToSpectate";
+    public const string ServerRepairItemInSlot = "ServerRepairItemInSlot";
     public const string ServerRequestSquadPlayersProfiles = "ServerRequestSquadPlayersProfiles";
     public const string ServerRequestStopSpectating = "ServerRequestStopSpectating";
     public const string ServerRestartPlayer = "ServerRestartPlayer";
+    public const string ServerSalvageItemInSlot = "ServerSalvageItemInSlot";
     public const string ServerSaveHistory = "ServerSaveHistory";
     public const string ServerSendClientTelemetryInfo = "ServerSendClientTelemetryInfo";
     public const string ServerSendEnvironmentValues = "ServerSendEnvironmentValues";
@@ -1442,6 +1454,7 @@ public static class FunctionNames
     public const string ServerSetSpectatorLocation = "ServerSetSpectatorLocation";
     public const string ServerSetSpectatorWaiting = "ServerSetSpectatorWaiting";
     public const string ServerShortTimeout = "ServerShortTimeout";
+    public const string ServerStartOrStopCrafting = "ServerStartOrStopCrafting";
     public const string ServerStartRecordHistory = "ServerStartRecordHistory";
     public const string ServerSurrender = "ServerSurrender";
     public const string ServerToggleAiLogging = "ServerToggleAILogging";
@@ -1470,6 +1483,7 @@ public static class FunctionNames
     public const string ServerOnRaiderToolSkinChanged = "Server_OnRaiderToolSkinChanged";
     public const string ServerRegisterSquadMatch = "Server_RegisterSquadMatch";
     public const string ServerReportVoipNoiseEvent = "Server_ReportVOIPNoiseEvent";
+    public const string ServerSetDebugRepair = "Server_SetDebugRepair";
     public const string ServerSetEmoteData = "Server_SetEmoteData";
     public const string ServerSetEquippedWeaponVisualDebug = "Server_SetEquippedWeaponVisualDebug";
     public const string ServerSetPlatformId = "Server_SetPlatformId";

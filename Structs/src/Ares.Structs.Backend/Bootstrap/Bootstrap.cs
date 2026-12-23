@@ -51,6 +51,9 @@ public static class ClientFeatureFlagNames
 
     /// <summary>The skill tree's reset button.</summary>
     public const string SkillTreeResets = "enable_skilltree_reset_ui";
+
+    /// <summary>Repairing items during a raid.</summary>
+    public const string FieldRepair = "field_repair";
 }
 
 /// <summary>Request of <c>POST /v1/shared/build/v2/latest</c>.</summary>

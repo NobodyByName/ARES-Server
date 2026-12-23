@@ -42,6 +42,9 @@ public static class ClassPaths
     public const string EmoteComponent = "/Script/Angelscript.EmoteComponent";
     public const string EndOfRoundComponent = "/Script/Angelscript.EndOfRoundComponent";
     public const string ExtractionPointInfoComponent = "/Script/Angelscript.ExtractionPointInfoComponent";
+    public const string FieldCraftingComponent = "/Script/Angelscript.FieldCraftingComponent";
+    public const string FieldRepairComponent = "/Script/Angelscript.FieldRepairComponent";
+    public const string FieldSalvagingComponent = "/Script/Angelscript.FieldSalvagingComponent";
     public const string FirearmItem = "/Script/Angelscript.FirearmItem";
     public const string GadgetItem = "/Script/Angelscript.GadgetItem";
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
@@ -383,6 +386,7 @@ public static class EnumPaths
     public const string EEmoteQuickReplyDialogueState = "/Script/Angelscript.EEmoteQuickReplyDialogueState";
     public const string EExtractionPointEventType = "/Script/Angelscript.EExtractionPointEventType";
     public const string EExtractionState = "/Script/Angelscript.EExtractionState";
+    public const string EFieldCraftingState = "/Script/Angelscript.EFieldCraftingState";
     public const string EForceMagnitude = "/Script/Angelscript.EForceMagnitude";
     public const string EGamePhase = "/Script/Angelscript.EGamePhase";
     public const string EHoverDescriptionCategory = "/Script/Angelscript.EHoverDescriptionCategory";

@@ -140,6 +140,26 @@ public static class KnownEnums
     public static EnumDefinition EmoteQuickReplyState { get; } = new(EnumPaths.EEmoteQuickReplyDialogueState, 3, ["None", "Squad", "Global"]);
 
     /// <summary>
+    /// Whether a character crafts (<see cref="Characters.FieldCraftingState"/>). The script enum's largest value is
+    /// InProgress (1); the appended native maximum (2) sets the wire width of two bits.
+    /// </summary>
+    public static EnumDefinition FieldCraftingState { get; } = new(EnumPaths.EFieldCraftingState, 2, ["Idle", "InProgress"]);
+
+    /// <summary>
+    /// What a character just did (<see cref="Characters.SimpleAction"/>). The script enum's largest value is Salvaged (1); the
+    /// appended native maximum (2) sets the wire width of two bits.
+    /// </summary>
+    public static EnumDefinition SimpleAction { get; } = new(EnumPaths.ESimpleAction, 2, ["Repaired", "Salvaged"]);
+
+    /// <summary>
+    /// The moments a character's animation graph reacts to (<see cref="Characters.PlayerAnimationEvent"/>). The script enum's
+    /// largest value is ThrewItemFromInventory (11); the appended native maximum (12) sets the wire width of four bits.
+    /// </summary>
+    public static EnumDefinition PlayerAnimationEvent { get; } = new(EnumPaths.EPlayerAnimEvents, 12,
+        ["HoldInteractionSuccessfull", "HoldInteractionAborted", "FieldCraftingSuccessful", "Emoted", "Interacted", "RocketPackAirDash", "PickedUpItem",
+            "ItemCouldNotBeUsed", "BulletFlyby", "ReceivedNewRootMotionData", "Ping", "ThrewItemFromInventory"]);
+
+    /// <summary>
     /// Who a ping or quick reply goes to (<see cref="Characters.PingBroadcastType"/>). The script enum's largest value is
     /// Global (1); the appended native maximum (2) sets the wire width of two bits.
     /// </summary>

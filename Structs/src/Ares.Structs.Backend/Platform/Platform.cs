@@ -39,6 +39,9 @@ public static class GameSettingKeys
 
     /// <summary>Coins a skill tree reset costs per point spent, a whole number; the client's default is 2000.</summary>
     public const string SkillRefundCoinCost = "skill_refund_coin_cost";
+
+    /// <summary>Share of a workshop repair's durability that a repair in a raid restores; the client's default is 1.</summary>
+    public const string FieldRepairMultiplier = "in_round_repair_durability_reward_multiplier";
 }
 
 /// <summary>Response of <c>POST /v1/shared/localizations</c>.</summary>
