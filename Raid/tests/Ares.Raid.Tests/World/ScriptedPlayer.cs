@@ -120,6 +120,9 @@ internal sealed class ScriptedPlayer
     // Whether the client reports the next packet as not received.
     public bool LoseNextPacket { get; set; }
 
+    /// <summary>Which way every input looks, in radians; the input's default when null.</summary>
+    public double? Yaw { get; init; }
+
     public bool HoldAcknowledgements { get; set; }
 
     public void AcknowledgeSent(bool received = true) =>
@@ -361,7 +364,7 @@ internal sealed class ScriptedPlayer
         }
 
         _weaponInputs[latest] = weaponFlags;
-        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs));
+        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw));
         (_focus, _position) = (focus, position);
         Channels.Commit();
     }
@@ -376,7 +379,7 @@ internal sealed class ScriptedPlayer
     // (the new frames optionally report a position and focus a button, and the latest frame optionally presses one).
     private static byte[] InputPayload(uint baseline, uint latest, ulong? press, (ulong Baseline, ulong Latest) focus, (Vector3D? Baseline, Vector3D? Latest) reported, Dictionary<uint, InventoryCommand> inventory,
         Dictionary<uint, ulong>? weapons = null, Dictionary<uint, (sbyte Forward, MovementButtons Buttons)>? movement = null, int request = PendulumInput.PressRequest,
-        SortedDictionary<uint, (ulong Target, byte Change)>? equips = null)
+        SortedDictionary<uint, (ulong Target, byte Change)>? equips = null, double? yaw = null)
     {
         BitWriter writer = new();
         writer.WriteBit(true);
@@ -430,6 +433,10 @@ internal sealed class ScriptedPlayer
                             new PendulumIntegerValue(PendulumInput.RightField, PendulumInput.MovementAxisBias),
                             new PendulumIntegerValue(PendulumInput.MovementFlagsField, (ulong)move.Buttons),
                         ]);
+                        break;
+                    case PendulumInput.ControlRotationSlot when yaw is { } heading:
+                        PendulumQuaternionField rotation = (PendulumQuaternionField)PendulumRegistry.Descriptors[descriptor].Fields[PendulumInput.ControlRotationField];
+                        value = PendulumCodec.Default.Value(descriptor, [new PendulumQuaternionValue(PendulumInput.ControlRotationField, PendulumRotations.FromYaw(heading, rotation))]);
                         break;
                     case PendulumInput.PositionSlot when (frame == baseline ? reported.Baseline : reported.Latest) is { } at:
                         value = PendulumCodec.Default.Value(descriptor, [
