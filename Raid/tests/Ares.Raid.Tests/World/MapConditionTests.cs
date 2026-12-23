@@ -1,6 +1,9 @@
+using Ares.Common.Game.Raids;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Loot;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 
@@ -10,6 +13,9 @@ namespace Ares.Raid.Tests.World;
 public sealed class MapConditionTests
 {
     private const string NightRaid = "NightRaid";
+
+    // Every party has a start of its own; Riven Tides has the fewest in a regular raid.
+    private const int FullRaidStarts = 15;
 
     /// <summary>The extracted maps; one empty name, which every test skips, without real game data.</summary>
     public static TheoryData<string> Maps => MapRaidTests.Maps;
@@ -40,14 +46,128 @@ public sealed class MapConditionTests
         Assert.DoesNotContain(PropertyNames.MapConditionId, raid.State.GameState.Properties.Keys);
     }
 
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void Every_condition_a_map_offers_runs_by_its_own_rules_there(string name)
+    {
+        RaidGameData data = Load(name);
+        MapConditionRotations rotations = ShippedContent.Value.MapConditions.Maps[data.Data.RaidMaps.Single(map => map.World == name).Scenario];
+        List<string> problems = [];
+        foreach (string key in rotations.Regular.Concat(rotations.Optional).OfType<string>())
+        {
+            RoundConfiguration condition = data.Data.MapConditions[key];
+            RaidWorld raid = new ScriptedPlayer(gameData: data, condition: condition).Raid;
+            Check(Equals(raid.State.GameState.Properties[PropertyNames.MapConditionId], condition.AssetId), "is not announced");
+            Check(raid.Timer.Length.Equals(condition.MaxSessionLength), "has another length");
+
+            // The map's own choices for the condition, however it spells the group; without any, those of a regular raid.
+            string[] lightings = [.. data.Map.RoundLightingGroups.Where(group => string.Equals(group.Key, condition.LightingGroup, StringComparison.OrdinalIgnoreCase))
+                .SelectMany(group => group.Value).Select(choice => choice.Tag)];
+            Check((lightings.Length > 0 ? lightings : data.Map.RaidLightings.Select(row => row.Tag)).Contains(raid.Lighting), $"has the lighting {raid.Lighting}");
+            Check(!Layers(data, condition.DataLayers).Except(raid.ActiveDataLayers).Any(), "lacks a data layer");
+            Check(!raid.ActiveDataLayers.Intersect(Layers(data, condition.ExcludedDataLayers ?? [])).Any(), "has a data layer it excludes");
+            Check(Spawns.Eligible(data.Map, condition, raid.ActiveDataLayers).Count >= FullRaidStarts, "has too few player starts");
+            Check(raid.Population.PickedSpawners > 0, "has no ARC spawner");
+            Check(raid.Loot.Containers.Count > 0, "has no loot");
+            continue;
+
+            void Check(bool holds, string problem)
+            {
+                if (!holds)
+                {
+                    problems.Add($"{key} {problem}");
+                }
+            }
+        }
+
+        Assert.Empty(problems);
+    }
+
+    /// <summary>
+    /// The conditions that bring no ARC spawners or no loot of their own, map by map: the content map claims neither for them.
+    /// Those with less loot than a regular raid leave out groups of it.
+    /// </summary>
+    public static TheoryData<string, string[], string[], string[]> WithoutOwnContent => new()
+    {
+        // Map, conditions with the ARCs of a regular raid, with its loot, and with less loot.
+        { Structs.Game.GameNames.Maps.Dam, ["HarvestSeason"], ["Harvester", "NightRaid", "Spearmint", "WindStorm"], ["ElectromagneticStorm"] },
+        { Structs.Game.GameNames.Maps.BuriedCity, ["Frostbite", "HarvestSeason"], ["BirdCity", "NightRaid", "WindStorm"], [] },
+        {
+            Structs.Game.GameNames.Maps.Spaceport, ["Frostbite", "HarvestSeason"],
+            ["ElectromagneticStorm", "Harvester", "NightRaid", "Spearmint", "WindStorm"], ["Frigate"]
+        },
+        {
+            Structs.Game.GameNames.Maps.BlueGate, ["Frostbite", "HarvestSeason"],
+            ["ElectromagneticStorm", "Harvester", "Spearmint", "WindStorm"], ["Frigate", "NightRaid"]
+        },
+        { Structs.Game.GameNames.Maps.StellaMontis, [], ["NightRaid"], [] },
+        { Structs.Game.GameNames.Maps.RivenTides, ["Frostbite", "HarvestSeason"], ["NightRaid"], [] },
+        { Structs.Game.GameNames.Maps.PendolaPass, [], ["NightRaid", "Redirection"], [] },
+    };
+
+    [RealDataTheory]
+    [MemberData(nameof(WithoutOwnContent))]
+    public void The_conditions_without_their_own_ARCs_or_loot_are_known(string name, string[] regularArcs, string[] regularLoot, string[] lessLoot)
+    {
+        RaidGameData data = Load(name);
+        MapConditionRotations rotations = ShippedContent.Value.MapConditions.Maps[data.Data.RaidMaps.Single(map => map.World == name).Scenario];
+        RoundConfiguration regular = data.Map.Rounds[0];
+        RoundConfiguration[] conditions =
+        [
+            .. rotations.Regular.Concat(rotations.Optional).OfType<string>().Distinct().Order(StringComparer.Ordinal).Select(key => data.Data.MapConditions[key]),
+        ];
+        int[] regularGroups = Groups(regular);
+        RoundConfiguration[] ownLoot = [.. conditions.Where(condition => Groups(condition).Except(regularGroups).Any() || OwnLayersHoldLoot(condition))];
+
+        // What a raid may pick from, not what one seed picks: a condition's activity without spawners uses up random numbers too.
+        HashSet<string> regularSpawners = Spawners(regular);
+        Assert.Equal(regularArcs, conditions.Where(condition => Spawners(condition).SetEquals(regularSpawners)).Select(condition => condition.Key));
+        Assert.Equal(regularLoot, conditions.Except(ownLoot).Where(condition => Groups(condition).SequenceEqual(regularGroups)).Select(condition => condition.Key));
+        Assert.Equal(lessLoot, conditions.Except(ownLoot).Where(condition => !Groups(condition).SequenceEqual(regularGroups)).Select(condition => condition.Key));
+        return;
+
+        // The spawners of every activity a round can reach from the roots of the tree.
+        HashSet<string> Spawners(RoundConfiguration round)
+        {
+            IReadOnlyList<ArcSpawnNode> nodes = data.Map.ArcSpawnNodes;
+            HashSet<int> reached = [];
+            Queue<int> open = new(Enumerable.Range(0, nodes.Count).Except(nodes.SelectMany(node => node.Subnodes)));
+            while (open.TryDequeue(out int index))
+            {
+                if (!reached.Add(index))
+                {
+                    continue;
+                }
+
+                foreach (int child in nodes[index].Subnodes.Where(child => nodes[child].ContentTags.Count == 0 || round.ContentQuery.Matches(nodes[child].ContentTags)))
+                {
+                    open.Enqueue(child);
+                }
+            }
+
+            return [.. reached.SelectMany(index => nodes[index].Containers).SelectMany(container => container.Spawners)];
+        }
+
+        int[] Groups(RoundConfiguration round) =>
+            [.. Enumerable.Range(0, data.Map.DynamicLootGroups.Length).Where(index => DynamicLootRuns.InRound(data.Map.DynamicLootGroups[index].Rounds, round.ContentQuery))];
+
+        bool OwnLayersHoldLoot(RoundConfiguration condition)
+        {
+            string[] own = Layers(data, condition.DataLayers.Except(regular.DataLayers));
+            return data.Map.LootSockets.Select(socket => socket.DataLayer).Concat(data.Map.LooseItemSockets.Select(socket => socket.DataLayer))
+                .Concat(data.Map.PlacedLoot.Select(container => container.DataLayer)).Concat(data.Map.DynamicLootSpawners.Select(spawner => spawner.DataLayer))
+                .Any(layer => own.Contains(layer));
+        }
+    }
+
     [RealDataFact]
     public void A_condition_adds_its_data_layers_and_keeps_out_those_it_excludes()
     {
         // The Locked Gate condition swaps the regular gate of Blue Gate for its own.
         RaidGameData data = Load(Structs.Game.GameNames.Maps.BlueGate);
         RoundConfiguration condition = data.Data.MapConditions["LockedGate"];
-        string[] own = Layers(condition.DataLayers.Except(data.Map.Rounds[0].DataLayers));
-        string[] excluded = Layers(condition.ExcludedDataLayers!);
+        string[] own = Layers(data, condition.DataLayers.Except(data.Map.Rounds[0].DataLayers));
+        string[] excluded = Layers(data, condition.ExcludedDataLayers!);
 
         IReadOnlyList<string> regular = new ScriptedPlayer(gameData: data).Raid.ActiveDataLayers;
         IReadOnlyList<string> under = new ScriptedPlayer(gameData: data, condition: condition).Raid.ActiveDataLayers;
@@ -58,13 +178,6 @@ public sealed class MapConditionTests
         Assert.Empty(excluded.Except(regular));
         Assert.Empty(own.Except(under));
         Assert.Empty(under.Intersect(excluded));
-        return;
-
-        string[] Layers(IEnumerable<RoundDataLayer> layers)
-        {
-            HashSet<string> packages = [.. layers.Select(layer => layer.Package)];
-            return [.. data.Map.DataLayers.Where(layer => packages.Contains(layer.Asset[..layer.Asset.LastIndexOf('.')])).Select(layer => layer.Name)];
-        }
     }
 
     [RealDataFact]
@@ -87,6 +200,13 @@ public sealed class MapConditionTests
             worlds.Prepare(Guid.NewGuid().ToString(), [1]);
             return worlds.Current!.Lighting;
         }
+    }
+
+    // Names of the map's data layers among those of a round.
+    private static string[] Layers(RaidGameData data, IEnumerable<RoundDataLayer> layers)
+    {
+        HashSet<string> packages = [.. layers.Select(layer => layer.Package)];
+        return [.. data.Map.DataLayers.Where(layer => packages.Contains(layer.Asset[..layer.Asset.LastIndexOf('.')])).Select(layer => layer.Name)];
     }
 
     // The extraction points and MultiProbe points that are not shut down.
