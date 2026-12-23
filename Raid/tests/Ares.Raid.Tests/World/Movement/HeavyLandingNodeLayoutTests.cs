@@ -101,6 +101,29 @@ public sealed class HeavyLandingNodeLayoutTests
         Assert.Equal((8, 12, false), (ground.HeavyLanding!.Value.Exit, ground.GroundSlot, ground.HeavyLandingRunning));
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(20)]
+    [InlineData(60)]
+    public void A_vault_while_a_landing_blends_out_takes_the_ground_nodes_place(uint length)
+    {
+        VaultNode vaulted = new(CharacterGraphLayout.IdBias + 11, 180, default, 0, Over: true, StepUp: false, default);
+        AssertBlendsWhole(Left(), (layout, tick) => layout.Next(tick, null, 0,
+            vault: tick == 0 ? VaultNodeStep.Start : tick < length ? VaultNodeStep.Vaulting : tick == length ? VaultNodeStep.Exit : VaultNodeStep.None, vaulted: vaulted));
+    }
+
+    [Fact]
+    public void A_roll_while_a_landing_blends_out_takes_the_ground_nodes_place()
+    {
+        DodgeRollState rolled = new(DodgeRollKind.Standard, new Vector3D(1, 0, 0));
+        AssertBlendsWhole(Left(), (layout, tick) => layout.Next(tick, null, 0,
+            tick == 0 ? RollNodeStep.Start : tick < 15 ? RollNodeStep.Rolling : tick == 15 ? RollNodeStep.Exit : RollNodeStep.None, rolled));
+    }
+
+    [Fact]
+    public void A_slide_while_a_landing_blends_out_takes_the_ground_nodes_place() =>
+        AssertBlendsWhole(Left(), (layout, tick) => layout.Next(tick, tick <= 15 ? new SlideState(new Vector3D(500, 0, 0), 0, (int)tick) : null, tick == 15 ? 1 : 0));
+
     [Fact]
     public void The_landing_variables_hold_its_clip_heading_and_start_and_reach_other_players_whole()
     {
@@ -195,6 +218,44 @@ public sealed class HeavyLandingNodeLayoutTests
         Assert.Equal(finished + 1 - first, (uint)HeavyLandingMovement.Duration(landing.Clip));
         NodeLayout after = states[finished + 1 + PawnHeavyLandingState.FinishedExitTicks].Nodes;
         Assert.Equal((null, after.GroundSlot), (after.HeavyLanding, after.ActiveSlot));
+    }
+
+    // The layout a few ticks after a landing's last step, whose transition out blends for a second.
+    private static NodeLayout Left()
+    {
+        NodeLayout layout = NodeLayout.Initial;
+        for (uint tick = Start; tick < Start + 10; tick++)
+        {
+            layout = layout.Next(tick, null, 0, landing: Landing());
+        }
+
+        layout = layout.Next(Start + 10, null, 0, landing: new HeavyLandingNodeStep(HeavyLandingNodeAction.Exit));
+        return layout.Next(Start + 11, null, 0).Next(Start + 12, null, 0);
+    }
+
+    // On every tick of a move, the transitions blend into one another from the active one on, and between nodes that hold values.
+    private static void AssertBlendsWhole(NodeLayout layout, Func<NodeLayout, uint, NodeLayout> next)
+    {
+        const uint Move = Start + 13;
+        Assert.NotNull(layout.HeavyLanding);
+        for (uint tick = Move; tick < Move + 80; tick++)
+        {
+            layout = next(layout, tick - Move);
+            IReadOnlyDictionary<int, PendulumSlot> frame = Frame(layout, tick);
+            List<PendulumSlot> transitions = [.. frame.Values.Where(slot => slot.DescriptorId == PawnTransitionState.DescriptorId)];
+            PendulumSlot state = frame[PawnBlackboard.MovementStateSlot];
+            int at = (int)Integer(state, state.DescriptorId!.Value, PawnBlackboard.ActiveNodeSlotField);
+            for (int blending = transitions.Count; blending > 0; blending--)
+            {
+                Assert.Equal(PawnTransitionState.DescriptorId, frame[at].DescriptorId);
+                Assert.NotNull(frame[(int)Integer(frame[at], PawnTransitionState.DescriptorId, PawnTransitionState.FromSlotField)].DescriptorId);
+                at = (int)Integer(frame[at], PawnTransitionState.DescriptorId, PawnTransitionState.ToSlotField);
+            }
+
+            Assert.False(frame[at].DescriptorId is null or PawnTransitionState.DescriptorId, $"Tick {tick - Move} blends into no node.");
+        }
+
+        Assert.Null(layout.HeavyLanding);
     }
 
     private static HeavyLandingNodeStep Landing(HeavyLandingNode? node = null) => new(HeavyLandingNodeAction.Landing, node ?? s_landing);

@@ -60,7 +60,7 @@ public readonly record struct HeavyLandingNodeStep(HeavyLandingNodeAction Action
 /// <param name="Start">The landing's first tick, which its node and the transition into it count from.</param>
 /// <param name="Landing">The landing the variables show.</param>
 /// <param name="Exit">Slot of the transition out of the landing, or -1 before it starts.</param>
-/// <param name="ExitTo">Slot of the ground node the transition out of the landing blends to.</param>
+/// <param name="ExitTo">Slot of what the transition out of the landing blends to: the ground node, or what took its place.</param>
 /// <param name="ExitStart">First tick of the transition out of the landing.</param>
 /// <param name="ExitTicks">Ticks the transition out of the landing has lasted after its first one.</param>
 /// <param name="QuickExit">Whether the transition out of the landing leaves one that ended early.</param>
@@ -83,8 +83,9 @@ public readonly record struct HeavyLandingSlots(
 /// and its clip node in the three lowest free slots; a transition still blending into the ground node blends into the
 /// new one instead. When the transition into the landing is over, it ends together with the ground node it left (a
 /// transition that blended into it then blends into the landing's node). The tick after the landing's last step adds the
-/// transition out of it and a new ground node in the lowest free slots; when that transition is over, it ends together
-/// with the landing's variables.
+/// transition out of it and a new ground node in the lowest free slots; a move that starts while that
+/// transition blends takes the ground node's place in it. When the transition is over, it ends together with the landing's
+/// variables.
 /// </summary>
 public readonly partial record struct NodeLayout
 {
@@ -135,7 +136,9 @@ public readonly partial record struct NodeLayout
         }
 
         int ticks = leaving.QuickExit ? PawnHeavyLandingState.QuickExitTicks : PawnHeavyLandingState.FinishedExitTicks;
-        return leaving.ExitTicks + 1 < ticks ? next with { HeavyLanding = leaving with { ExitTicks = leaving.ExitTicks + 1 } } : next with { HeavyLanding = null };
+        return leaving.ExitTicks + 1 < ticks
+            ? next with { HeavyLanding = leaving with { ExitTicks = leaving.ExitTicks + 1, ExitTo = next.MovementActiveSlot } }
+            : next with { HeavyLanding = null };
     }
 
     // The landing's first tick. A landing that starts while the last one's exit still blends ends that one's variables first.

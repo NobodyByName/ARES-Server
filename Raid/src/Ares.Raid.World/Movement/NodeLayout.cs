@@ -154,9 +154,12 @@ public readonly partial record struct NodeLayout
     /// heavy landing's variables are laid out: the transition out of it, else the running transition, else the transition
     /// into the landing, else its node.
     /// </summary>
-    public int ActiveSlot => DeathActiveSlot ?? InteractActiveSlot ?? HeavyLandingActiveSlot ?? (VaultEntrySlot >= 0 && (TransitionSlot < 0 || VaultStart <= TransitionStart) ? VaultEntrySlot
+    public int ActiveSlot => DeathActiveSlot ?? InteractActiveSlot ?? HeavyLandingActiveSlot ?? MovementActiveSlot;
+
+    // Slot of the active node's variable without a death, an interaction or a heavy landing.
+    private int MovementActiveSlot => VaultEntrySlot >= 0 && (TransitionSlot < 0 || VaultStart <= TransitionStart) ? VaultEntrySlot
         : TransitionSlot >= 0 ? TransitionSlot : RollEntrySlot >= 0 ? RollEntrySlot : RollSlot >= 0 ? RollSlot : VaultSlot >= 0 ? VaultSlot
-        : GroundSlot >= 0 ? GroundSlot : SlideSlot);
+        : GroundSlot >= 0 ? GroundSlot : SlideSlot;
 
     /// <summary>Whether this tick added the ground node's variable.</summary>
     public bool GroundAdded { get; private init; }
