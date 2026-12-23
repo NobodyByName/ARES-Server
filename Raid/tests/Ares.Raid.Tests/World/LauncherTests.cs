@@ -96,7 +96,7 @@ public sealed class LauncherTests
         Land(session, shot, muzzle);
 
         ProjectileEffect effect = Assert.Single(shot.Stats.Firearm.Projectile!.Effects);
-        ArcDamageRules rules = TestGameData.Raid.ArcDamage.Rules;
+        ArcDamageRules rules = TestGameData.Raid.ArcDamage;
         double resistance = rules.Resistance(health.Model.Parts[health.Model.FramePartId].ResistanceGroup, ArcDamageType.Explosive);
         double taken = effect.ExplosiveDamage * (1 - resistance) * rules.LargeArcBlastShare;
         Assert.Equal(taken, full - health.Health[health.Model.FramePartId], 1e-3);

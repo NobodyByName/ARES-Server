@@ -282,7 +282,7 @@ public sealed class TurretTests
             }
 
             ArcSpawner spawner = new("Hall", "Hall", "BP_Hall", s_place with { X = s_place.X + 9000 }, 0, "None", [arc.EnemyType], [], 1000, 0) { Posts = [post] };
-            Arc = Arcs.Spawn(arc, spawner, [], TestGameData.Raid.ArcGround[arc], map, 1)!;
+            Arc = Arcs.Spawn(arc, spawner, [], TestGameData.Arc(arc).Profile.Movement!, map, 1)!;
         }
 
         public WorldArcs Arcs { get; }

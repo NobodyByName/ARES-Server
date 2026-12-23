@@ -27,7 +27,8 @@ public sealed class ArcSqueezedTests
 
     private static readonly Vector3D s_at = new(100000, 100000, 5000);
 
-    public static TheoryData<string> Flying => [.. TestGameData.Raid.ArcMovement.Keys.Select(arc => arc.Name).Order(StringComparer.Ordinal)];
+    public static TheoryData<string> Flying =>
+        [.. TestGameData.Raid.ArcBuilds.Where(pair => pair.Value.Profile.Flight is not null).Select(pair => pair.Key.Name).Order(StringComparer.Ordinal)];
 
     [Theory]
     [MemberData(nameof(Flying))]
@@ -74,10 +75,10 @@ public sealed class ArcSqueezedTests
 
         public Squeezed(string name)
         {
-            ArcClass type = TestGameData.Raid.ArcMovement.Keys.Single(arc => arc.Name == name);
+            ArcClass type = Arcs.All.Single(arc => arc.Name == name);
             _arcs = new ArcYard
             {
-                Collision = World(TestGameData.Raid.ArcMovement[type].BodyRadius),
+                Collision = World(TestGameData.Arc(type).Profile.Flight!.BodyRadius),
                 Players = () =>
                 [
                     new ArcSensedPlayer(Target, s_at with { X = s_at.X + 1500 }, default, CharacterStance.Stand, false, LocoMode.Still, null) { Status = PlayerStateStatus.Alive },

@@ -19,33 +19,18 @@ public sealed partial class WorldArcs
     /// <summary>Name of the log line of each jump of an ARC, once it landed.</summary>
     public const string JumpEventName = "raid_arc_jump";
 
-    /// <summary>How ARCs let out shockwaves; without, none does.</summary>
-    public ArcShockwaveData? Shockwaves { get; init; }
-
-    /// <summary>How ARCs that walk jump; without, none does.</summary>
-    public ArcJumpingData? Jumps { get; init; }
-
     // The shockwaves of a new ARC: those it has a capability and game data for.
-    private ArcShockwave[] ShockwavesOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log)
-    {
-        if (arc.Shockwaves.Count == 0 || Shockwaves?.Waves.GetValueOrDefault(arc.Class.Class) is not { } set)
-        {
-            return [];
-        }
-
-        IReadOnlyList<ArcShockwaveProfile> profiles = Shockwaves.Profiles.GetValueOrDefault(arc) ?? [];
-        return
-        [
-            .. from ability in arc.Shockwaves
-               join wave in set.Explosions on ability.CapabilityId equals wave.CapabilityId
-               select new ArcShockwave(wave, ability, profiles.FirstOrDefault(profile => profile.CapabilityId == wave.CapabilityId), sequence, log),
-        ];
-    }
+    private ArcShockwave[] ShockwavesOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) =>
+    [
+        .. from ability in arc.Shockwaves
+           join wave in _builds[arc].Explosions on ability.CapabilityId equals wave.CapabilityId
+           select new ArcShockwave(wave, ability, _builds[arc].Profile.Shockwaves.FirstOrDefault(profile => profile.CapabilityId == wave.CapabilityId), sequence, log),
+    ];
 
     // The jumps of a new ARC; none for one that does not walk or has none.
     private ArcJumping? JumpingOf(ArcClass arc, ArcGround? ground, CollisionWorld? collision, ArcCapabilitySequence sequence, ArcFireLog log, int seed) =>
-        ground is ArcWalking walking && arc.Jumps.Count > 0 && Jumps?.Profiles.GetValueOrDefault(arc) is { } profile && Jumps.Jumps.GetValueOrDefault(arc.Class.Class) is { } set
-            ? new ArcJumping(set.Jumps, arc.Jumps, profile, walking, collision, sequence, log, seed)
+        ground is ArcWalking walking && arc.Jumps.Count > 0 && _builds[arc] is { Jumps: { Count: > 0 } jumps, Profile.Jump: { } profile }
+            ? new ArcJumping(jumps, arc.Jumps, profile, walking, collision, sequence, log, seed)
             : null;
 
     // Moves on the shockwaves and jumps of every ARC that has any.

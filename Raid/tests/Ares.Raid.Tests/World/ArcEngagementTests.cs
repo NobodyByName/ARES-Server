@@ -13,7 +13,7 @@ public sealed class ArcEngagementTests
     private const double Step = 0.1;
     private const ulong Player = 0x5151;
 
-    private static ArcEngagementProfile Settings => TestGameData.Raid.ArcMovement[Arcs.Wasp].Engagement;
+    private static ArcEngagementProfile Settings => TestGameData.Arc(Arcs.Wasp).Profile.Flight!.Engagement;
 
     [Fact]
     public void A_route_wasp_engages_an_approaching_player_holds_its_stand_off_shrugs_off_a_hit_then_searches_returns_and_flies_its_route()
@@ -116,7 +116,7 @@ public sealed class ArcEngagementTests
         List<ArcSensedPlayer> players = [];
         WorldArcs arcs = new ArcYard { Players = () => players }.Build();
         ArcSpawner spawner = TestGameData.Raid.ArcSpawners.First(item => item is { EnemyTable: "EGT_StaticWorld_WaspSingle", Routes.Count: 1 });
-        WorldArc arc = arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, TestGameData.Raid.ArcMovement[Arcs.Wasp], null, 5)!;
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, TestGameData.Arc(Arcs.Wasp).Profile.Flight!, null, 5)!;
         return (arcs, arc, players);
     }
 

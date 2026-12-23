@@ -1,6 +1,7 @@
 using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
@@ -13,11 +14,15 @@ namespace Ares.Raid.World.Actors;
 /// </summary>
 public sealed partial class WorldArcs
 {
-    /// <summary>What the raid's ARCs that do not fly move on; without, none can spawn.</summary>
-    public ArcGroundData? GroundData { get; init; }
+    /// <summary>What finds ways over the map's ground, by body size (<see cref="ArcClass.GroundAgent"/>); without, ARCs go straight.</summary>
+    public IReadOnlyDictionary<string, IGroundPaths>? GroundPaths { get; init; }
 
-    // How an ARC moves, flying or not; null for one without a profile.
-    private IArcMovement? MovementOf(ArcClass arc) => _profiles?.GetValueOrDefault(arc) as IArcMovement ?? GroundData?.Profiles.GetValueOrDefault(arc);
+    // How an ARC moves, flying or not; null for one that cannot.
+    private IArcMovement? MovementOf(ArcClass arc) => _builds[arc].Profile.Movement;
+
+    // What finds an ARC's ways: over the ground for its size, else over the one for the smallest; null when the map has neither.
+    private IGroundPaths? PathsOf(ArcClass arc) =>
+        arc.GroundAgent is { } agent ? GroundPaths?.GetValueOrDefault(agent) ?? GroundPaths?.GetValueOrDefault(GroundAgents.ExtraSmall) : null;
 
     // Adds an ARC that does not fly at its place; one that stands takes its place at its post, or on the surface below it.
     private WorldArc AddGround(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed, ArcPost? post = null, ArcHomePoints? route = null)
@@ -32,11 +37,11 @@ public sealed partial class WorldArcs
 
         ArcGround ground = movement switch
         {
-            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, GroundData?.PathsOf(arc.Class), seed, _now, arc.Class.Animations?.Sides ?? []),
+            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, PathsOf(arc.Class), seed, _now, arc.Class.Animations?.Sides ?? []),
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
-            ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, GroundData?.PathsOf(arc.Class), seed),
-            ArcWalkingProfile walking when GroundData?.Walkers.GetValueOrDefault(arc.Class.Class.Class) is { } walker =>
-                new ArcWalking(walking, walker, arc.Location, yaw, collision, GroundData.PathsOf(arc.Class), route, seed),
+            ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, PathsOf(arc.Class), seed),
+            ArcWalkingProfile walking when _builds[arc.Class].Walker is { } walker =>
+                new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed),
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);

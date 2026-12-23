@@ -47,7 +47,7 @@ public sealed class ShotEffectsTests
         session.Settle(30, 100, session.Member.Spawn.Location);
         Vector3D at = session.Member.Motion!.Motion.Position;
         WorldArcs arcs = session.Raid.Arcs;
-        double range = TestGameData.Raid.ArcAwareness[Arcs.Wasp].Hearing.GunshotRange;
+        double range = TestGameData.Arc(Arcs.Wasp).Profile.Awareness.Hearing.GunshotRange;
         WorldArc wasp = arcs.Spawn(Arcs.Wasp, at with { X = at.X + (range / 2), Z = at.Z + 2000 }, default)!;
         WorldArc distant = arcs.Spawn(Arcs.Wasp, at with { X = at.X - (range * 1.1), Z = at.Z + 2000 }, default)!;
 
@@ -63,7 +63,7 @@ public sealed class ShotEffectsTests
         ScriptedPlayer session = new();
         WorldArcs arcs = session.Raid.Arcs;
         Vector3D shooter = new(0, 0, 30000);
-        double range = TestGameData.Raid.ArcAwareness[Arcs.Wasp].Hearing.GunshotRange;
+        double range = TestGameData.Arc(Arcs.Wasp).Profile.Awareness.Hearing.GunshotRange;
         WorldArc wasp = arcs.Spawn(Arcs.Wasp, shooter with { X = range / 2 }, default)!;
         Vector3D end = shooter with { X = range };
 
@@ -105,7 +105,7 @@ public sealed class ShotEffectsTests
         arcs.Advance(now + 5);
 
         BurningEffect burn = BurningEffects.IncendiaryRounds;
-        double each = burn.Damage * (1 - TestGameData.Raid.ArcDamage.Rules.Resistance(frame.ResistanceGroup, ArcDamageType.Thermal));
+        double each = burn.Damage * (1 - TestGameData.Raid.ArcDamage.Resistance(frame.ResistanceGroup, ArcDamageType.Thermal));
         Assert.Equal(each * 10, half, 1e-6);
         Assert.Equal(each * 20, shot - health.FrameHealth, 1e-6);
         Assert.Equal(checked((uint)session.Player.Pawn), health.LastInstigator);
@@ -130,7 +130,7 @@ public sealed class ShotEffectsTests
         arcs.Advance(10);
 
         // The last round, at 0.95 s, burns until 2.95 s.
-        double each = BurningEffects.IncendiaryRounds.Damage * (1 - TestGameData.Raid.ArcDamage.Rules.Resistance(frame.ResistanceGroup, ArcDamageType.Thermal));
+        double each = BurningEffects.IncendiaryRounds.Damage * (1 - TestGameData.Raid.ArcDamage.Resistance(frame.ResistanceGroup, ArcDamageType.Thermal));
         Assert.Equal(each * 29, frame.MaxHealth - health.FrameHealth, 1e-6);
         Assert.False(arcs.Ignite(arc, "no such bone", BurningEffects.IncendiaryRounds, 7, 10));
     }

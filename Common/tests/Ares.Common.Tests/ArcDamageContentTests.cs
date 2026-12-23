@@ -28,12 +28,13 @@ public sealed class ArcDamageContentTests : IDisposable
     {
         Assert.Contains(AresContent.ArcDamageFile, AresContent.FileNames);
         ArcDamageRules rules = ShippedContent.Value.ArcDamage;
-        Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), rules.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
+        IReadOnlyDictionary<ArcClass, ArcProfile> profiles = ShippedContent.Value.ArcProfiles;
+        Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), profiles.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
         Assert.Equal(-0.2, rules.Resistance(ArcResistanceGroup.Fragile, ArcDamageType.Blunt));
         Assert.Equal(1 - ((1 - (0.6 * 0.4)) * 1.6), rules.Resistance(ArcResistanceGroup.Armor, ArcDamageType.Explosive), 1e-12);
         Assert.Equal(new ArcPropagation(0, 0.4), rules.PropagationOf(ArcResistanceGroup.Armor, preferParent: true));
         Assert.Equal(new ArcPropagation(0.5, 1), rules.PropagationOf(ArcResistanceGroup.Fragile, preferParent: true));
-        ArcDamageProfile wasp = rules.Arcs[Arcs.Wasp];
+        ArcDamageProfile wasp = profiles[Arcs.Wasp].Damage;
         Assert.Equal((5.0, 15.0), (wasp.StuckSelfDestructSeconds, wasp.UpsideDownSelfDestructSeconds));
         Assert.Equal(10, wasp.CollisionDamage[ArcCollisionType.Small]);
     }

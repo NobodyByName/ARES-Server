@@ -22,15 +22,14 @@ public sealed partial class WorldArcs
 
     private readonly List<(ulong Target, Vector3D Middle)> _rammed = [];
 
-    /// <summary>How ARCs charge; without, none does.</summary>
-    public ArcRamData? Rams { get; init; }
-
     /// <summary>Called for each player an ARC's charge hits.</summary>
     public Action<ArcRamLanding>? RamLanded { get; init; }
 
     // The ram of a new ARC; none for one that does not charge.
     private ArcRamming? RammingOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log) =>
-        ground is ArcRolling rolling && arc.Ram is { } ability && Rams?.Of(arc) is var (ram, profile) ? new ArcRamming(ram, ability, profile, rolling, sequence, log) : null;
+        ground is ArcRolling rolling && arc.Ram is { } ability && _builds[arc] is { Ram: { } ram, Profile.Ram: { } profile }
+            ? new ArcRamming(ram, ability, profile, rolling, sequence, log)
+            : null;
 
     // Moves on the ram of every ARC that has one, and hits whom a charge runs into.
     private void Ram(double now)

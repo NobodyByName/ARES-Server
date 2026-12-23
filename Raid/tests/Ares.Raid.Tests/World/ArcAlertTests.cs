@@ -188,7 +188,7 @@ public sealed class ArcAlertTests
         WorldArcs arcs = session.Raid.Arcs;
         ArcSpawner spawner = TestGameData.Raid.ArcSpawners.First(item => item is { EnemyTable: "EGT_StaticWorld_WaspSingle", Routes.Count: 1 });
         ArcSpawner elsewhere = TestGameData.Raid.ArcSpawners.Where(item => item.Routes.Count == 1).MaxBy(item => ArcRoutes.Distance(item.Location, at))!;
-        ArcMovementProfile movement = TestGameData.Raid.ArcMovement[Arcs.Wasp];
+        ArcMovementProfile movement = TestGameData.Arc(Arcs.Wasp).Profile.Flight!;
         WorldArc first = arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, movement, null, 5)!;
         WorldArc second = arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, movement, null, 6)!;
         WorldArc stranger = arcs.Spawn(Arcs.Wasp, elsewhere, TestGameData.Dam.SplinePaths, movement, null, 7)!;

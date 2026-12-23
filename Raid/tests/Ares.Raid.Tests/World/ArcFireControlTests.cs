@@ -19,9 +19,9 @@ public sealed class ArcFireControlTests
     // Four metres ahead of it and lower: within its instant identify radius, so it goes into combat at its first look.
     private static readonly Vector3D s_near = new(100400, 100000, 850);
 
-    private static ArcWeapon Rifle => TestGameData.Raid.ArcShooting.Weapon(Arcs.Wasp)!;
+    private static ArcWeapon Rifle => TestGameData.Arc(Arcs.Wasp).Weapon!;
 
-    private static ArcShootingProfile Profile => TestGameData.Raid.ArcShooting.Profile(Arcs.Wasp)!;
+    private static ArcShootingProfile Profile => TestGameData.Arc(Arcs.Wasp).Profile.Shooting!;
 
     [Fact]
     public void A_wasp_in_combat_winds_up_fires_its_pattern_cools_down_and_starts_again()
@@ -366,13 +366,12 @@ public sealed class ArcFireControlTests
     [Fact]
     public void A_weapon_whose_state_machine_is_not_known_is_reported_and_not_fired()
     {
-        Assert.Empty(TestGameData.Raid.ArcShooting.Unsupported);
+        Assert.All(TestGameData.Raid.ArcBuilds.Values, arc => Assert.Null(arc.UnknownWeapon));
 
         ArcWeapon other = Rifle with { StateMachineClass = "/Game/Test/CSM_Other.CSM_Other_C" };
-        Dictionary<string, ArcWeaponSet> sets = new() { [Arcs.Wasp.Class.Class] = new ArcWeaponSet(Arcs.Wasp.Class.Class, [other]) };
-        ArcShootingData shooting = ArcShootingData.From(sets, new Dictionary<ArcClass, ArcShootingProfile> { [Arcs.Wasp] = Profile });
-        Assert.Equal([(Arcs.Wasp, other)], shooting.Unsupported);
-        Assert.Null(shooting.Weapon(Arcs.Wasp));
+        ArcBuild wasp = TestGameData.Arc(Arcs.Wasp).Armed(Arcs.Wasp, [other]);
+        Assert.Equal(other, wasp.UnknownWeapon);
+        Assert.Null(wasp.Weapon);
     }
 
     // The raid's ARCs perceiving the listed players, with a wasp placed by hand facing along X.
@@ -383,7 +382,7 @@ public sealed class ArcFireControlTests
         {
             Moves = false,
             Players = () => players,
-            Shooting = profile is null ? null : ArcShootingData.From(TestGameData.Data, new Dictionary<ArcClass, ArcShootingProfile> { [Arcs.Wasp] = profile }),
+            Change = shipped => shipped with { Profile = shipped.Profile with { Shooting = profile ?? shipped.Profile.Shooting } },
         }.Build();
         WorldArc arc = arcs.Spawn(Arcs.Wasp, s_wasp, default)!;
         return (arcs, arc, players);

@@ -30,18 +30,18 @@ public sealed class RocketeerTests
     // Where it sits in the niche, off the floor.
     private static readonly Vector3D s_niche = new(100000, 100000, 1000);
 
-    private static ArcWeapon Launcher => TestGameData.Raid.ArcShooting.Weapon(Arcs.Rocketeer)!;
+    private static ArcWeapon Launcher => TestGameData.Arc(Arcs.Rocketeer).Weapon!;
 
     [Fact]
     public void Its_launcher_fires_one_exploding_missile_and_no_weapon_is_left_out()
     {
-        Assert.Empty(TestGameData.Raid.ArcShooting.Unsupported);
+        Assert.All(TestGameData.Raid.ArcBuilds.Values, arc => Assert.Null(arc.UnknownWeapon));
         Assert.Equal((ArcActivationPatternKind.Single, RocketeerLauncher.CapabilityId, RocketeerLauncher.StateMachineClass),
             (Launcher.Pattern.Kind, (byte)Launcher.CapabilityId, Launcher.StateMachineClass));
         Assert.Equal((4000.0, 0.0, 90.0), (Launcher.Ability.MuzzleSpeed, Launcher.Ability.GravityScale, Launcher.Damage.Amount));
         Assert.NotNull(Launcher.Missile);
-        Assert.Null(TestGameData.Raid.ArcShooting.Weapon(Arcs.Wasp)!.Missile);
-        Assert.Null(TestGameData.Raid.ArcShooting.Weapon(Arcs.Hornet)!.Missile);
+        Assert.Null(TestGameData.Arc(Arcs.Wasp).Weapon!.Missile);
+        Assert.Null(TestGameData.Arc(Arcs.Hornet).Weapon!.Missile);
     }
 
     [Fact]
@@ -337,7 +337,7 @@ public sealed class RocketeerTests
             Vector3 velocity = way * (float)Launcher.Ability.MuzzleSpeed;
             ArcBulletImpact? impact = ArcBulletTrace.Trace(_world, from, velocity, (float)Launcher.Ability.Range, 0);
             return Arcs.LaunchMissile(Rocketeer, Launcher, from, velocity, _frame * Step,
-                new ArcBulletFlight(from, velocity, Launcher.Ability.Range, 0, impact, TestGameData.Raid.ArcShooting.Profile(Structs.Game.Enemies.Arcs.Rocketeer)!));
+                new ArcBulletFlight(from, velocity, Launcher.Ability.Range, 0, impact, TestGameData.Arc(Structs.Game.Enemies.Arcs.Rocketeer).Profile.Shooting!));
         }
 
         public IEnumerable<(double Time, CapabilityStatePath State)> States() => Arcs.FireLog(Rocketeer).Since(0).OfType<ArcCapabilityStatesMessage>()

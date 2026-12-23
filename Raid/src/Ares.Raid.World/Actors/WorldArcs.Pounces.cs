@@ -7,9 +7,6 @@ namespace Ares.Raid.World.Actors;
 /// <summary>The raid's ARCs that crawl, jump at their target and hold on to it (<see cref="ArcPounce"/>).</summary>
 public sealed partial class WorldArcs
 {
-    /// <summary>When and how crawling ARCs jump; one without an entry only walks.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcPounceProfile>? Pounces { get; init; }
-
     /// <summary>The players ARCs can hold on to; without, they hold on to no one.</summary>
     public IArcGrabs? Grabs { get; init; }
 
@@ -24,7 +21,7 @@ public sealed partial class WorldArcs
 
     // The pounce of a new ARC; none for one that does not crawl.
     private ArcPounce? PounceOf(ArcClass arc, ArcGround? ground, IArcMovement? movement, ArcFireLog log) =>
-        ground is ArcCrawling crawling && movement is ArcCrawlingProfile { Gravity: var gravity } && arc.Crawler is { } abilities && Pounces?.GetValueOrDefault(arc) is { } profile
+        ground is ArcCrawling crawling && movement is ArcCrawlingProfile { Gravity: var gravity } && arc.Crawler is { } abilities && _builds[arc].Profile.Pounce is { } profile
             ? new ArcPounce(abilities, profile, gravity, crawling, log)
             : null;
 

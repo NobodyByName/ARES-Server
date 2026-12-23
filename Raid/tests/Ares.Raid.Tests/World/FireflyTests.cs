@@ -24,7 +24,7 @@ public sealed class FireflyTests
     // Seven metres ahead of it and lower, within its flame's reach.
     private static readonly Vector3D s_feet = new(100700, 100000, 600);
 
-    private static ArcFlame Flame => TestGameData.Raid.ArcFlames.Of(Arcs.Firefly)!.Value.Flame;
+    private static ArcFlame Flame => TestGameData.Arc(Arcs.Firefly).Flame!;
 
     private static IReadOnlyList<FlamePatternStates> Patterns => Arcs.Firefly.Flamethrower!.Patterns;
 
@@ -35,7 +35,7 @@ public sealed class FireflyTests
         Assert.Equal(BurningEffects.FireflyFlame.Definition.EffectClass, Flame.DamageEffect);
         Assert.Equal((1200.0, 45.0, 1200.0, 4.0), (Flame.Range, Flame.Radius, Flame.TravelSpeed, Flame.DurationSeconds));
         Assert.Equal([19], Flame.PartIds);
-        Assert.Null(TestGameData.Raid.ArcShooting.Weapon(Arcs.Firefly));
+        Assert.Null(TestGameData.Arc(Arcs.Firefly).Weapon);
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public sealed class FireflyTests
         session.Settle(30, 100);
         WorldArc arc = new(0, Arcs.Firefly, 0x7777, default, default);
         double now = session.Raid.WorldSeconds(session.Raid.Clock());
-        session.Raid.ApplyArcFlame(new ArcFlameHit(arc, session.Player.AiTarget, Flame, TestGameData.Raid.ArcFlames.Of(Arcs.Firefly)!.Value.Profile, default, default, default));
+        session.Raid.ApplyArcFlame(new ArcFlameHit(arc, session.Player.AiTarget, Flame, TestGameData.Arc(Arcs.Firefly).Profile.Flame!, default, default, default));
 
         Assert.True(session.Member.Burning.IsBurning);
         Assert.Equal("firefly 0 flame", Assert.Single(session.Member.Burning.Burns).Source.Name);

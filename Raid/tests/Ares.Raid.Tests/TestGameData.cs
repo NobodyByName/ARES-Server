@@ -7,6 +7,7 @@ using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
@@ -34,6 +35,11 @@ internal static class TestGameData
             return s_raid.Value;
         }
     }
+
+    /// <summary>What the raids build an ARC from.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>Its profile and its own game data.</returns>
+    public static ArcBuild Arc(ArcClass arc) => Raid.ArcBuilds[arc];
 
     /// <summary>The loadout structure of the default ARES content.</summary>
     public static LoadoutContent Loadout => ShippedContent.Value.Loadout;

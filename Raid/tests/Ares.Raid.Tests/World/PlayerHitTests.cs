@@ -31,9 +31,9 @@ public sealed class PlayerHitTests
 
     private static readonly PropertyCodec s_codec = new(new ValueCodec(GameReplication.Catalog, []));
 
-    private static ArcWeapon Rifle => TestGameData.Raid.ArcShooting.Weapon(Arcs.Wasp)!;
+    private static ArcWeapon Rifle => TestGameData.Arc(Arcs.Wasp).Weapon!;
 
-    private static ArcShootingProfile Profile => TestGameData.Raid.ArcShooting.Profile(Arcs.Wasp)!;
+    private static ArcShootingProfile Profile => TestGameData.Arc(Arcs.Wasp).Profile.Shooting!;
 
     [Fact]
     public void Bullets_through_the_target_land_on_it_when_they_arrive_on_the_zone_of_their_height_and_leave_no_world_impact()
@@ -328,7 +328,7 @@ public sealed class PlayerHitTests
         {
             Moves = false,
             Players = () => players,
-            Shooting = profile is null ? null : ArcShootingData.From(TestGameData.Data, new Dictionary<ArcClass, ArcShootingProfile> { [Arcs.Wasp] = profile }),
+            Change = shipped => shipped with { Profile = shipped.Profile with { Shooting = profile ?? shipped.Profile.Shooting } },
             BulletLanded = hit => landed.Add((hit, now)),
         }.Build();
         WorldArc arc = arcs.Spawn(Arcs.Wasp, s_wasp, default)!;

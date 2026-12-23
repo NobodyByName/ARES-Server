@@ -97,10 +97,9 @@ public sealed partial class WorldArcs
     private readonly Dictionary<string, ulong> _attributeSetClasses = new(StringComparer.Ordinal);
     private readonly List<WorldArc> _arcs = [];
     private readonly List<ArcMotion> _motions = [];
-    private readonly IReadOnlyDictionary<ArcClass, ArcMovementProfile>? _profiles;
-    private readonly IReadOnlyDictionary<ArcClass, ArcAwarenessProfile>? _awareness;
+    private readonly IReadOnlyDictionary<ArcClass, ArcBuild> _builds;
+    private readonly ArcDamageRules _damage;
     private readonly CollisionWorld? _collision;
-    private readonly ArcDamageData? _damage;
     private readonly double _worldStart;
     private double? _now;
 
@@ -109,22 +108,20 @@ public sealed partial class WorldArcs
     /// <summary>Creates the raid's empty set of ARCs.</summary>
     /// <param name="replication">Replication context.</param>
     /// <param name="imports">The world's static exports; packages and classes it already exports keep their ids.</param>
-    /// <param name="profiles">How each ARC moves, for the hit reactions of ARCs placed by hand; without, they do not react.</param>
+    /// <param name="builds">What each ARC of <see cref="Arcs.All"/> is built from; one placed by hand that has no movement does not react to hits.</param>
+    /// <param name="damage">The damage rules every ARC shares.</param>
     /// <param name="collision">The map's collision, which ARCs placed by hand collide with while they react to hits.</param>
-    /// <param name="damage">How ARCs take damage; without, they take none.</param>
     /// <param name="worldStart">Raid clock at the start of the raid's world time, which damage events are stamped with.</param>
-    /// <param name="awareness">How each ARC perceives players; without, an ARC's sight cone is empty.</param>
     /// <param name="profile">Where <see cref="Advance"/> adds the time of its parts; a private one by default.</param>
-    public WorldArcs(ReplicationContext replication, WorldImports imports, IReadOnlyDictionary<ArcClass, ArcMovementProfile>? profiles = null, CollisionWorld? collision = null,
-        ArcDamageData? damage = null, double worldStart = 0, IReadOnlyDictionary<ArcClass, ArcAwarenessProfile>? awareness = null, LoopProfile? profile = null)
+    public WorldArcs(ReplicationContext replication, WorldImports imports, IReadOnlyDictionary<ArcClass, ArcBuild> builds, ArcDamageRules damage, CollisionWorld? collision = null,
+        double worldStart = 0, LoopProfile? profile = null)
     {
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
         _sections = SectionsOf(profile ?? new LoopProfile());
         ArgumentNullException.ThrowIfNull(imports);
-        _profiles = profiles;
-        _awareness = awareness;
+        _builds = builds ?? throw new ArgumentNullException(nameof(builds));
+        _damage = damage ?? throw new ArgumentNullException(nameof(damage));
         _collision = collision;
-        _damage = damage;
         _worldStart = worldStart;
         ReplicationCatalog catalog = replication.Catalog;
         Dictionary<ulong, ObjectExport> records = [];
@@ -220,7 +217,7 @@ public sealed partial class WorldArcs
         }
 
         IArcMovement? movement = MovementOf(arc);
-        if (movement is ArcMovementProfile flying && Reinforcement?.GetValueOrDefault(arc) is { } reinforcement)
+        if (movement is ArcMovementProfile flying && _builds[arc].Profile.Reinforcement is { } reinforcement)
         {
             return Hover(arc, reinforcement, flying, location, rotation);
         }
@@ -268,7 +265,7 @@ public sealed partial class WorldArcs
     // A new ARC's motion: its health, its senses and its weapons (seeded apart from its movement).
     private ArcMotion Motion(WorldArc arc, ArcFlight? flight, IArcMovement? movement, CollisionWorld? collision, int seed, ArcGround? ground = null)
     {
-        ArcHealth? health = HealthOf(arc.Class);
+        ArcHealth health = HealthOf(arc.Class);
         ArcFireLog log = new();
         ArcCapabilitySequence sequence = new();
         ArcContactBody? contact = movement is null ? null : new ArcContactBody(arc.Index, movement);

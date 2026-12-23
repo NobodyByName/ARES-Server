@@ -36,9 +36,6 @@ public sealed partial class WorldArcs
 
     private readonly List<CalledArc> _called = [];
 
-    /// <summary>How the ARCs that call others in scan, alert and call; without, none does.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcReinforcementProfile>? Reinforcement { get; init; }
-
     /// <summary>Called ARCs that have yet to arrive.</summary>
     public int ArrivalsPending => _called.Count;
 
@@ -52,10 +49,10 @@ public sealed partial class WorldArcs
     }
 
     private ArcCaller? CallerOf(ArcClass arc, ArcFireLog log, int seed) =>
-        arc.Signals is { } signals && Reinforcement?.GetValueOrDefault(arc) is { } profile ? new ArcCaller(signals, profile, log, seed) : null;
+        arc.Signals is { } signals && _builds[arc].Profile.Reinforcement is { } profile ? new ArcCaller(signals, profile, log, seed) : null;
 
     private ArcScanner? ScannerOf(ArcClass arc, ArcMovementProfile? movement) =>
-        Reinforcement?.GetValueOrDefault(arc) is { } profile ? new ArcScanner(profile.Scan, movement?.HoverHeight ?? 0) : null;
+        _builds[arc].Profile.Reinforcement is { } profile ? new ArcScanner(profile.Scan, movement?.HoverHeight ?? 0) : null;
 
     // Spawns an ARC that calls others in by hand: at its flying height over the place under open sky, else at the place,
     // roaming around there.

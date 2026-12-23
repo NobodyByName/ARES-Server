@@ -13,6 +13,7 @@ using Ares.Common.Maps;
 using Ares.Raid;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core;
@@ -133,14 +134,17 @@ log.Write(new JsonObject
     ["fill_seconds"] = fillSeconds,
     ["content"] = content.Directory,
 });
-foreach ((ArcClass arc, ArcWeapon weapon) in raidData.ArcShooting.Unsupported)
+foreach ((ArcClass arc, ArcBuild build) in raidData.ArcBuilds)
 {
-    log.Write(new JsonObject
+    if (build.UnknownWeapon is { } weapon)
     {
-        ["warning"] = "ARC does not fire: the states of its weapon's state machine are not known",
-        ["arc"] = arc.Name,
-        ["state_machine"] = weapon.StateMachineClass,
-    });
+        log.Write(new JsonObject
+        {
+            ["warning"] = "ARC does not fire: the states of its weapon's state machine are not known",
+            ["arc"] = arc.Name,
+            ["state_machine"] = weapon.StateMachineClass,
+        });
+    }
 }
 
 RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);

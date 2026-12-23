@@ -6,11 +6,6 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>How ARCs that walk jump.</summary>
-/// <param name="Profiles">When each ARC that does so jumps.</param>
-/// <param name="Jumps">The jumps of each ARC that has any, by its class path (game data).</param>
-public sealed record ArcJumpingData(IReadOnlyDictionary<ArcClass, ArcJumpProfile> Profiles, IReadOnlyDictionary<string, ArcJumpSet> Jumps);
-
 /// <summary>What an ARC's jumps know of the ARC and its target at an update.</summary>
 /// <param name="Dead">Whether the ARC is a wreck.</param>
 /// <param name="Health">The health of its parts, by part id.</param>

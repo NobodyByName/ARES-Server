@@ -275,7 +275,7 @@ public sealed class PopTests
     public void It_pushes_a_flying_arc_in_its_way_and_a_wreck_too(bool wreck)
     {
         Yard yard = new();
-        ArcMovementProfile wasp = TestGameData.Raid.ArcMovement[Arcs.Wasp];
+        ArcMovementProfile wasp = TestGameData.Arc(Arcs.Wasp).Profile.Flight!;
         yard.Run(1);
         // Low enough to touch, and close enough that it has no time to give way.
         Vector3D at = yard.Pose(yard.Pop).Location;
@@ -352,12 +352,13 @@ public sealed class PopTests
     [Fact]
     public void The_shipped_pop_moves_as_its_default_profile_says()
     {
-        ArcRollingProfile shipped = (ArcRollingProfile)TestGameData.Raid.ArcGround[Arcs.Pop];
+        ArcProfile pop = TestGameData.Arc(Arcs.Pop).Profile;
+        ArcRollingProfile shipped = (ArcRollingProfile)pop.Movement!;
         ArcRollingProfile expected = ArcRollingProfile.Default;
         Assert.Equal(expected.HitMultipliers.OrderBy(pair => pair.Key), shipped.HitMultipliers.OrderBy(pair => pair.Key));
         Assert.Equal(expected.SlopeFactors, shipped.SlopeFactors);
         Assert.Equal(expected, shipped with { HitMultipliers = expected.HitMultipliers, SlopeFactors = expected.SlopeFactors });
-        Assert.Equal(ArcSelfDestructProfile.Default, TestGameData.Raid.ArcSelfDestruct[Arcs.Pop]);
+        Assert.Equal(ArcSelfDestructProfile.Default, pop.SelfDestruct);
         Assert.Equal(300, Explosion.Area.Radius);
     }
 

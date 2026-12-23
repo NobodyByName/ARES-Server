@@ -47,20 +47,10 @@ public sealed class RaidGameData
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
         Dictionary<ArcClass, ArcProfile> arcs = content.ArcProfiles.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
-        ArcMovement = Having(arcs, static arc => arc.Flight);
-        ArcGround = Having(arcs, static arc => arc.Flight is null ? arc.Movement : null);
-        ArcSelfDestruct = Having(arcs, static arc => arc.SelfDestruct);
-        ArcPounce = Having(arcs, static arc => arc.Pounce);
-        ArcRam = Having(arcs, static arc => arc.Ram);
-        ArcShrapnel = Having(arcs, static arc => arc.Shrapnel);
-        (ArcShockwaves, ArcJumps) = (Having(arcs, static arc => arc.Shockwaves), Having(arcs, static arc => arc.Jump));
-        ArcReinforcement = Having(arcs, static arc => arc.Reinforcement);
+        ArcBuilds = arcs.ToDictionary(pair => pair.Key, pair => ArcBuild.From(data, pair.Key, pair.Value));
         ArcPopulation = new ArcPopulationData(content.ArcPopulation.For(Map.WorldName), ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, arcs);
-        ArcAwareness = Having(arcs, static arc => arc.Awareness);
-        ArcShooting = ArcShootingData.From(data, Having(arcs, static arc => arc.Shooting));
-        ArcFlames = new ArcFlameData(data, Having(arcs, static arc => arc.Flame));
         BulletImpacts = content.BulletImpacts;
-        ArcDamage = ArcDamageData.From(data, content.ArcDamage);
+        ArcDamage = content.ArcDamage;
         AirNavigation = new AirNavigation(Map.AirNavigation);
         GroundMeshes = Map.GroundNavigation.Meshes.ToDictionary(mesh => mesh.Agent.Name, mesh => new GroundMesh(mesh), StringComparer.Ordinal);
         VisibilityBlockerRadii = content.VisibilityBlockers(data);
@@ -111,53 +101,23 @@ public sealed class RaidGameData
     /// <summary>The ARC spawners of the map.</summary>
     public IReadOnlyList<ArcSpawner> ArcSpawners { get; }
 
-    /// <summary>How each ARC moves while idle, and its body and hover controller while it reacts to hits.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcMovementProfile> ArcMovement { get; }
+    /// <summary>
+    /// What each ARC the servers spawn is built from. One that walks on legs has no movement where the game data does not have
+    /// its body or the map has no ways for it.
+    /// </summary>
+    public IReadOnlyDictionary<ArcClass, ArcBuild> ArcBuilds { get; }
 
     /// <summary>What fills a raid with ARCs, and brings killed ones back.</summary>
     public ArcPopulationData ArcPopulation { get; }
 
-    /// <summary>How each ARC perceives players.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcAwarenessProfile> ArcAwareness { get; }
-
-    /// <summary>How each ARC fires at players: its weapon and its shooting profile.</summary>
-    public ArcShootingData ArcShooting { get; }
-
-    /// <summary>How ARCs with a flamethrower use it.</summary>
-    public ArcFlameData ArcFlames { get; }
-
     /// <summary>The force class of each firearm's bullets.</summary>
     public BulletImpacts BulletImpacts { get; }
 
-    /// <summary>How ARCs take damage: the damage rules, each ARC's damage model and the firearms' damage values.</summary>
-    public ArcDamageData ArcDamage { get; }
+    /// <summary>The damage rules every ARC shares.</summary>
+    public ArcDamageRules ArcDamage { get; }
 
     /// <summary>The map's air navigation octrees, which flying ARCs path through.</summary>
     public AirNavigation AirNavigation { get; }
-
-    /// <summary>How each ARC that does not fly moves; without those that walk on legs whose bodies the game data does not have, or that the map has no ways for.</summary>
-    public IReadOnlyDictionary<ArcClass, IArcMovement> ArcGround { get; }
-
-    /// <summary>When each ARC that blows itself up does so.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcSelfDestructProfile> ArcSelfDestruct { get; }
-
-    /// <summary>When and how each crawling ARC jumps at its target and holds on to it.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcPounceProfile> ArcPounce { get; }
-
-    /// <summary>When and how fast each ARC that charges at its target does so.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcRamProfile> ArcRam { get; }
-
-    /// <summary>When each ARC that lets out shockwaves around itself does so.</summary>
-    public IReadOnlyDictionary<ArcClass, IReadOnlyList<ArcShockwaveProfile>> ArcShockwaves { get; }
-
-    /// <summary>When each walking ARC that jumps does so.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcJumpProfile> ArcJumps { get; }
-
-    /// <summary>When each ARC that throws shrapnel around itself does so.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcShrapnelProfile> ArcShrapnel { get; }
-
-    /// <summary>How each unarmed ARC that calls others in scans, alerts and calls.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcReinforcementProfile> ArcReinforcement { get; }
 
     /// <summary>The map's ground for each body size (<see cref="ArcClass.GroundAgent"/>) it has one for.</summary>
     public IReadOnlyDictionary<string, GroundMesh> GroundMeshes { get; }
@@ -166,10 +126,6 @@ public sealed class RaidGameData
     /// <returns>The searches, by body size.</returns>
     public IReadOnlyDictionary<string, IGroundPaths> GroundPaths() =>
         GroundMeshes.ToDictionary(mesh => mesh.Key, IGroundPaths (mesh) => new GroundNavigation(mesh.Value), StringComparer.Ordinal);
-
-    // One part of the ARCs' profiles, for those that have it.
-    private static Dictionary<ArcClass, T> Having<T>(Dictionary<ArcClass, ArcProfile> arcs, Func<ArcProfile, T?> part)
-        where T : class => arcs.Where(pair => part(pair.Value) is not null).ToDictionary(pair => pair.Key, pair => part(pair.Value)!);
 
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)

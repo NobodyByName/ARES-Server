@@ -1,8 +1,6 @@
-using System.Collections.Frozen;
 using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Maps;
-using Ares.Common.Testing;
 using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
@@ -99,7 +97,7 @@ public sealed class ArcDamageTests
     [Fact]
     public void A_falling_broken_wasp_dies_of_its_impact_on_the_ground()
     {
-        WorldArcs arcs = OverFloor(new ScriptedPlayer(), null);
+        WorldArcs arcs = OverFloor(new ScriptedPlayer());
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 3000), default)!;
         arcs.Advance(0);
         // Two close frame hits leave 110 - 2 x 48 = 14; a collision of the medium class or above (15 or more) kills it.
@@ -130,7 +128,7 @@ public sealed class ArcDamageTests
     [Fact]
     public void A_broken_wasp_thrashing_on_the_ground_destroys_itself_after_the_stuck_time()
     {
-        WorldArcs arcs = OverFloor(new ScriptedPlayer(), null);
+        WorldArcs arcs = OverFloor(new ScriptedPlayer());
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 120), default)!;
         arcs.Advance(0);
         foreach (string bone in (string[])[FrontLeft, FrontRight, RearLeft])
@@ -141,17 +139,16 @@ public sealed class ArcDamageTests
         double time = Run(arcs, arc, 0, 15);
         Report($"died after {time:F2} s: {string.Join(" | ", arcs.DamageEvents.Select(entry => entry.Entry))}");
         Assert.Contains("cause Stuck", arcs.DamageEvents[^1].Entry, StringComparison.Ordinal);
-        Assert.InRange(time, ShippedContent.Value.ArcDamage.Arcs[Arcs.Wasp].StuckSelfDestructSeconds, 12);
+        Assert.InRange(time, TestGameData.Arc(Arcs.Wasp).Profile.Damage.StuckSelfDestructSeconds, 12);
     }
 
     [Fact]
     public void A_broken_wasp_lying_upside_down_destroys_itself_after_the_upside_down_time()
     {
-        ArcDamageRules rules = ShippedContent.Value.ArcDamage;
-        ArcDamageProfile profile = rules.Arcs[Arcs.Wasp] with { StuckSelfDestructSeconds = 1000, UpsideDownSelfDestructSeconds = 2 };
-        ArcDamageData data = new(rules with { Arcs = new Dictionary<ArcClass, ArcDamageProfile> { [Arcs.Wasp] = profile }.ToFrozenDictionary() },
-            new Dictionary<ArcClass, ArcDamageModel> { [Arcs.Wasp] = TestGameData.Raid.ArcDamage.Model(Arcs.Wasp)! });
-        WorldArcs arcs = OverFloor(new ScriptedPlayer(), data);
+        WorldArcs arcs = OverFloor(new ScriptedPlayer(), shipped => shipped with
+        {
+            Profile = shipped.Profile with { Damage = shipped.Profile.Damage with { StuckSelfDestructSeconds = 1000, UpsideDownSelfDestructSeconds = 2 } },
+        });
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 150), new Rotator(180, 0, 0))!;
         arcs.Advance(0);
         // Without a working thruster nothing turns it back over.
@@ -278,7 +275,7 @@ public sealed class ArcDamageTests
     [Fact]
     public void A_wreck_opens_as_it_was_before_its_death_so_that_its_death_carries_the_kill_entry_and_the_wreck_piece()
     {
-        WorldArcs arcs = OverFloor(new ScriptedPlayer(), null);
+        WorldArcs arcs = OverFloor(new ScriptedPlayer());
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 300), default)!;
         arcs.Advance(0);
         arcs.Shoot(arc, "Frame_01", ArcDamageSamples.FerroI, 300, new Vector3D(0, 0, 300), 7);
@@ -298,10 +295,13 @@ public sealed class ArcDamageTests
     [Fact]
     public void An_immune_frame_still_dies_to_an_operator_kill_and_to_one_self_destruct()
     {
-        ArcDamageModel wasp = TestGameData.Raid.ArcDamage.Model(Arcs.Wasp)!;
-        ArcDamageModel immune = wasp with { Parts = [.. wasp.Parts.Select(part => part.PartId == wasp.FramePartId ? part with { Indestructible = true } : part)] };
-        ArcDamageData data = new(ShippedContent.Value.ArcDamage, new Dictionary<ArcClass, ArcDamageModel> { [Arcs.Wasp] = immune });
-        WorldArcs arcs = OverFloor(new ScriptedPlayer(), data);
+        WorldArcs arcs = OverFloor(new ScriptedPlayer(), shipped => shipped with
+        {
+            DamageModel = shipped.DamageModel with
+            {
+                Parts = [.. shipped.DamageModel.Parts.Select(part => part.PartId == shipped.DamageModel.FramePartId ? part with { Indestructible = true } : part)],
+            },
+        });
         WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 120), default)!;
         arcs.Advance(0);
         foreach (string bone in (string[])[FrontLeft, FrontRight, RearLeft])
@@ -328,7 +328,7 @@ public sealed class ArcDamageTests
         Assert.Equal(2, arcs.DamageCounts.Deaths);
     }
 
-    private static WorldArcs OverFloor(ScriptedPlayer session, ArcDamageData? damage) => new ArcYard { Collision = Floor(), Damage = damage }.Build(session);
+    private static WorldArcs OverFloor(ScriptedPlayer session, Func<ArcBuild, ArcBuild>? change = null) => new ArcYard { Collision = Floor(), Change = change }.Build(session);
 
     // Advances the ARCs until the ARC dies or the time runs out; returns the time reached.
     private static double Run(WorldArcs arcs, WorldArc arc, double from, double to)

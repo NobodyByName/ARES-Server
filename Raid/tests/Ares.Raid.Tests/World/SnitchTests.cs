@@ -29,7 +29,7 @@ public sealed class SnitchTests
     private static readonly Vector3D s_place = new(0, 0, FloorHeight + 170);
     private static readonly Vector3D s_feet = new(600, 0, FloorHeight);
 
-    private static ArcReinforcementProfile Profile => TestGameData.Raid.ArcReinforcement[Arcs.Snitch];
+    private static ArcReinforcementProfile Profile => TestGameData.Arc(Arcs.Snitch).Profile.Reinforcement!;
 
     [Fact]
     public void Placed_by_hand_it_flies_high_and_sweeps_the_ground()
@@ -67,7 +67,7 @@ public sealed class SnitchTests
 
         static ArcAwareness Looked(Vector3D gaze)
         {
-            ArcAwareness awareness = new(TestGameData.Raid.ArcAwareness[Arcs.Snitch]) { Gaze = gaze };
+            ArcAwareness awareness = new(TestGameData.Arc(Arcs.Snitch).Profile.Awareness) { Gaze = gaze };
             awareness.Look(new ArcPose(new Vector3D(0, 0, 2200), default, Math.PI, 0, true), [Player(new Vector3D(600, 0, 0))], null, 1);
             return awareness;
         }

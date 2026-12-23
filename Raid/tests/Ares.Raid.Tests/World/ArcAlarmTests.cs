@@ -12,7 +12,7 @@ public sealed class ArcAlarmTests
     private const double Step = 0.1;
     private const ulong Player = 0x5151;
 
-    private static ArcAwarenessProfile Awareness => TestGameData.Raid.ArcAwareness[Arcs.Wasp];
+    private static ArcAwarenessProfile Awareness => TestGameData.Arc(Arcs.Wasp).Profile.Awareness;
 
     [Fact]
     public void A_shot_within_its_target_range_turns_a_wasp_alert_at_once_and_a_farther_one_only_makes_it_look()
@@ -64,7 +64,7 @@ public sealed class ArcAlarmTests
         // the distress range, within the share range).
         WorldArcs arcs = Raid();
         ArcSpawner spawner = TestGameData.Raid.ArcSpawners.First(item => item is { EnemyTable: "EGT_StaticWorld_WaspSingle", Routes.Count: 1 });
-        ArcMovementProfile movement = TestGameData.Raid.ArcMovement[Arcs.Wasp];
+        ArcMovementProfile movement = TestGameData.Arc(Arcs.Wasp).Profile.Flight!;
         WorldArc[] mates = [.. Enumerable.Range(0, 3).Select(seed => arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, movement, null, 11 + seed)!)];
         (WorldArc Fighting, WorldArc Told)? pair = null;
         double time = 0;

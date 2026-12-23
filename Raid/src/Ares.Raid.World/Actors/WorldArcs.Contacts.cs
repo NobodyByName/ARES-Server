@@ -85,11 +85,12 @@ public sealed partial class WorldArcs
     // hardest collision, by the change of its own velocity.
     private void Collided(WorldArc arc, ArcMotion motion, ArcContactBody body, double now)
     {
-        if (motion.Health is not { } health || _damage?.Profile(arc.Class) is not { } profile)
+        if (motion.Health is not { } health)
         {
             return;
         }
 
+        ArcDamageProfile profile = _builds[arc.Class].Profile.Damage;
         if (health.Life == ArcLife.Dead)
         {
             PlaceWreck(arc, health);

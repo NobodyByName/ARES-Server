@@ -168,8 +168,7 @@ public sealed class AresContent
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         ArcProfiles = Arcs.All.ToDictionary(arc => arc, arc => ArcProfileContent.Profile(arc, Read<ArcDocument>(ArcFile(arc)), problem => Invalid(ArcFile(arc), problem))).AsReadOnly();
-        ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), ArcProfiles.ToDictionary(pair => pair.Key, pair => pair.Value.Damage),
-            problem => Invalid(ArcDamageFile, problem));
+        ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), problem => Invalid(ArcDamageFile, problem));
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         PlayerDowned = PlayerDamageContent.Downed(playerDamage, problem => Invalid(PlayerDamageFile, problem));
@@ -407,7 +406,7 @@ public sealed class AresContent
     /// <summary>The force class of each firearm's bullets.</summary>
     public BulletImpacts BulletImpacts { get; }
 
-    /// <summary>The ARC damage rules the game data does not hold, with a profile for each ARC the servers spawn.</summary>
+    /// <summary>The damage rules every ARC shares, which the game data does not hold.</summary>
     public ArcDamageRules ArcDamage { get; }
 
     /// <summary>The player damage rules the game data does not hold.</summary>

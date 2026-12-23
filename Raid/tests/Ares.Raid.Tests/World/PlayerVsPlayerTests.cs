@@ -38,7 +38,7 @@ public sealed class PlayerVsPlayerTests
         RaidWorld raid = victim.Raid;
         PlayerHitZones zones = raid.GameData.PlayerHitZones;
         ShotDamage gun = FirearmRig.InHand(raid.Player(ShooterId)!.Inventory)!.Damage;
-        ArcDamageRules rules = raid.GameData.ArcDamage.Rules;
+        ArcDamageRules rules = raid.GameData.ArcDamage;
         double falloff = ArcDamageCalculator.Falloff(rules, gun, distance);
         Assert.True(ArcDamageCalculator.Falloff(rules, gun, Far) < ArcDamageCalculator.Falloff(rules, gun, Near));
 

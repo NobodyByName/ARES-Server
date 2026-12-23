@@ -7,24 +7,6 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>How ARCs throw shrapnel around themselves.</summary>
-/// <param name="Profiles">When each ARC that does so throws.</param>
-/// <param name="Blasts">The shrapnel blasts of each ARC that has any, by its class path (game data).</param>
-public sealed record ArcShrapnelData(IReadOnlyDictionary<ArcClass, ArcShrapnelProfile> Profiles, IReadOnlyDictionary<string, ArcShrapnelSet> Blasts)
-{
-    /// <summary>How an ARC throws shrapnel.</summary>
-    /// <param name="arc">The ARC.</param>
-    /// <returns>Its blast and when it throws, or null for an ARC that does not.</returns>
-    public (ArcShrapnel Blast, ArcShrapnelProfile Profile)? Of(ArcClass arc)
-    {
-        ArgumentNullException.ThrowIfNull(arc);
-        return arc.Shrapnel is { } ability && Profiles.TryGetValue(arc, out ArcShrapnelProfile? profile) && Blasts.TryGetValue(arc.Class.Class, out ArcShrapnelSet? set)
-            && set.Blasts.FirstOrDefault(blast => blast.Weapon.CapabilityId == ability.CapabilityId) is { } own
-                ? (own, profile)
-                : null;
-    }
-}
-
 /// <summary>What an ARC's shrapnel blast knows of the ARC and its target at an update.</summary>
 /// <param name="Dead">Whether the ARC is a wreck.</param>
 /// <param name="Works">Whether the parts of its blast work.</param>

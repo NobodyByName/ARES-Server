@@ -139,7 +139,7 @@ public sealed partial class WorldArcs
             for (; _launchersLookedAt < _arcs.Count; _launchersLookedAt++)
             {
                 ArcClass arc = _arcs[_launchersLookedAt].Class;
-                if (Shooting?.Weapon(arc) is { Missile: not null } weapon && _launchers.TrueForAll(launcher => launcher.Class != arc))
+                if (_builds[arc].Weapon is { Missile: not null } weapon && _launchers.TrueForAll(launcher => launcher.Class != arc))
                 {
                     _launchers.Add((arc, weapon));
                 }

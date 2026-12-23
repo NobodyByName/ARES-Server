@@ -107,13 +107,13 @@ public sealed partial class WorldArcs
         ArgumentNullException.ThrowIfNull(arc);
         ArgumentNullException.ThrowIfNull(bone);
         ArcMotion motion = _motions[arc.Index];
-        if (_arcs[arc.Index].Destroyed || _damage is null || motion.Health is not { Life: not ArcLife.Dead } health
+        if (_arcs[arc.Index].Destroyed || motion.Health is not { Life: not ArcLife.Dead } health
             || shot is null || ArcDamageCalculator.HitPart(health.Model, bone) is not { } part)
         {
             return;
         }
 
-        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage.Rules, health.Model, health.Health, StandingPart(health, part.PartId), shot.Damage, distance);
+        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage, health.Model, health.Health, StandingPart(health, part.PartId), shot.Damage, distance);
         if (outcome.Changes.Count == 0)
         {
             return;
@@ -163,11 +163,12 @@ public sealed partial class WorldArcs
     private void Advanced(WorldArc arc, ArcMotion motion, ArcHitFlight hit)
     {
         Watch(arc, motion, hit, _now ?? 0);
-        if (motion.Health is not { } health || _damage?.Profile(arc.Class) is not { } profile)
+        if (motion.Health is not { } health)
         {
             return;
         }
 
+        ArcDamageProfile profile = _builds[arc.Class].Profile.Damage;
         if (health.Life == ArcLife.Dead)
         {
             if (hit.Asleep && motion.WreckSettled)
@@ -337,9 +338,8 @@ public sealed partial class WorldArcs
             ?? PendulumRotations.FromRotation(pose.Yaw, pose.Pitch, pose.Roll, ArcDebrisEntry.RotationField), pose.Location, arc.Class.WreckPartId);
     }
 
-    private ArcHealth? HealthOf(ArcClass arc) => _damage?.Model(arc) is { } model
-        ? new ArcHealth(model, ArcDamageTable.CapacityOf(arc.Blackboard.InitialState.First(variable => variable.Slot == arc.Blackboard.DamageSlot).DescriptorId))
-        : null;
+    private ArcHealth HealthOf(ArcClass arc) =>
+        new(_builds[arc].DamageModel, ArcDamageTable.CapacityOf(arc.Blackboard.InitialState.First(variable => variable.Slot == arc.Blackboard.DamageSlot).DescriptorId));
 
     private static string Describe(WorldArc arc) => string.Create(CultureInfo.InvariantCulture, $"arc #{arc.Index} {arc.Class.Name}");
 

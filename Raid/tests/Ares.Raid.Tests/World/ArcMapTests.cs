@@ -72,7 +72,7 @@ public sealed class ArcMapTests
         }
 
         Run(30, 60);
-        lost.AddRange(arcs.All.Where(arc => arc.Destroyed || (game.ArcGround.ContainsKey(arc.Class) && !Grounded(arc)))
+        lost.AddRange(arcs.All.Where(arc => arc.Destroyed || (game.ArcBuilds[arc.Class].Profile.Flight is null && !Grounded(arc)))
             .Select(arc => $"{arc.Class.Name} at {arcs.Pose(arc).Location}{(arc.Destroyed ? " is gone" : " is not on the ground")}"));
         TestContext.Current.TestOutputHelper?.WriteLine($"{name}: {spawned} of {arcs.All.Select(arc => arc.Class).Distinct().Count()} kinds, {asleep} asleep, budget {game.ArcPopulation.Settings.Budget.Max}; "
             + string.Join("; ", lost));

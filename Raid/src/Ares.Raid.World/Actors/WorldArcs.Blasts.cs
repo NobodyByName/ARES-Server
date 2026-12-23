@@ -78,13 +78,13 @@ public sealed partial class WorldArcs
     // Deals the damage of an explosion that is no ARC's own to an ARC it reaches; false when the ARC takes none anymore.
     private bool Reached(ArcBlastArcHit hit, ArcExplosion explosion, uint instigator, string what, ArcDeathCause cause, double now)
     {
-        if (_damage is null || _motions[hit.Index].Health is not { Life: not ArcLife.Dead } health)
+        if (_motions[hit.Index].Health is not { Life: not ArcLife.Dead } health)
         {
             return false;
         }
 
         bool whole = _motions[hit.Index].Movement!.BodyRadius <= explosion.Area.Radius;
-        Hurt(_arcs[hit.Index], explosion, ArcExplosionRules.Reached(_damage.Rules, health.Model, health.Health, hit.Share, whole), instigator, what, cause, now);
+        Hurt(_arcs[hit.Index], explosion, ArcExplosionRules.Reached(_damage, health.Model, health.Health, hit.Share, whole), instigator, what, cause, now);
         return true;
     }
 
@@ -115,12 +115,12 @@ public sealed partial class WorldArcs
         ArcDamageType type = ArcDamageType.Explosive)
     {
         ArcMotion motion = _motions[arc.Index];
-        if (_damage is null || motion.Health is not { } health)
+        if (motion.Health is not { } health)
         {
             return;
         }
 
-        ArcDamageOutcome outcome = ArcExplosionRules.Damage(_damage.Rules, health.Model, health.Health, explosion.Damage, shares);
+        ArcDamageOutcome outcome = ArcExplosionRules.Damage(_damage, health.Model, health.Health, explosion.Damage, shares);
         Apply(arc, motion, health, outcome, Pose(arc).Location, instigator, now, string.Create(CultureInfo.InvariantCulture, $"{what}: taken {outcome.TakenDamage:0.0}"),
             cause, type);
     }

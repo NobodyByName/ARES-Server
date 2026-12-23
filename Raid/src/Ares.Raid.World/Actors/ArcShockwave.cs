@@ -5,11 +5,6 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>How ARCs let out shockwaves around themselves.</summary>
-/// <param name="Profiles">When each ARC that does so starts them.</param>
-/// <param name="Waves">The explosions of each ARC that has any, by its class path (game data).</param>
-public sealed record ArcShockwaveData(IReadOnlyDictionary<ArcClass, IReadOnlyList<ArcShockwaveProfile>> Profiles, IReadOnlyDictionary<string, ArcExplosionSet> Waves);
-
 /// <summary>What an ARC's shockwave knows of the ARC and its target at an update.</summary>
 /// <param name="Dead">Whether the ARC is a wreck.</param>
 /// <param name="Works">Whether the parts of the shockwave work.</param>

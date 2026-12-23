@@ -1,4 +1,3 @@
-using Ares.Common.Game.Enemies;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
@@ -21,7 +20,7 @@ internal sealed class ArcYard
     /// <summary>What the ARCs collide with; nothing by default.</summary>
     public CollisionWorld? Collision { get; init; }
 
-    /// <summary>Whether ARCs placed by hand move; without, they stay where they are and do not react to hits.</summary>
+    /// <summary>Whether flying ARCs placed by hand move; without, they stay where they are and do not react to hits.</summary>
     public bool Moves { get; init; } = true;
 
     /// <summary>What finds the ways of ARCs on the ground, by body size (<see cref="RaidGameData.GroundPaths"/> for a real map); without, they go straight.</summary>
@@ -33,14 +32,8 @@ internal sealed class ArcYard
     /// <summary>The players the ARCs can notice; none by default.</summary>
     public Func<IReadOnlyList<ArcSensedPlayer>>? Players { get; init; }
 
-    /// <summary>How each ARC perceives players, instead of the shipped profiles.</summary>
-    public IReadOnlyDictionary<ArcClass, ArcAwarenessProfile>? Awareness { get; init; }
-
-    /// <summary>How ARCs take damage, instead of the shipped data.</summary>
-    public ArcDamageData? Damage { get; init; }
-
-    /// <summary>How ARCs shoot, instead of the shipped data.</summary>
-    public ArcShootingData? Shooting { get; init; }
+    /// <summary>What is different about every ARC, instead of the shipped data.</summary>
+    public Func<ArcBuild, ArcBuild>? Change { get; init; }
 
     /// <summary>What decides whom an ARC may grab; without, nobody is grabbed.</summary>
     public IArcGrabs? Grabs { get; init; }
@@ -69,28 +62,26 @@ internal sealed class ArcYard
     public WorldArcs Build(ScriptedPlayer? session = null)
     {
         RaidWorld raid = (session ?? new ScriptedPlayer()).Raid;
-        return new WorldArcs(raid.State.Replication, raid.Imports, Moves ? Game.ArcMovement : null, Collision, Damage ?? Game.ArcDamage, 0, Awareness ?? Game.ArcAwareness)
+        Dictionary<ArcClass, ArcBuild> builds = Game.ArcBuilds.ToDictionary(pair => pair.Key, pair => Built(pair.Value));
+        return new WorldArcs(raid.State.Replication, raid.Imports, builds, Game.ArcDamage, Collision)
         {
             Players = Players,
             Dormancy = Dormancy,
-            Shooting = Shooting ?? Game.ArcShooting,
+            GroundPaths = Ways,
             BulletLanded = BulletLanded,
-            Flames = Game.ArcFlames,
             FlameLanded = FlameLanded,
-            GroundData = new ArcGroundData(Game.ArcGround, Ways) { Walkers = Game.Data.ArcWalkers.ByClass },
-            SelfDestructs = new ArcSelfDestructData(Game.ArcSelfDestruct, Game.Data.ArcExplosions.ByClass),
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = BlastLanded,
-            Rams = new ArcRamData(Game.ArcRam, Game.Data.ArcRams.ByClass),
             RamLanded = RamLanded,
-            Shrapnels = new ArcShrapnelData(Game.ArcShrapnel, Game.Data.ArcShrapnel.ByClass),
-            Shockwaves = new ArcShockwaveData(Game.ArcShockwaves, Game.Data.ArcExplosions.ByClass),
-            Jumps = new ArcJumpingData(Game.ArcJumps, Game.Data.ArcJumps.ByClass),
-            Reinforcement = Game.ArcReinforcement,
-            Pounces = Game.ArcPounce,
             Grabs = Grabs,
             WreckLoot = WreckLoot,
             Damaged = Damaged,
         };
+    }
+
+    private ArcBuild Built(ArcBuild shipped)
+    {
+        ArcBuild arc = Change?.Invoke(shipped) ?? shipped;
+        return Moves || arc.Profile.Flight is null ? arc : arc with { Profile = arc.Profile with { Movement = null } };
     }
 }

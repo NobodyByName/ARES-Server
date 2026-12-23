@@ -19,7 +19,7 @@ public sealed class ArcBulletFlightTests
     private static readonly Vector3D s_muzzle = new(0, 0, 500);
     private static readonly Vector3D s_feet = new(1400, 0, 0);
 
-    private static ArcShootingProfile Profile => TestGameData.Raid.ArcShooting.Profile(Arcs.Hornet)!;
+    private static ArcShootingProfile Profile => TestGameData.Arc(Arcs.Hornet).Profile.Shooting!;
 
     [Fact]
     public void A_bolt_raised_for_its_drop_hits_the_middle_of_a_target_that_stands_still()

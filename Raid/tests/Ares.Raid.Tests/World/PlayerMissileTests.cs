@@ -16,7 +16,7 @@ public sealed class PlayerMissileTests
 {
     private const double Step = 1.0 / 30;
 
-    private static ArcWeapon Launcher => TestGameData.Raid.ArcShooting.Weapon(Arcs.Rocketeer)!;
+    private static ArcWeapon Launcher => TestGameData.Arc(Arcs.Rocketeer).Weapon!;
 
     [Fact]
     public void A_missile_opens_flying_moves_stops_at_its_impact_and_is_destroyed()
@@ -170,7 +170,7 @@ public sealed class PlayerMissileTests
         Vector3 velocity = new(4000, 0, 0);
         ArcBulletImpact impact = new(muzzle with { X = muzzle.X + distance }, new Vector3(-1, 0, 0), new Vector3(1, 0, 0), distance / 4000);
         return session.Raid.Arcs.LaunchMissile(arc, Launcher, muzzle, velocity, at,
-            new ArcBulletFlight(muzzle, velocity, Launcher.Ability.Range, 0, impact, TestGameData.Raid.ArcShooting.Profile(Arcs.Rocketeer)!));
+            new ArcBulletFlight(muzzle, velocity, Launcher.Ability.Range, 0, impact, TestGameData.Arc(Arcs.Rocketeer).Profile.Shooting!));
     }
 
     private static void Fly(ScriptedPlayer session, double at)

@@ -43,7 +43,6 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
         Assert.Equal([Arcs.Comet, Arcs.Surveyor], With(arc => arc.Ram));
         Assert.Equal([Arcs.Pop, Arcs.Comet], With(arc => arc.SelfDestruct));
-        Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), content.ArcDamage.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));
         return;
 
         IEnumerable<ArcClass> With(Func<ArcProfile, object?> part) => content.ArcProfiles.Where(pair => part(pair.Value) is not null).Select(pair => pair.Key);

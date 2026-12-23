@@ -87,7 +87,7 @@ public sealed class EnergyShotgunTests
         FiredShot shot = Fired(shooter, new PelletTarget(victim.Player.Pawn, 4, pellets, 0.03));
 
         double damage = Assert.Single(victim.Member.Hits.Since(0)).Outcome.RawDamage;
-        double falloff = ArcDamageCalculator.Falloff(TestGameData.Raid.ArcDamage.Rules, shot.Damage, 300);
+        double falloff = ArcDamageCalculator.Falloff(TestGameData.Raid.ArcDamage, shot.Damage, 300);
         Assert.Equal(shot.Damage.Damage.Physical * counted * falloff, damage, 1e-3);
     }
 
@@ -99,7 +99,7 @@ public sealed class EnergyShotgunTests
 
         FiredShot shot = Fired(shooter, new PelletTarget(pawn, 4, 1, 0.03), new PelletTarget(pawn, 5, 6, 0.03), new PelletTarget(pawn, 6, 6, 0.03));
 
-        double falloff = ArcDamageCalculator.Falloff(TestGameData.Raid.ArcDamage.Rules, shot.Damage, 300);
+        double falloff = ArcDamageCalculator.Falloff(TestGameData.Raid.ArcDamage, shot.Damage, 300);
         double[] damage = [.. victim.Member.Hits.Since(0).Select(hit => hit.Outcome.RawDamage)];
         Assert.Equal(2, damage.Length);
         Assert.Equal(shot.Damage.Damage.Physical * 2 * falloff, damage.Sum(), 1e-3);

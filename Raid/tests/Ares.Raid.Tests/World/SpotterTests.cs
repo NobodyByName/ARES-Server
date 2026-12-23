@@ -23,7 +23,7 @@ public sealed class SpotterTests
     private static readonly ArcSignals s_signals = Arcs.Spotter.Signals!;
     private static readonly Vector3D s_feet = new(600, 0, 0);
 
-    private static ArcReinforcementProfile Profile => TestGameData.Raid.ArcReinforcement[Arcs.Spotter];
+    private static ArcReinforcementProfile Profile => TestGameData.Arc(Arcs.Spotter).Profile.Reinforcement!;
 
     [Fact]
     public void It_flies_high_and_sweeps_the_ground_with_its_scanner()
@@ -137,8 +137,8 @@ public sealed class SpotterTests
             CollisionWorld world = Floor(roof);
             Raid = new ArcYard { Collision = world, Players = () => _players }.Build();
             ArcSpawner group = new("group", "group", string.Empty, new Vector3D(0, 0, 2200), 0, string.Empty, [], [], Profile.RoamRadius, 0);
-            Leader = Raid.Spawn(leader, group, [], TestGameData.Raid.ArcMovement[leader], world, 1)!;
-            Spotter = Raid.Spawn(Arcs.Spotter, group, [], TestGameData.Raid.ArcMovement[Arcs.Spotter], world, 2)!;
+            Leader = Raid.Spawn(leader, group, [], TestGameData.Arc(leader).Profile.Flight!, world, 1)!;
+            Spotter = Raid.Spawn(Arcs.Spotter, group, [], TestGameData.Arc(Arcs.Spotter).Profile.Flight!, world, 2)!;
         }
 
         public WorldArcs Raid { get; }

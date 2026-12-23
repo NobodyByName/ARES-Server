@@ -28,7 +28,7 @@ public sealed partial class WorldArcs
         ArgumentNullException.ThrowIfNull(bone);
         ArgumentNullException.ThrowIfNull(effect);
         ArcMotion motion = _motions[arc.Index];
-        if (_arcs[arc.Index].Destroyed || _damage is null || motion.Health is not { Life: not ArcLife.Dead } health
+        if (_arcs[arc.Index].Destroyed || motion.Health is not { Life: not ArcLife.Dead } health
             || ArcDamageCalculator.HitPart(health.Model, bone) is not { } part)
         {
             return false;
@@ -47,7 +47,7 @@ public sealed partial class WorldArcs
             ArcMotion motion = _motions[index];
             while (motion.Burn is { } burn)
             {
-                if (_arcs[index].Destroyed || _damage is null || motion.Health is not { Life: not ArcLife.Dead } health || burn.NextAt > burn.EndsAt + BurnTolerance)
+                if (_arcs[index].Destroyed || motion.Health is not { Life: not ArcLife.Dead } health || burn.NextAt > burn.EndsAt + BurnTolerance)
                 {
                     motion.Burn = null;
                     break;
@@ -59,7 +59,7 @@ public sealed partial class WorldArcs
                 }
 
                 motion.Burn = burn with { NextAt = burn.NextAt + burn.Effect.Definition.Period };
-                Scorch(_arcs[index], motion, health, _damage.Rules, burn);
+                Scorch(_arcs[index], motion, health, _damage, burn);
             }
         }
     }

@@ -58,7 +58,7 @@ internal sealed class WalkerYard
         }.Build();
         Arc = shutIn
             ? Arcs.Spawn(type, new ArcSpawner("1", "Spawner", "", Place, 0, "", [], ["Away"], 0, 0),
-                [new SplinePathPlacement("Away", false) { Points = [Place, Place with { X = Place.X + 8000 }] }], game.ArcGround[type], floor, 0)!
+                [new SplinePathPlacement("Away", false) { Points = [Place, Place with { X = Place.X + 8000 }] }], game.ArcBuilds[type].Profile.Movement!, floor, 0)!
             : Arcs.Spawn(type, Place, default)!;
     }
 

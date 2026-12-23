@@ -172,7 +172,7 @@ public sealed class ArcDamageCalculatorTests
         Assert.Null(ArcDamageCalculator.CollisionClass(Wasp, 20));
         Assert.Equal(ArcCollisionType.VeryHeavy, ArcDamageCalculator.CollisionClass(Wasp, 5000)?.Type);
 
-        double damage = s_rules.Arcs[Arcs.Wasp].CollisionDamage[small!.Type];
+        double damage = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Damage.CollisionDamage[small!.Type];
         ArcDamageOutcome bump = ArcDamageCalculator.DamageFrame(Wasp, health, damage);
         Assert.Equal((Frame, 100.0, ArcDamageReason.Damaged), (Assert.Single(bump.Changes).PartId, bump.Changes[0].Health, bump.Changes[0].Reason));
 

@@ -18,12 +18,11 @@ public sealed partial class WorldArcs
 
     private readonly List<ArcSensedPlayer> _known = [];
 
-    /// <summary>How ARCs throw shrapnel; without, none does.</summary>
-    public ArcShrapnelData? Shrapnels { get; init; }
-
     // The shrapnel blast of a new ARC; none for one that throws none.
     private ArcShrapnelBlast? ShrapnelOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log, int seed) =>
-        arc.Shrapnel is { } ability && Shrapnels?.Of(arc) is var (shrapnel, profile) ? new ArcShrapnelBlast(shrapnel, ability, profile, sequence, log, seed) : null;
+        arc.Shrapnel is { } ability && _builds[arc] is { Shrapnel: { } shrapnel, Profile.Shrapnel: { } profile }
+            ? new ArcShrapnelBlast(shrapnel, ability, profile, sequence, log, seed)
+            : null;
 
     // Moves on the shrapnel blast of every ARC that has one, and throws the waves that are due.
     private void Shrapnel(double now)

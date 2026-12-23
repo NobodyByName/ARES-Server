@@ -25,14 +25,14 @@ public sealed class HornetTests
     // Twelve metres ahead of it and lower, within its attack distance.
     private static readonly Vector3D s_feet = new(101200, 100000, 500);
 
-    private static ArcWeapon Taser => TestGameData.Raid.ArcShooting.Weapon(Arcs.Hornet)!;
+    private static ArcWeapon Taser => TestGameData.Arc(Arcs.Hornet).Weapon!;
 
-    private static ArcShootingProfile Profile => TestGameData.Raid.ArcShooting.Profile(Arcs.Hornet)!;
+    private static ArcShootingProfile Profile => TestGameData.Arc(Arcs.Hornet).Profile.Shooting!;
 
     [Fact]
     public void Its_taser_fires_one_slow_bolt_and_no_other_weapon_is_left_out()
     {
-        Assert.Empty(TestGameData.Raid.ArcShooting.Unsupported);
+        Assert.All(TestGameData.Raid.ArcBuilds.Values, arc => Assert.Null(arc.UnknownWeapon));
         Assert.Equal((ArcActivationPatternKind.Single, HornetTaser.CapabilityId, HornetTaser.StateMachineClass),
             (Taser.Pattern.Kind, (byte)Taser.CapabilityId, Taser.StateMachineClass));
         Assert.Equal((2500.0, 7500.0, 1.0), (Taser.Ability.MuzzleSpeed, Taser.Ability.Range, Taser.Ability.GravityScale));
@@ -187,7 +187,7 @@ public sealed class HornetTests
         session.Possess();
         session.Settle(30, 100);
         double now = session.Raid.WorldSeconds(session.Raid.Clock());
-        ArcWeapon rifle = TestGameData.Raid.ArcShooting.Weapon(Arcs.Wasp)!;
+        ArcWeapon rifle = TestGameData.Arc(Arcs.Wasp).Weapon!;
 
         Assert.NotNull(session.Raid.ApplyArcBullet(Bullet(Arcs.Wasp, rifle)));
         Assert.False(session.Member.Electrification.IsStunned(now));

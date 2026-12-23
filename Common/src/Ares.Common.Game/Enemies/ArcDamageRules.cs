@@ -29,8 +29,8 @@ public sealed record ArcDamageProfile(
 
 /// <summary>
 /// The damage rules the game data does not hold: resistances and propagation by resistance group, the explosive resistance
-/// curve, the severity cut-off and the falloff cap, loaded from <c>arc-damage.json</c>, and each ARC's profile, loaded from
-/// the ARC's own content file.
+/// curve, the severity cut-off and the falloff cap, loaded from <c>arc-damage.json</c>. What differs between ARCs is in each
+/// one's <see cref="ArcDamageProfile"/>.
 /// </summary>
 /// <param name="Resistances">Resistances by resistance group; a group absent here resists nothing.</param>
 /// <param name="Propagation">How each resistance group passes damage on; a group absent here passes nothing.</param>
@@ -43,7 +43,6 @@ public sealed record ArcDamageProfile(
 /// Share of a launcher round's damage the frame of an ARC larger than the blast takes. The game damages only the parts in
 /// the blast's reach, each by its distance; this estimate stands for them.
 /// </param>
-/// <param name="Arcs">Each ARC's profile.</param>
 public sealed record ArcDamageRules(
     FrozenDictionary<ArcResistanceGroup, ArcResistances> Resistances,
     FrozenDictionary<ArcResistanceGroup, ArcPropagation> Propagation,
@@ -52,8 +51,7 @@ public sealed record ArcDamageRules(
     double ExplosiveScale,
     double IneffectiveShare,
     double MaxFalloff,
-    double LargeArcBlastShare,
-    FrozenDictionary<ArcClass, ArcDamageProfile> Arcs)
+    double LargeArcBlastShare)
 {
     private static readonly ArcResistances s_none = new(0, 0, 0, 0);
     private static readonly ArcPropagation s_nothing = new(0, 0);

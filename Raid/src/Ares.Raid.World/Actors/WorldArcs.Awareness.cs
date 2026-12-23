@@ -363,10 +363,8 @@ public sealed partial class WorldArcs
         }
     }
 
-    // The awareness of a new ARC, whose changes are logged while the operator does not hold it; null without a profile.
-    private ArcAwareness? SensesOf(WorldArc arc) => _awareness?.GetValueOrDefault(arc.Class) is { } profile
-        ? new ArcAwareness(profile) { Changed = change => Sensed(arc, change) }
-        : null;
+    // The awareness of a new ARC, whose changes are logged while the operator does not hold it.
+    private ArcAwareness SensesOf(WorldArc arc) => new(_builds[arc.Class].Profile.Awareness) { Changed = change => Sensed(arc, change) };
 
     private void Sensed(WorldArc arc, ArcAlertnessChange change)
     {

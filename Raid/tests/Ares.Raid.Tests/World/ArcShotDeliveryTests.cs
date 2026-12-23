@@ -21,7 +21,7 @@ public sealed class ArcShotDeliveryTests
 
     private static readonly NetFieldTable s_proxy = new(GameReplication.Catalog, BulletProxyCall.ComponentClass);
 
-    private static string Projectile => TestGameData.Raid.ArcShooting.Weapon(Arcs.Wasp)!.Ability.ProjectileClass;
+    private static string Projectile => TestGameData.Arc(Arcs.Wasp).Weapon!.Ability.ProjectileClass;
 
     [Fact]
     public void An_arc_s_capability_service_is_named_before_its_first_call_and_each_moment_of_fire_goes_as_one_reliable_bunch_in_order()

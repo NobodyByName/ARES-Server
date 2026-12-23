@@ -6,24 +6,6 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>How ARCs charge at their targets.</summary>
-/// <param name="Profiles">When and how fast each ARC that does so charges.</param>
-/// <param name="Rams">The rams of each ARC that has any, by its class path (game data).</param>
-public sealed record ArcRamData(IReadOnlyDictionary<ArcClass, ArcRamProfile> Profiles, IReadOnlyDictionary<string, ArcRamSet> Rams)
-{
-    /// <summary>How an ARC charges.</summary>
-    /// <param name="arc">The ARC.</param>
-    /// <returns>Its ram and when it charges, or null for an ARC that does not.</returns>
-    public (ArcRam Ram, ArcRamProfile Profile)? Of(ArcClass arc)
-    {
-        ArgumentNullException.ThrowIfNull(arc);
-        return arc.Ram is { } ability && Profiles.TryGetValue(arc, out ArcRamProfile? profile) && Rams.TryGetValue(arc.Class.Class, out ArcRamSet? set)
-            && set.Rams.FirstOrDefault(ram => ram.CapabilityId == ability.CapabilityId) is { } own
-                ? (own, profile)
-                : null;
-    }
-}
-
 /// <summary>What an ARC's ram knows of the ARC and its target at an update.</summary>
 /// <param name="Dead">Whether the ARC is a wreck.</param>
 /// <param name="Free">Whether it may start: the parts of its ram work and it does nothing else that keeps it.</param>

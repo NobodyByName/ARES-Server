@@ -297,7 +297,7 @@ public sealed class MapRaidTests
         RaidWorld raid = session.Raid;
         Vector3D at = session.Member.Spawn.Location;
         WorldArc arc = raid.Arcs.Spawn(Arcs.Wasp, at with { Z = at.Z + 1000 }, default)!;
-        string projectile = raid.GameData.ArcShooting.Weapon(Arcs.Wasp)!.Ability.ProjectileClass;
+        string projectile = raid.GameData.ArcBuilds[Arcs.Wasp].Weapon!.Ability.ProjectileClass;
         bool shown = false;
         for (double time = 200; time < 210 && !shown; time += 0.3)
         {

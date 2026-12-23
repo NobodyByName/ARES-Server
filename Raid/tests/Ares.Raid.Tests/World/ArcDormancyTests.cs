@@ -51,7 +51,7 @@ public sealed class ArcDormancyTests
     {
         WorldArcs arcs = Raid();
         ArcSpawner spawner = TestGameData.Raid.ArcSpawners.First(item => item is { EnemyTable: "EGT_StaticWorld_WaspSingle", Routes.Count: 1 });
-        WorldArc wasp = arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, TestGameData.Raid.ArcMovement[Arcs.Wasp], null, 11)!;
+        WorldArc wasp = arcs.Spawn(Arcs.Wasp, spawner, TestGameData.Dam.SplinePaths, TestGameData.Arc(Arcs.Wasp).Profile.Flight!, null, 11)!;
         double time = Run(arcs, 0, 1);
         Vector3D asleep = arcs.Pose(wasp).Location;
         time = Run(arcs, time, 60);
@@ -172,7 +172,7 @@ public sealed class ArcDormancyTests
     private WorldArcs Raid(Func<ArcAwarenessProfile, ArcAwarenessProfile>? change = null, CollisionWorld? collision = null) => new ArcYard
     {
         Collision = collision,
-        Awareness = TestGameData.Raid.ArcAwareness.ToDictionary(pair => pair.Key, pair => change?.Invoke(pair.Value) ?? pair.Value),
+        Change = change is null ? null : arc => arc with { Profile = arc.Profile with { Awareness = change(arc.Profile.Awareness) } },
         Dormancy = true,
         Players = () => [new ArcSensedPlayer(Player, _player, default, CharacterStance.Stand, false, LocoMode.Still, null)],
     }.Build();

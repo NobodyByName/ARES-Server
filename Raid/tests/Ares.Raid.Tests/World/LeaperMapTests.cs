@@ -39,7 +39,7 @@ public sealed class LeaperMapTests
             Assert.Skip("No Leaper comes to this map");
         }
 
-        Assert.Contains(Arcs.Leaper, game.ArcGround.Keys);
+        Assert.NotNull(game.ArcBuilds[Arcs.Leaper].Profile.Movement);
         List<string> wrong = [];
         int fought = 0;
         for (int index = 0; index < spawners.Length; index++)

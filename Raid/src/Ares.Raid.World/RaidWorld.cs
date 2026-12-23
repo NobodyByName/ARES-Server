@@ -128,26 +128,17 @@ public sealed partial class RaidWorld
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
         PlayerDamage = new PlayerDamageLog(Experience);
         Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed);
-        Arcs = new WorldArcs(replication, Imports, GameData.ArcMovement, Collision, GameData.ArcDamage, StartedAt, GameData.ArcAwareness, worlds.Profile)
+        Arcs = new WorldArcs(replication, Imports, GameData.ArcBuilds, GameData.ArcDamage, Collision, StartedAt, worlds.Profile)
         {
             Players = SensedPlayers,
             Dormancy = true,
             SightBlockers = SightBlockers,
-            Shooting = GameData.ArcShooting,
+            GroundPaths = GameData.GroundPaths(),
             BulletLanded = hit => ApplyArcBullet(hit),
-            Flames = GameData.ArcFlames,
             FlameLanded = ApplyArcFlame,
-            GroundData = new ArcGroundData(GameData.ArcGround, GameData.GroundPaths()) { Walkers = GameData.Data.ArcWalkers.ByClass },
-            SelfDestructs = new ArcSelfDestructData(GameData.ArcSelfDestruct, GameData.Data.ArcExplosions.ByClass),
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),
-            Rams = new ArcRamData(GameData.ArcRam, GameData.Data.ArcRams.ByClass),
             RamLanded = hit => ApplyArcRam(hit),
-            Shrapnels = new ArcShrapnelData(GameData.ArcShrapnel, GameData.Data.ArcShrapnel.ByClass),
-            Shockwaves = new ArcShockwaveData(GameData.ArcShockwaves, GameData.Data.ArcExplosions.ByClass),
-            Jumps = new ArcJumpingData(GameData.ArcJumps, GameData.Data.ArcJumps.ByClass),
-            Reinforcement = GameData.ArcReinforcement,
-            Pounces = GameData.ArcPounce,
             Grabs = new ArcGrabs(this),
             WreckLoot = new ArcWreckLoot(GameData.ArcLoot, seed),
             Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
@@ -318,7 +309,7 @@ public sealed partial class RaidWorld
 
         Vector3D origin = who.Location ?? hit.TraceStart;
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
-        double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage.Rules, damage, distance);
+        double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance);
         PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
         PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
         Ignite(victim, hit.Shooter, shot, shown);

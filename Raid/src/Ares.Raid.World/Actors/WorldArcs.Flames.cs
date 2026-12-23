@@ -29,9 +29,6 @@ public sealed partial class WorldArcs
     private readonly Dictionary<ArcClass, ulong> _flameAbilities = [];
     private readonly Dictionary<ArcClass, SourcedGameplayCue?> _flameCues = [];
 
-    /// <summary>How ARCs use their flamethrowers; without, none does.</summary>
-    public ArcFlameData? Flames { get; init; }
-
     /// <summary>Where players in a flame are reported, each at every advance they are in it; without, nowhere.</summary>
     public Action<ArcFlameHit>? FlameLanded { get; init; }
 
@@ -55,20 +52,20 @@ public sealed partial class WorldArcs
             return cue;
         }
 
-        cue = _flameAbilities.TryGetValue(arc, out ulong ability) ? Flames?.Cue(arc, ability) : null;
+        cue = _flameAbilities.TryGetValue(arc, out ulong ability) ? _builds[arc].FlameCue(ability) : null;
         _flameCues[arc] = cue;
         return cue;
     }
 
     // The flamethrower of a new ARC: none without one or without a flame profile.
-    private ArcFlamer? FlamerOf(ArcClass arc, ArcFireLog log, ArcHealth? health, int seed)
+    private ArcFlamer? FlamerOf(ArcClass arc, ArcFireLog log, ArcHealth health, int seed)
     {
-        if (Flames?.Of(arc) is not var (flame, profile))
+        if (_builds[arc] is not { Flame: { } flame, Profile.Flame: { } profile })
         {
             return null;
         }
 
-        ArcFlameControl control = new(flame, arc.Flamethrower!, profile, log, health is null ? null : ArcDamageCalculator.FullHealth(health.Model), _worldStart, seed);
+        ArcFlameControl control = new(flame, arc.Flamethrower!, profile, log, ArcDamageCalculator.FullHealth(health.Model), _worldStart, seed);
         return new ArcFlamer(control, new ArcFlameJet(flame, profile, _collision, control.Random));
     }
 

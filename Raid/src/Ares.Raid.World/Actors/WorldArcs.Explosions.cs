@@ -19,11 +19,8 @@ public sealed partial class WorldArcs
 
     private readonly List<WorldArc> _exploding = [];
 
-    /// <summary>How ARCs blow themselves up; without, none does.</summary>
-    public ArcSelfDestructData? SelfDestructs { get; init; }
-
     // The self-destruct of a new ARC: none for one that does not blow itself up.
-    private ArcSelfDestruct? SelfDestructOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) => SelfDestructs?.Of(arc) is var (explosion, profile)
+    private ArcSelfDestruct? SelfDestructOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) => _builds[arc] is { SelfDestruct: { } explosion, Profile.SelfDestruct: { } profile }
         ? new ArcSelfDestruct(explosion, arc.TurretStates[explosion.StateMachineClass], profile, log) { Sequence = sequence }
         : null;
 

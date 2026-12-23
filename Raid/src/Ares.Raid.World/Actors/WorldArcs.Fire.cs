@@ -51,7 +51,7 @@ public sealed record ArcBulletHit(int Arc, ArcClass Class, ulong ArcGuid, ulong 
     double HeightFraction, double ArrivesAt);
 
 /// <summary>
-/// ARC weapon fire (<see cref="ArcFireControl"/>): each ARC with a weapon (<see cref="ArcShootingData"/>) fires patterns at
+/// ARC weapon fire (<see cref="ArcFireControl"/>): each ARC with a weapon (<see cref="ArcBuild.Weapon"/>) fires patterns at
 /// its target while in combat, after its other passes each advance. Clients learn of it from its fire log
 /// (<see cref="FireLog"/>) and its turret aim in its blackboard. Each bullet flies on every advance
 /// (<see cref="ArcBulletFlight"/>) until it enters a player, whoever stands in its way then (<see cref="BulletLanded"/>),
@@ -70,9 +70,6 @@ public sealed partial class WorldArcs
 
     /// <summary>Where the bullets that fly into a player land; without, they land nowhere.</summary>
     public Action<ArcBulletHit>? BulletLanded { get; init; }
-
-    /// <summary>How ARCs fire at players; without, none fires.</summary>
-    public ArcShootingData? Shooting { get; init; }
 
     /// <summary>The raid's fire patterns to log, each once its firing ended.</summary>
     public EventLog<ArcShotLogEntry> ShotEvents { get; } = [];
@@ -128,7 +125,7 @@ public sealed partial class WorldArcs
     public (double BulletEffectRange, double ImpactEffectRange) ShotAudience(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return Shooting?.Profile(arc.Class) is { } profile ? (profile.BulletEffectRange, profile.ImpactEffectRange)
+        return _builds[arc.Class].Profile.Shooting is { } profile ? (profile.BulletEffectRange, profile.ImpactEffectRange)
             : _motions[arc.Index].Shrapnel?.Profile is { } thrown ? (thrown.BulletEffectRange, thrown.ImpactEffectRange)
             : (0, 0);
     }
@@ -182,9 +179,9 @@ public sealed partial class WorldArcs
     }
 
     // The fire control of a new ARC: none without a weapon or a shooting profile.
-    private ArcFireControl? FireControlOf(ArcClass arc, ArcFireLog log, ArcHealth? health, int seed) =>
-        Shooting?.Weapon(arc) is { } weapon && Shooting.Profile(arc) is { } profile
-            ? new ArcFireControl(weapon, arc.TurretStates[weapon.StateMachineClass], profile, log, health is null ? null : ArcDamageCalculator.FullHealth(health.Model), _worldStart, seed)
+    private ArcFireControl? FireControlOf(ArcClass arc, ArcFireLog log, ArcHealth health, int seed) =>
+        _builds[arc] is { Weapon: { } weapon, Profile.Shooting: { } profile }
+            ? new ArcFireControl(weapon, arc.TurretStates[weapon.StateMachineClass], profile, log, ArcDamageCalculator.FullHealth(health.Model), _worldStart, seed)
             : null;
 
     // Each ARC's fire control moves on; a despawned ARC's forgets its pattern, and a forced pattern that stopped gives the

@@ -176,7 +176,7 @@ public sealed class PlayerVitalsTests
         PlayerVitals vitals = session.Member.Vitals;
         List<PlayerDamageOutcome> raised = [];
         vitals.Damaged += raised.Add;
-        PlayerHit bullet = TestGameData.Raid.PlayerHitZones.ArcWeaponHit(TestGameData.Raid.ArcShooting.Weapon(Arcs.Wasp)!, 0.5)!;
+        PlayerHit bullet = TestGameData.Raid.PlayerHitZones.ArcWeaponHit(TestGameData.Arc(Arcs.Wasp).Weapon!, 0.5)!;
         Assert.Equal(new PlayerHit(ArcDamageType.Blunt, 2.5, ArmorZone.Body), bullet);
         Assert.Equal((true, true, true, false), (vitals.HasShield, vitals.ShieldIsFull, vitals.IsFullHealth, vitals.IsDbno));
 

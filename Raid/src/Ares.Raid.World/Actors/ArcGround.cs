@@ -1,30 +1,9 @@
-using Ares.Common.Game.Enemies;
-using Ares.Common.GameData;
-using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Physics;
 
 namespace Ares.Raid.World.Actors;
-
-/// <summary>What the raid's ARCs that do not fly move on.</summary>
-/// <param name="Profiles">How each one moves.</param>
-/// <param name="Paths">What finds ways over the map's ground, by body size (<see cref="ArcClass.GroundAgent"/>), or null for a map without ways.</param>
-public sealed record ArcGroundData(IReadOnlyDictionary<ArcClass, IArcMovement> Profiles, IReadOnlyDictionary<string, IGroundPaths>? Paths)
-{
-    /// <summary>The bodies and joints of the ARCs that walk on their legs, by class; one that is not here cannot walk.</summary>
-    public IReadOnlyDictionary<string, ArcWalker> Walkers { get; init; } = new Dictionary<string, ArcWalker>();
-
-    /// <summary>What finds an ARC's ways: over the ground for its size, else over the one for the smallest.</summary>
-    /// <param name="arc">The ARC.</param>
-    /// <returns>The search, or null when the map has neither.</returns>
-    public IGroundPaths? PathsOf(ArcClass arc)
-    {
-        ArgumentNullException.ThrowIfNull(arc);
-        return arc.GroundAgent is { } agent ? Paths?.GetValueOrDefault(agent) ?? Paths?.GetValueOrDefault(GroundAgents.ExtraSmall) : null;
-    }
-}
 
 /// <summary>
 /// How one ARC that does not fly is moved: it stands in for the idle flight, the hit reaction and the engaged flight of a

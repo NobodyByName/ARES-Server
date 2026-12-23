@@ -171,9 +171,9 @@ public sealed class WalkerMapTests
     }
 
     private static IEnumerable<(ArcClass Type, ArcWalkingProfile Profile, ArcWalker Body, GroundNavigation Paths)> Walkers(RaidGameData game) =>
-        from movement in game.ArcGround
-        where movement.Value is ArcWalkingProfile
-        select (movement.Key, (ArcWalkingProfile)movement.Value, game.Data.ArcWalkers.ByClass[movement.Key.Class.Class], new GroundNavigation(game.GroundMeshes[movement.Key.GroundAgent!]));
+        from arc in game.ArcBuilds
+        where arc.Value.Profile.Movement is ArcWalkingProfile
+        select (arc.Key, (ArcWalkingProfile)arc.Value.Profile.Movement!, arc.Value.Walker!, new GroundNavigation(game.GroundMeshes[arc.Key.GroundAgent!]));
 
     // Spawners a walker comes from, spread over the map.
     private static IEnumerable<ArcSpawner> Spawners(RaidGameData game, ArcClass type)

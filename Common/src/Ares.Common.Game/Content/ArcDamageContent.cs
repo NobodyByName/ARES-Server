@@ -72,10 +72,9 @@ internal static class ArcDamageContent
 {
     /// <summary>Checks the rules every ARC shares: finite values in range.</summary>
     /// <param name="document">The file.</param>
-    /// <param name="profiles">The profile of each ARC.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The rules.</returns>
-    public static ArcDamageRules Rules(ArcDamageDocument document, IReadOnlyDictionary<ArcClass, ArcDamageProfile> profiles, Func<string, AresContentException> invalid)
+    public static ArcDamageRules Rules(ArcDamageDocument document, Func<string, AresContentException> invalid)
     {
         Dictionary<ArcResistanceGroup, ArcResistances> resistances = [];
         foreach ((ArcResistanceGroup group, ArcResistancesDocument? row) in document.Resistances.All)
@@ -113,7 +112,7 @@ internal static class ArcDamageContent
 
         return new ArcDamageRules(resistances.ToFrozenDictionary(), propagation.ToFrozenDictionary(),
             Propagation(document.PreferParentPropagation, "preferParentPropagation", invalid), explosive.Factor, explosive.Scale, document.IneffectiveShare,
-            document.MaxFalloff, document.LargeArcBlastShare, profiles.ToFrozenDictionary());
+            document.MaxFalloff, document.LargeArcBlastShare);
     }
 
     /// <summary>Checks an ARC's damage profile: finite collision damage of zero or more, positive self-destruct times.</summary>
