@@ -68,6 +68,7 @@ public sealed class PlayerMovement
     private Dictionary<uint, int> _rideStarts = [];
     private FrameChanges<VitalInput> _vitals = new(VitalInput.Alive);
     private FrameChanges<CarriedMovement> _loads = new(CarriedMovement.None);
+    private FrameChanges<ShieldSlowdown> _shields = new(ShieldSlowdown.None);
     private FrameChanges<StaminaProfile> _stamina = new(StaminaProfile.Default);
     private Dictionary<uint, float> _staminaGiven = [];
     private HashSet<uint> _hits = [];
@@ -238,6 +239,7 @@ public sealed class PlayerMovement
         copy._rideStarts = new Dictionary<uint, int>(_rideStarts);
         copy._vitals = _vitals.Copy();
         copy._loads = _loads.Copy();
+        copy._shields = _shields.Copy();
         copy._stamina = _stamina.Copy();
         copy._staminaGiven = new Dictionary<uint, float>(_staminaGiven);
         copy._hits = [.. _hits];
@@ -285,6 +287,23 @@ public sealed class PlayerMovement
     /// <param name="frame">Input frame.</param>
     /// <returns>What the load does to the movement; <see cref="CarriedMovement.None"/> before the first change.</returns>
     public CarriedMovement LoadAt(uint frame) => _loads.At(frame);
+
+    /// <summary>
+    /// The slowdown of the character's shield from a frame on. It holds until the next change; ticks from that frame that
+    /// have run already run again on the next revision.
+    /// </summary>
+    /// <param name="frame">Input frame.</param>
+    /// <param name="shield">What the shield does to the speed.</param>
+    public void SetShield(uint frame, ShieldSlowdown shield)
+    {
+        _shields.Set(frame, shield);
+        RunAgainFrom(frame);
+    }
+
+    /// <summary>The slowdown of the character's shield on a frame.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>What the shield does to the speed; <see cref="ShieldSlowdown.None"/> before the first change.</returns>
+    public ShieldSlowdown ShieldAt(uint frame) => _shields.At(frame);
 
     /// <summary>
     /// The character's stamina profile from a frame on. It holds until the next change; ticks from that frame that have run
@@ -537,10 +556,11 @@ public sealed class PlayerMovement
         CharacterSimulation? unlanded = landingFatally ? _simulation.Copy() : null;
         // The client says on which ticks its character is electrified: it moves at the slow's speeds on those.
         bool electrified = _claims.Electrified;
-        CarriedMovement carried = LoadAt(frame);
+        MovementModifierInput carried = LoadAt(frame).Input(electrified);
         StaminaProfile stamina = StaminaAt(frame);
-        MovementModifierInput load = carried.Input(electrified) with
+        MovementModifierInput load = carried with
         {
+            Attributes = ShieldAt(frame).Slow(carried.Attributes),
             Exhausted = previous.Exhausted,
             DisableExhaustedVault = stamina.ExhaustedVaultsDisabled,
             EncumberedSprinting = _skills.EncumberedSprinting,
@@ -678,6 +698,7 @@ public sealed class PlayerMovement
         uint oldest = frame > KeptTicks ? frame - KeptTicks : 0;
         _vitals.ForgetBefore(oldest);
         _loads.ForgetBefore(oldest);
+        _shields.ForgetBefore(oldest);
         _stamina.ForgetBefore(oldest);
         return state;
     }

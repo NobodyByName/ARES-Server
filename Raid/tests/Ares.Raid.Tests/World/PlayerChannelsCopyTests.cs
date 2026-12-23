@@ -23,6 +23,7 @@ public sealed class PlayerChannelsCopyTests
         "_statusEffectDefaults",
         "_electrifiedEffects",
         "_loadEffects",
+        "_shieldEffects",
         "_animationKeys",
         "_emoteKeys",
     ];

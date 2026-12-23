@@ -142,7 +142,7 @@ public sealed class SyntheticGameData
                 },
             ],
             AmmoTypes = [GameNames.Items.HeavyAmmo],
-            Shields = [new ShieldDefinition(Named(GameNames.Items.LightShield).ItemClass, 40, 0.4, 0.2, [ArmorZone.Body, ArmorZone.Head, ArmorZone.Legs], new ShieldChargeUp(2, 0.25, 1))],
+            Shields = [new ShieldDefinition(Named(GameNames.Items.LightShield).ItemClass, 40, 0.4, 0.2, [ArmorZone.Body, ArmorZone.Head, ArmorZone.Legs], new ShieldChargeUp(2, 0.25, 1), 1, 1)],
             MenuAugments =
             [
                 .. augments.Select(augment => Menu(Named(augment.TechnicalName))),

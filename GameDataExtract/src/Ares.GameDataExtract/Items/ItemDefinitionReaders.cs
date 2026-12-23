@@ -7,8 +7,8 @@ namespace Ares.GameDataExtract.Items;
 /// <summary>
 /// Reads the per-class item tables: weapon mods (item classes deriving from <c>UWeaponModItem</c>) and shields (the classes
 /// of armor items) from their class default objects, augments and loadout frames from their data assets. A shield's armor
-/// zones are stored whole (an array), its charge-up config member by member over the struct's defaults. Firearms have a
-/// reader of their own (see <see cref="FirearmReader"/>).
+/// zones are stored whole (an array), its charge-up config member by member over the struct's defaults, its speeds in its
+/// quality set (<see cref="ShieldSpeedReader"/>). Firearms have a reader of their own (see <see cref="FirearmReader"/>).
 /// </summary>
 internal static class ItemDefinitionReaders
 {
@@ -36,6 +36,7 @@ internal static class ItemDefinitionReaders
             PropertyBag values = classes.Defaults(type);
             string script = type.ScriptClass;
             PropertyBag? chargeUp = values.Get<PropertyBag?>(ChargeUpMember, null);
+            ShieldSpeeds speeds = ShieldSpeedReader.Read(sources, classes, type, values);
             return new ShieldDefinition(type.Path,
                 sources.Number(values, script, "MaxArmorHealth"),
                 sources.Number(values, script, "DamageMitigationPerPlate"),
@@ -44,7 +45,8 @@ internal static class ItemDefinitionReaders
                 new ShieldChargeUp(
                     ChargeUpNumber(chargeUp, "ArmorPerSecond", ShieldItemDefaults.ChargeUpArmorPerSecond),
                     ChargeUpNumber(chargeUp, "ReceivePeriod", ShieldItemDefaults.ChargeUpReceivePeriod),
-                    ChargeUpNumber(chargeUp, "InitialExtraDelay", ShieldItemDefaults.ChargeUpInitialExtraDelay)));
+                    ChargeUpNumber(chargeUp, "InitialExtraDelay", ShieldItemDefaults.ChargeUpInitialExtraDelay)),
+                speeds.Run, speeds.Sprint);
         })];
     }
 

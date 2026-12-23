@@ -284,6 +284,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceHealingEffects(io.Sender);
         ServiceElectrified(io.Sender, now);
         ServiceCarriedLoad(io.Sender, now);
+        ServiceShieldSlowdown(io.Sender, now);
         ServiceStamina(io.Sender, now);
         ServiceBurning(io.Sender);
         ServiceDowned(io.Sender, now);
@@ -743,7 +744,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
             .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
         int abilities = DefaultAbilities.Raider.Count;
-        string[] statuses = [.. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. BurningEffectClasses, .. SkillEffectClasses];
+        string[] statuses =
+        [
+            .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
+            .. SkillEffectClasses,
+        ];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
             .Concat(statuses.Select(WorldState.EffectClass)))
         {

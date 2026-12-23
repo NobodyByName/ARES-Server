@@ -23,7 +23,7 @@ public sealed class PlayerHealthDataTests
     [Fact]
     public void Health_settings_and_shields_read_back_from_their_json()
     {
-        ShieldDefinition shield = new("/Game/Synthetic/BP_Shield.BP_Shield_C", 70, 0.425, 0.2, [ArmorZone.Body, ArmorZone.Legs], new ShieldChargeUp(2, 0.25, 1));
+        ShieldDefinition shield = new("/Game/Synthetic/BP_Shield.BP_Shield_C", 70, 0.425, 0.2, [ArmorZone.Body, ArmorZone.Legs], new ShieldChargeUp(2, 0.25, 1), 0.95, 0.9);
 
         PlayerHealthDefinition health = JsonSerializer.Deserialize(JsonSerializer.Serialize(s_health, GameDataJsonContext.Default.PlayerHealthDefinition),
             GameDataJsonContext.Default.PlayerHealthDefinition)!;
@@ -117,5 +117,6 @@ public sealed class PlayerHealthDataTests
             shields.Select(shield => (shield.MaxArmorHealth, shield.DamageMitigationPerPlate, shield.DurabilityLossFromArmorDamage)));
         Assert.All(shields, shield => Assert.Equal([ArmorZone.Body, ArmorZone.Head, ArmorZone.Legs], shield.ArmorZones));
         Assert.All(shields, shield => Assert.Equal(new ShieldChargeUp(2, 0.25, 1), shield.EquipChargeUp));
+        Assert.Equal([(0.9, 0.9), (1.0, 1.0), (0.95, 0.95)], shields.Select(shield => (shield.RunSpeedMultiplier, shield.SprintSpeedMultiplier)));
     }
 }
