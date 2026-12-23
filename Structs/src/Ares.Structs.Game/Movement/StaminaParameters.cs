@@ -78,6 +78,9 @@ public static class StaminaParameters
     /// <summary>Recharge rate holding still on a ladder (no input up or down it), and hanging on a rope.</summary>
     public const double HangingRechargeRate = 5.5;
 
+    /// <summary>Maximum stamina with the skill that raises it: the skill only marks the character, its server sets the maximum.</summary>
+    public const double IncreasedMaximumStamina = 125;
+
     /// <summary>Maximum stamina of a new character.</summary>
     public static double MaximumStamina => Attribute(PropertyNames.MaxStamina);
 

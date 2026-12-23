@@ -171,6 +171,27 @@ public static partial class GameNames
     {
         /// <summary>The skill that raises the carrying limit (Broad Shoulders).</summary>
         public const string CarryWeightIncrease = "CharacterSkillData.CarryWeightIncrease";
+
+        /// <summary>The skill that raises the maximum stamina (Youthful Lungs).</summary>
+        public const string IncreasedMaxStamina = "CharacterSkillEffect.IncreasedMaxStamina";
+
+        /// <summary>The skill that lets stamina recharge faster above the carrying limit (Stubborn Mule).</summary>
+        public const string StaminaRegenWeightBuffer = "CharacterSkillData.StaminaRegenWeightBuffer";
+
+        /// <summary>The skill that ends exhaustion at less stamina (Three Deep Breaths).</summary>
+        public const string ExhaustedStateExitThreshold = "CharacterSkillData.ExhaustedStateExitThreshold";
+
+        /// <summary>The skill that makes sprinting, jumping, vaulting and climbing cost less stamina (Marathon Runner).</summary>
+        public const string TraversalStaminaCost = "CharacterSkillData.TraversalStaminaCostMultiplier";
+
+        /// <summary>The skill that makes dodge rolls cost less stamina (Effortless Roll).</summary>
+        public const string DodgeRollStaminaCost = "CharacterSkillData.DodgeRollStaminaCostMultiplier";
+
+        /// <summary>The skill that makes vaults cost no stamina (Vaults on Vaults on Vaults).</summary>
+        public const string StaminaFreeVault = "GameplayEffect.StaminaFreeVault";
+
+        /// <summary>The skill that keeps vaults at their speed while exhausted (Vigorous Vaulter).</summary>
+        public const string DisableExhaustedVault = "GameplayEffect.DisableExhaustedVault";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

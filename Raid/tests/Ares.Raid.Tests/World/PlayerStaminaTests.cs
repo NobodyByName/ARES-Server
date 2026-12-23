@@ -8,10 +8,12 @@ using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.Skills;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Session;
 
@@ -291,6 +293,36 @@ public sealed class PlayerStaminaTests
     }
 
     [Fact]
+    public void The_recharge_buffer_skill_slows_the_recharge_less_above_the_limit()
+    {
+        SkillRank skill = PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.StaminaRegenWeightBuffer));
+        Assert.InRange(Recharged(15, skills: skill), Recharged(15) + 0.01f, 1.79f);
+        Assert.Equal(1.8f, Recharged(0, skills: skill), 0.01f);
+    }
+
+    [Theory]
+    [InlineData(GameNames.SkillTags.TraversalStaminaCost, MovementButtons.Sprint, 1)]
+    [InlineData(GameNames.SkillTags.DodgeRollStaminaCost, MovementButtons.DodgeRoll, 1)]
+    [InlineData(GameNames.SkillTags.DodgeRollStaminaCost, MovementButtons.Sprint, 0)]
+    [InlineData(GameNames.SkillTags.TraversalStaminaCost, MovementButtons.DodgeRoll, 0)]
+    public void The_cost_skills_save_stamina_on_their_own_movement_only(string skill, MovementButtons buttons, double share)
+    {
+        CharacterSkillDefinition definition = PlayerSkillTests.Skill(skill);
+        float unskilled = Spent();
+        Assert.True(unskilled > 0);
+        Assert.Equal(unskilled * (1 - (share * (1 - definition.LevelValues[^1]))), Spent(PlayerSkillTests.Highest(definition)), 0.01);
+        return;
+
+        float Spent(params SkillRank[] skills)
+        {
+            PlayerStaminaTests test = new() { _session = new ScriptedPlayer(loadout: InventoryTests.StandardLoadout() with { Skills = skills }) };
+            test.Ready(test._session.Member.Stamina);
+            test.Move(2, buttons);
+            return StaminaProfile.Default.Maximum - test.Character.Stamina.Stamina;
+        }
+    }
+
+    [Fact]
     public void Other_players_get_the_stamina_twice_a_second_and_the_exhausted_mark()
     {
         ScriptedPlayer watcher = new(_session, 43);
@@ -321,7 +353,7 @@ public sealed class PlayerStaminaTests
     {
         RaidGameData data = new(TestGameData.Data, ShippedContent.Value, RaidSettings.Default with { OverweightSlowdownPercent = slowdown });
         PlayerStaminaTests test = new() { _session = new ScriptedPlayer(loadout: InventoryTests.StandardLoadout() with { Skills = skills }, gameData: data) };
-        test.Ready(StaminaProfile.Default);
+        test.Ready(test._session.Member.Stamina);
         RaidInventory inventory = test._session.Member.Inventory;
         while (excess > 0 && inventory.Weight < inventory.MaxWeight + excess)
         {

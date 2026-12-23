@@ -30,6 +30,7 @@ public sealed class RaidPlayer
         Spawn = spawn;
         Inventory = new RaidInventory(gameData.Items, loadout);
         Skills = new CharacterSkills(gameData.Data, gameData.Skills, loadout.Skills);
+        Stamina = SkilledCharacter.Stamina(Skills);
         Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime);
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
@@ -95,10 +96,10 @@ public sealed class RaidPlayer
     public LootRevealModifiers LootReveal { get; set; } = new();
 
     /// <summary>
-    /// The stamina attributes and skill values of the player's character; the defaults until character skills apply. A
-    /// change takes effect on the character's next frame. The load it carries is not part of it: the raid adds that.
+    /// The stamina attributes and skill values of the player's character, from its skills. A change takes effect on the
+    /// character's next frame. The load it carries is not part of it: the raid adds that.
     /// </summary>
-    public StaminaProfile Stamina { get; set; } = StaminaProfile.Default;
+    public StaminaProfile Stamina { get; set; }
 
     /// <summary>The stamina the player's character has left, which a new connection of the player goes on with; null until it has moved.</summary>
     public StaminaState? StaminaLeft { get; set; }

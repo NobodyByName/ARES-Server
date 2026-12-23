@@ -1,12 +1,11 @@
 using Ares.Common.Game;
 using Ares.Common.Game.Skills;
-using Ares.Common.Testing;
-using Ares.Raid.World;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
@@ -24,9 +23,8 @@ public sealed class PlayerSkillTests
     internal static CharacterSkillDefinition CarryWeight =>
         TestGameData.Data.Skills.Registry.Levelable.Single(skill => skill.Effect.Modifiers.Any(modifier => modifier.Attribute == PropertyNames.MaxWeight));
 
-    // A skill that is on or off, with a tag the character graph tracks.
-    private static CharacterSkillDefinition Switched =>
-        TestGameData.Data.Skills.Registry.Switched.First(skill => skill.Effect.GrantedTags.Any(tag => TestGameData.Data.Movement.FindGraphTag(tag) is not null));
+    // The skills Raid acts on.
+    private static AppliedSkills Applied { get; } = new(TestGameData.Data.Skills, AppliedSkills.Tags);
 
     private static SkillRank[] EverySkill => [.. TestGameData.Data.Skills.All.Select(Highest)];
 
@@ -82,35 +80,60 @@ public sealed class PlayerSkillTests
     }
 
     [Fact]
-    public void Every_client_reads_the_skills_from_the_characters_frames()
+    public void The_stamina_skills_change_the_characters_stamina()
     {
-        // The raid acts on a skill that is on or off too, which no shipped one is yet.
-        RaidGameData raid = new(TestGameData.Data, ShippedContent.Value, appliedSkills: [CarryWeight.LevelTag!, Switched.Effect.GrantedTags[0]]);
-        (Dictionary<int, PendulumSlot> own, Dictionary<int, PendulumSlot> observed) = FramesOf(raid, EverySkill);
-        AssertSkills(own, Switched);
-        AssertSkills(observed, Switched);
+        ScriptedPlayer skilled = Ready(out _, out _, EverySkill);
+        StaminaProfile stamina = skilled.Member.Stamina;
+        Assert.Equal(125f, stamina.Maximum);
+        Assert.Equal((float)Skill(GameNames.SkillTags.StaminaRegenWeightBuffer).LevelValues[^1], stamina.RechargeWeightBuffer);
+        Assert.Equal(Skill(GameNames.SkillTags.ExhaustedStateExitThreshold).LevelValues[^1], stamina.ExhaustedExitThreshold);
+        Assert.Equal(Skill(GameNames.SkillTags.TraversalStaminaCost).LevelValues[^1], stamina.TraversalCostMultiplier);
+        Assert.Equal(Skill(GameNames.SkillTags.DodgeRollStaminaCost).LevelValues[^1], stamina.DodgeRollCostMultiplier);
+        Assert.True(stamina is { FreeVaults: true, ExhaustedVaultsDisabled: true });
+
+        Assert.Equal(StaminaProfile.Default, Ready(out _, out _).Member.Stamina);
     }
 
     [Fact]
-    public void No_client_is_shown_a_skill_raid_does_not_act_on()
+    public void A_client_is_shown_the_stamina_attributes_its_skills_change()
     {
-        (Dictionary<int, PendulumSlot> own, Dictionary<int, PendulumSlot> observed) = FramesOf(TestGameData.Raid, EverySkill);
-        AssertSkills(own, null);
-        AssertSkills(observed, null);
+        CharacterSkillDefinition buffer = Skill(GameNames.SkillTags.StaminaRegenWeightBuffer);
+        Dictionary<string, object?> skilled = InventoryTests.CharacterAttributes(Ready(out _, out _, new SkillRank(buffer.AssetId, 1), Highest(Skill(GameNames.SkillTags.IncreasedMaxStamina))));
+        // The effect that raises the maximum has no modifier: the server sets the base value too.
+        Assert.Equal((125f, 125f), (skilled[$"{PropertyNames.MaxStamina}.{PropertyNames.BaseValue}"], skilled[$"{PropertyNames.MaxStamina}.{PropertyNames.CurrentValue}"]));
+        Assert.Equal(125f, skilled[$"{PropertyNames.Stamina}.{PropertyNames.CurrentValue}"]);
+        Assert.Equal((float)buffer.LevelValues[0], skilled[$"{PropertyNames.StaminaRechargeWeightBuffer}.{PropertyNames.CurrentValue}"]);
+        Assert.DoesNotContain($"{PropertyNames.StaminaRechargeWeightBuffer}.{PropertyNames.BaseValue}", skilled.Keys);
 
-        // Nor its effect, and the server's rules do not see it either.
+        Dictionary<string, object?> unskilled = InventoryTests.CharacterAttributes(Ready(out _, out _));
+        Assert.DoesNotContain(unskilled.Keys, key => key.StartsWith(PropertyNames.MaxStamina, StringComparison.Ordinal)
+            || key.StartsWith(PropertyNames.StaminaRechargeWeightBuffer, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Every_client_reads_the_skills_from_the_characters_frames()
+    {
+        (Dictionary<int, PendulumSlot> own, Dictionary<int, PendulumSlot> observed) = FramesOf(EverySkill);
+        AssertSkills(own);
+        AssertSkills(observed);
+    }
+
+    [Fact]
+    public void Nothing_but_the_skills_raid_acts_on_reaches_the_client_or_the_rules()
+    {
         ScriptedPlayer session = Ready(out _, out _, EverySkill);
-        Assert.Equal(1, EffectsShown(session, CarryWeight, (float)CarryWeight.LevelValues[^1]));
         CharacterSkillRegistry registry = TestGameData.Data.Skills.Registry;
-        CharacterSkillDefinition[] others = [.. registry.Levelable.Concat(registry.Switched).Where(skill => skill != CarryWeight)];
-        Assert.All(others.Where(skill => skill.IsLevelable), skill => Assert.Equal(0, EffectsShown(session, skill, (float)skill.LevelValues[^1])));
+        CharacterSkillDefinition[] others = [.. registry.Levelable.Concat(registry.Switched).Where(skill => !Applied.Contains(skill))];
+        Assert.NotEmpty(others);
+        Assert.Contains(EffectName(CarryWeight), ExportedPaths(session));
+        Assert.All(others, skill => Assert.DoesNotContain(EffectName(skill), ExportedPaths(session)));
         Assert.All(others.SelectMany(skill => skill.LevelTag is { } tag ? [tag] : skill.Effect.GrantedTags), tag => Assert.False(session.Member.Skills.Has(tag)));
     }
 
     // The frames of a raider with these skills: what their own client and another player's know.
-    private static (Dictionary<int, PendulumSlot> Own, Dictionary<int, PendulumSlot> Observed) FramesOf(RaidGameData raid, SkillRank[] skills)
+    private static (Dictionary<int, PendulumSlot> Own, Dictionary<int, PendulumSlot> Observed) FramesOf(SkillRank[] skills)
     {
-        ScriptedPlayer watcher = new(loadout: InventoryTests.StandardLoadout(), gameData: raid);
+        ScriptedPlayer watcher = new(loadout: InventoryTests.StandardLoadout());
         ScriptedPlayer raider = new(watcher, 43, InventoryTests.StandardLoadout() with { UserId = 43, Skills = skills });
         watcher.Possess();
         raider.Possess();
@@ -171,18 +194,21 @@ public sealed class PlayerSkillTests
         Assert.All(switches, tag => Assert.True(skills.Has(tag)));
     }
 
-    // The carry weight skill's level is in the skill node, and with it at most this skill that is on or off: its bit there,
-    // and its tag in the graph's tags and their mask. No other skill is in either.
-    private static void AssertSkills(IReadOnlyDictionary<int, PendulumSlot> state, CharacterSkillDefinition? switched)
+    // Every skill Raid acts on and no other is in the frame: the level of one with levels in the skill node; the bit of one
+    // that is on or off there, and its tag, where the graph tracks it, in the graph's tags and their mask.
+    private static void AssertSkills(IReadOnlyDictionary<int, PendulumSlot> state)
     {
         CharacterSkillRegistry registry = TestGameData.Data.Skills.Registry;
         PendulumSlot node = CharacterSkillsTests.Node(state);
-        Assert.Equal(switched is null ? 0UL : 1UL << registry.IndexOf(switched)!.Value, CharacterSkillsTests.Switched(node));
-        int carryWeight = registry.IndexOf(CarryWeight)!.Value;
-        Assert.All(Enumerable.Range(0, CharacterSkillRegistry.Capacity),
-            index => Assert.Equal(index == carryWeight ? CarryWeight.MaxLevel : 0, CharacterSkillsTests.LevelAt(node, index)));
+        CharacterSkillDefinition[] switched = [.. registry.Switched.Where(Applied.Contains)];
+        Assert.NotEmpty(switched);
+        Assert.Equal(switched.Aggregate(0UL, (bits, skill) => bits | (1UL << registry.IndexOf(skill)!.Value)), CharacterSkillsTests.Switched(node));
+        Assert.All(Enumerable.Range(0, CharacterSkillRegistry.Capacity), index => Assert.Equal(
+            index < registry.Levelable.Length && Applied.Contains(registry.Levelable[index]) ? registry.Levelable[index].MaxLevel : 0,
+            CharacterSkillsTests.LevelAt(node, index)));
         ulong every = Bits(registry.Switched.SelectMany(skill => skill.Effect.GrantedTags));
-        ulong shown = Bits(switched?.Effect.GrantedTags ?? []);
+        ulong shown = Bits(switched.SelectMany(skill => skill.Effect.GrantedTags));
+        Assert.NotEqual(0UL, shown);
         Assert.Equal((shown, shown), (CharacterSkillsTests.GraphTags(state) & every, CharacterSkillsTests.GraphTagMask(state) & every));
         return;
 
@@ -210,6 +236,10 @@ public sealed class PlayerSkillTests
         return (frame, at);
     }
 
+    /// <summary>The skill game code knows by <paramref name="tag"/>.</summary>
+    internal static CharacterSkillDefinition Skill(string tag) => TestGameData.Data.Skills.Registry.Levelable.Concat(TestGameData.Data.Skills.Registry.Switched)
+        .Single(skill => skill.LevelTag == tag || skill.Effect.GrantedTags.Contains(tag));
+
     internal static SkillRank Highest(CharacterSkillDefinition skill) => new(skill.AssetId, skill.MaxLevel);
 
     // Whether a bunch updates the character's ability system, which holds its active effects.
@@ -230,14 +260,19 @@ public sealed class PlayerSkillTests
         }
     }
 
+    private static string EffectName(CharacterSkillDefinition skill) => $"Default__{WorldState.EffectClass(skill.Effect.EffectClass).ClassName}";
+
+    private static IEnumerable<string> ExportedPaths(ScriptedPlayer session) => Exported(session).Select(record => record.Path);
+
+    // The game's objects the client was told an id of.
+    private static IEnumerable<StaticObjectExport> Exported(ScriptedPlayer session) => session.Sent.Where(bunch => bunch.PackageExports)
+        .SelectMany(bunch => ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits)).Exports.Records.Values.OfType<StaticObjectExport>());
+
     // How many times the client was sent this skill's effect among its character's active effects: at any service, as the
     // effect after the spawn-in one, which is still there or already removed.
     private static int EffectsShown(ScriptedPlayer session, CharacterSkillDefinition skill, float magnitude)
     {
-        string name = $"Default__{WorldState.EffectClass(skill.Effect.EffectClass).ClassName}";
-        if (session.Sent.Where(bunch => bunch.PackageExports)
-            .SelectMany(bunch => ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits)).Exports.Records.Values.OfType<StaticObjectExport>())
-            .FirstOrDefault(record => record.Path == name) is not { Guid: var definition })
+        if (Exported(session).FirstOrDefault(record => record.Path == EffectName(skill)) is not { Guid: var definition })
         {
             return 0;
         }

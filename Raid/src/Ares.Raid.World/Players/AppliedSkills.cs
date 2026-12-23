@@ -36,7 +36,19 @@ public sealed class AppliedSkills
     }
 
     /// <summary>A tag of each skill Raid acts on: the only place to add one.</summary>
-    public static IReadOnlyList<string> Tags { get; } = [GameNames.SkillTags.CarryWeightIncrease];
+    public static IReadOnlyList<string> Tags { get; } =
+    [
+        GameNames.SkillTags.CarryWeightIncrease,
+
+        // Stamina.
+        GameNames.SkillTags.IncreasedMaxStamina,
+        GameNames.SkillTags.StaminaRegenWeightBuffer,
+        GameNames.SkillTags.ExhaustedStateExitThreshold,
+        GameNames.SkillTags.TraversalStaminaCost,
+        GameNames.SkillTags.DodgeRollStaminaCost,
+        GameNames.SkillTags.StaminaFreeVault,
+        GameNames.SkillTags.DisableExhaustedVault,
+    ];
 
     /// <summary>Whether Raid acts on <paramref name="skill"/>.</summary>
     /// <param name="skill">The skill.</param>
