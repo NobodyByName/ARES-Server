@@ -225,6 +225,7 @@ public sealed partial class WorldArcs
             return;
         }
 
+        ForgetStates();
         _eventCounter++;
         ArcDamageEvent damageEvent = new(ArcDamageEntry.EventIdFlag | _eventCounter, Math.Max(0, now - _worldStart), impact, instigator, type);
         health.Apply(outcome, damageEvent);

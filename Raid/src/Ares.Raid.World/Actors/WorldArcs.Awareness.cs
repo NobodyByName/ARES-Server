@@ -160,6 +160,7 @@ public sealed partial class WorldArcs
             return false;
         }
 
+        ForgetStates();
         ArcMotion motion = _motions[arc.Index];
         ArcAiState before = AiState(arc);
         motion.Forced = forced;
@@ -200,6 +201,7 @@ public sealed partial class WorldArcs
             return;
         }
 
+        ForgetStates();
         ArcPose pose = Pose(arc);
         senses.Provoke(shooter, from, pose, now);
         RecordCombat(arc, motion);
@@ -225,6 +227,7 @@ public sealed partial class WorldArcs
     /// <param name="now">Raid clock, in seconds.</param>
     public void HearWorldNoise(ArcWorldNoise noise, Vector3D source, double now)
     {
+        ForgetStates();
         for (int index = 0; index < _arcs.Count; index++)
         {
             WorldArc arc = _arcs[index];
@@ -266,6 +269,7 @@ public sealed partial class WorldArcs
             return;
         }
 
+        ForgetStates();
         for (int index = 0; index < _arcs.Count; index++)
         {
             WorldArc arc = _arcs[index];

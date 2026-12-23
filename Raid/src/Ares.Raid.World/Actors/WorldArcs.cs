@@ -352,6 +352,7 @@ public sealed partial class WorldArcs
         Land(now);
         FlyMissiles(now);
         RemoveEmptiedWrecks(now);
+        ForgetStates();
     }
 
     private static (LoopProfile.Timed Advance, LoopProfile.Timed Move, LoopProfile.Timed Sense, LoopProfile.Timed Fire) SectionsOf(LoopProfile profile) =>
@@ -428,6 +429,7 @@ public sealed partial class WorldArcs
     public bool ApplyBulletHit(WorldArc arc, Vector3D impactPoint, Vector3D shotDirection, ForceMagnitude magnitude)
     {
         ArgumentNullException.ThrowIfNull(arc);
+        ForgetStates();
         ArcMotion motion = _motions[arc.Index];
         if (motion.Ground is { } ground)
         {
@@ -737,22 +739,6 @@ public sealed partial class WorldArcs
     {
         int dot = path.LastIndexOf('.');
         return (path[..dot], path[(dot + 1)..]);
-    }
-
-    /// <summary>
-    /// An ARC's blackboard state now (see <see cref="ArcFrames.State"/>): its pose, AI state, combat record, damage table,
-    /// debris list and turret aim (<see cref="TurretAim"/>).
-    /// </summary>
-    /// <param name="arc">The ARC.</param>
-    /// <returns>The slots by index.</returns>
-    public IReadOnlyDictionary<int, PendulumSlot> State(WorldArc arc) => StateWith(arc, partsRemoved: true);
-
-    private IReadOnlyDictionary<int, PendulumSlot> StateWith(WorldArc arc, bool partsRemoved)
-    {
-        ArgumentNullException.ThrowIfNull(arc);
-        ArcMotion motion = _motions[arc.Index];
-        ArcHealth? health = motion.Health;
-        return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health?.Table, health?.Debris, TurretAim(arc), OwnSlots(arc, partsRemoved));
     }
 
     /// <summary>A blackboard frame of an ARC: a reset when there is no baseline, otherwise a delta from it.</summary>
