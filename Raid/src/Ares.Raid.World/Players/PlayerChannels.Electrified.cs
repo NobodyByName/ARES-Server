@@ -1,6 +1,7 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -73,11 +74,24 @@ public sealed partial class PlayerChannels
     private void ApplyWeapons(WeaponInput input, PlayerMovement? movement, bool stunned, bool held)
     {
         WeaponInput controls = stunned || held ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
+        bool low = movement?.Latest.Stance is CharacterStance.Crouch or CharacterStance.Slide;
+        Vector3D? bashAim = _member.Weapons.CanBash ? _input.BashAim(input.Frame, MeleePose.Centre(low) + WeaponBashProtocol.OriginHeight) : null;
         _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || (movement?.EquipBlocked ?? false), stunned || held || (movement?.ReloadBlocked ?? false),
-            movement?.MoodInput ?? default, _input.Aim(input.Frame), _input.Pellets(input.Frame));
-        if (_member.Weapons.TakeStroke() is { } stroke && movement is { Latest: var state } && _input.Yaw(input.Frame) is { } yaw && _input.Pitch(input.Frame) is { } pitch)
+            movement?.MoodInput ?? default, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim);
+        if (movement is null || _input.Yaw(input.Frame) is not { } yaw || _input.Pitch(input.Frame) is not { } pitch)
         {
-            _raid.MeleeHits.Land(_member, stroke, new MeleePose(state.Position, state.Stance is CharacterStance.Crouch or CharacterStance.Slide, yaw, pitch));
+            return;
+        }
+
+        MeleePose pose = new(movement.Latest.Position, low, yaw, pitch);
+        if (_member.Weapons.TakeStroke() is { } stroke)
+        {
+            _raid.MeleeHits.Land(_member, stroke, pose);
+        }
+
+        if (_member.Weapons.TakeBash() is { } bash && _raid.MeleeHits.Bash(_member, bash, pose))
+        {
+            _member.Weapons.LandBash();
         }
     }
 }

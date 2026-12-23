@@ -53,6 +53,8 @@ public sealed class RaidItems
             .ToDictionary(item => checked((ushort)item.UsableIndex), item => data.Items.PickupBodies[item.TechnicalName]);
         Firearms = Definitions.CarriedItems.Where(item => data.Items.FirearmsByClass.ContainsKey(item.ItemClass))
             .ToDictionary(item => checked((ushort)item.UsableIndex), item => data.Items.FirearmsByClass[item.ItemClass]);
+        Bashes = Definitions.CarriedItems.Where(item => data.Items.FirearmsByClass.ContainsKey(item.ItemClass) && data.Items.MeleeAttacksByClass.ContainsKey(item.ItemClass))
+            .ToDictionary(item => checked((ushort)item.UsableIndex), item => data.Items.MeleeAttacksByClass[item.ItemClass][0]);
         AmmoTypes = [.. data.Items.AmmoTypes.Select(name => data.Items.ByTechnicalName.TryGetValue(name, out ItemDefinition? ammo) ? (ushort?)checked((ushort)ammo.UsableIndex) : null)];
         AmmoIndices = AmmoTypes.Select((ammo, index) => (ammo, index)).Where(entry => entry.ammo is not null).DistinctBy(entry => entry.ammo)
             .ToDictionary(entry => entry.ammo!.Value, entry => entry.index);
@@ -126,6 +128,9 @@ public sealed class RaidItems
 
     /// <summary>The firearm class of each carried firearm, by usable index.</summary>
     public IReadOnlyDictionary<ushort, FirearmDefinition> Firearms { get; }
+
+    /// <summary>The bash of each firearm that has one, by usable index.</summary>
+    public IReadOnlyDictionary<ushort, MeleeAttackDefinition> Bashes { get; }
 
     /// <summary>
     /// Usable indices of the ammunition the character's inventory state counts, in its order (its reserve array's order; a

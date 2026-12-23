@@ -95,10 +95,14 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
     /// <summary>Whether the gun allowed its holder to aim on the latest input frame, before its own update.</summary>
     internal bool AimAllowed { get; set; }
 
-    /// <summary>Whether the gun allows its holder to aim now: not while it reloads, dry fires or works its bolt.</summary>
+    /// <summary>Its bash.</summary>
+    internal WeaponBash Bash { get; set; } = WeaponBash.Resting;
+
+    /// <summary>Whether the gun allows its holder to aim now: not while it reloads, dry fires, works its bolt or bashes.</summary>
     /// <param name="aiming">Whether the holder already aims.</param>
     internal bool AllowsAim(bool aiming) =>
-        State is WeaponProtocol.IdleState or WeaponProtocol.FiringState or FirearmProtocol.WaitForBoltActionState or FirearmProtocol.ChargeEnterState
+        !Bash.Running
+        && State is WeaponProtocol.IdleState or WeaponProtocol.FiringState or FirearmProtocol.WaitForBoltActionState or FirearmProtocol.ChargeEnterState
             or FirearmProtocol.ChargeState
         && Firing.AllowsAim(State, aiming);
 

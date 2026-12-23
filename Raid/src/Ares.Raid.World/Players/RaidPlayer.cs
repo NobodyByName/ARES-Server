@@ -48,9 +48,11 @@ public sealed class RaidPlayer
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
         Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
-        Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals);
+        bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
+        Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals) { CanBash = canBash };
         _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals)
         {
+            CanBash = canBash,
             Fired = last.Fired,
             Struck = last.Struck,
             Launched = last.Launched,

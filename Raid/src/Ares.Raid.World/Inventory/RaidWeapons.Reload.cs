@@ -64,18 +64,7 @@ public sealed partial class RaidWeapons
         }
         else if (gun.Reloading && blocked)
         {
-            if (Stats(gun).Firearm.LoopingReload is not null)
-            {
-                // A blocked looping reload stops at once, with the lockout of a cancelled reload.
-                gun.State = WeaponProtocol.IdleState;
-                gun.SetTimer(frame, (long)Units(ReloadCancelLockoutSeconds), beforeStep: true);
-                _reloadLog.Add($"cancel@{frame}");
-                Version++;
-            }
-            else
-            {
-                Interrupt(gun, frame, gun.Remaining(frame - 1));
-            }
+            CancelReload(gun, frame, gun.Remaining(frame - 1), beforeStep: true);
         }
 
         // A shot or aim press during a looping reload's entry or loads stops it after its current load.
@@ -118,10 +107,28 @@ public sealed partial class RaidWeapons
     }
 
     /// <summary>
+    /// Cancels a running reload with <paramref name="leftUnits"/> of it left: a looping one stops at once, with a lockout;
+    /// another is interrupted. <paramref name="beforeStep"/> is whether the gun's timer has still to step on the tick.
+    /// </summary>
+    private void CancelReload(HeldFirearm gun, uint frame, ulong leftUnits, bool beforeStep)
+    {
+        if (Stats(gun).Firearm.LoopingReload is null)
+        {
+            Interrupt(gun, frame, leftUnits, beforeStep);
+            return;
+        }
+
+        gun.State = WeaponProtocol.IdleState;
+        gun.SetTimer(frame, (long)Units(ReloadCancelLockoutSeconds), beforeStep);
+        _reloadLog.Add($"cancel@{frame}");
+        Version++;
+    }
+
+    /// <summary>
     /// Interrupts a running reload with <paramref name="leftUnits"/> of it left: within the grace time it completes,
     /// otherwise a partial reload keeps the last step it passed and the gun is idle at once.
     /// </summary>
-    private void Interrupt(HeldFirearm gun, uint frame, ulong leftUnits)
+    private void Interrupt(HeldFirearm gun, uint frame, ulong leftUnits, bool beforeStep = true)
     {
         FirearmStats stats = Stats(gun);
         FirearmDefinition firearm = stats.Firearm;
@@ -142,7 +149,7 @@ public sealed partial class RaidWeapons
         }
         else
         {
-            gun.SetTimer(frame, (long)Units(ReloadCancelLockoutSeconds), beforeStep: true);
+            gun.SetTimer(frame, (long)Units(ReloadCancelLockoutSeconds), beforeStep);
         }
 
         Version++;

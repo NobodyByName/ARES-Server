@@ -9,12 +9,22 @@ namespace Ares.Raid.World.Movement;
 /// <param name="StaminaCost">Stamina of the attack that started with the tick, or 0.</param>
 public readonly record struct MeleeMovement(bool BlocksActions, bool BlocksSprint, double StaminaCost);
 
+/// <summary>What the bash of a gun does to its holder's movement on a tick the gun runs.</summary>
+/// <param name="Available">Whether a bash could start on the tick, which the character's skill display shows.</param>
+/// <param name="Running">Whether a bash runs: the character can neither roll nor vault on the next tick.</param>
+/// <param name="BlocksSprint">Whether the character cannot sprint.</param>
+/// <param name="StaminaCost">Stamina of the bash that started with the tick, or 0.</param>
+public readonly record struct BashMovement(bool Available, bool Running, bool BlocksSprint, double StaminaCost);
+
 /// <summary>The held item and the weapon controls in one tick, as the movement rules read them.</summary>
 /// <param name="Item">The held item's movement members.</param>
 public readonly record struct HeldItemInput(HeldItemMovementParameters Item)
 {
     /// <summary>The attack of the melee item in hand, or null when none is in hand or it does not run.</summary>
     public MeleeMovement? Melee { get; init; }
+
+    /// <summary>The bash of the gun in hand, or null when none is in hand, it does not run or its holder cannot bash.</summary>
+    public BashMovement? Bash { get; init; }
 
     /// <summary>Whether the held item is a weapon (its fire state drives the fire tag).</summary>
     public bool Weapon { get; init; }
@@ -237,7 +247,8 @@ public static class HeldItemMovement
 
     /// <summary>
     /// The use-sprint block timer: set when a use starts or lasts (if the item blocks sprinting during use), cleared when
-    /// no primary action may start, and counted down on ticks without a shot. A melee item sets it by its attack alone.
+    /// no primary action may start, and counted down on ticks without a shot. A melee item sets it by its attack alone; the
+    /// bash of a gun sets it too.
     /// </summary>
     /// <param name="timer">The timer after the previous tick, in simulation time units.</param>
     /// <param name="input">The held item of this tick.</param>
@@ -248,6 +259,10 @@ public static class HeldItemMovement
         if (input.Melee is { } melee)
         {
             timer = melee.BlocksSprint ? HeldItemMovementParameters.MeleeSprintBlockUnits : 0;
+        }
+        else if (input.Bash is { BlocksSprint: true })
+        {
+            timer = HeldItemMovementParameters.MeleeSprintBlockUnits;
         }
         else if (!input.PrimaryStartAllowed)
         {

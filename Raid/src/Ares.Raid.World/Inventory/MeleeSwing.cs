@@ -24,7 +24,7 @@ public readonly record struct MeleeSwing
     private const double FollowingAttackOffsetSeconds = 0.2;
 
     /// <summary>Slack of the comparisons between times, far below a time unit: sums of authored seconds are not exact.</summary>
-    private const double TimeSlack = 1e-6;
+    internal const double TimeSlack = 1e-6;
 
     /// <summary>What an attack is measured by while none runs, or when the item does not have it.</summary>
     private static readonly MeleeAttackDefinition s_unset = new("", "", MeleeAttackDefaults.Damage, MeleeAttackDefaults.DamageRadius,
@@ -129,8 +129,12 @@ public readonly record struct MeleeSwing
         };
     }
 
-    // The phase after a tick: at most one further.
-    private static MeleeAttackPhase Advance(MeleeAttackPhase phase, double elapsed, MeleeAttackDefinition attack)
+    /// <summary>The phase of a running attack after a tick: at most one further.</summary>
+    /// <param name="phase">The phase before.</param>
+    /// <param name="elapsed">Seconds since the attack started.</param>
+    /// <param name="attack">The attack.</param>
+    /// <returns>The phase.</returns>
+    internal static MeleeAttackPhase Advance(MeleeAttackPhase phase, double elapsed, MeleeAttackDefinition attack)
     {
         double end = attack.WindUpSeconds
             + (phase >= MeleeAttackPhase.Damage ? attack.DamageSeconds : 0)
@@ -138,9 +142,14 @@ public readonly record struct MeleeSwing
         return elapsed >= (end / attack.SpeedScale) - TimeSlack ? phase + 1 : phase;
     }
 
-    // Seconds after which the next attack can start; one that cannot be chained to has to end first.
-    private static double NextFrom(MeleeAttackDefinition attack) =>
+    /// <summary>Seconds after which the next attack can start; one that cannot be chained to has to end first.</summary>
+    /// <param name="attack">The attack.</param>
+    /// <returns>The seconds.</returns>
+    internal static double NextFrom(MeleeAttackDefinition attack) =>
         (attack.CanCombo ? attack.MinimumDelaySeconds : attack.WindUpSeconds + attack.DamageSeconds + attack.RecoverySeconds) / attack.SpeedScale;
 
-    private static double Seconds(long units) => units * PawnBlackboard.TickSeconds / PawnBlackboard.TimePerTick;
+    /// <summary>Time units as seconds, not rounded.</summary>
+    /// <param name="units">The time units.</param>
+    /// <returns>The seconds.</returns>
+    internal static double Seconds(long units) => units * PawnBlackboard.TickSeconds / PawnBlackboard.TimePerTick;
 }

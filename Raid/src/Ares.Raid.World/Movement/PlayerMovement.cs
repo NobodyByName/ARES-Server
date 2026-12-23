@@ -723,7 +723,7 @@ public sealed class PlayerMovement
 
         // A dead character's stamina is assumed to stay as it was.
         state = vitals.Status == VitalStatus.Dead ? _simulation.State : _simulation.StepStamina(previous, _movement, vaulted, stamina, _staminaGiven.GetValueOrDefault(frame),
-            heldItem?.Melee);
+            heldItem?.Melee, heldItem?.Bash);
         Frame = frame;
         Inputs missing = (input.Received(frame - 1) ? Inputs.None : Inputs.Previous)
             | (input.Received(frame) ? Inputs.None : Inputs.Own)

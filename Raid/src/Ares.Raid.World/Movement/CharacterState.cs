@@ -168,8 +168,14 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     /// <summary>The graph-state tags of the character's carried load (<see cref="MovementModifiers.GraphTags"/>).</summary>
     public ulong LoadTags { get; init; }
 
-    /// <summary>Whether a melee attack winds up or hits, which keeps the character from rolling, vaulting, interacting and equipping.</summary>
+    /// <summary>Whether a melee attack winds up or hits, or a gun bashes, which keeps the character from rolling, vaulting, interacting and equipping.</summary>
     public bool MeleeAttacking { get; init; }
+
+    /// <summary>Whether the gun in hand bashes.</summary>
+    public bool Bashing { get; init; }
+
+    /// <summary>Whether a bash of the gun in hand could start.</summary>
+    public bool BashAvailable { get; init; }
 
     /// <summary>The graph-state flags the simulation decides (<see cref="GraphStateFlags.Simulated"/>).</summary>
     /// <param name="data">The game data: the graph state tag bits.</param>
@@ -211,6 +217,7 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
                 | (held.ReloadBlocked ? tags.AbilityBlockReloadPendulumMove.Mask : 0)
             : 0;
         flags |= MeleeAttacking ? groups.MeleeAttacking : 0;
+        flags |= Bashing ? tags.AbilityBlockInputSprintFirearmBash.Mask : 0;
         flags |= SnapHook.Pull is not null ? groups.SnapHookPulling : 0;
         return flags | (Ladder is not null ? LadderFlags : LadderFollowedTicks > 0 ? groups.LadderState : 0);
     }
@@ -222,7 +229,8 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     {
         ArgumentNullException.ThrowIfNull(data);
         GraphTagBits tags = data.Names.GraphTags;
-        return (GroundNode.SprintBoosted ? tags.UiSkillStateActiveSprintBoost.Mask : 0) | (Exhausted ? tags.StatusExhausted.Mask : 0);
+        return (GroundNode.SprintBoosted ? tags.UiSkillStateActiveSprintBoost.Mask : 0) | (Exhausted ? tags.StatusExhausted.Mask : 0)
+            | (Bashing ? tags.UiSkillStateActiveFirearmBash.Mask : 0) | (BashAvailable ? tags.UiSkillStateAvailableFirearmBash.Mask : 0);
     }
 
     /// <summary>The character's stamina after the tick (<see cref="CharacterSimulation.StepStamina"/>).</summary>

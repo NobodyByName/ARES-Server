@@ -1,4 +1,5 @@
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Inventory;
 
@@ -47,6 +48,26 @@ public readonly record struct WeaponAim(Vector3D From, Vector3D Target, Vector3D
         return (direction.X * forward.X) + (direction.Y * forward.Y) + (direction.Z * forward.Z) < 0
             ? new WeaponAim(from, from, Facing(yaw + sway.Yaw, pitch + sway.Pitch))
             : new WeaponAim(from, target, Facing(shotYaw + sway.Yaw, shotPitch + sway.Pitch));
+    }
+
+    /// <summary>
+    /// Which way a bash with a gun goes: from above the character's centre to a point ahead of the camera, as far beyond it
+    /// as the bash reaches from where it starts.
+    /// </summary>
+    /// <param name="camera">The camera relative to the character's feet, along the heading: X forward, Y to the right, Z up.</param>
+    /// <param name="originHeight">Height above the feet where the bash starts, in centimetres.</param>
+    /// <param name="yaw">Heading of the control rotation, in radians.</param>
+    /// <param name="pitch">Its pitch, in radians, positive up; a bash follows it only so far up and down.</param>
+    /// <returns>The direction, a unit vector.</returns>
+    public static Vector3D Bash(Vector3D camera, double originHeight, double yaw, double pitch)
+    {
+        double followed = Math.Clamp(pitch, double.DegreesToRadians(WeaponBashProtocol.MinimumPitch), double.DegreesToRadians(WeaponBashProtocol.MaximumPitch));
+        Vector3D facing = Facing(yaw, followed);
+        Vector3D origin = new(0, 0, originHeight);
+        Vector3D eye = Along(default, camera, yaw);
+        (double x, double y, double z) = (eye.X - origin.X, eye.Y - origin.Y, eye.Z - origin.Z);
+        Vector3D target = Moved(eye, facing, WeaponBashProtocol.Reach + Math.Sqrt((x * x) + (y * y) + (z * z)));
+        return Heading(origin, target) is { } heading ? Facing(heading.Yaw, heading.Pitch) : facing;
     }
 
     private static (double Yaw, double Pitch)? Heading(Vector3D from, Vector3D to)

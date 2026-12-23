@@ -221,6 +221,7 @@ public sealed partial class RaidWeapons
             new PendulumIntegerValue(FirearmProtocol.ModStatesVersionField, (ulong)gun.ModStatesVersion),
             new PendulumArrayValue(WeaponProtocol.WeaponModSlotStatesField,
                 [.. inventory.ModStates(item).Select((state, entry) => new PendulumArrayElement(entry, [new PendulumIntegerValue(0, state)]))]),
+            .. BashValues(gun, frame),
         ];
     }
 

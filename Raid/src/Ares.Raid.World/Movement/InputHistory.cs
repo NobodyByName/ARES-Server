@@ -126,6 +126,13 @@ public sealed class InputHistory
         }
     }
 
+    /// <summary>Which way a bash with the gun in hand goes in a frame the client sent (<c>GetBashAimDirection</c>).</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <param name="originHeight">Height above the character's feet where the bash starts, in centimetres.</param>
+    /// <returns>A unit vector, or null when the frame is unknown.</returns>
+    public Vector3D? BashAim(uint frame, double originHeight) =>
+        CameraOffset(frame) is { } camera && Yaw(frame) is { } yaw && Pitch(frame) is { } pitch ? WeaponAim.Bash(camera, originHeight, yaw, pitch) : null;
+
     // A client's rotation that names a component twice is none.
     private PendulumQuaternion? ControlRotation(uint frame) =>
         RotationInput(frame) is { } slot && PendulumCodec.Quaternion(s_rotationField, slot.Value) is { NamesThreeComponents: true } rotation ? rotation : null;

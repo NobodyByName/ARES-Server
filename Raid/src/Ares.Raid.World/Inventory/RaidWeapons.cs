@@ -3,6 +3,7 @@ using Ares.Common.GameData;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory.Firing;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 
@@ -101,6 +102,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 Fired = _firedFrame != 0 && _firedFrame == _frame,
                 Firing = gun.State == WeaponProtocol.FiringState,
                 Reloading = gun.Reloading,
+                Bash = BashEffect(gun),
             };
         }
     }
@@ -119,8 +121,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <param name="mood">What the character's mood reads from the movement on the tick before.</param>
     /// <param name="aim">Where the item in hand shoots from and what it points at; null while the client says none.</param>
     /// <param name="pellets">What the client says the shot of its energy shotgun hit; null on a frame that says nothing.</param>
+    /// <param name="bashAim">Which way a bash of the gun in hand goes, a unit vector; null while the client says none.</param>
     public void Apply(WeaponInput input, IReadOnlyDictionary<Guid, ulong>? itemObjects = null, bool equipBlocked = false, bool reloadBlocked = false,
-        MoodInput mood = default, WeaponAim? aim = null, PelletHits? pellets = null)
+        MoodInput mood = default, WeaponAim? aim = null, PelletHits? pellets = null, Vector3D? bashAim = null)
     {
         if (input.Frame <= _frame)
         {
@@ -161,7 +164,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         UseItem(input, frame, hand);
         UpdateSwing(input, frame, hand, mood);
         TakeBufferedFireForHandItem(input, frame, hand);
-        UpdateFirearm(input, hand, reloadBlocked, mood, aim, pellets);
+        UpdateFirearm(input, hand, reloadBlocked, mood, aim, pellets, bashAim);
         AdvanceHandling(input, previous == 0 ? frame : first, mood);
 
         // Each change of the switch fields (a phase, an item in hand, a node) gets a frame.
@@ -187,10 +190,11 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         ZoomAllowed = gun.AimAllowed,
     };
 
-    /// <summary>Puts away the guns that left the hand, then runs the reload and trigger of the one in it.</summary>
-    private void UpdateFirearm(WeaponInput input, HandState hand, bool reloadBlocked, MoodInput mood, WeaponAim? aim, PelletHits? pellets)
+    /// <summary>Puts away the guns that left the hand, then runs the reload, the trigger and the bash of the one in it.</summary>
+    private void UpdateFirearm(WeaponInput input, HandState hand, bool reloadBlocked, MoodInput mood, WeaponAim? aim, PelletHits? pellets, Vector3D? bashAim)
     {
         uint frame = input.Frame;
+        _bashStroke = null;
         LandPellets(aim, pellets, frame);
         foreach (HeldFirearm putAway in _guns.Values.Where(gun => gun.PutAwayAt <= frame))
         {
@@ -203,6 +207,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             if (_active is { } old && _guns.TryGetValue(old, out HeldFirearm? previousGun))
             {
                 PutAway(previousGun, frame);
+                EndBash(previousGun, frame);
                 if (hand.Offhand != old)
                 {
                     // Behind a quick-use item, or drawn again at once, a gun keeps its cooldown.
@@ -228,22 +233,30 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         // An interaction blocks reloading from its press; it interrupts only the reload running then.
         bool interacting = _interactionBlocksReloadAt is { } blockedAt && frame >= blockedAt;
         _interactionBlocksReloadAt = interacting ? null : _interactionBlocksReloadAt;
-        if (equipped is null || _switching)
+        if (equipped is null)
         {
             return;
         }
 
         HeldFirearm gun = Get(equipped);
+        if (_switching)
+        {
+            EndBash(gun, frame);
+            return;
+        }
+
         FirearmStats stats = Stats(equipped);
         gun.AimAllowed = gun.AllowsAim(mood.Zoom);
         HeldItemInput aimed = Aimed(new HeldItemInput(HeldItemMovementParameters.Default), gun, stats).With(input);
         _zoomed = !mood.AimBlocked && HeldItemMovement.Aims(mood.Zoom, mood.SecondsSinceAim, aimed);
         Reload(gun, input, frame, reloadBlocked || interacting);
         (int, uint, int, int, int, int) shown = gun.Shown;
-        FiringTick tick = new(frame, gun, stats, input, _zoomed, _mood.Combat, aim, this);
+        // A gun that bashes fires nothing; a buffered press keeps waiting.
+        WeaponInput trigger = gun.Bash.Running ? input with { Flags = input.Flags & ~(1UL << WeaponProtocol.AllowPrimaryBit) } : input;
+        FiringTick tick = new(frame, gun, stats, trigger, _zoomed, _mood.Combat, aim, this);
         if (frame >= gun.ReadyAt)
         {
-            Dispatch(gun, tick, TakeBufferedFireForGun(gun, input, frame, hand));
+            Dispatch(gun, tick, TakeBufferedFireForGun(gun, trigger, frame, hand));
         }
         else
         {
@@ -255,6 +268,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         {
             Version++;
         }
+
+        UpdateBash(gun, equipped, input, frame, hand, mood, bashAim);
     }
 
     /// <summary>The pellets of the latest shot of the gun in hand hit what its client says, even when the gun is on its way out of it.</summary>

@@ -141,6 +141,8 @@ public sealed class FlowAndFumesTests
         StaminaProfile effortless = StaminaProfile.Default with { MeleeCostMultiplier = 0.75 };
         Assert.Equal((20, 15, 7.5), (new StaminaCosts(Melee: 20).For(StaminaProfile.Default), new StaminaCosts(Melee: 20).For(effortless),
             new StaminaCosts(Melee: 20).For(effortless, 0.5)));
+        // Only the flow makes a bash with a gun cheaper.
+        Assert.Equal((20, 10), (new StaminaCosts(Bash: 20).For(effortless), new StaminaCosts(Bash: 20).For(effortless, 0.5)));
         return;
 
         static uint First(Dictionary<uint, CharacterState> states) => states.Values.First(state => state.Vault is not null).Frame;

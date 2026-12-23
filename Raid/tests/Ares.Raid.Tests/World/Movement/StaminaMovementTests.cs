@@ -116,6 +116,35 @@ public sealed class StaminaMovementTests
     }
 
     [Fact]
+    public void A_bash_costs_its_stamina_and_keeps_the_character_from_rolling_equipping_and_sprinting()
+    {
+        const uint Roll = Start + 12;
+        GraphTagBits tags = TestGameData.Tags;
+        PlayerMovement movement = Character(s_noRecharge);
+        Dictionary<uint, CharacterState> bashing = Bash(movement, new BashMovement(Available: false, Running: true, BlocksSprint: true, StaminaCost: 2));
+
+        Assert.Equal(2, bashing[Roll - 1].Stamina.Stamina - bashing[Roll].Stamina.Stamina, Precision);
+        Assert.Equal((LocoMode.Running, null), (bashing[Roll].Locomotion, bashing[Roll].Roll));
+        ulong blocks = TestGameData.Flags.MeleeAttacking | tags.AbilityBlockInputSprintFirearmBash.Mask;
+        Assert.Equal(blocks, bashing[Roll].GraphFlags(TestGameData.Data) & blocks);
+        Assert.Equal(tags.UiSkillStateActiveFirearmBash.Mask, bashing[Roll].UpperGraphFlags(TestGameData.Data));
+        Assert.True(movement.EquipBlocked);
+
+        // While it winds up the character goes on sprinting; a gun that only could bash blocks nothing.
+        Dictionary<uint, CharacterState> windingUp = Bash(Character(s_noRecharge), new BashMovement(Available: false, Running: true, BlocksSprint: false, StaminaCost: 0));
+        Assert.Equal(LocoMode.Sprinting, windingUp[Roll].Locomotion);
+        Dictionary<uint, CharacterState> ready = Bash(Character(s_noRecharge), new BashMovement(Available: true, Running: false, BlocksSprint: false, StaminaCost: 0));
+        Assert.Equal(0UL, ready[Roll - 1].GraphFlags(TestGameData.Data) & blocks);
+        Assert.Equal(tags.UiSkillStateAvailableFirearmBash.Mask, ready[Roll - 1].UpperGraphFlags(TestGameData.Data));
+        Assert.NotNull(ready[Roll].Roll);
+        return;
+
+        static Dictionary<uint, CharacterState> Bash(PlayerMovement movement, BashMovement bash) => Run(movement, Roll + 2,
+            frame => new ScriptedFrame(default, Ahead, Buttons: MovementButtons.Sprint | (frame == Roll ? MovementButtons.DodgeRoll : MovementButtons.None)),
+            new HeldItemInput(HeldItemMovementParameters.Default) { Weapon = true, Bash = bash });
+    }
+
+    [Fact]
     public void An_exhausted_character_rolls_shorter_and_vaults_slower()
     {
         const uint Move = Start + 12;
