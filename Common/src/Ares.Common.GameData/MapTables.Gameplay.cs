@@ -99,7 +99,7 @@ public static partial class MapTables
 
     /// <summary>
     /// The map's switches and the doors they power together (<see cref="PowerCircuit"/>), ordered by the level and actor name of
-    /// their relay (ordinal); missing on a map without any.
+    /// their relay (ordinal); no rows on a map without any.
     /// </summary>
     /// <param name="mapName">The map's world name.</param>
     public static string PowerCircuits(string mapName) => GameDataFiles.MapFile(mapName, "power-circuits.json");

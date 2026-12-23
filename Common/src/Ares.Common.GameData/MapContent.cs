@@ -116,7 +116,7 @@ public sealed record MapContent
     /// <summary>The one row of <see cref="MapTables.HiddenBunker"/>, or null when the table is missing.</summary>
     public HiddenBunker? HiddenBunker { get; init; }
 
-    /// <summary><see cref="MapTables.PowerCircuits"/>, or none when the table is missing.</summary>
+    /// <summary><see cref="MapTables.PowerCircuits"/>, empty when the table is missing. Data with map conditions has to have it.</summary>
     public ImmutableArray<PowerCircuit> PowerCircuits { get; init; } = [];
 
     /// <summary>The one row of <see cref="MapTables.MultiProbeModel"/>, or null when the table is missing.</summary>

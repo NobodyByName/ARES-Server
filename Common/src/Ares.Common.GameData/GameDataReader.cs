@@ -157,7 +157,11 @@ internal static class GameDataReader
             ExtractionHatch = Single(directory, MapTables.ExtractionHatch(map), s_json.ExtractionHatch),
             Hatches = directory.ReadTable(MapTables.Hatches(map), s_json.HatchPlacement),
             HiddenBunker = directory.Contains(MapTables.HiddenBunker(map)) ? Single(directory, MapTables.HiddenBunker(map), s_json.HiddenBunker) : null,
-            PowerCircuits = directory.Contains(MapTables.PowerCircuits(map)) ? directory.ReadTable(MapTables.PowerCircuits(map), s_json.PowerCircuit) : [],
+
+            // Without its circuits, the gate of a condition would stay shut and nobody could tell why.
+            PowerCircuits = directory.Contains(MapTables.PowerCircuits(map)) || directory.Contains(GameTables.MapConditions)
+                ? directory.ReadTable(MapTables.PowerCircuits(map), s_json.PowerCircuit)
+                : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
                 : null,

@@ -191,11 +191,7 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.HiddenBunker(Name), [bunker], json.HiddenBunker);
         }
 
-        if (!rules.PowerCircuits.IsEmpty)
-        {
-            writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
-        }
-
+        writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
         writer.WriteTable(MapTables.DistantLandings(Name), rules.DistantLandings, json.DistantLandingsPlacement);
         writer.WriteTable(MapTables.Rounds(Name), rules.Rounds, json.RoundConfiguration);
         writer.WriteTable(MapTables.LightingScenarios(Name), rules.LightingScenarios, json.LightingScenario);

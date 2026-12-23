@@ -86,12 +86,14 @@ public sealed class MapSelectionTests : IDisposable
     }
 
     [RealDataTheory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Only_data_without_map_conditions_may_lack_the_indoor_boxes(bool conditions)
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public void Only_data_without_map_conditions_may_lack_the_indoor_boxes_or_the_power_circuits(bool circuits, bool conditions)
     {
-        string boxes = MapTables.IndoorVolumes(GameNames.Maps.Dam);
-        string[] left = conditions ? [boxes] : [boxes, GameTables.MapConditions];
+        string table = circuits ? MapTables.PowerCircuits(GameNames.Maps.Dam) : MapTables.IndoorVolumes(GameNames.Maps.Dam);
+        string[] left = conditions ? [table] : [table, GameTables.MapConditions];
         string manifest = Path.Combine(_directory, GameDataFiles.ManifestFileName);
         LinkRealDataExcept([manifest, .. left.Select(name => Path.Combine(_directory, name))]);
         JsonNode listed = JsonNode.Parse(File.ReadAllText(Path.Combine(RealGameData.Directory!, GameDataFiles.ManifestFileName)))!;
@@ -106,11 +108,13 @@ public sealed class MapSelectionTests : IDisposable
         if (conditions)
         {
             GameDataException error = Assert.Throws<GameDataException>(() => GameDataSet.Load(_directory, dam));
-            Assert.Contains(boxes, error.Message, StringComparison.Ordinal);
+            Assert.Contains(table, error.Message, StringComparison.Ordinal);
+            Assert.Contains("Run the ARES-GameDataExtract of this ARES version again", error.Message, StringComparison.Ordinal);
         }
         else
         {
-            Assert.Empty(GameDataSet.Load(_directory, dam).Map(GameNames.Maps.Dam).IndoorVolumes);
+            MapData map = GameDataSet.Load(_directory, dam).Map(GameNames.Maps.Dam);
+            Assert.True(circuits ? map.PowerCircuits.IsEmpty : map.IndoorVolumes.IsEmpty);
         }
     }
 
