@@ -35,6 +35,29 @@ public sealed partial class RaidWorld
     /// <summary>How clients get the switches and relays, or null on a map without any.</summary>
     public PowerCircuitCatalog? CircuitCatalog { get; }
 
+    /// <summary>
+    /// The items the raid's switches ask for that nothing in it gives, so that a circuit stays without power unless a player
+    /// brings them: the operator's loot settings can leave out the containers that hold them, or fill them with something else.
+    /// </summary>
+    /// <returns>Their technical names, in switch order; none in a raid without switches.</returns>
+    public IReadOnlyList<string> MissingSwitchItems()
+    {
+        if (Circuits is null)
+        {
+            return [];
+        }
+
+        HashSet<int> given = [.. Loot.Containers.SelectMany(container => container.Contents.Stacks).Concat(LooseLoot.Placements.Select(placed => placed.Stack))
+            .Select(stack => stack.Item.UsableIndex)];
+        return
+        [
+            .. Enumerable.Range(0, CircuitCatalog!.Switches).SelectMany(CircuitCatalog.Keys)
+                .Where(key => !key.AssetIndexes.Any(index => given.Contains(index)))
+                .Select(key => GameData.Data.Items.All[key.AssetIndexes.Min()].TechnicalName)
+                .Distinct(StringComparer.Ordinal),
+        ];
+    }
+
     // Takes the items a switch asks for from the player who used it, unless one is missing by now.
     private bool PayForSwitch(long player, int device)
     {

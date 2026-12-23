@@ -258,14 +258,15 @@ public sealed class LootCatalog
             return new LootSpawnerCounts(all.Count, run, all.Count - run - layer, layer, spawned, disabled, unservable, withoutPlace);
         }
 
-        // Containers at fixed places: each rolls the chance an operator rule sets, else the chance of its class's
-        // container tag (or its own loot type when its class has none) in the area's loot value.
+        // Containers at fixed places: each rolls the chance an operator rule sets, else the chance of its class's container tag
+        // in the area's loot value, or of its own loot type when its class has none.
         LootPlacedCounts Placed(LootContainerSource source, IReadOnlyList<PlacedLootContainer> entries)
         {
             (int spawned, int layer, int unservable, int untagged, int rolls) = (0, 0, 0, 0, 0);
             foreach (PlacedLootContainer entry in entries)
             {
                 string id = LootContainerIds.Of(entry);
+                string? socketTag = LootSocketClasses.ContainerTag(loot, entry.Class);
                 if (entry.DataLayer is { } dataLayer && !active.Contains(dataLayer))
                 {
                     layer++;
@@ -274,11 +275,12 @@ public sealed class LootCatalog
                 {
                     unservable++;
                 }
-                else if ((LootSocketClasses.ContainerTag(loot, entry.Class) ?? entry.LootType) is not { } tag)
+                else if ((socketTag ?? entry.LootType) is not { } tag)
                 {
                     untagged++;
                 }
-                else if (rules.Rolls && random.NextDouble() >= (lootRules.SpawnChance(id, [tag]) ?? rules.Chance(tag, _areas.At(entry.Location))))
+                else if (rules.Rolls && random.NextDouble() >= (lootRules.SpawnChance(id, [tag])
+                    ?? (socketTag is null && rules.LootTypeChance is { } own ? own(tag) : rules.Chance(tag, _areas.At(entry.Location)))))
                 {
                     rolls++;
                 }

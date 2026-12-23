@@ -109,6 +109,13 @@ public sealed record LootSpawnRules(IReadOnlyList<LootLimiter> Limiters, IReadOn
     // Turns the raid's seed into the seed of the areas' loot values, so they draw apart from the spawn rolls.
     private const int LootValueSeedSalt = 0x41524541;
 
+    /// <summary>
+    /// Chance from 0 to 1 of a placed container that only has a loot type of its own, such as a code printer; null for
+    /// <see cref="Chance"/>. The loot value of the area does not scale it: the map puts such a container where it is needed, not
+    /// where loot is good.
+    /// </summary>
+    public Func<string, double>? LootTypeChance { get; private init; }
+
     /// <summary>The rules of one raid: <see cref="Areas"/> with the loot values the raid's groups give them.</summary>
     /// <param name="round">The content query of the raid's round.</param>
     /// <param name="seed">The raid's seed.</param>
@@ -134,7 +141,10 @@ public sealed record LootSpawnRules(IReadOnlyList<LootLimiter> Limiters, IReadOn
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(spawn);
         return new LootSpawnRules(spawn.Limiters ? [.. map.LootLimiters.Select(spawn.LimiterDefaults.Apply)] : [], map.PointsOfInterest, spawn.Chance, true,
-            FreeStandingLoot.Of(map, spawn), spawn.GroupCaps, spawn.LooseChance, spawn.Multiplier, spawn.MaxPerGroup, map.DynamicLootValues);
+            FreeStandingLoot.Of(map, spawn), spawn.GroupCaps, spawn.LooseChance, spawn.Multiplier, spawn.MaxPerGroup, map.DynamicLootValues)
+        {
+            LootTypeChance = spawn.Chance,
+        };
     }
 
     /// <summary>A container on every socket, none off the sockets, and no loose items.</summary>

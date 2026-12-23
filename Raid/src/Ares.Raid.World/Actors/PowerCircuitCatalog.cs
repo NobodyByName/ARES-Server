@@ -47,6 +47,9 @@ public sealed class PowerCircuitCatalog
         return map.PowerCircuits.IsEmpty ? null : new PowerCircuitCatalog(replication, paths, new PowerCircuitDevices(map.PowerCircuits), keys);
     }
 
+    /// <summary>Number of switches; they are the first devices.</summary>
+    public int Switches => _devices.Switches;
+
     /// <summary>Level that places a device.</summary>
     /// <param name="device">Device index.</param>
     /// <returns>The level.</returns>

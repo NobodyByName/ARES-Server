@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Ares.Common.Game.Content;
 using Ares.Common.Logging;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
@@ -30,6 +31,7 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
             _raid = (raid, 0, 0, 0, 0, 0, 0);
             _landingsLogged = 0;
             LogLootSpawn(raid);
+            LogMissingSwitchItems(raid);
         }
 
         foreach (string entry in raid.Pickups.Events.Skip(_raid.Pickups))
@@ -99,6 +101,24 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
         _landingsLogged = raid.Landings.Events.Count;
         _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.RawPayloads.Count, raid.PlayerDamage.Events.Count,
             raid.HealingLog.Events.Count, raid.LifeLog.Events.Count);
+    }
+
+    // Tells the operator when their loot settings leave a map condition's gate shut.
+    private void LogMissingSwitchItems(RaidWorld raid)
+    {
+        IReadOnlyList<string> missing = raid.MissingSwitchItems();
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
+        log.Write(new JsonObject
+        {
+            ["level"] = "WARNING",
+            ["warning"] = "the gate of this raid cannot be opened with what the raid holds: no container has the items its consoles ask for. "
+                + $"Check the chances in {AresContent.LootSpawnFile}, the type pools in {AresContent.LootContentsFile} and your {AresContent.LootRulesFile}",
+            ["missing_items"] = new JsonArray([.. missing.Select(item => (JsonNode)item)]),
+        });
     }
 
     private void LogLootSpawn(RaidWorld raid)

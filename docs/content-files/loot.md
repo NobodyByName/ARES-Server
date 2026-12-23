@@ -109,7 +109,7 @@ random. The shipped rules use this for server racks, locker racks, filing cabine
 | --- | --- |
 | `chances` | Spawn chance per container tag. A tag that isn't listed uses its nearest parent's. |
 | `looseChances` | The same for loose item sockets. |
-| `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. |
+| `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. Containers that the map places with a loot type of their own, such as the code printers, keep their chance everywhere. |
 | `groupCaps` | `true` applies the game's limit on containers per group. |
 | `maxPerGroup` | That limit for container types that don't set one. |
 | `limiters` | `true` applies the map's placement limiters, which cap the loot in a zone. |
@@ -148,7 +148,11 @@ In a raid with the Locked Gate condition, eight code printers stand around the B
 the container tags `Loot.Container.CodePrinter.A` to `D`, and a pool of `typePools` says what each prints: the code of its
 place. The game files say how long printing takes and that a printer works again 90 seconds after it was emptied. They don't
 say which printer gives which code, so ARES goes by the names: each code is named after a place, and the printers of that
-place give it.
+place give it. Players can't put items in a printer.
+
+Loot files of your own can leave a raid without printers, or without a code. The gate can't be opened then, and the raid's log
+has a warning that names the missing codes. Add the chance `Loot.Container.CodePrinter` to `loot-spawn.json` and the pools of
+the four tags to `loot-contents.json`, as in the files ARES comes with.
 
 ### Loose items
 
