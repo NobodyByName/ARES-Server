@@ -17,12 +17,16 @@ internal sealed record ArcFlameData(ImmutableArray<ArcFlameSet> Sets, ImmutableA
 /// <summary>
 /// Reads the flamethrowers of ARCs: the capabilities whose ability derives from the steam ability script. The flame's
 /// members come from the ability's class default along its archetype chain, the timing from every turret its state machine
-/// refers to (they must wind up and down alike and differ in their patterns), and the muzzle as a weapon's
-/// (see <see cref="TraceProjectileReader"/>).
+/// refers to (they must wind up and down alike and differ in their patterns), or from the one state machine without a
+/// pattern, and the muzzle as a weapon's (see <see cref="TraceProjectileReader"/>). A flame that does not store how it
+/// grows has its full radius from the start.
 /// </summary>
 internal sealed class ArcFlameReader
 {
     private const string SteamAbility = "USteamAbility";
+
+    // The script default of MaxNumTracesPerActivation.
+    private const int DefaultTraces = 1;
 
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
@@ -82,15 +86,21 @@ internal sealed class ArcFlameReader
             throw new UnsupportedCapabilityException("whether it works depends on parts other than its own");
         }
 
-        IReadOnlyList<PropertyBag> turrets = _stateMachines.ReadAll(machineClass);
+        IReadOnlyList<TimedStateMachine> machines = _stateMachines.ReadAll(machineClass);
         (double WindUp, double WindDown)[] timings =
         [
-            .. turrets.Select(turret => (ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindUpTime, 0), ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindDownTime, 0)))
-                .Distinct(),
+            .. machines.Select(machine => (ArcDamageModelReader.Number(machine.Values, TurretStateMachineReader.WindUpTime, 0),
+                ArcDamageModelReader.Number(machine.Values, TurretStateMachineReader.WindDownTime, 0))).Distinct(),
         ];
         if (timings.Length != 1)
         {
-            throw new UnsupportedCapabilityException($"{machineClass.Path} refers to turrets with {timings.Length} different timings");
+            throw new UnsupportedCapabilityException($"{machineClass.Path} refers to state machines with {timings.Length} different timings");
+        }
+
+        bool turret = machines[0].IsTurret;
+        if (machines.Any(machine => machine.IsTurret != turret) || (!turret && machines.Count > 1))
+        {
+            throw new UnsupportedCapabilityException($"{machineClass.Path} chooses between state machines that are not all turrets");
         }
 
         ExportRef defaults = ArcBlueprints.ClassDefault(abilityClass);
@@ -101,7 +111,9 @@ internal sealed class ArcFlameReader
             throw new UnsupportedCapabilityException($"{abilityClass.Path} has no effect");
         }
 
-        PropertyBag gap = Required<PropertyBag>("TimeBetweenActivations");
+        PropertyBag? gap = turret ? Required<PropertyBag>("TimeBetweenActivations") : null;
+        double radius = Number("SteamRadius");
+        bool grows = ability.Contains("SteamStartRadius") || ability.Contains("TimeToReachFullRadius");
         string socket = Required<string>("MuzzleSocketName");
         (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style = _weapons.Style(_blueprints.Export(capability.ArcClass));
         return new ArcFlame(
@@ -114,7 +126,8 @@ internal sealed class ArcFlameReader
             timings[0].WindUp,
             timings[0].WindDown,
             [
-                .. turrets.Select(turret => TraceProjectileReader.Pattern(turret.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null)))
+                .. machines.Where(machine => machine.IsTurret)
+                    .Select(machine => TraceProjectileReader.Pattern(machine.Values.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null)))
                     .OrderBy(pattern => pattern.DesiredPatternDuration),
             ],
             abilityClass.Path,
@@ -122,21 +135,22 @@ internal sealed class ArcFlameReader
             Number("Duration"),
             Bound("LowerBound"),
             Bound("UpperBound"),
+            ability.Get("bCancelWhenTargetIsOutOfRange", true),
             Number("SteamRange"),
-            Number("SteamRadius"),
-            Number("SteamStartRadius"),
-            Number("TimeToReachFullRadius"),
+            radius,
+            grows ? Number("SteamStartRadius") : radius,
+            grows ? Number("TimeToReachFullRadius") : 0,
             ability.Get("bIsSteamAffectedByGravity", false) ? Number("GravityScale") : 0,
             Number("EffectAverageTravelSpeed"),
-            Required<int>("MaxNumTracesPerActivation"),
-            Number("LineTraceStartOffset"),
+            ability.Get("MaxNumTracesPerActivation", DefaultTraces),
+            ArcDamageModelReader.Number(ability, "LineTraceStartOffset", 0),
             [.. capability.PartIds.Select(part => TraceProjectileReader.Muzzle(model, part, socket, style))]);
 
-        // The members' script defaults are not known, so each must be stored.
+        // The other members' script defaults are not known, so each must be stored.
         T Required<T>(string member) => ability.Contains(member) ? ability.Get<T>(member) : throw new UnsupportedCapabilityException($"{abilityClass.Path} stores no {member}");
 
         double Number(string member) => ability.Contains(member) ? ArcDamageModelReader.Number(ability, member, 0) : throw new UnsupportedCapabilityException($"{abilityClass.Path} stores no {member}");
 
-        double Bound(string side) => ArcDamageModelReader.Number(gap.Get<PropertyBag>(side), "Value", 0);
+        double Bound(string side) => gap is null ? 0 : ArcDamageModelReader.Number(gap.Get<PropertyBag>(side), "Value", 0);
     }
 }

@@ -13,7 +13,7 @@ public sealed class FireflyArcTests
     public void Its_name_finds_it_and_it_has_two_flame_patterns()
     {
         Assert.Same(FireflyArc.Class, Arcs.Find("firefly"));
-        Assert.Equal([52, 100], Arcs.Firefly.Flamethrower!.Patterns.Select(pattern => pattern.Entry.Levels[0]));
+        Assert.Equal([52, 100], Arcs.Firefly.Flamethrower!.Patterns.Select(pattern => pattern.Entry!.Levels[0]));
         Assert.Equal((6, 8), (Arcs.Firefly.Blackboard.TransformSlot, Arcs.Firefly.Blackboard.CombatRecordSlot));
     }
 

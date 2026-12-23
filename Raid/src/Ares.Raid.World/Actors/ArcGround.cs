@@ -34,6 +34,9 @@ internal abstract class ArcGround
     /// <summary>Where it faces, when its body's rotation does not tell (<see cref="ArcClass.FacingPartId"/>); null when it does.</summary>
     public virtual Rotator? Facing => null;
 
+    /// <summary>How its body is turned, for one that rolls over; null for any other.</summary>
+    public virtual Quaternion? Attitude => null;
+
     /// <summary>Where it sees from and a point on the line it looks along, when its body does not tell; null when it does.</summary>
     public virtual (Vector3D Eye, Vector3D Gaze)? Sight => null;
 

@@ -10,7 +10,7 @@
 - [Bullet force](#bullet-force): how hard your bullets push them
 
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets and Sentinels
-shoot. The others don't: a Firefly [burns](#flamethrower), a Pop [blows itself up](#self-destruct) and a Snitch
+shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct) and a Snitch
 [calls others in](#calling-others-in).
 
 ## Shooting
@@ -62,9 +62,11 @@ Raid logs each burst as a `raid_arc_shot` event, with the shots aimed right at w
 
 ## Flamethrower
 
-`flame` in `arcs/firefly.json` sets when a Firefly uses its flamethrower and how it aims. The flames (length, reach, width)
+`flame` in `arcs/firefly.json` and `arcs/fireball.json` sets when each uses its flamethrower and how it aims. The flames (length, reach, width)
 and the burn come from the game data. Whoever stands in a flame burns, its target or not, and goes on burning for a moment
 after they get out of it. Walls stop flames.
+
+A Fireball stops beside its target, opens its armor and throws one long flame, which ends when its target gets out of range.
 
 **To make Fireflies easier to fight:** lower `aim.turnRate`, or raise `start.reengageSeconds`.
 
@@ -77,6 +79,7 @@ after they get out of it. Walls stop flames.
 | `start.maxTiltDegrees` | Doesn't start an attack while tilted more than this. |
 | `timing.windUpExtraSeconds`, `timing.windDownExtraSeconds` | Added to the flamethrower's wind-up and wind-down. |
 | `timing.hitDelaySeconds` | Time from the start of a flame until it can burn anyone. |
+| `timing.sightLossSeconds` | Stops the attack once it has not seen its target for this long. Left out: never. |
 | `aim.height` | Height above the target's feet it aims at. |
 | `aim.turnRate` | How fast the flame follows its target, in degrees per second. An estimate. |
 | `aim.stampPerSecond` | Technical: rate of the turret aim's time stamp. Leave it. |

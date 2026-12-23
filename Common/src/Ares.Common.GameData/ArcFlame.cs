@@ -19,12 +19,13 @@ public sealed record ArcFlameSet(string ArcClass, IReadOnlyList<ArcFlame> Flames
 /// <param name="StateMachineClass">Class path of the capability's state machine.</param>
 /// <param name="WindUpSeconds">Time from the state machine's wind-up to its pattern (<c>WindUpTime</c>).</param>
 /// <param name="WindDownSeconds">Time from the pattern's end to its stop (<c>WindDownTime</c>).</param>
-/// <param name="Patterns">The activation patterns it chooses from, the shortest first.</param>
+/// <param name="Patterns">The activation patterns it chooses from, the shortest first; none when it throws a single flame.</param>
 /// <param name="AbilityClass">Class path of the ability an activation runs.</param>
 /// <param name="DamageEffect">Class path of the gameplay effect the flame applies to who it touches (<c>SteamEffect</c>).</param>
 /// <param name="DurationSeconds">How long the last flame of a pattern lasts (<c>Duration</c>).</param>
 /// <param name="MinGapSeconds">Shortest time a flame ends before the next one (<c>TimeBetweenActivations</c>).</param>
 /// <param name="MaxGapSeconds">Longest time a flame ends before the next one.</param>
+/// <param name="EndsOutOfRange">Whether a flame ends once its target is farther than its range (<c>bCancelWhenTargetIsOutOfRange</c>).</param>
 /// <param name="Range">How far a flame reaches (<c>SteamRange</c>).</param>
 /// <param name="Radius">A flame's radius once it has grown (<c>SteamRadius</c>).</param>
 /// <param name="StartRadius">A flame's radius at the barrel (<c>SteamStartRadius</c>).</param>
@@ -49,6 +50,7 @@ public sealed record ArcFlame(
     double DurationSeconds,
     double MinGapSeconds,
     double MaxGapSeconds,
+    bool EndsOutOfRange,
     double Range,
     double Radius,
     double StartRadius,

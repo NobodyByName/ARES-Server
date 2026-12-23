@@ -19,6 +19,10 @@ internal sealed class ArcFlameControl
     // Shortest a flame burns, in seconds.
     private const double MinFlameSeconds = 0.25;
 
+    // How long a flame that ends out of range burns at least, and how long its target must be out of range first (seconds; the game's own).
+    private const double MinCancelSeconds = 0.5;
+    private const double OutOfRangeSeconds = 0.1;
+
     private readonly ArcFlamethrower _states;
     private readonly ArcFireLog _log;
     private readonly double _worldStart;
@@ -42,6 +46,8 @@ internal sealed class ArcFlameControl
     private bool _reachedNow;
     private int _flames;
     private double _flameEndsAt;
+    private double _inRangeAt;
+    private double _seenAt;
     private Vector3D _startLocation;
 
     // The state it winds down in: the cool-down, or the interrupted state.
@@ -94,6 +100,9 @@ internal sealed class ArcFlameControl
     /// <summary>Whether the operator asked for a pattern that has not started yet.</summary>
     public bool ForcePending { get; set; }
 
+    /// <summary>Whether it would start now, if its ARC were steady.</summary>
+    public bool Ready { get; private set; }
+
     /// <summary>The number of the flame burning now, counted from 1 over the ARC's life; 0 while none burns.</summary>
     public int FlameId { get; private set; }
 
@@ -122,12 +131,22 @@ internal sealed class ArcFlameControl
             return Halt(now);
         }
 
-        if (FlameId != 0 && now >= _flameEndsAt)
+        if (!Flame.EndsOutOfRange || !(distance > Flame.Range))
+        {
+            _inRangeAt = now;
+        }
+
+        if (situation.TargetVisible)
+        {
+            _seenAt = now;
+        }
+
+        if (FlameId != 0 && (now >= _flameEndsAt || (now - FlameStartedAt >= MinCancelSeconds && now - _inRangeAt > OutOfRangeSeconds)))
         {
             Extinguish();
         }
 
-        if (Phase is ArcFirePhase.Starting or ArcFirePhase.WindingUp or ArcFirePhase.Firing or ArcFirePhase.PatternEnded && Interruption(situation) is { } interruption)
+        if (Phase is ArcFirePhase.Starting or ArcFirePhase.WindingUp or ArcFirePhase.Firing or ArcFirePhase.PatternEnded && Interruption(now, situation) is { } interruption)
         {
             return Interrupt(now, interruption);
         }
@@ -139,8 +158,9 @@ internal sealed class ArcFlameControl
                 TryStart(now, situation, distance);
                 return null;
             case ArcFirePhase.Starting:
-                States(now, State(_entered ? states.Windup : _states.Patterns[_pattern].Entry));
-                Phase = _entered ? ArcFirePhase.WindingUp : ArcFirePhase.Starting;
+                CapabilityStatePath? entry = _entered ? null : _states.Patterns[_pattern].Entry;
+                States(now, State(entry ?? states.Windup));
+                Phase = entry is null ? ArcFirePhase.WindingUp : ArcFirePhase.Starting;
                 _entered = true;
                 return null;
             case ArcFirePhase.WindingUp:
@@ -204,18 +224,24 @@ internal sealed class ArcFlameControl
     private void TryStart(double now, ArcFireSituation situation, double distance)
     {
         bool forced = ForcePending;
-        ForcePending = false;
+        (ForcePending, Ready) = (false, false);
         if (!situation.Armed || situation.Target == 0 || situation.Alertness != ArcAiState.Combat || situation.TargetFeet is not { } feet)
         {
             return;
         }
 
-        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || !situation.Steady || distance > Profile.MaxDistance))
+        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || distance > Profile.MaxDistance))
         {
             return;
         }
 
-        _pattern = _ranInCombat ? 0 : Math.Min(_states.Patterns.Count, Flame.Patterns.Count) - 1;
+        if (!forced && !situation.Steady)
+        {
+            Ready = true;
+            return;
+        }
+
+        _pattern = _ranInCombat ? 0 : Math.Max(Math.Min(_states.Patterns.Count, Flame.Patterns.Count) - 1, 0);
         (Target, Forced, Phase, _startedAt, _distance, _ranInCombat, _entered) = (situation.Target, forced, ArcFirePhase.Starting, now, distance, true, false);
         (_delays, _activation, _shot, _reached, _waitDue, _reachedNow) = (null, null, 0, 0, false, false);
         _phaseAt = now;
@@ -228,6 +254,16 @@ internal sealed class ArcFlameControl
     {
         if (now - _phaseAt < Flame.WindUpSeconds + Profile.WindUpExtraSeconds)
         {
+            return;
+        }
+
+        if (Flame.Patterns.Count == 0)
+        {
+            // A single flame, right away.
+            _delays = [0];
+            Restamp(now);
+            States(now, State(states.Ready));
+            (Phase, _lastShotAt) = (ArcFirePhase.Firing, now);
             return;
         }
 
@@ -285,14 +321,26 @@ internal sealed class ArcFlameControl
             : Math.Max(delays[_shot] - Between(Flame.MinGapSeconds, Flame.MaxGapSeconds), MinFlameSeconds));
     }
 
-    private string? Interruption(ArcFireSituation situation)
+    private string? Interruption(double now, ArcFireSituation situation)
     {
         if (!situation.Armed)
         {
             return "weapon";
         }
 
-        return situation.Alertness != ArcAiState.Combat || situation.Target != Target ? "target" : null;
+        if (situation.Alertness != ArcAiState.Combat || situation.Target != Target)
+        {
+            return "target";
+        }
+
+        return !Forced && Profile.SightLossSeconds is { } most && now - Math.Max(_seenAt, _startedAt) > most ? "sight" : null;
+    }
+
+    // The state it winds down in when cut short.
+    private CapabilityStatePath CutShort()
+    {
+        FlamePatternStates pattern = _states.Patterns[_pattern];
+        return Phase == ArcFirePhase.PatternEnded ? pattern.EndInterrupted ?? pattern.States.Cooldown : pattern.States.Interrupted;
     }
 
     // Cut short: the flame goes out, the reset event and the interrupted state (the cool-down once the pattern had ended),
@@ -300,8 +348,7 @@ internal sealed class ArcFlameControl
     private ArcPatternSummary Interrupt(double now, string interruption)
     {
         Extinguish();
-        TurretStates states = _states.Patterns[_pattern].States;
-        _winding = Phase == ArcFirePhase.PatternEnded ? states.Cooldown : states.Interrupted;
+        _winding = CutShort();
         CapabilityEvent reset = Event(CapabilityEventType.Reset, 0);
         States(now, State(_winding));
         Events(now, reset);
@@ -321,7 +368,7 @@ internal sealed class ArcFlameControl
 
         TurretStates states = _states.Patterns[_pattern].States;
         CapabilityEvent reset = Event(CapabilityEventType.Reset, 0);
-        CapabilityStateChange interrupted = State(Phase == ArcFirePhase.PatternEnded ? states.Cooldown : states.Interrupted);
+        CapabilityStateChange interrupted = State(CutShort());
         CapabilityEvent stop = Event(CapabilityEventType.Stop, 0);
         States(now, interrupted, State(states.Idle));
         Events(now, reset, stop);

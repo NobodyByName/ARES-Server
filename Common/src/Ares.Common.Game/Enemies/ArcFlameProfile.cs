@@ -36,4 +36,8 @@ public sealed record ArcFlameProfile(
     double AimStampPerSecond,
     double TargetRadius,
     double TargetHalfHeight,
-    double ShieldBypass);
+    double ShieldBypass)
+{
+    /// <summary>How long its target must be out of sight to cut a pattern short, in seconds; null when that never does.</summary>
+    public double? SightLossSeconds { get; init; }
+}

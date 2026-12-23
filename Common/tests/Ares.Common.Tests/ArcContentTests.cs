@@ -30,12 +30,12 @@ public sealed class ArcContentTests : IDisposable
         AresContent content = ShippedContent.Value;
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
-        // Each either flies and shoots, burns or calls others in, rolls and blows itself up, or stands and shoots.
+        // Each either flies and shoots, burns or calls others in, rolls and blows itself up or burns, or stands and shoots.
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch], content.ArcMovement.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel], content.ArcShooting.Keys);
-        Assert.Equal([Arcs.Firefly], content.ArcFlame.Keys);
+        Assert.Equal([Arcs.Firefly, Arcs.Fireball], content.ArcFlame.Keys);
         Assert.Equal([Arcs.Snitch], content.ArcReinforcement.Keys);
-        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel], content.ArcGround.Keys);
+        Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball], content.ArcGround.Keys);
         Assert.Equal([Arcs.Pop], content.ArcSelfDestruct.Keys);
         Assert.Equal(Arcs.All, content.ArcAwareness.Keys);
         Assert.Equal(Arcs.All.OrderBy(arc => arc.Name, StringComparer.Ordinal), content.ArcDamage.Arcs.Keys.OrderBy(arc => arc.Name, StringComparer.Ordinal));

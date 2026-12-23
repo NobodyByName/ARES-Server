@@ -46,6 +46,9 @@ internal sealed class ArcRolling : ArcGround
     /// <inheritdoc/>
     public override bool Lost => Ball.Lost;
 
+    /// <inheritdoc/>
+    public override Quaternion? Attitude => Ball.Rotation;
+
     /// <summary>Where its head faces: the ball's rotation turns with every metre it rolls.</summary>
     public override Rotator? Facing => Ball.Head;
 

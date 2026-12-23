@@ -6,6 +6,11 @@ using Ares.Structs.Core.Assets;
 
 namespace Ares.GameDataExtract.Enemies;
 
+/// <summary>A state machine that winds up before it activates its ability, and down after.</summary>
+/// <param name="Values">Its values.</param>
+/// <param name="IsTurret">Whether it is a turret, which activates its ability in a pattern; else it activates it once.</param>
+internal sealed record TimedStateMachine(PropertyBag Values, bool IsTurret);
+
 /// <summary>
 /// Reads the turret settings of a capability's state machine. The capability's Blueprint state machine is a graph of
 /// referenced state machines (Blueprints deriving from the capability state machine script), each with a template that
@@ -63,31 +68,33 @@ internal sealed class TurretStateMachineReader
     }
 
     /// <summary>
-    /// The values of every turret state machine <paramref name="machineClass"/> refers to, for a graph that chooses between
-    /// several, each as <see cref="Read"/> gives them.
+    /// The values of every state machine that winds up and down <paramref name="machineClass"/> refers to, for a graph that
+    /// chooses between several, each as <see cref="Read"/> gives them. One that is no turret activates its ability once.
     /// </summary>
-    /// <exception cref="UnsupportedCapabilityException">The class refers to no turret state machine.</exception>
-    public IReadOnlyList<PropertyBag> ReadAll(ExportRef machineClass)
+    /// <exception cref="UnsupportedCapabilityException">The class refers to no such state machine.</exception>
+    public IReadOnlyList<TimedStateMachine> ReadAll(ExportRef machineClass)
     {
-        PropertyBag[] turrets =
+        TimedStateMachine[] machines =
         [
             .. machineClass.Package.ChildrenOf(machineClass.Export.Index).Select(export => new ExportRef(machineClass.Package, export))
-                .Where(IsTurret).Select(_blueprints.ScriptMembers),
+                .Select(Timed).OfType<TimedStateMachine>(),
         ];
-        return turrets.Length > 0 ? turrets : throw new UnsupportedCapabilityException($"{machineClass.Path} refers to no turret state machine");
+        return machines.Length > 0 ? machines : throw new UnsupportedCapabilityException($"{machineClass.Path} refers to no state machine that winds up and down");
     }
 
-    private bool IsTurret(ExportRef template)
+    private TimedStateMachine? Timed(ExportRef template)
     {
         if (_sources.Packages.Resolve(template.Package, template.Export.Class) is not { } type || !type.Package.Name.StartsWith("/Game/", StringComparison.Ordinal)
             || _sources.Layouts.NameOf(_blueprints.ScriptClass(type), "U") is not { } script || !_sources.Derives(script, CapabilityStateMachine))
         {
-            return false;
+            return null;
         }
 
         StructSchema schema = _sources.ChainOf(template);
         HashSet<string?> declared = [.. Enumerable.Range(0, schema.ChainLength).Select(i => schema.At(i).Field?.Name)];
-        return s_members.All(declared.Contains);
+        return declared.Contains(WindUpTime) && declared.Contains(WindDownTime)
+            ? new TimedStateMachine(_blueprints.ScriptMembers(template), s_members.All(declared.Contains))
+            : null;
     }
 
     /// <summary>The template of the one referenced state machine the graph of <paramref name="machineClass"/> starts in.</summary>

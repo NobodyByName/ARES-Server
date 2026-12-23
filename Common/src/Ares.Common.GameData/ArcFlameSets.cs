@@ -68,7 +68,7 @@ public sealed class ArcFlameSets
             && double.IsFinite(flame.Range) && flame.Range > 2 * flame.Radius
             && double.IsFinite(flame.TravelSpeed) && flame.TravelSpeed > 0
             && double.IsFinite(flame.TraceStartOffset)
-            && flame is { MaxTraces: > 0, Patterns.Count: > 0 }
+            && flame.MaxTraces > 0
             && flame.Patterns.All(pattern => pattern is { Kind: ArcActivationPatternKind.Procedural, TimeBetweenActivations: > 0, DesiredPatternDuration: >= 0 }
                 && double.IsFinite(pattern.TimeBetweenActivations) && double.IsFinite(pattern.DesiredPatternDuration));
         if (!valid)

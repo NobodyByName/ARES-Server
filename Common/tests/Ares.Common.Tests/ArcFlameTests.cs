@@ -3,6 +3,7 @@ using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Common.Tests;
@@ -32,17 +33,33 @@ public sealed class ArcFlameTests
         Assert.Equal(data.ArcSpawnCosts[Arcs.Wasp.Class.Class], data.ArcSpawnCosts[Arcs.Firefly.Class.Class]);
     }
 
+    [RealDataFact]
+    public void The_fireball_throws_a_single_flame_that_ends_when_its_target_leaves()
+    {
+        ArcFlame flame = Assert.Single(RealGameData.Data.ArcFlames.ByClass[Arcs.Fireball.Class.Class].Flames);
+        Assert.Equal((Arcs.Fireball.Flamethrower!.StateMachineClass, Arcs.Fireball.Flamethrower.AbilityClass), (flame.StateMachineClass, flame.AbilityClass));
+        Assert.Equal(GameNames.BurningEffects.Fire, flame.DamageEffect);
+        Assert.Empty(flame.Patterns);
+        Assert.Equal((1.0, 0.5, 20.0, true), (flame.WindUpSeconds, flame.WindDownSeconds, flame.DurationSeconds, flame.EndsOutOfRange));
+        Assert.Equal((600.0, 150.0, 150.0, 2000.0, 1), (flame.Range, flame.Radius, flame.StartRadius, flame.TravelSpeed, flame.MaxTraces));
+        Assert.Contains(FireballArc.LeftArmPartId, flame.PartIds);
+        Assert.False(Assert.Single(RealGameData.Data.ArcFlames.ByClass[Arcs.Firefly.Class.Class].Flames).EndsOutOfRange);
+    }
+
     [Fact]
     public void A_flame_out_of_range_or_of_an_unknown_part_is_refused()
     {
         ArcFlame flame = new(0, "Primary", [1], 0.5, true, "/Game/CSM.CSM_C", 1, 1.5, [new ArcActivationPattern(ArcActivationPatternKind.Procedural, 3, 1.2, 0.2, 3.2, true, default)],
-            "/Game/GA.GA_C", "/Game/GE.GE_C", 4, 0.7, 0.9, 1200, 45, 1, 0.8, 0.25, 1200, 4, -50, [new ArcMuzzle(1, "Barrel", new Transform(Quaternion.Identity, new Vector3D(50, 0, -35), Vector3D.One))]);
+            "/Game/GA.GA_C", "/Game/GE.GE_C", 4, 0.7, 0.9, false, 1200, 45, 1, 0.8, 0.25, 1200, 4, -50, [new ArcMuzzle(1, "Barrel", new Transform(Quaternion.Identity, new Vector3D(50, 0, -35), Vector3D.One))]);
         ArcDamageModel arc = ArcDamageCalculatorTests.Wasp;
         ArcDamageModels damage = new SyntheticGameData().With(content => content with { ArcDamageModels = [arc] }).Build().ArcDamage;
 
         Assert.Same(flame, new ArcFlameSets([new ArcFlameSet(arc.ArcClass, [flame])], damage).ByClass[arc.ArcClass].Flames[0]);
+        // One without a pattern throws a single flame.
+        ArcFlame single = flame with { Patterns = [] };
+        Assert.Same(single, new ArcFlameSets([new ArcFlameSet(arc.ArcClass, [single])], damage).ByClass[arc.ArcClass].Flames[0]);
         Assert.All(
-            (ArcFlame[])[flame with { PartIds = [2] }, flame with { Range = 80 }, flame with { TravelSpeed = 0 }, flame with { Patterns = [] }, flame with { MinGapSeconds = 1 }],
+            (ArcFlame[])[flame with { PartIds = [2] }, flame with { Range = 80 }, flame with { TravelSpeed = 0 }, flame with { MaxTraces = 0 }, flame with { MinGapSeconds = 1 }],
             wrong => Assert.Throws<GameDataException>(() => new ArcFlameSets([new ArcFlameSet(arc.ArcClass, [wrong])], damage)));
     }
 }

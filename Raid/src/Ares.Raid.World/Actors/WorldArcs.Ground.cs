@@ -1,3 +1,4 @@
+using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
@@ -43,9 +44,9 @@ public sealed partial class WorldArcs
     // Moves an ARC that does not fly on; a dead one's wreck piece follows it until it lies still.
     private void MoveGround(WorldArc arc, ArcMotion motion, ArcGround ground, ArcPerception perception, double now)
     {
-        if (!IsWreck(arc))
+        if (motion.Animator is { } animator)
         {
-            motion.Animator?.Update(now, perception.Alertness);
+            Animate(arc, animator, motion, ground, perception, now);
         }
 
         ground.Advance(now, perception, HoldsStill(motion));
@@ -70,9 +71,32 @@ public sealed partial class WorldArcs
         motion.WreckSettled = ground.AtRest;
     }
 
-    // Whether what an ARC does keeps it where it is.
+    // A ball opens the half that faces its target while it burns, and closes afterwards or when it dies.
+    private void Animate(WorldArc arc, ArcAnimator animator, ArcMotion motion, ArcGround ground, ArcPerception perception, double now)
+    {
+        bool dead = IsWreck(arc);
+        if (!dead)
+        {
+            animator.Update(now, perception.Alertness);
+        }
+
+        if (dead || motion.Flame is not { Control.Phase: not ArcFirePhase.Idle })
+        {
+            animator.Close();
+        }
+        else if (ground.Attitude is { } turned)
+        {
+            Vector3 along = Vector3.Transform(Vector3.UnitX, new System.Numerics.Quaternion((float)turned.X, (float)turned.Y, (float)turned.Z, (float)turned.W));
+            Vector3 up = Vector3.Transform(Vector3.UnitZ, new System.Numerics.Quaternion((float)turned.X, (float)turned.Y, (float)turned.Z, (float)turned.W));
+            Vector3D at = ground.Pose.Location;
+            Vector3D target = perception.TargetLocation ?? perception.LastKnownLocation ?? at;
+            animator.Open(up.Z >= 0, ((target.X - at.X) * along.X) + ((target.Y - at.Y) * along.Y) >= 0);
+        }
+    }
+
+    // Whether what an ARC does keeps it where it is; one on the ground also stops to use its flamethrower.
     private static bool HoldsStill(ArcMotion motion) => motion.Fire is { Phase: not ArcFirePhase.Idle } || motion.Flame is { Control.Phase: not ArcFirePhase.Idle }
-        || motion.Caller is { HoldsStill: true } || motion.SelfDestruct is { HoldsStill: true };
+        || motion is { Ground: not null, Flame.Control.Ready: true } || motion.Caller is { HoldsStill: true } || motion.SelfDestruct is { HoldsStill: true };
 
     // The variables of an ARC's blackboard that not every ARC fills the same way, by slot; null when it has none.
     private Dictionary<int, IReadOnlyList<PendulumValue>>? Own(WorldArc arc)

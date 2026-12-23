@@ -19,11 +19,12 @@ internal sealed record ArcFlameStartDocument(
     [property: JsonPropertyName("maxDistance")] double MaxDistance,
     [property: JsonPropertyName("maxTiltDegrees")] double MaxTiltDegrees);
 
-/// <summary>Time added to the flamethrower's own wind-up and wind-down, and until a flame can touch anyone.</summary>
+/// <summary>Time added to the flamethrower's own wind-up and wind-down, until a flame can touch anyone, and out of sight that cuts a pattern short.</summary>
 internal sealed record ArcFlameTimingDocument(
     [property: JsonPropertyName("windUpExtraSeconds")] double WindUpExtraSeconds,
     [property: JsonPropertyName("windDownExtraSeconds")] double WindDownExtraSeconds,
-    [property: JsonPropertyName("hitDelaySeconds")] double HitDelaySeconds);
+    [property: JsonPropertyName("hitDelaySeconds")] double HitDelaySeconds,
+    [property: JsonPropertyName("sightLossSeconds")] double? SightLossSeconds = null);
 
 /// <summary>Where an ARC aims its flame and how fast the flame follows.</summary>
 internal sealed record ArcFlameAimDocument(
@@ -60,7 +61,7 @@ internal static class ArcFlameContent
         double[] values =
         [
             first.Min, first.Max, again.Min, again.Max, start.MaxDistance, start.MaxTiltDegrees, timing.WindUpExtraSeconds, timing.WindDownExtraSeconds, timing.HitDelaySeconds,
-            aim.Height, aim.TurnRate, aim.StampPerSecond, target.Radius, target.HalfHeight, burn.ShieldBypass,
+            aim.Height, aim.TurnRate, aim.StampPerSecond, target.Radius, target.HalfHeight, burn.ShieldBypass, timing.SightLossSeconds ?? 0,
         ];
         if (values.Any(value => !(value >= 0) || !double.IsFinite(value)) || first.Min > first.Max || again.Min > again.Max || start.MaxTiltDegrees > MaxAngle)
         {
@@ -68,6 +69,9 @@ internal static class ArcFlameContent
         }
 
         return new ArcFlameProfile(first.Min, first.Max, again.Min, again.Max, start.SightRequired, start.MaxDistance, start.MaxTiltDegrees, timing.WindUpExtraSeconds,
-            timing.WindDownExtraSeconds, timing.HitDelaySeconds, aim.Height, aim.TurnRate, aim.StampPerSecond, target.Radius, target.HalfHeight, burn.ShieldBypass);
+            timing.WindDownExtraSeconds, timing.HitDelaySeconds, aim.Height, aim.TurnRate, aim.StampPerSecond, target.Radius, target.HalfHeight, burn.ShieldBypass)
+        {
+            SightLossSeconds = timing.SightLossSeconds,
+        };
     }
 }

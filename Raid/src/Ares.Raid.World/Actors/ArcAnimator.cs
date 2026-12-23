@@ -5,7 +5,7 @@ namespace Ares.Raid.World.Actors;
 
 /// <summary>
 /// The animations one ARC's clients are told to play (<see cref="ArcAnimationSet"/>): those its alertness plays, and the
-/// ball of a rolling ARC, which folds while it is alerted.
+/// ball of a rolling ARC, which folds while it is alerted or for a moment then, and may open for an attack.
 /// </summary>
 /// <param name="set">The animations of its class.</param>
 public sealed class ArcAnimator(ArcAnimationSet set)
@@ -15,7 +15,10 @@ public sealed class ArcAnimator(ArcAnimationSet set)
 
     private readonly ArcAnimation[] _animations = [.. ArcAnimations.Unplayed(set.Count).Animations];
     private int _alertness = ArcAiState.Idle;
-    private double _changedAt;
+    private double _changedAt = double.NegativeInfinity;
+
+    // The animation that opened its ball, while it is open.
+    private int? _opened;
 
     /// <summary>The variable's slot in the ARC's blackboard.</summary>
     public int Slot => set.Slot;
@@ -40,10 +43,49 @@ public sealed class ArcAnimator(ArcAnimationSet set)
             _alertness = alertness;
         }
 
-        if (set.Fold is { } fold && now - _changedAt >= FoldSeconds)
+        if (set.Fold is not { } fold)
+        {
+            return;
+        }
+
+        if (set.FoldedSeconds is { } folded)
+        {
+            // It closes the moment it is alerted, and opens again after a while.
+            Fold(fold, alertness != ArcAiState.Idle && now - _changedAt < folded);
+        }
+        else if (now - _changedAt >= FoldSeconds)
         {
             Fold(fold, alertness != ArcAiState.Idle);
         }
+    }
+
+    /// <summary>Opens its ball for an attack, the half that faces its target; one already open stays as it is.</summary>
+    /// <param name="upright">Whether the ball's Z axis points up.</param>
+    /// <param name="alongX">Whether its target is on the side of the ball's X axis.</param>
+    public void Open(bool upright, bool alongX)
+    {
+        if (set.Opening is not { } opening || _opened is not null)
+        {
+            return;
+        }
+
+        int half = opening.Facing(upright, alongX);
+        _opened = half;
+        Play(half, ArcAnimationPlayMode.Forward, false);
+        Play(opening.Weapons, ArcAnimationPlayMode.Forward, false);
+    }
+
+    /// <summary>Closes its ball after an attack, or when it dies.</summary>
+    public void Close()
+    {
+        if (set.Opening is not { } opening || _opened is not { } half)
+        {
+            return;
+        }
+
+        _opened = null;
+        Play(half, ArcAnimationPlayMode.Backward, false);
+        Play(opening.Weapons, ArcAnimationPlayMode.Backward, false);
     }
 
     // An ARC that starts to fight at once was alert on its way there.

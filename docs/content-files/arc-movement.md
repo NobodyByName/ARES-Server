@@ -249,7 +249,7 @@ Thrusters can be shot off. With too few left, the ARC falls.
 
 ## Rolling
 
-`rolling` in `arcs/pop.json`: how a ball rolls over the ground. It looks like a ball but moves like a wheel: it rolls about
+`rolling` in `arcs/pop.json` and `arcs/fireball.json`: how a ball rolls over the ground. It looks like a ball but moves like a wheel: it rolls about
 one axle, has to turn that axle to change direction, and leans into turns. ARES simulates it as a solid ball with friction,
 so bumps, slopes, steps and hits act on it by themselves. Idle, it rolls from place to place around where it spawned.
 In combat it chases its target, and close to it, leaps and [blows itself up](arc-combat.md#self-destruct). When it loses

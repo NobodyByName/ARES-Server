@@ -23,6 +23,9 @@ public sealed record ArcFlameHit(WorldArc Arc, ulong Target, ArcFlame Flame, Arc
 /// </summary>
 public sealed partial class WorldArcs
 {
+    // Fastest an ARC on the ground still rolls when it starts its flamethrower, in cm/s.
+    private const double RollingStartSpeed = 80;
+
     private readonly Dictionary<ArcClass, ulong> _flameAbilities = [];
     private readonly Dictionary<ArcClass, SourcedGameplayCue?> _flameCues = [];
 
@@ -144,7 +147,9 @@ public sealed partial class WorldArcs
             (feet, target) = player.Perceivable ? (player.Location, target) : (feet, 0UL);
         }
 
-        bool steady = motion.Hit is not { } hit || hit.Tilt <= control.Profile.MaxTiltDegrees;
+        bool steady = motion.Ground is { } ground
+            ? ArcRoutes.Distance(ground.Pose.Velocity, default) <= RollingStartSpeed
+            : motion.Hit is not { } hit || hit.Tilt <= control.Profile.MaxTiltDegrees;
         return new ArcFireSituation(!dead && FlamethrowerIntact(motion, control), dead, perception.Alertness, target, perception.TargetVisible, feet, steady);
     }
 
@@ -184,7 +189,7 @@ public sealed partial class WorldArcs
     // The barrel follows the target for as long as the flamethrower runs.
     private ArcTurretAim FlameAim(WorldArc arc, ArcFlameControl control)
     {
-        if (control.Phase == ArcFirePhase.Idle)
+        if (control.Phase == ArcFirePhase.Idle || arc.Class.Flamethrower is not { AimsItsParts: true })
         {
             return ArcTurretAim.None;
         }

@@ -19,4 +19,28 @@ public sealed record ArcAnimationSet(int Slot, int Count, IReadOnlyList<ArcAlert
 {
     /// <summary>The animation that closes a rolling ARC's ball, and played backward opens it again; null for an ARC that has none.</summary>
     public int? Fold { get; init; }
+
+    /// <summary>How long an alerted ball stays folded, in seconds, from the moment it is alerted; null for as long as it is alert.</summary>
+    public double? FoldedSeconds { get; init; }
+
+    /// <summary>The animations that open its ball for an attack; null for an ARC that does not open.</summary>
+    public ArcOpening? Opening { get; init; }
+}
+
+/// <summary>
+/// The animations that open a rolling ARC's ball: the half of its armor that faces its target opens, by whether the ball
+/// lies upright or upside down. Each plays forward to open the ball and backward to close it.
+/// </summary>
+/// <param name="UprightAhead">Upright, with its target on the side of its body's X axis.</param>
+/// <param name="UprightBehind">Upright, with its target on the other side.</param>
+/// <param name="InvertedAhead">Upside down, with its target on the side away from its body's X axis.</param>
+/// <param name="InvertedBehind">Upside down, with its target on the side of its body's X axis.</param>
+/// <param name="Weapons">Brings out its weapon, along with any of the others.</param>
+public sealed record ArcOpening(int UprightAhead, int UprightBehind, int InvertedAhead, int InvertedBehind, int Weapons)
+{
+    /// <summary>The animation that opens the half facing a target.</summary>
+    /// <param name="upright">Whether the ball's Z axis points up.</param>
+    /// <param name="alongX">Whether the target is on the side of the ball's X axis.</param>
+    /// <returns>The animation's index.</returns>
+    public int Facing(bool upright, bool alongX) => upright ? (alongX ? UprightAhead : UprightBehind) : alongX ? InvertedBehind : InvertedAhead;
 }
