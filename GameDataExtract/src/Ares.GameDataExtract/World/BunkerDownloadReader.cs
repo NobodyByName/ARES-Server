@@ -18,7 +18,7 @@ internal sealed class BunkerDownloadReader(MapRuleSources sources, ComponentRead
     private const int Digits = 4;
 
     private readonly List<BunkerDownloadPoint> _points = [];
-    private readonly HashSet<string> _tables = new(StringComparer.Ordinal);
+    private readonly HashSet<(string Table, double CooldownSeconds)> _enemies = [];
 
     /// <summary>Reads the consoles placed in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>
     /// <returns>Whether it has any.</returns>
@@ -31,9 +31,11 @@ internal sealed class BunkerDownloadReader(MapRuleSources sources, ComponentRead
             ExportRef sphere = Component(BunkerDownloadClasses.ProximitySphere);
             Transform placed = components.Scenes.WorldTransform(package, sphere.Export);
             double radius = components.Shape(package, sphere.Export, CollisionComponentKind.Sphere).Radius * Math.Abs(placed.Scale3D.X);
-            _tables.Add(BunkerEnemyTable.Name(sources, Component(BunkerDownloadClasses.EnemyComponent), BunkerDownloadClasses.EnemySequence));
+            ExportRef enemies = Component(BunkerDownloadClasses.EnemyComponent);
+            _enemies.Add((BunkerEnemyTable.Name(sources, enemies, BunkerDownloadClasses.EnemySequence),
+                sources.Members(enemies, BunkerDownloadClasses.EnemyCooldown).Get(BunkerDownloadClasses.EnemyCooldown, BunkerDownloadClasses.DefaultEnemyCooldownSeconds)));
             _points.Add(new BunkerDownloadPoint(cell.PackageName, actor.Name, Place(BunkerDownloadClasses.Root), DecimalRounding.Round(placed.Translation, Digits),
-                DecimalRounding.Round(radius, Digits), Place(BunkerDownloadClasses.EnemyLocation)));
+                DecimalRounding.Round(radius, Digits), Place(BunkerDownloadClasses.EnemyLocation), Place(BunkerDownloadClasses.StartComponent)));
             continue;
 
             ExportRef Component(string name) =>
@@ -49,11 +51,12 @@ internal sealed class BunkerDownloadReader(MapRuleSources sources, ComponentRead
     /// <exception cref="InvalidDataException">There is none, they bring different ARCs, or their Blueprint does not decode as expected.</exception>
     public BunkerDownloads Build()
     {
-        if (_tables.Count != 1)
+        if (_enemies.Count != 1)
         {
-            throw new InvalidDataException($"The bunker's {_points.Count} consoles bring ARCs of {_tables.Count} tables");
+            throw new InvalidDataException($"The bunker's {_points.Count} consoles bring ARCs in {_enemies.Count} ways");
         }
 
+        (string table, double cooldown) = _enemies.Single();
         string archetype = BunkerDownloadClasses.Console.Archetype;
         string name = archetype[(archetype.LastIndexOf('.') + 1)..];
         PropertyBag times = sources.Members(sources.Export(BunkerDownloadClasses.Package, "." + name), BunkerDownloadClasses.DownloadSeconds,
@@ -67,7 +70,8 @@ internal sealed class BunkerDownloadReader(MapRuleSources sources, ComponentRead
             times.Get(BunkerDownloadClasses.RebootAfterRetrievalSeconds, BunkerDownloadClasses.DefaultRebootAfterRetrievalSeconds),
             times.Get(BunkerDownloadClasses.RebootAfterFailureSeconds, BunkerDownloadClasses.DefaultRebootAfterFailureSeconds),
             noise?.Get(BunkerDownloadClasses.NoiseSeconds, BunkerDownloadClasses.DefaultNoiseSeconds) ?? BunkerDownloadClasses.DefaultNoiseSeconds,
-            _tables.Single(),
+            table,
+            cooldown,
             [.. _points.OrderBy(point => point.Cell, StringComparer.Ordinal).ThenBy(point => point.Actor, StringComparer.Ordinal)]);
 
         ExportRef Template(string component) => sources.Export(BunkerDownloadClasses.Package, $".{name}:{component}");

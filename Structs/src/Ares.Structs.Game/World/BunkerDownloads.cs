@@ -17,6 +17,7 @@ namespace Ares.Structs.Game.World;
 /// <param name="RebootAfterFailureSeconds">Seconds it reboots after a download that failed.</param>
 /// <param name="NoiseSeconds">Seconds ARCs hear a download, from its start.</param>
 /// <param name="EnemyTable">Name of the enemy group table of the ARCs a download brings (<see cref="Enemies.EnemyTable"/>).</param>
+/// <param name="EnemyCooldownSeconds">Seconds after a console brought ARCs before it brings any again.</param>
 /// <param name="Points">The consoles, ordered by level and actor name (ordinal).</param>
 public sealed record BunkerDownloads(
     BunkerInteraction Start,
@@ -27,6 +28,7 @@ public sealed record BunkerDownloads(
     double RebootAfterFailureSeconds,
     double NoiseSeconds,
     string EnemyTable,
+    double EnemyCooldownSeconds,
     ImmutableArray<BunkerDownloadPoint> Points);
 
 /// <summary>A console data is downloaded from.</summary>
@@ -36,7 +38,8 @@ public sealed record BunkerDownloads(
 /// <param name="Centre">Centre of the sphere someone has to stay in during a download.</param>
 /// <param name="Radius">Radius of that sphere, in centimetres.</param>
 /// <param name="EnemyLocation">Where the ARCs a download brings come to.</param>
-public sealed record BunkerDownloadPoint(string Cell, string Actor, Vector3D Location, Vector3D Centre, double Radius, Vector3D EnemyLocation);
+/// <param name="InteractionLocation">Where its interactions are, which a player has to be near.</param>
+public sealed record BunkerDownloadPoint(string Cell, string Actor, Vector3D Location, Vector3D Centre, double Radius, Vector3D EnemyLocation, Vector3D InteractionLocation);
 
 /// <summary>State of a console (<c>EDownloadInteractionProximityState</c>).</summary>
 public enum BunkerDownloadState
@@ -86,6 +89,12 @@ public static class BunkerDownloadClasses
 
     /// <summary><c>USpawnEnemySequenceComponent.SneakyReinforcementSpawn</c>: the class that brings them.</summary>
     public const string EnemySequence = "SneakyReinforcementSpawn";
+
+    /// <summary><c>USpawnEnemySequenceAbstractComponent.SpawnSequenceActivationCooldown</c>, from when it last brought ARCs.</summary>
+    public const string EnemyCooldown = "SpawnSequenceActivationCooldown";
+
+    /// <summary><c>USpawnEnemySequenceAbstractComponent.SpawnSequenceActivationCooldown</c> when nothing sets it.</summary>
+    public const double DefaultEnemyCooldownSeconds = 120;
 
     /// <summary><c>ADownloadInteractionProximityItem.DownloadDuration</c>.</summary>
     public const string DownloadSeconds = "DownloadDuration";

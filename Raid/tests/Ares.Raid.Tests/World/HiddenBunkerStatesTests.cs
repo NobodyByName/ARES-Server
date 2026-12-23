@@ -23,7 +23,7 @@ public sealed class HiddenBunkerStatesTests
         [
             .. from direction in Enum.GetValues<BunkerDirection>()
                from place in Enumerable.Range(0, 3)
-               select new BunkerAntennaSpot(Cell, $"{direction}_{place}", direction, new Vector3D((int)direction, place, 0), default),
+               select new BunkerAntennaSpot(Cell, $"{direction}_{place}", direction, new Vector3D((int)direction, place, 0), default, default),
         ],
         BunkerDownloadStatesTests.Downloads);
 
@@ -167,7 +167,7 @@ public sealed class HiddenBunkerStatesTests
     [InlineData(180, -500, 500)]
     public void A_place_beside_an_antenna_turns_with_it(double yaw, double x, double y)
     {
-        BunkerAntennaSpot spot = new(Cell, "Spot", BunkerDirection.North, new Vector3D(1000, 2000, 300), new Rotator(0, yaw, 0));
+        BunkerAntennaSpot spot = new(Cell, "Spot", BunkerDirection.North, new Vector3D(1000, 2000, 300), new Rotator(0, yaw, 0), default);
         Vector3D place = spot.Place(new Vector3D(500, -500, 10));
         Assert.Equal((1000 + x, 2000 + y, 310), (Math.Round(place.X, 6), Math.Round(place.Y, 6), place.Z));
     }

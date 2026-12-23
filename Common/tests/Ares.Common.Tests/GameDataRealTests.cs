@@ -241,6 +241,7 @@ public sealed class GameDataRealTests
             (bunker.Request.Type, bunker.Request.HoldSeconds, bunker.RequestSeconds, bunker.Activation.Type));
         Assert.Contains(bunker.Waves.EnemyTable, Data.EnemyTables.Keys);
         Assert.Equal(2, bunker.Waves.Count);
+        Assert.All(bunker.Spots, spot => Assert.InRange(Distance(spot.Interaction, default), 1, 250));
 
         DoorPlacement door = Assert.Single(map.Doors, door => door.Cell == bunker.Relay.DoorCell && door.Actor == bunker.Relay.Door);
         Assert.Equal((true, false, 60.0), (door.StartAsLocked, door.StartAsPowered, door.Bunker!.OpenDelaySeconds));
@@ -256,6 +257,8 @@ public sealed class GameDataRealTests
             (downloads.DownloadSeconds, downloads.RetrieveSeconds, downloads.RebootAfterRetrievalSeconds, downloads.RebootAfterFailureSeconds));
         Assert.All([downloads.Start, downloads.Retrieve], interaction => Assert.Equal((StandardInteractionType.Hold, 3.0), (interaction.Type, interaction.HoldSeconds)));
         Assert.Contains(downloads.EnemyTable, Data.EnemyTables.Keys);
+        Assert.Equal(120, downloads.EnemyCooldownSeconds);
+        Assert.All(downloads.Points, point => Assert.InRange(Distance(point.InteractionLocation, point.Location), 1, 250));
         Assert.DoesNotContain(downloads.Points, point => point.Radius is < 800 or > 900);
         Assert.DoesNotContain(downloads.Points, point => Math.Abs(point.Centre.X - point.Location.X) + Math.Abs(point.Centre.Y - point.Location.Y) > point.Radius);
     }
@@ -494,4 +497,6 @@ public sealed class GameDataRealTests
         Assert.Equal(0.4, Data.Loot.FindContainerClass(ServerRackDoor)?.OpenDelaySeconds);
         Assert.All(Data.Loot.ContainerClasses, type => Assert.InRange(type.OpenDelaySeconds, 0, 10));
     }
+
+    private static double Distance(Vector3D a, Vector3D b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2) + Math.Pow(a.Z - b.Z, 2));
 }

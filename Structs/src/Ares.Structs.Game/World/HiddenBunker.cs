@@ -66,7 +66,8 @@ public sealed record BunkerRelay(string Cell, string Actor, int ActivationsRequi
 /// <param name="Direction">Direction of the antenna: a raid has one of each.</param>
 /// <param name="Location">Where the antenna stands.</param>
 /// <param name="Rotation">Its rotation, in degrees.</param>
-public sealed record BunkerAntennaSpot(string Cell, string Actor, BunkerDirection Direction, Vector3D Location, Rotator Rotation)
+/// <param name="Interaction">Where its interactions are, relative to the antenna; a player has to be near.</param>
+public sealed record BunkerAntennaSpot(string Cell, string Actor, BunkerDirection Direction, Vector3D Location, Rotator Rotation, Vector3D Interaction)
 {
     /// <summary>A place given relative to the antenna, in the world. The antenna's tilt is left out: it stands upright.</summary>
     /// <param name="offset">The place, relative to the antenna.</param>

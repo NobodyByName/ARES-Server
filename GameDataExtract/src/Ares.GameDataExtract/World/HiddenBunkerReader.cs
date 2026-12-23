@@ -19,6 +19,7 @@ namespace Ares.GameDataExtract.World;
 internal sealed class HiddenBunkerReader(MapRuleSources sources, ComponentReader components)
 {
     private const string LevelPrefix = "PersistentLevel.";
+    private const int Digits = 4;
 
     private static readonly PackageObjectIndex s_spawner = PackageObjectIndex.FromScriptPath(HiddenBunkerClasses.SpawnerClass);
 
@@ -52,7 +53,7 @@ internal sealed class HiddenBunkerReader(MapRuleSources sources, ComponentReader
             ZenExport root = package.Child(actor.Index, HiddenBunkerClasses.SpawnerRoot) ?? throw new InvalidDataException($"{placed.Path} has no {HiddenBunkerClasses.SpawnerRoot}");
             (Vector3D location, Rotator rotation) = PlacedRoot.Read(components.Scenes, new ExportRef(package, root), tilted: true);
             _layers.Add(MapCells.DataLayer(cell));
-            _spots.Add(new BunkerAntennaSpot(cell.PackageName, actor.Name, direction, location, rotation));
+            _spots.Add(new BunkerAntennaSpot(cell.PackageName, actor.Name, direction, location, rotation, InteractionPlace(direction)));
         }
 
         if (_downloads.ReadLevel(cell, package))
@@ -126,10 +127,22 @@ internal sealed class HiddenBunkerReader(MapRuleSources sources, ComponentReader
             : throw new InvalidDataException($"{relay.Path} powers {doors.Length} actors, not one door");
     }
 
-    private AntennaValues Antenna(BunkerDirection direction)
+    // Where the interactions of a direction's antenna are, relative to it: that of the request, which the activation's is at most a hand's width from.
+    private Vector3D InteractionPlace(BunkerDirection direction)
+    {
+        ExportRef request = sources.Export(HiddenBunkerClasses.Package(direction), $".{TemplateName(direction)}:{HiddenBunkerClasses.RequestComponent}");
+        return DecimalRounding.Round(components.Scenes.WorldTransform(request.Package, request.Export).Translation, Digits);
+    }
+
+    private static string TemplateName(BunkerDirection direction)
     {
         string archetype = HiddenBunkerClasses.Antenna(direction).Archetype;
-        string name = archetype[(archetype.LastIndexOf('.') + 1)..];
+        return archetype[(archetype.LastIndexOf('.') + 1)..];
+    }
+
+    private AntennaValues Antenna(BunkerDirection direction)
+    {
+        string name = TemplateName(direction);
         ExportRef antenna = sources.Export(HiddenBunkerClasses.Package(direction), "." + name);
         PropertyBag values = sources.Members(antenna, HiddenBunkerClasses.RequestSeconds, HiddenBunkerClasses.WaveLocation);
         if (!values.Contains(HiddenBunkerClasses.WaveLocation))

@@ -21,7 +21,8 @@ public sealed class BunkerDownloadStatesTests
         RebootAfterFailureSeconds: 90,
         NoiseSeconds: 45,
         "Table",
-        [.. Enumerable.Range(0, 2).Select(index => new BunkerDownloadPoint("/Game/Map/Cell", $"Console_{index}", default, default, 600, default))]);
+        EnemyCooldownSeconds: 120,
+        [.. Enumerable.Range(0, 2).Select(index => new BunkerDownloadPoint("/Game/Map/Cell", $"Console_{index}", default, default, 600, default, default))]);
 
     private bool _attended = true;
 
